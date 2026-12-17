@@ -1,0 +1,39 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-008-node115-vote-quorum-variants/verify.py --build
+0x28a9b70 561 B, non-relocation 521/521, 10 relocations: Votes<Digest, Voter, ()>::quorum, address rule in another crate (0x28a9b70)
+    +0xdc code _ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h6f2ca682154bd884E -> 0x22c0240 (1123 B)
+    +0xec code _ZN17vote_quorum_probe15sets_has_quorum17h9624a3143dda25abE -> 0x36c7f70 (1204 B)
+    +0xf8 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfb8af7edc082777aE -> 0x246fa80 (849 B)
+    +0x1d7 code _ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h5e85e1a81a743354E -> 0x22bc500 (1177 B)
+    +0x1e6 got _ZN4base9ext_share17hface7849d59d37abE -> slot 0x64e0160 RELATIVE 0x14cf1d0 (1302 B)
+    +0x1f2 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heca6d5193764f092E -> 0x24726c0 (845 B)
+    +0x210 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heca6d5193764f092E -> 0x24726c0 (845 B)
+    +0x21f code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfb8af7edc082777aE -> 0x246fa80 (849 B)
+    +0x227 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x22d got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x28aa050 798 B, non-relocation 758/758, 10 relocations: Votes<Address, Address, Sig>::quorum (0x28aa050)
+    +0xe7 code _ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17hafde2c594de70b4fE -> 0x22bdfa0 (1177 B)
+    +0xf3 got _ZN4base9ext_weigh17hee1e0c36aa4b99e1E -> slot 0x64e6a98 RELATIVE 0x4d3e1a0 (365 B)
+    +0x167 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hfbc128d8bb7ec1a6E.llvm.9565755460881510186 -> 0x2447f90 (938 B)
+    +0x254 code _ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17hafde2c594de70b4fE -> 0x22bdfa0 (1177 B)
+    +0x262 code _ZN17vote_quorum_probe16share_has_quorum17h5c4ddd953daface6E -> 0x2738a80 (511 B)
+    +0x2d7 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hfbc128d8bb7ec1a6E.llvm.9565755460881510186 -> 0x2447f90 (938 B)
+    +0x2fd code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0aba13d4865c2c62E -> 0x246e3a0 (139 B)
+    +0x30c code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0aba13d4865c2c62E -> 0x246e3a0 (139 B)
+    +0x314 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x31a got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+PASS 2 windows, 1359 B, 2 distinct bodies, 1279 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+
+$ python3 -B research/work-items/RE-008-node115-vote-quorum-variants/verify.py --controls
+committed harness: 2/2 windows match
+control: address side tested before the digest side: 0/2 windows still match; lost: 0x28a9b70 0x28aa050
+control: Sig of 64 bytes instead of 72: 1/2 windows still match; lost: 0x28aa050
+control: voter key shares the Address type, so its set drop is inlined: 1/2 windows still match; lost: 0x28a9b70

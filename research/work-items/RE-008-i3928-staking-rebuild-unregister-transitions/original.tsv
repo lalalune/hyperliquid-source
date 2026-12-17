@@ -1,0 +1,19 @@
+3c3dacd	48837b2000	cmp qword ptr [rbx + 0x20], 0
+3c3dadc	6641c704244401	mov word ptr [r12], 0x144
+3c3df4e	e82d780a00	call 0x3ce5780
+3c3e2b9	e8923d9200	call 0x4562050
+3c3e462	4883f820	cmp rax, 0x20
+3c3e466	0f92c2	setb dl
+3c3e46e	0f85ce000000	jne 0x3c3e542
+3c3e5d7	e8b43b9200	call 0x4562190
+3c3e5f2	4883f820	cmp rax, 0x20
+3c3e5f6	0f92c2	setb dl
+3c3e5fe	0f856a010000	jne 0x3c3e76e
+3c3e77b	e82084ffff	call 0x3c36ba0
+3c3e788	6641c70424a201	mov word ptr [r12], 0x1a2
+3ce57b9	e882cdc1ff	call 0x3902540
+3ce57c8	4883f820	cmp rax, 0x20
+3ce57cc	0f92c2	setb dl
+3ce57d4	0f85f4010000	jne 0x3ce59ce
+3ce5843	e888228700	call 0x4557ad0
+3ce584c	750c	jne 0x3ce585a

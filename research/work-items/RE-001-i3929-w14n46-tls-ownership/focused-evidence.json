@@ -1,0 +1,944 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base_commit": "d5b5674f36e497e62eba497860bcba06577a1536",
+  "label_annotations": [
+    {
+      "id": "node115-native-w3-tls-0311",
+      "start": 104136080,
+      "end": 104136650,
+      "symbol": "_rjem_je_jemalloc_postfork_parent",
+      "controls": [],
+      "old_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_je_jemalloc_postfork_child (one of 2 identical bodies)",
+      "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_je_jemalloc_postfork_parent"
+    },
+    {
+      "id": "node115-native-w3-tls-0312",
+      "start": 104136656,
+      "end": 104137226,
+      "symbol": "_rjem_je_jemalloc_postfork_child",
+      "controls": [],
+      "old_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_je_jemalloc_postfork_child (one of 2 identical bodies)",
+      "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_je_jemalloc_postfork_child"
+    }
+  ],
+  "current_owners": [
+    {
+      "id": "node115-native-w3-tls-0311",
+      "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_je_jemalloc_postfork_parent",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "target": "node115",
+      "start": 104136080,
+      "end": 104136650,
+      "target_body_sha256": "7686790423cfa51f3ad5a5f393ed9205030643b4b4be5434227c164782139c0d",
+      "source": {
+        "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 26935,
+        "length": 570,
+        "body_sha256": "7686790423cfa51f3ad5a5f393ed9205030643b4b4be5434227c164782139c0d"
+      },
+      "source_kind": "GCC 13 jemalloc source link",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Whole text section order, TLS and constant placement.",
+      "evidence": "research/work-items/RE-002-node115-jemalloc-source-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-002-node115-native-libs-wave3-tls-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 603132,
+          "body_sha256": "25e604436125ad298daf0b37a1ccc4e7707b85ef06630f5710ea31df817820fc"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .text .eh_frame FDE extent",
+        "evidence": "research/work-items/RE-002-node115-native-libs-wave3-tls-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-native-libs-wave3-tls-census/census.json",
+          "pointer": [
+            "records",
+            310,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-native-w3-tls-0312",
+      "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_je_jemalloc_postfork_child",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "target": "node115",
+      "start": 104136656,
+      "end": 104137226,
+      "target_body_sha256": "74b43d2d78ddec9148c35d921357ded8804554dd48b5b5587707746260a4b7e2",
+      "source": {
+        "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 27505,
+        "length": 570,
+        "body_sha256": "74b43d2d78ddec9148c35d921357ded8804554dd48b5b5587707746260a4b7e2"
+      },
+      "source_kind": "GCC 13 jemalloc source link",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Whole text section order, TLS and constant placement.",
+      "evidence": "research/work-items/RE-002-node115-jemalloc-source-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-002-node115-native-libs-wave3-tls-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 603702,
+          "body_sha256": "25e604436125ad298daf0b37a1ccc4e7707b85ef06630f5710ea31df817820fc"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .text .eh_frame FDE extent",
+        "evidence": "research/work-items/RE-002-node115-native-libs-wave3-tls-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-native-libs-wave3-tls-census/census.json",
+          "pointer": [
+            "records",
+            311,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ],
+  "historical_candidates": [
+    {
+      "symbol": "_rjem_je_jemalloc_postfork_child",
+      "member": "jemalloc.pic.o",
+      "archive": "libjemalloc_pic.a",
+      "section": ".text._rjem_je_jemalloc_postfork_child",
+      "native": true,
+      "fde_backed": true,
+      "assembly_object": false,
+      "crate": "tikv-jemalloc-sys",
+      "dependency": "native-libraries",
+      "component": "foundation",
+      "start": 104136080,
+      "end": 104136650,
+      "target_body_sha256": "7686790423cfa51f3ad5a5f393ed9205030643b4b4be5434227c164782139c0d",
+      "source_body_sha256": "25e604436125ad298daf0b37a1ccc4e7707b85ef06630f5710ea31df817820fc",
+      "raw_equal": false,
+      "relocations": [
+        {
+          "offset": 17,
+          "kind": 22,
+          "width": 4,
+          "addend": -4,
+          "relaxation": "gottpoff-ie-le"
+        },
+        {
+          "offset": 51,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 246,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 407,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 424,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 441,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 462,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 470,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 480,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 485,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 493,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 511,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 533,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 558,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "candidate_versions": [
+        "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+      ],
+      "candidate_symbols": [
+        "_rjem_je_jemalloc_postfork_child",
+        "_rjem_je_jemalloc_postfork_parent"
+      ],
+      "copy_count": 2,
+      "distinct_source_functions": 2,
+      "boundary_basis": "Complete .text .eh_frame FDE extent",
+      "id": "node115-native-w3-tls-0311",
+      "source_offset": 603132
+    },
+    {
+      "symbol": "_rjem_je_jemalloc_postfork_child",
+      "member": "jemalloc.pic.o",
+      "archive": "libjemalloc_pic.a",
+      "section": ".text._rjem_je_jemalloc_postfork_child",
+      "native": true,
+      "fde_backed": true,
+      "assembly_object": false,
+      "crate": "tikv-jemalloc-sys",
+      "dependency": "native-libraries",
+      "component": "foundation",
+      "start": 104136656,
+      "end": 104137226,
+      "target_body_sha256": "74b43d2d78ddec9148c35d921357ded8804554dd48b5b5587707746260a4b7e2",
+      "source_body_sha256": "25e604436125ad298daf0b37a1ccc4e7707b85ef06630f5710ea31df817820fc",
+      "raw_equal": false,
+      "relocations": [
+        {
+          "offset": 17,
+          "kind": 22,
+          "width": 4,
+          "addend": -4,
+          "relaxation": "gottpoff-ie-le"
+        },
+        {
+          "offset": 51,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 246,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 407,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 424,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 441,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 462,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 470,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 480,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 485,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 493,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 511,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 533,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 558,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "candidate_versions": [
+        "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+      ],
+      "candidate_symbols": [
+        "_rjem_je_jemalloc_postfork_child",
+        "_rjem_je_jemalloc_postfork_parent"
+      ],
+      "copy_count": 2,
+      "distinct_source_functions": 2,
+      "boundary_basis": "Complete .text .eh_frame FDE extent",
+      "id": "node115-native-w3-tls-0312",
+      "source_offset": 603702
+    }
+  ],
+  "linked_evidence": [
+    {
+      "id": "node115-native-w3-tls-0311",
+      "start": 104136080,
+      "end": 104136650,
+      "offset": 26935,
+      "fde": 16962976,
+      "sha256": "7686790423cfa51f3ad5a5f393ed9205030643b4b4be5434227c164782139c0d",
+      "unlinked_sha256": "25e604436125ad298daf0b37a1ccc4e7707b85ef06630f5710ea31df817820fc",
+      "before_raw_equal_bytes": 483,
+      "builds": [
+        {
+          "unit": "jemalloc.pic.o",
+          "symbol": "_rjem_je_jemalloc_postfork_parent",
+          "section_index": 283,
+          "fields": [
+            [
+              17,
+              22,
+              "_rjem_je_tsd_tls",
+              -4264,
+              -4
+            ],
+            [
+              51,
+              4,
+              "_rjem_je_tsd_postfork_parent",
+              104791248,
+              -4
+            ],
+            [
+              63,
+              4,
+              "_rjem_je_witness_postfork_parent",
+              104791360,
+              -4
+            ],
+            [
+              71,
+              4,
+              "_rjem_je_stats_postfork_parent",
+              104762320,
+              -4
+            ],
+            [
+              77,
+              2,
+              ".bss.narenas_total",
+              105944752,
+              -4
+            ],
+            [
+              100,
+              2,
+              "_rjem_je_arenas",
+              105944768,
+              -4
+            ],
+            [
+              183,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              204,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              225,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              246,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              267,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              288,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              318,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              339,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              356,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              373,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              390,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              407,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              424,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              441,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              462,
+              4,
+              "_rjem_je_prof_postfork_parent",
+              104613712,
+              -4
+            ],
+            [
+              470,
+              4,
+              "_rjem_je_background_thread_postfork_parent",
+              104241264,
+              -4
+            ],
+            [
+              480,
+              2,
+              "_rjem_je_arenas_lock",
+              105977536,
+              -4
+            ],
+            [
+              485,
+              4,
+              "_rjem_je_malloc_mutex_postfork_parent",
+              104593744,
+              -4
+            ],
+            [
+              493,
+              4,
+              "_rjem_je_tcache_postfork_parent",
+              104785888,
+              -4
+            ],
+            [
+              511,
+              4,
+              "_rjem_je_ctl_postfork_parent",
+              104502288,
+              -4
+            ],
+            [
+              533,
+              4,
+              "_rjem_je_arena_postfork_parent",
+              104232928,
+              -4
+            ],
+            [
+              558,
+              4,
+              "_rjem_je_tsd_fetch_slow",
+              104790240,
+              -4
+            ]
+          ],
+          "control_offset": 17,
+          "control_sha256": "b71ff818d90c3bea71e03cf267722d3928b6ba5bb73d35a5dc598fcebee2d926"
+        }
+      ]
+    },
+    {
+      "id": "node115-native-w3-tls-0312",
+      "start": 104136656,
+      "end": 104137226,
+      "offset": 27505,
+      "fde": 16963036,
+      "sha256": "74b43d2d78ddec9148c35d921357ded8804554dd48b5b5587707746260a4b7e2",
+      "unlinked_sha256": "25e604436125ad298daf0b37a1ccc4e7707b85ef06630f5710ea31df817820fc",
+      "before_raw_equal_bytes": 483,
+      "builds": [
+        {
+          "unit": "jemalloc.pic.o",
+          "symbol": "_rjem_je_jemalloc_postfork_child",
+          "section_index": 285,
+          "fields": [
+            [
+              17,
+              22,
+              "_rjem_je_tsd_tls",
+              -4264,
+              -4
+            ],
+            [
+              51,
+              4,
+              "_rjem_je_tsd_postfork_child",
+              104791264,
+              -4
+            ],
+            [
+              63,
+              4,
+              "_rjem_je_witness_postfork_child",
+              104791376,
+              -4
+            ],
+            [
+              71,
+              4,
+              "_rjem_je_stats_postfork_child",
+              104762336,
+              -4
+            ],
+            [
+              77,
+              2,
+              ".bss.narenas_total",
+              105944752,
+              -4
+            ],
+            [
+              100,
+              2,
+              "_rjem_je_arenas",
+              105944768,
+              -4
+            ],
+            [
+              183,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              204,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              225,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              246,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              267,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              288,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              318,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              339,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              356,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              373,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              390,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              407,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              424,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              441,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              462,
+              4,
+              "_rjem_je_prof_postfork_child",
+              104614304,
+              -4
+            ],
+            [
+              470,
+              4,
+              "_rjem_je_background_thread_postfork_child",
+              104241376,
+              -4
+            ],
+            [
+              480,
+              2,
+              "_rjem_je_arenas_lock",
+              105977536,
+              -4
+            ],
+            [
+              485,
+              4,
+              "_rjem_je_malloc_mutex_postfork_child",
+              104593776,
+              -4
+            ],
+            [
+              493,
+              4,
+              "_rjem_je_tcache_postfork_child",
+              104785904,
+              -4
+            ],
+            [
+              511,
+              4,
+              "_rjem_je_ctl_postfork_child",
+              104502304,
+              -4
+            ],
+            [
+              533,
+              4,
+              "_rjem_je_arena_postfork_child",
+              104233088,
+              -4
+            ],
+            [
+              558,
+              4,
+              "_rjem_je_tsd_fetch_slow",
+              104790240,
+              -4
+            ]
+          ],
+          "control_offset": 17,
+          "control_sha256": "44ceea70ae9dff5535bde3f198957ae0cf8f9cb14ed3f49abe49e5bc2da37990"
+        }
+      ]
+    }
+  ]
+}

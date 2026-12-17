@@ -1,0 +1,66 @@
+"""RE-010 #3924. Check distinct timed and recording SpotUser links."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-010-node115-dispatch-high-spot-user"
+
+
+class SpotUser(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = json.loads((PACKET / "records.json").read_text())["copies"]
+
+    def test_registration(self):
+        subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET, check=True)
+        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        shard = "research/byte-windows/fp-action-dispatch.json"
+        self.assertIn(shard, index["shards"])
+        windows = json.loads((ROOT / shard).read_text())["windows"]
+        self.assertEqual([r["start"] for r in self.rows], [0x59DA050, 0x59D9DB0])
+        for i, record in enumerate(self.rows):
+            start = record["start"]
+            window, = [w for w in windows if w["start"] < start + 657 and w["end"] > start]
+            self.assertEqual((window["start"], window["end"]), (start, start + 657))
+            self.assertEqual(window["relocations"], {"path": window["evidence"],
+                             "pointer": ["copies", i, "linked", "fields"]})
+            name = record["copy"] + ".hex"
+            for filename, field in [("records.json", window["evidence"]), (name, window["source"]["path"])]:
+                path = PACKET / filename
+                self.assertEqual(ROOT / field, path)
+                self.assertEqual(index["evidence_sha256"][field], hashlib.sha256(path.read_bytes()).hexdigest())
+            body = bytes.fromhex((PACKET / name).read_text())
+            self.assertEqual(record["linked"]["body"], body.hex())
+            self.assertEqual(hashlib.sha256(body).hexdigest(), window["source"]["body_sha256"])
+            self.assertEqual(record["target_sha256"], window["target_body_sha256"])
+            self.assertEqual(record["non_relocation_equal"], 637)
+
+    @unittest.skipUnless(importlib.util.find_spec("elftools") and
+                         (ROOT / "artifacts/node/115/hl-node").exists(), "requires ELF inputs")
+    def test_mutations(self):
+        spec = importlib.util.spec_from_file_location("spot_user", PACKET / "verify.py")
+        check = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(check)
+        nodes = check.target()
+        for i, row in enumerate(self.rows):
+            copy, link = row["copy"], row["linked"]
+            node = nodes[copy]
+            self.assertEqual(check.compare(link, node, copy), row["differing_offsets"])
+            self.assertEqual(check.controls(link, node, copy), row["controls"])
+            with self.assertRaises(ValueError):
+                check.compare(self.rows[1-i]["linked"], node, copy)
+            self.assertEqual(len(link["fields"]), 5)
+            for j, field in enumerate(link["fields"]):
+                for key in ["kind", "width", "offset", "rebuilt", "destination", "addend", "symbol_value"]:
+                    fields = [r.copy() for r in link["fields"]]
+                    fields[j][key] += 1
+                    with self.subTest(copy=copy, edge=j, key=key), self.assertRaises(ValueError):
+                        check.compare(dict(link, fields=fields), node, copy)
+                changed = bytearray.fromhex(link["body"])
+                changed[field["offset"]] ^= 1
+                with self.assertRaisesRegex(ValueError, "compiler destination"):
+                    check.compare(dict(link, body=changed.hex()), node, copy)

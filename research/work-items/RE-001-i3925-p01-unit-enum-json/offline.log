@@ -1,0 +1,28 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ bash rebuild.sh TARGET (empty CARGO_HOME, offline, locked)
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 31.50s
+verified 4 windows 2688 bytes 2408 raw-equal; 2400 one-bit changes rejected
+rebuild gives the same 4 bodies
+$ packet.py --write OBJDIR (census.json, bodies.bin)
+0x22e3b60 672 raw 602 split 0 {'function differs': 3, 'function equal': 5, 'jump table N/N': 2, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:N:N': 1, 'got function equal': 4, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:N:N': 2, 'plt': 1}
+    0x65 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x1d75420 function differs (207 bytes here, 102 in target)
+    0x206 _ZN10serde_json2de21Deserializer$LT$R$GT$5error 0x1d77b20 function differs (207 bytes here, 71 in target)
+    0x28e _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$ 0x23095a0 function differs (229 bytes here, 103 in target)
+0x2bc6720 672 raw 602 split 0 {'function differs': 3, 'function equal': 5, 'jump table N/N': 2, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:N:N': 1, 'got function equal': 4, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:N:N': 2, 'plt': 1}
+    0x65 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x1d75420 function differs (207 bytes here, 102 in target)
+    0x206 _ZN10serde_json2de21Deserializer$LT$R$GT$5error 0x1d77b20 function differs (207 bytes here, 71 in target)
+    0x28e _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$ 0x2c97880 function differs (229 bytes here, 103 in target)
+0x2bc69c0 672 raw 601 split 0 {'function differs': 3, 'function equal': 5, 'jump table N/N': 2, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:N:N': 1, 'got function equal': 4, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:N:N': 2, 'plt': 1}
+    0x65 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x1d75420 function differs (207 bytes here, 102 in target)
+    0x206 _ZN10serde_json2de21Deserializer$LT$R$GT$5error 0x1d77b20 function differs (207 bytes here, 71 in target)
+    0x28e _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$ 0x2c97880 function differs (229 bytes here, 103 in target)
+0x42074b0 672 raw 603 split 0 {'function differs': 3, 'function equal': 5, 'jump table N/N': 2, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:N:N': 1, 'got function equal': 4, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:N:N': 2, 'plt': 1}
+    0x65 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x3ef1a90 function differs (207 bytes here, 102 in target)
+    0x206 _ZN10serde_json2de21Deserializer$LT$R$GT$5error 0x3ef3450 function differs (207 bytes here, 71 in target)
+    0x28e _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$ 0x42327b0 function differs (229 bytes here, 103 in target)
+windows 4 bytes 2688 raw-equal 2408
+$ packet.py --verify OBJDIR
+verified 4 windows 2688 bytes 2408 raw-equal; 2400 one-bit changes rejected
+rebuild gives the same 4 bodies

@@ -5,9 +5,9 @@
 //! module stores the schedule, the daily volumes and the result, and says when
 //! to select. Evidence: `research/work-items/RE-012-i11358-daily-fee-tiers`.
 //!
-//! The state has no records for what these parts of #115 read: sub-accounts,
-//! trials of other fees, linked staking users, and deployers whose stake does
-//! not count for a discount. There are no trades on spot books either.
+//! The state has no records for what these parts of #115 read: trials of other
+//! fees, linked staking users, and deployers whose stake does not count for a
+//! discount. There are no trades on spot books either.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -20,6 +20,7 @@ use node115_fees::selection::{
 use node115_staking::delegation::StakingChain;
 
 use crate::ledgers::{put, take};
+use crate::sub_accounts::SubAccounts;
 
 /// Stands for the largest supply of the native token on this chain (`0x54c378d`).
 const TESTNET_SUPPLY: u64 = 100_000_000_000_000_000;
@@ -75,14 +76,18 @@ impl FeeTiers {
     }
 
     /// Select the rates of `users` for this day, whose own volume does not count.
-    /// `base` has the rates of the schedule, and `level` is the [`stake_level`].
+    /// `base` has the rates of the schedule, and `level` is the [`stake_level`]. A
+    /// sub-account gets what its owner gets (`0x54c3f25`). It has no volume here,
+    /// because nothing trades for it.
     pub(crate) fn select(
         &mut self,
         base: [f64; 4],
         users: &BTreeSet<Address>,
+        sub_accounts: &SubAccounts,
         level: impl Fn(&Address) -> f64,
         today: i32,
     ) -> Result<(), String> {
+        let index = sub_accounts.addresses();
         let sink = &mut NoopOverflowSink;
         let first = today.checked_sub(WINDOW_DAYS as i32).ok_or("a day out of range")?;
         let total = self.total_days.range(first..today).fold(0, |sum: u64, (_, n)| sum.saturating_add(*n));
@@ -93,7 +98,7 @@ impl FeeTiers {
             let rows = self.days.get(user).unwrap_or(&none);
             let lanes = selection::rolling_window(rows, today, WINDOW_DAYS, sink);
             let lanes = lanes.map_err(|_| "a day out of range")?;
-            map.select_user(*user, &[], &BTreeSet::new(), |old| {
+            map.select_user(*user, &sub_accounts.addresses_of(user), &index, |old| {
                 selection::select_state(&tables, lanes, total, level(user), old, sink)
             })
             .map_err(|refusal| format!("{refusal:?}"))?;
@@ -121,6 +126,15 @@ impl FeeTiers {
             (*user, AccountSettings { rates: [a, b, c, d, state.level], extra: None, factor: state.factor })
         };
         self.states.iter().map(row).collect()
+    }
+
+    /// The reverse of `settings`. A block changes them only for new sub-accounts.
+    pub(crate) fn set_settings(&mut self, settings: BTreeMap<Address, AccountSettings>) {
+        let state = |(user, row): (Address, AccountSettings)| {
+            let [a, b, c, d, level] = row.rates;
+            (user, FeeState { rates: [a, b, c, d], level, trial: None, factor: row.factor })
+        };
+        self.states = settings.into_iter().map(state).collect();
     }
 
     /// One zero byte for `None`.
@@ -229,7 +243,7 @@ mod tests {
             tiers.add_volume(user, 100, 1, 0, 3);
             tiers.add_volume(user, 100, 0, 0, 4);
             assert_eq!((tiers.days[&user][&100], tiers.total_days[&100]), ((3, 4), 3));
-            tiers.select(base, &[user, other].into(), |_| 0.0, day).unwrap();
+            tiers.select(base, &[user, other].into(), &SubAccounts::default(), |_| 0.0, day).unwrap();
             let expected = FeeState { rates: vip.rates, level: 0.0, trial: None, factor: 0.5 };
             assert_eq!(tiers.states.get(&user), selected.then_some(&expected), "{day}");
             assert!(!tiers.states.contains_key(&other));
@@ -244,13 +258,13 @@ mod tests {
         let stake = StakeRow { bps_of_max_supply_staked: 2.0, discount: 0.5 };
         let mut tiers = FeeTiers::new([0.75, 0.0625], vec![], vec![mm], vec![stake]);
         tiers.add_volume(user, 100, 1, 0, 8);
-        tiers.select(base, &[user].into(), |_| 2.0, 101).unwrap();
+        tiers.select(base, &[user].into(), &SubAccounts::default(), |_| 2.0, 101).unwrap();
         // The discount does not change what makers get.
         assert_eq!(tiers.settings()[&user].rates, [0.25, -0.125, 0.375, -0.125, 2.0]);
         // Half of 17 is cut to 8, and half of 18 is not.
         for (more, rates) in [(9, [0.5, -0.125, 0.75, -0.125, 0.0]), (1, [0.5, 0.25, 0.75, 0.0625, 0.0])] {
             tiers.add_volume([2; 20], 101, 1, 0, more);
-            tiers.select(base, &[user].into(), |_| 0.0, 102).unwrap();
+            tiers.select(base, &[user].into(), &SubAccounts::default(), |_| 0.0, 102).unwrap();
             assert_eq!(tiers.settings()[&user].rates, rates);
         }
     }

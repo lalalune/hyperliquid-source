@@ -1,0 +1,188 @@
+> python3 verify.py --builds OUT_DIR
+destinations moved by 8 bytes: 2170 tried, 0 still accepted, 32 reach a GOT slot with the same address
+records reproduced from the three builds
+0x564d700  2188 B, raw equal  2071, operands resolved 32/36, default, <node::hl_node::Args as structopt::StructOptInternal>::augment_clap
+    open +0x32f -> 0x64aac08 unmatched
+    open +0x3a7 -> 0x64e1cf0 got-unmatched
+    open +0x718 -> 0x64e1cf0 got-unmatched
+    open +0x7f4 -> 0x64aac08 unmatched
+0x564e1a0 25353 B, raw equal 24018, operands resolved 384/412, default, <node::hl_node::Command as structopt::StructOptInternal>::augment_clap
+    open +0x58b -> 0x64e1cf0 got-unmatched
+    open +0x8b2 -> 0x64e1cf0 got-unmatched
+    open +0xc93 -> 0x64e1cf0 got-unmatched
+    open +0x103d -> 0x64aacc8 unmatched
+    open +0x1071 -> 0x64e1cf0 got-unmatched
+    open +0x13a6 -> 0x64e1cf0 got-unmatched
+    open +0x165b -> 0x64e1cf0 got-unmatched
+    open +0x1a40 -> 0x64e1cf0 got-unmatched
+    open +0x1e1a -> 0x64e1cf0 got-unmatched
+    open +0x22a2 -> 0x64e1cf0 got-unmatched
+    open +0x2683 -> 0x64e1cf0 got-unmatched
+    open +0x2a68 -> 0x64e1cf0 got-unmatched
+    open +0x2d8f -> 0x64e1cf0 got-unmatched
+    open +0x316d -> 0x64e1cf0 got-unmatched
+    open +0x3494 -> 0x64e1cf0 got-unmatched
+    open +0x374f -> 0x64e1cf0 got-unmatched
+    open +0x3a04 -> 0x64e1cf0 got-unmatched
+    open +0x3de9 -> 0x64e1cf0 got-unmatched
+    open +0x40dc -> 0x64aa9c8 unmatched
+    open +0x4154 -> 0x64e1cf0 got-unmatched
+    open +0x44c5 -> 0x64e1cf0 got-unmatched
+    open +0x4830 -> 0x64e1cf0 got-unmatched
+    open +0x4aeb -> 0x64e1cf0 got-unmatched
+    open +0x4e56 -> 0x64e1cf0 got-unmatched
+    open +0x51c7 -> 0x64e1cf0 got-unmatched
+    open +0x5532 -> 0x64e1cf0 got-unmatched
+    open +0x59d4 -> 0x64aa9c8 unmatched
+    open +0x5b29 -> 0x64aacc8 unmatched
+0x5656bf0 11322 B, raw equal 10930, operands resolved 107/126, node1, <node::hl_node::RunOpts as structopt::StructOptInternal>::augment_clap
+    open +0x2d7 -> 0x64e1cf0 got-unmatched
+    open +0x591 -> 0x64e1cf0 got-unmatched
+    open +0x845 -> 0x64e1cf0 got-unmatched
+    open +0xaff -> 0x64e1cf0 got-unmatched
+    open +0xdb3 -> 0x64e1cf0 got-unmatched
+    open +0x106d -> 0x64e1cf0 got-unmatched
+    open +0x135f -> 0x64aacf8 unmatched
+    open +0x13d7 -> 0x64e1cf0 got-unmatched
+    open +0x1691 -> 0x64e1cf0 got-unmatched
+    open +0x1945 -> 0x64e1cf0 got-unmatched
+    open +0x1bff -> 0x64e1cf0 got-unmatched
+    open +0x1eb3 -> 0x64e1cf0 got-unmatched
+    open +0x2222 -> 0x64e1cf0 got-unmatched
+    open +0x24d6 -> 0x64e1cf0 got-unmatched
+    open +0x27e5 -> 0x64aa908 unmatched
+    open +0x2871 -> 0x92aca0 unmatched
+    open +0x28ae -> 0x64e1cf0 got-unmatched
+    open +0x294b -> 0x64aa908 unmatched
+    open +0x296a -> 0x64aacf8 unmatched
+0x564cce0   598 B, raw equal   536, operands resolved 19/19, default, <node::hl_node::Args as structopt::StructOpt>::from_clap
+0x564d390   840 B, raw equal   683, operands resolved 42/42, default, <node::hl_node::RunOpts as structopt::StructOpt>::from_clap
+0x5654bf0  4460 B, raw equal  3900, operands resolved 162/166, default, <node::hl_node::Command as structopt::StructOptInternal>::from_subcommand
+    open +0x80 -> 0x64e0b88 got-unmatched
+    open +0xd7b -> 0x64e0b88 got-unmatched
+    open +0x1029 -> 0x64aae40 unmatched
+    open +0x108c -> 0x5630000 code-unmatched
+0x561fb30   171 B, raw equal   150, operands resolved 7/7, default, core::ops::function::FnOnce::call_once{{vtable.shim}}
+0x15b1290   104 B, raw equal   101, operands resolved 1/1, default, <base::NodeIp as core::str::traits::FromStr>::from_str
+0x562fbb0  1096 B, raw equal   986, operands resolved 35/37, default, core::ptr::drop_in_place<clap::app::App>
+    open +0xe5 -> 0x524d040 code-unmatched
+    open +0x303 -> 0x524d040 code-unmatched
+0x5630bd0   631 B, raw equal   565, operands resolved 18/21, default, core::ptr::drop_in_place<clap::args::arg::Arg>
+    open +0x116 -> 0x524c850 code-unmatched
+    open +0x162 -> 0x5247df0 code-unmatched
+    open +0x217 -> 0x5247df0 code-unmatched
+0x5640f90    92 B, raw equal    80, operands resolved 4/4, default, core::ptr::drop_in_place<alloc::vec::Vec<clap::args::arg_builder::option::OptBuilder>>
+0x5b1abe0  1297 B, raw equal  1191, operands resolved 35/37, default, core::ptr::drop_in_place<clap::app::parser::Parser>
+    open +0x1a3 -> 0x524d040 code-unmatched
+    open +0x454 -> 0x524d040 code-unmatched
+0x5b1bab0   180 B, raw equal   161, operands resolved 7/7, default, core::ptr::drop_in_place<clap::args::arg::Arg>
+0x5b20ab0   326 B, raw equal   287, operands resolved 12/12, default, core::ptr::drop_in_place<clap::args::arg_builder::valued::Valued>
+0x5b22180    65 B, raw equal    58, operands resolved 3/3, default, core::ptr::drop_in_place<clap::args::arg_builder::option::OptBuilder>
+0x5b4d8f0    97 B, raw equal    91, operands resolved 2/2, default, <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+0x4e4ca30   375 B, raw equal   353, operands resolved 5/6, default, clap::args::arg_matches::ArgMatches::value_of
+    open +0x168 -> 0x649db30 unmatched
+0x165ea30   176 B, raw equal   144, operands resolved 9/9, default, core::ptr::drop_in_place<clap::args::arg_matches::ArgMatches>
+0x165ae70   693 B, raw equal   660, operands resolved 9/9, default, <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter
+0x1636460  5745 B, raw equal  5427, operands resolved 92/92, default, clap::app::parser::Parser::parse_help_subcommand
+0x165b6d0   240 B, raw equal   204, operands resolved 8/9, clap32, clap::fmt::Colorizer::new
+    open +0x20 -> 0x64e0040 got-unmatched
+0x165f470  2991 B, raw equal  2829, operands resolved 45/47, clap32, <clap::app::App as core::clone::Clone>::clone
+    open +0xaa0 -> 0x165e9c0 code-unmatched
+    open +0xb9d -> 0x165e9c0 code-unmatched
+0x16729c0  1870 B, raw equal  1689, operands resolved 47/47, clap32, clap::errors::Error::invalid_value
+23 functions, 60910 bytes, 57114 raw equal, all equal outside operands
+{'code-body': 184, 'code-name': 98, 'code-raw': 1, 'code-unmatched': 10, 'constant': 133, 'got-body': 249, 'got-name': 190, 'got-raw': 14, 'got-unmatched': 43, 'import': 138, 'jump-table': 1, 'table': 77, 'unmatched': 13}
+rejected bit flips: 56306
+> python3 verify.py
+0x564d700  2188 B, raw equal  2071, operands resolved 32/36, default, <node::hl_node::Args as structopt::StructOptInternal>::augment_clap
+    open +0x32f -> 0x64aac08 unmatched
+    open +0x3a7 -> 0x64e1cf0 got-unmatched
+    open +0x718 -> 0x64e1cf0 got-unmatched
+    open +0x7f4 -> 0x64aac08 unmatched
+0x564e1a0 25353 B, raw equal 24018, operands resolved 384/412, default, <node::hl_node::Command as structopt::StructOptInternal>::augment_clap
+    open +0x58b -> 0x64e1cf0 got-unmatched
+    open +0x8b2 -> 0x64e1cf0 got-unmatched
+    open +0xc93 -> 0x64e1cf0 got-unmatched
+    open +0x103d -> 0x64aacc8 unmatched
+    open +0x1071 -> 0x64e1cf0 got-unmatched
+    open +0x13a6 -> 0x64e1cf0 got-unmatched
+    open +0x165b -> 0x64e1cf0 got-unmatched
+    open +0x1a40 -> 0x64e1cf0 got-unmatched
+    open +0x1e1a -> 0x64e1cf0 got-unmatched
+    open +0x22a2 -> 0x64e1cf0 got-unmatched
+    open +0x2683 -> 0x64e1cf0 got-unmatched
+    open +0x2a68 -> 0x64e1cf0 got-unmatched
+    open +0x2d8f -> 0x64e1cf0 got-unmatched
+    open +0x316d -> 0x64e1cf0 got-unmatched
+    open +0x3494 -> 0x64e1cf0 got-unmatched
+    open +0x374f -> 0x64e1cf0 got-unmatched
+    open +0x3a04 -> 0x64e1cf0 got-unmatched
+    open +0x3de9 -> 0x64e1cf0 got-unmatched
+    open +0x40dc -> 0x64aa9c8 unmatched
+    open +0x4154 -> 0x64e1cf0 got-unmatched
+    open +0x44c5 -> 0x64e1cf0 got-unmatched
+    open +0x4830 -> 0x64e1cf0 got-unmatched
+    open +0x4aeb -> 0x64e1cf0 got-unmatched
+    open +0x4e56 -> 0x64e1cf0 got-unmatched
+    open +0x51c7 -> 0x64e1cf0 got-unmatched
+    open +0x5532 -> 0x64e1cf0 got-unmatched
+    open +0x59d4 -> 0x64aa9c8 unmatched
+    open +0x5b29 -> 0x64aacc8 unmatched
+0x5656bf0 11322 B, raw equal 10930, operands resolved 107/126, node1, <node::hl_node::RunOpts as structopt::StructOptInternal>::augment_clap
+    open +0x2d7 -> 0x64e1cf0 got-unmatched
+    open +0x591 -> 0x64e1cf0 got-unmatched
+    open +0x845 -> 0x64e1cf0 got-unmatched
+    open +0xaff -> 0x64e1cf0 got-unmatched
+    open +0xdb3 -> 0x64e1cf0 got-unmatched
+    open +0x106d -> 0x64e1cf0 got-unmatched
+    open +0x135f -> 0x64aacf8 unmatched
+    open +0x13d7 -> 0x64e1cf0 got-unmatched
+    open +0x1691 -> 0x64e1cf0 got-unmatched
+    open +0x1945 -> 0x64e1cf0 got-unmatched
+    open +0x1bff -> 0x64e1cf0 got-unmatched
+    open +0x1eb3 -> 0x64e1cf0 got-unmatched
+    open +0x2222 -> 0x64e1cf0 got-unmatched
+    open +0x24d6 -> 0x64e1cf0 got-unmatched
+    open +0x27e5 -> 0x64aa908 unmatched
+    open +0x2871 -> 0x92aca0 unmatched
+    open +0x28ae -> 0x64e1cf0 got-unmatched
+    open +0x294b -> 0x64aa908 unmatched
+    open +0x296a -> 0x64aacf8 unmatched
+0x564cce0   598 B, raw equal   536, operands resolved 19/19, default, <node::hl_node::Args as structopt::StructOpt>::from_clap
+0x564d390   840 B, raw equal   683, operands resolved 42/42, default, <node::hl_node::RunOpts as structopt::StructOpt>::from_clap
+0x5654bf0  4460 B, raw equal  3900, operands resolved 162/166, default, <node::hl_node::Command as structopt::StructOptInternal>::from_subcommand
+    open +0x80 -> 0x64e0b88 got-unmatched
+    open +0xd7b -> 0x64e0b88 got-unmatched
+    open +0x1029 -> 0x64aae40 unmatched
+    open +0x108c -> 0x5630000 code-unmatched
+0x561fb30   171 B, raw equal   150, operands resolved 7/7, default, core::ops::function::FnOnce::call_once{{vtable.shim}}
+0x15b1290   104 B, raw equal   101, operands resolved 1/1, default, <base::NodeIp as core::str::traits::FromStr>::from_str
+0x562fbb0  1096 B, raw equal   986, operands resolved 35/37, default, core::ptr::drop_in_place<clap::app::App>
+    open +0xe5 -> 0x524d040 code-unmatched
+    open +0x303 -> 0x524d040 code-unmatched
+0x5630bd0   631 B, raw equal   565, operands resolved 18/21, default, core::ptr::drop_in_place<clap::args::arg::Arg>
+    open +0x116 -> 0x524c850 code-unmatched
+    open +0x162 -> 0x5247df0 code-unmatched
+    open +0x217 -> 0x5247df0 code-unmatched
+0x5640f90    92 B, raw equal    80, operands resolved 4/4, default, core::ptr::drop_in_place<alloc::vec::Vec<clap::args::arg_builder::option::OptBuilder>>
+0x5b1abe0  1297 B, raw equal  1191, operands resolved 35/37, default, core::ptr::drop_in_place<clap::app::parser::Parser>
+    open +0x1a3 -> 0x524d040 code-unmatched
+    open +0x454 -> 0x524d040 code-unmatched
+0x5b1bab0   180 B, raw equal   161, operands resolved 7/7, default, core::ptr::drop_in_place<clap::args::arg::Arg>
+0x5b20ab0   326 B, raw equal   287, operands resolved 12/12, default, core::ptr::drop_in_place<clap::args::arg_builder::valued::Valued>
+0x5b22180    65 B, raw equal    58, operands resolved 3/3, default, core::ptr::drop_in_place<clap::args::arg_builder::option::OptBuilder>
+0x5b4d8f0    97 B, raw equal    91, operands resolved 2/2, default, <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+0x4e4ca30   375 B, raw equal   353, operands resolved 5/6, default, clap::args::arg_matches::ArgMatches::value_of
+    open +0x168 -> 0x649db30 unmatched
+0x165ea30   176 B, raw equal   144, operands resolved 9/9, default, core::ptr::drop_in_place<clap::args::arg_matches::ArgMatches>
+0x165ae70   693 B, raw equal   660, operands resolved 9/9, default, <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter
+0x1636460  5745 B, raw equal  5427, operands resolved 92/92, default, clap::app::parser::Parser::parse_help_subcommand
+0x165b6d0   240 B, raw equal   204, operands resolved 8/9, clap32, clap::fmt::Colorizer::new
+    open +0x20 -> 0x64e0040 got-unmatched
+0x165f470  2991 B, raw equal  2829, operands resolved 45/47, clap32, <clap::app::App as core::clone::Clone>::clone
+    open +0xaa0 -> 0x165e9c0 code-unmatched
+    open +0xb9d -> 0x165e9c0 code-unmatched
+0x16729c0  1870 B, raw equal  1689, operands resolved 47/47, clap32, clap::errors::Error::invalid_value
+23 functions, 60910 bytes, 57114 raw equal, all equal outside operands
+{'code-body': 184, 'code-name': 98, 'code-raw': 1, 'code-unmatched': 10, 'constant': 133, 'got-body': 249, 'got-name': 190, 'got-raw': 14, 'got-unmatched': 43, 'import': 138, 'jump-table': 1, 'table': 77, 'unmatched': 13}
+rejected bit flips: 56306

@@ -1,0 +1,188 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "oracle_kind": {
+  "visitors": [
+   "0x22e20d0",
+   "0x3d47cb0",
+   "0x535bee0"
+  ],
+  "name_pools": [
+   {
+    "pool": "0x642d150",
+    "names": [
+     "Spot",
+     "Mark",
+     "ExternalPerp"
+    ],
+    "referenced_by": [
+     "0x1debba0",
+     "0x1e23270",
+     "0x22e1f90",
+     "0x22e20d0"
+    ]
+   },
+   {
+    "pool": "0x6479be0",
+    "names": [
+     "Spot",
+     "Mark",
+     "ExternalPerp"
+    ],
+    "referenced_by": [
+     "0x3d47b50",
+     "0x3d47cb0",
+     "0x3f7c320",
+     "0x3fb6bd0"
+    ]
+   },
+   {
+    "pool": "0x64a7c68",
+    "names": [
+     "Spot",
+     "Mark",
+     "ExternalPerp"
+    ],
+    "referenced_by": [
+     "0x535bd80",
+     "0x535bee0"
+    ]
+   }
+  ],
+  "display": "0x3d66320",
+  "display_names": [
+   "ExternalPerp",
+   "Mark",
+   "Spot"
+  ],
+  "source_paths_of_row_collector": {
+   "0x3db4e40": [
+    "l1/src/clearinghouse/oracle/oracle_kind.rs"
+   ]
+  },
+  "visitor_paths_into_global_constants": []
+ },
+ "base_helpers": [
+  {
+   "start": "0x15474d0",
+   "pointer_cells": {
+    "0x64e1008": ".got"
+   },
+   "before": {
+    "fde": "0x15472b0",
+    "fdes_away": 2,
+    "paths": [
+     "base/src/short_string.rs"
+    ]
+   },
+   "after": {
+    "fde": "0x1549e20",
+    "fdes_away": 9,
+    "paths": [
+     "base/src/file_mod_time_tracker.rs"
+    ]
+   },
+   "callers": [
+    {
+     "fde": "0x1548bb0",
+     "paths": []
+    }
+   ]
+  },
+  {
+   "start": "0x154aa00",
+   "pointer_cells": {
+    "0x64e1058": ".got"
+   },
+   "before": {
+    "fde": "0x154a360",
+    "fdes_away": 2,
+    "paths": [
+     "base/src/file_mod_time_tracker.rs"
+    ]
+   },
+   "after": {
+    "fde": "0x154afa0",
+    "fdes_away": 3,
+    "paths": [
+     "base/src/api_url.rs"
+    ]
+   },
+   "callers": [
+    {
+     "fde": "0x51cf360",
+     "paths": [
+      "node/src/aux.rs"
+     ]
+    }
+   ]
+  },
+  {
+   "start": "0x1568d80",
+   "pointer_cells": {
+    "0x64f01b0": ".data"
+   },
+   "before": {
+    "fde": "0x1568b20",
+    "fdes_away": 1,
+    "paths": [
+     "base/src/api_secrets.rs"
+    ]
+   },
+   "after": {
+    "fde": "0x1568de0",
+    "fdes_away": 1,
+    "paths": [
+     "base/src/build_mode.rs"
+    ]
+   },
+   "callers": [
+    {
+     "fde": "0x1506840",
+     "paths": []
+    },
+    {
+     "fde": "0x15a3b90",
+     "paths": [
+      "base/src/log/handle.rs"
+     ]
+    },
+    {
+     "fde": "0x2ae41e0",
+     "paths": [
+      "l1/src/abci/state.rs",
+      "node/src/hl_node.rs"
+     ]
+    },
+    {
+     "fde": "0x2aeaef0",
+     "paths": [
+      "base/src/file_mod_time_tracker.rs",
+      "base/src/lu.rs",
+      "base/src/production.rs",
+      "info_server/src/abci_state_info_handler.rs",
+      "node/src/hl_node.rs",
+      "node/src/node.rs"
+     ]
+    },
+    {
+     "fde": "0x2cb6500",
+     "paths": [
+      "base/src/file_mod_time_tracker.rs",
+      "base/src/lu.rs",
+      "base/src/production.rs",
+      "info_server/src/abci_state_info_handler.rs",
+      "node/src/hl_node.rs",
+      "node/src/node.rs"
+     ]
+    },
+    {
+     "fde": "0x2cde430",
+     "paths": [
+      "l1/src/abci/state.rs",
+      "node/src/hl_node.rs"
+     ]
+    }
+   ]
+  }
+ ]
+}

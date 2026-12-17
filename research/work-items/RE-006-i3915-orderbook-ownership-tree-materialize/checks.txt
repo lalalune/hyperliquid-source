@@ -1,0 +1,16 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301; full FDE 641 bytes; source 631 bytes; raw identity FALSE
+two builds identical; paired target/source bytes and non-NOP instructions: (306, 295, 64)
+byte controls rejected=598; equivalent accepted=[['target', '0x10e'], ['source', '0x10e'], ['source', '0x10f']]; relocation controls=3; static operand controls=43; LSDA endpoint controls=28; changed pads=7; allocation boundaries=9
+target next size=938; source next size=922; helper identity NOT established
+
+running 2 tests
+test tests::consuming_materialization ... 75 tree-to-vector fixtures: exact contents/capacity, tree releases, disjoint output, final output release
+ok
+test tests::layouts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+compiled reverse mutant rejected
+compiled omit mutant rejected
+PASS: bounded comparison and ownership evidence; full helper/allocator/unwind identity remain open

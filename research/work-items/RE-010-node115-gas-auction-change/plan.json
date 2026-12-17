@@ -1,0 +1,16 @@
+{
+ "crate": "gas_auction_change",
+ "prefix": "node115-aw-gas-auction-",
+ "select": [
+  {
+   "symbol": "^gas_auction_change::_::<impl serde_core::ser::Serialize for gas_auction_change::GasAuction",
+   "component": "action-wire",
+   "dependency": null
+  },
+  {
+   "symbol": "^serde_core::ser::impls::<impl serde_core::ser::Serialize for core::option::Option<T>>::serialize::",
+   "component": "action-wire",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

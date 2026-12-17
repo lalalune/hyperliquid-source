@@ -1,0 +1,427 @@
+start	end	bytes	class	owner	compared	registered	evidence	note
+0x14ca350	0x14ca3e4	148	open	vaults	yes	vaults	registry:node115-i3925-b7-vaults-14ca350	called mostly from outside l1/vault
+0x14cad10	0x14cad38	40	other	dependency	yes	foundation/vendored-crates	key:invalid length	parse error text, no direct caller
+0x14cb260	0x14cb43d	477	other	dependency	no		caller:0x15d26e0	tokio-native-tls call tree
+0x17fc1c0	0x17fcbd8	2584	decoder	vaults	yes	vaults	derive:struct Vault with 13 elements	library decoder with the derive code of Vault inlined
+0x17fdca0	0x17fdd7b	219	decoder	vaults	yes	foundation/vendored-crates	derive:struct Ownership with 2 elements	library decoder with the derive code of Ownership inlined
+0x180b900	0x180bbe6	742	decoder	vaults	yes	foundation	derive:struct SubAccount with 3 elements	library decoder with the derive code of SubAccount inlined
+0x180f630	0x180fcf4	1732	action-type	unsettled	yes	action-wire	derive:struct VoteGlobalVaultModification with 9 elements	library decoder with the derive code of VoteGlobalVaultModification inlined
+0x1811450	0x18117d7	903	decoder	vaults	no		derive:struct SubAccountTracker with 2 elements	library decoder with the derive code of SubAccountTracker inlined
+0x1828160	0x18282cb	363	derive	vaults	yes	vaults	registry:node115-vaults-fv-sub-account-tracker-local-bytes-rmp-1828160	serde, Debug or drop output of a vault or subaccount type
+0x184e180	0x184e278	248	decoder	vaults	yes	foundation/vendored-crates	derive:struct ParentVaultState with 2 elements	library decoder with the derive code of ParentVaultState inlined
+0x18c1e80	0x18c3ede	8286	decoder	vaults	no		derive:struct SubAccountTracker with 2 elements	library decoder with the derive code of SubAccountTracker inlined
+0x1935380	0x19365e3	4707	decoder	vaults	yes	foundation	derive:struct ParentVaultState with 2 elements	library decoder with the derive code of ParentVaultState inlined
+0x1aec430	0x1af01a2	15730	decoder	vaults	no		derive:struct Vault with 13 elements	library decoder with the derive code of Vault inlined
+0x1afe870	0x1b0075b	7915	decoder	vaults	yes	foundation	derive:struct SubAccount with 3 elements	library decoder with the derive code of SubAccount inlined
+0x1ba0b10	0x1ba1e7c	4972	decoder	vaults	yes	vaults	registry:node115-alt-decode12-1ba0b10	library generic registered with a vault type in its symbol
+0x1c46fa0	0x1c484ec	5452	decoder	vaults	yes	foundation	derive:struct Ownership with 2 elements	library decoder with the derive code of Ownership inlined
+0x1ea8510	0x1ea8d00	2032	decoder	vaults	yes	foundation	derive:struct Ownership with 2 elements	library decoder with the derive code of Ownership inlined
+0x1ec1710	0x1ec4453	11587	decoder	vaults	no		derive:struct Vault with 13 elements	library decoder with the derive code of Vault inlined
+0x1f368f0	0x1f37f1f	5679	decoder	vaults	no		derive:struct SubAccountTracker with 2 elements	library decoder with the derive code of SubAccountTracker inlined
+0x1f64650	0x1f64dde	1934	decoder	vaults	yes	foundation	derive:struct ParentVaultState with 2 elements	library decoder with the derive code of ParentVaultState inlined
+0x1f70680	0x1f715f6	3958	decoder	vaults	no		derive:struct SubAccount with 3 elements	library decoder with the derive code of SubAccount inlined
+0x1fc9c30	0x1fca8a1	3185	decoder	vaults	yes	vaults	registry:node115-alt-decode12-1fc9c30	library generic registered with a vault type in its symbol
+0x1fe6bc0	0x1fe7713	2899	generic	dependency	yes	foundation/vendored-crates	vtable:0x643bb38	library generic, no vault type named; serde reader bound to the visitor of struct variant VaultRelationship::Parent
+0x2080ee0	0x2082992	6834	action-type	action-wire	no		derive:struct CreateVaultAction with 5 elements	library decoder with the derive code of CreateVaultAction inlined
+0x20f9610	0x20faabd	5293	action-type	action-wire	no		derive:struct CreateVaultAction with 5 elements	library decoder with the derive code of CreateVaultAction inlined
+0x21f9730	0x21f9c26	1270	generic	dependency	no		caller:0x274c780;loc:rmp-serde/src/encode.rs:525	library generic, no vault type named; collect_seq, SubAccountTracker
+0x2216070	0x22168b8	2120	generic	dependency	yes	foundation/vendored-crates	calls:0x28b9e30;calls:0x28b9990;loc:rmp-serde/src/encode.rs:525	library generic, no vault type named; collect_seq, vaults
+0x2229d90	0x222a33b	1451	generic	dependency	yes	foundation/vendored-crates	caller:0x293e850;calls:0x28baef0;loc:rmp-serde/src/encode.rs:525	library generic, no vault type named; collect_seq, user states
+0x2248b10	0x2249947	3639	generic	dependency	no		caller:0x274c780;calls:0x274bfc0;loc:rmp-serde/src/encode.rs:525	library generic, no vault type named; collect_seq, SubAccount rows
+0x22e3b60	0x22e3e00	672	other	risk?	no		caller:0x1df3840	serde_json variant reader called from the ReferenceOracleKey::Perp reader
+0x2327200	0x23272ab	171	drop	sysroot:core	no		caller:0x18c1e80;caller:0x1f368f0;loads:0x635de30	drop glue of a Vec of 56-byte records with nested 64-byte buffers, freed through jemalloc; callers are SubAccountTracker decoders
+0x233e360	0x233e4c1	353	decoder	vaults	yes	vaults	registry:node115-alt-decode12-233e360	library generic registered with a vault type in its symbol
+0x23c7d60	0x23c7eea	394	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-23c7d60	derive output of SubAccountTransferAction
+0x23c7ef0	0x23c8088	408	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-23c7ef0	derive output of SubAccountTransferAction
+0x24209e0	0x24209f9	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-125-struct-subaccounttransferaction-24209e0	derive output of SubAccountTransferAction
+0x2458c30	0x2458e9e	622	other	orderbook?	no		caller:0x2418800	trigger order field clone
+0x24595d0	0x245962b	91	other	orderbook?	no		caller:0x2418800	trigger order field clone
+0x2522930	0x2522fc5	1685	generic	dependency	no		caller:0x274c490;caller:0x2897360	library generic, no vault type named; JSON map shared with AgentTracker
+0x2538480	0x2538bde	1886	generic	dependency	yes	foundation/vendored-crates	calls:0x28ba160;loc:serde_json/src/ser.rs:1979	library generic, no vault type named; JSON map, vaults
+0x255a640	0x255ad9e	1886	generic	dependency	yes	foundation/vendored-crates	calls:0x28ba7f0	library generic, no vault type named; JSON map, user states
+0x2573ae0	0x257447d	2461	generic	dependency	no		caller:0x274c490;calls:0x274bc70;loc:serde_json/src/ser.rs:1979	library generic, no vault type named; JSON map, SubAccount rows
+0x25eb8a0	0x25eb8b9	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-103-struct-relationships-25eb8a0	serde, Debug or drop output of a vault or subaccount type
+0x26a1b50	0x26a1b69	25	derive	vaults	yes	vaults	registry:node115-fp-dbg-w1-vaults-26a1b50	serde, Debug or drop output of a vault or subaccount type
+0x2747080	0x274740c	908	other	risk?	no		caller:0x1f5e410;key:daily_exchange_scaled_and_ra	clearinghouse state fields
+0x2747510	0x274760f	255	other	bridge?	no		caller:0x1ef3000	quorum tracker fields
+0x2747b50	0x2747cae	350	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-2747b50	derive output of NetChildVaultPositionsAction
+0x2747cb0	0x2747e20	368	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-2747cb0	derive output of NetChildVaultPositionsAction
+0x274bc70	0x274bfb4	836	derive	vaults	yes	vaults	registry:node115-i3925-b8-vaults-274bc70	serde, Debug or drop output of a vault or subaccount type
+0x274bfc0	0x274c26e	686	derive	vaults	no		caller:0x2248b10	SubAccount MessagePack serializer
+0x274c270	0x274c3fb	395	derive	vaults	no		caller:0x2248b10	SubAccount MessagePack serializer
+0x274c490	0x274c77c	748	derive	vaults	yes	vaults	registry:node115-fp-ser3-vaults-274c490	serde, Debug or drop output of a vault or subaccount type
+0x274c780	0x274c8ad	301	derive	vaults	yes	vaults	registry:node115-fp-ser5-vaults-274c780	serde, Debug or drop output of a vault or subaccount type
+0x27690d0	0x276927a	426	action-type	action-wire?	yes	vaults	registry:node115-fp-i3913-fees-rmp-w1-27690d0	derive output of ChildVaults (part of NetChildVaultPositionsAction, not established)
+0x2773170	0x2773189	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-124-struct-subaccounttracker-2773170	serde, Debug or drop output of a vault or subaccount type
+0x2773650	0x2773669	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-082-struct-netchildvaultpositionsaction-2773650	derive output of NetChildVaultPositionsAction
+0x2773850	0x2773869	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-093-struct-parentvaultstate-2773850	serde, Debug or drop output of a vault or subaccount type
+0x2773af0	0x2773b09	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-122-struct-subaccount-2773af0	serde, Debug or drop output of a vault or subaccount type
+0x285c7e0	0x285d19b	2491	other	action-dispatch?	no		calls:0x366a620	caller of create_sub_account
+0x285fdf0	0x286042f	1599	derive	vaults	yes	vaults	registry:node115-vaults-fv-vault-visit-bytes-rmp-285fdf0	serde, Debug or drop output of a vault or subaccount type
+0x2860430	0x2860691	609	derive	vaults	yes	vaults	registry:node115-vaults-fv-vault-visit-str-json-2860430	serde, Debug or drop output of a vault or subaccount type
+0x28606a0	0x2860901	609	derive	vaults	yes	vaults	registry:node115-vaults-fv-vault-visit-str-rmp-28606a0	serde, Debug or drop output of a vault or subaccount type
+0x2862730	0x2863212	2786	derive	vaults	yes	vaults	registry:node115-alt-decode12-2862730	serde, Debug or drop output of a vault or subaccount type
+0x2863220	0x2863d20	2816	derive	vaults	no		calls:0x2867660;calls:0x2867730;key:VaultRelationship	VaultRelationship serde
+0x2863d20	0x2863eae	398	derive	vaults	yes	vaults	registry:node115-alt-decode12-2863d20	serde, Debug or drop output of a vault or subaccount type
+0x2863eb0	0x2863f92	226	derive	vaults	yes	vaults	calls:0x2867730	VaultRelationship serde
+0x2863fa0	0x28641cc	556	derive	vaults	yes	vaults	registry:node115-alt-decode12-2863fa0	serde, Debug or drop output of a vault or subaccount type
+0x28674a0	0x28675d3	307	derive	vaults	yes	vaults	registry:node115-fp-serde-28674a0	serde, Debug or drop output of a vault or subaccount type
+0x28675e0	0x286765e	126	derive	vaults	yes	vaults	registry:node115-fp-w3-enum-vault-relationship-rmp-28675e0	serde, Debug or drop output of a vault or subaccount type
+0x2867660	0x2867727	199	derive	vaults	no		caller:0x2863220;key:NormalChild	VaultRelationship serde
+0x2867730	0x286846f	3391	derive	vaults	no		caller:0x2863220;key:childAddresses	VaultRelationship serde
+0x2868d80	0x2868fdf	607	derive	vaults	no		caller:0x28bb8a0;key:childAddresses	reached from Vault JSON serializer 0x28ba160
+0x2880d70	0x2880fb3	579	action-type	action-wire	yes	vaults	registry:node115-fp-serde-2880d70	derive output of CreateVaultAction
+0x2880fc0	0x28811f5	565	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-2880fc0	derive output of CreateVaultAction
+0x2881200	0x28812f8	248	action-type	action-wire	yes	vaults	registry:node115-fp-w3-field-create-vault-action-json-2881200	derive output of CreateVaultAction
+0x2881300	0x28813e2	226	action-type	action-wire	yes	vaults	registry:node115-fp-w3-field-create-vault-action-rmp-2881300	derive output of CreateVaultAction
+0x2881ac0	0x2881d02	578	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-2881ac0	derive output of VaultModifyAction
+0x2881d10	0x2881f60	592	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-2881d10	derive output of VaultModifyAction
+0x28856a0	0x2885824	388	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-28856a0	derive output of VaultTransferAction
+0x2885830	0x28859a6	374	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-2885830	derive output of VaultTransferAction
+0x288a910	0x288aa1c	268	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-288a910	derive output of VaultDistributeAction
+0x288aa20	0x288ab1e	254	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-288aa20	derive output of VaultDistributeAction
+0x288b9a0	0x288bac6	294	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-288b9a0	derive output of SubAccountModifyAction
+0x288bad0	0x288bbe4	276	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-288bad0	derive output of SubAccountModifyAction
+0x288d880	0x288da6c	492	action-type	action-wire	yes	vaults	registry:node115-fp-serde-288d880	derive output of SubAccountSpotTransferAction
+0x288da70	0x288dc4e	478	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-288da70	derive output of SubAccountSpotTransferAction
+0x288dc50	0x288dd24	212	action-type	action-wire	yes	vaults	registry:node115-fp-w3-field-subaccount-spot-transfer-json-288dc50	derive output of SubAccountSpotTransferAction
+0x288dd30	0x288ddee	190	action-type	action-wire	yes	vaults	registry:node115-fp-w3-field-subaccount-spot-transfer-rmp-288dd30	derive output of SubAccountSpotTransferAction
+0x28b9990	0x28b9e21	1169	derive	vaults	no		caller:0x2216070;key:vault_user;key:allow_deposits	Vault MessagePack serializer
+0x28b9e30	0x28ba158	808	derive	vaults	yes	vaults	registry:node115-fp-i3913-fees-rmp-w1-28b9e30	serde, Debug or drop output of a vault or subaccount type
+0x28ba160	0x28ba530	976	derive	vaults	yes	vaults	registry:node115-i3925-b8-vaults-28ba160	serde, Debug or drop output of a vault or subaccount type
+0x28ba5b0	0x28ba7ed	573	derive	vaults	yes	vaults	registry:node115-i3925-b8-vaults-28ba5b0	serde, Debug or drop output of a vault or subaccount type
+0x28ba7f0	0x28baaae	702	derive	vaults	no		calls:0x28ba5b0;caller:0x255a640	vault user-state JSON record, keys o n v l
+0x28baab0	0x28baeef	1087	derive	vaults	no		caller:0x2287b80;key:Timed	vault user-state record, keys n v l
+0x28baef0	0x28bb173	643	derive	vaults	yes	vaults	registry:node115-fp-i3913-fees-rmp-w1-28baef0	serde, Debug or drop output of a vault or subaccount type
+0x28bb8a0	0x28bbe90	1520	derive	vaults	no		caller:0x293add0;calls:0x2868d80	VaultRelationship JSON serializer
+0x292c8f0	0x292c909	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-039-struct-createvaultaction-292c8f0	derive output of CreateVaultAction
+0x292ca30	0x292ca49	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-123-struct-subaccountspottransferaction-292ca30	derive output of SubAccountSpotTransferAction
+0x292cf30	0x292cf49	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-160-struct-vault-292cf30	serde, Debug or drop output of a vault or subaccount type
+0x292cfd0	0x292cfe9	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-018-enum-vaultspotmode-292cfd0	serde, Debug or drop output of a vault or subaccount type
+0x292d090	0x292d0a9	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-162-struct-vaultmodifyaction-292d090	derive output of VaultModifyAction
+0x292d150	0x292d169	25	action-type	action-wire	yes	vaults	registry:node115-fp-dbg-w1-vaults-292d150	derive output of SubAccountModifyAction
+0x292d370	0x292d389	25	derive	vaults	yes	vaults	registry:node115-fp-dbg-w1-vaults-292d370	serde, Debug or drop output of a vault or subaccount type
+0x292d690	0x292d6a9	25	derive	vaults	yes	vaults	registry:node115-fp-dbg-w1-vaults-292d690	serde, Debug or drop output of a vault or subaccount type
+0x292d910	0x292d929	25	action-type	action-wire	yes	action-wire	registry:node115-fp-w3-exp-163-struct-vaulttransferaction-292d910	derive output of VaultTransferAction
+0x292db90	0x292dba9	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-038-struct-createsubaccountaction-292db90	derive output of CreateSubAccountAction
+0x292dd90	0x292dda9	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-161-struct-vaultdistributeaction-292dd90	derive output of VaultDistributeAction
+0x292ddb0	0x292ddc9	25	action-type	unsettled	yes	vaults	registry:node115-fp-dbg-w1-vaults-292ddb0	derive output of VoteGlobalVaultModification
+0x293c7d0	0x293c861	145	other	dex-registry?	no		caller:0x2927020;key:deploy_gas_token	spot deploy record
+0x293c870	0x293cfca	1882	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-relationship-vec-293c870	library generic registered with a vault type in its symbol
+0x293cfd0	0x293d109	313	other	dex-registry?	no		caller:0x2927020;key:evm_contract	spot deploy record
+0x293d110	0x293d19b	139	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-s-direct-293d110	library generic registered with a vault type in its symbol
+0x293d5d0	0x293d64e	126	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-leader_commission-direct-293d5d0	library generic registered with a vault type in its symbol
+0x293d950	0x293dad7	391	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-f64-vec-immediate-key-293d950	library generic registered with a vault type in its symbol
+0x293e6c0	0x293e850	400	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-leader_commission-vec-293e6c0	library generic registered with a vault type in its symbol
+0x293e850	0x293e971	289	decoder	vaults	yes	vaults	registry:node115-fp-i3913-fees-rmp-w1-293e850	library generic registered with a vault type in its symbol
+0x293f740	0x293fa5e	798	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-relationship-direct-293f740	library generic registered with a vault type in its symbol
+0x2940990	0x2940add	333	other	dex-registry?	no		caller:0x2927020;key:seeded_usdc	spot deploy record
+0x2940ae0	0x2940b5e	126	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-lockup_duration-direct-2940ae0	library generic registered with a vault type in its symbol
+0x2940df0	0x2940fe4	500	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-s-vec-immediate-key-2940df0	library generic registered with a vault type in its symbol
+0x2bc5ac0	0x2bc5bed	301	derive-unplaced	vaults	yes	vaults	registry:node115-i3925-vaults-mode-enum-json-2bc5ac0	derive output of a record whose source module is unknown
+0x2bc6720	0x2bc69c0	672	other	dex-registry?	no		caller:0x1f2a190	serde_json reader called from a Hip decoder and the VoteGlobalAction path
+0x2bc69c0	0x2bc6c60	672	other	exchange?	no		caller:0x1f7e100	serde_json reader called from the Locus decoder
+0x2bc6c60	0x2bc6fc9	873	other	dependency?	no		caller:0x2cec1a0	serde_json reader called only by serde_json generics
+0x2bc6fd0	0x2bc7193	451	derive-unplaced	vaults	yes	vaults	registry:node115-fp-ser3-vaults-2bc6fd0	derive output of a record whose source module is unknown
+0x2bdd3b0	0x2bddab2	1794	other	action-dispatch?	no		caller:0x283b2e0;calls:0x46dba10	pair clone handler body
+0x2bddac0	0x2bde423	2403	other	action-dispatch?	no		calls:0x44a97b0	caller of distribute
+0x2bef4a0	0x2bef7a9	777	other	action-dispatch?	yes	dex-registry	calls:0x44ad030	caller of 0x44ad030
+0x2c3c800	0x2c3cb7b	891	other	exchange	no		loc:l1/src/exchange/impl_abstraction.rs:279	caller 0x2bdd3b0
+0x2c3d6a0	0x2c3e8ae	4622	other	exchange	no		loc:l1/src/exchange/impl_vault.rs:154	vault creation handler
+0x2c3f5e0	0x2c41707	8487	other	exchange	no		loc:l1/src/exchange/impl_vault.rs:314	vault transfer handler
+0x2ed7b10	0x2ed7cd6	454	derive-unplaced	vaults	yes	vaults	registry:node115-fp-ser4-vaults-2ed7b10	derive output of a record whose source module is unknown
+0x2ed8510	0x2ed8656	326	derive-unplaced	vaults	yes	vaults	registry:node115-fp-ser2-vaults-2ed8510	derive output of a record whose source module is unknown
+0x2f13010	0x2f13175	357	derive-unplaced	vaults	yes	vaults	registry:node115-i3925-vaults-perp-dex-state-json-2f13010	derive output of a record whose source module is unknown
+0x2f135d0	0x2f13743	371	derive-unplaced	vaults	yes	vaults	registry:node115-fp-ser4-vaults-2f135d0	derive output of a record whose source module is unknown
+0x2f37650	0x2f37923	723	generic	dependency	no		caller:0x4444750	rmp_serde map header reader (map16/map32), no type string; only caller is the VaultRelationship decoder
+0x2f80510	0x2f80f28	2584	decoder	vaults	yes	vaults	derive:struct Vault with 13 elements	library decoder with the derive code of Vault inlined
+0x2f81d60	0x2f81e3b	219	decoder	vaults	yes	foundation/vendored-crates	derive:struct Ownership with 2 elements	library decoder with the derive code of Ownership inlined
+0x2f906b0	0x2f90996	742	decoder	vaults	yes	foundation	derive:struct SubAccount with 3 elements	library decoder with the derive code of SubAccount inlined
+0x2f94740	0x2f94e04	1732	action-type	unsettled	yes	action-wire	derive:struct VoteGlobalVaultModification with 9 elements	library decoder with the derive code of VoteGlobalVaultModification inlined
+0x2f96470	0x2f967e2	882	decoder	vaults	no		derive:struct SubAccountTracker with 2 elements	library decoder with the derive code of SubAccountTracker inlined
+0x2fadfe0	0x2fae14b	363	derive	vaults	yes	vaults	registry:node115-vaults-fv-sub-account-tracker-local-bytes-rmp-2fadfe0	serde, Debug or drop output of a vault or subaccount type
+0x2fd4b40	0x2fd4c38	248	decoder	vaults	yes	foundation/vendored-crates	derive:struct ParentVaultState with 2 elements	library decoder with the derive code of ParentVaultState inlined
+0x30253c0	0x302552f	367	drop	sysroot:core	yes	vaults	registry:node115-i3925-vaults-vault-drop-glue-30253c0	drop glue of a vault type; drop glue is filed under sysroot:core
+0x3025530	0x30257bd	653	drop	sysroot:core	no		caller:0x3007980	drop glue; callers are exchange, bridge and abci decoders
+0x305e730	0x3060f63	10291	action-type	unsettled	yes	action-wire/vendored-crates	derive:struct VoteGlobalVaultModification with 9 elements	library decoder with the derive code of VoteGlobalVaultModification inlined
+0x307c910	0x307e7fb	7915	decoder	vaults	yes	foundation	derive:struct SubAccount with 3 elements	library decoder with the derive code of SubAccount inlined
+0x3112830	0x3116353	15139	decoder	vaults	yes	vaults	derive:struct Vault with 13 elements	library decoder with the derive code of Vault inlined
+0x318db60	0x318fc6d	8461	decoder	vaults	yes	vaults	derive:struct SubAccountTracker with 2 elements	library decoder with the derive code of SubAccountTracker inlined
+0x31a1270	0x31a24d3	4707	decoder	vaults	yes	foundation	derive:struct ParentVaultState with 2 elements	library decoder with the derive code of ParentVaultState inlined
+0x3229af0	0x322ae5c	4972	decoder	vaults	yes	vaults	registry:node115-alt-decode12-3229af0	library generic registered with a vault type in its symbol
+0x332a1f0	0x332b73c	5452	decoder	vaults	yes	foundation	derive:struct Ownership with 2 elements	library decoder with the derive code of Ownership inlined
+0x34a9290	0x34a9374	228	other	dependency	no		caller:0x3581510	BTreeMap bulk build iterator drop
+0x34aa630	0x34aa79f	367	drop	sysroot:core	yes	vaults	registry:node115-i3925-vaults-vault-drop-glue-34aa630	drop glue of a vault type; drop glue is filed under sysroot:core
+0x366a620	0x366ac91	1649	body	vaults	no		loc:l1/src/sub_account.rs:75	uncompared l1/sub_account function
+0x366aca0	0x366af57	695	body	vaults	yes	vaults	registry:node115-i3925-b1-vaults-366aca0	l1/vault or l1/sub_account function
+0x366af60	0x366b035	213	body	vaults	yes	vaults	registry:node115-fp-w7-vaults-366af60	l1/vault or l1/sub_account function
+0x366b040	0x366b0c6	134	body	vaults	yes	vaults	registry:node115-fp-w7-vaults-366b040	l1/vault or l1/sub_account function
+0x366b0d0	0x366b350	640	body	vaults	no		calls:0x366b350	SubAccountTracker modify, calls validate_name
+0x366b350	0x366b4f9	425	body	vaults	yes	vaults	registry:node115-i3925-b1-vaults-366b350	l1/vault or l1/sub_account function
+0x366b500	0x366b844	836	derive	vaults	yes	vaults	registry:node115-i3925-b8-vaults-366b500	serde, Debug or drop output of a vault or subaccount type
+0x366b850	0x366b9ec	412	derive	vaults	yes	vaults	registry:node115-fp-i3925-vaults-ser-366b850	serde, Debug or drop output of a vault or subaccount type
+0x366b9f0	0x366bcc6	726	derive	vaults	yes	vaults	registry:node115-fp-i3925-vaults-ser-366b9f0	serde, Debug or drop output of a vault or subaccount type
+0x366bd60	0x366bf9d	573	derive	vaults	yes	vaults	registry:node115-fp-ser2-vaults-366bd60	serde, Debug or drop output of a vault or subaccount type
+0x366bfa0	0x366c0cd	301	derive	vaults	yes	vaults	registry:node115-fp-ser5-vaults-366bfa0	serde, Debug or drop output of a vault or subaccount type
+0x366c160	0x366c39b	571	other	assets?	no		caller:0x366df10;key:external perp	price lookup
+0x3694920	0x3694ba9	649	other	assets?	no		caller:0x44a9430	spot holding value over two balance maps
+0x369a210	0x369a3c2	434	open	vaults	yes	vaults	registry:node115-i3925-vaults-amount-lookup-369a210	called mostly from outside l1/vault
+0x36cced0	0x36ccee9	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-093-struct-parentvaultstate-36cced0	serde, Debug or drop output of a vault or subaccount type
+0x36ccf50	0x36ccf69	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-124-struct-subaccounttracker-36ccf50	serde, Debug or drop output of a vault or subaccount type
+0x36cd310	0x36cd329	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-122-struct-subaccount-36cd310	serde, Debug or drop output of a vault or subaccount type
+0x36cd390	0x36cd3a9	25	derive	vaults	yes	vaults	registry:node115-fp-dbg-w1-vaults-36cd390	serde, Debug or drop output of a vault or subaccount type
+0x3714110	0x3714141	49	open	vaults	yes	vaults	registry:node115-i3925-vaults-third-default-3714110	called mostly from outside l1/vault
+0x37bb7c0	0x37bb851	145	other	abci?	no		caller:0x3699a90	field clone in an exchange state serializer
+0x39586c0	0x3959331	3185	decoder	vaults	yes	vaults	registry:node115-alt-decode12-39586c0	library generic registered with a vault type in its symbol
+0x3965b80	0x39666d3	2899	generic	dependency	yes	foundation/vendored-crates	vtable:0x6488ca0	library generic, no vault type named; serde reader bound to the visitor of struct variant VaultRelationship::Parent
+0x39a25e0	0x39a410c	6956	action-type	unsettled	no		derive:struct VoteGlobalVaultModification with 9 elements	library decoder with the derive code of VoteGlobalVaultModification inlined
+0x39d4d90	0x39d5fc7	4663	action-type	action-wire	no		derive:struct SubAccountSpotTransferAction with 4 elements	library decoder with the derive code of SubAccountSpotTransferAction inlined
+0x39fa4c0	0x39fba6b	5547	action-type	action-wire	no		derive:struct NetChildVaultPositionsAction with 2 elements	library decoder with the derive code of NetChildVaultPositionsAction inlined
+0x3a08700	0x3a0a1b2	6834	action-type	action-wire	no		derive:struct CreateVaultAction with 5 elements	library decoder with the derive code of CreateVaultAction inlined
+0x3a3e650	0x3a3f8e0	4752	action-type	action-wire	no		derive:struct NetChildVaultPositionsAction with 2 elements	library decoder with the derive code of NetChildVaultPositionsAction inlined
+0x3a6f630	0x3a71681	8273	action-type	unsettled	no		derive:struct VoteGlobalVaultModification with 9 elements	library decoder with the derive code of VoteGlobalVaultModification inlined
+0x3a88d40	0x3a8a1ed	5293	action-type	action-wire	no		derive:struct CreateVaultAction with 5 elements	library decoder with the derive code of CreateVaultAction inlined
+0x3b6de70	0x3b6dfd1	353	decoder	vaults	yes	vaults	registry:node115-alt-decode13-3b6de70	library generic registered with a vault type in its symbol
+0x3d09140	0x3d092af	367	drop	sysroot:core	yes	vaults	registry:node115-i3925-vaults-vault-drop-glue-3d09140	drop glue of a vault type; drop glue is filed under sysroot:core
+0x3d09390	0x3d0975a	970	drop	sysroot:core	no		caller:0x3d14c80	drop glue; callers are abci decoders
+0x3d31a60	0x3d31cce	622	other	orderbook?	no		caller:0x3c2be20	trigger order field clone
+0x3d341a0	0x3d342d9	313	other	dex-registry?	no		caller:0x3c44290;key:evm_contract	spot deploy record
+0x3d371f0	0x3d37281	145	other	dex-registry?	no		caller:0x3c44290;key:deploy_gas_token	spot deploy record
+0x3f37f80	0x3f380ef	367	drop	sysroot:core	yes	vaults	registry:node115-i3925-vaults-vault-drop-glue-3f37f80	drop glue of a vault type; drop glue is filed under sysroot:core
+0x3f381d0	0x3f3845d	653	drop	sysroot:core	no		caller:0x3f22170	drop glue; callers are exchange, bridge and abci decoders
+0x3feb630	0x3feea33	13315	decoder	vaults	no		derive:struct Vault with 13 elements	library decoder with the derive code of Vault inlined
+0x3ff2cc0	0x3ff3486	1990	decoder	vaults	yes	foundation	derive:struct ParentVaultState with 2 elements	library decoder with the derive code of ParentVaultState inlined
+0x3ffa080	0x3ffbbed	7021	action-type	unsettled	no		derive:struct VoteGlobalVaultModification with 9 elements	library decoder with the derive code of VoteGlobalVaultModification inlined
+0x401c770	0x401ddce	5726	decoder	vaults	yes	foundation/vendored-crates	derive:struct SubAccountTracker with 2 elements	library decoder with the derive code of SubAccountTracker inlined
+0x402c950	0x402d18c	2108	decoder	vaults	yes	foundation	derive:struct Ownership with 2 elements	library decoder with the derive code of Ownership inlined
+0x408abc0	0x408bb41	3969	decoder	vaults	yes	foundation/vendored-crates	derive:struct SubAccount with 3 elements	library decoder with the derive code of SubAccount inlined
+0x413fd30	0x4140b67	3639	generic	dependency	no		caller:0x366bfa0;calls:0x366b850;loc:rmp-serde/src/encode.rs:525	library generic, no vault type named; collect_seq, SubAccount rows
+0x415d040	0x415d536	1270	generic	dependency	no		caller:0x366bfa0;loc:rmp-serde/src/encode.rs:525	library generic, no vault type named; collect_seq, SubAccountTracker
+0x4161ca0	0x4161f54	692	generic	dependency	no		caller:0x44f5fb0;caller:0x46d8280	library generic, no vault type named; address set collect_seq shared with action payloads
+0x416bc40	0x416bef4	692	generic	dependency	no		caller:0x44f8060;caller:0x46d80d0	library generic, no vault type named; address set collect_seq shared with action payloads
+0x41763b0	0x417695b	1451	generic	dependency	no		caller:0x44f6ac0;calls:0x44a7470;loc:rmp-serde/src/encode.rs:525	library generic, no vault type named; collect_seq, user states
+0x4180260	0x4180aa8	2120	generic	dependency	no		calls:0x44a66f0;calls:0x44a6a20;loc:rmp-serde/src/encode.rs:525	library generic, no vault type named; collect_seq, vaults
+0x41d4c70	0x41d4eae	574	other	l1-shared?	no		caller:0x38d2ef0	helper of l1/utils rmp_keccak256
+0x41ff1e0	0x41ff2df	255	other	bridge?	no		caller:0x4000c30	quorum tracker fields
+0x42074b0	0x4207750	672	other	risk?	no		caller:0x4071c00	serde_json reader called from the ReferenceOracleConfig decoder
+0x421dc00	0x421e171	1393	other	exchange?	no		caller:0x2484830	ledger event writer used outside vaults
+0x443ddc0	0x443e3ff	1599	derive	vaults	yes	vaults	registry:node115-vaults-fv-vault-visit-bytes-rmp-443ddc0	serde, Debug or drop output of a vault or subaccount type
+0x443e420	0x443e681	609	derive	vaults	yes	vaults	registry:node115-vaults-fv-vault-visit-str-rmp-443e420	serde, Debug or drop output of a vault or subaccount type
+0x443e690	0x443e8f1	609	derive	vaults	yes	vaults	registry:node115-vaults-fv-vault-visit-str-json-443e690	serde, Debug or drop output of a vault or subaccount type
+0x4443c50	0x4444750	2816	derive	vaults	no		calls:0x4447ba0;calls:0x4447c70;key:VaultRelationship	VaultRelationship serde
+0x4444750	0x4445232	2786	derive	vaults	yes	vaults	registry:node115-alt-decode12-4444750	serde, Debug or drop output of a vault or subaccount type
+0x4445240	0x44453ce	398	derive	vaults	yes	vaults	registry:node115-alt-decode12-4445240	serde, Debug or drop output of a vault or subaccount type
+0x44453d0	0x44455fc	556	derive	vaults	yes	vaults	registry:node115-alt-decode12-44453d0	serde, Debug or drop output of a vault or subaccount type
+0x4445600	0x44456e2	226	derive	vaults	yes	vaults	calls:0x4447c70	VaultRelationship serde
+0x44479e0	0x4447b13	307	derive	vaults	yes	vaults	registry:node115-fp-serde-44479e0	serde, Debug or drop output of a vault or subaccount type
+0x4447b20	0x4447b9e	126	derive	vaults	yes	vaults	registry:node115-fp-w3-enum-vault-relationship-rmp-4447b20	serde, Debug or drop output of a vault or subaccount type
+0x4447ba0	0x4447c67	199	derive	vaults	no		caller:0x4443c50;key:NormalChild	VaultRelationship serde
+0x4447c70	0x44489af	3391	derive	vaults	no		caller:0x4443c50;key:childAddresses	VaultRelationship serde
+0x444c4b0	0x444c70f	607	derive	vaults	no		caller:0x44a8150;key:childAddresses	same shape as 0x2868d80
+0x4454be0	0x4454bf9	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-162-struct-vaultmodifyaction-4454be0	derive output of VaultModifyAction
+0x4455e70	0x44560b2	578	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-4455e70	derive output of VaultModifyAction
+0x44560c0	0x4456310	592	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-44560c0	derive output of VaultModifyAction
+0x4456370	0x4456389	25	action-type	action-wire	yes	action-wire	registry:node115-fp-w3-exp-163-struct-vaulttransferaction-4456370	derive output of VaultTransferAction
+0x4459cc0	0x4459e36	374	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-4459cc0	derive output of VaultTransferAction
+0x4459e40	0x4459fc4	388	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-4459e40	derive output of VaultTransferAction
+0x4459ff0	0x445a009	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-161-struct-vaultdistributeaction-4459ff0	derive output of VaultDistributeAction
+0x445ce80	0x445ce99	25	action-type	action-wire	yes	vaults	registry:node115-fp-dbg-w1-vaults-445ce80	derive output of SubAccountModifyAction
+0x445cec0	0x445cfcc	268	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-445cec0	derive output of VaultDistributeAction
+0x445cfd0	0x445d0ce	254	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-445cfd0	derive output of VaultDistributeAction
+0x445dd80	0x445e10c	908	other	risk?	no		caller:0x407a530;key:daily_exchange_scaled_and_ra	clearinghouse state fields
+0x4460150	0x4460264	276	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-4460150	derive output of SubAccountModifyAction
+0x4460270	0x4460396	294	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-4460270	derive output of SubAccountModifyAction
+0x4472ea0	0x447329a	1018	other	risk?	no		loc:l1/src/qtys/mod.rs:834;caller:0x54ece10	ledger credit helper used outside vaults
+0x447db40	0x447df3c	1020	other	risk?	no		loc:l1/src/qtys/impl_ntl.rs:70;caller:0x2a82ea0	ledger helper used outside vaults
+0x44a2430	0x44a255d	301	derive-unplaced	vaults	yes	vaults	registry:node115-i3925-vaults-mode-enum-json-44a2430	derive output of a record whose source module is unknown
+0x44a3bd0	0x44a3d93	451	derive-unplaced	vaults	yes	vaults	registry:node115-fp-ser3-vaults-44a3bd0	derive output of a record whose source module is unknown
+0x44a61d0	0x44a6312	322	other	l1-shared?	no		caller:0x25ddab0;caller:0x273b550	leaf called by order serializers and more than 20 other functions
+0x44a6320	0x44a66f0	976	derive	vaults	yes	vaults	registry:node115-i3925-b8-vaults-44a6320	serde, Debug or drop output of a vault or subaccount type
+0x44a66f0	0x44a6a20	816	derive	vaults	yes	vaults	registry:node115-i3925-vaults-vault-rmp-serialize-44a66f0	serde, Debug or drop output of a vault or subaccount type
+0x44a6a20	0x44a6ead	1165	derive	vaults	yes	vaults	registry:node115-i3925-vaults-vault-rmp-serialize-44a6a20	serde, Debug or drop output of a vault or subaccount type
+0x44a6f30	0x44a716d	573	derive	vaults	yes	vaults	registry:node115-i3925-b8-vaults-44a6f30	serde, Debug or drop output of a vault or subaccount type
+0x44a7170	0x44a7463	755	derive	vaults	no		calls:0x44a6f30;caller:0x4610af0	vault user-state JSON record, keys o n v l
+0x44a7470	0x44a7733	707	derive	vaults	yes	vaults	registry:node115-fp-i3913-fees-rmp-w1-44a7470	serde, Debug or drop output of a vault or subaccount type
+0x44a7740	0x44a7b87	1095	derive	vaults	no		caller:0x41bd090	vault user-state record, keys n v l
+0x44a8150	0x44a8740	1520	derive	vaults	no		caller:0x44f4760;calls:0x444c4b0	VaultRelationship JSON serializer
+0x44a9430	0x44a97af	895	body	vaults	yes	vaults	registry:node115-i3925-b3-vaults-44a9430	l1/vault or l1/sub_account function
+0x44a97b0	0x44aad40	5520	body	vaults	no		loc:l1/src/vault/mod.rs:517	distribute
+0x44aad40	0x44ab017	727	body	vaults	yes	vaults	registry:node115-i3925-b1-vaults-44aad40	l1/vault or l1/sub_account function
+0x44ab020	0x44ab49b	1147	body	vaults	yes	vaults	registry:node115-i3925-b4-vaults-44ab020	l1/vault or l1/sub_account function
+0x44ab4a0	0x44abfaf	2831	body	vaults	no		loc:l1/src/vault/mod.rs:618	withdrawal check
+0x44abfb0	0x44ac60e	1630	body	vaults	yes	vaults	registry:node115-i3925-b5-vaults-44abfb0	l1/vault or l1/sub_account function
+0x44ac610	0x44acdb8	1960	body	vaults	yes	vaults	registry:node115-i3925-b6-vaults-44ac610	l1/vault or l1/sub_account function
+0x44acdc0	0x44ad02c	620	body	vaults	yes	vaults	registry:node115-i3925-b1-vaults-44acdc0	l1/vault or l1/sub_account function
+0x44ad030	0x44ad9d4	2468	body	vaults	no		calls:0x369a210;caller:0x2bef4a0	Vault::modify by interpreted vectors and address, no path Location
+0x44ad9e0	0x44ae31f	2367	body	vaults	no		caller:0x44ae810;caller:0x44af2f0;calls:0x44a9430	share update
+0x44ae320	0x44ae805	1253	body	vaults	yes	vaults	registry:node115-i3925-b2-vaults-44ae320	l1/vault or l1/sub_account function
+0x44ae810	0x44af2e1	2769	body	vaults	no		loc:l1/src/vault/mod.rs:382	deposit core
+0x44af2f0	0x44b04b6	4550	body	vaults	no		loc:l1/src/vault/mod.rs:745	share split settlement
+0x44dbab0	0x44dbb55	165	derive	vaults	yes	vaults	registry:node115-fp-w5-vaults-44dbab0	serde, Debug or drop output of a vault or subaccount type
+0x44dc830	0x44dc849	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-160-struct-vault-44dc830	serde, Debug or drop output of a vault or subaccount type
+0x44dca30	0x44dca49	25	derive	vaults	yes	vaults	registry:node115-fp-dbg-w1-vaults-44dca30	serde, Debug or drop output of a vault or subaccount type
+0x44dca90	0x44dcaa9	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-103-struct-relationships-44dca90	serde, Debug or drop output of a vault or subaccount type
+0x44dcb70	0x44dcb89	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-018-enum-vaultspotmode-44dcb70	serde, Debug or drop output of a vault or subaccount type
+0x44dcc10	0x44dcc29	25	derive	vaults	yes	vaults	registry:node115-fp-dbg-w1-vaults-44dcc10	serde, Debug or drop output of a vault or subaccount type
+0x44dccf0	0x44dcd09	25	action-type	unsettled	yes	vaults	registry:node115-fp-dbg-w1-vaults-44dccf0	derive output of VoteGlobalVaultModification
+0x44e0b60	0x44e0ccf	367	drop	sysroot:core	yes	vaults	registry:node115-i3925-vaults-vault-drop-glue-44e0b60	drop glue of a vault type; drop glue is filed under sysroot:core
+0x44e0e10	0x44e115d	845	drop	sysroot:core	no		caller:0x449f8d0;caller:0x44e2fc0	drop glue, first vtable slot; caller under the Clearinghouse decoder
+0x44e1250	0x44e13bb	363	drop	sysroot:core	yes	vaults	registry:node115-i3925-vaults-deposit-output-drop-44e1250	drop glue of a vault type; drop glue is filed under sysroot:core
+0x44e1bb0	0x44e1bef	63	other	action-dispatch?	no		caller:0x44d7210;caller:0x44d69f0	helper of two validator signature handlers
+0x44e5c60	0x44e5d3d	221	derive	vaults	yes	vaults	registry:node115-fp-w5-vaults-44e5c60	serde, Debug or drop output of a vault or subaccount type
+0x44f5fb0	0x44f670a	1882	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-relationship-vec-44f5fb0	library generic registered with a vault type in its symbol
+0x44f6ac0	0x44f6be1	289	decoder	vaults	yes	vaults	registry:node115-fp-i3913-fees-rmp-w1-44f6ac0	library generic registered with a vault type in its symbol
+0x44f8060	0x44f837e	798	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-relationship-direct-44f8060	library generic registered with a vault type in its symbol
+0x44f9110	0x44f9173	99	generic	dependency	no		caller:0x44a66f0;key:leader_commission	library generic, no vault type named; rmp-serde serialize_field clone
+0x44f9e90	0x44fa017	391	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-f64-vec-immediate-key-44f9e90	library generic registered with a vault type in its symbol
+0x44fa020	0x44fa132	274	other	orderbook?	no		caller:0x449a870	field clone under book serializers
+0x44fa140	0x44fa1e7	167	other	orderbook?	no		caller:0x4499aa0;calls:0x449a870	field clone under the slab::Entry serializers
+0x44fa1f0	0x44fa3be	462	other	orderbook?	no		caller:0x449add0	field clone under book serializers
+0x44fa3c0	0x44fa5b4	500	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-s-vec-immediate-key-44fa3c0	library generic registered with a vault type in its symbol
+0x44fad20	0x44faebf	415	generic	dependency	no		caller:0x44a6a20	library generic, no vault type named; rmp-serde serialize_field clone
+0x44faec0	0x44faf23	99	generic	dependency	no		caller:0x44a66f0;key:lockup_duration	library generic, no vault type named; rmp-serde serialize_field clone
+0x44faf30	0x44fb0c0	400	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-leader_commission-vec-44faf30	library generic registered with a vault type in its symbol
+0x44fc0b0	0x44fc13b	139	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-s-direct-44fc0b0	library generic registered with a vault type in its symbol
+0x44fc140	0x44fc1a9	105	other	risk?	no		caller:0x4481380	field clone in the clearinghouse state serializer
+0x4515ea0	0x4515f92	242	derive	vaults	no		key:VaultSpotMode;caller:0x305e730	VaultSpotMode reader inside the VoteGlobalVaultModification decoder
+0x4610af0	0x461124e	1886	generic	dependency	yes	foundation/vendored-crates	calls:0x44a7170	library generic, no vault type named; JSON map, user states
+0x4633d10	0x463446e	1886	generic	dependency	yes	foundation/vendored-crates	calls:0x44a6320;loc:serde_json/src/ser.rs:1979	library generic, no vault type named; JSON map, vaults
+0x4643690	0x4643d67	1751	generic	dependency	no		caller:0x366bd60;caller:0x3be9d50	library generic, no vault type named; JSON map shared with AgentTracker
+0x4650f90	0x4651974	2532	generic	dependency	no		caller:0x366bd60;calls:0x366b500;loc:serde_json/src/ser.rs:1979	library generic, no vault type named; JSON map, SubAccount rows
+0x468cdf0	0x468ce09	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-039-struct-createvaultaction-468cdf0	derive output of CreateVaultAction
+0x4690e00	0x4691035	565	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-4690e00	derive output of CreateVaultAction
+0x4691040	0x4691283	579	action-type	action-wire	yes	vaults	registry:node115-fp-serde-4691040	derive output of CreateVaultAction
+0x4691290	0x4691372	226	action-type	action-wire	yes	vaults	registry:node115-fp-w3-field-create-vault-action-rmp-4691290	derive output of CreateVaultAction
+0x4691380	0x4691478	248	action-type	action-wire	yes	vaults	registry:node115-fp-w3-field-create-vault-action-json-4691380	derive output of CreateVaultAction
+0x46955f0	0x4695609	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-038-struct-createsubaccountaction-46955f0	derive output of CreateSubAccountAction
+0x4695d40	0x4695d59	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-125-struct-subaccounttransferaction-4695d40	derive output of SubAccountTransferAction
+0x4696be0	0x4696d6a	394	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-4696be0	derive output of SubAccountTransferAction
+0x4696d70	0x4696f08	408	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-4696d70	derive output of SubAccountTransferAction
+0x46976f0	0x4697709	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-082-struct-netchildvaultpositionsaction-46976f0	derive output of NetChildVaultPositionsAction
+0x4697710	0x4697729	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-123-struct-subaccountspottransferaction-4697710	derive output of SubAccountSpotTransferAction
+0x4697970	0x4697ace	350	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-4697970	derive output of NetChildVaultPositionsAction
+0x4697ad0	0x4697c40	368	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-4697ad0	derive output of NetChildVaultPositionsAction
+0x4697c40	0x4697e2c	492	action-type	action-wire	yes	vaults	registry:node115-fp-serde-4697c40	derive output of SubAccountSpotTransferAction
+0x4697e30	0x469800e	478	action-type	action-wire	yes	vaults	registry:node115-fp-serde3-vaults-4697e30	derive output of SubAccountSpotTransferAction
+0x4698010	0x46980e4	212	action-type	action-wire	yes	vaults	registry:node115-fp-w3-field-subaccount-spot-transfer-json-4698010	derive output of SubAccountSpotTransferAction
+0x46980f0	0x46981ae	190	action-type	action-wire	yes	vaults	registry:node115-fp-w3-field-subaccount-spot-transfer-rmp-46980f0	derive output of SubAccountSpotTransferAction
+0x46dba10	0x46dbb9f	399	other	action-dispatch?	no		caller:0x2bdd3b0;caller:0x54a45a0;caller:0x54a4cb0	keccak address helper; its three callers serve action-dispatch pair handlers
+0x47d33a0	0x47d3db8	2584	decoder	vaults	yes	vaults	derive:struct Vault with 13 elements	library decoder with the derive code of Vault inlined
+0x47d4bf0	0x47d4ccb	219	decoder	vaults	yes	foundation/vendored-crates	derive:struct Ownership with 2 elements	library decoder with the derive code of Ownership inlined
+0x47d4cd0	0x47d4f57	647	other	not vaults?	no		derive:struct UserState with 4 elements	library decoder of UserState
+0x47e30d0	0x47e33b6	742	decoder	vaults	yes	foundation	derive:struct SubAccount with 3 elements	library decoder with the derive code of SubAccount inlined
+0x47e6f50	0x47e7614	1732	action-type	unsettled	yes	action-wire	derive:struct VoteGlobalVaultModification with 9 elements	library decoder with the derive code of VoteGlobalVaultModification inlined
+0x47e8c70	0x47e8ff7	903	decoder	vaults	no		derive:struct SubAccountTracker with 2 elements	library decoder with the derive code of SubAccountTracker inlined
+0x47fd9b0	0x47fdb44	404	generic	dependency	no		vtable:0x649aa98	library generic, no vault type named; serde reader bound to the visitor of struct Vault
+0x4801510	0x480167b	363	derive	vaults	yes	vaults	registry:node115-vaults-fv-sub-account-tracker-local-bytes-rmp-4801510	serde, Debug or drop output of a vault or subaccount type
+0x48257c0	0x48258b8	248	decoder	vaults	yes	foundation/vendored-crates	derive:struct ParentVaultState with 2 elements	library decoder with the derive code of ParentVaultState inlined
+0x4903120	0x4904383	4707	decoder	vaults	yes	foundation	derive:struct ParentVaultState with 2 elements	library decoder with the derive code of ParentVaultState inlined
+0x498ca00	0x4990772	15730	decoder	vaults	no		derive:struct Vault with 13 elements	library decoder with the derive code of Vault inlined
+0x4afeab0	0x4affe1c	4972	decoder	vaults	yes	vaults	registry:node115-alt-decode12-4afeab0	library generic registered with a vault type in its symbol
+0x4bc4210	0x4bc575c	5452	decoder	vaults	yes	foundation	derive:struct Ownership with 2 elements	library decoder with the derive code of Ownership inlined
+0x4c06d70	0x4c08c5b	7915	decoder	vaults	yes	foundation	derive:struct SubAccount with 3 elements	library decoder with the derive code of SubAccount inlined
+0x4c0b3f0	0x4c0d4fd	8461	decoder	vaults	yes	vaults	derive:struct SubAccountTracker with 2 elements	library decoder with the derive code of SubAccountTracker inlined
+0x4d60650	0x4d60c8f	1599	derive	vaults	yes	vaults	registry:node115-vaults-fv-vault-visit-bytes-rmp-4d60650	serde, Debug or drop output of a vault or subaccount type
+0x4d60c90	0x4d60ef1	609	derive	vaults	yes	vaults	registry:node115-vaults-fv-vault-visit-str-rmp-4d60c90	serde, Debug or drop output of a vault or subaccount type
+0x4d623a0	0x4d62e82	2786	derive	vaults	yes	vaults	registry:node115-alt-decode12-4d623a0	serde, Debug or drop output of a vault or subaccount type
+0x4d62e90	0x4d6311a	650	derive	vaults	no		key:VaultRelationship;key:NormalChild	VaultRelationship serde
+0x4d63120	0x4d6334c	556	derive	vaults	yes	vaults	registry:node115-alt-decode12-4d63120	serde, Debug or drop output of a vault or subaccount type
+0x4d63450	0x4d63583	307	derive	vaults	yes	vaults	registry:node115-fp-serde-4d63450	serde, Debug or drop output of a vault or subaccount type
+0x4d63590	0x4d6360e	126	derive	vaults	yes	vaults	registry:node115-fp-w3-enum-vault-relationship-rmp-4d63590	serde, Debug or drop output of a vault or subaccount type
+0x4d63610	0x4d6386f	607	derive	vaults	no		caller:0x4d800c0;key:childAddresses	same shape as 0x2868d80
+0x4d6b780	0x4d6b8a6	294	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-4d6b780	derive output of SubAccountModifyAction
+0x4d6df50	0x4d6e0ec	412	derive	vaults	yes	vaults	registry:node115-fp-i3925-vaults-ser-4d6df50	serde, Debug or drop output of a vault or subaccount type
+0x4d6e0f0	0x4d6e434	836	derive	vaults	yes	vaults	registry:node115-i3925-b8-vaults-4d6e0f0	serde, Debug or drop output of a vault or subaccount type
+0x4d6e440	0x4d6e716	726	derive	vaults	yes	vaults	registry:node115-fp-i3925-vaults-ser-4d6e440	serde, Debug or drop output of a vault or subaccount type
+0x4d6e720	0x4d6e84d	301	derive	vaults	yes	vaults	registry:node115-fp-ser5-vaults-4d6e720	serde, Debug or drop output of a vault or subaccount type
+0x4d6e850	0x4d6eb3c	748	derive	vaults	yes	vaults	registry:node115-fp-ser3-vaults-4d6e850	serde, Debug or drop output of a vault or subaccount type
+0x4d6eb40	0x4d6ecb6	374	other	exchange?	no		caller:0x52c9980	row serializer under AgentTracker 0x4d6fce0
+0x4d6ecc0	0x4d6eee5	549	other	exchange?	no		caller:0x52c9980	row serializer under AgentTracker 0x4d6fce0
+0x4d7e5d0	0x4d7ea5d	1165	derive	vaults	yes	vaults	registry:node115-i3925-vaults-vault-rmp-serialize-4d7e5d0	serde, Debug or drop output of a vault or subaccount type
+0x4d7ea60	0x4d7ee30	976	derive	vaults	yes	vaults	registry:node115-i3925-b8-vaults-4d7ea60	serde, Debug or drop output of a vault or subaccount type
+0x4d7ee30	0x4d7f16c	828	derive	vaults	yes	vaults	registry:node115-fp-i3913-fees-rmp-w1-4d7ee30	serde, Debug or drop output of a vault or subaccount type
+0x4d7f170	0x4d7f3ad	573	derive	vaults	yes	vaults	registry:node115-i3925-b8-vaults-4d7f170	serde, Debug or drop output of a vault or subaccount type
+0x4d7f3b0	0x4d7f657	679	derive	vaults	yes	vaults	registry:node115-fp-i3913-fees-rmp-w1-4d7f3b0	serde, Debug or drop output of a vault or subaccount type
+0x4d7f660	0x4d7f953	755	derive	vaults	no		calls:0x4d7f170;caller:0x5061db0	vault user-state JSON record, keys o n v l
+0x4d7f960	0x4d7fda7	1095	derive	vaults	no		caller:0x5316e80	vault user-state record, keys n v l
+0x4d800c0	0x4d806b0	1520	derive	vaults	no		caller:0x4e0afa0;calls:0x4d63610	VaultRelationship JSON serializer
+0x4d9bf60	0x4d9bf79	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-122-struct-subaccount-4d9bf60	serde, Debug or drop output of a vault or subaccount type
+0x4d9c170	0x4d9c189	25	derive	vaults	yes	vaults	registry:node115-fp-dbg-w1-vaults-4d9c170	serde, Debug or drop output of a vault or subaccount type
+0x4d9c3d0	0x4d9c3e9	25	derive	vaults	yes	vaults	registry:node115-fp-dbg-w1-vaults-4d9c3d0	serde, Debug or drop output of a vault or subaccount type
+0x4d9c4f0	0x4d9c509	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-018-enum-vaultspotmode-4d9c4f0	serde, Debug or drop output of a vault or subaccount type
+0x4d9c590	0x4d9c5a9	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-124-struct-subaccounttracker-4d9c590	serde, Debug or drop output of a vault or subaccount type
+0x4d9c670	0x4d9c689	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-160-struct-vault-4d9c670	serde, Debug or drop output of a vault or subaccount type
+0x4d9c8a0	0x4d9c8b9	25	action-type	unsettled	yes	vaults	registry:node115-fp-dbg-w1-vaults-4d9c8a0	derive output of VoteGlobalVaultModification
+0x4d9c920	0x4d9c939	25	action-type	action-wire	yes	vaults	registry:node115-fp-dbg-w1-vaults-4d9c920	derive output of SubAccountModifyAction
+0x4e0b9b0	0x4e0bb37	391	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-f64-vec-immediate-key-4e0b9b0	library generic registered with a vault type in its symbol
+0x4e0bb40	0x4e0bdae	622	other	orderbook?	no		caller:0x4d95850	trigger order field clone
+0x4e0bdb0	0x4e0bee0	304	other	abci?	no		caller:0x4d93030;caller:0x4d6d890	field clone shared by two state records
+0x4e0c400	0x4e0c590	400	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-leader_commission-vec-4e0c400	library generic registered with a vault type in its symbol
+0x4e0c590	0x4e0c7be	558	open	unknown	no		caller:0x4d8ead0	field clone in an untyped enum serializer
+0x4e0c820	0x4e0c9bf	415	generic	dependency	no		caller:0x4d7e5d0	library generic, no vault type named; rmp-serde serialize_field clone
+0x4e0cbf0	0x4e0cf0e	798	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-relationship-direct-4e0cbf0	library generic registered with a vault type in its symbol
+0x4e0d660	0x4e0d6eb	139	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-s-direct-4e0d660	library generic registered with a vault type in its symbol
+0x4e0dab0	0x4e0db2e	126	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-lockup_duration-direct-4e0dab0	library generic registered with a vault type in its symbol
+0x4e0dbf0	0x4e0dc4b	91	other	orderbook?	no		caller:0x4d95850	trigger order field clone
+0x4e0dd90	0x4e0de21	145	other	action-wire?	no		caller:0x4d8fcd0	field clone in the Action serializer
+0x4e0de30	0x4e0df51	289	decoder	vaults	yes	vaults	registry:node115-fp-i3913-fees-rmp-w1-4e0de30	library generic registered with a vault type in its symbol
+0x4e0e2d0	0x4e0e38e	190	open	unknown	no		caller:0x4d8ead0	field clone in an untyped enum serializer
+0x4e0e390	0x4e0e584	500	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-s-vec-immediate-key-4e0e390	library generic registered with a vault type in its symbol
+0x4e0e590	0x4e0ecea	1882	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-relationship-vec-4e0e590	library generic registered with a vault type in its symbol
+0x4e0eeb0	0x4e0ef6e	190	open	unknown	no		caller:0x4d8ead0	field clone in an untyped enum serializer
+0x4e39840	0x4e39859	25	derive	vaults	yes	vaults	registry:node115-fp-dbg-w1-vaults-4e39840	serde, Debug or drop output of a vault or subaccount type
+0x5010cf0	0x5011385	1685	generic	dependency	no		caller:0x4d6e850;caller:0x4d6f9c0	library generic, no vault type named; JSON map shared with AgentTracker
+0x5022700	0x5022e5e	1886	generic	dependency	yes	foundation/vendored-crates	calls:0x4d7ea60;loc:serde_json/src/ser.rs:1979	library generic, no vault type named; JSON map, vaults
+0x504f720	0x50500bd	2461	generic	dependency	no		caller:0x4d6e850;calls:0x4d6e0f0;loc:serde_json/src/ser.rs:1979	library generic, no vault type named; JSON map, SubAccount rows
+0x5061db0	0x506250e	1886	generic	dependency	yes	foundation/vendored-crates	calls:0x4d7f660	library generic, no vault type named; JSON map, user states
+0x51adb90	0x51adba9	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-103-struct-relationships-51adb90	serde, Debug or drop output of a vault or subaccount type
+0x51ca4e0	0x51ca7c4	740	other	assets?	no		caller:0x51fbe10	ledger event helper
+0x51fb310	0x51fb49a	394	other	assets?	yes	assets	caller:0x54f3000	ledger event helper
+0x52962f0	0x52971cd	3805	generic	dependency	no		caller:0x4d6e720;calls:0x4d6df50;loc:rmp-serde/src/encode.rs:525	library generic, no vault type named; collect_seq, SubAccount rows
+0x52b5fc0	0x52b655e	1438	generic	dependency	no		caller:0x4d6e720;loc:rmp-serde/src/encode.rs:525	library generic, no vault type named; collect_seq, SubAccountTracker
+0x52d78b0	0x52d81d0	2336	generic	dependency	no		calls:0x4d7e5d0;loc:rmp-serde/src/encode.rs:525	library generic, no vault type named; collect_seq, vaults
+0x5342e30	0x53436f6	2246	other	action-dispatch?	no		calls:0x366a620	caller of create_sub_account
+0x5343700	0x534413d	2621	other	action-dispatch?	no		calls:0x366a620	caller of create_sub_account
+0x5358cc0	0x5358f03	579	action-type	action-wire	yes	vaults	registry:node115-fp-serde-5358cc0	derive output of CreateVaultAction
+0x5358f10	0x5358ff2	226	action-type	action-wire	yes	vaults	registry:node115-fp-w3-field-create-vault-action-rmp-5358f10	derive output of CreateVaultAction
+0x53590c0	0x5359310	592	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-53590c0	derive output of VaultModifyAction
+0x535a460	0x535a5e4	388	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-535a460	derive output of VaultTransferAction
+0x535b750	0x535b85c	268	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-535b750	derive output of VaultDistributeAction
+0x535c180	0x535c318	408	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-535c180	derive output of SubAccountTransferAction
+0x535c9e0	0x535cb50	368	action-type	action-wire	yes	vaults	registry:node115-fp-serde2-vaults-535c9e0	derive output of NetChildVaultPositionsAction
+0x535cb50	0x535cd3c	492	action-type	action-wire	yes	vaults	registry:node115-fp-serde-535cb50	derive output of SubAccountSpotTransferAction
+0x535cd40	0x535cdfe	190	action-type	action-wire	yes	vaults	registry:node115-fp-w3-field-subaccount-spot-transfer-rmp-535cd40	derive output of SubAccountSpotTransferAction
+0x53cde80	0x53ce02a	426	action-type	action-wire?	yes	vaults	registry:node115-fp-i3913-fees-rmp-w1-53cde80	derive output of ChildVaults (part of NetChildVaultPositionsAction, not established)
+0x53d2ff0	0x53d486c	6268	other	action-wire?	no		caller:0x509edf0	ledger event JSON serializer
+0x53d59b0	0x53d59c9	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-125-struct-subaccounttransferaction-53d59b0	derive output of SubAccountTransferAction
+0x53d5e30	0x53d5e49	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-123-struct-subaccountspottransferaction-53d5e30	derive output of SubAccountSpotTransferAction
+0x53d5f90	0x53d5fa9	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-161-struct-vaultdistributeaction-53d5f90	derive output of VaultDistributeAction
+0x53d61d0	0x53d61e9	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-162-struct-vaultmodifyaction-53d61d0	derive output of VaultModifyAction
+0x53d66b0	0x53d66c9	25	action-type	action-wire	yes	action-wire	registry:node115-fp-w3-exp-163-struct-vaulttransferaction-53d66b0	derive output of VaultTransferAction
+0x53d6770	0x53d6789	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-039-struct-createvaultaction-53d6770	derive output of CreateVaultAction
+0x53d67f0	0x53d6809	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-038-struct-createsubaccountaction-53d67f0	derive output of CreateSubAccountAction
+0x53d6930	0x53d6949	25	action-type	action-wire	yes	vaults	registry:node115-fp-w3-exp-082-struct-netchildvaultpositionsaction-53d6930	derive output of NetChildVaultPositionsAction
+0x54a0510	0x54a063d	301	derive-unplaced	vaults	yes	vaults	registry:node115-i3925-vaults-mode-enum-json-54a0510	derive output of a record whose source module is unknown
+0x54a1170	0x54a1333	451	derive-unplaced	vaults	yes	vaults	registry:node115-fp-ser3-vaults-54a1170	derive output of a record whose source module is unknown
+0x54a45a0	0x54a4ca2	1794	other	action-dispatch?	no		caller:0x532e920;calls:0x46dba10	pair clone handler body
+0x54a4cb0	0x54a53b2	1794	other	action-dispatch?	no		caller:0x532e770;calls:0x46dba10	pair clone handler body
+0x54a53c0	0x54a5ff3	3123	other	action-dispatch?	no		calls:0x44a97b0	caller of distribute
+0x54a6000	0x54a6c33	3123	other	action-dispatch?	no		calls:0x44a97b0	caller of distribute
+0x54cb650	0x54cb959	777	other	action-dispatch?	yes	dex-registry	calls:0x44ad030	caller of 0x44ad030
+0x54cb960	0x54cbc69	777	other	action-dispatch?	yes	dex-registry	calls:0x44ad030	caller of 0x44ad030
+0x5594f60	0x5597261	8961	other	exchange	no		loc:l1/src/exchange/impl_vault.rs:314	vault transfer handler
+0x5597270	0x5597696	1062	other	exchange?	no		caller:0x55fbc70;loc:l1/src/spot_meta.rs:119	near impl_vault handlers by address only
+0x55976a0	0x5597a52	946	other	exchange?	no		caller:0x55fbfe0;loc:l1/src/spot_meta.rs:119	near impl_vault handlers by address only
+0x5597a60	0x559803a	1498	other	exchange?	no		caller:0x558e030	near impl_vault handlers by address only
+0x5598040	0x55983e8	936	other	exchange?	no		caller:0x558fe10;loc:l1/src/books.rs:19	near impl_vault handlers by address only
+0x55983f0	0x55988e8	1272	other	exchange?	no		caller:0x560a550	near impl_vault handlers by address only
+0x55988f0	0x559ac09	8985	other	exchange	no		loc:l1/src/exchange/impl_vault.rs:314	vault transfer handler
+0x559ac10	0x559c260	5712	other	exchange	no		loc:l1/src/exchange/impl_vault.rs:154	vault creation handler
+0x559e900	0x559ff73	5747	other	exchange	no		loc:l1/src/exchange/impl_vault.rs:154	vault creation handler
+0x568dad0	0x568e741	3185	decoder	vaults	yes	vaults	registry:node115-alt-decode12-568dad0	library generic registered with a vault type in its symbol
+0x56aa8a0	0x56ac352	6834	action-type	action-wire	no		derive:struct CreateVaultAction with 5 elements	library decoder with the derive code of CreateVaultAction inlined
+0x5aae800	0x5aae939	313	other	dex-registry?	no		caller:0x5a28c40;key:evm_contract	spot deploy record
+0x5aafec0	0x5aaff51	145	other	dex-registry?	no		caller:0x5a28c40;key:deploy_gas_token	spot deploy record
+0x5ab0460	0x5ab05ad	333	other	dex-registry?	no		caller:0x5a28c40;key:seeded_usdc	spot deploy record
+0x5b08f90	0x5b08fa9	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-093-struct-parentvaultstate-5b08f90	serde, Debug or drop output of a vault or subaccount type
+0x5b4bbc0	0x5b4bc6b	171	drop	sysroot:core	no		caller:0x4c0b3f0;loads:0x635de30	same drop glue as 0x2327200; caller is a SubAccountTracker decoder

@@ -1,0 +1,14 @@
+[package]
+name = "shortfall_operand_boundaries"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[workspace]
+[dependencies]
+book = { path = "../../../src/node115-risk-initial-shortfall/book" }
+margin = { path = "../../../src/node115-risk-initial-shortfall/margin" }
+rows = { path = "../../../src/node115-risk-initial-shortfall/rows" }
+[[test]]
+name = "boundaries"
+path = "boundaries.rs"

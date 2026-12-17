@@ -1,0 +1,17 @@
+running 4 tests
+test tests::destructor_unwind_releases_allocation_once ... ok
+test tests::double_unwind_child ... ok
+test tests::latch_boundaries_and_payload_transfer ... ok
+test tests::wait_unwind_owns_original_payload ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS authored double-unwind subprocess: SIGABRT, core dumps disabled
+REJECT Rust mutation: latch completion
+REJECT Rust mutation: missing wait
+REJECT Rust mutation: wrong latch field
+REJECT Rust mutation: lost destructor
+REJECT Rust mutation: wrong allocation guard
+REJECT Rust mutation: lost alignment flags
+PASS: original helper unchanged; two identical offline Rust object builds; target/static controls 14
+Complete recover extents target/source: 159 131 ; no identity credit
+RE-007-node115-risk-mark-collect: 0/5 complete FDEs relocation-qualified (0 raw-equal), 4059 target bytes, 0 raw-equal bytes, 0 non-relocation differences, 5 unmatched, 0 negative controls rejected

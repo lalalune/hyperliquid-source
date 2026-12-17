@@ -94,6 +94,16 @@ use crate::l1_validators::L1Validators;
 use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
 
+#[cfg(test)]
+mod user_role_tests;
+
+/// Roles a fresh node #115 lookup can establish from the local ledgers.
+pub(crate) enum UserRole {
+    Agent { user: [u8; 20] },
+    Vault,
+    SubAccount { master: [u8; 20] },
+}
+
 /// Magic header for `checkpoint.bin` written under `DbHome::checkpoint_dir_for_height`.
 const CHECKPOINT_MAGIC: [u8; 8] = *b"HLN115CP";
 
@@ -836,8 +846,32 @@ impl NodeEngine {
         self.ledgers.agents.owner(agent)
     }
 
+    /// Lookup order at 0x2b7cdb0. A vault match checks only its address.
+    /// None means that distinguishing user from missing still needs the
+    /// account map at +0x14d8, which this engine does not store.
+    pub(crate) fn user_role(&self, address: &[u8; 20]) -> Option<UserRole> {
+        if let Some(user) = self.agent_owner(address) {
+            return Some(UserRole::Agent { user });
+        }
+        if self.ledgers.vaults.get(address).is_some() {
+            return Some(UserRole::Vault);
+        }
+        self.ledgers.sub_accounts.owner(address).map(|master| UserRole::SubAccount { master })
+    }
+
     pub fn named_agents(&self, owner: &[u8; 20]) -> Vec<crate::agents::NamedAgent> {
         self.ledgers.agents.named(owner)
+    }
+
+    pub(crate) fn leading_vaults(&self, leader: &[u8; 20]) -> Vec<crate::user_vaults::LeadingVault<'_>> {
+        self.ledgers.vaults.leading(leader)
+    }
+
+    pub(crate) fn user_vault_equities(
+        &self,
+        user: &[u8; 20],
+    ) -> Result<Vec<info_api::response::extended::UserVaultEquityEntry>, &'static str> {
+        self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
     }
 
     pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
@@ -2128,3 +2162,9 @@ impl ConsensusHook for StrictConsensusHook {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod leading_vaults_tests;
+
+#[cfg(test)]
+mod user_vault_equities_tests;

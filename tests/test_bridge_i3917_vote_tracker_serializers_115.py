@@ -13,6 +13,7 @@ from byte_progress import compare, load_registry
 from elf_index import sections
 from verify_packets import parse_manifest, resolved
 
+TRACKERS = {"withdrawal_row104_a", "withdrawal_row104_b", "validator_set_row48_a", "validator_set_row48_b", "deposit_row136"}
 FUNCS = dict(
     withdrawal_row104_a=(0x3683980, 0x3683bc9, "node115-i3917-bridge-vote-tracker-ser-3683980", "0x4186fd0"),
     withdrawal_row104_b=(0x3683bd0, 0x3683e19, "node115-i3917-bridge-vote-tracker-ser-3683bd0", "0x41625c0"),
@@ -146,7 +147,8 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
         rel = PACKET.relative_to(ROOT).as_posix()
         for name, (start, end, wid, _own) in FUNCS.items():
             w = reg[wid]
-            self.assertEqual((w["start"], w["end"], w["component"]), (start, end, "bridge"))
+            # The tracker writers moved to l1-shared: RE-001-node115-raw-signature-tracker-owner.
+            self.assertEqual((w["start"], w["end"], w["component"]), (start, end, "l1-shared" if name in TRACKERS else "bridge"))
             self.assertNotIn("dependency", w)
             if w["relocations"]["path"] == rel + "/records.json":
                 self.assertEqual(w["relocations"]["pointer"], ["probe", name, "relocations"])

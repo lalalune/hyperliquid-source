@@ -1,0 +1,282 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_start": "0x38b4f80",
+  "target_end": "0x38b52ff",
+  "target_body_sha256": "c2e0e2ff7f565e50565ea6e3f136a031311333b7af1c2c2f3d779e6aa145af20",
+  "source_length": 882,
+  "source_body_sha256": "8f178170a76d93fa0a20d1e9222fddd3190ff12a1f22bf575a7a9bf8cf2d8003",
+  "source_file_sha256": "6756aa4831d7d0bb1e6b24e341e86ce11ae09bde0492fe1fdb5bf59bec806b4b",
+  "comparison": "extent-mismatch; no truncation, normalization or byte-identity credit",
+  "two_builds_equal": true,
+  "flags": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "--crate-type=lib",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "codegen-units=16",
+    "--emit=obj",
+    "research/work-items/RE-007-i3916-risk-rebuild-leverage-tier/probe.rs"
+  ],
+  "relocations": [
+    {
+      "offset": 855,
+      "type": 2,
+      "addend": -4,
+      "symbol": "",
+      "target": "0x646ebf0",
+      "location": [
+        95,
+        546,
+        52
+      ],
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs"
+    },
+    {
+      "offset": 861,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "target_slot": "0x64df830",
+      "target_function": "0x1680c10",
+      "target_fde_end": "0x1680c29"
+    },
+    {
+      "offset": 870,
+      "type": 2,
+      "addend": -4,
+      "symbol": "",
+      "target": "0x646e170",
+      "location": [
+        95,
+        166,
+        35
+      ],
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs"
+    },
+    {
+      "offset": 876,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "target_slot": "0x64df830",
+      "target_function": "0x1680c10",
+      "target_fde_end": "0x1680c29"
+    }
+  ],
+  "cfg_edges": [
+    [
+      "0x38b4f91",
+      "jno",
+      "0x38b5233"
+    ],
+    [
+      "0x38b4fa5",
+      "je",
+      "0x38b4fab"
+    ],
+    [
+      "0x38b4fb3",
+      "jmp",
+      "0x38b4fe4"
+    ],
+    [
+      "0x38b4fde",
+      "jbe",
+      "0x38b5266"
+    ],
+    [
+      "0x38b4fe8",
+      "jb",
+      "0x38b526c"
+    ],
+    [
+      "0x38b4ff2",
+      "je",
+      "0x38b52f0"
+    ],
+    [
+      "0x38b4ffb",
+      "je",
+      "0x38b5020"
+    ],
+    [
+      "0x38b5000",
+      "je",
+      "0x38b5120"
+    ],
+    [
+      "0x38b5013",
+      "jne",
+      "0x38b5156"
+    ],
+    [
+      "0x38b5019",
+      "jmp",
+      "0x38b4fc7"
+    ],
+    [
+      "0x38b5023",
+      "je",
+      "0x38b5068"
+    ],
+    [
+      "0x38b502f",
+      "je",
+      "0x38b5070"
+    ],
+    [
+      "0x38b5055",
+      "jne",
+      "0x38b5040"
+    ],
+    [
+      "0x38b5061",
+      "jae",
+      "0x38b5080"
+    ],
+    [
+      "0x38b5063",
+      "jmp",
+      "0x38b510a"
+    ],
+    [
+      "0x38b506b",
+      "jmp",
+      "0x38b510a"
+    ],
+    [
+      "0x38b5077",
+      "jb",
+      "0x38b510a"
+    ],
+    [
+      "0x38b5104",
+      "jne",
+      "0x38b5080"
+    ],
+    [
+      "0x38b5117",
+      "jne",
+      "0x38b5006"
+    ],
+    [
+      "0x38b512a",
+      "je",
+      "0x38b52e1"
+    ],
+    [
+      "0x38b5141",
+      "je",
+      "0x38b5120"
+    ],
+    [
+      "0x38b5150",
+      "je",
+      "0x38b4fc7"
+    ],
+    [
+      "0x38b5164",
+      "je",
+      "0x38b4fc0"
+    ],
+    [
+      "0x38b5171",
+      "je",
+      "0x38b519b"
+    ],
+    [
+      "0x38b5196",
+      "jne",
+      "0x38b5180"
+    ],
+    [
+      "0x38b51a3",
+      "jb",
+      "0x38b4fc0"
+    ],
+    [
+      "0x38b522c",
+      "jne",
+      "0x38b51b0"
+    ],
+    [
+      "0x38b522e",
+      "jmp",
+      "0x38b4fc0"
+    ],
+    [
+      "0x38b523a",
+      "je",
+      "0x38b5271"
+    ],
+    [
+      "0x38b5259",
+      "ja",
+      "0x38b5278"
+    ],
+    [
+      "0x38b5264",
+      "jmp",
+      "0x38b5278"
+    ],
+    [
+      "0x38b5296",
+      "jmp",
+      "0x38b52b1"
+    ],
+    [
+      "0x38b52af",
+      "jbe",
+      "0x38b52d5"
+    ],
+    [
+      "0x38b52b4",
+      "jne",
+      "0x38b52a0"
+    ],
+    [
+      "0x38b52b9",
+      "je",
+      "0x38b526c"
+    ],
+    [
+      "0x38b52d3",
+      "ja",
+      "0x38b52b1"
+    ]
+  ],
+  "negative_controls_rejected": [
+    "0x38b4f84",
+    "0x38b4fcb",
+    "0x38b4fdc",
+    "0x38b4fde",
+    "0x38b52a3",
+    "0x38b52a7",
+    "0x38b52af",
+    "0x38b52d3",
+    "0x38b52d5",
+    "0x38b52e8"
+  ],
+  "caller_range": [
+    "0x447ff6c",
+    "0x447ff9a"
+  ],
+  "caller_fde": [
+    "0x447fe90",
+    "0x44810cf"
+  ],
+  "whole_functions": {
+    "raw_equal": 0,
+    "normalized_only": 0,
+    "extent_mismatch": 1,
+    "total": 1
+  },
+  "normalization_masks": [],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "capstone": "5.0.7"
+}

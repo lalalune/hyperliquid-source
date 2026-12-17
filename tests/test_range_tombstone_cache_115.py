@@ -427,6 +427,50 @@ def main():
                and "cache_present_ctor_b" not in tr_h2
                and it_h2["cache"] is not None)
 
+    # Cyclic cleanup chains / trees must fail fast, not loop or
+    # exhaust the call stack; deep acyclic trees release iteratively.
+    cyc = Cleanable()
+    cyc_node = cyc.add("f", 1, 2)
+    cyc_node["next"] = cyc_node
+    try:
+        cyc.do_cleanup()
+        cyc_raised = False
+    except ValueError:
+        cyc_raised = True
+    n += check("cleanable cyclic chain raises", cyc_raised)
+
+    tree_cyc = TreeNode("a")
+    tree_cyc.child = tree_cyc
+    try:
+        release_tree(tree_cyc)
+        tree_raised = False
+    except ValueError:
+        tree_raised = True
+    n += check("release_tree cyclic tree raises", tree_raised)
+
+    reads = []
+
+    class TracedNode(TreeNode):
+        def __getattribute__(self, field):
+            if field in ("child", "sibling"):
+                reads.append((self.name, field))
+            return super().__getattribute__(field)
+
+    parent = TracedNode("parent", TracedNode("leaf"), TracedNode("right"))
+    n += check("release_tree reads sibling once after child release",
+               release_tree(parent) == ["leaf", "parent", "right"]
+               and reads == [("parent", "child"), ("leaf", "child"),
+                             ("leaf", "sibling"), ("parent", "sibling"),
+                             ("right", "child"), ("right", "sibling")])
+
+    deep = TreeNode("0")
+    cursor = deep
+    for i in range(1, 2000):
+        cursor.child = TreeNode(str(i))
+        cursor = cursor.child
+    n += check("release_tree deep tree iterative",
+               release_tree(deep) == [str(i) for i in range(1999, -1, -1)])
+
     print("all %d tests passed" % n)
     return 0
 

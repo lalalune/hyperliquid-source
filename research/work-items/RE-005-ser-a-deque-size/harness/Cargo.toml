@@ -1,0 +1,19 @@
+[package]
+name = "deque_size"
+edition = "2021"
+version = "0.1.0"
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+overflow-checks = true
+lto = "thin"
+opt-level = 3
+codegen-units = 2
+
+[lib]
+name = "size_model"
+path = "z_forks/bincode-fork/src/enc/write.rs"
+
+[[bin]]
+name = "probe"
+path = "probe.rs"

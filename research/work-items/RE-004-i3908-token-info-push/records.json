@@ -1,0 +1,93 @@
+{
+  "component": "assets",
+  "dependency": "rust-alloc",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 64056208,
+  "end": 64056300,
+  "source_sha256": "f951fc1f3b4e266639211951b594eba623a090562d00fc19f62ced705f3bb5df",
+  "target_body_sha256": "7ba437494b25413974c19b39e5b00b276a0c54c161e1660493cc786f96f719ae",
+  "raw_equal": 72,
+  "non_relocation_equal": 72,
+  "differing_offsets": [
+    25,
+    26,
+    27,
+    28,
+    50,
+    51,
+    52,
+    53,
+    74,
+    75,
+    76,
+    77,
+    82,
+    83,
+    84,
+    85,
+    88,
+    89,
+    90,
+    91
+  ],
+  "caller": 63214010,
+  "relocations": [
+    {
+      "offset": 25,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 50,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 74,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 82,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 88,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 25,
+      "source": "<alloc::raw_vec::RawVec<node115_token_info_push::TokenInfo>>::grow_one",
+      "target": "GOT 0x64e60a0 -> RELATIVE 0x43bc830 (FDE start)"
+    },
+    {
+      "offset": 50,
+      "source": "memcpy",
+      "target": "GOT 0x64df508 -> GLOB_DAT memcpy"
+    },
+    {
+      "offset": 74,
+      "source": "core::ptr::drop_in_place::<node115_token_info_push::TokenInfo>",
+      "target": "direct call to FDE 0x3d0a840..0x3d0aa0a"
+    },
+    {
+      "offset": 82,
+      "source": "_Unwind_Resume",
+      "target": "PLT 0x63f0a50 -> slot 0x64ee178 JUMP_SLOT _Unwind_Resume"
+    },
+    {
+      "offset": 88,
+      "source": "core::panicking::panic_in_cleanup",
+      "target": "GOT 0x64df4c0 -> RELATIVE 0x1680cab (FDE start)"
+    }
+  ]
+}

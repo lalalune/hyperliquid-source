@@ -1,0 +1,20 @@
+{
+  "target": "0x2e55800",
+  "target_length": 1346,
+  "candidate_lengths": {
+    "public": 1276,
+    "recovered": 1276,
+    "random": 1665,
+    "unboxed": 1177,
+    "replacement": 59
+  },
+  "two_fresh_builds": true,
+  "controls": [
+    "incoming JE changed to JNE rejected",
+    "identity hash high-bit shift 57 changed to 56 rejected",
+    "empty destination store changed to load rejected",
+    "truncated final instruction rejected"
+  ],
+  "tests_per_build": 5,
+  "comparison": "extent mismatch; structural ownership discrimination only"
+}

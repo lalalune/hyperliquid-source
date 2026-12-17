@@ -1,0 +1,42 @@
+RE-012 #11361 · Offline node #115 Main limits validation
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+RE-015 writer replay
+6 instruction-byte controls rejected
+75 selected native instructions matched in 9 indexed ranges
+Validated the request descriptor, both dispatch tables, linked HTTP calls and exact JSON keys
+2 jump-table and 4 field-literal controls rejected
+Validated the null sentinel, pair delimiters and relocated number formatter
+
+Before on fd44fbf7cfb6443732d87474ff0a1a1d5ee13cd5 with only the new test
+test http_server::perp_dex_limits_tests::perp_dex_limits_distinguishes_main_from_a_failed_lookup ... FAILED
+  left: (500, "Internal Server Error", "{\"error\":\"perpDexLimits requires state that is not loaded\"}")
+ right: (200, "OK", "null")
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 128 filtered out; finished in 0.00s
+
+After activating the configured Main limits response
+cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test info_request --test info_state --test margin_table --test delegations
+running 129 tests
+test http_server::perp_dex_limits_tests::perp_dex_limits_distinguishes_main_from_a_failed_lookup ... ok
+test http_server::perp_dexs_tests::perp_dexs_matches_the_configured_exchange_and_never_counts_markets ... ok
+test result: ok. 129 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.75s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+running 4 tests
+test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+running 1 test
+test main_dex_builtin_tables_and_unsupported_scopes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+Test and ledger sources at validation
+7a4169574a0b65695db2aa87db0685875ac37d1c62ad48cd0d9b8313158b8ad2  src/hl-node/src/http_server/perp_dex_limits_tests.rs
+798851560ebc54a71815ad2fc24282cd28480bc14d9d700a7706ff0170f2af74  src/hl-node/src/perp_ledger.rs
+457f5eebf7644ff20262bbe9d8f2f96b7b5c1f9ec209975258bfe4496592dc97  src/dex-registry/src/registry.rs
+53fedd7dc5540757e9da93e5136455f107fdda39af286259194c221c7b5fd0be  src/info-api/src/response/extended.rs

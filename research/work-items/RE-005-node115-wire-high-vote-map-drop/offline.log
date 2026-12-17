@@ -1,0 +1,31 @@
+python3 research/work-items/RE-005-node115-wire-high-vote-map-drop/verify.py --write
+RE-005-node115-wire-high-vote-map-drop a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+clean build 1
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=4
+four units {'bytes': 82, 'raw_equal_bytes': 72, 'relocation_bytes': 12, 'non_relocation_bytes': 70, 'equal_non_relocation_bytes': 70, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [42, 43, 44, 45, 72, 73, 74, 75, 78, 79], 'non_relocation_difference_offsets': []}
+rejected ['short extent', 'kind swap', 'opcode mutation', 'compiled table reference', 'compiled GOT reference', 'compiled branch', 'compiled table entry', 'node table reference', 'node GOT reference', 'node branch', 'node table entry']
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+16 units rejected, 1077 versus 990 bytes {'bytes': 82, 'raw_equal_bytes': 72, 'relocation_bytes': 12, 'non_relocation_bytes': 70, 'equal_non_relocation_bytes': 70, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [42, 43, 44, 45, 72, 73, 74, 75, 78, 79], 'non_relocation_difference_offsets': []}
+clean build 2
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=4
+four units {'bytes': 82, 'raw_equal_bytes': 72, 'relocation_bytes': 12, 'non_relocation_bytes': 70, 'equal_non_relocation_bytes': 70, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [42, 43, 44, 45, 72, 73, 74, 75, 78, 79], 'non_relocation_difference_offsets': []}
+rejected ['short extent', 'kind swap', 'opcode mutation', 'compiled table reference', 'compiled GOT reference', 'compiled branch', 'compiled table entry', 'node table reference', 'node GOT reference', 'node branch', 'node table entry']
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+16 units rejected, 1077 versus 990 bytes {'bytes': 82, 'raw_equal_bytes': 72, 'relocation_bytes': 12, 'non_relocation_bytes': 70, 'equal_non_relocation_bytes': 70, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [42, 43, 44, 45, 72, 73, 74, 75, 78, 79], 'non_relocation_difference_offsets': []}
+bodies.bin 2370ed99e658a5f12387503c9b018a8a80464c23102175bf0cf3e889842449a7
+records.json ad4d7f950bcb358f3da1c925607fd9d4e79ebcf35b7c0f3ef4daf27adcffb6af
+PASS two independent offline builds
+cargo test --offline --locked (empty CARGO_HOME, build-only probe)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -m unittest -v tests.test_wire_high_vote_map_drop_115 tests.test_wire_high_vote_drop_115
+test_reject_same_shape (tests.test_wire_high_vote_map_drop_115.VoteMap.test_reject_same_shape) ... ok
+test_vote_key (tests.test_wire_high_vote_map_drop_115.VoteMap.test_vote_key) ... ok
+test_both_operand_views (tests.test_wire_high_vote_drop_115.VoteDrop.test_both_operand_views) ... ok
+test_bounds_and_bytes (tests.test_wire_high_vote_drop_115.VoteDrop.test_bounds_and_bytes) ... ok
+test_rejected_copies (tests.test_wire_high_vote_drop_115.VoteDrop.test_rejected_copies) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.733s
+
+OK

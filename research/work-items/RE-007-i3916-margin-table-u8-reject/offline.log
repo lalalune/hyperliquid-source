@@ -1,0 +1,202 @@
+$ python3 research/work-items/RE-007-i3916-margin-table-u8-reject/verify.py
+RE-007-i3916-margin-table-u8-reject a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+warning: struct `MarkerWriteError` is never constructed
+   --> src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling node115-risk-margin-table-serde v0.0.0 (src/node115-risk-margin-table-serde)
+   Compiling node115-margin-table-u8-reject v0.1.0 (research/work-items/RE-007-i3916-margin-table-u8-reject)
+    Finished `release` profile [optimized] target(s) in 17.94s
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+warning: `rmp` (lib) generated 1 warning
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling node115-risk-margin-table-serde v0.0.0 (src/node115-risk-margin-table-serde)
+   Compiling node115-margin-table-u8-reject v0.1.0 (research/work-items/RE-007-i3916-margin-table-u8-reject)
+    Finished `release` profile [optimized] target(s) in 17.24s
+rejected opcode +0 - difference outside relocation fields
+rejected target +30 - difference outside relocation fields
+rejected target +152 - difference outside relocation fields
+rejected short - extent
+rejected placed - unplaced field
+rejected missing relocation - relocation layout
+rejected other callee - source symbol at +109: <rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>
+rejected other format pieces - data bytes at +99
+object 534881ec900000004889fb400fb6c64889442448c644244001488d7c2460488d44240f4889442410488d05000000004889442418488d4424404889442420488b05000000004889442428488d4424104889442430488d05000000004889442438488d3500000000488d542420e8000000000f104424600f104c24700f114b180f11430848b800000000000000804889034881c4900000005bc3
+target 534881ec900000004889fb400fb6c64889442448c644244001488d7c2460488d44240f4889442410488d05698d72014889442418488d4424404889442420488b050bde76014889442428488d4424104889442430488d05954ea3004889442438488d3593cf6dfb488d542420e89f01b2ff0f104424600f104c24700f114b180f11430848b800000000000000804889034881c4900000005bc3
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 81207424,
+  "end": 81207577,
+  "symbol": "<node115_risk_margin_table_serde::MarginTable as serde_core::de::Deserialize>::deserialize::<serde_core::de::value::U8Deserializer<rmp_serde::decode::Error>>",
+  "source_sha256": "b6ee1bc8026a6d5f56eed25677765103ce8ce40562ca9724bce26c2e6ba24b96",
+  "target_body_sha256": "679b954c52fe06ee6581a7cdf73bec747597d6a524705d6af11bbc24ac371f84",
+  "raw_equal": 134,
+  "non_relocation_equal": 133,
+  "differing_offsets": [
+    43,
+    44,
+    45,
+    46,
+    65,
+    66,
+    67,
+    68,
+    87,
+    88,
+    89,
+    99,
+    100,
+    101,
+    102,
+    109,
+    110,
+    111,
+    112
+  ],
+  "caller": 75456344,
+  "caller_fde": [
+    75456096,
+    75456480
+  ],
+  "relocations": [
+    {
+      "offset": 43,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 65,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 87,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 99,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 109,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 43,
+      "source": "compiler data, 32 bytes",
+      "target": "vtable 0x649ae18 (0, 0, 1, RELATIVE 0x4d9c390 writing struct MarginTableSerde)"
+    },
+    {
+      "offset": 65,
+      "source": "<serde_core::de::Unexpected as core::fmt::Display>::fmt",
+      "target": "GOT 0x64dfed0 -> RELATIVE 0x5c4f380 (FDE start)"
+    },
+    {
+      "offset": 87,
+      "source": "<&dyn serde_core::de::Expected as core::fmt::Display>::fmt",
+      "target": "FDE 0x57a6f70..0x57a6f80"
+    },
+    {
+      "offset": 99,
+      "source": "compiler data, 30 bytes",
+      "target": "data 0x44f07a"
+    },
+    {
+      "offset": 109,
+      "source": "<rmp_serde::decode::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>",
+      "target": "FDE 0x4892290..0x489232a"
+    }
+  ],
+  "format_pieces_hex": "0e696e76616c696420747970653a20c00b2c20657870656374656420c000"
+}
+134/153 raw equal, 133/133 outside relocation fields
+$ python3 tests/test_margin_table_u8_reject_115.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.744s
+
+OK
+$ CARGO_TARGET_DIR=work/mtu cargo +1.95.0 test --release --offline --locked --manifest-path research/work-items/RE-007-i3916-margin-table-u8-reject/Cargo.toml
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling node115-risk-margin-table-serde v0.0.0 (src/node115-risk-margin-table-serde)
+   Compiling node115-margin-table-u8-reject v0.1.0 (research/work-items/RE-007-i3916-margin-table-u8-reject)
+    Finished `release` profile [optimized] target(s) in 18.52s
+     Running unittests main.rs (work/mtu/release/deps/margin_table_u8_reject-407b0393de6c5206)
+running 2 tests
+test tests::a_byte_string_row_is_rejected ... ok
+test tests::decodes_one_row ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

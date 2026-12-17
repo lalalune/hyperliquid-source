@@ -1,0 +1,36 @@
+03914082	4869c298000000	imul rax, rdx, 0x98
+039140c4	4981c698000000	add r14, 0x98
+03914117	488b10	mov rdx, qword ptr [rax]
+0391411a	418b8690000000	mov eax, dword ptr [r14 + 0x90]
+03914155	488b4208	mov rax, qword ptr [rdx + 8]
+03914159	803800	cmp byte ptr [rax], 0
+0391415c	0f845e010000	je 0x39142c0
+03914162	488b4210	mov rax, qword ptr [rdx + 0x10]
+03914175	4d8d4e48	lea r9, [r14 + 0x48]
+03914179	4c8b4218	mov r8, qword ptr [rdx + 0x18]
+0391417d	488b4220	mov rax, qword ptr [rdx + 0x20]
+0391419a	e8d1118f00	call 0x4205370
+039141a7	4983ff02	cmp r15, 2
+039141ab	0f84fffeffff	je 0x39140b0
+039141b1	498d8680000000	lea rax, [r14 + 0x80]
+03914237	ff15434abd02	call qword ptr [rip + 0x2bd4a43]
+03914245	496bcd68	imul rcx, r13, 0x68
+0391425c	4c89640818	mov qword ptr [rax + rcx + 0x18], r12
+03914261	48895c0820	mov qword ptr [rax + rcx + 0x20], rbx
+03914273	4c897c0838	mov qword ptr [rax + rcx + 0x38], r15
+0391429c	49ffc5	inc r13
+039142c3	4c8b20	mov r12, qword ptr [rax]
+039142e0	410fb78424e6000000	movzx eax, word ptr [r12 + 0xe6]
+03914319	ba14000000	mov edx, 0x14
+03914323	ff1527b8bc02	call qword ptr [rip + 0x2bcb827]
+03914340	3c01	cmp al, 1
+03914351	0f840bfeffff	je 0x3914162
+03914382	4f8ba4fce8000000	mov r12, qword ptr [r12 + r15*8 + 0xe8]
+039143b0	0f114018	movups xmmword ptr [rax + 0x18], xmm0
+039143db	ff15bfb0bc02	call qword ptr [rip + 0x2bcb0bf]
+039143e9	e8425ddcff	call 0x36da130
+039143f1	e85ac6ad02	call 0x63f0a50
+039143f6	ff15c4b0bc02	call qword ptr [rip + 0x2bcb0c4]
+03914407	e8040bfeff	call 0x38f4f10
+0391440f	e83cc6ad02	call 0x63f0a50
+03ebf619	e8224aa5ff	call 0x3914040

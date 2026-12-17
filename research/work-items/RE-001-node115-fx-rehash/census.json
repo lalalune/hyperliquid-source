@@ -1,0 +1,101 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crates": {
+    "hashbrown-0.14.5": "e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1",
+    "hashbrown-0.15.2": "bf151400ff0baff5465007dd2f3e717f3fe502074ca563069ce3a6629d07b289",
+    "rustc-hash-2.1.0": "c7fb8039b3032c191086b10f11f319a6e99e1e82889c5cc6046f515c9db1d497",
+    "rustc-hash-2.1.1": "357703d41365b4b27c590e3ed91eabb1b663f07c4c084095e60cbed4362dff0d"
+  },
+  "compiler": "rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes --crate-type=rlib",
+  "builds": 2,
+  "probe_sha256": "8c88c115f37a153803af6e082d9d85023aea5771046a018c4b5667f540ccbc0e",
+  "dispatch": "488b3c244889de4c89eaff542408",
+  "records": [
+    {
+      "start": 22396720,
+      "end": 22397119,
+      "file_offset": 22392624,
+      "frame": {
+        "fde": 13332964,
+        "cie": 13266648,
+        "start": 22396720,
+        "end": 22397119,
+        "lsda": null,
+        "index": 2674,
+        "next_index_upper_bound": 22397120,
+        "section": ".text"
+      },
+      "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash28_$u7b$$u7b$closure$u7d$$u7d$17h7bbea2b2e1602450E",
+      "key_model": "(&str, u32)",
+      "bucket_width": 80,
+      "caller": "0x1556cb0",
+      "lea": "0x1556d38",
+      "call": "0x1556d50",
+      "site_bytes": "488d15f15100004c8d050a65ffff488d742450b950000000e89bc0feff",
+      "source_offset": 0,
+      "instructions": 95,
+      "relocations": [],
+      "raw_equal": 399,
+      "source_body_sha256": "4fef0493588d2952f042a327a501a5c1b096836c40bc2694fb22a63e5146835d",
+      "target_body_sha256": "4fef0493588d2952f042a327a501a5c1b096836c40bc2694fb22a63e5146835d",
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "source_fde": "2400000024010000000000008f01000000420e10410e1883038e02034d010e10420e08410e180000",
+      "target_fde": "2400000010030100444d8a008f01000000420e10410e1883038e02034d010e10420e08410e180000",
+      "location_lea": "0x155723c",
+      "hashbrown_0145_sha256": "4fef0493588d2952f042a327a501a5c1b096836c40bc2694fb22a63e5146835d",
+      "hashbrown_0152_sha256": "4fef0493588d2952f042a327a501a5c1b096836c40bc2694fb22a63e5146835d",
+      "rejected": {
+        "short": true,
+        "shifted": true,
+        "flips": 399,
+        "fx_211_sha256": "ed8ee01f4eea80fbe5784303df4a05a84386d34e7c670532a001ab63363fd31c",
+        "fx_211_diff_offsets": [
+          334
+        ]
+      }
+    },
+    {
+      "start": 22397120,
+      "end": 22397509,
+      "file_offset": 22393024,
+      "frame": {
+        "fde": 13333004,
+        "cie": 13266648,
+        "start": 22397120,
+        "end": 22397509,
+        "lsda": null,
+        "index": 2675,
+        "next_index_upper_bound": 22397520,
+        "section": ".text"
+      },
+      "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash28_$u7b$$u7b$closure$u7d$$u7d$17hda215ccdc7a5c8e7E",
+      "key_model": "String",
+      "bucket_width": 632,
+      "caller": "0x1559270",
+      "lea": "0x15592fd",
+      "call": "0x1559315",
+      "site_bytes": "488d15bc2d00004c8d056556ffff488d742440b978020000e8d69afeff",
+      "source_offset": 399,
+      "instructions": 88,
+      "relocations": [],
+      "raw_equal": 389,
+      "source_body_sha256": "a734e8676fea3c75c30cbeb56033fe80bf648c5e334d99c870ff846db40e85c8",
+      "target_body_sha256": "a734e8676fea3c75c30cbeb56033fe80bf648c5e334d99c870ff846db40e85c8",
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "source_fde": "240000004c010000000000008501000000024f0e108302027e0e08c36a0e108302660e08c3000000",
+      "target_fde": "2400000038030100ac4e8a008501000000024f0e108302027e0e08c36a0e108302660e08c3000000",
+      "location_lea": "0x155979f",
+      "hashbrown_0145_sha256": "a734e8676fea3c75c30cbeb56033fe80bf648c5e334d99c870ff846db40e85c8",
+      "hashbrown_0152_sha256": "a734e8676fea3c75c30cbeb56033fe80bf648c5e334d99c870ff846db40e85c8",
+      "rejected": {
+        "short": true,
+        "shifted": true,
+        "flips": 389,
+        "fx_211_sha256": "475b69b600b5db0e6785dcb88977eb57e5d2c52de365fbd0902565c84575efe6",
+        "fx_211_diff_offsets": [
+          327
+        ]
+      }
+    }
+  ]
+}

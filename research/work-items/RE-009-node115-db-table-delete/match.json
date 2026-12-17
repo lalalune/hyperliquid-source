@@ -1,0 +1,156 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "Tables::delete",
+   "section": ".text._ZN15db_table_delete15Tables$LT$K$GT$6delete",
+   "start": 64276128,
+   "end": 64276410,
+   "bytes": 282,
+   "source_offset": 0,
+   "source_body_sha256": "7c8b418202bfbeb5843d1de4647bdbdde7b18d2a48782361499367e0160b0691",
+   "target_body_sha256": "a9eab30143c81bf7f35b42183612811617352f1939affd86b2d6a52466e56bc0",
+   "raw_equal_bytes": 226,
+   "masked_bytes": 60,
+   "unmasked_equal": true,
+   "relocations_bound": 8,
+   "relocations": [
+    {
+     "offset": 17,
+     "type": 9,
+     "addend": -4,
+     "symbol": "rocksdb_writebatch_create",
+     "destination": "0x64e7390",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 37,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN15db_table_delete14Table$LT$K$GT$3key17hc980b5728e380414E",
+     "destination": "0x3d47d20",
+     "bound": true,
+     "resolution": "registered window node115-evm-table-slot-key-3d47d20"
+    },
+    {
+     "offset": 84,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h9baff2431ef267e0E",
+     "destination": "0x3d9e820",
+     "bound": true,
+     "resolution": "registered window node115-sysroot-storage-checkpoint-hash-3d9e820"
+    },
+    {
+     "offset": 107,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 129,
+     "type": 9,
+     "addend": -4,
+     "symbol": "rocksdb_writebatch_delete",
+     "destination": "0x64e96b0",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 150,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 159,
+     "type": 9,
+     "addend": -4,
+     "symbol": "rocksdb_writebatch_count",
+     "destination": "0x64e96b8",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 184,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17h8d1de0b3198543caE",
+     "destination": "0x3d5eba0",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 207,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 218,
+     "type": 9,
+     "addend": -4,
+     "symbol": "rocksdb_writebatch_destroy",
+     "destination": "0x64e6f80",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 241,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr67drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$GT$$u3b$$u20$2$u5d$$GT$17hb3c0e54b370ffa02E",
+     "destination": "0x3d54580",
+     "bound": true,
+     "resolution": "registered window node115-fde-twin-3d54580"
+    },
+    {
+     "offset": 250,
+     "type": 9,
+     "addend": -4,
+     "symbol": "rocksdb_writebatch_destroy",
+     "destination": "0x64e6f80",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 258,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    },
+    {
+     "offset": 270,
+     "type": 9,
+     "addend": -4,
+     "symbol": "rocksdb_writebatch_destroy",
+     "destination": "0x64e6f80",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 278,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+RE-002 #3929 final verification; static analysis only.
+Base: b659f4b9efc79b7f76fd80ae79360d08b696bdea
+make doctor verify exit=2
+make reproduce exit=0
+make doctor: analysis_ready=true; exact_rebuild_ready=false.
+make verify failure (pre-existing, left unchanged):
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+make reproduce: reproduced hl-node-115 and hl-visor inventories.
+python3 -B research/work-items/RE-002-i3929-forks-ownership-writing-state/replay.py
+PASS: regenerated observations exactly match the committed JSON.
+Two positive compiler builds equal; label and u8 callback negatives rejected.
+Controls: {"data_byte_mutations": 382, "edge_controls": 10, "extent_controls": 8, "relocation_byte_mutations": 214, "unmasked_byte_mutations": 1408}
+Content-equivalent relocation mutations retained: 2
+Prior f713404 HeaderMap observations: exact replay equality; no evidence drift.
+Exploratory failures (not credited as comparisons):
+- Default inline settings produced 400 bytes rather than 775.
+- Initial pad-helper binding assertion used the wrong address; corrected from the actual GOT relocation.
+- u8-parent rejection failed: parent code is equal; referenced formatter is the discriminator.
+- Out-of-file corruption initially escaped the expected rejection exception handler.
+- All-relocation-rejection assertion failed for two duplicate punctuation destinations; explicitly retained.
+- Static tag interpretation corrected using seven compiled data witnesses: empty tags 3,5,6, not 3,4,5.
+Full suite/catalogue are coordinator-owned; no claim of their success.
+Log hashes (full transient logs retained under ignored work/worker47):
+5318e4eec56d3e155ceb2cd89a70e36ed2eb88862ecf24c2cd02ba7f60f53720  final-replay.log
+8097a0b28ad4bdb57f261836f2d09d19c9a41c7703c5b49dfe456a7c697d6737  final-doctor-verify.log
+8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af  final-reproduce.log
+ffebfde9bf78f9dd23a0a80a4e90a0586d0755db015f484340df523fe2902689  prior-replay.log

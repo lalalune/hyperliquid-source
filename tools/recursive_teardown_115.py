@@ -6,8 +6,10 @@ walks the +0x10 sibling chain from chain; for each node it first
 tears down the chain at node +0x18, then records the operator delete
 of the node itself with size 0x30. The binary unrolls the first-child
 descent through eight levels before a true recursive self-call, but
-the observable delete order is identical to this direct recursive
-formulation, which is what the model implements.
+the observable delete order is identical to a direct recursive
+formulation. The model walks with an explicit stack instead, so
+child-chain depth is bounded by the heap, not Python's recursion
+limit (the binary likewise descends on its native stack).
 
 A node is a dict with keys:
 
@@ -71,22 +73,31 @@ def teardown(head, nodes):
     seen = set()
     nodes = _masked_map(nodes, "node address")
 
-    def walk(chain):
-        node = _ptr(chain, "chain head")
-        while node is not None:
-            if node in seen:
-                raise ValueError("cycle: node %r visited twice" % (node,))
-            if node not in nodes:
-                raise ValueError("unknown node %r" % (node,))
-            seen.add(node)
-            child_raw, next_raw = _entry_slots(nodes[node], node)
-            child = _ptr(child_raw, "child pointer")
-            nxt = _ptr(next_raw, "next pointer")
-            # Child and next are read before the delete, as in the binary.
-            if child is not None:
-                walk(child)
-            order.append(node)
-            node = nxt
-
-    walk(head)
+    # Explicit stack of ("node", id) visits and ("emit", id) deletes,
+    # so a deep child chain cannot exhaust Python's recursion limit.
+    # Children are pushed last so they run first, then the node's own
+    # delete, then its sibling -- the recursive order exactly.
+    stack = [("head", head)]
+    while stack:
+        kind, value = stack.pop()
+        if kind == "emit":
+            order.append(value)
+            continue
+        node = _ptr(value, "chain head") if kind == "head" else value
+        if node is None:
+            continue
+        if node in seen:
+            raise ValueError("cycle: node %r visited twice" % (node,))
+        if node not in nodes:
+            raise ValueError("unknown node %r" % (node,))
+        seen.add(node)
+        child_raw, next_raw = _entry_slots(nodes[node], node)
+        child = _ptr(child_raw, "child pointer")
+        nxt = _ptr(next_raw, "next pointer")
+        # Child and next are read before the delete, as in the binary.
+        if nxt is not None:
+            stack.append(("node", nxt))
+        stack.append(("emit", node))
+        if child is not None:
+            stack.append(("node", child))
     return order

@@ -1,0 +1,155 @@
+All commands below exited 0. Output excerpts retain test totals and final comparison.
+Initial rustfmt --check exited 1 for formatting of new files; rustfmt applied only to those files and the final check passed.
+The initial non-LTO comparison is a 77/66-byte mismatch, retained separately.
+
+$ make doctor verify > work/worker40-doctor-verify.log 2>&1
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9951 evidence-packet manifests and 72233 entries (2651 grandfathered rows reference no committed file).
+$ make reproduce > work/w40-policy-reproduce.log 2>&1
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ make verify > work/w40-policy-verify.log 2>&1
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9951 evidence-packet manifests and 72233 entries (2651 grandfathered rows reference no committed file).
+$ cargo +1.95.0 fmt --manifest-path src/node115-token-id/name-gate/Cargo.toml -- --check
+(no output)
+$ python3 research/work-items/RE-001-i3914-l1-shared-rebuild-token-policy/replay.py --record
+     Running unittests src/lib.rs (work/w40-policy-replay/release/deps/node115_token_name_gate-fce529ee4a8630cf)
+
+running 2 tests
+test tests::scan_stride_and_field ... ok
+test tests::scan_consumes_through_first_exact_match ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/names.rs (work/w40-policy-replay/release/deps/names-ff7293c279fed132)
+
+running 2 tests
+test duplicate_name_precedes_id_and_does_not_mutate_membership ... ok
+test last_record_matters_even_above_limit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/policy.rs (work/w40-policy-replay/release/deps/policy-bf6750993e2d1995)
+
+running 4 tests
+test every_owner_byte_is_required_and_lookup_precedes_missing_deployer ... ok
+test every_decimal_pair_and_bootstrap_index ... ok
+test exact_names_prefix_boundaries_and_lazy_lookup ... ok
+test error_order_and_hype_exception ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_token_name_gate
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"callee_identity_closed": false, "nonrelocation_equal": 58, "raw_equal": false, "relocation_bytes": 8, "source_bytes": 66, "target_bytes": 66}
+Five negative controls rejected; complete FDEs and caller CFG checked.
+$ POLICY_TARGET_DIR=work/w40-policy-thin python3 research/work-items/RE-001-i3914-l1-shared-rebuild-token-policy/replay.py
+     Running unittests src/lib.rs (work/w40-policy-thin/release/deps/node115_token_name_gate-fce529ee4a8630cf)
+
+running 2 tests
+test tests::scan_consumes_through_first_exact_match ... ok
+test tests::scan_stride_and_field ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/names.rs (work/w40-policy-thin/release/deps/names-ff7293c279fed132)
+
+running 2 tests
+test duplicate_name_precedes_id_and_does_not_mutate_membership ... ok
+test last_record_matters_even_above_limit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/policy.rs (work/w40-policy-thin/release/deps/policy-bf6750993e2d1995)
+
+running 4 tests
+test error_order_and_hype_exception ... ok
+test every_owner_byte_is_required_and_lookup_precedes_missing_deployer ... ok
+test exact_names_prefix_boundaries_and_lazy_lookup ... ok
+test every_decimal_pair_and_bootstrap_index ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_token_name_gate
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"callee_identity_closed": false, "nonrelocation_equal": 58, "raw_equal": false, "relocation_bytes": 8, "source_bytes": 66, "target_bytes": 66}
+Five negative controls rejected; complete FDEs and caller CFG checked.
+$ python3 research/work-items/RE-001-i3914-l1-shared-rebuild-token-policy/replay.py
+     Running unittests src/lib.rs (work/w40-policy-replay/release/deps/node115_token_name_gate-fce529ee4a8630cf)
+
+running 2 tests
+test tests::scan_consumes_through_first_exact_match ... ok
+test tests::scan_stride_and_field ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/names.rs (work/w40-policy-replay/release/deps/names-ff7293c279fed132)
+
+running 2 tests
+test duplicate_name_precedes_id_and_does_not_mutate_membership ... ok
+test last_record_matters_even_above_limit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/policy.rs (work/w40-policy-replay/release/deps/policy-bf6750993e2d1995)
+
+running 4 tests
+test error_order_and_hype_exception ... ok
+test exact_names_prefix_boundaries_and_lazy_lookup ... ok
+test every_decimal_pair_and_bootstrap_index ... ok
+test every_owner_byte_is_required_and_lookup_precedes_missing_deployer ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_token_name_gate
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"callee_identity_closed": false, "nonrelocation_equal": 58, "raw_equal": false, "relocation_bytes": 8, "source_bytes": 66, "target_bytes": 66}
+Five negative controls rejected; complete FDEs and caller CFG checked.
+
+Final make verify exited 0:
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9952 evidence-packet manifests and 72239 entries (2651 grandfathered rows reference no committed file).
+
+Final python3 tools/verify_packets.py exited 0:
+Verified 9952 evidence-packet manifests and 72239 entries (2651 grandfathered rows reference no committed file).

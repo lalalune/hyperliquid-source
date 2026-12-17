@@ -1,0 +1,28 @@
+Target: Linux x86-64 hl-node #115
+SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: 32d4ba6fa
+Latest origin/main inspected: 9228a69fa
+
+make doctor verify
+PASS (exit 0), original baseline log: work/worker46-round5-doctor-verify.log
+Verified artifact hashes/signatures, 39 imported files and pinned repositories.
+Verified 9951 evidence-packet manifests and 72233 entries.
+
+make -j2 doctor verify
+PASS (exit 0), log: work/worker46-round5-final-doctor-verify.log
+Verified 9952 evidence-packet manifests and 72239 entries.
+2651 grandfathered rows reference no committed file (repository baseline note).
+Ghidra unavailable; static ELF/FDE/Capstone analysis used. Target not executed.
+
+make -j2 reproduce
+PASS (exit 0), log: work/worker46-round5-reproduce.log
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+python3 research/work-items/RE-002-i3929-elf-ownership-indexed-static-trees/replay.py
+PASS (exit 0); exact output is offline.log. Final count/uniqueness assertions included.
+Two fresh sequential object builds; no target/native callback execution.
+All nine negative controls rejected, including a separately compiled altered constructor.
+
+All verification used the supplied ./run controller and assigned remote checkout.
+Full suite and catalogue: coordinator-owned, not run or claimed here.

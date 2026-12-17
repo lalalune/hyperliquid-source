@@ -43,6 +43,16 @@ impl<'a> Iterator for Entries<'a> {
     }
 }
 
+impl DoubleEndedIterator for Entries<'_> {
+    #[inline(always)]
+    fn next_back(&mut self) -> Option<Self::Item> {
+        match self {
+            Self::Flat(entries) => entries.next_back().map(|(key, row)| (key, row)),
+            Self::Tree(entries) => entries.next_back(),
+        }
+    }
+}
+
 impl TierStorage {
     pub(crate) fn entries(&self) -> Entries<'_> {
         match self {
@@ -53,6 +63,20 @@ impl TierStorage {
 }
 
 impl<'a> TierTable<'a> {
+    /// Node #115 0x38b4f80: last tier in key order whose leverage permits
+    /// the requested u32. A miss returns None; caller fallback is separate.
+    /// Neither monotonic leverage nor a nonempty table is required here.
+    #[inline(never)]
+    pub fn tier_for_leverage(&self, requested: u32) -> Option<&'a TierRow> {
+        let mut rows = self.tiers.entries();
+        while let Some((_, tier)) = rows.next_back() {
+            if u32::from(tier.leverage.get()) >= requested {
+                return Some(tier);
+            }
+        }
+        None
+    }
+
     /// Returns the stored value by reference. An empty table panics at the
     /// equivalent of margin_table.rs:139:57, before any leverage arithmetic.
     pub fn first_tier(&self) -> &'a TierRow {

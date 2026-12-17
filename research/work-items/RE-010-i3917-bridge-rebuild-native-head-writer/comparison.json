@@ -1,0 +1,44 @@
+{
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=native_head",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "panic=abort",
+    "--remap-path-prefix=<checkout>=."
+  ],
+  "object_sha256": "27f57dfeddb785b70920ec8fdba2ad778531b194907ea7839070cd0e957f8ff7",
+  "source_length": 169,
+  "target_length": 169,
+  "fresh_hex": "55415741564154534889f38b078d48fe83f90373360fca4c8b73104c3b337477488b43084c89f148c1e1050f57c00f1144080c0f1104088954081c49ffc64c8973105b415c415e415f5dc385c07515488b77084889df5b415c415e415f5dff25000000004c8b77184d85f674d5488b7f1049c1e6054c8b3d000000000f1f40004c8d67204889de31d241ffd74c89e74983c6e075ebebab4889df89d5ff150000000089eae977ffffff",
+  "source_sha256": "249795b8900cc7847b511714a91fd013885e9abedf589df452a173d500e030a7",
+  "raw_equal": false,
+  "relocations": [
+    {
+      "offset": 96,
+      "type": 9,
+      "addend": -4,
+      "symbol": "raw_words"
+    },
+    {
+      "offset": 120,
+      "type": 9,
+      "addend": -4,
+      "symbol": "write_head"
+    },
+    {
+      "offset": 158,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h8f098d9179a5203bE"
+    }
+  ],
+  "masks": [],
+  "raw_equal_bytes": 6
+}

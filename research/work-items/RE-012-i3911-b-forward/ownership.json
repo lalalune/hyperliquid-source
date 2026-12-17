@@ -1,0 +1,288 @@
+{
+  "revision": "1183c359e4604db71899ca92b082cea5c0fc5e89",
+  "sha256": "20c23ae5e42fe04fd0009ad94a81afa17d85696adc243f98129cf0d2b90c4e60",
+  "different": [
+    {
+      "start": 83543152,
+      "end": 83543705,
+      "sha256": "6b4154b37863f247d5dbfc7880d6b689e25e7ae40b4c468bbb9554855b8aaf17",
+      "owner": "",
+      "class": "unknown",
+      "rule": "none",
+      "evidence": "listed by several inventories: node-runtime, transport",
+      "registered_as": ""
+    },
+    {
+      "start": 83644000,
+      "end": 83646335,
+      "sha256": "db9af95d90ae5ff0245a2bf3baadb82fdd8f5883dfa7f0fccdee4ef8abe8d812",
+      "owner": "sysroot:std",
+      "class": "lead",
+      "rule": "library-location",
+      "evidence": "Locations of sysroot:std",
+      "registered_as": ""
+    },
+    {
+      "start": 87908528,
+      "end": 87908553,
+      "sha256": "e583d4ceb0291433ff9d829e096680f6462e3f156811cb2b4e3fe106870d32e0",
+      "owner": "component:action-wire",
+      "class": "lead",
+      "rule": "type-unsettled",
+      "evidence": "SetGossipPriority (pattern)",
+      "registered_as": "transport"
+    },
+    {
+      "start": 87910768,
+      "end": 87910793,
+      "sha256": "a652b3bda61aa789bcdb7f75fa594b50a5b4e7670ab401de8964f3c43d3f3e03",
+      "owner": "component:action-wire",
+      "class": "lead",
+      "rule": "type-unsettled",
+      "evidence": "GossipPriorityBidAction (pattern)",
+      "registered_as": "transport"
+    },
+    {
+      "start": 95075616,
+      "end": 95076218,
+      "sha256": "bb8d558619c73f10d00c84780ecca8c2806ec2e320f42873c64f886ecba705ca",
+      "owner": "component:serialization",
+      "class": "lead",
+      "rule": "registered-claim",
+      "evidence": "component of the window; its label names no type or path that agrees",
+      "registered_as": "serialization"
+    },
+    {
+      "start": 95078336,
+      "end": 95079458,
+      "sha256": "3e0159ca16b60928de905e585f823776c42d39b592da8d78895ba5644a335668",
+      "owner": "component:serialization",
+      "class": "lead",
+      "rule": "registered-claim",
+      "evidence": "component of the window; its label names no type or path that agrees",
+      "registered_as": "serialization"
+    }
+  ],
+  "additional": [
+    {
+      "start": 75548400,
+      "end": 75548524,
+      "sha256": "bad76f9a7bb91157b1ce42cebb84b795944c0a970e0f53b276b970bf13972dd3",
+      "owner": "component:transport",
+      "class": "proved",
+      "rule": "own-type",
+      "evidence": "AlertConfig (reviewed)",
+      "registered_as": "vendored-crates"
+    },
+    {
+      "start": 75726704,
+      "end": 75727268,
+      "sha256": "a4b1c149912fd04874c9f7bb006175ae789e48441f5e5106dfe17cf59c6df05e",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "type-unsettled",
+      "evidence": "GossipPriorityGasAuction (split)",
+      "registered_as": ""
+    },
+    {
+      "start": 75796928,
+      "end": 75797199,
+      "sha256": "5ec4e4411355343e053b7ecf36b22262c5f1fc09ea77b143a012c2b6b1b4de16",
+      "owner": "component:transport",
+      "class": "proved",
+      "rule": "own-type",
+      "evidence": "GossipPriorityGasAuctionChange (reviewed)",
+      "registered_as": ""
+    },
+    {
+      "start": 78059872,
+      "end": 78064631,
+      "sha256": "13a2bfb9459975f684b0ec456ec260f617e6670a794b3905d9c98a94b53ff252",
+      "owner": "component:transport",
+      "class": "proved",
+      "rule": "own-type",
+      "evidence": "GossipPriorityGasAuctionChange (reviewed)",
+      "registered_as": "foundation"
+    },
+    {
+      "start": 78631808,
+      "end": 78637742,
+      "sha256": "9641161b90d222a7495969a71b53a4329621bf8eab40cad943bfed81da78e9e5",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "type-unsettled",
+      "evidence": "GossipPriorityGasAuction (split)",
+      "registered_as": "consensus"
+    },
+    {
+      "start": 79508448,
+      "end": 79512900,
+      "sha256": "96c318bf3b73f1651e9dcb2f7b319a7572bbe9c74bd6c8b8ebf8ea48175eb072",
+      "owner": "component:transport",
+      "class": "proved",
+      "rule": "own-type",
+      "evidence": "AlertConfig (reviewed)",
+      "registered_as": "foundation"
+    },
+    {
+      "start": 81088176,
+      "end": 81088568,
+      "sha256": "9c8e02afea1094433284edd3498c09137dddccaaf615faabb68846f894d39af0",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 81682496,
+      "end": 81682949,
+      "sha256": "fe579b2a0923631325e9f9b63e863565a086423c42b0576e81d8b03b7dfe9f07",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 86430800,
+      "end": 86432275,
+      "sha256": "cf8e453758964956a139bbd883ca83073af06f0788d8ac2bb02eb0c636d0ab7a",
+      "owner": "component:transport",
+      "class": "proved",
+      "rule": "own-type",
+      "evidence": "AlertConfig (reviewed)",
+      "registered_as": "foundation"
+    },
+    {
+      "start": 90334016,
+      "end": 90334298,
+      "sha256": "befc18a4321ae47f322feb79dfb237688ba92ea34612570343a95af4b2c777d7",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 90408352,
+      "end": 90408555,
+      "sha256": "56f3da6a93fc918280f3367d9415084f7f831c61f00c9b0c4295736881d57054",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 90446272,
+      "end": 90446422,
+      "sha256": "a6f00a52b7d2317954c8363140758082449ace25bf5bafc6409982870c07423b",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 91615376,
+      "end": 91619065,
+      "sha256": "49027a3a390ecb8ad6d20c06b4d3cc2d645486274ceda35ffd56ea21a487f0a5",
+      "owner": "component:transport",
+      "class": "proved",
+      "rule": "own-type",
+      "evidence": "GossipPriorityGasAuctionChange (reviewed)",
+      "registered_as": ""
+    },
+    {
+      "start": 92153232,
+      "end": 92153520,
+      "sha256": "1e701850f3eb117f29d7ec9247d179ec928f4c5aa718bdcc2b47a74ce1d593f6",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 2 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 92406800,
+      "end": 92408086,
+      "sha256": "7bfc8bcb8fcdd7d050b3f7498baf7c9b167db6494590730eb8231546dd51b1b5",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 94559904,
+      "end": 94560420,
+      "sha256": "b60661178ef4be000c6c43493cbe74b3e809403859ba56266dca32f3000242c0",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 94668576,
+      "end": 94668673,
+      "sha256": "cdf9a78642da30dfc977c3c23c0f270b3098ca8d64f24cd1be3e113422c58c01",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 94669136,
+      "end": 94669204,
+      "sha256": "a9c3e2da2ed25fcdad29117ddb1fd5e878d5f2c4720952a187bdf0c74e303dc7",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 94807616,
+      "end": 94814122,
+      "sha256": "24b644822cfac0aad7bea4dfb9f819f70101780c0e9bd563122908f6e13d894a",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "inlined-location",
+      "evidence": "most Locations; they can be inlined",
+      "registered_as": ""
+    },
+    {
+      "start": 95226528,
+      "end": 95227268,
+      "sha256": "0909db27e51738b684d7cb88459bbd605ac601b089d973f48a9c3054970f1181",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 95455808,
+      "end": 95455990,
+      "sha256": "b18ffdd92fcb5e6f7a41c1e3bffeaf01dbaa83e09359412b41cc804c311a1e87",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    },
+    {
+      "start": 95674544,
+      "end": 95675129,
+      "sha256": "37a5813bfbcaff5d9764e1e04e5d742032d2fba4cbd844c477c9a92a3a1edfb4",
+      "owner": "component:transport",
+      "class": "lead",
+      "rule": "callers-first-party",
+      "evidence": "all 1 callers",
+      "registered_as": ""
+    }
+  ]
+}

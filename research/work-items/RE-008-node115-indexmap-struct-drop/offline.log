@@ -1,0 +1,125 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-008-node115-indexmap-struct-drop/verify.py --build
+0x18a32e0 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x18a32e0)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x64459b0: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x6445938: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x1db13b0 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x1db13b0)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x64459b0: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x6445938: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x2ab9540 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x2ab9540)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x64459b0: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x6445938: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x2c9d100 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x2c9d100)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x64459b0: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x6445938: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x2dfc790 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x2dfc790)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x64459b0: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x6445938: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x302b690 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x302b690)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x647a820: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x647a910: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x3d0ee70 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x3d0ee70)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x647a820: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x647a910: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x3f3e380 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x3f3e380)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x647a820: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x647a910: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x4877790 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x4877790)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x649e8b8: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x649ea60: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x4df8850 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x4df8850)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x649e8b8: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x649ea60: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x5638ae0 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x5638ae0)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x649e8b8: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x649ea60: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x5a50410 228 B, non-relocation 196/196, 8 relocations: core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x5a50410)
+    +0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x649e8b8: equal
+    +0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x649ea60: equal
+    +0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+PASS 12 windows, 2736 B, 1 distinct bodies, 2352 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+
+$ python3 -B research/work-items/RE-008-node115-indexmap-struct-drop/verify.py --controls
+committed harness: 12/12 windows match
+control: Option<Vec> declared after the map, so it is dropped last: 0/12 windows still match; lost: 0x18a32e0 0x1db13b0 0x2ab9540 0x2c9d100 0x2dfc790 0x302b690 0x3d0ee70 0x3f3e380 0x4877790 0x4df8850 0x5638ae0 0x5a50410
+control: 72-byte rows instead of 80 in the Option<Vec>: 0/12 windows still match; lost: 0x18a32e0 0x1db13b0 0x2ab9540 0x2c9d100 0x2dfc790 0x302b690 0x3d0ee70 0x3f3e380 0x4877790 0x4df8850 0x5638ae0 0x5a50410
+control: indices dropped with 48-byte buckets (values of 32 bytes): 0/12 windows still match; lost: 0x18a32e0 0x1db13b0 0x2ab9540 0x2c9d100 0x2dfc790 0x302b690 0x3d0ee70 0x3f3e380 0x4877790 0x4df8850 0x5638ae0 0x5a50410

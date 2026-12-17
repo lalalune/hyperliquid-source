@@ -1,0 +1,72 @@
+import csv
+import hashlib
+import importlib.util
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-010-i3919-exchange-owned-inventory"
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry
+
+
+class ExchangeOwnedInventory(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("exchange_owned_inventory", PACKET / "inventory.py")
+        cls.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.mod)
+        with (PACKET / "inventory.tsv").open() as f:
+            cls.rows = list(csv.DictReader(f, delimiter="\t"))
+
+    def test_manifest(self):
+        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            expected, name = line.split("  ")
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
+
+    def test_rows_are_distinct_complete_functions(self):
+        starts = [int(r["start"], 16) for r in self.rows]
+        self.assertEqual(len(starts), len(set(starts)))
+        for start, row in zip(starts, self.rows):
+            self.assertEqual(self.mod.IMAGE.exact_fde(start), (start, int(row["end"], 16)))
+            self.assertEqual(int(row["end"], 16) - start, int(row["bytes"]))
+
+    def test_locations_are_in_the_functions(self):
+        where = self.mod.locations()
+        patterns, above = self.mod.component_rules()
+        self.assertIn("abci", above)
+        self.assertNotIn("risk", above)
+        located = [r for r in self.rows if r["exchange_locations"]]
+        self.assertGreater(len(located), 80)
+        for start, whole, _, data in self.mod.scan([int(r["start"], 16) for r in located]):
+            row = next(r for r in located if int(r["start"], 16) == start)
+            found = {where[x] for x in data if x in where}
+            self.assertTrue(whole)
+            self.assertEqual(" ".join(sorted(p.split("/src/")[-1] + ":" + str(n) for p, n, _ in found
+                                             if self.mod.component_of(p, patterns) == "exchange")),
+                             row["exchange_locations"], row["start"])
+
+    def test_other_component_rows(self):
+        shared = {"exchange.rs:607", "impl_abstraction.rs:279", "impl_outcome.rs:355", "impl_trading.rs:401",
+                  "stake_requirement.rs:5"}
+        other = [r for r in self.rows if r["state"] == "other-location-specific"]
+        self.assertEqual(len(other), 13)
+        for row in other:
+            self.assertTrue(set(row["exchange_locations"].split()) <= {"exchange/" + x for x in shared}, row["start"])
+            owners = {x.split()[0] for x in row["other_specific_locations"].split("; ")}
+            self.assertEqual(len(owners), 1, row["start"])
+            self.assertNotIn("exchange", owners)
+        for row in self.rows:
+            if row["state"] != "other-location-specific":
+                self.assertEqual(row["other_specific_locations"], "", row["start"])
+
+    def test_corrected_owners(self):
+        windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
+        for start in (0x2C58C70, 0x2C71250, 0x560FA10, 0x560FF80, 0x2C77640):
+            self.assertEqual(windows[start]["component"], "exchange")
+            self.assertFalse(windows[start].get("dependency"))
+
+
+if __name__ == "__main__":
+    unittest.main()

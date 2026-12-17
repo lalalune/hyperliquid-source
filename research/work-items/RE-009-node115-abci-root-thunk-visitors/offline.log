@@ -1,0 +1,46 @@
++ python3 -B research/work-items/RE-009-node115-abci-root-thunk-visitors/replay.py work/thunk-a work/thunk-b
+RE-009-node115-abci-root-thunk-visitors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+descriptor methods 1844 tail jumps 77
+matches 140 bytes 57185 relocation 4448 raw equal 52831
+  lists      400 B x   3  RE-002-node115-elf-root-lists
+  lists      402 B x   7  RE-002-node115-elf-root-lists
+  lists      416 B x   1  RE-002-node115-elf-root-lists
+  lists      655 B x   1  RE-002-node115-elf-root-lists
+  lists      402 B x   7  rows.py
+  lists      403 B x   1  rows.py
+  lists      408 B x   5  rows.py
+  lists      432 B x   1  rows.py
+  lists      531 B x   2  rows.py
+  lists      655 B x   1  rows.py
+  lists      664 B x   1  rows.py
+  maps       951 B x  20  RE-002-node115-elf-root-maps
+  maps       946 B x   1  rows.py
+  maps       951 B x  18  rows.py
+  maps       967 B x   2  rows.py
+  maps       970 B x   2  rows.py
+  sets       503 B x   1  RE-002-node115-elf-root-sets
+  shapes     164 B x   1  RE-002-node115-elf-root-shapes
+  shapes     273 B x   4  RE-002-node115-elf-root-shapes
+  shapes     274 B x   2  RE-002-node115-elf-root-shapes
+  thunk        5 B x  56  thunk.rs
+  visitors   101 B x   1  RE-002-node115-elf-root-visitors
+  visitors   192 B x   2  RE-002-node115-elf-root-visitors
+reached only by a call 32
+fits more than one layout ['0x22a10c0', '0x22a1de0', '0x46a1590', '0x46a50c0', '0x4d3e770', '0x4d3eac0']
+behind a tail jump, not matched [('0x15cf860', 414), ('0x15cfb50', 254), ('0x15d0390', 403), ('0x16d7640', 254), ('0x16d7740', 298), ('0x16d79c0', 343), ('0x16d7c50', 414), ('0x2392310', 475), ('0x2b730f0', 611), ('0x564df90', 345), ('0x56544b0', 528), ('0x56546c0', 268), ('0x56547d0', 323), ('0x5654920', 365), ('0x5654a90', 346), ('0x5659830', 369), ('0x5869e80', 475), ('0x5c806c0', 608), ('0x5c817e0', 332), ('0x5cdfa50', 576), ('0x5cdfc90', 443)]
++ python3 tools/run_tests.py --only tests/test_abci_root_thunk_visitors_115.py
+
+[1/1] test_abci_root_thunk_visitors_115.py
+test_receivers_equal_descriptors (test_abci_root_thunk_visitors_115.ThunkVisitorTests.test_receivers_equal_descriptors) ... ok
+test_registered_windows (test_abci_root_thunk_visitors_115.ThunkVisitorTests.test_registered_windows) ... ok
+test_reject_unmasked_change (test_abci_root_thunk_visitors_115.ThunkVisitorTests.test_reject_unmasked_change) ... ok
+test_reject_wrong_leaf_sizes (test_abci_root_thunk_visitors_115.ThunkVisitorTests.test_reject_wrong_leaf_sizes) ... ok
+test_replay (test_abci_root_thunk_visitors_115.ThunkVisitorTests.test_replay) ... ok
+test_tail_jumps (test_abci_root_thunk_visitors_115.ThunkVisitorTests.test_tail_jumps) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.610s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

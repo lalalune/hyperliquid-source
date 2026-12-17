@@ -1,0 +1,84 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_fde": [
+    "0x23876e0",
+    "0x23878fa"
+  ],
+  "target_body_sha256": "307b6bc9a614cf5645539f70f256dee13b086dfd04f84049f2219560b5c4e0b3",
+  "target_length": 538,
+  "source_sha256": "e7887adfb7a56ce54df310e878e04e7d8c4f9c32735b2ebffed84c0dc064e358",
+  "candidate_length": 518,
+  "candidate_sha256": "586459803c995d2874d91533466ef6da3521e7aa3a082b85a4bfd5be06d5f06c",
+  "raw_equal": false,
+  "comparison": "extent-mismatch",
+  "normalization_masks": [],
+  "repeat_objects_equal": true,
+  "test_profile_body_equal": true,
+  "core_source_sha256": "3dbe0a3f6c289d85bf161870580dfb64d8ad41cbedc665ef0f6133d846fd0e64",
+  "semantic_facts_and_corruptions": 53,
+  "target_calls": [
+    {
+      "site": "0x23878e3",
+      "slot": "0x64df830",
+      "target": "0x1680c10"
+    },
+    {
+      "site": "0x23878f2",
+      "slot": "0x64df830",
+      "target": "0x1680c10"
+    }
+  ],
+  "panic_helper_fde": [
+    "0x1680c10",
+    "0x1680c29"
+  ],
+  "panic_helper_sha256": "6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e",
+  "opaque_locations": [
+    {
+      "site": "0x23878dc",
+      "address": "0x642fbc0",
+      "prefix24_sha256": "42880854208933f26ec75a00048b4838d1f6b6ee06bc78a506ed7de060c4a4d5"
+    },
+    {
+      "site": "0x23878eb",
+      "address": "0x642e318",
+      "prefix24_sha256": "6daebd8d299e149b99a3b33c623d3ba2f1d395768fd7d63143fa97dd71a05cda"
+    }
+  ],
+  "source_relocations": [
+    {
+      "offset": 495,
+      "type": 9,
+      "addend": -4,
+      "symbol": "MISSING_PARENT"
+    },
+    {
+      "offset": 501,
+      "type": 9,
+      "addend": -4,
+      "symbol": "tree_invariant_failed"
+    },
+    {
+      "offset": 508,
+      "type": 9,
+      "addend": -4,
+      "symbol": "BAD_TAG"
+    },
+    {
+      "offset": 514,
+      "type": 9,
+      "addend": -4,
+      "symbol": "tree_invariant_failed"
+    }
+  ],
+  "tests": "PASS: 63 complete/prefix traversal cases; 3693 ordered pairs; empty-count and dword-tag controls; 3 recovered-core scan fixtures",
+  "failure_fixture_exit_codes": [
+    71,
+    72
+  ],
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "binutils": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "capstone": "5.0.7"
+  }
+}

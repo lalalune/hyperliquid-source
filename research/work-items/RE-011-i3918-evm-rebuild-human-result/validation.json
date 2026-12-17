@@ -1,0 +1,56 @@
+{
+  "replay": {
+    "command": "python3 -B research/work-items/RE-011-i3918-evm-rebuild-human-result/replay.py",
+    "cases": 547,
+    "optimized_mismatches": 0,
+    "debug_mismatches": 0,
+    "mutants_rejected": 5,
+    "scratch_target_corruption_rejected": true
+  },
+  "isolation": {
+    "roots": [
+      "/home/user/jobs/6",
+      "/home/user/jobs/6/work/w34-human-isolated"
+    ],
+    "inputs": "only new packet, inputs.json source paths, authenticated artifact hardlink",
+    "report_cmp": "identical"
+  },
+  "cargo": {
+    "command": "CARGO_BUILD_JOBS=2 cargo test --offline --locked --manifest-path src/evm/Cargo.toml --target-dir work/w34-human-result/cargo",
+    "summaries": [
+      "test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ]
+  },
+  "doctor_verify": {
+    "command": "make doctor verify",
+    "result": "passed; analysis_ready=true; exact_rebuild_ready=false"
+  },
+  "reproduce": {
+    "command": "make reproduce",
+    "result": "passed; both retained inventories reproduced"
+  },
+  "format": "rustfmt --edition 2021 --check src/evm/src/result_human.rs: passed",
+  "diff": "git diff --check: passed",
+  "baseline_full_suite_catalogue": "coordinator responsibility; not claimed here",
+  "development_failures": [
+    "gas assertion expected RAX=2 instead of output-pointer status",
+    "allocation RSI assertion expected 1 instead of retained input pointer"
+  ]
+}

@@ -1,0 +1,24 @@
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Repository: authorized Boat Linux checkout /home/user/jobs/8; worker 48.
+Baseline: 2d65fbbc2, branch codex/verified-round7-48 (created only after clean check).
+
+PASS make doctor verify
+  verbose log: work/worker48-round7/doctor-verify.log
+PASS make reproduce
+  verbose log: work/worker48-round7/reproduce.log
+PASS python3 -B research/work-items/RE-009-i3929-integration-leaves-dvs-value-streams/replay.py
+  actual compact output: offline-log.txt
+  cargo build --offline --locked -j 2 --manifest-path src/node115-abci/Cargo.toml
+  target-dir: work/worker48-round7/dvs/target
+  rustc --edition=2024 -C opt-level=0 and opt-level=2 project.rs
+  550 synthetic full subtree comparisons each; three domain rejections each.
+
+PASS git fetch origin main before commit
+  origin/main: 19f8801cc
+  New main engine changes are spot max-supply setter and delegation helper reuse.
+  No changed integration-leaf packet, dvs helper or abci_hash file; no overlap.
+  No merge/rebase/push. Earlier dvp commits remain preserved on prior branches.
+
+No captured binary execution or native ABI/code-identity claim.
+No engine/local-format changes or gate updates.
+Full suite/catalogue validation reserved for the coordinator.

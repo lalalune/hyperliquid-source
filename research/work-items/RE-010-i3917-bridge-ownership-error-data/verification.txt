@@ -1,0 +1,15 @@
+make doctor verify: PASS (baseline)
+make -j2 reproduce: PASS
+python3 -B research/work-items/RE-010-i3917-bridge-ownership-error-data/replay.py --record: PASS
+python3 -B research/work-items/RE-010-i3917-bridge-ownership-error-data/replay.py: PASS (separate clean build)
+2 Rust source tests per clean build: PASS
+Full suite and catalogue: coordinator-owned, not run by worker31.
+673a8dd86df422e6c7dbdacf2e91242d6c66b6c242cbf7a1c0a7fdfaea57ec51  work/worker31/doctor-verify.log
+8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af  work/worker31/reproduce-round5.log
+0bc7961c53728785c0188180d3e89f2061d3a50fddb2e2ea14e3cb8967aa9ca5  work/worker31/error-data-final-record.log
+2f796e26d8d51bdb09e2ddc0ed0f5c1cbf6842a85926a97d3dbb2282d5a5ac8b  work/worker31/error-data-replay.log
+make -j2 verify: PASS (final; artifact, import and all packet manifests)
+Capstone 5.0.7; pyelftools 0.33; Python 3.12.3; rustc 1.95.0 (59807616e).
+Final fetched origin/main: 9c21f0823fa90faa4e4fbad45ffc54163eabf59c
+Latest bridge JSON decoder 0x291f360 and word collector packets reviewed: distinct objects and addresses.
+161bb8ccdaf17d22347c9ab6361d872d204517821abdda47ac6cadd03aef6485  work/worker31/verify-round5-final.log

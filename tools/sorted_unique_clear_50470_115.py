@@ -95,9 +95,10 @@ def clear_container(obj, tracker):
         for first, second in kept:
             tracker["disposed"].append((first, second))
         obj["pairs"] = []  # array end reset to begin
-        if not _is_null_pointer(obj["head"]):
+        head = obj["head"]  # 0x5d5059d loads RAX once for both the test and call.
+        if not _is_null_pointer(head):
             a, b = obj["head_args"]
-            tracker["head_calls"].append((obj["head"], a, b))
+            tracker["head_calls"].append((head, a, b))
             # The chain walk runs only after a non-null head call.
             for node in obj["chain"]:
                 a, b = node["args"]

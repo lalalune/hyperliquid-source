@@ -1,0 +1,160 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_range": [
+    "0x35c3610",
+    "0x35c3706"
+  ],
+  "target_length": 246,
+  "target_body_sha256": "9b06ef34f53a79e68267246e60e06b8d70e56ae5a2d43a5921d1369cbac8a2b9",
+  "source_length": 240,
+  "source_body_sha256": "6fa24e22153f26a0d02d98e9ae98bf23d95a53ed5c824b9486183130ec66c0fc",
+  "source_sha256": "09cf1f063dfe069f21ae2ef2307dd5cfd395613486acac84dd4bc8a1bc65f3e3",
+  "comparison": "extent-mismatch",
+  "normalization_masks": [],
+  "identity_credit": 0,
+  "target_instruction_count": 61,
+  "caller": "0x3ebf640",
+  "caller_fde": [
+    "0x3ebf5a0",
+    "0x3ebf866"
+  ],
+  "target_cfg_edges": [
+    [
+      "0x35c3632",
+      "0x35c369d"
+    ],
+    [
+      "0x35c3659",
+      "0x35c36cb"
+    ],
+    [
+      "0x35c369b",
+      "0x35c36c0"
+    ],
+    [
+      "0x35c36ae",
+      "0x35c36c0"
+    ]
+  ],
+  "target_calls": [
+    {
+      "site": "0x35c3650",
+      "slot": "0x64df480",
+      "type": 8,
+      "addend": "0x6355830",
+      "symbol": ""
+    },
+    {
+      "site": "0x35c36ba",
+      "slot": "0x64df4a0",
+      "type": 8,
+      "addend": "0x635de30",
+      "symbol": ""
+    },
+    {
+      "site": "0x35c36d5",
+      "slot": "0x64df490",
+      "type": 8,
+      "addend": "0x141e251",
+      "symbol": ""
+    },
+    {
+      "site": "0x35c36e5",
+      "direct": "0x4533d50"
+    },
+    {
+      "site": "0x35c36ed",
+      "direct": "0x4591e30"
+    },
+    {
+      "site": "0x35c36f5",
+      "direct": "0x63f0a50"
+    },
+    {
+      "site": "0x35c36fa",
+      "slot": "0x64df4c0",
+      "type": 8,
+      "addend": "0x1680cab",
+      "symbol": ""
+    },
+    {
+      "site": "0x35c3700",
+      "slot": "0x64df4c0",
+      "type": 8,
+      "addend": "0x1680cab",
+      "symbol": ""
+    }
+  ],
+  "source_relocations": [
+    {
+      "offset": 61,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2",
+      "section": null
+    },
+    {
+      "offset": 72,
+      "type": 9,
+      "addend": -4,
+      "symbol": "funding_allocate",
+      "section": null
+    },
+    {
+      "offset": 178,
+      "type": 9,
+      "addend": -4,
+      "symbol": "funding_release",
+      "section": null
+    },
+    {
+      "offset": 205,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+      "section": null
+    },
+    {
+      "offset": 220,
+      "type": 4,
+      "addend": -4,
+      "symbol": "",
+      "section": ".text._ZN4core3ptr110drop_in_place$LT$alloc..collections..linked_list..Node$LT$alloc..vec..Vec$LT$funding_complete..Row$GT$$GT$$GT$17ha3522c138a9f337bE"
+    },
+    {
+      "offset": 228,
+      "type": 4,
+      "addend": -4,
+      "symbol": "",
+      "section": ".text._ZN4core3ptr116drop_in_place$LT$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$funding_complete..Row$GT$$GT$$GT$17hb7a0cda2967040fbE"
+    },
+    {
+      "offset": 236,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_Unwind_Resume",
+      "section": null
+    }
+  ],
+  "binding_controls": 3,
+  "structural_controls": 23,
+  "compiled_mutants": [
+    "empty-retention",
+    "populated-discard",
+    "record-stride",
+    "row-stride"
+  ],
+  "test_outputs": [
+    "84 ownership cases passed",
+    "84 ownership cases passed"
+  ],
+  "previous_packet": {
+    "commit": "f002434a9c0becd55fc576ab4c38c84bf3766908",
+    "target_and_compiler_bytes_unchanged": true,
+    "source_length": 1140
+  },
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+  }
+}

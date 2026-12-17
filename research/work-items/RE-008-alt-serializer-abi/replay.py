@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 P = runpy.run_path(str(HERE.parent / "RE-008-alt-serializer-reserve/replay.py"))
 V, check, sha, compare = P["V"], P["check"], P["sha"], P["compare"]
+OWNERS = runpy.run_path(str(HERE.parent / "RE-008-node115-consensus-owner-corrections/corrections.py"))["undo"]
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 REPORT = f"research/work-items/{HERE.name}/linked-comparison.json"
 CODE = f"research/work-items/{HERE.name}/linked.bin"
@@ -147,7 +148,7 @@ def replay(write=False):
     check(sha(image) == DIGEST, "wrong target")
     t = V["Target"](image)
     registry = ROOT / "research/byte-windows.json"
-    reg = json.loads(registry.read_bytes()) if write else V["byte_progress"].load_registry(ROOT)
+    reg = json.loads(registry.read_bytes()) if write else OWNERS(V["byte_progress"].load_registry(ROOT))
     windows = reg["windows"]
     indices = {r["start"]: i for i, r in enumerate(windows)}
     source = (ROOT / P["CODE"]).read_bytes()

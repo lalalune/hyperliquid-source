@@ -1,0 +1,87 @@
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+running 4 tests
+test absence_signed_zero_and_fault_frontier ... ok
+test full_asset_keys_and_rate_bits_drive_state ... ok
+test compact_rate_storage_matches_existing_tree_contract ... ok
+search_cases=147840 split_shapes=496 signed_order_mutant=51864 first_slice_mutant=20271
+test every_head_and_length_unsigned_search ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 4 tests
+test full_asset_keys_and_rate_bits_drive_state ... ok
+test compact_rate_storage_matches_existing_tree_contract ... ok
+test absence_signed_zero_and_fault_frontier ... ok
+search_cases=147840 split_shapes=496 signed_order_mutant=51864 first_slice_mutant=20271
+test every_head_and_length_unsigned_search ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+{
+  "task": "RE-010 #3919",
+  "target": {
+    "start": "0x4551d60",
+    "end": "0x4551e81",
+    "file_offset": "0x4550d60",
+    "length": 289,
+    "sha256": "efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541",
+    "instructions": 92
+  },
+  "source": {
+    "symbol": "funding_rate_search",
+    "length": 291,
+    "sha256": "5545f53401e97a8d2ec89a0f528519be75ac26d9431b58e558f3bbdbdc56e612",
+    "instructions": 93,
+    "object_sha256": "53b997a6328da7824b34108b3da08c11c8e5560b7e42213d5c7ab5699028cde6",
+    "second_object_sha256": "53b997a6328da7824b34108b3da08c11c8e5560b7e42213d5c7ab5699028cde6"
+  },
+  "comparison": "extent-mismatch",
+  "first_differing_offset": "0x43",
+  "two_build_body_equal": true,
+  "static_semantic_controls_rejected": [
+    "signed instead of unsigned comparison",
+    "wrong 8-byte row stride",
+    "omit second-slice index adjustment",
+    "wrong caller callee",
+    "wrong rate payload offset"
+  ]
+}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+
+running 4 tests
+test missing_time_checks_index_before_zero_size_without_writes ... ok
+test signed_minimum_notional_and_stable_largest_tie ... ok
+test sequential_total_saturation_is_not_wide_sum ... ok
+test independent_python_integer_and_binary64_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 2 tests
+test late_bounds_fault_preserves_wrapped_prefix_and_suffix ... ok
+test wrapped_order_controls_saturation_and_largest ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+running 4 tests
+test sequential_total_saturation_is_not_wide_sum ... ok
+test missing_time_checks_index_before_zero_size_without_writes ... ok
+test signed_minimum_notional_and_stable_largest_tie ... ok
+test independent_python_integer_and_binary64_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 2 tests
+test late_bounds_fault_preserves_wrapped_prefix_and_suffix ... ok
+test wrapped_order_controls_saturation_and_largest ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+Baseline negative control: compact-rate APIs absent (E0425), as expected.

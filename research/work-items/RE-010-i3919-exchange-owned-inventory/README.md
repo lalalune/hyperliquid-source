@@ -1,0 +1,105 @@
+# RE-010 #3919 · Which node #115 functions belong to exchange?
+
+Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
+Partial: 26 functions and 280 candidates are undecided, so `total_function_windows` stays null and
+the identity gate stays false.
+
+## Result
+
+| State | Functions | Bytes | Already compared |
+| --- | ---: | ---: | ---: |
+| owned, own source Location | 35 | 390,091 | 0 |
+| owned, reviewed first-party window | 662 | 815,613 | 662 |
+| **owned, total** | **697** | **1,205,704** | **662 (815,613 B)** |
+| open, only a source line that is inlined in many functions | 26 | 67,904 | 0 |
+| not exchange: only shared exchange lines, plus specific Locations of one other component (rule 5) | 13 | 127,334 | 0 |
+
+[inventory.tsv](inventory.tsv) lists all 736 rows. 697 functions is a lower bound for the component.
+"Reviewed window" counts every registry window with component `exchange` and no dependency tag, including
+exact and differing-callee copies (`xcopy`, `dcopy`), so it is larger than the catalogue's component row.
+[candidates.tsv](candidates.tsv) lists 280 more uncompared functions (450,154 B) whose every direct caller is owned.
+They are leads, not members.
+
+## Rule
+
+1. A function whose panic Locations name `l1/src/exchange/` is owned, unless rule 2 or 3 applies.
+2. It stays open when it also names a component that depends on exchange in `research/components.json`
+   (abci, action-dispatch, consensus, node-runtime, staking, vaults). Exchange code can be inlined there. The
+   dependency list is a planning map, so this is an inference.
+3. Exchange code is compiled three times. A source line present in more than three functions is therefore an inlined
+   helper, and a function that has no other exchange line stays open. Five lines qualify: `exchange.rs:607`,
+   `impl_abstraction.rs:279` and `impl_outcome.rs:355` (16 functions each), `impl_trading.rs:401` and
+   `stake_requirement.rs:5` (6 each). All ten functions open under rule 2 have only `exchange.rs:607`.
+4. A reviewed first-party exchange window is owned. Dependency-tagged windows are not.
+5. An open function whose exchange Locations are all shared lines (rule 3), and which has Locations seen in at most
+   three functions that name another component, belongs to that component. Those lines are its own code: they
+   pass the same per-copy test that rule 3 applies to exchange lines. All 13 such functions name exactly one other
+   component. Four name `node/src` (node-runtime), a separate crate above `l1`, so `l1` exchange code cannot
+   contain them; six name `l1/src/abci/engine.rs` and three name `l1/src/evm/hyper_evm.rs:120`. abci, evm and
+   exchange are modules of one crate (`l1`), so for those nine the rule is an inference, not a crate boundary.
+   Rule 5 removes them from the exchange count; it does not register them anywhere.
+
+Callers are taken from direct calls, jumps, address loads and GOT slots. Functions that a data pointer reaches are
+left out of the candidates, because their callers are not all visible. Address order is not used.
+
+## Corrected owners
+
+Four windows named another component while their only evidence of a source file is exchange. Three of them
+(`0x2c58c70`, `0x560fa10`, `0x560ff80`) were moved to exchange independently in `bbb4b1cf3f` by
+[RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md). That packet left `0x2c71250` as a
+lead because it also cites `qtys/mod.rs`, which belongs to assets. Assets is below exchange, so under rule 2 this
+packet moves `0x2c71250` to exchange. Ids stay, because other packets cite them. No bytes are added to the node total.
+
+| Window | Bytes | Was | Exchange Location |
+| --- | ---: | --- | --- |
+| `0x2c58c70` | 1,761 | staking | `stake_requirement.rs:64` |
+| `0x2c71250` | 3,157 | action-dispatch | `end_block.rs:194` (plus `qtys/mod.rs:835`) |
+| `0x560fa10` | 1,381 | action-dispatch | `impl_user.rs:195` |
+| `0x560ff80` | 1,405 | action-dispatch | `impl_user.rs:195` |
+
+`0x2c77640`, the third function with `impl_user.rs:195`, was already registered to exchange.
+
+## Other observations
+
+- The [earlier inventory](../RE-010-node115-exchange-mapped-inventory/README.md) counts 792 functions. Of the 151
+  it includes only by address order, 123 have no exchange evidence here, 21 are candidates and 7 are reviewed.
+  Of the 146 it includes only because a source crate cites them, the counts are 127, 16 and 3. Its 792 must not be
+  used as the size of the component.
+- `end_block.rs:194` is in `0x2c71250` (3,157 B, compared) and in `0x5601e50` and `0x5605ee0` (16,518 and 16,136 B,
+  uncompared). I infer that the last two contain the block-end caller inlined.
+
+## Reproduce
+
+```sh
+python3 research/work-items/RE-010-i3919-exchange-owned-inventory/inventory.py --check
+python3 tools/run_tests.py --only tests/test_exchange_owned_inventory_115.py
+```
+
+Needs Capstone 5.0.7. Without `--check` the script rewrites both tables from the live registry. Output is in
+[offline.log](offline.log).
+
+## Open shared-line functions (observations)
+
+The 26 open functions carry only shared exchange lines and lower modules (`dex_registry`, `books`, `spot_meta`).
+None has a specific Location, so Locations cannot decide them.
+
+- 12 cite `impl_abstraction.rs:279` and `dex_registry/clearinghouses.rs:11`. At `0x2c3c422` the Location is passed
+  in r9 to `0x2a88380`, so line 279 is a `#[track_caller]` call inlined from an exchange helper
+  ([RE-001-node115-loc-edge-2c3c422](../RE-001-node115-loc-edge-2c3c422/README.md)). Their callers are action-dispatch
+  and action-wire wrappers (`0x25bfd90` adds 0x7c0 to its exchange argument, then calls `0x2c2cf50`), exchange
+  functions, and two risk functions `0x22e7620` and `0x22e7ad0` (`spot_clearinghouse/cl_trait.rs:626`) that call
+  `0x2c3a5e0` and `0x2c3b470`. A risk caller suggests a trait implementation or a generic instantiated for an
+  exchange type. That is an inference.
+- 6 cite `impl_trading.rs:401` and are called by the order batches `0x2c28f20`, `0x5561980` and `0x55650b0` and
+  by dex-registry and assets leads.
+- 7 cite `impl_outcome.rs:355`. Their callers are outcome functions (`0x2c5fa80`, `0x55db650`, `0x55dc2b0`) and
+  std or dex-registry leads. `0x4fcb590` cites only `exchange.rs:607`.
+
+Callers come from the same graph as the candidates; owners of callers are from
+[RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md).
+
+## Next
+
+Decide the 26 shared-line functions from what their bodies do: match one of each family (handlers, trading,
+outcome) and read the type it works on. Then decide the 280 candidates the same way.

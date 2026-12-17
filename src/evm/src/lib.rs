@@ -18,6 +18,8 @@ pub mod fork_state;
 pub mod gas;
 pub mod lt_hash;
 pub mod precompiles;
+pub mod result_hex;
+pub mod result_human;
 pub mod system;
 
 pub use gas::{

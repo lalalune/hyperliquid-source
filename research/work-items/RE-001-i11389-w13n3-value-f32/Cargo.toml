@@ -1,0 +1,12 @@
+[package]
+name = "w13n3_value_f32"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+[dependencies]
+serde = {version = "=1.0.230", features = ["derive"]}
+rmp-serde = "=1.3.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

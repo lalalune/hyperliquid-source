@@ -1,0 +1,8 @@
+make doctor verify: PASS (before edits); target/signature/import and 10117 packet checks.
+PASS: 13734 source/target static cases; full local instruction/branch coverage; two deterministic builds; native layout tests; negative controls. Native body remains 238 != 254 bytes.
+cargo test --offline --locked --release --manifest-path <packet>/model/Cargo.toml: PASS (invoked by replay, CARGO_BUILD_JOBS=2).
+rustfmt --edition 2024 --check <packet>/native.rs <packet>/model/src/main.rs: PASS
+git diff --check: PASS
+No captured execution. No gate or catalogue edits. Full suite/catalogue assigned to coordinator.
+git fetch origin main: PASS; origin/main 6452b6f1a5bd12de37923d34680481938e7dae4d. Earlier attempts hit shallow.lock; no lock removal.
+Initial staged diff check caught disassembly trailing spaces and interpreter EOF blank line; corrected before commit.

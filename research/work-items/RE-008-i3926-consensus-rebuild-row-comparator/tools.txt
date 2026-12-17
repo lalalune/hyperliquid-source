@@ -1,0 +1,12 @@
+Base/reference: d448906aa8ddf1433cf75a57e8d4757c278f0a54
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+capstone 5.0.7
+pyelftools 0.33
+make doctor: PASS (work/w10-doctor.log)
+baseline make verify: PASS (work/w10-verify.log)
+replay.py: PASS; replay.py under python3 -O: PASS
+Full suite and catalogue: coordinator-owned; not run by worker
+final make verify: PASS (work/w10-final-verify.log)
+Initial staged diff check found two no-operand disassembly lines with trailing spaces; generator and retained output corrected.
+Final git diff --cached --check: PASS

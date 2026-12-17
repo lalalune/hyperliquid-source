@@ -1,0 +1,104 @@
+//! Alternate map traversal at 0x5133940, 0x5133d90, 0x51356d0
+//! and 0x37ca6c0. Node images contain separate key and value arrays.
+use super::word;
+use std::collections::{BTreeMap, BTreeSet};
+
+struct Layout {
+    parent: usize,
+    keys: usize,
+    values: usize,
+    width: usize,
+    count: usize,
+    edges: usize,
+}
+
+impl Layout {
+    fn for_stride(stride: usize) -> Option<Self> {
+        // The ring stride identifies the map family, not the layout
+        // of an individual tree pair. Even the parent location varies.
+        let (parent, keys, values, width, count, edges) = match stride {
+            32 => (0, 0x60, 8, 8, 0x13e, 0x140),
+            48 => (0, 0x110, 8, 24, 0x1ee, 0x1f0),
+            56 => (0x160, 0x168, 0, 32, 0x246, 0x248),
+            41 => (0, 8, 0xe8, 21, 0xe6, 0x1d0),
+            _ => return None,
+        };
+        Some(Self {
+            parent,
+            keys,
+            values,
+            width,
+            count,
+            edges,
+        })
+    }
+}
+
+struct Walk<'a, F> {
+    layout: Layout,
+    nodes: &'a BTreeMap<u64, &'a [u8]>,
+    seen: BTreeSet<u64>,
+    remaining: usize,
+    append: F,
+}
+
+impl<'a, F: FnMut(&'a [u8], &'a [u8]) -> Option<()>> Walk<'a, F> {
+    fn visit(&mut self, id: u64, height: u64, parent: u64, edge: usize) -> Option<()> {
+        if id == 0 || !self.seen.insert(id) {
+            return None;
+        }
+        let b = *self.nodes.get(&id)?;
+        let count = self.layout.count;
+        b.get(..self.layout.edges)?;
+        let half = |at| u16::from_le_bytes(b[at..at + 2].try_into().unwrap()) as usize;
+        let len = half(count);
+        if !(1..=11).contains(&len)
+            || word(b, self.layout.parent) != parent
+            || (parent != 0 && half(count - 2) != edge)
+        {
+            return None;
+        }
+        self.remaining = self.remaining.checked_sub(len)?;
+        if height != 0 {
+            b.get(..self.layout.edges + (len + 1) * 8)?;
+        }
+        // Equivalent to descending the left edge, returning each
+        // separator upon ascent, then descending its right edge.
+        for i in 0..=len {
+            if height != 0 {
+                let next = word(b, self.layout.edges + i * 8);
+                self.visit(next, height - 1, id, i)?;
+            }
+            if i < len {
+                let k = self.layout.keys + i * 20;
+                let v = self.layout.values + i * self.layout.width;
+                (self.append)(b.get(k..k + 20)?, b.get(v..v + self.layout.width)?)?;
+            }
+        }
+        Some(())
+    }
+}
+
+pub(super) fn visit<'a>(
+    field: &[u8],
+    stride: usize,
+    nodes: &'a BTreeMap<u64, &'a [u8]>,
+    append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
+) -> Option<()> {
+    let count = usize::try_from(word(field, 24)).ok()?;
+    let height = word(field, 16);
+    // Recursion is limited by the minimum size of an accepted
+    // complete tree. Skip impossible counts before visiting any node.
+    if count == 0 || count > nodes.len().saturating_mul(11) || height > u64::from(count.ilog2()) {
+        return None;
+    }
+    let mut walk = Walk {
+        layout: Layout::for_stride(stride)?,
+        nodes,
+        seen: BTreeSet::new(),
+        remaining: count,
+        append,
+    };
+    walk.visit(word(field, 8), height, 0, 0)?;
+    (walk.remaining == 0).then_some(())
+}

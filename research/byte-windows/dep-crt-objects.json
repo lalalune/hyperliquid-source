@@ -1,0 +1,173 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-crt-1419300",
+   "label": "glibc 2.39 Scrt1.o _start",
+   "component": "foundation",
+   "target": "node115",
+   "start": 21074688,
+   "end": 21074726,
+   "target_body_sha256": "cf432d50b96a11a67b03f671fe51599dd44a6b9c5a009eefba514c487d9e23bd",
+   "source": {
+    "path": "research/work-items/RE-002-node115-crt-object-windows/linked.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 38,
+    "body_sha256": "cf432d50b96a11a67b03f671fe51599dd44a6b9c5a009eefba514c487d9e23bd"
+   },
+   "source_kind": "linked published object",
+   "boundary_basis": "Complete section of the published object",
+   "evidence": "research/work-items/RE-002-node115-crt-object-windows/records.json",
+   "relocations": null,
+   "dependency": "native-libraries"
+  },
+  {
+   "id": "node115-crt-1419330",
+   "label": "GCC 13 crtbeginS.o deregister_tm_clones",
+   "component": "foundation",
+   "target": "node115",
+   "start": 21074736,
+   "end": 21074777,
+   "target_body_sha256": "2976bfe3a33f5c79a1541183299d4ad25ab06c661dfc0203ba50b978845e7957",
+   "source": {
+    "path": "research/work-items/RE-002-node115-crt-object-windows/linked.bin",
+    "encoding": "binary",
+    "offset": 38,
+    "length": 41,
+    "body_sha256": "2976bfe3a33f5c79a1541183299d4ad25ab06c661dfc0203ba50b978845e7957"
+   },
+   "source_kind": "linked published object",
+   "boundary_basis": "Object symbol start to the last non-NOP instruction before the next symbol; the target has no FDE here",
+   "evidence": "research/work-items/RE-002-node115-crt-object-windows/records.json",
+   "relocations": null,
+   "dependency": "native-libraries"
+  },
+  {
+   "id": "node115-crt-1419360",
+   "label": "GCC 13 crtbeginS.o register_tm_clones",
+   "component": "foundation",
+   "target": "node115",
+   "start": 21074784,
+   "end": 21074841,
+   "target_body_sha256": "648278d438ae749fd2b3394d049f21367579bce01b74d5ff16439cd2c52373ee",
+   "source": {
+    "path": "research/work-items/RE-002-node115-crt-object-windows/linked.bin",
+    "encoding": "binary",
+    "offset": 79,
+    "length": 57,
+    "body_sha256": "648278d438ae749fd2b3394d049f21367579bce01b74d5ff16439cd2c52373ee"
+   },
+   "source_kind": "linked published object",
+   "boundary_basis": "Object symbol start to the last non-NOP instruction before the next symbol; the target has no FDE here",
+   "evidence": "research/work-items/RE-002-node115-crt-object-windows/records.json",
+   "relocations": null,
+   "dependency": "native-libraries"
+  },
+  {
+   "id": "node115-crt-14193a0",
+   "label": "GCC 13 crtbeginS.o __do_global_dtors_aux",
+   "component": "foundation",
+   "target": "node115",
+   "start": 21074848,
+   "end": 21074905,
+   "target_body_sha256": "7f472f087ea1f45a28bbe1ff2c8889947328a981a28ab37c26ef4982225734d2",
+   "source": {
+    "path": "research/work-items/RE-002-node115-crt-object-windows/linked.bin",
+    "encoding": "binary",
+    "offset": 136,
+    "length": 57,
+    "body_sha256": "7f472f087ea1f45a28bbe1ff2c8889947328a981a28ab37c26ef4982225734d2"
+   },
+   "source_kind": "linked published object",
+   "boundary_basis": "Object symbol start to the last non-NOP instruction before the next symbol; the target has no FDE here",
+   "evidence": "research/work-items/RE-002-node115-crt-object-windows/records.json",
+   "relocations": null,
+   "dependency": "native-libraries"
+  },
+  {
+   "id": "node115-crt-14193e0",
+   "label": "GCC 13 crtbeginS.o frame_dummy",
+   "component": "foundation",
+   "target": "node115",
+   "start": 21074912,
+   "end": 21074921,
+   "target_body_sha256": "a146f398ed239efabd0b8b857bac5f815f8a41638d98f39c5b47848ac2fed14a",
+   "source": {
+    "path": "research/work-items/RE-002-node115-crt-object-windows/linked.bin",
+    "encoding": "binary",
+    "offset": 193,
+    "length": 9,
+    "body_sha256": "a146f398ed239efabd0b8b857bac5f815f8a41638d98f39c5b47848ac2fed14a"
+   },
+   "source_kind": "linked published object",
+   "boundary_basis": "Object symbol start to the last non-NOP instruction before the next symbol; the target has no FDE here",
+   "evidence": "research/work-items/RE-002-node115-crt-object-windows/records.json",
+   "relocations": null,
+   "dependency": "native-libraries"
+  },
+  {
+   "id": "node115-crt-63f0960",
+   "label": "rustc 1.95.0 compiler_builtins __popcountdi2",
+   "component": "foundation",
+   "target": "node115",
+   "start": 104794464,
+   "end": 104794562,
+   "target_body_sha256": "09027f7508488f9fabf097f96e8db1d2e2740cf931ae88d008e04df4a8ab2916",
+   "source": {
+    "path": "research/work-items/RE-002-node115-crt-object-windows/linked.bin",
+    "encoding": "binary",
+    "offset": 202,
+    "length": 98,
+    "body_sha256": "09027f7508488f9fabf097f96e8db1d2e2740cf931ae88d008e04df4a8ab2916"
+   },
+   "source_kind": "linked published object",
+   "boundary_basis": "Complete section of the published object",
+   "evidence": "research/work-items/RE-002-node115-crt-object-windows/records.json",
+   "relocations": null,
+   "dependency": "compiler-builtins"
+  },
+  {
+   "id": "node115-crt-63f09d0",
+   "label": "glibc 2.39 libc_nonshared.a atexit",
+   "component": "foundation",
+   "target": "node115",
+   "start": 104794576,
+   "end": 104794594,
+   "target_body_sha256": "fceb2d8577b01684d5aeef8ac9fb59901235713523b0ead846e4510e601a57c1",
+   "source": {
+    "path": "research/work-items/RE-002-node115-crt-object-windows/linked.bin",
+    "encoding": "binary",
+    "offset": 300,
+    "length": 18,
+    "body_sha256": "fceb2d8577b01684d5aeef8ac9fb59901235713523b0ead846e4510e601a57c1"
+   },
+   "source_kind": "linked published object",
+   "boundary_basis": "Complete section of the published object",
+   "evidence": "research/work-items/RE-002-node115-crt-object-windows/records.json",
+   "relocations": null,
+   "dependency": "native-libraries"
+  },
+  {
+   "id": "node115-crt-63f09f0",
+   "label": "glibc 2.39 libc_nonshared.a pthread_atfork",
+   "component": "foundation",
+   "target": "node115",
+   "start": 104794608,
+   "end": 104794624,
+   "target_body_sha256": "3332aad15939cf45f7af966a849daa3f29378773b123cac2de61e7fe511ada00",
+   "source": {
+    "path": "research/work-items/RE-002-node115-crt-object-windows/linked.bin",
+    "encoding": "binary",
+    "offset": 318,
+    "length": 16,
+    "body_sha256": "3332aad15939cf45f7af966a849daa3f29378773b123cac2de61e7fe511ada00"
+   },
+   "source_kind": "linked published object",
+   "boundary_basis": "Complete section of the published object",
+   "evidence": "research/work-items/RE-002-node115-crt-object-windows/records.json",
+   "relocations": null,
+   "dependency": "native-libraries"
+  }
+ ]
+}

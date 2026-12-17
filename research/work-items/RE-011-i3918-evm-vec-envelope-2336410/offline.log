@@ -1,0 +1,42 @@
+RE-011-i3918-evm-vec-envelope-2336410
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ python3 -V
+Python 3.12.3
++ python3 -c 'import elftools;print(elftools.__version__)'
+0.33
++ CARGO_TARGET_DIR=../../../work/b3918/cargo
++ cargo +1.95.0 test --offline --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests tx.rs (../../../work/b3918/cargo/debug/deps/tx-31ffce9c47af1eb2)
+
+running 2 tests
+test tests::layout ... ok
+test tests::both_modes_and_all_error_exits ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2336410 1634 bytes, raw equal 1523 relocations 28 non-reloc diffs 0
+distinct destinations 8
+0 Legacy 0x135 0x2336545
+1 Eip2930 0x30c 0x233671c
+2 Eip1559 0x224 0x2336634
+3 Eip4844 0x298 0x23366a8
+4 Eip7702 0x1ac 0x23365bc
+rejected 'header(s, 3)' non-relocation difference
+rejected '"Signature"' non-relocation difference
+rejected 's.named' non-relocation difference
+rejected 'variant(v, s, "Eip2930", tx1559),\n        Tx::Eip1559(v) => variant(v, s, "Eip1559", tx2930)' wrong callee
+rejected extra Legacy key in isolated table comparison: jump table mismatch
+rebuild matches records and unmodified object bodies
++ set +x

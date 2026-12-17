@@ -1,0 +1,18 @@
+[
+  {
+    "command": "make reproduce",
+    "returncode": 0,
+    "log": "reproduce.log"
+  },
+  {
+    "command": "make test",
+    "returncode": "timeout after 180 seconds",
+    "log": "test-log.json",
+    "cleanup": "After timeout, terminated only processes holding this packet-specific log; full suite incomplete."
+  },
+  {
+    "command": "make catalogue-check",
+    "returncode": 2,
+    "log": "catalogue-check.log"
+  }
+]

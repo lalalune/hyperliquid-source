@@ -41,7 +41,8 @@ class StakingIdentityBatch17Tests(unittest.TestCase):
         ours = [w for w in windows if f"{PACKET}/records.json" in evidence(w)]
         self.assertEqual([(w["start"], w["end"]) for w in ours],
                          [(r["start"], r["end"]) for r in records if r["name"] in REGISTERED])
-        self.assertEqual({w["component"] for w in ours}, {"staking"})
+        # Moved from staking: the code cites l1/src/exchange/stake_requirement.rs (RE-001-node115-function-owners).
+        self.assertEqual({w["component"] for w in ours}, {"exchange"})
 
 
 if __name__ == "__main__":

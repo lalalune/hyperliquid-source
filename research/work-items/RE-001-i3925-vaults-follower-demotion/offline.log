@@ -1,0 +1,32 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B research/work-items/RE-001-i3925-vaults-follower-demotion/verify.py
+RE-001-i3925-vaults-follower-demotion a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+fresh home and target cargo +1.95.0 build --offline --locked --release --target x86_64-unknown-linux-gnu
+control cargo +1.95.0 build --offline --locked --release --target x86_64-unknown-linux-gnu --features plain
+fresh home and target cargo +1.95.0 build --offline --locked --release --target x86_64-unknown-linux-gnu
+control cargo +1.95.0 build --offline --locked --release --target x86_64-unknown-linux-gnu --features plain
+0x44ad9e0 0x44ae056 e8f55482ff -> 0x3cd3550
+0x3cd3550 0x3cd3614 e867001000 -> 0x3dd3680
+GOT RELATIVE {'0x64df498': '0x141e264', '0x64df480': '0x6355830', '0x64df4c0': '0x1680cab', '0x64df4a0': '0x635de30'}
+nonzero and plain sizes 769 753
+raw equal 714 unmasked differences []
+rejected 769 mutations, masked .text occurrences ['0x3dd3680']
+destinations ['0x64df498', '0x64df480', '0x3913600', '0x3913600', '0x43bd910', '0x3913600', '0x64df4c0', '0x3913600', '0x64df4c0', '0x64df4a0', '0x63f0a50', '0x3913600', '0x63f0a50', '0x64df4c0']
+two clean builds and plain controls agree
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3925-vaults-follower-demotion/Cargo.toml
+
+running 2 tests
+test tests::ordered_rows_survive_demotion ... ok
+test tests::row_layout ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ python3 -B tools/vaults_registry_i3925.py --overlaps
+node115 window overlaps: 0

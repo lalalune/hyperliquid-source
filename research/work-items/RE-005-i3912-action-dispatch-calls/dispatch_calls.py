@@ -38,6 +38,18 @@ def arm_calls(body, fields, arms):
     return sites
 
 
+def audited_serializers():
+    """Recover the exact compiler population used to choose the original 678 sites."""
+    audit = HERE.with_name('RE-005-node115-reuse-callee-audit')
+    snapshot = json.loads((audit/'snapshot/first-serializer-record.json').read_bytes())
+    need(snapshot['target_sha256'] == data.SHA, 'serializer archive target')
+    rows = [dict(start=r['start'], end=r['end'], basis=r['basis'], **snapshot['sources'][r['source']])
+            for r in snapshot['records']]
+    need(sha(json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()) ==
+         'a53f5628afaa1306341be345bef20a07794ec72f70fcee890bdb896fbb00cbf1', 'audited serializer records')
+    return rows
+
+
 def compiler():
     """Index by the symbols in the Rust Action objects. No child addresses."""
     names = data.schema()
@@ -47,9 +59,9 @@ def compiler():
         _, arms, _ = data.layout(body, fields, names, order)
         sites[start] = arm_calls(body, fields, arms)
     archive = (data.ALT/'bodies.bin').read_bytes()
-    doc = json.loads((data.ALT/'comparison.json').read_bytes())
+    rows = audited_serializers()
     symbols = {}
-    for row in doc['records']:
+    for row in rows:
         if row['start'] not in data.SOURCES[data.ALT][2]:
             continue
         refs = {f['offset']: ref for f, ref in zip(row['relocations'], row['refers'], strict=True)}
@@ -59,7 +71,7 @@ def compiler():
     need(len(symbols) == data.COUNT, 'missing arm symbol')
     wanted = set(symbols.values())
     templates = {}
-    for r in doc['records']:
+    for r in rows:
         symbol = r['symbol']
         if symbol not in wanted and not symbol.endswith(PAYLOAD):
             continue

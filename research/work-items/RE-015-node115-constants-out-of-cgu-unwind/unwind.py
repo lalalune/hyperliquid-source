@@ -52,6 +52,9 @@ def apps():
 
 
 CGU = (0x1772000, 0x1779000)
+# Windows this packet compared while they were registered as constants; RE-001-node115-constants-window-owners moved
+# them to risk and foundation. They stay here so that their unwind evidence is kept.
+MOVED = {0x22E20D0, 0x3D47CB0, 0x535BEE0, 0x15474D0, 0x154AA00, 0x1568D80}
 
 
 def h(x):
@@ -63,7 +66,8 @@ def windows():
     for f in sorted(glob.glob(str(ROOT / "research/byte-windows/*.json"))) + [str(ROOT / "research/byte-windows.json")]:
         d = json.load(open(f))
         for w in (d if isinstance(d, list) else d.get("windows", [])):
-            if isinstance(w, dict) and w.get("component") == "constants" and not CGU[0] <= h(w["start"]) < CGU[1]:
+            if isinstance(w, dict) and w.get("target") == "node115" and (
+                    w.get("component") == "constants" and not CGU[0] <= h(w["start"]) < CGU[1] or h(w["start"]) in MOVED):
                 ws.append((h(w["start"]), h(w["end"]), w["id"]))
     return sorted(ws)
 

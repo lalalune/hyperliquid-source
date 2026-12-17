@@ -1,0 +1,7 @@
+$ python3 research/work-items/RE-001-node115-vendored-crates-owner-evidence/inventory.py --write --workers 8
+shape / first-party           109 functions    65,058 bytes
+map-reader / first-party        3 functions     1,984 bytes
+Checked 7085 functions against the target; 6 of 6 corruptions rejected.
+
+$ python3 -c "import json; print(json.load(open('research/work-items/RE-001-node115-vendored-crates-owner-evidence/records.json'))['registry_snapshot']['each_crate_alone'])"
+{'counts': {'dependency called dependency': 2934, 'first-party called dependency': 4}, 'wrong': ['0x3713300', '0x4494840', '0x4770c90', '0x4784e20']}

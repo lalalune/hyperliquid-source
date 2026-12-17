@@ -1,0 +1,170 @@
+[
+  {
+    "case": [
+      0,
+      3,
+      4,
+      1
+    ],
+    "output_sha256": "c60c56dc84e5b6a892d78b80ce97c4fbaab01bf7075700232c3324a514e14bd3",
+    "capacity": 4,
+    "events": []
+  },
+  {
+    "case": [
+      31,
+      3,
+      4,
+      1
+    ],
+    "output_sha256": "8562a95c3da1b17cb77a1101207a38d16ab88e06ae510593f9b875f753739500",
+    "capacity": 35,
+    "events": [
+      [
+        "reserve",
+        4,
+        31
+      ],
+      [
+        "copy",
+        4,
+        31
+      ]
+    ]
+  },
+  {
+    "case": [
+      32,
+      3,
+      4,
+      1
+    ],
+    "output_sha256": "5543f59309ad84e184b5fb12b1bd3b1be655d9e4367d05d961e2f1e12308816c",
+    "capacity": 37,
+    "events": [
+      [
+        "reserve",
+        4,
+        1
+      ],
+      [
+        "reserve",
+        5,
+        32
+      ],
+      [
+        "copy",
+        5,
+        32
+      ]
+    ]
+  },
+  {
+    "case": [
+      255,
+      3,
+      4,
+      1
+    ],
+    "output_sha256": "a1fc1fe387c495bdaeca38e9000d3349efd065df65bec9ef137691841cd717f0",
+    "capacity": 260,
+    "events": [
+      [
+        "reserve",
+        4,
+        1
+      ],
+      [
+        "reserve",
+        5,
+        255
+      ],
+      [
+        "copy",
+        5,
+        255
+      ]
+    ]
+  },
+  {
+    "case": [
+      256,
+      3,
+      4,
+      1
+    ],
+    "output_sha256": "41c3299b1ebe98d0af24adac8b039869434730cca8d835f8dc37fef1485b415f",
+    "capacity": 262,
+    "events": [
+      [
+        "reserve",
+        4,
+        2
+      ],
+      [
+        "reserve",
+        6,
+        256
+      ],
+      [
+        "copy",
+        6,
+        256
+      ]
+    ]
+  },
+  {
+    "case": [
+      65535,
+      3,
+      4,
+      1
+    ],
+    "output_sha256": "3a98e536024f94e80ea52da9dee256a8534f309aae1a0a778c0a965d92a69904",
+    "capacity": 65541,
+    "events": [
+      [
+        "reserve",
+        4,
+        2
+      ],
+      [
+        "reserve",
+        6,
+        65535
+      ],
+      [
+        "copy",
+        6,
+        65535
+      ]
+    ]
+  },
+  {
+    "case": [
+      65536,
+      3,
+      4,
+      1
+    ],
+    "output_sha256": "fa12d736d875aac47e07c74f32989cdd9f2dced0c822d6e600ed50c10aeaf6f6",
+    "capacity": 65544,
+    "events": [
+      [
+        "reserve",
+        4,
+        4
+      ],
+      [
+        "reserve",
+        8,
+        65536
+      ],
+      [
+        "copy",
+        8,
+        65536
+      ]
+    ]
+  }
+]

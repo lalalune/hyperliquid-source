@@ -1,0 +1,17 @@
+
+running 6 tests
+test tests::active_frontier_and_low_word_tag ... ok
+test tests::ascent_right_descent_and_untouched_payload ... ok
+test tests::deep_ascent_and_right_descent ... ok
+test tests::invalid_tag_and_exhaustion_are_not_success ... ok
+test tests::layout_and_empty ... ok
+test tests::leaf_boundaries_and_lazy_depth ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301; complete FDE 0x238c6d0..0x238c8fa: 554 bytes, 127 instructions
+93 semantic anchors, 3 direct xrefs, 5 caller return anchors; 10 instruction mutations rejected
+rustc 1.95.0 (59807616e 2026-04-14)
+Two fresh builds equal; complete source 609 bytes / target 554; raw_equal=False; no masks
+6 Rust tests passed: 216 lazy-depth/leaf cases, 9 branching trees, 17 deep two-sided trees, 12 active frontiers; layout, empty and invalid-state controls
+6 freshly built Rust mutations rejected by test assertions (exit 101); target never executed

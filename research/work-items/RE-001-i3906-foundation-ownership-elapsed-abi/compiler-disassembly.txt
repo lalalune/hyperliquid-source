@@ -1,0 +1,51 @@
+
+candidate.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.elapsed:
+
+0000000000000000 <elapsed>:
+   0:	41 56                	push   r14
+   2:	53                   	push   rbx
+   3:	48 83 ec 38          	sub    rsp,0x38
+   7:	89 f3                	mov    ebx,esi
+   9:	49 89 fe             	mov    r14,rdi
+   c:	bf 01 00 00 00       	mov    edi,0x1
+  11:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 17 <elapsed+0x17>
+			13: R_X86_64_GOTPCREL	clock_sample-0x4
+  17:	48 89 04 24          	mov    QWORD PTR [rsp],rax
+  1b:	89 54 24 08          	mov    DWORD PTR [rsp+0x8],edx
+  1f:	4c 89 74 24 10       	mov    QWORD PTR [rsp+0x10],r14
+  24:	89 5c 24 18          	mov    DWORD PTR [rsp+0x18],ebx
+  28:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+  2d:	48 89 e6             	mov    rsi,rsp
+  30:	48 8d 54 24 10       	lea    rdx,[rsp+0x10]
+  35:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 3b <elapsed+0x3b>
+			37: R_X86_64_GOTPCREL	difference-0x4
+  3b:	66 0f 57 c9          	xorpd  xmm1,xmm1
+  3f:	80 7c 24 20 00       	cmp    BYTE PTR [rsp+0x20],0x0
+  44:	75 36                	jne    7c <elapsed+0x7c>
+  46:	f2 0f 10 44 24 28    	movsd  xmm0,QWORD PTR [rsp+0x28]
+  4c:	0f 14 05 00 00 00 00 	unpcklps xmm0,XMMWORD PTR [rip+0x0]        # 53 <elapsed+0x53>
+			4f: R_X86_64_PC32	.LCPI0_0-0x4
+  53:	66 0f 5c 05 00 00 00 	subpd  xmm0,XMMWORD PTR [rip+0x0]        # 5b <elapsed+0x5b>
+  5a:	00
+			57: R_X86_64_PC32	.LCPI0_1-0x4
+  5b:	66 0f 28 d0          	movapd xmm2,xmm0
+  5f:	66 0f 15 d0          	unpckhpd xmm2,xmm0
+  63:	0f 57 c9             	xorps  xmm1,xmm1
+  66:	f2 0f 2a 4c 24 30    	cvtsi2sd xmm1,DWORD PTR [rsp+0x30]
+  6c:	f2 0f 58 d0          	addsd  xmm2,xmm0
+  70:	f2 0f 5e 0d 00 00 00 	divsd  xmm1,QWORD PTR [rip+0x0]        # 78 <elapsed+0x78>
+  77:	00
+			74: R_X86_64_PC32	.LCPI0_2-0x4
+  78:	f2 0f 58 ca          	addsd  xmm1,xmm2
+  7c:	f2 0f 10 05 00 00 00 	movsd  xmm0,QWORD PTR [rip+0x0]        # 84 <elapsed+0x84>
+  83:	00
+			80: R_X86_64_PC32	.LCPI0_3-0x4
+  84:	f2 0f c2 c1 02       	cmplesd xmm0,xmm1
+  89:	66 0f 55 c1          	andnpd xmm0,xmm1
+  8d:	48 83 c4 38          	add    rsp,0x38
+  91:	5b                   	pop    rbx
+  92:	41 5e                	pop    r14
+  94:	c3                   	ret

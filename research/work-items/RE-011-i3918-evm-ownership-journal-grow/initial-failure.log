@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/user/jobs/6/research/work-items/RE-011-i3918-evm-ownership-journal-grow/replay.py", line 103, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/6/research/work-items/RE-011-i3918-evm-ownership-journal-grow/replay.py", line 58, in main
+    static,raw=compare(ROOT,obj)
+               ^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/6/research/work-items/RE-011-i3918-evm-ownership-journal-grow/static_compare.py", line 46, in compare
+    assert txt(t[15])==txt(s[16])=='cmp dword ptr [rsp], 1'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

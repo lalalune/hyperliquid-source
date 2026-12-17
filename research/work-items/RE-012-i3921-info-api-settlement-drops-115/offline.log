@@ -1,0 +1,36 @@
+research/work-items/RE-012-i3921-info-api-settlement-drops-115
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+capstone 5.0.7
+3.12.3 pyelftools 0.33
+CARGO_TARGET_DIR=work/c3921/tests cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-012-i3921-info-api-settlement-drops-115/Cargo.toml
+   Compiling info_settlement_drops v0.1.0 (research/work-items/RE-012-i3921-info-api-settlement-drops-115)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running unittests src/main.rs (work/c3921/tests/debug/deps/info_settlement_drops-1749e0ba05a0c156)
+
+running 5 tests
+test tests::auction_reply_vectors ... ok
+test tests::nested_tags_and_storage ... ok
+test tests::release_paths ... ok
+test tests::question_tree ... ok
+test tests::spot_vectors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-012-i3921-info-api-settlement-drops-115/verify.py --rebuild
+RE-012-i3921-info-api-settlement-drops-115 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 -O -C overflow-checks=yes -C codegen-units=16 -C lto=thin --emit=obj --crate-name probe src/main.rs --out-dir objects
+Two builds agree. Rejected u32 tag, Vec, wider state and token variants {'Settlement': 260, 'Question': 78, 'AuctionReply': 70, 'SpotMeta': 275}
+Wider token preserves extent but changes stride operands at +147 and +231
+55 slots, 53 wrappers, 34 paired direct drops, 6973 bytes
+Settlement 0x2f02240 259 bytes, 36 raw differences, 9 relocations, 0 other differences
+Question 0x2f02350 65 bytes, 10 raw differences, 3 relocations, 0 other differences
+AuctionReply 0x2f027b0 67 bytes, 8 raw differences, 2 relocations, 0 other differences
+SpotMeta 0x2f02c50 275 bytes, 16 raw differences, 4 relocations, 0 other differences
+GOT, tree tail, normal and unwind edges and 22 corruption controls OK

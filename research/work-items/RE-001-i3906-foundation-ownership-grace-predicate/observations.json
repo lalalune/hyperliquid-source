@@ -1,0 +1,260 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "range": [
+    "0x1547310",
+    "0x15474c1"
+  ],
+  "file_offset": "0x1546310",
+  "target_body_sha256": "9c5a460da74724e1f765e7b26af3c9984827d58cbe7c925d93a7d3000b63093b",
+  "target_length": 433,
+  "instructions": 101,
+  "branch_edges": [
+    [
+      "0x154732b",
+      "0x1547484",
+      "taken"
+    ],
+    [
+      "0x154732b",
+      "0x1547331",
+      "fallthrough"
+    ],
+    [
+      "0x15473cf",
+      "0x1547440",
+      "taken"
+    ],
+    [
+      "0x15473cf",
+      "0x15473d1",
+      "fallthrough"
+    ],
+    [
+      "0x15473eb",
+      "0x1547440",
+      "taken"
+    ],
+    [
+      "0x15473eb",
+      "0x15473ed",
+      "fallthrough"
+    ],
+    [
+      "0x154741b",
+      "0x1547440",
+      "taken"
+    ],
+    [
+      "0x154741b",
+      "0x154741d",
+      "fallthrough"
+    ],
+    [
+      "0x154743c",
+      "0x1547467",
+      "taken"
+    ],
+    [
+      "0x154743c",
+      "0x154743e",
+      "fallthrough"
+    ],
+    [
+      "0x154743e",
+      "0x154747b",
+      "taken"
+    ],
+    [
+      "0x1547465",
+      "0x154747b",
+      "taken"
+    ],
+    [
+      "0x1547465",
+      "0x1547467",
+      "fallthrough"
+    ],
+    [
+      "0x1547470",
+      "0x154747b",
+      "taken"
+    ],
+    [
+      "0x1547470",
+      "0x1547472",
+      "fallthrough"
+    ],
+    [
+      "0x15474bc",
+      "0x1547331",
+      "taken"
+    ]
+  ],
+  "rip_references": [
+    [
+      "0x154731d",
+      "0x64e0990"
+    ],
+    [
+      "0x1547323",
+      "0x64f0100"
+    ],
+    [
+      "0x1547331",
+      "0x64f00f8"
+    ],
+    [
+      "0x154733b",
+      "0x64f00f0"
+    ],
+    [
+      "0x1547347",
+      "0x4597f8"
+    ],
+    [
+      "0x154734f",
+      "0x64e0f70"
+    ],
+    [
+      "0x15473aa",
+      "0x64e0f78"
+    ],
+    [
+      "0x1547413",
+      "0x64e0aa0"
+    ],
+    [
+      "0x1547447",
+      "0x4679d0"
+    ],
+    [
+      "0x154744e",
+      "0x4679d8"
+    ],
+    [
+      "0x1547455",
+      "0x4679d4"
+    ],
+    [
+      "0x1547484",
+      "0x64f00f0"
+    ],
+    [
+      "0x1547499",
+      "0x64f0100"
+    ],
+    [
+      "0x15474a0",
+      "0x63fdb10"
+    ],
+    [
+      "0x15474a7",
+      "0x63fdad0"
+    ],
+    [
+      "0x15474b6",
+      "0x64df9f0"
+    ]
+  ],
+  "call_bindings": {
+    "0x154731d": [
+      "0x64e0990",
+      "0x1629690"
+    ],
+    "0x154734f": [
+      "0x64e0f70",
+      "0x15ed960"
+    ],
+    "0x15473aa": [
+      "0x64e0f78",
+      "0x162a9a0"
+    ],
+    "0x1547413": [
+      "0x64e0aa0",
+      "0x16290d0"
+    ],
+    "0x15474b6": [
+      "0x64df9f0",
+      "0x5c87d50"
+    ]
+  },
+  "compiled": {
+    "length": 338,
+    "sha256": "a52e3c86fa6374144826954273af09310660e7d7efb21e8f126e5ba30a4e508b",
+    "relocations": [
+      {
+        "offset": 17,
+        "type": 9,
+        "symbol": "clock",
+        "addend": -4
+      },
+      {
+        "offset": 24,
+        "type": 9,
+        "symbol": "START",
+        "addend": -4
+      },
+      {
+        "offset": 55,
+        "type": 9,
+        "symbol": "TABLE",
+        "addend": -4
+      },
+      {
+        "offset": 62,
+        "type": 9,
+        "symbol": "LOCATION",
+        "addend": -4
+      },
+      {
+        "offset": 78,
+        "type": 9,
+        "symbol": "force",
+        "addend": -4
+      },
+      {
+        "offset": 93,
+        "type": 2,
+        "symbol": ".LCPI0_0",
+        "addend": -4
+      },
+      {
+        "offset": 99,
+        "type": 9,
+        "symbol": "duration",
+        "addend": -4
+      },
+      {
+        "offset": 191,
+        "type": 9,
+        "symbol": "add_time",
+        "addend": -4
+      },
+      {
+        "offset": 275,
+        "type": 9,
+        "symbol": "add_date",
+        "addend": -4
+      }
+    ]
+  },
+  "two_builds_equal": true,
+  "raw_equal": false,
+  "comparison": "extent-mismatch",
+  "normalization_masks": [],
+  "aligned_byte_credit": null,
+  "target_mutations_rejected": 9,
+  "rust_mutations_rejected": [
+    "force_before_clock",
+    "skip_force",
+    "guard2_endpoint",
+    "fallback_fraction",
+    "inclusive_equal",
+    "no_saturation",
+    "wrong_nanosecond_input"
+  ],
+  "rust_mutations_undetected": [
+    "guard1_endpoint"
+  ],
+  "contract_cases": 584
+}

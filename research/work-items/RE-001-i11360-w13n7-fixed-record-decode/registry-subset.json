@@ -1,0 +1,74 @@
+[
+  {
+    "registry": "research/byte-windows/fp-serialization.json",
+    "record": {
+      "id": "node115-fp-w6-serialization-58214b0",
+      "label": "serialization serialization bincode_fork <[u8; 2048] as Decode>::decode::<DecoderImpl<SliceReader, Configuration>> (CGU 2, 0x58214b0) (RE-005-node115-bincode-fork-cross-cgu-identity)",
+      "component": "serialization",
+      "target": "node115",
+      "start": 92411056,
+      "end": 92411197,
+      "target_body_sha256": "6000169db178838a7a44122d479531046f4969600ae59171272f7af03f6ab575",
+      "source": {
+        "path": "research/work-items/RE-005-node115-bincode-fork-cross-cgu-reloc-placements/linked-code.bin",
+        "encoding": "binary",
+        "offset": 2012,
+        "length": 141,
+        "body_sha256": "6000169db178838a7a44122d479531046f4969600ae59171272f7af03f6ab575"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0; 1/1 relocations placed from target metadata and functions outside the measured set",
+      "evidence": "research/work-items/RE-005-node115-bincode-fork-cross-cgu-reloc-placements/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-w6-serialization-58214b0",
+        "label": "serialization serialization bincode_fork <[u8; 2048] as Decode>::decode::<DecoderImpl<SliceReader, Configuration>> (CGU 2, 0x58214b0) (RE-005-node115-bincode-fork-cross-cgu-identity)",
+        "component": "serialization",
+        "target": "node115",
+        "start": 92411056,
+        "end": 92411197,
+        "target_body_sha256": "6000169db178838a7a44122d479531046f4969600ae59171272f7af03f6ab575",
+        "source": {
+          "path": "research/work-items/RE-001-node115-first-party-wave6-consolidation/bodies.bin",
+          "encoding": "binary",
+          "offset": 12008,
+          "body_sha256": "162700d5c84362fb2529ec00c847aa275fdd82da6652dcadf0a7e061b6e4b2f2"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-bincode-fork-cross-cgu-identity",
+        "evidence": "research/work-items/RE-001-node115-first-party-wave6-consolidation/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-first-party-wave6-consolidation/census.json",
+          "pointer": [
+            "records",
+            65,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "registry": "research/byte-windows/fp-serialization.json",
+    "record": {
+      "id": "node115-fp-re005-u8x2048-usize-pair-5968840",
+      "label": "serialization decode of an unidentified record {usize, usize, newtype over [u8; 2048]} (SliceReader, 0x5968840)",
+      "component": "serialization",
+      "target": "node115",
+      "start": 93751360,
+      "end": 93751680,
+      "target_body_sha256": "0c2c5b75b9ab949f169bd4ba08335209461a5b7db6c06397ce9a85e7ab6cbc78",
+      "source": {
+        "path": "research/work-items/RE-005-node115-serialization-u8x2048-usize-pair-decode/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 320,
+        "body_sha256": "0c2c5b75b9ab949f169bd4ba08335209461a5b7db6c06397ce9a85e7ab6cbc78"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (-Crelocation-model=pie, opt-level=3); 4/4 relocations placed (calls at the nearest target copy of each callee, GOT loads at the slot bound by the target dynamic relocation), not from the measured fields",
+      "evidence": "research/work-items/RE-005-node115-serialization-u8x2048-usize-pair-decode/records.json",
+      "relocations": null
+    }
+  }
+]

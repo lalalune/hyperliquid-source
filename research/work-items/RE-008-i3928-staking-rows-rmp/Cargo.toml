@@ -1,0 +1,33 @@
+[package]
+name = "staking_rows"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+staking_validator_rmp = { path = "../../../research/work-items/RE-008-i3928-staking-validator-rmp" }
+staking_hex = { path = "../../../research/work-items/RE-008-i3928-staking-rmp-low/hex" }
+serde = { version = "=1.0.228", features = ["derive"] }
+rmp-serde = "=1.3.0"
+
+[profile.release]
+overflow-checks = true
+codegen-units = 16
+
+[patch.crates-io]
+serde = { path = "../../../src/node115-db/vendor/serde-1.0.228" }
+serde_core = { path = "../../../src/node115-db/vendor/serde_core-1.0.228" }
+serde_derive = { path = "../../../src/node115-db/vendor/serde_derive-1.0.228" }
+rmp-serde = { path = "../../../src/node-runtime/vendor/rmp-serde-1.3.0" }
+rmp = { path = "../../../src/node-runtime/vendor/rmp-0.8.15" }
+byteorder = { path = "../../../src/node-runtime/vendor/byteorder-1.5.0" }
+num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+proc-macro2 = { path = "../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../src/node-runtime/vendor/quote-1.0.47" }
+syn = { path = "../../../src/node115-l1-block-number-precompile/vendor/syn-2.0.119" }
+unicode-ident = { path = "../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
+
+[features]
+counterexample = []

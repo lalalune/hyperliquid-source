@@ -1,0 +1,254 @@
+warning[E0133]: call to unsafe function `get_with_options` is unsafe and requires unsafe block
+  --> /home/user/jobs/8/research/work-items/RE-011-i3922-evm-rpc-rebuild-pinned-read/candidate.rs:20:2
+   |
+20 |  get_with_options(db,key,&opts)
+   |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+  --> /home/user/jobs/8/research/work-items/RE-011-i3922-evm-rpc-rebuild-pinned-read/candidate.rs:18:1
+   |
+18 | pub unsafe fn pinned_read(db:*mut c_void,key:Vec<u8>)->Result<Option<Pinned>,String>{
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+   = note: `#[warn(unsafe_op_in_unsafe_fn)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: fields `first` and `second` are never read
+  --> /home/user/jobs/8/research/work-items/RE-011-i3922-evm-rpc-rebuild-pinned-read/candidate.rs:15:22
+   |
+15 | struct ReadOptions { first: Option<Vec<u8>>, second:Option<Vec<u8>>, ptr:*mut c_void }
+   |        -----------   ^^^^^                   ^^^^^^
+   |        |
+   |        fields in this struct
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 2 warnings emitted
+
+For more information about this error, try `rustc --explain E0133`.
+warning[E0133]: call to unsafe function `get_with_options` is unsafe and requires unsafe block
+  --> /home/user/jobs/8/research/work-items/RE-011-i3922-evm-rpc-rebuild-pinned-read/candidate.rs:20:2
+   |
+20 |  get_with_options(db,key,&opts)
+   |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+  --> /home/user/jobs/8/research/work-items/RE-011-i3922-evm-rpc-rebuild-pinned-read/candidate.rs:18:1
+   |
+18 | pub unsafe fn pinned_read(db:*mut c_void,key:Vec<u8>)->Result<Option<Pinned>,String>{
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+   = note: `#[warn(unsafe_op_in_unsafe_fn)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: fields `first` and `second` are never read
+  --> /home/user/jobs/8/research/work-items/RE-011-i3922-evm-rpc-rebuild-pinned-read/candidate.rs:15:22
+   |
+15 | struct ReadOptions { first: Option<Vec<u8>>, second:Option<Vec<u8>>, ptr:*mut c_void }
+   |        -----------   ^^^^^                   ^^^^^^
+   |        |
+   |        fields in this struct
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 2 warnings emitted
+
+For more information about this error, try `rustc --explain E0133`.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+    Blocking waiting for file lock on artifact directory
+warning: unused import: `read_aws_name_fallback`
+ --> /home/user/jobs/8/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.74s
+
+running 3 tests
+test error_precedence_and_lossy_ownership ... ok
+test presence_absence_and_key_boundaries ... ok
+test null_options_skips_lookup_but_destroys_null ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: unused import: `read_aws_name_fallback`
+ --> /home/user/jobs/8/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+running 3 tests
+test error_precedence_and_lossy_ownership ... ok
+test null_options_skips_lookup_but_destroys_null ... ok
+test presence_absence_and_key_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test null_options_skips_lookup_but_destroys_null ... ok
+test error_precedence_and_lossy_ownership ... FAILED
+test presence_absence_and_key_boundaries ... ok
+
+failures:
+
+---- error_precedence_and_lossy_ownership stdout ----
+
+thread 'error_precedence_and_lossy_ownership' (464434) panicked at /home/user/jobs/8/work/round8-44/replay/error_precedence/checks.rs:105:59:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    error_precedence_and_lossy_ownership
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+source control rejected: error_precedence
+warning: method `destroy_pin` is never used
+  --> /home/user/jobs/8/work/round8-44/replay/skip_pin_release/mutant.rs:21:8
+   |
+ 9 | pub trait ReadBackend {
+   |           ----------- method in this trait
+...
+21 |     fn destroy_pin(&self, pin: Self::Pin);
+   |        ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `backend` is never read
+  --> /home/user/jobs/8/work/round8-44/replay/skip_pin_release/mutant.rs:32:5
+   |
+30 | pub struct PinnedValue<'a, B: ReadBackend> {
+   |            ----------- field in this struct
+31 |     token: B::Pin,
+32 |     backend: &'a B,
+   |     ^^^^^^^
+
+warning: 2 warnings emitted
+
+
+running 3 tests
+test null_options_skips_lookup_but_destroys_null ... ok
+test error_precedence_and_lossy_ownership ... ok
+test presence_absence_and_key_boundaries ... FAILED
+
+failures:
+
+---- presence_absence_and_key_boundaries stdout ----
+
+thread 'presence_absence_and_key_boundaries' (464475) panicked at /home/user/jobs/8/work/round8-44/replay/skip_pin_release/checks.rs:63:9:
+assertion `left == right` failed
+  left: ["create", "get", "destroy_options"]
+ right: ["create", "get", "destroy_options", "destroy_pin"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    presence_absence_and_key_boundaries
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+source control rejected: skip_pin_release
+
+running 3 tests
+test null_options_skips_lookup_but_destroys_null ... ok
+test error_precedence_and_lossy_ownership ... FAILED
+test presence_absence_and_key_boundaries ... ok
+
+failures:
+
+---- error_precedence_and_lossy_ownership stdout ----
+
+thread 'error_precedence_and_lossy_ownership' (464513) panicked at /home/user/jobs/8/work/round8-44/replay/lose_replacement/checks.rs:105:13:
+assertion `left == right` failed
+  left: ""
+ right: "�"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    error_precedence_and_lossy_ownership
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+source control rejected: lose_replacement
+warning: method `free_error` is never used
+  --> /home/user/jobs/8/work/round8-44/replay/skip_error_free/mutant.rs:20:8
+   |
+ 9 | pub trait ReadBackend {
+   |           ----------- method in this trait
+...
+20 |     fn free_error(&self, error: Self::Error);
+   |        ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+
+running 3 tests
+test presence_absence_and_key_boundaries ... ok
+test error_precedence_and_lossy_ownership ... FAILED
+test null_options_skips_lookup_but_destroys_null ... ok
+
+failures:
+
+---- error_precedence_and_lossy_ownership stdout ----
+
+thread 'error_precedence_and_lossy_ownership' (464552) panicked at /home/user/jobs/8/work/round8-44/replay/skip_error_free/checks.rs:63:9:
+assertion `left == right` failed
+  left: ["create", "get", "destroy_options"]
+ right: ["create", "get", "free_error", "destroy_options"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    error_precedence_and_lossy_ownership
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+source control rejected: skip_error_free
+
+running 3 tests
+test error_precedence_and_lossy_ownership ... FAILED
+test presence_absence_and_key_boundaries ... ok
+test null_options_skips_lookup_but_destroys_null ... ok
+
+failures:
+
+---- error_precedence_and_lossy_ownership stdout ----
+
+thread 'error_precedence_and_lossy_ownership' (464591) panicked at /home/user/jobs/8/work/round8-44/replay/ignore_null_tail/checks.rs:105:13:
+assertion `left == right` failed
+  left: "first\0ignored"
+ right: "first"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    error_precedence_and_lossy_ownership
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+source control rejected: ignore_null_tail
+PASS: full FDE and direct edge; all call roles; two deterministic compiler builds; 3 debug + 3 release tests; 5 static + 5 source controls

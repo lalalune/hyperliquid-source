@@ -1,0 +1,926 @@
+{
+  "work_item": "RE-012-i3921-info-api-settlement-drops-115",
+  "component": "info-api",
+  "target": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-O",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "codegen-units=16",
+    "-C",
+    "lto=thin",
+    "--emit=obj",
+    "--crate-name",
+    "probe",
+    "src/main.rs",
+    "--out-dir",
+    "objects"
+  ],
+  "objects": {
+    "SpotMeta": {
+      "symbol": "_ZN4core3ptr36drop_in_place$LT$probe..SpotMeta$GT$17hd0dde34b368aa6f1E",
+      "body": "55415741564155415453504889fb4c8b77084c8b7f104d85ff74334d8d66084c8b2d00000000eb110f1f8400000000004983c43849ffcf7415498b7424f84885f674ed498b3c2431d241ffd5ebe2488b034885c0740f486bf0384c89f731d2ff15000000004c8b73204c8b7b284d85ff746949bc00000000000000804d8d6e38488b2d00000000eb130f1f80000000004981c5a800000049ffcf743f498b75c84885f67408498b7dd031d2ffd5498b75e04c39e6740d4885f67408498b7de831d2ffd5498b75f84c39e674c44885f674bf498b7d0031d2ffd5ebb5488b43184885c074204869f0a80000004c89f731d24883c4085b415c415d415e415f5dff25000000004883c4085b415c415d415e415f5dc3",
+      "entries": [
+        {
+          "offset": 34,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        }
+      ]
+    },
+    "Question": {
+      "symbol": "_ZN4core3ptr64drop_in_place$LT$core..option..Option$LT$probe..Question$GT$$GT$17haba65918ef5b7660E",
+      "body": "53488b374889f048f7d871025bc34889fb730c488b7b0831d2ff1500000000488b73184885f6740c488b7b2031d2ff15000000004883c3404889df5be900000000",
+      "entries": [
+        {
+          "offset": 27,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd1abb73c977f10a5E"
+        }
+      ]
+    },
+    "Settlement": {
+      "symbol": "_ZN4core3ptr66drop_in_place$LT$core..option..Option$LT$probe..Settlement$GT$$GT$17h35e1f44bfcb171b1E",
+      "body": "415653504c8b374983fe030f84ea0000004889fb488b77404885f6740c488b7b4831d2ff1500000000488b73584885f6740c488b7b6031d2ff1500000000488b73704885f6740c488b7b7831d2ff1500000000488bb3880000004885f6740f488bbb9000000031d2ff1500000000488bb3a00000004885f6740f488bbba800000031d2ff1500000000488bb3b80000004889f048f7d87011730f488bbbc000000031d2ff1500000000488bb3e00000004885f6740f488bbbe800000031d2ff15000000004183fe027431488b73104885f6740c488b7b1831d2ff1500000000488b73284885f67413488b7b3031d24883c4085b415eff25000000004883c4085b415ec3",
+      "entries": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 79,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 133,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 165,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 247,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        }
+      ]
+    },
+    "AuctionReply": {
+      "symbol": "_ZN4core3ptr68drop_in_place$LT$core..option..Option$LT$probe..AuctionReply$GT$$GT$17ha70386a1eeeb5604E",
+      "body": "53488b0f4889c848f7d870357319488b4708488d34894889fb4889c731d2ff15000000004889df488b47184885c07411488b7f20486bf03831d25bff25000000005bc3",
+      "entries": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        }
+      ]
+    }
+  },
+  "bindings": {
+    "sdallocx": 105772192,
+    "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd1abb73c977f10a5E": 49336256
+  },
+  "dispatch": [
+    {
+      "index": 0,
+      "arm": 49287377,
+      "call": 49287380,
+      "wrapper": 49263664
+    },
+    {
+      "index": 1,
+      "arm": 49287390,
+      "call": 49287400,
+      "wrapper": 49270352,
+      "normal": 49287408,
+      "drop": 49296272,
+      "landing": 49289013,
+      "unwind": 49289019,
+      "length": 1299
+    },
+    {
+      "index": 2,
+      "arm": 49287161,
+      "call": 49287239,
+      "wrapper": 49240288,
+      "normal": 49287247,
+      "drop": 49293712,
+      "landing": 49289061,
+      "unwind": 49289067,
+      "length": 173
+    },
+    {
+      "index": 3,
+      "arm": 49287285,
+      "call": 49287334,
+      "wrapper": 49273408,
+      "normal": 49287342,
+      "drop": 49294192,
+      "landing": 49289029,
+      "unwind": 49289035,
+      "length": 215
+    },
+    {
+      "index": 4,
+      "arm": 49286982,
+      "call": 49286992,
+      "wrapper": 49260768,
+      "normal": 49287000,
+      "drop": 49298176,
+      "landing": 49289109,
+      "unwind": 49289115,
+      "length": 172
+    },
+    {
+      "index": 5,
+      "arm": 49287536,
+      "call": 49287575,
+      "wrapper": 49241232,
+      "normal": 49287583,
+      "drop": 49294416,
+      "landing": 49288943,
+      "unwind": 49288949,
+      "length": 275
+    },
+    {
+      "index": 6,
+      "arm": 49287739,
+      "call": 49287753,
+      "wrapper": 49278128
+    },
+    {
+      "index": 7,
+      "arm": 49287352,
+      "call": 49287367,
+      "wrapper": 49272464
+    },
+    {
+      "index": 8,
+      "arm": 49287838,
+      "call": 49287917,
+      "wrapper": 49258880,
+      "normal": 49287925,
+      "drop": 49297584,
+      "landing": 49288803,
+      "unwind": 49288809,
+      "length": 127
+    },
+    {
+      "index": 9,
+      "arm": 49287113,
+      "call": 49287143,
+      "wrapper": 49276240,
+      "normal": 49287151,
+      "drop": 49299312,
+      "landing": 49289077,
+      "unwind": 49289083,
+      "length": 424
+    },
+    {
+      "index": 10,
+      "arm": 49287810,
+      "call": 49287820,
+      "wrapper": 49277184,
+      "normal": 49287828,
+      "drop": 49297840,
+      "landing": 49288822,
+      "unwind": 49288828,
+      "length": 120
+    },
+    {
+      "index": 11,
+      "arm": 49286849,
+      "call": 49286878,
+      "wrapper": 49281184,
+      "normal": 49286886,
+      "drop": 49295680,
+      "landing": 49289141,
+      "unwind": 49289147,
+      "length": 121
+    },
+    {
+      "index": 12,
+      "arm": 49287085,
+      "call": 49287095,
+      "wrapper": 49267520,
+      "normal": 49287103,
+      "drop": 49294880,
+      "landing": 49289093,
+      "unwind": 49289099,
+      "length": 92
+    },
+    {
+      "index": 13,
+      "arm": 49287637,
+      "call": 49287711,
+      "wrapper": 49280240
+    },
+    {
+      "index": 14,
+      "arm": 49286729,
+      "call": 49286744,
+      "wrapper": 49244192
+    },
+    {
+      "index": 15,
+      "arm": 49287257,
+      "call": 49287267,
+      "wrapper": 49247024,
+      "normal": 49287275,
+      "drop": 49298592,
+      "landing": 49289045,
+      "unwind": 49289051,
+      "length": 219
+    },
+    {
+      "index": 16,
+      "arm": 49286659,
+      "call": 49286674,
+      "wrapper": 49253728
+    },
+    {
+      "index": 17,
+      "arm": 49287452,
+      "call": 49287462,
+      "wrapper": 49259824,
+      "normal": 49287470,
+      "drop": 49294016,
+      "landing": 49288994,
+      "unwind": 49289000,
+      "length": 124
+    },
+    {
+      "index": 18,
+      "arm": 49287782,
+      "call": 49287792,
+      "wrapper": 49262720,
+      "normal": 49287800,
+      "drop": 49297712,
+      "landing": 49288841,
+      "unwind": 49288847,
+      "length": 120
+    },
+    {
+      "index": 19,
+      "arm": 49288157,
+      "call": 49288167,
+      "wrapper": 49242176,
+      "normal": 49288175,
+      "drop": 49292608,
+      "landing": 49288710,
+      "unwind": 49288716,
+      "length": 94
+    },
+    {
+      "index": 20,
+      "arm": 49287508,
+      "call": 49287518,
+      "wrapper": 49261712,
+      "normal": 49287526,
+      "drop": 49292704,
+      "landing": 49288962,
+      "unwind": 49288968,
+      "length": 206
+    },
+    {
+      "index": 21,
+      "arm": 49287593,
+      "call": 49287619,
+      "wrapper": 49254672,
+      "normal": 49287627,
+      "drop": 49293888,
+      "landing": 49288924,
+      "unwind": 49288930,
+      "length": 117
+    },
+    {
+      "index": 22,
+      "arm": 49288056,
+      "call": 49288081,
+      "wrapper": 49275296
+    },
+    {
+      "index": 23,
+      "arm": 49288209,
+      "call": 49288268,
+      "wrapper": 49252784,
+      "normal": 49288276,
+      "drop": 49294976,
+      "landing": 49288694,
+      "unwind": 49288700,
+      "length": 195
+    },
+    {
+      "index": 24,
+      "arm": 49286242,
+      "call": 49286286,
+      "wrapper": 49282128
+    },
+    {
+      "index": 25,
+      "arm": 49286242,
+      "call": 49286286,
+      "wrapper": 49282128
+    },
+    {
+      "index": 26,
+      "arm": 49288365,
+      "call": 49288380,
+      "wrapper": 49269408
+    },
+    {
+      "index": 27,
+      "arm": 49286580,
+      "call": 49286595,
+      "wrapper": 49266576
+    },
+    {
+      "index": 28,
+      "arm": 49288286,
+      "call": 49288311,
+      "wrapper": 49234576
+    },
+    {
+      "index": 29,
+      "arm": 49288321,
+      "call": 49288328,
+      "wrapper": 49283120
+    },
+    {
+      "index": 30,
+      "arm": 49287935,
+      "call": 49287969,
+      "wrapper": 49247968
+    },
+    {
+      "index": 31,
+      "arm": 49287418,
+      "call": 49287442,
+      "wrapper": 49274352
+    },
+    {
+      "index": 32,
+      "arm": 49288000,
+      "call": 49288010,
+      "wrapper": 49235520,
+      "normal": 49288018,
+      "drop": 49336992,
+      "landing": 49288758,
+      "unwind": 49288764,
+      "length": 196
+    },
+    {
+      "index": 33,
+      "arm": 49286773,
+      "call": 49286783,
+      "wrapper": 49257936,
+      "normal": 49286791,
+      "drop": 49291520,
+      "landing": 49289179,
+      "unwind": 49289185,
+      "length": 194
+    },
+    {
+      "index": 34,
+      "arm": 49286602,
+      "call": 49286641,
+      "wrapper": 49264416,
+      "normal": 49286649,
+      "drop": 49294704,
+      "landing": 49289248,
+      "unwind": 49289254,
+      "length": 52
+    },
+    {
+      "index": 35,
+      "arm": 49286486,
+      "call": 49286496,
+      "wrapper": 49239344,
+      "normal": 49286504,
+      "drop": 49292400,
+      "landing": 49289294,
+      "unwind": 49289300,
+      "length": 194
+    },
+    {
+      "index": 36,
+      "arm": 49286514,
+      "call": 49286562,
+      "wrapper": 49243184,
+      "normal": 49286570,
+      "drop": 49299952,
+      "landing": 49289281,
+      "unwind": 49289287,
+      "length": 500
+    },
+    {
+      "index": 37,
+      "arm": 49286413,
+      "call": 49286420,
+      "wrapper": 49248960
+    },
+    {
+      "index": 38,
+      "arm": 49288338,
+      "call": 49288355,
+      "wrapper": 49268464
+    },
+    {
+      "index": 39,
+      "arm": 49288091,
+      "call": 49288139,
+      "wrapper": 49238400,
+      "normal": 49288147,
+      "drop": 49294144,
+      "landing": 49288726,
+      "unwind": 49288732,
+      "length": 40
+    },
+    {
+      "index": 40,
+      "arm": 49287010,
+      "call": 49287075,
+      "wrapper": 49251792
+    },
+    {
+      "index": 41,
+      "arm": 49287480,
+      "call": 49287490,
+      "wrapper": 49255616,
+      "normal": 49287498,
+      "drop": 49293120,
+      "landing": 49288978,
+      "unwind": 49288984,
+      "length": 39
+    },
+    {
+      "index": 42,
+      "arm": 49288185,
+      "call": 49288199,
+      "wrapper": 49245136
+    },
+    {
+      "index": 43,
+      "arm": 49286334,
+      "call": 49286403,
+      "wrapper": 49250784
+    },
+    {
+      "index": 44,
+      "arm": 49286701,
+      "call": 49286711,
+      "wrapper": 49256768,
+      "normal": 49286719,
+      "drop": 49294768,
+      "landing": 49289233,
+      "unwind": 49289239,
+      "length": 110
+    },
+    {
+      "index": 45,
+      "arm": 49288028,
+      "call": 49288038,
+      "wrapper": 49271296,
+      "normal": 49288046,
+      "drop": 49296048,
+      "landing": 49288742,
+      "unwind": 49288748,
+      "length": 110
+    },
+    {
+      "index": 46,
+      "arm": 49288490,
+      "call": 49288559,
+      "wrapper": 49250784,
+      "normal": 49288567,
+      "drop": 49299744,
+      "landing": 49288632,
+      "unwind": 49289339,
+      "length": 205
+    },
+    {
+      "index": 47,
+      "arm": 49286458,
+      "call": 49286468,
+      "wrapper": 49279072,
+      "normal": 49286476,
+      "drop": 49296160,
+      "landing": 49289307,
+      "unwind": 49289313,
+      "length": 110
+    },
+    {
+      "index": 48,
+      "arm": 49286801,
+      "call": 49286831,
+      "wrapper": 49237408,
+      "normal": 49286839,
+      "drop": 49291840,
+      "landing": 49289160,
+      "unwind": 49289166,
+      "length": 259
+    },
+    {
+      "index": 49,
+      "arm": 49286896,
+      "call": 49286964,
+      "wrapper": 49249776,
+      "normal": 49286972,
+      "drop": 49292112,
+      "landing": 49289125,
+      "unwind": 49289131,
+      "length": 65
+    },
+    {
+      "index": 50,
+      "arm": 49286296,
+      "call": 49286311,
+      "wrapper": 49246080
+    },
+    {
+      "index": 51,
+      "arm": 49288574,
+      "call": 49288584,
+      "wrapper": 49284016,
+      "normal": 49288592,
+      "drop": 49293232,
+      "landing": 49288613,
+      "unwind": 49288619,
+      "length": 67
+    },
+    {
+      "index": 52,
+      "arm": 49288465,
+      "call": 49288475,
+      "wrapper": 49236464,
+      "normal": 49288483,
+      "drop": 49297968,
+      "landing": 49288637,
+      "unwind": 49288643,
+      "length": 194
+    },
+    {
+      "index": 53,
+      "arm": 49286430,
+      "call": 49286440,
+      "wrapper": 49265360,
+      "normal": 49286448,
+      "drop": 49293168,
+      "landing": 49289320,
+      "unwind": 49289326,
+      "length": 61
+    },
+    {
+      "index": 54,
+      "arm": 49288418,
+      "call": 49288447,
+      "wrapper": 49285248,
+      "normal": 49288455,
+      "drop": 49295184,
+      "landing": 49288653,
+      "unwind": 49288659,
+      "length": 484
+    }
+  ],
+  "records": [
+    {
+      "name": "Settlement",
+      "start": 49291840,
+      "end": 49292099,
+      "target_sha256": "593ac9b734e43f6c1104cf2b7791a04d3da074246dba9e534cd208e1a2ff146f",
+      "source_body_sha256": "89a4cbe376004e0a869facd4943143c772fac1f7d23edec05e2cbe27392d2fc9",
+      "raw_diff_offsets": [
+        37,
+        38,
+        39,
+        40,
+        58,
+        59,
+        60,
+        61,
+        79,
+        80,
+        81,
+        82,
+        106,
+        107,
+        108,
+        109,
+        133,
+        134,
+        135,
+        136,
+        165,
+        166,
+        167,
+        168,
+        192,
+        193,
+        194,
+        195,
+        219,
+        220,
+        221,
+        222,
+        247,
+        248,
+        249,
+        250
+      ],
+      "non_reloc_diffs": 0,
+      "relocations": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 79,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 133,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 247,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "source_offset": 0,
+      "fde": 14304208,
+      "serializer": 49375008,
+      "serializer_call": 49237951
+    },
+    {
+      "name": "Question",
+      "start": 49292112,
+      "end": 49292177,
+      "target_sha256": "61e379d5810c1f82bbcb25f65536c5ecda9b6e0ebf8742f817d75728bcbe0ff8",
+      "source_body_sha256": "7fcfdced6d4edad3e863282eb145ace7017b176feb65568e3e74f9c5ec67eb99",
+      "raw_diff_offsets": [
+        27,
+        28,
+        29,
+        30,
+        48,
+        49,
+        50,
+        51,
+        61,
+        62
+      ],
+      "non_reloc_diffs": 0,
+      "relocations": [
+        {
+          "offset": 27,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 259,
+      "fde": 14304260,
+      "serializer": 49375360,
+      "serializer_call": 49250320
+    },
+    {
+      "name": "AuctionReply",
+      "start": 49293232,
+      "end": 49293299,
+      "target_sha256": "b6257206fd9a1a0a4a14538811468d5efa7db7e4e03bf6df91dba2972539ec10",
+      "source_body_sha256": "da196e7a4fc1faed4c00bf14ea209f97dc37f3accb0f457d0168a147b3598dfc",
+      "raw_diff_offsets": [
+        32,
+        33,
+        34,
+        35,
+        61,
+        62,
+        63,
+        64
+      ],
+      "non_reloc_diffs": 0,
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "source_offset": 324,
+      "fde": 14304352,
+      "serializer": 48998304,
+      "serializer_call": 49284708
+    },
+    {
+      "name": "SpotMeta",
+      "start": 49294416,
+      "end": 49294691,
+      "target_sha256": "24570bed4b691c7bd1edfe31b2d51c3df16989bce8518b8cde72331a3b25fa09",
+      "source_body_sha256": "bfe241794290bbf49405ae33fa5b9949c2e333e619b2588309b0a7f81e753d04",
+      "raw_diff_offsets": [
+        34,
+        35,
+        36,
+        37,
+        97,
+        98,
+        99,
+        100,
+        131,
+        132,
+        133,
+        134,
+        256,
+        257,
+        258,
+        259
+      ],
+      "non_reloc_diffs": 0,
+      "relocations": [
+        {
+          "offset": 34,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "source_offset": 391,
+      "fde": 14304512,
+      "serializer": 49385712,
+      "serializer_call": 49241313
+    }
+  ]
+}

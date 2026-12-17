@@ -3,7 +3,7 @@
 - **Target binary**: `artifacts/node/115/hl-node` (`105,896,032` bytes, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`)
 - **Compiler**: `rustc +1.95.0` (`--edition=2021`, `-C opt-level=3`, `-C overflow-checks=true`, `-C lto=thin`, `-C codegen-units=16`, `#![forbid(unsafe_code)]`, 0 external dependencies)
 - **Source kind**: `first-party clean-room rebuild` (zero `core::`/`alloc::`/`std::` or third-party dependency attribution)
-- **Matched coverage**: **8 strictly disjoint exact `.eh_frame` FDEs = `6,117 B`** (`5,372 / 6,117 = 87.82%` raw-equal bytes; 100.00% strict `tools/byte_progress.py::compare` relocation-qualified identity, 0 non-relocation byte differences, 0 overlaps against `research/byte-windows.json` and all sibling packets)
+- **Matched coverage**: **8 strictly disjoint exact `.eh_frame` FDEs = `6,117 B`** (`5,372 / 6,117 = 87.82%` raw-equal bytes; 100.00% strict `tools/byte_progress.py::compare` relocation-qualified identity, 0 non-relocation byte differences, each held by exactly one first-party window of the sharded registry)
   - **`transport`**: **5 FDEs = `2,435 B`** (`2` `bincode_fork::Decode` wire codecs = `718 B`, `1` `Display::fmt` wire error formatter = `394 B`, `2` inlined first-party `<&T as Debug>::fmt` formatters = `1,323 B`)
   - **`node-runtime`**: **3 FDEs = `3,682 B`** (`GossipConfigInner::fmt` = `462 B` + both ThinLTO CGU copies of the 22-variant niche-tagged `NodeError::fmt` = `2 × 1,610 B = 3,220 B`)
 

@@ -1,0 +1,53 @@
+[workspace]
+[package]
+name = "l1map-row-clones"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+l1map_rows_ua = { path = "crates/ua" }
+l1map_rows_uc = { path = "crates/uc" }
+l1map_rows_ud = { path = "crates/ud" }
+l1map_rows_ue = { path = "crates/ue" }
+l1map_rows_uf = { path = "crates/uf" }
+l1map_rows_uh = { path = "crates/uh" }
+l1map_rows_uk = { path = "crates/uk" }
+l1map_rows_ul = { path = "crates/ul" }
+l1map_rows_la = { path = "crates/la" }
+l1map_rows_lb = { path = "crates/lb" }
+l1map_rows_ld = { path = "crates/ld" }
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+[profile.release.package.l1map_rows_ua]
+codegen-units = 3
+[profile.release.package.l1map_rows_uc]
+codegen-units = 3
+[profile.release.package.l1map_rows_ud]
+codegen-units = 3
+[profile.release.package.l1map_rows_ue]
+codegen-units = 3
+[profile.release.package.l1map_rows_uf]
+codegen-units = 3
+[profile.release.package.l1map_rows_uh]
+codegen-units = 3
+[profile.release.package.l1map_rows_uk]
+codegen-units = 3
+[profile.release.package.l1map_rows_ul]
+codegen-units = 3
+[profile.release.package.l1map_rows_la]
+codegen-units = 8
+[profile.release.package.l1map_rows_lb]
+codegen-units = 5
+[profile.release.package.l1map_rows_ld]
+codegen-units = 2
+[patch.crates-io]
+cc = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+find-msvc-tools = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+libc = { path = "../../../src/net-utils/vendor/libc-0.2.191" }
+shlex = { path = "../../../src/node115-consensus/vendor/shlex-2.0.1" }
+tikv-jemalloc-sys = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }

@@ -1,0 +1,134 @@
+{
+ "schema_version": 1,
+ "issue": 3929,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "functions": 7085,
+ "bytes": 8671888,
+ "kinds": {
+  "base-location": [
+   16,
+   36246
+  ],
+  "library-location": [
+   3768,
+   5569347
+  ],
+  "map-reader": [
+   3,
+   1984
+  ],
+  "named-type": [
+   286,
+   1418842
+  ],
+  "open": [
+   2942,
+   1446811
+  ],
+  "other-location": [
+   70,
+   198658
+  ]
+ },
+ "rule_and_side": {
+  "crate / dependency": [
+   213,
+   459533
+  ],
+  "each-crate / dependency": [
+   84,
+   129582
+  ],
+  "fp-location / first-party": [
+   86,
+   234904
+  ],
+  "location-set / dependency": [
+   1309,
+   1670334
+  ],
+  "location-set / first-party": [
+   256,
+   308367
+  ],
+  "map-reader / first-party": [
+   3,
+   1984
+  ],
+  "neighbour / dependency": [
+   119,
+   92817
+  ],
+  "registered / dependency": [
+   1568,
+   1714151
+  ],
+  "registered / first-party": [
+   389,
+   280598
+  ],
+  "shape / dependency": [
+   247,
+   148062
+  ],
+  "shape / first-party": [
+   109,
+   65058
+  ],
+  "undecided / ?": [
+   2702,
+   3566498
+  ]
+ },
+ "registry_snapshot": {
+  "whole_function_windows": 118378,
+  "holdout": {
+   "fp-location": {
+    "dependency called first-party": 22,
+    "first-party called first-party": 1271
+   },
+   "map-reader": {
+    "first-party called first-party": 1523
+   },
+   "shape": {
+    "dependency called dependency": 44667,
+    "dependency called first-party": 256,
+    "first-party called dependency": 347,
+    "first-party called first-party": 3624
+   },
+   "location-set": {
+    "dependency called dependency": 6785,
+    "dependency called first-party": 34,
+    "first-party called dependency": 37,
+    "first-party called first-party": 472
+   },
+   "crate": {
+    "dependency called dependency": 1346,
+    "first-party called dependency": 8
+   },
+   "each-crate": {
+    "dependency called dependency": 90
+   },
+   "neighbour": {
+    "dependency called dependency": 7781,
+    "first-party called dependency": 102
+   },
+   "undecided": {
+    "dependency called ?": 37468,
+    "first-party called ?": 12545
+   }
+  },
+  "each_crate_alone": {
+   "counts": {
+    "dependency called dependency": 2934,
+    "first-party called dependency": 4
+   },
+   "wrong": [
+    "0x3713300",
+    "0x4494840",
+    "0x4770c90",
+    "0x4784e20"
+   ]
+  }
+ }
+}

@@ -1,0 +1,80 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "two_builds_equal": true,
+  "corruption_controls": 265,
+  "results": [
+    {
+      "start": "0x1c62800",
+      "length": 19,
+      "raw_equal": 11,
+      "placed_equal": 19,
+      "raw_target": "50488d3dc8ae96febe4b000000ff1505f78704",
+      "raw_source": "50488d3d00000000be4b000000ff1500000000",
+      "relocations": [
+        {
+          "offset": 4,
+          "type": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 15,
+          "type": 9,
+          "addend": -4,
+          "role": "callee_got"
+        }
+      ],
+      "literal_va": "0x5cd6d0",
+      "got_va": "0x64e1f18",
+      "callee_va": "0x1680c90",
+      "caller": "0x238d3e0",
+      "fde": {
+        "fde": 13512536,
+        "cie": 13266648,
+        "start": 29763584,
+        "end": 29763603,
+        "lsda": null
+      }
+    },
+    {
+      "start": "0x4c373f0",
+      "length": 19,
+      "raw_equal": 11,
+      "placed_equal": 19,
+      "raw_target": "50488d3d68bfcdfbbe4b000000ff1515ab8a01",
+      "raw_source": "50488d3d00000000be4b000000ff1500000000",
+      "relocations": [
+        {
+          "offset": 4,
+          "type": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 15,
+          "type": 9,
+          "addend": -4,
+          "role": "callee_got"
+        }
+      ],
+      "literal_va": "0x913360",
+      "got_va": "0x64e1f18",
+      "callee_va": "0x1680c90",
+      "caller": "0x5135b30",
+      "fde": {
+        "fde": 15810116,
+        "cie": 13266648,
+        "start": 79918064,
+        "end": 79918083,
+        "lsda": null
+      }
+    },
+    {
+      "start": "0x34affe0",
+      "status": "negative: distinct 71-byte diagnostic",
+      "text": "attempted to instantiate uninhabited type `hard_quorum_policy::NoVoter`",
+      "raw": "50488d3d387d2efdbe47000000ff15251f0303"
+    }
+  ]
+}

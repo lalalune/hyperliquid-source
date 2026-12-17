@@ -58,7 +58,7 @@ class NameGatedCleanupGateTests(unittest.TestCase):
         hits = [w for w in shard["windows"] if w["id"] == WINDOW_ID]
         self.assertEqual(len(hits), 1)
         w = hits[0]
-        self.assertEqual((w["start"], w["end"], w["component"]), (verify.FN_VA, verify.FN_END, "storage"))
+        self.assertEqual((w["start"], w["end"], w["component"]), (verify.FN_VA, verify.FN_END, "foundation"))
         self.assertEqual(w["target_body_sha256"], self.rec["function"]["node_sha256"])
         self.assertEqual(w["source"]["body_sha256"], hashlib.sha256(self.ours).hexdigest())
         self.assertEqual(w["relocations"], dict(path="research/work-items/RE-015-node115-name-gated-cleanup-gate/records.json", pointer=["relocations"]))

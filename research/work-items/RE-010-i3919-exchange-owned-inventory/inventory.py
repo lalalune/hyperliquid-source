@@ -1,0 +1,254 @@
+"""RE-010 issue 3919. Which node #115 functions belong to exchange, by evidence inside the function?
+
+Writes inventory.tsv and candidates.tsv next to this file. With --check it compares the
+committed Location rows instead. Later registrations may add rows or change the registry
+column, but never a recorded extent or Location.
+Exchange code is compiled three times, so a source line seen in more than three functions is
+a helper inlined into other code. Such a line alone does not decide an owner.
+Every FDE is disassembled; nothing from the captured program is executed.
+"""
+import argparse
+import collections
+import csv
+import io
+import json
+import re
+import struct
+import sys
+from multiprocessing import Pool
+from pathlib import Path
+
+import capstone
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from bole_rate115 import load_image
+from byte_progress import load_registry
+
+TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+RIP = re.compile(r"\[rip ([+-]) (0x[0-9a-f]+|\d+)\]")
+IMAGE = load_image(expected=TARGET)
+BLOB, ENDS = IMAGE.blob, IMAGE.fde_ends
+
+
+def section(name):
+    s = IMAGE.named[name]
+    return s["address"], s["address"] + s["size"], s["offset"]
+
+
+CODE_COPIES = 3
+TEXT, GOT = section(".text"), section(".got")
+
+
+def relative_relocations():
+    out, (_, _, at) = {}, section(".rela.dyn")
+    for pos in range(at, at + IMAGE.named[".rela.dyn"]["size"], 24):
+        address, info, addend = struct.unpack_from("<QQq", BLOB, pos)
+        if info & 0xFFFFFFFF == 8:
+            out[address] = addend
+    return out
+
+
+RELA = relative_relocations()
+
+
+def read(address, size):
+    try:
+        at = IMAGE.offset(address)
+    except Exception:
+        return b""
+    return BLOB[at:at + size]
+
+
+def locations():
+    """Every core::panic::Location: a relocated pointer to a .rs path, its length, line and column."""
+    out = {}
+    for address, target in RELA.items():
+        tail = read(address + 8, 16)
+        if len(tail) != 16:
+            continue
+        size, line, column = struct.unpack("<QII", tail)
+        if 4 < size < 300 and 0 < line < 200000 and 0 < column < 2000:
+            path = read(target, size)
+            if path.endswith(b".rs"):
+                out[address] = (path.decode("latin1"), line, column)
+    return out
+
+
+def scan(chunk):
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    out = []
+    for start in chunk:
+        end, at = ENDS[start], TEXT[2] + start - TEXT[0]
+        code, data, last = set(), set(), start
+        for address, size, name, op in md.disasm_lite(BLOB[at:at + end - start], start):
+            last = address + size
+            if (name == "call" or name[0] == "j") and op.startswith("0x"):
+                if not start <= int(op, 16) < end:
+                    code.add(int(op, 16))
+            elif "rip" in op and (m := RIP.search(op)):
+                target = last + int(m[1] + str(int(m[2], 0)))
+                if target in ENDS:
+                    code.add(target)
+                elif GOT[0] <= target < GOT[1] and target in RELA:
+                    code.add(RELA[target])
+                else:
+                    data.add(target)
+        out.append((start, last == end, code, data))
+    return out
+
+
+def graph():
+    starts = [s for s in sorted(ENDS) if TEXT[0] <= s < TEXT[1]]
+    chunks = [starts[i:i + 400] for i in range(0, len(starts), 400)]
+    code, data, partial = {}, {}, []
+    with Pool(4) as pool:
+        for rows in pool.imap_unordered(scan, chunks):
+            for start, whole, calls, refs in rows:
+                code[start], data[start] = calls, refs
+                if not whole:
+                    partial.append(start)
+    return code, data, sorted(partial)
+
+
+def component_rules():
+    """Path patterns, longest first, and every component that depends on exchange, directly or not."""
+    rows = json.loads((ROOT / "research/components.json").read_text())["components"]
+    patterns = [(p.rstrip("*"), row["id"]) for row in rows for p in row["patterns"]]
+    patterns.sort(key=lambda p: -len(p[0]))
+    above = {"exchange"}
+    while grown := {row["id"] for row in rows if above & set(row["depends_on"])} - above:
+        above |= grown
+    return patterns, above - {"exchange"}
+
+
+def component_of(path, patterns):
+    """Component of a first-party source path, or None for vendored, forked and std sources."""
+    if path.startswith("/") or path.startswith("library/"):
+        return None
+    norm = path.replace("/src/", "/", 1)
+    for prefix, component in patterns:
+        if norm.startswith(prefix):
+            return component
+    return "unmapped:" + norm.split("/")[0]
+
+
+def build():
+    code, data, partial = graph()
+    where = locations()
+    patterns, above = component_rules()
+    windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
+    incoming = collections.defaultdict(set)
+    for start, calls in code.items():
+        for target in calls:
+            if target != start and target in ENDS:
+                incoming[target].add(start)
+    pointed = {t for a, t in RELA.items() if t in ENDS and not GOT[0] <= a < GOT[1]}
+
+    copies = collections.Counter(where[x] for refs in data.values() for x in {where[y]: y for y in refs if y in where}.values())
+    rows, owned = [], set()
+    for start in sorted(code):
+        parts = collections.defaultdict(set)
+        for path, line, _ in {where[x] for x in data[start] if x in where}:
+            owner = component_of(path, patterns)
+            if owner:
+                parts[owner].add(path.split("/src/")[-1] + ":" + str(line))
+        window = windows.get(start)
+        registered = window["component"] if window and not window.get("dependency") else ""
+        tagged = window.get("dependency") if window else ""
+        others = sorted(set(parts) - {"exchange"})
+        mine = {where[x] for x in data[start] if x in where and component_of(where[x][0], patterns) == "exchange"}
+        if "exchange" in parts:
+            if tagged:
+                state = "open-dependency-tag"
+            elif registered == "exchange":
+                state = "owned-reviewed-window"
+            elif set(others) & above:
+                state = "open-location-mixed-above"
+            elif all(copies[x] > CODE_COPIES for x in mine):
+                state = "open-location-shared-line"
+            else:
+                state = "owned-location"
+        elif registered == "exchange":
+            state = "owned-reviewed-window"
+        else:
+            continue
+        specific = set()
+        if state.startswith("open-location") and all(copies[x] > CODE_COPIES for x in mine):
+            for x in {where[y] for y in data[start] if y in where}:
+                owner = component_of(x[0], patterns)
+                if owner and owner != "exchange" and copies[x] <= CODE_COPIES:
+                    specific.add(owner + " " + x[0].split("/src/")[-1] + ":" + str(x[1]))
+            if specific:
+                state = "other-location-specific"
+        if state.startswith("owned"):
+            owned.add(start)
+        rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, state,
+                     registered or ("dependency " + tagged if tagged else "uncompared"),
+                     " ".join(sorted(parts.get("exchange", ()))), " ".join(others),
+                     "; ".join(sorted(specific))])
+    candidates = []
+    for start in sorted(code):
+        if start in windows or start in pointed or start in owned:
+            continue
+        if incoming[start] and incoming[start] <= owned:
+            kinds = sorted({component_of(where[x][0], patterns) or "library" for x in data[start] if x in where})
+            candidates.append([hex(start), hex(ENDS[start]), ENDS[start] - start,
+                               " ".join(hex(c) for c in sorted(incoming[start])[:4]), " ".join(kinds)])
+    shared = sorted((x[0].split("/src/")[-1], x[1], n) for x, n in copies.items()
+                    if n > CODE_COPIES and component_of(x[0], patterns) == "exchange")
+    callers = {r[0]: sorted(incoming[int(r[0], 16)]) for r in rows if r[3].startswith(("open", "other"))}
+    return rows, candidates, partial, len(code), len(where), shared, callers
+
+
+def render(header, rows):
+    out = io.StringIO()
+    writer = csv.writer(out, delimiter="\t", lineterminator="\n")
+    writer.writerow(header)
+    writer.writerows(rows)
+    return out.getvalue()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="compare committed Location rows; write nothing")
+    args = parser.parse_args()
+    rows, candidates, partial, functions, located, shared, callers = build()
+    print("functions", functions, "Locations", located, "not decoded to the end", partial)
+    print("exchange lines in more than", CODE_COPIES, "functions", shared)
+    total = collections.Counter()
+    for row in rows:
+        compared = "compared" if row[4] != "uncompared" else "uncompared"
+        for key in ((row[3], compared), ("TOTAL " + row[3].split("-")[0], compared)):
+            total[key + ("functions",)] += 1
+            total[key + ("bytes",)] += row[2]
+    for key in sorted(total):
+        print(*key, total[key])
+    print("owned here, registered elsewhere", [(r[0], r[4], r[5]) for r in rows if r[3].startswith("owned")
+                                                  and r[4] not in ("exchange", "uncompared")])
+    for start, found in callers.items():
+        print("callers of open", start, " ".join(hex(c) for c in found))
+    print("candidates called only by owned functions", len(candidates), "bytes", sum(c[2] for c in candidates))
+    print(" ", collections.Counter(c[4] or "no Location" for c in candidates).most_common(8))
+    prior = list(csv.DictReader((HERE.parent / "RE-010-node115-exchange-mapped-inventory/inventory.tsv").open(), delimiter="\t"))
+    state = {r[0]: r[3] for r in rows} | {c[0]: "candidate" for c in candidates}
+    for source in ("bracketed", "src_cited"):
+        found = collections.Counter(state.get(r["start_va"], "no exchange evidence") for r in prior if r["sources"] == source)
+        print("earlier inventory, only", source, sorted(found.items()))
+    tables = {"inventory.tsv": render(["start", "end", "bytes", "state", "registry", "exchange_locations",
+                                         "other_components", "other_specific_locations"], rows),
+              "candidates.tsv": render(["start", "end", "bytes", "callers", "location_owners"], candidates)}
+    if args.check:
+        old = {r["start"]: r for r in csv.DictReader((HERE / "inventory.tsv").open(), delimiter="\t")}
+        new = {r["start"]: r for r in csv.DictReader(io.StringIO(tables["inventory.tsv"]), delimiter="\t")}
+        bad = [s for s, r in old.items() if r["exchange_locations"]
+               and any(new.get(s, {}).get(k) != r[k] for k in ("end", "bytes", "exchange_locations", "other_components"))]
+        print("committed Location rows that changed", bad)
+        sys.exit(bool(bad))
+    for name, text in tables.items():
+        (HERE / name).write_text(text)
+
+
+if __name__ == "__main__":
+    main()

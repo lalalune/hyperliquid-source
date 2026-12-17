@@ -1,0 +1,37 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-005-i3912-decoders-unit-layouts/rebuild.py --build <new directory> --write
+    Finished `release` profile [optimized] target(s) in 2m 21s
+    Finished `release` profile [optimized] target(s) in 1m 44s
+    Finished `release` profile [optimized] target(s) in 1m 36s
+    Finished `release` profile [optimized] target(s) in 1m 33s
+    Finished `release` profile [optimized] target(s) in 40.93s
+    Finished `release` profile [optimized] target(s) in 1m 41s
+not stored: {"covered": 9309, "drop_glue": 1, "by_caller": 1, "other_callees": 0}
+{"checked_operands": 310, "recorded_operands": 973, "by_literals": 20, "functions": 23, "bytes": 62708, "raw_equal": 58201, "by_code": 3}
+registered functions, bytes: 23 62708
+$ python3 research/work-items/RE-005-i3912-decoders-unit-layouts/rebuild.py --build <second new directory>
+    Finished `release` profile [optimized] target(s) in 1m 31s
+    Finished `release` profile [optimized] target(s) in 1m 00s
+    Finished `release` profile [optimized] target(s) in 1m 01s
+    Finished `release` profile [optimized] target(s) in 1m 05s
+    Finished `release` profile [optimized] target(s) in 30.26s
+    Finished `release` profile [optimized] target(s) in 1m 22s
+build reproduces comparison.json and bodies.bin
+{"checked_operands": 310, "recorded_operands": 973, "by_literals": 20, "functions": 23, "bytes": 62708, "raw_equal": 58201, "by_code": 3}
+$ python3 research/work-items/RE-005-i3912-decoders-unit-layouts/rebuild.py
+{"checked_operands": 310, "recorded_operands": 973, "by_literals": 20, "functions": 23, "bytes": 62708, "raw_equal": 58201, "by_code": 3}
+$ python3 tools/byte_window_overlaps.py
+exit status 0
+$ python3 tests/test_i3912_decoder_layouts.py -v
+test_changed_code_is_rejected (__main__.DecoderLayouts.test_changed_code_is_rejected) ... ok
+test_every_record_names_a_build_of_this_packet (__main__.DecoderLayouts.test_every_record_names_a_build_of_this_packet) ... ok
+test_every_record_replays (__main__.DecoderLayouts.test_every_record_replays) ... ok
+test_no_drop_glue_is_registered (__main__.DecoderLayouts.test_no_drop_glue_is_registered) ... ok
+test_no_window_overlaps_another_packet (__main__.DecoderLayouts.test_no_window_overlaps_another_packet) ... ok
+test_registered_windows_are_the_records (__main__.DecoderLayouts.test_registered_windows_are_the_records) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.478s
+
+OK

@@ -1,0 +1,42 @@
+Static-only validation on Linux x86-64; captured ELF never executed.
+Command: make doctor verify > work/worker40/doctor-verify.log 2>&1
+Exit: 0
+Command: make reproduce > work/worker40/reproduce.log 2>&1
+Exit: 0
+['Reproduced hl-node-115 inventory.', 'Reproduced hl-visor inventory.']
+Command: EVENT_FLATTEN_TARGET_DIR="$PWD/work/worker40-tuple-context" bash research/work-items/RE-001-i3914-l1-shared-rebuild-abi-flatten/replay.sh
+Exit: 0
+PASS: 3 complete FDEs authenticated; event caller initializes empty front/back and 32-byte middle stride; 10 prior operand bindings; candidate 600/602 extent mismatch retained; 6 corruption controls
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test event_three_uint_words_match_existing_reconstruction ... ok
+test order_width_and_empty_controls ... ok
+test all_front_back_consumption_boundaries ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Command: EVENT_FLATTEN_TARGET_DIR="$PWD/work/worker40-event-flatten-b" bash research/work-items/RE-001-i3914-l1-shared-rebuild-abi-flatten/replay.sh
+Exit: 0
+PASS: 3 complete FDEs authenticated; event caller initializes empty front/back and 32-byte middle stride; 10 prior operand bindings; candidate 600/602 extent mismatch retained; 6 corruption controls
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test order_width_and_empty_controls ... ok
+test event_three_uint_words_match_existing_reconstruction ... ok
+test all_front_back_consumption_boundaries ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Command: PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-i3914-l1-shared-rebuild-abi-flatten/check.py --objects work/worker40-event-flatten-b
+PASS: 3 complete FDEs authenticated; event caller initializes empty front/back and 32-byte middle stride; 10 prior operand bindings; candidate 600/602 extent mismatch retained; 6 corruption controls
+Retained mismatch: independently compiled collector 600 bytes; target FDE 602 bytes. No aligned/normalized match claim.
+Fresh ethabi source build unavailable offline: error: no matching package named `ethabi` found. No download attempted.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33.
+Full suite and catalogue validation remain coordinator-owned.
+Final git fetch origin main: succeeded, 42a0081a4 -> f0b1f97c8.
+The three reused event/domain dependency paths have no changes between these main revisions.
+Latest-main name search found no event ABI-flatten or worker-40 rebuild packet; rg returned its normal no-match status 1.

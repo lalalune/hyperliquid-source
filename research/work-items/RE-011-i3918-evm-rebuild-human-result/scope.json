@@ -1,0 +1,40 @@
+{
+  "base": "28db14324bba70fec04fd2692ad2adbec7958044",
+  "component": {
+    "id": "evm",
+    "name": "HyperEVM execution",
+    "patterns": [
+      "l1/evm/*"
+    ],
+    "depends_on": [
+      "storage",
+      "assets"
+    ],
+    "scope": "EVM state, database adapters, transaction execution and hashing",
+    "first_task": "Identify reth/revm private fork boundaries and state transition inputs.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/evm",
+      "src/node115-alt-chain-fields",
+      "src/node115-alt-chain-visitors",
+      "src/node115-bole-reserve-reply",
+      "src/node115-bole-user-reply",
+      "src/node115-child-reserve-fold",
+      "src/node115-evm-precompile-outcome-names",
+      "src/node115-evm-tx-type-names",
+      "src/node115-read-precompile-result",
+      "src/node115-sstore-warm",
+      "src/node115-sstore-journaled",
+      "src/node115-storage-value-decode",
+      "src/node115-transient-rollback-branches",
+      "src/node115-evm-scaled-precompile-selector",
+      "src/node115-l1-block-number-precompile"
+    ]
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "new_work": "Joined scalar human-readable result output; individual function coverage reused, not newly credited."
+}

@@ -1,0 +1,67 @@
+0x2308f50	4157	push r15
+0x2308f52	4156	push r14
+0x2308f54	4154	push r12
+0x2308f56	53	push rbx
+0x2308f57	50	push rax
+0x2308f58	488b07	mov rax, qword ptr [rdi]
+0x2308f5b	89c1	mov ecx, eax
+0x2308f5d	83e103	and ecx, 3
+0x2308f60	8d51fe	lea edx, [rcx - 2]
+0x2308f63	83fa02	cmp edx, 2
+0x2308f66	7205	jb 0x2308f6d
+0x2308f68	4885c9	test rcx, rcx
+0x2308f6b	750c	jne 0x2308f79
+0x2308f6d	4883c408	add rsp, 8
+0x2308f71	5b	pop rbx
+0x2308f72	415c	pop r12
+0x2308f74	415e	pop r14
+0x2308f76	415f	pop r15
+0x2308f78	c3	ret
+0x2308f79	488d58ff	lea rbx, [rax - 1]
+0x2308f7d	4c8b70ff	mov r14, qword ptr [rax - 1]
+0x2308f81	4c8b6007	mov r12, qword ptr [rax + 7]
+0x2308f85	498b0424	mov rax, qword ptr [r12]
+0x2308f89	4885c0	test rax, rax
+0x2308f8c	7405	je 0x2308f93
+0x2308f8e	4c89f7	mov rdi, r14
+0x2308f91	ffd0	call rax
+0x2308f93	498b742408	mov rsi, qword ptr [r12 + 8]
+0x2308f98	4885f6	test rsi, rsi
+0x2308f9b	7422	je 0x2308fbf
+0x2308f9d	498b442410	mov rax, qword ptr [r12 + 0x10]
+0x2308fa2	f3480fbcc8	tzcnt rcx, rax
+0x2308fa7	31d2	xor edx, edx
+0x2308fa9	4839f0	cmp rax, rsi
+0x2308fac	0f47d1	cmova edx, ecx
+0x2308faf	4883f811	cmp rax, 0x11
+0x2308fb3	0f43d1	cmovae edx, ecx
+0x2308fb6	4c89f7	mov rdi, r14
+0x2308fb9	ff15e1641d04	call qword ptr [rip + 0x41d64e1]
+0x2308fbf	be18000000	mov esi, 0x18
+0x2308fc4	4889df	mov rdi, rbx
+0x2308fc7	31d2	xor edx, edx
+0x2308fc9	4883c408	add rsp, 8
+0x2308fcd	5b	pop rbx
+0x2308fce	415c	pop r12
+0x2308fd0	415e	pop r14
+0x2308fd2	415f	pop r15
+0x2308fd4	ff25c6641d04	jmp qword ptr [rip + 0x41d64c6]
+0x2308fda	4989c7	mov r15, rax
+0x2308fdd	498b742408	mov rsi, qword ptr [r12 + 8]
+0x2308fe2	4885f6	test rsi, rsi
+0x2308fe5	7422	je 0x2309009
+0x2308fe7	498b442410	mov rax, qword ptr [r12 + 0x10]
+0x2308fec	f3480fbcc8	tzcnt rcx, rax
+0x2308ff1	31d2	xor edx, edx
+0x2308ff3	4839f0	cmp rax, rsi
+0x2308ff6	0f47d1	cmova edx, ecx
+0x2308ff9	4883f811	cmp rax, 0x11
+0x2308ffd	0f43d1	cmovae edx, ecx
+0x2309000	4c89f7	mov rdi, r14
+0x2309003	ff1597641d04	call qword ptr [rip + 0x41d6497]
+0x2309009	be18000000	mov esi, 0x18
+0x230900e	4889df	mov rdi, rbx
+0x2309011	31d2	xor edx, edx
+0x2309013	ff1587641d04	call qword ptr [rip + 0x41d6487]
+0x2309019	4c89ff	mov rdi, r15
+0x230901c	e82f7a0e04	call 0x63f0a50

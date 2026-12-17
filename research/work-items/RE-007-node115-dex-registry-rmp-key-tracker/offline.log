@@ -1,0 +1,31 @@
+cwd research/work-items/RE-007-node115-dex-registry-rmp-key-tracker
+$ python3 verify.py
+0x4208480..0x42087cd 845 B: 742 raw equal, 104 relocation, 741 single-byte changes rejected
+0x4207ed0..0x420847d 1453 B: 1359 raw equal, 108 relocation, 1345 single-byte changes rejected
+PASS 2 windows, 2298 B, 2101 raw equal, 212 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control no inline control: 0x4208480 lengths [281, 675, 844, 1453, 1516] against 845, not qualified
+control no inline control: 0x4207ed0 does not depend on this control (qualified: True)
+0x4208480..0x42087cd 845 B: 742 raw equal, 104 relocation, 741 single-byte changes rejected
+0x4207ed0..0x420847d 1453 B: 1359 raw equal, 108 relocation, 1345 single-byte changes rejected
+PASS 2 windows, 2298 B, 2101 raw equal, 212 relocation
+warning: struct `MarkerWriteError` is never constructed
+   --> REPO/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `MarkerWriteError` is never constructed
+   --> REPO/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+exit 0

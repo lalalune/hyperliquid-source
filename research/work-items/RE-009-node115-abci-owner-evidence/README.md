@@ -1,0 +1,69 @@
+RE-009 #3923: what ties the uncompared functions near abci to an owner?
+=======================================================================
+
+Target: Linux x86-64 hl-node #115,
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. Addresses are ELF VAs. Read as data, never run.
+
+Scope
+-----
+
+972 complete FDEs (852,255 B) that had no comparison window on 2026-12-17: 325 from the abci mapped inventory, 812
+from the address-proximity work allocation, 165 in both. The listed_by column says which. Both lists are leads.
+This packet records evidence for an owner. It registers no window and changes no gate.
+
+Result
+------
+
+evidence.tsv has one row per function. Its class depends only on the panic Locations the function references.
+
+| Class | Functions | Bytes | Owner column |
+| --- | ---: | ---: | --- |
+| Locations of abci only | 8 | 16,438 | abci |
+| Locations of one other component only | 34 | 73,220 | that component |
+| Locations of several components | 20 | 131,729 | open, candidates listed |
+| Library Locations only | 244 | 306,952 | open, crates listed |
+| No Location | 666 | 323,916 | open |
+
+* Observation: 34 functions on the abci lists reference only another component. By component: assets 15,
+  foundation 7, l1-shared 3, dex-registry 3, orderbook 2, and one each for evm, consensus, node-runtime and risk.
+  Workers should register them there unless stronger evidence is found.
+* 910 functions (630,868 B) have no first-party Location. Nothing here says they are abci code.
+
+Two disputed functions
+----------------------
+
+0x2ae41e0 (11,142 B) and 0x2cde430 (10,657 B) were claimed by both the abci and the node-runtime closures. Decision:
+node-runtime owns both, abci is a user.
+
+* Observation: each references the same ten first-party Locations. Eight are in node/src/hl_node.rs, lines 165 to 289.
+  Two are in l1/src/abci/state.rs, 102:40 and 113:9. Both are called from 0x2ae1690, whose Locations are in tokio
+  runtime context, handle and park code. 0x2ae41e0 is also called from 0x2b404b0, a registered tokio
+  current-thread scheduler window. offline.log has the list.
+* Inference: they are two copies of the async main body of hl_node.rs, polled by the tokio runtime. The state.rs lines
+  are a restore step inlined into it. The evidence.tsv rows keep their class "several-components".
+
+How far to trust the owner column
+---------------------------------
+
+It is an inference. RE-001-node115-fde-component-ownership tested the same rule on reviewed windows: 592 of 635
+were right, 16 were library code and 27 belonged to another component. Inlining can carry a Location into another
+module, which is likely for generic foundation files such as l1_map/entry.rs. The same packet found that a
+single calling component is right in 168 of 1,677 cases, so callers are counted here but assign nothing.
+
+The callers column counts functions with a direct branch to the function or that take its address, pointer_slots
+counts relocated data slots, and tail_jump_callers counts callers that are a lone jump.
+
+Gate
+----
+
+total_function_windows stays null. A total needs an owner for the 930 open rows, and this table gives none.
+
+Reproduce from the repository root
+----------------------------------
+
+    python3 -B research/work-items/RE-009-node115-abci-owner-evidence/evidence.py
+    python3 -B research/work-items/RE-009-node115-abci-owner-evidence/detail.py 0x2ae41e0 0x2cde430
+    python3 tools/run_tests.py --only tests/test_abci_owner_evidence_115.py
+
+The script recomputes every column except listed_by from the binary and research/components.json. The list itself is a
+snapshot: later registrations do not change it.

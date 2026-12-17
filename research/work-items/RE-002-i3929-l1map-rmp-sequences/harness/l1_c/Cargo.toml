@@ -1,0 +1,10 @@
+[package]
+name = "hl_node115_l1seq_l1_c"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+hl_node115_l1seq_lib = { path = "../lib" }
+impl-serde = "=0.4.0"
+rmp-serde = "=1.3.0"
+serde = { version = "=1.0.229", features = ["derive"] }

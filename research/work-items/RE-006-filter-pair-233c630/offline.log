@@ -1,0 +1,40 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+caller 0x2d34a60 len*8 loop +0x4c0 key -> rdx, +0x4e5 -> 0x2d32af0 -> rcx -> 0x2d2d020
+FDE=0xd0232c CIE=0xca6ed8 CFI=410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020385010e38410e30420e28420e20420e18420e10410e08000000
+0x2d34a60+0x25f -> 0x233ca60+411 stride=112 field=8 calls [('0x133', '0x238ffe0'), ('0x182', '0x231e050')]
+double build 31f74c4a7f8631b29b80e4c345284deb46c510a423e409ffc55f62784ad3e61e differences [308, 309, 310, 387, 388, 389, 390] placed 6fb70357b3704c2e82e6600de91d955b5816b6a00f058eea08d94aa6fbb510f0 0 mismatches
+rejected: extent or LSDA
+rejected: CFI
+flip +0x48
+rejected: placed bytes
+flip +0xa7
+rejected: placed bytes
+flip +0xbb
+rejected: placed bytes
+flip +0x134
+rejected: placed bytes
+flip +0x183
+rejected: placed bytes
+FDE=0xd02294 CIE=0xca6ed8 CFI=410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020386010e38410e30420e28420e20420e18420e10410e08000000
+0x2d34a60+0x48a -> 0x233c630+412 stride=96 field=24 calls [('0x133', '0x2385d50'), ('0x183', '0x231e050')]
+double build ff7072379e01f99be0b7d0d616866db7097cc8f3cd748f4da92be6b78ab304a7 differences [308, 309, 310, 388, 389, 390, 391] placed f8fe062f593e0caaed460f414ac12461d29020c8efe8464f38743bc45f3bf2af 0 mismatches
+rejected: extent or LSDA
+rejected: CFI
+flip +0x48
+rejected: placed bytes
+flip +0xa7
+rejected: placed bytes
+flip +0xbb
+rejected: placed bytes
+flip +0x134
+rejected: placed bytes
+flip +0x184
+rejected: placed bytes
+
+running 2 tests
+test tests::extend_filters_vecdeque_and_btree_variants_correctly ... ok
+test tests::order_strides_and_user_offsets_match_node115 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

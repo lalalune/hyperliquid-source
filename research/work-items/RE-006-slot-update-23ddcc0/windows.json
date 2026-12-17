@@ -1,0 +1,68 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-re006-slot-update-23ddcc0",
+      "component": "orderbook",
+      "target": "node115",
+      "label": "Order ID lookup and occupied slab slot +0xe8 update (0x23ddcc0)",
+      "start": 37608640,
+      "end": 37608845,
+      "target_body_sha256": "44137602c2eae64942cc9a3ee181826ff6170e978a929d4e0e6ed2d26f36f43b",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 FDE and CFI, caller at 0x2c24433. Rust 1.95.0 with three operands independently placed via 0x2c2de60.",
+      "source": {
+        "path": "research/work-items/RE-006-slot-update-23ddcc0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "44137602c2eae64942cc9a3ee181826ff6170e978a929d4e0e6ed2d26f36f43b"
+      },
+      "evidence": "research/work-items/RE-006-slot-update-23ddcc0/windows.json",
+      "relocations": null
+    }
+  ],
+  "unlinked": "41574156534883ec104889742408488b5f104885db0f84950000004883fb017524488b4708483b70080f858100000031c9488d0c49488b4cc810483b8f90000000724feb6b48b8c5a9622eea7a35f1480faff048c1c614488d4424084989fe4989d74889c2e800000000a80174424889d14839da73444c89f74c89fa498b4608488d0c49488b4cc810483b8f90000000731e488b87880000004869c910010000833c0802740a4801c8488990e80000004883c4105b415e415fc3488d15000000004889cf4889deff1500000000",
+  "unlinked_sha256": "41e3eaf85af2eda5eff08ef349933f9b98feb2171a7906a28cbeb521bffc69bf",
+  "unlinked_differences": [
+    102,
+    103,
+    104,
+    189,
+    190,
+    191,
+    192,
+    201,
+    202,
+    203,
+    204
+  ],
+  "relocation_records": [
+    [
+      102,
+      4,
+      -4,
+      ".text._ZN4slot4Core4find17h145706ef2950866fE"
+    ],
+    [
+      189,
+      2,
+      -4,
+      ".data.rel.ro..Lanon.e93e8214891395447d5c78c9a317eb35.1"
+    ],
+    [
+      201,
+      9,
+      -4,
+      "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+    ]
+  ],
+  "destinations": [
+    "0x26f5c10",
+    "0x644ac08",
+    "0x64df620"
+  ],
+  "rust_sha256": "3ec554d0d215024d6edcaea0b471579d7275dbcdf90f66e5a67bf18bdb26f7f1"
+}

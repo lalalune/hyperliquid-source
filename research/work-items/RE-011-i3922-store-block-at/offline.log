@@ -1,0 +1,38 @@
+research/work-items/RE-011-i3922-store-block-at
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+$ CARGO_TARGET_DIR=work/sliceb/tests cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-011-i3922-store-block-at/harness/Cargo.toml
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling cc v1.14.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling mybin v0.1.0 (research/work-items/RE-011-i3922-store-block-at/harness/evm_rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 53.20s
+     Running unittests src/evm_store.rs (work/sliceb/tests/debug/deps/mybin-459a94330b949312)
+
+running 3 tests
+test tests::layout ... ok
+test tests::suspended_fetch_retains_handle_until_cancelled ... ok
+test tests::selector_and_completion ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B research/work-items/RE-011-i3922-store-block-at/verify.py
+0x2a0bf50..0x2a0c2ce: 894 B, 821 raw equal, 19 fields, 0 non-relocation diffs, 11 symbol bindings
+['evm_rpc/src/evm_store.rs', 488, 42], PC32 offsets [46, 813, 800, 303, 103, 103, 103, 101, 789, 182], verified callers ['0x2a0b3fa', '0x2a0ba32', '0x2a0c37e', '0x2a0c9d6', '0x2a23d76']
+PASS committed evidence a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-011-i3922-store-block-at/verify.py --rebuild
+0x2a0bf50..0x2a0c2ce: 894 B, 821 raw equal, 19 fields, 0 non-relocation diffs, 11 symbol bindings
+['evm_rpc/src/evm_store.rs', 488, 42], PC32 offsets [46, 813, 800, 303, 103, 103, 103, 101, 789, 182], verified callers ['0x2a0b3fa', '0x2a0ba32', '0x2a0c37e', '0x2a0c9d6', '0x2a23d76']
+PASS offline rebuild a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-011-i3922-store-block-at/variants.py
+Earliest/Pending swapped in table evidence, object text unchanged
+Rejected: jump tables
+Rejected: source location
+Direct map, length 894 object differences 65 [363, 375, 524, 525, 526, 527, 528, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 608, 609, 610, 611, 612, 613, 614, 615, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 628, 629, 630, 631, 633, 665, 667, 669, 671, 674, 678, 683, 687, 689, 691, 693, 695]
+Rejected: difference outside relocations
+Rejected: not one-to-one

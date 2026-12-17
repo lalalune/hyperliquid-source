@@ -1,0 +1,98 @@
+Initial successful source/static replay:
+running 3 tests
+test tests::direct_annex_is_unconditional ... ok
+test tests::reset_matrix ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test tests::direct_annex_is_unconditional ... ok
+test tests::reset_matrix ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS: 10 compiled semantic mutants rejected
+PASS: full target digest, 3 complete FDE/CFGs, swap PLT binding, 217 byte flips
+reset: Rust 137 / target 160 bytes: extent-mismatch
+swap_and_reset: Rust 34 / target 26 bytes: extent-mismatch
+reset_annex: Rust 24 / target 31 bytes: extent-mismatch
+
+$ (cd work/reset-root-a && python3 research/work-items/RE-009-i3910-storage-rebuild-reset-cycle/replay.py)
+running 3 tests
+test tests::direct_annex_is_unconditional ... ok
+test tests::reset_matrix ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test tests::direct_annex_is_unconditional ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+test tests::reset_matrix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS: 10 compiled semantic mutants rejected
+PASS: full target digest, 3 complete FDE/CFGs, swap PLT binding, 217 byte flips
+reset: Rust 137 / target 160 bytes: extent-mismatch
+swap_and_reset: Rust 34 / target 26 bytes: extent-mismatch
+reset_annex: Rust 24 / target 31 bytes: extent-mismatch
+
+$ (cd work/reset-root-b-longer && python3 research/work-items/RE-009-i3910-storage-rebuild-reset-cycle/replay.py)
+running 3 tests
+test tests::reset_matrix ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+test tests::direct_annex_is_unconditional ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test tests::direct_annex_is_unconditional ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+test tests::reset_matrix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS: 10 compiled semantic mutants rejected
+PASS: full target digest, 3 complete FDE/CFGs, swap PLT binding, 217 byte flips
+reset: Rust 137 / target 160 bytes: extent-mismatch
+swap_and_reset: Rust 34 / target 26 bytes: extent-mismatch
+reset_annex: Rust 24 / target 31 bytes: extent-mismatch
+
+$ python3 research/work-items/RE-009-i3910-storage-rebuild-reset-cycle/replay.py
+running 3 tests
+test tests::direct_annex_is_unconditional ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+test tests::reset_matrix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test tests::direct_annex_is_unconditional ... ok
+test tests::reset_matrix ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS: 10 compiled semantic mutants rejected
+PASS: full target digest, 3 complete FDE/CFGs, swap PLT binding, 217 byte flips
+reset: Rust 137 / target 160 bytes: extent-mismatch
+swap_and_reset: Rust 34 / target 26 bytes: extent-mismatch
+reset_annex: Rust 24 / target 31 bytes: extent-mismatch
+
+$ make doctor > work/w6-doctor.log 2>&1
+PASS (exit 0; captured_binaries_executed=false)
+$ make verify > work/w6-verify.log 2>&1
+PASS (exit 0; baseline)
+$ make verify > work/w6-final-verify.log 2>&1
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10801 evidence-packet manifests and 79032 entries (1 grandfathered rows reference no committed file).
+
+$ git diff --check
+PASS (exit 0)

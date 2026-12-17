@@ -1,0 +1,81 @@
+research/work-items/RE-008-i3928-staking-rmp-low node #115 Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-008-i3928-staking-rmp-low/Cargo.toml
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.228 (src/node115-db/vendor/serde_core-1.0.228)
+   Compiling serde v1.0.228 (src/node115-db/vendor/serde-1.0.228)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling syn v2.0.119 (src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling staking_hex v0.1.0 (research/work-items/RE-008-i3928-staking-rmp-low/hex)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling serde_derive v1.0.228 (src/node115-db/vendor/serde_derive-1.0.228)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling staking_rmp_low v0.1.0 (research/work-items/RE-008-i3928-staking-rmp-low)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.71s
+     Running unittests src/lib.rs (work/3928b/target/debug/deps/staking_rmp_low-32338dfac54a43b2)
+
+running 4 tests
+test profile_wire_order ... ok
+test epoch_delegation_keys_and_widths ... ok
+test tests::roles_and_keys ... ok
+test tests::round_widths_and_leading_zeroes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests staking_rmp_low
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-008-i3928-staking-rmp-low/verify.py --rebuild --write
+RE-008-i3928-staking-rmp-low a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.228 (src/node115-db/vendor/serde_core-1.0.228)
+   Compiling serde v1.0.228 (src/node115-db/vendor/serde-1.0.228)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling staking_hex v0.1.0 (research/work-items/RE-008-i3928-staking-rmp-low/hex)
+   Compiling syn v2.0.119 (src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling serde_derive v1.0.228 (src/node115-db/vendor/serde_derive-1.0.228)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling staking_rmp_low v0.1.0 (research/work-items/RE-008-i3928-staking-rmp-low)
+    Finished `release` profile [optimized] target(s) in 11.02s
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.228 (src/node115-db/vendor/serde_core-1.0.228)
+   Compiling serde v1.0.228 (src/node115-db/vendor/serde-1.0.228)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling syn v2.0.119 (src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling staking_hex v0.1.0 (research/work-items/RE-008-i3928-staking-rmp-low/hex)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling serde_derive v1.0.228 (src/node115-db/vendor/serde_derive-1.0.228)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling staking_rmp_low v0.1.0 (research/work-items/RE-008-i3928-staking-rmp-low)
+    Finished `release` profile [optimized] target(s) in 9.68s
+   Compiling staking_rmp_low v0.1.0 (research/work-items/RE-008-i3928-staking-rmp-low)
+    Finished `release` profile [optimized] target(s) in 0.30s
+Two clean builds agree including relocation symbols and literals
+link 0x25d96a0..0x25d980b raw 313/363, 311 non-relocation bytes equal, 13 bindings, opcode and all destination mutations rejected
+signer 0x2c7b0b0..0x2c7b1df raw 267/303, 267 non-relocation bytes equal, 9 bindings, opcode and all destination mutations rejected
+profile_signer 0x282fc30..0x282fc9b raw 91/107, 91 non-relocation bytes equal, 4 bindings, opcode and all destination mutations rejected
+profile 0x2770170..0x27703e6 raw 547/630, 546 non-relocation bytes equal, 21 bindings, opcode and all destination mutations rejected
+delegation 0x2c78880..0x2c789d9 raw 301/345, 301 non-relocation bytes equal, 11 bindings, opcode and all destination mutations rejected
+Rejected same-code requested, Signer, node_IP and C literals and 306-byte u64 variant

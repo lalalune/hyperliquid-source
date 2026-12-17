@@ -1,0 +1,58 @@
++ python3 research/work-items/RE-007-i3920-dex-registry-upper-books/verify.py --prepare
+RE-007-i3920-dex-registry-upper-books a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+-C save-temps --remap-path-prefix=src=l1/src cargo +1.95.0 build --release --offline --locked --quiet
+-C save-temps --remap-path-prefix=src=l1/src cargo +1.95.0 build --release --offline --locked --quiet
+0x55631b4 -> 0x5aedf90 _ZN9dex_books8write_st17h226d962e497f4704E 159 raw 192 corruptions and both alternate Locations rejected
+0x55668e4 -> 0x5aee050 _ZN9dex_books9write_st217h1ef3447d4f9fb3d3E 159 raw 192 corruptions and both alternate Locations rejected
+0x5441455 -> 0x5b03a10 _ZN9dex_books8read_st217haf435f37f581c492E 165 raw 198 corruptions and both alternate Locations rejected
+0x543f835 -> 0x5b03ae0 _ZN9dex_books7read_st17h4d7c8c2d2e9523e3E 165 raw 198 corruptions and both alternate Locations rejected
+Four unique intervals before replacement
++ python3 -u research/work-items/RE-007-i3920-dex-registry-upper-books/verify.py
+RE-007-i3920-dex-registry-upper-books a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+-C save-temps --remap-path-prefix=src=l1/src cargo +1.95.0 build --release --offline --locked --quiet
+-C save-temps --remap-path-prefix=src=l1/src cargo +1.95.0 build --release --offline --locked --quiet
+0x55631b4 -> 0x5aedf90 _ZN9dex_books8write_st17h226d962e497f4704E 159 raw 192 corruptions and both alternate Locations rejected
+0x55668e4 -> 0x5aee050 _ZN9dex_books9write_st217h1ef3447d4f9fb3d3E 159 raw 192 corruptions and both alternate Locations rejected
+0x5441455 -> 0x5b03a10 _ZN9dex_books8read_st217haf435f37f581c492E 165 raw 198 corruptions and both alternate Locations rejected
+0x543f835 -> 0x5b03ae0 _ZN9dex_books7read_st17h4d7c8c2d2e9523e3E 165 raw 198 corruptions and both alternate Locations rejected
+Four unique intervals after replacement
++ CARGO_TARGET_DIR=work/test-book
++ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-007-i3920-dex-registry-upper-books/probe/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/main.rs (work/test-book/debug/deps/dex_books-5b36a110128d8007)
+
+running 5 tests
+test tests::separate_houses_and_local_indices ... ok
+test tests::read_missing_dex - should panic ... ok
+test tests::read_past_book_end - should panic ... ok
+test tests::write_missing_dex - should panic ... ok
+test tests::write_past_book_end - should panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
++ python3 research/work-items/RE-007-i3920-dex-registry-approval/verify.py
+RE-007-i3920-dex-registry-approval a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+0x55516e3 -> 0x64e7a90 -> 0x4527670
+0x5551727 -> 0x64e7a90 -> 0x4527670
+0x5551ac3 -> 0x64e7a90 -> 0x4527670
+0x5551b07 -> 0x64e7a90 -> 0x4527670
+13 corruptions rejected
+cargo +1.95.0 rustc --release --offline --locked --quiet -- -Csave-temps
+cargo +1.95.0 rustc --release --offline --locked --quiet -- -Csave-temps
+324 fixture results agree Counter({(413, 2): 148, (418, 1): 108, (418, 0): 52, (288, 2): 16})
+UNMATCHED unlinked 610 8873d190a97f0f6d7898d0546ad9b8eb1589022909c786ef49bdd6f2e7c96adc target 433 f43a04d263a5aaba601f3ab680d3cb940bd3fd9297b30c2596c47e0500178e3f
+0x446af70 excluded placed fields 0x74 0x93 0xc3 0xca 0xdf 0xec 0xf4 0xfa
+0x446b070 excluded placed fields 0x74 0x93 0xc3 0xca 0xdf 0xec 0xf4 0xfa
+0x469e170 excluded placed fields 0x3f 0x7a 0xc2
+0x5aed090 excluded placed fields 0x50 0x9d 0xa4 0xab 0xb9 0xc2 0xcb 0xd6 0xde 0xe4
+0x5aed180 excluded placed fields 0x50 0x9d 0xa4 0xab 0xb9 0xc2 0xcb 0xd6 0xde 0xe4
+placed DEX fields 39
+DEX placed 5 1326
+action-dispatch 2 1404
+dex-registry 45 17601
+evm 5 6228
+info-api 1 2259
+no window 175 741108
+orderbook 10 8048
+risk 2 978

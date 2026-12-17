@@ -1,0 +1,26 @@
+# Target: node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-010-i11358-sub-account-spot-transfer/check.py
+13 anchors match, and each rejects a changed byte
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
+hl-node: 352 passed, 0 failed in all test binaries
+test block_actions::tests::the_fields_of_a_sub_account_spot_transfer_reach_its_handler ... ok
+test block_actions::tests::the_owner_moves_a_token_between_its_spot_balance_and_a_sub_account ... ok
+test block_actions::tests::a_sub_account_has_the_fees_of_its_owner ... ok
+test block_actions::tests::only_the_owner_renames_and_funds_a_sub_account ... ok
+test block_actions::tests::an_account_with_enough_volume_creates_sub_accounts ... ok
+test block_actions::tests::the_fields_of_sub_account_actions_reach_their_handlers ... ok
+test sub_accounts::tests::a_stored_owner_has_sub_accounts_of_its_own ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_transfers ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_creations ... ok
+
+# Deliberate faults in the source, each run against cargo test --lib:
+caught bytes[0x4c] = request.is_deposit.into(); 
+caught DispatchError::InvalidSubAccountTransfer { .. } => DispatchError::Rejected(TAG_NOT_OWNED), 
+caught settle(house, spot, vaults, native_token, (from, unpaid(&from)), to, token, amount) 
+caught sub_accounts.lend(&[user]) 
+caught bytes[0x38..0x4c].copy_from_slice(&request.account); 
+caught Step::SubAccountSpotSend(spot_send::SubAccountSend { account, is_deposit, token, amount }) 
+
+$ cargo check --target x86_64-unknown-linux-gnu --tests (hl-node)
+    Finished `dev` profile [unoptimized] target(s) in 26.71s

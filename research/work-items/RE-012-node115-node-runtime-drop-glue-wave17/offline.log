@@ -1,0 +1,38 @@
+$ rustc +1.95.0 -vV | head -1
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --build BUILD_DIR --check   (cargo lines go to stderr, dropped)
+0x4f32350 528 bytes, 20 in relocation fields, 0 other differences, 2 destinations paired, LSDA equal | rayon job result holding two collect results | node-runtime vendored-crates
+0x562f990 528 bytes, 20 in relocation fields, 0 other differences, 2 destinations paired, LSDA equal | rayon job result holding two collect results | node-runtime vendored-crates
+0x5a4a420 528 bytes, 20 in relocation fields, 0 other differences, 2 destinations paired, LSDA equal | rayon job result holding two collect results | node-runtime vendored-crates
+0x5a404e0 328 bytes, 32 in relocation fields, 0 other differences, 5 destinations paired, LSDA equal | map with an inline vector form and a tree form, after a hash list | node-runtime rust-core
+0x5630350 177 bytes, 20 in relocation fields, 0 other differences, 3 destinations paired, LSDA equal | rayon job result holding two vector lists | node-runtime vendored-crates
+0x5630510 177 bytes, 20 in relocation fields, 0 other differences, 3 destinations paired, LSDA equal | rayon job result holding two vector lists | node-runtime vendored-crates
+0x5634b30 177 bytes, 20 in relocation fields, 0 other differences, 3 destinations paired, LSDA equal | rayon job result holding two vector lists | node-runtime vendored-crates
+PASS 7 FDEs, 2443 bytes, 2291 outside relocation fields, 2291 changed-byte controls rejected, build: fresh, units [2, 4]
+$ python3 -B verify.py --check
+PASS 7 FDEs, 2443 bytes, 2291 outside relocation fields, 2291 changed-byte controls rejected, build: not run
+$ python3 -B verify.py --build BUILD_DIR --survey
+units  1 DIFFERS rayon job result holding two collect results | target 528 | model sizes [497]
+units  1 DIFFERS map with an inline vector form and a tree form, after a hash list | target 328 | model sizes [44]
+units  1 DIFFERS rayon job result holding two vector lists | target 177 | model sizes inlined
+units  2 equal  rayon job result holding two collect results | target 528 | model sizes [528]
+units  2 DIFFERS map with an inline vector form and a tree form, after a hash list | target 328 | model sizes [513]
+units  2 DIFFERS rayon job result holding two vector lists | target 177 | model sizes [203]
+units  3 equal  rayon job result holding two collect results | target 528 | model sizes [528]
+units  3 DIFFERS map with an inline vector form and a tree form, after a hash list | target 328 | model sizes [142]
+units  3 DIFFERS rayon job result holding two vector lists | target 177 | model sizes [203]
+units  4 DIFFERS rayon job result holding two collect results | target 528 | model sizes [496]
+units  4 equal  map with an inline vector form and a tree form, after a hash list | target 328 | model sizes [328]
+units  4 equal  rayon job result holding two vector lists | target 177 | model sizes [177]
+units  5 equal  rayon job result holding two collect results | target 528 | model sizes [528]
+units  5 DIFFERS map with an inline vector form and a tree form, after a hash list | target 328 | model sizes [44]
+units  5 DIFFERS rayon job result holding two vector lists | target 177 | model sizes [203]
+units  6 equal  rayon job result holding two collect results | target 528 | model sizes [528]
+units  6 DIFFERS map with an inline vector form and a tree form, after a hash list | target 328 | model sizes [147]
+units  6 DIFFERS rayon job result holding two vector lists | target 177 | model sizes [203]
+units  8 equal  rayon job result holding two collect results | target 528 | model sizes [528]
+units  8 DIFFERS map with an inline vector form and a tree form, after a hash list | target 328 | model sizes [147]
+units  8 DIFFERS rayon job result holding two vector lists | target 177 | model sizes [203]
+units 16 DIFFERS rayon job result holding two collect results | target 528 | model sizes [496]
+units 16 DIFFERS map with an inline vector form and a tree form, after a hash list | target 328 | model sizes [147]
+units 16 DIFFERS rayon job result holding two vector lists | target 177 | model sizes [203]

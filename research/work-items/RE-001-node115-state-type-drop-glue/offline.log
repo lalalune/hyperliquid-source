@@ -1,0 +1,27 @@
+$ ./build.sh SCRATCH   (objects copied; last lines of build.log with scratch paths removed)
+63
+6
+error: could not compile `state_drop_bin` (bin "state_drop_bin") due to 1 previous error
+$ python3 match.py SCRATCH/objects --register
+{
+ "drop_functions_compiled": 9607,
+ "registered_windows_reproduced_as_controls": 7033,
+ "windows": 94,
+ "bytes": 41312,
+ "raw_equal_bytes": 37035,
+ "no_contradicted_callee": [
+  53,
+  16089
+ ],
+ "representative_type": [
+  41,
+  25223
+ ],
+ "distinct_bodies": 27
+}
+$ overlaps.py (node115 overlapping windows, empty = none)
+$ python3 tests/test_state_type_drop_glue_115.py
+----------------------------------------------------------------------
+Ran 3 tests in 4.526s
+
+OK

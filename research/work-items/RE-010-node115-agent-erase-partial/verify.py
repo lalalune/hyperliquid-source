@@ -14,6 +14,8 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(HERE.parent / "RE-010-node115-agent-erase-partial"))
+from erase_links import prove_links, unwind, verify_archive
 from byte_progress import compare, digest, require
 from elf_index import sections
 from fde_extents import eh_frame_records
@@ -141,6 +143,7 @@ def target():
     fde, = [r for r in eh_frame_records(data, secs)[1] if r["start"] == START]
     require(fde["end"] == END, "FDE changed")
     body = read(data, secs, START, END - START)
+    unwind(data, secs, 0x63f0a50)
     return body, fde, check(body, START, data, secs)
 
 
@@ -156,14 +159,27 @@ def build(path):
     return body, check(body, va, data, secs, syms)
 
 
+def recorded_probe_locations(locations):
+    """Reconcile only the known checkout prefix; preserve the archived record."""
+    suffix = "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/core/entry.rs"
+    result = list(locations)
+    for index in (0, 1):
+        path, line, column = result[index]
+        require(path == str(ROOT / suffix), "unexpected probe Location path")
+        result[index] = ("/home/user/hl/" + suffix, line, column)
+    return result
+
+
 def main():
     write = "--write" in sys.argv
     captured, fde, tlocs = target()
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         body, plocs = build(Path(tmp) / "first")
-        second, _ = build(Path(tmp) / "second")
-        require(body == second, "build drift")
+        second, second_locs = build(Path(tmp) / "second")
+        require(body == second and plocs == second_locs, "build drift")
+        links = prove_links(HERE, Path(tmp) / "first", Path(tmp) / "second",
+                            body, rows(), SYMBOL, CARGO, partial=True)
     require(tlocs[2][0] == "l1/src/agent_tracker.rs" and tlocs[2][1:] == (137, 48), "target remove Location")
     require([l[1:] for l in plocs[:2]] == [l[1:] for l in tlocs[:2]], "indexmap bounds-check Location line/col")
     table_rows = rows()
@@ -175,13 +191,9 @@ def main():
     report = dict(target_sha256=SHA, fde=fde, cargo=CARGO, status="partial",
                   profile=toml[toml.index("[profile.release]"):toml.index("[patch")].strip(), builds=2,
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
-                  relocations=table_rows, target_locations=tlocs, probe_locations=plocs,
+                  relocations=table_rows, target_locations=tlocs, probe_locations=recorded_probe_locations(plocs),
                   target_body_sha256=digest(captured), source_body_sha256=digest(body), comparison=result)
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
-        path = HERE / name
-        if write:
-            path.write_bytes(value)
-        require(path.read_bytes() == value, "drift in " + name)
+    verify_archive(HERE, body, captured, report, links, variant="partial", write=write)
     print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
 
 

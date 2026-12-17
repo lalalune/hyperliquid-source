@@ -1,0 +1,119 @@
+{
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 24556544,
+  "end": 24557710,
+  "target_sha256": "e4ecdb1b540b6803accb84ecd0cee7ab5216d4d65041789458583ad9a71efe41",
+  "source_sha256": "da199d7b1b27b94850d63de90ce55d515c5d94ae45f5af49fceb5426046c6162",
+  "raw_equal": 1148,
+  "raw_diff_offsets": [
+    27,
+    28,
+    29,
+    30,
+    300,
+    301,
+    302,
+    303,
+    1125,
+    1126,
+    1156,
+    1157,
+    1158,
+    1159,
+    1162,
+    1163,
+    1164,
+    1165
+  ],
+  "non_relocation_equal": 1146,
+  "non_relocation_diffs": 0,
+  "relocations": [
+    {
+      "offset": 27,
+      "width": 4,
+      "kind": 2,
+      "object_symbol": ".rodata.wire",
+      "addend": -4
+    },
+    {
+      "offset": 300,
+      "width": 4,
+      "kind": 4,
+      "object_symbol": ".text._ZN5alloc3vec16in_place_collect18from_iter_in_place17h7021d750eafb23b6E",
+      "addend": -4
+    },
+    {
+      "offset": 1125,
+      "width": 4,
+      "kind": 4,
+      "object_symbol": ".text._ZN4core3ptr44drop_in_place$LT$evm_tx_wire..AccessList$GT$17h143608c271e9a997E",
+      "addend": -4
+    },
+    {
+      "offset": 1156,
+      "width": 4,
+      "kind": 4,
+      "object_symbol": "_Unwind_Resume",
+      "addend": -4
+    },
+    {
+      "offset": 1162,
+      "width": 4,
+      "kind": 9,
+      "object_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+    }
+  ],
+  "destinations": {
+    ".rodata.wire": 4723648,
+    ".text._ZN5alloc3vec16in_place_collect18from_iter_in_place17h7021d750eafb23b6E": 24547936,
+    ".text._ZN4core3ptr44drop_in_place$LT$evm_tx_wire..AccessList$GT$17h143608c271e9a997E": 24559616,
+    "_Unwind_Resume": 104794704,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup": 105772224
+  },
+  "table_relocations": [
+    {
+      "offset": 0,
+      "width": 4,
+      "kind": 2,
+      "object_symbol": ".text.wire",
+      "addend": 40
+    },
+    {
+      "offset": 4,
+      "width": 4,
+      "kind": 2,
+      "object_symbol": ".text.wire",
+      "addend": 951
+    },
+    {
+      "offset": 8,
+      "width": 4,
+      "kind": 2,
+      "object_symbol": ".text.wire",
+      "addend": 565
+    },
+    {
+      "offset": 12,
+      "width": 4,
+      "kind": 2,
+      "object_symbol": ".text.wire",
+      "addend": 744
+    },
+    {
+      "offset": 16,
+      "width": 4,
+      "kind": 2,
+      "object_symbol": ".text.wire",
+      "addend": 151
+    }
+  ],
+  "table_target_hex": "68a02e01f3a32e016da22e011ca32e01c7a02e01",
+  "arm_offsets": [
+    40,
+    947,
+    557,
+    732,
+    135
+  ]
+}

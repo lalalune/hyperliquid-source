@@ -1,0 +1,16 @@
+Root no-argument replay:
+{"comparison": "extent-mismatch", "fixtures": 2259, "integrity_controls": 391, "mutant_rejections": {"little-endian-count": 675, "missing-array-word": 840, "skip-raw-tail": 1122, "static-tail-recursion": 840, "wrapping-tail-offset": 27}, "overflow_cases": 75, "raw_equal": false, "relocations": 14, "source_length": 394, "target_length": 370, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "two_builds_identical": true}
+
+Isolated no-argument replay:
+{"comparison": "extent-mismatch", "fixtures": 2259, "integrity_controls": 391, "mutant_rejections": {"little-endian-count": 675, "missing-array-word": 840, "skip-raw-tail": 1122, "static-tail-recursion": 840, "wrapping-tail-offset": 27}, "overflow_cases": 75, "raw_equal": false, "relocations": 14, "source_length": 394, "target_length": 370, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "two_builds_identical": true}
+
+make doctor verify (final tail):
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10685 evidence-packet manifests and 77791 entries (1 grandfathered rows reference no committed file).
+
+make reproduce (final tail):
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

@@ -1,0 +1,21 @@
+[package]
+name = "evm_signed_cleanup"
+version = "0.0.0"
+license = "MIT"
+publish = false
+edition = "2021"
+
+[lib]
+path = "lib.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+evm_signed_wire = { path = "../RE-011-node115-evm-signed-wire-176a1f0" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[workspace]

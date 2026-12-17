@@ -1,0 +1,48 @@
+Authorized Linux x86-64 checkout; static target inspection only.
+make doctor verify >work/round8-6/doctor-verify.log 2>&1: exit 0
+make reproduce >work/round8-6/reproduce.log 2>&1: exit 0
+make verify >work/round8-6/final-verify.log 2>&1: exit 0
+
+doctor-verify.log:
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10065 evidence-packet manifests and 72994 entries (2651 grandfathered rows reference no committed file).
+
+reproduce.log:
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+final-verify.log:
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10065 evidence-packet manifests and 72994 entries (2651 grandfathered rows reference no committed file).
+
+Resumed worker validation (2026-12-17):
+make doctor verify > work/worker6/doctor-verify.log 2>&1: completed successfully
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10065 evidence-packet manifests and 72994 entries (2651 grandfathered rows reference no committed file).
+make reproduce > work/worker6/reproduce.log 2>&1: completed successfully
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make verify > work/worker6/resumed-verify.log 2>&1: completed successfully
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10065 evidence-packet manifests and 72994 entries (2651 grandfathered rows reference no committed file).
+python3 research/work-items/RE-009-i3910-storage-rebuild-hash-annex/replay.py > work/worker6/replay.log 2>&1: completed successfully
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: debug + optimized reference/boundary tests, 9 compiled mutation controls, focused storage integration tests
+Redundant concurrent git fetch origin main: exit 128, .git/shallow.lock already exists; untouched. Earlier fetch advanced origin/main; refreshed tip inspected for overlap.

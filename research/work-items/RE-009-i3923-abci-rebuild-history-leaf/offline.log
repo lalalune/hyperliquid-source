@@ -1,0 +1,67 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7
+
+running 2 tests
+test rejected_adapter_inputs_leave_storage_unchanged ... ok
+test every_size_and_position_with_unsigned_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS negative control: pivot mutant rejected by insertion oracle
+warning: unused variable: `digest`
+  --> /home/user/jobs/3/work/worker14-round5/replay/digest/leaf.rs:83:58
+   |
+83 |     fn insert_nonfull(&mut self, index: usize, key: u64, digest: Digest) {
+   |                                                          ^^^^^^ help: if this is intentional, prefix it with an underscore: `_digest`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+PASS negative control: digest mutant rejected by insertion oracle
+   Compiling node115-raw-history-retention v0.1.0 (/home/user/jobs/3/src/node115-raw-history-retention)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests lib.rs (src/node115-raw-history-retention/target/debug/deps/node115_raw_history_retention-efabb410c986457b)
+
+running 5 tests
+test tests::exact_fiftieth_inclusive_boundary ... ok
+test tests::all_digest_lanes_and_incoming_padding ... ok
+test tests::removed_reference_skips_then_retained_mismatch_stops ... ok
+test tests::duplicate_replaces_and_old_insertion_discards_itself ... ok
+test tests::shuffled_unsigned_keys_against_sorted_log_oracle ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+   Doc-tests node115_raw_history_retention
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "two_build_rlib_sha256": "ee03ac16066d982e5299b807331ec257a53771cccea613a1d84206715ba128df",
+  "valid_insertions": 234,
+  "ELF_mutation_controls": 5,
+  "ranges": [
+    {
+      "start": "0x4c5f1b0",
+      "end": "0x4c5f4d7",
+      "sha256": "ff3b2d6ab10ab91aeb85f805b9d29e2be20d58c7cdeaf7d5759fb5c7db2252b2",
+      "instructions": 174
+    },
+    {
+      "start": "0x4c5fc46",
+      "end": "0x4c5fc66",
+      "sha256": "dc52423c0fcc33cd72b92d46f4e6912a0610ae36e6e4081c9f4d95f22fc72bdf",
+      "instructions": 12
+    },
+    {
+      "start": "0x51f3320",
+      "end": "0x51f333d",
+      "sha256": "5cb47604bb20d17fd6247cd128b90f3afc63ecdf0e51e9c5ada5f5e65372440d",
+      "instructions": 7
+    }
+  ]
+}
+PASS: static target bindings, deterministic Rust builds, leaf cases and retention tests; no target execution

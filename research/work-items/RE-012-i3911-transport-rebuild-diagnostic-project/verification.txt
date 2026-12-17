@@ -1,0 +1,9 @@
+Linux x86-64; static inspection only; no captured/generated machine code execution.
+Reference: d448906aa8ddf1433cf75a57e8d4757c278f0a54
+python3 -B research/work-items/RE-012-i3911-transport-rebuild-diagnostic-project/replay.py
+{"body_length": 33, "corruption_controls": 86, "outside_pc32_equal_positions": 29, "raw_equal_positions": 29, "static_boundary_cases": 36756, "two_object_builds_equal": true}
+make doctor: PASS
+make verify: PASS
+make reproduce: PASS
+Verbose make logs: work/w8-final-{doctor,verify,reproduce}.log (ignored).
+Full test suite and catalogue validation delegated to coordinator by assignment.

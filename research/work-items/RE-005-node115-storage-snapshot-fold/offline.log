@@ -1,0 +1,21 @@
+$ python3 -B research/work-items/RE-005-node115-storage-snapshot-fold/rebuild.py --check
+OK 0x2702d20 403 B, 383/383 non-relocation bytes equal, 385 raw-equal, 5 relocations
+    offset=85 destination=0x64df508 got=memcpy registered=None
+    offset=343 destination=0x2829d50 registered=node115-alt-l1map-library-2829d50
+    offset=385 destination=0x2829d50 registered=node115-alt-l1map-library-2829d50
+    offset=393 destination=0x63f0a50 registered=None
+    offset=399 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 403, "relocations": 5}
+$ python3 -B research/work-items/RE-005-node115-storage-snapshot-fold/rebuild.py --rebuild
+OK 0x2702d20 403 B, 383/383 non-relocation bytes equal, 385 raw-equal, 5 relocations
+    offset=85 destination=0x64df508 got=memcpy registered=None
+    offset=343 destination=0x2829d50 registered=node115-alt-l1map-library-2829d50
+    offset=385 destination=0x2829d50 registered=node115-alt-l1map-library-2829d50
+    offset=393 destination=0x63f0a50 registered=None
+    offset=399 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+REBUILD OK: {"windows": 1, "bytes": 403, "relocations": 5}
+$ python3 -B research/work-items/RE-005-node115-storage-snapshot-fold/rebuild.py --negatives
+NEGATIVE keyed variant with two fields (niche layout, in-place collect try_fold) vs 0x2702d20: 333 B (target 403 B)
+NEGATIVE caller conv (16 CGUs) against its #115 counterpart vs 0x22b6070: 86 B (target 421 B)
+NEGATIVE conv built with one codegen unit (fold inlined) vs 0x22b6070: 607 B (target 421 B)
+NEGATIVE corrupted body rejected: FAIL: 0x2702d20: non-relocation differences at [0]

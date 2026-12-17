@@ -1,0 +1,17 @@
+[package]
+name = "ruint"
+version = "1.21.1"
+edition = "2024"
+
+[lib]
+path = "../../../../../src/node115-db/vendor/ruint-1.21.1/src/lib.rs"
+
+[features]
+default = ["std"]
+std = ["alloc"]
+alloc = []
+serde = ["dep:serde_core", "alloc"]
+
+[dependencies]
+ruint-macro = "=1.2.1"
+serde_core = { version = "=1.0.229", optional = true, default-features = false }

@@ -1,0 +1,18 @@
+Command: python3 -B research/work-items/RE-005-i3929-serialization-rebuild-dated-deque/replay.py
+0x5826990: candidate sizes [340, 461, 385, 421]
+0x4eca830: candidate sizes [833]
+{
+  "debug": "fixtures=2247 injected_failures=25537 wrapped=1126",
+  "release": "fixtures=2247 injected_failures=25537 wrapped=1126",
+  "old_standin": "rejected by wire fixture",
+  "century": "rejected by wire fixture",
+  "epoch": "rejected by wire fixture",
+  "fraction": "rejected by wire fixture",
+  "zigzag": "rejected by wire fixture",
+  "missing_count": "rejected by composed probe",
+  "ignored_error": "rejected by composed probe",
+  "reverse_rows": "rejected by composed probe",
+  "fixtures_sha256": "db764dfe2d0076d3daaa2ab1d92f38c34ae9992495a3f94aba0e85d5461c12ff"
+}
+PASS: deterministic builds, complete comparisons, byte/call corruptions, composed boundary/error controls
+Validation note: initial staged diff rejected two trailing spaces on ret exports; exporter corrected; replay repeated successfully.

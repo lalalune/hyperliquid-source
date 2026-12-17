@@ -45,6 +45,8 @@ ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import byte_progress as bp  # noqa: E402
+sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+from moved import restore  # noqa: E402  (windows moved to other components since this packet was built)
 
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_BIN = ROOT / TARGET_REL
@@ -220,7 +222,7 @@ def parse_obj_dir(obj_dir: Path) -> tuple[dict[str, tuple[bytes, list[dict]]], d
 def extract_previous() -> dict:
     """Rebuild both 0-dep orderbook packets via rustc +1.95.0 and freeze previous.json."""
     reg = bp.load_registry(ROOT)
-    wins = reg["windows"]
+    wins = restore(reg["windows"])
     with tempfile.TemporaryDirectory(prefix="ob_reloc_w1_") as tmp:
         tmp_p = Path(tmp)
         # 1. Build RE-006-node115-orderbook-fde-rebuild
@@ -650,7 +652,7 @@ def main() -> int:
     secs = parse_elf_sections(raw)
 
     reg = bp.load_registry(ROOT)
-    fnd_by_id = {w["id"]: w for w in reg["windows"] if w.get("component") == "foundation"}
+    fnd_by_id = {w["id"]: w for w in restore(reg["windows"]) if w.get("component") == "foundation"}
 
     placed1, comp1 = build_once(prev, raw, secs, fnd_by_id)
     if args.double_build:

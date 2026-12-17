@@ -1,15 +1,14 @@
 # RE-006-i3915-orderbook-relocations-raw-equal
 
-Independent zero-peeking relocation placement for Linux x86-64 **Hyperliquid `hl-node` #115**
+Relocation operands predicted from other parts of Linux x86-64 **Hyperliquid `hl-node` #115**
 (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`) first-party `orderbook`
 windows (Issue `#3915`).
 
-## Method (Zero Target-`.text` Peeking on `orderbook`)
+## Method
 
 `rebuild.py` resolves `R_X86_64_PC32`, `R_X86_64_PLT32`, and `R_X86_64_GOTPCREL` displacements
-for eligible `orderbook` windows in `research/byte-windows.json` using strictly independent
-evidence, freezing every predicted destination vector before reading any `orderbook` target `.text`
-bytes:
+for eligible `orderbook` windows in `research/byte-windows.json` from the evidence below,
+freezing every predicted destination vector before comparing any `orderbook` body:
 
 1. Whole-description `.rodata` literal lookup for `Visitor::expecting` FDEs (`rodata_expecting`).
 2. 4-byte-aligned `.rodata` relative jump-table scanning using only unlinked instruction boundaries
@@ -49,3 +48,9 @@ compiler zero bytes, left in the surviving relocation mask, and recorded honestl
 python3 research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/rebuild.py --check
 python3 -O -B -m unittest -v tests/test_orderbook_i3915_relocations_raw_equal_115.py
 ```
+
+**Where the operand values come from.** They are read out of #115 itself: its `.rodata`, `.data.rel.ro` and relocation tables, and the code of matched windows of other components.
+Rule 1 looks up recorded names. The [description witness packet](../RE-007-alt-visitor-description-witness/README.md)
+later found that those names had first been read through the same operand, so for `expecting` bodies rule 1 checks
+nothing new.
+The prediction is fixed before the window being checked is compared, but it is not independent of the target.

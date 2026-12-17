@@ -1,0 +1,56 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_inputs": {
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "component_record": {
+    "id": "action-dispatch",
+    "name": "Action dispatch and handlers",
+    "patterns": [
+      "l1/exchange/handlers/*",
+      "l1/exchange/impl_execute_action.rs"
+    ],
+    "depends_on": [
+      "action-wire",
+      "exchange"
+    ],
+    "scope": "Agent-created handler splits and central dispatch",
+    "first_task": "Validate each handler seed against #115; do not infer original function boundaries from these splits.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-display-name-decision",
+      "src/node115-action-msgpack-identifier",
+      "src/node115-builder-approval",
+      "src/node115-claim-rewards",
+      "src/node115-display-name-state",
+      "src/node115-governance-vote-state",
+      "src/node115-oracle-named-admission",
+      "src/node115-referral-code",
+      "src/node115-schedule-cancel",
+      "src/node115-set-referrer",
+      "src/action-dispatch"
+    ]
+  },
+  "review_base": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "overlap_review": {
+    "selected_start": "0x455c290",
+    "registered_windows_at_start": [],
+    "prior_packets": [
+      "RE-010-node115-set-referrer-source",
+      "RE-010-node115-referral-code-source/occupied-deques",
+      "RE-010-set-referrer-path-115"
+    ],
+    "new_gap": "Complete compiled specialization and relocation proof; existing packets establish selected calls and logical models only.",
+    "rejected_lead": {
+      "start": "0x24bda40",
+      "registered_window": "node115-rsc-24bda40",
+      "reason": "Existing sysroot dependency match; abandoned new work, no credit."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+Reference: b659f4b9efc79b7f76fd80ae79360d08b696bdea
+All commands ran through ./run in the assigned Boat checkout. No target execution.
+
+make doctor verify > work/worker43-doctor-verify.log 2>&1
+Doctor completed; verify authenticated target/signatures and 39 imported files.
+Then: verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+Unrelated baseline failure preserved, not bypassed or modified.
+
+make reproduce > work/worker43-reproduce.log 2>&1
+PASS: authenticated inputs and reproduced hl-node-115 / hl-visor inventories.
+
+Exploration: ordinary optimized non-ThinLTO builds produced 9-byte integer and
+21-byte prefix formatters, not target extents; no identity claimed from them.
+ThinLTO exposes the 43/25-byte functions. The first comparison rejected an
+undefined data symbol: the literal was emitted in another CGU. Replay now resolves
+actual definitions across the same fresh build's objects, requiring uniqueness.
+No target bytes are substituted for unresolved source symbols.
+
+Prior drift check: the count visitor FDE and SHA agree with observations from
+commit a9ae788c9eaa649c5caee8b0a733acfd71da0d18. The prior packet was not edited.
+git diff a9ae788c9 HEAD -- src/node115-block-number-text/src/lib.rs: empty.
+
+python3 -B research/work-items/RE-011-i3922-evm-rpc-ownership-selector-diagnostics/replay.py --record
+PASS; original output saved as observations.json. Two fresh builds.
+python3 -B research/work-items/RE-011-i3922-evm-rpc-ownership-selector-diagnostics/replay.py
+PASS; full output retained below.
+PASS: two fresh Rust builds; 68/68 placed formatter bytes, five relocated message entries, exact diagnostics and controls
+PASS: 13346 selector fixtures agree with prior parser and exact diagnostic classes
+integer-kind-0: cannot parse integer from empty string
+integer-kind-1: invalid digit found in string
+integer-kind-2: number too large to fit in target type
+integer-kind-3: number too small to fit in target type
+integer-kind-4: number would be zero for non-zero type
+prefix: hex string without 0x prefix
+PASS: five valid integer kinds, six formatting-boundary and six failing-writer controls
+
+Final replay after adding the dependency hash guard and fresh-work directory
+creation: PASS with identical output (work/selector-diagnostics-final.log).
+Pinned reused parser SHA-256:
+7092865758776c2d652f1b0856a95b0e84c63a9654708e53dd3847aa53cad21b
+
+make verify > work/worker43-final-verify.log 2>&1
+FAILED with the same pre-existing margin_tiers.rs packet digest mismatch:
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+
+sha256sum -c MANIFEST.sha256 from packet directory: PASS, all five packet files.
+git diff --check and git diff --cached --check: PASS.
+Full suite/catalogue verification remains coordinator-owned. No gate changes.

@@ -1,0 +1,21 @@
+python3 research/work-items/RE-015-i3921-info-api-snapshot-arg-drop-115/verify.py --rebuild --self-test
+   Compiling myinner v0.1.0 (research/work-items/RE-015-node115-info-api-identity-batch-11/harness/myinner)
+   Compiling mylib v0.1.0 (research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mylib)
+   Compiling mybin v0.1.0 (research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mybin)
+    Finished `release` profile [optimized] target(s) in 7.82s
+RE-015-i3921-info-api-snapshot-arg-drop-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rebuild identical rustc 1.95.0 (59807616e 2026-04-14)
+rejected wrong extent
+rejected lost frame cleanup
+rejected wrong unwind edge
+rejected missing inner drop
+rejected different tail symbol
+rejected different allocator slot
+rejected shifted mask
+rejected one niche instead of two
+0x29ec020 _ZN4core3ptr31drop_in_place$LT$mylib..Arg$GT$ {'bytes': 69, 'raw_equal_bytes': 61, 'relocation_bytes': 8, 'non_relocation_bytes': 61, 'equal_non_relocation_bytes': 61, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [39, 40, 41, 42, 63, 64, 65, 66], 'non_relocation_difference_offsets': []}
+default codegen units {'body': '534889fb488b77184885f67e0c488b7b2031d2ff1500000000488b334885f6740d488b7b0831d25bff25000000005bc3', 'length': 48, 'relocations': [{'offset': 21, 'kind': 9, 'addend': -4, 'width': 4}, {'offset': 42, 'kind': 9, 'addend': -4, 'width': 4}], 'relocation_symbols': ['_rjem_sdallocx', '_rjem_sdallocx']}
+PASS 1 FDE, 69 B, 61 raw-equal, 8 relocation bytes, 0 other differences
+python3 -m pytest -q tests/test_info_api_snapshot_arg_drop_115.py tests/test_audit_i3929_harness_same_extent_wave2_115.py
+........                                                                 [100%]
+8 passed in 27.45s

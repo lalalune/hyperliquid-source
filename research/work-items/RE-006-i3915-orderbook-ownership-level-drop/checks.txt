@@ -1,0 +1,14 @@
+target authenticated; complete FDE/CFG and caller edge; 5 LSDA endpoint checks
+complete structural comparison: target 243 bytes/68 instructions; source 276 bytes/74 instructions
+two identical fresh builds; 473 non-relocation byte mutations and 6 relocation-kind controls rejected; equivalent instruction encodings: [['target', '0x8d'], ['source', '0xa9']]
+
+running 3 tests
+test tests::all_owned_allocations_once_index_before_queue ... ok
+test tests::native_layout_and_niches ... ok
+test tests::queue_guard_on_index_unwind ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+compiled omitted-index-release mutant rejected
+PASS; no raw-byte identity or whole-component gate claim

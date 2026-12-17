@@ -1,0 +1,36 @@
+RE-010 #3925 / worker 29 / round 8
+Target node115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: 120f0989056f10690d71bf72f5fde8537d040ba5
+Fetched main: 862c4a7a05510618ba224eb43b805464bcd01158
+Python: 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+Capstone: 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+No captured code or probe executable executed; offline source compilation only.
+git fetch origin main: PASS; no lower helper registration in root or shard registries; reused sources unchanged.
+git log --all: preceding worker ownership increments inspected; distinct BTree helper target.
+COMMAND make doctor verify: PASS (initial)
+COMMAND make reproduce: PASS
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+COMMAND python3 -B research/work-items/RE-010-i3925-vaults-ownership-vacant-entry-lower/replay.py --record: PASS
+fresh source build 1
+fresh source build 2
+PASS: 428-byte complete helper, 376 invariant bytes, 13 resolved relocation fields, 48-byte LSDA
+PASS: two fresh source builds equal; 444 corruption/boundary controls; creation call buffers
+Static comparison only; transitive callee bodies and full vault identity remain open.
+COMMAND python3 -B research/work-items/RE-010-i3925-vaults-ownership-vacant-entry-lower/replay.py: PASS (no arguments; new fresh builds)
+fresh source build 1
+fresh source build 2
+PASS: 428-byte complete helper, 376 invariant bytes, 13 resolved relocation fields, 48-byte LSDA
+PASS: two fresh source builds equal; 444 corruption/boundary controls; creation call buffers
+Static comparison only; transitive callee bodies and full vault identity remain open.
+COMMAND make verify: PASS (final)
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10061 evidence-packet manifests and 72968 entries (2651 grandfathered rows reference no committed file).
+Full test suite/catalogue: coordinator-owned, not run here.
+No gates, shared registry edits, pushes, rebases or merges.

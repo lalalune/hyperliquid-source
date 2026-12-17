@@ -1,0 +1,103 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,6 +1,66 @@
+ // MIT. Clean-room harness for node 115 Vault msgpack Serialize (issue 3925).
+ #![forbid(unsafe_code)]
+-use std::collections::{BTreeSet, HashMap};
++use std::collections::BTreeSet;
++mod maps {
++#![forbid(unsafe_code)]
++use serde::{Serialize, Serializer};
++use std::collections::{BTreeMap, VecDeque};
++
++pub enum L1Map<K, V> {
++    Ring(VecDeque<(K, V)>),
++    Tree(BTreeMap<K, V>),
++}
++
++pub enum Either<L, R> {
++    Left(L),
++    Right(R),
++}
++
++impl<L: Iterator, R: Iterator<Item = L::Item>> Iterator for Either<L, R> {
++    type Item = L::Item;
++    fn next(&mut self) -> Option<Self::Item> {
++        match self {
++            Self::Left(l) => l.next(),
++            Self::Right(r) => r.next(),
++        }
++    }
++    fn size_hint(&self) -> (usize, Option<usize>) {
++        match self {
++            Self::Left(l) => l.size_hint(),
++            Self::Right(r) => r.size_hint(),
++        }
++    }
++}
++
++pub struct Rows<I>(I);
++impl<I: Iterator> Iterator for Rows<I> {
++    type Item = I::Item;
++    fn next(&mut self) -> Option<Self::Item> {
++        self.0.next()
++    }
++    fn size_hint(&self) -> (usize, Option<usize>) {
++        self.0.size_hint()
++    }
++}
++
++impl<K, V> L1Map<K, V> {
++    pub fn iter(&self) -> impl Iterator<Item = (&K, &V)> {
++        Rows(match self {
++            Self::Ring(rows) => Either::Left(rows.iter().map(|(k, v)| (k, v))),
++            Self::Tree(rows) => Either::Right(rows.iter()),
++        })
++    }
++}
++
++impl<K: Serialize, V: Serialize> Serialize for L1Map<K, V> {
++    #[inline]
++    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        s.collect_seq(self.iter())
++    }
++}
++
++}
++use maps::L1Map;
+ use std::fmt;
+ use std::hash::{BuildHasherDefault, Hasher};
+ use primitive_types::H160;
+@@ -76,7 +136,7 @@
+ 
+ 
+ #[derive(Serialize)]
+-pub struct UserState { pub a: u64, pub b: u64 }
++pub struct UserState(pub [u64; 6]);
+ 
+ #[derive(Serialize)]
+ #[serde(rename_all = "camelCase")]
+@@ -96,7 +156,7 @@
+     pub create_time: Time,
+     pub vault_user: H160,
+     pub leader: H160,
+-    pub user_states: HashMap<H160, UserState, BuildHasherDefault<Fx>>,
++    pub user_states: L1Map<H160, UserState>,
+     pub leader_commission: f64,
+     pub is_closed: bool,
+     pub lockup_duration: Secs,
+@@ -107,8 +167,12 @@
+ }
+ 
+ fn mk(n: usize) -> Vault {
+-    let mut us = HashMap::default();
+-    us.insert(H160::repeat_byte(n as u8), UserState { a: n as u64, b: n as u64 });
++    let entry = (H160::repeat_byte(n as u8), UserState([n as u64; 6]));
++    let us = if n == 3 {
++        L1Map::Tree([entry].into())
++    } else {
++        L1Map::Ring([entry].into())
++    };
+     let mut set = BTreeSet::new();
+     set.insert(H160::repeat_byte(1));
+     Vault {

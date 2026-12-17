@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ build.sh A; build.sh B (two clean output directories)
+    Finished `release` profile [optimized] target(s) in 9.89s
+    Finished `release` profile [optimized] target(s) in 9.39s
+$ census.py --write A B
+2 identical builds
+verified {"fdes": 1, "bytes": 191, "raw_equal_bytes": 187}
+$ summary, not replayed by build.sh: scratch builds of the initializer (length; equal to 0x150bf10?)
+chrono 0.4.38, 0.4.40, 0.4.41, 0.4.42 with Utc::now().timestamp_millis().max(0) as u64, 1 and 16 codegen units: 181 bytes (nanoseconds loaded late), not equal
+chrono 0.4.41, 1 codegen unit: u64::try_from(..).unwrap_or(0) 181; try_into().unwrap_or_default() 181; timestamp()*1000 + subsec_millis 181; if ms < 0 181; cmp::max 181; clamp 181; (ms as u64).min(i64::MAX) 189; naive_utc().and_utc().timestamp_millis().max(0) as u64 191, equal
+0x15064f0 (531 bytes, the counter: fetch_add, now_ms, compare with id + 300000 ms, fetch_max, fetch_add) with this now_ms: 499 or 515 bytes for eight forms of the 300000 ms check, not equal; not registered here
+$ census.py
+verified {"fdes": 1, "bytes": 191, "raw_equal_bytes": 187}
+$ python3 tools/run_tests.py --only tests/test_utc_millis_seed_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.

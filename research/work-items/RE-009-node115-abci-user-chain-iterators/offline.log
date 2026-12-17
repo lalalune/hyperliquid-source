@@ -1,0 +1,71 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-009-node115-abci-user-chain-iterators/check.py --out SCRATCH
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+2442 B  10 relocations _ZN106_$LT$core..iter..adapters..chain..Chain$LT$A$C$B$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h71107eabcabe521eE.llvm.1867428247355688892
+       census ['0x229bce0', '0x229cf20', '0x5ab8240', '0x5ab8bd0']
+       merged callee, 520 identical bytes: _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hd18b72676fd8bbbaE = _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h0c137cb6fe567f2eE
+       0x229bce0 next of the all-users chain: 2402 of 2402 bytes outside relocation fields equal, 2412 raw-equal of 2442
+       merged callee, 520 identical bytes: _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hd18b72676fd8bbbaE = _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h0c137cb6fe567f2eE
+       0x229cf20 next of the all-users chain: 2402 of 2402 bytes outside relocation fields equal, 2412 raw-equal of 2442
+       merged callee, 520 identical bytes: _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hd18b72676fd8bbbaE = _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h0c137cb6fe567f2eE
+       0x5ab8240 next of the all-users chain: 2402 of 2402 bytes outside relocation fields equal, 2402 raw-equal of 2442
+       merged callee, 520 identical bytes: _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hd18b72676fd8bbbaE = _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h0c137cb6fe567f2eE
+       0x5ab8bd0 next of the all-users chain: 2402 of 2402 bytes outside relocation fields equal, 2402 raw-equal of 2442
+2224 B   8 relocations _ZN106_$LT$core..iter..adapters..chain..Chain$LT$A$C$B$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17he068e3e6cfe4f4a8E.llvm.1867428247355688892
+       census []
+1272 B   0 relocations _ZN106_$LT$core..iter..adapters..chain..Chain$LT$A$C$B$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$9size_hint17h16dff420921bda6dE.llvm.1867428247355688892
+       census ['0x229e7c0']
+       0x229e7c0 size_hint of the one-user chain: 1272 of 1272 bytes outside relocation fields equal, 1272 raw-equal of 1272
+1628 B   0 relocations _ZN106_$LT$core..iter..adapters..chain..Chain$LT$A$C$B$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$9size_hint17h7a07d293a5c87354E.llvm.1867428247355688892
+       census ['0x229e160', '0x5ab9560']
+       0x229e160 size_hint of the all-users chain: 1628 of 1628 bytes outside relocation fields equal, 1628 raw-equal of 1628
+       0x5ab9560 size_hint of the all-users chain: 1628 of 1628 bytes outside relocation fields equal, 1628 raw-equal of 1628
+ 664 B  11 relocations _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h1ed563c7f6f01267E
+       census []
+ 505 B  11 relocations _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h4c28cdde329f9afdE
+       census ['0x5b798d0', '0x5b86af0']
+       0x5b798d0 collect of the all-users chain: 461 of 461 bytes outside relocation fields equal, 468 raw-equal of 505
+       0x5b86af0 collect of the all-users chain: 461 of 461 bytes outside relocation fields equal, 467 raw-equal of 505
+bodies.bin ed1f1f090a83269908a89a2539a2e8fe328311f6ca6549d55245922c22dee61b
+records.json 75506bd5e4a8add0d963bf08d771ed6b03ba3acba114b082096886bbd35ec8af
+exit 0
+$ python3 research/work-items/RE-009-node115-abci-user-chain-iterators/variants.py --out SCRATCH
+committed probe
+  size_hint 1272 B census ['0x229e7c0']
+  size_hint 1628 B census ['0x229e160', '0x5ab9560']
+  next      2224 B census []
+            0x229c670: 1579 of 2192 bytes outside relocation fields equal
+  next      2442 B census ['0x229bce0', '0x229cf20', '0x5ab8240', '0x5ab8bd0']
+            0x229bce0: 2402 of 2402 bytes outside relocation fields equal
+  collect    505 B census ['0x5b798d0', '0x5b86af0']
+            0x2369600: 446 of 461 bytes outside relocation fields equal
+  collect    664 B census []
+FusedIterator removed
+  size_hint 1272 B census ['0x229e7c0']
+  size_hint 1628 B census ['0x229e160', '0x5ab9560']
+  next      2224 B census []
+            0x229c670: 1579 of 2192 bytes outside relocation fields equal
+  next      2481 B census []
+  collect    505 B census ['0x5b798d0', '0x5b86af0']
+            0x2369600: 446 of 461 bytes outside relocation fields equal
+  collect    664 B census []
+user captured by reference
+  size_hint 1272 B census ['0x229e7c0']
+  size_hint 1628 B census []
+  next      2224 B census []
+            0x229c670: 1579 of 2192 bytes outside relocation fields equal
+  next      2295 B census []
+  collect    505 B census []
+            0x2369600: 442 of 461 bytes outside relocation fields equal
+  collect    664 B census []
+user bound by value in the pattern
+  size_hint 1272 B census ['0x229e7c0']
+  size_hint 1628 B census ['0x229e160', '0x5ab9560']
+  next      2224 B census []
+            0x229c670: 1579 of 2192 bytes outside relocation fields equal
+  next      2442 B census ['0x229bce0', '0x229cf20', '0x5ab8240', '0x5ab8bd0']
+            0x229bce0: 2402 of 2402 bytes outside relocation fields equal
+  collect    505 B census ['0x5b798d0', '0x5b86af0']
+            0x2369600: 446 of 461 bytes outside relocation fields equal
+  collect    664 B census []
+exit 0

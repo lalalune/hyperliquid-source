@@ -1,0 +1,587 @@
+{
+  "work_item": "RE-015-i3921-info-api-query-reply-drops-115",
+  "component": "info-api",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--locked",
+    "--offline",
+    "-p",
+    "tikv-jemallocator"
+  ],
+  "rustc_args": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2024",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=1",
+    "-Clto=thin",
+    "-Csave-temps"
+  ],
+  "sources": {
+    "research/work-items/RE-015-i3921-info-api-query-reply-drops-115/main.rs": "a6ab2dc0c95f26b3cb8101cb5e3c68986fbb666b87422cae48b873f27fff61c8",
+    "research/work-items/RE-015-node115-info-api-query-map/query-map.json": "c6a0c0d06882fa01956ae81e77e15f5635bba7011f3a165408e040577e7fb836",
+    "research/work-items/RE-015-node115-info-api-identity-batch-10/harness/Cargo.toml": "5986c834780c09f7d9801ca18bc28d24bcc531acf21f13fcd721b2d7a76d762d",
+    "research/work-items/RE-015-node115-info-api-identity-batch-10/harness/Cargo.lock": "7c73ed1c7be740a62742d73c464e4c8e526fa0553fd7524d603e3d7d64126540"
+  },
+  "records": [
+    {
+      "id": "node115-info-api-i3921-29ef790",
+      "method": "spotMeta",
+      "start": 43972496,
+      "end": 43972743,
+      "symbol": "_ZN4core3ptr31drop_in_place$LT$main..Spot$GT$",
+      "source_offset": 0,
+      "source_body_sha256": "15c4a1a18dc10bfc5b44f723828ff8dc7bd559cf7c96664cb59a7bdeb1b70b5f",
+      "target_sha256": "fd4835541c145aafa81bbd9e52e8fa6a166b827ff64645e8a6579b3d3ffebc0a",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_symbols": [
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_rjem_sdallocx"
+      ],
+      "destinations": [
+        105772192,
+        105772192,
+        105772192,
+        105772192
+      ],
+      "comparison": {
+        "bytes": 247,
+        "raw_equal_bytes": 231,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 231,
+        "equal_non_relocation_bytes": 231,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          32,
+          33,
+          34,
+          35,
+          97,
+          98,
+          99,
+          100,
+          121,
+          122,
+          123,
+          124,
+          233,
+          234,
+          235,
+          236
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "witness": {
+        "arm": 4,
+        "lea": 43507326,
+        "vtable": 105130080,
+        "calls": [
+          [
+            43489552,
+            43489654,
+            43883888
+          ],
+          [
+            43883888,
+            43884010,
+            44340752
+          ],
+          [
+            43883888,
+            43885966,
+            44340752
+          ],
+          [
+            44340752,
+            44342359,
+            43972496
+          ],
+          [
+            44340752,
+            44342377,
+            43972496
+          ]
+        ],
+        "unwind": [
+          {
+            "pad": 44342351,
+            "call": 44342359,
+            "prefix": "4889c3488d7c2460"
+          },
+          {
+            "pad": 44342349,
+            "call": 44342377,
+            "prefix": "eb0f4889c3488d7c2460e8345bfaffeb1b4889c3488bbc24b0000000"
+          }
+        ],
+        "sites": [
+          [
+            0,
+            152,
+            0,
+            0
+          ],
+          [
+            152,
+            70,
+            1687,
+            0
+          ],
+          [
+            285,
+            316,
+            1638,
+            0
+          ],
+          [
+            665,
+            80,
+            1599,
+            0
+          ],
+          [
+            956,
+            69,
+            1614,
+            0
+          ],
+          [
+            1211,
+            11,
+            1584,
+            0
+          ],
+          [
+            1321,
+            14,
+            1597,
+            0
+          ],
+          [
+            1335,
+            148,
+            0,
+            0
+          ],
+          [
+            1483,
+            96,
+            1597,
+            0
+          ],
+          [
+            1579,
+            89,
+            0,
+            0
+          ],
+          [
+            1668,
+            11,
+            1681,
+            1
+          ],
+          [
+            1679,
+            46,
+            0,
+            0
+          ],
+          [
+            1725,
+            11,
+            1738,
+            1
+          ]
+        ],
+        "caller_hashes": {
+          "0x297de10": "8b01bb390442cf43d181d9dba5e41a508665d7fd76cb47ad21b06224a8766e08",
+          "0x2979910": "04f514174a3a197fd828e631b552c34b6b5f91e763b43d6c66d30ff7ca5fefcf",
+          "0x29d9d70": "ccb20959696d1820751a5c1919e5f72d4e9f633aa5fad7a5efdb1ad5161d93b0",
+          "0x2a49610": "49aec2da677ad453034aaff3f40576fa653e2e82a571db5bc57b821e19410642"
+        }
+      },
+      "control": {
+        "body": "4157415641554154534889fb4c8b77084c8b7f104d85ff74354d8d66084c8b2d00000000eb13662e0f1f8400000000004983c44049ffcf7415498b7424f84885f674ed498b3c2431d241ffd5ebe2488b334885f6740f48c1e6064c89f731d2ff15000000004c8b73204c8b7b284d85ff74574d8d66384c8b2d00000000eb0d904981c4a800000049ffcf743d498b7424c84885f6740a498b7c24d031d241ffd5498b7424e04885f67e0a498b7c24e831d241ffd5498b7424f84885f67ec2498b3c2431d241ffd5ebb7488b43184885c0741b4869f0a80000004c89f731d25b415c415d415e415fff25000000005b415c415d415e415fc3",
+        "length": 247,
+        "relocations": [
+          {
+            "offset": 32,
+            "width": 4,
+            "kind": 9,
+            "addend": -4
+          },
+          {
+            "offset": 97,
+            "width": 4,
+            "kind": 9,
+            "addend": -4
+          },
+          {
+            "offset": 121,
+            "width": 4,
+            "kind": 9,
+            "addend": -4
+          },
+          {
+            "offset": 233,
+            "width": 4,
+            "kind": 9,
+            "addend": -4
+          }
+        ],
+        "symbols": [
+          "_rjem_sdallocx",
+          "_rjem_sdallocx",
+          "_rjem_sdallocx",
+          "_rjem_sdallocx"
+        ],
+        "comparison": {
+          "bytes": 247,
+          "raw_equal_bytes": 225,
+          "relocation_bytes": 16,
+          "non_relocation_bytes": 231,
+          "equal_non_relocation_bytes": 225,
+          "raw_equal": false,
+          "relocation_qualified": false,
+          "raw_difference_offsets": [
+            32,
+            33,
+            34,
+            35,
+            51,
+            80,
+            83,
+            87,
+            88,
+            89,
+            97,
+            98,
+            99,
+            100,
+            121,
+            122,
+            123,
+            124,
+            233,
+            234,
+            235,
+            236
+          ],
+          "non_relocation_difference_offsets": [
+            51,
+            80,
+            83,
+            87,
+            88,
+            89
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-info-api-i3921-29e7c40",
+      "method": "gossipPriorityAuctionStatus",
+      "start": 43940928,
+      "end": 43940995,
+      "symbol": "_ZN4core3ptr62drop_in_place$LT$core..option..Option$LT$main..Auction$GT$$GT$",
+      "source_offset": 247,
+      "source_body_sha256": "da196e7a4fc1faed4c00bf14ea209f97dc37f3accb0f457d0168a147b3598dfc",
+      "target_sha256": "c218128a961d6eade11c9bca6e55722e34cfa7a0301f03eaaca4ddd0d67f8313",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_symbols": [
+        "_rjem_sdallocx",
+        "_rjem_sdallocx"
+      ],
+      "destinations": [
+        105772192,
+        105772192
+      ],
+      "comparison": {
+        "bytes": 67,
+        "raw_equal_bytes": 59,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 59,
+        "equal_non_relocation_bytes": 59,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          32,
+          33,
+          34,
+          35,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "witness": {
+        "arm": 51,
+        "lea": 43519172,
+        "vtable": 105130304,
+        "calls": [
+          [
+            43483984,
+            43484057,
+            43722480
+          ],
+          [
+            43722480,
+            43722601,
+            44397136
+          ],
+          [
+            43722480,
+            43724658,
+            44397136
+          ],
+          [
+            44397136,
+            44400447,
+            43940928
+          ],
+          [
+            44397136,
+            44400473,
+            43940928
+          ],
+          [
+            44397136,
+            44400497,
+            43940928
+          ]
+        ],
+        "unwind": [
+          {
+            "pad": 44400441,
+            "call": 44400447,
+            "prefix": "4889c34c89ff"
+          },
+          {
+            "pad": 44400462,
+            "call": 44400473,
+            "prefix": "4889c3488dbc24c0000000"
+          },
+          {
+            "pad": 44400491,
+            "call": 44400497,
+            "prefix": "4889ef4889c3"
+          }
+        ],
+        "sites": [
+          [
+            0,
+            119,
+            0,
+            0
+          ],
+          [
+            119,
+            65,
+            3374,
+            0
+          ],
+          [
+            428,
+            64,
+            3347,
+            0
+          ],
+          [
+            1298,
+            20,
+            3455,
+            0
+          ],
+          [
+            1922,
+            20,
+            3421,
+            0
+          ],
+          [
+            2168,
+            64,
+            3355,
+            0
+          ],
+          [
+            2440,
+            11,
+            3305,
+            0
+          ],
+          [
+            2554,
+            17,
+            3324,
+            0
+          ],
+          [
+            2786,
+            71,
+            3326,
+            0
+          ],
+          [
+            2857,
+            252,
+            0,
+            0
+          ],
+          [
+            3109,
+            102,
+            3324,
+            0
+          ],
+          [
+            3229,
+            11,
+            3347,
+            0
+          ],
+          [
+            3242,
+            16,
+            3297,
+            0
+          ],
+          [
+            3260,
+            19,
+            3281,
+            0
+          ],
+          [
+            3279,
+            125,
+            0,
+            0
+          ],
+          [
+            3404,
+            9,
+            3415,
+            1
+          ],
+          [
+            3413,
+            122,
+            0,
+            0
+          ],
+          [
+            3535,
+            11,
+            3548,
+            1
+          ]
+        ],
+        "caller_hashes": {
+          "0x2980c60": "a6e6c9e11d3506cad25c2e2ea5d77cbc2961533b2d9bbcac2760f22f3be705c3",
+          "0x2978350": "047c64a4d166ac5fdc5e807f8d54836d77897cd639d5f6f7e9931afcc580b820",
+          "0x29b26f0": "44ca9c9bb1ca2835743c9aa308d1a5d3d9b063dce21e59a8466a5f6e64a72a58",
+          "0x2a57250": "919373ad8950504d24c986b67d20522816510e5904abc5d8c7ef8cb2954f5dea"
+        }
+      },
+      "control": {
+        "body": "53488b0f4889c848f7d870357319488b4708488d34c94889fb4889c731d2ff15000000004889df488b47184885c07411488b7f20486bf03831d25bff25000000005bc3",
+        "length": 67,
+        "relocations": [
+          {
+            "offset": 32,
+            "width": 4,
+            "kind": 9,
+            "addend": -4
+          },
+          {
+            "offset": 61,
+            "width": 4,
+            "kind": 9,
+            "addend": -4
+          }
+        ],
+        "symbols": [
+          "_rjem_sdallocx",
+          "_rjem_sdallocx"
+        ],
+        "comparison": {
+          "bytes": 67,
+          "raw_equal_bytes": 58,
+          "relocation_bytes": 8,
+          "non_relocation_bytes": 59,
+          "equal_non_relocation_bytes": 58,
+          "raw_equal": false,
+          "relocation_qualified": false,
+          "raw_difference_offsets": [
+            21,
+            32,
+            33,
+            34,
+            35,
+            61,
+            62,
+            63,
+            64
+          ],
+          "non_relocation_difference_offsets": [
+            21
+          ]
+        }
+      }
+    }
+  ],
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

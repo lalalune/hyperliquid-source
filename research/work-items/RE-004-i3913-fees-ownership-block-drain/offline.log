@@ -1,0 +1,23 @@
+PASS target digest, 3 complete FDEs, 59 facts, 5 RIP xrefs, 2 LSDA edges, 13 instruction mutations, 3 record controls
+
+running 5 tests
+test tests::all_low_byte_starts_and_short_spans ... ok
+test tests::boundary_is_processed_before_increment ... ok
+test tests::empty_and_tag_bits ... ok
+test tests::layout ... ok
+test tests::multiple_blocks_and_wrapping ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+{
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "source_sha256": "16f089feb6674c706c53a0d9f72c5683656990f504ba1065bf4e503fe5924048",
+  "object_sha256": "6150eb8df92240383e77e4d8572dfd3e266c8c341231c119b75f878b2b3122d3",
+  "two_builds_equal": true,
+  "target_start": "0x5bc0580",
+  "target_length": 116,
+  "candidate_length": 99,
+  "candidate_sha256": "ec3164faaac3f50ebb7c791baf05fb664f9ae7ca8bd77d17b1a7c654e8861623",
+  "result": "extent-mismatch",
+  "normalization_masks": []
+}

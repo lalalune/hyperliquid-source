@@ -1,0 +1,10 @@
+$ python3 research/work-items/RE-014-i3924-template-instance-slice-eq/verify.py --write
+rebuilt: 1 functions equal the committed bodies
+0x2941740..0x29417b7   119 B,   2 relocation fields, 1 unproven: equal outside relocations
+    unproven +0x52 call -> 0x2e3b250 (rebuilt: _ZN82_$LT$vote_ordering..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hece6790ab45ec5e0E)
+OK: 1 functions, 119 bytes, 2 relocation fields, 1 destinations with unproven content
+$ python3 research/work-items/RE-014-i3924-template-instance-slice-eq/verify.py --build
+rebuilt: 1 functions equal the committed bodies
+0x2941740..0x29417b7   119 B,   2 relocation fields, 1 unproven: equal outside relocations
+    unproven +0x52 call -> 0x2e3b250 (rebuilt: _ZN82_$LT$vote_ordering..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hece6790ab45ec5e0E)
+OK: 1 functions, 119 bytes, 2 relocation fields, 1 destinations with unproven content

@@ -189,3 +189,6 @@ mod tests {
         }
     }
 }
+
+#[path = "margin_owned.rs"]
+mod owned;

@@ -499,7 +499,7 @@ def register() -> tuple[int, int]:
         windows.append({
             "id": f"node115-i3912-ser-rmp0814-{st:x}",
             "label": make_label(r["symbol"], mine),
-            "component": "action-wire" if mine else "foundation",
+            "component": "action-wire" if mine and "types..L1Map$LT$" not in r["symbol"] else "foundation",
             **extra,
             "target": "node115",
             "start": st,

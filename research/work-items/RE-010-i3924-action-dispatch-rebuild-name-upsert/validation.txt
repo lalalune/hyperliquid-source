@@ -1,0 +1,10 @@
+PASS: 26362 owned upsert vectors, sorted contents, representation thresholds and allocation ownership
+PASS: target FDE 1954 bytes; independent Rust 10208 bytes; 2 equal fresh objects; 41 fact corruptions rejected; 19 target call sites; 124 source relocations; no identity claim
+PASS: same replay from work/worker18-relocated-check
+cargo +1.95.0 test --offline --locked -j2 debug: test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s; test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s; test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s; test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked -j2 release: test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s; test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s; test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s; test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Initial resumed make doctor verify: FAIL (prior manifest pins lib.rs). Removed unfinished export, retained original library.
+Final make doctor verify: PASS; 10061 manifests / 72974 entries; 2651 grandfathered rows.
+sha256sum -c packet MANIFEST.sha256: PASS.
+git diff --check: PASS.
+timeout 45 git fetch origin main: FAIL exit 124, no diagnostic output; inspected available origin/main 2fae3d571.

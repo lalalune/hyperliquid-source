@@ -14,12 +14,16 @@ use exchange::action_dispatch::transfers::Transfer;
 use exchange::orchestrator::PerpDexClearinghouse;
 
 use crate::usd::{self, NATIVE_SYSTEM, TAG_SEND_TO_SELF, TAG_SYSTEM_ADDRESS};
+use crate::sub_accounts::SubAccounts;
+use crate::user_vaults::Vaults;
 
-/// The tag word of router arm 29.
+/// The tag words of router arms 29 and 33.
 const SPOT_SEND: u64 = 0x86 + 29;
+const SUB_ACCOUNT_SPOT_TRANSFER: u64 = 0x86 + 33;
 const TAG_BLOCKED_DESTINATION: u16 = 0x1c;
 const TAG_SPECIAL_DESTINATION: u16 = 0x171;
 const TAG_BALANCE: u16 = 0x106;
+const TAG_NOT_OWNED: u16 = 0xe9;
 
 /// Index of each token by its identifier, as at +0x268 of the spot metadata.
 pub(crate) type TokenIds = BTreeMap<[u8; 16], usize>;
@@ -80,6 +84,7 @@ pub(crate) fn send(
     house: &PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
     ids: &TokenIds,
+    vaults: &Vaults,
     native_token: Option<usize>,
     (user, unpaid): (Address, bool),
     request: &Send,
@@ -112,12 +117,84 @@ pub(crate) fn send(
         Ok(plan) => plan,
         Err(tag) => return Ok(Err(tag)),
     };
+    settle(house, spot, vaults, native_token, (user, unpaid), to, token, amount)
+}
 
-    // `0x2bfd360`.
+/// The fields of a `subAccountSpotTransfer`.
+#[derive(Debug, PartialEq)]
+pub(crate) struct SubAccountSend {
+    pub account: Address,
+    pub is_deposit: bool,
+    pub token: String,
+    pub amount: String,
+}
+
+/// Move a token between the spot balances of `user` and its sub-account, as
+/// `0x2c032c0` does. Its admission is that of the dispatcher crate, and then
+/// `0x2c00460` hands the two accounts, in the order of the direction, to the
+/// body of `spotSend` without a time. `unpaid` is the mark of the sender. The
+/// errors are as for [`send`].
+pub(crate) fn sub_account_send(
+    house: &PerpDexClearinghouse,
+    spot: &mut SpotClearinghouse,
+    (ids, vaults, sub_accounts): (&TokenIds, &Vaults, &SubAccounts),
+    native_token: Option<usize>,
+    unpaid: impl Fn(&Address) -> bool,
+    user: Address,
+    request: &SubAccountSend,
+) -> Result<Result<(), u16>, String> {
+    let strings = [(8, &request.token), (0x20, &request.amount)];
+    let mut bytes = [0; 0x50];
+    bytes[..8].copy_from_slice(&SUB_ACCOUNT_SPOT_TRANSFER.to_le_bytes());
+    for (at, text) in strings {
+        bytes[at + 0x10..at + 0x18].copy_from_slice(&(text.len() as u64).to_le_bytes());
+    }
+    bytes[0x38..0x4c].copy_from_slice(&request.account);
+    bytes[0x4c] = request.is_deposit.into();
+    let strings = strings.map(|(at, text)| (at, text.as_bytes()));
+    let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
+    let named = token_index(&request.token, spot, ids)?;
+    let selector = SelectorState {
+        token_names: named.map(|index| (request.token.clone().into_bytes(), index)).into_iter().collect(),
+        ..Default::default()
+    };
+    let decimals = spot.tokens.iter().map(|token| token.wei_decimals).enumerate().collect();
+    let accounts = &mut AccountState { sub_accounts: sub_accounts.lend(&[user]), ..Default::default() };
+    let plan = usd::admitted_naming(accounts, action, (user, request.account), &selector, 0, decimals, |_, call, _| {
+        match call.arguments {
+            HandlerArgs::Transfer(Transfer::SubAccountSpot { from, to, token, amount }) => Ok((from, to, token, amount)),
+            _ => Err(DispatchError::InvalidRows),
+        }
+    });
+    // `0x2c0347b`, if the table at +0x3ca0 does not give `user` for the account.
+    let plan = plan.map_err(|error| match error {
+        DispatchError::InvalidSubAccountTransfer { .. } => DispatchError::Rejected(TAG_NOT_OWNED),
+        other => other,
+    });
+    let (from, to, token, amount) = match usd::tagged(plan)? {
+        Ok(plan) => plan,
+        Err(tag) => return Ok(Err(tag)),
+    };
+    settle(house, spot, vaults, native_token, (from, unpaid(&from)), to, token, amount)
+}
+
+/// `0x2bfd360`, from `user` to `to`.
+#[allow(clippy::too_many_arguments)]
+fn settle(
+    house: &PerpDexClearinghouse,
+    spot: &mut SpotClearinghouse,
+    vaults: &Vaults,
+    native_token: Option<usize>,
+    (user, unpaid): (Address, bool),
+    to: Address,
+    token: usize,
+    amount: u64,
+) -> Result<Result<(), u16>, String> {
     if to == user {
         return Ok(Err(TAG_SEND_TO_SELF));
     }
-    if to == HYPERLIQUIDITY_ADDRESS {
+    // A vault is looked up at `0x2bfd632`.
+    if to == HYPERLIQUIDITY_ADDRESS || vaults.get(&to).is_some() {
         return Ok(Err(TAG_BLOCKED_DESTINATION));
     }
     // `0x421a740`, only for sends that a user signs.
@@ -136,7 +213,8 @@ pub(crate) fn send(
         return Ok(Err(TAG_BALANCE));
     }
     if usd::activation_fee(house, spot, (user, unpaid), to) != 0 {
-        // `0x2bfc4e0` looks for a token that can pay it.
+        // `0x2bfc4e0` looks for a token that can pay it among those of
+        // `quote_token_to_status`, which is not stored (RE-010-i11358-spot-send-fee).
         return Err("the fee for a new account is not implemented".into());
     }
     // `0x3bf4b00` puts the amount on hold and `0x3bfa910` takes it from both. It
@@ -169,6 +247,7 @@ mod tests {
         house: PerpDexClearinghouse,
         spot: SpotClearinghouse,
         ids: TokenIds,
+        vaults: Vaults,
     }
 
     impl State {
@@ -180,12 +259,12 @@ mod tests {
             let mut house = PerpDexClearinghouse::default();
             house.funding.accounts.entry(KNOWN).or_default();
             let id = std::array::from_fn(|i| i as u8);
-            Self { house, spot, ids: [([0xff; 16], 0), (id, 1)].into() }
+            Self { house, spot, ids: [([0xff; 16], 0), (id, 1)].into(), vaults: Vaults::default() }
         }
 
         fn text(&mut self, to: &str, token: &str, amount: &str) -> Result<Result<(), u16>, String> {
             let request = Send { destination: to.into(), token: token.into(), amount: amount.into(), time: 0 };
-            send(&self.house, &mut self.spot, &self.ids, Some(1), (USER, false), &request)
+            send(&self.house, &mut self.spot, &self.ids, &self.vaults, Some(1), (USER, false), &request)
         }
 
         fn send(&mut self, to: Address, token: &str, amount: &str) -> Result<Result<(), u16>, String> {
@@ -210,6 +289,10 @@ mod tests {
         assert_eq!(s.send(USER, "USDC", "x"), Ok(Err(0xb0)));
         assert_eq!(s.send(USER, "USDC", "99"), Ok(Err(0xed)));
         assert_eq!(s.send([0xff; 20], "USDC", "99"), Ok(Err(0x1c)));
+        // Nobody can take a token out of a vault.
+        s.vaults.insert([3; 20], KNOWN, "", false);
+        assert_eq!(s.send([3; 20], "USDC", "99"), Ok(Err(0x1c)));
+        s.vaults = Vaults::default();
         for prefix in [0x30, 0x31, 0x32] {
             assert_eq!(s.send(usd::prefixed(prefix, 5), "USDC", "99"), Ok(Err(0x171)));
         }

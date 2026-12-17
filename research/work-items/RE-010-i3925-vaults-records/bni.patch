@@ -1,0 +1,44 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -99,7 +99,7 @@
+
+ impl Serialize for Time {
+     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+-        write_time(serializer, "Time", &self.0)
++        serializer.serialize_newtype_struct("Time", &self.0)
+     }
+ }
+
+@@ -136,7 +136,9 @@
+
+
+ #[derive(Serialize)]
+-pub struct UserState(pub [u64; 6]);
++pub struct Ownership { pub f: f64, pub b: Balance }
++#[derive(Serialize)]
++pub struct UserState { pub o: Ownership, pub n: Net, pub v: Time, pub l: Time }
+
+ #[derive(Serialize)]
+ #[serde(rename_all = "camelCase")]
+@@ -167,7 +169,9 @@
+ }
+
+ fn mk(n: usize) -> Vault {
+-    let entry = (H160::repeat_byte(n as u8), UserState([n as u64; 6]));
++    let entry = (H160::repeat_byte(n as u8), UserState { o: Ownership { f: n as f64, b: Balance(n as u64) }, n: Net(n as i64),
++        v: Time(chrono::DateTime::from_timestamp(n as i64, 0).unwrap().naive_utc()),
++        l: Time(chrono::DateTime::from_timestamp(n as i64, 0).unwrap().naive_utc()) });
+     let us = if n == 3 {
+         L1Map::Tree([entry].into())
+     } else {
+@@ -252,3 +256,10 @@
+         write_time(serializer, "Timestamp", &self.0)
+     }
+ }
++
++
++#[derive(Serialize)]
++pub struct Balance(pub u64);
++
++#[derive(Serialize)]
++pub struct Net(pub i64);

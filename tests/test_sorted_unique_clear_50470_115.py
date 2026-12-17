@@ -97,6 +97,35 @@ class SortedUniqueClearTest(unittest.TestCase):
                          [("c1", 3, 4), ("c2", 5, 6)])
         self.assertEqual(tracker["chain_deleted"], [32, 32])
 
+    def test_head_loaded_once_after_disposal_before_arguments(self):
+        # 0x5d5059d..0x5d505b0 tests and calls the same RAX. Change the
+        # backing slot during the argument read to expose any second load.
+        class Traced(dict):
+            def __getitem__(self, key):
+                if key == "head":
+                    trace.append(("head", self.get("flag"), list(self.get("pairs")),
+                                  list(tracker["disposed"])))
+                elif key == "head_args":
+                    trace.append("args")
+                    self["head"] = "replacement"
+                elif key == "chain":
+                    trace.append(("chain", list(tracker["head_calls"])))
+                return super().__getitem__(key)
+
+        loaded = ("head", False, [], [(1, 10)])
+        call = (1 << 32, 3, 4)
+        for flag, head, expected in (
+            (True, call[0], [loaded, "args", ("chain", [call])]),
+            (True, 1 << 64, [loaded]),
+            (False, call[0], []),
+        ):
+            with self.subTest(flag=flag, head=head):
+                tracker, trace = new_tracker(), []
+                o = Traced(obj(flag=flag, pairs=[(1, 10)], head=head, head_args=(3, 4)))
+                clear_container(o, tracker)
+                self.assertEqual(trace, expected)
+                self.assertEqual(tracker["head_calls"], [call] if flag and head == call[0] else [])
+
     def test_null_head_skips_head_and_chain(self):
         # 0x5d505a4: a null head jumps straight to 0x5d505e4, which
         # zeroes +0x00 and +0x18 without walking the +0x18 chain, so

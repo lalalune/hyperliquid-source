@@ -1,0 +1,38 @@
+$ ./build.sh OUT
+OUT/release/deps
+[exit 0]
+$ python3 match.py --object OUT/release/deps
+object is_berlin_active_at_block: 301 B, equals rebuilt.bin and named relocations: True
+object is_london_active_at_block: 301 B, equals rebuilt.bin and named relocations: True
+object is_istanbul_active_at_block: 301 B, equals rebuilt.bin and named relocations: True
+object is_byzantium_active_at_block: 301 B, equals rebuilt.bin and named relocations: True
+object is_homestead_active_at_block: 301 B, equals rebuilt.bin and named relocations: True
+object is_petersburg_active_at_block: 301 B, equals rebuilt.bin and named relocations: True
+object is_spurious_dragon_active_at_block: 301 B, equals rebuilt.bin and named relocations: True
+object is_tangerine_whistle_active_at_block: 301 B, equals rebuilt.bin and named relocations: True
+is_berlin_active_at_block 0x4523b40..0x4523c6d: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_london_active_at_block 0x4523c70..0x4523d9d: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_istanbul_active_at_block 0x4523da0..0x4523ecd: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_byzantium_active_at_block 0x4523ed0..0x4523ffd: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_homestead_active_at_block 0x4524000..0x452412d: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_petersburg_active_at_block 0x4524130..0x452425d: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_spurious_dragon_active_at_block 0x4524260..0x452438d: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_tangerine_whistle_active_at_block 0x4524390..0x45244bd: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+match.json reproduces: True
+[exit 0]
+$ python3 match.py --verify
+is_berlin_active_at_block 0x4523b40..0x4523c6d: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_london_active_at_block 0x4523c70..0x4523d9d: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_istanbul_active_at_block 0x4523da0..0x4523ecd: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_byzantium_active_at_block 0x4523ed0..0x4523ffd: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_homestead_active_at_block 0x4524000..0x452412d: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_petersburg_active_at_block 0x4524130..0x452425d: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_spurious_dragon_active_at_block 0x4524260..0x452438d: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+is_tangerine_whistle_active_at_block 0x4524390..0x45244bd: 301 B, raw equal 293, masked 8, unmasked equal True, relocations bound 2/2
+match.json reproduces: True
+[exit 0]
+$ python3 controls.py SCRATCH
+control unmodified: target 301 B, rebuilt sizes [301], match True
+control plain-condition-map: target 301 B, rebuilt sizes [293], match False
+control plain-map-is-some-and: target 301 B, rebuilt sizes [301], match False
+[exit 0]

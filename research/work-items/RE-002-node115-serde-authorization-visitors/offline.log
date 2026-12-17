@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Offline. Cargo rustc --release --locked --offline --features json-str --bin alloy_codecs -- -Csave-temps -Clinker=true
+build-1
+    Finished `release` profile [optimized] target(s) in 1m 50s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 signed authorization visitors in 53 same-size trials.
+2 previous HSE rows, 1026 to 1030 of 1092 raw, 1028/1028 literals, 16 unplaced fields
+2 callers, 2 six-key tables, 28 diagnostics, 24 typed child calls
+First child agrees at 4000/4312 raw. The second caller and child differ in length.
+Rejected 1028 corruptions, 16 missing operands, 16 reference changes and 4 shifts
+d529b7a16c11266c6e16094e86fb461a8cd4194bfd6e996cdab6d6238db84983 comparison.json
+9f67d9735f011b4e23d61a212bf8606d536b53dc84f6d74bada807f6336240b4 bodies.bin
+build-2
+    Finished `release` profile [optimized] target(s) in 33.96s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 signed authorization visitors in 53 same-size trials.
+2 previous HSE rows, 1026 to 1030 of 1092 raw, 1028/1028 literals, 16 unplaced fields
+2 callers, 2 six-key tables, 28 diagnostics, 24 typed child calls
+First child agrees at 4000/4312 raw. The second caller and child differ in length.
+Rejected 1028 corruptions, 16 missing operands, 16 reference changes and 4 shifts
+d529b7a16c11266c6e16094e86fb461a8cd4194bfd6e996cdab6d6238db84983 comparison.json
+9f67d9735f011b4e23d61a212bf8606d536b53dc84f6d74bada807f6336240b4 bodies.bin
+compiler object count and file-list digest
+349
+0242f688f02e3f1945033b869f50b6b8e0a8d2b990ff18c3849e2a94192abfe0  -

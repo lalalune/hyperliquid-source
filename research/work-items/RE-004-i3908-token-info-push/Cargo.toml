@@ -1,0 +1,17 @@
+[package]
+name = "node115-token-info-push"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 1
+lto = false

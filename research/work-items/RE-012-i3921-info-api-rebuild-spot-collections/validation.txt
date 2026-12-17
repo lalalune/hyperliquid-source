@@ -1,0 +1,35 @@
+RE-012 #3921 spot collections, static node #115 only.
+Reference: b659f4b9efc79b7f76fd80ae79360d08b696bdea
+make doctor verify > work/w42/doctor-verify.log 2>&1: doctor succeeded; verify FAILED.
+Initial verify failure (before new packet):
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+Initial replay: FAILED selecting a hash-identical second BTreeMap monomorphization.
+Corrective change: select recorded compiler symbol AND full source body hash.
+No failed comparison was masked or promoted to equality.
+Final command: python3 -B research/work-items/RE-012-i3921-info-api-rebuild-spot-collections/replay.py
+PASS two fresh builds, three full FDEs: 1304 placed bytes; 29 actual ELF relocations
+Results: work/spot-collections-3qk2zojp
+Build flags: cargo +1.95.0 rustc --release --offline --locked -j2 --emit=obj,link -C save-temps;
+float build.sh: opt-level=3 overflow-checks=yes codegen-units=16 PIC embed-bitcode ThinLTO;
+controls: rustc +1.95.0 --edition=2021 --test -C opt-level=2 -C overflow-checks=yes.
+running 3 tests
+test tree_collection_sort_replace_and_payload ... ok
+test invalid_index_panics_before_mutation ... ok
+test insertion_all_splits_and_indices_preserves_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Per build: 1304 byte corruption controls, 29 shifted relocation controls, 6 shifted extent controls.
+make reproduce > work/w42/reproduce.log 2>&1: PASS
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Final make doctor: PASS (analysis_ready=true; exact_rebuild_ready=false).
+Final make verify: FAILED (same baseline error):
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+Initial staged diff check found three trailing spaces on ret observations; stripped by output formatter.
+Final git diff --check and git diff --cached --check: PASS; manifest verified immediately before commit.
+No full suite/catalogue run: coordinator-owned. No target/harness binary execution; only authored controls.

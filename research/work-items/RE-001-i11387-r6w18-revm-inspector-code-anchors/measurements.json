@@ -1,0 +1,3593 @@
+{
+  "controls": {
+    "changed_lea_displacement_detected": true,
+    "changed_location_length_detected": true,
+    "truncated_target_digest_detected": true
+  },
+  "coordinate_system": "ELF link-time VAs; file offsets explicit",
+  "counts": {
+    "candidate_versions": [
+      "1.0.0-alpha.7",
+      "21.0.3",
+      "41.0.0",
+      "43.0.3"
+    ],
+    "coordinates": 5,
+    "fde_extents": 7,
+    "locations": 10,
+    "lock_records": 26,
+    "matched_recompiled_functions": 0,
+    "paths": 2,
+    "validated_lea_sites": 12
+  },
+  "fde_extents": [
+    {
+      "boundary_kind": "unwind extent; not whole function ownership",
+      "end": "0x22d906e",
+      "fde_va": "0xcf9994",
+      "file_offset": "0x22d7eb0",
+      "instruction_count": 99,
+      "length": 446,
+      "sha256": "9b06fe9bfc0b3e44113ba269533d98e92abb925327ea4591dd1a19b4de71aee9",
+      "start": "0x22d8eb0"
+    },
+    {
+      "boundary_kind": "unwind extent; not whole function ownership",
+      "end": "0x22d95f5",
+      "fde_va": "0xcf99d8",
+      "file_offset": "0x22d84a0",
+      "instruction_count": 83,
+      "length": 341,
+      "sha256": "14babff3660c2ba599389814db73410752eb6bcb4dd73f3019c6a6e026888a74",
+      "start": "0x22d94a0"
+    },
+    {
+      "boundary_kind": "unwind extent; not whole function ownership",
+      "end": "0x298632d",
+      "fde_va": "0x115fb38",
+      "file_offset": "0x29827a0",
+      "instruction_count": 1968,
+      "length": 11149,
+      "sha256": "f8e4fccbc068867361cfff7e4b0eaf13e59849bdf1588bdf153a08eb25fa43af",
+      "start": "0x29837a0"
+    },
+    {
+      "boundary_kind": "unwind extent; not whole function ownership",
+      "end": "0x4328efc",
+      "fde_va": "0x1299b7c",
+      "file_offset": "0x4325360",
+      "instruction_count": 1924,
+      "length": 11164,
+      "sha256": "acd7e92f4f3d71e2b0a4c864605a4e8a3767de5b1348e3b746b18710927d0e46",
+      "start": "0x4326360"
+    },
+    {
+      "boundary_kind": "unwind extent; not whole function ownership",
+      "end": "0x43290ac",
+      "fde_va": "0x1299bd0",
+      "file_offset": "0x4327f00",
+      "instruction_count": 110,
+      "length": 428,
+      "sha256": "ab4594dd567387a16fc607cceeb0f6765d7988fed7b423fe30fa547b017a367e",
+      "start": "0x4328f00"
+    },
+    {
+      "boundary_kind": "unwind extent; not whole function ownership",
+      "end": "0x434403c",
+      "fde_va": "0x129a9e8",
+      "file_offset": "0x433d7a0",
+      "instruction_count": 3986,
+      "length": 22684,
+      "sha256": "3648414576a0cdb68e4f3d715a813cdcfd68db9edc8bd019bbce39a90a20350e",
+      "start": "0x433e7a0"
+    },
+    {
+      "boundary_kind": "unwind extent; not whole function ownership",
+      "end": "0x5adf8ac",
+      "fde_va": "0x13b1d98",
+      "file_offset": "0x5ade700",
+      "instruction_count": 110,
+      "length": 428,
+      "sha256": "3199b50263c00de2c4fe81c9de139dd5b4fb4fde1279a1ea5a403c90834f0e95",
+      "start": "0x5adf700"
+    }
+  ],
+  "helper_sha256": {
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  },
+  "limitation": "Location attribution establishes compiled references, not complete function ownership or release identity. No candidate source rebuild or adjacent-release comparison.",
+  "locations": [
+    {
+      "column": 30,
+      "file_offset": "0x642ae40",
+      "length": 67,
+      "line": 190,
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/handler.rs",
+      "path_va": "0x444012",
+      "raw": "00000000000000004300000000000000be0000001e000000",
+      "relocation_file_offset": "0x4c1b8",
+      "relocation_raw": "40ce42060000000008000000000000001240440000000000",
+      "relocation_type": 8,
+      "va": "0x642ce40"
+    },
+    {
+      "column": 17,
+      "file_offset": "0x642ae58",
+      "length": 67,
+      "line": 206,
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/handler.rs",
+      "path_va": "0x444012",
+      "raw": "00000000000000004300000000000000ce00000011000000",
+      "relocation_file_offset": "0x4c1d0",
+      "relocation_raw": "58ce42060000000008000000000000001240440000000000",
+      "relocation_type": 8,
+      "va": "0x642ce58"
+    },
+    {
+      "column": 17,
+      "file_offset": "0x642ae70",
+      "length": 67,
+      "line": 212,
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/handler.rs",
+      "path_va": "0x444012",
+      "raw": "00000000000000004300000000000000d400000011000000",
+      "relocation_file_offset": "0x4c1e8",
+      "relocation_raw": "70ce42060000000008000000000000001240440000000000",
+      "relocation_type": 8,
+      "va": "0x642ce70"
+    },
+    {
+      "column": 56,
+      "file_offset": "0x64414e8",
+      "length": 66,
+      "line": 121,
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/traits.rs",
+      "path_va": "0x43495a",
+      "raw": "000000000000000042000000000000007900000038000000",
+      "relocation_file_offset": "0x65a90",
+      "relocation_raw": "e83444060000000008000000000000005a49430000000000",
+      "relocation_type": 8,
+      "va": "0x64434e8"
+    },
+    {
+      "column": 56,
+      "file_offset": "0x64846f8",
+      "length": 66,
+      "line": 121,
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/traits.rs",
+      "path_va": "0x43495a",
+      "raw": "000000000000000042000000000000007900000038000000",
+      "relocation_file_offset": "0xb5350",
+      "relocation_raw": "f86648060000000008000000000000005a49430000000000",
+      "relocation_type": 8,
+      "va": "0x64866f8"
+    },
+    {
+      "column": 30,
+      "file_offset": "0x6484710",
+      "length": 67,
+      "line": 190,
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/handler.rs",
+      "path_va": "0x444012",
+      "raw": "00000000000000004300000000000000be0000001e000000",
+      "relocation_file_offset": "0xb5368",
+      "relocation_raw": "106748060000000008000000000000001240440000000000",
+      "relocation_type": 8,
+      "va": "0x6486710"
+    },
+    {
+      "column": 51,
+      "file_offset": "0x6484728",
+      "length": 67,
+      "line": 296,
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/handler.rs",
+      "path_va": "0x444012",
+      "raw": "000000000000000043000000000000002801000033000000",
+      "relocation_file_offset": "0xb5380",
+      "relocation_raw": "286748060000000008000000000000001240440000000000",
+      "relocation_type": 8,
+      "va": "0x6486728"
+    },
+    {
+      "column": 17,
+      "file_offset": "0x6484740",
+      "length": 67,
+      "line": 206,
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/handler.rs",
+      "path_va": "0x444012",
+      "raw": "00000000000000004300000000000000ce00000011000000",
+      "relocation_file_offset": "0xb5398",
+      "relocation_raw": "406748060000000008000000000000001240440000000000",
+      "relocation_type": 8,
+      "va": "0x6486740"
+    },
+    {
+      "column": 17,
+      "file_offset": "0x6484758",
+      "length": 67,
+      "line": 212,
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/handler.rs",
+      "path_va": "0x444012",
+      "raw": "00000000000000004300000000000000d400000011000000",
+      "relocation_file_offset": "0xb53b0",
+      "relocation_raw": "586748060000000008000000000000001240440000000000",
+      "relocation_type": 8,
+      "va": "0x6486758"
+    },
+    {
+      "column": 51,
+      "file_offset": "0x64ba5e8",
+      "length": 67,
+      "line": 296,
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/handler.rs",
+      "path_va": "0x444012",
+      "raw": "000000000000000043000000000000002801000033000000",
+      "relocation_file_offset": "0xf3ca8",
+      "relocation_raw": "e8c54b060000000008000000000000001240440000000000",
+      "relocation_type": 8,
+      "va": "0x64bc5e8"
+    }
+  ],
+  "lock_candidates": [
+    {
+      "checksum": "9fe3635d3411e8318849546570ca0220e783443319e28f5397c9f80b05bf4344",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bafa298114f3cab706945de14c04e73e6e6d7896302e4183dae273f968e52f80",
+              "name": "revm-context",
+              "version": "18.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4a2656187f9f9c22ef9dd9300ed71aeaeca3506a6a0a229a07f264649b960d68",
+              "name": "revm-database-interface",
+              "version": "12.1.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3ce1d66037ca1394128313bb995fa9f50d834927a389386bb34f8f0ef914648f",
+              "name": "revm-handler",
+              "version": "20.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bae56c57ddca1f5c4abd443f826f1b3e49a86a528e7e1ea0fc207cdc4671a37e",
+              "name": "revm-interpreter",
+              "version": "37.0.3"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fe5102d804892908d4ebf68da29b8562895922dffa26c230ff2c4dadcf93916f",
+              "name": "revm-primitives",
+              "version": "24.0.1"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "40eff6067185cf80932e06f6a9c8045b012ecb6f99a8d6edc618ec2792373e14",
+              "name": "revm-state",
+              "version": "12.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+              "name": "serde",
+              "version": "1.0.228"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373",
+              "name": "serde_json",
+              "version": "1.0.140"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-001-node115-wave20-unattributed-a-census/harness/thinlto_sv2/Cargo.lock",
+      "sha256": "cc32fa6f79c41c83cb177e2794d2faea7c64c2170b718123bc924089fc34eadc",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "21.0.3"
+    },
+    {
+      "checksum": "9fe3635d3411e8318849546570ca0220e783443319e28f5397c9f80b05bf4344",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bafa298114f3cab706945de14c04e73e6e6d7896302e4183dae273f968e52f80",
+              "name": "revm-context",
+              "version": "18.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4a2656187f9f9c22ef9dd9300ed71aeaeca3506a6a0a229a07f264649b960d68",
+              "name": "revm-database-interface",
+              "version": "12.1.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3ce1d66037ca1394128313bb995fa9f50d834927a389386bb34f8f0ef914648f",
+              "name": "revm-handler",
+              "version": "20.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bae56c57ddca1f5c4abd443f826f1b3e49a86a528e7e1ea0fc207cdc4671a37e",
+              "name": "revm-interpreter",
+              "version": "37.0.3"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fe5102d804892908d4ebf68da29b8562895922dffa26c230ff2c4dadcf93916f",
+              "name": "revm-primitives",
+              "version": "24.0.1"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "40eff6067185cf80932e06f6a9c8045b012ecb6f99a8d6edc618ec2792373e14",
+              "name": "revm-state",
+              "version": "12.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+              "name": "serde",
+              "version": "1.0.228"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373",
+              "name": "serde_json",
+              "version": "1.0.140"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-001-node115-wave20-unattributed-a-census/harness/thinlto_w2b/Cargo.lock",
+      "sha256": "43169298e1e24882dc36e5a5bb11e35e3026334ada8122cd64d75defeba3b3d7",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "21.0.3"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-001-node115-wave20-unattributed-a-census/harness/thinlto_w3_revm41/Cargo.lock",
+      "sha256": "ff6f323a6e2bf2663985c0fdba04a9c8a82c5dc5c2515078928d9ac0c51034a1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-001-node115-wave20-unattributed-a-census/harness/w7_evm_alloy_revm_crypto/Cargo.lock",
+      "sha256": "0602b4ae4b63711b3ed755c0d3269eb0e099ff1d550c1e37aa249d07910dfcd3",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "825cf946c1bf3178f6a93aae4e8064a0ebd505bc764a7fe3d49411e7242e4091",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9b06efea511a15ff8309acaa4c283239b444b461bbd2e9f0326c8586f45fb1da",
+              "name": "revm-context",
+              "version": "43.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "5581ecadb3d0d1c18a91f1797d6b7c4c17720bea596e9e9ec90b95803db2bc77",
+              "name": "revm-database-interface",
+              "version": "43.0.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "ba5102e9c02b9d27e7c98f449b495a2c2b2ec011209f4eeca16e054520ec5ac4",
+              "name": "revm-handler",
+              "version": "43.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "aa32f5099a266329d1869d6f9bf4bb7894345d2b58c57d05396f67385d65f299",
+              "name": "revm-interpreter",
+              "version": "43.0.2"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f1f4ba1a5757fe4398262290422c371556fcebf236f762f7ed7ff2c56768a63c",
+              "name": "revm-primitives",
+              "version": "43.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3b2d2ec0be925c4c87ff4afae33af4b9f693d9b011f74d6b4d52267a62df0c49",
+              "name": "revm-state",
+              "version": "43.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-001-node115-wave20-unattributed-a-census/harness/zforks_w4_math_serde_rpc/Cargo.lock",
+      "sha256": "73ae3e8db4276ab27e46f45b7515571a6c6db7dd506317c40d83237d3b2d1a3e",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "43.0.3"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9",
+              "name": "serde",
+              "version": "1.0.230"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+              "name": "serde_json",
+              "version": "1.0.157"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-i3929-dep-coverage-wave4/harness/Cargo.lock",
+      "sha256": "d90790be5751cc5830c73b00dda95aeee7113f78dfbcb0525d4c56e410de940f",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-i3929-revm-alloy-ruint-tls-census/harness/Cargo.lock",
+      "sha256": "82352249036eafeeef60bbf1c9129fe4aa48bf5cde363c4ec5b7e511883bca82",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9",
+              "name": "serde",
+              "version": "1.0.230"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-i3929-revm-serde-h2-vendor-wave4/harness/w_revm41/Cargo.lock",
+      "sha256": "3fec3163b86bffeaed7d17cf99eb39df5fc0f4374e09476f1862204fd8a0ad3c",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-revm-alloy-wave18-census/harness/Cargo.lock",
+      "sha256": "f3690ea0fbb75c66db8f047a8ba7b8f23ac7edf1cc4d0189e752cb16e8511b39",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+              "name": "serde",
+              "version": "1.0.228"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373",
+              "name": "serde_json",
+              "version": "1.0.140"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/w5_evm_alloy_revm41/Cargo.lock",
+      "sha256": "68c6ff61935f807b2c345ba4fe72f524a0bfdd08875df0f3c94d8293018ea215",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+              "name": "serde",
+              "version": "1.0.228"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373",
+              "name": "serde_json",
+              "version": "1.0.140"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-rust-vendor-wave6-census/w6_alloy_revm_deep/Cargo.lock",
+      "sha256": "f3ae26cd43496290a7963df751206c68a17dcd7e48528bca4a765122ba82a308",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-rust-vendor-wave7-census/w7_evm_alloy_revm_crypto/Cargo.lock",
+      "sha256": "0602b4ae4b63711b3ed755c0d3269eb0e099ff1d550c1e37aa249d07910dfcd3",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "9fe3635d3411e8318849546570ca0220e783443319e28f5397c9f80b05bf4344",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bafa298114f3cab706945de14c04e73e6e6d7896302e4183dae273f968e52f80",
+              "name": "revm-context",
+              "version": "18.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4a2656187f9f9c22ef9dd9300ed71aeaeca3506a6a0a229a07f264649b960d68",
+              "name": "revm-database-interface",
+              "version": "12.1.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3ce1d66037ca1394128313bb995fa9f50d834927a389386bb34f8f0ef914648f",
+              "name": "revm-handler",
+              "version": "20.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bae56c57ddca1f5c4abd443f826f1b3e49a86a528e7e1ea0fc207cdc4671a37e",
+              "name": "revm-interpreter",
+              "version": "37.0.3"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fe5102d804892908d4ebf68da29b8562895922dffa26c230ff2c4dadcf93916f",
+              "name": "revm-primitives",
+              "version": "24.0.1"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "40eff6067185cf80932e06f6a9c8045b012ecb6f99a8d6edc618ec2792373e14",
+              "name": "revm-state",
+              "version": "12.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+              "name": "serde",
+              "version": "1.0.228"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373",
+              "name": "serde_json",
+              "version": "1.0.140"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/sv2/Cargo.lock",
+      "sha256": "cc32fa6f79c41c83cb177e2794d2faea7c64c2170b718123bc924089fc34eadc",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "21.0.3"
+    },
+    {
+      "checksum": "9fe3635d3411e8318849546570ca0220e783443319e28f5397c9f80b05bf4344",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bafa298114f3cab706945de14c04e73e6e6d7896302e4183dae273f968e52f80",
+              "name": "revm-context",
+              "version": "18.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4a2656187f9f9c22ef9dd9300ed71aeaeca3506a6a0a229a07f264649b960d68",
+              "name": "revm-database-interface",
+              "version": "12.1.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3ce1d66037ca1394128313bb995fa9f50d834927a389386bb34f8f0ef914648f",
+              "name": "revm-handler",
+              "version": "20.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bae56c57ddca1f5c4abd443f826f1b3e49a86a528e7e1ea0fc207cdc4671a37e",
+              "name": "revm-interpreter",
+              "version": "37.0.3"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fe5102d804892908d4ebf68da29b8562895922dffa26c230ff2c4dadcf93916f",
+              "name": "revm-primitives",
+              "version": "24.0.1"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "40eff6067185cf80932e06f6a9c8045b012ecb6f99a8d6edc618ec2792373e14",
+              "name": "revm-state",
+              "version": "12.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+              "name": "serde",
+              "version": "1.0.228"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373",
+              "name": "serde_json",
+              "version": "1.0.140"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-thinlto-wave2-census/w2b/Cargo.lock",
+      "sha256": "43169298e1e24882dc36e5a5bb11e35e3026334ada8122cd64d75defeba3b3d7",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "21.0.3"
+    },
+    {
+      "checksum": "825cf946c1bf3178f6a93aae4e8064a0ebd505bc764a7fe3d49411e7242e4091",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9b06efea511a15ff8309acaa4c283239b444b461bbd2e9f0326c8586f45fb1da",
+              "name": "revm-context",
+              "version": "43.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "5581ecadb3d0d1c18a91f1797d6b7c4c17720bea596e9e9ec90b95803db2bc77",
+              "name": "revm-database-interface",
+              "version": "43.0.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "ba5102e9c02b9d27e7c98f449b495a2c2b2ec011209f4eeca16e054520ec5ac4",
+              "name": "revm-handler",
+              "version": "43.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "aa32f5099a266329d1869d6f9bf4bb7894345d2b58c57d05396f67385d65f299",
+              "name": "revm-interpreter",
+              "version": "43.0.2"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f1f4ba1a5757fe4398262290422c371556fcebf236f762f7ed7ff2c56768a63c",
+              "name": "revm-primitives",
+              "version": "43.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3b2d2ec0be925c4c87ff4afae33af4b9f693d9b011f74d6b4d52267a62df0c49",
+              "name": "revm-state",
+              "version": "43.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-thinlto-wave3-census/w3_alloy25/Cargo.lock",
+      "sha256": "e1816dc1d858037ab3d1ec08ceac4c05aa40065b36db2c2932586414fc230e22",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "43.0.3"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-thinlto-wave3-census/w3_revm41/Cargo.lock",
+      "sha256": "ff6f323a6e2bf2663985c0fdba04a9c8a82c5dc5c2515078928d9ac0c51034a1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "825cf946c1bf3178f6a93aae4e8064a0ebd505bc764a7fe3d49411e7242e4091",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9b06efea511a15ff8309acaa4c283239b444b461bbd2e9f0326c8586f45fb1da",
+              "name": "revm-context",
+              "version": "43.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "5581ecadb3d0d1c18a91f1797d6b7c4c17720bea596e9e9ec90b95803db2bc77",
+              "name": "revm-database-interface",
+              "version": "43.0.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "ba5102e9c02b9d27e7c98f449b495a2c2b2ec011209f4eeca16e054520ec5ac4",
+              "name": "revm-handler",
+              "version": "43.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "aa32f5099a266329d1869d6f9bf4bb7894345d2b58c57d05396f67385d65f299",
+              "name": "revm-interpreter",
+              "version": "43.0.2"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f1f4ba1a5757fe4398262290422c371556fcebf236f762f7ed7ff2c56768a63c",
+              "name": "revm-primitives",
+              "version": "43.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3b2d2ec0be925c4c87ff4afae33af4b9f693d9b011f74d6b4d52267a62df0c49",
+              "name": "revm-state",
+              "version": "43.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-vendor-census/build2/Cargo.lock",
+      "sha256": "2e44994ef7033ff151760c2c4f3643b5ae043bcd17b669bc43e89caadc6c3070",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "43.0.3"
+    },
+    {
+      "checksum": "9fe3635d3411e8318849546570ca0220e783443319e28f5397c9f80b05bf4344",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bafa298114f3cab706945de14c04e73e6e6d7896302e4183dae273f968e52f80",
+              "name": "revm-context",
+              "version": "18.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4a2656187f9f9c22ef9dd9300ed71aeaeca3506a6a0a229a07f264649b960d68",
+              "name": "revm-database-interface",
+              "version": "12.1.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3ce1d66037ca1394128313bb995fa9f50d834927a389386bb34f8f0ef914648f",
+              "name": "revm-handler",
+              "version": "20.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bae56c57ddca1f5c4abd443f826f1b3e49a86a528e7e1ea0fc207cdc4671a37e",
+              "name": "revm-interpreter",
+              "version": "37.0.3"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fe5102d804892908d4ebf68da29b8562895922dffa26c230ff2c4dadcf93916f",
+              "name": "revm-primitives",
+              "version": "24.0.1"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "40eff6067185cf80932e06f6a9c8045b012ecb6f99a8d6edc618ec2792373e14",
+              "name": "revm-state",
+              "version": "12.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-vendor-census/gcc-revm4003/Cargo.lock",
+      "sha256": "c1ec0486936c81f89d5c18bd8136f4f06eaac644534e804ab8e5e2894048f368",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "21.0.3"
+    },
+    {
+      "checksum": "5289f17f28b3ab3be2d1be9e604eca7a1a554e7da336ddbe8860798e2bea88bc",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "e12882f59de5360c748c4cbf569a042d5fb0eb515f7bea9c1f470b47f6ffbd73",
+              "name": "auto_impl",
+              "version": "1.2.1"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "247e37d3df5918952a004f637b6b6a018daee83163c540f8b2c3b14ae05e9e78",
+              "name": "revm-context",
+              "version": "1.0.0-alpha.6"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f8b4ab0ff9891593c719abdfadc8968450e1e2e0a8320339dd6968813a23db9d",
+              "name": "revm-database-interface",
+              "version": "1.0.0-alpha.5"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "12d95e6f9ccc5e9129d2ee3672125f0e1d7cc4c6a488d99818f7c6559e2bf4bc",
+              "name": "revm-handler",
+              "version": "1.0.0-alpha.7"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "2a97985e55a551d5d86c07a4469ecdd3b8c0d793cb330bb4a4f747e1ee0af864",
+              "name": "revm-interpreter",
+              "version": "16.0.0-alpha.7"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b385df11c27aa339c2d80cb22b8d5621ad95e7464cd319c8b5343448ea8ad673",
+              "name": "revm-primitives",
+              "version": "16.0.0-alpha.5"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "217e158f471dd39065b14db956c3d40437f311163efd05254dc9a66b9dc426ba",
+              "name": "revm-state",
+              "version": "1.0.0-alpha.5"
+            }
+          ],
+          "name": "revm-state"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-vendor-census/org-block-importer/Cargo.lock",
+      "sha256": "1c9ed3970f69f13fe7b638a95d13a9a155339533a8de11f7b219ddebdab55877",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "1.0.0-alpha.7"
+    },
+    {
+      "checksum": "9fe3635d3411e8318849546570ca0220e783443319e28f5397c9f80b05bf4344",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "ffdcb70bdbc4d478427380519163274ac86e52916e10f0a8889adf0f96d3fee7",
+              "name": "auto_impl",
+              "version": "1.3.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "91622ff5e7162018101f2fea40d6ebf4a78bbe5a49736a2020649edf9693679e",
+              "name": "either",
+              "version": "1.16.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bafa298114f3cab706945de14c04e73e6e6d7896302e4183dae273f968e52f80",
+              "name": "revm-context",
+              "version": "18.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4a2656187f9f9c22ef9dd9300ed71aeaeca3506a6a0a229a07f264649b960d68",
+              "name": "revm-database-interface",
+              "version": "12.1.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3ce1d66037ca1394128313bb995fa9f50d834927a389386bb34f8f0ef914648f",
+              "name": "revm-handler",
+              "version": "20.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bae56c57ddca1f5c4abd443f826f1b3e49a86a528e7e1ea0fc207cdc4671a37e",
+              "name": "revm-interpreter",
+              "version": "37.0.3"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fe5102d804892908d4ebf68da29b8562895922dffa26c230ff2c4dadcf93916f",
+              "name": "revm-primitives",
+              "version": "24.0.1"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "40eff6067185cf80932e06f6a9c8045b012ecb6f99a8d6edc618ec2792373e14",
+              "name": "revm-state",
+              "version": "12.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+              "name": "serde",
+              "version": "1.0.228"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "83fc039473c5595ace860d8c4fafa220ff474b3fc6bfdb4293327f1a37e94d86",
+              "name": "serde_json",
+              "version": "1.0.149"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-vendor-census/reth-workspace-v2.3.0/Cargo.lock",
+      "sha256": "39867b4a9bae8c97872ce4f51ae184c13ba3db2c57b9c6772e31e83711866b97",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "21.0.3"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "ffdcb70bdbc4d478427380519163274ac86e52916e10f0a8889adf0f96d3fee7",
+              "name": "auto_impl",
+              "version": "1.3.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "91622ff5e7162018101f2fea40d6ebf4a78bbe5a49736a2020649edf9693679e",
+              "name": "either",
+              "version": "1.16.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+              "name": "serde",
+              "version": "1.0.228"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e8014e44b4736ed0538adeecded0fce2a272f22dc9578a7eb6b2d9993c74cfb9",
+              "name": "serde_json",
+              "version": "1.0.150"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-vendor-census/reth-workspace-v2.4.1/Cargo.lock",
+      "sha256": "a45506ff0a0a5fb777b1648e1d4899ec1292532e4bff2f8ff8d0560f91238791",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "86e48fc736d9542c082ea5305be44b6a14b53a615f0147ad57f62189fd813068",
+              "name": "revm-context",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b96e37d62fa60b45987b408486c84ebef4af4e7ddf1b3b96b4955a7263fd4e92",
+              "name": "revm-database-interface",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df",
+              "name": "revm-handler",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fa5547f653f9e4c47b4f9a9075a0b7c0faea5fa29b7873f392733a943837825d",
+              "name": "revm-interpreter",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452",
+              "name": "revm-primitives",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a",
+              "name": "revm-state",
+              "version": "41.0.0"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+              "name": "serde",
+              "version": "1.0.228"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373",
+              "name": "serde_json",
+              "version": "1.0.140"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-zforks-wave2-byte-matches/w2_alloy_evm/Cargo.lock",
+      "sha256": "9e9ebfddc2c89a3d75d737a80a02793fe9ae5a1e0b6c791fc0cb45246014c7f0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "41.0.0"
+    },
+    {
+      "checksum": "9fe3635d3411e8318849546570ca0220e783443319e28f5397c9f80b05bf4344",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bafa298114f3cab706945de14c04e73e6e6d7896302e4183dae273f968e52f80",
+              "name": "revm-context",
+              "version": "18.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4a2656187f9f9c22ef9dd9300ed71aeaeca3506a6a0a229a07f264649b960d68",
+              "name": "revm-database-interface",
+              "version": "12.1.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3ce1d66037ca1394128313bb995fa9f50d834927a389386bb34f8f0ef914648f",
+              "name": "revm-handler",
+              "version": "20.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bae56c57ddca1f5c4abd443f826f1b3e49a86a528e7e1ea0fc207cdc4671a37e",
+              "name": "revm-interpreter",
+              "version": "37.0.3"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fe5102d804892908d4ebf68da29b8562895922dffa26c230ff2c4dadcf93916f",
+              "name": "revm-primitives",
+              "version": "24.0.1"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "40eff6067185cf80932e06f6a9c8045b012ecb6f99a8d6edc618ec2792373e14",
+              "name": "revm-state",
+              "version": "12.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373",
+              "name": "serde_json",
+              "version": "1.0.140"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-zforks-wave2-byte-matches/w2_revm40/Cargo.lock",
+      "sha256": "07bd78ef3ada96d662bc64bdb55f7e2aa15d629c93dc719a7b20ff4a66f3560e",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "21.0.3"
+    },
+    {
+      "checksum": "9fe3635d3411e8318849546570ca0220e783443319e28f5397c9f80b05bf4344",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bafa298114f3cab706945de14c04e73e6e6d7896302e4183dae273f968e52f80",
+              "name": "revm-context",
+              "version": "18.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4a2656187f9f9c22ef9dd9300ed71aeaeca3506a6a0a229a07f264649b960d68",
+              "name": "revm-database-interface",
+              "version": "12.1.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3ce1d66037ca1394128313bb995fa9f50d834927a389386bb34f8f0ef914648f",
+              "name": "revm-handler",
+              "version": "20.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "bae56c57ddca1f5c4abd443f826f1b3e49a86a528e7e1ea0fc207cdc4671a37e",
+              "name": "revm-interpreter",
+              "version": "37.0.3"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "fe5102d804892908d4ebf68da29b8562895922dffa26c230ff2c4dadcf93916f",
+              "name": "revm-primitives",
+              "version": "24.0.1"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "40eff6067185cf80932e06f6a9c8045b012ecb6f99a8d6edc618ec2792373e14",
+              "name": "revm-state",
+              "version": "12.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373",
+              "name": "serde_json",
+              "version": "1.0.140"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-zforks-wave4-byte-matches/w4_evm_crypto/Cargo.lock",
+      "sha256": "892ec7ed12209e1c44fc0c559460eeca4e15ebb3feea8e61ab457fc8e5226b28",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "21.0.3"
+    },
+    {
+      "checksum": "825cf946c1bf3178f6a93aae4e8064a0ebd505bc764a7fe3d49411e7242e4091",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "683bf733a032aec4f8954e5c0ec9d5c2183c341c49d0939ad77acc0a19fa338a",
+              "name": "auto_impl",
+              "version": "1.4.0"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+              "name": "either",
+              "version": "1.19.0"
+            }
+          ],
+          "name": "either"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "9b06efea511a15ff8309acaa4c283239b444b461bbd2e9f0326c8586f45fb1da",
+              "name": "revm-context",
+              "version": "43.0.3"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "5581ecadb3d0d1c18a91f1797d6b7c4c17720bea596e9e9ec90b95803db2bc77",
+              "name": "revm-database-interface",
+              "version": "43.0.1"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "ba5102e9c02b9d27e7c98f449b495a2c2b2ec011209f4eeca16e054520ec5ac4",
+              "name": "revm-handler",
+              "version": "43.0.3"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "aa32f5099a266329d1869d6f9bf4bb7894345d2b58c57d05396f67385d65f299",
+              "name": "revm-interpreter",
+              "version": "43.0.2"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f1f4ba1a5757fe4398262290422c371556fcebf236f762f7ed7ff2c56768a63c",
+              "name": "revm-primitives",
+              "version": "43.0.0"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "3b2d2ec0be925c4c87ff4afae33af4b9f693d9b011f74d6b4d52267a62df0c49",
+              "name": "revm-state",
+              "version": "43.0.1"
+            }
+          ],
+          "name": "revm-state"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+              "name": "serde",
+              "version": "1.0.229"
+            }
+          ],
+          "name": "serde"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+              "name": "serde_json",
+              "version": "1.0.154"
+            }
+          ],
+          "name": "serde_json"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "research/work-items/RE-002-node115-zforks-wave4-byte-matches/w4_math_serde_rpc/Cargo.lock",
+      "sha256": "73ae3e8db4276ab27e46f45b7515571a6c6db7dd506317c40d83237d3b2d1a3e",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "43.0.3"
+    },
+    {
+      "checksum": "5289f17f28b3ab3be2d1be9e604eca7a1a554e7da336ddbe8860798e2bea88bc",
+      "dependencies": [
+        {
+          "candidates": [
+            {
+              "checksum": "e12882f59de5360c748c4cbf569a042d5fb0eb515f7bea9c1f470b47f6ffbd73",
+              "name": "auto_impl",
+              "version": "1.2.1"
+            }
+          ],
+          "name": "auto_impl"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "247e37d3df5918952a004f637b6b6a018daee83163c540f8b2c3b14ae05e9e78",
+              "name": "revm-context",
+              "version": "1.0.0-alpha.6"
+            }
+          ],
+          "name": "revm-context"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "f8b4ab0ff9891593c719abdfadc8968450e1e2e0a8320339dd6968813a23db9d",
+              "name": "revm-database-interface",
+              "version": "1.0.0-alpha.5"
+            }
+          ],
+          "name": "revm-database-interface"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "12d95e6f9ccc5e9129d2ee3672125f0e1d7cc4c6a488d99818f7c6559e2bf4bc",
+              "name": "revm-handler",
+              "version": "1.0.0-alpha.7"
+            }
+          ],
+          "name": "revm-handler"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "2a97985e55a551d5d86c07a4469ecdd3b8c0d793cb330bb4a4f747e1ee0af864",
+              "name": "revm-interpreter",
+              "version": "16.0.0-alpha.7"
+            }
+          ],
+          "name": "revm-interpreter"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "b385df11c27aa339c2d80cb22b8d5621ad95e7464cd319c8b5343448ea8ad673",
+              "name": "revm-primitives",
+              "version": "16.0.0-alpha.5"
+            }
+          ],
+          "name": "revm-primitives"
+        },
+        {
+          "candidates": [
+            {
+              "checksum": "217e158f471dd39065b14db956c3d40437f311163efd05254dc9a66b9dc426ba",
+              "name": "revm-state",
+              "version": "1.0.0-alpha.5"
+            }
+          ],
+          "name": "revm-state"
+        }
+      ],
+      "name": "revm-inspector",
+      "path": "upstream/block-importer/Cargo.lock",
+      "sha256": "1c9ed3970f69f13fe7b638a95d13a9a155339533a8de11f7b219ddebdab55877",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "target_version_status": "unproven candidate only",
+      "version": "1.0.0-alpha.7"
+    }
+  ],
+  "options": {
+    "call_trace": "up to 40 instructions, unconditional direct jumps only",
+    "decoder": "x86-64, detail=True, linear decode from FDE start, no skipdata",
+    "normalization_masks": [],
+    "xrefs": "complete .text RIP-relative LEA pattern scan, validated against containing FDE decode"
+  },
+  "references": [
+    {
+      "fde_start": "0x22d8eb0",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df730",
+        "target": "0x1680e60",
+        "target_prefix": "554889e5488d347501000000ff1546e8"
+      },
+      "location": "0x642ce40",
+      "site": "0x22d905c",
+      "trace": [
+        {
+          "bytes": "488d15dd3d1504",
+          "mnemonic": "lea",
+          "operands": "rdx, [rip + 0x4153ddd]",
+          "va": "0x22d905c"
+        },
+        {
+          "bytes": "be28000000",
+          "mnemonic": "mov",
+          "operands": "esi, 0x28",
+          "va": "0x22d9063"
+        },
+        {
+          "bytes": "ff15c2662004",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x42066c2]",
+          "va": "0x22d9068"
+        }
+      ]
+    },
+    {
+      "fde_start": "0x22d94a0",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df6b8",
+        "target": "0x1680e80",
+        "target_prefix": "554889e54883ec3048897df0488975f8"
+      },
+      "location": "0x642ce70",
+      "site": "0x22d94dc",
+      "trace": [
+        {
+          "bytes": "488d158d391504",
+          "mnemonic": "lea",
+          "operands": "rdx, [rip + 0x415398d]",
+          "va": "0x22d94dc"
+        },
+        {
+          "bytes": "4889e6",
+          "mnemonic": "mov",
+          "operands": "rsi, rsp",
+          "va": "0x22d94e3"
+        },
+        {
+          "bytes": "ff15cc612004",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x42061cc]",
+          "va": "0x22d94e6"
+        }
+      ]
+    },
+    {
+      "fde_start": "0x22d94a0",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df6b8",
+        "target": "0x1680e80",
+        "target_prefix": "554889e54883ec3048897df0488975f8"
+      },
+      "location": "0x642ce58",
+      "site": "0x22d95e5",
+      "trace": [
+        {
+          "bytes": "488d156c381504",
+          "mnemonic": "lea",
+          "operands": "rdx, [rip + 0x415386c]",
+          "va": "0x22d95e5"
+        },
+        {
+          "bytes": "4889e6",
+          "mnemonic": "mov",
+          "operands": "rsi, rsp",
+          "va": "0x22d95ec"
+        },
+        {
+          "bytes": "ff15c3602004",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x42060c3]",
+          "va": "0x22d95ef"
+        }
+      ]
+    },
+    {
+      "fde_start": "0x29837a0",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df570",
+        "target": "0x16817e0",
+        "target_prefix": "554889e54883ec304839d7763b48897d"
+      },
+      "location": "0x64434e8",
+      "site": "0x2985bdd",
+      "trace": [
+        {
+          "bytes": "488d0d04d9ab03",
+          "mnemonic": "lea",
+          "operands": "rcx, [rip + 0x3abd904]",
+          "va": "0x2985bdd"
+        },
+        {
+          "bytes": "4889f2",
+          "mnemonic": "mov",
+          "operands": "rdx, rsi",
+          "va": "0x2985be4"
+        },
+        {
+          "bytes": "ff158399b503",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x3b59983]",
+          "va": "0x2985be7"
+        }
+      ]
+    },
+    {
+      "fde_start": "0x4326360",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df730",
+        "target": "0x1680e60",
+        "target_prefix": "554889e5488d347501000000ff1546e8"
+      },
+      "location": "0x6486710",
+      "site": "0x432877b",
+      "trace": [
+        {
+          "bytes": "488d158edf1502",
+          "mnemonic": "lea",
+          "operands": "rdx, [rip + 0x215df8e]",
+          "va": "0x432877b"
+        },
+        {
+          "bytes": "be28000000",
+          "mnemonic": "mov",
+          "operands": "esi, 0x28",
+          "va": "0x4328782"
+        },
+        {
+          "bytes": "ff15a36f1b02",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x21b6fa3]",
+          "va": "0x4328787"
+        }
+      ]
+    },
+    {
+      "fde_start": "0x4326360",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df570",
+        "target": "0x16817e0",
+        "target_prefix": "554889e54883ec304839d7763b48897d"
+      },
+      "location": "0x64866f8",
+      "site": "0x4328812",
+      "trace": [
+        {
+          "bytes": "488d0ddfde1502",
+          "mnemonic": "lea",
+          "operands": "rcx, [rip + 0x215dedf]",
+          "va": "0x4328812"
+        },
+        {
+          "bytes": "4889f2",
+          "mnemonic": "mov",
+          "operands": "rdx, rsi",
+          "va": "0x4328819"
+        },
+        {
+          "bytes": "ff154e6d1b02",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x21b6d4e]",
+          "va": "0x432881c"
+        }
+      ]
+    },
+    {
+      "fde_start": "0x4326360",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df6b8",
+        "target": "0x1680e80",
+        "target_prefix": "554889e54883ec3048897df0488975f8"
+      },
+      "location": "0x6486758",
+      "site": "0x4328839",
+      "trace": [
+        {
+          "bytes": "488d1518df1502",
+          "mnemonic": "lea",
+          "operands": "rdx, [rip + 0x215df18]",
+          "va": "0x4328839"
+        },
+        {
+          "bytes": "488d3d6d0612fc",
+          "mnemonic": "lea",
+          "operands": "rdi, [rip - 0x3edf993]",
+          "va": "0x4328840"
+        },
+        {
+          "bytes": "eb0e",
+          "mnemonic": "jmp",
+          "operands": "0x4328857",
+          "va": "0x4328847"
+        },
+        {
+          "bytes": "488db424d0030000",
+          "mnemonic": "lea",
+          "operands": "rsi, [rsp + 0x3d0]",
+          "va": "0x4328857"
+        },
+        {
+          "bytes": "488d842450010000",
+          "mnemonic": "lea",
+          "operands": "rax, [rsp + 0x150]",
+          "va": "0x432885f"
+        },
+        {
+          "bytes": "488906",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsi], rax",
+          "va": "0x4328867"
+        },
+        {
+          "bytes": "488d053f142000",
+          "mnemonic": "lea",
+          "operands": "rax, [rip + 0x20143f]",
+          "va": "0x432886a"
+        },
+        {
+          "bytes": "48894608",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsi + 8], rax",
+          "va": "0x4328871"
+        },
+        {
+          "bytes": "ff153d6e1b02",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x21b6e3d]",
+          "va": "0x4328875"
+        }
+      ]
+    },
+    {
+      "fde_start": "0x4326360",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df6b8",
+        "target": "0x1680e80",
+        "target_prefix": "554889e54883ec3048897df0488975f8"
+      },
+      "location": "0x6486740",
+      "site": "0x4328849",
+      "trace": [
+        {
+          "bytes": "488d15f0de1502",
+          "mnemonic": "lea",
+          "operands": "rdx, [rip + 0x215def0]",
+          "va": "0x4328849"
+        },
+        {
+          "bytes": "488d3dfba210fc",
+          "mnemonic": "lea",
+          "operands": "rdi, [rip - 0x3ef5d05]",
+          "va": "0x4328850"
+        },
+        {
+          "bytes": "488db424d0030000",
+          "mnemonic": "lea",
+          "operands": "rsi, [rsp + 0x3d0]",
+          "va": "0x4328857"
+        },
+        {
+          "bytes": "488d842450010000",
+          "mnemonic": "lea",
+          "operands": "rax, [rsp + 0x150]",
+          "va": "0x432885f"
+        },
+        {
+          "bytes": "488906",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsi], rax",
+          "va": "0x4328867"
+        },
+        {
+          "bytes": "488d053f142000",
+          "mnemonic": "lea",
+          "operands": "rax, [rip + 0x20143f]",
+          "va": "0x432886a"
+        },
+        {
+          "bytes": "48894608",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsi + 8], rax",
+          "va": "0x4328871"
+        },
+        {
+          "bytes": "ff153d6e1b02",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x21b6e3d]",
+          "va": "0x4328875"
+        }
+      ]
+    },
+    {
+      "fde_start": "0x4328f00",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df830",
+        "target": "0x1680c10",
+        "target_prefix": "554889e54889fa488d3d74dddefebe2b"
+      },
+      "location": "0x6486728",
+      "site": "0x432906f",
+      "trace": [
+        {
+          "bytes": "488d3db2d61502",
+          "mnemonic": "lea",
+          "operands": "rdi, [rip + 0x215d6b2]",
+          "va": "0x432906f"
+        },
+        {
+          "bytes": "ff15b4671b02",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x21b67b4]",
+          "va": "0x4329076"
+        }
+      ]
+    },
+    {
+      "fde_start": "0x433e7a0",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df6b8",
+        "target": "0x1680e80",
+        "target_prefix": "554889e54883ec3048897df0488975f8"
+      },
+      "location": "0x6486740",
+      "site": "0x43433a9",
+      "trace": [
+        {
+          "bytes": "488d1590331402",
+          "mnemonic": "lea",
+          "operands": "rdx, [rip + 0x2143390]",
+          "va": "0x43433a9"
+        },
+        {
+          "bytes": "488d3d9bf70efc",
+          "mnemonic": "lea",
+          "operands": "rdi, [rip - 0x3f10865]",
+          "va": "0x43433b0"
+        },
+        {
+          "bytes": "eb0e",
+          "mnemonic": "jmp",
+          "operands": "0x43433c7",
+          "va": "0x43433b7"
+        },
+        {
+          "bytes": "488d842460070000",
+          "mnemonic": "lea",
+          "operands": "rax, [rsp + 0x760]",
+          "va": "0x43433c7"
+        },
+        {
+          "bytes": "488bb424b8080000",
+          "mnemonic": "mov",
+          "operands": "rsi, qword ptr [rsp + 0x8b8]",
+          "va": "0x43433cf"
+        },
+        {
+          "bytes": "488906",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsi], rax",
+          "va": "0x43433d7"
+        },
+        {
+          "bytes": "488d05cf681e00",
+          "mnemonic": "lea",
+          "operands": "rax, [rip + 0x1e68cf]",
+          "va": "0x43433da"
+        },
+        {
+          "bytes": "48894608",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsi + 8], rax",
+          "va": "0x43433e1"
+        },
+        {
+          "bytes": "ff15cdc21902",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x219c2cd]",
+          "va": "0x43433e5"
+        }
+      ]
+    },
+    {
+      "fde_start": "0x433e7a0",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df6b8",
+        "target": "0x1680e80",
+        "target_prefix": "554889e54883ec3048897df0488975f8"
+      },
+      "location": "0x6486758",
+      "site": "0x43433b9",
+      "trace": [
+        {
+          "bytes": "488d1598331402",
+          "mnemonic": "lea",
+          "operands": "rdx, [rip + 0x2143398]",
+          "va": "0x43433b9"
+        },
+        {
+          "bytes": "488d3ded5a10fc",
+          "mnemonic": "lea",
+          "operands": "rdi, [rip - 0x3efa513]",
+          "va": "0x43433c0"
+        },
+        {
+          "bytes": "488d842460070000",
+          "mnemonic": "lea",
+          "operands": "rax, [rsp + 0x760]",
+          "va": "0x43433c7"
+        },
+        {
+          "bytes": "488bb424b8080000",
+          "mnemonic": "mov",
+          "operands": "rsi, qword ptr [rsp + 0x8b8]",
+          "va": "0x43433cf"
+        },
+        {
+          "bytes": "488906",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsi], rax",
+          "va": "0x43433d7"
+        },
+        {
+          "bytes": "488d05cf681e00",
+          "mnemonic": "lea",
+          "operands": "rax, [rip + 0x1e68cf]",
+          "va": "0x43433da"
+        },
+        {
+          "bytes": "48894608",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsi + 8], rax",
+          "va": "0x43433e1"
+        },
+        {
+          "bytes": "ff15cdc21902",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x219c2cd]",
+          "va": "0x43433e5"
+        }
+      ]
+    },
+    {
+      "fde_start": "0x5adf700",
+      "first_call": {
+        "kind": "indirect RIP-relative call",
+        "relocation_type": 8,
+        "slot": "0x64df830",
+        "target": "0x1680c10",
+        "target_prefix": "554889e54889fa488d3d74dddefebe2b"
+      },
+      "location": "0x64bc5e8",
+      "site": "0x5adf86f",
+      "trace": [
+        {
+          "bytes": "488d3d72cd9d00",
+          "mnemonic": "lea",
+          "operands": "rdi, [rip + 0x9dcd72]",
+          "va": "0x5adf86f"
+        },
+        {
+          "bytes": "ff15b4ff9f00",
+          "mnemonic": "call",
+          "operands": "qword ptr [rip + 0x9fffb4]",
+          "va": "0x5adf876"
+        }
+      ]
+    }
+  ],
+  "source_search": {
+    "command": [
+      "rg",
+      "--files",
+      "--hidden",
+      "--no-ignore",
+      "-g",
+      "!.git/**"
+    ],
+    "expected_crate_path_matches": [],
+    "scope": "assigned checkout only, including ignored files; arbitrary renamed source not excluded"
+  },
+  "target": "artifacts/node/115/hl-node",
+  "target_features": null,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_version": null,
+  "tools": {
+    "capstone": "5.0.7",
+    "pyelftools": "0.33",
+    "python": "3.12.3"
+  }
+}

@@ -20,6 +20,7 @@ from pathlib import Path
 import struct
 import sys
 
+from byte_progress import relaxation_bytes
 from elf_index import sections
 from fde_extents import INDIRECT_PCREL_SDATA4, PCREL_SDATA4, eh_frame_records, parse_cie, sdata4, sleb, uleb
 
@@ -32,6 +33,10 @@ OMIT = 0xff
 R_64, R_PC32, R_RELATIVE = 1, 2, 8
 # Relocation kinds that fill eight bytes; all other kinds used in .text fill four.
 WIDE = {1, 16, 17, 18, 24, 25, 27, 28, 29}
+# Bytes before and after a field that LLD may rewrite (GOTPCRELX, TLS GD and IE), by relocation kind.
+RELAXABLE = {41: (2, 0), 42: (3, 0), 19: (4, 8), 22: (3, 0)}
+RELAXATIONS_BY_KIND = {41: ('gotpcrelx-mov-lea', 'gotpcrelx-call'), 42: ('gotpcrelx-mov-lea',),
+                       19: ('tlsgd-gd-le', 'tlsgd-gd-ie'), 22: ('gottpoff-ie-le',)}
 FIELDS = ('range', 'cfa', 'cie', 'personality', 'lsda', 'types')
 
 
@@ -88,6 +93,19 @@ def parse_lsda(data, pos, limit, name_of):
             reach = max([reach] + [after for _, after in chain])
     used = {f for seq in filters.values() for f in seq}
     count, end = max(used | {0}), table if base is None else base
+    if base is not None:
+        # GCC keeps the action records of a function in the table of its .cold part even if no call site there
+        # uses them. Their type entries are still link-time fields: walk all records up to the type entries.
+        pos, most = table, count
+        try:
+            while pos + 4 * most < base:
+                value, pos = sleb(data, pos, base)
+                _, pos = sleb(data, pos, base)
+                most = max(most, value)
+        except ValueError:
+            pos = None
+        if pos is not None and pos + 4 * most == base:
+            count = most
     types = []
     for index in range(1, count + 1):
         field = base - 4 * index
@@ -261,11 +279,36 @@ class Object:
             yield [self.text(n) for n in names], shndx, value, size
 
     def body(self, shndx, offset, size):
-        """Code bytes and the sorted (offset, width) of their relocation fields."""
-        fields = [(at - offset, 8 if kind in WIDE else 4) for at, (kind, _, _) in self.relocations(shndx).items()
-                  if offset <= at < offset + size]
+        """Code bytes and the sorted (offset, width) of their relocation fields.
+
+        A field the linker may relax also covers the instruction bytes it may rewrite; relaxed() checks those.
+        """
+        fields = []
+        for at, (kind, _, _) in self.relocations(shndx).items():
+            if offset <= at < offset + size:
+                before, after = RELAXABLE.get(kind, (0, 0))
+                start = max(at - offset - before, 0)
+                fields.append((start, at - offset + (8 if kind in WIDE else 4) + after - start))
         at = self.sh[shndx][4] + offset
         return self.data[at:at + size], tuple(sorted(fields))
+
+    def relaxed(self, shndx, offset, body, target):
+        """Whether every relaxable field is unchanged or rewritten as the x86-64 psABI allows."""
+        for at, (kind, _, _) in self.relocations(shndx).items():
+            if kind in RELAXABLE and offset <= at < offset + len(body):
+                at -= offset
+                lo, hi = max(at - RELAXABLE[kind][0], 0), min(at + 4 + RELAXABLE[kind][1], len(body), len(target))
+                # Bytes outside the relocation fields: unchanged, or rewritten as the relaxation allows.
+                kept = set(range(lo, hi)) - set(range(at, at + 4)) - set(range(at + 8, at + 12) if kind == 19 else ())
+                if all(body[i] == target[i] for i in kept):
+                    continue
+                for name in RELAXATIONS_BY_KIND[kind]:
+                    rewritten = relaxation_bytes(body, target, at, kind, name)
+                    if rewritten and all(body[i] == target[i] for i in kept - rewritten):
+                        break
+                else:
+                    return False
+        return True
 
     def _index(self):
         self._sites = {}
@@ -428,7 +471,9 @@ def main(argv=None):
         require(len(hits) == 1, f'{len(hits)} compiled functions for {args.symbol}')
         names, shndx, offset, size = hits[0]
         have = obj.frame(shndx, offset)
-        code = same_code(*obj.body(shndx, offset, size), target.body(args.address, want['range']))
+        body, fields = obj.body(shndx, offset, size)
+        code = target.body(args.address, want['range'])
+        code = same_code(body, fields, code) and obj.relaxed(shndx, offset, body, code)
     else:
         image = Image(data)
         hits = [n for n in image.symbols if n == args.symbol] or [n for n in image.symbols if args.symbol in n]

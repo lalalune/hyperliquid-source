@@ -1,0 +1,42 @@
+RE-007 #3916 python3 research/work-items/RE-007-risk-spot-price-route/verify.py
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+RE-007 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+
+running 4 tests
+test tests::fast_path_and_suppression ... ok
+test tests::only_first_bridge_and_no_recursion ... ok
+test tests::past_pair_end - should panic ... ok
+test tests::past_token_end - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test tests::fast_path_and_suppression ... ok
+test tests::only_first_bridge_and_no_recursion ... ok
+test tests::past_pair_end - should panic ... ok
+test tests::past_token_end - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Two builds identical, equal CFI rows 32
+{'bytes': 836, 'raw_equal_bytes': 754, 'relocation_bytes': 76, 'non_relocation_bytes': 760, 'equal_non_relocation_bytes': 747, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [99, 100, 101, 115, 116, 117, 240, 241, 242, 256, 257, 258, 376, 377, 378, 392, 393, 394, 447, 451, 464, 476, 481, 568, 569, 570, 571, 607, 623, 624, 628, 629, 633, 642, 648, 676, 677, 678, 679, 732, 733, 734, 756, 757, 758, 759, 762, 763, 764, 765, 769, 770, 771, 772, 778, 779, 780, 781, 785, 786, 787, 788, 794, 795, 796, 797, 801, 802, 803, 804, 813, 814, 815, 816, 820, 821, 822, 823, 832, 833, 834, 835], 'non_relocation_difference_offsets': [447, 451, 464, 476, 481, 607, 623, 624, 628, 629, 633, 642, 648]}
+rejected entry
+rejected call destination
+rejected exit
+rejected shifted extent
+0x3bf638d mov r9, qword ptr [rdi + 0x38] target r8, qword ptr [rdi + 0x38]
+0x3bf6391 cmp rbx, r9 target rbx, r8
+0x3bf639e mov r8, qword ptr [rdi + 0x30] target r9, qword ptr [rdi + 0x30]
+0x3bf63a9 mov r10, qword ptr [r8 + rax + 0x58] target r10, qword ptr [r9 + rax + 0x58]
+0x3bf63ae mov r11, qword ptr [r8 + rax + 0x60] target r11, qword ptr [r9 + rax + 0x60]
+0x3bf642d cmp rax, r9 target rax, r8
+0x3bf643d mov r9, qword ptr [r8 + rax + 0x58] target r8, qword ptr [r9 + rax + 0x58]
+0x3bf6442 mov r8, qword ptr [r8 + rax + 0x60] target r9, qword ptr [r9 + rax + 0x60]
+0x3bf6447 shl r8, 3 target r9, 3
+0x3bf6450 cmp r8, r10 target r9, r10
+0x3bf6455 mov rax, qword ptr [r9 + r10] target rax, qword ptr [r8 + r10]
+same mnemonic and length 217 instructions
+2c6f6a4c11fa4ca240fa2cc4d3b105f2cbff7e66d08747d78ef2fe66cd102d79 route.bin
+9ccafe715e5414421f4cbfe3ad980d67a12942941df0d9f3efa924d26000c13f records.json

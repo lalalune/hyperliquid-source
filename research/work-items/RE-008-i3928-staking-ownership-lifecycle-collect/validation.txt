@@ -1,0 +1,42 @@
+Baseline command: make -j2 doctor verify > work/worker35-doctor-verify.log 2>&1
+Baseline output tail (failure predates new packet):
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+
+Initial exact unwind comparison (exit 1):
+range equal
+CFA source = target CFA followed by 00000000
+cie equal
+personality equal
+lsda equal
+types equal
+result padding
+The final checker requires this exact four-NOP difference; raw equality is not claimed.
+
+Original comparator stdout (unmodified):
+symbol collect_rows
+code outside relocation fields not checked (linked image)
+range equal
+cfa differs
+  compiled 0400000000420e10420e18420e20420e28410e3083068c058d048e038f020388020e28420e20420e18420e10420e08410e30000000000000
+  target   0400000000420e10420e18420e20420e28410e3083068c058d048e038f020388020e28420e20420e18420e10420e08410e300000
+cie equal
+personality equal
+lsda equal
+types equal
+result padding
+
+Exploratory count check: guessed 21 CFG branches failed; decoded complete body has 18 branches. The comparator checks every decoded edge against instruction boundaries; no guessed count is used.
+
+Final standalone make -j2 doctor: PASS (analysis_ready=true, exact_rebuild_ready=false).
+Final --record replay: PASS, both fresh builds; original output retained in offline.json.
+No-argument replay: PASS, two further fresh builds; output byte-identical to offline.json.
+sha256sum -c MANIFEST.sha256: PASS for all nine payload files.
+git diff --cached --check and git diff --check: PASS.

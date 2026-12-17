@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/user/jobs/7/research/work-items/RE-001-i3914-l1-shared-ownership-pending-remove-route/replay.py", line 135, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/7/research/work-items/RE-001-i3914-l1-shared-ownership-pending-remove-route/replay.py", line 100, in main
+    validate(a,b,rows)
+  File "/home/user/jobs/7/research/work-items/RE-001-i3914-l1-shared-ownership-pending-remove-route/replay.py", line 36, in validate
+    need((r['type'],r['width'],r['addend'])==(4,4,-4),'PLT32 record')
+  File "/home/user/jobs/7/research/work-items/RE-001-i3914-l1-shared-ownership-pending-remove-route/replay.py", line 16, in need
+    if not ok:raise AssertionError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: PLT32 record

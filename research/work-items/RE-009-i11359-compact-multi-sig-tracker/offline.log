@@ -1,0 +1,62 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Source parent a8398c4a3dc840b51bec742a1b809eb5291d10bc
+0caf80d338163019ff2c036e8e6b3ec036e87714ee46ef7e30ce277cb36662ff  src/hl-node/src/checkpoint_root.rs
+c061d6a48f8d42dfa006a6b85723ffa723977bbc35c03c9e4348dfd42870fa4a  src/hl-node/src/checkpoint_root/ring_maps.rs
+6f146b1b122a2fc365c0dc389b170e9b57958e20e317a4853ba4da9891d860d0  src/hl-node/src/checkpoint_root/address_sets.rs
+be6b290069254d942befe940e024606f3955548aeb1859e7b2a725d513bfad1d  src/hl-node/tests/checkpoint_root.rs
+slot 35 at +0x4018, visitor 0x3d2a5f0
+0x3c605b0 verified map spans, stride 56, value offset 24
+descriptor 0x6476bc0, size 20, visitor 0x41f8050
+descriptor 0x6477980, size 32, visitor 0x3d2a530
+descriptor 0x6473ff8, size 8, visitor 0x14199b0
+descriptor 0x6475a48, size 24, visitor 0x4511e20
+descriptor 0x648e538, size 20, visitor 0x41f8050
+descriptor 0x648e1f0, size 8, visitor 0x14199b0
+FDE 0x3d2a5f0..0x3d2a6a8 0a3087f28178a4d8d71a2041af57cba34f4435aaa0c4be3568cc1ac713f396c2 5 checks
+FDE 0x3c605b0..0x3c60967 f49c7985da7ff9d54c54acc96b21dfb30973de9aa2c821a983d01c3b6359f89f 5 checks
+FDE 0x3d2a530..0x3d2a595 8232c8d54ec9bb227422c4a34b2f3ee0b15be4dc46f16e014b74fbd93bc24b2a 5 checks
+FDE 0x4511e20..0x4512200 bf8e1c2242ef094d70c2e47b5dbe2813315904182451364b5b65f10dd4b8b74e 17 checks
+FDE 0x41f8050..0x41f8056 f81ece905404f8266044762805a7a0486e8141c4ffae4bc20d7ccf6b822496e9 1 checks
+FDE 0x141b9b0..0x141ba72 f002923911cfb347779f0d8b5738234511f67b2bf0aa8a0aac2ba51725d056de 1 checks
+slot 35 and slot 34 normal tree cursors agree
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test both_address_sets_stream_all_twenty_bytes_in_tree_order ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test empty_address_sets_are_count_only_but_missing_nodes_stay_unknown ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vectors ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test both_compact_signature_trackers_match_the_independent_raw_oracle ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate ... ok
+test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test multi_sig_map_concatenates_members_but_counts_each_tree_individually ... ok
+test names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally ... ok
+test reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test two_visited_rows_with_one_address_do_not_materialize_a_map ... ok
+test wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts ... ok
+test partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest ... ok
+test wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams ... ok
+test vtg_fixture::unavailable_vtg_variants_and_short_outer_buffers_keep_the_tracker_missing ... ok
+test remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary ... ok
+test signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation ... ok
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+test remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s

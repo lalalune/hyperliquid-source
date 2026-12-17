@@ -166,7 +166,8 @@ impl Exchange {
         sink: &mut impl OverflowSink,
         mut report: impl FnMut(RestOverflow),
     ) -> Result<PerpInsertion<PerpExecution>, OrderError> {
-        self.with_perp_entry(request, inputs, |ex, entry| {
+        let mut unlinked = None;
+        let mut result = self.with_perp_entry(request, inputs, |ex, entry| {
             let order = entry.pending.order;
             let mut sweep = if order.crosses {
                 ex.sweep_perp_levels(
@@ -205,14 +206,20 @@ impl Exchange {
                 execution.accounts,
                 &mut report,
             )?;
-            let disposition = ex.finish_perp_remainder(
+            let disposition = match ex.finish_perp_remainder(
                 entry.clone(),
                 (&sweep).into(),
                 inputs.context,
                 |ex, candidate| ex.perp_trade_limits(TradeRequest::resting(candidate)),
                 sink,
                 &mut report,
-            )?;
+            ) {
+                Ok(disposition) => disposition,
+                Err(error) => {
+                    unlinked = Some((removals, statuses));
+                    return Err(error);
+                }
+            };
             let unspecified = request.order.lots == 0;
             match &disposition {
                 PerpDisposition::Resting(_) => {
@@ -318,6 +325,16 @@ impl Exchange {
                 disposition,
                 statuses,
             })
-        })
+        });
+        if let (
+            Ok(PerpInsertion::Rejected {
+                removals, statuses, ..
+            }),
+            Some(rows),
+        ) = (&mut result, unlinked)
+        {
+            (*removals, *statuses) = rows;
+        }
+        result
     }
 }

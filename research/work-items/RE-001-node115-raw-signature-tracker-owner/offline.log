@@ -1,0 +1,20 @@
+  60 writers
+  42 writers linked by field offset
+   9 writers by elimination, same masked code as a linked one
+   9 writers by elimination only
+  10 functions with a Location in l1/src/raw_signature_tracker.rs
+   9 of these, methods linked to an instance by instructions
+   2 JSON readers of RawSignatureTracker inside ActionTracker
+  10 JSON readers of RawSignatureTracker inside Bridge2
+   2 JSON readers of RawSignatureTracker inside CStaking
+   2 JSON readers of RawSignatureTracker inside Exchange
+   4 JSON readers of RawSignatureTracker inside HashSignatureTracker
+   3 MessagePack readers of RawSignatureTracker inside ActionTracker
+  15 MessagePack readers of RawSignatureTracker inside Bridge2
+   3 MessagePack readers of RawSignatureTracker inside CStaking
+   3 MessagePack readers of RawSignatureTracker inside Exchange
+   6 MessagePack readers of RawSignatureTracker inside HashSignatureTracker
+   3 decoders of ActionTracker called from a decoder of ActionTracker
+   5 decoders of ActionTracker called from a decoder of ValidatorL1VoteTracker
+   5 decoders of ValidatorL1VoteTracker called from a decoder of Exchange
+   3 decoders of ValidatorL1VoteTracker called from a decoder of ValidatorL1VoteTracker
