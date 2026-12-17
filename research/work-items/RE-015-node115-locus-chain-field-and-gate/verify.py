@@ -17,8 +17,13 @@ Facts established here (observations):
     (0x332d195 -> [rsp+0xf] -> 0x3330c3e) and its positional element 5 (0x332f373 -> r14b -> 0x3331687),
     both storing stack +0x280a = Locus base rsp+0x1c70 + 0xb9a; 0xba0 bytes are copied at 0x333170b
     (array path) and to the output at 0x332e02a, both through the memcpy GLOB_DAT slot 0x64df508.
-  * Twin node-run poll futures 0x2aeaef0 and 0x2cb6500 copy a discriminant byte +0x70 -> +0x72 at the
-    init arm, then read the gated address set 0x64fdbb0 under `cmp byte [rbx+0x72], 3`.
+  * Twin node-run poll futures 0x2aeaef0 and 0x2cb6500 copy the byte +0x70 -> +0x72 in state 0, then
+    read the gated set 0x64fdbb0 only on the fall-through of `cmp byte [rbx+0x72], 3; jne`: the only
+    edge into the gated/cold blocks is that fall-through, and all 12 RIP-relative references to
+    [0x64fdbb0, 0x64fdbd0) binary-wide lie in those blocks.
+  * The +0x70 byte is written by the shapers 0x2ae41e0 / 0x2cde430 from record +0x90, which 0x564cce0
+    (slot 0x64e73c8) stores from the exact `chain` value names Local/Sandbox/Testnet/Mainnet -> 0..3.
+  * Eight mutated in-memory copies must each fail a named check (negative controls).
 """
 import bisect
 import hashlib
@@ -550,6 +555,143 @@ def gate_checks(img, census=None):
           f'unconfirmed {[hex(u) for u in unconfirmed]}; relocs {relocs}')
 
 
+RAX = {x86.X86_REG_RAX, x86.X86_REG_EAX, x86.X86_REG_AX, x86.X86_REG_AL, x86.X86_REG_AH}
+RBP = {x86.X86_REG_RBP, x86.X86_REG_EBP, x86.X86_REG_BP, x86.X86_REG_BPL}
+SHAPERS = {
+    # shaper body: (self register, gate body, record source)
+    0x2ae41e0: ('rbx', 0x2aeaef0),
+    0x2cde430: ('r13', 0x2cb6500),
+}
+
+
+def straight(ins, succ, lo, hi):
+    """True when [lo, hi] is one straight-line run: no branch before hi and no edge entering (lo, hi]."""
+    run = [a for a in sorted(ins) if lo <= a <= hi]
+    if any(ins[a].mnemonic.startswith('j') or ins[a].mnemonic == 'ret' for a in run[:-1]):
+        return False
+    inside = set(run[1:])
+    return not any(v in inside and u not in run for u, vs in succ.items() for v in vs)
+
+
+def writer_checks(img):
+    """The writer chain of the gate byte (established by RE-005-node115-config-fetch and
+    RE-005-node115-key-consumers; re-derived here): the `chain` CLI value -> 0x564cce0 record +0x90
+    -> shaper phase +0xa0 -> +0x1e8 -> +0x290 (= gate future +0x70) -> gate +0x72."""
+    check('writer.slots', img.rel.get(0x64e73c8) == 0x564cce0 and img.rel.get(0x64e73c0) == 0x564d700
+          and img.rel.get(0x64e1d08) == 0x163a4b0 and img.rel.get(0x64e1da8) == 0x165de90)
+    fde = img.fde_of(0x564cce0)
+    check('writer.lookup_d.fde', fde == (0x564cce0, 0x564cf36), str(fde))
+    li, ls = cfg(img, fde)
+    k = li.get(0x564ccf7)
+    check('writer.lookup_d.chain_value', at(li, 0x564ccf4, 'mov rbx, rdi') and k is not None
+          and img.ript(k) == 0x92a7be and img.cstr(0x92a7be, 5) == b'chain' and at(li, 0x564ccfe, 'mov edx, 5')
+          and at(li, 0x564cd06, 'call 0x4e4ca30') and at(li, 0x564cd0e, 'je 0x564cee3'))
+    w = lambda v: struct.pack('<I', v)  # noqa: E731
+    names = {
+        'Local': (w(0x61636f4c) + b'l', [(0x564cd1a, 'cmp rdx, 5'), (0x564cd20, 'mov ecx, 0x61636f4c'),
+                                          (0x564cd2b, 'xor eax, 0x6c'), (0x564cd30, 'jne 0x564cd72'),
+                                          (0x564cd32, 'xor ebp, ebp'), (0x564cd34, 'jmp 0x564cd9f')], 0),
+        'Sandbox': (w(0x646e6153)[:3] + w(0x786f6264), [(0x564cd14, 'cmp rdx, 7'), (0x564cd36, 'mov ecx, 0x646e6153'),
+                                                       (0x564cd3d, 'mov edx, 0x786f6264'), (0x564cd47, 'je 0x564cd97'),
+                                                       (0x564cd97, 'mov bpl, 1')], 1),
+        'Testnet': (w(0x74736554)[:3] + w(0x74656e74), [(0x564cd49, 'mov ecx, 0x74736554'), (0x564cd50, 'mov edx, 0x74656e74'),
+                                                       (0x564cd5a, 'je 0x564cd9c'), (0x564cd9c, 'mov bpl, 2')], 2),
+        'Mainnet': (w(0x6e69614d)[:3] + w(0x74656e6e), [(0x564cd5c, 'mov ecx, 0x6e69614d'), (0x564cd63, 'mov edx, 0x74656e6e'),
+                                                       (0x564cd6b, 'mov bpl, 3'), (0x564cd70, 'je 0x564cd9f')], 3),
+    }
+    for name, (text, pins, tag) in names.items():
+        check(f'writer.lookup_d.name.{name}', text == name.encode() and all(at(li, a, t) for a, t in pins), f'tag {tag}')
+    u = li.get(0x564cd91)
+    check('writer.lookup_d.other_name_panics', at(li, 0x564cd72, 'lea rdi, [rip - 0x4d22647]') and at(li, 0x564cd8c, 'mov esi, 0x2b')
+          and img.cstr(0x92a732, 0x2b) == b'called `Result::unwrap()` on an `Err` value' and u is not None
+          and img.ript(u) == 0x64df6a0 and img.rel.get(0x64df6a0) == 0x1680c30 and cannot_return(img, 0x1680c30, {}))
+    check('writer.lookup_d.store_90', at(li, 0x564ceb5, 'mov byte ptr [rbx + 0x90], bpl'))
+    ns = dict(ls)
+    cut_noreturn(img, li, ns)
+    fwd = reach(ns, [0x564cd9f])
+    pred = {}
+    for a, bs in ns.items():
+        for b in bs:
+            pred.setdefault(b, []).append(a)
+    back, todo = set(), [0x564ceb5]
+    while todo:
+        a = todo.pop()
+        if a not in back:
+            back.add(a)
+            todo.extend(pred.get(a, []))
+    between = (fwd & back) - {0x564ceb5}
+    roots = [fde[0]] + img.landing_pads(fde)
+    check('writer.lookup_d.bpl_flow', 0x564ceb5 not in reach(ns, roots, cut_nodes={0x564cd9f})
+          and not any(writes_reg(li[a], RBP) for a in between), f'{len(between)} insns from the join to the store')
+    # builder_c: record from the slot call copied out whole
+    bi = img.insns(img.fde_of(0x2b7b640))
+    bcall = bi.get(0x2b7b73f)
+    check('writer.builder_c', at(bi, 0x2b7b64c, 'mov rbx, rdi') and at(bi, 0x2b7b732, 'lea rdi, [rsp + 0x2a0]')
+          and bcall is not None and img.ript(bcall) == 0x64e73c8 and at(bi, 0x2b7b74d, 'lea rsi, [rsp + 0x2a0]')
+          and at(bi, 0x2b7b755, 'mov edx, 0x98') and at(bi, 0x2b7b75a, 'mov rdi, rbx')
+          and bi.get(0x2b7b75d) is not None and img.ript(bi[0x2b7b75d]) == 0x64df508)
+    # shapers: record +0x90 -> phase +0xa0 -> +0x1e8 -> +0x290 -> gate(rdi = phase + 0x220)
+    sa = img.insns(img.fde_of(0x2ae41e0))
+    check('writer.shaper_a.record', at(sa, 0x2ae4367, 'lea rdi, [rsp + 0xd0]') and img.ript(sa[0x2ae437a]) == 0x64e73c8
+          and at(sa, 0x2ae4422, 'mov rax, qword ptr [rsp + 0x160]') and at(sa, 0x2ae442a, 'mov qword ptr [rsp + 0x620], rax')
+          and at(sa, 0x2ae4443, 'mov qword ptr [rbx + 0x10], rcx') and at(sa, 0x2ae4477, 'mov rcx, qword ptr [rsp + 0x620]')
+          and at(sa, 0x2ae447f, 'mov qword ptr [rbx + 0xa0], rcx'))
+    sc = img.insns(img.fde_of(0x2cde430))
+    check('writer.shaper_c.record', at(sc, 0x2cde52b, 'lea rdi, [rsp + 0x410]') and at(sc, 0x2cde533, 'call 0x2b7b640')
+          and at(sc, 0x2cde54d, 'lea rdi, [r13 + 0x10]') and at(sc, 0x2cde551, 'lea rsi, [rsp + 0x410]')
+          and at(sc, 0x2cde559, 'mov edx, 0x98') and img.ript(sc[0x2cde55e]) == 0x64df508)
+    tagload = {0x2ae41e0: (0x2ae44c8, 0x2ae44ce), 0x2cde430: (0x2cde564, 0x2cde56b)}
+    for body, (reg, gate) in SHAPERS.items():
+        tag = hex(body)
+        fde = img.fde_of(body)
+        si, ss = cfg(img, fde)
+        ld, st = tagload[body]
+        check(f'writer.{tag}.tag_byte', at(si, ld, f'mov edi, dword ptr [{reg} + 0xa0]')
+              and at(si, st, f'mov byte ptr [{reg} + 0x1e8], dil'))
+        stores = {}
+        for a, i in si.items():
+            if i.mnemonic.startswith('mov') and i.operands and i.operands[0].type == x86.X86_OP_MEM \
+                    and i.operands[0].mem.base != x86.X86_REG_RSP and i.operands[0].mem.disp in (0xa0, 0x1e8, 0x290):
+                stores.setdefault(i.operands[0].mem.disp, []).append(a)
+        calls, relocs = img.call_census(gate)
+        sites_ok = len(calls) == 2 and not relocs and all(fde[0] <= c < fde[1] for c in calls)
+        order = sorted(si)
+        dispatch = next(x for x in order if si[x].mnemonic == 'jmp' and si[x].operands[0].type == x86.X86_OP_REG)
+        resumes = []
+        for c in calls:
+            seq = sorted(x for x in si if x <= c)[-40:]
+            mz = [x for x in seq if norm(si[x]) == f'movzx eax, byte ptr [{reg} + 0x1e8]']
+            sv = [x for x in seq if norm(si[x]) == f'mov byte ptr [{reg} + 0x290], al']
+            if not mz or not sv:
+                sites_ok = False
+                continue
+            mid = [x for x in seq if mz[-1] < x < sv[-1]]
+            lea = [x for x in seq if sv[-1] < x < c and si[x].mnemonic == 'lea' and norm(si[x]).endswith(f', [{reg} + 0x220]')]
+            # the store segment is straight-line; the only other way to the call is the shaper's own
+            # state dispatch resuming at the `lea` (a re-poll of the gate future already initialised)
+            tail = [x for x in order if sv[-1] < x <= c]
+            ent = sorted({(u, v) for u, vs in ss.items() for v in vs if v in tail and u not in tail and u != sv[-1]})
+            resumes += [f'{u:#x}->{v:#x}' for u, v in ent]
+            sites_ok &= (straight(si, ss, mz[-1], sv[-1]) and not any(writes_reg(si[x], RAX) for x in mid)
+                         and any(norm(si[x]) == f'mov byte ptr [{reg} + 0x291], 0' for x in tail)
+                         and len(lea) == 1 and all(u == dispatch and v == lea[0] for u, v in ent)
+                         and not any(si[x].mnemonic.startswith('j') for x in tail[:-1]))
+        check(f'writer.{tag}.gate_calls', sites_ok,
+              f'{[hex(c) for c in calls]} -> {gate:#x}; state-dispatch resumes {resumes}')
+        expected = {0xa0: [], 0x1e8: [st], 0x290: sorted(x for x in stores.get(0x290, []))}
+        if body == 0x2ae41e0:
+            expected[0xa0] = [0x2ae447f]
+        check(f'writer.{tag}.only_writers', stores.get(0x1e8) == [st] and stores.get(0xa0, []) == expected[0xa0]
+              and len(stores.get(0x290, [])) == 2,
+              ' '.join(f'+{d:#x}:{[hex(x) for x in v]}' for d, v in sorted(stores.items())))
+    gi = img.insns(img.fde_of(0x2aeaef0))
+    check('gate.key_splice', at(gi, 0x2aeb170, 'movzx r15d, byte ptr [rbx + 0x72]') and at(gi, 0x2aeb179, 'mov ecx, r15d')
+          and at(gi, 0x2aeb17c, 'shl ecx, 0x18') and at(gi, 0x2aeb17f, 'inc ecx'))
+    ji = img.insns(img.fde_of(0x56467d0))
+    check('startup.cmp_b9a', img.fde_of(0x56467d0) == (0x56467d0, 0x56471a8)
+          and at(ji, 0x5646ba8, 'cmp byte ptr [rax + 0xb9a], r15b'))
+
+
 def gate_records(img):
     """Binary-derived gate records (consumed by src/l1-shared/tests/chain_selectors.rs)."""
     refs, unconfirmed, relocs = rip_census(img, *WINDOW)
@@ -600,6 +742,7 @@ def run_checks(img):
     RESULTS.clear()
     locus_checks(img)
     gate_checks(img)
+    writer_checks(img)
     return list(RESULTS)
 
 
@@ -633,6 +776,8 @@ def controls(img):
         (f'M6 redirect jmp {far:#x} into G', [(far + 1, struct.pack('<i', inject - (far + 5)))], 'gate.0x2aeaef0.sole_entry'),
         ('M7 bypass to the Locus final assembly', [(0x2fc2219, b'\xe9' + struct.pack('<i', 0x2fc302f - 0x2fc221e))],
          'locus_seq.final_needs_elem0_success'),
+        ('M8 add a second +0x290 writer in 0x2ae41e0', [(0x2ae5469, bytes.fromhex('c68390020000') + b'\x01')],
+         'writer.0x2ae41e0.only_writers'),
     ]
 
 
