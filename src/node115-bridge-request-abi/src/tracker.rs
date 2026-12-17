@@ -123,3 +123,44 @@ use crate::WithdrawalRow;
 fn copy_primary(rows: &VecDeque<WithdrawalRow>) -> VecDeque<WithdrawalRow> {
     rows.clone()
 }
+
+impl WithdrawalTracker {
+    /// Normal tag-five wrapper at 0x44d7210 on a stable snapshot.
+    /// The first callback models the intervening helpers from encoded ABI
+    /// to initialized reply, including the earlier error mapped to tag 1.
+    /// The second supplies the later helper reply. No signing is performed.
+    /// None denotes a wrapper exit before tracking. Only output is native.
+    pub fn process_withdrawal(
+        &mut self,
+        input: &[u8; 128],
+        expected: &[u8; 20],
+        first: impl FnOnce(&[u8; crate::ENCODED_LEN]) -> [u8; 21],
+        second: impl FnOnce() -> [u8; 112],
+        active: (&WithdrawalHistory, u64),
+        output: &mut [u8; 112],
+    ) -> Option<TrackResult> {
+        let request = crate::handoff::prepare_with_reply(
+            input,
+            expected,
+            |keys| {
+                first(&crate::encode_request_withdrawal(
+                    &keys.outer.address,
+                    &keys.nested.address,
+                    keys.nested.word,
+                    keys.outer.word,
+                ))
+            },
+            second,
+            |keys| {
+                self.0
+                    .get(&keys.outer)
+                    .is_some_and(|group| group.pairs.contains_key(&keys.nested))
+            },
+            output,
+        )?;
+        let (result, selection) = self.track_with_selection(&request, active.0, active.1)?;
+        output[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+        drop(selection);
+        Some(result)
+    }
+}

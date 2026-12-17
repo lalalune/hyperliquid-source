@@ -21,6 +21,17 @@ pub fn prepare_withdrawal(
     contains_pair: impl FnOnce(&WithdrawalKeys) -> bool,
     output: &mut [u8; 112],
 ) -> Option<WithdrawalInputs> {
+    prepare_with_reply(input, expected, |_| *first, second, contains_pair, output)
+}
+
+pub(crate) fn prepare_with_reply(
+    input: &[u8; 128],
+    expected: &[u8; 20],
+    first: impl FnOnce(&WithdrawalKeys) -> [u8; 21],
+    second: impl FnOnce() -> [u8; 112],
+    contains_pair: impl FnOnce(&WithdrawalKeys) -> bool,
+    output: &mut [u8; 112],
+) -> Option<WithdrawalInputs> {
     let keys = match WithdrawalKeys::from_caller(input) {
         Ok(keys) => keys,
         Err(error) => {
@@ -29,7 +40,7 @@ pub fn prepare_withdrawal(
             return None;
         }
     };
-    let payload = withdrawal_reply(expected, first, second, output)?;
+    let payload = withdrawal_reply(expected, &first(&keys), second, output)?;
     if !contains_pair(&keys) {
         output[..2].copy_from_slice(&0x94u16.to_le_bytes());
         return None;

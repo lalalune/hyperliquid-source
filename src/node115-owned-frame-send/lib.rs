@@ -739,3 +739,53 @@ pub fn wait_epoll<'events, 'driver>(
     }
     Ok(())
 }
+
+/// Logical signal registry entry for an already initialized driver.
+/// The version word represents the uncontended publication path.
+#[derive(Default)]
+pub struct SignalSlot {
+    pub pending: std::sync::atomic::AtomicBool,
+    pub subscribed: std::sync::atomic::AtomicBool,
+    pub version: AtomicU64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum ParkFailure {
+    Wait(i32),
+    Closed,
+    Receive(i32),
+}
+
+/// Direct I/O park through signal processing, before the next driver hook.
+/// The receive adapter supplies Linux recv counts or errno, without live I/O.
+/// Fatal branches are reported to the caller for offline inspection.
+pub fn park_io<'events, 'driver>(
+    timeout: Option<Duration>,
+    signal: &mut bool,
+    wait: impl FnOnce(i32) -> Result<&'events [[u8; 12]], i32>,
+    resolve: impl FnMut(u64) -> &'driver WriteDriver,
+    mut receive: impl FnMut(&mut [u8], i32) -> Result<usize, i32>,
+    slots: &[SignalSlot],
+    mut notify: impl FnMut(usize),
+) -> Result<(), ParkFailure> {
+    wait_epoll(timeout, signal, wait, resolve).map_err(ParkFailure::Wait)?;
+    if !std::mem::take(signal) {
+        return Ok(());
+    }
+    let mut scratch = [0; 128];
+    loop {
+        match receive(&mut scratch, 0) {
+            Ok(0) => return Err(ParkFailure::Closed),
+            Ok(_) => continue,
+            Err(11) => break,
+            Err(errno) => return Err(ParkFailure::Receive(errno)),
+        }
+    }
+    for (index, slot) in slots.iter().enumerate() {
+        if slot.pending.swap(false, Ordering::SeqCst) && slot.subscribed.load(Ordering::SeqCst) {
+            slot.version.fetch_add(2, Ordering::SeqCst);
+            notify(index);
+        }
+    }
+    Ok(())
+}

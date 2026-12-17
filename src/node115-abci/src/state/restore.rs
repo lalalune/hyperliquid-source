@@ -97,6 +97,8 @@ pub enum CheckpointPrefix<'a> {
     Deferred,
 }
 
+const EMPTY_STATE: &str = "invalid length 0, expected struct AbciStateDe with 1 element";
+
 impl CheckpointPrefix<'_> {
     /// 0x2f909a0 receives the entire binary body as a sequence. The
     /// first field expects Exchange, so even a single byte fails there.
@@ -105,7 +107,7 @@ impl CheckpointPrefix<'_> {
             return None;
         };
         let message = match body.first() {
-            None => "invalid length 0, expected struct AbciStateDe with 1 element".to_owned(),
+            None => EMPTY_STATE.to_owned(),
             Some(byte) => format!("invalid type: integer `{byte}`, expected struct Exchange"),
         };
         Some(DecoderError::owned_rmp(message, store))
@@ -134,6 +136,42 @@ impl CheckpointPrefix<'_> {
 }
 
 impl<'a> DecoderInput<'a> {
+    /// Enter the root visitor. Nonempty containers stop before the first
+    /// key (0x3266718) or Exchange call (0x3266e6b), with depth charged.
+    /// Scalar arguments and deferred markers still need further dispatch.
+    /// The store callback retains owned diagnostics using offline handles.
+    pub fn read_root_prefix(
+        &mut self,
+        store: impl FnOnce(String) -> u64,
+    ) -> Result<CheckpointPrefix<'a>, DecoderError> {
+        use CheckpointPrefix::*;
+        let prefix = self.read_prefix()?;
+        let error = match &prefix {
+            Str(_) => prefix.string_rejection(store),
+            Binary(_) => prefix.binary_rejection(store),
+            Array(count) | Map(count) => {
+                let Self::Rmp { word_22, .. } = self else {
+                    unreachable!()
+                };
+                // Zero on entry takes the checked-subtraction panic path.
+                *word_22 = word_22.checked_sub(1).expect("checkpoint depth underflow");
+                if *word_22 == 0 {
+                    return Err(DecoderError::Rmp([8, 0, 0, 0]));
+                }
+                if *count != 0 {
+                    return Ok(prefix);
+                }
+                let message = match prefix {
+                    Map(_) => "missing field `exchange`",
+                    _ => EMPTY_STATE,
+                };
+                Some(DecoderError::owned_rmp(message.to_owned(), store))
+            }
+            Scalar(_) | Deferred => None,
+        };
+        error.map_or(Ok(prefix), Err)
+    }
+
     /// Read one fresh marker at 0x3266520. Only the second span advances.
     /// The error image zeros unused padding and retains ELF descriptor VAs.
     pub fn read_prefix(&mut self) -> Result<CheckpointPrefix<'a>, DecoderError> {

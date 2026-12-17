@@ -962,3 +962,36 @@ fn binary_checkpoint_rejects_at_first_field_or_missing_element() {
     }
     assert_eq!(Str(b"").binary_rejection(|_| panic!()), None);
 }
+
+#[test]
+fn root_depth_precedes_empty_container_errors() {
+    for (marker, expected) in [
+        (0x80, "missing field `exchange`"),
+        (0x90, "invalid length 0, expected struct AbciStateDe with 1 element"),
+    ] {
+        for depth in [1, 2, 32] {
+            let bytes = [marker, 0xc0];
+            let mut input = DecoderInput::Rmp {
+                span_00: &bytes,
+                span_10: &bytes,
+                byte_20: 1,
+                word_22: depth,
+                byte_24: 0,
+                argument: 0,
+            };
+            let error = input.read_root_prefix(|text| {
+                assert_ne!(depth, 1);
+                assert_eq!(text, expected);
+                42
+            }).unwrap_err();
+            if depth == 1 {
+                assert_eq!(error, DecoderError::Rmp([8, 0, 0, 0]));
+            } else {
+                assert!(matches!(error, DecoderError::Rmp([6, _, 42, _])));
+            }
+            let DecoderInput::Rmp { span_10, word_22, .. } = input else { unreachable!() };
+            assert_eq!(span_10, &[0xc0]);
+            assert_eq!(word_22, depth - 1);
+        }
+    }
+}

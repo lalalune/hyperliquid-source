@@ -1,0 +1,36 @@
+use node115_chain_name_codec::{locus::*, read_chain_field, ChainFieldRead};
+
+#[test]
+fn required_map_fields_precede_the_chain_store() {
+    assert_eq!(
+        map_chain_prefix([true; 5], None, false),
+        Err("missing field `chn`")
+    );
+    assert_eq!(
+        map_chain_prefix([false; 5], None, false),
+        Err("missing field `ctx`")
+    );
+    let mut slot = None;
+    let mut cursor = 5;
+    let mut depth = Some(2);
+    assert!(matches!(
+        read_chain_field(
+            "chn",
+            br#""chn": {"Testnet":null}}"#,
+            &mut cursor,
+            &mut depth,
+            &mut slot
+        ),
+        Some(ChainFieldRead::Value(_))
+    ));
+    assert_eq!(
+        map_chain_prefix([true; 5], slot, false),
+        Err("missing field `pdl`")
+    );
+    let mut result = [0xcc; 0xba0];
+    store_chain(
+        &mut result,
+        map_chain_prefix([true; 5], slot, true).unwrap(),
+    );
+    assert_eq!(&result[0xb99..0xb9c], &[0xcc, 2, 0xcc]);
+}

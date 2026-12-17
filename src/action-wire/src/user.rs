@@ -342,8 +342,8 @@ pub use signed::{SignedAction, SignedActionError};
 
 mod msgpack;
 pub use msgpack::{
-    AgentSendAsset, ContainerMode, DataMode, EnvelopeError, GovernanceBody, GovernanceValue,
-    LengthOverflow, MultiSigEnvelope,
+    AgentSendAsset, ContainerMode, DataMode, DelayedWrite, EnvelopeError, GovernanceBody,
+    GovernanceValue, LengthOverflow, MultiSigEnvelope,
 };
 
 mod named;

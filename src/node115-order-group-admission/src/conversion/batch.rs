@@ -78,3 +78,23 @@ impl<'a> Book<'a> {
         )
     }
 }
+
+impl<'a> Book<'a> {
+    /// Run the priority check with the same state and row span as conversion.
+    /// Supply initialized caller scratch before the first helper call.
+    pub fn prepare_checked<'h>(
+        &self,
+        input: &[u8; 88],
+        rows: &[InputRow],
+        descriptor: impl Into<super::storage::Storage<'h>>,
+        snapshot: &mut impl Snapshot<'a>,
+        output: &mut Image,
+        mut scratch: Image,
+    ) -> Result<Batch, Error> {
+        let config = self.registry.state[0x43c8..0x4408].try_into().unwrap();
+        self.prepare(input, rows, descriptor, snapshot, output, |span, bid| {
+            super::priority::check(&mut scratch, config, bid, span);
+            scratch
+        })
+    }
+}
