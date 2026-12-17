@@ -1,0 +1,21 @@
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [ 9] .rela.dyn         RELA            0000000000006be8 006be8 163cc8 18   A  4   0  8
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+00396578 0000000000000014 0039657c FDE cie=00000000 pc=00000000063efe40..00000000063efeb1
+004c8148 0000000000000050 00131a20 FDE cie=0039672c pc=0000000002a80cb0..0000000002a8113f
+5deaf57de47b498fb5f01f67f069768baed8930a4abee28ed5b79605a68ee67b  src/node115-spot-scalar-conversions/src/lib.rs
+7c928e766fd33bb5e17df3b3489a10e91219f20767c02b9f93f077e72069751b  src/node115-spot-scalar-conversions/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+opt=0
+error[E0609]: no field `interval` on type `BatchScalars`
+  --> research/work-items/RE-004-node115-spot-amount-batch-handoff/rounded-interval/check.rs:24:31
+   |
+24 |         println!("{}", result.interval);
+   |                               ^^^^^^^^ unknown field
+   |
+   = note: available fields are: `amount`, `first_price`, `second_price`, `second_present`, `side`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0609`.

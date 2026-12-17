@@ -89,6 +89,19 @@ pub struct BatchScalars {
     pub second_price: f64,
     pub second_present: bool,
     pub side: u8,
+    /// Output +0x50. Units inferred from the paired 60 and 1000 scales.
+    pub interval: u64,
+}
+
+// 0x2a80eac: reject nonfinite products before the saturating cast.
+// Dividing the original input by 60 loses the intermediate rounding.
+fn interval(value: f64) -> u64 {
+    let scaled = (value * 1000.0).round();
+    if scaled.is_finite() {
+        scaled as u64 / 60_000
+    } else {
+        0
+    }
 }
 
 // Both binary64 tables round each successive multiplication.
@@ -130,5 +143,6 @@ pub fn batch_scalars(
         second_price: second as f64 / scale,
         second_present: second != 0,
         side: record[16] & 1,
+        interval: interval(f64::from_bits(word(40))),
     }))
 }
