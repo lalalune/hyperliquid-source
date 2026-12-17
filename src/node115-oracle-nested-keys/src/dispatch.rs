@@ -16,7 +16,7 @@ pub struct Pending {
 #[repr(C)]
 pub struct State {
     pub pending: BinaryHeap<Reverse<Pending>>,
-    /// Only word zero is interpreted. Preserve the 104-byte value stride.
+    /// Word zero selects pending visits. Preserve the 104-byte value stride.
     pub live: Outer<[u64; 13]>,
     pub filtered: Outer<Value>,
 }
@@ -79,7 +79,7 @@ fn compact<K, V>(map: &mut Map<K, V>) {
     }
 }
 
-fn take_row(rows: &mut Map<u64, Value>, key: u64) -> Option<Value> {
+fn take_row<V>(rows: &mut Map<u64, V>, key: u64) -> Option<V> {
     let value = match rows {
         Map::Tree(tree) => tree.remove(&key),
         Map::Ring(ring) => ring
@@ -126,5 +126,43 @@ impl State {
             tree.remove(address);
         }
         value
+    }
+}
+
+/// Successful payloads at #115 0x5a10250 and 0x5a10560, in tag order.
+pub enum Taken {
+    Filtered(Value),
+    Live([u64; 13]),
+}
+
+impl State {
+    /// Take one row in finish order. None corresponds to the 0xd4 error.
+    /// Live byte 34 must be a valid variant (0 or 1). Unlike the filtered
+    /// lookup, a live miss preserves even an already empty address.
+    pub fn take(&mut self, address: &Address, key: u64) -> Option<Taken> {
+        if let Some(v) = self.take_filtered(address, key) {
+            return Some(Taken::Filtered(v));
+        }
+        let rows = match &mut self.live {
+            Map::Tree(tree) => tree.get_mut(address)?,
+            Map::Ring(ring) => {
+                let index = ring.binary_search_by(|pair| pair.0.cmp(address)).ok()?;
+                &mut ring[index].1
+            }
+        };
+        let value = take_row(rows, key)?;
+        if rows.entries().len() == 0 {
+            match &mut self.live {
+                Map::Tree(tree) => {
+                    tree.remove(address);
+                }
+                Map::Ring(ring) => {
+                    let i = ring.binary_search_by(|pair| pair.0.cmp(address)).unwrap();
+                    ring.remove(i);
+                }
+            }
+            compact(&mut self.live);
+        }
+        Some(Taken::Live(value))
     }
 }
