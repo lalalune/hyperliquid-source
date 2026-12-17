@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 33,682 | 164 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 39,292 | 95 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 41,740 | 114 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 133,387 | 422 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 133,471 | 423 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 49,799 | 243 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 644,462 | 1,821 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,109,939 | 2,324 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,975,181/83,719,936 bytes (44.16532%). Raw-equal positions: 36,180,492/83,719,936 (43.21610%). Whole ELF reproduced: no.
+Compared .text: 36,975,265/83,719,936 bytes (44.16542%). Raw-equal positions: 36,180,565/83,719,936 (43.21619%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 91,821 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 91,822 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91919,5 +91919,6 @@ Of 135,313 node #115 unwind-index entries, 91,821 start at the address of a comp
 | [consensus drop_in_place of a two-Arc struct (0x5a51340), second payload drop nounwind; caller FDE 0x5a7b2c0 references server.rs](../research/work-items/RE-008-node115-consensus-arc-pair-enum-drop-bytes/records.json) | `0x5a51340..0x5a513a1` | first-party clean-room rebuild | 85/97 (87.63%) |
 | [consensus drop_in_place of an enum A(two-Arc struct) | B(Arc) (0x5a516f0) with null-pointer niche; caller FDE 0x5a7b2c0 references server.rs](../research/work-items/RE-008-node115-consensus-arc-pair-enum-drop-bytes/records.json) | `0x5a516f0..0x5a51774` | first-party clean-room rebuild | 117/132 (88.64%) |
 | [validator snapshot store: key to 20-byte address query, Err 155 on epoch miss, Err 152 on key miss (0x36ca940)](../research/work-items/RE-005-node115-l1map-two-level-contains/records.json) | `0x36ca940..0x36cab86` | first-party clean-room rebuild: repo L1Map source, layout model of the error enum (placeholder names), rustc 1.95.0, ThinLTO, opt-level 3, tikv-jemallocator 0.6.0 | 569/582 (97.77%) |
+| [consensus drop_in_place of (tokio UnboundedReceiver of a 64-byte message, Arc of an 8-byte value) (0x5a555c0); caller FDE 0x5a7dce0 references server.rs](../research/work-items/RE-008-node115-consensus-receiver-arc-drop-bytes/records.json) | `0x5a555c0..0x5a55614` | first-party clean-room rebuild | 73/84 (86.90%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
