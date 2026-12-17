@@ -1,0 +1,84 @@
+{
+  "label": "Evm broadcaster fixed 32-byte serializer",
+  "address": "0x298c640",
+  "size": 299,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "dependency": true,
+  "source_sha256": "3c39a4aaf7b4dbbaf465353ecba433e4fb4ec5c9217cdff19f6a50c8b2a578f9",
+  "body_sha256": "5e3c3913b3663a2ff26f5937835788d07f0689b836e465111cb3e9d81bc695d0",
+  "object_hex": "415741564154534883ec484989d64889fb49bf0000000000000080807a0a000f84920000000f57c00f114424380f114424280f114424180f1144240866c74424063078488b0500000000488b004885c00f847a000000a9000200000f8586000000b801000000488d0d000000000f1f000fb65406ff89d783e70f0fb63c0fc1ea040fb6140a8854440640887c44070fb6140689d783e70f0fb63c0fc1ea040fb6140a8854440840887c44094883c0024883f82175bbeb42ba200000004c89f7e8000000004883f80275474983c704eb494989f4ff15000000004c89e6a9000200000f847affffff488d5424084889f7be20000000e800000000488d742406ba420000004c89f7e8000000004883f80274b948894308488953104c893b4889d84883c4485b415c415e415fc3",
+  "placed_hex": "415741564154534883ec484989d64889fb49bf0000000000000080807a0a000f84920000000f57c00f114424380f114424280f114424180f1144240866c74424063078488b05d633b503488b004885c00f847a000000a9000200000f8586000000b801000000488d0d9396acfd0f1f000fb65406ff89d783e70f0fb63c0fc1ea040fb6140a8854440640887c44070fb6140689d783e70f0fb63c0fc1ea040fb6140a8854440840887c44094883c0024883f82175bbeb42ba200000004c89f7e81cbbc5ff4883f80275474983c704eb494989f4ff154f33b5034c89e6a9000200000f847affffff488d5424084889f7be20000000e857500a00488d742406ba420000004c89f7e805c0c5ff4883f80274b948894308488953104c893b4889d84883c4485b415c415e415fc3",
+  "object_equal": false,
+  "raw_equal": true,
+  "masked_bytes": 0,
+  "relocations": [
+    {
+      "label": "cache",
+      "address": "0x64dfa60",
+      "offsets": [
+        70
+      ],
+      "kind": "GOT",
+      "resolved": "0x6500098",
+      "size": 24,
+      "raw_equal": null
+    },
+    {
+      "label": "table",
+      "address": "0x455d40",
+      "offsets": [
+        105
+      ],
+      "kind": "literal",
+      "resolved": "0x455d40",
+      "size": 16,
+      "raw_equal": true
+    },
+    {
+      "label": "binary",
+      "address": "0x25e8220",
+      "offsets": [
+        192
+      ],
+      "kind": "helper",
+      "resolved": "0x25e8220",
+      "size": 209,
+      "raw_equal": false
+    },
+    {
+      "label": "detect",
+      "address": "0x64dfa68",
+      "offsets": [
+        213
+      ],
+      "kind": "GOT",
+      "resolved": "0x5cadd50",
+      "size": 1674,
+      "raw_equal": true
+    },
+    {
+      "label": "accelerated",
+      "address": "0x2a31790",
+      "offsets": [
+        245
+      ],
+      "kind": "helper",
+      "resolved": "0x2a31790",
+      "size": 171,
+      "raw_equal": false
+    },
+    {
+      "label": "key",
+      "address": "0x25e8750",
+      "offsets": [
+        263
+      ],
+      "kind": "helper",
+      "resolved": "0x25e8750",
+      "size": 273,
+      "raw_equal": false
+    }
+  ],
+  "caller": "0x22ec5e5",
+  "corruptions_rejected": 299
+}
