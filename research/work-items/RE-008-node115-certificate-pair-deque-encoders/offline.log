@@ -33,10 +33,12 @@ target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
   0x5ab7ae0: 0x5822370 0x51ff060 0x5827930 0x51ff060 0x5827ae0
   0x5ab7ba0: 0x5822260 0x51ffaa0 0x5827760 0x51ffaa0 0x5827110
 == direct E8/E9 references (byte scan over .text, FDE-attributed)
+  0x5826990 <- 0x4e0a149 in FDE 0x4e09fe0
   0x5827110 <- 0x5ab7c48 in FDE 0x5ab7ba0
   0x5827760 <- 0x5ab7beb in FDE 0x5ab7ba0
   0x5827930 <- 0x5ab7b27 in FDE 0x5ab7ae0
   0x5827ae0 <- 0x5ab7b84 in FDE 0x5ab7ae0
+  0x5828000 <- 0x4e09f0c in FDE 0x4e09dd0
   0x5ab7ae0 <- 0x58201f0 in FDE 0x58200f0
   0x5ab7ba0 <- 0x5820545 in FDE 0x5820410
 == builds (rustc 1.95.0, -Zrandomize-layout -Zlayout-seed=10, cg1, lto off, pie)
@@ -54,6 +56,17 @@ target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
   generic G<struct SA, sig@0x18>               buffer insns 130  vs new 0x5827760 126: 0.8047  vs registered 0x58265d0 125: 0.5569
   generic G<P<A,B> generic struct, sig@0x18>   count  insns 114  vs new 0x5827930 115: 0.6550  vs registered 0x58275b0 114: 0.9298
   generic G<P<A,B> generic struct, sig@0x18>   buffer insns 125  vs new 0x5827760 126: 0.6693  vs registered 0x58265d0 125: 0.9280
+== civil rows: 0x5826990 (VecWriter) and 0x5828000 (SizeWriter), seed 10, cg1, lto off
+  0x5828000..0x5828154 340 B: 0x5822b90 0x4eca960 0x64df520; registry: not registered
+  0x5826990..0x5826b11 385 B: 0x5822910 0x4eca830 0x5963a10; registry: not registered
+  VecDeque<([u8; 20], Civil)>    count  insns 102  vs 0x5828000 101: 0.4039
+  VecDeque<([u8; 20], Civil)>    buffer insns 113  vs 0x5826990 112: 0.4711
+  G<struct CS>                   count  insns 102  vs 0x5828000 101: 0.4039
+  G<struct CS>                   buffer insns 113  vs 0x5826990 112: 0.4622
+  G<newtype CT>                  count  insns 102  vs 0x5828000 101: 0.4039
+  G<newtype CT>                  buffer insns 113  vs 0x5826990 112: 0.4622
+  VecDeque<([u8; 20], Ndt)>      count  insns 102  vs 0x5828000 101: 0.4039
+  VecDeque<([u8; 20], Ndt)>      buffer insns 113  vs 0x5826990 112: 0.4711
 == CGU/LTO sweep of the registered source (cdylib roots, -Csave-temps, pic)
   lto=off  cg=1  count  insns 113  vs new 0.6316  vs registered 0.9163
   lto=off  cg=1  buffer insns 122  vs new 0.6129  vs registered 0.8826
