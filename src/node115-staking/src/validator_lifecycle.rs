@@ -16,7 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
 use crate::delegation::StakingChain;
-use crate::jailing::{Address, JailingTime};
+use crate::jailing::{Address, JailingAction, JailingError, JailingTime, record_jail, submit_vote};
 
 /// Native tags from `0x2c77640`, `0x3c3d480`, `0x3c3a700`, `0x469b540`, `0x4225b80`.
 pub const TAG_ACTION_DISABLED_ON_CHAIN: u16 = 0x092; // 146
@@ -240,6 +240,8 @@ pub struct ValidatorLifecycleState {
     pub missing_time_rows: BTreeSet<Address>,
     /// The chain-selected 20-byte keys consulted by the guard at `0x3c377b0`.
     pub protected_validators: BTreeSet<Address>,
+    /// Pending +0x98 votes by target signer, then voting signer.
+    pub jail_votes: BTreeMap<Address, BTreeMap<Address, JailingTime>>,
     /// State +0x180, checked against current signers and written on retirement.
     pub jailed_signers: BTreeSet<Address>,
     /// State +0x1a8, retained on successful manual unjail.
@@ -281,13 +283,61 @@ impl ValidatorLifecycleState {
         self.global_change_cooldown_nanos = global.subsec_nanos();
     }
 
-    /// Manual action inside 0x3c3c260, after caller admission. The
-    /// protected set contains owners, whereas both time maps use signers.
-    pub fn manual_unjail(
+    // Current profiles enforce signer uniqueness.
+    fn signer_owner(&self, signer: Address) -> Option<&Address> {
+        self.validators
+            .iter()
+            .find_map(|(owner, v)| (v.profile.signer == signer).then_some(owner))
+    }
+
+    /// Admitted action at 0x3c3c260. Weights are the effective signer
+    /// map from 0x4224b30. Missing snapshot skips only the vote arm.
+    pub fn apply_jailing_action(
         &mut self,
         signer: Address,
         now: JailingTime,
-    ) -> Result<(), crate::jailing::JailingError> {
+        action: JailingAction,
+        weights: Option<&BTreeMap<Address, u64>>,
+    ) -> Result<(), JailingError> {
+        match action {
+            JailingAction::ManualUnjail => return self.manual_unjail(signer, now),
+            JailingAction::SelfJail => {
+                // 0x3c35ddd receives the owner key after the signer match.
+                let blocked = self
+                    .signer_owner(signer)
+                    .is_some_and(|owner| !self.permits_signer_change(owner));
+                if !blocked {
+                    record_jail(
+                        &mut self.jailed_signers,
+                        &mut self.jailed_until,
+                        signer,
+                        None,
+                    );
+                }
+            }
+            JailingAction::VoteToJail { target, jail_until } => {
+                // 0x3c3c401 compares the profile signer, not the map key.
+                if let Some(weights) = weights
+                    && let Some(owner) = self.signer_owner(target)
+                    && !self.protected_validators.contains(owner)
+                    && let Some(median) =
+                        submit_vote(&mut self.jail_votes, signer, target, jail_until, weights)
+                {
+                    record_jail(
+                        &mut self.jailed_signers,
+                        &mut self.jailed_until,
+                        target,
+                        Some(median),
+                    );
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Manual action inside 0x3c3c260, after caller admission. The
+    /// protected set contains owners, whereas both time maps use signers.
+    pub fn manual_unjail(&mut self, signer: Address, now: JailingTime) -> Result<(), JailingError> {
         crate::jailing::manual_unjail(
             signer,
             now,
