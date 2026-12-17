@@ -22914,6 +22914,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-re006-perp-resting-lookup-2c2e060",
+      "label": "Perpetual resting-order owner and priority lookup (0x2c2e060)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 46325856,
+      "end": 46326320,
+      "target_body_sha256": "6b270a44df2547f585e9ff7e5c37dbaee0fc504b5b830256e44789b44ff52680",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-perp-resting-lookup/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "b177645f141e9a433475bdf6e2fddb2ac2385ca3802c1fcac8a422b640874529"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete node #115 .text FDE, perpetual book lookup from placement collector, unlinked Rust 1.95.0 section with per-symbol RELA audit",
+      "evidence": "research/work-items/RE-006-i3915-perp-resting-lookup/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-perp-resting-lookup/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
