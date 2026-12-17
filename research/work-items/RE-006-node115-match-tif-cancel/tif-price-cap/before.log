@@ -1,0 +1,34 @@
+9d3d8090c07c4a2f917f0c0b1bd55335d88df662
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+
+running 2 tests
+tif_before_price_cap_crossing_alo_returns_bbo --- FAILED
+tif_before_price_cap_non_crossing_market_tags_cancel --- FAILED
+
+failures:
+
+---- tif_before_price_cap_crossing_alo_returns_bbo stdout ----
+
+thread 'tif_before_price_cap_crossing_alo_returns_bbo' (113275) panicked at tests/adversarial_matching.rs:440:5:
+assertion `left == right` failed
+  left: Err(ExceedsMaxCap)
+ right: Err(BadAloPx { bbo: (None, Some(Px(100))) })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tif_before_price_cap_non_crossing_market_tags_cancel stdout ----
+
+thread 'tif_before_price_cap_non_crossing_market_tags_cancel' (113276) panicked at tests/adversarial_matching.rs:463:9:
+assertion `left == right` failed: Ioc
+  left: Err(ExceedsMaxCap)
+ right: Err(IocCancel)
+
+
+failures:
+    tif_before_price_cap_crossing_alo_returns_bbo
+    tif_before_price_cap_non_crossing_market_tags_cancel
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test adversarial_matching`
