@@ -22,13 +22,13 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 161,573 | 599 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,486 | 391 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 66,903 | 197 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 71,011 | 192 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 72,846 | 197 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 111,496 | 241 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 462,751 | 267 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 629,425 | 530 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 378,504 | 447 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 37,909 | 129 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 146,491 | 410 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 146,710 | 411 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 40,577 | 49 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 36,372 | 47 |
 
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,643,551/5,738,669 (98.34%) | 9,429/14,862 (63.44%) | 14,566/14,862 (98.01%) |
 | node115 | rust-std | 483,878/501,332 (96.52%) | 593/1,170 (50.68%) | 1,161/1,170 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 18,353,089/19,171,398 (95.73%) | 36,140/52,275 (69.13%) | 51,739/52,275 (98.97%) |
+| node115 | vendored-crates | 18,353,562/19,171,931 (95.73%) | 36,140/52,277 (69.13%) | 51,741/52,277 (98.97%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 47,470,569/83,719,936 bytes (56.70163%). Raw-equal positions: 45,957,500/83,719,936 (54.89433%). Whole ELF reproduced: no.
+Compared .text: 47,473,156/83,719,936 bytes (56.70472%). Raw-equal positions: 45,959,853/83,719,936 (54.89714%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 103,705 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 103,713 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -13068,6 +13068,7 @@ Of 135,313 node #115 unwind-index entries, 103,705 start at the address of a com
 | [info-api node115-fp-i3921-info-api-jr-sd80-2eff060 (0x2eff060)](../research/work-items/RE-011-i3921-info-api-json-responses-wave5-115/comparison.json) | `0x2eff060..0x2eff4e8` | first-party clean-room rebuild | 1,112/1,160 (95.86%) |
 | [info-api node115-fp-i3921-info-api-jr-u64-2f00030 (0x2f00030)](../research/work-items/RE-011-i3921-info-api-json-responses-wave5-115/comparison.json) | `0x2f00030..0x2f003b0` | first-party clean-room rebuild | 852/896 (95.09%) |
 | [info-api node115-fp-i3921-info-api-jr-opt-pair-2f003b0 (0x2f003b0)](../research/work-items/RE-011-i3921-info-api-json-responses-wave5-115/comparison.json) | `0x2f003b0..0x2f0087b` | first-party clean-room rebuild | 1,179/1,227 (96.09%) |
+| [Destructor of a boxed info-api request future (vtable 0x6443030, constructor 0x297ca50)](../research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json) | `0x29efee0..0x29effbb` | first-party clean-room rebuild | 199/219 (90.87%) |
 | [l1/raw_signature_tracker slice20 equality (0x5436860)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5436860..0x54368b6` | first-party clean-room rebuild | 86/86 (100.00%) |
 | [serde Visitor::expecting (struct Hyperliquidity) (0x2d4a550)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2d4a550..0x2d4a569` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Hyperliquidity) (0x38db740)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x38db740..0x38db759` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -15620,6 +15621,11 @@ Of 135,313 node #115 unwind-index entries, 103,705 start at the address of a com
 | [VaultUserState::serialize CGU3 (0x4d7f3b0)](../research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json) | `0x4d7f3b0..0x4d7f657` | first-party clean-room rebuild | 610/679 (89.84%) |
 | [Vault::serialize CGU1 (0x28b9e30)](../research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json) | `0x28b9e30..0x28ba158` | first-party clean-room rebuild | 701/808 (86.76%) |
 | [Vault::serialize CGU3 (0x4d7ee30)](../research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json) | `0x4d7ee30..0x4d7f16c` | first-party clean-room rebuild | 734/828 (88.65%) |
+| [vaults core::ptr::drop_in_place::<Vault> (name, description, followers L1Map, relationship child set), 367 B copy 0x30253c0](../research/work-items/RE-001-i3925-vaults-vault-drop-glue/records.json) | `0x30253c0..0x302552f` | first-party clean-room rebuild | 338/367 (92.10%) |
+| [vaults core::ptr::drop_in_place::<Vault> (name, description, followers L1Map, relationship child set), 367 B copy 0x34aa630](../research/work-items/RE-001-i3925-vaults-vault-drop-glue/records.json) | `0x34aa630..0x34aa79f` | first-party clean-room rebuild | 338/367 (92.10%) |
+| [vaults core::ptr::drop_in_place::<Vault> (name, description, followers L1Map, relationship child set), 367 B copy 0x3d09140](../research/work-items/RE-001-i3925-vaults-vault-drop-glue/records.json) | `0x3d09140..0x3d092af` | first-party clean-room rebuild | 335/367 (91.28%) |
+| [vaults core::ptr::drop_in_place::<Vault> (name, description, followers L1Map, relationship child set), 367 B copy 0x3f37f80](../research/work-items/RE-001-i3925-vaults-vault-drop-glue/records.json) | `0x3f37f80..0x3f380ef` | first-party clean-room rebuild | 335/367 (91.28%) |
+| [vaults core::ptr::drop_in_place::<Vault> (name, description, followers L1Map, relationship child set), 367 B copy 0x44e0b60](../research/work-items/RE-001-i3925-vaults-vault-drop-glue/records.json) | `0x44e0b60..0x44e0ccf` | first-party clean-room rebuild | 335/367 (91.28%) |
 | [vaults checked ratio helper (RE-007 i3925-b7 reconstruction; called from l1/src/vault/mod.rs:382:34)](../research/work-items/RE-007-node115-vaults-identity-batch-7/windows.json) | `0x14ca350..0x14ca3e4` | first-party clean-room rebuild | 136/148 (91.89%) |
 | [bzip2-sys 0.1.13+1.0.8: fallbackSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x63152c0..0x6315ed1` | linked public C source build | 3,089/3,089 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: mainSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6315ee0..0x6317e09` | linked public C source build | 7,977/7,977 (100.00%) |
@@ -93299,6 +93305,7 @@ Of 135,313 node #115 unwind-index entries, 103,705 start at the address of a com
 | [foundation node115-i3929-dw3-5669c40 (0x5669c40)](../research/work-items/RE-002-i3929-dep-coverage-wave3/census.json) | `0x5669c40..0x5669e7b` | published-crate rebuild | 515/571 (90.19%) |
 | [foundation node115-i3929-dw3-59ea2f0 (0x59ea2f0)](../research/work-items/RE-002-i3929-dep-coverage-wave3/census.json) | `0x59ea2f0..0x59ea4b8` | published-crate rebuild | 415/456 (91.01%) |
 | [foundation node115-i3929-dw3-59ea6d0 (0x59ea6d0)](../research/work-items/RE-002-i3929-dep-coverage-wave3/census.json) | `0x59ea6d0..0x59ea898` | published-crate rebuild | 415/456 (91.01%) |
+| [ethers-core (2.0.14) <(String, Address, u64, u64) as AbiEncode>::encode (ethabi 18.0.0 Token vec + encoder::encode), callee of vaults new_sub_account_user 0x44e8140](../research/work-items/RE-001-i3925-vaults-subaccount-abi-encode/records.json) | `0x44e8140..0x44e82c5` | published-crate rebuild | 345/389 (88.69%) |
 | [compiler-builtins unsigned128 to binary64](../research/work-items/RE-004-node115-u128-binary64/records.json) | `0x63f00d0..0x63f0154` | published-artifact | 132/132 (100.00%) |
 | [Rust 1.95.0 compiler-builtins __floattidf](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63f0160..0x63f0208` | licensed-source build | 168/168 (100.00%) |
 | [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/fallback.json) | `0x63f0230..0x63f0679` | placed Rust sysroot source build | 1,097/1,097 (100.00%) |
@@ -103808,5 +103815,6 @@ Of 135,313 node #115 unwind-index entries, 103,705 start at the address of a com
 | [serde_core relocation-qualified match: _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h0cff7a5e3bd1a676E](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x38db860..0x38db879` | published-crate rebuild | 21/25 (84.00%) |
 | [serde_core relocation-qualified match: _ZN157_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$i8$GT$..d](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x38dbd20..0x38dbd39` | published-crate rebuild | 21/25 (84.00%) |
 | [rayon 1.10.0 ListVecFolder<Deficit>::consume_iter::<Vec<Deficit>> (vec.extend(iter); self) for the 48-byte Deficit rows of UserState::margin_deficits (0x35c3200)](../research/work-items/RE-007-node115-risk-deficit-collect/records.json) | `0x35c3200..0x35c3316` | first-party clean-room rebuild | 251/278 (90.29%) |
+| [rayon 1.10.0 FlatMapIterFolder<ListVecFolder<Deficit>, F>::consume with F = |(user, state)| state.margin_deficits(user, p.req, p.cap, o, st) (0x442db80)](../research/work-items/RE-007-node115-risk-deficit-consume/records.json) | `0x442db80..0x442dc10` | first-party clean-room rebuild | 128/144 (88.89%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
