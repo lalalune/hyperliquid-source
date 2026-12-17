@@ -878,3 +878,52 @@ fn removing_separator_can_shrink_the_root() {
     image[24] = 10;
     assert!(RemovalTree::new(image).is_err());
 }
+
+/// Forward traversal of a repaired source. As at 0x390eca0, ascend
+/// exhausted edges to the next separator, then descend its right subtree.
+pub struct SourceCursor {
+    tree: RemovalTree,
+    node: usize,
+    slot: usize,
+    height: usize,
+}
+
+impl RemovalTree {
+    pub fn into_cursor(self) -> SourceCursor {
+        SourceCursor {
+            node: word(&self.0, 8).unwrap() as usize,
+            height: word(&self.0, 16).unwrap() as usize,
+            slot: 0,
+            tree: self,
+        }
+    }
+}
+
+impl Iterator for SourceCursor {
+    type Item = (u64, [u8; 64]);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.node == 0 {
+            return None;
+        }
+        while self.height != 0 {
+            self.node = self.tree.child(self.node, self.slot);
+            self.slot = 0;
+            self.height -= 1;
+        }
+        let image = self.tree.image();
+        while self.slot == self.tree.count(self.node) {
+            let child = self.node;
+            self.node = word(image, child + PARENT).unwrap() as usize;
+            if self.node == 0 {
+                return None;
+            }
+            self.slot = edge_index(image, child);
+            self.height += 1;
+        }
+        let key = word(image, self.node + KEYS + 8 * self.slot).unwrap();
+        let row = *image[self.node + 64 * self.slot..].first_chunk().unwrap();
+        self.slot += 1;
+        Some((key, row))
+    }
+}
