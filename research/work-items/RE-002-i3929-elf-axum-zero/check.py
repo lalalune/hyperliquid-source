@@ -112,14 +112,17 @@ def compare(key, va, result):
 base = 0x1463900
 assert ptr[0x64dfcc8] == base and ends[base] == base+902
 caller, = [k for k in sec if target(k).startswith(".text.") and "18set_content_length" in target(k)]
-assert len(sec[caller].data()) == 877
-compare(caller, base, "extent")
+aligned = sys.argv[2:] == ["aligned"]
+assert len(sec[caller].data()) == (902 if aligned else 877)
+compared = compare(caller, base, "qualified" if aligned else "extent")
 refs = {i: (k, dest, add+4) for i,k,dest,add in fix[caller]}
 assert len(refs) == len(fix[caller])
 
 
 def pair(i, j, opcode, kind=2):
     # Separate instruction offsets for two unequal-length bodies.
+    if aligned:
+        i = j
     k, key, offset = refs[i]
     op = bytes.fromhex(opcode)
     source_op = bytes.fromhex("0f1005") if i == 0x2b7 else op
@@ -281,3 +284,38 @@ for i in (0x130,0x13f,0x14e):
     assert not valid(zero,data,ptr,changed)
 print("rejected shifted and short header, short code, four misdirected slots,"
       " 40 header mutations, three changed loads")
+
+if aligned:
+    # All 28 source fields, including two references to unwrap_failed.
+    assert len(compared)==28 and all(kind in (2,4,9) for _,kind,_,_ in fix[caller])
+    got = {i:(dest,slot) for i,kind,dest,_ in fix[caller] if kind==9
+           for slot in [compared[i][1]]}
+    for i,name,slot,va in [
+        (590,"unwrap_failed",0x64df6a0,0x1680c30),
+        (599,"_rjem_malloc",0x64df480,0x6355830),
+        (654,"From$LT$alloc..vec..Vec",0x64df948,0x161cc70),
+        (858,"unwrap_failed",0x64df6a0,0x1680c30),
+        (871,"panic_const_sub_overflow",0x64df848,0x1681e40),
+        (884,"panic_const_add_overflow",0x64df520,0x1681da0),
+        (898,"handle_error",0x64df498,0x141e264),
+    ]:
+        dest,native = got.pop(i)
+        assert name in target(dest) and native==slot and ptr[slot]==va and va in ends
+        if i==654:
+            conversion = compare(dest,va,"qualified")
+            for field,base_va in [(57,0x64040e8),(109,0x6404008),(133,0x6403fc0),(154,0x64040c0)]:
+                table_key, address_ref = conversion[field]
+                assert (ptr[address_ref] if field in (57,154) else address_ref) == base_va
+                slots = table(table_key,base_va,40,range(0,40,8))
+                assert all(ptr[base_va+off] in ends for off in slots)
+                if field==133:
+                    assert base_va != ptr[zero] and table_key != edges[0]
+                    assert all(ptr[base_va+offset]==ptr[ptr[zero]+offset] for offset in (8,16))
+                    assert address(ptr[base_va],22)==base_va
+            assert conversion[70][1] == 0x64df480
+    assert got == {633:("memcpy",0x64df508)}
+    info, = [k for s,k,a in entries if s==0x64df508]
+    assert info & 0xffffffff == 6
+    dynsym = ELFFile(BytesIO(node)).get_section_by_name(".dynsym")
+    assert dynsym.get_symbol(info>>32).name=="memcpy"
+    print("GLOB_DAT 0x64df508 memcpy")

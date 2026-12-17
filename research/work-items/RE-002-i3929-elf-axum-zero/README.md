@@ -114,3 +114,46 @@ Two fresh directories produced identical reports. Controls include a
 shifted object, truncated object and code, four wrong destinations,
 one mutation per object byte and all three load displacements.
 Next compare the code generation of Bytes::from(Vec) at the nonzero site.
+
+## Follow-up · Complete 0x1463900 comparison
+
+The [second report](aligned.log) keeps the same lockfiles and changes
+only the Axum library build to eight codegen units. It reproduces the
+**902-byte** set_content_length FDE with 794/902 raw and 790/790 outside
+28 compiler relocation fields. The default 877-byte negative remains
+in offline.log. This result does not establish the original CGU count.
+
+The aligned build has the same three header loads, stack offsets and
+branch distances as the target. Its 18 PC32 fields refer to the four
+header-name loads, three digit-pair loads, three header loads, two
+messages, two Debug tables and four source locations. Both PLT32 calls
+reach the complete HeaderMap bodies compared above. Of eight GOTPCREL
+sites, two share unwrap_failed at 0x64df6a0. The others reach the
+allocator at 0x64df480, memcpy at 0x64df508 (checked dynamic import),
+the Vec conversion at 0x64df948, two overflow handlers at 0x64df848
+and 0x64df520, and the allocation error path at 0x64df498. These slots
+are observed bindings. Deeper runtime semantics remain open.
+
+GOT 0x64df948 reaches **0x161cc70**. All 186 bytes outside nine fields
+match Bytes::from(Vec) in its 222-byte FDE, 186/222 raw. The conversion
+reaches the static table 0x6403fc0, shared table 0x6404008 and odd/even
+promotable tables 0x64040c0 and 0x64040e8. All four have five absolute
+object relocations aligned with native RELATIVE slots to FDE starts.
+The static table shares both converter destinations with 0x63f7a20
+and has its own clone back-reference. The 160 file bytes of the four
+tables are entirely pointer storage. The comparison does not credit
+them as linked bytes or re-count the [existing Bytes block](../RE-002-node115-bytes-block-link/README.md).
+
+Among 15 distinct FDEs in this configuration there are three raw, eleven
+qualified and one unmatched (try_reserve_one). This replaces the caller
+comparison and adds the conversion to the preceding sample. The two
+samples overlap. No registration or gate change.
+
+```sh
+p=research/work-items/RE-002-i3929-elf-axum-zero
+for d in c8A c8B; do
+    bash "$p/build.sh" "$d" 8
+    python3 "$p/check.py" "work/$d" aligned >"work/$d.report"
+    cmp "$p/aligned.log" "work/$d.report"
+done
+```

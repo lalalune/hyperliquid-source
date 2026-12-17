@@ -8,8 +8,12 @@ for spec in "axum:$m" "tikv-jemallocator:$j"; do
     if [[ $1 == fetch ]]; then
         cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu --manifest-path "${spec#*:}"
     else
+        flags=()
+        if [[ ${spec%:*} == axum && $# == 2 ]]; then
+            flags+=("-Ccodegen-units=$2")
+        fi
         cargo +1.95.0 rustc --locked --offline --release -j4 --manifest-path "${spec#*:}" \
-            --target-dir "$out" -p "${spec%:*}" --lib -- -Cembed-bitcode=yes
+            --target-dir "$out" -p "${spec%:*}" --lib -- -Cembed-bitcode=yes "${flags[@]}"
     fi
 done
 if [[ $1 == fetch ]]; then exit 0; fi
