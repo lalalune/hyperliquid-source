@@ -1,0 +1,73 @@
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 x86_64 Linux 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+00284f14 0000000000000010 00284f18 FDE cie=00000000 pc=0000000004e4ea10..0000000004e4ea37
+0x4e4ea10 488b37 mov rsi, qword ptr [rdi]
+0x4e4ea13 4889f0 mov rax, rsi
+0x4e4ea16 48f7d8 neg rax
+0x4e4ea19 7109 jno 0x4e4ea24
+0x4e4ea1b 4883c708 add rdi, 8
+0x4e4ea1f e96c773f00 jmp 0x5246190
+0x4e4ea24 7310 jae 0x4e4ea36
+0x4e4ea26 488b7f08 mov rdi, qword ptr [rdi + 8]
+0x4e4ea2a 48c1e605 shl rsi, 5
+0x4e4ea2e 31d2 xor edx, edx
+0x4e4ea30 ff256a0a6901 jmp qword ptr [rip + 0x1690a6a]
+0x4e4ea36 c3 ret
+0065c274 0000000000000050 002c5b4c FDE cie=0039672c pc=0000000004e3dfb0..0000000004e3e226
+0x4e3e1f5 410f1107 movups xmmword ptr [r15], xmm0
+0x4e3e1f9 eb10 jmp 0x4e3e20b
+0x4e3e1fb 4889c3 mov rbx, rax
+0x4e3e1fe 4c89ff mov rdi, r15
+0x4e3e201 e80a080100 call 0x4e4ea10
+0x4e3e206 eb10 jmp 0x4e3e218
+0x4e3e208 4889c3 mov rbx, rax
+0x4e3e20b 488dbc2480000000 lea rdi, [rsp + 0x80]
+0x4e3e213 e828150100 call 0x4e4f740
+0x4e3e218 4889df mov rdi, rbx
+target 39 0eec92e818c7c871a1ccade13a427af1a875fa976f3f4ffdaa71ef1c21160c2b
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 x86_64 Linux 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+0028505c 0000000000000010 00285060 FDE cie=00000000 pc=0000000004e4f740..0000000004e4f768
+0x4e4f740 488b7710 mov rsi, qword ptr [rdi + 0x10]
+0x4e4f744 4889f0 mov rax, rsi
+0x4e4f747 48f7d8 neg rax
+0x4e4f74a 7109 jno 0x4e4f755
+0x4e4f74c 4883c718 add rdi, 0x18
+0x4e4f750 e93b6a3f00 jmp 0x5246190
+0x4e4f755 7310 jae 0x4e4f767
+0x4e4f757 488b7f18 mov rdi, qword ptr [rdi + 0x18]
+0x4e4f75b 48c1e605 shl rsi, 5
+0x4e4f75f 31d2 xor edx, edx
+0x4e4f761 ff2539fd6801 jmp qword ptr [rip + 0x168fd39]
+0x4e4f767 c3 ret
+0065c274 0000000000000050 002c5b4c FDE cie=0039672c pc=0000000004e3dfb0..0000000004e3e226
+0x4e3e206 eb10 jmp 0x4e3e218
+0x4e3e208 4889c3 mov rbx, rax
+0x4e3e20b 488dbc2480000000 lea rdi, [rsp + 0x80]
+0x4e3e213 e828150100 call 0x4e4f740
+0x4e3e218 4889df mov rdi, rbx
+0x4e3e21b e830285b01 call 0x63f0a50
+0x4e3e220 ff159a126a01 call qword ptr [rip + 0x16a129a]
+target 40 357eb2785357ba6a3e8088542bd79ce90f34a3bca6c2a5b9afa7251bf73f75b2
+rustc --edition=2021 -Copt-level=2 -Ctarget-cpu=generic -Ccodegen-units=1 --emit=obj src/node115-latency-ema-projection/release.rs
+discard c45c43cf72a4321fc6d1fe1c915e8f5284e669e0eb27730d1711574812010e64 488b374889f048f7d871094883c708e900000000731048c1e605488b7f0831d2ff2500000000c3 [['0000000000000010', 'R_X86_64_PLT32', '.text._ZN55_$LT$release..Tree$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5a3f1fb9b8717a0bE-0x0000000000000004'], ['0000000000000022', 'R_X86_64_GOTPCREL', 'free_size-0x0000000000000004']]
+release 75c2b68a93da6041f7a02b42f3995ad37ae0d629b6bc17c1cca93787b3db672a 488b77104889f048f7d871094883c718e900000000731048c1e605488b7f1831d2ff2500000000c3 [['0000000000000011', 'R_X86_64_PLT32', '.text._ZN55_$LT$release..Tree$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5a3f1fb9b8717a0bE-0x0000000000000004'], ['0000000000000023', 'R_X86_64_GOTPCREL', 'free_size-0x0000000000000004']]
+rustc --edition=2021 -Copt-level=2 -Ctarget-cpu=znver3 -Ccodegen-units=1 --emit=obj src/node115-latency-ema-projection/release.rs
+discard 8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d 488b374889f048f7d871094883c708e9000000007310488b7f0848c1e60531d2ff2500000000c3 [['0000000000000010', 'R_X86_64_PLT32', '.text._ZN55_$LT$release..Tree$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5a3f1fb9b8717a0bE-0x0000000000000004'], ['0000000000000022', 'R_X86_64_GOTPCREL', 'free_size-0x0000000000000004']]
+release 27b86dfb9946a3441ce95e3f1f2a5e6422977246db40b1e9da9b50dd360903b3 488b77104889f048f7d871094883c718e9000000007310488b7f1848c1e60531d2ff2500000000c3 [['0000000000000011', 'R_X86_64_PLT32', '.text._ZN55_$LT$release..Tree$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5a3f1fb9b8717a0bE-0x0000000000000004'], ['0000000000000023', 'R_X86_64_GOTPCREL', 'free_size-0x0000000000000004']]
+rustc --edition=2021 -Copt-level=2 -Ctarget-cpu=znver3 -Ccodegen-units=1 --emit=obj src/node115-latency-ema-projection/release.rs
+discard 8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d 488b374889f048f7d871094883c708e9000000007310488b7f0848c1e60531d2ff2500000000c3 [['0000000000000010', 'R_X86_64_PLT32', '.text._ZN55_$LT$release..Tree$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5a3f1fb9b8717a0bE-0x0000000000000004'], ['0000000000000022', 'R_X86_64_GOTPCREL', 'free_size-0x0000000000000004']]
+release 27b86dfb9946a3441ce95e3f1f2a5e6422977246db40b1e9da9b50dd360903b3 488b77104889f048f7d871094883c718e9000000007310488b7f1848c1e60531d2ff2500000000c3 [['0000000000000011', 'R_X86_64_PLT32', '.text._ZN55_$LT$release..Tree$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5a3f1fb9b8717a0bE-0x0000000000000004'], ['0000000000000023', 'R_X86_64_GOTPCREL', 'free_size-0x0000000000000004']]
+discard length 39 generic placed 33 znver3 raw 32 placed 39 0eec92e818c7c871a1ccade13a427af1a875fa976f3f4ffdaa71ef1c21160c2b 488b374889f048f7d871094883c708e96c773f007310488b7f0848c1e60531d2ff256a0a6901c3
+rejected two wrong destinations and 39 single-bit changes
+release length 40 generic placed 34 znver3 raw 33 placed 40 357eb2785357ba6a3e8088542bd79ce90f34a3bca6c2a5b9afa7251bf73f75b2 488b77104889f048f7d871094883c718e93b6a3f007310488b7f1848c1e60531d2ff2539fd6801c3
+rejected two wrong destinations and 40 single-bit changes
