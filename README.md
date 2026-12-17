@@ -72,19 +72,19 @@ masking linked addresses. Another 20.1 MB is not yet assigned to a module or a m
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **67%** | 276 of 359 | 705 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **66%** | 573 of 702 | 841 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **65%** | 299 of 356 | 313 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **65%** | 225 of 260 | 206 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **65%** | 227 of 260 | 206 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 5,006 of 6,875 | 8,064 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **63%** | 482 of 610 | 776 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **58%** | 1,809 of 2,262 | 1,132 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **58%** | 1,809 of 2,261 | 1,132 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **57%** | 191 of 224 | 140 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **52%** | 147 of 197 | 139 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **48%** | 670 of 811 | 459 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **49%** | 674 of 813 | 460 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **47%** | 757 of 886 | 643 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **43%** | 74 of 98 | 188 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **36%** | 420 of 569 | 483 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **30%** | 624 of 843 | 936 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **28%** | 164 of 246 | 293 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **22%** | 447 of 804 | 1,755 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **22%** | 447 of 803 | 1,755 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **16%** | 589 of 910 | 1,171 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
