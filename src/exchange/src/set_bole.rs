@@ -49,6 +49,7 @@ pub struct BoleSettings {
     pub amount_788: u64,
     pub amount_790: u64,
     pub amount_798: u64,
+    /// See [`crate::liquidation_scan::mark_liquidator`].
     pub amount_7b0: u64,
     /// Lets accounts of class 4 act.
     pub flag_7b8: bool,
