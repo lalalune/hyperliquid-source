@@ -158,6 +158,35 @@ def test_bool_and_float_fields_refuse():
         except ValueError:
             pass
 
+def test_composite_malformed_a78_refuses_before_g_runs():
+    # The a78 list sum is an operand of the composite, so a
+    # malformed a78 payload must refuse before the G callee is
+    # called, exactly like a malformed record field does. Before
+    # the fix the a78 walk ran after G, so the callee's side
+    # effect landed and only then did the refusal raise.
+    for bad in (True, 1.5):
+        calls = []
+        try:
+            composite(make_outer([(1, bad)]),
+                      lambda arg: calls.append(arg) or 0)
+            raise AssertionError("malformed a78 did not raise")
+        except ValueError:
+            pass
+        assert calls == []
+    # A non-callable G refuses as a malformed operand too, not
+    # as a TypeError from inside the base computation.
+    try:
+        composite(make_outer([(1, 2)]), None)
+        raise AssertionError("non-callable G did not raise")
+    except ValueError:
+        pass
+    # Well-formed inputs still call G exactly once.
+    calls = []
+    outer = make_outer([(4, 9), (6, 1)], record_a70=100, record_a78=5)
+    assert composite(outer, lambda arg: calls.append(arg) or 0) == (80, 1)
+    assert len(calls) == 1
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
