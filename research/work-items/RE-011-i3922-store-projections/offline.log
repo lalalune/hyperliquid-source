@@ -1,0 +1,56 @@
+RE-011-i3922-store-projections #3922 Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+$ cargo +1.95.0 test --offline --locked (harness/)
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling bytes v1.11.1
+   Compiling cc v1.14.0
+   Compiling mylib v0.1.0 (research/work-items/RE-011-i3922-store-projections/harness/mylib)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling mybin v0.1.0 (research/work-items/RE-011-i3922-store-projections/harness/evm_rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 46.87s
+     Running unittests src/evm_store.rs (work/b/good/debug/deps/mybin-6877d77810b894dc)
+
+running 2 tests
+test tests::block_and_output_layouts ... ok
+test tests::pending_selector_short_circuits_both_converters ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (work/b/good/debug/deps/mylib-9a57c08e4394c056)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests mylib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B verify.py
+block_view 0x2a0b330..0x2a0b969: 1593 B, 1447 raw equal, 37 fields, 0 non-relocation diffs, 19 distinct destinations
+  ['evm_rpc/src/evm_store.rs', 258, 38] PC32 offsets [61, 1290, 1277, 190], verified callers ['0x2a2372a', '0x2a24ac8']
+transaction_at 0x2a0c920..0x2a0ced9: 1465 B, 1321 raw equal, 36 fields, 0 non-relocation diffs, 19 distinct destinations
+  ['evm_rpc/src/evm_store.rs', 322, 44] PC32 offsets [46, 1172, 1159, 170], verified callers ['0x2a26b6e', '0x2a29b57', '0x2a29fa9']
+22 symbols <-> 22 destinations across both FDEs
+PASS committed evidence a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B verify.py --rebuild
+block_view 0x2a0b330..0x2a0b969: 1593 B, 1447 raw equal, 37 fields, 0 non-relocation diffs, 19 distinct destinations
+  ['evm_rpc/src/evm_store.rs', 258, 38] PC32 offsets [61, 1290, 1277, 190], verified callers ['0x2a2372a', '0x2a24ac8']
+transaction_at 0x2a0c920..0x2a0ced9: 1465 B, 1321 raw equal, 36 fields, 0 non-relocation diffs, 19 distinct destinations
+  ['evm_rpc/src/evm_store.rs', 322, 44] PC32 offsets [46, 1172, 1159, 170], verified callers ['0x2a26b6e', '0x2a29b57', '0x2a29fa9']
+22 symbols <-> 22 destinations across both FDEs
+PASS offline rebuild a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Converter declarations from positive build (--emit=llvm-ir)
+declare void @_ZN5mylib7project17h2ad707d97d8af4c2E(ptr dead_on_unwind noalias noundef writable sret([960 x i8]) align 8 captures(none) dereferenceable(960), ptr dead_on_return noalias noundef readonly align 8 captures(none) dereferenceable(888), i1 noundef zeroext) unnamed_addr #7
+declare void @_ZN5mylib11transaction17h59c541bdc97cff0aE(ptr dead_on_unwind noalias noundef writable sret([560 x i8]) align 16 captures(none) dereferenceable(560), ptr dead_on_return noalias noundef readonly align 8 captures(none) dereferenceable(888), i64 noundef) unnamed_addr #7
+$ python3 -B variants.py
+implicit drop block_view: 1609 B vs 1593 B
+implicit drop transaction_at: 1481 B vs 1465 B
+declare void @_ZN5mylib7project17h2ad707d97d8af4c2E(ptr dead_on_unwind noalias noundef writable sret([960 x i8]) align 8 captures(none) dereferenceable(960), ptr dead_on_return noalias noundef align 8 captures(address) dereferenceable(888), i1 noundef zeroext) unnamed_addr #7
+declare void @_ZN5mylib11transaction17h59c541bdc97cff0aE(ptr dead_on_unwind noalias noundef writable sret([560 x i8]) align 16 captures(none) dereferenceable(560), ptr dead_on_return noalias noundef align 8 captures(address) dereferenceable(888), i64 noundef) unnamed_addr #7

@@ -1,0 +1,66 @@
+{
+  "component": "action-dispatch",
+  "issue": 3924,
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "command": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "--target=x86_64-unknown-linux-gnu",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "-Clto=thin",
+    "-Clink-arg=-Wl,--emit-relocs",
+    "--crate-name",
+    "timed",
+    "main.rs",
+    "-o",
+    "probe"
+  ],
+  "source_sha256": "3f9fa13de02b5e9405696a412aa24d6818664f80be1b1a5c77375d34baf9a1c0",
+  "identical_builds": 2,
+  "start": 93067232,
+  "end": 93067361,
+  "target_sha256": "3b42404ebfe283936b23630a869eaf131c741150f00d1c5072d91e64d08a8d03",
+  "linked": {
+    "body": "534883ec704889fb80b9ad42000000741d4889f04889e74889ce4889c1e89effffff66813c24a201750cb00eeb4866c743109200eb3e0f284424600f2943700f284424500f2943600f284424400f2943500f2804240f284c24100f285424200f285c24300f295b400f2953300f294b200f294310b00f88034889d84883c4705bc3",
+    "va": 319536,
+    "send": 319472,
+    "symbol": "_ZN51_$LT$timed..Fixture$u20$as$u20$timed..SendToEvm$GT$4send17h4ffc1c388f913ce5E",
+    "elf_sha256": "17fae743ca677ad1cf6697478ed03f51e4a7af96973c1528f65a9113541e5897",
+    "offset": 30,
+    "kind": 4,
+    "symbol_value": 69248,
+    "addend": 250220
+  },
+  "source_body_sha256": "69d63c0be5dcc8b69a052dc63980071f622c9413f50fbf8f95b47be737e1bb2d",
+  "differing_offsets": [
+    30,
+    31,
+    32
+  ],
+  "raw_equal": 126,
+  "non_relocation_equal": 125,
+  "relocations": [
+    {
+      "offset": 30,
+      "width": 4,
+      "kind": 4,
+      "addend": 250220,
+      "destination": "0x5577ed0",
+      "rebuilt_symbol": "_ZN51_$LT$timed..Fixture$u20$as$u20$timed..SendToEvm$GT$4send17h4ffc1c388f913ce5E"
+    }
+  ],
+  "controls": {
+    "rejected_target_bit_flips": 129,
+    "rejected": [
+      "recording handler",
+      "wrong relocation type",
+      "shifted relocation",
+      "wrong ELF addend",
+      "wrong linked call"
+    ]
+  }
+}

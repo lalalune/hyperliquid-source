@@ -1,0 +1,21 @@
+RE-012 #3927 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+dispatcher 0x2ae1690 memcpy(0x2c40) 0x2ae1768 0x2ae18f1 0x2ae194c 0x2ae19cc poll 0x2ae41e0 +0x21a=0 -> 0x2ae420b
+rustc 1.95.0 (59807616e 2026-04-14)
+0x2cef8f0 39 equal 504889f14863d7488d05728afeff48890424488d353f1275034889e74531c0ff151b737f0359c3 +0xa/type2->0x2cd8370 +0x15/type2->0x6440b48 +0x21/type9->0x64e6c30
+rejected corrupt dispatcher rel32 0x33
+rejected corrupt resume tag 0x2c
+0x2cd8370 63 equal 4881ec0010000048c70424000000004881ec0010000048c70424000000004881ec480c0000c684242202000000488d7c2408e8e992e0ff4881c4482c0000c3 +0x33/type4->0x2ae1690
+0x292e230 13 equal 50488b3fe837d9340031c059c3 +0x5/type4->0x2c7bb70
+0x292c5c0 13 equal 50488b3fe8a7f5340031c059c3 +0x5/type4->0x2c7bb70
+0x2c7bb70 5 equal 50ffd758c3
+rejected corrupt resolved Fn slot 0x28
+0x6440b48 48 equal 00000000000000000800000000000000080000000000000030e2920200000000c0c5920200000000c0c5920200000000 +0x18/type1->0x292e230 +0x20/type1->0x292c5c0 +0x28/type1->0x292c5c0
+historical map vs catalogue 858 {'dependency': 42, 'no start': 325, 'implementation': 477, 'other component': 12, 'extent mismatch': 2}
+0x2cef8f0 mapped True node115-alt-seq-tuples-w2-2cef8f0
+0x292e230 mapped True node115-alt-seq-tuples-w2-292e230
+0x292c5c0 mapped True node115-alt-seq-tuples-w2-292c5c0
+0x2c7bb70 mapped True unregistered
+0x2cd8370 mapped False unregistered
+0x5c99970 mapped False node115-rsc-5c99970
+0x2ae1690 mapped True unregistered
+0x2ae41e0 mapped True unregistered

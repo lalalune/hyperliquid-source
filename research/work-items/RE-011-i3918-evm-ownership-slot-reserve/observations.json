@@ -1,0 +1,488 @@
+{
+  "allocation_layout_boundaries": [
+    [
+      4,
+      416,
+      436
+    ],
+    [
+      8,
+      832,
+      856
+    ],
+    [
+      16,
+      1664,
+      1696
+    ],
+    [
+      32,
+      3328,
+      3376
+    ],
+    [
+      64,
+      6656,
+      6736
+    ],
+    [
+      128,
+      13312,
+      13456
+    ],
+    [
+      256,
+      26624,
+      26896
+    ],
+    [
+      1024,
+      106496,
+      107536
+    ]
+  ],
+  "body_sha256": "9eaa27ac3e01d5e409c970d935989fd24c334898d10fa297a0f53d235415c7d0",
+  "caller": [
+    [
+      "0x3ed6eb4",
+      "488d4620",
+      "lea rax, [rsi + 0x20]"
+    ],
+    [
+      "0x3ed6eb8",
+      "4989f7",
+      "mov r15, rsi"
+    ],
+    [
+      "0x3ed6ebb",
+      "be01000000",
+      "mov esi, 1"
+    ],
+    [
+      "0x3ed6ec0",
+      "4c89ff",
+      "mov rdi, r15"
+    ],
+    [
+      "0x3ed6ec3",
+      "4989d4",
+      "mov r12, rdx"
+    ],
+    [
+      "0x3ed6ec6",
+      "4889c2",
+      "mov rdx, rax"
+    ],
+    [
+      "0x3ed6ec9",
+      "b901000000",
+      "mov ecx, 1"
+    ],
+    [
+      "0x3ed6ece",
+      "ff1554016102",
+      "call qword ptr [rip + 0x2610154]"
+    ],
+    [
+      "0x3ed6ed4",
+      "4c89e2",
+      "mov rdx, r12"
+    ],
+    [
+      "0x3ed6ed7",
+      "4c89fe",
+      "mov rsi, r15"
+    ],
+    [
+      "0x3ed6eda",
+      "ebad",
+      "jmp 0x3ed6e89"
+    ]
+  ],
+  "calls": [
+    [
+      "0x3ee16eb",
+      "direct",
+      "0x3ed8040"
+    ],
+    [
+      "0x3ee1968",
+      "0x64df568",
+      "external"
+    ],
+    [
+      "0x3ee1c80",
+      "0x64df4a0",
+      "0x635de30"
+    ],
+    [
+      "0x3ee1ca6",
+      "0x64df6b8",
+      "0x1680e80"
+    ]
+  ],
+  "capstone": "5.0.7",
+  "facts": [
+    {
+      "asm": "mov r13, qword ptr [rdi + 0x18]",
+      "bytes": "4c8b6f18",
+      "va": "0x3ee168e"
+    },
+    {
+      "asm": "add rsi, r13",
+      "bytes": "4c01ee",
+      "va": "0x3ee1692"
+    },
+    {
+      "asm": "jb 0x3ee1c8b",
+      "bytes": "0f82f0050000",
+      "va": "0x3ee1695"
+    },
+    {
+      "asm": "jbe 0x3ee189c",
+      "bytes": "0f86cb010000",
+      "va": "0x3ee16cb"
+    },
+    {
+      "asm": "mov esi, 0x68",
+      "bytes": "be68000000",
+      "va": "0x3ee16e3"
+    },
+    {
+      "asm": "call 0x3ed8040",
+      "bytes": "e85069ffff",
+      "va": "0x3ee16eb"
+    },
+    {
+      "asm": "je 0x3ee18d1",
+      "bytes": "0f84c9010000",
+      "va": "0x3ee1702"
+    },
+    {
+      "asm": "imul r15, rax, 0x68",
+      "bytes": "4c6bf868",
+      "va": "0x3ee177a"
+    },
+    {
+      "asm": "imul rcx, rcx, 0x68",
+      "bytes": "486bc968",
+      "va": "0x3ee17fd"
+    },
+    {
+      "asm": "imul rdx, r15, 0x68",
+      "bytes": "496bd768",
+      "va": "0x3ee1804"
+    },
+    {
+      "asm": "jb 0x3ee1b50",
+      "bytes": "0f8246010000",
+      "va": "0x3ee1a04"
+    },
+    {
+      "asm": "cmp bpl, 0xff",
+      "bytes": "4080fdff",
+      "va": "0x3ee1a34"
+    },
+    {
+      "asm": "je 0x3ee1b96",
+      "bytes": "0f8458010000",
+      "va": "0x3ee1a38"
+    },
+    {
+      "asm": "jmp 0x3ee1990",
+      "bytes": "e97efeffff",
+      "va": "0x3ee1b0d"
+    },
+    {
+      "asm": "mov byte ptr [r15 + rdi], 0xff",
+      "bytes": "41c6043fff",
+      "va": "0x3ee1b9e"
+    },
+    {
+      "asm": "mov byte ptr [r15 + rax + 0x10], 0xff",
+      "bytes": "41c6440710ff",
+      "va": "0x3ee1ba3"
+    },
+    {
+      "asm": "jmp 0x3ee1b67",
+      "bytes": "e973ffffff",
+      "va": "0x3ee1bef"
+    },
+    {
+      "asm": "mov qword ptr [rbx + 0x10], rcx",
+      "bytes": "48894b10",
+      "va": "0x3ee1c23"
+    },
+    {
+      "asm": "mov qword ptr [rbx], r8",
+      "bytes": "4c8903",
+      "va": "0x3ee1c46"
+    },
+    {
+      "asm": "mov qword ptr [rbx + 8], rsi",
+      "bytes": "48897308",
+      "va": "0x3ee1c49"
+    },
+    {
+      "asm": "mov qword ptr [rbx + 0x10], rdx",
+      "bytes": "48895310",
+      "va": "0x3ee1c4d"
+    },
+    {
+      "asm": "imul rcx, r14, 0x68",
+      "bytes": "496bce68",
+      "va": "0x3ee1c56"
+    },
+    {
+      "asm": "add rcx, 0x77",
+      "bytes": "4883c177",
+      "va": "0x3ee1c5a"
+    },
+    {
+      "asm": "and rcx, 0xfffffffffffffff0",
+      "bytes": "4883e1f0",
+      "va": "0x3ee1c5e"
+    },
+    {
+      "asm": "add r14, 0x11",
+      "bytes": "4983c611",
+      "va": "0x3ee1c65"
+    },
+    {
+      "asm": "sub rdi, rcx",
+      "bytes": "4829cf",
+      "va": "0x3ee1c6b"
+    }
+  ],
+  "fde": {
+    "cie": 13266648,
+    "end": 65936566,
+    "fde": 15134036,
+    "index": 71151,
+    "lsda": null,
+    "next_index_upper_bound": 65936576,
+    "section": ".text",
+    "start": 65934976
+  },
+  "header_writes": [
+    [
+      "0x3ee1c23",
+      16
+    ],
+    [
+      "0x3ee1c46",
+      0
+    ],
+    [
+      "0x3ee1c49",
+      8
+    ],
+    [
+      "0x3ee1c4d",
+      16
+    ]
+  ],
+  "instructions": 392,
+  "internal_branch_edges": [
+    [
+      "0x3ee1695",
+      "0x3ee1c8b"
+    ],
+    [
+      "0x3ee16cb",
+      "0x3ee189c"
+    ],
+    [
+      "0x3ee1702",
+      "0x3ee18d1"
+    ],
+    [
+      "0x3ee170b",
+      "0x3ee1c36"
+    ],
+    [
+      "0x3ee1743",
+      "0x3ee176d"
+    ],
+    [
+      "0x3ee176b",
+      "0x3ee1750"
+    ],
+    [
+      "0x3ee17c2",
+      "0x3ee1863"
+    ],
+    [
+      "0x3ee17d8",
+      "0x3ee1889"
+    ],
+    [
+      "0x3ee185b",
+      "0x3ee1740"
+    ],
+    [
+      "0x3ee1861",
+      "0x3ee18c2"
+    ],
+    [
+      "0x3ee1881",
+      "0x3ee17c8"
+    ],
+    [
+      "0x3ee1887",
+      "0x3ee1869"
+    ],
+    [
+      "0x3ee1897",
+      "0x3ee17de"
+    ],
+    [
+      "0x3ee189f",
+      "0x3ee18d9"
+    ],
+    [
+      "0x3ee18bc",
+      "0x3ee18e0"
+    ],
+    [
+      "0x3ee18c0",
+      "0x3ee1938"
+    ],
+    [
+      "0x3ee18cc",
+      "0x3ee1c39"
+    ],
+    [
+      "0x3ee18d4",
+      "0x3ee1c27"
+    ],
+    [
+      "0x3ee18db",
+      "0x3ee1c16"
+    ],
+    [
+      "0x3ee1932",
+      "0x3ee1900"
+    ],
+    [
+      "0x3ee1936",
+      "0x3ee1950"
+    ],
+    [
+      "0x3ee1954",
+      "0x3ee1cac"
+    ],
+    [
+      "0x3ee197d",
+      "0x3ee1b74"
+    ],
+    [
+      "0x3ee19d2",
+      "0x3ee1b12"
+    ],
+    [
+      "0x3ee19e8",
+      "0x3ee1b39"
+    ],
+    [
+      "0x3ee1a04",
+      "0x3ee1b50"
+    ],
+    [
+      "0x3ee1a38",
+      "0x3ee1b96"
+    ],
+    [
+      "0x3ee1b0d",
+      "0x3ee1990"
+    ],
+    [
+      "0x3ee1b31",
+      "0x3ee19d8"
+    ],
+    [
+      "0x3ee1b37",
+      "0x3ee1b1b"
+    ],
+    [
+      "0x3ee1b47",
+      "0x3ee19ee"
+    ],
+    [
+      "0x3ee1b6e",
+      "0x3ee1bf4"
+    ],
+    [
+      "0x3ee1b78",
+      "0x3ee1b67"
+    ],
+    [
+      "0x3ee1b91",
+      "0x3ee1990"
+    ],
+    [
+      "0x3ee1bef",
+      "0x3ee1b67"
+    ],
+    [
+      "0x3ee1c54",
+      "0x3ee1c27"
+    ],
+    [
+      "0x3ee1c69",
+      "0x3ee1c27"
+    ],
+    [
+      "0x3ee1c89",
+      "0x3ee1c27"
+    ],
+    [
+      "0x3ee1c8d",
+      "0x3ee1c93"
+    ],
+    [
+      "0x3ee1c91",
+      "0x3ee1c27"
+    ],
+    [
+      "0x3ee1cb1",
+      "0x3ee1962"
+    ]
+  ],
+  "limits": "Static transfer slices only; allocator, probe completeness, runtime seeds and whole-node identity unproved.",
+  "negative_controls_rejected": 40,
+  "release_dominated_by_publication": true,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "transfers": [
+    {
+      "path": "grow",
+      "provenance_bytes": 104,
+      "range": [
+        "0x3ee1808",
+        "0x3ee1856"
+      ],
+      "sha256": "54a70a6d5abf075352febd7f1134b0afbdc8eba7f8e445ad98f2ebdeb556a76c",
+      "store_displacement_controls": 7
+    },
+    {
+      "path": "swap",
+      "provenance_bytes": 208,
+      "range": [
+        "0x3ee1a3e",
+        "0x3ee1b0a"
+      ],
+      "sha256": "b8133d2f7f0e23b73951d094fe18c856d2556737ba448ec926a0e8799be260b0",
+      "store_displacement_controls": 26
+    },
+    {
+      "path": "move",
+      "provenance_bytes": 104,
+      "range": [
+        "0x3ee1ba9",
+        "0x3ee1bef"
+      ],
+      "sha256": "e7be29806ecfa3fbae1e7b968a4bddd0f710f917dd921e0ab5fc98b462263f13",
+      "store_displacement_controls": 7
+    }
+  ]
+}

@@ -11,16 +11,16 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,087,635 | 4,971 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 62,141 | 175 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 61,504 | 126 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,037 | 176 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,827 | 179 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 287,783 | 718 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 141,686 | 477 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 647,172 | 1,787 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,330,738 | 3,095 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,062 | 546 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,338,363 | 3,120 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,320 | 548 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 383,549 | 431 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 276,838 | 613 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 217,059 | 651 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 400,195 | 469 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 217,144 | 652 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 433,887 | 471 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 172,681 | 243 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 133,285 | 225 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 194,061 | 284 |
@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 484,274 | 476 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 78,213 | 145 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 172,526 | 417 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 67,343 | 74 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 70,401 | 76 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 36,372 | 47 |
 
 Accepted full-scope gates: **70/92**.
@@ -45,10 +45,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,740,338/5,844,801 (98.21%) | 5,520/9,232 (59.79%) | 9,153/9,232 (99.14%) |
-| node115 | rust-core | 5,985,276/6,115,360 (97.87%) | 9,574/16,414 (58.33%) | 16,196/16,414 (98.67%) |
+| node115 | rust-core | 5,989,581/6,120,172 (97.87%) | 9,574/16,442 (58.23%) | 16,224/16,442 (98.67%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 21,530,784/22,601,879 (95.26%) | 36,317/55,279 (65.70%) | 54,877/55,279 (99.27%) |
+| node115 | vendored-crates | 21,537,886/22,609,702 (95.26%) | 36,317/55,305 (65.67%) | 54,903/55,305 (99.27%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,162,392/83,719,936 bytes (65.88920%). Raw-equal positions: 53,139,805/83,719,936 (63.47330%). Whole ELF reproduced: no.
+Compared .text: 55,220,535/83,719,936 bytes (65.95864%). Raw-equal positions: 53,193,866/83,719,936 (63.53787%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,674 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,763 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91612,6 +91612,8 @@ Of 135,313 node #115 unwind-index entries, 111,674 start at the address of a com
 | [Action dispatch recording wrapper [71:system_send_asset] at 0x552d160](../research/work-items/RE-010-node115-timed-recording-wrappers-wave2/records.json) | `0x552d160..0x552da4f` | first-party rebuild | 2,223/2,287 (97.20%) |
 | [Action dispatch recording wrapper [12:modify] at 0x54f45e0](../research/work-items/RE-010-node115-timed-recording-wrappers-wave2/records.json) | `0x54f45e0..0x54f4f4b` | first-party rebuild | 2,355/2,411 (97.68%) |
 | [Action dispatch recording wrapper [35:twap_cancel] at 0x550c540](../research/work-items/RE-010-node115-timed-recording-wrappers-wave2/records.json) | `0x550c540..0x550ce0a` | first-party rebuild | 2,194/2,250 (97.51%) |
+| [CreateVault singleton group scope (arm 7 at 0x2bdb920)](../research/work-items/RE-010-node115-dispatch-low-vault-scope/records.json) | `0x283b520..0x283b5a1` | first-party rebuild | 115/129 (89.15%) |
+| [Timed SendToEvmWithData guard (arm 75) at 0x58c17e0](../research/work-items/RE-010-node115-dispatch-high-timed-evm-guard/records.json) | `0x58c17e0..0x58c1861` | first-party rebuild | 126/129 (97.67%) |
 | [action-wire Agent type hash (0x14cef90)](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x14cef90..0x14cf1c1` | first-party clean-room rebuild | 545/561 (97.15%) |
 | [action-wire compact signature recovery (0x1536a90)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x1536a90..0x1536f6f` | first-party clean-room rebuild | 1,191/1,247 (95.51%) |
 | [serde/rmp-serde/serde_json direct generic instance (_ZN96_$LT$chrono..naive..datetime..serde..NaiveDateTimeVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h974dcc1acecf8f07E)](../research/work-items/RE-010-i3912-direct-action-decoders/comparison.json) | `0x1560950..0x1560969` | published-crate rebuild | 21/25 (84.00%) |
@@ -96869,6 +96871,8 @@ Of 135,313 node #115 unwind-index entries, 111,674 start at the address of a com
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::spot_evm::Aqav2TokenInfo as serde_core::de::Deserialize>::deserialize::__V (0x1a072f0)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x1a072f0..0x1a0a029` | first-party clean-room rebuild | 11,003/11,577 (95.04%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::spot_evm::Aqav2TokenInfo as serde_core::de::Deserialize>::deserialize::__V (0x314e930)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x314e930..0x3151669` | first-party clean-room rebuild | 10,987/11,577 (94.90%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::spot_evm::Aqav2TokenInfo as serde_core::de::Deserialize>::deserialize::__V (0x4a6d7c0)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x4a6d7c0..0x4a704f9` | first-party clean-room rebuild | 11,005/11,577 (95.06%) |
+| [assets TokenInfo serde_json StrRead first decoder (0x1ead490)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2c/records.json) | `0x1ead490..0x1eb1647` | first-party clean-room rebuild | 15,925/16,823 (94.66%) |
+| [assets TokenInfo serde_json StrRead second decoder (0x4109400)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2c/records.json) | `0x4109400..0x410d5e5` | first-party clean-room rebuild | 15,944/16,869 (94.52%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x2864d00)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x2864d00..0x2864e56` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x4446560)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x4446560..0x44466b6` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x5ae4620)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x5ae4620..0x5ae4776` | first-party clean-room rebuild | 342/342 (100.00%) |
@@ -98679,6 +98683,8 @@ Of 135,313 node #115 unwind-index entries, 111,674 start at the address of a com
 | [evm-rpc evm_store.rs:342 block system-transactions future (0x2a0b970)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-9/records.json) | `0x2a0b970..0x2a0bf44` | first-party clean-room rebuild | 1,362/1,492 (91.29%) |
 | [evm-rpc write-forwarder eth_sendRawTransaction request poll (0x16b3dd0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-10/records.json) | `0x16b3dd0..0x16b471d` | first-party clean-room rebuild | 2,200/2,381 (92.40%) |
 | [evm-rpc eth_getBlockReceipts request poll (0x2d0d290)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-11/records.json) | `0x2d0d290..0x2d0dfca` | first-party clean-room rebuild | 3,107/3,386 (91.76%) |
+| [evm-rpc evm_store.rs:258 block view poll (0x2a0b330)](../research/work-items/RE-011-i3922-store-projections/records.json) | `0x2a0b330..0x2a0b969` | first-party clean-room rebuild | 1,447/1,593 (90.83%) |
+| [evm-rpc evm_store.rs:322 transaction by index poll (0x2a0c920)](../research/work-items/RE-011-i3922-store-projections/records.json) | `0x2a0c920..0x2a0ced9` | first-party clean-room rebuild | 1,321/1,465 (90.17%) |
 | [l1/evm EvmTxType RMP visit_str (0x22dc290)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x22dc290..0x22dc345` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x44458a0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x44458a0..0x4445955` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x5ae3fc0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5ae3fc0..0x5ae4075` | first-party clean-room rebuild | 181/181 (100.00%) |
@@ -105774,6 +105780,7 @@ Of 135,313 node #115 unwind-index entries, 111,674 start at the address of a com
 | [MarginTierSerde::serialize (rmp-serde &mut W, copy 2)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x38b6bc0..0x38b6d1a` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 310/346 (89.60%) |
 | [MarginTierSerde::serialize (rmp-serde &mut W, copy 3)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x4d72350..0x4d724aa` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 311/346 (89.88%) |
 | [MarginTierSerde::serialize (rmp-serde Vec<u8>, copy 3)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x4d724b0..0x4d72762` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 656/690 (95.07%) |
+| [MarginTable snapshot MessagePack reader (0x38b6670)](../research/work-items/RE-007-i3916-risk-margin-reader/records.json) | `0x38b6670..0x38b66c5` | first-party clean-room rebuild | 77/85 (90.59%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize/u64>::fmt (vtable 0x6403300)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607c70..0x1607e03` | first-party clean-room rebuild | 403/403 (100.00%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize>::fmt (vtable 0x6403160/0x64032c0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607e10..0x1607fb5` | first-party clean-room rebuild | 421/421 (100.00%) |
 | [bincode_fork CGU <&u64 as Debug>::fmt (vtable 0x64031e0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607fc0..0x1608165` | first-party clean-room rebuild | 421/421 (100.00%) |
@@ -107044,6 +107051,88 @@ Of 135,313 node #115 unwind-index entries, 111,674 start at the address of a com
 | [z_forks/revm-precompile: kzg_point_evaluation/blst.rs:80:17 FnOnce::call_once vtable shim (0x5bee3b0)](../research/work-items/RE-002-i3929-zforks-byte-matches-wave5/records.json) | `0x5bee3b0..0x5bee48e` | independent pure-std rustc 1.95.0 private-fork rebuild | 196/222 (88.29%) |
 | [alloc::collections::btree::search::<&str, ForkCondition> (0x35bdb30)](../research/work-items/RE-002-i3929-zforks-byte-matches-wave6/records.json) | `0x35bdb30..0x35bdc20` | independent pure-std rustc 1.95.0 private-fork rebuild | 236/240 (98.33%) |
 | [z_forks/reth-ethereum-forks: hardforks/mod.rs:150:20 ChainHardforks::insert (0x5bd51a0)](../research/work-items/RE-002-i3929-zforks-byte-matches-wave6/records.json) | `0x5bd51a0..0x5bd5668` | independent pure-std rustc 1.95.0 private-fork rebuild | 1,165/1,224 (95.18%) |
+| [Action trait generic (vendored-crates, reeSet$LT$T$C$A$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x2337670..0x2337725` | published-crate rebuild | 170/181 (93.92%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x241f3e0..0x241f40d` | published-crate rebuild | 37/45 (82.22%) |
+| [Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x262f480..0x262f4ca` | first-party clean-room rebuild | 67/74 (90.54%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x26a11e0..0x26a1368` | published-crate rebuild | 352/392 (89.80%) |
+| [Action trait generic (rust-core, ction_traits..payloads..twap_order..TwapOrderAction$GT$)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x2783790..0x27837e2` | sysroot clean-room rebuild | 74/82 (90.24%) |
+| [Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x2cf1210..0x2cf125a` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 67/74 (90.54%) |
+| [Action trait generic (rust-core, ction_traits..payloads..twap_order..TwapOrderAction$GT$)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x2e00ad0..0x2e00b22` | sysroot clean-room rebuild (reused for an additional target copy of the same compiled body) | 74/82 (90.24%) |
+| [Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x35c4340..0x35c438a` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 67/74 (90.54%) |
+| [Action trait generic (rust-core, ction_traits..payloads..twap_order..TwapOrderAction$GT$)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x36dcfa0..0x36dcff2` | sysroot clean-room rebuild (reused for an additional target copy of the same compiled body) | 74/82 (90.24%) |
+| [Action trait generic (rust-core, ction_traits..user..user_outcome..UserOutcomeAction$GT$)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x36de4c0..0x36de515` | sysroot clean-room rebuild | 81/85 (95.29%) |
+| [Action trait generic (rust-core, loads..trailing_stop_order..TrailingStopOrderAction$GT$)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x36e06f0..0x36e073b` | sysroot clean-room rebuild | 63/75 (84.00%) |
+| [Action trait generic (rust-core, ction_traits..user..user_outcome..UserOutcomeAction$GT$)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x3b63ce0..0x3b63d35` | sysroot clean-room rebuild (reused for an additional target copy of the same compiled body) | 81/85 (95.29%) |
+| [Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x3b84170..0x3b841ba` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 67/74 (90.54%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x44dbcf0..0x44dbe78` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 356/392 (90.82%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x4529b00..0x4529c58` | published-crate rebuild | 308/344 (89.53%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x46dc560..0x46dc702` | published-crate rebuild | 394/418 (94.26%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x4753e10..0x4753f6a` | published-crate rebuild | 310/346 (89.60%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x475bb10..0x475bc6d` | published-crate rebuild | 313/349 (89.68%) |
+| [Action Clone/Debug/PartialEq trait impl (OutcomeDeployAction$u20$as$u20$core..cmp..PartialEq$GT$2eq)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x4d3e400..0x4d3e44a` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 67/74 (90.54%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x4d993b0..0x4d99505` | published-crate rebuild | 307/341 (90.03%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x4d9a4c0..0x4d9a618` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 310/344 (90.12%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x4d9b1d0..0x4d9b32b` | published-crate rebuild | 313/347 (90.20%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x4d9b540..0x4d9b69a` | published-crate rebuild | 312/346 (90.17%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x4d9ba10..0x4d9bb68` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 310/344 (90.12%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x4e39390..0x4e39518` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 352/392 (89.80%) |
+| [Action trait generic (vendored-crates, on..Option$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x51002f0..0x5100440` | published-crate rebuild | 302/336 (89.88%) |
+| [Action trait generic (vendored-crates, on..Option$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5100700..0x5100857` | published-crate rebuild | 309/343 (90.09%) |
+| [Action trait generic (vendored-crates, on..Option$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x51f7830..0x51f7987` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 309/343 (90.09%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x53d50f0..0x53d52b3` | published-crate rebuild | 403/451 (89.36%) |
+| [Action Clone/Debug/PartialEq trait impl (alidatedAnnotation$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x542bad0..0x542bc9d` | first-party clean-room rebuild | 407/461 (88.29%) |
+| [Action trait generic (rust-core, e115_action_traits..vote_global..RawMarginTable$GT$$GT$)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x56435c0..0x5643654` | sysroot clean-room rebuild | 142/148 (95.95%) |
+| [Action trait generic (rust-core, _action_traits..payloads..multi_sig..MultiSigAction$GT$)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x57aa690..0x57aa6f1` | sysroot clean-room rebuild | 81/97 (83.51%) |
+| [Action trait generic (rust-core, ction_traits..user..user_outcome..UserOutcomeAction$GT$)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x57abeb0..0x57abf05` | sysroot clean-room rebuild (reused for an additional target copy of the same compiled body) | 82/85 (96.47%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5a2c160..0x5a2c18d` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 37/45 (82.22%) |
+| [Action trait generic (vendored-crates, on..Option$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5aa8320..0x5aa8477` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 308/343 (89.80%) |
+| [Action Clone/Debug/PartialEq trait impl (ultPositionsAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5ab9bc0..0x5ab9ca4` | first-party clean-room rebuild | 198/228 (86.84%) |
+| [Action Clone/Debug/PartialEq trait impl (SpotTransferAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5ab9cb0..0x5ab9dbf` | first-party clean-room rebuild | 247/271 (91.14%) |
+| [Action trait generic (rust-core, e115_action_traits..vote_global..RawMarginTable$GT$$GT$)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b28710..0x5b287a4` | sysroot clean-room rebuild (reused for an additional target copy of the same compiled body) | 142/148 (95.95%) |
+| [Action trait generic (vendored-crates, c..Vec$LT$T$C$A$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b3e6e0..0x5b3e7ad` | published-crate rebuild | 192/205 (93.66%) |
+| [Action trait generic (vendored-crates, ec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b45340..0x5b4540c` | published-crate rebuild | 195/204 (95.59%) |
+| [Action trait generic (vendored-crates, ec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b454c0..0x5b4559a` | published-crate rebuild | 209/218 (95.87%) |
+| [Action Clone/Debug/PartialEq trait impl (..bole..BoleAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b49d80..0x5b49e13` | first-party clean-room rebuild | 138/147 (93.88%) |
+| [Action trait generic (vendored-crates, $LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b50930..0x5b50988` | published-crate rebuild | 85/88 (96.59%) |
+| [Action Clone/Debug/PartialEq trait impl (end..UsdSendAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b514a0..0x5b515ba` | first-party clean-room rebuild | 258/282 (91.49%) |
+| [Action Clone/Debug/PartialEq trait impl (ig..MultiSigAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b54bc0..0x5b54d6e` | first-party clean-room rebuild | 399/430 (92.79%) |
+| [Action Clone/Debug/PartialEq trait impl (nd..SpotSendAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b54d70..0x5b54f35` | first-party clean-room rebuild | 417/453 (92.05%) |
+| [Action Clone/Debug/PartialEq trait impl (e..LiquidateAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b55710..0x5b55830` | first-party clean-room rebuild | 275/288 (95.49%) |
+| [Action Clone/Debug/PartialEq trait impl (t..SendAssetAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b55980..0x5b55cef` | first-party clean-room rebuild | 807/879 (91.81%) |
+| [Action Clone/Debug/PartialEq trait impl (r..TwapOrderAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b55f10..0x5b56063` | first-party clean-room rebuild | 315/339 (92.92%) |
+| [Action Clone/Debug/PartialEq trait impl (..GovProposeAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b58010..0x5b58134` | first-party clean-room rebuild | 268/292 (91.78%) |
+| [Action Clone/Debug/PartialEq trait impl (.BatchModifyAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b5b410..0x5b5b4e3` | first-party clean-room rebuild | 202/211 (95.73%) |
+| [Action Clone/Debug/PartialEq trait impl (.CreateVaultAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b5b4f0..0x5b5b5ea` | first-party clean-room rebuild | 226/250 (90.40%) |
+| [Action Clone/Debug/PartialEq trait impl (pproveAgentAction3$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b5c040..0x5b5c0f7` | first-party clean-room rebuild | 174/183 (95.08%) |
+| [Action Clone/Debug/PartialEq trait impl (tartFeeTrialAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b5c920..0x5b5cb22` | first-party clean-room rebuild | 466/514 (90.66%) |
+| [Action Clone/Debug/PartialEq trait impl (entSendAssetAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b5cb30..0x5b5ce60` | first-party clean-room rebuild | 744/816 (91.18%) |
+| [Action Clone/Debug/PartialEq trait impl (al..RawMarginTable$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b65530..0x5b65667` | first-party clean-room rebuild | 290/311 (93.25%) |
+| [Action Clone/Debug/PartialEq trait impl (ccountModifyAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b68090..0x5b68120` | first-party clean-room rebuild | 135/144 (93.75%) |
+| [Action Clone/Debug/PartialEq trait impl (ingStopOrderAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b6cc80..0x5b6cec1` | first-party clean-room rebuild | 535/577 (92.72%) |
+| [Action Clone/Debug/PartialEq trait impl (ncreaseEpochAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b6def0..0x5b6dfa3` | first-party clean-room rebuild | 165/179 (92.18%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5c38420..0x5c3857a` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 315/346 (91.04%) |
+| [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5c3eac0..0x5c3ec00` | published-crate rebuild | 294/320 (91.88%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x1c546d0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x1c546d0..0x1c5479a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 180/202 (89.11%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x1c54880)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x1c54880..0x1c5494a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 180/202 (89.11%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x22fd4f0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x22fd4f0..0x22fd5ba` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 182/202 (90.10%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x22fd800)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x22fd800..0x22fd8ca` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 182/202 (90.10%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x242a5b0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x242a5b0..0x242a67a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x242a760)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x242a760..0x242a82a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x24ab0b0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x24ab0b0..0x24ab17a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x24ab350)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x24ab350..0x24ab41a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x26a9f30)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x26a9f30..0x26a9ffa` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x26aa2c0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x26aa2c0..0x26aa38a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x2776a70)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x2776a70..0x2776b3a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 179/202 (88.61%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x2776d40)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x2776d40..0x2776e0a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 180/202 (89.11%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x2ddb3a0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x2ddb3a0..0x2ddb46a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x2ddb800)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x2ddb800..0x2ddb8ca` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Storage hash tree root drop (0x26b16d0)](../research/work-items/RE-009-i3910-a-root-release/records.json) | `0x26b16d0..0x26b17fc` | Rust core drop glue for SnapshotRoot with buffered BLAKE3 leaves | 265/300 (88.33%) |
+| [Storage hash tree optional child drop (0x23128d0)](../research/work-items/RE-009-i3910-a-root-release/records.json) | `0x23128d0..0x2312a0c` | Rust core drop glue for SnapshotRoot with buffered BLAKE3 leaves | 288/316 (91.14%) |
+| [IP observer optional DailyLiner cleanup (0x4770830)](../research/work-items/RE-012-i3911-a-pool/records.json) | `0x4770830..0x47708e6` | first-party rebuild | 146/182 (80.22%) |
+| [Write profile sampling conversion (0x4784750)](../research/work-items/RE-012-i3911-b-write-sampling/records.json) | `0x4784750..0x4784978` | first-party clean-room rebuild | 496/552 (89.86%) |
+| [Write observer factory FnOnce shim (0x47832b0)](../research/work-items/RE-012-i3911-b-write-sampling/records.json) | `0x47832b0..0x4783383` | Rust core closure and drop glue | 189/211 (89.57%) |
+| [Write observer factory Fn and FnMut (0x4784980)](../research/work-items/RE-012-i3911-b-write-sampling/records.json) | `0x4784980..0x47849b8` | first-party clean-room rebuild | 56/56 (100.00%) |
+| [Write observer mutex cleanup (0x47835b0)](../research/work-items/RE-012-i3911-b-write-sampling/records.json) | `0x47835b0..0x478366c` | Rust core closure and drop glue | 162/188 (86.17%) |
 | [alloc (rustc 1.95.0) Vec::from_iter of Exchange and Rpc directory owners (0x5b80150)](../research/work-items/RE-009-i3910-b-hub-owners/records.json) | `0x5b80150..0x5b802e0` | sysroot generic rebuild | 368/400 (92.00%) |
 | [alloc (rustc 1.95.0) BTreeMap::from_iter of core shard directory owners (0x5168300)](../research/work-items/RE-009-i3910-b-hub-owners/records.json) | `0x5168300..0x5168472` | sysroot generic rebuild | 325/370 (87.84%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |

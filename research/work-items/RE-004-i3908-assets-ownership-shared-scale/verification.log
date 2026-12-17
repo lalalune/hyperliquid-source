@@ -1,0 +1,14 @@
+Python 3.12.3
+capstone 5.0.7
+pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Base commit: 1adeb7f9141e8f00ffc700769619bc631a1c700f
+Whole objdump direct base-reference scan: 2/2 confirmed
+{"output_sha256": "68d668cad99f3d8c2a278f64883f26d3920e78f5938816975c907479e02609ac", "perp_byte_cases": 256, "rust_opt_levels": [0, 3], "spot_byte_pairs": 65536, "unsigned_float_cases": 1792}
+Static anchors, 2 complete FDE decodes, 10 table copies, 4 corruption controls: PASS
+{"output_sha256": "68d668cad99f3d8c2a278f64883f26d3920e78f5938816975c907479e02609ac", "perp_byte_cases": 256, "rust_opt_levels": [0, 3], "spot_byte_pairs": 65536, "unsigned_float_cases": 1792}
+Static anchors, 2 complete FDE decodes, 10 table copies, 4 corruption controls: PASS
+make reproduce: completed; work/worker25-reproduce.log ends with both inventories reproduced.
+make doctor verify: PASS
+Precommit networking limitation: timeout 45 git fetch origin main exited 124 with no stdout/stderr. Cached origin/main remains 1adeb7f9141e8f00ffc700769619bc631a1c700f. Latest remote overlap cannot be certified; coordinator must check before integration.

@@ -1,0 +1,75 @@
+ELF VA coordinates; .text file offset = VA - 0x1000; selected immediate/option/return anchors only.
+FDE [0x292bc40,0x292bea4) SHA256 4941c36745b7c112df625e40164ac4f5b32bf0e707a8469f5398f08ff30339bb
+292bc81 41807e1b00 cmp byte ptr [r14 + 0x1b], 0
+292bc8b 4839f0 cmp rax, rsi
+292bc9f 4839f0 cmp rax, rsi
+292bcb3 49bc0000000000000080 movabs r12, 0x8000000000000000
+292bcbf 493b07 cmp rax, qword ptr [r15]
+292bcf3 4839442408 cmp qword ptr [rsp + 8], rax
+292bcfa 41807e1b00 cmp byte ptr [r14 + 0x1b], 0
+292bd08 4839f0 cmp rax, rsi
+292bd20 4839f0 cmp rax, rsi
+292bd68 4883f802 cmp rax, 2
+292bda4 c3 ret
+calls +0xaa->0x292c3c0, +0x124->0x25e8bf0, +0x179->0x231e050, +0x19a->0x231e050, +0x1c5->0x231e050, +0x1ea->0x231e050, +0x20b->0x231e050, +0x232->0x231e050, +0x257->0x231e050
+FDE [0x292c3c0,0x292c5bc) SHA256 a1855b7ba77230ba7568f64de831e0dd3715d6c085a3c3389f7034a42b8f5191
+292c3fd 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+292c407 4839f0 cmp rax, rsi
+292c41b 4839f0 cmp rax, rsi
+292c42f 49bc0000000000000080 movabs r12, 0x8000000000000000
+292c449 4883f802 cmp rax, 2
+292c454 41807e1b00 cmp byte ptr [r14 + 0x1b], 0
+292c4da c3 ret
+calls +0x85->0x25e8bf0, +0xf5->0x25eab50, +0x12f->0x231e050, +0x150->0x231e050, +0x17b->0x231e050, +0x1a3->0x231e050, +0x1c7->0x231e050, +0x1eb->0x231e050
+FDE [0x29ab270,0x29ab4a2) SHA256 25152edee2bbde79966b9c13c55e573ac43dec6e0ebefc598f33e80f74595c64
+29ab2a6 48bd0000000000000080 movabs rbp, 0x8000000000000000
+29ab2c7 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+29ab2de 4883f802 cmp rax, 2
+29ab2f6 4883f802 cmp rax, 2
+29ab300 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+29ab30e 4839f0 cmp rax, rsi
+29ab326 4839f0 cmp rax, rsi
+29ab350 4883f802 cmp rax, 2
+29ab356 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+29ab364 4839f0 cmp rax, rsi
+29ab37c 4839f0 cmp rax, rsi
+29ab3a5 4883f802 cmp rax, 2
+29ab3e2 c3 ret
+calls +0x6a->0x25e8bf0, +0x82->0x25e8bf0, +0xd7->0x25e9f10, +0x12c->0x25e9f10, +0x18a->0x231e050, +0x1ae->0x231e050, +0x1d5->0x231e050, +0x1fa->0x231e050, +0x221->0x231e050
+FDE [0x3c4baf0,0x3c4bd54) SHA256 fb68f5171191c008038da8d77d8bd06548b07abeb62231aa46176f3af619e15f
+3c4bb31 41807e1b00 cmp byte ptr [r14 + 0x1b], 0
+3c4bb3b 4839f0 cmp rax, rsi
+3c4bb4f 4839f0 cmp rax, rsi
+3c4bb63 49bc0000000000000080 movabs r12, 0x8000000000000000
+3c4bb6f 493b07 cmp rax, qword ptr [r15]
+3c4bba3 4839442408 cmp qword ptr [rsp + 8], rax
+3c4bbaa 41807e1b00 cmp byte ptr [r14 + 0x1b], 0
+3c4bbb8 4839f0 cmp rax, rsi
+3c4bbd0 4839f0 cmp rax, rsi
+3c4bc18 4883f802 cmp rax, 2
+3c4bc54 c3 ret
+calls +0xaa->0x3c4bfa0, +0x124->0x41c6610, +0x179->0x43bd910, +0x19a->0x43bd910, +0x1c5->0x43bd910, +0x1ea->0x43bd910, +0x20b->0x43bd910, +0x232->0x43bd910, +0x257->0x43bd910
+FDE [0x3c4bfa0,0x3c4c19c) SHA256 3cde214653809af1b5618636bf7071efa3be6c272bf1658cd564d7766d85e36f
+3c4bfdd 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+3c4bfe7 4839f0 cmp rax, rsi
+3c4bffb 4839f0 cmp rax, rsi
+3c4c00f 49bc0000000000000080 movabs r12, 0x8000000000000000
+3c4c029 4883f802 cmp rax, 2
+3c4c034 41807e1b00 cmp byte ptr [r14 + 0x1b], 0
+3c4c0ba c3 ret
+calls +0x85->0x41c6610, +0xf5->0x3d52310, +0x12f->0x43bd910, +0x150->0x43bd910, +0x17b->0x43bd910, +0x1a3->0x43bd910, +0x1c7->0x43bd910, +0x1eb->0x43bd910
+FDE [0x538c870,0x538caa2) SHA256 f6a16a9106b78a93bdb200e3823cccfc8ca8bec0367186f3153f1a7ee45e83ab
+538c8a6 48bd0000000000000080 movabs rbp, 0x8000000000000000
+538c8c7 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+538c8de 4883f802 cmp rax, 2
+538c8f6 4883f802 cmp rax, 2
+538c900 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+538c90e 4839f0 cmp rax, rsi
+538c926 4839f0 cmp rax, rsi
+538c950 4883f802 cmp rax, 2
+538c956 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+538c964 4839f0 cmp rax, rsi
+538c97c 4839f0 cmp rax, rsi
+538c9a5 4883f802 cmp rax, 2
+538c9e2 c3 ret
+calls +0x6a->0x57cf5d0, +0x82->0x57cf5d0, +0xd7->0x57cfd20, +0x12c->0x57cfd20, +0x18a->0x5963a10, +0x1ae->0x5963a10, +0x1d5->0x5963a10, +0x1fa->0x5963a10, +0x221->0x5963a10

@@ -1,0 +1,45 @@
+RE-009 #3923 guard-layout ownership verification
+Final focused-check base: 8c8afa0b93dc9747fbf5c51559119e6772b4530f
+Platform: authorized Boat Linux checkout /home/user/jobs/3 on bx_b7jsrxny
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33; static inspection only.
+
+make doctor verify > work/worker13-doctor-verify.log 2>&1: exit 0
+Run started on 1adeb7f9141e8f00ffc700769619bc631a1c700f; no build or execution of target.
+analysis_ready=true; exact_rebuild_ready=false; doctor notes unavailable rustc 1.94.1.
+Full command log SHA-256: 13dc01764ad726673fcac376085a184e722bbfae9d08836a9eeae5a1dcc033f4
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+
+make reproduce > work/worker13-reproduce.log 2>&1: exit 0
+Full command log SHA-256: 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Initial git pull request did not return promptly; its eventual output was:
+fatal: fetch-pack: invalid index-pack output
+First timeout 45 git fetch origin main: exit 124, no output.
+Final timeout 45 git fetch origin main: exit 0.
+From https://github.com/lalalune/hyperliquid-source
+ * branch                main       -> FETCH_HEAD
+   8409173c6..8c8afa0b9  main       -> origin/main
+Final timeout 45 git pull --ff-only origin main: exit 0; HEAD=8c8afa0b93dc9747fbf5c51559119e6772b4530f
+New work was inspected: no overlap with the selected paired ABCI guard offsets.
+
+Development: missing work/index/node-115-fde.tsv; switched to existing actual-FDE parser.
+Initial whole-CFI pyelftools scan terminated; no result credited.
+Initial assertion failures: base register adjusted after selected interval; guard loads use R12/RDX.
+Fixed by bounding the preserved-base interval and asserting actual decoded load operands.
+
+python3 -B research/work-items/RE-009-i3923-abci-ownership-guard-layouts/check.py: exit 0
+python3 -B -O research/work-items/RE-009-i3923-abci-ownership-guard-layouts/check.py: exit 0
+Results in command order:
+{"status": "PASS", "fields": 12, "delta": "0x1b20", "controls": {"field-offset": 12, "key-address": 12, "callee": 12}, "instruction_rows": 223}
+{"status": "PASS", "fields": 12, "delta": "0x1b20", "controls": {"field-offset": 12, "key-address": 12, "callee": 12}, "instruction_rows": 223}
+Initial staged whitespace check rejected trailing spaces on two ret lines. Formatter corrected; both focused replays passed again with identical check counts.
