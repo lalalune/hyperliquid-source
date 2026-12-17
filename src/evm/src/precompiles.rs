@@ -550,3 +550,79 @@ impl SpotReadState<'_> {
         self.price_for_route(spot, books, &token, excluded)
     }
 }
+
+impl SpotSnapshot<'_> {
+    fn records(&self, field: usize, stride: usize) -> Option<std::ops::Range<usize>> {
+        let count = usize::try_from(self.word(self.state, field + 8)?).ok()?;
+        let bytes = count.checked_mul(stride)?;
+        if bytes > self.image.len() {
+            return None;
+        }
+        Some(0..count)
+    }
+
+    /// Execute 0x0808 with decoded books and a complete metadata snapshot.
+    /// Dense entries must agree with the native hash indices. Only singleton
+    /// token memberships are observable here. None denotes an adapter failure.
+    pub fn execute(
+        &self,
+        input: &[u8],
+        gas_limit: u64,
+        books: &[SpotBook],
+    ) -> Option<ReadPrecompileOutput> {
+        let spots = self.word(self.state, 0x18)?;
+        let spot_tokens = self
+            .records(0x18, 32)?
+            .map(|i| self.word(spots, i * 32))
+            .collect::<Option<Vec<_>>>()?;
+
+        let tokens = self.word(self.state, 0x30)?;
+        let mut token_spots = Vec::new();
+        for i in self.records(0x30, 0x158)? {
+            let row = i * 0x158;
+            let mut singleton = Vec::new();
+            if self.word(tokens, row + 0x60)? == 1 {
+                let data = self.word(tokens, row + 0x58)?;
+                singleton.push(usize::try_from(self.word(data, 0)?).ok()?);
+            }
+            token_spots.push(singleton);
+        }
+
+        let reverse = self.word(self.state, 0x60)?;
+        let mut token_pairs = std::collections::BTreeMap::new();
+        for i in self.records(0x60, 24)? {
+            let token = self.word(reverse, i * 24 + 8)?;
+            let pair = self.word(reverse, i * 24 + 16)?;
+            if token_pairs.insert(token, pair).is_some() {
+                return None;
+            }
+        }
+        let entries = self.word(self.state, 0xf0)?;
+        let mut pairs = std::collections::BTreeMap::new();
+        for i in self.records(0xf0, 160)? {
+            let row = i * 160;
+            let id = self.word(entries, row + 0x98)?;
+            let members = [
+                self.word(entries, row + 0x18)?,
+                self.word(entries, row + 0x38)?,
+            ];
+            if pairs.insert(id, members).is_some() {
+                return None;
+            }
+        }
+        let state = SpotReadState {
+            spot_tokens: &spot_tokens,
+            token_spots: &token_spots,
+            pairs: &pairs,
+            token_pairs: &token_pairs,
+        };
+        let mut valid = true;
+        let result = execute_spot_read_precompile(input, gas_limit, &state, |spot| {
+            state.snapshot_price(spot, books, *self).unwrap_or_else(|| {
+                valid = false;
+                0
+            })
+        });
+        valid.then_some(result)
+    }
+}
