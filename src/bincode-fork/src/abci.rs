@@ -106,3 +106,74 @@ impl Encode for GreetingHash {
         }
     }
 }
+
+/// ABCI stream greeting at 0x2ceaf00, before transport framing.
+/// Kind1 names use native offsets, in the order written at 0x2cd6fd5.
+#[derive(Debug, PartialEq, Eq)]
+pub enum AbciStreamGreeting {
+    Kind0 {
+        blob: Vec<u8>,
+        at_98: u64,
+        hash: Box<GreetingHash>,
+    },
+    Kind1 {
+        at_18: u64,
+        at_8: u64,
+        at_10: u64,
+    },
+    Kind2,
+    Kind3,
+    Kind4,
+    Kind5,
+}
+
+impl Decode for AbciStreamGreeting {
+    fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Ok(match d.read_u32()? {
+            0 => Self::Kind0 {
+                blob: d.decode_byte_vec()?,
+                at_98: d.read_u64()?,
+                hash: Decode::decode(d)?,
+            },
+            1 => Self::Kind1 {
+                at_18: d.read_u64()?,
+                at_8: d.read_u64()?,
+                at_10: d.read_u64()?,
+            },
+            2 => Self::Kind2,
+            3 => Self::Kind3,
+            4 => Self::Kind4,
+            5 => Self::Kind5,
+            found => {
+                return Err(DecodeError::UnexpectedVariant {
+                    type_name: "AbciStreamGreeting",
+                    allowed: &AllowedEnumVariants::Range { min: 0, max: 5 },
+                    found,
+                });
+            }
+        })
+    }
+}
+
+impl Encode for AbciStreamGreeting {
+    fn encode<W: Writer>(&self, e: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Kind0 { blob, at_98, hash } => {
+                e.write_u32(0)?;
+                blob.as_slice().encode(e)?;
+                e.write_u64(*at_98)?;
+                hash.encode(e)
+            }
+            Self::Kind1 { at_18, at_8, at_10 } => {
+                e.write_u32(1)?;
+                e.write_u64(*at_18)?;
+                e.write_u64(*at_8)?;
+                e.write_u64(*at_10)
+            }
+            Self::Kind2 => e.write_u32(2),
+            Self::Kind3 => e.write_u32(3),
+            Self::Kind4 => e.write_u32(4),
+            Self::Kind5 => e.write_u32(5),
+        }
+    }
+}
