@@ -84,3 +84,23 @@ remain open.
 Next question: identify the constructor and ownership contract of the value
 object returned at the equal-key route, then bind one real DB-hub read caller
 without executing the target.
+
+### RE-009 / #3910 lookup replay control
+
+At `1f62b7b91c`, the lookup verifier accepted 1,284 empty-tree misses
+in place of the entire frozen table. The count and the scalar result
+check could therefore pass without exercising the match at `0x1692d6d`,
+height exhaustion at `0x1692d83`, or either explicit high-bit probe.
+The low-byte comparison at `0x1692d20` also makes 255 and 511
+indistinguishable **after** masking. Coverage must track the input word
+before masking.
+
+The replay now checks each numeric query once per case, with its prescribed
+height. Five families each admit exactly 0 through 255. The zero-height
+hit and miss take 7 and 8 respectively, and the high-bit cases take 256
+and 511. This gives exactly 1,284 possible inputs in any row order.
+The vectors and the Rust lookup are unchanged. See
+[offline controls](case-coverage/replay.txt) and run
+`python3 -B tests/test_re009_db_hub_lookup115.py -v` from the repository
+root to repeat the substitutions. This checks the input coverage of this
+one relation only.
