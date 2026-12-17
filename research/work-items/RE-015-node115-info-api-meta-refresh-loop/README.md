@@ -53,6 +53,10 @@ from `src/net-utils/src/tcp/listener.rs` on the vendored tokio 1.53.1. The query
 | lock scope stand-in marked `#[inline(never)]` (preemptible instance, called through the GOT) | 21 |
 | stand-in drops that cannot unwind (the terminate pads merge and move) | 28 |
 | `async fn` with two `Arc` parameters instead of an `async move` block | 72 |
+| query as a plain `fn` returning `impl Future` | 17 |
+| loop body as `match sleep_seconds(10.0).await { () => store(..) }` | 17 |
+| `codegen-units = 256` for the workspace | 20 |
+| diagnostic only: final source with LLVM branch folding off (`-C llvm-args=-disable-branch-fold`) | 9 |
 
 ## Unresolved
 
@@ -60,7 +64,18 @@ from `src/net-utils/src/tcp/listener.rs` on the vendored tokio 1.53.1. The query
   and the re-arm block ends in `jmp 0x2a6a825`. The rebuild lets the re-arm block fall into the poll
   block and jumps back with `jno`. Scratch runs that did not change this (not in the log):
   `while true`, a `let slot` binding, `.into()` in place of `Arc::new`, a reborrowed `api`,
-  the query in its own module, and a captured `Ctx` struct.
+  the query in its own module, a captured `Ctx` struct, `let () =` on the sleep, `while let () =`,
+  `for () in repeat(())`, `Slot::store(&state.slot, ..)`, `state.as_ref()`, rebinding the captures,
+  binding the `Meta` or the `Arc` in a `let`, and `codegen-units` 1 or 16 (all no better than 17).
+- Inference (scratch MIR dumps of the rebuild, not in the log): the move is made by LLVM branch
+  folding (Control Flow Optimizer). Before that pass the poll block sits right
+  after the noreturn `panic_const_async_fn_resumed_panic` block. It ends with `jmp` to its ready check
+  because rustc emits the poll landing pad between the poll block and its normal destination. A block
+  that cannot fall through and follows a block that cannot fall through is moved after a predecessor
+  that jumps to it, here the re-arm block. With branch folding off (`diag_no_branch_fold`, 9 lines)
+  the poll block sits where the node has it. The 9 lines that remain are the landing pad at
+  `0x2a6a815`, which then lands later in the function. So in the node, branch folding did not move
+  the poll block. The source or compiler difference that causes this is not known.
 - The stand-in scope must be too large to inline, but it must not be `#[inline(never)]`. The real
   scope body (2,410 bytes) is not reproduced here.
 - Type and function names are inferred. The column of the caller Location (41) is not checked.
