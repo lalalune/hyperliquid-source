@@ -1,0 +1,98 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-outcome-rmp",
+ "shard": "research/byte-windows/fp-risk-outcome-rmp.json",
+ "windows": [
+  {
+   "id": "node115-risk-outcome-rmp-2bb0220",
+   "group": "2bb",
+   "function": "plain..OutcomeEntry$GT$9serialize",
+   "instance_bytes": 398,
+   "start": "0x2bb0220",
+   "role": "OutcomeEntry (bare-H160 variant) serde-derived Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: the runtime struct-map flag selects rmp write_map_len or write_array_len, each key goes through write_str when named; fields o (OutcomeSpec at +0x0, out-of-line call), f (f64 +0xa8), d (String +0x90)",
+   "attribution": "Wraps the bare-H160 OutcomeSpec; element serializer of the risk SettledOutcomeHistory sots list (caller chain 0x2219e00 <- 0x2bb10b0, keys sots/sotq/sqts/sqp/sqpq)."
+  },
+  {
+   "id": "node115-risk-outcome-rmp-2bb0660",
+   "group": "2bb",
+   "function": "plain..OutcomeEntry$GT$9serialize",
+   "instance_bytes": 767,
+   "start": "0x2bb0660",
+   "role": "OutcomeEntry (bare-H160 variant) serde-derived Serialize into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-letter keys pushed inline as 0xa1 + letter; fields o (OutcomeSpec at +0x0, out-of-line call), f (f64 +0xa8), d (String +0x90)",
+   "attribution": "Wraps the bare-H160 OutcomeSpec; element serializer of the risk SettledOutcomeHistory sots list (caller chain 0x2219e00 <- 0x2bb10b0, keys sots/sotq/sqts/sqp/sqpq)."
+  },
+  {
+   "id": "node115-risk-outcome-rmp-2bb1880",
+   "group": "2bb",
+   "function": "plain..OutcomeSpec$GT$9serialize",
+   "instance_bytes": 578,
+   "start": "0x2bb1880",
+   "role": "OutcomeSpec with bare H160 deployer serde-derived Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: the runtime struct-map flag selects rmp write_map_len or write_array_len, each key goes through write_str when named; fields s (SideMap newtype via serialize_newtype_struct \"SideMap\"), n, d, D (Option<H160> at +0x78, Some payload +0x79 through serialize_some, whose node #115 body 0x226a580 calls impl-serde to_hex_raw then write_str), f (f64)",
+   "attribution": "Same keys and offsets as the OutcomeSpec of RE-007-node115-risk-question-json, deployer serialized as a bare H160. Reached (through 0x2bb0660/0x2bb0220 and rmp-serde collect_seq 0x2219e00) from 0x2bb10b0, which writes keys sots/sotq/sqts/sqp/sqpq: the rmp serializer of the risk SettledOutcomeHistory."
+  },
+  {
+   "id": "node115-risk-outcome-rmp-2bb1ad0",
+   "group": "2bb",
+   "function": "plain..OutcomeSpec$GT$9serialize",
+   "instance_bytes": 930,
+   "start": "0x2bb1ad0",
+   "role": "OutcomeSpec with bare H160 deployer serde-derived Serialize into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-letter keys pushed inline as 0xa1 + letter; fields s (SideMap newtype via serialize_newtype_struct \"SideMap\"), n, d, D (Option<H160> at +0x78, Some payload +0x79 through serialize_some, whose node #115 body 0x226a580 calls impl-serde to_hex_raw then write_str), f (f64)",
+   "attribution": "Same keys and offsets as the OutcomeSpec of RE-007-node115-risk-question-json, deployer serialized as a bare H160. Reached (through 0x2bb0660/0x2bb0220 and rmp-serde collect_seq 0x2219e00) from 0x2bb10b0, which writes keys sots/sotq/sqts/sqp/sqpq: the rmp serializer of the risk SettledOutcomeHistory."
+  },
+  {
+   "id": "node115-risk-outcome-rmp-3c02f50",
+   "group": "3c0",
+   "function": "book..OutcomeEntry$GT$9serialize",
+   "instance_bytes": 767,
+   "start": "0x3c02f50",
+   "role": "OutcomeEntry (OutcomeDeployer variant) serde-derived Serialize into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-letter keys pushed inline as 0xa1 + letter; fields o (OutcomeSpec at +0x0, out-of-line call), f (f64 +0xa8), d (String +0x90)",
+   "attribution": "Wraps the OutcomeDeployer variant of OutcomeSpec (its OutcomeSpec call selects the book-variant instance of the same copy group); same o/f/d layout as the JSON OutcomeEntry 0x3c033f0 of RE-007-node115-risk-question-entry."
+  },
+  {
+   "id": "node115-risk-outcome-rmp-3c04aa0",
+   "group": "3c0",
+   "function": "book..OutcomeSpec$GT$9serialize",
+   "instance_bytes": 942,
+   "start": "0x3c04aa0",
+   "role": "OutcomeSpec (OutcomeDeployer variant) serde-derived Serialize into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-letter keys pushed inline as 0xa1 + letter; fields s (SideMap newtype at +0x0 via serialize_newtype_struct \"SideMap\"), n (String), d (String), D (Option at +0x78, Some payload +0x79 through serialize_newtype_struct \"OutcomeDeployer\"), f (f64)",
+   "attribution": "Keys s/n/d/D/f and offsets of the risk OutcomeSpec (RE-007-node115-risk-question-json 0x3c050b0); the operand selects the .rodata literal OutcomeDeployer."
+  },
+  {
+   "id": "node115-risk-outcome-rmp-4d797f0",
+   "group": "4d7",
+   "function": "book..OutcomeEntry$GT$9serialize",
+   "instance_bytes": 767,
+   "start": "0x4d797f0",
+   "role": "OutcomeEntry (OutcomeDeployer variant) serde-derived Serialize into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-letter keys pushed inline as 0xa1 + letter; fields o (OutcomeSpec at +0x0, out-of-line call), f (f64 +0xa8), d (String +0x90)",
+   "attribution": "Wraps the OutcomeDeployer variant of OutcomeSpec (its OutcomeSpec call selects the book-variant instance of the same copy group); same o/f/d layout as the JSON OutcomeEntry 0x3c033f0 of RE-007-node115-risk-question-entry."
+  },
+  {
+   "id": "node115-risk-outcome-rmp-4d79da0",
+   "group": "4d7",
+   "function": "book..OutcomeEntry$GT$9serialize",
+   "instance_bytes": 398,
+   "start": "0x4d79da0",
+   "role": "OutcomeEntry (OutcomeDeployer variant) serde-derived Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: the runtime struct-map flag selects rmp write_map_len or write_array_len, each key goes through write_str when named; fields o (OutcomeSpec at +0x0, out-of-line call), f (f64 +0xa8), d (String +0x90)",
+   "attribution": "Wraps the OutcomeDeployer variant of OutcomeSpec (its OutcomeSpec call selects the book-variant instance of the same copy group); same o/f/d layout as the JSON OutcomeEntry 0x3c033f0 of RE-007-node115-risk-question-entry."
+  },
+  {
+   "id": "node115-risk-outcome-rmp-4d7aa20",
+   "group": "4d7",
+   "function": "book..OutcomeSpec$GT$9serialize",
+   "instance_bytes": 590,
+   "start": "0x4d7aa20",
+   "role": "OutcomeSpec (OutcomeDeployer variant) serde-derived Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: the runtime struct-map flag selects rmp write_map_len or write_array_len, each key goes through write_str when named; fields s (SideMap newtype at +0x0 via serialize_newtype_struct \"SideMap\"), n (String), d (String), D (Option at +0x78, Some payload +0x79 through serialize_newtype_struct \"OutcomeDeployer\"), f (f64)",
+   "attribution": "Keys s/n/d/D/f and offsets of the risk OutcomeSpec (RE-007-node115-risk-question-json 0x3c050b0); the operand selects the .rodata literal OutcomeDeployer."
+  },
+  {
+   "id": "node115-risk-outcome-rmp-4d7adf0",
+   "group": "4d7",
+   "function": "book..OutcomeSpec$GT$9serialize",
+   "instance_bytes": 942,
+   "start": "0x4d7adf0",
+   "role": "OutcomeSpec (OutcomeDeployer variant) serde-derived Serialize into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-letter keys pushed inline as 0xa1 + letter; fields s (SideMap newtype at +0x0 via serialize_newtype_struct \"SideMap\"), n (String), d (String), D (Option at +0x78, Some payload +0x79 through serialize_newtype_struct \"OutcomeDeployer\"), f (f64)",
+   "attribution": "Keys s/n/d/D/f and offsets of the risk OutcomeSpec (RE-007-node115-risk-question-json 0x3c050b0); the operand selects the .rodata literal OutcomeDeployer."
+  }
+ ]
+}
