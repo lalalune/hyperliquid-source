@@ -2,6 +2,8 @@
 //! Lookups, diagnostics and public units remain open.
 mod rows;
 pub use rows::ring_rows;
+mod tree;
+pub use tree::tree_rows;
 mod base;
 pub use base::{scan_base, NegativeAdjustment};
 
