@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "issue": 3929,
+  "requirement": "RR-02",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "core_flags": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2024",
+    "--crate-type=rlib",
+    "--crate-name=ef_core",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "ef_core.rs",
+    "-o",
+    "libef_core.rlib"
+  ],
+  "main_flags": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2024",
+    "--crate-type=bin",
+    "--crate-name=ef",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "-Clto=thin",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "--extern",
+    "ef_core=libef_core.rlib",
+    "ef_main.rs",
+    "-o",
+    "ef_bin"
+  ],
+  "total_fdes": 2,
+  "total_bytes": 1464,
+  "total_equal_non_relocation_bytes": 1388,
+  "records": [
+    {
+      "key": "btree_search_str_forkcondition",
+      "id": "node115-zforks-w6-35bdb30",
+      "fork": "alloc::collections::btree::search",
+      "dependency": "rust-alloc",
+      "location": "alloc::collections::btree::search::<&str, ForkCondition>",
+      "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h5a4c523581c12af9E",
+      "start": 56351536,
+      "end": 56351776,
+      "start_hex": "0x35bdb30",
+      "end_hex": "0x35bdc20",
+      "offset": 0,
+      "length": 240,
+      "body_sha256": "55609acbebd548825ed7343d91ace9739388dd3b272c7857435962ed6676249d",
+      "target_body_sha256": "645a7970bf6ee1035c869d2a779d5e9751d980108f0dfad568cc6456fc344b1c",
+      "relocations": [
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 240,
+        "raw_equal_bytes": 236,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 236,
+        "equal_non_relocation_bytes": 236,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          95,
+          96,
+          97,
+          98
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "key": "chain_hardforks_insert",
+      "id": "node115-zforks-w6-5bd51a0",
+      "fork": "z_forks/reth-ethereum-forks",
+      "dependency": "vendored-crates",
+      "location": "src/hardforks/mod.rs:150:20",
+      "symbol": "_ZN2ef14ChainHardforks6insert17h61aeea5105ce1873E",
+      "start": 96293280,
+      "end": 96294504,
+      "start_hex": "0x5bd51a0",
+      "end_hex": "0x5bd5668",
+      "offset": 240,
+      "length": 1224,
+      "body_sha256": "53f98dbb4d24b01e0798b986361fd30701dbee92e568b8fb5f0554dd0ba549dc",
+      "target_body_sha256": "03a1f390174efc0444428d0dad75f2229f1f58ccb7696c17265b087577d3ab92",
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 606,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 613,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 737,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 906,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 952,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 993,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1004,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1147,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1172,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1179,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1191,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1212,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1220,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 1224,
+        "raw_equal_bytes": 1165,
+        "relocation_bytes": 72,
+        "non_relocation_bytes": 1152,
+        "equal_non_relocation_bytes": 1152,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          35,
+          36,
+          37,
+          38,
+          56,
+          57,
+          58,
+          59,
+          67,
+          68,
+          69,
+          86,
+          87,
+          88,
+          89,
+          606,
+          607,
+          608,
+          609,
+          613,
+          614,
+          615,
+          737,
+          738,
+          739,
+          906,
+          907,
+          908,
+          952,
+          953,
+          954,
+          993,
+          994,
+          995,
+          1004,
+          1005,
+          1006,
+          1136,
+          1137,
+          1138,
+          1139,
+          1147,
+          1148,
+          1149,
+          1172,
+          1173,
+          1174,
+          1179,
+          1180,
+          1181,
+          1191,
+          1192,
+          1193,
+          1212,
+          1213,
+          1214,
+          1220,
+          1221,
+          1222
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

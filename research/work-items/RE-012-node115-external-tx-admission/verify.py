@@ -247,6 +247,15 @@ class Run:
         return out
 
 
+def address_text(ip):
+    # Keep the frozen IPv6 hexadecimal spelling on Python versions that
+    # render the mapped suffix in dotted decimal.
+    if ip.version == 6 and ip.ipv4_mapped is not None:
+        high, low = struct.unpack(">HH", ip.packed[-4:])
+        return f"::ffff:{high:x}:{low:x}"
+    return str(ip)
+
+
 def ip_cases():
     v4 = ipaddress.IPv4Address
     v6 = ipaddress.IPv6Address
@@ -278,7 +287,7 @@ def vector_rows(img, patches=None, only=None):
             continue
         r = Run(img, BUILDERS[name], case, patches).go()
         rows.append("\t".join(str(v) for v in (
-            name, case["stream_port"], "v%d" % case["ip"].version, case["ip"], case["count"],
+            name, case["stream_port"], "v%d" % case["ip"].version, address_text(case["ip"]), case["count"],
             r["outcome"], r["count_out"], r["variant"], r["key_addr"], r["key_port"],
             int(r["untouched"]), "/".join(map(str, r["arcs"])), r["events"] or "-",
             r.get("future_flag", "-"))))
@@ -412,7 +421,7 @@ def teardown_rows(img):
     for name, case in teardown_cases():
         r = Teardown(img, name, case).go()
         rows.append("\t".join(str(v) for v in (
-            name, case["port"], "v%d" % case["ip"].version, case["ip"], case["form"], case["lookup"],
+            name, case["port"], "v%d" % case["ip"].version, address_text(case["ip"]), case["form"], case["lookup"],
             case["head"], case["index"], "-" if case["count"] is None else case["count"], r["count_out"],
             r["lookups"], r.get("variant", "-"), r.get("key_addr", "-"), r.get("key_port", "-"))))
     return rows
