@@ -221,6 +221,39 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
         reg.after_registration_stake(&new, "xyz", || input),
         Ok(PrepareNew)
     );
+    use dex_registry::registry::{CreationNames, DexNameStatus};
+    assert_eq!(
+        reg.check_registration_metadata(&existing, "abc", || panic!()),
+        Ok(Existing(pdi1))
+    );
+    let check_name = |name: &str, full_name: &str| {
+        reg.check_registration_metadata(&new, name, || {
+            (
+                CreationInputs { full_name, ..input },
+                CreationNames {
+                    rows_68: &["foo", "bar"],
+                    rows_38: &["xyz"],
+                },
+            )
+        })
+    };
+    assert_eq!(
+        check_name("Ahl", ""),
+        Err(RegistryError::InvalidDexName(DexNameStatus::Canonical))
+    );
+    for name in ["abc", "bar", "xyz", "spot"] {
+        assert_eq!(
+            check_name(name, "Demo"),
+            Err(RegistryError::DuplicateDexName(name.to_owned()))
+        );
+    }
+    assert_eq!(check_name("xy", &"é".repeat(25)), Ok(PrepareNew));
+    for full in ["", &"é".repeat(26)] {
+        assert_eq!(
+            check_name("spot", full),
+            Err(RegistryError::InvalidDexFullNameLength)
+        );
+    }
     let mut changed = reg.clone();
     let DexMetadata::Hip3 { schema, .. } = &mut changed.get_mut(pdi1).unwrap().metadata else {
         unreachable!()

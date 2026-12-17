@@ -132,6 +132,49 @@ pub struct CreationInputs<'a> {
     pub supported_collateral: &'a [u64],
 }
 
+/// Return byte of the name validator shared with venue registration.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum DexNameStatus {
+    InvalidLength = 0,
+    Canonical = 1,
+    InvalidCharacters = 2,
+    Accepted = 3,
+}
+
+// Keep substring search out of the validator as at 0x43cd5b0.
+#[inline(never)]
+fn contains_fragment(fragment: &str, name: &str) -> bool {
+    name.contains(fragment)
+}
+
+/// Name checks at 0x446ab10 in target return order. Reserved fragments
+/// take precedence over invalid characters even inside mixed-case names.
+pub fn check_dex_short_name(name: &str) -> DexNameStatus {
+    if name.len() < 2 || name.len() > 4 {
+        return DexNameStatus::InvalidLength;
+    }
+    for fragment in [
+        "nyse", "cme", "hl", "hyp", "hkex", "lse", "krx", "sgx", "cboe", "ice", "usd", "eth",
+        "btc", "sol",
+    ] {
+        if contains_fragment(fragment, name) {
+            return DexNameStatus::Canonical;
+        }
+    }
+    if !name.chars().all(|ch| ch.is_ascii_lowercase()) {
+        return DexNameStatus::InvalidCharacters;
+    }
+    DexNameStatus::Accepted
+}
+
+/// Logical name slices for the two additional collections at offsets
+/// +0x188 and +0x228 from the exchange +0x90 argument.
+pub struct CreationNames<'a> {
+    pub rows_68: &'a [&'a str],
+    pub rows_38: &'a [&'a str],
+}
+
 /// Errors returned by checked DEX registry lookups and registration.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RegistryError {
@@ -153,6 +196,10 @@ pub enum RegistryError {
     NonzeroCollateralDenied,
     /// Valid index absent from the collected collateral list (0xf0).
     UnsupportedCollateral,
+    /// Rejection byte from the short-name validator.
+    InvalidDexName(DexNameStatus),
+    /// Full name outside one through fifty bytes after collateral admission.
+    InvalidDexFullNameLength,
     /// RegisterAsset lookup and the payload word at +8 disagree (0x156).
     DexRegistrationMismatch,
     /// RegisterAsset +0x98 exceeds its conditional bound (0x154).
@@ -396,6 +443,38 @@ impl<C> DexRegistry<C> {
             return Err(RegistryError::UnsupportedCollateral);
         }
         Ok(AssetRegistrationRoute::PrepareNew)
+    }
+
+    /// Join the post-stake checks up to 0x446a3fc. Existing rows never
+    /// require creation metadata. Success still precedes row construction.
+    pub fn check_registration_metadata<'a>(
+        &self,
+        registration: &AssetRegistration,
+        name: &str,
+        creation: impl FnOnce() -> (CreationInputs<'a>, CreationNames<'a>),
+    ) -> Result<AssetRegistrationRoute, RegistryError> {
+        if let AssetRegistrationRoute::Existing(_) = registration.route {
+            return self
+                .resolve_registration_owner(name, &registration.deployer)
+                .map(AssetRegistrationRoute::Existing);
+        }
+        let (input, names) = creation();
+        let route = self.after_registration_stake(registration, name, || input)?;
+        let status = check_dex_short_name(name);
+        if status != DexNameStatus::Accepted {
+            return Err(RegistryError::InvalidDexName(status));
+        }
+        if !(1..=50).contains(&input.full_name.len()) {
+            return Err(RegistryError::InvalidDexFullNameLength);
+        }
+        if name == "spot"
+            || self.pdi_by_name(name).is_some()
+            || names.rows_68.contains(&name)
+            || names.rows_38.contains(&name)
+        {
+            return Err(RegistryError::DuplicateDexName(name.to_owned()));
+        }
+        Ok(route)
     }
 
     fn check_single_dex(&self, deployer: &Address) -> Result<(), RegistryError> {
