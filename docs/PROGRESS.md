@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**366 active Rust implementation areas · 366 top-level Cargo manifests · 9296 #115 research work items.**
+**367 active Rust implementation areas · 367 top-level Cargo manifests · 9297 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 58,292,511/83,719,936 | 69.62799% |
-| Target .text bytes raw-equal | 56,067,094/83,719,936 | 66.96982% |
-| Target .text bytes relocation-qualified | 58,136,190/83,719,936 | 69.44127% |
-| Whole-ELF bytes compared | 58,292,511/105,896,032 | 55.04693% |
-| Whole-ELF bytes raw-equal | 56,067,094/105,896,032 | 52.94542% |
+| Target .text bytes compared | 58,295,137/83,719,936 | 69.63113% |
+| Target .text bytes raw-equal | 56,069,532/83,719,936 | 66.97274% |
+| Target .text bytes relocation-qualified | 58,138,816/83,719,936 | 69.44441% |
+| Whole-ELF bytes compared | 58,295,137/105,896,032 | 55.04941% |
+| Whole-ELF bytes raw-equal | 56,069,532/105,896,032 | 52.94772% |
 | First-party .text bytes compared | 15,034,180/83,719,936 | 17.95771% |
-| Indexed unwind starts with a comparison window at the same address | 116,048/135,313 | 85.76264% |
+| Indexed unwind starts with a comparison window at the same address | 116,050/135,313 | 85.76412% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
-| Active `src/` Rust areas registered in `components.json` | 366/366 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,180/9,296 | 98.75% |
+| Active `src/` Rust areas registered in `components.json` | 366/367 | 99.73% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,181/9,297 | 98.75% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,255,639/6,400,332 (97.74%) | 9,638/17,265 (55.82%) | 17,111/17,265 (99.11%) |
 | node115 | rust-std | 492,200/511,455 (96.24%) | 605/1,473 (41.07%) | 1,464/1,473 (99.39%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 22,180,525/23,295,174 (95.22%) | 36,487/56,366 (64.73%) | 56,110/56,366 (99.55%) |
+| node115 | vendored-crates | 22,182,963/23,297,800 (95.21%) | 36,487/56,368 (64.73%) | 56,112/56,368 (99.55%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 58,292,511/83,719,936 bytes (69.62799%). Raw-equal positions: 56,067,094/83,719,936 (66.96982%). Whole ELF reproduced: no.
+Compared .text: 58,295,137/83,719,936 bytes (69.63113%). Raw-equal positions: 56,069,532/83,719,936 (66.97274%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 116,048 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 116,050 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -81491,6 +81491,8 @@ Of 135,313 node #115 unwind-index entries, 116,048 start at the address of a com
 | [<<alt_state_decode::spot_evm::SpotClearinghouse as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> (0x5aeab70)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x5aeab70..0x5aeadda` | sysroot and published-crate rebuild | 563/618 (91.10%) |
 | [HTTP 405 fallback service boxed clone (0x2e332d0)](../research/work-items/RE-006-i3915-service-bracket/README.md) | `0x2e332d0..0x2e332dd` | independent Rust dependency reconstruction | 9/13 (69.23%) |
 | [HTTP 404 fallback service boxed clone (0x2e33350)](../research/work-items/RE-006-i3915-service-bracket/README.md) | `0x2e33350..0x2e3335d` | independent Rust dependency reconstruction | 9/13 (69.23%) |
+| [Question.o pretty JSON set entry](../research/work-items/RE-007-risk-question-sets/records.json) | `0x4666160..0x4666681` | published-crate rebuild | 1,218/1,313 (92.76%) |
+| [Question.so / QuestionSpec.o pretty JSON set entry](../research/work-items/RE-007-risk-question-sets/records.json) | `0x4644880..0x4644da1` | published-crate rebuild | 1,220/1,313 (92.92%) |
 | [<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_evm_primitives::Uint<256: usize, 4: usize>, alt_evm_primitives::FixedBytes<32: usize>> as serde_core::de::Vi (0x1815400)](../research/work-items/RE-011-node115-evm-seq-visitors/census.json) | `0x1815400..0x18154f6` | sysroot and published-crate rebuild | 223/246 (90.65%) |
 | [<<alt_evm_decode::Header as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapter (0x183c860)](../research/work-items/RE-011-node115-evm-seq-visitors/census.json) | `0x183c860..0x183d6d0` | sysroot and published-crate rebuild | 3,469/3,696 (93.86%) |
 | [<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_evm_primitives::Uint<256: usize, 4: usize>, alt_evm_primitives::FixedBytes<32: usize>> as serde_core::de::Vi (0x2fa04f0)](../research/work-items/RE-011-node115-evm-seq-visitors/census.json) | `0x2fa04f0..0x2fa05e6` | sysroot and published-crate rebuild | 223/246 (90.65%) |
