@@ -997,9 +997,9 @@ fn root_depth_precedes_empty_container_errors() {
 }
 
 #[test]
-fn root_keys_preserve_the_value_and_defer_non_bytes() {
+fn root_keys_preserve_the_value_and_defer_container_keys() {
     use node115_abci::state::restore::{CheckpointPrefix, RootKey};
-    let bytes = b"\x83\xa8exchang\xff\x00\xc4\x08exchange\x01\x02\x03";
+    let bytes = b"\x83\xa8exchang\xff\x00\xc4\x08exchange\x01\x80\x03";
     CheckpointFormat::Rmp
         .decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
             assert_eq!(
@@ -1014,7 +1014,7 @@ fn root_keys_preserve_the_value_and_defer_non_bytes() {
             assert!(matches!(
                 input,
                 DecoderInput::Rmp {
-                    span_10: [2, 3],
+                    span_10: [0x80, 3],
                     word_22: 31,
                     ..
                 }
@@ -1058,7 +1058,18 @@ fn seek_exchange_preserves_dispatch_position_and_scalar_eof() {
             Ok(MapExchange { remaining: 0 }),
             b"!",
         ),
-        (b"\x81\x01", Ok(DeferredKey { pairs: 1 }), &[1]),
+        (b"\x81\x80", Ok(DeferredKey { pairs: 1 }), &[0x80]),
+        (b"\x81\x00!", Ok(MapExchange { remaining: 0 }), b"!"),
+        (
+            b"\x83\x01\xc0\xcd\x00\x00!",
+            Ok(MapExchange { remaining: 1 }),
+            b"!",
+        ),
+        (
+            b"\x81\xcf\x01",
+            Err(DecoderError::Rmp([1, 0x64622f0, 0, 0])),
+            &[],
+        ),
     ] {
         CheckpointFormat::Rmp
             .decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
