@@ -21,7 +21,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 114,281 | 516 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 53,119 | 249 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 38,952 | 157 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 46,994 | 141 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 39,122 | 155 |
@@ -83,9 +83,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,435,052/83,719,936 bytes (36.35341%). Raw-equal positions: 29,947,758/83,719,936 (35.77136%). Whole ELF reproduced: no.
+Compared .text: 30,438,866/83,719,936 bytes (36.35797%). Raw-equal positions: 29,951,107/83,719,936 (35.77536%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,063 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,071 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79171,5 +79171,13 @@ Of 135,313 node #115 unwind-index entries, 79,063 start at the address of a comp
 | [Bridge2 MessagePack withdrawal_finalized_votes field writer (0x5b68d80)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b68d80..0x5b68ddc` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
 | [Bridge2 MessagePack validator_set_signatures field writer (0x5b68ec0)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b68ec0..0x5b68f1c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
 | [Bridge2 MessagePack validator_set_finalized_votes field writer (0x5b69340)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b69340..0x5b6939c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
+| [FeeTracker cached user fee state](../research/work-items/RE-004-node115-cached-fee-state/records.json) | `0x3c18260..0x3c18389` | Rust 1.95.0 first-party cached fee state selector | 282/297 (94.95%) |
+| [FeeTracker indexed credit extra](../research/work-items/RE-004-node115-indexed-fee-credit/records.json) | `0x3c1a3f0..0x3c1a50b` | Rust 1.95.0 first-party indexed fee credit | 260/283 (91.87%) |
+| [FeeTracker indexed credit secondary](../research/work-items/RE-004-node115-indexed-fee-credit/records.json) | `0x3c1a250..0x3c1a3eb` | Rust 1.95.0 first-party indexed fee credit | 368/411 (89.54%) |
+| [Seeded user volumes fold compact](../research/work-items/RE-004-node115-volume-folds/records.json) | `0x2a8ae60..0x2a8b095` | Rust 1.95.0 first-party user volume fold | 469/565 (83.01%) |
+| [Seeded user volumes fold extended](../research/work-items/RE-004-node115-volume-folds/records.json) | `0x2a8b0a0..0x2a8b2d5` | Rust 1.95.0 first-party user volume fold | 469/565 (83.01%) |
+| [Seeded user volumes accumulate extended](../research/work-items/RE-004-node115-volume-folds/records.json) | `0x56195a0..0x5619837` | Rust 1.95.0 first-party user volume fold | 583/663 (87.93%) |
+| [Seeded user volumes accumulate compact](../research/work-items/RE-004-node115-volume-folds/records.json) | `0x561dba0..0x561de37` | Rust 1.95.0 first-party user volume fold | 583/663 (87.93%) |
+| [Owned fill fee scaling and unwind](../research/work-items/RE-004-node115-owned-fee-scaling/records.json) | `0x46a6860..0x46a69cf` | Rust 1.95.0 first-party owned fee scaling ThinLTO | 335/367 (91.28%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
