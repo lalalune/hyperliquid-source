@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -43,7 +44,7 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 446)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 448)
         bound = {}
         for name in (
             'json-content-link',
@@ -156,8 +157,26 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         self.assertEqual((wake['id'], wake['length']), ('node115-thinlto-475aea0', 221))
         self.assertNotIn(wake['id'], bound)
         bound[wake['id']] = wake['sha256']
+        # 27ef47270 filled the last relocation fields of two census bodies from
+        # compiler relocation records (754/762 and 413/417 raw before). Its log
+        # names each linked hash; linked.bin holds the bodies back to back.
+        hard = PACKET.parent / 'RE-001-node115-utils-two-word-fastpath' / 'hard-link-relocations'
+        pattern = re.compile(r'^(node115-thinlto-[0-9a-f]+) raw [0-9a-f]{64} prior differences '
+                             r'\[[0-9, ]+\] linked ([0-9a-f]{64}) equal ([0-9]+)$', re.M)
+        upgraded = {m[1]: (m[2], int(m[3])) for m in pattern.finditer((hard / 'offline.log').read_text())}
+        self.assertEqual(upgraded, {
+            'node115-thinlto-5c9cce0': ('ebd0c5f2fab73461d1f7d97a480b638ba399b7f0cad855bb107f43b05fe8d12f', 762),
+            'node115-thinlto-5c81610': ('1bcf6219c80e93af7b8615f87ceac06a47e8742176c7c13270f971ad8e30e4da', 417),
+        })
+        linked, offset = (hard / 'linked.bin').read_bytes(), 0
+        for uid in ('node115-thinlto-5c9cce0', 'node115-thinlto-5c81610'):
+            digest, length = upgraded[uid]
+            self.assertEqual(hashlib.sha256(linked[offset:offset + length]).hexdigest(), digest)
+            self.assertNotIn(uid, bound)
+            bound[uid] = digest
+            offset += length
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 435)
+        self.assertEqual(len(placed), 437)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])

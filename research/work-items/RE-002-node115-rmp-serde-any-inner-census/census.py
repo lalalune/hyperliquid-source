@@ -85,7 +85,7 @@ RMP_ALLOWED_LOC_LINES = {569, 574, 588, 593, 621}
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from census_evidence import own_placements  # noqa: E402
 
 
@@ -352,7 +352,7 @@ def authenticate_any_num_window(data: bytes, text: dict, rodata: dict, datarelro
 def load_occupied_intervals():
     """Load all occupied intervals from live byte-windows.json and all committed sibling work-item packets."""
     intervals = []
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = load_registry(ROOT)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):

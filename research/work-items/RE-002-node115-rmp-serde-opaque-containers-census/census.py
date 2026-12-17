@@ -56,7 +56,7 @@ DEP_META = {
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -197,7 +197,7 @@ def audit_locations(data: bytes, text: dict, rodata: dict, datarelro: dict, rel_
 
 def load_occupied_intervals():
     intervals = []
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = load_registry(ROOT)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue

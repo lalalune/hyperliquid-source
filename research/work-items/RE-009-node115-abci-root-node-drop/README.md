@@ -42,17 +42,27 @@ anything else is the child `Vec` of 24-byte elements. The leaf box is
 0x798 bytes. Its drop calls 0x41d4490 with the box pointer, then frees a
 `Vec<u8>` at +0, then clears a nonzero dword at +0xb0.
 
-Inferences: the leaf payload is a `BufWriter<W>` (buffer at +0, `panicked`
-flag at +0x18, `W` at +0x20 because `BufWriter` keeps its possibly unsized
-`inner` last), and 0x41d4490 is `<BufWriter<W> as Drop>::drop`: it tests the
-byte at +0x18, writes the buffer through a function pointer and drains it
-with a guard, as the std `flush_buf` does. The probe relocation at that
-call names the BufWriter Drop impl, but the body of 0x41d4490 (348 bytes)
-is not compared and stays open.
+Inferences: the leaf payload is `BufWriter<blake3::Hasher>`. [payload.py](payload.py)
+checks statically that 0x41d4490 tests the `panicked` byte at +0x18 first, loads
+its writer from GOT 0x64df510, which resolves to 0x160b3a0, the registered
+`node115-blake3-update-160b3a0` window, carries the panic location
+`library/std/src/io/buffered/bufwriter.rs:211:29` of rustc 1.95.0
+(`BufGuard::remaining` in `flush_buf`) and drops the static
+`WriteZero` message `failed to write the buffered data`. So 0x41d4490 is
+`<BufWriter<Hasher> as Drop>::drop` with `flush_buf`, the inlined
+`Hasher::write` and the guard drain inlined. The 0x778-byte inner value has
+the blake3 1.8.5 `Hasher` size: a 0x70-byte `ChunkState` at +0, whose
+`buf_len` and `blocks_compressed` bytes 0x160b3a0 reads at +0x68 and +0x69,
+the 32-byte key at +0x70, and the `ArrayVec<[u8; 32], 55>` chaining-value
+stack at +0x90, whose `u32` length the drop clears when nonzero
+(`ArrayVec::clear`; the elements are Copy). The probe body of 0x41d4490 is
+not compared: with the prebuilt std and `-Clto=fat`, rustc 1.95.0 keeps the
+`BufGuard` drop out of line and emits a 219-byte `BufWriter` drop against 348
+(offline.log), so that function stays open.
 
-Unknowns: the real `W` (0x778 bytes, with a field at +0x90 that its drop
-clears when nonzero), and what the tree of nodes holds. The `Sink` fields
-are layout stand-ins only.
+Unknowns: which state is hashed through each leaf, and the exact
+rustc/std build settings that inline the std helpers into 0x41d4490. The
+`Sink` fields in the probe are layout stand-ins only.
 
 Controls: with `Sink` lacking the `Drop` impl, and with the RE-002 stand-in
 payload in place of `BufWriter`, rustc emits no out-of-line instance of
@@ -69,6 +79,7 @@ captured code was run. No gate change.
 
 ```bash
 python3 -B research/work-items/RE-009-node115-abci-root-node-drop/record.py --out work/abci-root-node-drop
+python3 -B research/work-items/RE-009-node115-abci-root-node-drop/payload.py
 python3 -B -m unittest tests/test_abci_root_node_drop_115.py
 (cd research/work-items/RE-009-node115-abci-root-node-drop && sha256sum -c MANIFEST.sha256)
 ```
