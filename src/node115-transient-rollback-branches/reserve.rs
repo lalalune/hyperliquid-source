@@ -153,6 +153,10 @@ impl<'a> Image<'a> {
     /// #115 0x5be1e70. Valid table with mirrored controls and at least one
     /// empty bucket, or zero rows for the unallocated sentinel.
     pub fn find_address(&self, address: &[u8; 20], hash: u64) -> Option<usize> {
+        self.find_key(address, hash)
+    }
+
+    fn find_key(&self, key: &[u8], hash: u64) -> Option<usize> {
         let mask = self.rows.len().checked_sub(1)?;
         let mut start = hash as usize & mask;
         let mut stride = 0;
@@ -161,7 +165,7 @@ impl<'a> Image<'a> {
             for (lane, &tag) in group.iter().enumerate() {
                 if tag == (hash >> 57) as u8 {
                     let index = (start + lane) & mask;
-                    if self.rows[index][..20] == *address {
+                    if self.rows[index].starts_with(key) {
                         return Some(index);
                     }
                 }
@@ -256,5 +260,70 @@ impl<'a> Image<'a> {
             key: &record.key,
             value: &record.old,
         }))
+    }
+}
+
+fn slot_hash(key: &[u8; 32], seed: u64, shared: u64) -> u64 {
+    let lane = |i: usize| u64::from_le_bytes(key[i..i + 8].try_into().unwrap());
+    let first = fold(lane(0) ^ seed, lane(8) ^ shared);
+    fold(first ^ lane(16), shared ^ lane(24))
+}
+
+impl Image<'_> {
+    fn slot_header(&self) -> [u8; 32] {
+        let words = [
+            self.control,
+            self.rows.len().saturating_sub(1),
+            self.guard.growth_left,
+            self.guard.items,
+        ];
+        let mut header = [0; 32];
+        for (dst, word) in header.chunks_exact_mut(8).zip(words) {
+            dst.copy_from_slice(&word.to_le_bytes());
+        }
+        header
+    }
+}
+
+impl SlotWrite<'_, '_> {
+    /// #115 0x5be1fd0. Supply the valid inner allocation named by the
+    /// journal handoff (zero rows and the relocated sentinel on first use).
+    /// Reserve precedes even a hit. On allocation failure the outer row
+    /// already exists, but the inner allocation and header remain unchanged.
+    pub fn insert<'a>(
+        self,
+        slots: &mut Image<'a>,
+        shared: u64,
+        allocate: impl FnOnce(usize, usize) -> Option<Image<'a>>,
+        release: impl FnMut(SizedRelease),
+    ) -> Result<Option<crate::Word>, Failure<core::convert::Infallible>> {
+        assert_eq!(self.header[..32], slots.slot_header());
+        let seed = u64::from_le_bytes(self.header[32..].try_into().unwrap());
+        let hash = slot_hash(self.key, seed, shared);
+        // Same layout and probing as addresses. The infallible hash means
+        // the address-only unwind destructor cannot run on slot payloads.
+        slots.reserve(
+            1,
+            |row| Ok(slot_hash(row[..32].try_into().unwrap(), seed, shared)),
+            allocate,
+            release,
+        )?;
+        let previous = if let Some(index) = slots.find_key(self.key, hash) {
+            let value = &mut slots.rows[index][32..];
+            let displaced = (&*value).try_into().unwrap();
+            value.copy_from_slice(self.value);
+            Some(displaced)
+        } else {
+            let mask = slots.rows.len() - 1;
+            let index = available(slots.guard.controls, mask, hash as usize & mask);
+            slots.guard.growth_left -= usize::from(slots.guard.controls[index] & 1);
+            write_tag(slots.guard.controls, mask, index, (hash >> 57) as u8);
+            slots.guard.items += 1;
+            slots.rows[index][..32].copy_from_slice(self.key);
+            slots.rows[index][32..].copy_from_slice(self.value);
+            None
+        };
+        self.header[..32].copy_from_slice(&slots.slot_header());
+        Ok(previous)
     }
 }
