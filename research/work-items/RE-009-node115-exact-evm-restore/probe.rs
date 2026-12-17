@@ -106,7 +106,9 @@ fn main() {
         assert!(!copied.exists());
         drop(reserve());
     };
-    // A directory blocks file publication. Save still writes hashes.
+    // A directory at the marker is not a regular file: 0x1505a50 moves the
+    // staged empty file into it (2026-12-17), so the row stays incomplete.
+    // Save still writes hashes.
     let row = Path::new(&src).join("checkpoint/115");
     let marker = EvmState.checkpoint_complete_marker_path(&row);
     let side = row.join("lt_hashes.json");
@@ -124,7 +126,12 @@ fn main() {
         "Both scan error and absent height preserved stale files, skipped height writes and released ownership."
     );
 
-    fs::remove_dir(&marker).unwrap();
+    let staged = fs::read_dir(&marker)
+        .unwrap()
+        .map(|entry| fs::read(entry.unwrap().path()).unwrap())
+        .collect::<Vec<_>>();
+    assert!(!staged.is_empty() && staged.iter().all(Vec::is_empty));
+    fs::remove_dir_all(&marker).unwrap();
     db.put(b"version", b"selected").unwrap();
     db.put([b"Ea".as_slice(), &[1; 20]].concat(), [0x80])
         .unwrap();

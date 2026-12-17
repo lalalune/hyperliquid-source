@@ -144,3 +144,27 @@ changes and corrupt entries on all aligned comparisons.
 Runtime logs: [Offline validation](validation.txt). Only independent code
 and native dependencies ran on synthetic data. The captured node was read
 statically.
+
+## Correction (2026-12-17, review finding 2)
+
+The sentence "The native marker write uses exclusive file creation" above is wrong, and
+the control "a directory in place of a marker" expected the wrong result. The original
+text is kept. The call at 0x1692e90 goes through the relocated slot 0x64e09e0 to
+0x1505a50, the marker writer of the
+[restore publication packet](../RE-009-node115-restore-publication-staging/README.md).
+Its verify.py now pins both 0x1692e90 and the error drop at 0x1692ea1 as facts in the FDE
+0x1692ca0..0x1692fe9, and lists all eleven callers of that slot. 0x1505a50 returns at once
+for a regular file. Otherwise it prepares the parent and writes an empty file with
+`std::fs::write` below the configured base (open for write, create and truncate with mode
+0o666; no exclusive flag). An external `mv` then publishes it. A directory at the marker
+therefore receives the staged file and the call succeeds. The marker stays non-regular, so
+no completed checkpoint is found at that height.
+
+[lib.rs](../../../src/node115-db/rocksdb-checkpoint/lib.rs) replaced
+`fs::File::create_new` with `checkpoint_evm_staged`, which calls `Staging::touch`. The
+probe now expects the directory case to succeed with one empty file moved into the
+directory and `find_checkpoint_at(39)` still `None`. Its output line reads "missing shard,
+directory at the marker and checkpoint creation failure distinguished". The rerun is
+appended to [validation.txt](validation.txt). Rerunning `--write` changed only compiler
+symbol names in records.json, so the committed records are kept. Bytes, relocations and
+all 28 comparison results are unchanged.
