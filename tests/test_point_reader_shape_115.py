@@ -20,12 +20,26 @@ class TestPointReaderShape115(unittest.TestCase):
         self.assertIn('patched: model 361 B, target 394 B', log)
         self.assertIn('STATIC PASS', log)
 
+    def test_log_records_key_owner_variants(self) -> None:
+        log = (PACKET_DIR / 'offline.log').read_text()
+        self.assertIn('keys-type: model 347 B, target 394 B', log)
+        self.assertIn('keys-type first call: R_X86_64_PLT32', log)
+        self.assertIn('keys-impl-module first call: R_X86_64_PLT32', log)
+        self.assertIn('rel32 transfers: 8; .rela.dyn address references: 0', log)
+
     @unittest.skipUnless(BIN.exists(), 'captured binary not present')
     def test_verify_static(self) -> None:
         res = subprocess.run([sys.executable, '-B', str(PACKET_DIR / 'verify.py')], cwd=REPO,
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertIn('STATIC PASS', res.stdout)
+
+    @unittest.skipUnless(BIN.exists(), 'captured binary not present')
+    def test_callers_scan(self) -> None:
+        res = subprocess.run([sys.executable, '-B', str(PACKET_DIR / 'callers.py')], cwd=REPO,
+                             capture_output=True, text=True, check=False)
+        self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+        self.assertIn('rel32 transfers: 8; .rela.dyn address references: 0', res.stdout)
 
 
 if __name__ == '__main__':

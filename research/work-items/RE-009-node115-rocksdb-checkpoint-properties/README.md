@@ -165,6 +165,8 @@ no completed checkpoint is found at that height.
 probe now expects the directory case to succeed with one empty file moved into the
 directory and `find_checkpoint_at(39)` still `None`. Its output line reads "missing shard,
 directory at the marker and checkpoint creation failure distinguished". The rerun is
-appended to [validation.txt](validation.txt). Rerunning `--write` changed only compiler
-symbol names in records.json, so the committed records are kept. Bytes, relocations and
-all 28 comparison results are unchanged.
+appended to [validation.txt](validation.txt). Recorded symbol names drop the legacy
+`17h<hash>E` hash and the anonymous-constant index, which follow the clone's absolute path
+(`stable()` in verify_properties.py). records.json was regenerated once for that and
+passes check mode from a second clone path. Bytes, relocations and all 28 comparison
+results are unchanged.

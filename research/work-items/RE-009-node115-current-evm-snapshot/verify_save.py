@@ -13,6 +13,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "RE-009-node115-db-shard-guards"))
 from verify import (Object, SHA256, at, compare, import_name, load_image, relative,
                     require, sha, signed)
+sys.path.insert(1, str(HERE.parent / "RE-009-node115-rocksdb-checkpoint-properties"))
+from verify_properties import stable
 
 SAVE, SIDECAR, UPDATE, WRITE = 0x38c2e00, 0x38c2580, 0x160b3a0, 0x422f030
 NAMES = {SAVE: "7Current4save17", SIDECAR: "7Current7sidecar17",
@@ -217,7 +219,7 @@ def verify(directory):
                 require((off, kind, add) == field and source[off:off+4] == bytes(4), "object field")
                 require(start+off+4+signed(raw, off) == dest, "displacement")
                 op, = [i for i in ins if i.address+i.size == start+off+4]
-                ref = dict(site=op.address, symbol=name, destination=dest)
+                ref = dict(site=op.address, symbol=stable(name), destination=dest)
                 if dest in DIRECT:
                     require(kind == 4 and add == -4 and not pos and DIRECT[dest] in name and
                             op.mnemonic == "call" and op.imm_size == 4, "direct edge")
@@ -251,7 +253,7 @@ def verify(directory):
                     require(start+off+4+signed(bad, off) != expected, "redirect")
         else:
             require(start == WRITE and len(source) != len(raw), "writer extent")
-        records.append(dict(start=start, end=start+len(raw), instructions=len(ins), symbol=label,
+        records.append(dict(start=start, end=start+len(raw), instructions=len(ins), symbol=stable(label),
                             target_hex=raw.hex(), target_body_sha256=sha(raw),
                             source_offset=len(rebuilt), source_size=len(source),
                             source_body_sha256=sha(source), comparison=result,

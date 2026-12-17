@@ -13,8 +13,9 @@ functions that run on their own bytes. Three run kinds:
 * `helper`: one helper runs on a node of absent children with recording
   descriptors (create and visit are hooks), which shows its item loop, its
   create-when-absent rule and its early returns;
-* `lists`: the same for the two-list runner 0x41ae280, whose argument block
-  holds a (pointer, count) pair per list of (data pointer, descriptor) pairs;
+* `lists`: the same for the two-list runner 0x41ae280 and the three-list
+  runner 0x41adc70, whose argument blocks hold a (pointer, count) pair per
+  list of (data pointer, descriptor) pairs;
 * `option_lists`: one option visitor runs alone on a field image with
   0x41ae280 hooked, which shows the two lists it builds for Some and None;
 * `p_values`, `slot32`: P create, P visit, helpers and field writers all run;
@@ -48,8 +49,13 @@ LIST_RUNNER = 0x41AE280
 OPTION_VISITS = (0x4512FF0, 0x4514170, 0x4514570, 0x4513670, 0x4514670, 0x4514C70, 0x4512D70, 0x45142F0)
 OPTION_CREATES = (0x45127D0, 0x4512C30, 0x45070A0, 0x450ED50, 0x4512910, 0x4512870)
 STRING_CODE = (0x4507070, 0x4507050, 0x4507060)
+# Map field 0x6493d08: create (three absent children), the visit thunk that
+# jumps to the map visitor 0x3c67a00, the three-list runner it calls and the
+# tree iterator of its tree arm (RE-009-node115-tracker-map-traversal).
+THREE_LIST_RUNNER, MAP_ITERATOR = 0x41ADC70, 0x37C3FE0
+MAP_CODE = (0x451D040, 0x451D0A0, 0x3C67A00, THREE_LIST_RUNNER, MAP_ITERATOR)
 REAL = (tuple(V.REAL) + (P_VISIT, P_CREATE, NODE_DROP, VALUE_CREATE, LIST_RUNNER) + HELPERS + FIELD_CODE
-        + OPTION_VISITS + OPTION_CREATES + STRING_CODE)
+        + OPTION_VISITS + OPTION_CREATES + STRING_CODE + MAP_CODE)
 TAG_BASE, DATAFUL = 0x14, 0x4D
 NONE_TAG = 0x86
 P_IMAGE = X.HEAP_BASE + 0xA0000
@@ -61,6 +67,7 @@ FIELD = X.HEAP_BASE + 0xAF000         # field image of the option visitor runs
 STRINGS = X.HEAP_BASE + 0xB0000       # string field bytes, bump-allocated per run
 INNER_RINGS = X.HEAP_BASE + 0xC0000   # +0xf0 map ring backings, 0x2000 per record
 SET_BACKINGS = X.HEAP_BASE + 0xE0000  # set ring backings of map values, 0x400 each
+MAP_RINGS = X.HEAP_BASE + 0xF0000     # ring backings of map fields, 0x400 each (below E.ARENA)
 CREATE_HOOK, VISIT_HOOK = 0x7700010000, 0x7700011000  # clear of E.COLLECTOR and V.MEMCPY
 RECORD_SIZE, ENTRY_STRIDE = 0x110, 0x130
 
@@ -72,6 +79,9 @@ class PCollector(V.Collector):
         self.trace = []
         self.m.slots[CREATE_HOOK] = self.on_create
         self.m.slots[VISIT_HOOK] = self.on_visit
+        start, end = image.exact_fde(MAP_ITERATOR)
+        for target in self.emu.iterator_slots(start, end).values():
+            self.m.slots[target] = self.emu.on_stop("iterator panic %#x" % target)
 
     def _real(self, entry, args, real=REAL):
         m = self.m
@@ -172,12 +182,12 @@ class PCollector(V.Collector):
                 mem.write(ITEMS + 0x18 * i + 8 * k, 8, word)
         return self._hook_run(entry, children, kids, results)
 
-    def lists(self, children, lists, node_word=None, present=(), results=None):
-        """Run the two-list runner 0x41ae280 on a node with `children` absent
-        children. `lists` holds the data pointers of each list; every pair
-        uses the recording descriptor. The argument block at rsi is (pairs,
-        count) per list, an empty list being (8, 0). Returns (result, trace,
-        child words)."""
+    def lists(self, children, lists, node_word=None, present=(), results=None, entry=LIST_RUNNER):
+        """Run a list runner (0x41ae280 or 0x41adc70) on a node with
+        `children` absent children. `lists` holds the data pointers of each
+        list; every pair uses the recording descriptor. The argument block at
+        rsi is (pairs, count) per list, an empty list being (8, 0). Returns
+        (result, trace, child words)."""
         kids = self._hook_node(children, node_word, present)
         mem = self.m.memory
         words, at = [], ITEMS + 0x10 * len(lists)
@@ -189,7 +199,7 @@ class PCollector(V.Collector):
                 at += 0x10
         for i, word in enumerate(words):
             mem.write(ITEMS + 8 * i, 8, word)
-        return self._hook_run(LIST_RUNNER, children, kids, results)
+        return self._hook_run(entry, children, kids, results)
 
     def option_lists(self, visit, image):
         """Run one option visitor alone on a field image at FIELD with
