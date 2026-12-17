@@ -1,0 +1,88 @@
+{
+  "id": "RE-005-node115-u64x4-decode-limit-branch",
+  "component": "serialization",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "status": "partial",
+  "gate_requested": null,
+  "claimed_bytes": 0,
+  "fdes": [
+    {
+      "start": "0x2cd7d90",
+      "end": "0x2cd7fac",
+      "size": 540,
+      "claim_check_bytes": "833e0175",
+      "rebuilt": false
+    },
+    {
+      "start": "0x5821540",
+      "end": "0x582171f",
+      "size": 479,
+      "claim_check_bytes": "833e0175",
+      "unclaim_check_bytes_at_125": "49833e0074",
+      "rebuilt": true,
+      "variants": [
+        {
+          "unclaim": "is_some",
+          "length": 479,
+          "raw_equal": 448,
+          "reloc_masked_bytes": 32,
+          "non_reloc_diff_offsets": [
+            20,
+            22,
+            23
+          ]
+        },
+        {
+          "unclaim": "if_let",
+          "length": 479,
+          "raw_equal": 442,
+          "reloc_masked_bytes": 32,
+          "non_reloc_diff_offsets": [
+            125,
+            128,
+            129,
+            192,
+            195,
+            196,
+            255,
+            258,
+            259
+          ]
+        }
+      ]
+    }
+  ],
+  "upstream_location_alignment": [
+    {
+      "target_location": "z_forks/bincode-fork/src/de/impls.rs:499:20",
+      "bincode_2_0_1": "result.unwrap() in impl Decode for [T; N]"
+    },
+    {
+      "target_location": "z_forks/bincode-fork/src/de/decoder.rs:93:13",
+      "bincode_2_0_1": "self.bytes_read -= n in unclaim_bytes_read"
+    }
+  ],
+  "block_order_proof": {
+    "tool": "LLVM 22.1.2 opt/llc from rustup llvm-tools 1.95.0",
+    "edit": "move entry false-successor (bb6) after true successor (bb11) in post-ThinLTO IR",
+    "as_optimized_non_call_diffs": [
+      20,
+      22,
+      23
+    ],
+    "reordered_non_call_diffs": [],
+    "reordered_call_rel32_diffs": [
+      95,
+      96,
+      162,
+      163,
+      229,
+      230,
+      292,
+      293
+    ],
+    "jumpthreading_source": "llvm/lib/Transforms/Scalar/JumpThreading.cpp threadEdge: NewBB->moveAfter(PredBB)",
+    "source_shape": "unknown"
+  }
+}

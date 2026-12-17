@@ -123,6 +123,35 @@ def test_non_qword_key_or_field_rejected():
         raise AssertionError("expected ValueError for key=%r field10=%r" % (key, field10))
 
 
+class _SpellingQword(int):
+    """An int subclass whose mask spells a different qword."""
+
+    def __and__(self, other):
+        return int.__and__(self, other) + 1
+
+
+def test_subclass_key_or_field_rejected():
+    # _u64 masked with the value's own __and__, so a subclass key
+    # of 7 entered the seen set as 8 (a later genuine 8 was then
+    # skipped as a duplicate) and a subclass field10 summed one
+    # more than its face value. Exact ints only, like float/bool.
+    for key, field10 in [(_SpellingQword(7), 0), (7, _SpellingQword(0))]:
+        nodes, objects = _nodes({"h": ("a", []), "a": ("h", [(key, field10, 0)])})
+        try:
+            distinct_key_sum("h", nodes, objects)
+        except ValueError:
+            continue
+        raise AssertionError(
+            "expected ValueError for key=%r field10=%r" % (key, field10)
+        )
+    try:
+        value_of({"key": 0, "field10": _SpellingQword(0)})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for subclass field10")
+
+
 def test_key_and_field_read_at_qword_width():
     # Key 2**64 is the stored qword 0, so the second entry with
     # key 0 is a duplicate and contributes nothing.
@@ -192,6 +221,7 @@ TESTS = [
     test_missing_object_raises,
     test_non_returning_chain_raises,
     test_non_qword_key_or_field_rejected,
+    test_subclass_key_or_field_rejected,
     test_key_and_field_read_at_qword_width,
     test_packet_records_match_model,
     test_packet_excerpts_present,

@@ -1,0 +1,187 @@
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+000d44d8 0000000000000038 000d44dc FDE cie=00000000 pc=0000000002a8a770..0000000002a8a8df
+004e544c 0000000000000050 0014ed24 FDE cie=0039672c pc=0000000002c46270..0000000002c472b3
+004e550c 0000000000000408 0014ede4 FDE cie=0039672c pc=0000000002c47660..0000000002c4d2e9
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+RE-010 base bdff81bce1284c9b5b4bdf698ff15d81d9574725 with regression
+error[E0599]: no method named `check_creation_class` found for struct `AssetRegistration` in the current scope
+capstone 5.0.7
+2c462b8 4889742410 mov qword ptr [rsp + 0x10], rsi
+2c462bd 4c8b38 mov r15, qword ptr [rax]
+2c462c0 48b8cbcccccccccccc0c movabs rax, 0xccccccccccccccb
+2c462ca 4939c1 cmp r9, rax
+2c462cd 0f97c0 seta al
+2c462d0 20d8 and al, bl
+2c462d2 3c01 cmp al, 1
+2c462d4 752a jne 0x2c46300
+2c462d6 66c78424c60000000000 mov word ptr [rsp + 0xc6], 0
+2c462e0 c78424c200000000000000 mov dword ptr [rsp + 0xc2], 0
+2c462eb 48c78424c800000001000000 mov qword ptr [rsp + 0xc8], 1
+2c462f7 66b85401 mov ax, 0x154
+2c462fb e912040000 jmp 0x2c46712
+2c46300 48894c2428 mov qword ptr [rsp + 0x28], rcx
+2c46305 4889942488010000 mov qword ptr [rsp + 0x188], rdx
+2c464a4 48b80000000000000080 movabs rax, 0x8000000000000000
+2c464ae 4939c7 cmp r15, rax
+2c464b1 0f85be010000 jne 0x2c46675
+2c46675 488b842480020000 mov rax, qword ptr [rsp + 0x280]
+2c4667d 488b5808 mov rbx, qword ptr [rax + 8]
+2c46681 660fefc0 pxor xmm0, xmm0
+2c46685 660f7f442430 movdqa xmmword ptr [rsp + 0x30], xmm0
+2c4668b c744244000000000 mov dword ptr [rsp + 0x40], 0
+2c46693 488b542428 mov rdx, qword ptr [rsp + 0x28]
+2c46698 f30f6f0a movdqu xmm1, xmmword ptr [rdx]
+2c4669c 660f6e5210 movd xmm2, dword ptr [rdx + 0x10]
+2c466a1 660f74d0 pcmpeqb xmm2, xmm0
+2c466a5 660f74c8 pcmpeqb xmm1, xmm0
+2c466a9 660fdbca pand xmm1, xmm2
+2c466ad 660fd7c1 pmovmskb eax, xmm1
+2c466b1 3dffff0000 cmp eax, 0xffff
+2c466b6 0f849b020000 je 0x2c46957
+2c466bc 8b4210 mov eax, dword ptr [rdx + 0x10]
+2c466bf 89442440 mov dword ptr [rsp + 0x40], eax
+2c466c3 f30f6f02 movdqu xmm0, xmmword ptr [rdx]
+2c466c7 660f7f442430 movdqa xmmword ptr [rsp + 0x30], xmm0
+2c466cd 488d742430 lea rsi, [rsp + 0x30]
+2c466d2 488b7c2410 mov rdi, qword ptr [rsp + 0x10]
+2c466d7 e89440e4ff call 0x2a8a770
+2c466dc 0fb6403c movzx eax, byte ptr [rax + 0x3c]
+2c466e0 3c04 cmp al, 4
+2c466e2 0f8554020000 jne 0x2c4693c
+2c466e8 488b442410 mov rax, qword ptr [rsp + 0x10]
+2c466ed 80b8b807000000 cmp byte ptr [rax + 0x7b8], 0
+2c466f4 e953020000 jmp 0x2c4694c
+2c4693c 3c02 cmp al, 2
+2c4693e 0f92c0 setb al
+2c46941 488b4c2410 mov rcx, qword ptr [rsp + 0x10]
+2c46946 0a81b9070000 or al, byte ptr [rcx + 0x7b9]
+2c4694c 488b542428 mov rdx, qword ptr [rsp + 0x28]
+2c46951 0f843a010000 je 0x2c46a91
+2c46957 488b442410 mov rax, qword ptr [rsp + 0x10]
+2c4695c 488db0c0070000 lea rsi, [rax + 0x7c0]
+2c46963 488d7c2430 lea rdi, [rsp + 0x30]
+2c46968 ff15ea128a03 call qword ptr [rip + 0x38a12ea]
+2c46a91 6641c704248001 mov word ptr [r12], 0x180
+2c46a98 e9e9000000 jmp 0x2c46b86
+2a8a770 4157 push r15
+2a8a772 4156 push r14
+2a8a774 4154 push r12
+2a8a776 53 push rbx
+2a8a777 4883ec28 sub rsp, 0x28
+2a8a77b 488b9f78090000 mov rbx, qword ptr [rdi + 0x978]
+2a8a782 4885db test rbx, rbx
+2a8a785 0f84e8000000 je 0x2a8a873
+2a8a78b 4883fb01 cmp rbx, 1
+2a8a78f 7562 jne 0x2a8a7f3
+2a8a791 4c8ba770090000 mov r12, qword ptr [rdi + 0x970]
+2a8a798 f30f6f06 movdqu xmm0, xmmword ptr [rsi]
+2a8a79c f3410f6f4c2448 movdqu xmm1, xmmword ptr [r12 + 0x48]
+2a8a7a3 660f74c8 pcmpeqb xmm1, xmm0
+2a8a7a7 660f6e4610 movd xmm0, dword ptr [rsi + 0x10]
+2a8a7ac 66410f6e542458 movd xmm2, dword ptr [r12 + 0x58]
+2a8a7b3 660f74d0 pcmpeqb xmm2, xmm0
+2a8a7b7 660fdbd1 pand xmm2, xmm1
+2a8a7bb 660fd7ca pmovmskb ecx, xmm2
+2a8a7bf 31c0 xor eax, eax
+2a8a7c1 81f9ffff0000 cmp ecx, 0xffff
+2a8a7c7 0f8483000000 je 0x2a8a850
+2a8a7cd 488b1dd4c9a503 mov rbx, qword ptr [rip + 0x3a5c9d4]
+2a8a7d4 8b4b40 mov ecx, dword ptr [rbx + 0x40]
+2a8a7d7 85c9 test ecx, ecx
+2a8a7d9 0f85a8000000 jne 0x2a8a887
+2a8a7df 4885c0 test rax, rax
+2a8a7e2 7503 jne 0x2a8a7e7
+2a8a7e4 4889d8 mov rax, rbx
+2a8a7e7 4883c428 add rsp, 0x28
+2a8a7eb 5b pop rbx
+2a8a7ec 415c pop r12
+2a8a7ee 415e pop r14
+2a8a7f0 415f pop r15
+2a8a7f2 c3 ret
+2a8a7f3 488b87a0090000 mov rax, qword ptr [rdi + 0x9a0]
+2a8a7fa 488b8fa8090000 mov rcx, qword ptr [rdi + 0x9a8]
+2a8a801 4989fe mov r14, rdi
+2a8a804 4889c7 mov rdi, rax
+2a8a807 4989f7 mov r15, rsi
+2a8a80a 4889ce mov rsi, rcx
+2a8a80d 4c89fa mov rdx, r15
+2a8a810 e82b3d0e00 call 0x2b6e540
+2a8a815 4d8ba670090000 mov r12, qword ptr [r14 + 0x970]
+2a8a81c 4c897c2410 mov qword ptr [rsp + 0x10], r15
+2a8a821 4c89642418 mov qword ptr [rsp + 0x18], r12
+2a8a826 48895c2420 mov qword ptr [rsp + 0x20], rbx
+2a8a82b 4981c680090000 add r14, 0x980
+2a8a832 488d542410 lea rdx, [rsp + 0x10]
+2a8a837 4c89f7 mov rdi, r14
+2a8a83a 4889c6 mov rsi, rax
+2a8a83d e88e3ec7ff call 0x26fe6d0
+2a8a842 4885c0 test rax, rax
+2a8a845 742c je 0x2a8a873
+2a8a847 488b40f8 mov rax, qword ptr [rax - 8]
+2a8a84b 4839d8 cmp rax, rbx
+2a8a84e 737c jae 0x2a8a8cc
+2a8a850 488d0440 lea rax, [rax + rax*2]
+2a8a854 48c1e005 shl rax, 5
+2a8a858 4c01e0 add rax, r12
+2a8a85b 4883c008 add rax, 8
+2a8a85f 488b1d42c9a503 mov rbx, qword ptr [rip + 0x3a5c942]
+2a8a866 8b4b40 mov ecx, dword ptr [rbx + 0x40]
+2a8a869 85c9 test ecx, ecx
+2a8a86b 0f846effffff je 0x2a8a7df
+2a8a871 eb14 jmp 0x2a8a887
+2a8a873 31c0 xor eax, eax
+2a8a875 488b1d2cc9a503 mov rbx, qword ptr [rip + 0x3a5c92c]
+2a8a87c 8b4b40 mov ecx, dword ptr [rbx + 0x40]
+2a8a87f 85c9 test ecx, ecx
+2a8a881 0f8458ffffff je 0x2a8a7df
+mutant {'key': 5} 16 of 6400
+mutant {'threshold': 1} 5 of 6400
+mutant {'x': 1977, 'y': 1976} 2032 of 6400
+Patched registry debug and release
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+matched [continue, denied] [5130, 1270]

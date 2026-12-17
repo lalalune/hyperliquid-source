@@ -1,20 +1,11 @@
 # RE-012 | What starts the TCP reporters and which lines do they write?
 
-The poll offsets in this packet refer to the [earlier writer](../RE-012-node115-report-timestamps/logs-before.txt).
-For the current writer and a replay of these inputs in an isolated copy,
-see the [timestamp comparison](../RE-012-node115-report-timestamps/README.md#reproduction).
-
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 The change connects the TCP registry getters and snapshot operations in
 `src/net-utils/src/tcp/asynchronous` to two Rust reporting tasks. It includes
 the feature dependencies, Cargo lock, isolated test, static comparison and
 catalogue entries. The node and the comparison binary were never run.
-
-The earlier poll bodies below use the [original timer input](../RE-012-node115-report-timers/logs-before.txt).
-The [boxed task comparison](../RE-012-node115-report-timers/README.md)
-preserves the current polls and both sets of writer edges. The same
-replay checks every serializer under both task layouts.
 
 ## First use and scheduling
 

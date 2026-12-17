@@ -150,6 +150,34 @@ def main():
     check("index read at qword width", result == "a1")
     check("callee sees masked index", calls == [("callee", "query", 1)])
 
+    # 9. Exact ints only: an int subclass masks through its
+    # own __and__ (index), slips past the qword mask (query),
+    # or passes as a non-null pointer slot (callee result).
+    class Spelling(int):
+        def __and__(self, other):
+            return int.__and__(self, other) + 1
+
+    for label, thunk in [
+        ("subclass index raises", lambda: fallback_lookup(
+            {"array_0xd10": ["a0", "a1"], "default_0xd08": "d"},
+            "query", Spelling(0), callee_miss)),
+        ("subclass query raises", lambda: fallback_lookup(
+            {"array_0xd10": ["a0"], "default_0xd08": "d"},
+            Spelling((1 << 64) + 5), 0, callee_miss)),
+        ("subclass callee result raises", lambda: fallback_lookup(
+            {"array_0xd10": ["a0"], "default_0xd08": "d"},
+            "query", 0, lambda q, i: Spelling(0))),
+        ("subclass array entry raises", lambda: fallback_lookup(
+            {"array_0xd10": [Spelling(0)], "default_0xd08": "d"},
+            "query", 0, callee_miss)),
+    ]:
+        try:
+            thunk()
+        except ValueError:
+            check(label, True)
+        else:
+            check(label, False)
+
     print("%d checks pass" % len(CHECKS))
 
 

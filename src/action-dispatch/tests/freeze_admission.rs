@@ -38,8 +38,9 @@ fn key(value: &str) -> AdmissionKey {
 
 #[test]
 fn freeze_gate_replays_empty_leaf_and_internal_nodes() {
-    let cases =
-        include_str!("../../../research/work-items/RE-010-node115-freeze-admission/vectors.tsv");
+    let cases = include_str!(
+        "../../../research/work-items/RE-010-node115-dispatch-admission/freeze/vectors.tsv"
+    );
     let mut counts = [0usize; 4];
     for line in cases.lines().skip(1) {
         let [id, a, b, raw, expected, _, _] =
@@ -63,8 +64,19 @@ fn freeze_gate_replays_empty_leaf_and_internal_nodes() {
                 counts[1] += 1;
             }
             "pair" | "token" => {
-                // Both panic paths correspond to violated internal index invariants.
-                assert!(std::panic::catch_unwind(run).is_err(), "{line}");
+                // Distinguish pair and token index failures even when both
+                // appear in the same set. The two fixture lengths differ.
+                let failure = std::panic::catch_unwind(run).expect_err(line);
+                let message = failure.downcast_ref::<String>().expect("index failure");
+                let length = if expected == "pair" {
+                    spot.pairs.len()
+                } else {
+                    spot.frozen.len()
+                };
+                assert!(
+                    message.contains(&format!("index out of bounds: the len is {length} ")),
+                    "{line}: {message}"
+                );
                 counts[2 + usize::from(expected == "token")] += 1;
             }
             _ => panic!("unknown result"),

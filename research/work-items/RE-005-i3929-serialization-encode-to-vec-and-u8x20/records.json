@@ -1,0 +1,461 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-005-i3929-serialization-encode-to-vec-and-u8x20",
+  "component": "serialization",
+  "target": {
+    "release": "115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "flags_encode_to_vec": "edition=2021 opt-level=3 overflow-checks=yes lto=thin tikv-jemallocator=0.6.0",
+    "flags_u8x20": "edition=2021 opt-level=3 overflow-checks=yes relocation-model=pic"
+  },
+  "bodies_file": "bodies.bin",
+  "bodies_sha256": "6aa92df31aa1cd576ad0a05163a9621fc040a69634ec9407134d3ceb2d115c35",
+  "summary": {
+    "matched_fdes": 7,
+    "matched_bytes": 2075,
+    "raw_equal_bytes": 1915,
+    "relocation_count": 49,
+    "non_relocation_diffs": 0
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3929-serialization-enc-to-vec-232bc10",
+      "label": "serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 1 spilled &T, 0x232bc10)",
+      "template": "encode_to_vec_val",
+      "symbol": "_ZN12bincode_fork17encode_to_vec_val17hb61a99713b9ba101E",
+      "start": 36879376,
+      "end": 36879703,
+      "start_hex": "0x232bc10",
+      "end_hex": "0x232bd57",
+      "length": 327,
+      "source_offset": 0,
+      "target_body_sha256": "cbdf2ac18fe8040797c6d662ec44757dc44ca2df5c47a64b32a96a76531ac597",
+      "source_body_sha256": "8e4eb22e1fe61dca35c70d328428475f0234ee246d1210d00004aa7cd4240a91",
+      "raw_equal_bytes": 297,
+      "relocation_count": 8,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 60,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 92,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 111,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 187,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 263,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 289,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 315,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 323,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-enc-u8x20-vec-2787fd0",
+      "label": "serialization bincode_fork <[u8; 20] as Encode>::encode::<EncoderImpl<VecWriter, Configuration>> (CGU 1, 0x2787fd0)",
+      "template": "encode_u8_array",
+      "symbol": "_ZN12bincode_fork15encode_u8_array17hf3d09773a741d738E",
+      "start": 41451472,
+      "end": 41451590,
+      "start_hex": "0x2787fd0",
+      "end_hex": "0x2788046",
+      "length": 118,
+      "source_offset": 327,
+      "target_body_sha256": "cb712e11f88c64acf83710d6fc55e64a8270c05aae88506b7ffcfb5d882339a4",
+      "source_body_sha256": "7613196741ac18825c3836ccbcda3bad73f90a9c3dd9bec2e5b3f14d069cc867",
+      "raw_equal_bytes": 114,
+      "relocation_count": 1,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 99,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-enc-to-vec-5822f70",
+      "label": "serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 2 spilled &T #1, 0x5822f70)",
+      "template": "encode_to_vec_val",
+      "symbol": "_ZN12bincode_fork17encode_to_vec_val17hb61a99713b9ba101E",
+      "start": 92417904,
+      "end": 92418231,
+      "start_hex": "0x5822f70",
+      "end_hex": "0x58230b7",
+      "length": 327,
+      "source_offset": 445,
+      "target_body_sha256": "ffa7aeeb0210976913a11f652573b640f1d5238e57d56ad1a376f7dff9634ba5",
+      "source_body_sha256": "8e4eb22e1fe61dca35c70d328428475f0234ee246d1210d00004aa7cd4240a91",
+      "raw_equal_bytes": 303,
+      "relocation_count": 8,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 60,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 92,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 111,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 187,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 263,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 289,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 315,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 323,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-enc-to-vec-58230c0",
+      "label": "serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 2 spilled &T #2, 0x58230c0)",
+      "template": "encode_to_vec_val",
+      "symbol": "_ZN12bincode_fork17encode_to_vec_val17hb61a99713b9ba101E",
+      "start": 92418240,
+      "end": 92418567,
+      "start_hex": "0x58230c0",
+      "end_hex": "0x5823207",
+      "length": 327,
+      "source_offset": 772,
+      "target_body_sha256": "8c833a8c9e13c22f536e17867cfd4c3b32f39804231ec4eb0799bc46984bb91f",
+      "source_body_sha256": "8e4eb22e1fe61dca35c70d328428475f0234ee246d1210d00004aa7cd4240a91",
+      "raw_equal_bytes": 301,
+      "relocation_count": 8,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 60,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 92,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 111,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 187,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 263,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 289,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 315,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 323,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-enc-to-vec-5823480",
+      "label": "serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 2 spilled &T #3, 0x5823480)",
+      "template": "encode_to_vec_val",
+      "symbol": "_ZN12bincode_fork17encode_to_vec_val17hb61a99713b9ba101E",
+      "start": 92419200,
+      "end": 92419527,
+      "start_hex": "0x5823480",
+      "end_hex": "0x58235c7",
+      "length": 327,
+      "source_offset": 1099,
+      "target_body_sha256": "7ec10905b5a1ecd36e964c7e802d4e021569386a4e4ebf465b5a86ed293c1be3",
+      "source_body_sha256": "8e4eb22e1fe61dca35c70d328428475f0234ee246d1210d00004aa7cd4240a91",
+      "raw_equal_bytes": 301,
+      "relocation_count": 8,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 60,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 92,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 111,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 187,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 263,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 289,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 315,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 323,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-enc-to-vec-5823750",
+      "label": "serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 2 direct &T, 0x5823750)",
+      "template": "encode_to_vec_ref",
+      "symbol": "_ZN12bincode_fork17encode_to_vec_ref17h9c85b4e9a1908f98E",
+      "start": 92419920,
+      "end": 92420242,
+      "start_hex": "0x5823750",
+      "end_hex": "0x5823892",
+      "length": 322,
+      "source_offset": 1426,
+      "target_body_sha256": "1424451dd579725e1031bda3cd1ec63cf130df447d8e62d9ba3bb5944b06da1f",
+      "source_body_sha256": "9a6cb92f2c0faa22fa317b93a47e735fdc5fa2733881060d26066de9c796b0b4",
+      "raw_equal_bytes": 296,
+      "relocation_count": 8,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 55,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 87,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 106,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 180,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 256,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 284,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 310,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 318,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-enc-to-vec-58241f0",
+      "label": "serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 2 spilled &T #4, 0x58241f0)",
+      "template": "encode_to_vec_val",
+      "symbol": "_ZN12bincode_fork17encode_to_vec_val17hb61a99713b9ba101E",
+      "start": 92422640,
+      "end": 92422967,
+      "start_hex": "0x58241f0",
+      "end_hex": "0x5824337",
+      "length": 327,
+      "source_offset": 1748,
+      "target_body_sha256": "6bb951d4317ba526e86678f07a691d4a09b61dc6f02a37c5ad1c9a8f65ff404a",
+      "source_body_sha256": "8e4eb22e1fe61dca35c70d328428475f0234ee246d1210d00004aa7cd4240a91",
+      "raw_equal_bytes": 303,
+      "relocation_count": 8,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 60,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 92,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 111,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 187,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 263,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 289,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 315,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 323,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    }
+  ]
+}

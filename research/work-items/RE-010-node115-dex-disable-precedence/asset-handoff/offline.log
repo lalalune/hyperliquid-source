@@ -1,0 +1,623 @@
+artifacts/node/115/hl-node: OK
+research/work-items/l1-shared-decimal-amount-scaler-115/scaler_cases.tsv: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+fe758caffc782378ca62f3725e995f98081360a55899b9bd7761cc9920d477ea  src/dex-registry/Cargo.lock
+929a879de39c090c1387c7f0ccb924634fa20d9c0f70394975923ad3d2cf017a  src/dex-registry/src/registry.rs
+baf5f1917b9f6f29fc380ae453db4de6f65f95c95ae14d2e94cfe7f78d3fb928  src/dex-registry/src/registry/asset.rs
+594cd6fec4b8c253eca674393bcb04c341bf5b233e61dce40a249ebf44ae36b8  src/dex-registry/src/registry/decimal.rs
+0ffa7365ca4789a8ccb6ec9f4280bbb1cbbe4384d91ca736d7b1eee4b0952a55  src/dex-registry/src/registry/oracle.rs
+e8c4907fff32744f55ac74fcfb7872dbf591f3ddbc9e6071209093f1ca9cf765  src/dex-registry/src/registry/admission.rs
+6b80d06e72c8d32ffcc11b69b298a33c5b2bde28a7d7b46f4322933fe32e8948  src/dex-registry/tests/registration_pair.rs
+11b62e7eedb46f8b45fdcd7e0c0150618e8ae6ca0fc2bd81c5946b34ca552da6  research/work-items/RE-010-node115-dex-disable-precedence/asset-handoff/check.rs
+d2b802ef709a4e817d7e16ed4307c1339397588791ce4400e4e8ce6248085700  research/work-items/RE-010-node115-dex-disable-precedence/asset-handoff/../asset-text/Cargo.lock
+f1ef7f6e005bd3d9865710ba7cd09a60275df779ea5493ddf66d6fd97394c4fd  research/work-items/RE-010-node115-dex-disable-precedence/asset-handoff/../asset-text/check.rs
+002153d4 000000000000004c 002153d8 FDE cie=00000000 pc=000000000446bf60..000000000446c1fa
+00576b60 0000000000000050 001e0438 FDE cie=0039672c pc=00000000038b3f90..00000000038b4546
+0059d574 0000000000000050 00206e4c FDE cie=0039672c pc=0000000003c42130..0000000003c4265d
+005caff0 0000000000000030 002348c8 FDE cie=0039672c pc=0000000003f10940..0000000003f109b2
+005fe538 0000000000000050 00267e10 FDE cie=0039672c pc=000000000447d760..000000000447db37
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000038b404e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24943e2>:
+ 38b404e:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 38b4053:	48 89 de             	mov    rsi,rbx
+ 38b4056:	4c 89 fa             	mov    rdx,r15
+ 38b4059:	48 89 e9             	mov    rcx,rbp
+ 38b405c:	4d 89 e8             	mov    r8,r13
+ 38b405f:	e8 fc 96 bc 00       	call   447d760 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18cacd0>
+ 38b4064:	0f b7 44 24 20       	movzx  eax,WORD PTR [rsp+0x20]
+ 38b4069:	3d a2 01 00 00       	cmp    eax,0x1a2
+ 38b406e:	0f 85 9e 00 00 00    	jne    38b4112 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x249431e>
+ 38b4074:	4c 8b 44 24 28       	mov    r8,QWORD PTR [rsp+0x28]
+ 38b4079:	4c 8b 4c 24 30       	mov    r9,QWORD PTR [rsp+0x30]
+ 38b407e:	80 7c 24 08 00       	cmp    BYTE PTR [rsp+0x8],0x0
+ 38b4083:	0f 84 25 01 00 00    	je     38b41ae <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2494282>
+ 38b4089:	4c 89 8c 24 90 00 00 00 	mov    QWORD PTR [rsp+0x90],r9
+ 38b4091:	4c 89 84 24 98 00 00 00 	mov    QWORD PTR [rsp+0x98],r8
+ 38b4099:	49 8b 44 24 08       	mov    rax,QWORD PTR [r12+0x8]
+ 38b409e:	48 8b 0c 24          	mov    rcx,QWORD PTR [rsp]
+ 38b40a2:	48 3b 48 10          	cmp    rcx,QWORD PTR [rax+0x10]
+ 38b40a6:	0f 83 73 03 00 00    	jae    38b441f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2494011>
+ 38b40ac:	48 69 e9 10 05 00 00 	imul   rbp,rcx,0x510
+ 38b40b3:	48 03 68 08          	add    rbp,QWORD PTR [rax+0x8]
+ 38b40b7:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+ 38b40be:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 38b40c3:	e8 48 c7 c2 00       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 38b40c8:	49 8b 04 24          	mov    rax,QWORD PTR [r12]
+ 38b40cc:	48 8b 0c 24          	mov    rcx,QWORD PTR [rsp]
+ 38b40d0:	48 3b 48 10          	cmp    rcx,QWORD PTR [rax+0x10]
+ 38b40d4:	0f 83 73 03 00 00    	jae    38b444d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2493fe3>
+ 38b40da:	4c 8b 68 08          	mov    r13,QWORD PTR [rax+0x8]
+ 38b40de:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+ 38b40e5:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 38b40ea:	e8 e1 df 97 00       	call   42320d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b16360>
+ 38b40ef:	48 8b 1c 24          	mov    rbx,QWORD PTR [rsp]
+ 38b40f3:	48 89 d8             	mov    rax,rbx
+ 38b40f6:	48 c1 e0 09          	shl    rax,0x9
+ 38b40fa:	49 01 c5             	add    r13,rax
+ 38b40fd:	4c 8b 84 24 98 00 00 00 	mov    r8,QWORD PTR [rsp+0x98]
+ 38b4105:	4c 8b 8c 24 90 00 00 00 	mov    r9,QWORD PTR [rsp+0x90]
+ 38b410d:	e9 aa 00 00 00       	jmp    38b41bc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2494274>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000038b41ae <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2494282>:
+ 38b41ae:	48 8b 1c 24          	mov    rbx,QWORD PTR [rsp]
+ 38b41b2:	48 8d ab 00 02 00 00 	lea    rbp,[rbx+0x200]
+ 38b41b9:	49 89 dd             	mov    r13,rbx
+ 38b41bc:	49 8b 47 30          	mov    rax,QWORD PTR [r15+0x30]
+ 38b41c0:	48 89 84 24 e0 00 00 00 	mov    QWORD PTR [rsp+0xe0],rax
+ 38b41c8:	41 0f 10 07          	movups xmm0,XMMWORD PTR [r15]
+ 38b41cc:	41 0f 10 4f 10       	movups xmm1,XMMWORD PTR [r15+0x10]
+ 38b41d1:	41 0f 10 57 20       	movups xmm2,XMMWORD PTR [r15+0x20]
+ 38b41d6:	0f 29 94 24 d0 00 00 00 	movaps XMMWORD PTR [rsp+0xd0],xmm2
+ 38b41de:	0f 29 8c 24 c0 00 00 00 	movaps XMMWORD PTR [rsp+0xc0],xmm1
+ 38b41e6:	0f 29 84 24 b0 00 00 00 	movaps XMMWORD PTR [rsp+0xb0],xmm0
+ 38b41ee:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 38b41f3:	48 8d 8c 24 b0 00 00 00 	lea    rcx,[rsp+0xb0]
+ 38b41fb:	48 89 ee             	mov    rsi,rbp
+ 38b41fe:	48 8b 94 24 a0 00 00 00 	mov    rdx,QWORD PTR [rsp+0xa0]
+ 38b4206:	e8 55 7d bb 00       	call   446bf60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dc4d0>
+ 38b420b:	0f b7 44 24 20       	movzx  eax,WORD PTR [rsp+0x20]
+ 38b4210:	3d a2 01 00 00       	cmp    eax,0x1a2
+ 38b4215:	0f 85 ac 00 00 00    	jne    38b42c7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2494169>
+ 38b421b:	48 8b 74 24 28       	mov    rsi,QWORD PTR [rsp+0x28]
+ 38b4220:	48 8b 54 24 30       	mov    rdx,QWORD PTR [rsp+0x30]
+ 38b4225:	48 89 b4 24 a8 00 00 00 	mov    QWORD PTR [rsp+0xa8],rsi
+ 38b422d:	4c 89 ef             	mov    rdi,r13
+ 38b4230:	e8 0b c7 65 00       	call   3f10940 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e37af0>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000446bf60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dc4d0>:
+ 446bf60:	55                   	push   rbp
+ 446bf61:	41 57                	push   r15
+ 446bf63:	41 56                	push   r14
+ 446bf65:	41 55                	push   r13
+ 446bf67:	41 54                	push   r12
+ 446bf69:	53                   	push   rbx
+ 446bf6a:	48 81 ec a8 00 00 00 	sub    rsp,0xa8
+ 446bf71:	4d 89 ce             	mov    r14,r9
+ 446bf74:	4d 89 c4             	mov    r12,r8
+ 446bf77:	48 89 d5             	mov    rbp,rdx
+ 446bf7a:	49 89 f7             	mov    r15,rsi
+ 446bf7d:	48 89 fb             	mov    rbx,rdi
+ 446bf80:	48 8d 7c 24 10       	lea    rdi,[rsp+0x10]
+ 446bf85:	48 89 ca             	mov    rdx,rcx
+ 446bf88:	e8 a3 61 7d ff       	call   3c42130 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2106300>
+ 446bf8d:	0f b7 44 24 10       	movzx  eax,WORD PTR [rsp+0x10]
+ 446bf92:	3d a2 01 00 00       	cmp    eax,0x1a2
+ 446bf97:	0f 85 90 00 00 00    	jne    446c02d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dc403>
+ 446bf9d:	4c 89 34 24          	mov    QWORD PTR [rsp],r14
+ 446bfa1:	4c 8b 6c 24 18       	mov    r13,QWORD PTR [rsp+0x18]
+ 446bfa6:	4c 8b 74 24 20       	mov    r14,QWORD PTR [rsp+0x20]
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000446c0bc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dc374>:
+ 446c0bc:	4c 89 64 24 08       	mov    QWORD PTR [rsp+0x8],r12
+ 446c0c1:	48 b9 4b 59 86 38 d6 c5 6d 34 	movabs rcx,0x346dc5d63886594b
+ 446c0cb:	4c 89 e8             	mov    rax,r13
+ 446c0ce:	48 f7 e1             	mul    rcx
+ 446c0d1:	48 c1 ea 0b          	shr    rdx,0xb
+ 446c0d5:	48 69 c2 10 27 00 00 	imul   rax,rdx,0x2710
+ 446c0dc:	4d 89 ec             	mov    r12,r13
+ 446c0df:	49 29 c4             	sub    r12,rax
+ 446c0e2:	4c 89 a4 24 88 00 00 00 	mov    QWORD PTR [rsp+0x88],r12
+ 446c0ea:	49 8b 87 58 01 00 00 	mov    rax,QWORD PTR [r15+0x158]
+ 446c0f1:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 446c0f6:	49 39 c4             	cmp    r12,rax
+ 446c0f9:	0f 85 dd 00 00 00    	jne    446c1dc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dc254>
+ 446c0ff:	49 8d bf 48 01 00 00 	lea    rdi,[r15+0x148]
+ 446c106:	4c 3b 27             	cmp    r12,QWORD PTR [rdi]
+ 446c109:	75 06                	jne    446c111 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dc31f>
+ 446c10b:	ff 15 4f a0 07 02    	call   QWORD PTR [rip+0x207a04f]        # 64e6160 <__register_atfork@plt+0xf45d0>
+ 446c111:	49 8b 87 50 01 00 00 	mov    rax,QWORD PTR [r15+0x150]
+ 446c118:	4b 8d 0c 64          	lea    rcx,[r12+r12*2]
+ 446c11c:	48 c1 e1 05          	shl    rcx,0x5
+ 446c120:	4c 89 34 08          	mov    QWORD PTR [rax+rcx*1],r14
+ 446c124:	4c 89 74 08 08       	mov    QWORD PTR [rax+rcx*1+0x8],r14
+ 446c129:	48 8b 55 00          	mov    rdx,QWORD PTR [rbp+0x0]
+ 446c12d:	48 89 54 08 10       	mov    QWORD PTR [rax+rcx*1+0x10],rdx
+ 446c132:	8b 55 08             	mov    edx,DWORD PTR [rbp+0x8]
+ 446c135:	89 54 08 18          	mov    DWORD PTR [rax+rcx*1+0x18],edx
+ 446c139:	4c 89 74 08 20       	mov    QWORD PTR [rax+rcx*1+0x20],r14
+ 446c13e:	4c 89 74 08 28       	mov    QWORD PTR [rax+rcx*1+0x28],r14
+ 446c143:	48 8b 55 00          	mov    rdx,QWORD PTR [rbp+0x0]
+ 446c147:	48 89 54 08 30       	mov    QWORD PTR [rax+rcx*1+0x30],rdx
+ 446c14c:	8b 55 08             	mov    edx,DWORD PTR [rbp+0x8]
+ 446c14f:	89 54 08 38          	mov    DWORD PTR [rax+rcx*1+0x38],edx
+ 446c153:	4c 89 74 08 40       	mov    QWORD PTR [rax+rcx*1+0x40],r14
+ 446c158:	4c 89 74 08 48       	mov    QWORD PTR [rax+rcx*1+0x48],r14
+ 446c15d:	48 8b 15 d4 13 35 fc 	mov    rdx,QWORD PTR [rip+0xfffffffffc3513d4]        # 7bd538 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558aef8>
+ 446c164:	48 89 54 08 50       	mov    QWORD PTR [rax+rcx*1+0x50],rdx
+ 446c169:	8b 15 d1 13 35 fc    	mov    edx,DWORD PTR [rip+0xfffffffffc3513d1]        # 7bd540 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558aef0>
+ 446c16f:	89 54 08 58          	mov    DWORD PTR [rax+rcx*1+0x58],edx
+ 446c173:	49 ff c4             	inc    r12
+ 446c176:	4d 89 a7 58 01 00 00 	mov    QWORD PTR [r15+0x158],r12
+ 446c17d:	48 83 7c 24 08 01    	cmp    QWORD PTR [rsp+0x8],0x1
+ 446c183:	75 35                	jne    446c1ba <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dc276>
+ 446c185:	48 b8 00 00 00 00 00 00 00 80 	movabs rax,0x8000000000000000
+ 446c18f:	49 39 87 78 03 00 00 	cmp    QWORD PTR [r15+0x378],rax
+ 446c196:	74 22                	je     446c1ba <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dc276>
+ 446c198:	48 ff c0             	inc    rax
+ 446c19b:	49 39 87 08 04 00 00 	cmp    QWORD PTR [r15+0x408],rax
+ 446c1a2:	74 16                	je     446c1ba <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dc276>
+ 446c1a4:	49 81 c7 28 04 00 00 	add    r15,0x428
+ 446c1ab:	4c 89 ff             	mov    rdi,r15
+ 446c1ae:	4c 89 ee             	mov    rsi,r13
+ 446c1b1:	48 8b 14 24          	mov    rdx,QWORD PTR [rsp]
+ 446c1b5:	e8 e6 38 87 ff       	call   3cdfaa0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2068990>
+ 446c1ba:	4c 89 6b 08          	mov    QWORD PTR [rbx+0x8],r13
+ 446c1be:	4c 89 73 10          	mov    QWORD PTR [rbx+0x10],r14
+ 446c1c2:	66 c7 03 a2 01       	mov    WORD PTR [rbx],0x1a2
+ 446c1c7:	48 89 d8             	mov    rax,rbx
+ 446c1ca:	48 81 c4 a8 00 00 00 	add    rsp,0xa8
+ 446c1d1:	5b                   	pop    rbx
+ 446c1d2:	41 5c                	pop    r12
+ 446c1d4:	41 5d                	pop    r13
+ 446c1d6:	41 5e                	pop    r14
+ 446c1d8:	41 5f                	pop    r15
+ 446c1da:	5d                   	pop    rbp
+ 446c1db:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003c42130 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2106300>:
+ 3c42130:	55                   	push   rbp
+ 3c42131:	41 57                	push   r15
+ 3c42133:	41 56                	push   r14
+ 3c42135:	41 55                	push   r13
+ 3c42137:	41 54                	push   r12
+ 3c42139:	53                   	push   rbx
+ 3c4213a:	48 81 ec 48 01 00 00 	sub    rsp,0x148
+ 3c42141:	48 89 d3             	mov    rbx,rdx
+ 3c42144:	49 89 fe             	mov    r14,rdi
+ 3c42147:	48 8b 02             	mov    rax,QWORD PTR [rdx]
+ 3c4214a:	48 8b 4a 08          	mov    rcx,QWORD PTR [rdx+0x8]
+ 3c4214e:	48 89 4c 24 18       	mov    QWORD PTR [rsp+0x18],rcx
+ 3c42153:	48 8b 6a 10          	mov    rbp,QWORD PTR [rdx+0x10]
+ 3c42157:	48 83 fd 65          	cmp    rbp,0x65
+ 3c4215b:	72 24                	jb     3c42181 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21062af>
+ 3c4215d:	48 85 c0             	test   rax,rax
+ 3c42160:	74 10                	je     3c42172 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21062be>
+ 3c42162:	48 8b 7c 24 18       	mov    rdi,QWORD PTR [rsp+0x18]
+ 3c42167:	48 89 c6             	mov    rsi,rax
+ 3c4216a:	31 d2                	xor    edx,edx
+ 3c4216c:	ff 15 2e d3 89 02    	call   QWORD PTR [rip+0x289d32e]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 3c42172:	49 89 6e 18          	mov    QWORD PTR [r14+0x18],rbp
+ 3c42176:	66 41 c7 06 58 01    	mov    WORD PTR [r14],0x158
+ 3c4217c:	e9 67 03 00 00       	jmp    3c424e8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2105f48>
+ 3c42181:	48 8b 4e 10          	mov    rcx,QWORD PTR [rsi+0x10]
+ 3c42185:	48 81 f9 0f 27 00 00 	cmp    rcx,0x270f
+ 3c4218c:	76 18                	jbe    3c421a6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x210628a>
+ 3c4218e:	66 41 c7 06 64 00    	mov    WORD PTR [r14],0x64
+ 3c42194:	49 89 4e 08          	mov    QWORD PTR [r14+0x8],rcx
+ 3c42198:	48 85 c0             	test   rax,rax
+ 3c4219b:	0f 85 37 03 00 00    	jne    3c424d8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2105f58>
+ 3c421a1:	e9 42 03 00 00       	jmp    3c424e8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2105f48>
+ 3c421a6:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 3c421ab:	48 89 74 24 38       	mov    QWORD PTR [rsp+0x38],rsi
+ 3c421b0:	4c 89 74 24 20       	mov    QWORD PTR [rsp+0x20],r14
+ 3c421b5:	0f b6 43 35          	movzx  eax,BYTE PTR [rbx+0x35]
+ 3c421b9:	88 44 24 0e          	mov    BYTE PTR [rsp+0xe],al
+ 3c421bd:	8b 43 30             	mov    eax,DWORD PTR [rbx+0x30]
+ 3c421c0:	89 44 24 2c          	mov    DWORD PTR [rsp+0x2c],eax
+ 3c421c4:	0f b6 43 34          	movzx  eax,BYTE PTR [rbx+0x34]
+ 3c421c8:	88 44 24 0f          	mov    BYTE PTR [rsp+0xf],al
+ 3c421cc:	48 89 4c 24 30       	mov    QWORD PTR [rsp+0x30],rcx
+ 3c421d1:	48 85 c9             	test   rcx,rcx
+ 3c421d4:	74 74                	je     3c4224a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21061e6>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003c4224a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21061e6>:
+ 3c4224a:	80 7c 24 0e 06       	cmp    BYTE PTR [rsp+0xe],0x6
+ 3c4224f:	76 10                	jbe    3c42261 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21061cf>
+ 3c42251:	4c 8b 74 24 20       	mov    r14,QWORD PTR [rsp+0x20]
+ 3c42256:	66 41 c7 06 41 00    	mov    WORD PTR [r14],0x41
+ 3c4225c:	e9 6d 02 00 00       	jmp    3c424ce <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2105f62>
+ 3c42261:	44 8b 6c 24 2c       	mov    r13d,DWORD PTR [rsp+0x2c]
+ 3c42266:	44 89 6c 24 40       	mov    DWORD PTR [rsp+0x40],r13d
+ 3c4226b:	41 83 fd 32          	cmp    r13d,0x32
+ 3c4226f:	4c 8b 74 24 20       	mov    r14,QWORD PTR [rsp+0x20]
+ 3c42274:	4c 8b 7c 24 38       	mov    r15,QWORD PTR [rsp+0x38]
+ 3c42279:	0f 83 32 01 00 00    	jae    3c423b1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x210607f>
+ 3c4227f:	48 8b 53 28          	mov    rdx,QWORD PTR [rbx+0x28]
+ 3c42283:	48 83 fa 65          	cmp    rdx,0x65
+ 3c42287:	0f 83 96 01 00 00    	jae    3c42423 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x210600d>
+ 3c4228d:	4c 8b 63 20          	mov    r12,QWORD PTR [rbx+0x20]
+ 3c42291:	48 8d 7c 24 40       	lea    rdi,[rsp+0x40]
+ 3c42296:	4c 89 e6             	mov    rsi,r12
+ 3c42299:	ff 15 c1 2b 8a 02    	call   QWORD PTR [rip+0x28a2bc1]        # 64e4e60 <__register_atfork@plt+0xf32d0>
+ 3c4229f:	0f b7 44 24 40       	movzx  eax,WORD PTR [rsp+0x40]
+ 3c422a4:	3d a2 01 00 00       	cmp    eax,0x1a2
+ 3c422a9:	0f 85 a2 01 00 00    	jne    3c42451 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2105fdf>
+ 3c422af:	0f 10 44 24 44       	movups xmm0,XMMWORD PTR [rsp+0x44]
+ 3c422b4:	0f 29 84 24 20 01 00 00 	movaps XMMWORD PTR [rsp+0x120],xmm0
+ 3c422bc:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 3c422c1:	48 89 44 24 40       	mov    QWORD PTR [rsp+0x40],rax
+ 3c422c6:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 3c422cb:	48 89 44 24 48       	mov    QWORD PTR [rsp+0x48],rax
+ 3c422d0:	48 89 6c 24 50       	mov    QWORD PTR [rsp+0x50],rbp
+ 3c422d5:	0f b6 44 24 0e       	movzx  eax,BYTE PTR [rsp+0xe]
+ 3c422da:	88 44 24 5d          	mov    BYTE PTR [rsp+0x5d],al
+ 3c422de:	44 89 6c 24 58       	mov    DWORD PTR [rsp+0x58],r13d
+ 3c422e3:	0f b6 44 24 0f       	movzx  eax,BYTE PTR [rsp+0xf]
+ 3c422e8:	88 44 24 5c          	mov    BYTE PTR [rsp+0x5c],al
+ 3c422ec:	48 8d 74 24 40       	lea    rsi,[rsp+0x40]
+ 3c422f1:	4c 89 ff             	mov    rdi,r15
+ 3c422f4:	e8 27 48 0d 00       	call   3d16b20 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2031910>
+error[E0432]: unresolved imports `dex_registry::registry::admission::AssetRequest`, `dex_registry::registry::admission::RegistrationFailure`
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+5914e82013029052454e6c1a50ab86c231b7959c757ef0979f7c8228b5435e93  -
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+5914e82013029052454e6c1a50ab86c231b7959c757ef0979f7c8228b5435e93  -
+case 0 0 0.000000000000650464 0 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 1 1 0.00000239 0 Some(2) Ok(Pdi(1))
+case 2 2 -0.00000000000000000115 3 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 3 3 0.080 4 Some(8) Ok(Pdi(1))
+case 4 4 0.00000000000000000104 0 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 5 5 -65781025692.7 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 6 6 0.0000848801 0 Some(85) Ok(Pdi(1))
+case 7 0 5601.09472050 5 Some(56011) Ok(Pdi(1))
+case 8 1 -0.0000000093 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 9 2 -0.00000052 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 10 3 16052056341499436142 3 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 11 4 0.000000233169470017 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 12 5 1840230551954993.9608 4 Some(184023055195499396) Ok(Pdi(1))
+case 13 6 841575450364252.2291 0 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 14 0 782536 5 Some(7825360) Ok(Pdi(1))
+case 15 1 0.00000000440002463336 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 16 2 3.2 3 Some(3200) Ok(Pdi(1))
+case 17 3 215 0 Some(215000000) Ok(Pdi(1))
+case 18 4 -0.000000000000000124 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 19 5 1450135534692580636.8 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 20 6 1431507591.9248772248 6 Some(1431507592) Ok(Pdi(1))
+case 21 0 0.000000000000000000738000 3 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 22 1 184 3 Some(184000) Ok(Pdi(1))
+case 23 2 0.05805789355634501722 4 Some(6) Ok(Pdi(1))
+case 24 3 -70 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 25 4 -0.00000039 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 26 5 766431672.574 6 Some(766431673) Ok(Pdi(1))
+case 27 6 -7335.63028970 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 28 0 321089727228204966109047968.28 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 29 1 62751144875913020027421912109 0 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 30 2 16309162115183311191274980.477 0 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 31 3 42052847734465745153604741793 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 32 4 58856142046930919553909654994 3 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 33 5 16373.023469836339744170592704 0 Some(16373023470) Ok(Pdi(1))
+case 34 6 35303395534277736343777.934283 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 35 0 -2329057742698028281.0851519882 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 36 1 54603557800323069976311858366 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 37 2 33429.981418698827367907733686 5 Some(334300) Ok(Pdi(1))
+case 38 3 5714445402845638779897669530.5 3 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 39 4 2704046302750020424693580.9404 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 40 5 -46315307758221626262822.412283 0 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 41 6 538551769168863368863186509.72 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 42 0 5188026201916190530476842156.0 0 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 43 1 28261405.29847238966744395294 3 Some(28261405298) Ok(Pdi(1))
+case 44 2 -39572691.74984944932464576884 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 45 3 1698463379671325734664067.2350 3 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 46 4 -43751889669.149995730770203891 0 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 47 5 3218173622051349708194526.8915 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 48 6 -63949716908652343290307698.510 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 49 0 70611476741353929033906913011 3 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 50 1 542720759688984903668.40822907 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 51 2 322233890458761071.3130080665 0 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 52 3 275938744372131097154337899.07 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 53 4 -97654993476.9000 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 54 5 6258120.00 4 Some(625812000) Ok(Pdi(1))
+case 55 6 350058.66910000 4 Some(35005867) Ok(Pdi(1))
+case 56 0 0.000000000000020900 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 57 1 0.00023266197600300000 3 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 58 2 149494348651366470680.0000 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 59 3 -0.12804025804888122083 0 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 60 4 1.106911149834746955000000 4 Some(111) Ok(Pdi(1))
+case 61 5 281824000000 4 Some(28182400000000) Ok(Pdi(1))
+case 62 6 35011500.0000 0 Some(35011500000000) Ok(Pdi(1))
+case 63 0 -0.009300 3 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 64 1 0.0001350000 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 65 2 16.660001000000000000000000 4 Some(1666) Ok(Pdi(1))
+case 66 3 -182.10003000 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 67 4 2232.00019999 6 Some(2232) Ok(Pdi(1))
+case 68 5 24.139998 4 Some(2414) Ok(Pdi(1))
+case 69 6 10.549998 4 Some(1055) Ok(Pdi(1))
+case 70 0 1348.9997 6 Some(1349) Ok(Pdi(1))
+case 71 1 230.09998 5 Some(2301) Ok(Pdi(1))
+case 72 2 2962.0000 6 Some(2962) Ok(Pdi(1))
+case 73 3 -316.999700000000000001 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 74 4 752.99999999999999999999 6 Some(753) Ok(Pdi(1))
+case 75 5 217.599970000000000000 5 Some(2176) Ok(Pdi(1))
+case 76 6 19.32999800000000000000 4 Some(1933) Ok(Pdi(1))
+case 77 0 1229.999900000000000000000001 6 Some(1230) Ok(Pdi(1))
+case 78 1 2701.0002 6 Some(2701) Ok(Pdi(1))
+case 79 2 147.000100 6 Some(147) Ok(Pdi(1))
+case 80 3 2044.000000000000000000000000 6 Some(2044) Ok(Pdi(1))
+case 81 4 2154.9996 6 Some(2155) Ok(Pdi(1))
+case 82 5 -1749.999800000000000000 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 83 6 -1007.9998 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 84 0 200.000020000000000000 5 Some(2000) Ok(Pdi(1))
+case 85 1 169.40003000 5 Some(1694) Ok(Pdi(1))
+case 86 2 74.80001 5 Some(748) Ok(Pdi(1))
+case 87 3 2.789998000000000000 4 Some(279) Ok(Pdi(1))
+case 88 4 510.9998999999 6 Some(511) Ok(Pdi(1))
+case 89 5 5.689998 4 Some(569) Ok(Pdi(1))
+case 90 6 -2817.00019999 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 91 0 -953.000301 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 92 1 54.69999 5 Some(547) Ok(Pdi(1))
+case 93 2 122.200010000000000000000000 5 Some(1222) Ok(Pdi(1))
+case 94 3 184.75 5 Some(1848) Ok(Pdi(1))
+case 95 4 -337.5 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 96 5 17.445000000000000000000000 4 Some(1744) Ok(Pdi(1))
+case 97 6 1054.49 6 Some(1054) Ok(Pdi(1))
+case 98 0 1568.500 6 Some(1568) Ok(Pdi(1))
+case 99 1 2689.4 6 Some(2689) Ok(Pdi(1))
+case 100 2 833.500000000000000000000000 6 Some(834) Ok(Pdi(1))
+case 101 3 1306.50000000000000000000 6 Some(1306) Ok(Pdi(1))
+case 102 4 -13.645000000000000000 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 103 5 -23.575 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 104 6 63.750000 5 Some(638) Ok(Pdi(1))
+case 105 0 2064.5000000000 6 Some(2064) Ok(Pdi(1))
+case 106 1 600.501 6 Some(601) Ok(Pdi(1))
+case 107 2 913.4999999999 6 Some(913) Ok(Pdi(1))
+case 108 3 -26.95500000000000000000 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 109 4 -715.5001 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 110 5 -2.825 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 111 6 345.50000000000000000001 6 Some(346) Ok(Pdi(1))
+case 112 0 -1516.501 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 113 1 2506.500000000000000000 6 Some(2506) Ok(Pdi(1))
+case 114 2 68.5 6 Some(68) Ok(Pdi(1))
+case 115 3 117.45 5 Some(1174) Ok(Pdi(1))
+case 116 4 24.785000000000000000000000 4 Some(2478) Ok(Pdi(1))
+case 117 5 1900.50000000 6 Some(1900) Ok(Pdi(1))
+case 118 6 2596.499999 6 Some(2596) Ok(Pdi(1))
+case 119 0 470.50000000000000000001 6 Some(471) Ok(Pdi(1))
+case 120 1 2033.500000000000000000 6 Some(2034) Ok(Pdi(1))
+case 121 2 1679.50 6 Some(1680) Ok(Pdi(1))
+case 122 3 214.500 6 Some(214) Ok(Pdi(1))
+case 123 4 -295.45 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 124 5 279.8500 5 Some(2798) Ok(Pdi(1))
+case 125 6 12.8650 4 Some(1286) Ok(Pdi(1))
+case 126 0 13.225 4 Some(1322) Ok(Pdi(1))
+case 127 1 2910.50000001 6 Some(2911) Ok(Pdi(1))
+case 128 2 302.50000000000000000001 6 Some(303) Ok(Pdi(1))
+case 129 3 142.35 5 Some(1424) Ok(Pdi(1))
+case 130 4 898.501 6 Some(899) Ok(Pdi(1))
+case 131 5 131.500000000000000000000000 6 Some(132) Ok(Pdi(1))
+case 132 6 539.5000000000 6 Some(540) Ok(Pdi(1))
+case 133 0 86.050000 5 Some(860) Ok(Pdi(1))
+case 134 1 -53.55 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 135 2 -2654.50000000000000000001 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 136 3 1823.51 6 Some(1824) Ok(Pdi(1))
+case 137 4 1173.50 6 Some(1174) Ok(Pdi(1))
+case 138 5 2377.50000000000000000000 6 Some(2378) Ok(Pdi(1))
+case 139 6 1590.500000000000000001 6 Some(1591) Ok(Pdi(1))
+case 140 0 -2170.500001 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 141 1 26.57500000 4 Some(2658) Ok(Pdi(1))
+case 142 2 2823.500001 6 Some(2824) Ok(Pdi(1))
+case 143 3 1354.499 6 Some(1354) Ok(Pdi(1))
+case 144 4 1727.500000000000000000000000 6 Some(1728) Ok(Pdi(1))
+case 145 5 789.500001 6 Some(790) Ok(Pdi(1))
+case 146 6 1902.5000000000 6 Some(1902) Ok(Pdi(1))
+case 147 0 -24.545 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 148 1 1981.5000000001 6 Some(1982) Ok(Pdi(1))
+case 149 2 10.45 5 Some(104) Ok(Pdi(1))
+case 150 3 2757.6 6 Some(2758) Ok(Pdi(1))
+case 151 4 2158.5000000000 6 Some(2158) Ok(Pdi(1))
+case 152 5 2723.5 6 Some(2724) Ok(Pdi(1))
+case 153 6 -560.5000 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 154 0 419.99899999 6 Some(420) Ok(Pdi(1))
+case 155 1 24.00010 5 Some(240) Ok(Pdi(1))
+case 156 2 0.92001 4 Some(92) Ok(Pdi(1))
+case 157 3 4.03001000 4 Some(403) Ok(Pdi(1))
+case 158 4 8.10010 5 Some(81) Ok(Pdi(1))
+case 159 5 -418.001000000001 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 160 6 0.34001000 4 Some(34) Ok(Pdi(1))
+case 161 0 41.6001000000000 5 Some(416) Ok(Pdi(1))
+case 162 1 44.900100000 5 Some(449) Ok(Pdi(1))
+case 163 2 4.550010 4 Some(455) Ok(Pdi(1))
+case 164 3 7.600100 5 Some(76) Ok(Pdi(1))
+case 165 4 3.44001000 4 Some(344) Ok(Pdi(1))
+case 166 5 1.22001 4 Some(122) Ok(Pdi(1))
+case 167 6 134.999000000001 6 Some(135) Ok(Pdi(1))
+case 168 0 1.6799900 4 Some(168) Ok(Pdi(1))
+case 169 1 4.32001000000000 4 Some(432) Ok(Pdi(1))
+case 170 2 32.6999000 5 Some(327) Ok(Pdi(1))
+case 171 3 284.000999999999 6 Some(284) Ok(Pdi(1))
+case 172 4 0.1000100000 4 Some(10) Ok(Pdi(1))
+case 173 5 130.99899 6 Some(131) Ok(Pdi(1))
+case 174 6 -47.4001 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 175 0 23.599900000 5 Some(236) Ok(Pdi(1))
+case 176 1 -25.8001 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 177 2 -152.001001 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 178 3 466.0009 6 Some(466) Ok(Pdi(1))
+case 179 4 4.55001000000000 4 Some(455) Ok(Pdi(1))
+case 180 5 263.99900000 6 Some(264) Ok(Pdi(1))
+case 181 6 244.00100000 6 Some(244) Ok(Pdi(1))
+case 182 0 4.48001 4 Some(448) Ok(Pdi(1))
+case 183 1 351.99899999 6 Some(352) Ok(Pdi(1))
+case 184 2 4.5799900000 4 Some(458) Ok(Pdi(1))
+case 185 3 19.001000000000 6 Some(19) Ok(Pdi(1))
+case 186 4 22.001000000001 6 Some(22) Ok(Pdi(1))
+case 187 5 -377.0010 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 188 6 282.99901 6 Some(283) Ok(Pdi(1))
+case 189 0 3.00099 6 Some(3) Ok(Pdi(1))
+case 190 1 438.001 6 Some(438) Ok(Pdi(1))
+case 191 2 8.69990 5 Some(87) Ok(Pdi(1))
+case 192 3 28.3001 5 Some(283) Ok(Pdi(1))
+case 193 4 4.29999 4 Some(430) Ok(Pdi(1))
+case 194 5 1.40999 4 Some(141) Ok(Pdi(1))
+case 195 6 162.998999999999 6 Some(163) Ok(Pdi(1))
+case 196 0 445.0010 6 Some(445) Ok(Pdi(1))
+case 197 1 4.63001000 4 Some(463) Ok(Pdi(1))
+case 198 2 3.51001 4 Some(351) Ok(Pdi(1))
+case 199 3 42.499900 5 Some(425) Ok(Pdi(1))
+case 200 4 -44.6999000 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 201 5 9223372036854775808.000 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 202 6 922337203685477580.900000000 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 203 0 922337203685477580.600000000 5 Some(9223372036854775806) Ok(Pdi(1))
+case 204 1 9223372036854775806.0 6 Some(9223372036854775806) Ok(Pdi(1))
+case 205 2 9223372036854775806 6 Some(9223372036854775806) Ok(Pdi(1))
+case 206 3 549432601.49845666732046286848 6 Some(549432601) Ok(Pdi(1))
+case 207 4 549432607.49845666732046286848 6 Some(549432607) Ok(Pdi(1))
+case 208 5 92233720368547758.090 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 209 6 92233720368547758.04 4 Some(9223372036854775804) Ok(Pdi(1))
+case 210 0 9223372036854775803 6 Some(9223372036854775803) Ok(Pdi(1))
+case 211 1 9223372036854775805 6 Some(9223372036854775805) Ok(Pdi(1))
+case 212 2 9223372036854775808 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 213 3 9223372036854775803 6 Some(9223372036854775803) Ok(Pdi(1))
+case 214 4 9223372036854775808.00 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 215 5 9223372036854775806 6 Some(9223372036854775806) Ok(Pdi(1))
+case 216 6 65516525864.195213494026502144 6 Some(65516525864) Ok(Pdi(1))
+case 217 0 549432602.49845666732046286848 6 Some(549432602) Ok(Pdi(1))
+case 218 1 922337203685477580.4000000 5 Some(9223372036854775804) Ok(Pdi(1))
+case 219 2 9223372036854775808.000 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 220 3 9223372036854775808.0 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 221 4 9223372036854775807.00000000 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 222 5 6452.5624547750446829116850176 5 Some(64526) Ok(Pdi(1))
+case 223 6 9223372036854775804.000 6 Some(9223372036854775804) Ok(Pdi(1))
+case 224 0 9223372036854775803 6 Some(9223372036854775803) Ok(Pdi(1))
+case 225 1 9223372036854775804 6 Some(9223372036854775804) Ok(Pdi(1))
+case 226 2 92233720368547758.09 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 227 3 9223372036854775808.000000 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 228 4 65516525864.195213494026502144 6 Some(65516525864) Ok(Pdi(1))
+case 229 5 9223372036854775805.000000 6 Some(9223372036854775805) Ok(Pdi(1))
+case 230 6 64522.624547750446829116850176 6 Some(64523) Ok(Pdi(1))
+case 231 0 9223372036854775806 6 Some(9223372036854775806) Ok(Pdi(1))
+case 232 1 9223372036854775809.00000000 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 233 2 92233720368547758.070000 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 234 3 92233720368547758.09 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 235 4 9223372036854775803.000000 6 Some(9223372036854775803) Ok(Pdi(1))
+case 236 5 92233720368547758.0300000000 4 Some(9223372036854775803) Ok(Pdi(1))
+case 237 6 2725.85452 6 Some(2726) Ok(Pdi(1))
+case 238 0 946.65202 6 Some(947) Ok(Pdi(1))
+case 239 1 11 6 Some(11) Ok(Pdi(1))
+case 240 2 237783264 6 Some(237783264) Ok(Pdi(1))
+case 241 3 -2.00000000 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 242 4 -4.0001 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 243 5 -3.0000 0 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 244 6 -0.0000345145 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 245 0 -3.1 3 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 246 1 0.00 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 247 2 -0.00000000000000000000 5 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 248 3 -0 6 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 249 4 0.00000000 4 None Err(Asset(Rejected(Metadata(RolledBack))))
+case 250 5 4.25e-1 4 Some(42) Ok(Pdi(1))
+case 251 6 4.35e-1 4 Some(44) Ok(Pdi(1))

@@ -33,6 +33,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import read_va, fixed, rip_target, relative_relocations, direct_calls
@@ -50,7 +51,7 @@ SINGLETON_SLOT, SINGLETON = 0x64e11e0, 0x1560e30
 POLL, BUILDER, SPAWN, VTABLE = 0x2b1df60, 0x2b41b70, 0x2b3aba0, 0x6449fb0
 DROP = 0x2df7710
 
-STRINGS = {
+STRINGS = MappingProxyType({
     0x7a14dc: b'abci_engine',
     0x459fd8: b'true',
     0x7a145d: b'false',
@@ -58,9 +59,9 @@ STRINGS = {
     0x43777f: b'\x1bSingleton already created: ',
     0x605fe1: b'running non-validator to get initial abci state for consensus',
     0x60601e: b'initial_slow_state_for_join',
-}
+})
 
-FIXED = {
+FIXED = MappingProxyType({
     # shim: input fields and engine value tail
     0x2d275e2: '4c8bb620040000',          # mov r14, [rsi+0x420]  (box)
     0x2d275e9: '4c8bbe28040000',          # mov r15, [rsi+0x428]  (Arc)
@@ -116,7 +117,7 @@ FIXED = {
     # spawn 0x2b3aba0
     0x2b3ac37: 'ba50030000',              # mov edx, 0x350
     0x2b3ac3f: '48c7842480000000cc000000',  # task state 0xcc
-}
+})
 REFERENCES = (
     # (instruction va, prefix, length, target)
     (0x2d2760c, b'\xff\x15', 6, INIT_SLOT),
@@ -135,7 +136,7 @@ REFERENCES = (
     (0x2b4261c, b'\xe8', 5, SPAWN),
     (0x2b3ac57, b'\x48\x8d\x05', 7, VTABLE),
 )
-RELOCS = {INIT_SLOT: INIT, SINGLETON_SLOT: SINGLETON, VTABLE: POLL}
+RELOCS = MappingProxyType({INIT_SLOT: INIT, SINGLETON_SLOT: SINGLETON, VTABLE: POLL})
 
 
 def disp_sites(raw):
@@ -194,6 +195,11 @@ def census(data):
 
 
 def bind(data, fdes=None):
+    # The image is the captured binary: a mutable image could change under
+    # the checks, and the pinned tables above are read-only for the same
+    # reason -- a rewritten entry would still claim the original binding.
+    if type(data) is not bytes:
+        raise ValueError('image is not exact bytes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -210,7 +216,13 @@ def bind(data, fdes=None):
     if different != {hex(0x2d2766f): [hex(STEP_C), hex(STEP_A)]}:
         raise ValueError('shim differs from 0x5a08f80 beyond its step call')
     calls, leas = census(data)
-    expect_calls = {hex(SHIM): [hex(0x2b1e1f8)], hex(SPAWN): [hex(0x2b4261c)]}
+    # Every census bind reports is pinned, not only the shim's and the
+    # spawn's: the drop glue's and the step's callers are reported below
+    # (poll_exit.dropped, step_callers), so a missing or extra direct call
+    # to either must not pass and silently rewrite the reported census.
+    expect_calls = {hex(SHIM): [hex(0x2b1e1f8)], hex(SPAWN): [hex(0x2b4261c)],
+                    hex(DROP): [hex(0x2b1ed02), hex(0x2b1f02f), hex(0x2e043e1)],
+                    hex(STEP_C): [hex(0x2d24ed9), hex(0x2d2766f)]}
     for k, v in expect_calls.items():
         if calls[k] != v:
             raise ValueError(f'call census for {k} changed')

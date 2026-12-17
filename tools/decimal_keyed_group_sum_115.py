@@ -30,9 +30,19 @@ U64_MAX = (1 << 64) - 1
 OVERFLOW_THRESHOLD = 0x1999999999999999
 
 
+def _exact_int(value, name):
+    # Stored fields are exact integers: bool is an int subclass, so
+    # True/False would otherwise alias 1/0, and float/str/None crash
+    # with TypeError in the masking/arithmetic below instead of
+    # refusing cleanly like the model's other missing-value guards.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def to_i32(value):
     """Wrap an integer to signed 32-bit, as the binary's 32-bit compare does."""
-    value &= 0xFFFFFFFF
+    value = _exact_int(value, "value") & 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -52,6 +62,14 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
+    # The binary parses a byte view (ptr, len): read any
+    # bytes-like input at byte width (a memoryview over wider
+    # elements spells its bytes, not its element values), and
+    # refuse a non-bytes-like spelling instead of iterating it
+    # element-wise into a misleading no-digit result.
+    if not isinstance(text, (bytes, bytearray, memoryview)):
+        raise TypeError("text must be bytes-like")
+    text = bytes(text)
     if not text:
         return False, 0, text
     value = 0
@@ -105,8 +123,11 @@ def keyed_group_sum(key_text, count, groups):
     if count > 0:
         for group in groups[:count]:
             for key_byte, value in group:
-                if (key_byte & 0xFF) == key:
-                    total = (total + value) & U64_MAX
+                if (_exact_int(key_byte, "key_byte") & 0xFF) == key:
+                    # The +0x10 value is read only for a matching
+                    # element, so refuse a malformed one only there;
+                    # a non-matching element's value stays unread.
+                    total = (total + _exact_int(value, "value")) & U64_MAX
     return True, total
 
 

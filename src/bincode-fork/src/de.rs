@@ -200,9 +200,13 @@ impl<R: Reader> DecoderImpl<R> {
 
     /// Claim container payload bytes `len * size_of::<T>()`, matching `0x58245aa..0x58245ca`.
     pub fn claim_container_read<T>(&mut self, len: usize) -> Result<(), DecodeError> {
+        self.claim_items(len, core::mem::size_of::<T>())
+    }
+
+    fn claim_items(&mut self, len: usize, charge: usize) -> Result<(), DecodeError> {
         if let Limit::Bytes(limit) = self.config.limit() {
             let total = (len as u64)
-                .checked_mul(core::mem::size_of::<T>() as u64)
+                .checked_mul(charge as u64)
                 .ok_or(DecodeError::LimitExceeded)?;
             let next = self
                 .bytes_read
@@ -398,6 +402,13 @@ impl<R: Reader> DecoderImpl<R> {
         isize::try_from(v).map_err(|_| DecodeError::OutsideUsizeRange(v as u64))
     }
 
+    // Both #115 vector calls (0x5821b26, 0x5824591) use 0x5821250.
+    // Reading usize directly would change invalid-marker diagnostics.
+    fn read_vector_len(&mut self) -> Result<usize, DecodeError> {
+        let len = self.read_u64()?;
+        usize::try_from(len).map_err(|_| DecodeError::OutsideUsizeRange(len))
+    }
+
     /// Hyperliquid fork byte-vector decoder verified at `0x5821b1c..0x5821da5`:
     /// 1. Reads varint `len: usize`
     /// 2. Calls `claim_bytes_read(len)` (LimitExceeded takes precedence!)
@@ -405,7 +416,7 @@ impl<R: Reader> DecoderImpl<R> {
     ///    BEFORE allocating any heap memory.
     /// 4. Allocates and copies `len` bytes.
     pub fn decode_byte_vec(&mut self) -> Result<Vec<u8>, DecodeError> {
-        let len = self.read_usize()?;
+        let len = self.read_vector_len()?;
         self.claim_bytes_read(len)?;
         if let Some(remaining) = self.reader.remaining_len()
             && remaining < len
@@ -756,7 +767,40 @@ impl<R: Reader> DecoderImpl<R> {
             }
             return res;
         }
-        self.read_varint_u64(IntegerType::I32, IntegerType::I64)
+        // Streaming reader: no slice to peek, so handle the marker directly. The unsigned
+        // fallback would report marker 254 as found=U128, but a signed varint's 254 marker
+        // means the value needs i128 (`node115-signed-scalar`): report found=I128, matching
+        // the slice path above and the doc comment on `read_i64`. Expected stays the slow
+        // value, the same convention the unsigned streaming fallback uses.
+        let mut marker = [0u8; 1];
+        self.reader.read(&mut marker)?;
+        if marker[0] < 251 {
+            return Ok(u64::from(marker[0]));
+        }
+        let payload_len = match marker[0] {
+            251 => 2,
+            252 => 4,
+            253 => 8,
+            254 => {
+                return Err(DecodeError::InvalidIntegerType {
+                    expected: IntegerType::I64,
+                    found: IntegerType::I128,
+                });
+            }
+            _ => {
+                return Err(DecodeError::InvalidIntegerType {
+                    expected: IntegerType::I64,
+                    found: IntegerType::Reserved,
+                });
+            }
+        };
+        let mut buf = [0u8; 8];
+        self.reader.read(&mut buf[..payload_len])?;
+        Ok(decode_endian_u64(
+            &buf[..payload_len],
+            payload_len,
+            self.config.endian,
+        ))
     }
 
     fn read_varint_u128(&mut self) -> Result<u128, DecodeError> {
@@ -888,6 +932,54 @@ pub const fn unzigzag_i128(u: u128) -> i128 {
 /// Wire decoding trait mirroring `bincode::Decode`.
 pub trait Decode: Sized {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError>;
+
+    /// Decode a length-prefixed sequence. Only octets use the blob path.
+    fn decode_vec<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Vec<Self>, DecodeError> {
+        decode_elements(decoder, core::mem::size_of::<Self>())
+    }
+
+    fn decode_array<R: Reader, const N: usize>(
+        decoder: &mut DecoderImpl<R>,
+    ) -> Result<[Self; N], DecodeError> {
+        decoder.claim_container_read::<Self>(N)?;
+        let elem_size = core::mem::size_of::<Self>();
+        let mut items = Vec::with_capacity(N);
+        for _ in 0..N {
+            decoder.unclaim_bytes_read(elem_size);
+            items.push(Self::decode(decoder)?);
+        }
+        let arr: [Self; N] = items
+            .try_into()
+            .unwrap_or_else(|_| unreachable!("bincode-fork::de::impls array length mismatch"));
+        Ok(arr)
+    }
+}
+
+fn decode_elements<T: Decode, R: Reader>(
+    decoder: &mut DecoderImpl<R>,
+    charge: usize,
+) -> Result<Vec<T>, DecodeError> {
+    decode_elements_with(decoder, charge, T::decode)
+}
+
+fn decode_elements_with<T, R: Reader>(
+    decoder: &mut DecoderImpl<R>,
+    charge: usize,
+    mut read: impl FnMut(&mut DecoderImpl<R>) -> Result<T, DecodeError>,
+) -> Result<Vec<T>, DecodeError> {
+    let len = decoder.read_vector_len()?;
+    decoder.claim_items(len, charge)?;
+    // Bound local allocation by the actual Rust element size.
+    let elem_size = core::mem::size_of::<T>();
+    let cap = MAX_PREALLOCATION_SIZE
+        .checked_div(elem_size)
+        .map_or(0, |max_items| len.min(max_items));
+    let mut vec = Vec::with_capacity(cap);
+    for _ in 0..len {
+        decoder.unclaim_bytes_read(charge);
+        vec.push(read(decoder)?);
+    }
+    Ok(vec)
 }
 
 impl Decode for () {
@@ -909,6 +1001,26 @@ impl Decode for bool {
 impl Decode for u8 {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
         decoder.read_u8()
+    }
+
+    fn decode_vec<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Vec<Self>, DecodeError> {
+        // #115 0x5821b64 checks the complete payload before allocation.
+        // Keep bounded incremental reads when the available length is unknown.
+        if decoder.reader().remaining_len().is_some() {
+            decoder.decode_byte_vec()
+        } else {
+            decode_elements(decoder, core::mem::size_of::<Self>())
+        }
+    }
+
+    fn decode_array<R: Reader, const N: usize>(
+        decoder: &mut DecoderImpl<R>,
+    ) -> Result<[Self; N], DecodeError> {
+        // #115 0x5821430 and 0x58214b0 charge once before a single read.
+        decoder.claim_bytes_read(N)?;
+        let mut bytes = [0; N];
+        decoder.reader_mut().read(&mut bytes)?;
+        Ok(bytes)
     }
 }
 
@@ -1053,48 +1165,42 @@ impl Decode for String {
 
 impl<T: Decode> Decode for Vec<T> {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        let len = decoder.read_usize()?;
-        decoder.claim_container_read::<T>(len)?;
-        let elem_size = core::mem::size_of::<T>();
-        let cap = MAX_PREALLOCATION_SIZE
-            .checked_div(elem_size)
-            .map_or(0, |max_items| len.min(max_items));
-        let mut vec = Vec::with_capacity(cap);
-        for _ in 0..len {
-            decoder.unclaim_bytes_read(elem_size);
-            vec.push(T::decode(decoder)?);
-        }
-        Ok(vec)
+        T::decode_vec(decoder)
     }
 }
 
 impl<T: Decode, const N: usize> Decode for [T; N] {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        decoder.claim_container_read::<T>(N)?;
-        let elem_size = core::mem::size_of::<T>();
-        let mut items = Vec::with_capacity(N);
-        for _ in 0..N {
-            decoder.unclaim_bytes_read(elem_size);
-            items.push(T::decode(decoder)?);
-        }
-        let arr: [T; N] = items
-            .try_into()
-            .unwrap_or_else(|_| unreachable!("bincode-fork::de::impls array length mismatch"));
-        Ok(arr)
+        T::decode_array(decoder)
     }
 }
 
 impl<T: Decode> Decode for Option<T> {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        match decoder.read_u8()? {
-            0 => Ok(None),
-            1 => Ok(Some(T::decode(decoder)?)),
-            other => Err(DecodeError::UnexpectedVariant {
-                type_name: "Option",
-                allowed: &OPTION_VARIANTS,
-                found: u32::from(other),
-            }),
-        }
+        decode_option(decoder, "Option")
+    }
+}
+
+fn decode_option<T: Decode, R: Reader>(
+    decoder: &mut DecoderImpl<R>,
+    type_name: &'static str,
+) -> Result<Option<T>, DecodeError> {
+    decode_option_with(decoder, type_name, T::decode)
+}
+
+fn decode_option_with<T, R: Reader>(
+    decoder: &mut DecoderImpl<R>,
+    type_name: &'static str,
+    read: impl FnOnce(&mut DecoderImpl<R>) -> Result<T, DecodeError>,
+) -> Result<Option<T>, DecodeError> {
+    match decoder.read_u8()? {
+        0 => Ok(None),
+        1 => read(decoder).map(Some),
+        other => Err(DecodeError::UnexpectedVariant {
+            type_name,
+            allowed: &OPTION_VARIANTS,
+            found: u32::from(other),
+        }),
     }
 }
 
@@ -1153,10 +1259,7 @@ impl Decode for Duration {
         let secs = u64::decode(decoder)?;
         let nanos = u32::decode(decoder)?;
         if nanos >= 1_000_000_000 {
-            return Err(DecodeError::InvalidDuration {
-                secs: secs as i64,
-                nanos,
-            });
+            return Err(DecodeError::InvalidDuration { secs, nanos });
         }
         Ok(Duration::new(secs, nanos))
     }
@@ -1286,5 +1389,492 @@ fn tcp_greeting_slice_state_matches_the_three_read_sites() {
                 assert_eq!(decoder.bytes_read(), 0);
             }
         }
+    }
+}
+
+impl Decode for node115_bulk_record_decoder::Record {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        // Both #115 calls at 0x5968872 and 0x596888a use the usize
+        // diagnostic even though Record exposes two 64-bit words.
+        let fields = [decoder.read_usize()? as u64, decoder.read_usize()? as u64];
+        let bytes = <[u8; 2048]>::decode(decoder)?;
+        Ok(Self { fields, bytes })
+    }
+}
+
+impl Decode for node115_attachment_reader::Attachment {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        let id = <[u8; 32]>::decode(decoder)?;
+        let bytes = Vec::<u8>::decode(decoder)?.into();
+        Ok(Self { id, bytes })
+    }
+
+    fn decode_vec<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Vec<Self>, DecodeError> {
+        // #115 0x5824878 reserves 32 ID bytes and one pointer per row.
+        // Our Arc<[u8]> also holds a length, which must not enter the budget.
+        decode_elements(decoder, 40)
+    }
+}
+
+/// Wire fields only. The recovery octet is unrestricted by the decoder.
+#[derive(Debug, PartialEq, Eq)]
+pub struct BlockSignature {
+    pub limbs: [u64; 8],
+    pub recovery: u8,
+}
+
+impl Decode for BlockSignature {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        // #115 0x5821033 and 0x5821066 each reserve four words. A single
+        // [u64; 8] would reject short budgets before reading the first group.
+        let mut limbs = [0; 8];
+        for group in limbs.chunks_exact_mut(4) {
+            decoder.claim_container_read::<u64>(4)?;
+            for word in group {
+                decoder.unclaim_bytes_read(8);
+                *word = decoder.read_u64()?;
+            }
+        }
+        Ok(Self {
+            limbs,
+            recovery: decoder.read_u8()?,
+        })
+    }
+}
+
+/// Wire order before the native vote map sorts or combines signers.
+#[derive(Debug, PartialEq, Eq)]
+pub struct QuorumWire {
+    pub fields: [u64; 5],
+    pub hash: [u8; 32],
+    pub votes: Vec<([u8; 20], BlockSignature)>,
+}
+
+impl Decode for QuorumWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        // Five independent 0x5821250 calls at 0x5968d3c..=0x5968db8.
+        // Reserving the array up front changes first-error precedence.
+        let mut fields = [0; 5];
+        for field in &mut fields {
+            *field = decoder.read_u64()?;
+        }
+        let hash = <[u8; 32]>::decode(decoder)?;
+        let votes = decode_elements(decoder, 96)?;
+        Ok(Self {
+            fields,
+            hash,
+            votes,
+        })
+    }
+}
+
+/// Timeout certificate input, including the independently counted quorum rows.
+#[derive(Debug, PartialEq, Eq)]
+pub struct TimeoutWire {
+    pub field: u64,
+    pub quorum: QuorumWire,
+    pub votes: Vec<([u8; 20], u64, BlockSignature)>,
+}
+
+impl Decode for TimeoutWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Ok(Self {
+            field: decoder.read_u64()?,
+            quorum: QuorumWire::decode(decoder)?,
+            votes: decode_elements(decoder, 104)?,
+        })
+    }
+}
+
+/// Header parent at #115 0x59d5f80. Only the timeout branch carries
+/// a second, independently optional quorum certificate.
+#[derive(Debug, PartialEq, Eq)]
+pub enum BlockParentWire {
+    Quorum(QuorumWire),
+    Timeout {
+        certificate: TimeoutWire,
+        extra: Option<QuorumWire>,
+    },
+}
+
+impl Decode for BlockParentWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        match decoder.read_u32()? {
+            0 => Ok(Self::Quorum(QuorumWire::decode(decoder)?)),
+            1 => {
+                let certificate = TimeoutWire::decode(decoder)?;
+                let extra =
+                    decode_option(decoder, "core::option::Option<node::consensus::types::Qc>")?;
+                Ok(Self::Timeout { certificate, extra })
+            }
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: "BlockParent",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+                found,
+            }),
+        }
+    }
+}
+
+/// Logical fields returned by #115 0x59d5ea0, before native allocation.
+#[derive(Debug, PartialEq, Eq)]
+pub struct BlockHeaderWire {
+    pub address: [u8; 20],
+    pub hashes: Vec<[u8; 32]>,
+    pub packed_date: u32,
+    pub second_of_day: u32,
+    pub nanoseconds: u32,
+    pub parent: BlockParentWire,
+}
+
+impl BlockHeaderWire {
+    /// Supply the #115 0x1628f50 calendar constructor (zero means invalid).
+    /// The caller owns the date implementation, e.g. node115_date_from_ce_days.
+    pub fn decode_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        date_from_ce_days: impl FnOnce(i32) -> u32,
+    ) -> Result<Self, DecodeError> {
+        let address = <[u8; 20]>::decode(decoder)?;
+        let hashes = Vec::<[u8; 32]>::decode(decoder)?;
+        let seconds = decoder.read_i64()?;
+        let nanoseconds = decoder.read_u32()?;
+        let invalid =
+            || DecodeError::OtherString(format!("invalid time secs={seconds} nsecs={nanoseconds}"));
+        let day = seconds.div_euclid(86_400) + 719_163;
+        let day = i32::try_from(day).map_err(|_| invalid())?;
+        let packed_date = date_from_ce_days(day);
+        let second_of_day = seconds.rem_euclid(86_400) as u32;
+        if packed_date == 0
+            || nanoseconds >= 2_000_000_000
+            || (nanoseconds >= 1_000_000_000 && second_of_day % 60 != 59)
+        {
+            return Err(invalid());
+        }
+        Ok(Self {
+            address,
+            hashes,
+            packed_date,
+            second_of_day,
+            nanoseconds,
+            parent: BlockParentWire::decode(decoder)?,
+        })
+    }
+}
+
+/// #115 0x4fbb010. The final QC is separate from the proof header's parent.
+#[derive(Debug, PartialEq, Eq)]
+pub struct CommitProofWire {
+    pub signature: BlockSignature,
+    pub header: BlockHeaderWire,
+    pub quorum: QuorumWire,
+}
+
+/// Block prefix at 0x4fb7760, ending before any client attachments.
+#[derive(Debug, PartialEq, Eq)]
+pub struct BlockWire {
+    pub signature: BlockSignature,
+    pub header: BlockHeaderWire,
+    pub commit_proof: Option<CommitProofWire>,
+}
+
+impl BlockWire {
+    pub fn decode_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        mut date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Self, DecodeError> {
+        let signature = BlockSignature::decode(decoder)?;
+        let header = BlockHeaderWire::decode_with_calendar(decoder, &mut date_from_ce_days)?;
+        let commit_proof = decode_option_with(
+            decoder,
+            "core::option::Option<node::consensus::client_block::CommitProof>",
+            |d| {
+                Ok(CommitProofWire {
+                    signature: BlockSignature::decode(d)?,
+                    header: BlockHeaderWire::decode_with_calendar(d, date_from_ce_days)?,
+                    quorum: QuorumWire::decode(d)?,
+                })
+            },
+        )?;
+        Ok(Self {
+            signature,
+            header,
+            commit_proof,
+        })
+    }
+}
+
+/// One ClientBlocks success row before the native Arc wrappers.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ClientWire {
+    pub block: BlockWire,
+    pub attachments: Vec<node115_attachment_reader::Attachment>,
+}
+
+impl ClientWire {
+    /// Begin at the vector length after both success discriminants.
+    pub fn decode_payload_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        mut date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Vec<Self>, DecodeError> {
+        // #115 0x5824f66 and 0x5825036 account for two pointers per
+        // pending client, regardless of the Rust projection's inline size.
+        decode_elements_with(decoder, 16, |d| {
+            Ok(Self {
+                block: BlockWire::decode_with_calendar(d, &mut date_from_ce_days)?,
+                attachments: Vec::decode(d)?,
+            })
+        })
+    }
+}
+
+/// Wire indices from the relative table at #115 VA 0x939f28.
+/// A decoded server error is a valid response, even for a unit variant.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ClientBlocksErrorWire {
+    Unit(u32),
+    Pair { index: u32, fields: [u64; 2] },
+}
+
+impl Decode for ClientBlocksErrorWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        let index = decoder.read_u32()?;
+        match index {
+            0 | 2..=4 => Ok(Self::Unit(index)),
+            1 | 5 | 6 => Ok(Self::Pair {
+                index,
+                fields: [decoder.read_u64()?, decoder.read_u64()?],
+            }),
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: "ClientBlocksError",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 6 },
+                found,
+            }),
+        }
+    }
+}
+
+impl ClientWire {
+    /// #115 0x5aac93b, immediately after GossipRpcResponse tag zero.
+    pub fn decode_result_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Result<Vec<Self>, ClientBlocksErrorWire>, DecodeError> {
+        match decoder.read_u32()? {
+            0 => Ok(Ok(Self::decode_payload_with_calendar(
+                decoder,
+                date_from_ce_days,
+            )?)),
+            1 => Ok(Err(ClientBlocksErrorWire::decode(decoder)?)),
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: concat!(
+                    "core::result::Result<alloc::vec::Vec<node::consensus::verified::",
+                    "Unverified<node::consensus::client_block::ClientBlock>>, ",
+                    "node::nv_stream::ClientBlocksError>"
+                ),
+                allowed: &RESULT_VARIANTS,
+                found,
+            }),
+        }
+    }
+}
+
+/// Scalar order at #115 0x5aabd20. Units of the four fields are unresolved.
+#[derive(Debug, PartialEq, Eq)]
+pub struct GossipStatusWire {
+    pub fields: [u64; 4],
+    pub round: Option<u64>,
+}
+
+impl Decode for GossipStatusWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        // Each call charges separately, including on truncated records.
+        let mut fields = [0; 4];
+        for field in &mut fields {
+            *field = decoder.read_u64()?;
+        }
+        let round = decode_option(
+            decoder,
+            "core::option::Option<l1::node_types::round::Round>",
+        )?;
+        Ok(Self { fields, round })
+    }
+}
+
+impl Decode for node115_gossip_address_vector::Record {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        let found = decoder.read_u32()?;
+        if found != 0 {
+            return Err(DecodeError::UnexpectedVariant {
+                type_name: "NodeIp",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 0 },
+                found,
+            });
+        }
+        // 0x5aaa528 loads four raw octets before the flag charge.
+        let mut bytes = [0; 4];
+        decoder.reader_mut().read(&mut bytes)?;
+        Ok(Self {
+            fixed: u32::from_le_bytes(bytes).into(),
+            flag: bool::decode(decoder)?,
+            value: decoder.read_usize()? as u64,
+        })
+    }
+}
+
+/// Logical #115 GossipRpcResponse, in wire tag order.
+#[derive(Debug, PartialEq, Eq)]
+pub enum GossipResponseWire {
+    ClientBlocks(Result<Vec<ClientWire>, ClientBlocksErrorWire>),
+    Addresses(Vec<node115_gossip_address_vector::Record>),
+    Status(Option<GossipStatusWire>),
+}
+
+impl GossipResponseWire {
+    /// Decode one prefix using the caller's calendar for nested block dates.
+    pub fn decode_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Self, DecodeError> {
+        match decoder.read_u32()? {
+            0 => ClientWire::decode_result_with_calendar(decoder, date_from_ce_days)
+                .map(Self::ClientBlocks),
+            1 => decode_elements(decoder, 24).map(Self::Addresses),
+            2 => decode_option(
+                decoder,
+                "core::option::Option<node::gossip_rpc::GossipStatus>",
+            )
+            .map(Self::Status),
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: "GossipRpcResponse",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 2 },
+                found,
+            }),
+        }
+    }
+}
+
+/// Caller result after the address wrapper at #115 0x5aac901.
+#[derive(Debug, PartialEq, Eq)]
+pub enum GossipResponse {
+    ClientBlocks(Result<Vec<ClientWire>, ClientBlocksErrorWire>),
+    Addresses(crate::peers::PeerSet),
+    Status(Option<GossipStatusWire>),
+}
+
+impl GossipResponse {
+    /// Decode one response with the same budget and calendar as the wire view.
+    pub fn decode_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Self, DecodeError> {
+        match GossipResponseWire::decode_with_calendar(decoder, date_from_ce_days)? {
+            GossipResponseWire::ClientBlocks(result) => Ok(Self::ClientBlocks(result)),
+            GossipResponseWire::Status(status) => Ok(Self::Status(status)),
+            GossipResponseWire::Addresses(rows) => {
+                let peers = rows
+                    .into_iter()
+                    .map(|row| crate::peers::Peer {
+                        key: (row.fixed as u32).to_le_bytes(),
+                        value: row.value,
+                        flag: row.flag,
+                    })
+                    .collect();
+                Ok(Self::Addresses(crate::peers::PeerSet::from_wire(peers)))
+            }
+        }
+    }
+}
+
+/// Request prefix at #115 0x5aac6a0. Only tag zero carries two scalars.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GossipRpcRequest {
+    ClientBlocks { first: u64, second: u64 },
+    Peers,
+    Status,
+}
+
+impl Decode for GossipRpcRequest {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        match decoder.read_u32()? {
+            0 => Ok(Self::ClientBlocks {
+                first: decoder.read_u64()?,
+                second: decoder.read_u64()?,
+            }),
+            1 => Ok(Self::Peers),
+            2 => Ok(Self::Status),
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: "GossipRpcRequest",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 2 },
+                found,
+            }),
+        }
+    }
+}
+
+/// ClientBlockWireOrTx at #115 0x4eff5f0. Replay distinguishes an
+/// absent attachment owner from a present vector containing no rows.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ReplayWire {
+    Block {
+        block: Box<BlockWire>,
+        attachments: Option<Vec<node115_attachment_reader::Attachment>>,
+    },
+    Tx(Vec<u8>),
+}
+
+impl ReplayWire {
+    pub fn decode_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Self, DecodeError> {
+        match decoder.read_u32()? {
+            0 => Ok(Self::Block {
+                block: Box::new(BlockWire::decode_with_calendar(decoder, date_from_ce_days)?),
+                attachments: decode_option_with(
+                    decoder,
+                    concat!(
+                        "core::option::Option<alloc::sync::Arc<alloc::vec::Vec<(",
+                        "l1::node_types::abci_block::ConsensusTxHash, node::consensus::tx::Tx)>>>"
+                    ),
+                    Vec::decode,
+                )?,
+            }),
+            1 => decoder.decode_byte_vec().map(Self::Tx),
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: "ClientBlockWireOrTx",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+                found,
+            }),
+        }
+    }
+}
+
+impl Decode for BlockHeaderWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for BlockWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for GossipResponseWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for GossipResponse {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for ReplayWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
     }
 }

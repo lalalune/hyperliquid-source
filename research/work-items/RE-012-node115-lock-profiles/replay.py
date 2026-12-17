@@ -283,7 +283,13 @@ if __name__ == '__main__':
     args = parser.parse_args()
     report, source = replay(args.directory)
     compute, = (r for r in report['records'] if r['start'] == COMPUTE)
-    prefix = 'inlined-' if compute['source_size'] == 1194 else ''
+    reset, = (r for r in report['records'] if r['start'] == RESET)
+    # The post-delay-recorder link changes the unmatched reset body only.
+    # Keep the original and inlined reports byte-for-byte reproducible.
+    layouts = {(725, 1056): '', (1194, 1056): 'inlined-', (725, 1080): 'delay-'}
+    layout = compute['source_size'], reset['source_size']
+    require(layout in layouts, f'unreviewed lock profile layout {layout}')
+    prefix = layouts[layout]
     for filename, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('rebuilt.hex', source)]:
         filename = prefix + filename
         if args.write:

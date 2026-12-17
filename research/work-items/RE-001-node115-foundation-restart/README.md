@@ -32,11 +32,8 @@ branch compares against `rmp`. This fixed path takes the text read at
 type and sign, admits only space, CR, LF and tab around the value and
 rejects trailing input. File and decode errors converge on dropping the
 error and returning zero at `0x1501d53`. The reconstruction implements
-the resulting unsigned count for this JSON path. The integrated
-[file reader](../RE-001-node115-foundation-file-read/README.md) supplies
-the missing-file diagnostic, extension selection and I/O errors. This
-consumer cannot select the binary branch. Parser error allocation and
-MessagePack decoding are outside this packet.
+the resulting unsigned count for this JSON path. It omits the generic
+reader's MessagePack path and error allocation.
 
 ## Offline comparison
 
@@ -57,9 +54,8 @@ displacements separately.
 Expansion has equal extent but the pointer increment and length decrement
 are reversed. The four unmasked differences at offsets 111, 112, 115 and
 116 remain in the negative record. The original single-probe reader measured
-1,004 versus 950 bytes. The shared predicate reduced it to 937 bytes. Including
-the shared document reader with extension dispatch and error allocation
-produces 1,270 bytes against 950. The verifier checks the call to that predicate and its two
+1,004 versus 950 bytes. Using the integrated Foundation predicate gives
+937 bytes. The verifier checks the call to that predicate and its two
 metadata relocations at offsets 29 and 60. This build produces 221 bytes
 for the predicate versus 291 in #115. The separate RE-009 match receives
 no additional credit. Synthetic tests exercise a symlink before creation

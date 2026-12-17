@@ -32,7 +32,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width, at its read site."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
@@ -40,14 +40,36 @@ def _qword(name, value):
 
 def teardown(holder):
     """Simulate the routine and return the ordered list of frees."""
+    if type(holder) is not dict:
+        raise ValueError("holder is not a map: %r" % (holder,))
     frees = []
     for name in VECTORS:
-        begin_present, elements, capacity_bytes = holder[name]
+        vector = holder[name]
+        if type(vector) is not tuple or len(vector) != 3:
+            raise ValueError(
+                "vector %s is not a (begin_present, elements, "
+                "capacity_bytes) triple: %r" % (name, vector))
+        begin_present, elements, capacity_bytes = vector
+        if type(begin_present) is not bool:
+            raise ValueError(
+                "vector %s begin_present is not a bool: %r"
+                % (name, begin_present))
+        if type(elements) is not list:
+            raise ValueError(
+                "vector %s elements is not a list: %r" % (name, elements))
         if not begin_present:
             if elements:
                 raise ValueError(f"vector {name}: null begin with elements")
             continue
-        for index, (is_heap, capacity) in enumerate(elements):
+        for index, element in enumerate(elements):
+            if type(element) is not tuple or len(element) != 2:
+                raise ValueError(
+                    "vector %s element is not an (is_heap, capacity) "
+                    "pair: %r" % (name, element))
+            is_heap, capacity = element
+            if type(is_heap) is not bool:
+                raise ValueError(
+                    "vector %s is_heap is not a bool: %r" % (name, is_heap))
             if is_heap:
                 # Short-string capacity is never read; the heap
                 # sized delete takes (capacity + 1) modulo 2**64.

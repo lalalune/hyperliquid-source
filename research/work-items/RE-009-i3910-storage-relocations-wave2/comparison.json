@@ -1,0 +1,2063 @@
+{
+  "packet": "RE-009-i3910-storage-relocations-wave2",
+  "component": "storage",
+  "issue": "#3910",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 22,
+  "windows_raw_equal": 22,
+  "bytes_total": 7704,
+  "prior_raw_equal_bytes": 6666,
+  "placed_raw_equal_bytes": 7704,
+  "raw_equal_gain_bytes": 1038,
+  "relocations_placed_total": 277,
+  "placed_bin_sha256": "0fb55b619f5e66753c4c3036aed9ec88cb998ccfc0705335b61dcd6692440c7e",
+  "negative_controls": {
+    "reloc_shift_plus_8_rejected": 277,
+    "reloc_shift_plus_8_total": 277,
+    "jt_shift_plus_4_rejected": 2,
+    "jt_shift_plus_4_total": 2,
+    "body_bitflip_rejected": 22,
+    "body_bitflip_total": 22,
+    "reversal_to_prior_source_ok": 22,
+    "reversal_to_prior_source_total": 22
+  },
+  "records": [
+    {
+      "id": "node115-fp-w3-enum-indexed-artifact-content-json-1500470",
+      "label": "db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x1500470)",
+      "category": "indexed_artifact_json_visit_str",
+      "start": "0x1500470",
+      "end": "0x1500595",
+      "length": 293,
+      "placed_offset": 0,
+      "prior_raw_equal_bytes": 274,
+      "placed_raw_equal_bytes": 293,
+      "gain_bytes": 19,
+      "target_body_sha256": "c6d9de65a8913174426348e518e4c97a4aee362179b1f78eceb295b03a75d8c5",
+      "placed_body_sha256": "c6d9de65a8913174426348e518e4c97a4aee362179b1f78eceb295b03a75d8c5",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 20,
+          "addend": -4,
+          "target_key": "jt:node115-fp-w3-enum-indexed-artifact-content-json-1500470",
+          "resolved_va": "0x465690"
+        },
+        {
+          "offset": 201,
+          "addend": -4,
+          "target_key": "ro:er_binary_metadata",
+          "resolved_va": "0x450b20"
+        },
+        {
+          "offset": 209,
+          "addend": -4,
+          "target_key": "ro:pub_binary_md",
+          "resolved_va": "0x4507c0"
+        },
+        {
+          "offset": 251,
+          "addend": -4,
+          "target_key": "drr:indexed_artifact_fields:0",
+          "resolved_va": "0x63fbf90"
+        },
+        {
+          "offset": 273,
+          "addend": -4,
+          "target_key": "reg:node115-rmp-json-w13-159abc0",
+          "resolved_va": "0x159abc0"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-enum-indexed-artifact-content-json-57c41a0",
+      "label": "db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x57c41a0)",
+      "category": "indexed_artifact_json_visit_str",
+      "start": "0x57c41a0",
+      "end": "0x57c42c5",
+      "length": 293,
+      "placed_offset": 293,
+      "prior_raw_equal_bytes": 274,
+      "placed_raw_equal_bytes": 293,
+      "gain_bytes": 19,
+      "target_body_sha256": "03d49c9fe02d5a56026893fe3204aad220099719318682da682bb92293258133",
+      "placed_body_sha256": "03d49c9fe02d5a56026893fe3204aad220099719318682da682bb92293258133",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 20,
+          "addend": -4,
+          "target_key": "jt:node115-fp-w3-enum-indexed-artifact-content-json-57c41a0",
+          "resolved_va": "0x9351c4"
+        },
+        {
+          "offset": 201,
+          "addend": -4,
+          "target_key": "ro:er_binary_metadata",
+          "resolved_va": "0x450b20"
+        },
+        {
+          "offset": 209,
+          "addend": -4,
+          "target_key": "ro:pub_binary_md",
+          "resolved_va": "0x4507c0"
+        },
+        {
+          "offset": 251,
+          "addend": -4,
+          "target_key": "drr:indexed_artifact_fields:1",
+          "resolved_va": "0x64b0a28"
+        },
+        {
+          "offset": 273,
+          "addend": -4,
+          "target_key": "reg:node115-rmp-json-w13-4effa40",
+          "resolved_va": "0x4effa40"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w5-storage-16928b0",
+      "label": "storage db_hub_evm_fast_dir_16928b0 (RE-009-node115-storage-abci-logic-byte-matches)",
+      "category": "evm_db_hub_dir",
+      "start": "0x16928b0",
+      "end": "0x16929ae",
+      "length": 254,
+      "placed_offset": 586,
+      "prior_raw_equal_bytes": 211,
+      "placed_raw_equal_bytes": 254,
+      "gain_bytes": 43,
+      "target_body_sha256": "a330cffe2b0e30dac953ad0f3021b5142861195e47c66481dff4e770171e8248",
+      "placed_body_sha256": "a330cffe2b0e30dac953ad0f3021b5142861195e47c66481dff4e770171e8248",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 17,
+          "addend": -4,
+          "target_key": "got_ext:global_chain",
+          "resolved_va": "0x64e0918"
+        },
+        {
+          "offset": 45,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-1692890",
+          "resolved_va": "0x1692890"
+        },
+        {
+          "offset": 57,
+          "addend": -4,
+          "target_key": "ro:hl_data",
+          "resolved_va": "0x44d722"
+        },
+        {
+          "offset": 64,
+          "addend": -4,
+          "target_key": "got_reg:node115-thinlto-141e3a0",
+          "resolved_va": "0x64df6e8"
+        },
+        {
+          "offset": 97,
+          "addend": -4,
+          "target_key": "ro:evm_db_hub_fast",
+          "resolved_va": "0x4401ce"
+        },
+        {
+          "offset": 133,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 188,
+          "addend": -4,
+          "target_key": "drr:vtable:node115-rsc-1692c30",
+          "resolved_va": "0x6408970"
+        },
+        {
+          "offset": 195,
+          "addend": -4,
+          "target_key": "drr:loc_once:node115-rsc-1692c30",
+          "resolved_va": "0x6408998"
+        },
+        {
+          "offset": 211,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-5c87d50",
+          "resolved_va": "0x64df9f0"
+        },
+        {
+          "offset": 242,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 250,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w5-storage-16929b0",
+      "label": "storage db_hub_evm_slow_dir_16929b0 (RE-009-node115-storage-abci-logic-byte-matches)",
+      "category": "evm_db_hub_dir",
+      "start": "0x16929b0",
+      "end": "0x1692aae",
+      "length": 254,
+      "placed_offset": 840,
+      "prior_raw_equal_bytes": 211,
+      "placed_raw_equal_bytes": 254,
+      "gain_bytes": 43,
+      "target_body_sha256": "028cae62f75ad640326e796b18b8f550ef3cddb439f618f8fbd480d94fe28f17",
+      "placed_body_sha256": "028cae62f75ad640326e796b18b8f550ef3cddb439f618f8fbd480d94fe28f17",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 17,
+          "addend": -4,
+          "target_key": "got_ext:global_chain",
+          "resolved_va": "0x64e0918"
+        },
+        {
+          "offset": 45,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-1692890",
+          "resolved_va": "0x1692890"
+        },
+        {
+          "offset": 57,
+          "addend": -4,
+          "target_key": "ro:hl_data",
+          "resolved_va": "0x44d722"
+        },
+        {
+          "offset": 64,
+          "addend": -4,
+          "target_key": "got_reg:node115-thinlto-141e3a0",
+          "resolved_va": "0x64df6e8"
+        },
+        {
+          "offset": 97,
+          "addend": -4,
+          "target_key": "ro:evm_db_hub_slow",
+          "resolved_va": "0x43dde9"
+        },
+        {
+          "offset": 133,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 188,
+          "addend": -4,
+          "target_key": "drr:vtable:node115-rsc-1692c30",
+          "resolved_va": "0x6408970"
+        },
+        {
+          "offset": 195,
+          "addend": -4,
+          "target_key": "drr:loc_once:node115-rsc-1692c30",
+          "resolved_va": "0x6408998"
+        },
+        {
+          "offset": 211,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-5c87d50",
+          "resolved_va": "0x64df9f0"
+        },
+        {
+          "offset": 242,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 250,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w5-storage-1692ab0",
+      "label": "storage db_home_checkpoint_dir_for_height_1692ab0 (RE-009-node115-storage-abci-logic-byte-matches)",
+      "category": "checkpoint_home_dir",
+      "start": "0x1692ab0",
+      "end": "0x1692b79",
+      "length": 201,
+      "placed_offset": 1094,
+      "prior_raw_equal_bytes": 167,
+      "placed_raw_equal_bytes": 201,
+      "gain_bytes": 34,
+      "target_body_sha256": "2caced77c31c9c566bdea03e7f4daec1d4350c769e0b9b28988eb7e6363d5617",
+      "placed_body_sha256": "2caced77c31c9c566bdea03e7f4daec1d4350c769e0b9b28988eb7e6363d5617",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 35,
+          "addend": -4,
+          "target_key": "reg:node115-fp-w5-storage-1692bf0",
+          "resolved_va": "0x1692bf0"
+        },
+        {
+          "offset": 47,
+          "addend": -4,
+          "target_key": "ro:checkpoint",
+          "resolved_va": "0x434739"
+        },
+        {
+          "offset": 54,
+          "addend": -4,
+          "target_key": "got_reg:node115-thinlto-141e3a0",
+          "resolved_va": "0x64df6e8"
+        },
+        {
+          "offset": 82,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-1692890",
+          "resolved_va": "0x1692890"
+        },
+        {
+          "offset": 104,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1689420",
+          "resolved_va": "0x64e0a98"
+        },
+        {
+          "offset": 116,
+          "addend": -4,
+          "target_key": "ro:slash",
+          "resolved_va": "0x43aa84"
+        },
+        {
+          "offset": 150,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 189,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 197,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w5-storage-1692bf0",
+      "label": "storage db_owned_dir_display_1692bf0 (RE-009-node115-storage-abci-logic-byte-matches)",
+      "category": "checkpoint_home_display",
+      "start": "0x1692bf0",
+      "end": "0x1692c2d",
+      "length": 61,
+      "placed_offset": 1295,
+      "prior_raw_equal_bytes": 51,
+      "placed_raw_equal_bytes": 61,
+      "gain_bytes": 10,
+      "target_body_sha256": "3f4a9cc9af59874841c2f1fa9efa60c2fd275e059b3271551bcd2c752cffda20",
+      "placed_body_sha256": "3f4a9cc9af59874841c2f1fa9efa60c2fd275e059b3271551bcd2c752cffda20",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 22,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-1696d50",
+          "resolved_va": "0x1696d50"
+        },
+        {
+          "offset": 41,
+          "addend": -4,
+          "target_key": "ro:empty_prefix",
+          "resolved_va": "0x43b857"
+        },
+        {
+          "offset": 52,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680500",
+          "resolved_va": "0x64df6f0"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w6-storage-1692ff0",
+      "label": "storage db_hub_checkpoint_evm_1692ff0 (RE-009-node115-db-cgu-logic-byte-matches)",
+      "category": "rocksdb_checkpoint_stats",
+      "start": "0x1692ff0",
+      "end": "0x1693220",
+      "length": 560,
+      "placed_offset": 1356,
+      "prior_raw_equal_bytes": 482,
+      "placed_raw_equal_bytes": 560,
+      "gain_bytes": 78,
+      "target_body_sha256": "3a4c992b240ad43be61ecd3ce9389bc8aff59e4608d66c5bf27fa69dce081a73",
+      "placed_body_sha256": "3a4c992b240ad43be61ecd3ce9389bc8aff59e4608d66c5bf27fa69dce081a73",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 28,
+          "addend": -4,
+          "target_key": "reg:node115-fp-w5-storage-1692ab0",
+          "resolved_va": "0x1692ab0"
+        },
+        {
+          "offset": 53,
+          "addend": -4,
+          "target_key": "reg:node115-fp-storage-shard-1696b90",
+          "resolved_va": "0x1696b90"
+        },
+        {
+          "offset": 72,
+          "addend": -4,
+          "target_key": "got_reg:node115-fp-storage-checkpoint-1500d20",
+          "resolved_va": "0x64e0950"
+        },
+        {
+          "offset": 95,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 110,
+          "addend": -4,
+          "target_key": "data_ext:once_lock_state",
+          "resolved_va": "0x64f01d8"
+        },
+        {
+          "offset": 125,
+          "addend": -4,
+          "target_key": "ro:rocksdb_cur_mem",
+          "resolved_va": "0x47b310"
+        },
+        {
+          "offset": 146,
+          "addend": -4,
+          "target_key": "ro:rocksdb_block_cache",
+          "resolved_va": "0x47b32f"
+        },
+        {
+          "offset": 170,
+          "addend": -4,
+          "target_key": "ro:rocksdb_size_mem",
+          "resolved_va": "0x47b348"
+        },
+        {
+          "offset": 296,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-native-16941e0",
+          "resolved_va": "0x16941e0"
+        },
+        {
+          "offset": 309,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-props-16957a0",
+          "resolved_va": "0x16957a0"
+        },
+        {
+          "offset": 325,
+          "addend": -4,
+          "target_key": "reg:node115-fp-w5-storage-1692ab0",
+          "resolved_va": "0x1692ab0"
+        },
+        {
+          "offset": 351,
+          "addend": -4,
+          "target_key": "reg:node115-fp-w9-storage-1692ca0",
+          "resolved_va": "0x1692ca0"
+        },
+        {
+          "offset": 372,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 422,
+          "addend": -4,
+          "target_key": "data_ext:once_lock",
+          "resolved_va": "0x64f01c0"
+        },
+        {
+          "offset": 444,
+          "addend": -4,
+          "target_key": "data_ext:once_lock_state",
+          "resolved_va": "0x64f01d8"
+        },
+        {
+          "offset": 451,
+          "addend": -4,
+          "target_key": "drr:vtable:node115-btree-once-w12-1568980",
+          "resolved_va": "0x63fe250"
+        },
+        {
+          "offset": 458,
+          "addend": -4,
+          "target_key": "drr:loc_once:node115-btree-once-w12-1568980",
+          "resolved_va": "0x63fe278"
+        },
+        {
+          "offset": 474,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-5c87d50",
+          "resolved_va": "0x64df9f0"
+        },
+        {
+          "offset": 521,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 548,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 556,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w6-storage-44699c0",
+      "label": "storage db_home_check_evm_bundle_guard_44699c0 (RE-009-node115-db-cgu-logic-byte-matches)",
+      "category": "db_home_evm_bundle_guard",
+      "start": "0x44699c0",
+      "end": "0x4469bd8",
+      "length": 536,
+      "placed_offset": 1916,
+      "prior_raw_equal_bytes": 437,
+      "placed_raw_equal_bytes": 536,
+      "gain_bytes": 99,
+      "target_body_sha256": "63f582b722a398c320ae980dacbeb7038ea94b2f1413aab247f6852e8d96fa7b",
+      "placed_body_sha256": "63f582b722a398c320ae980dacbeb7038ea94b2f1413aab247f6852e8d96fa7b",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 59,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-1696d50",
+          "resolved_va": "0x1696d50"
+        },
+        {
+          "offset": 71,
+          "addend": -4,
+          "target_key": "drr:vtable_str:node115-ser-w14-43cd070",
+          "resolved_va": "0x648c4f0"
+        },
+        {
+          "offset": 78,
+          "addend": -4,
+          "target_key": "ro:empty_prefix",
+          "resolved_va": "0x43b857"
+        },
+        {
+          "offset": 100,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680500",
+          "resolved_va": "0x64df6f0"
+        },
+        {
+          "offset": 181,
+          "addend": -4,
+          "target_key": "ro:evm_state",
+          "resolved_va": "0x459a58"
+        },
+        {
+          "offset": 197,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-167fa70",
+          "resolved_va": "0x64df720"
+        },
+        {
+          "offset": 234,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-43cd5b0",
+          "resolved_va": "0x43cd5b0"
+        },
+        {
+          "offset": 261,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 280,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 302,
+          "addend": -4,
+          "target_key": "ro:display_err_cgu2",
+          "resolved_va": "0x7d31d2"
+        },
+        {
+          "offset": 309,
+          "addend": -4,
+          "target_key": "drr:vtable_unit:node115-sysroot-storage-shard-43ccf40",
+          "resolved_va": "0x648c5b8"
+        },
+        {
+          "offset": 316,
+          "addend": -4,
+          "target_key": "drr:loc_string:node115-ser-w14-43cd070",
+          "resolved_va": "0x648c520"
+        },
+        {
+          "offset": 332,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680c30",
+          "resolved_va": "0x64df6a0"
+        },
+        {
+          "offset": 341,
+          "addend": -4,
+          "target_key": "ro:display_err_cgu2",
+          "resolved_va": "0x7d31d2"
+        },
+        {
+          "offset": 348,
+          "addend": -4,
+          "target_key": "drr:vtable_unit:node115-sysroot-storage-shard-43ccf40",
+          "resolved_va": "0x648c5b8"
+        },
+        {
+          "offset": 355,
+          "addend": -4,
+          "target_key": "drr:loc_string:node115-ser-w14-43cd070",
+          "resolved_va": "0x648c520"
+        },
+        {
+          "offset": 371,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680c30",
+          "resolved_va": "0x64df6a0"
+        },
+        {
+          "offset": 392,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 404,
+          "addend": -4,
+          "target_key": "reg:node115-fp-storage-shard-44e5d80",
+          "resolved_va": "0x44e5d80"
+        },
+        {
+          "offset": 416,
+          "addend": -4,
+          "target_key": "ro:db_home_bundle_msg",
+          "resolved_va": "0x44dbf5"
+        },
+        {
+          "offset": 423,
+          "addend": -4,
+          "target_key": "drr:loc_db_home_85:0",
+          "resolved_va": "0x648b960"
+        },
+        {
+          "offset": 434,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680e80",
+          "resolved_va": "0x64df6b8"
+        },
+        {
+          "offset": 485,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 524,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 532,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w6-storage-5a007c0",
+      "label": "storage db_home_check_core_bundle_guard_5a007c0 (RE-009-node115-db-cgu-logic-byte-matches)",
+      "category": "db_home_exchange_rpc_guard",
+      "start": "0x5a007c0",
+      "end": "0x5a00af9",
+      "length": 825,
+      "placed_offset": 2452,
+      "prior_raw_equal_bytes": 700,
+      "placed_raw_equal_bytes": 825,
+      "gain_bytes": 125,
+      "target_body_sha256": "8ac995416f7f0ddad669d8c30f815bde564089fab67f5d6a2ebc73c43aaf90e3",
+      "placed_body_sha256": "8ac995416f7f0ddad669d8c30f815bde564089fab67f5d6a2ebc73c43aaf90e3",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 51,
+          "addend": -4,
+          "target_key": "got_ext:global_chain",
+          "resolved_va": "0x64e0918"
+        },
+        {
+          "offset": 78,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-1692890",
+          "resolved_va": "0x1692890"
+        },
+        {
+          "offset": 90,
+          "addend": -4,
+          "target_key": "drr:vtable_str:node115-ser-w14-59dbf00",
+          "resolved_va": "0x64b80b8"
+        },
+        {
+          "offset": 97,
+          "addend": -4,
+          "target_key": "ro:hl_data_db_hub",
+          "resolved_va": "0x443e39"
+        },
+        {
+          "offset": 113,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680500",
+          "resolved_va": "0x64df6f0"
+        },
+        {
+          "offset": 137,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-1696d50",
+          "resolved_va": "0x1696d50"
+        },
+        {
+          "offset": 149,
+          "addend": -4,
+          "target_key": "drr:vtable_str:node115-ser-w14-59dbf00",
+          "resolved_va": "0x64b80b8"
+        },
+        {
+          "offset": 156,
+          "addend": -4,
+          "target_key": "ro:empty_prefix",
+          "resolved_va": "0x43b857"
+        },
+        {
+          "offset": 172,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680500",
+          "resolved_va": "0x64df6f0"
+        },
+        {
+          "offset": 258,
+          "addend": -4,
+          "target_key": "drr:vtable_str:node115-ser-w14-59dbf00",
+          "resolved_va": "0x64b80b8"
+        },
+        {
+          "offset": 270,
+          "addend": -4,
+          "target_key": "ro:exchange",
+          "resolved_va": "0x4595c0"
+        },
+        {
+          "offset": 286,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-167fa70",
+          "resolved_va": "0x64df720"
+        },
+        {
+          "offset": 323,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-59dbff0",
+          "resolved_va": "0x59dbff0"
+        },
+        {
+          "offset": 350,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 408,
+          "addend": -4,
+          "target_key": "ro:rpc",
+          "resolved_va": "0x47b428"
+        },
+        {
+          "offset": 424,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-167fa70",
+          "resolved_va": "0x64df720"
+        },
+        {
+          "offset": 457,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-59dbff0",
+          "resolved_va": "0x59dbff0"
+        },
+        {
+          "offset": 484,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 505,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 527,
+          "addend": -4,
+          "target_key": "ro:display_err_cgu3",
+          "resolved_va": "0x93a961"
+        },
+        {
+          "offset": 534,
+          "addend": -4,
+          "target_key": "drr:vtable_unit:node115-sysroot-storage-shard-59dbc20",
+          "resolved_va": "0x64b8358"
+        },
+        {
+          "offset": 541,
+          "addend": -4,
+          "target_key": "drr:loc_string:node115-ser-w14-59dbf00",
+          "resolved_va": "0x64b80e8"
+        },
+        {
+          "offset": 557,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680c30",
+          "resolved_va": "0x64df6a0"
+        },
+        {
+          "offset": 569,
+          "addend": -4,
+          "target_key": "ro:display_err_cgu3",
+          "resolved_va": "0x93a961"
+        },
+        {
+          "offset": 576,
+          "addend": -4,
+          "target_key": "drr:vtable_unit:node115-sysroot-storage-shard-59dbc20",
+          "resolved_va": "0x64b8358"
+        },
+        {
+          "offset": 583,
+          "addend": -4,
+          "target_key": "drr:loc_string:node115-ser-w14-59dbf00",
+          "resolved_va": "0x64b80e8"
+        },
+        {
+          "offset": 599,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680c30",
+          "resolved_va": "0x64df6a0"
+        },
+        {
+          "offset": 627,
+          "addend": -4,
+          "target_key": "drr:vtable:node115-rsc-1692c30",
+          "resolved_va": "0x6408970"
+        },
+        {
+          "offset": 634,
+          "addend": -4,
+          "target_key": "drr:loc_once:node115-rsc-1692c30",
+          "resolved_va": "0x6408998"
+        },
+        {
+          "offset": 650,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-5c87d50",
+          "resolved_va": "0x64df9f0"
+        },
+        {
+          "offset": 674,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 691,
+          "addend": -4,
+          "target_key": "reg:node115-fp-storage-shard-5aa7780",
+          "resolved_va": "0x5aa7780"
+        },
+        {
+          "offset": 703,
+          "addend": -4,
+          "target_key": "ro:db_home_bundle_msg",
+          "resolved_va": "0x44dbf5"
+        },
+        {
+          "offset": 710,
+          "addend": -4,
+          "target_key": "drr:loc_db_home_85:1",
+          "resolved_va": "0x64b7e90"
+        },
+        {
+          "offset": 721,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680e80",
+          "resolved_va": "0x64df6b8"
+        },
+        {
+          "offset": 792,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 813,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 821,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-shard-1696b90",
+      "label": "Storage RocksDbShard::checkpoint_marker (0x1696b90)",
+      "category": "rocksdb_shard_checkpoint_marker",
+      "start": "0x1696b90",
+      "end": "0x1696d23",
+      "length": 403,
+      "placed_offset": 3277,
+      "prior_raw_equal_bytes": 332,
+      "placed_raw_equal_bytes": 403,
+      "gain_bytes": 71,
+      "target_body_sha256": "70860a23418080560f1cc3e15666f3076a5f3d427d408c0c514f67e78869953f",
+      "placed_body_sha256": "70860a23418080560f1cc3e15666f3076a5f3d427d408c0c514f67e78869953f",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 71,
+          "addend": -4,
+          "target_key": "drr:vtable_str:node115-ser-w14-1696aa0",
+          "resolved_va": "0x6408be8"
+        },
+        {
+          "offset": 90,
+          "addend": -4,
+          "target_key": "drr:shard_names_table",
+          "resolved_va": "0x6408c50"
+        },
+        {
+          "offset": 101,
+          "addend": -4,
+          "target_key": "ro:shard_len_table",
+          "resolved_va": "0x47b450"
+        },
+        {
+          "offset": 116,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-167fa70",
+          "resolved_va": "0x64df720"
+        },
+        {
+          "offset": 166,
+          "addend": -4,
+          "target_key": "got_reg:node115-sysroot-storage-shard-141d8f0",
+          "resolved_va": "0x64df678"
+        },
+        {
+          "offset": 183,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-15ebba0",
+          "resolved_va": "0x15ebba0"
+        },
+        {
+          "offset": 200,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-155c6e0",
+          "resolved_va": "0x155c6e0"
+        },
+        {
+          "offset": 212,
+          "addend": -4,
+          "target_key": "ro:checkpoint_complete",
+          "resolved_va": "0x442eac"
+        },
+        {
+          "offset": 226,
+          "addend": -4,
+          "target_key": "got_reg:node115-thinlto-141e3a0",
+          "resolved_va": "0x64df6e8"
+        },
+        {
+          "offset": 249,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 268,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 289,
+          "addend": -4,
+          "target_key": "ro:display_err_shard",
+          "resolved_va": "0x47b3f1"
+        },
+        {
+          "offset": 296,
+          "addend": -4,
+          "target_key": "drr:vtable_unit:node115-sysroot-storage-shard-1696970",
+          "resolved_va": "0x6408c30"
+        },
+        {
+          "offset": 303,
+          "addend": -4,
+          "target_key": "drr:loc_string:node115-ser-w14-1696aa0",
+          "resolved_va": "0x6408c18"
+        },
+        {
+          "offset": 319,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680c30",
+          "resolved_va": "0x64df6a0"
+        },
+        {
+          "offset": 347,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 391,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 399,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-hub-1500a60",
+      "label": "Storage is_dir (0x1500a60)",
+      "category": "path_exists_check",
+      "start": "0x1500a60",
+      "end": "0x1500b83",
+      "length": 291,
+      "placed_offset": 3680,
+      "prior_raw_equal_bytes": 243,
+      "placed_raw_equal_bytes": 291,
+      "gain_bytes": 48,
+      "target_body_sha256": "5dd7ac6a1971eab295f33940c9734fc7cdccf64be747f53e92ca31a746d463b4",
+      "placed_body_sha256": "5dd7ac6a1971eab295f33940c9734fc7cdccf64be747f53e92ca31a746d463b4",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 31,
+          "addend": -4,
+          "target_key": "got_reg:node115-thinlto-5c9c810",
+          "resolved_va": "0x64e0930"
+        },
+        {
+          "offset": 92,
+          "addend": -4,
+          "target_key": "got_sym:memcpy",
+          "resolved_va": "0x64df508"
+        },
+        {
+          "offset": 116,
+          "addend": -4,
+          "target_key": "reg:node115-w20-unattributed-a-150c590",
+          "resolved_va": "0x150c590"
+        },
+        {
+          "offset": 148,
+          "addend": -4,
+          "target_key": "got_reg:node115-thinlto-5c9c810",
+          "resolved_va": "0x64e0930"
+        },
+        {
+          "offset": 171,
+          "addend": 20,
+          "target_key": "data_ext:once_lock",
+          "resolved_va": "0x64f01c0"
+        },
+        {
+          "offset": 208,
+          "addend": -4,
+          "target_key": "data_ext:once_lock",
+          "resolved_va": "0x64f01c0"
+        },
+        {
+          "offset": 228,
+          "addend": 20,
+          "target_key": "data_ext:once_lock",
+          "resolved_va": "0x64f01c0"
+        },
+        {
+          "offset": 235,
+          "addend": -4,
+          "target_key": "drr:vtable:node115-btree-once-w12-1568980",
+          "resolved_va": "0x63fe250"
+        },
+        {
+          "offset": 242,
+          "addend": -4,
+          "target_key": "drr:loc_once:node115-btree-once-w12-1568980",
+          "resolved_va": "0x63fe278"
+        },
+        {
+          "offset": 258,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-5c87d50",
+          "resolved_va": "0x64df9f0"
+        },
+        {
+          "offset": 273,
+          "addend": -4,
+          "target_key": "reg:node115-w20-unattributed-a-150c590",
+          "resolved_va": "0x150c590"
+        },
+        {
+          "offset": 281,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        },
+        {
+          "offset": 287,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680cab",
+          "resolved_va": "0x64df4c0"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-checkpoint-1500d20",
+      "label": "Storage is_file (0x1500d20)",
+      "category": "path_exists_check",
+      "start": "0x1500d20",
+      "end": "0x1500e43",
+      "length": 291,
+      "placed_offset": 3971,
+      "prior_raw_equal_bytes": 243,
+      "placed_raw_equal_bytes": 291,
+      "gain_bytes": 48,
+      "target_body_sha256": "d5fc38bd3f523509186d003072bb9922db7ab2ec613f6fb2edbbb4365d22b895",
+      "placed_body_sha256": "d5fc38bd3f523509186d003072bb9922db7ab2ec613f6fb2edbbb4365d22b895",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 31,
+          "addend": -4,
+          "target_key": "got_reg:node115-thinlto-5c9c810",
+          "resolved_va": "0x64e0930"
+        },
+        {
+          "offset": 92,
+          "addend": -4,
+          "target_key": "got_sym:memcpy",
+          "resolved_va": "0x64df508"
+        },
+        {
+          "offset": 116,
+          "addend": -4,
+          "target_key": "reg:node115-w20-unattributed-a-150c590",
+          "resolved_va": "0x150c590"
+        },
+        {
+          "offset": 148,
+          "addend": -4,
+          "target_key": "got_reg:node115-thinlto-5c9c810",
+          "resolved_va": "0x64e0930"
+        },
+        {
+          "offset": 171,
+          "addend": 20,
+          "target_key": "data_ext:once_lock",
+          "resolved_va": "0x64f01c0"
+        },
+        {
+          "offset": 208,
+          "addend": -4,
+          "target_key": "data_ext:once_lock",
+          "resolved_va": "0x64f01c0"
+        },
+        {
+          "offset": 228,
+          "addend": 20,
+          "target_key": "data_ext:once_lock",
+          "resolved_va": "0x64f01c0"
+        },
+        {
+          "offset": 235,
+          "addend": -4,
+          "target_key": "drr:vtable:node115-btree-once-w12-1568980",
+          "resolved_va": "0x63fe250"
+        },
+        {
+          "offset": 242,
+          "addend": -4,
+          "target_key": "drr:loc_once:node115-btree-once-w12-1568980",
+          "resolved_va": "0x63fe278"
+        },
+        {
+          "offset": 258,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-5c87d50",
+          "resolved_va": "0x64df9f0"
+        },
+        {
+          "offset": 273,
+          "addend": -4,
+          "target_key": "reg:node115-w20-unattributed-a-150c590",
+          "resolved_va": "0x150c590"
+        },
+        {
+          "offset": 281,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        },
+        {
+          "offset": 287,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680cab",
+          "resolved_va": "0x64df4c0"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-block-26990d0",
+      "label": "Storage BlockTable::key (0x26990d0)",
+      "category": "block_table_key",
+      "start": "0x26990d0",
+      "end": "0x26991c1",
+      "length": 241,
+      "placed_offset": 4262,
+      "prior_raw_equal_bytes": 198,
+      "placed_raw_equal_bytes": 241,
+      "gain_bytes": 43,
+      "target_body_sha256": "9e109155daea07f373dff5622fcbf4e58eb3b432cd55069db1e3d4bf3464414c",
+      "placed_body_sha256": "9e109155daea07f373dff5622fcbf4e58eb3b432cd55069db1e3d4bf3464414c",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 21,
+          "addend": -4,
+          "target_key": "reg:node115-fp-storage-reader-2697f20",
+          "resolved_va": "0x2697f20"
+        },
+        {
+          "offset": 32,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0315",
+          "resolved_va": "0x64df480"
+        },
+        {
+          "offset": 107,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-block-231fef0",
+          "resolved_va": "0x231fef0"
+        },
+        {
+          "offset": 130,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 146,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 172,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 187,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-block-26a9b50",
+          "resolved_va": "0x26a9b50"
+        },
+        {
+          "offset": 195,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        },
+        {
+          "offset": 216,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        },
+        {
+          "offset": 229,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 237,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-checkpoint-hash-3c29090",
+      "label": "EVM checkpoint hash account element (0x3c29090)",
+      "category": "evm_checkpoint_hash_batch",
+      "start": "0x3c29090",
+      "end": "0x3c29210",
+      "length": 384,
+      "placed_offset": 4503,
+      "prior_raw_equal_bytes": 346,
+      "placed_raw_equal_bytes": 384,
+      "gain_bytes": 38,
+      "target_body_sha256": "cc1b59debe30ec19f8d4632ee38c74d23868cdb91270b21b8226cfe8cc13c679",
+      "placed_body_sha256": "cc1b59debe30ec19f8d4632ee38c74d23868cdb91270b21b8226cfe8cc13c679",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 32,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0315",
+          "resolved_va": "0x64df480"
+        },
+        {
+          "offset": 99,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0315",
+          "resolved_va": "0x64df480"
+        },
+        {
+          "offset": 245,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-checkpoint-hash-3d9e820",
+          "resolved_va": "0x3d9e820"
+        },
+        {
+          "offset": 255,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 310,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 330,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 345,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-checkpoint-hash-3d102b0",
+          "resolved_va": "0x3d102b0"
+        },
+        {
+          "offset": 353,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        },
+        {
+          "offset": 372,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 380,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-checkpoint-hash-3c29210",
+      "label": "EVM checkpoint hash contract element (0x3c29210)",
+      "category": "evm_checkpoint_hash_batch",
+      "start": "0x3c29210",
+      "end": "0x3c2936f",
+      "length": 351,
+      "placed_offset": 4887,
+      "prior_raw_equal_bytes": 297,
+      "placed_raw_equal_bytes": 351,
+      "gain_bytes": 54,
+      "target_body_sha256": "707725c9cca57f815059420d1f6e8c21858ce01cfe4b6fc348814f9a5438ee7d",
+      "placed_body_sha256": "707725c9cca57f815059420d1f6e8c21858ce01cfe4b6fc348814f9a5438ee7d",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 29,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0315",
+          "resolved_va": "0x64df480"
+        },
+        {
+          "offset": 95,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 115,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0315",
+          "resolved_va": "0x64df480"
+        },
+        {
+          "offset": 142,
+          "addend": -4,
+          "target_key": "got_sym:memcpy",
+          "resolved_va": "0x64df508"
+        },
+        {
+          "offset": 203,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-checkpoint-hash-3d9e820",
+          "resolved_va": "0x3d9e820"
+        },
+        {
+          "offset": 219,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 238,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 262,
+          "addend": -4,
+          "target_key": "drr:loc_revm_bytecode_342",
+          "resolved_va": "0x646ec98"
+        },
+        {
+          "offset": 273,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-16817e0",
+          "resolved_va": "0x64df570"
+        },
+        {
+          "offset": 291,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 312,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-checkpoint-hash-3d102b0",
+          "resolved_va": "0x3d102b0"
+        },
+        {
+          "offset": 320,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        },
+        {
+          "offset": 339,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 347,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-checkpoint-hash-3c29370",
+      "label": "EVM checkpoint hash storage element (0x3c29370)",
+      "category": "evm_checkpoint_hash_batch",
+      "start": "0x3c29370",
+      "end": "0x3c294a8",
+      "length": 312,
+      "placed_offset": 5238,
+      "prior_raw_equal_bytes": 276,
+      "placed_raw_equal_bytes": 312,
+      "gain_bytes": 36,
+      "target_body_sha256": "8b1cb0fdc2c7915f851227d3233dd74262d7330203c069f04f328ae6533b028f",
+      "placed_body_sha256": "8b1cb0fdc2c7915f851227d3233dd74262d7330203c069f04f328ae6533b028f",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 48,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0315",
+          "resolved_va": "0x64df480"
+        },
+        {
+          "offset": 122,
+          "addend": -4,
+          "target_key": "reg:node115-w4-thinlto-vendored-crates-43bee90",
+          "resolved_va": "0x43bee90"
+        },
+        {
+          "offset": 187,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-checkpoint-hash-3d9e820",
+          "resolved_va": "0x3d9e820"
+        },
+        {
+          "offset": 203,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 226,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 260,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 273,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-checkpoint-hash-3d102b0",
+          "resolved_va": "0x3d102b0"
+        },
+        {
+          "offset": 281,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        },
+        {
+          "offset": 300,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 308,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-checkpoint-59ff960",
+      "label": "KVS worker checkpoint directory (0x59ff960)",
+      "category": "checkpoint_home_dir",
+      "start": "0x59ff960",
+      "end": "0x59ffa26",
+      "length": 198,
+      "placed_offset": 5550,
+      "prior_raw_equal_bytes": 168,
+      "placed_raw_equal_bytes": 198,
+      "gain_bytes": 30,
+      "target_body_sha256": "d18a5e4fd89a07cd04c751e329e696b127947441e5fe964cbb68a4487fc97eb5",
+      "placed_body_sha256": "d18a5e4fd89a07cd04c751e329e696b127947441e5fe964cbb68a4487fc97eb5",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 35,
+          "addend": -4,
+          "target_key": "reg:node115-fp-storage-checkpoint-5a2edc0",
+          "resolved_va": "0x5a2edc0"
+        },
+        {
+          "offset": 47,
+          "addend": -4,
+          "target_key": "ro:checkpoint",
+          "resolved_va": "0x434739"
+        },
+        {
+          "offset": 54,
+          "addend": -4,
+          "target_key": "got_reg:node115-thinlto-141e3a0",
+          "resolved_va": "0x64df6e8"
+        },
+        {
+          "offset": 82,
+          "addend": -4,
+          "target_key": "reg:node115-abci-state-diagnostic-string-59dbfb0",
+          "resolved_va": "0x59dbfb0"
+        },
+        {
+          "offset": 104,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1689420",
+          "resolved_va": "0x64e0a98"
+        },
+        {
+          "offset": 116,
+          "addend": -4,
+          "target_key": "ro:slash",
+          "resolved_va": "0x43aa84"
+        },
+        {
+          "offset": 150,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 186,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 194,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-checkpoint-5a2edc0",
+      "label": "Exact scan checkpoint home display (0x5a2edc0)",
+      "category": "checkpoint_home_display",
+      "start": "0x5a2edc0",
+      "end": "0x5a2edfd",
+      "length": 61,
+      "placed_offset": 5748,
+      "prior_raw_equal_bytes": 50,
+      "placed_raw_equal_bytes": 61,
+      "gain_bytes": 11,
+      "target_body_sha256": "8129240916a27edaba7dc0bdc481fd32cdb3e23a2f0a0690bc4bb3f23732d1e9",
+      "placed_body_sha256": "8129240916a27edaba7dc0bdc481fd32cdb3e23a2f0a0690bc4bb3f23732d1e9",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 22,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-1696d50",
+          "resolved_va": "0x1696d50"
+        },
+        {
+          "offset": 41,
+          "addend": -4,
+          "target_key": "ro:empty_prefix",
+          "resolved_va": "0x43b857"
+        },
+        {
+          "offset": 52,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680500",
+          "resolved_va": "0x64df6f0"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-checkpoint-44dbed0",
+      "label": "Latest scan checkpoint home display (0x44dbed0)",
+      "category": "checkpoint_home_display",
+      "start": "0x44dbed0",
+      "end": "0x44dbf0d",
+      "length": 61,
+      "placed_offset": 5809,
+      "prior_raw_equal_bytes": 50,
+      "placed_raw_equal_bytes": 61,
+      "gain_bytes": 11,
+      "target_body_sha256": "a5e96947c613a5218ac9907f692e052ed7cde34c566c6d7a05dcdd2075528e08",
+      "placed_body_sha256": "a5e96947c613a5218ac9907f692e052ed7cde34c566c6d7a05dcdd2075528e08",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 22,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-shard-1696d50",
+          "resolved_va": "0x1696d50"
+        },
+        {
+          "offset": 41,
+          "addend": -4,
+          "target_key": "ro:empty_prefix",
+          "resolved_va": "0x43b857"
+        },
+        {
+          "offset": 52,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680500",
+          "resolved_va": "0x64df6f0"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-reader-2697f20",
+      "label": "Block reader dynamic prefix (0x2697f20)",
+      "category": "block_reader_dynamic_prefix",
+      "start": "0x2697f20",
+      "end": "0x2698000",
+      "length": 224,
+      "placed_offset": 5870,
+      "prior_raw_equal_bytes": 197,
+      "placed_raw_equal_bytes": 224,
+      "gain_bytes": 27,
+      "target_body_sha256": "f8dae313875b969b2d1c7ee4f542b933c9a9de14425c24cb2f3162149f4ce2d6",
+      "placed_body_sha256": "f8dae313875b969b2d1c7ee4f542b933c9a9de14425c24cb2f3162149f4ce2d6",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 32,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0315",
+          "resolved_va": "0x64df480"
+        },
+        {
+          "offset": 69,
+          "addend": -4,
+          "target_key": "got_sym:memcpy",
+          "resolved_va": "0x64df508"
+        },
+        {
+          "offset": 154,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-block-231fef0",
+          "resolved_va": "0x231fef0"
+        },
+        {
+          "offset": 173,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 199,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 212,
+          "addend": -4,
+          "target_key": "reg:node115-sysroot-storage-block-26a9b50",
+          "resolved_va": "0x26a9b50"
+        },
+        {
+          "offset": 220,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-index-232e7d0",
+      "label": "Project EVM RPC tables into three readers (0x232e7d0)",
+      "category": "evm_archive_index_tables",
+      "start": "0x232e7d0",
+      "end": "0x232e9e9",
+      "length": 537,
+      "placed_offset": 6094,
+      "prior_raw_equal_bytes": 485,
+      "placed_raw_equal_bytes": 537,
+      "gain_bytes": 52,
+      "target_body_sha256": "947fe0acf0e897b5b0828d01b16980e582b5d11692b6bca9cf51f2ede0664fa6",
+      "placed_body_sha256": "947fe0acf0e897b5b0828d01b16980e582b5d11692b6bca9cf51f2ede0664fa6",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 37,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0315",
+          "resolved_va": "0x64df480"
+        },
+        {
+          "offset": 64,
+          "addend": -4,
+          "target_key": "got_sym:memcpy",
+          "resolved_va": "0x64df508"
+        },
+        {
+          "offset": 155,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0315",
+          "resolved_va": "0x64df480"
+        },
+        {
+          "offset": 182,
+          "addend": -4,
+          "target_key": "got_sym:memcpy",
+          "resolved_va": "0x64df508"
+        },
+        {
+          "offset": 283,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0315",
+          "resolved_va": "0x64df480"
+        },
+        {
+          "offset": 310,
+          "addend": -4,
+          "target_key": "got_sym:memcpy",
+          "resolved_va": "0x64df508"
+        },
+        {
+          "offset": 461,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 475,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 491,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 506,
+          "addend": -4,
+          "target_key": "reg:node115-rust-core-storage-index-22fc9b0",
+          "resolved_va": "0x22fc9b0"
+        },
+        {
+          "offset": 519,
+          "addend": -4,
+          "target_key": "reg:node115-rust-core-storage-index-22fc9b0",
+          "resolved_va": "0x22fc9b0"
+        },
+        {
+          "offset": 527,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        },
+        {
+          "offset": 533,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-1680cab",
+          "resolved_va": "0x64df4c0"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-storage-current-38c2e00",
+      "label": "EVM checkpoint destination and save (0x38c2e00)",
+      "category": "current_evm_snapshot_hash",
+      "start": "0x38c2e00",
+      "end": "0x38c3231",
+      "length": 1073,
+      "placed_offset": 6631,
+      "prior_raw_equal_bytes": 974,
+      "placed_raw_equal_bytes": 1073,
+      "gain_bytes": 99,
+      "target_body_sha256": "ad0a6720bb02d1cdd77ee13c08f37129b4a651b3f3c7d50a0a6ac6c153d061e6",
+      "placed_body_sha256": "ad0a6720bb02d1cdd77ee13c08f37129b4a651b3f3c7d50a0a6ac6c153d061e6",
+      "raw_equal": true,
+      "relocations_placed": [
+        {
+          "offset": 67,
+          "addend": 20,
+          "target_key": "data_ext:once_lock",
+          "resolved_va": "0x64f01c0"
+        },
+        {
+          "offset": 97,
+          "addend": -4,
+          "target_key": "got_sym:memcpy",
+          "resolved_va": "0x64df508"
+        },
+        {
+          "offset": 161,
+          "addend": -4,
+          "target_key": "got_reg:node115-ovf-vendor-160bee0",
+          "resolved_va": "0x64df488"
+        },
+        {
+          "offset": 194,
+          "addend": -4,
+          "target_key": "ro:blake3_iv",
+          "resolved_va": "0x457ae0"
+        },
+        {
+          "offset": 206,
+          "addend": 12,
+          "target_key": "ro:blake3_iv",
+          "resolved_va": "0x457ae0"
+        },
+        {
+          "offset": 323,
+          "addend": -4,
+          "target_key": "got_reg:node115-blake3-update-160b3a0",
+          "resolved_va": "0x64df510"
+        },
+        {
+          "offset": 352,
+          "addend": -4,
+          "target_key": "got_reg:node115-ovf-vendor-160bcd0",
+          "resolved_va": "0x64df518"
+        },
+        {
+          "offset": 395,
+          "addend": -4,
+          "target_key": "ro:blake3_iv",
+          "resolved_va": "0x457ae0"
+        },
+        {
+          "offset": 407,
+          "addend": 12,
+          "target_key": "ro:blake3_iv",
+          "resolved_va": "0x457ae0"
+        },
+        {
+          "offset": 587,
+          "addend": -4,
+          "target_key": "ro:blake3_iv",
+          "resolved_va": "0x457ae0"
+        },
+        {
+          "offset": 599,
+          "addend": 12,
+          "target_key": "ro:blake3_iv",
+          "resolved_va": "0x457ae0"
+        },
+        {
+          "offset": 786,
+          "addend": -4,
+          "target_key": "reg:node115-fp-w9-storage-1692ca0",
+          "resolved_va": "0x1692ca0"
+        },
+        {
+          "offset": 802,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 821,
+          "addend": -4,
+          "target_key": "got_reg:node115-fp-w6-storage-1692ff0",
+          "resolved_va": "0x64e2080"
+        },
+        {
+          "offset": 858,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0315",
+          "resolved_va": "0x64df480"
+        },
+        {
+          "offset": 885,
+          "addend": -4,
+          "target_key": "got_sym:memcpy",
+          "resolved_va": "0x64df508"
+        },
+        {
+          "offset": 915,
+          "addend": -4,
+          "target_key": "reg:node115-fp-storage-current-38c2580",
+          "resolved_va": "0x38c2580"
+        },
+        {
+          "offset": 956,
+          "addend": -4,
+          "target_key": "data_ext:once_lock",
+          "resolved_va": "0x64f01c0"
+        },
+        {
+          "offset": 987,
+          "addend": 20,
+          "target_key": "data_ext:once_lock",
+          "resolved_va": "0x64f01c0"
+        },
+        {
+          "offset": 994,
+          "addend": -4,
+          "target_key": "drr:vtable:node115-btree-once-w12-1568980",
+          "resolved_va": "0x63fe250"
+        },
+        {
+          "offset": 1001,
+          "addend": -4,
+          "target_key": "drr:loc_once:node115-btree-once-w12-1568980",
+          "resolved_va": "0x63fe278"
+        },
+        {
+          "offset": 1020,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-5c87d50",
+          "resolved_va": "0x64df9f0"
+        },
+        {
+          "offset": 1039,
+          "addend": -4,
+          "target_key": "got_reg:node115-std-141e264",
+          "resolved_va": "0x64df498"
+        },
+        {
+          "offset": 1061,
+          "addend": -4,
+          "target_key": "got_reg:node115-native-w3-tls-0320",
+          "resolved_va": "0x64df4a0"
+        },
+        {
+          "offset": 1069,
+          "addend": -4,
+          "target_key": "plt:_Unwind_Resume",
+          "resolved_va": "0x63f0a50"
+        }
+      ]
+    }
+  ]
+}

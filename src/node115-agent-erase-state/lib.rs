@@ -68,13 +68,9 @@ pub struct State {
 /// name, preserves remaining order, and REPLACES the owner's follow-up set.
 pub fn erase(state: &mut State, owner: Address, name: &str, now: Moment) -> u16 {
     let agents = state.agents.entry(owner).or_default();
-    let Some(index) = agents
-        .iter()
-        .position(|a| a.name.as_bytes() == name.as_bytes())
-    else {
+    let Some(removed) = remove_named(agents, name, |a| &a.name) else {
         return 0x5c;
     };
-    let removed = agents.remove(index);
     let record = Followup {
         agent: removed.address,
         at: now.after_six_seconds(),
@@ -82,3 +78,24 @@ pub fn erase(state: &mut State, owner: Address, name: &str, now: Moment) -> u16 
     state.followups.insert(owner, BTreeSet::from([record]));
     0x1a2
 }
+
+fn remove_named<T>(rows: &mut Vec<T>, name: &str, key: impl Fn(&T) -> &str) -> Option<T> {
+    let index = rows.iter().position(|row| key(row) == name)?;
+    Some(rows.remove(index))
+}
+
+#[cfg(feature = "tracker")]
+mod tracker;
+#[cfg(feature = "tracker")]
+pub use tracker::{Allowance, apply_approval, clear_named, erase_decoded, write_primary};
+
+#[cfg(feature = "tracker")]
+pub mod approval;
+
+#[cfg(feature = "tracker")]
+mod cleanup;
+#[cfg(feature = "tracker")]
+pub use cleanup::consume_pending;
+
+#[cfg(feature = "tracker")]
+pub mod nonce;

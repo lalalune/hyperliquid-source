@@ -39,15 +39,49 @@ impl From<global_constants::ChainName> for Chain {
     }
 }
 
+/// Root validator at 0x564df90. The recursive child parse must succeed
+/// before its parent visits these values (0x1633e56, 0x16343d1).
+#[derive(Debug, PartialEq, Eq)]
+pub enum ChainError<'a> {
+    Missing,
+    Invalid(&'a str),
+    Repeated,
+}
+
+pub fn validate_chains<'a>(
+    values: &[&'a str],
+) -> Result<global_constants::ChainName, ChainError<'a>> {
+    use global_constants::ChainName;
+    let mut selected = None;
+    for &value in values {
+        selected = Some(match value {
+            "Local" => ChainName::Local,
+            "Sandbox" => ChainName::Sandbox,
+            "Testnet" => ChainName::Testnet,
+            "Mainnet" => ChainName::Mainnet,
+            _ => return Err(ChainError::Invalid(value)),
+        });
+    }
+    // As for child values, all callbacks precede the test at 0x1651a06.
+    if values.len() > 1 {
+        return Err(ChainError::Repeated);
+    }
+    selected.ok_or(ChainError::Missing)
+}
+
+impl From<ChainError<'_>> for NodeError {
+    fn from(error: ChainError<'_>) -> Self {
+        Self::Cli(match error {
+            ChainError::Missing => "The chain is required".into(),
+            ChainError::Invalid(value) => format!("Matching variant not found for --chain: {value:?}"),
+            ChainError::Repeated => "The argument '--chain' was provided more than once, but cannot be used multiple times".into(),
+        })
+    }
+}
+
 impl Chain {
     pub fn parse(s: &str) -> Result<Self, NodeError> {
-        match s {
-            "Local" => Ok(Self::Local),
-            "Sandbox" => Ok(Self::Sandbox),
-            "Testnet" => Ok(Self::Testnet),
-            "Mainnet" => Ok(Self::Mainnet),
-            other => Err(NodeError::Cli(format!("unknown chain: {other}"))),
-        }
+        Ok(validate_chains(&[s])?.into())
     }
 
     pub const fn as_str(self) -> &'static str {
@@ -61,7 +95,7 @@ impl Chain {
 }
 
 /// Commands supported by the runtime parser, including both native run modes.
-/// Both run modes accept the hidden `--serve-eth-rpc` alias for `--serve-evm-rpc`.
+/// `serve-eth-rpc` is a hidden `--serve-evm-rpc` flag alias, not a subcommand.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
     RunNonValidator {
@@ -163,7 +197,7 @@ pub struct CliArgs {
 /// names, validators (`node115-cli-validators`), and output settings reader
 /// (`node115-startup-output`).
 pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
-    let mut chain = None;
+    let mut chains = Vec::new();
     let mut subcmd_idx = None;
     let mut i = 0;
     while i < args.len() {
@@ -172,10 +206,10 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             let val = args
                 .get(i + 1)
                 .ok_or_else(|| NodeError::Cli("missing value for --chain".into()))?;
-            chain = Some(Chain::parse(val.as_ref())?);
+            chains.push(val.as_ref());
             i += 2;
         } else if let Some(rest) = tok.strip_prefix("--chain=") {
-            chain = Some(Chain::parse(rest)?);
+            chains.push(rest);
             i += 1;
         } else if !tok.starts_with('-') {
             subcmd_idx = Some(i);
@@ -185,11 +219,13 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
         }
     }
 
-    let chain = chain.ok_or_else(|| NodeError::Cli("The chain is required".into()))?;
+    if chains.is_empty() {
+        return Err(ChainError::Missing.into());
+    }
     let idx = subcmd_idx.ok_or_else(|| NodeError::Cli("missing subcommand".into()))?;
     let subcmd = args[idx].as_ref();
     let rest: Vec<&str> = args[idx + 1..].iter().map(AsRef::as_ref).collect();
-    let (mut flags, mut values) = parse_flags(&rest)?;
+    let (mut flags, mut values) = parse_flags(&rest, subcmd)?;
     // Each branch consumes just the options read by 0x5654bf0 and its helpers.
     let command = match subcmd {
         "run-non-validator" | "run-validator" => {
@@ -285,58 +321,136 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             "unexpected option for {subcmd}: --{key}"
         )));
     }
+    let chain = validate_chains(&chains)?.into();
     Ok(CliArgs { chain, command })
+}
+
+pub const RUN_SWITCHES: &[&str] = &[
+    "write-trades",
+    "write-fills",
+    "write-raw-book-diffs",
+    "write-order-statuses",
+    "write-misc-events",
+    "write-hip3-oracle-updates",
+    "write-system-and-core-writer-actions",
+    "disable-output-file-buffering",
+    "batch-by-block",
+    "stream-with-block-info",
+    "serve-evm-rpc",
+    "serve-info",
+];
+
+/// Both name comparisons converge at 0x1631df5. The count uses the
+/// matched record's key at +0x78, even for the hidden RPC spelling.
+pub fn run_switch(name: &str) -> Option<&'static str> {
+    let key = if name == "serve-eth-rpc" {
+        "serve-evm-rpc"
+    } else {
+        name
+    };
+    RUN_SWITCHES
+        .iter()
+        .copied()
+        .find(|&candidate| candidate == key)
 }
 
 type ParsedFlags<'a> = (BTreeSet<&'a str>, BTreeMap<&'a str, &'a str>);
 
-fn parse_flags<'a>(rest: &[&'a str]) -> Result<ParsedFlags<'a>, NodeError> {
+fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, NodeError> {
+    // The recursive call at 0x1633e56 searches the selected child's records.
+    let run = matches!(subcmd, "run-validator" | "run-non-validator");
+    let value_names: &[&str] = match subcmd {
+        "run-validator" | "run-non-validator" => {
+            &["replica-cmds-style", "write-user-clearinghouse-states"]
+        }
+        "translate-abci-state" => &["in-fln", "out-fln"],
+        "send-signed-action" => &["action"],
+        "check-reachability" => &["abci-state-fln"],
+        "compute-referrer-states" | "compute-l4-snapshots" => &["abci-state-fln", "out-fln"],
+        "delegate" => &["validator", "wei"],
+        "staking-deposit" | "staking-withdrawal" => &["wei"],
+        "send-slack-alert" => &["msg"],
+        "change-validator-profile" => &[
+            "abci-state-fln", "node-ip", "name", "description",
+            "disable-delegations", "commission-bps", "signer",
+        ],
+        _ => &[],
+    };
+    let mut missing = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
-    let mut tokens = rest.iter().copied().peekable();
-    while let Some(tok) = tokens.next() {
-        let Some(option) = tok.strip_prefix("--") else {
+    let mut repeated = None;
+    let mut invalid_style = None;
+    let mut i = 0;
+    while i < rest.len() {
+        let tok = rest[i];
+        let Some(key) = tok.strip_prefix("--") else {
             return Err(NodeError::Cli(format!("unexpected positional arg: {tok}")));
         };
-        let (key, inline) = option
+        let (name, inline) = key
             .split_once('=')
-            .map_or((option, None), |(k, v)| (k, Some(v)));
-        match key {
-            "chain" => return Err(NodeError::Cli("--chain must precede the subcommand".into())),
-            "replica-cmds-style"
-            | "write-user-clearinghouse-states"
-            | "in-fln"
-            | "out-fln"
-            | "abci-state-fln"
-            | "action"
-            | "validator"
-            | "wei"
-            | "msg"
-            | "node-ip"
-            | "name"
-            | "description"
-            | "disable-delegations"
-            | "commission-bps"
-            | "signer" => {
-                let value = inline
-                    .or_else(|| tokens.next_if(|s| !s.starts_with("--")))
-                    .ok_or_else(|| NodeError::Cli(format!("missing value for --{key}")))?;
-                values.insert(key, value);
-            }
-            _ => {
-                // The seven writer switches inspect presence even with an attached suffix.
-                if (inline.is_some() && !key.starts_with("write-"))
-                    || tokens.peek().is_some_and(|s| !s.starts_with("--"))
-                {
-                    return Err(NodeError::Cli(format!("--{key} does not take a value")));
-                }
-                flags.insert(if key == "serve-eth-rpc" {
-                    "serve-evm-rpc"
-                } else {
-                    key
-                });
-            }
+            .map_or((key, None), |(k, v)| (k, Some(v)));
+        if name == "chain" {
+            return Err(NodeError::Cli("--chain must precede the subcommand".into()));
         }
+        let switch = if run {
+            run_switch(name)
+        } else if (subcmd == "delegate" && name == "undelegate")
+            || (subcmd == "change-validator-profile" && name == "unjailed")
+            || subcmd == "compute-l4-snapshots"
+            && matches!(name, "include-users" | "include-trigger-orders")
+        {
+            Some(name)
+        } else {
+            None
+        };
+        if let Some(switch) = switch {
+            if !flags.insert(switch) {
+                repeated.get_or_insert(switch);
+            }
+            i += 1;
+        } else if value_names.contains(&name) {
+            i += 1;
+            let value = match inline {
+                Some(value) => value,
+                None => {
+                    let Some(value) = rest.get(i).filter(|v| !v.starts_with("--")) else {
+                        // A lookup error on the next token precedes final validation.
+                        missing.get_or_insert(name);
+                        continue;
+                    };
+                    i += 1;
+                    *value
+                }
+            };
+            // Unknown long names fail while scanning (0x1631f8d), before
+            // the validation walk invokes callbacks or checks repetition.
+            if name == "replica-cmds-style" && ReplicaStyle::parse_bytes(value.as_bytes()).is_err()
+            {
+                invalid_style.get_or_insert(value);
+            }
+            if values.contains_key(name) {
+                repeated.get_or_insert(name);
+            }
+            values.insert(name, value);
+        } else {
+            return Err(NodeError::Cli(format!(
+                "Found argument '--{name}' which wasn't expected, or isn't valid in this context"
+            )));
+        }
+    }
+    if let Some(name) = missing {
+        return Err(NodeError::Cli(format!("missing value for --{name}")));
+    }
+    if let Some(value) = invalid_style {
+        return Err(NodeError::Cli(format!(
+            "Matching variant not found for --replica-cmds-style: {value:?}"
+        )));
+    }
+    if let Some(name) = repeated {
+        return Err(NodeError::Cli(format!(
+            "The argument '--{name}' was provided more than once, but cannot be used multiple times"
+        )));
     }
     Ok((flags, values))
 }
@@ -374,5 +488,93 @@ pub const fn replica_style_str(style: &ReplicaStyle) -> &'static str {
         ReplicaStyle::Actions => "actions",
         ReplicaStyle::ActionsAndResponses => "actions-and-responses",
         ReplicaStyle::RecentActions => "recent-actions",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The binary's CLI table (`.rodata 0x92aca7..0x92adc5`) registers exactly
+    /// these subcommands; `serve-eth-rpc` is a hidden alias of the
+    /// `--serve-evm-rpc` flag on the run commands (common-settings builder
+    /// `0x5658cf4` primary / `0x5658d67` alias), not a subcommand.
+    #[test]
+    fn parses_node115_subcommands() {
+        let cases: &[&[&str]] = &[
+            &["--chain", "Mainnet", "run-non-validator"],
+            &[
+                "--chain",
+                "Mainnet",
+                "translate-abci-state",
+                "--in-fln",
+                "/tmp/in",
+                "--out-fln",
+                "/tmp/out",
+            ],
+            &[
+                "--chain",
+                "Mainnet",
+                "send-signed-action",
+                "--action",
+                "noop",
+            ],
+            &[
+                "--chain",
+                "Mainnet",
+                "check-reachability",
+                "--abci-state-fln",
+                "/tmp/state",
+            ],
+            &[
+                "--chain",
+                "Mainnet",
+                "compute-referrer-states",
+                "--abci-state-fln",
+                "/tmp/state",
+                "--out-fln",
+                "/tmp/out",
+            ],
+            &[
+                "--chain",
+                "Mainnet",
+                "compute-l4-snapshots",
+                "--abci-state-fln",
+                "/tmp/state",
+                "--out-fln",
+                "/tmp/out",
+            ],
+            &["--chain", "Mainnet", "change-validator-profile", "--abci-state-fln=state.rmp"],
+            &["--chain", "Mainnet", "approve-non-expiring-agent"],
+        ];
+        for args in cases {
+            assert!(parse_args(args).is_ok(), "{args:?}");
+        }
+    }
+
+    #[test]
+    fn rejects_serve_eth_rpc_as_a_subcommand() {
+        let err = parse_args(&["--chain", "Mainnet", "serve-eth-rpc"]).unwrap_err();
+        assert!(
+            err.to_string()
+                .contains("unknown subcommand: serve-eth-rpc"),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn serve_eth_rpc_flag_sets_serve_evm_rpc_on_run_non_validator() {
+        let args =
+            parse_args(&["--chain", "Mainnet", "run-non-validator", "--serve-eth-rpc"]).unwrap();
+        assert!(
+            matches!(&args.command, Command::RunNonValidator { output } if output.serve_evm_rpc),
+            "{args:?}"
+        );
+        let control =
+            parse_args(&["--chain", "Mainnet", "run-non-validator", "--serve-evm-rpc"]).unwrap();
+        assert!(
+            matches!(&control.command, Command::RunNonValidator { output } if output.serve_evm_rpc),
+            "{control:?}"
+        );
     }
 }

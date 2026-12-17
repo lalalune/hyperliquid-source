@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use bincode_fork::{Decode, DecodeError, Encode, EncodeError, decode_from_slice, encode_to_vec, standard};
 use node115_tcp_frame_plan::{CHUNK_BYTES, Header, OverLimit, admit, decode_header, next_chunk};
 
-use crate::lz4::{Lz4Error, compress_prepend_size, decompress_size_prepended, should_compress_for_port};
+use crate::lz4::{Lz4Error, compress_prepend_size, decompress_size_prepended};
 
 #[cfg(feature = "async-tcp")]
 pub mod asynchronous;
@@ -17,6 +17,8 @@ pub mod asynchronous;
 mod deadline;
 #[cfg(feature = "tcp-client")]
 pub mod client;
+#[cfg(feature = "async-tcp")]
+pub mod connection;
 #[cfg(feature = "async-tcp")]
 pub mod incoming;
 #[cfg(feature = "async-tcp")]
@@ -226,22 +228,70 @@ impl core::fmt::Display for TcpError {
 
 impl std::error::Error for TcpError {}
 
+// The listener writer joins a borrowed raw slice and a resized owned
+// LZ4 block at 0x2b7a6a9 before constructing the contiguous wire buffer.
+fn select_body(
+    payload: &[u8],
+    port: u16,
+) -> Result<
+    (
+        node115_tcp_compression_plan::Frame,
+        std::borrow::Cow<'_, [u8]>,
+    ),
+    TcpError,
+> {
+    use node115_tcp_compression_plan::{Plan, plan};
+    use std::borrow::Cow;
+
+    match plan(payload.len() as u64, port.into())
+        .map_err(|_| TcpError::FrameTooLarge(payload.len()))?
+    {
+        Plan::Raw(frame) => Ok((frame, Cow::Borrowed(payload))),
+        Plan::Compress(cp) => {
+            let encoded = compress_prepend_size(payload).map_err(TcpError::Lz4)?;
+            let len = encoded.len();
+            // The codec already includes the prefix. Its success implies
+            // four initialized prefix bytes and a bounded sink count.
+            let (frame, body) = cp
+                .finish_buffer(
+                    0,
+                    (len - 4) as u64,
+                    encoded,
+                    |bytes, size| {
+                        debug_assert_eq!(size, bytes.len() as u64);
+                        Some(bytes.into_boxed_slice().into_vec())
+                    },
+                    |_, _| {},
+                )
+                .map_err(|_| TcpError::FrameTooLarge(len))?;
+            Ok((frame, Cow::Owned(body)))
+        }
+    }
+}
+
 /// Encode a payload into node #115's 5-byte framed wire representation
 /// (`[u32 BE wire_len, u8 compressed_flag] || body`), honoring the exact
 /// compression policy (`< 1025` bytes or port `3998`/`3999` => raw flag `0`;
 /// otherwise LZ4 size-prepended flag `1`).
 pub fn encode_frame(payload: &[u8], port: u16) -> Result<(Vec<u8>, bool), TcpError> {
-    let (body, compressed) = if should_compress_for_port(payload.len(), port).is_some() {
-        (compress_prepend_size(payload).map_err(TcpError::Lz4)?, true)
-    } else {
-        (payload.to_vec(), false)
-    };
-    let wire_len = u32::try_from(body.len()).map_err(|_| TcpError::FrameTooLarge(body.len()))?;
+    let (frame, body) = select_body(payload, port)?;
     let mut out = Vec::with_capacity(5 + body.len());
-    out.extend_from_slice(&wire_len.to_be_bytes());
-    out.push(u8::from(compressed));
+    out.extend_from_slice(&frame.header);
     out.extend_from_slice(&body);
-    Ok((out, compressed))
+    Ok((out, frame.header[4] == 1))
+}
+
+/// Select the codec once and retain the wire and any LZ4 allocation
+/// across partial writes. Poll the returned sender until complete.
+/// The second result is the compression flag. The caller owns flushing.
+pub fn prepare_write(
+    payload: &[u8],
+    port: u16,
+) -> Result<(node115_owned_frame_send::FrameSender, bool), TcpError> {
+    let (frame, body) = select_body(payload, port)?;
+    let sender =
+        node115_owned_frame_send::FrameSender::from_selected(body).map_err(TcpError::Write)?;
+    Ok((sender, frame.header[4] == 1))
 }
 
 /// Write a single 5-byte framed message to `writer`, returning `(wire_bytes, compressed)`.
@@ -250,13 +300,10 @@ pub fn write_frame<W: Write>(
     payload: &[u8],
     port: u16,
 ) -> Result<(usize, bool), TcpError> {
-    let (frame, compressed) = encode_frame(payload, port)?;
-    // 0x5ab603b..0x5ab605d constructs chunks over the prefix and body together.
-    for chunk in frame.chunks(CHUNK_BYTES as usize) {
-        writer.write_all(chunk).map_err(TcpError::Write)?;
-    }
+    let (sender, compressed) = prepare_write(payload, port)?;
+    let written = sender.write_all(writer).map_err(TcpError::Write)?;
     writer.flush().map_err(TcpError::Write)?;
-    Ok((frame.len(), compressed))
+    Ok((written as usize, compressed))
 }
 
 /// Read a single 5-byte framed message from `reader`, using node #115's
@@ -550,5 +597,48 @@ mod context_tests {
         assert_eq!(accepted.context_port, 0);
         let outgoing = FramedTcpStream::new(dial, 1024, 1024).unwrap();
         assert_eq!(outgoing.context_port, destination.port());
+    }
+}
+
+#[cfg(test)]
+mod frame_ownership {
+    use super::*;
+    use std::borrow::Cow;
+
+    #[test]
+    fn raw_uses_original_slice() {
+        for (length, port) in [(0, 4000), (1024, 4000), (1025, 3998), (65535, 3999)] {
+            let input = vec![7; length];
+            let (frame, body) = select_body(&input, port).unwrap();
+            assert!(matches!(body, Cow::Borrowed(_)));
+            assert!(std::ptr::eq(body.as_ref(), input.as_slice()));
+            assert_eq!(frame.header[4], 0);
+            let (wire, compressed) = encode_frame(&input, port).unwrap();
+            assert!(!compressed);
+            assert_eq!(&wire[5..], input);
+        }
+    }
+
+    #[test]
+    fn selected_buffer_has_no_unused_tail() {
+        for length in [1025, 65534, 65535, 65536] {
+            let input = vec![42; length];
+            let (frame, body) = select_body(&input, 4000).unwrap();
+            let Cow::Owned(bytes) = body else {
+                panic!("missing compressed owner")
+            };
+            assert_eq!(bytes.capacity(), bytes.len());
+            assert_eq!(frame.selected_len, bytes.len() as u64);
+            let (wire, compressed) = encode_frame(&input, 4000).unwrap();
+            assert!(compressed);
+            assert_eq!(&wire[..4], &(bytes.len() as u32).to_be_bytes());
+            assert_eq!(wire[4], 1);
+            assert_eq!(&wire[5..9], &(length as u32).to_le_bytes());
+            assert_eq!(&wire[5..], bytes);
+            assert_eq!(
+                decompress_size_prepended(&bytes, length as u64).unwrap(),
+                input
+            );
+        }
     }
 }

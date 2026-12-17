@@ -1,0 +1,163 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4522b5c5959b7cb535fd30bcbeb90e66644663acb3219f25b5dc0d1275438cf5  research/work-items/RE-008-node115-nested-certificate-decision/cases-provider.tsv
+0x595e5c0 {'bytes': 586, 'raw_equal_bytes': 544, 'relocation_bytes': 44, 'non_relocation_bytes': 542, 'equal_non_relocation_bytes': 542, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [24, 25, 26, 27, 213, 214, 215, 216, 228, 229, 230, 231, 297, 298, 299, 300, 319, 320, 321, 322, 341, 342, 343, 344, 368, 369, 370, 371, 375, 376, 377, 397, 398, 399, 471, 472, 473, 474, 536, 537, 538, 539], 'non_relocation_difference_offsets': []} 542 instruction controls, 11 edge controls
+0x595c3a0 {'bytes': 595, 'raw_equal_bytes': 553, 'relocation_bytes': 44, 'non_relocation_bytes': 551, 'equal_non_relocation_bytes': 551, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [24, 25, 26, 27, 216, 217, 218, 219, 231, 232, 233, 234, 300, 301, 302, 303, 322, 323, 324, 325, 344, 345, 346, 347, 371, 372, 373, 374, 378, 379, 380, 400, 401, 402, 480, 481, 482, 483, 545, 546, 547, 548], 'non_relocation_difference_offsets': []} 551 instruction controls, 11 edge controls
+PASS #115 validator history, four builds, both slots, warning templates and 22 edges
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml
+running 35 tests
+test admission::owned::tests::certificate_slots_and_first_error_preserve_block_ownership ... ok
+test admission::tests::block_certificate_round_selection_matches_rule1 ... ok
+test admission::tests::signed_timeout_admission_enforces_pair_round_order_and_nested_qc ... ok
+test admission::tests::signed_block_admission_enforces_stakes_signer_and_rules ... ok
+test commit::tests::quorum_u128_enforces_strict_two_thirds_without_u64_overflow ... ok
+test commit::tests::two_chain_commit_and_register_guards_match_node115_rules ... ok
+test heartbeat::tests::heartbeat_tracker_window_180s_and_ema_snapshot ... ok
+test liner::tests::bypass_preserves_allocation ... ok
+test block_rules::tests::block_rules_enforces_proposer_tx_cap_100_dedup_and_extra_qc_bounds ... ok
+test liner::tests::exact_threshold_and_non_hex_content ... ok
+test proposer::tests::missing_history_and_empty_schedule_return_native_tags ... ok
+test round_progression::tests::advance_round_rejects_stale_and_saturates_at_u64_max ... ok
+test proposer::tests::proposer_selection_excludes_jailed_and_wraps_by_schedule_len ... ok
+test round_progression::tests::amplify_timeout_matches_saturating_mul3_and_u64_max_boundary ... ok
+test round_progression::tests::jailed_history_lookup_warns_without_rejecting_and_rejects_empty ... ok
+test round_progression::tests::jailed_query_round_matches_fast_window_and_saturation ... ok
+test round_progression::tests::tc_builder_empty_returns_none_and_ties_prefer_last_element ... ok
+test rpc_block::tests::move_whole_block_before_sampling ... ok
+test round_progression::tests::timeout_amplification_then_quorum_advances_round_and_enables_leader_timer ... ok
+test rpc_prefix::tests::cursor_flag_order_and_reference_counts ... ok
+test rpc_store::tests::sample_after_release_only_for_one ... ok
+test tc_verify::tests::tc_verify_checks_empty_round_invariant_quorum_nested_qc_and_sigs ... ok
+test voting::proposal_time::tests::positive_delta_consumes_leap_second_and_rolls_year_zero ... ok
+test voting::proposal_time::saturated_deadlines_keep_original_order_and_defer_size ... ok
+test liner::tests::byte_budgets_respect_all_scalar_widths ... ok
+test voting::tests::try_vote_enforces_5mb_cap_timeout_excl_3_5s_drift_and_50ms_pacing ... ok
+test wire_codec::tests::vote_timeout_and_peer_serializers_match_0x5823db0_layout ... ok
+test timeout_flow::tests::saturating_timeout_counter_thresholds_and_u64_max ... ok
+test timeout_flow::tests::timer_selector_clears_enabled_sets_done_and_reports_pending_or_complete ... ok
+test voting::tests::process_qc_detects_equivocation_and_advances_round ... ok
+test wire_codec::tests::zigzag_and_try_propose_guards_work_end_to_end ... ok
+test voting::proposal_time::tests::one_nanosecond_past_deadline_removes_oversized_head ... ok
+test rpc_prefix::tests::unwind_after_growth_releases_every_handle ... ok
+test rpc_block::tests::unwind_drops_owned_block_once_without_sampling ... ok
+test rpc_store::tests::unwind_before_and_during_insert_releases_one_owner ... ok
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test minimum_vote_time_condition_is_retained ... ok
+test advance_round_matches_emulated_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test huge_counts_and_overflow_do_not_consume_a_row ... ok
+test malformed_limbs_preserve_marker_specific_state ... ok
+test nested_certificate_keeps_a_suffix_and_round_trips_through_the_block_writer ... ok
+test optional_certificate_consumes_exactly_one_discriminant ... ok
+test vector_precharge_and_partial_row_refunds ... ok
+test storage_and_last_row_depend_on_distinct_voters ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test every_conflicting_byte_keeps_the_first_hash ... ok
+test out_of_range_search_hit_follows_miss_path ... ok
+test recorded_certified_hash_calls ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test invalid_denominator_fails_before_aggregation ... ok
+test skip_is_filtered_before_last_retained_key_wins ... ok
+test ratio_precedes_age_and_the_flag_only_disables_ratio ... ok
+test sort_and_storage_cutovers_use_different_counts ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test maximum_round_repeats_advance_without_replacing_payload ... ok
+test summary_replacement_cannot_leave_stale_signatures ... ok
+test retention_and_round_advance_have_distinct_thresholds ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test hotstuff2_propose_vote_quorum_two_chain_commit_and_heartbeat_loop ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test process_qc_matches_emulated_consumption ... ok
+test certified_hash_check_matches_emulated_lookups ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test both_precharges_and_final_byte_have_distinct_failure_points ... ok
+test fast_and_slow_invalid_markers_and_nonminimal_payloads ... ok
+test limb_boundaries_and_uninterpreted_recovery ... ok
+test short_reads_commit_the_marker_and_keep_the_unread_payload ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test stake_lookup_uses_the_selected_certificate_before_hashing ... ok
+test admission_digests_are_bound_to_the_same_inputs_as_the_rules ... ok
+test tc_selects_before_normalization_and_keeps_whole_last_duplicate ... ok
+test quorum_uses_both_thresholds_and_rechecks_each_retained_round ... ok
+test packed_calendar_reaches_the_block_preimage ... ok
+test five_dispatch_arms_and_all_snapshot_options ... ok
+test admitted_timeout_advances_and_supplies_a_verifiable_block_parent ... ok
+test published_secp256k1_recovery_vector_and_rejections ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test invalid_round_and_huge_counts_leave_error_state ... ok
+test composite_parent_preserves_following_qc_and_wide_fields ... ok
+test transient_row_charge_and_short_input ... ok
+test retains_last_complete_vote_across_sort_and_storage_thresholds ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 10 tests
+test handler_keeps_store_on_last_tied_stake_lookup_failure ... ok
+test handler_amplifies_once_before_count_quorum_and_builds_local_tc ... ok
+test handler_distinguishes_stake_boundaries_and_qc_short_circuit ... ok
+test proposal_order_uses_unsigned_ties_and_preserves_equal_keys ... ok
+test prefilter_precedes_admission_and_replacement_is_strict ... ok
+test proposal_refresh_precedes_both_round_loads_and_skips_equal_tc ... ok
+test timeout_caps_by_local_round_only_after_qc_fails_to_advance ... ok
+test proposal_uses_stake_keys_only_after_leader_and_unsigned_watermark ... ok
+test zero_hash_compares_both_state_rounds ... ok
+test timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test jail_query_uses_its_own_base_after_warning ... ok
+test stake_predecessors_and_warning_counter ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 16 tests
+test ancestor_hit_stops_vote_before_state_updates ... ok
+test availability_precedes_time_on_the_same_header_only ... ok
+test committed_header_is_compared_but_its_parent_is_ignored ... ok
+test completed_proposal_allows_vote_retry_at_next_year_boundary ... ok
+test every_uncommitted_batch_must_be_local_but_only_candidate_bytes_count ... ok
+test fallback_supplies_ancestor_and_current_batch ... ok
+test later_ancestor_hit_precedes_final_size_check_but_follows_availability ... ok
+test primary_shadows_fallback_even_for_zero_and_over_budget_sizes ... ok
+test proposal_and_vote_share_pending_entry_but_accumulate_distinct_reasons ... ok
+test request_uses_current_cursor_payload_and_preserves_existing_actions ... ok
+test state_batch_hit_blocks_vote_without_an_ancestor_match ... ok
+test timestamps_must_increase_on_every_uncommitted_edge ... ok
+test state_lookup_checks_all_bytes_and_preserves_batch_order ... ok
+test committed_boundary_and_each_single_bit_miss_allow_vote ... ok
+test physical_batch_lookup_drives_both_vote_passes ... ok
+test parent_miss_requests_exact_nonzero_key_at_each_uncommitted_depth ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test timeout_round_is_independent_of_parent_hash_and_stake_source ... ok
+test adjacent_round_comparison_saturates ... ok
+test adjacent_qc_drives_both_membership_and_routing ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test large_absolute_timestamps_keep_nanosecond_precision ... ok
+test absolute_seconds_boundary_across_midnight ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test failed_first_match_never_falls_through ... ok
+test every_split_chooses_first_live_match_and_resolves_parent ... ok
+test invalid_ring_does_not_replace_snapshot ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test missing_snapshot_precedes_timeout ... ok
+test vote_uses_delayed_stakes_and_full_key_even_at_zero_weight ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

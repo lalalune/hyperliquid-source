@@ -28,9 +28,25 @@ class Machine(cpu.Machine):
  def call(self,*args):raise ValueError('exchange prelude helper execution forbidden')
 def put(m,a,v,n=8):
  for j,b in enumerate(v.to_bytes(n,'little')):m.mem[a+j]=b
+def _word(value,bits,name):
+ # Fields are native words (outer/tag dwords, height/target
+ # qwords): wide spellings wrap, bool/float/int-subclass
+ # spellings refuse instead of aliasing the field value.
+ if type(value) is not int:raise ValueError(f'exchange freeze {name} must be an exact integer')
+ return value&((1<<bits)-1)
+def _lane(which):
+ if type(which) is not int or which not in (0,1,2):raise ValueError('exchange freeze lane must be 0, 1 or 2')
+ return which
+def _cadence(which,cadence):
+ if which==0:return None
+ if type(cadence) is not int or not 1<=cadence<=cpu.U64:raise ValueError('positive secondary cadence required')
+ return cadence
 def evaluate(image,which,outer_tag,tag,height,freeze_target,cadence):
- c=CASES[which]
- if c['extra'] is not None and not 1<=cadence<=cpu.U64:raise ValueError('positive secondary cadence required')
+ which=_lane(which);c=CASES[which]
+ outer_tag=_word(outer_tag,32,'outer tag');height=_word(height,64,'height')
+ if tag is not None:tag=_word(tag,32,'freeze tag')
+ if freeze_target is not None:freeze_target=_word(freeze_target,64,'freeze target')
+ if c['extra'] is not None:cadence=_cadence(which,cadence)
  m=Machine(image);m.case=c
  m.set_reg(cpu.RSI,CTX);m.set_reg(cpu.R15,height);m.set_reg(cpu.RSP,cpu.STACK)
  if which==0:m.set_reg(cpu.R13,OUTER);m.set_reg(cpu.R14,OUT)
@@ -55,12 +71,18 @@ def evaluate(image,which,outer_tag,tag,height,freeze_target,cadence):
   m.step()
  raise ValueError('instruction bound')
 def model(which,outer_tag,tag,height,target,cadence):
+ which=_lane(which);outer_tag=_word(outer_tag,32,'outer tag');height=_word(height,64,'height')
+ if tag is not None:tag=_word(tag,32,'freeze tag')
+ # The freeze target is read only on the armed (tag == 1) arm,
+ # and the secondary cadence only when preparation was not
+ # already requested; unread fields stay unread.
+ if tag==1:target=_word(target,64,'freeze target')
  fixed=height%10000==0;past=tag==1 and target<height
  if not fixed and past:return 'X'
  if outer_tag==2:return 'R'
  if past:return 'X'
  equal=tag==1 and target==height;requested=fixed or equal
- if requested or which!=0 and height%cadence==0:return f'P\t{int(requested)}\t{int(equal)}'
+ if requested or which!=0 and height%_cadence(which,cadence)==0:return f'P\t{int(requested)}\t{int(equal)}'
  return 'K'
 if __name__=='__main__':
  b=TARGET.read_bytes();assert hashlib.sha256(b).hexdigest()==SHA;i=cpu.Image(b)

@@ -1,0 +1,62 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+571c86ce9c17f12ed5ff19c26bbbf72227c15c07e371f7f5cbb14915c7078b02  src/node115-vault-weight-update/amount.rs
+32ae9463a386d2e171683ce1c2d8421f7b8411b092c69c89a31862ee36629688  src/node115-vault-weight-update/lib.rs
+9fac1fb02480c043da80e9fc8af9246c920369707973b9dd007249acf124c001  src/node115-vault-weight-update/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+   Compiling node115-vault-weight-update v0.1.0 (src/node115-vault-weight-update)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running unittests lib.rs (src/node115-vault-weight-update/target/debug/deps/node115_vault_weight_update-8c57fcfa747dc51e)
+
+running 9 tests
+test amount::third_tests::initial_value_layout_and_absent_zero_key ... ok
+test prepass_skips_nonpositive_delta_and_gates_children ... ok
+test prepass_effects_precede_snapshot_but_aggregate_is_discarded ... ok
+test tests::exceptional_numerators_and_zero_denominator_become_positive_zero ... ok
+test tests::minimum_numerator_is_inclusive_and_infinite_quotient_is_zeroed ... ok
+test tests::snapshot_seed_and_writeback_preserve_old_metadata ... ok
+test returning_diagnostic_preserves_original_operands ... ok
+test tests::stop_paths_do_not_mutate ... ok
+test tests::vacancy_has_repeated_seed_and_snapshot_uses_prior_values ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_vault_weight_update
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-vault-weight-update v0.1.0 (src/node115-vault-weight-update)
+    Finished `release` profile [optimized] target(s) in 0.89s
+     Running unittests lib.rs (src/node115-vault-weight-update/target/release/deps/node115_vault_weight_update-ceb7550c4dd892cc)
+
+running 9 tests
+test prepass_skips_nonpositive_delta_and_gates_children ... ok
+test prepass_effects_precede_snapshot_but_aggregate_is_discarded ... ok
+test tests::exceptional_numerators_and_zero_denominator_become_positive_zero ... ok
+test tests::minimum_numerator_is_inclusive_and_infinite_quotient_is_zeroed ... ok
+test tests::snapshot_seed_and_writeback_preserve_old_metadata ... ok
+test returning_diagnostic_preserves_original_operands ... ok
+test amount::third_tests::initial_value_layout_and_absent_zero_key ... ok
+test tests::stop_paths_do_not_mutate ... ok
+test tests::vacancy_has_repeated_seed_and_snapshot_uses_prior_values ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_vault_weight_update
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0 matches 1152 919a93f4783e8f44d80c72cfb8d9f9052f1d287c2d01aabd6728adbb89c159d9
+3 matches 1152 919a93f4783e8f44d80c72cfb8d9f9052f1d287c2d01aabd6728adbb89c159d9

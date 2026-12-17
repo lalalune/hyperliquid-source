@@ -1,0 +1,21 @@
+running 2 tests
+test ancestor_hit_stops_vote_before_state_updates ... FAILED
+test committed_boundary_and_each_single_bit_miss_allow_vote ... ok
+
+failures:
+
+---- ancestor_hit_stops_vote_before_state_updates stdout ----
+
+thread 'ancestor_hit_stops_vote_before_state_updates' (15286) panicked at tests/vote_batches.rs:68:9:
+assertion `left == right` failed: VoteEmitted { block_round: 4, block_hash: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], next_leader_round: 5, recipient: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], new_min_vote_time_nanos: 50000004 }
+  left: (4, 50000004)
+ right: (2, 3)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ancestor_hit_stops_vote_before_state_updates
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test vote_batches`

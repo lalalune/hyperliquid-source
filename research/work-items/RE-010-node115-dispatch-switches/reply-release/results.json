@@ -1,0 +1,104 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "flags": [
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--edition",
+    "2021",
+    "-Cllvm-args=-disable-branch-fold"
+  ],
+  "section": ".text._ZN5roots7release17h824064caaca43af2E",
+  "raw": "803f0f75094883c710e900000000e900000000",
+  "source_sha256": "56aeb6464d582c0ee044f359058b59bc8c6dee5cb302e077b57e89561d50a40a",
+  "relocations": [
+    [
+      10,
+      4,
+      ".text._ZN5roots13release_error17hd3b9c5f598767614E",
+      -4
+    ],
+    [
+      15,
+      4,
+      ".text._ZN5roots13release_other17hd8af9b62808ad37dE",
+      -4
+    ]
+  ],
+  "default": "803f0f0f85000000004883c710e900000000",
+  "0x2c820a0": {
+    "offset": 46665888,
+    "raw_equal": 13,
+    "bytes": "803f0f75094883c710e9522e0100e91d990100",
+    "placed": "803f0f75094883c710e9522e0100e91d990100",
+    "sha256": "2a417bd5a563d5f85dc107f02bdcb4f79c72e45e3743ef8a1980f42576055254",
+    "edges": [
+      [
+        46747392,
+        46748234
+      ],
+      [
+        46774736,
+        46775249
+      ]
+    ]
+  },
+  "0x5620aa0": {
+    "offset": 90307232,
+    "raw_equal": 14,
+    "bytes": "803f0f75094883c710e952f50000e92d6a0100",
+    "placed": "803f0f75094883c710e952f50000e92d6a0100",
+    "sha256": "af8eeff450d9757ace99b2a915f4cb72ab34ae4cde5ddb2d04b6aa44a6197775",
+    "edges": [
+      [
+        90374144,
+        90374986
+      ],
+      [
+        90404064,
+        90404577
+      ]
+    ]
+  },
+  "central": {
+    "pc": "0x2bdb212",
+    "call": "e8896e0a00",
+    "relocation": {
+      "offset": 2643,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "symbol": ".text._ZN5roots7release17h824064caaca43af2E",
+      "method": "release"
+    },
+    "size": 2661,
+    "target": 2661
+  },
+  "direct": {
+    "pc": "0x2bdcb52",
+    "call": "e849550a00",
+    "relocation": {
+      "offset": 4305,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "symbol": ".text._ZN5roots7release17h824064caaca43af2E",
+      "method": "release"
+    },
+    "size": 4323,
+    "target": 4293
+  },
+  "timed": {
+    "pc": "0x55faa66",
+    "call": "e835600200",
+    "relocation": {
+      "offset": 4309,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "symbol": ".text._ZN5roots7release17h824064caaca43af2E",
+      "method": "release"
+    },
+    "size": 4327,
+    "target": 4297
+  }
+}

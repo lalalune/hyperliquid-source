@@ -93,7 +93,8 @@ fn cli_rejects_invalid_node115_validator_inputs() {
         parse_args(["--chain=Testnet", "staking-deposit", "--wei", "-10"]),
         Err(CliError::InvalidU64 {
             option: "wei",
-            value: "-10".to_string()
+            value: "-10".to_string(),
+            reason: "invalid digit found in string",
         })
     );
     assert_eq!(
@@ -107,7 +108,8 @@ fn cli_rejects_invalid_node115_validator_inputs() {
         ]),
         Err(CliError::InvalidBool {
             option: "disable-delegations",
-            value: "True".to_string()
+            value: "True".to_string(),
+            reason: "provided string was not `true` or `false`",
         })
     );
     assert_eq!(
@@ -218,7 +220,7 @@ fn address_options_use_the_same_fixed_width_reader_as_the_runtime() {
         for text in ["f".repeat(39), format!("0X{digits}"), format!("1{digits}"), "x".repeat(40)] {
             let flag = format!("--{key}={text}");
             let args = ["--chain=Local", command, required, &flag];
-            assert_eq!(parse_args(args), Err(CliError::InvalidAddress(key)));
+            assert_eq!(parse_args(args), Err(CliError::InvalidAddress { option: key, value: text }));
             assert!(node_runtime::parse_args(&args).is_err());
         }
     }

@@ -167,10 +167,7 @@ fn main() {
     fs::remove_file(&copied).unwrap();
     fs::write(&stale, b"remove before copy").unwrap();
     fs::rename(row.join("EvmState"), row.join("absent")).unwrap();
-    fail(
-        115,
-        &format!("copy_dir_with_options {}/EvmState", row.display()),
-    );
+    fail(115, "checkpoint EvmState directory unavailable");
     assert!(!stale.exists());
     assert!(marker.is_file());
     fs::rename(row.join("absent"), row.join("EvmState")).unwrap();

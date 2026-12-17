@@ -1,0 +1,255 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+1c44a05218a27ff1ce6fe556eb1c6d4e493d5b01e35d585e9f692dbfce1743a9  src/node115-tcp-compression-plan/src/lib.rs
+011108d12781c34639bfe4826f2c8670fb8f1228df2b201375581aabad346cc0  src/node115-tcp-compression-plan/Cargo.lock
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (src/node115-tcp-compression-plan/target/debug/deps/node115_tcp_compression_plan-1ad76e5b4cd0df6e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/probe.rs (src/node115-tcp-compression-plan/target/debug/deps/compression_plan_probe-ca69e85858208295)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/node115.rs (src/node115-tcp-compression-plan/target/debug/deps/node115-a40612383e9dd560)
+
+running 2 tests
+test low_word_bypasses_and_selected_lengths_have_distinct_endian ... ok
+test table_split_and_independent_width_guards ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/report.rs (src/node115-tcp-compression-plan/target/debug/deps/report-7e49e357d61fea8d)
+
+running 2 tests
+test report_survives_wire_failure_and_inner_prefix_truncation ... ok
+test report_uses_clamped_length_and_skips_early_failures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/resize.rs (src/node115-tcp-compression-plan/target/debug/deps/resize-267b6483f2afeb39)
+
+running 2 tests
+test null_stops_before_report_and_wire_check ... ok
+test strict_shrink_transfers_the_selected_buffer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_tcp_compression_plan
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running unittests src/lib.rs (src/node115-tcp-compression-plan/target/release/deps/node115_tcp_compression_plan-93983efa06b29f23)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/probe.rs (src/node115-tcp-compression-plan/target/release/deps/compression_plan_probe-c852bca275c555fc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/node115.rs (src/node115-tcp-compression-plan/target/release/deps/node115-04ee88dcfdd1b707)
+
+running 2 tests
+test low_word_bypasses_and_selected_lengths_have_distinct_endian ... ok
+test table_split_and_independent_width_guards ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/report.rs (src/node115-tcp-compression-plan/target/release/deps/report-41f2baa9bd3d9f99)
+
+running 2 tests
+test report_survives_wire_failure_and_inner_prefix_truncation ... ok
+test report_uses_clamped_length_and_skips_early_failures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/resize.rs (src/node115-tcp-compression-plan/target/release/deps/resize-f13ec2a9b85056e8)
+
+running 2 tests
+test null_stops_before_report_and_wire_check ... ok
+test strict_shrink_transfers_the_selected_buffer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_tcp_compression_plan
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+
+running 2 tests
+test null_stops_before_report_and_wire_check ... ok
+test strict_shrink_transfers_the_selected_buffer ... FAILED
+
+failures:
+
+---- strict_shrink_transfers_the_selected_buffer stdout ----
+
+thread 'strict_shrink_transfers_the_selected_buffer' (28664) panicked at src/node115-tcp-compression-plan/tests/resize.rs:34:9:
+assertion `left == right` failed
+  left: (1151, 2)
+ right: (1151, 1)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    strict_shrink_transfers_the_selected_buffer
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test report_survives_wire_failure_and_inner_prefix_truncation ... FAILED
+test report_uses_clamped_length_and_skips_early_failures ... ok
+
+failures:
+
+---- report_survives_wire_failure_and_inner_prefix_truncation stdout ----
+
+thread 'report_survives_wire_failure_and_inner_prefix_truncation' (28700) panicked at src/node115-tcp-compression-plan/tests/report.rs:14:9:
+assertion `left == right` failed
+  left: []
+ right: [(4294967296, 4294967296)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    report_survives_wire_failure_and_inner_prefix_truncation
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cases": 81951,
+  "excluded_unrepresentable_u64_rows": 96,
+  "valid_subset_selected_after_rust": true,
+  "fixture_sha256": "d047fad965e7ea684609435b7f26ceb30251e6ad761095abbe95ec974b2b1086",
+  "fixture_frozen_before_new_rust": true,
+  "results": [
+    {
+      "name": "production0",
+      "optimization": 0,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 0,
+      "first_mismatch": null,
+      "actual_sha256": "de11bc7d078a9cbde18dac2669b241b06325968e9b03ccf2907754f00b67db41",
+      "library_sha256": "d8faaa4a5c9b9abe3d2fad04c476b5ef48054e2ffb2a0e305e9b543d91ad918a"
+    },
+    {
+      "name": "production3",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 0,
+      "first_mismatch": null,
+      "actual_sha256": "de11bc7d078a9cbde18dac2669b241b06325968e9b03ccf2907754f00b67db41",
+      "library_sha256": "3362aa2563452b940a8e016254b3e584ac980ba0279b9c1e65cc2e91f0902dc3"
+    },
+    {
+      "name": "threshold",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 144,
+      "first_mismatch": 66336,
+      "actual_sha256": "c242e721b358df4796681519b341fc0f859f77eaaf9fbb707e8b201105069e47",
+      "library_sha256": "b9c6c397c2b11f9b15591d4d07c3d359de07ed31da6da87fda47e2c0aae38d88"
+    },
+    {
+      "name": "full-width-field",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 835,
+      "first_mismatch": 3998,
+      "actual_sha256": "fae9370ecf962c0992fb316ab7720c8e312fdb156ca0dc2f2cd8c1bf3063c312",
+      "library_sha256": "12935ee42dbef094d5f8c49708fbaa1c421d8669fe9438e2fa5ff891081021aa"
+    },
+    {
+      "name": "codec-split",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 144,
+      "first_mismatch": 67487,
+      "actual_sha256": "1c8b40b0feeded1ff107b5e46fe12faed0fffea9ae7ae86d1b5bf036c32d999b",
+      "library_sha256": "98abecf053e8eefc2e78a6eb75474f53a92fa9c95d39aaa7cf3c75edb6ea4989"
+    },
+    {
+      "name": "inner-endian",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 74758,
+      "first_mismatch": 0,
+      "actual_sha256": "062f0ebedf48db17fc76711edd0d27dac76fa640d6f19e9a36eb9ce76644a677",
+      "library_sha256": "71b234c6f474c30209fe55bc48cedaa7a6e4c9ad0cfa2eb49978032c91d32420"
+    },
+    {
+      "name": "caller-clamp",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 6521,
+      "first_mismatch": 1148,
+      "actual_sha256": "be23d5ee2997a8f7504521e2a268f0dda9be656c04098f791ec597857a6632ac",
+      "library_sha256": "8a529fd344b3aa957f7067381de347cac130a7d562369f931e116f6ac02b3d26"
+    },
+    {
+      "name": "outer-endian",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 73361,
+      "first_mismatch": 0,
+      "actual_sha256": "86d405cabd0d364714630c1c27239b158c8d546ca72dd7377ba3328c41a0aaa1",
+      "library_sha256": "874b643409a67d1acfd13b05a247c7687328dbc3bf82698932094a119a08487d"
+    },
+    {
+      "name": "success-marker",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 71802,
+      "first_mismatch": 0,
+      "actual_sha256": "2488b118578b692d50b9e9f5f2f2ec5698941fc94b5d3d8e99acc6478d135c5b",
+      "library_sha256": "1b3da6c607aeab92b3b84e45ea43bee016aaeb3c63e91b751149643b0317e037"
+    },
+    {
+      "name": "unwrap-fallback",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 70324,
+      "first_mismatch": 0,
+      "actual_sha256": "a0d65c463795927a9ff0b01e41879892b09a04457f876f120a11a219deb563c3",
+      "library_sha256": "dd7e1420acc7a513c467cfb841d9d2eebf11054c140dbc8ee904f82cd6634700"
+    }
+  ],
+  "source_sha256": {
+    "src/node115-tcp-compression-plan/Cargo.lock": "011108d12781c34639bfe4826f2c8670fb8f1228df2b201375581aabad346cc0",
+    "src/node115-tcp-compression-plan/Cargo.toml": "81fcd5258ccac869d391be10da668867614809a53598ee39c8472742d008a109",
+    "src/node115-tcp-compression-plan/README.md": "611dfb9d44c0e8ca58bf35e36a7951ee438f62ac80ec33664473c41f06c45a57",
+    "src/node115-tcp-compression-plan/src/lib.rs": "1c44a05218a27ff1ce6fe556eb1c6d4e493d5b01e35d585e9f692dbfce1743a9",
+    "src/node115-tcp-compression-plan/src/probe.rs": "487fd6a0570a13e19a66acce4e32ee08db2ea19da97be8b19b3148b31bae32ef",
+    "src/node115-tcp-compression-plan/tests/node115.rs": "219e95cc1535f4514a6d62c405260a3fa5ed424885df7b6db64179f55852de82",
+    "src/node115-tcp-compression-plan/tests/report.rs": "58764515718134fddc1cf3961984fe2becd3de53205c944e7f7f7388f2b8b852",
+    "src/node115-tcp-compression-plan/tests/resize.rs": "ee1a584fec526d19d030385ee42ea4ef74737f8420e392c1d5db323341feaa85"
+  },
+  "captured_code_executed_or_emulated": false
+}

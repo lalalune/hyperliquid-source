@@ -81,7 +81,7 @@ CALLS = {
     0x476f920: [0x4781d12],
     0x1562120: [0x47855f7],
 }
-CONSTANTS = {0x4559c0: 16, 0x451210: 8, 0x450170: 16, 0x458d50: 8, 0x4599a0: 8, 0x94d48e: 9, 0x451540: 16}
+CONSTANTS = {0x451210: 8, 0x450170: 16, 0x458d50: 8, 0x4599a0: 8, 0x94d48e: 9, 0x451540: 16}
 LOCATIONS = {0x644af18, 0x644af30, 0x644f388, 0x64bad88, 0x64bb068, 0x64c5840}
 # Resolve each conversion to its own method table. The first two builds
 # outline cleanup differently, so retain those four negative comparisons.
@@ -442,7 +442,7 @@ def replay(directory):
     return results, ''.join(chunks), timing(image)
 
 
-def expected_build(traffic_order=False):
+def expected_build():
     # A different codegen partition changed three already-unmatched bodies.
     # Construct the second complete expectation from those exact bytes, keeping
     # all comparison metrics, bindings and the original build intact.
@@ -460,27 +460,9 @@ def expected_build(traffic_order=False):
             require(row['comparison'] is None and len(bytes.fromhex(data)) == item['length']
                     and sha(bytes.fromhex(data)) == item['sha256'], 'registry build pin')
             row.update(source_size=item['length'], source_body_sha256=item['sha256'])
-        if traffic_order and row['start'] == 0x4768f00:
-            # The reporter's insertion sort now qualifies. Verify it against
-            # the complete body and literal from the separate reporter build.
-            packet = HERE.parent / 'RE-012-node115-traffic-sort'
-            order = json.loads((packet/'records.json').read_text())
-            item, = (r for r in order['records'] if r['start'] == row['start'])
-            require(order['target_sha256'] == SHA256 and
-                    item['target_body_sha256'] == row['target_body_sha256'], 'sort target')
-            pos, size = item['source_offset'], item['source_size']
-            data = bytes.fromhex((packet/'rebuilt.hex').read_text())[pos:pos+size].hex()
-            require(sha(bytes.fromhex(data)) == item['source_body_sha256'], 'sort source')
-            del row['comparison']
-            for field in ('source_size', 'source_body_sha256', 'relocations', 'comparison'):
-                row[field] = item[field]
-            row['bindings'] = [dict(offset=45, object_symbol='.LCPI', operand=0x4559c0,
-                                    constant_hex=struct.pack('<QQ', 1 << 63, 1 << 63).hex())]
         row['source_offset'] = offset
         offset += row['source_size']
         chunks.append(data)
-    if traffic_order:
-        records['summary'] = summarize([r['comparison'] for r in records['records'] if r['comparison']])
     return json.dumps(records, indent=2)+'\n', '\n'.join(chunks)+'\n'
 
 
@@ -497,13 +479,9 @@ if __name__ == '__main__':
     else:
         original = ((HERE / 'records.json').read_text(), (HERE / 'rebuilt.hex').read_text())
         actual = (json.dumps(result, indent=2)+'\n', rebuilt)
-        label = 'original'
-        if actual != original:
-            ordered = next(r for r in result['records'] if r['start'] == 0x4768f00)['comparison'] is not None
-            require(actual == expected_build(ordered), 'records or rebuilt bodies differ')
-            label = 'traffic order' if ordered else 'registry keys'
+        require(actual in (original, expected_build()), 'records or rebuilt bodies differ')
         require(json.dumps(samples, indent=2)+'\n' == (HERE / 'timing.json').read_text(), 'timing differs')
-        print('Pinned stream build:', label)
+        print('Pinned stream build:', 'original' if actual == original else 'registry keys')
     print('Port sweep and two selector mutation controls passed', samples['selector'])
     print(SHA256, result['summary'], len(result['records']) - result['summary']['windows'], 'extent mismatches')
     print('Call, LOCK and jump table mutation controls passed')

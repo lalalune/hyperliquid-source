@@ -62,38 +62,55 @@ impl TwapEngine {
         duration_secs: f64,
         first_due: twap_adv::Moment,
     ) {
-        let (days, seconds, nanos) = first_due.fields();
-        let order = twap_adv::Order {
-            total: total_sz.raw(),
-            filled: 0,
-            duration: duration_secs,
-            counter: 0,
-            due: first_due,
-        };
-        self.tracker
-            .users
-            .entry(active.user)
-            .or_default()
-            .insert(active.twap_id, order);
-        self.tracker.queue.push(std::cmp::Reverse(twap_adv::QueueEntry {
-            days,
-            seconds,
-            nanos,
-            user: active.user,
-            order_id: active.twap_id,
-        }));
+        twap_adv::start(
+            &mut self.tracker,
+            active.user,
+            active.twap_id,
+            total_sz.raw(),
+            duration_secs,
+            first_due,
+        );
         self.meta.insert((active.user, active.twap_id), active);
     }
 
     /// Cancel an active TWAP order for `(user, twap_id)`.
     pub fn cancel_twap(&mut self, user: UserAddress, twap_id: u64) -> Option<ActiveTwap> {
-        if let Some(user_orders) = self.tracker.users.get_mut(&user) {
-            user_orders.remove(&twap_id);
-            if user_orders.is_empty() {
-                self.tracker.users.remove(&user);
-            }
+        // The #115 take path checks the missing-order sentinel before
+        // testing emptiness. Advance can leave an empty user on a miss.
+        let user_orders = self.tracker.users.get_mut(&user)?;
+        user_orders.remove(&twap_id)?;
+        if user_orders.is_empty() {
+            self.tracker.users.remove(&user);
         }
         self.meta.remove(&(user, twap_id))
+    }
+
+    /// Collect one #115 scheduler batch before calling execute_slice for its keys.
+    /// Discard canceled heads before testing time. A live future head stops the
+    /// scan, so entries behind it remain untouched until a later drain.
+    pub fn drain_due(&mut self, now: twap_adv::Moment) -> Vec<(UserAddress, u64)> {
+        let mut due = Vec::new();
+        while let Some(&std::cmp::Reverse(key)) = self.tracker.queue.peek() {
+            let live = self.tracker.users.get(&key.user)
+                .is_some_and(|orders| orders.contains_key(&key.order_id));
+            if live && (key.days, key.seconds, key.nanos) > now.fields() {
+                break;
+            }
+            self.tracker.queue.pop();
+            if live {
+                due.push((key.user, key.order_id));
+            }
+        }
+        due
+    }
+
+    fn advance_or_finish(&mut self, user: UserAddress, twap_id: u64, now: twap_adv::Moment) -> bool {
+        let outcome = twap_adv::advance(&mut self.tracker, user, twap_id, now);
+        let finished = matches!(outcome, twap_adv::Outcome::Finish);
+        if finished {
+            self.cancel_twap(user, twap_id);
+        }
+        finished
     }
 
     /// Execute one due TWAP slice at `(now, now_ms)` against `book`, using `#115`
@@ -123,6 +140,17 @@ impl TwapEngine {
             .or_else(|| book.mid_px())
             .map(Px::raw)
             .unwrap_or(0);
+        // #115 branches to advance before tick lookup for either missing
+        // perp quote or a zero spot midpoint. Invalid ticks remain separate.
+        let missing_reference = match family {
+            MarketFamily::Perp => top_bid.unwrap_or(Px(0)).raw() == 0
+                || top_ask.unwrap_or(Px(0)).raw() == 0,
+            MarketFamily::Spot => spot_mid == 0,
+        };
+        if missing_reference {
+            self.advance_or_finish(user, twap_id, now);
+            return None;
+        }
         let px_raw = limit_price(PriceInputs {
             family,
             side: active.side.as_u8(),
@@ -153,10 +181,7 @@ impl TwapEngine {
             // counter never moves, and every later tick computes the
             // same `None` again, so it never executes or finishes.
             None => {
-                let adv = twap_adv::advance(&mut self.tracker, user, twap_id, now);
-                if matches!(adv, twap_adv::Outcome::Finish) {
-                    self.cancel_twap(user, twap_id);
-                }
+                self.advance_or_finish(user, twap_id, now);
                 return None;
             }
         };
@@ -191,11 +216,7 @@ impl TwapEngine {
             ord.filled = ord.filled.saturating_add(filled_raw);
         }
 
-        let adv = twap_adv::advance(&mut self.tracker, user, twap_id, now);
-        let finished = matches!(adv, twap_adv::Outcome::Finish);
-        if finished {
-            self.cancel_twap(user, twap_id);
-        }
+        let finished = self.advance_or_finish(user, twap_id, now);
 
         Some(TwapSliceExecution {
             twap_id,

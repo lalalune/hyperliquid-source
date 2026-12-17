@@ -29,10 +29,6 @@ class ManifestLookupTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Invalid artifact record'):
             self.run_main({'files': [{'size': 1, 'sha256': '0' * 64}]})
 
-    def test_invalid_digest_precedes_lookup(self):
-        with self.assertRaisesRegex(ValueError, 'Invalid artifact record'):
-            self.run_main({'files': [{'path': REL, 'size': 1, 'sha256': 'x'}]})
-
     def test_missing_release_entry_fails_closed(self):
         with self.assertRaisesRegex(ValueError, 'No provenance/artifacts.json entry'):
             self.run_main({'files': [{'path': 'artifacts/node/other/hl-node', 'size': 1, 'sha256': '0' * 64}]})

@@ -1,0 +1,68 @@
+RE-001 #3906 nested blocking captures
+Linux x86_64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+Capstone 5.0.7
+Exploratory comparisons, compiler and target lengths, fields, qualification and first differing positions
+Taking public function pointers, then retaining local calls
+capturelocal outer_array 0x269ae20 666 629 30
+capturelocal outer_extra 0x269ab70 689 686 33
+capturelocal outer_direct 0x4e36140 642 639 30
+keep outer_array 0x269ae20 663 629 30
+keep outer_extra 0x269ab70 686 686 33 False [31, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45, 46, 47, 48, 68, 70, 71, 72, 74, 75, 78, 214]
+keep outer_direct 0x4e36140 639 639 30 True []
+Three references versus pointer and length, compact state
+triple outer_array 0x269ae20 629 629 30 False [66, 67, 68, 69, 70, 71, 72, 73, 74, 75]
+text outer_array 0x269ae20 629 629 30 True []
+bytes outer_array 0x269ae20 629 629 30 True []
+Original probes above used the name outer_array for outer_slice.
+Fresh build a and comparison as listed in README.md
+   Compiling tokio v1.53.1
+    Finished `release` profile [optimized] target(s) in 17.89s
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 2m 22s
+0x26a23d0 -> 0x269ab70 compact extra 678 / 686
+0x26a25f0 -> 0x269ae20 compact slice 621 / 629
+0x4e4a740 -> 0x4e35990 compact slice 620 / 629
+0x4e46e40 -> 0x4e35c10 wide slice 620 / 629
+0x4e49960 -> 0x4e35e90 compact extra 677 / 686
+0x4e48ee0 -> 0x4e36140 compact direct 630 / 639
+0x4e45a30 -> 0x4e363c0 wide extra 677 / 686
+{'bytes': 4584, 'raw': 3727, 'placed': 4523, 'resolved': 198, 'open': 21}
+7b05d3549ad2c7a61fe7764f8e270d483bcf49731f5c55d5813c81362a80cb7d comparison.json
+1e1738d5669f37700beadf534c0eb6f38e0dd5e7636733e920ac287df882e148 placed.bin
+3b38efe63f3d1908c79d81849c17b5d7e233db7ea3459a653f0e30db1f61ef0d unlinked.bin
+Fresh build b and comparison as listed in README.md
+   Compiling tokio v1.53.1
+    Finished `release` profile [optimized] target(s) in 24.84s
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 2m 23s
+0x26a23d0 -> 0x269ab70 compact extra 678 / 686
+0x26a25f0 -> 0x269ae20 compact slice 621 / 629
+0x4e4a740 -> 0x4e35990 compact slice 620 / 629
+0x4e46e40 -> 0x4e35c10 wide slice 620 / 629
+0x4e49960 -> 0x4e35e90 compact extra 677 / 686
+0x4e48ee0 -> 0x4e36140 compact direct 630 / 639
+0x4e45a30 -> 0x4e363c0 wide extra 677 / 686
+{'bytes': 4584, 'raw': 3727, 'placed': 4523, 'resolved': 198, 'open': 21}
+7b05d3549ad2c7a61fe7764f8e270d483bcf49731f5c55d5813c81362a80cb7d comparison.json
+1e1738d5669f37700beadf534c0eb6f38e0dd5e7636733e920ac287df882e148 placed.bin
+3b38efe63f3d1908c79d81849c17b5d7e233db7ea3459a653f0e30db1f61ef0d unlinked.bin
+Rust tests and eight Python suites as listed in README.md
+test tests::outside_the_runtime ... ok
+test tests::current_thread_rejects_before_running_work ... ok
+test tests::worker_reentry_and_unwind ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test direct_mode_skips_the_adapter_and_moves_the_result ... ok
+test every_nonzero_mode_uses_the_adapter_once ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+..........................................                               [100%]
+42 passed in 371.46s (0:06:11)

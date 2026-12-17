@@ -1,0 +1,42 @@
+RE-002 node #115 compression snapshot Vec
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils) 2.47
+Build a
+c562d55c491eba46ee0f095f3701d2ad1dc3c704f7e7ef3de47515d71cdbe948  work/sf104/build-a/release/deps/libtikv_jemallocator-116b970f0d36f4db.rlib
+
+running 3 tests
+test tests::carry_boundary ... ok
+test tests::drain_includes_empty_intervals_in_totals ... ok
+test tests::grow_and_saturate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+collector transport.drain.drain.2b8142561082453f-cgu.1.rcgu.o.rcgu.o section 4 object 8a9de48f162afa983f7ff2d6f9cdfbef8f718e81e421d8cf9f6884cc6a83b379 code 067b9f8d70db22c262fcc03ef5ea1838ffebb39fca5ea333df06512d1c4d2ddb
+iterator transport.drain.drain.2b8142561082453f-cgu.4.rcgu.o.rcgu.o section 4 object 302b4731c237e55df40417b9f859ab7cc8cee8088d857dce09ca1a890b04683e code 3cbbebf9503254439e937407ac3eb7fe0697ec0db694e984223bd00bc5357c52
+3cbbebf9503254439e937407ac3eb7fe0697ec0db694e984223bd00bc5357c52 iterator-negative.bin
+067b9f8d70db22c262fcc03ef5ea1838ffebb39fca5ea333df06512d1c4d2ddb unlinked-code.bin
+318f618b4b960857777cecddc43b137e6c809d2c2a6169d06cd471b738a279b0 linked-code.bin
+d71c2207813d813103ebeaf5d2ea8780910438eb022358592df901d751bcd7f2 linked-comparison.json
+Build b
+c562d55c491eba46ee0f095f3701d2ad1dc3c704f7e7ef3de47515d71cdbe948  work/sf104/build-b/release/deps/libtikv_jemallocator-116b970f0d36f4db.rlib
+
+running 3 tests
+test tests::carry_boundary ... ok
+test tests::drain_includes_empty_intervals_in_totals ... ok
+test tests::grow_and_saturate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+collector transport.drain.drain.2b8142561082453f-cgu.1.rcgu.o.rcgu.o section 4 object 8a9de48f162afa983f7ff2d6f9cdfbef8f718e81e421d8cf9f6884cc6a83b379 code 067b9f8d70db22c262fcc03ef5ea1838ffebb39fca5ea333df06512d1c4d2ddb
+iterator transport.drain.drain.2b8142561082453f-cgu.4.rcgu.o.rcgu.o section 4 object 302b4731c237e55df40417b9f859ab7cc8cee8088d857dce09ca1a890b04683e code 3cbbebf9503254439e937407ac3eb7fe0697ec0db694e984223bd00bc5357c52
+3cbbebf9503254439e937407ac3eb7fe0697ec0db694e984223bd00bc5357c52 iterator-negative.bin
+067b9f8d70db22c262fcc03ef5ea1838ffebb39fca5ea333df06512d1c4d2ddb unlinked-code.bin
+318f618b4b960857777cecddc43b137e6c809d2c2a6169d06cd471b738a279b0 linked-code.bin
+d71c2207813d813103ebeaf5d2ea8780910438eb022358592df901d751bcd7f2 linked-comparison.json
+Independent checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Prior 1039 ecc78be6a9a4c2ccd1b3ecbaa0bccd6ca9866e43511aad461a693cf318e4ec28
+Iterator 0x4782260 candidate 405 3cbbebf9503254439e937407ac3eb7fe0697ec0db694e984223bd00bc5357c52 target 406 2fd78a379b24312414b832c6e0123b17ab90a3f8a996ae67a2478be2f5622090
+0x477d970 to 0x477dc7c unlinked 752 linked 780 different 0 318f618b4b960857777cecddc43b137e6c809d2c2a6169d06cd471b738a279b0
+Shifted 8 9 alternatives 50 183
+Single-bit failures 780

@@ -38,7 +38,7 @@ class QuestionRegistryTests(unittest.TestCase):
         self.assertEqual(discovery['dependencies'], [])
         fixture = rows['qcp-checkpoint-replay-root-fixture']
         self.assertEqual(fixture['readiness'], 'recorded')
-        self.assertEqual(fixture['evidence_status'], 'reviewed')
+        self.assertEqual(fixture['evidence_status'], 'partial')
         _, rendered = REGISTRY.render_question_catalogue(self.root)
         self.assertIn('Reservation: **unknown**', rendered)
         recorded = rendered.split('## Evidence-recorded\n', 1)[1].split('## In progress', 1)[0]

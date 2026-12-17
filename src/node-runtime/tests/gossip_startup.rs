@@ -166,3 +166,76 @@ fn owned_runtime_errors_render_the_native_string_fields() {
         );
     }
 }
+
+#[test]
+fn join_preserves_stale_peers_and_collects_only_for_local_state() {
+    use net_utils::{GossipStatus, Hardfork};
+    use node_runtime::{LocalAbciSnapshot, LocalStatusPlan};
+
+    let hardfork = Hardfork {
+        version: 1,
+        round: 20,
+    };
+    let peers = [1, 2, 1, 3].map(|n| Ipv4Addr::new(192, 0, 2, n));
+    let plan = LocalStatusPlan::Query {
+        local: LocalAbciSnapshot {
+            height: 100,
+            hardfork,
+            use_validator_ips: true,
+        },
+        peers: peers.to_vec(),
+    };
+    let run = |latest_height, hardfork_height, round, validators: Option<Vec<Ipv4Addr>>| {
+        GossipStartup::resolve_join(
+            Chain::Testnet,
+            &plan,
+            |ip, _| {
+                Ok((ip != peers[1]).then_some(GossipStatus {
+                    hardfork_height,
+                    latest_height,
+                    hardfork,
+                    latest_consensus_round: Some(round),
+                }))
+            },
+            |_| panic!("two distinct replies suffice"),
+            || validators.expect("unexpected validator collection"),
+        )
+    };
+    // Even the missing reply and repeated address survive the stale handoff.
+    for (height, fork) in [(20_100, 100), (20_099, 101)] {
+        let Some(GossipStartup::Fixed(cfg)) = run(height, fork, 419, None).unwrap() else {
+            panic!()
+        };
+        assert_eq!(cfg.root_node_ips, peers);
+        assert_eq!(cfg.chain, Chain::Testnet);
+    }
+    // At remote hardfork round + 399 the upgrade returns H. Equality returns H+1.
+    assert!(run(20_099, 100, 419, None).unwrap().is_none());
+    let fresh = vec![Ipv4Addr::LOCALHOST];
+    let Some(GossipStartup::Fixed(cfg)) = run(20_099, 100, 420, Some(fresh.clone())).unwrap()
+    else {
+        panic!()
+    };
+    assert_eq!(cfg.root_node_ips, fresh);
+    // An empty collection must not select Testnet's built-in addresses.
+    assert!(
+        matches!(run(20_099, 100, 420, Some(vec![])), Err(NodeError::Config(s)) if s.contains("root_node_ips.is_empty()"))
+    );
+}
+
+#[test]
+fn join_collects_checkpoint_validators_without_a_status_query() {
+    let validator = Ipv4Addr::new(192, 0, 2, 7);
+    let result = GossipStartup::resolve_join(
+        Chain::Testnet,
+        &node_runtime::LocalStatusPlan::UseLocal,
+        |_, _| panic!("unexpected status query"),
+        |_| panic!("unexpected retry"),
+        || vec![validator],
+    )
+    .unwrap();
+    let Some(GossipStartup::Fixed(cfg)) = result else {
+        panic!("no-query local state also returns H+1")
+    };
+    assert_eq!(cfg.root_node_ips, [validator]);
+}

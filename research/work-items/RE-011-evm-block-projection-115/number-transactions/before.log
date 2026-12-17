@@ -1,0 +1,26 @@
+   Compiling node115-chain-name-codec v0.1.0 (/home/user/project/src/node115-chain-name-codec)
+   Compiling node115-transient-rollback-branches v0.1.0 (/home/user/project/src/node115-transient-rollback-branches)
+   Compiling evm v0.1.0 (/home/user/project/src/evm)
+   Compiling global-constants v0.1.0 (/home/user/project/src/global-constants)
+   Compiling evm-rpc v0.1.0 (/home/user/project/src/evm-rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.87s
+     Running tests/handlers_and_routing.rs (src/evm-rpc/target/debug/deps/handlers_and_routing-0f8387aceb214ace)
+
+running 1 test
+test transaction_number_archive_routes ... FAILED
+
+failures:
+
+---- transaction_number_archive_routes stdout ----
+
+thread 'transaction_number_archive_routes' (133875) panicked at tests/handlers_and_routing.rs:400:5:
+[("latest", "", Some("0x0"), Some("0x1")), ("latest", ",\"0x0\"", None, Some("0xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1")), ("earliest", "", Some("0x1"), Some("0x0")), ("earliest", ",\"0x0\"", Some("0xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"), None), ("pending", "", Some("0x1"), None), ("pending", ",\"0x0\"", Some("0xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"), None), ("0x0000000000000000000000000000000000000000000000000000000000000001", "", Some("error"), Some("0x1")), ("0x0000000000000000000000000000000000000000000000000000000000000001", ",\"0x0\"", Some("error"), Some("0xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1")), ("0x0000000000000000000000000000000000000000000000000000000000000001", ",\"0x1\"", Some("error"), None)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    transaction_number_archive_routes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handlers_and_routing`

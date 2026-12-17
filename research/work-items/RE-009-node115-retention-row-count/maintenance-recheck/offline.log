@@ -1,0 +1,100 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+PASS: authenticated a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: count retention advances over physical 32-byte checkpoint rows
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+6 complete FDEs, 607 instructions
+85 rejected mutations including all 24 delay bytes
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+0x38c51f0 0x38c56e4 9746fa874dd89ce40af6a18511af67984172e094bb41851fa823f36e77d03902
+0x38c5217 e8143cba00 call 0x4468e30
+0x38c521c 4c8b742428 mov r14, qword ptr [rsp + 0x28]
+0x38c5221 488b442430 mov rax, qword ptr [rsp + 0x30]
+0x38c5226 4c89f1 mov rcx, r14
+0x38c5229 48f7d9 neg rcx
+0x38c522c 0f809c030000 jo 0x38c55ce
+0x38c529f e80c884900 call 0x3d5dab0
+0x38c52a4 48837c242000 cmp qword ptr [rsp + 0x20], 0
+0x38c52aa 0f8487020000 je 0x38c5537
+0x38c5493 498d5c2418 lea rbx, [r12 + 0x18]
+0x38c5498 4c8b3589b4c102 mov r14, qword ptr [rip + 0x2c1b489]
+0x38c549f eb24 jmp 0x38c54c5
+0x38c54a1 6666666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x38c54b0 488d43e8 lea rax, [rbx - 0x18]
+0x38c54b4 4883c318 add rbx, 0x18
+0x38c54b8 4883c018 add rax, 0x18
+0x38c54bc 4c39f8 cmp rax, r15
+0x38c54bf 0f848f000000 je 0x38c5554
+0x38c54c5 4c8b63e8 mov r12, qword ptr [rbx - 0x18]
+0x38c54c9 48b80000000000000080 movabs rax, 0x8000000000000000
+0x38c54d3 4939c4 cmp r12, rax
+0x38c54d6 747f je 0x38c5557
+0x38c54d8 4c8b6bf0 mov r13, qword ptr [rbx - 0x10]
+0x38c54dc 488b6bf8 mov rbp, qword ptr [rbx - 8]
+0x38c54e0 4c89ef mov rdi, r13
+0x38c54e3 4889ee mov rsi, rbp
+0x38c54e6 41ffd6 call r14
+0x38c54e9 84c0 test al, al
+0x38c54eb 7432 je 0x38c551f
+0x38c54ed 4c896c2478 mov qword ptr [rsp + 0x78], r13
+0x38c54f2 4889ac2480000000 mov qword ptr [rsp + 0x80], rbp
+0x38c54fa ba0a000000 mov edx, 0xa
+0x38c54ff 488d7c2478 lea rdi, [rsp + 0x78]
+0x38c5504 488d35dd04bafc lea rsi, [rip - 0x345fb23]
+0x38c550b 31c9 xor ecx, ecx
+0x38c550d e81ec0c9fd call 0x1561530
+0x38c5512 4885c0 test rax, rax
+0x38c5515 7408 je 0x38c551f
+0x38c5517 488b08 mov rcx, qword ptr [rax]
+0x38c551a 4889c7 mov rdi, rax
+0x38c551d ff11 call qword ptr [rcx]
+0x38c551f 4d85e4 test r12, r12
+0x38c5522 748c je 0x38c54b0
+0x38c5524 4c89ef mov rdi, r13
+0x38c5527 4c89e6 mov rsi, r12
+0x38c552a 31d2 xor edx, edx
+0x38c552c ff156e9fc102 call qword ptr [rip + 0x2c19f6e]
+0x38c5532 e979ffffff jmp 0x38c54b0
+0x38c5537 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x38c553c 4885c0 test rax, rax
+0x38c553f 0f8487000000 je 0x38c55cc
+0x38c55c4 31d2 xor edx, edx
+0x38c55c6 ff15d49ec102 call qword ptr [rip + 0x2c19ed4]
+0x38c55cc 31c0 xor eax, eax
+0x38c55ce 4881c458010000 add rsp, 0x158
+0x38c55d5 5b pop rbx
+0x38c55d6 415c pop r12
+0x38c55d8 415d pop r13
+0x38c55da 415e pop r14
+0x38c55dc 415f pop r15
+0x38c55de 5d pop rbp
+0x38c55df c3 ret -
+0x1500a60 0x1500b83 5dd7ac6a1971eab295f33940c9734fc7cdccf64be747f53e92ca31a746d463b4
+0x4468e30 0x44699c0 421edcae1144c573c8fddfa47a31632e1c6b62fb54142b847d013f66f9cba42e
+0x1561530 0x1561968 1ff30827beb2d28c9d4f22864ce2cf8e99cac55a9e18f97e0a171dd6c1fc737e
+remove_dir fca9f1d24d62503f9a9999999999a93f000000000000f03f rejected operand changes 14
+debug
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+release
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished

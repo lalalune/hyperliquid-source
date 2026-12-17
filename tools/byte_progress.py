@@ -86,7 +86,9 @@ def relaxation_bytes(source, target, offset, kind, name):
         if s3[1] == 0x03:
             exp_lea = bytes((0x48 if s3[0] == 0x48 else 0x4d, 0x8d, 0x80 | (reg << 3) | reg))
             exp_add = bytes((0x48 if s3[0] == 0x48 else 0x49, 0x81, 0xc0 | reg))
-            if t3 not in (exp_lea, exp_add):
+            # rm=100 (rsp/r12) lea needs a SIB byte, so no three-byte lea
+            # rewrite exists for that register field; only add-imm32 does.
+            if t3 != exp_add and not (reg != 4 and t3 == exp_lea):
                 return None
             return set(range(offset - 3, offset))
         return None
@@ -132,13 +134,14 @@ def compare(source, target, relocations):
         offset, width = row['offset'], row.get('width', 4)
         kind = row.get('kind', row.get('type'))
         # PC32, PLT32, GOTPCREL and GOTPCRELX/REX_GOTPCRELX each occupy one four-byte
-        # PC-relative field; TLSGD (19) and GOTTPOFF (22) are accepted only with an exact
-        # named psABI TLS relaxation verified byte-for-byte against both captures.
+        # PC-relative field; TPOFF32 (23) is one four-byte local-exec thread-pointer offset
+        # (%fs:imm32), with no instruction rewrite; TLSGD (19) and GOTTPOFF (22) are accepted
+        # only with an exact named psABI TLS relaxation verified byte-for-byte against both captures.
         require(type(offset) is int and type(width) is int and width == 4
                 and kind in (2, 4, 9, 19, 22, 23, 41, 42) and type(row['addend']) is int,
-                'Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TLS fields are supported')
+                'Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TPOFF32/TLS-relaxed fields are supported')
         field = set(range(offset, offset + width))
-        if kind == 23:
+        if kind == 23 and 'tls_offset' in row:
             check_tpoff32(source, target, offset, row)
         if kind in (19, 22):
             require('relaxation' in row and type(row['relaxation']) is str and row['relaxation'] in TLS_RELAXATIONS,
@@ -211,8 +214,16 @@ def load_coverage(root, registry_path, components):
     for path in pinned:
         evidence(path)
     component_targets = {c['id']: c['artifact'] for c in components}
-    manifest = {x['path']: x for x in json.loads(read('provenance/artifacts.json'),
-                                                object_pairs_hook=unique_object)['files']}
+    require(len(component_targets) == len(components), 'Duplicate component id')
+    manifest_files = json.loads(read('provenance/artifacts.json'),
+                                object_pairs_hook=unique_object)['files']
+    require(isinstance(manifest_files, list)
+            and all(isinstance(x, dict) and 'path' in x for x in manifest_files),
+            'Invalid artifact manifest')
+    manifest_paths = [x['path'] for x in manifest_files]
+    require(len(set(manifest_paths)) == len(manifest_paths),
+            'Duplicate path in artifact manifest')
+    manifest = {x['path']: x for x in manifest_files}
     targets, images, code_sections = {}, {}, {}
     for name, target in registry['targets'].items():
         data = read(target['path'])

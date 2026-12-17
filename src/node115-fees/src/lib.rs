@@ -8,12 +8,27 @@
 
 #![forbid(unsafe_code)]
 
+pub mod cached_state;
 pub mod credit;
 pub mod lifecycle;
+pub mod owned_scaling;
+pub mod referral_volume;
+pub mod reward_rows;
 pub mod schedule;
+pub mod selection;
 pub mod solvency;
+pub mod spot;
+pub mod spot_balance;
+pub mod spot_books;
+pub mod spot_exclusion;
+pub mod spot_index;
+pub mod spot_levels;
+pub mod spot_members;
+pub mod spot_ordered;
+pub mod spot_routes;
 pub mod tiers;
 pub mod vlm;
+pub mod volume_fold;
 
 /// Verified node #115 target binary SHA-256.
 pub const TARGET_SHA256: &str =
@@ -54,9 +69,9 @@ pub use lifecycle::{
 };
 pub use schedule::is_monotonically_non_increasing;
 pub use solvency::{
-    COMBINED_SUBACCOUNT_MIN_RAW_VLM, MAX_FEE_RATE, MIN_NET_PROTOCOL_FEE, MIN_POSITIVE_FEE_RATE,
+    COMBINED_SUBACCOUNT_MAX_SCALED_VLM, MAX_FEE_RATE, MIN_NET_PROTOCOL_FEE, MIN_POSITIVE_FEE_RATE,
     PROTOCOL_FEE_SCALES, SCHEDULE_CANCEL_MAX_DAYS_AHEAD, SCHEDULE_CANCEL_MAX_PER_DAY,
-    SCHEDULE_CANCEL_MIN_RAW_VLM, SolvencyCheckInputs, check_combined_subaccount_volume_gate,
+    SCHEDULE_CANCEL_MIN_SCALED_VLM, SolvencyCheckInputs, check_combined_subaccount_volume_gate,
     check_net_fee_solvency_0x36a58d0, check_schedule_cancel_volume_gate, is_valid_maker_rate,
     is_valid_taker_rate,
 };
@@ -69,5 +84,5 @@ pub use vlm::{
     BASE_OPEN_ORDER_CAP, MAX_BONUS_OPEN_ORDERS, OpenOrderDecision, OpenOrderDescriptor,
     PRIVILEGED_OPEN_ORDER_ADDRESSES, PRIVILEGED_OPEN_ORDER_CAP, RawVlm, ScaledVlm,
     UserVolumeTotals, VOLUME_PER_EXTRA_ORDER, check_open_order_cap, fold_user_volumes,
-    fold_users_raw_volume, is_privileged_open_order_address, open_order_limit,
+    fold_users_scaled_volume, is_privileged_open_order_address, open_order_limit,
 };

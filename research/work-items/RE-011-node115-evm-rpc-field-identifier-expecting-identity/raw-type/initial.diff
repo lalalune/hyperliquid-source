@@ -1,0 +1,67 @@
+--- initial.rs
++++ raw_type.rs
+@@ -1 +1 @@
+-//! Render type failures remaining after buffered syntax conversion.
++//! Preserve leaf syntax until a decoded marker converts it to a custom error.
+@@ -17 +17 @@
+-    Custom, Rejection,
++    Custom,
+@@ -57,2 +57,2 @@
+-    Syntax(Box<Custom>),
+-    Type(Box<Custom>),
++    Syntax(Message<'static>),
++    Data(Box<Custom>),
+@@ -62,5 +62 @@
+-fn convert(error: Rejection) -> Rendered {
+-    let diagnostic = match error {
+-        Rejection::Syntax(m) => return Rendered::Syntax(m),
+-        Rejection::Other(d) => d,
+-    };
++fn convert(diagnostic: Diagnostic) -> Rendered {
+@@ -71 +67,15 @@
+-    let Fault::ExpectedRaw(value, _) = &leaf.fault else {
++    let mut cause = &diagnostic.fault;
++    let mut record = if let Fault::ExpectedRaw(value, _) = &leaf.fault {
++        let mut m = invalid_type(token(value), &RawVisitor);
++        if m.line == 0 {
++            m.line = leaf.line;
++            m.column = leaf.column;
++        }
++        m
++    } else if let Some(message) = leaf.syntax_message() {
++        let Fault::Inner(inner, _) = cause else {
++            return Rendered::Syntax(message);
++        };
++        cause = &inner.fault;
++        owned(format_args!("{message}"))
++    } else {
+@@ -74,6 +83,0 @@
+-    let mut record = invalid_type(token(value), &RawVisitor);
+-    if record.line == 0 {
+-        record.line = leaf.line;
+-        record.column = leaf.column;
+-    }
+-    let mut cause = &diagnostic.fault;
+@@ -86 +90 @@
+-        record = Custom::from_rendered(message.to_string());
++        record = owned(format_args!("{message}"));
+@@ -89,9 +93 @@
+-    Rendered::Type(record)
+-}
+-
+-type Failure<'a> = body::Failure<'a, Error<MapError<Rejection>>>;
+-
+-#[derive(Debug, PartialEq)]
+-pub enum BufferedError<'a> {
+-    Raw(Rendered),
+-    Visitor(Failure<'a>),
++    Rendered::Data(record)
+@@ -102,5 +98,3 @@
+-) -> Result<body::Body<Data>, BufferedError<'a>> {
+-    custom::decode(input).map_err(|failure| match failure {
+-        body::Failure::Data(Error::Map(MapError::Raw(e))) => BufferedError::Raw(convert(e)),
+-        other => BufferedError::Visitor(other),
+-    })
++) -> Result<body::Body<Data>, body::Failure<'a, Error<MapError<Rendered>>>> {
++    use custom::syntax::objects::{parse_detailed, raw::visitor};
++    visitor::decode(input, |text| parse_detailed(text).map_err(convert))

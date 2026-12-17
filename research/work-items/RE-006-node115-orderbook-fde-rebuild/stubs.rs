@@ -33,8 +33,7 @@ macro_rules! diff_types {
             V0(UnwindDrop) = 0,
             V1(UnwindDrop) = 1,
             Modify { old_sz: u64, new_sz: u64, limit_px: i64, asset: usize, oid: u64, user: [u8; 20], side: u8 } = 2,
-            Remove { _a: core::mem::MaybeUninit<[u64; 2]>, limit_px: u64, asset: usize, oid: u64, user: [u8; 20], side: u8 } = 3,
-            Big([u8; $pad], UnwindDrop) = 4,
+            Big([u8; $pad], UnwindDrop) = 3,
         }
 
         /// Pending book event; the diff record is discriminant 2.
@@ -43,7 +42,6 @@ macro_rules! diff_types {
             A(UnwindDrop) = 0,
             B(UnwindDrop) = 1,
             Inner($inner) = 2,
-            Flush(Marker) = 3,
         }
 
         const _: [(); $size] = [(); core::mem::size_of::<$outer>()];
@@ -57,34 +55,3 @@ macro_rules! diff_types {
 }
 diff_types!(InnerDiff2c0, OuterDiff2c8, 0x2b0, 0x2c8, force_push_2c8);
 diff_types!(InnerDiff2b0, OuterDiff2b8, 0x2a0, 0x2b8, force_push_2b8);
-
-/// One-byte price conversion error.
-#[derive(Clone, Copy)]
-pub enum PxErr {
-    A,
-    B,
-}
-
-pub struct PxCtx(pub [u64; 4]);
-pub struct PxExtra(pub [u64; 4]);
-
-/// Conversion outcome: `px == 0` means failure with `status` as the reason.
-#[repr(C)]
-pub struct Converted {
-    pub status: PxErr,
-    pub exact: bool,
-    pub px: u64,
-}
-
-/// Out-of-crate price conversion (`0x64e4ee8` GOT slot in node #115).
-#[inline(never)]
-pub fn convert_px(ctx: &PxCtx, asset: usize, px: u64, extra: &PxExtra) -> Converted {
-    black_box((ctx, asset, px, extra));
-    black_box(Converted { status: PxErr::A, exact: false, px: 0 })
-}
-
-/// Payload of the flush marker event (second word 0x8000000000000002 in node #115).
-#[repr(u64)]
-pub enum Marker {
-    Done = 0x8000_0000_0000_0002,
-}

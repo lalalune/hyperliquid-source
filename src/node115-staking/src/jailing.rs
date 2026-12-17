@@ -39,17 +39,36 @@ impl JailingTime {
         }
     }
 
-    /// Adds whole seconds with day rollover (86,400 s/day), preserving `nanos`.
     pub fn add_seconds(self, secs: u32) -> Self {
-        const SECS_PER_DAY: u64 = 86_400;
-        let total = u64::from(self.seconds) + u64::from(secs);
-        let extra_days = (total / SECS_PER_DAY) as i32;
-        let rem_secs = (total % SECS_PER_DAY) as u32;
-        Self {
-            major: self.major.saturating_add(extra_days),
-            seconds: rem_secs,
-            nanos: self.nanos,
+        self.cooldown_deadline(u64::from(secs), 0)
+    }
+
+    // 0x3d66200, shared by profile changes and manual unjail.
+    pub(crate) fn cooldown_deadline(self, seconds: u64, remainder: u32) -> Self {
+        const BILLION: u64 = 1_000_000_000;
+        let duration = seconds
+            .saturating_mul(BILLION)
+            .saturating_add(u64::from(remainder))
+            .min(i64::MAX as u64);
+        let mut nanos = duration + u64::from(self.nanos);
+        if u64::from(self.nanos) >= BILLION {
+            // 0x162a9c9..0x162aa12 keeps the extended fraction until
+            // the extra second ends, then consumes it exactly once.
+            if nanos < 2 * BILLION {
+                return Self {
+                    nanos: nanos as u32,
+                    ..self
+                };
+            }
+            nanos -= BILLION;
         }
+        let mut end = crate::delegation::add_secs_saturating(self, nanos / BILLION);
+        if end.major > 95_745_399 {
+            // 0x3d662f8 selects the date maximum only on failed addition.
+            return Self::new(95_745_399, 86_399, 999_999_999);
+        }
+        end.nanos = (nanos % BILLION) as u32;
+        end
     }
 }
 
@@ -142,6 +161,41 @@ pub struct JailingState {
     pub jail_votes: BTreeMap<Address, BTreeMap<Address, JailingTime>>,
 }
 
+// 0x3c3ca33..0x3c3cf05. Resolve protected keys only for a live jail.
+// A failed occupied-entry check must preserve the previous timestamp.
+pub(crate) fn manual_unjail(
+    signer: Address,
+    now: JailingTime,
+    retired: bool,
+    is_exempt: impl FnOnce() -> bool,
+    jailed: &mut BTreeSet<Address>,
+    deadlines: &BTreeMap<Address, JailingTime>,
+    history: &mut BTreeMap<Address, JailingTime>,
+) -> Result<(), JailingError> {
+    if retired {
+        return Err(JailingError::Disabled);
+    }
+    if !jailed.contains(&signer) {
+        return Ok(());
+    }
+    if !is_exempt() {
+        if let Some(&until) = deadlines.get(&signer)
+            && until > now
+        {
+            return Err(JailingError::JailedUntil(until));
+        }
+        let entry = history.entry(signer);
+        if let std::collections::btree_map::Entry::Occupied(ref last) = entry
+            && last.get().add_seconds(MANUAL_UNJAIL_INTERVAL_SECS) > now
+        {
+            return Err(JailingError::ManualUnjailCooldown);
+        }
+        entry.insert_entry(now);
+    }
+    jailed.remove(&signer);
+    Ok(())
+}
+
 impl JailingState {
     pub fn new() -> Self {
         Self::default()
@@ -155,6 +209,16 @@ impl JailingState {
     /// Reconstructs `0x3c35a10` (`jail_validator`): protected/exempt validators
     /// are guarded against jailing when `guard_blocks_exempt` is true; otherwise
     /// inserts into `jailed_validators` and records `jailed_until` if `Some`.
+    ///
+    /// `Some(t)` stores `max(existing, t)`, not an overwrite: the tail of
+    /// `0x3c35a10` (`0x3c35f54..0x3c35fc0`) loads the stored 12-byte Time,
+    /// compares it lexicographically with the new Time (signed `major`,
+    /// unsigned `seconds`, unsigned `nanos`) and writes the new Time only if
+    /// new > existing. `None` leaves `jailed_until` untouched (the tail
+    /// returns at `0x3c35f61` without touching the map). This matters because
+    /// manual unjail (`0x3c3c260`) never removes `jailed_until`, so a stale
+    /// later entry survives an unjail and must win a later re-vote carrying
+    /// an earlier median.
     pub fn jail_validator(
         &mut self,
         validator: Address,
@@ -164,12 +228,12 @@ impl JailingState {
         if guard_blocks_exempt && self.exempt_validators.contains(&validator) {
             return false;
         }
-        self.jailed_validators.insert(validator);
-        if let Some(t) = until {
-            // 0x3c35fa5..0x3c35fc9 compares all three fields before replacing.
-            let deadline = self.jailed_until.entry(validator).or_insert(t);
-            *deadline = (*deadline).max(t);
-        }
+        record_jail(
+            &mut self.jailed_validators,
+            &mut self.jailed_until,
+            validator,
+            until,
+        );
         true
     }
 
@@ -182,40 +246,15 @@ impl JailingState {
         guard_blocks_exempt: bool,
     ) -> Result<(), JailingError> {
         match action {
-            JailingAction::ManualUnjail => {
-                // 1. Disabled validator check (`state+0x1e8`) -> status 0x99.
-                if self.disabled_validators.contains(&signer) {
-                    return Err(JailingError::Disabled);
-                }
-                // 2. Not currently jailed (`state+0x180`) -> idempotent Ok (0x1a2).
-                if !self.jailed_validators.contains(&signer) {
-                    return Ok(());
-                }
-                // 3. Exempt validator bypasses jail_until and 300s cooldown (`0x3c3cd02 -> 0x3c3cee4`).
-                if self.exempt_validators.contains(&signer) {
-                    self.jailed_validators.remove(&signer);
-                    return Ok(());
-                }
-                // 4. `jailed_until > now` -> status 0xa0 with payload Time.
-                if let Some(&until) = self.jailed_until.get(&signer)
-                    && until > now
-                {
-                    return Err(JailingError::JailedUntil(until));
-                }
-                // 5. `last_manual_unjail + 300s > now` -> status 0x9f.
-                if let Some(&last) = self.last_manual_unjail.get(&signer) {
-                    // 0x3d662f8 falls back to the maximal native timestamp.
-                    let next_allowed = last
-                        .add_seconds(MANUAL_UNJAIL_INTERVAL_SECS)
-                        .min(JailingTime::new(95_745_399, 86_399, 999_999_999));
-                    if next_allowed > now {
-                        return Err(JailingError::ManualUnjailCooldown);
-                    }
-                }
-                self.last_manual_unjail.insert(signer, now);
-                self.jailed_validators.remove(&signer);
-                Ok(())
-            }
+            JailingAction::ManualUnjail => manual_unjail(
+                signer,
+                now,
+                self.disabled_validators.contains(&signer),
+                || self.exempt_validators.contains(&signer),
+                &mut self.jailed_validators,
+                &self.jailed_until,
+                &mut self.last_manual_unjail,
+            ),
             JailingAction::SelfJail => {
                 self.jail_validator(signer, None, guard_blocks_exempt);
                 Ok(())
@@ -238,38 +277,11 @@ impl JailingState {
         weights: Option<&BTreeMap<Address, u64>>,
     ) {
         let weights = weights.unwrap_or(&self.active_validators);
-        if !self.active_validators.contains_key(&target)
-            || self.exempt_validators.contains(&target)
-            || !weights.contains_key(&signer)
+        if !self.active_validators.contains_key(&target) || self.exempt_validators.contains(&target)
         {
             return;
         }
-        // The unit-key tracker counts this signer's pending votes when
-        // starting a new target (0x4353610, 0x368ffa4). Replacements bypass it.
-        if self.jail_votes.get(&target).is_none_or(BTreeMap::is_empty)
-            && self
-                .jail_votes
-                .values()
-                .filter(|v| v.contains_key(&signer))
-                .count()
-                > 0x897
-        {
-            return;
-        }
-        let votes = self.jail_votes.entry(target).or_default();
-        let had_quorum = quorum(weights, votes);
-        votes.insert(signer, until);
-        if had_quorum || !quorum(weights, votes) {
-            return;
-        }
-        // 0x3676a30 drains this target on the first crossing. 0x3d6f520
-        // walks the submitted timestamps, skipping keys absent from weights.
-        let votes = self.jail_votes.remove(&target).unwrap();
-        let weighted: Vec<_> = votes
-            .into_iter()
-            .filter_map(|(voter, time)| weights.get(&voter).map(|&stake| (Some(time), stake)))
-            .collect();
-        if let Some(median) = weighted_median_jail_until(&weighted) {
+        if let Some(median) = submit_vote(&mut self.jail_votes, signer, target, until, weights) {
             self.jail_validator(target, Some(median), false);
         }
     }
@@ -284,6 +296,53 @@ impl JailingState {
         }
         self.jailed_until.retain(|_, until| *until > now);
     }
+}
+
+pub(crate) fn record_jail(
+    jailed: &mut BTreeSet<Address>,
+    deadlines: &mut BTreeMap<Address, JailingTime>,
+    validator: Address,
+    until: Option<JailingTime>,
+) {
+    jailed.insert(validator);
+    if let Some(t) = until {
+        // 0x3c35fa5..0x3c35fc9 compares all three fields before replacing.
+        let deadline = deadlines.entry(validator).or_insert(t);
+        *deadline = (*deadline).max(t);
+    }
+}
+
+pub(crate) fn submit_vote(
+    pending: &mut BTreeMap<Address, BTreeMap<Address, JailingTime>>,
+    signer: Address,
+    target: Address,
+    until: JailingTime,
+    weights: &BTreeMap<Address, u64>,
+) -> Option<JailingTime> {
+    if !weights.contains_key(&signer) {
+        return None;
+    }
+    // The unit-key tracker counts this signer's pending votes when
+    // starting a new target (0x4353610, 0x368ffa4). Replacements bypass it.
+    if pending.get(&target).is_none_or(BTreeMap::is_empty)
+        && pending.values().filter(|v| v.contains_key(&signer)).count() > 0x897
+    {
+        return None;
+    }
+    let votes = pending.entry(target).or_default();
+    let had_quorum = quorum(weights, votes);
+    votes.insert(signer, until);
+    if had_quorum || !quorum(weights, votes) {
+        return None;
+    }
+    // 0x3676a30 drains this target on the first crossing. 0x3d6f520
+    // walks the submitted timestamps, skipping keys absent from weights.
+    let votes = pending.remove(&target).unwrap();
+    let weighted: Vec<_> = votes
+        .into_iter()
+        .filter_map(|(voter, time)| weights.get(&voter).map(|&stake| (Some(time), stake)))
+        .collect();
+    weighted_median_jail_until(&weighted)
 }
 
 // 0x43516d0 and 0x422e280 use checked sums and compare widened products.
@@ -489,5 +548,86 @@ mod tests {
         // Expire & prune at t_late removes expired jailed_until entry.
         st.expire_and_prune(t_late);
         assert!(!st.jailed_until.contains_key(&v1));
+    }
+
+    #[test]
+    fn vote_jail_keeps_later_jail_until_on_revote_with_earlier_time() {
+        // Regression: native `jail_validator` (0x3c35a10 tail) stores
+        // max(existing, new); it must not overwrite a later stale entry
+        // left behind by a manual unjail (0x3c3c260 never removes it).
+        let mut st = JailingState::new();
+        let v1 = addr(1);
+        let v2 = addr(2);
+        let t_now = JailingTime::new(100, 50, 0);
+        let t2 = JailingTime::new(100, 400, 0); // later
+        let t1 = JailingTime::new(100, 200, 0); // earlier
+        st.active_validators.insert(v1, 40);
+        st.active_validators.insert(v2, 60);
+
+        // Both vote to jail v1 until T2 -> median T2.
+        st.apply_action(
+            v1,
+            t_now,
+            JailingAction::VoteToJail {
+                target: v1,
+                jail_until: t2,
+            },
+            false,
+        )
+        .unwrap();
+        st.apply_action(
+            v2,
+            t_now,
+            JailingAction::VoteToJail {
+                target: v1,
+                jail_until: t2,
+            },
+            false,
+        )
+        .unwrap();
+        assert!(st.jailed_validators.contains(&v1));
+        assert_eq!(st.jailed_until.get(&v1), Some(&t2));
+
+        // Manual unjail exactly at T2 -> Ok; jailed_until T2 lingers.
+        assert_eq!(
+            st.apply_action(v1, t2, JailingAction::ManualUnjail, false),
+            Ok(())
+        );
+        assert_eq!(st.jailed_until.get(&v1), Some(&t2));
+
+        // Re-vote with the earlier T1. The 60-stake voter votes first so the
+        // median is T1 already on the first re-vote (entries (T1, 60),
+        // (T2, 40): cum 60, 2*60 >= 100). Native keeps max(T2, T1) = T2.
+        st.apply_action(
+            v2,
+            t_now,
+            JailingAction::VoteToJail {
+                target: v1,
+                jail_until: t1,
+            },
+            false,
+        )
+        .unwrap();
+        st.apply_action(
+            v1,
+            t_now,
+            JailingAction::VoteToJail {
+                target: v1,
+                jail_until: t1,
+            },
+            false,
+        )
+        .unwrap();
+        assert!(st.jailed_validators.contains(&v1));
+        assert_eq!(st.jailed_until.get(&v1), Some(&t2));
+
+        // Manual unjail in the (T1, T2) window: native -> 0xa0 JailedUntil(T2),
+        // not 0x9f ManualUnjailCooldown.
+        let now_mid = JailingTime::new(100, 300, 0);
+        let err = st
+            .apply_action(v1, now_mid, JailingAction::ManualUnjail, false)
+            .unwrap_err();
+        assert_eq!(err, JailingError::JailedUntil(t2));
+        assert_eq!(err.status_code(), 0xa0);
     }
 }

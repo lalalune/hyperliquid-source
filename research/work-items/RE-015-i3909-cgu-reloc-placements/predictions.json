@@ -1,0 +1,494 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "anchors": {
+    "cgu_relro_span": [
+      "0x64111d8",
+      "0x6411450"
+    ],
+    "cgu_rodata_span": [
+      "0x481928",
+      "0x4820f4"
+    ],
+    "cst8_pool_span": [
+      "0x458ca0",
+      "0x459c70"
+    ],
+    "cst4_pool_span": [
+      "0x459ca4",
+      "0x45a2fc"
+    ],
+    "serde_json_crate_span": [
+      "0x5c50d80",
+      "0x5c57dd0"
+    ],
+    "cgu_aws_table_va": "0x6410ce8",
+    "other_aws_table_va": "0x63f8788",
+    "cgu_residual_pair": {
+      "peek_error": "0x1775ee0",
+      "error": "0x1776c20"
+    },
+    "jump_tables": [
+      {
+        "owner_va": "0x1773070",
+        "table_va": "0x481928",
+        "entries": 158
+      },
+      {
+        "owner_va": "0x1774100",
+        "table_va": "0x481ba0",
+        "entries": 12
+      },
+      {
+        "owner_va": "0x1774e60",
+        "table_va": "0x481bd0",
+        "entries": 79
+      },
+      {
+        "owner_va": "0x1775500",
+        "table_va": "0x481d0c",
+        "entries": 12
+      },
+      {
+        "owner_va": "0x1776910",
+        "table_va": "0x481fc4",
+        "entries": 33
+      },
+      {
+        "owner_va": "0x17771b0",
+        "table_va": "0x482048",
+        "entries": 33
+      },
+      {
+        "owner_va": "0x1778c60",
+        "table_va": "0x4820f4",
+        "entries": 4
+      }
+    ],
+    "first_party_locations": {
+      "aws_name.rs:295:44": "0x64111d8",
+      "aws_name.rs:295:68": "0x64111f0",
+      "static_config.rs:61:17": "0x6411420",
+      "static_config.rs:24:9": "0x6411438"
+    }
+  },
+  "external_bindings": [
+    {
+      "kind": 2,
+      "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h79a19ba59ffa536eE.llvm.2163111906627086174",
+      "destination": "0x1778590",
+      "basis": "cgu_func"
+    },
+    {
+      "kind": 2,
+      "symbol": "anon.251cb2b1bd059321183f4672ed99e9d5.85.llvm.3631113975865601728",
+      "destination": "0x459e48",
+      "basis": "rodata_cst4_pool"
+    },
+    {
+      "kind": 2,
+      "symbol": "anon.6c0a6ca3e85bd5c4f7355192d392278d.0.llvm.2163111906627086174",
+      "destination": "0x43351a",
+      "basis": "rodata_literal_unique"
+    },
+    {
+      "kind": 4,
+      "symbol": "_Unwind_Resume",
+      "destination": "0x63f0a50",
+      "basis": "plt_dynsym"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN10serde_core2de5Error15unknown_variant17h033e446475874b0eE",
+      "destination": "0x1777fd0",
+      "basis": "cgu_func"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN10serde_json2de10from_trait17ha7417e1f7e7377acE",
+      "destination": "0x1775dd0",
+      "basis": "cgu_func"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17h7e92a56574fd4e07E",
+      "destination": "0x1775ee0",
+      "basis": "cgu_residual_pair_body"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h99414f1d915bb414E",
+      "destination": "0x1776c20",
+      "basis": "cgu_residual_pair_body"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17hb6f2c38c494d76caE",
+      "destination": "0x1776c20",
+      "basis": "cgu_residual_pair_body"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN10serde_json5error5Error12fix_position17h1aa51f91f1ad8e99E",
+      "destination": "0x1778060",
+      "basis": "cgu_func"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN16global_constants8aws_name1_93_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$11deserialize17h285894039e02bc96E",
+      "destination": "0x1773070",
+      "basis": "cgu_func"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN196_$LT$global_constants..aws_name.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hbb6c23a792c252bbE",
+      "destination": "0x1774100",
+      "basis": "cgu_func"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN4core3str21_$LT$impl$u20$str$GT$12trim_matches17h6214a607bff35335E",
+      "destination": "0x1778840",
+      "basis": "cgu_func"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17h46bb450454bcaa7cE",
+      "destination": "0x1776dc0",
+      "basis": "cgu_func"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN88_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$12unit_variant17h80fa6c5b0c69dd69E",
+      "destination": "0x1776f50",
+      "basis": "cgu_func"
+    },
+    {
+      "kind": 4,
+      "symbol": "_ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17heb33972214e231e4E",
+      "destination": "0x1777080",
+      "basis": "cgu_func"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+      "destination": "0x64e0940",
+      "basis": "ext_func_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad",
+      "destination": "0x64df720",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "destination": "0x64df830",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+      "destination": "0x64df6a0",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "destination": "0x64df4c0",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+      "destination": "0x64df730",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "destination": "0x64df6b8",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtCsjrHSEGnQ3l9_3std3env8home_dir",
+      "destination": "0x64e2410",
+      "basis": "ext_func_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "destination": "0x64df498",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8",
+      "destination": "0x64dfca8",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "destination": "0x64df520",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+      "destination": "0x64df870",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+      "destination": "0x64df848",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs8metadata",
+      "destination": "0x64e0930",
+      "basis": "ext_func_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std4sync9lazy_lock14panic_poisoned",
+      "destination": "0x64dffd0",
+      "basis": "ext_func_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNtNtNtCsgEmfK2I1SDS_4core7unicode12unicode_data11white_space14WHITESPACE_MAP",
+      "destination": "0x64dfc30",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner",
+      "destination": "0x64e09c0",
+      "basis": "pinned_std_census_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+      "destination": "0x64df6e8",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_RNvXs7_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB5_5ErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+      "destination": "0x64df4b0",
+      "basis": "ext_func_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN10serde_json2de12ParserNumber12invalid_type17hbc41033b084fc531E",
+      "destination": "0x64e1350",
+      "basis": "ext_func_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$18parse_long_integer17h9bc7371d2581c2bfE",
+      "destination": "0x64e1340",
+      "basis": "pinned_serde_json_crate_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$22parse_decimal_overflow17h69b1b631b12636acE",
+      "destination": "0x64e1338",
+      "basis": "serde_json_crate_span_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$23parse_exponent_overflow17h1c3b75c913efad8aE",
+      "destination": "0x64e1348",
+      "basis": "serde_json_crate_span_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN10serde_json2de5POW1017h31cce018e14cfe75E",
+      "destination": "0x64e1330",
+      "basis": "rodata_obj_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN16global_constants13static_config8cham_dir17h9168f5c54a1e3b6fE",
+      "destination": "0x64e23f0",
+      "basis": "cgu_export_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN16global_constants13static_config8home_dir17hbc7077f8573263f7E",
+      "destination": "0x64e23e8",
+      "basis": "cgu_export_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN16global_constants8aws_name22read_aws_name_fallback17hdeebc85b18a27612E",
+      "destination": "0x64e23f8",
+      "basis": "cgu_export_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN60_$LT$serde_core..de..OneOf$u20$as$u20$core..fmt..Display$GT$3fmt17h183a9e67c37d1413E",
+      "destination": "0x64dfee0",
+      "basis": "ext_func_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17h0b30433bf65367b0E",
+      "destination": "0x64e0900",
+      "basis": "ext_func_got_disambiguated"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17hb4b576428e07752cE",
+      "destination": "0x64e08f8",
+      "basis": "pinned_serde_json_crate_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_ZN70_$LT$serde_json..read..SliceRead$u20$as$u20$serde_json..read..Read$GT$10ignore_str17hd7e5113538e408b3E",
+      "destination": "0x64e1328",
+      "basis": "ext_func_got"
+    },
+    {
+      "kind": 9,
+      "symbol": "_rjem_malloc",
+      "destination": "0x64df480",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "_rjem_sdallocx",
+      "destination": "0x64df4a0",
+      "basis": "pinned_external_slot"
+    },
+    {
+      "kind": 9,
+      "symbol": "memcpy",
+      "destination": "0x64df508",
+      "basis": "got_dynsym"
+    }
+  ],
+  "objects": [
+    {
+      "name": "app-3e9fa7a22f5568f8.alloc-6e6df4ffe0af4d15.alloc.fdfd2bd8633a6659-cgu.0.rcgu.o.rcgu.o",
+      "sha256": "3d7bad08829271c21584f2c68fbb1ffaec756d2c79472e354f2f4bc63dca0528",
+      "bytes": 78352
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.app.e4c408a759f171fd-cgu.0.rcgu.o",
+      "sha256": "d11ba7d619e015fff7f91c584d390afd7a0334cc45eec29535af1514a2101afc",
+      "bytes": 19816
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.app.e4c408a759f171fd-cgu.1.rcgu.o",
+      "sha256": "a219c2b06f32443399283c24cc431583d35edb6b221b03c84e9d45eab2a893f4",
+      "bytes": 33680
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.app.e4c408a759f171fd-cgu.2.rcgu.o",
+      "sha256": "5a6734d1e9ba8585f127f684e364f059ac181222bf352b475c27ac6c2270cd40",
+      "bytes": 38112
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.app.e4c408a759f171fd-cgu.3.rcgu.o",
+      "sha256": "428ff55a54d6e88de55e1457f19d1ba4c76462cfafa8b14c43e18012f206fb07",
+      "bytes": 15184
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o.rcgu.o",
+      "sha256": "6756d582361747627d02cb2608193563164d825bcb8dd568157d8d4586bd031d",
+      "bytes": 438648
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.global_constants-59c30bf0907a374f.global_constants.83fff54e17002d6b-cgu.0.rcgu.o.rcgu.o",
+      "sha256": "10dd7f88df83634a28b5d1d869fe8470db777e7ff9f050ca51cf96f5e92642a5",
+      "bytes": 50512
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.global_constants-59c30bf0907a374f.global_constants.83fff54e17002d6b-cgu.1.rcgu.o.rcgu.o",
+      "sha256": "ce5d8b3bc26820d32ad26ecb7314e659a514b7c790386118c23a043f1f93fe96",
+      "bytes": 32448
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.global_constants-59c30bf0907a374f.global_constants.83fff54e17002d6b-cgu.2.rcgu.o.rcgu.o",
+      "sha256": "9e3edb1b685cfef06226385209c074780127d0d6b681da559b7f816b92a8cd4a",
+      "bytes": 21360
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_core-1c2c6f90c0d4d00e.serde_core.d7cd3d39dd8df038-cgu.0.rcgu.o.rcgu.o",
+      "sha256": "c8c11a0f9b4aacce2cf91c6972b2804e266fcba98b6d4d9d71dcef78243adc43",
+      "bytes": 12816
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_json-34853aa6f8798136.serde_json.139c511b32542e72-cgu.00.rcgu.o.rcgu.o",
+      "sha256": "14a16bc5efaf49bcf4243363e1b379a2e0fd30476661def13560ba7ac61145cd",
+      "bytes": 632
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_json-34853aa6f8798136.serde_json.139c511b32542e72-cgu.01.rcgu.o.rcgu.o",
+      "sha256": "53fc06d8943e248633bb034c0734421b22c07e274a2e797ac038c139713ee515",
+      "bytes": 16480
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_json-34853aa6f8798136.serde_json.139c511b32542e72-cgu.02.rcgu.o.rcgu.o",
+      "sha256": "2b1ef2634d25ba0eef1270f8043b1e584248e547b94adb6b59190b1fc9781381",
+      "bytes": 632
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_json-34853aa6f8798136.serde_json.139c511b32542e72-cgu.03.rcgu.o.rcgu.o",
+      "sha256": "636d5a68f01c0170ecff07422d1be74a4c7d9dab7360a329ee19154e45462429",
+      "bytes": 22952
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_json-34853aa6f8798136.serde_json.139c511b32542e72-cgu.04.rcgu.o.rcgu.o",
+      "sha256": "4c3ead76fcc595eb43bb2f7109982d52ff52563792e05e24c83a4af04cc87298",
+      "bytes": 27624
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_json-34853aa6f8798136.serde_json.139c511b32542e72-cgu.05.rcgu.o.rcgu.o",
+      "sha256": "283af8d99f7431c6f65e06323b5bdf82fe5795f7de7427331907f7555778c9b6",
+      "bytes": 3904
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_json-34853aa6f8798136.serde_json.139c511b32542e72-cgu.06.rcgu.o.rcgu.o",
+      "sha256": "55b33fe7e5357853429b90238b6ea226a24a2c140a192fda61ad9a79fcc9b8d7",
+      "bytes": 632
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_json-34853aa6f8798136.serde_json.139c511b32542e72-cgu.07.rcgu.o.rcgu.o",
+      "sha256": "f3f09e1ff8f3d188ebc8e78318aca2af4cfb2fc76612b7c1250713f0119e7f15",
+      "bytes": 632
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_json-34853aa6f8798136.serde_json.139c511b32542e72-cgu.08.rcgu.o.rcgu.o",
+      "sha256": "2b7d276edb18a31dce5c780f4a12b2a5972af9c0c652e5bb1fc76d0b8646192c",
+      "bytes": 4552
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_json-34853aa6f8798136.serde_json.139c511b32542e72-cgu.09.rcgu.o.rcgu.o",
+      "sha256": "6c63f38f302586f2c8c0a9273fb54526b62e91c5cceb79cb515e43ebf67d150f",
+      "bytes": 632
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.serde_json-34853aa6f8798136.serde_json.139c511b32542e72-cgu.10.rcgu.o.rcgu.o",
+      "sha256": "cafbe37a5e28176475ab8306211764d9ed6d74ba07e921a14956ba6d3cee79c2",
+      "bytes": 2920
+    },
+    {
+      "name": "app-3e9fa7a22f5568f8.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o",
+      "sha256": "910a2c077688039a7742c2e0f73cef4e3b83b7b1ee0f70d2e4f15b6c07923aa8",
+      "bytes": 3355576
+    },
+    {
+      "name": "chain_fmt.o",
+      "sha256": "d2b49c1c849f559ef49b0b040344e1d424c95ebbbf17b0156400d7c80e5e00af",
+      "bytes": 2456
+    }
+  ],
+  "thinlto_prefix": "app-3e9fa7a22f5568f8"
+}

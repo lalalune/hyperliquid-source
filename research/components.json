@@ -211,6 +211,7 @@
         "src/node115-validator-snapshot-publication",
         "src/node115-vote-eligibility",
         "src/node115-consensus",
+        "src/node115-alt-chain-visitors",
         "src/node115-stake-count-gate"
       ]
     },
@@ -433,9 +434,9 @@
         "src/node115-portfolio-split-entries",
         "src/node115-position-transition",
         "src/node115-price-list-retain",
-        "src/node115-quantity-notification",
         "src/node115-scale-zero-caller",
-        "src/node115-risk-spot-balance-guards"
+        "src/node115-risk-spot-balance-guards",
+        "src/node115-risk-spot-hold-release"
       ]
     },
     {
@@ -473,7 +474,9 @@
         "src/node115-sub256-borrow",
         "src/node115-u256-decimal-scale",
         "src/node115-assets",
-        "src/node115-quantity-preparation-adapter"
+        "src/node115-quantity-preparation-adapter",
+        "src/node115-quantity-notification",
+        "src/node115-quantity-source"
       ]
     },
     {
@@ -519,7 +522,6 @@
       "implementation_paths": [
         "src/node115-vault-identity-guards",
         "src/node115-vault-create-context",
-        "src/node115-quantity-source",
         "src/node115-vault-address",
         "src/node115-vault-redistribution",
         "src/node115-vault-weight-update",
@@ -564,6 +566,8 @@
       "artifact": "node115",
       "implementation_paths": [
         "src/evm",
+        "src/node115-alt-chain-fields",
+        "src/node115-alt-chain-visitors",
         "src/node115-bole-reserve-reply",
         "src/node115-bole-user-reply",
         "src/node115-child-reserve-fold",
@@ -571,9 +575,11 @@
         "src/node115-evm-tx-type-names",
         "src/node115-read-precompile-result",
         "src/node115-sstore-warm",
+        "src/node115-sstore-journaled",
         "src/node115-storage-value-decode",
         "src/node115-transient-rollback-branches",
-        "src/node115-evm-scaled-precompile-selector"
+        "src/node115-evm-scaled-precompile-selector",
+        "src/node115-l1-block-number-precompile"
       ]
     },
     {
@@ -598,6 +604,8 @@
         "src/node115-staking-weight-comparison",
         "src/node115-validator-unregister",
         "src/node115-staking",
+        "src/node115-alt-chain-fields",
+        "src/node115-alt-chain-visitors",
         "src/node115-link-staking-logical-state",
         "src/node115-staking-field-visitors"
       ]

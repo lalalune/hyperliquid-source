@@ -147,7 +147,7 @@ impl Exchange {
                 unspecified,
                 time,
             )?);
-            self.release_perp_rest(&removed, true, &mut report)?;
+            self.release_removed_perp_rest(&removed, true, &mut report)?;
             accounts.publish(self, removed.asset, removed.order.user)?;
             removals.push(removed);
         }

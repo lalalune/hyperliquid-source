@@ -101,31 +101,3 @@ p=research/work-items/RE-009-node115-owned-evm-restore
 bash "$p/check.sh"
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
-
-## Publication integration rerun
-
-[The configured writer](../RE-009-node115-checkpoint-publication/README.md)
-shares the restore sequence with the original native fixture. The
-compiler now inlines the forwarding method and emits restore_using at
-the call from from_checkpoint. The verifier originally stopped on
-the previous symbol name. It now follows the direct call to restore_using
-and still requires the sidecar and display edges. Compared with
-[the prior records](pre-publication.json), the symbol for the 2,099-byte
-projection is the only change. Every source byte, relocation, target
-record and comparison is unchanged. The [two reruns](publication-validation.txt)
-each passed 43 database and two native tests per profile plus the offline
-restore probe. The native fixture uses the original entry point.
-
-## Restore metadata rerun
-
-The [metadata changes](../RE-009-node115-restore-metadata/README.md)
-caused the compiler to inline the failure-only restore. The previous
-verifier stopped before checking the successful branch. It now requires
-exactly one failing projection with the live copy and no second copy or
-sidecar. It also requires exactly one successful projection with direct
-edges to restore_using and both copy helpers, the sidecar, and the same
-String formatter. The prior comparison remains in
-[pre-metadata.json](pre-metadata.json). Only two uncredited source
-projections changed their bytes and relocations. Restore is now 1,944
-bytes and sidecar copy is 1,389. The 939-byte ownership projection and
-the 20-byte formatter comparison are unchanged.

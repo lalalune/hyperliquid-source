@@ -119,8 +119,6 @@ dependencies = [
  "node115-replica-end-height",
  "node115-restore-copy",
  "node115-storage-value-decode",
- "snap",
- "twox-hash",
 ]
 
 [[package]]
@@ -234,10 +232,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
-name = "snap"
-version = "1.1.1"
-
-[[package]]
 name = "tikv-jemalloc-sys"
 version = "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -256,10 +250,6 @@ dependencies = [
  "libc",
  "tikv-jemalloc-sys",
 ]
-
-[[package]]
-name = "twox-hash"
-version = "2.1.5"
 
 [[package]]
 name = "windows-link"

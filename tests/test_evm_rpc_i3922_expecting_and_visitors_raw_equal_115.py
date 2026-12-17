@@ -1,0 +1,83 @@
+import hashlib
+import json
+import struct
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal"
+sys.path.insert(0, str(ROOT / "tools"))
+
+from byte_progress import compare
+from elf_index import sections
+from verify_packets import parse_manifest, resolved
+
+
+class TestEvmRpcI3922ExpectingAndVisitorsRawEqual115(unittest.TestCase):
+    def test_manifest_sha256(self):
+        manifest = PACKET / "MANIFEST.sha256"
+        rows = parse_manifest(manifest)
+        self.assertGreaterEqual(len(rows), 5)
+        for expected_digest, rel in rows:
+            target = resolved(ROOT, PACKET, rel)
+            self.assertIsNotNone(target, f"Unresolved manifest row: {rel}")
+            actual = hashlib.sha256(target.read_bytes()).hexdigest()
+            self.assertEqual(actual, expected_digest, f"Digest mismatch for {rel}")
+
+    def test_rebuild_check_and_negative_controls_under_dash_O(self):
+        proc = subprocess.run(
+            [sys.executable, "-B", "-O", str(PACKET / "rebuild.py"), "--check"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        out = json.loads(proc.stdout)
+        self.assertEqual(out["status"], "CHECK_PASS")
+        sm = out["summary"]
+        self.assertEqual(sm["windows"], 9)
+        self.assertEqual(sm["total_bytes"], 793)
+        self.assertEqual(sm["raw_equal_windows_after"], 9)
+        self.assertEqual(sm["relocations_placed"], 14)
+        self.assertEqual(sm["relocations_remaining"], 0)
+        self.assertEqual(sm["shift8_controls_failed"], 14)
+        self.assertEqual(sm["jt_shift4_controls_failed"], 2)
+        self.assertEqual(sm["bitflip_controls_failed"], 9)
+        self.assertEqual(sm["reversibility_verified"], 9)
+
+    def test_every_placed_body_matches_node115_and_reverses_to_compiler_bytes(self):
+        doc = json.loads((PACKET / "comparison.json").read_text())
+        previous = json.loads((PACKET / "previous.json").read_text())
+        placed = (PACKET / "placed.bin").read_bytes()
+        target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
+        ttext = [s for s in sections(target) if s["name"] == ".text"][0]
+
+        self.assertEqual(len(doc["records"]), 9)
+        self.assertEqual(len(previous), 9)
+        for rec, prev in zip(doc["records"], previous, strict=True):
+            self.assertEqual(rec["id"], prev["id"])
+            s, sz = rec["start"], rec["size"]
+            tbody = target[
+                ttext["offset"] + s - ttext["address"] : ttext["offset"] + s - ttext["address"] + sz
+            ]
+            pbody = placed[rec["placed_offset"] : rec["placed_offset"] + sz]
+            self.assertEqual(pbody, tbody, rec["id"])
+            res = compare(pbody, tbody, [])
+            self.assertTrue(res["raw_equal"], rec["id"])
+
+            orig_all = (ROOT / prev["source"]["path"]).read_bytes()
+            orig_off = prev["source"].get("offset", 0)
+            unlinked = orig_all[orig_off : orig_off + sz]
+            self.assertEqual(hashlib.sha256(unlinked).hexdigest(), rec["unlinked_body_sha256"])
+            patched = bytearray(unlinked)
+            for f in rec["fields"]:
+                off = f["offset"]
+                disp = f["destination"] + f["addend"] - (s + off)
+                struct.pack_into("<i", patched, off, disp)
+            self.assertEqual(bytes(patched), pbody, rec["id"])
+
+
+if __name__ == "__main__":
+    unittest.main()

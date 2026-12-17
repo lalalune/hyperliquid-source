@@ -364,6 +364,27 @@ impl Book {
 
     /// Lookup resting order by OID.
     #[inline]
+    pub fn open_orders_for_user(&self, user: &UserAddress) -> Vec<&OrderRecord> {
+        self.user_order_ids(user)
+            .into_iter()
+            .filter_map(|oid| self.get_order(oid))
+            .collect()
+    }
+
+    /// All resting orders in deterministic price-time order (bids best-to-worst FIFO,
+    /// followed by asks best-to-worst FIFO).
+    pub fn open_orders(&self) -> Vec<&OrderRecord> {
+        let mut out = Vec::with_capacity(self.slab.len());
+        for level in self.bids.values().chain(self.asks.values()) {
+            for slot in self.slab.level_slots(&level.level) {
+                if let Some(rec) = self.slab.get(slot) {
+                    out.push(rec);
+                }
+            }
+        }
+        out
+    }
+
     pub fn get_order(&self, oid: u64) -> Option<&OrderRecord> {
         let slot = self.oid_to_slot.get(&oid)?.index;
         self.slab.get(slot)

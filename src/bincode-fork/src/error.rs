@@ -100,7 +100,8 @@ pub enum DecodeError {
     /// Tag 11: attempted to decode an uninhabited enum.
     EmptyEnum { type_name: &'static str },
     /// Tag 12: invalid `Duration` fields (e.g. `nanos >= 1_000_000_000`).
-    InvalidDuration { secs: i64, nanos: u32 },
+    /// Node #115 formats `secs` through the unsigned 64-bit formatter (vtable `0x64032a8` -> `0x1607e10`).
+    InvalidDuration { secs: u64, nanos: u32 },
     /// Tag 13: invalid `SystemTime` offset from UNIX epoch.
     InvalidSystemTime { duration: Duration },
     /// Tag 14: interior NUL byte while decoding `CString`.
@@ -230,47 +231,76 @@ impl fmt::Display for DecodeError {
 
 impl std::error::Error for DecodeError {}
 
-/// Encoding errors (`Result<(), EncodeError>` has `Ok` discriminant `8` in node #115
-/// `0x5822850`/`0x5822c50`, indicating 8 error variants `0..=7`).
+/// Encoding errors matching node #115 `z_forks/bincode-fork` (`Result<(), EncodeError>` has
+/// `Ok` discriminant `8` in `0x5822850`/`0x5822c50`, and the drop switch at `0x5861a6d` via
+/// jump table `0x935dc0` confirms all 8 variants `0..=7`: tag 3 drops `String`, tag 5 drops
+/// `std::io::Error`, and tag 7 calls `sdallocx` with size `0x10` for `Box<SystemTime>`).
 #[derive(Debug)]
 pub enum EncodeError {
-    /// Output slice ran out of space.
+    /// Tag 0: output slice ran out of space.
     UnexpectedEnd,
-    /// Size counter overflow (`SizeWriter`, `z_forks/bincode-fork/src/enc/write.rs:78`).
-    SizeOverflow,
-    /// Allocation failure while extending buffer.
-    AllocationFailed,
-    /// Underlying `std::io::Error` at byte offset `index`.
+    /// Tag 1: `RefCell` already mutably borrowed during encoding.
+    RefCellAlreadyBorrowed {
+        inner: core::cell::BorrowError,
+        type_name: &'static str,
+    },
+    /// Tag 2: static message error (including checked `SizeWriter` overflow and `VecWriter`
+    /// allocation refusal in the safe library surface).
+    Other(&'static str),
+    /// Tag 3: owned string error (heap `String` drop at `0x5861a7d`).
+    OtherString(String),
+    /// Tag 4: invalid path characters.
+    InvalidPathCharacters,
+    /// Tag 5: underlying `std::io::Error` at byte offset `index` (`drop_in_place` at `0x5861a99`).
     Io {
         inner: std::io::Error,
         index: usize,
     },
-    /// Static message error.
-    Other(&'static str),
-    /// Owned string error.
-    OtherString(String),
-    /// Value outside representable wire range.
-    InvalidSystemTime { duration: Duration },
-    /// Serialization adapter error.
-    Serde(String),
+    /// Tag 6: mutex/rwlock acquisition failed.
+    LockFailed { type_name: &'static str },
+    /// Tag 7: `SystemTime` before `UNIX_EPOCH` (`Box<SystemTime>` 16-byte drop at `0x5861a87`).
+    InvalidSystemTime {
+        inner: std::time::SystemTimeError,
+        time: Box<std::time::SystemTime>,
+    },
+}
+
+impl EncodeError {
+    /// Native discriminant tag (`0..=7`) verified from `0x5861a6d` jump table `0x935dc0`.
+    /// `Result<T, EncodeError>::Ok` carries discriminant `8`.
+    pub const fn tag(&self) -> u8 {
+        match self {
+            Self::UnexpectedEnd => 0,
+            Self::RefCellAlreadyBorrowed { .. } => 1,
+            Self::Other(_) => 2,
+            Self::OtherString(_) => 3,
+            Self::InvalidPathCharacters => 4,
+            Self::Io { .. } => 5,
+            Self::LockFailed { .. } => 6,
+            Self::InvalidSystemTime { .. } => 7,
+        }
+    }
 }
 
 impl PartialEq for EncodeError {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
             (Self::UnexpectedEnd, Self::UnexpectedEnd) => true,
-            (Self::SizeOverflow, Self::SizeOverflow) => true,
-            (Self::AllocationFailed, Self::AllocationFailed) => true,
+            (
+                Self::RefCellAlreadyBorrowed { type_name: a, .. },
+                Self::RefCellAlreadyBorrowed { type_name: b, .. },
+            ) => a == b,
+            (Self::Other(a), Self::Other(b)) => a == b,
+            (Self::OtherString(a), Self::OtherString(b)) => a == b,
+            (Self::InvalidPathCharacters, Self::InvalidPathCharacters) => true,
             (Self::Io { inner: a, index: ia }, Self::Io { inner: b, index: ib }) => {
                 a.kind() == b.kind() && ia == ib
             }
-            (Self::Other(a), Self::Other(b)) => a == b,
-            (Self::OtherString(a), Self::OtherString(b)) => a == b,
+            (Self::LockFailed { type_name: a }, Self::LockFailed { type_name: b }) => a == b,
             (
-                Self::InvalidSystemTime { duration: a },
-                Self::InvalidSystemTime { duration: b },
-            ) => a == b,
-            (Self::Serde(a), Self::Serde(b)) => a == b,
+                Self::InvalidSystemTime { inner: ia, time: ta },
+                Self::InvalidSystemTime { inner: ib, time: tb },
+            ) => ia.duration() == ib.duration() && ta == tb,
             _ => false,
         }
     }
@@ -285,3 +315,35 @@ impl fmt::Display for EncodeError {
 }
 
 impl std::error::Error for EncodeError {}
+
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
+#[test]
+fn encode_error_layout_matches_node115_drop_switch_0x935dc0() {
+    use core::mem::size_of;
+    assert_eq!(size_of::<std::time::SystemTime>(), 0x10);
+    assert_eq!(size_of::<EncodeError>(), 0x20);
+    assert_eq!(size_of::<Result<Vec<u8>, EncodeError>>(), 0x20);
+    assert_eq!(EncodeError::UnexpectedEnd.tag(), 0);
+    assert_eq!(EncodeError::Other("x").tag(), 2);
+    assert_eq!(EncodeError::OtherString(String::new()).tag(), 3);
+    assert_eq!(EncodeError::InvalidPathCharacters.tag(), 4);
+    assert_eq!(
+        EncodeError::Io {
+            inner: std::io::Error::other("io"),
+            index: 0,
+        }
+        .tag(),
+        5
+    );
+    assert_eq!(EncodeError::LockFailed { type_name: "T" }.tag(), 6);
+    let pre = std::time::UNIX_EPOCH - Duration::from_secs(1);
+    let inner = pre.duration_since(std::time::UNIX_EPOCH).unwrap_err();
+    assert_eq!(
+        EncodeError::InvalidSystemTime {
+            inner,
+            time: Box::new(pre),
+        }
+        .tag(),
+        7
+    );
+}

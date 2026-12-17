@@ -1,0 +1,196 @@
+RE-010 #3914 Linux x86-64 #115 bash research/work-items/RE-004-node115-nonce-key-decode/quoted-field/replay.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+5.0.7
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+{
+  "issue": 3914,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 5,
+  "selected_bytes": 1081,
+  "selected_instructions": 292,
+  "semantic_facts": 90,
+  "semantic_corruptions_rejected": [
+    "nonzero output suffix initializer",
+    "range visitor instead of fixed visitor",
+    "wrong output width",
+    "uppercase prefix substituted",
+    "wrong prefix length adjustment",
+    "wrong expected width arithmetic",
+    "inverted exact-width comparison",
+    "wrong whitespace mask",
+    "excludeF from uppercase range",
+    "excludef from lowercase range",
+    "wrong nibble shift",
+    "wrong byte output register",
+    "exclude9 from digit range",
+    "wrong successful tag",
+    "wrong prefix error offset",
+    "encode helper substituted for decode"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+{
+  "issue": null,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 7,
+  "selected_bytes": 2694,
+  "selected_instructions": 682,
+  "semantic_facts": 708,
+  "semantic_corruptions_rejected": [
+    "wrong helper 0x5c56bbf",
+    "wrong helper 0x5c56baa",
+    "wrong helper 0x5c56105",
+    "wrong helper 0x5c56130",
+    "wrong helper 0x5c56229",
+    "wrong helper 0x5c568ea",
+    "escape delimiter altered",
+    "quote delimiter altered",
+    "surrogate strictness disabled",
+    "scratch ownership reversed",
+    "scratch tag borrowed",
+    "borrowed tag scratch",
+    "EOF code",
+    "control byte code",
+    "control byte cursor decremented",
+    "quote escape wrong byte",
+    "escape cursor wrongfield",
+    "bad escape code",
+    "low surrogate test wrongrange",
+    "high surrogate branch reversed",
+    "second escape uppercaseU",
+    "low surrogate range limit",
+    "supplementary plane offset",
+    "four-byte UTF8 count",
+    "invalid surrogate code",
+    "missing low escape code",
+    "hex requiresfive bytes",
+    "hex consumes three",
+    "truncated hex cursor wrongfield",
+    "space treatedcontrol",
+    "slot bypasses parser",
+    "uppercase F rejected"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000001e3e180
+ 1e3e180:	41 56                	push   r14
+ 1e3e182:	53                   	push   rbx
+ 1e3e183:	48 83 ec 38          	sub    rsp,0x38
+ 1e3e187:	48 89 fb             	mov    rbx,rdi
+ 1e3e18a:	48 8b 4f 20          	mov    rcx,QWORD PTR [rdi+0x20]
+ 1e3e18e:	48 8b 47 28          	mov    rax,QWORD PTR [rdi+0x28]
+ 1e3e192:	48 39 c8             	cmp    rax,rcx
+ 1e3e195:	73 45                	jae    1e3e1dc
+ 1e3e197:	49 89 f6             	mov    r14,rsi
+ 1e3e19a:	48 8d 73 18          	lea    rsi,[rbx+0x18]
+ 1e3e19e:	48 8b 53 18          	mov    rdx,QWORD PTR [rbx+0x18]
+ 1e3e1a2:	48 ff c0             	inc    rax
+ 1e3e1a5:	48 f7 d9             	neg    rcx
+ 1e3e1a8:	48 bf 00 26 00 00 01 	movabs rdi,0x100002600
+ 1e3e1af:	00 00 00
+ 1e3e1b2:	44 0f b6 44 02 ff    	movzx  r8d,BYTE PTR [rdx+rax*1-0x1]
+ 1e3e1b8:	49 83 f8 22          	cmp    r8,0x22
+ 1e3e1bc:	0f 87 af 00 00 00    	ja     1e3e271
+ 1e3e1c2:	4c 0f a3 c7          	bt     rdi,r8
+ 1e3e1c6:	73 2c                	jae    1e3e1f4
+ 1e3e1c8:	48 89 43 28          	mov    QWORD PTR [rbx+0x28],rax
+ 1e3e1cc:	4c 8d 04 01          	lea    r8,[rcx+rax*1]
+ 1e3e1d0:	49 ff c0             	inc    r8
+ 1e3e1d3:	48 ff c0             	inc    rax
+ 1e3e1d6:	49 83 f8 01          	cmp    r8,0x1
+ 1e3e1da:	75 d6                	jne    1e3e1b2
+ 1e3e1dc:	48 c7 04 24 05 00 00 	mov    QWORD PTR [rsp],0x5
+ 1e3e1e3:	00
+ 1e3e1e4:	48 89 e6             	mov    rsi,rsp
+ 1e3e1e7:	48 89 df             	mov    rdi,rbx
+ 1e3e1ea:	e8 31 72 f3 ff       	call   1d75420
+ 1e3e1ef:	48 89 c2             	mov    rdx,rax
+ 1e3e1f2:	eb 39                	jmp    1e3e22d
+ 1e3e1f4:	49 83 f8 22          	cmp    r8,0x22
+ 1e3e1f8:	75 77                	jne    1e3e271
+ 1e3e1fa:	48 85 c0             	test   rax,rax
+ 1e3e1fd:	0f 84 93 00 00 00    	je     1e3e296
+ 1e3e203:	48 89 43 28          	mov    QWORD PTR [rbx+0x28],rax
+ 1e3e207:	48 c7 43 10 00 00 00 	mov    QWORD PTR [rbx+0x10],0x0
+ 1e3e20e:	00
+ 1e3e20f:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 1e3e214:	48 89 da             	mov    rdx,rbx
+ 1e3e217:	ff 15 db 26 6a 04    	call   QWORD PTR [rip+0x46a26db]        # 64e08f8
+ 1e3e21d:	48 8b 4c 24 20       	mov    rcx,QWORD PTR [rsp+0x20]
+ 1e3e222:	48 8b 54 24 28       	mov    rdx,QWORD PTR [rsp+0x28]
+ 1e3e227:	48 83 f9 02          	cmp    rcx,0x2
+ 1e3e22b:	75 0d                	jne    1e3e23a
+ 1e3e22d:	b8 01 00 00 00       	mov    eax,0x1
+ 1e3e232:	48 83 c4 38          	add    rsp,0x38
+ 1e3e236:	5b                   	pop    rbx
+ 1e3e237:	41 5e                	pop    r14
+ 1e3e239:	c3                   	ret
+ 1e3e23a:	48 8b 44 24 30       	mov    rax,QWORD PTR [rsp+0x30]
+ 1e3e23f:	83 f9 01             	cmp    ecx,0x1
+ 1e3e242:	49 8b 4e 10          	mov    rcx,QWORD PTR [r14+0x10]
+ 1e3e246:	48 89 4c 24 10       	mov    QWORD PTR [rsp+0x10],rcx
+ 1e3e24b:	41 0f 10 06          	movups xmm0,XMMWORD PTR [r14]
+ 1e3e24f:	0f 29 04 24          	movaps XMMWORD PTR [rsp],xmm0
+ 1e3e253:	48 89 e7             	mov    rdi,rsp
+ 1e3e256:	48 89 d6             	mov    rsi,rdx
+ 1e3e259:	48 89 c2             	mov    rdx,rax
+ 1e3e25c:	e8 3f c0 8b 00       	call   26fa2a0
+ 1e3e261:	48 83 f8 01          	cmp    rax,0x1
+ 1e3e265:	74 1f                	je     1e3e286
+ 1e3e267:	31 c0                	xor    eax,eax
+ 1e3e269:	48 83 c4 38          	add    rsp,0x38
+ 1e3e26d:	5b                   	pop    rbx
+ 1e3e26e:	41 5e                	pop    r14
+ 1e3e270:	c3                   	ret
+ 1e3e271:	48 8d 15 08 61 5e 04 	lea    rdx,[rip+0x45e6108]        # 6424380
+ 1e3e278:	48 89 df             	mov    rdi,rbx
+ 1e3e27b:	4c 89 f6             	mov    rsi,r14
+ 1e3e27e:	e8 4d 8d f3 ff       	call   1d76fd0
+ 1e3e283:	48 89 c2             	mov    rdx,rax
+ 1e3e286:	48 89 d7             	mov    rdi,rdx
+ 1e3e289:	48 89 de             	mov    rsi,rbx
+ 1e3e28c:	e8 ff a0 eb 00       	call   2cf8390
+ 1e3e291:	e9 59 ff ff ff       	jmp    1e3e1ef
+ 1e3e296:	48 8d 3d 4b 47 5e 04 	lea    rdi,[rip+0x45e474b]        # 64229e8
+ 1e3e29d:	ff 15 7d 12 6a 04    	call   QWORD PTR [rip+0x46a127d]        # 64df520
+00000000064e08f8  0000000000000008 R_X86_64_RELATIVE                         5c56b60
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x100002600 34 mismatching lead bytes []
+0x100002400 34 mismatching lead bytes [9]
+0x100002600 35 mismatching lead bytes [34, 35]

@@ -309,6 +309,7 @@ def derive(root):
     lines['init_frames'], init_covered = frame_lines('.init_array', init, frames)
     lines['fini_frames'], fini_covered = frame_lines('.fini_array', fini, frames)
     derived = {
+        'target_path': TARGET_PATH.as_posix(),
         'target_sha256': digest,
         'target_size': len(data),
         'sections': {},
@@ -340,6 +341,9 @@ def compare(path, recorded, derived, mismatches):
             return
         for key in sorted(derived):
             compare(path + '.' + key, recorded.get(key, '<missing>'), derived[key], mismatches)
+        for key in sorted(recorded):
+            if key not in derived:
+                mismatches.append((path + '.' + key, recorded[key], '<unrecorded>'))
         return
     if recorded != derived:
         mismatches.append((path, recorded, derived))
@@ -355,6 +359,9 @@ def comparator_controls():
     probe = []
     compare('control', {}, {'value': 1}, probe)
     assert len(probe) == 1, 'comparator did not report a missing record'
+    probe = []
+    compare('control', {'value': 1, 'bogus': 2}, {'value': 1}, probe)
+    assert len(probe) == 1, 'comparator did not report an unrecorded field'
 
 
 def digest_controls(lines):
@@ -378,6 +385,11 @@ def check_excerpts(packet, lines, recorded, mismatches):
         'init-array.txt': set(lines['init_lines']),
         'frames.txt': set(lines['init_frames'] + lines['fini_frames']),
     }
+    entry = recorded.get('excerpts')
+    if isinstance(entry, dict):
+        for key in sorted(entry):
+            if key not in ('init-array.txt', 'frames.txt'):
+                mismatches.append(('excerpts.' + key, entry[key], '<unrecorded>'))
     for name in ('init-array.txt', 'frames.txt'):
         text = (packet / name).read_text(encoding='utf-8')
         body = [line.rstrip() for line in text.splitlines() if line.strip()]
@@ -393,6 +405,27 @@ def check_excerpts(packet, lines, recorded, mismatches):
         assert isinstance(entry, dict) and name in entry, 'evidence.json lacks excerpts.' + name
         if entry[name] != len(body):
             mismatches.append(('excerpts.' + name, entry[name], len(body)))
+
+
+def check_observed(recorded, lines, mismatches):
+    allowed = {
+        'observed_slot_lines': set(lines['init_lines'] + lines['fini_lines']),
+        'observed_frame_lines': set(lines['init_frames'] + lines['fini_frames']),
+    }
+    for name in ('observed_slot_lines', 'observed_frame_lines'):
+        body = recorded.get(name)
+        if not isinstance(body, list) or not body:
+            mismatches.append((name, body, '<non-empty list of derived lines>'))
+            continue
+        last = {}
+        for line in body:
+            if line not in allowed[name]:
+                mismatches.append((name, line, '<line derived from the target>'))
+                continue
+            section, index = _line_slot(line)
+            if last.get(section, -1) >= index:
+                mismatches.append((name, line, '<lines in increasing slot order>'))
+            last[section] = index
 
 
 def main():
@@ -438,8 +471,11 @@ def main():
         raise AssertionError('evidence.json is not valid JSON: ' + str(error))
     assert isinstance(recorded, dict), 'evidence.json must hold an object'
     mismatches = []
-    compare('evidence', recorded, derived, mismatches)
+    core = {key: value for key, value in recorded.items()
+            if key not in ('excerpts', 'observed_slot_lines', 'observed_frame_lines')}
+    compare('evidence', core, derived, mismatches)
     check_excerpts(packet, lines, recorded, mismatches)
+    check_observed(recorded, lines, mismatches)
     comparator_controls()
     digest_controls(lines)
     for path, was, now in mismatches:

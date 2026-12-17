@@ -1,0 +1,42 @@
+2d8f0b6cfa8d79142705eb067cb78b8dcb22eef9
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+8641584fe882ed61917d7a14d3dbe2ee4ad446a5d1a019a43056a6630d2fb75f  src/node115-consensus/src/commit.rs
+6904a35881ec5dcc377c3fe5920c889359bc40539301e84778aef44a1826695d  src/node115-consensus/src/voting/request.rs
+b8ea1fd651a470f0d7095197f73f5f7fa6a6abc16cc3179748bf91aba80880ad  src/node115-consensus/tests/commit_requests.rs
+/tmp/ma:test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+/tmp/ma:test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test boundary_requires_exact_round_even_for_zero_parent ... ok
+/tmp/ma:test zero_certified_key_bypasses_even_a_stored_chain ... ok
+/tmp/ma:test both_initial_misses_share_the_vote_request_book ... ok
+/tmp/ma:test missing_ancestor_aborts_the_entire_staged_commit ... ok
+/tmp/ma:test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+/tmp/ma:test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+/tmp/ma:test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test ancestor_hit_stops_vote_before_state_updates ... ok
+/tmp/ma:test fallback_supplies_ancestor_and_current_batch ... ok
+/tmp/ma:test committed_boundary_and_each_single_bit_miss_allow_vote ... ok
+/tmp/ma:test later_ancestor_hit_precedes_final_size_check_but_follows_availability ... ok
+/tmp/ma:test state_batch_hit_blocks_vote_without_an_ancestor_match ... ok
+/tmp/ma:test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+/tmp/ma:test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test absolute_seconds_boundary_across_midnight ... ok
+/tmp/ma:test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/ma:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+/tmp/mb:test zero_certified_key_bypasses_even_a_stored_chain ... ok
+/tmp/mb:test both_initial_misses_share_the_vote_request_book ... ok
+/tmp/mb:test missing_ancestor_aborts_the_entire_staged_commit ... ok
+/tmp/mb:test boundary_requires_exact_round_even_for_zero_parent ... ok
+/tmp/mb:test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

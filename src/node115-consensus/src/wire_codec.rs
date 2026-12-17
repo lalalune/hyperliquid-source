@@ -129,7 +129,11 @@ pub fn encode_block_signing_payload(
 /// Outcome of `try_propose`'s pre-proposal guards (`0x2e14036..0x2e14137`).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum TryProposeDecision<PE> {
-    /// Allowed to construct and broadcast a block for `current_round`.
+    /// Model boundary when the retained QC lacks its +0x40 field.
+    MissingFullQc,
+    /// The history query at 0x2e140e5 failed before key lookup.
+    StakeLookupFailed { stake_round: u64 },
+    /// Passed the initial checks. Ancestor collection follows.
     Propose,
     /// Proposer lookup (`0x64e86f0`) failed.
     ProposerLookupFailed(PE),
@@ -154,6 +158,24 @@ pub fn evaluate_try_propose_guards<P: BlockProposerProvider>(
     last_proposed_round: Option<u64>,
     active_validators: &BTreeSet<Address>,
 ) -> TryProposeDecision<P::Error> {
+    proposal_checks(
+        proposer_provider,
+        self_address,
+        current_round,
+        stake_round,
+        last_proposed_round,
+        || Some(active_validators.contains(&self_address)),
+    )
+}
+
+pub(crate) fn proposal_checks<P: BlockProposerProvider>(
+    proposer_provider: &P,
+    self_address: Address,
+    current_round: u64,
+    stake_round: u64,
+    last_proposed_round: Option<u64>,
+    membership: impl FnOnce() -> Option<bool>,
+) -> TryProposeDecision<P::Error> {
     let leader = match proposer_provider.proposer_for_block(current_round, stake_round) {
         Ok(addr) => addr,
         Err(err) => return TryProposeDecision::ProposerLookupFailed(err),
@@ -168,10 +190,11 @@ pub fn evaluate_try_propose_guards<P: BlockProposerProvider>(
             last_proposed_round: last,
         };
     }
-    if !active_validators.contains(&self_address) {
-        return TryProposeDecision::SelfNotInStakeSet;
+    match membership() {
+        None => TryProposeDecision::StakeLookupFailed { stake_round },
+        Some(false) => TryProposeDecision::SelfNotInStakeSet,
+        Some(true) => TryProposeDecision::Propose,
     }
-    TryProposeDecision::Propose
 }
 
 #[cfg(test)]

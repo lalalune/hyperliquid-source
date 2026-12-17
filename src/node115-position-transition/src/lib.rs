@@ -92,3 +92,12 @@ impl SelectedSide {
         Ok(prior::entry(before, row.size, counter, true, notification))
     }
 }
+
+pub mod book;
+pub mod collection;
+pub mod merge;
+pub mod physical;
+pub mod ring;
+mod ring_merge;
+pub use ring_merge::CombinedRows;
+pub mod tree;

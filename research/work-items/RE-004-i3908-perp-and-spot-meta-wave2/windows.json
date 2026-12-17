@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-perp-and-spot-meta-wave2",
+  "component": "assets",
+  "issue": 3908,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "environment": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "flags": "--edition=2021 --crate-type=lib -C codegen-units=1 -C opt-level=3 -C overflow-checks=yes"
+  },
+  "summary": {
+    "fdes": 5,
+    "total_bytes": 1722,
+    "raw_equal_bytes": 1595,
+    "relocations": 32,
+    "relocation_bytes": 128,
+    "equal_non_relocation_bytes": 1594,
+    "non_relocation_diffs": 0,
+    "bodies_bin_sha256": "ea9a5b8ac56ab8a95473d96a49bff28210707d11d691cc11dbb2379c8a975b7a"
+  },
+  "records": [
+    {
+      "id": "node115-i3908-b3-assets-perp-margin-table-3c43150",
+      "symbol": "perp_margin_table_3c43150",
+      "label": "assets: PerpMeta::margin_table (0x3c43150, key_business_fde, l1/src/perp_meta.rs:247:72)",
+      "component": "assets",
+      "start": 63189328,
+      "end": 63189748,
+      "bytes": 420,
+      "source_offset": 0,
+      "source_body_sha256": "a7b5ee528cabd7d44d0187464f436544bee7ac7705702e130797a8305c5d85c7",
+      "target_body_sha256": "a4854157cc006779c4207eacafc063d1b2364e74928449ec793974f7ba3abc1f",
+      "raw_equal_bytes": 381,
+      "relocation_bytes": 40,
+      "equal_non_relocation_bytes": 380,
+      "unique_fde_matches": [
+        "0x3c43150"
+      ],
+      "relocations": [
+        {
+          "offset": 27,
+          "size": 4,
+          "kind": 2,
+          "addend": 8188
+        },
+        {
+          "offset": 46,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "size": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "size": 4,
+          "kind": 2,
+          "addend": 8188
+        },
+        {
+          "offset": 366,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 395,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 410,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3908-b3-assets-perp-default-leverage-420adb0",
+      "symbol": "perp_default_leverage_420adb0",
+      "label": "assets: PerpMeta::default_leverage (0x420adb0, l1/src/perp_meta.rs:163:38)",
+      "component": "assets",
+      "start": 69250480,
+      "end": 69250889,
+      "bytes": 409,
+      "source_offset": 420,
+      "source_body_sha256": "9a64d6a969e32b59295de45f8c69a01780287ec4640a720867def8ff81a2509a",
+      "target_body_sha256": "c0ee8ae0f6dfd0ba6758a8346d0ad4f0b3eab4955509b518b85cdacd54183678",
+      "raw_equal_bytes": 397,
+      "relocation_bytes": 12,
+      "equal_non_relocation_bytes": 397,
+      "unique_fde_matches": [
+        "0x420adb0"
+      ],
+      "relocations": [
+        {
+          "offset": 94,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 399,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 405,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3908-b3-assets-spot-mul-wei-per-sz-div-min1-46aa2e0",
+      "symbol": "spot_mul_wei_per_sz_div_min1_46aa2e0",
+      "label": "assets: SpotMeta::mul_wei_per_sz_div_min1 (0x46aa2e0, l1/src/spot_meta.rs:119:33/1206:57)",
+      "component": "assets",
+      "start": 74097376,
+      "end": 74097763,
+      "bytes": 387,
+      "source_offset": 829,
+      "source_body_sha256": "4c16566552b349d2989a979a6a504244bd8ad4d107c54988bf203c2c299abecd",
+      "target_body_sha256": "77293531e52d5ce69742fbed561d374cac37f7de791d4a9bb4ef39dd5b49b9f1",
+      "raw_equal_bytes": 347,
+      "relocation_bytes": 40,
+      "equal_non_relocation_bytes": 347,
+      "unique_fde_matches": [
+        "0x46aa2e0"
+      ],
+      "relocations": [
+        {
+          "offset": 215,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 242,
+          "size": 4,
+          "kind": 2,
+          "addend": 4
+        },
+        {
+          "offset": 258,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 280,
+          "size": 4,
+          "kind": 2,
+          "addend": 4
+        },
+        {
+          "offset": 287,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 294,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 310,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3908-b3-assets-spot-mul-wei-per-sz-div-ceil-3f10820",
+      "symbol": "spot_mul_wei_per_sz_div_ceil_3f10820",
+      "label": "assets: SpotMeta::mul_wei_per_sz_div_ceil (0x3f10820, l1/src/spot_meta.rs:119:33/1206:57)",
+      "component": "assets",
+      "start": 66127904,
+      "end": 66128190,
+      "bytes": 286,
+      "source_offset": 1216,
+      "source_body_sha256": "967672febb3d8920b6a21e768ad646520ddbb17d3d5b53defe8116b9759a3873",
+      "target_body_sha256": "713096d873d2cc199520a88ef7e464b149287ecbdea47a111418cef6d4c78748",
+      "raw_equal_bytes": 266,
+      "relocation_bytes": 20,
+      "equal_non_relocation_bytes": 266,
+      "unique_fde_matches": [
+        "0x3f10820"
+      ],
+      "relocations": [
+        {
+          "offset": 79,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3908-b3-assets-spot-wei-to-sz-434f580",
+      "symbol": "spot_wei_to_sz_434f580",
+      "label": "assets: SpotMeta::wei_to_sz (0x434f580, l1/src/spot_meta.rs:119:33/1206:57)",
+      "component": "assets",
+      "start": 70579584,
+      "end": 70579804,
+      "bytes": 220,
+      "source_offset": 1502,
+      "source_body_sha256": "413bf84da1f433bc5f69f681d640c1fa2cd8b62d066f7356b91bf5c60e32b664",
+      "target_body_sha256": "f2b8746ba71774f8761ab6975a191fb44120e38f966ee1bd61da0aef6e8cbfe3",
+      "raw_equal_bytes": 204,
+      "relocation_bytes": 16,
+      "equal_non_relocation_bytes": 204,
+      "unique_fde_matches": [
+        "0x434f580"
+      ],
+      "relocations": [
+        {
+          "offset": 189,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "size": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 216,
+          "size": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

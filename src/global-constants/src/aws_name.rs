@@ -50,10 +50,52 @@ impl fmt::Display for AwsNameFileError {
 
 impl std::error::Error for AwsNameFileError {}
 
-/// Complete 79-variant `AwsName` enum in exact node #115 discriminant order.
-#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-#[repr(u8)]
-pub enum AwsName {
+// The same discriminants drive the wire spellings, the 79 display arms
+// at 0x1774e60 and the length-dispatched classifier at 0x1775500.
+macro_rules! aws_names {
+    ($($name:ident = $tag:literal,)+) => {
+        /// Complete node #115 name set in discriminant order.
+        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        #[repr(u8)]
+        pub enum AwsName {
+            $($name = $tag,)+
+        }
+
+        impl AwsName {
+            pub const ALL: [Self; Self::COUNT] = [$(Self::$name,)+];
+
+            pub const fn as_str(self) -> &'static str {
+                match self {
+                    $(Self::$name => stringify!($name),)+
+                }
+            }
+        }
+
+        impl fmt::Display for AwsName {
+            #[inline(never)]
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                match self {
+                    $(Self::$name => f.pad(stringify!($name)),)+
+                }
+            }
+        }
+
+        impl FromStr for AwsName {
+            type Err = VariantNotFound;
+
+            #[inline(never)]
+            fn from_str(s: &str) -> Result<Self, Self::Err> {
+                let name = match s {
+                    $(stringify!($name) => Self::$name,)+
+                    _ => return Err(VariantNotFound),
+                };
+                Ok(name)
+            }
+        }
+    };
+}
+
+aws_names! {
     Ec = 0,
     DummyTokyo = 1,
     DummyTokyo2 = 2,
@@ -148,89 +190,6 @@ impl AwsName {
     /// `0x177845c`) when reading or parsing `{code_dir}/static_config` fails.
     pub const DEFAULT_FALLBACK: Self = Self::NvTestnet;
 
-    /// All 79 variants in discriminant order `0..=78`.
-    pub const ALL: [Self; Self::COUNT] = [
-        Self::Ec,
-        Self::DummyTokyo,
-        Self::DummyTokyo2,
-        Self::GaOnchain,
-        Self::GbOnchain,
-        Self::NodeTestnet,
-        Self::NodeTestnet2,
-        Self::NodeTestnet3,
-        Self::NodeTestnet4,
-        Self::Ea,
-        Self::Ea2,
-        Self::Ea3,
-        Self::EaMm,
-        Self::EaTx,
-        Self::HeavyTestnet,
-        Self::HeavyMainnet,
-        Self::Eb,
-        Self::Ed,
-        Self::Ee,
-        Self::SoloTestnet,
-        Self::SoloMainnet,
-        Self::LockerTestnet,
-        Self::LockerMainnet,
-        Self::RpcTestnet,
-        Self::RpcSandbox,
-        Self::RpcMainnet,
-        Self::RpcMainnet2,
-        Self::Sa,
-        Self::Sb,
-        Self::Sc,
-        Self::Sd,
-        Self::WebSandbox,
-        Self::SoloSandbox,
-        Self::NvTestnet,
-        Self::NvTestnet2,
-        Self::NvMainnet,
-        Self::NvMainnet2,
-        Self::NvMainnet3,
-        Self::JoinMainnet,
-        Self::DummyNv,
-        Self::FBinSpot,
-        Self::FBinSpot2,
-        Self::FBinSpot3,
-        Self::FBinSpot4,
-        Self::FBinSpot5,
-        Self::FBinSpot6,
-        Self::FBinSpot7,
-        Self::FBinSpot8,
-        Self::FBinPerp,
-        Self::FBinPerp2,
-        Self::FOkexSpot,
-        Self::FOkexSpot2,
-        Self::FOkexPerp,
-        Self::FHuobiSpot,
-        Self::FHuobiSpot2,
-        Self::FHuobiSpot3,
-        Self::FHuobiSpot4,
-        Self::FHuobiPi,
-        Self::FHuobiPerp,
-        Self::FCobSpot,
-        Self::FKraSpot,
-        Self::FBybitSpot,
-        Self::ScratchDummy,
-        Self::ScratchCron,
-        Self::OBinSpot,
-        Self::FHlPerp,
-        Self::GaHlPerp,
-        Self::GaHlPerp2,
-        Self::GaHlPerp3,
-        Self::GbHlPerp,
-        Self::GbHlPerp2,
-        Self::GbHlPerp3,
-        Self::GcHlPerp,
-        Self::GcHlPerp2,
-        Self::GdHlPerp,
-        Self::GdHlPerp2,
-        Self::GsHlPerp,
-        Self::EaHlPerp,
-        Self::EbHlPerp,
-    ];
-
     /// Bitmask observed at `STATIC_CONFIG.aws_name` call sites (`0x2a35c66`..,
     /// `0x4fbd23d`..): `cmp rax, 0x20; bt 0x10078c000, rax`.
     /// Selects `{HeavyTestnet(14), HeavyMainnet(15), SoloTestnet(19),
@@ -251,95 +210,20 @@ impl AwsName {
         }
     }
 
-    /// Exact wire/display spelling matching `0x1774e60` and tables `0x63f8788` / `0x6410ce8`.
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Ec => "Ec",
-            Self::DummyTokyo => "DummyTokyo",
-            Self::DummyTokyo2 => "DummyTokyo2",
-            Self::GaOnchain => "GaOnchain",
-            Self::GbOnchain => "GbOnchain",
-            Self::NodeTestnet => "NodeTestnet",
-            Self::NodeTestnet2 => "NodeTestnet2",
-            Self::NodeTestnet3 => "NodeTestnet3",
-            Self::NodeTestnet4 => "NodeTestnet4",
-            Self::Ea => "Ea",
-            Self::Ea2 => "Ea2",
-            Self::Ea3 => "Ea3",
-            Self::EaMm => "EaMm",
-            Self::EaTx => "EaTx",
-            Self::HeavyTestnet => "HeavyTestnet",
-            Self::HeavyMainnet => "HeavyMainnet",
-            Self::Eb => "Eb",
-            Self::Ed => "Ed",
-            Self::Ee => "Ee",
-            Self::SoloTestnet => "SoloTestnet",
-            Self::SoloMainnet => "SoloMainnet",
-            Self::LockerTestnet => "LockerTestnet",
-            Self::LockerMainnet => "LockerMainnet",
-            Self::RpcTestnet => "RpcTestnet",
-            Self::RpcSandbox => "RpcSandbox",
-            Self::RpcMainnet => "RpcMainnet",
-            Self::RpcMainnet2 => "RpcMainnet2",
-            Self::Sa => "Sa",
-            Self::Sb => "Sb",
-            Self::Sc => "Sc",
-            Self::Sd => "Sd",
-            Self::WebSandbox => "WebSandbox",
-            Self::SoloSandbox => "SoloSandbox",
-            Self::NvTestnet => "NvTestnet",
-            Self::NvTestnet2 => "NvTestnet2",
-            Self::NvMainnet => "NvMainnet",
-            Self::NvMainnet2 => "NvMainnet2",
-            Self::NvMainnet3 => "NvMainnet3",
-            Self::JoinMainnet => "JoinMainnet",
-            Self::DummyNv => "DummyNv",
-            Self::FBinSpot => "FBinSpot",
-            Self::FBinSpot2 => "FBinSpot2",
-            Self::FBinSpot3 => "FBinSpot3",
-            Self::FBinSpot4 => "FBinSpot4",
-            Self::FBinSpot5 => "FBinSpot5",
-            Self::FBinSpot6 => "FBinSpot6",
-            Self::FBinSpot7 => "FBinSpot7",
-            Self::FBinSpot8 => "FBinSpot8",
-            Self::FBinPerp => "FBinPerp",
-            Self::FBinPerp2 => "FBinPerp2",
-            Self::FOkexSpot => "FOkexSpot",
-            Self::FOkexSpot2 => "FOkexSpot2",
-            Self::FOkexPerp => "FOkexPerp",
-            Self::FHuobiSpot => "FHuobiSpot",
-            Self::FHuobiSpot2 => "FHuobiSpot2",
-            Self::FHuobiSpot3 => "FHuobiSpot3",
-            Self::FHuobiSpot4 => "FHuobiSpot4",
-            Self::FHuobiPi => "FHuobiPi",
-            Self::FHuobiPerp => "FHuobiPerp",
-            Self::FCobSpot => "FCobSpot",
-            Self::FKraSpot => "FKraSpot",
-            Self::FBybitSpot => "FBybitSpot",
-            Self::ScratchDummy => "ScratchDummy",
-            Self::ScratchCron => "ScratchCron",
-            Self::OBinSpot => "OBinSpot",
-            Self::FHlPerp => "FHlPerp",
-            Self::GaHlPerp => "GaHlPerp",
-            Self::GaHlPerp2 => "GaHlPerp2",
-            Self::GaHlPerp3 => "GaHlPerp3",
-            Self::GbHlPerp => "GbHlPerp",
-            Self::GbHlPerp2 => "GbHlPerp2",
-            Self::GbHlPerp3 => "GbHlPerp3",
-            Self::GcHlPerp => "GcHlPerp",
-            Self::GcHlPerp2 => "GcHlPerp2",
-            Self::GdHlPerp => "GdHlPerp",
-            Self::GdHlPerp2 => "GdHlPerp2",
-            Self::GsHlPerp => "GsHlPerp",
-            Self::EaHlPerp => "EaHlPerp",
-            Self::EbHlPerp => "EbHlPerp",
-        }
-    }
-
     /// Plain classifier matching `0x1775500` (returns `79` on unknown spelling).
     pub fn classify_byte(s: &str) -> u8 {
         match Self::from_str(s) {
             Ok(variant) => variant.discriminant(),
+            Err(_) => Self::UNKNOWN_SENTINEL,
+        }
+    }
+
+    /// Classify a raw name as in the MessagePack byte visitor at 0x14bf120.
+    /// Invalid UTF-8 cannot match an ASCII spelling. Lossy conversion is
+    /// confined to the visitor's error diagnostic.
+    pub fn classify_bytes(bytes: &[u8]) -> u8 {
+        match std::str::from_utf8(bytes) {
+            Ok(name) => Self::classify_byte(name),
             Err(_) => Self::UNKNOWN_SENTINEL,
         }
     }
@@ -389,10 +273,39 @@ impl AwsName {
         }
     }
 
+    /// Index the full 79-entry factor table used by the scheduled observer.
+    #[inline]
+    pub const fn scheduled_factor(self) -> f64 {
+        const FACTORS: [f64; AwsName::COUNT] = {
+            let mut table = [0.0; AwsName::COUNT];
+            let mut i = 0;
+            while i < AwsName::COUNT {
+                table[i] = AwsName::ALL[i].rodata_4671d0_f64();
+                i += 1;
+            }
+            table
+        };
+        FACTORS[self as usize]
+    }
+
+    /// The two return registers at 0x1568d9e encode a constant and a non-scratch flag.
+    #[inline]
+    pub const fn scratch_name_pair(self) -> (u8, bool) {
+        (2, !matches!(self, Self::ScratchDummy | Self::ScratchCron))
+    }
+
     /// Observed bitmask predicate (`cmp rax, 0x20; bt 0x10078c000, rax`).
     #[inline]
     pub const fn is_solo_heavy_or_locker(self) -> bool {
         self.matches_bitmask(0x20, Self::SOLO_HEAVY_LOCKER_MASK)
+    }
+
+    /// Scratch-host predicate verified at node #115 FDE `0x1568d80..0x1568dd6`
+    /// (`RE-015-i3909-static-config-factor-and-predicates`, 100% raw-equal):
+    /// selects `ScratchDummy` (62) and `ScratchCron` (63).
+    #[inline]
+    pub const fn is_scratch(self) -> bool {
+        matches!(self, Self::ScratchDummy | Self::ScratchCron)
     }
 
     /// Helper matching LLVM's `cmp reg, max; ja false; bt mask, reg` pattern
@@ -414,101 +327,20 @@ impl AwsName {
     }
 }
 
-impl fmt::Display for AwsName {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
+/// Resolve the process path for a missing configuration field (node #115 0x1772fa0).
+#[inline(never)]
+pub fn aws_name_path() -> String {
+    let home = crate::static_config::home_dir();
+    let dir = crate::static_config::resolve_cham_dir(&home);
+    format!("{dir}/aws_name")
 }
 
-impl FromStr for AwsName {
-    type Err = VariantNotFound;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        // Length gate `len - 2 <= 11` matching jump table 0x481d0c (lengths 2..=13).
-        if !(2..=13).contains(&s.len()) {
-            return Err(VariantNotFound);
-        }
-        match s {
-            "Ec" => Ok(Self::Ec),
-            "DummyTokyo" => Ok(Self::DummyTokyo),
-            "DummyTokyo2" => Ok(Self::DummyTokyo2),
-            "GaOnchain" => Ok(Self::GaOnchain),
-            "GbOnchain" => Ok(Self::GbOnchain),
-            "NodeTestnet" => Ok(Self::NodeTestnet),
-            "NodeTestnet2" => Ok(Self::NodeTestnet2),
-            "NodeTestnet3" => Ok(Self::NodeTestnet3),
-            "NodeTestnet4" => Ok(Self::NodeTestnet4),
-            "Ea" => Ok(Self::Ea),
-            "Ea2" => Ok(Self::Ea2),
-            "Ea3" => Ok(Self::Ea3),
-            "EaMm" => Ok(Self::EaMm),
-            "EaTx" => Ok(Self::EaTx),
-            "HeavyTestnet" => Ok(Self::HeavyTestnet),
-            "HeavyMainnet" => Ok(Self::HeavyMainnet),
-            "Eb" => Ok(Self::Eb),
-            "Ed" => Ok(Self::Ed),
-            "Ee" => Ok(Self::Ee),
-            "SoloTestnet" => Ok(Self::SoloTestnet),
-            "SoloMainnet" => Ok(Self::SoloMainnet),
-            "LockerTestnet" => Ok(Self::LockerTestnet),
-            "LockerMainnet" => Ok(Self::LockerMainnet),
-            "RpcTestnet" => Ok(Self::RpcTestnet),
-            "RpcSandbox" => Ok(Self::RpcSandbox),
-            "RpcMainnet" => Ok(Self::RpcMainnet),
-            "RpcMainnet2" => Ok(Self::RpcMainnet2),
-            "Sa" => Ok(Self::Sa),
-            "Sb" => Ok(Self::Sb),
-            "Sc" => Ok(Self::Sc),
-            "Sd" => Ok(Self::Sd),
-            "WebSandbox" => Ok(Self::WebSandbox),
-            "SoloSandbox" => Ok(Self::SoloSandbox),
-            "NvTestnet" => Ok(Self::NvTestnet),
-            "NvTestnet2" => Ok(Self::NvTestnet2),
-            "NvMainnet" => Ok(Self::NvMainnet),
-            "NvMainnet2" => Ok(Self::NvMainnet2),
-            "NvMainnet3" => Ok(Self::NvMainnet3),
-            "JoinMainnet" => Ok(Self::JoinMainnet),
-            "DummyNv" => Ok(Self::DummyNv),
-            "FBinSpot" => Ok(Self::FBinSpot),
-            "FBinSpot2" => Ok(Self::FBinSpot2),
-            "FBinSpot3" => Ok(Self::FBinSpot3),
-            "FBinSpot4" => Ok(Self::FBinSpot4),
-            "FBinSpot5" => Ok(Self::FBinSpot5),
-            "FBinSpot6" => Ok(Self::FBinSpot6),
-            "FBinSpot7" => Ok(Self::FBinSpot7),
-            "FBinSpot8" => Ok(Self::FBinSpot8),
-            "FBinPerp" => Ok(Self::FBinPerp),
-            "FBinPerp2" => Ok(Self::FBinPerp2),
-            "FOkexSpot" => Ok(Self::FOkexSpot),
-            "FOkexSpot2" => Ok(Self::FOkexSpot2),
-            "FOkexPerp" => Ok(Self::FOkexPerp),
-            "FHuobiSpot" => Ok(Self::FHuobiSpot),
-            "FHuobiSpot2" => Ok(Self::FHuobiSpot2),
-            "FHuobiSpot3" => Ok(Self::FHuobiSpot3),
-            "FHuobiSpot4" => Ok(Self::FHuobiSpot4),
-            "FHuobiPi" => Ok(Self::FHuobiPi),
-            "FHuobiPerp" => Ok(Self::FHuobiPerp),
-            "FCobSpot" => Ok(Self::FCobSpot),
-            "FKraSpot" => Ok(Self::FKraSpot),
-            "FBybitSpot" => Ok(Self::FBybitSpot),
-            "ScratchDummy" => Ok(Self::ScratchDummy),
-            "ScratchCron" => Ok(Self::ScratchCron),
-            "OBinSpot" => Ok(Self::OBinSpot),
-            "FHlPerp" => Ok(Self::FHlPerp),
-            "GaHlPerp" => Ok(Self::GaHlPerp),
-            "GaHlPerp2" => Ok(Self::GaHlPerp2),
-            "GaHlPerp3" => Ok(Self::GaHlPerp3),
-            "GbHlPerp" => Ok(Self::GbHlPerp),
-            "GbHlPerp2" => Ok(Self::GbHlPerp2),
-            "GbHlPerp3" => Ok(Self::GbHlPerp3),
-            "GcHlPerp" => Ok(Self::GcHlPerp),
-            "GcHlPerp2" => Ok(Self::GcHlPerp2),
-            "GdHlPerp" => Ok(Self::GdHlPerp),
-            "GdHlPerp2" => Ok(Self::GdHlPerp2),
-            "GsHlPerp" => Ok(Self::GsHlPerp),
-            "EaHlPerp" => Ok(Self::EaHlPerp),
-            "EbHlPerp" => Ok(Self::EbHlPerp),
-            _ => Err(VariantNotFound),
-        }
-    }
+/// Read and parse the required default name (node #115 0x1773fd0).
+#[inline(never)]
+pub fn read_aws_name_fallback() -> AwsName {
+    fs::read_to_string(aws_name_path())
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap()
 }

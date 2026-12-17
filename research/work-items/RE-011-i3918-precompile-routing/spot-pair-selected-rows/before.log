@@ -1,0 +1,10 @@
+c0731d424c3d120cdb8b1008862e29617d2230a9dc818688fac684754c2b076d  -
+debug
+first 0 0 0 0 0 0 0 0 id=0 actual=None expected=Some(Ok { gas_used: 3112, bytes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+selected rows mismatches=80000 comparisons=80000
+
+thread 'main' (95864) panicked at research/work-items/RE-011-i3918-precompile-routing/spot-pair-selected-rows/oracle.rs:41:5:
+assertion `left == right` failed
+  left: (80000, 80000)
+ right: (0, 80000)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

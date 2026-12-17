@@ -1,7 +1,6 @@
 """RE-012. Replay node #115 lazy TCP report tasks, line framing and writers."""
 import argparse
 import json
-import runpy
 from pathlib import Path
 import struct
 import sys
@@ -120,35 +119,27 @@ class Units:
         # through DailyLiner and bound each formatted value at both ends.
         traffic = select(self.net, '4logs14traffic_logger28', 0)
         compression = select(self.net, '4logs9lz4_stats28', 0)
-        layout = (len(traffic[3]), len(compression[3]))
-        offsets = {(587, 652): (236, 250, 328), (442, 509): (245, 265, 333)}[layout]
-        t = self.child(traffic, offsets[0], 'DailyLiner10write_with')
-        c = self.child(compression, offsets[1], 'DailyLiner10write_with')
-        total = self.child(compression, offsets[2], 'DailyLiner10write_with')
+        t = self.child(traffic, 236, 'DailyLiner10write_with')
+        c = self.child(compression, 250, 'DailyLiner10write_with')
+        total = self.child(compression, 328, 'DailyLiner10write_with')
         require(len({t[1], c[1], total[1]}) == 3, 'three report payloads')
         fmt, endpoint, floats = [], [], []
         for writer, offset in [(t, 477), (c, 477), (total, 470)]:
             collect = self.child(writer, offset, '11collect_str')
             fmt.append(self.child(collect, 83, 'Display$GT$3fmt'))
-        direct = any('RegistryKey$GT$9serialize' in n for n in self.functions)
-        if direct:
-            rows = [(t, (96, 525), (266, 664)), (c, (96, 757), (506, 1130))]
-        else:
-            rows = [(t, (219, 695), (382, 858)), (c, (245, 1081), (657, 1549))]
-        for writer, endpoints, numbers in rows:
-            seq = self.child(writer, 541 if direct else 550, '11collect_seq')
-            fold = seq if direct else self.child(seq, 108, '8try_fold')
+        for writer, endpoints, numbers in [(t, (219, 695), (382, 858)), (c, (245, 1081), (657, 1549))]:
+            seq = self.child(writer, 550, '11collect_seq')
+            fold = self.child(seq, 108, '8try_fold')
             for off in endpoints:
-                method = 'RegistryKey$GT$9serialize' if direct else '17serialize_element'
-                endpoint.append(self.child(fold, off, method))
+                endpoint.append(self.child(fold, off, '17serialize_element'))
             for off in numbers:
                 floats.append(self.child(fold, off, '20write_to_zmij_buffer'))
         floats.append(self.child(total, 969, '20write_to_zmij_buffer'))
         for group in [fmt, endpoint, floats]:
             require(len({row[1] for row in group}) == 1, 'divergent child identity')
-        ip = self.child(endpoint[0], 199 if direct else 205, 'Ipv4Addr$GT$9serialize')
+        ip = self.child(endpoint[0], 205, 'Ipv4Addr$GT$9serialize')
         escape = self.child(ip, 537, '27format_escaped_str_contents')
-        require(self.child(endpoint[0], 136 if direct else 134, '27format_escaped_str_contents')[1] == escape[1],
+        require(self.child(endpoint[0], 134, '27format_escaped_str_contents')[1] == escape[1],
                 'address and direction escaping')
         return [(0x4772bc0, ip), (0x4783120, fmt[0]), (0x4781880, traffic), (0x4784e90, compression),
                 (0x4778320, escape), (0x1628bc0, self.child(fmt[0], 21, 'NaiveDate$u20$as')),
@@ -230,16 +221,11 @@ if __name__ == '__main__':
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     result, data = replay(args.directory)
-    if result['records'][2]['source_size'] == 442:
-        # Check the boxed tasks under both endpoint representations.
-        check = runpy.run_path(str(HERE.parent/'RE-012-node115-report-timers/writers.py'))
-        check['verify'](HERE, result, data, args.write)
-    else:
-        for filename, contents in [('records.json', json.dumps(result, indent=2)+'\n'), ('rebuilt.hex', data)]:
-            if args.write:
-                (HERE / filename).write_text(contents)
-            else:
-                require((HERE / filename).read_text() == contents, filename+' differs')
+    for filename, contents in [('records.json', json.dumps(result, indent=2)+'\n'), ('rebuilt.hex', data)]:
+        if args.write:
+            (HERE / filename).write_text(contents)
+        else:
+            require((HERE / filename).read_text() == contents, filename+' differs')
     print(SHA256, result['summary'], result['controls'])
     for row in result['records']:
         cmp = row['comparison']

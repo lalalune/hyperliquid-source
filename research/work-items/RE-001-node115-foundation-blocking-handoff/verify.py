@@ -248,36 +248,12 @@ def verify(im, directory, tasks):
         rows[a] = dict(row, comparison=metrics)
     require([r['start'] for r in extra] == [0x2b1f600, 0x2b18580], 'supplemental paths')
     controls(im, rows, extra, code)
-    # Keep the original diagnostics. Replay the previously excluded TLS
-    # sites with the exact panic cleanup checks before registering them.
-    qualified = []
-    for entry in extra:
-        a = entry['start']
-        target = read(im, a, entry['end']-a)
-        src = code[entry['source_offset']:][:len(target)]
-        fields = [dict(f, tls_offset=-0x460) if f['kind']==23 else f for f in entry['relocations']]
-        metrics = compare(src, target, fields)
-        require(metrics['relocation_qualified'], f'cleanup {a:#x}')
-        for f in fields:
-            if f['kind'] != 23:
-                continue
-            pos = f['offset']
-            damaged = bytearray(target)
-            damaged[pos] ^= 1
-            try:
-                compare(src, damaged, fields)
-            except ValueError as exc:
-                require('TPOFF32' in str(exc), 'wrong TLS error')
-            else:
-                raise ValueError('accepted TLS redirect')
-        row = {k:v for k,v in entry.items() if k!='diagnostic'}
-        qualified.append((a, dict(row, relocations=fields, comparison=metrics, target_hex=target.hex())))
-    print(f'{len(TABLES)} worker handoffs, {len(SLOTS)} shared methods, two TLS bodies replayed.')
+    print(f'{len(TABLES)} worker handoffs, {len(SLOTS)} shared methods, two supplemental only.')
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"
            and w["evidence"] != str((HERE / "records.json").relative_to(HERE.parents[2]))}
     records, rechecked = [], []
-    for addr, row in sorted(rows.items()) + qualified:
+    for addr, row in sorted(rows.items()):
         if addr in old:
             require(old[addr]["end"] == row["end"] and old[addr]["target_body_sha256"]
                     == row["target_body_sha256"], "existing interval")

@@ -1,0 +1,2353 @@
+{
+ "packet": "RE-007-node115-update-leverage-margin-gate",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "tools": {
+  "python": "3.12.3",
+  "capstone": "5.0.7"
+ },
+ "fdes": [
+  {
+   "name": "content_visitor",
+   "start": "0x2106a60",
+   "end": "0x21076d4",
+   "unwind_end": "0x21076d4",
+   "size": 3188,
+   "linear_decode_complete": true,
+   "instructions": 659
+  },
+  {
+   "name": "nonzero_u32_from_content",
+   "start": "0x1fef1d0",
+   "end": "0x1fef42f",
+   "unwind_end": "0x1fef42f",
+   "size": 607,
+   "linear_decode_complete": true,
+   "instructions": 136
+  },
+  {
+   "name": "nonzero_u32_expecting",
+   "start": "0x26a1680",
+   "end": "0x26a1699",
+   "unwind_end": "0x26a1699",
+   "size": 25,
+   "linear_decode_complete": true,
+   "instructions": 6
+  },
+  {
+   "name": "direct_handler",
+   "start": "0x25bfd90",
+   "end": "0x25bfed2",
+   "unwind_end": "0x25bfed2",
+   "size": 322,
+   "linear_decode_complete": true,
+   "instructions": 84
+  },
+  {
+   "name": "exchange_entry",
+   "start": "0x2c2cf50",
+   "end": "0x2c2d6e6",
+   "unwind_end": "0x2c2d6e6",
+   "size": 1942,
+   "linear_decode_complete": true,
+   "instructions": 371
+  },
+  {
+   "name": "update_leverage_gate",
+   "start": "0x447c7d0",
+   "end": "0x447d1cc",
+   "unwind_end": "0x447d1cc",
+   "size": 2556,
+   "linear_decode_complete": true,
+   "instructions": 533
+  },
+  {
+   "name": "apply_to_clone",
+   "start": "0x4204f00",
+   "end": "0x42051ca",
+   "unwind_end": "0x42051ca",
+   "size": 714,
+   "linear_decode_complete": true,
+   "instructions": 167
+  },
+  {
+   "name": "commit",
+   "start": "0x4203000",
+   "end": "0x420331e",
+   "unwind_end": "0x420331e",
+   "size": 798,
+   "linear_decode_complete": true,
+   "instructions": 187
+  },
+  {
+   "name": "available_margin",
+   "start": "0x3beb700",
+   "end": "0x3beb972",
+   "unwind_end": "0x3beb972",
+   "size": 626,
+   "linear_decode_complete": true,
+   "instructions": 152
+  },
+  {
+   "name": "position_body",
+   "start": "0x448b800",
+   "end": "0x448b967",
+   "unwind_end": "0x448b967",
+   "size": 359,
+   "linear_decode_complete": true,
+   "instructions": 102
+  },
+  {
+   "name": "maintenance_leaf",
+   "start": "0x38b54b0",
+   "end": "0x38b55f3",
+   "unwind_end": "0x38b55f3",
+   "size": 323,
+   "linear_decode_complete": true,
+   "instructions": 82
+  },
+  {
+   "name": "btree_range_next_back",
+   "start": "0x3913c60",
+   "end": "0x3913e15",
+   "unwind_end": "0x3913e15",
+   "size": 437,
+   "linear_decode_complete": true,
+   "instructions": 91
+  },
+  {
+   "name": "string_clone",
+   "start": "0x141e750",
+   "end": "0x141e7b8",
+   "unwind_end": "0x141e7b8",
+   "size": 104,
+   "linear_decode_complete": true,
+   "instructions": 35
+  },
+  {
+   "name": "error_display",
+   "start": "0x46ef710",
+   "end": "0x46f312f",
+   "unwind_end": "0x46f312f",
+   "size": 14879,
+   "linear_decode_complete": true,
+   "instructions": 3478
+  }
+ ],
+ "anchors": [
+  {
+   "claim": "W1",
+   "va": "0x2106b60",
+   "fde": "content_visitor",
+   "note": "invalid-length expectation slot -> 'struct UpdateUserLeverageAction with 3 elements'",
+   "boundary": true,
+   "hex": "488d35614d3204",
+   "asm": "lea rsi, [rip + 0x4324d61]",
+   "rip_target": "0x642b8c8",
+   "slot_target": "0x5e6ee4"
+  },
+  {
+   "claim": "W1",
+   "va": "0x2106b03",
+   "fde": "content_visitor",
+   "note": "leverage accumulator starts at 0 (None)",
+   "boundary": true,
+   "hex": "c744246000000000",
+   "asm": "mov dword ptr [rsp + 0x60], 0"
+  },
+  {
+   "claim": "W1",
+   "va": "0x2106fb0",
+   "fde": "content_visitor",
+   "note": "duplicate check treats nonzero accumulator as already set",
+   "boundary": true,
+   "hex": "837c246000",
+   "asm": "cmp dword ptr [rsp + 0x60], 0"
+  },
+  {
+   "claim": "W1",
+   "va": "0x2107016",
+   "fde": "content_visitor",
+   "note": "value decoded by the NonZeroU32 Content helper",
+   "boundary": true,
+   "hex": "e8b581eeff",
+   "asm": "call 0x1fef1d0"
+  },
+  {
+   "claim": "W1",
+   "va": "0x2107030",
+   "fde": "content_visitor",
+   "note": "decoded value stored in the leverage accumulator",
+   "boundary": true,
+   "hex": "89442460",
+   "asm": "mov dword ptr [rsp + 0x60], eax"
+  },
+  {
+   "claim": "W1",
+   "va": "0x210707d",
+   "fde": "content_visitor",
+   "note": "second NonZeroU32 decode site (other content arm)",
+   "boundary": true,
+   "hex": "e84e81eeff",
+   "asm": "call 0x1fef1d0"
+  },
+  {
+   "claim": "W1",
+   "va": "0x2107091",
+   "fde": "content_visitor",
+   "note": "second store into the leverage accumulator",
+   "boundary": true,
+   "hex": "89442460",
+   "asm": "mov dword ptr [rsp + 0x60], eax"
+  },
+  {
+   "claim": "W1",
+   "va": "0x2107242",
+   "fde": "content_visitor",
+   "note": "accumulator read at struct completion",
+   "boundary": true,
+   "hex": "8b4c2460",
+   "asm": "mov ecx, dword ptr [rsp + 0x60]"
+  },
+  {
+   "claim": "W1",
+   "va": "0x2107246",
+   "fde": "content_visitor",
+   "note": "zero accumulator means missing field",
+   "boundary": true,
+   "hex": "85c9",
+   "asm": "test ecx, ecx"
+  },
+  {
+   "claim": "W1",
+   "va": "0x2107248",
+   "fde": "content_visitor",
+   "note": "branch to missing-field path",
+   "boundary": true,
+   "hex": "0f8452010000",
+   "asm": "je 0x21073a0"
+  },
+  {
+   "claim": "W1",
+   "va": "0x210724e",
+   "fde": "content_visitor",
+   "note": "leverage written at output +4",
+   "boundary": true,
+   "hex": "41894d04",
+   "asm": "mov dword ptr [r13 + 4], ecx"
+  },
+  {
+   "claim": "W1",
+   "va": "0x2107252",
+   "fde": "content_visitor",
+   "note": "u32 asset accumulator read",
+   "boundary": true,
+   "hex": "8b8c24bc000000",
+   "asm": "mov ecx, dword ptr [rsp + 0xbc]"
+  },
+  {
+   "claim": "W1",
+   "va": "0x2107259",
+   "fde": "content_visitor",
+   "note": "asset written at output +8",
+   "boundary": true,
+   "hex": "41894d08",
+   "asm": "mov dword ptr [r13 + 8], ecx"
+  },
+  {
+   "claim": "W1",
+   "va": "0x210725d",
+   "fde": "content_visitor",
+   "note": "isCross written at output +0xc",
+   "boundary": true,
+   "hex": "4188450c",
+   "asm": "mov byte ptr [r13 + 0xc], al"
+  },
+  {
+   "claim": "W1",
+   "va": "0x21073a0",
+   "fde": "content_visitor",
+   "note": "missing-field name pointer -> 'leverage'",
+   "boundary": true,
+   "hex": "488d05711b35fe",
+   "asm": "lea rax, [rip - 0x1cae48f]",
+   "rip_target": "0x458f18"
+  },
+  {
+   "claim": "W1",
+   "va": "0x21073ac",
+   "fde": "content_visitor",
+   "note": "missing-field name length 8",
+   "boundary": true,
+   "hex": "48c744241808000000",
+   "asm": "mov qword ptr [rsp + 0x18], 8"
+  },
+  {
+   "claim": "W2",
+   "va": "0x1fef268",
+   "fde": "nonzero_u32_from_content",
+   "note": "U32 content arm loads the value",
+   "boundary": true,
+   "hex": "8b4304",
+   "asm": "mov eax, dword ptr [rbx + 4]"
+  },
+  {
+   "claim": "W2",
+   "va": "0x1fef26b",
+   "fde": "nonzero_u32_from_content",
+   "note": "zero test",
+   "boundary": true,
+   "hex": "85c0",
+   "asm": "test eax, eax"
+  },
+  {
+   "claim": "W2",
+   "va": "0x1fef26d",
+   "fde": "nonzero_u32_from_content",
+   "note": "nonzero accepted",
+   "boundary": true,
+   "hex": "0f85c3000000",
+   "asm": "jne 0x1fef336"
+  },
+  {
+   "claim": "W2",
+   "va": "0x1fef284",
+   "fde": "nonzero_u32_from_content",
+   "note": "zero rejected with expected-vtable 0x6436110",
+   "boundary": true,
+   "hex": "488d15856e4404",
+   "asm": "lea rdx, [rip + 0x4446e85]",
+   "rip_target": "0x6436110"
+  },
+  {
+   "claim": "W2",
+   "va": "0x1fef295",
+   "fde": "nonzero_u32_from_content",
+   "note": "invalid_value helper call",
+   "boundary": true,
+   "hex": "ff1575164f04",
+   "asm": "call qword ptr [rip + 0x44f1675]",
+   "rip_target": "0x64e0910",
+   "slot_target": "0x5c54c30"
+  },
+  {
+   "claim": "W2",
+   "va": "0x1fef2a4",
+   "fde": "nonzero_u32_from_content",
+   "note": "U64 arm range bias -2^32",
+   "boundary": true,
+   "hex": "48b900000000ffffffff",
+   "asm": "movabs rcx, 0xffffffff00000000"
+  },
+  {
+   "claim": "W2",
+   "va": "0x1fef2b8",
+   "fde": "nonzero_u32_from_content",
+   "note": "U64 arm accepts only 1..2^32-1",
+   "boundary": true,
+   "hex": "0f83b9000000",
+   "asm": "jae 0x1fef377"
+  },
+  {
+   "claim": "W2",
+   "va": "0x1fef336",
+   "fde": "nonzero_u32_from_content",
+   "note": "accepted value stored at result +4",
+   "boundary": true,
+   "hex": "894704",
+   "asm": "mov dword ptr [rdi + 4], eax"
+  },
+  {
+   "claim": "W2",
+   "va": "0x26a168b",
+   "fde": "nonzero_u32_expecting",
+   "note": "expecting text pointer -> 'a nonzero u32'",
+   "boundary": true,
+   "hex": "488d351b3b2afe",
+   "asm": "lea rsi, [rip - 0x1d5c4e5]",
+   "rip_target": "0x9451ad"
+  },
+  {
+   "claim": "H1",
+   "va": "0x25bfda8",
+   "fde": "direct_handler",
+   "note": "payload +0 dword (leverage)",
+   "boundary": true,
+   "hex": "8b2e",
+   "asm": "mov ebp, dword ptr [rsi]"
+  },
+  {
+   "claim": "H1",
+   "va": "0x25bfdaa",
+   "fde": "direct_handler",
+   "note": "payload +4 dword (asset)",
+   "boundary": true,
+   "hex": "8b4604",
+   "asm": "mov eax, dword ptr [rsi + 4]"
+  },
+  {
+   "claim": "H1",
+   "va": "0x25bfdad",
+   "fde": "direct_handler",
+   "note": "payload +8 byte (isCross)",
+   "boundary": true,
+   "hex": "440fb66608",
+   "asm": "movzx r12d, byte ptr [rsi + 8]"
+  },
+  {
+   "claim": "H1",
+   "va": "0x25bfdc5",
+   "fde": "direct_handler",
+   "note": "asset resolver call",
+   "boundary": true,
+   "hex": "ff156d5df203",
+   "asm": "call qword ptr [rip + 0x3f25d6d]",
+   "rip_target": "0x64e5b38",
+   "slot_target": "0x46aac00"
+  },
+  {
+   "claim": "H1",
+   "va": "0x25bfdcf",
+   "fde": "direct_handler",
+   "note": "resolver success tag 0x1a2",
+   "boundary": true,
+   "hex": "3da2010000",
+   "asm": "cmp eax, 0x1a2"
+  },
+  {
+   "claim": "H1",
+   "va": "0x25bfddb",
+   "fde": "direct_handler",
+   "note": "resolved market kind 1",
+   "boundary": true,
+   "hex": "837c240801",
+   "asm": "cmp dword ptr [rsp + 8], 1"
+  },
+  {
+   "claim": "H1",
+   "va": "0x25bfde2",
+   "fde": "direct_handler",
+   "note": "kind 1 rejected with 0x174",
+   "boundary": true,
+   "hex": "66c743107401",
+   "asm": "mov word ptr [rbx + 0x10], 0x174"
+  },
+  {
+   "claim": "H1",
+   "va": "0x25bfe6c",
+   "fde": "direct_handler",
+   "note": "isCross passed in r8d",
+   "boundary": true,
+   "hex": "450fb6c4",
+   "asm": "movzx r8d, r12b"
+  },
+  {
+   "claim": "H1",
+   "va": "0x25bfe7b",
+   "fde": "direct_handler",
+   "note": "leverage passed unchanged in r9d",
+   "boundary": true,
+   "hex": "4189e9",
+   "asm": "mov r9d, ebp"
+  },
+  {
+   "claim": "H1",
+   "va": "0x25bfe7e",
+   "fde": "direct_handler",
+   "note": "exchange entry call",
+   "boundary": true,
+   "hex": "e8cdd06600",
+   "asm": "call 0x2c2cf50"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2cf61",
+   "fde": "exchange_entry",
+   "note": "leverage saved",
+   "boundary": true,
+   "hex": "44894c2424",
+   "asm": "mov dword ptr [rsp + 0x24], r9d"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2cf66",
+   "fde": "exchange_entry",
+   "note": "isCross saved",
+   "boundary": true,
+   "hex": "4489442420",
+   "asm": "mov dword ptr [rsp + 0x20], r8d"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2cf74",
+   "fde": "exchange_entry",
+   "note": "asset / 10000 magic",
+   "boundary": true,
+   "hex": "48b94b598638d6c56d34",
+   "asm": "movabs rcx, 0x346dc5d63886594b"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2cf8f",
+   "fde": "exchange_entry",
+   "note": "asset / 10000 shift",
+   "boundary": true,
+   "hex": "49c1ec0b",
+   "asm": "shr r12, 0xb"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2d030",
+   "fde": "exchange_entry",
+   "note": "dex index bounded by exchange +0x7d0",
+   "boundary": true,
+   "hex": "4d3ba6d0070000",
+   "asm": "cmp r12, qword ptr [r14 + 0x7d0]"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2d053",
+   "fde": "exchange_entry",
+   "note": "clearinghouse stride 0x510",
+   "boundary": true,
+   "hex": "4969ec10050000",
+   "asm": "imul rbp, r12, 0x510"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2d0f5",
+   "fde": "exchange_entry",
+   "note": "site 1 isCross",
+   "boundary": true,
+   "hex": "440fb6442420",
+   "asm": "movzx r8d, byte ptr [rsp + 0x20]"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2d113",
+   "fde": "exchange_entry",
+   "note": "site 1 leverage",
+   "boundary": true,
+   "hex": "448b4c2424",
+   "asm": "mov r9d, dword ptr [rsp + 0x24]"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2d118",
+   "fde": "exchange_entry",
+   "note": "site 1 gate call",
+   "boundary": true,
+   "hex": "ff15629a8b03",
+   "asm": "call qword ptr [rip + 0x38b9a62]",
+   "rip_target": "0x64e6b80",
+   "slot_target": "0x447c7d0"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2d1ce",
+   "fde": "exchange_entry",
+   "note": "site 2 isCross",
+   "boundary": true,
+   "hex": "440fb6442420",
+   "asm": "movzx r8d, byte ptr [rsp + 0x20]"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2d1e7",
+   "fde": "exchange_entry",
+   "note": "site 2 leverage",
+   "boundary": true,
+   "hex": "448b4c2424",
+   "asm": "mov r9d, dword ptr [rsp + 0x24]"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2d1ec",
+   "fde": "exchange_entry",
+   "note": "site 2 gate call",
+   "boundary": true,
+   "hex": "ff158e998b03",
+   "asm": "call qword ptr [rip + 0x38b998e]",
+   "rip_target": "0x64e6b80",
+   "slot_target": "0x447c7d0"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2d4cd",
+   "fde": "exchange_entry",
+   "note": "site 3 isCross",
+   "boundary": true,
+   "hex": "440fb6442420",
+   "asm": "movzx r8d, byte ptr [rsp + 0x20]"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2d4e6",
+   "fde": "exchange_entry",
+   "note": "site 3 leverage",
+   "boundary": true,
+   "hex": "448b4c2424",
+   "asm": "mov r9d, dword ptr [rsp + 0x24]"
+  },
+  {
+   "claim": "X1",
+   "va": "0x2c2d4eb",
+   "fde": "exchange_entry",
+   "note": "site 3 gate call",
+   "boundary": true,
+   "hex": "ff158f968b03",
+   "asm": "call qword ptr [rip + 0x38b968f]",
+   "rip_target": "0x64e6b80",
+   "slot_target": "0x447c7d0"
+  },
+  {
+   "claim": "G0",
+   "va": "0x447c7e1",
+   "fde": "update_leverage_gate",
+   "note": "leverage argument",
+   "boundary": true,
+   "hex": "4489cb",
+   "asm": "mov ebx, r9d"
+  },
+  {
+   "claim": "G0",
+   "va": "0x447c7e4",
+   "fde": "update_leverage_gate",
+   "note": "asset argument",
+   "boundary": true,
+   "hex": "4989cd",
+   "asm": "mov r13, rcx"
+  },
+  {
+   "claim": "G0",
+   "va": "0x447c7ec",
+   "fde": "update_leverage_gate",
+   "note": "clearinghouse argument",
+   "boundary": true,
+   "hex": "4889f5",
+   "asm": "mov rbp, rsi"
+  },
+  {
+   "claim": "G0",
+   "va": "0x447c7ef",
+   "fde": "update_leverage_gate",
+   "note": "result argument",
+   "boundary": true,
+   "hex": "4989fe",
+   "asm": "mov r14, rdi"
+  },
+  {
+   "claim": "G0",
+   "va": "0x447c7f2",
+   "fde": "update_leverage_gate",
+   "note": "isCross argument",
+   "boundary": true,
+   "hex": "448844240f",
+   "asm": "mov byte ptr [rsp + 0xf], r8b"
+  },
+  {
+   "claim": "G1",
+   "va": "0x447c7f7",
+   "fde": "update_leverage_gate",
+   "note": "asset / 10000 magic",
+   "boundary": true,
+   "hex": "48b94b598638d6c56d34",
+   "asm": "movabs rcx, 0x346dc5d63886594b"
+  },
+  {
+   "claim": "G1",
+   "va": "0x447c80c",
+   "fde": "update_leverage_gate",
+   "note": "asset / 10000 shift",
+   "boundary": true,
+   "hex": "48c1ea0b",
+   "asm": "shr rdx, 0xb"
+  },
+  {
+   "claim": "G1",
+   "va": "0x447c857",
+   "fde": "update_leverage_gate",
+   "note": "dex must equal clearinghouse +0x50",
+   "boundary": true,
+   "hex": "483b5550",
+   "asm": "cmp rdx, qword ptr [rbp + 0x50]"
+  },
+  {
+   "claim": "G1",
+   "va": "0x447c86b",
+   "fde": "update_leverage_gate",
+   "note": "asset % 10000",
+   "boundary": true,
+   "hex": "4869c210270000",
+   "asm": "imul rax, rdx, 0x2710"
+  },
+  {
+   "claim": "G1",
+   "va": "0x447c878",
+   "fde": "update_leverage_gate",
+   "note": "index bounded by clearinghouse +0x10",
+   "boundary": true,
+   "hex": "4c3b6510",
+   "asm": "cmp r12, qword ptr [rbp + 0x10]"
+  },
+  {
+   "claim": "G1",
+   "va": "0x447d14b",
+   "fde": "update_leverage_gate",
+   "note": "Option::unwrap location record (l1/perp_meta.rs:163:38)",
+   "boundary": true,
+   "hex": "488d3d5697ff01",
+   "asm": "lea rdi, [rip + 0x1ff9756]",
+   "rip_target": "0x64768a8",
+   "slot_target": "0x437df7"
+  },
+  {
+   "claim": "G2",
+   "va": "0x447c83d",
+   "fde": "update_leverage_gate",
+   "note": "32-byte asset rows at clearinghouse +8",
+   "boundary": true,
+   "hex": "488b5508",
+   "asm": "mov rdx, qword ptr [rbp + 8]"
+  },
+  {
+   "claim": "G2",
+   "va": "0x447c845",
+   "fde": "update_leverage_gate",
+   "note": "isolated-only byte at row +0x1c",
+   "boundary": true,
+   "hex": "807c021c00",
+   "asm": "cmp byte ptr [rdx + rax + 0x1c], 0"
+  },
+  {
+   "claim": "G2",
+   "va": "0x447c84c",
+   "fde": "update_leverage_gate",
+   "note": "error 0x47",
+   "boundary": true,
+   "hex": "6641c7064700",
+   "asm": "mov word ptr [r14], 0x47"
+  },
+  {
+   "claim": "G3",
+   "va": "0x447c8a1",
+   "fde": "update_leverage_gate",
+   "note": "margin table id at row +0x18",
+   "boundary": true,
+   "hex": "8b540818",
+   "asm": "mov edx, dword ptr [rax + rcx + 0x18]"
+  },
+  {
+   "claim": "G3",
+   "va": "0x447c8b4",
+   "fde": "update_leverage_gate",
+   "note": "margin table store lookup",
+   "boundary": true,
+   "hex": "ff1506a50602",
+   "asm": "call qword ptr [rip + 0x206a506]",
+   "rip_target": "0x64e6dc0",
+   "slot_target": "0x3c43150"
+  },
+  {
+   "claim": "G3",
+   "va": "0x447c8d6",
+   "fde": "update_leverage_gate",
+   "note": "empty table default 3",
+   "boundary": true,
+   "hex": "b803000000",
+   "asm": "mov eax, 3"
+  },
+  {
+   "claim": "G3",
+   "va": "0x447c991",
+   "fde": "update_leverage_gate",
+   "note": "first tier max-leverage byte",
+   "boundary": true,
+   "hex": "0fb64118",
+   "asm": "movzx eax, byte ptr [rcx + 0x18]"
+  },
+  {
+   "claim": "G3",
+   "va": "0x447c995",
+   "fde": "update_leverage_gate",
+   "note": "leverage compared to first-tier maximum",
+   "boundary": true,
+   "hex": "39c3",
+   "asm": "cmp ebx, eax"
+  },
+  {
+   "claim": "G3",
+   "va": "0x447c997",
+   "fde": "update_leverage_gate",
+   "note": "accepted when leverage <= maximum",
+   "boundary": true,
+   "hex": "7614",
+   "asm": "jbe 0x447c9ad"
+  },
+  {
+   "claim": "G3",
+   "va": "0x447c999",
+   "fde": "update_leverage_gate",
+   "note": "error 0x46",
+   "boundary": true,
+   "hex": "6641c7064600",
+   "asm": "mov word ptr [r14], 0x46"
+  },
+  {
+   "claim": "G3",
+   "va": "0x447c9a9",
+   "fde": "update_leverage_gate",
+   "note": "flat table without rows: leverage compared to default 3",
+   "boundary": true,
+   "hex": "39c3",
+   "asm": "cmp ebx, eax"
+  },
+  {
+   "claim": "G4",
+   "va": "0x447c9e2",
+   "fde": "update_leverage_gate",
+   "note": "user lookup",
+   "boundary": true,
+   "hex": "e8f9a12900",
+   "asm": "call 0x4716be0"
+  },
+  {
+   "claim": "G4",
+   "va": "0x447c9fb",
+   "fde": "update_leverage_gate",
+   "note": "missing user uses the shared empty user",
+   "boundary": true,
+   "hex": "488d1d7e100802",
+   "asm": "lea rbx, [rip + 0x208107e]",
+   "rip_target": "0x64fda80",
+   "slot_target": "0x44e9f40"
+  },
+  {
+   "claim": "G4",
+   "va": "0x447ca1e",
+   "fde": "update_leverage_gate",
+   "note": "position lookup",
+   "boundary": true,
+   "hex": "ff1524b10602",
+   "asm": "call qword ptr [rip + 0x206b124]",
+   "rip_target": "0x64e7b48",
+   "slot_target": "0x42051d0"
+  },
+  {
+   "claim": "G4",
+   "va": "0x447ca24",
+   "fde": "update_leverage_gate",
+   "note": "position size",
+   "boundary": true,
+   "hex": "488b8c2468010000",
+   "asm": "mov rcx, qword ptr [rsp + 0x168]"
+  },
+  {
+   "claim": "G4",
+   "va": "0x447ca2f",
+   "fde": "update_leverage_gate",
+   "note": "zero size skips every margin check",
+   "boundary": true,
+   "hex": "0f8417020000",
+   "asm": "je 0x447cc4c"
+  },
+  {
+   "claim": "G5",
+   "va": "0x447ca35",
+   "fde": "update_leverage_gate",
+   "note": "position kind 0 means cross",
+   "boundary": true,
+   "hex": "83bc245801000000",
+   "asm": "cmp dword ptr [rsp + 0x158], 0"
+  },
+  {
+   "claim": "G5",
+   "va": "0x447ca49",
+   "fde": "update_leverage_gate",
+   "note": "requested kind differs from position kind",
+   "boundary": true,
+   "hex": "30c2",
+   "asm": "xor dl, al"
+  },
+  {
+   "claim": "G5",
+   "va": "0x447ca52",
+   "fde": "update_leverage_gate",
+   "note": "error 0x48",
+   "boundary": true,
+   "hex": "6641c7064800",
+   "asm": "mov word ptr [r14], 0x48"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447ca62",
+   "fde": "update_leverage_gate",
+   "note": "oracle row count clearinghouse +0x158",
+   "boundary": true,
+   "hex": "488bb058010000",
+   "asm": "mov rsi, qword ptr [rax + 0x158]"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447ca77",
+   "fde": "update_leverage_gate",
+   "note": "oracle rows clearinghouse +0x150",
+   "boundary": true,
+   "hex": "488b9050010000",
+   "asm": "mov rdx, qword ptr [rax + 0x150]"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447ca7e",
+   "fde": "update_leverage_gate",
+   "note": "96-byte oracle rows",
+   "boundary": true,
+   "hex": "4b8d3464",
+   "asm": "lea rsi, [r12 + r12*2]"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447ca89",
+   "fde": "update_leverage_gate",
+   "note": "unsigned size magnitude",
+   "boundary": true,
+   "hex": "48f7d8",
+   "asm": "neg rax"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447ca90",
+   "fde": "update_leverage_gate",
+   "note": "notional = |size| * oracle row +0x20",
+   "boundary": true,
+   "hex": "48f7643220",
+   "asm": "mul qword ptr [rdx + rsi + 0x20]"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447ca98",
+   "fde": "update_leverage_gate",
+   "note": "notional above 2^63-2 saturates the query",
+   "boundary": true,
+   "hex": "48bafeffffffffffff7f",
+   "asm": "movabs rdx, 0x7ffffffffffffffe"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447cabf",
+   "fde": "update_leverage_gate",
+   "note": "query start bound 2",
+   "boundary": true,
+   "hex": "48c744247002000000",
+   "asm": "mov qword ptr [rsp + 0x70], 2"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447cac8",
+   "fde": "update_leverage_gate",
+   "note": "query end bound 0 or 2",
+   "boundary": true,
+   "hex": "48898c2480000000",
+   "asm": "mov qword ptr [rsp + 0x80], rcx"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447cae5",
+   "fde": "update_leverage_gate",
+   "note": "tier range lookup",
+   "boundary": true,
+   "hex": "e8e6b585ff",
+   "asm": "call 0x3cd80d0"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447cb28",
+   "fde": "update_leverage_gate",
+   "note": "flat representation: row pointer -0x28",
+   "boundary": true,
+   "hex": "4883c0d8",
+   "asm": "add rax, -0x28"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447cb62",
+   "fde": "update_leverage_gate",
+   "note": "tier max-leverage byte",
+   "boundary": true,
+   "hex": "0fb64218",
+   "asm": "movzx eax, byte ptr [rdx + 0x18]"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447cb6a",
+   "fde": "update_leverage_gate",
+   "note": "leverage compared to tier maximum",
+   "boundary": true,
+   "hex": "39c5",
+   "asm": "cmp ebp, eax"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447d095",
+   "fde": "update_leverage_gate",
+   "note": "no tier: maximum 50",
+   "boundary": true,
+   "hex": "b832000000",
+   "asm": "mov eax, 0x32"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447d0a6",
+   "fde": "update_leverage_gate",
+   "note": "error 0x53",
+   "boundary": true,
+   "hex": "6641c7065300",
+   "asm": "mov word ptr [r14], 0x53"
+  },
+  {
+   "claim": "G6",
+   "va": "0x447d0ac",
+   "fde": "update_leverage_gate",
+   "note": "error 0x53 carries the maximum",
+   "boundary": true,
+   "hex": "41894604",
+   "asm": "mov dword ptr [r14 + 4], eax"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cb72",
+   "fde": "update_leverage_gate",
+   "note": "asset table id",
+   "boundary": true,
+   "hex": "448b742434",
+   "asm": "mov r14d, dword ptr [rsp + 0x34]"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cb77",
+   "fde": "update_leverage_gate",
+   "note": "position table id (+0x38)",
+   "boundary": true,
+   "hex": "448ba42490010000",
+   "asm": "mov r12d, dword ptr [rsp + 0x190]"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cb7f",
+   "fde": "update_leverage_gate",
+   "note": "table changed",
+   "boundary": true,
+   "hex": "4539e6",
+   "asm": "cmp r14d, r12d"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cb85",
+   "fde": "update_leverage_gate",
+   "note": "leverage decreased",
+   "boundary": true,
+   "hex": "4439fd",
+   "asm": "cmp ebp, r15d"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cb8d",
+   "fde": "update_leverage_gate",
+   "note": "neither: skip margin checks",
+   "boundary": true,
+   "hex": "0f84b9000000",
+   "asm": "je 0x447cc4c"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cb9e",
+   "fde": "update_leverage_gate",
+   "note": "clone user state",
+   "boundary": true,
+   "hex": "e83dbf0600",
+   "asm": "call 0x44e8ae0"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cbc2",
+   "fde": "update_leverage_gate",
+   "note": "apply table id and leverage to the clone",
+   "boundary": true,
+   "hex": "e83983d8ff",
+   "asm": "call 0x4204f00"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cbc7",
+   "fde": "update_leverage_gate",
+   "note": "oracle vector clearinghouse +0x148",
+   "boundary": true,
+   "hex": "4c8d8b48010000",
+   "asm": "lea r9, [rbx + 0x148]"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cbd1",
+   "fde": "update_leverage_gate",
+   "note": "selector = isCross xor 1 (1 isolated)",
+   "boundary": true,
+   "hex": "4883f301",
+   "asm": "xor rbx, 1"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cbdf",
+   "fde": "update_leverage_gate",
+   "note": "stack argument = clearinghouse (margin table store for the position body)",
+   "boundary": true,
+   "hex": "48890424",
+   "asm": "mov qword ptr [rsp], rax"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cbf3",
+   "fde": "update_leverage_gate",
+   "note": "table changed: margin mode 2",
+   "boundary": true,
+   "hex": "b902000000",
+   "asm": "mov ecx, 2"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cbfb",
+   "fde": "update_leverage_gate",
+   "note": "available margin call (mode 2)",
+   "boundary": true,
+   "hex": "ff15afbf0602",
+   "asm": "call qword ptr [rip + 0x206bfaf]",
+   "rip_target": "0x64e8bb0",
+   "slot_target": "0x3beb700"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cc07",
+   "fde": "update_leverage_gate",
+   "note": "negative -> error 0x52",
+   "boundary": true,
+   "hex": "0f88b8040000",
+   "asm": "js 0x447d0c5"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cc2b",
+   "fde": "update_leverage_gate",
+   "note": "leverage decreased: margin mode 1",
+   "boundary": true,
+   "hex": "b901000000",
+   "asm": "mov ecx, 1"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cc30",
+   "fde": "update_leverage_gate",
+   "note": "available margin call (mode 1)",
+   "boundary": true,
+   "hex": "ff157abf0602",
+   "asm": "call qword ptr [rip + 0x206bf7a]",
+   "rip_target": "0x64e8bb0",
+   "slot_target": "0x3beb700"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cc39",
+   "fde": "update_leverage_gate",
+   "note": "negative -> error 0x49/0x4a",
+   "boundary": true,
+   "hex": "0f88de040000",
+   "asm": "js 0x447d11d"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447cc47",
+   "fde": "update_leverage_gate",
+   "note": "drop clone",
+   "boundary": true,
+   "hex": "e814520600",
+   "asm": "call 0x44e1e60"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447d0d4",
+   "fde": "update_leverage_gate",
+   "note": "asset name clone for error 0x52",
+   "boundary": true,
+   "hex": "ff1536260602",
+   "asm": "call qword ptr [rip + 0x2062636]",
+   "rip_target": "0x64df710",
+   "slot_target": "0x141e750"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447d0f6",
+   "fde": "update_leverage_gate",
+   "note": "error 0x52",
+   "boundary": true,
+   "hex": "6641c7065200",
+   "asm": "mov word ptr [r14], 0x52"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447d11d",
+   "fde": "update_leverage_gate",
+   "note": "0x4a base",
+   "boundary": true,
+   "hex": "b84a000000",
+   "asm": "mov eax, 0x4a"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447d122",
+   "fde": "update_leverage_gate",
+   "note": "0x4a - isCross",
+   "boundary": true,
+   "hex": "4429e8",
+   "asm": "sub eax, r13d"
+  },
+  {
+   "claim": "G7",
+   "va": "0x447d12a",
+   "fde": "update_leverage_gate",
+   "note": "error 0x49 (cross) or 0x4a (isolated)",
+   "boundary": true,
+   "hex": "66418906",
+   "asm": "mov word ptr [r14], ax"
+  },
+  {
+   "claim": "G8",
+   "va": "0x447cc73",
+   "fde": "update_leverage_gate",
+   "note": "user hash",
+   "boundary": true,
+   "hex": "e8c8a72900",
+   "asm": "call 0x4717440"
+  },
+  {
+   "claim": "G8",
+   "va": "0x447cc9e",
+   "fde": "update_leverage_gate",
+   "note": "user find in clearinghouse +0x78",
+   "boundary": true,
+   "hex": "e89d9aa6ff",
+   "asm": "call 0x3ee6740"
+  },
+  {
+   "claim": "G8",
+   "va": "0x447ccfb",
+   "fde": "update_leverage_gate",
+   "note": "user get-or-insert",
+   "boundary": true,
+   "hex": "e8d0b12900",
+   "asm": "call 0x4717ed0"
+  },
+  {
+   "claim": "G8",
+   "va": "0x447cd05",
+   "fde": "update_leverage_gate",
+   "note": "nonzero-position count before commit",
+   "boundary": true,
+   "hex": "488b4020",
+   "asm": "mov rax, qword ptr [rax + 0x20]"
+  },
+  {
+   "claim": "G8",
+   "va": "0x447cea9",
+   "fde": "update_leverage_gate",
+   "note": "user address set +0x128 insert",
+   "boundary": true,
+   "hex": "e812c128ff",
+   "asm": "call 0x3708fc0"
+  },
+  {
+   "claim": "G8",
+   "va": "0x447cee5",
+   "fde": "update_leverage_gate",
+   "note": "commit call",
+   "boundary": true,
+   "hex": "e81661d8ff",
+   "asm": "call 0x4203000"
+  },
+  {
+   "claim": "G8",
+   "va": "0x447ceea",
+   "fde": "update_leverage_gate",
+   "note": "nonzero-position count after commit",
+   "boundary": true,
+   "hex": "498b4620",
+   "asm": "mov rax, qword ptr [r14 + 0x20]"
+  },
+  {
+   "claim": "G8",
+   "va": "0x447cf16",
+   "fde": "update_leverage_gate",
+   "note": "count 1 -> 0: remove from set +0x110",
+   "boundary": true,
+   "hex": "e8756248ff",
+   "asm": "call 0x3903190"
+  },
+  {
+   "claim": "G8",
+   "va": "0x447d079",
+   "fde": "update_leverage_gate",
+   "note": "count 0 -> 1: insert into set +0x110",
+   "boundary": true,
+   "hex": "e842bf28ff",
+   "asm": "call 0x3708fc0"
+  },
+  {
+   "claim": "G8",
+   "va": "0x447d006",
+   "fde": "update_leverage_gate",
+   "note": "Ok (0x1a2)",
+   "boundary": true,
+   "hex": "6641c706a201",
+   "asm": "mov word ptr [r14], 0x1a2"
+  },
+  {
+   "claim": "G8",
+   "va": "0x447d07e",
+   "fde": "update_leverage_gate",
+   "note": "Ok (0x1a2)",
+   "boundary": true,
+   "hex": "6641c706a201",
+   "asm": "mov word ptr [r14], 0x1a2"
+  },
+  {
+   "claim": "A1",
+   "va": "0x4204f18",
+   "fde": "apply_to_clone",
+   "note": "table id argument",
+   "boundary": true,
+   "hex": "448b21",
+   "asm": "mov r12d, dword ptr [rcx]"
+  },
+  {
+   "claim": "A1",
+   "va": "0x4204f1b",
+   "fde": "apply_to_clone",
+   "note": "leverage argument",
+   "boundary": true,
+   "hex": "418b28",
+   "asm": "mov ebp, dword ptr [r8]"
+  },
+  {
+   "claim": "A1",
+   "va": "0x4205123",
+   "fde": "apply_to_clone",
+   "note": "position +0x38 = table id",
+   "boundary": true,
+   "hex": "44896038",
+   "asm": "mov dword ptr [rax + 0x38], r12d"
+  },
+  {
+   "claim": "A1",
+   "va": "0x420512b",
+   "fde": "apply_to_clone",
+   "note": "position +4 = leverage (kind unchanged)",
+   "boundary": true,
+   "hex": "896804",
+   "asm": "mov dword ptr [rax + 4], ebp"
+  },
+  {
+   "claim": "C1",
+   "va": "0x4203175",
+   "fde": "commit",
+   "note": "previous leverage",
+   "boundary": true,
+   "hex": "448b7804",
+   "asm": "mov r15d, dword ptr [rax + 4]"
+  },
+  {
+   "claim": "C1",
+   "va": "0x4203238",
+   "fde": "commit",
+   "note": "position +0x38 = table id",
+   "boundary": true,
+   "hex": "894838",
+   "asm": "mov dword ptr [rax + 0x38], ecx"
+  },
+  {
+   "claim": "C1",
+   "va": "0x4203243",
+   "fde": "commit",
+   "note": "requested isCross",
+   "boundary": true,
+   "hex": "0fb609",
+   "asm": "movzx ecx, byte ptr [rcx]"
+  },
+  {
+   "claim": "C1",
+   "va": "0x4203246",
+   "fde": "commit",
+   "note": "requested leverage",
+   "boundary": true,
+   "hex": "8b2a",
+   "asm": "mov ebp, dword ptr [rdx]"
+  },
+  {
+   "claim": "C1",
+   "va": "0x4203248",
+   "fde": "commit",
+   "note": "previous kind isolated?",
+   "boundary": true,
+   "hex": "833801",
+   "asm": "cmp dword ptr [rax], 1"
+  },
+  {
+   "claim": "C1",
+   "va": "0x420325d",
+   "fde": "commit",
+   "note": "cross: kind 0",
+   "boundary": true,
+   "hex": "c70000000000",
+   "asm": "mov dword ptr [rax], 0"
+  },
+  {
+   "claim": "C1",
+   "va": "0x4203251",
+   "fde": "commit",
+   "note": "isolated -> isolated keeps margin",
+   "boundary": true,
+   "hex": "c70001000000",
+   "asm": "mov dword ptr [rax], 1"
+  },
+  {
+   "claim": "C1",
+   "va": "0x4203268",
+   "fde": "commit",
+   "note": "cross -> isolated: kind 1",
+   "boundary": true,
+   "hex": "c70001000000",
+   "asm": "mov dword ptr [rax], 1"
+  },
+  {
+   "claim": "C1",
+   "va": "0x4203271",
+   "fde": "commit",
+   "note": "cross -> isolated: margin reset to 0",
+   "boundary": true,
+   "hex": "48c7400800000000",
+   "asm": "mov qword ptr [rax + 8], 0"
+  },
+  {
+   "claim": "C1",
+   "va": "0x4203263",
+   "fde": "commit",
+   "note": "leverage written",
+   "boundary": true,
+   "hex": "896804",
+   "asm": "mov dword ptr [rax + 4], ebp"
+  },
+  {
+   "claim": "C1",
+   "va": "0x420328e",
+   "fde": "commit",
+   "note": "size bookkeeping hook",
+   "boundary": true,
+   "hex": "e8dd3c0000",
+   "asm": "call 0x4206f70"
+  },
+  {
+   "claim": "C1",
+   "va": "0x42032b3",
+   "fde": "commit",
+   "note": "leverage changed?",
+   "boundary": true,
+   "hex": "4139ef",
+   "asm": "cmp r15d, ebp"
+  },
+  {
+   "claim": "C1",
+   "va": "0x42032c5",
+   "fde": "commit",
+   "note": "leverage aggregate update",
+   "boundary": true,
+   "hex": "e8d6fe2700",
+   "asm": "call 0x44831a0"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb71c",
+   "fde": "available_margin",
+   "note": "selector 1 = isolated",
+   "boundary": true,
+   "hex": "4883fe01",
+   "asm": "cmp rsi, 1"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb7cf",
+   "fde": "available_margin",
+   "note": "otherwise cross fold",
+   "boundary": true,
+   "hex": "ff154bb58f02",
+   "asm": "call qword ptr [rip + 0x28fb54b]",
+   "rip_target": "0x64e6d20",
+   "slot_target": "0x3beb980"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb8b1",
+   "fde": "available_margin",
+   "note": "asset % 10000",
+   "boundary": true,
+   "hex": "48ba4b598638d6c56d34",
+   "asm": "movabs rdx, 0x346dc5d63886594b"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb8cf",
+   "fde": "available_margin",
+   "note": "oracle length",
+   "boundary": true,
+   "hex": "498b7110",
+   "asm": "mov rsi, qword ptr [r9 + 0x10]"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb8e8",
+   "fde": "available_margin",
+   "note": "oracle row +0x20",
+   "boundary": true,
+   "hex": "488b541020",
+   "asm": "mov rdx, qword ptr [rax + rdx + 0x20]"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb901",
+   "fde": "available_margin",
+   "note": "position body call",
+   "boundary": true,
+   "hex": "ff15d1dc8f02",
+   "asm": "call qword ptr [rip + 0x28fdcd1]",
+   "rip_target": "0x64e95d8",
+   "slot_target": "0x448b800"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb907",
+   "fde": "available_margin",
+   "note": "isolated output required",
+   "boundary": true,
+   "hex": "807c245800",
+   "asm": "cmp byte ptr [rsp + 0x58], 0"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb90e",
+   "fde": "available_margin",
+   "note": "isolated account value",
+   "boundary": true,
+   "hex": "488b5c2460",
+   "asm": "mov rbx, qword ptr [rsp + 0x60]"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb913",
+   "fde": "available_margin",
+   "note": "isolated margin requirement",
+   "boundary": true,
+   "hex": "488b8c2480000000",
+   "asm": "mov rcx, qword ptr [rsp + 0x80]"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb91b",
+   "fde": "available_margin",
+   "note": "negative requirement panics",
+   "boundary": true,
+   "hex": "4885c9",
+   "asm": "test rcx, rcx"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb7eb",
+   "fde": "available_margin",
+   "note": "available = value - requirement",
+   "boundary": true,
+   "hex": "4829c8",
+   "asm": "sub rax, rcx"
+  },
+  {
+   "claim": "M1",
+   "va": "0x3beb811",
+   "fde": "available_margin",
+   "note": "overflow saturates",
+   "boundary": true,
+   "hex": "480f40da",
+   "asm": "cmovo rbx, rdx"
+  },
+  {
+   "claim": "D1",
+   "va": "0x448b80d",
+   "fde": "position_body",
+   "note": "negative price rejected",
+   "boundary": true,
+   "hex": "4885d2",
+   "asm": "test rdx, rdx"
+  },
+  {
+   "claim": "D1",
+   "va": "0x448b81c",
+   "fde": "position_body",
+   "note": "signed notional = price * size",
+   "boundary": true,
+   "hex": "4c0faf7610",
+   "asm": "imul r14, qword ptr [rsi + 0x10]"
+  },
+  {
+   "claim": "D1",
+   "va": "0x448b830",
+   "fde": "position_body",
+   "note": "magnitude",
+   "boundary": true,
+   "hex": "4d0f48fe",
+   "asm": "cmovs r15, r14"
+  },
+  {
+   "claim": "D1",
+   "va": "0x448b847",
+   "fde": "position_body",
+   "note": "mode 1 divisor = position +4",
+   "boundary": true,
+   "hex": "418b4c2404",
+   "asm": "mov ecx, dword ptr [r12 + 4]"
+  },
+  {
+   "claim": "D1",
+   "va": "0x448b85a",
+   "fde": "position_body",
+   "note": "32-bit DIV, no zero test",
+   "boundary": true,
+   "hex": "f7f1",
+   "asm": "div ecx"
+  },
+  {
+   "claim": "D1",
+   "va": "0x448b884",
+   "fde": "position_body",
+   "note": "64-bit DIV, no zero test",
+   "boundary": true,
+   "hex": "48f7f1",
+   "asm": "div rcx"
+  },
+  {
+   "claim": "D1",
+   "va": "0x448b868",
+   "fde": "position_body",
+   "note": "mode 4 divisor = min(position +4, cap)",
+   "boundary": true,
+   "hex": "418b4c2404",
+   "asm": "mov ecx, dword ptr [r12 + 4]"
+  },
+  {
+   "claim": "D1",
+   "va": "0x448b873",
+   "fde": "position_body",
+   "note": "cap selection",
+   "boundary": true,
+   "hex": "0f42c8",
+   "asm": "cmovb ecx, eax"
+  },
+  {
+   "claim": "D1",
+   "va": "0x448b890",
+   "fde": "position_body",
+   "note": "mode 2 table id = position +0x38",
+   "boundary": true,
+   "hex": "418b542438",
+   "asm": "mov edx, dword ptr [r12 + 0x38]"
+  },
+  {
+   "claim": "D1",
+   "va": "0x448b89e",
+   "fde": "position_body",
+   "note": "table store lookup",
+   "boundary": true,
+   "hex": "ff151cb50502",
+   "asm": "call qword ptr [rip + 0x205b51c]",
+   "rip_target": "0x64e6dc0",
+   "slot_target": "0x3c43150"
+  },
+  {
+   "claim": "D1",
+   "va": "0x448b8aa",
+   "fde": "position_body",
+   "note": "maintenance leaf",
+   "boundary": true,
+   "hex": "ff15f8d20502",
+   "asm": "call qword ptr [rip + 0x205d2f8]",
+   "rip_target": "0x64e8ba8",
+   "slot_target": "0x38b54b0"
+  },
+  {
+   "claim": "D2",
+   "va": "0x38b54bc",
+   "fde": "maintenance_leaf",
+   "note": "query start bound 2",
+   "boundary": true,
+   "hex": "48c744244002000000",
+   "asm": "mov qword ptr [rsp + 0x40], 2"
+  },
+  {
+   "claim": "D2",
+   "va": "0x38b54c5",
+   "fde": "maintenance_leaf",
+   "note": "query end bound 0",
+   "boundary": true,
+   "hex": "48c744245000000000",
+   "asm": "mov qword ptr [rsp + 0x50], 0"
+  },
+  {
+   "claim": "D2",
+   "va": "0x38b54ce",
+   "fde": "maintenance_leaf",
+   "note": "query end value N",
+   "boundary": true,
+   "hex": "48895c2458",
+   "asm": "mov qword ptr [rsp + 0x58], rbx"
+  },
+  {
+   "claim": "D2",
+   "va": "0x38b54dd",
+   "fde": "maintenance_leaf",
+   "note": "tier range lookup",
+   "boundary": true,
+   "hex": "e8ee2b4200",
+   "asm": "call 0x3cd80d0"
+  },
+  {
+   "claim": "D2",
+   "va": "0x38b5592",
+   "fde": "maintenance_leaf",
+   "note": "b = byte at row -8",
+   "boundary": true,
+   "hex": "0fb671f8",
+   "asm": "movzx esi, byte ptr [rcx - 8]"
+  },
+  {
+   "claim": "D2",
+   "va": "0x38b5596",
+   "fde": "maintenance_leaf",
+   "note": "divisor 2*b",
+   "boundary": true,
+   "hex": "01f6",
+   "asm": "add esi, esi"
+  },
+  {
+   "claim": "D2",
+   "va": "0x38b55a6",
+   "fde": "maintenance_leaf",
+   "note": "64-bit DIV, no zero test",
+   "boundary": true,
+   "hex": "48f7f6",
+   "asm": "div rsi"
+  },
+  {
+   "claim": "D2",
+   "va": "0x38b55a9",
+   "fde": "maintenance_leaf",
+   "note": "minus c at row -0x10",
+   "boundary": true,
+   "hex": "482b41f0",
+   "asm": "sub rax, qword ptr [rcx - 0x10]"
+  },
+  {
+   "claim": "E1",
+   "va": "0x46ef714",
+   "fde": "error_display",
+   "note": "error tag is the u16 at +0",
+   "boundary": true,
+   "hex": "0fb707",
+   "asm": "movzx eax, word ptr [rdi]"
+  },
+  {
+   "claim": "E1",
+   "va": "0x46ef71e",
+   "fde": "error_display",
+   "note": "tag-indexed relative jump table",
+   "boundary": true,
+   "hex": "48630481",
+   "asm": "movsxd rax, dword ptr [rcx + rax*4]"
+  },
+  {
+   "claim": "E1",
+   "va": "0x46f2fb6",
+   "fde": "error_display",
+   "note": "error 0x52 formats the String at +8",
+   "boundary": true,
+   "hex": "4883c708",
+   "asm": "add rdi, 8"
+  },
+  {
+   "claim": "E1",
+   "va": "0x46f0b5e",
+   "fde": "error_display",
+   "note": "error 0x53 formats the value at +4",
+   "boundary": true,
+   "hex": "4883c704",
+   "asm": "add rdi, 4"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c900",
+   "fde": "update_leverage_gate",
+   "note": "first tier: descend through first edge +0x1c8",
+   "boundary": true,
+   "hex": "488b89c8010000",
+   "asm": "mov rcx, qword ptr [rcx + 0x1c8]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c95e",
+   "fde": "update_leverage_gate",
+   "note": "first tier: leaf length +0x1c2",
+   "boundary": true,
+   "hex": "6683b9c201000000",
+   "asm": "cmp word ptr [rcx + 0x1c2], 0"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447cb4c",
+   "fde": "update_leverage_gate",
+   "note": "BTree range state",
+   "boundary": true,
+   "hex": "488dbc2498000000",
+   "asm": "lea rdi, [rsp + 0x98]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447cb54",
+   "fde": "update_leverage_gate",
+   "note": "range next_back helper",
+   "boundary": true,
+   "hex": "e8077149ff",
+   "asm": "call 0x3913c60"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447cb59",
+   "fde": "update_leverage_gate",
+   "note": "no element -> default 50",
+   "boundary": true,
+   "hex": "4885c0",
+   "asm": "test rax, rax"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913cc0",
+   "fde": "btree_range_next_back",
+   "note": "ascend: parent pointer at node +0x160",
+   "boundary": true,
+   "hex": "488b8a60010000",
+   "asm": "mov rcx, qword ptr [rdx + 0x160]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913ccf",
+   "fde": "btree_range_next_back",
+   "note": "ascend: parent edge index at node +0x1c0",
+   "boundary": true,
+   "hex": "0fb782c0010000",
+   "asm": "movzx eax, word ptr [rdx + 0x1c0]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913cde",
+   "fde": "btree_range_next_back",
+   "note": "element index = edge - 1",
+   "boundary": true,
+   "hex": "4c8d40ff",
+   "asm": "lea r8, [rax - 1]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913ce5",
+   "fde": "btree_range_next_back",
+   "note": "32-byte values",
+   "boundary": true,
+   "hex": "48c1e205",
+   "asm": "shl rdx, 5"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913de2",
+   "fde": "btree_range_next_back",
+   "note": "key pointer: node + 8*edge",
+   "boundary": true,
+   "hex": "488d04c1",
+   "asm": "lea rax, [rcx + rax*8]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913de6",
+   "fde": "btree_range_next_back",
+   "note": "key pointer: + 0x160 (keys at +0x168)",
+   "boundary": true,
+   "hex": "480560010000",
+   "asm": "add rax, 0x160"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913dec",
+   "fde": "btree_range_next_back",
+   "note": "value pointer: node + 32*(edge-1)",
+   "boundary": true,
+   "hex": "4801ca",
+   "asm": "add rdx, rcx"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c8c9",
+   "fde": "update_leverage_gate",
+   "note": "table representation discriminant at +0",
+   "boundary": true,
+   "hex": "4839c8",
+   "asm": "cmp rax, rcx"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c96a",
+   "fde": "update_leverage_gate",
+   "note": "flat: live length at +0x18",
+   "boundary": true,
+   "hex": "48837a1800",
+   "asm": "cmp qword ptr [rdx + 0x18], 0"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c97a",
+   "fde": "update_leverage_gate",
+   "note": "flat: head wrap against capacity",
+   "boundary": true,
+   "hex": "480f43f0",
+   "asm": "cmovae rsi, rax"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c985",
+   "fde": "update_leverage_gate",
+   "note": "flat: 40-byte row stride (x5)",
+   "boundary": true,
+   "hex": "488d0c89",
+   "asm": "lea rcx, [rcx + rcx*4]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c989",
+   "fde": "update_leverage_gate",
+   "note": "flat: 40-byte row stride (x8)",
+   "boundary": true,
+   "hex": "488d0cc8",
+   "asm": "lea rcx, [rax + rcx*8]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c98d",
+   "fde": "update_leverage_gate",
+   "note": "flat: value = row + 8",
+   "boundary": true,
+   "hex": "4883c108",
+   "asm": "add rcx, 8"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447caf2",
+   "fde": "update_leverage_gate",
+   "note": "range tag 0: no tier",
+   "boundary": true,
+   "hex": "4885c0",
+   "asm": "test rax, rax"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447cafb",
+   "fde": "update_leverage_gate",
+   "note": "range tag 1: flat spans; otherwise tree range",
+   "boundary": true,
+   "hex": "83f801",
+   "asm": "cmp eax, 1"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447cb2c",
+   "fde": "update_leverage_gate",
+   "note": "flat selected value = last row + 8",
+   "boundary": true,
+   "hex": "488d5008",
+   "asm": "lea rdx, [rax + 8]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b54e7",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: range tag 1 flat",
+   "boundary": true,
+   "hex": "4883f801",
+   "asm": "cmp rax, 1"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b54ed",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: range tag 2 tree, else unwrap",
+   "boundary": true,
+   "hex": "83f802",
+   "asm": "cmp eax, 2"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b5520",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: second span end",
+   "boundary": true,
+   "hex": "488b4c2428",
+   "asm": "mov rcx, qword ptr [rsp + 0x28]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b552c",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: first span end",
+   "boundary": true,
+   "hex": "488b4c2418",
+   "asm": "mov rcx, qword ptr [rsp + 0x18]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b5546",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: back edge index",
+   "boundary": true,
+   "hex": "488b4c2438",
+   "asm": "mov rcx, qword ptr [rsp + 0x38]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b5570",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: ascend through +0x160",
+   "boundary": true,
+   "hex": "488b8260010000",
+   "asm": "mov rax, qword ptr [rdx + 0x160]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b557c",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: parent edge index +0x1c0",
+   "boundary": true,
+   "hex": "0fb78ac0010000",
+   "asm": "movzx ecx, word ptr [rdx + 0x1c0]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b558b",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: 32-byte values",
+   "boundary": true,
+   "hex": "48c1e105",
+   "asm": "shl rcx, 5"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b558f",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: node + 32*edge (value[edge-1] at -0x20)",
+   "boundary": true,
+   "hex": "4801c1",
+   "asm": "add rcx, rax"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b55e4",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: no tier -> Option::unwrap location",
+   "boundary": true,
+   "hex": "488d3d7d8dbb02",
+   "asm": "lea rdi, [rip + 0x2bb8d7d]",
+   "rip_target": "0x646e368",
+   "slot_target": "0x4441e4"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b55eb",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: unwrap_failed call",
+   "boundary": true,
+   "hex": "ff153fa2c202",
+   "asm": "call qword ptr [rip + 0x2c2a23f]",
+   "rip_target": "0x64df830",
+   "slot_target": "0x1680c10"
+  },
+  {
+   "claim": "S1",
+   "va": "0x141e75e",
+   "fde": "string_clone",
+   "note": "length +0x10",
+   "boundary": true,
+   "hex": "488b5e10",
+   "asm": "mov rbx, qword ptr [rsi + 0x10]"
+  },
+  {
+   "claim": "S1",
+   "va": "0x141e767",
+   "fde": "string_clone",
+   "note": "pointer +8",
+   "boundary": true,
+   "hex": "4c8b6608",
+   "asm": "mov r12, qword ptr [rsi + 8]"
+  }
+ ],
+ "slots": [
+  {
+   "slot": "0x64e6b80",
+   "expected": "0x447c7d0",
+   "observed": "0x447c7d0",
+   "note": "update-leverage gate"
+  },
+  {
+   "slot": "0x64e8bb0",
+   "expected": "0x3beb700",
+   "observed": "0x3beb700",
+   "note": "available margin"
+  },
+  {
+   "slot": "0x64e6dc0",
+   "expected": "0x3c43150",
+   "observed": "0x3c43150",
+   "note": "margin table store lookup"
+  },
+  {
+   "slot": "0x64e7b48",
+   "expected": "0x42051d0",
+   "observed": "0x42051d0",
+   "note": "position lookup"
+  },
+  {
+   "slot": "0x64e95d8",
+   "expected": "0x448b800",
+   "observed": "0x448b800",
+   "note": "position body"
+  },
+  {
+   "slot": "0x64e6d20",
+   "expected": "0x3beb980",
+   "observed": "0x3beb980",
+   "note": "cross fold"
+  },
+  {
+   "slot": "0x64e8ba8",
+   "expected": "0x38b54b0",
+   "observed": "0x38b54b0",
+   "note": "maintenance leaf"
+  },
+  {
+   "slot": "0x64e5b38",
+   "expected": "0x46aac00",
+   "observed": "0x46aac00",
+   "note": "asset resolver"
+  },
+  {
+   "slot": "0x64df710",
+   "expected": "0x141e750",
+   "observed": "0x141e750",
+   "note": "string clone"
+  },
+  {
+   "slot": "0x64e0910",
+   "expected": "0x5c54c30",
+   "observed": "0x5c54c30",
+   "note": "invalid_value helper"
+  },
+  {
+   "slot": "0x6436128",
+   "expected": "0x26a1680",
+   "observed": "0x26a1680",
+   "note": "expected vtable +0x18 -> 'a nonzero u32' expecting"
+  },
+  {
+   "slot": "0x642b8c8",
+   "expected": "0x5e6ee4",
+   "observed": "0x5e6ee4",
+   "note": "struct expectation text"
+  },
+  {
+   "slot": "0x64768a8",
+   "expected": "0x437df7",
+   "observed": "0x437df7",
+   "note": "l1/perp_meta.rs location record"
+  },
+  {
+   "slot": "0x64fda80",
+   "expected": "0x44e9f40",
+   "observed": "0x44e9f40",
+   "note": "shared empty user"
+  },
+  {
+   "slot": "0x64df830",
+   "expected": "0x1680c10",
+   "observed": "0x1680c10",
+   "note": "Option::unwrap on None"
+  }
+ ],
+ "strings": [
+  {
+   "va": "0x5e6ee4",
+   "text": "struct UpdateUserLeverageAction with 3 elements",
+   "observed": "struct UpdateUserLeverageAction with 3 elements"
+  },
+  {
+   "va": "0x458f18",
+   "text": "leverage",
+   "observed": "leverage"
+  },
+  {
+   "va": "0x9451ad",
+   "text": "a nonzero u32",
+   "observed": "a nonzero u32"
+  },
+  {
+   "va": "0x437df7",
+   "text": "l1/src/perp_meta.rs",
+   "observed": "l1/src/perp_meta.rs"
+  },
+  {
+   "va": "0x7dc17c",
+   "text": "Invalid leverage value",
+   "observed": "Invalid leverage value"
+  },
+  {
+   "va": "0x7dc192",
+   "text": "Cross margin is not allowed for this asset.",
+   "observed": "Cross margin is not allowed for this asset."
+  },
+  {
+   "va": "0x7dc1bd",
+   "text": "Cannot switch leverage type with open position.",
+   "observed": "Cannot switch leverage type with open position."
+  },
+  {
+   "va": "0x7dc1ec",
+   "text": "Cross position does not have sufficient margin available to decrease leverage. To decrease leverage, deposit more collateral.",
+   "observed": "Cross position does not have sufficient margin available to decrease leverage. To decrease leverage, deposit more collateral."
+  },
+  {
+   "va": "0x7dc269",
+   "text": "Isolated position does not have sufficient margin available to decrease leverage. To decrease leverage, add margin to the position.",
+   "observed": "Isolated position does not have sufficient margin available to decrease leverage. To decrease leverage, add margin to the position."
+  },
+  {
+   "va": "0x7dc45a",
+   "text": "Cannot automatically accept new margin tiers on ",
+   "observed": "Cannot automatically accept new margin tiers on "
+  },
+  {
+   "va": "0x449f3c",
+   "text": "Max leverage at current position size is ",
+   "observed": "Max leverage at current position size is "
+  },
+  {
+   "va": "0x7db2ca",
+   "text": "empty tiers",
+   "observed": "empty tiers"
+  },
+  {
+   "va": "0x7db2ad",
+   "text": "lower bound should start at 0",
+   "observed": "lower bound should start at 0"
+  },
+  {
+   "va": "0x7d23df",
+   "text": "max leverage should decrease for each tier",
+   "observed": "max leverage should decrease for each tier"
+  }
+ ],
+ "display": [
+  {
+   "tag": 70,
+   "expected_case": "0x46f1b58",
+   "expected_string": "0x7dc17c",
+   "expected_length": 22,
+   "observed_case": "0x46f1b58",
+   "observed_string": "0x7dc17c",
+   "observed_length": 22,
+   "template": false
+  },
+  {
+   "tag": 71,
+   "expected_case": "0x46efc91",
+   "expected_string": "0x7dc192",
+   "expected_length": 43,
+   "observed_case": "0x46efc91",
+   "observed_string": "0x7dc192",
+   "observed_length": 43,
+   "template": false
+  },
+  {
+   "tag": 72,
+   "expected_case": "0x46f2526",
+   "expected_string": "0x7dc1bd",
+   "expected_length": 47,
+   "observed_case": "0x46f2526",
+   "observed_string": "0x7dc1bd",
+   "observed_length": 47,
+   "template": false
+  },
+  {
+   "tag": 73,
+   "expected_case": "0x46f2c37",
+   "expected_string": "0x7dc1ec",
+   "expected_length": 125,
+   "observed_case": "0x46f2c37",
+   "observed_string": "0x7dc1ec",
+   "observed_length": 125,
+   "template": false
+  },
+  {
+   "tag": 74,
+   "expected_case": "0x46f1b3b",
+   "expected_string": "0x7dc269",
+   "expected_length": 131,
+   "observed_case": "0x46f1b3b",
+   "observed_string": "0x7dc269",
+   "observed_length": 131,
+   "template": false
+  },
+  {
+   "tag": 82,
+   "expected_case": "0x46f2fb6",
+   "expected_string": "0x7dc459",
+   "expected_length": null,
+   "observed_case": "0x46f2fb6",
+   "observed_string": "0x7dc459",
+   "observed_length": null,
+   "template": true
+  },
+  {
+   "tag": 83,
+   "expected_case": "0x46f0b5e",
+   "expected_string": "0x449f3b",
+   "expected_length": null,
+   "observed_case": "0x46f0b5e",
+   "observed_string": "0x449f3b",
+   "observed_length": null,
+   "template": true
+  }
+ ],
+ "arithmetic": {
+  "div10000": {
+   "magic": "0x346dc5d63886594b",
+   "total_shift": 75,
+   "exact_for_all_u64": true
+  },
+  "notional_query_limit": "0x7ffffffffffffffe"
+ }
+}

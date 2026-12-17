@@ -80,5 +80,25 @@ class DigestQuorumVoteItemTests(unittest.TestCase):
         self._rejects(self._patch(0x64bc860 + 0x10, b'\x6c'))
 
 
+    def test_pinned_tables_and_inputs_are_exact(self):
+        # The pinned instruction/location tables cannot be rewritten
+        # in place before bind() reads them.
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x537b8ae] = '410fb610'
+        with self.assertRaises(TypeError):
+            packet.LOCATIONS[0x64bc830] = (174, 42)
+        # A mutable image, a torn FDE record, a duplicated twin
+        # extent and a missing twin extent are all refused.
+        self._rejects(bytearray(self.data))
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, [{'start': packet.UPDATE_A, 'end': packet.UPDATE_A + 1},
+                                    {'start': True, 'end': 2}])
+        twin = next(f for f in self.fdes if f['start'] == packet.UPDATE_A)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [dict(twin)])
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, [f for f in self.fdes if f['start'] != packet.UPDATE_B])
+
+
 if __name__ == '__main__':
     unittest.main()

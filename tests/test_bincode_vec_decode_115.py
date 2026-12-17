@@ -74,7 +74,11 @@ class BincodeVecDecode115(unittest.TestCase):
             path = f'research/work-items/{PACKET.name}/{name}'
             self.assertEqual(registry['evidence_sha256'][path], hashlib.sha256((ROOT / path).read_bytes()).hexdigest())
         for rec in self.records:
-            window = windows[rec['id']]
+            # The consensus attachment reader already registered this identical decoder.
+            key = ('node115-fp-re008-attachment-5b56950'
+                   if rec['id'] == 'node115-bincode-u8-5b56950' else rec['id'])
+            window = windows[key]
+            self.assertEqual(window['target_body_sha256'], rec['target_body_sha256'])
             self.assertEqual((window['start'], window['end'], window['component']),
                              (rec['start'], rec['end'], 'serialization'))
             self.assertEqual(window['source']['body_sha256'], rec['source_body_sha256'])

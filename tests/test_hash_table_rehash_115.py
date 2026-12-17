@@ -237,6 +237,41 @@ def test_bool_count_and_hash_rejected_before_mutation():
     assert table.head is nodes[0]
 
 
+def test_subclass_count_and_hash_rejected_before_mutation():
+    # Exact ints only: an int subclass masks through its own __and__,
+    # so the model would rehash at another count (or into another
+    # bucket) than the qword the binary reads.
+    class Spelling(int):
+        def __and__(self, other):
+            return int.__and__(self, other) - 1
+
+    table, nodes = table_of([3])
+    for bad_count in (Spelling(2), Spelling(1 << 61)):
+        try:
+            rehash(table, bad_count)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "expected ValueError for %r" % (bad_count,))
+    assert table.head is nodes[0] and table.bucket_count == 4
+    assert nodes[0].next is None
+    nodes[0].hash_code = Spelling(5)
+    try:
+        rehash(table, 8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for subclass hash")
+    assert table.head is nodes[0]
+    assert nodes[0].next is None
+    # Genuine wide qwords still read at qword width.
+    nodes[0].hash_code = (1 << 64) + 5
+    rehash(table, 8)
+    assert table.bucket_count == 8
+    assert chain(table.head) == [(1 << 64) + 5]
+
+
 def test_cyclic_list_raises_before_detach():
     table, nodes = table_of([1, 2])
     nodes[1].next = nodes[0]

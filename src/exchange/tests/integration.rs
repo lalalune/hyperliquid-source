@@ -136,10 +136,10 @@ fn spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0() {
 fn exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle() {
     let mut ex = Exchange::new();
     let main_meta = DexMetadata::Main {
-        asset_to_recent_oi: vec![0x80],
-        override_max_oi_per_second: vec![0xc0],
-        reset_recent_oi_bucket_guard: vec![0xc0],
-        assets_at_open_interest_cap: vec![0x90],
+        asset_to_recent_oi: vec![],
+        override_max_oi_per_second: vec![],
+        reset_recent_oi_bucket_guard: Default::default(),
+        assets_at_open_interest_cap: Default::default(),
     };
     let mut ch = PerpDexClearinghouse::default();
     ch.funding_samples.insert(0, vec![0.0002, 0.0004]);

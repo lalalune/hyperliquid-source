@@ -1,0 +1,16 @@
+RE-002 node #115 TCP anyhow front cleanup
+First offline replay
+e3f0f3a8b1fbaf1d2671aa2d97a408e6e7adafa5e9639e32c98c403ca1df5f79 linked-code.bin
+16b97c5e07e6ee42703cdd5c82d26cb04dfb3d593edf3b7f39b6c53a2e20cc4c linked-comparison.json
+Second offline replay
+e3f0f3a8b1fbaf1d2671aa2d97a408e6e7adafa5e9639e32c98c403ca1df5f79 linked-code.bin
+16b97c5e07e6ee42703cdd5c82d26cb04dfb3d593edf3b7f39b6c53a2e20cc4c linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Prior length mismatch node115-tcp-4ecdcc0 95 101 5fb200beb5813849c6a82c7900f2845c9fc43dcceb87a6a7a8e0f70a6bbc5427
+Prior length mismatch node115-tcp-4ece0b0 66 72 ca17b952070418217a9509d28e5716aeabaf57d8d015e8e173f07527e424d595
+Rejected 0x4ecdcc0 different offsets [23, 58]
+upgrade 0x4ece0b0 0x4ece0f8 57 to 72 fields 4
+upgrade 1 unlinked 57 linked 72 different 0
+Shifted fields 4 changed bytes 4 alternatives 1 changed bytes 4
+Single-bit failures 72

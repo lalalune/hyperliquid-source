@@ -31,6 +31,19 @@ fn cid_hex_and_bytes_match_node115_rodata() {
 }
 
 #[test]
+fn cid_rows_decode_the_four_embedded_addresses() {
+    use node115_base::cid::build_address_rows;
+    use node115_base::shortstring_intern::{KeyCache, fold_le_u128};
+    let items = Cid::ALL.map(|cid| (cid.name(), cid.address_hex()));
+    let rows = build_address_rows(&mut KeyCache::new(), items).unwrap();
+    assert_eq!(rows.len(), Cid::ALL.len());
+    for (row, cid) in rows.iter().zip(Cid::ALL) {
+        assert_eq!(row.key, fold_le_u128(cid.name().as_bytes()).unwrap());
+        assert_eq!(row.value, cid.address_bytes());
+    }
+}
+
+#[test]
 fn api_url_and_build_mode_match_node115_literals() {
     assert_eq!(
         ApiUrlKind::Mainnet.endpoint("/info"),
@@ -289,6 +302,18 @@ fn runtime_utils_cover_remaining_foundation_subsystems() {
         fodname(Path::new("/data"), "20261127", 5, "x"),
         Some(Path::new("/data/20261127/5/x").to_path_buf())
     );
+    // An absolute or traversing stem must not escape the dated directory:
+    // `Path::join` discards the base for absolute paths.
+    assert!(fodname(Path::new("/data"), "20261127", 5, "/etc/passwd").is_none());
+    assert!(fodname(Path::new("/data"), "20261127", 5, "../../etc/passwd").is_none());
+    // A nested relative stem stays inside the dated directory and is
+    // allowed; no census evidence requires a single segment.
+    assert_eq!(
+        fodname(Path::new("/data"), "20261127", 5, "a/b"),
+        Some(Path::new("/data/20261127/5/a/b").to_path_buf())
+    );
+    assert!(fodname(Path::new("/data"), "20261127", 5, "a/../b").is_none());
+    assert!(fodname(Path::new("/data"), "20261127", 5, "").is_none());
     assert!(sanitize_rel_segment("..").is_none());
     assert_eq!(sanitize_rel_segment("state.bin"), Some("state.bin"));
     assert_eq!(
@@ -325,6 +350,12 @@ fn runtime_utils_cover_remaining_foundation_subsystems() {
         "0x0123456789abcdef0123456789abcdef01234567"
     );
     assert!(WalletAddress::parse_hex("0x1234").is_err());
+    // A 40-byte body containing a multi-byte character ("a" + U+20AC +
+    // 36 ASCII zeros) must fail cleanly instead of panicking on a
+    // non-char-boundary slice.
+    let non_ascii = format!("0xa\u{20ac}{}", "0".repeat(36));
+    assert_eq!(non_ascii.len(), 42);
+    assert!(WalletAddress::parse_hex(&non_ascii).is_err());
 }
 
 #[test]
@@ -355,4 +386,19 @@ fn hybrid_map_changes_shape_only_at_the_entry_thresholds() {
             }
         }
     }
+}
+
+#[test]
+#[should_panic(expected = "index out of bounds")]
+fn short_string_past_end_takes_the_bounds_edge() {
+    short_string_pack_rec(b"x", 2);
+}
+
+#[test]
+#[should_panic(expected = "attempt to multiply with overflow")]
+#[cfg(debug_assertions)]
+fn short_string_first_nonzero_excess_byte_overflows() {
+    let mut bytes = [0; 17];
+    bytes[16] = 1;
+    short_string_pack_rec(&bytes, 0);
 }

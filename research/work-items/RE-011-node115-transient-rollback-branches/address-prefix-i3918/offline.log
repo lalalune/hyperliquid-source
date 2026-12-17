@@ -1,0 +1,269 @@
+capstone 5.0.7
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+0033335c 0000000000000018 00333360 FDE cie=00000000 pc=0000000005be2e00..0000000005be2eab
+0x5be195a e8a1140000 call 0x5be2e00
+0x5be1b5f e89c120000 call 0x5be2e00
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005be2e00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x165630>:
+ 5be2e00:	53                   	push   rbx
+ 5be2e01:	0f b6 4e 20          	movzx  ecx,BYTE PTR [rsi+0x20]
+ 5be2e05:	4c 8b 0e             	mov    r9,QWORD PTR [rsi]
+ 5be2e08:	48 8b 46 08          	mov    rax,QWORD PTR [rsi+0x8]
+ 5be2e0c:	4c 8b 46 10          	mov    r8,QWORD PTR [rsi+0x10]
+ 5be2e10:	48 8b 56 18          	mov    rdx,QWORD PTR [rsi+0x18]
+ 5be2e14:	4c 8b 17             	mov    r10,QWORD PTR [rdi]
+ 5be2e17:	80 f9 41             	cmp    cl,0x41
+ 5be2e1a:	72 1f                	jb     5be2e3b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1655f5>
+ 5be2e1c:	4c 31 ca             	xor    rdx,r9
+ 5be2e1f:	4d 8b 00             	mov    r8,QWORD PTR [r8]
+ 5be2e22:	4c 31 c0             	xor    rax,r8
+ 5be2e25:	48 f7 e2             	mul    rdx
+ 5be2e28:	48 31 c2             	xor    rdx,rax
+ 5be2e2b:	4c 8b 4f 08          	mov    r9,QWORD PTR [rdi+0x8]
+ 5be2e2f:	48 83 c7 10          	add    rdi,0x10
+ 5be2e33:	45 31 db             	xor    r11d,r11d
+ 5be2e36:	48 89 fb             	mov    rbx,rdi
+ 5be2e39:	eb 48                	jmp    5be2e83 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1655ad>
+ 5be2e3b:	45 31 db             	xor    r11d,r11d
+ 5be2e3e:	4d 0f a5 d3          	shld   r11,r10,cl
+ 5be2e42:	49 d3 e2             	shl    r10,cl
+ 5be2e45:	31 db                	xor    ebx,ebx
+ 5be2e47:	f6 c1 40             	test   cl,0x40
+ 5be2e4a:	4d 0f 45 da          	cmovne r11,r10
+ 5be2e4e:	4c 0f 45 d3          	cmovne r10,rbx
+ 5be2e52:	49 09 c3             	or     r11,rax
+ 5be2e55:	4d 09 ca             	or     r10,r9
+ 5be2e58:	48 8d 5f 10          	lea    rbx,[rdi+0x10]
+ 5be2e5c:	4c 8b 4f 08          	mov    r9,QWORD PTR [rdi+0x8]
+ 5be2e60:	4d 8b 00             	mov    r8,QWORD PTR [r8]
+ 5be2e63:	84 c9                	test   cl,cl
+ 5be2e65:	74 1c                	je     5be2e83 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1655ad>
+ 5be2e67:	4c 31 d2             	xor    rdx,r10
+ 5be2e6a:	4d 31 d8             	xor    r8,r11
+ 5be2e6d:	4c 89 c0             	mov    rax,r8
+ 5be2e70:	48 f7 e2             	mul    rdx
+ 5be2e73:	48 31 c2             	xor    rdx,rax
+ 5be2e76:	48 89 56 18          	mov    QWORD PTR [rsi+0x18],rdx
+ 5be2e7a:	8b 03                	mov    eax,DWORD PTR [rbx]
+ 5be2e7c:	b2 60                	mov    dl,0x60
+ 5be2e7e:	4c 89 c9             	mov    rcx,r9
+ 5be2e81:	eb 1c                	jmp    5be2e9f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x165591>
+ 5be2e83:	4c 31 d2             	xor    rdx,r10
+ 5be2e86:	4d 09 d9             	or     r9,r11
+ 5be2e89:	4d 31 c1             	xor    r9,r8
+ 5be2e8c:	8b 0b                	mov    ecx,DWORD PTR [rbx]
+ 5be2e8e:	4c 89 c8             	mov    rax,r9
+ 5be2e91:	48 f7 e2             	mul    rdx
+ 5be2e94:	48 31 c2             	xor    rdx,rax
+ 5be2e97:	48 89 56 18          	mov    QWORD PTR [rsi+0x18],rdx
+ 5be2e9b:	b2 20                	mov    dl,0x20
+ 5be2e9d:	31 c0                	xor    eax,eax
+ 5be2e9f:	48 89 0e             	mov    QWORD PTR [rsi],rcx
+ 5be2ea2:	48 89 46 08          	mov    QWORD PTR [rsi+0x8],rax
+ 5be2ea6:	88 56 20             	mov    BYTE PTR [rsi+0x20],dl
+ 5be2ea9:	5b                   	pop    rbx
+ 5be2eaa:	c3                   	ret
+
+target 25284b67050c3005c1a8984afde7cc6e9a1b1b0779a6920db014d1ea9b830d60 530fb64e204c8b0e488b46084c8b4610488b56184c8b1780f941721f4c31ca4d8b004c31c048f7e24831c24c8b4f084883c7104531db4889fbeb484531db4d0fa5d349d3e231dbf6c1404d0f45da4c0f45d34909c34d09ca488d5f104c8b4f084d8b0084c9741c4c31d24d31d84c89c048f7e24831c2488956188b03b2604c89c9eb1c4c31d24d09d94d31c18b0b4c89c848f7e24831c248895618b22031c048890e488946088856205bc3
+covered instructions 58 states SHA256 7e449a4e30a30fdb94d848a0997bc8ced1c75342143109ec1a601954853c12a3
+0 ('tail32', 0, ('xor', ('high', ('mul', ('xor', 'acc', ('or', 'a', 'lo')), ('xor', 'seed', ('or', 'b', 'hi')))), ('low', ('mul', ('xor', 'acc', ('or', 'a', 'lo')), ('xor', 'seed', ('or', 'b', 'hi'))))), 32)
+1 ('b', 'tail32', ('xor', ('high', ('mul', ('xor', 'acc', ('or', 'lo', ('shl', 'a', 1))), ('xor', 'seed', ('or', 'hi', ('shr', 'a', 63))))), ('low', ('mul', ('xor', 'acc', ('or', 'lo', ('shl', 'a', 1))), ('xor', 'seed', ('or', 'hi', ('shr', 'a', 63)))))), 96)
+64 ('b', 'tail32', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'seed', ('or', 'a', 'hi')))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'seed', ('or', 'a', 'hi'))))), 96)
+65 ('tail32', 0, ('xor', ('high', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed'))), ('low', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed')))), 32)
+128 ('tail32', 0, ('xor', ('high', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed'))), ('low', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed')))), 32)
+address_entry
+341
+efdc4ae7db4c4eab70b5be6eb2c8df7115033d6bc4cf4bc70794c1aa9b85d779
+41574156415453504989d64889fb488b0a488b0500000000488b38448b421048334e20488b42084831f848f7e14931d04c31c048f7e74831c24889d748c1ef39488b06488b4e08660f6ec7660f60c0f20f70c000660f70c04431ff660f76c94989d04921c8f3420f6f1400660f6fda660f74d866440fd7cb4585c97453f3450fbcd94d01c34921cb49c1e3064989c24d29daf3410f6f5ac0f3410f6f26660f74e366410f6e5ad066410f6e6e10660f74eb660fdbec66440fd7dd4181fbffff0000742b458d51ff664521ca4589d175ad660f74d166440fd7ca4585c975214901f84983c0104883c710e974ffffff4c8953084889731048c70300000000eb1f48837e10007427418b4610894320f3410f6f06f30f7f4310488933488953084889d84883c4085b415c415e415fc3488d46204989f7be010000004c89ff4989d44889c2b901000000ff15000000004c89e24c89feebb1
+RELOCATION RECORDS FOR [.text._ZN35node115_transient_rollback_physical13address_entry17h86b3c9dcea083a68E]:
+OFFSET           TYPE              VALUE
+0000000000000014 R_X86_64_GOTPCREL  _ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h84a76009d5c96fdaE-0x0000000000000004
+0000000000000149 R_X86_64_GOTPCREL  _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h5f812c3e7d6f88c6E-0x0000000000000004
+
+
+0000000000000000 00000000000000ae t _ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E
+174 d0f396f7593baa66d40222a81d7c91cbc31ed81fbcdd827055cc9d863eb59797 4c8b070fb64e2080f9417221488b4610488b5618483316488b08488b46084831c848f7e24831c24c8b4f08eb5b31d24c0fa5c249d3e031c0f6c140490f45d04c0f45c0488b46084c0b064c8b4f0884c974284809d04c334618488b4e1048330149f7e04831c2488956188b4710b1604c890e48894608884e20c3488b4e10488b5618488b094909c14c31c94c31c2448b4f104889c848f7e24831c248895618b12031c04c890e48894608884e20c3
+
+/home/user/project/work/tmp6u4f0od8/release/deps/node115_transient_rollback_physical-b3fa8f58de0c0a57.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E:
+
+0000000000000000 <_ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E>:
+   0:	4c 8b 07             	mov    r8,QWORD PTR [rdi]
+   3:	0f b6 4e 20          	movzx  ecx,BYTE PTR [rsi+0x20]
+   7:	80 f9 41             	cmp    cl,0x41
+   a:	72 21                	jb     2d <_ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E+0x2d>
+   c:	48 8b 46 10          	mov    rax,QWORD PTR [rsi+0x10]
+  10:	48 8b 56 18          	mov    rdx,QWORD PTR [rsi+0x18]
+  14:	48 33 16             	xor    rdx,QWORD PTR [rsi]
+  17:	48 8b 08             	mov    rcx,QWORD PTR [rax]
+  1a:	48 8b 46 08          	mov    rax,QWORD PTR [rsi+0x8]
+  1e:	48 31 c8             	xor    rax,rcx
+  21:	48 f7 e2             	mul    rdx
+  24:	48 31 c2             	xor    rdx,rax
+  27:	4c 8b 4f 08          	mov    r9,QWORD PTR [rdi+0x8]
+  2b:	eb 5b                	jmp    88 <_ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E+0x88>
+  2d:	31 d2                	xor    edx,edx
+  2f:	4c 0f a5 c2          	shld   rdx,r8,cl
+  33:	49 d3 e0             	shl    r8,cl
+  36:	31 c0                	xor    eax,eax
+  38:	f6 c1 40             	test   cl,0x40
+  3b:	49 0f 45 d0          	cmovne rdx,r8
+  3f:	4c 0f 45 c0          	cmovne r8,rax
+  43:	48 8b 46 08          	mov    rax,QWORD PTR [rsi+0x8]
+  47:	4c 0b 06             	or     r8,QWORD PTR [rsi]
+  4a:	4c 8b 4f 08          	mov    r9,QWORD PTR [rdi+0x8]
+  4e:	84 c9                	test   cl,cl
+  50:	74 28                	je     7a <_ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E+0x7a>
+  52:	48 09 d0             	or     rax,rdx
+  55:	4c 33 46 18          	xor    r8,QWORD PTR [rsi+0x18]
+  59:	48 8b 4e 10          	mov    rcx,QWORD PTR [rsi+0x10]
+  5d:	48 33 01             	xor    rax,QWORD PTR [rcx]
+  60:	49 f7 e0             	mul    r8
+  63:	48 31 c2             	xor    rdx,rax
+  66:	48 89 56 18          	mov    QWORD PTR [rsi+0x18],rdx
+  6a:	8b 47 10             	mov    eax,DWORD PTR [rdi+0x10]
+  6d:	b1 60                	mov    cl,0x60
+  6f:	4c 89 0e             	mov    QWORD PTR [rsi],r9
+  72:	48 89 46 08          	mov    QWORD PTR [rsi+0x8],rax
+  76:	88 4e 20             	mov    BYTE PTR [rsi+0x20],cl
+  79:	c3                   	ret
+  7a:	48 8b 4e 10          	mov    rcx,QWORD PTR [rsi+0x10]
+  7e:	48 8b 56 18          	mov    rdx,QWORD PTR [rsi+0x18]
+  82:	48 8b 09             	mov    rcx,QWORD PTR [rcx]
+  85:	49 09 c1             	or     r9,rax
+  88:	4c 31 c9             	xor    rcx,r9
+  8b:	4c 31 c2             	xor    rdx,r8
+  8e:	44 8b 4f 10          	mov    r9d,DWORD PTR [rdi+0x10]
+  92:	48 89 c8             	mov    rax,rcx
+  95:	48 f7 e2             	mul    rdx
+  98:	48 31 c2             	xor    rdx,rax
+  9b:	48 89 56 18          	mov    QWORD PTR [rsi+0x18],rdx
+  9f:	b1 20                	mov    cl,0x20
+  a1:	31 c0                	xor    eax,eax
+  a3:	4c 89 0e             	mov    QWORD PTR [rsi],r9
+  a6:	48 89 46 08          	mov    QWORD PTR [rsi+0x8],rax
+  aa:	88 4e 20             	mov    BYTE PTR [rsi+0x20],cl
+  ad:	c3                   	ret
+
+covered instructions 56 states SHA256 7e449a4e30a30fdb94d848a0997bc8ced1c75342143109ec1a601954853c12a3
+0 ('tail32', 0, ('xor', ('high', ('mul', ('xor', 'acc', ('or', 'a', 'lo')), ('xor', 'seed', ('or', 'b', 'hi')))), ('low', ('mul', ('xor', 'acc', ('or', 'a', 'lo')), ('xor', 'seed', ('or', 'b', 'hi'))))), 32)
+1 ('b', 'tail32', ('xor', ('high', ('mul', ('xor', 'acc', ('or', 'lo', ('shl', 'a', 1))), ('xor', 'seed', ('or', 'hi', ('shr', 'a', 63))))), ('low', ('mul', ('xor', 'acc', ('or', 'lo', ('shl', 'a', 1))), ('xor', 'seed', ('or', 'hi', ('shr', 'a', 63)))))), 96)
+64 ('b', 'tail32', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'seed', ('or', 'a', 'hi')))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'seed', ('or', 'a', 'hi'))))), 96)
+65 ('tail32', 0, ('xor', ('high', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed'))), ('low', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed')))), 32)
+128 ('tail32', 0, ('xor', ('high', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed'))), ('low', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed')))), 32)
+address_entry
+341
+efdc4ae7db4c4eab70b5be6eb2c8df7115033d6bc4cf4bc70794c1aa9b85d779
+41574156415453504989d64889fb488b0a488b0500000000488b38448b421048334e20488b42084831f848f7e14931d04c31c048f7e74831c24889d748c1ef39488b06488b4e08660f6ec7660f60c0f20f70c000660f70c04431ff660f76c94989d04921c8f3420f6f1400660f6fda660f74d866440fd7cb4585c97453f3450fbcd94d01c34921cb49c1e3064989c24d29daf3410f6f5ac0f3410f6f26660f74e366410f6e5ad066410f6e6e10660f74eb660fdbec66440fd7dd4181fbffff0000742b458d51ff664521ca4589d175ad660f74d166440fd7ca4585c975214901f84983c0104883c710e974ffffff4c8953084889731048c70300000000eb1f48837e10007427418b4610894320f3410f6f06f30f7f4310488933488953084889d84883c4085b415c415e415fc3488d46204989f7be010000004c89ff4989d44889c2b901000000ff15000000004c89e24c89feebb1
+RELOCATION RECORDS FOR [.text._ZN35node115_transient_rollback_physical13address_entry17h86b3c9dcea083a68E]:
+OFFSET           TYPE              VALUE
+0000000000000014 R_X86_64_GOTPCREL  _ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h84a76009d5c96fdaE-0x0000000000000004
+0000000000000149 R_X86_64_GOTPCREL  _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h5f812c3e7d6f88c6E-0x0000000000000004
+
+
+0000000000000000 00000000000000ae t _ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E
+174 d0f396f7593baa66d40222a81d7c91cbc31ed81fbcdd827055cc9d863eb59797 4c8b070fb64e2080f9417221488b4610488b5618483316488b08488b46084831c848f7e24831c24c8b4f08eb5b31d24c0fa5c249d3e031c0f6c140490f45d04c0f45c0488b46084c0b064c8b4f0884c974284809d04c334618488b4e1048330149f7e04831c2488956188b4710b1604c890e48894608884e20c3488b4e10488b5618488b094909c14c31c94c31c2448b4f104889c848f7e24831c248895618b12031c04c890e48894608884e20c3
+
+/home/user/project/work/tmp4rg4pdtf/release/deps/node115_transient_rollback_physical-b3fa8f58de0c0a57.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E:
+
+0000000000000000 <_ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E>:
+   0:	4c 8b 07             	mov    r8,QWORD PTR [rdi]
+   3:	0f b6 4e 20          	movzx  ecx,BYTE PTR [rsi+0x20]
+   7:	80 f9 41             	cmp    cl,0x41
+   a:	72 21                	jb     2d <_ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E+0x2d>
+   c:	48 8b 46 10          	mov    rax,QWORD PTR [rsi+0x10]
+  10:	48 8b 56 18          	mov    rdx,QWORD PTR [rsi+0x18]
+  14:	48 33 16             	xor    rdx,QWORD PTR [rsi]
+  17:	48 8b 08             	mov    rcx,QWORD PTR [rax]
+  1a:	48 8b 46 08          	mov    rax,QWORD PTR [rsi+0x8]
+  1e:	48 31 c8             	xor    rax,rcx
+  21:	48 f7 e2             	mul    rdx
+  24:	48 31 c2             	xor    rdx,rax
+  27:	4c 8b 4f 08          	mov    r9,QWORD PTR [rdi+0x8]
+  2b:	eb 5b                	jmp    88 <_ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E+0x88>
+  2d:	31 d2                	xor    edx,edx
+  2f:	4c 0f a5 c2          	shld   rdx,r8,cl
+  33:	49 d3 e0             	shl    r8,cl
+  36:	31 c0                	xor    eax,eax
+  38:	f6 c1 40             	test   cl,0x40
+  3b:	49 0f 45 d0          	cmovne rdx,r8
+  3f:	4c 0f 45 c0          	cmovne r8,rax
+  43:	48 8b 46 08          	mov    rax,QWORD PTR [rsi+0x8]
+  47:	4c 0b 06             	or     r8,QWORD PTR [rsi]
+  4a:	4c 8b 4f 08          	mov    r9,QWORD PTR [rdi+0x8]
+  4e:	84 c9                	test   cl,cl
+  50:	74 28                	je     7a <_ZN35node115_transient_rollback_physical14rehash_address17hcfbf0c39d49e7b83E+0x7a>
+  52:	48 09 d0             	or     rax,rdx
+  55:	4c 33 46 18          	xor    r8,QWORD PTR [rsi+0x18]
+  59:	48 8b 4e 10          	mov    rcx,QWORD PTR [rsi+0x10]
+  5d:	48 33 01             	xor    rax,QWORD PTR [rcx]
+  60:	49 f7 e0             	mul    r8
+  63:	48 31 c2             	xor    rdx,rax
+  66:	48 89 56 18          	mov    QWORD PTR [rsi+0x18],rdx
+  6a:	8b 47 10             	mov    eax,DWORD PTR [rdi+0x10]
+  6d:	b1 60                	mov    cl,0x60
+  6f:	4c 89 0e             	mov    QWORD PTR [rsi],r9
+  72:	48 89 46 08          	mov    QWORD PTR [rsi+0x8],rax
+  76:	88 4e 20             	mov    BYTE PTR [rsi+0x20],cl
+  79:	c3                   	ret
+  7a:	48 8b 4e 10          	mov    rcx,QWORD PTR [rsi+0x10]
+  7e:	48 8b 56 18          	mov    rdx,QWORD PTR [rsi+0x18]
+  82:	48 8b 09             	mov    rcx,QWORD PTR [rcx]
+  85:	49 09 c1             	or     r9,rax
+  88:	4c 31 c9             	xor    rcx,r9
+  8b:	4c 31 c2             	xor    rdx,r8
+  8e:	44 8b 4f 10          	mov    r9d,DWORD PTR [rdi+0x10]
+  92:	48 89 c8             	mov    rax,rcx
+  95:	48 f7 e2             	mul    rdx
+  98:	48 31 c2             	xor    rdx,rax
+  9b:	48 89 56 18          	mov    QWORD PTR [rsi+0x18],rdx
+  9f:	b1 20                	mov    cl,0x20
+  a1:	31 c0                	xor    eax,eax
+  a3:	4c 89 0e             	mov    QWORD PTR [rsi],r9
+  a6:	48 89 46 08          	mov    QWORD PTR [rsi+0x8],rax
+  aa:	88 4e 20             	mov    BYTE PTR [rsi+0x20],cl
+  ad:	c3                   	ret
+
+covered instructions 56 states SHA256 7e449a4e30a30fdb94d848a0997bc8ced1c75342143109ec1a601954853c12a3
+0 ('tail32', 0, ('xor', ('high', ('mul', ('xor', 'acc', ('or', 'a', 'lo')), ('xor', 'seed', ('or', 'b', 'hi')))), ('low', ('mul', ('xor', 'acc', ('or', 'a', 'lo')), ('xor', 'seed', ('or', 'b', 'hi'))))), 32)
+1 ('b', 'tail32', ('xor', ('high', ('mul', ('xor', 'acc', ('or', 'lo', ('shl', 'a', 1))), ('xor', 'seed', ('or', 'hi', ('shr', 'a', 63))))), ('low', ('mul', ('xor', 'acc', ('or', 'lo', ('shl', 'a', 1))), ('xor', 'seed', ('or', 'hi', ('shr', 'a', 63)))))), 96)
+64 ('b', 'tail32', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'seed', ('or', 'a', 'hi')))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'seed', ('or', 'a', 'hi'))))), 96)
+65 ('tail32', 0, ('xor', ('high', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed'))), ('low', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed')))), 32)
+128 ('tail32', 0, ('xor', ('high', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed'))), ('low', ('mul', ('xor', 'a', ('xor', ('high', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))), ('low', ('mul', ('xor', 'acc', 'lo'), ('xor', 'hi', 'seed'))))), ('xor', 'b', 'seed')))), 32)
+mutated 0x19 changed prefixes [64]
+mutated 0x7d changed prefixes [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+mutated 0x9c changed prefixes [0, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128]
+129/129 prefix states equal, 174 vs 171 bytes
+
+running 8 tests
+test remove::tests::remove_returns_both_words_and_checks_all_lanes ... ok
+test tests::reserve_reclaims_tombstones_through_half_capacity_only ... ok
+test tests::tag_ten_selects_only_record_fields_and_ignores_absent_context ... ok
+test tests::lookups_preserve_membership_and_distinguish_every_address_bit ... ok
+test tests::grow_replace_then_erase ... ok
+test tests::vacancy_reserves_before_insertion_only_on_miss ... ok
+test tests::zero_rollback_projects_value_and_keeps_empty_address ... ok
+test address_continuation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

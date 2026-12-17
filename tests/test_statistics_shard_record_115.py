@@ -281,6 +281,23 @@ def test_exactness_hardening():
             check("stored %s refuses, seed unadvanced" % corrupt, False)
 
 
+def test_percentile_clamps_to_recorded_range():
+    # One recorded value: every percentile is that value. The raw
+    # bucket interpolation sits below it at p0 (the bucket's lower
+    # boundary) and above it at p100 (the upper boundary); the
+    # 0x606b260 helper clamps to [min, max].
+    h = m.Histogram()
+    h.record(100)
+    for p in (0, 50, 100):
+        check("percentile clamp single %s" % p, h.percentile(p) == 100.0)
+    # Past-the-end (bucket total below the threshold through a
+    # mutated count) returns max, not the boundary ceiling.
+    h.count = 10
+    check("percentile past end is max", h.percentile(100) == 100.0)
+    # An empty histogram still reads 0.0.
+    check("percentile empty", m.Histogram().percentile(50) == 0.0)
+
+
 def main():
     test_picker()
     test_shard_pick()
@@ -293,6 +310,7 @@ def main():
     test_seed_fallback()
     test_boundaries()
     test_exactness_hardening()
+    test_percentile_clamps_to_recorded_range()
     failed = [n for n, ok in CHECKS if not ok]
     print("checks: %d passed, %d failed" % (len(CHECKS) - len(failed),
                                             len(failed)))

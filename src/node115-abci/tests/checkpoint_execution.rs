@@ -555,6 +555,7 @@ fn compact_state_rotates_clocks_before_actions_and_publishes_updated_state() {
     ] {
         image[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
     }
+    image[0xb9a] = 3;
     image[0x60..0x64].copy_from_slice(&(-1_i32).to_le_bytes());
     image[0x64..0x68].copy_from_slice(&u32::MAX.to_le_bytes());
     let state = AbciState::from_post_restore_image(&dir, 8, &image).unwrap();
@@ -685,4 +686,140 @@ fn both_legacy_paths_stop_before_the_round_check_at_or_past_freeze() {
         assert_eq!(e.state.inner, lower.state);
         assert_eq!(e.state.height(), 10);
     }
+}
+
+#[test]
+fn restored_chain_controls_admission_before_begin() {
+    use node115_abci::engine::ChainName;
+    use std::fs;
+    let dir = std::env::temp_dir().join(format!("abci-chain-{}", std::process::id()));
+    fs::create_dir_all(dir.join("8")).unwrap();
+    fs::write(dir.join("8/CHECKPOINT_COMPLETE"), []).unwrap();
+    let mut image = vec![0u8; 0x42c8];
+    for (offset, value) in [(0x18, 5u64), (0x20, 500), (0x28, 8), (0x30, 500), (0x39c8, 100)] {
+        image[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
+    }
+    let b = block(500);
+    for tag in 0..=255 {
+        image[0xb9a] = tag;
+        let state = AbciState::from_post_restore_image(&dir, 8, &image).unwrap();
+        let mut e = AbciEngine::new(state.clone());
+        let mut i = input(&b);
+        i.header_actions = 1;
+        assert!(matches!(no_capture(&mut e, &i, vec![]),
+            Err(CheckpointExecutionError::Pipeline(ApplyBlockPipelineError::Precondition(
+                ApplyBlockPreconditionError::ActionCountMismatch { .. })))));
+        assert_eq!(e.state, state);
+        i.header_actions = 2;
+        if tag == 3 {
+            i.chain = ChainName::Testnet;
+            no_capture(&mut e, &i, vec![]).unwrap();
+            assert_eq!((e.state.height(), e.state.round()), (9, 501));
+        } else {
+            assert!(matches!(no_capture(&mut e, &i, vec![]),
+                Err(CheckpointExecutionError::Pipeline(ApplyBlockPipelineError::Precondition(
+                    ApplyBlockPreconditionError::FeatureVersionMismatch { expected: 3, actual }
+                ))) if actual == tag), "accepted or misreported image tag {tag}");
+            assert_eq!(e.state, state);
+            assert!(e.apply_block(&b, &support(), &BTreeMap::new(), 0, |_, _| panic!()).is_err());
+            assert_eq!(e.state, state);
+        }
+    }
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn nested_prefix_drives_compact_replay_to_periodic_checkpoint() {
+    use node115_abci::engine::CompactReplayBlock;
+    use node115_abci::state::ClockWords;
+    use std::fs;
+
+    // Independent little-endian fixture. The first two words are opaque.
+    let mut prefix = [0xa5; 0x44];
+    prefix[0x10..].copy_from_slice(&[
+        2, 0, 0, 0, 0, 0, 0, 0, // header count
+        7, 2, 0, 0, 0, 0, 0, 0, // round 519
+        244, 1, 0, 0, 0, 0, 0, 0, // parent 500
+        5, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 1, 2, 3, 4,
+    ]);
+    for n in 0..prefix.len() {
+        assert!(CompactReplayBlock::from_nested_prefix(&prefix[..n], vec![], vec![]).is_none());
+    }
+    let dir = std::env::temp_dir().join(format!("abci-prefix-{}", std::process::id()));
+    fs::create_dir_all(dir.join("9999")).unwrap();
+    fs::write(dir.join("9999/CHECKPOINT_COMPLETE"), []).unwrap();
+    let mut image = vec![0u8; 0x42c8];
+    for (offset, value) in [(0x18, 5u64), (0x20, 41), (0x28, 9999), (0x30, 500)] {
+        image[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
+    }
+    image[0xb9a] = 3;
+    image[0x60..0x64].fill(255);
+    let state = AbciState::from_post_restore_image(&dir, 9999, &image).unwrap();
+    fs::remove_dir_all(dir).unwrap();
+    let mut e = AbciEngine::new(state.clone());
+    for offset in [0x17, 0x19, 0x20, 0x2f, 0x37] {
+        let mut damaged = prefix;
+        damaged[offset] ^= 2;
+        let bad = CompactReplayBlock::from_nested_prefix(&damaged, vec![], vec![]).unwrap();
+        let err =
+            no_capture(&mut e, &bad.input(&[7, 8], REQUIRED_REPLAY_CHAIN), vec![]).unwrap_err();
+        let CheckpointExecutionError::Pipeline(ApplyBlockPipelineError::Precondition(err)) = err
+        else {
+            panic!("unexpected error {err:?}")
+        };
+        assert!(matches!(
+            (offset, err),
+            (
+                0x17,
+                ApplyBlockPreconditionError::ActionCountMismatch { .. }
+            ) | (0x19, ApplyBlockPreconditionError::NonAdvancingRound { .. })
+                | (
+                    0x20,
+                    ApplyBlockPreconditionError::ParentRoundMismatch { .. }
+                )
+                | (
+                    0x2f | 0x37,
+                    ApplyBlockPreconditionError::ParentTimeMismatch { .. }
+                )
+        ));
+        assert_eq!(e.state, state);
+    }
+    let decoded = CompactReplayBlock::from_nested_prefix(&prefix, vec![], vec![]).unwrap();
+    let result = e
+        .apply_checkpoint_block(
+            &decoded.input(&[7, 8], REQUIRED_REPLAY_CHAIN),
+            &support(),
+            &BTreeMap::new(),
+            0,
+            |s, rows| {
+                assert_eq!((s.height(), s.round(), rows), (10000, 519, &[7, 8][..]));
+                let clocks = s.clocks.unwrap();
+                assert_eq!(clocks.previous, state.clocks.unwrap().current);
+                assert_eq!(
+                    clocks.current,
+                    ClockWords {
+                        date_word: 0,
+                        seconds: 0x80000000,
+                        nanos: 0x04030201,
+                    }
+                );
+            },
+            |s| {
+                assert_eq!(s.clocks.unwrap().current.nanos, 0x04030201);
+                vec![]
+            },
+            leaf,
+            |s, kind| {
+                assert_eq!(kind, CheckpointKind::Periodic);
+                let mut bytes = b"\x81\xa6height\xcd".to_vec();
+                bytes.extend(u16::try_from(s.height()).unwrap().to_be_bytes());
+                Ok(bytes)
+            },
+            |_, _| 1,
+        )
+        .unwrap();
+    let checkpoint = result.checkpoint.unwrap();
+    assert_eq!(checkpoint.serialized_state, STATE);
+    assert_eq!(checkpoint.raw_digest, digest(RAW));
+    assert_eq!(checkpoint.linked_digest, digest(LINKED));
 }

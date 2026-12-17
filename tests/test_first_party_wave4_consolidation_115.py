@@ -42,10 +42,18 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
         entries = {r['id']: r for r in ownership['records']}
         self.assertEqual(len(entries), 22)
         deps = [r for r in rows if 'dependency' in r]
-        self.assertEqual({r['id'] for r in deps}, {i for i, r in entries.items() if r['dependency']})
-        self.assertEqual((len(deps), sum(r['bytes'] for r in deps)), (17, 9123))
-        self.assertEqual(sum(r['raw_equal'] for r in deps), 11)
-        self.assertEqual(sum(r['dependency'] == 'rust-core' for r in deps), 5)
+        expected = {i for i, r in entries.items() if r['dependency']}
+        self.assertEqual({r['id'] for r in deps}, expected | {'node115-fp-w4-1609960'})
+        drop, = [r for r in deps if r['id'] == 'node115-fp-w4-1609960']
+        self.assertEqual((drop['component'], drop['dependency'], drop['bytes']), ('serialization', 'rust-core', 209))
+        packet = PACKET.parent / 'RE-002-node115-bincode-io-error-link'
+        rec, = json.loads((packet / 'linked-comparison.json').read_bytes())['records']
+        self.assertEqual(rec['source_sha256'], drop['prior_candidate']['source']['body_sha256'])
+        self.assertEqual(rec['sha256'], drop['target_body_sha256'])
+        self.assertNotIn('dependency', drop['prior_candidate'])
+        self.assertEqual((len(deps), sum(r['bytes'] for r in deps)), (18, 9332))
+        self.assertEqual(sum(r['raw_equal'] for r in deps), 18)
+        self.assertEqual(sum(r['dependency'] == 'rust-core' for r in deps), 6)
         self.assertEqual(sum(r['dependency'] == 'vendored-crates' for r in deps), 12)
         for row in rows:
             if row['id'] not in entries:
@@ -57,6 +65,11 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
             self.assertEqual(row['start'], source['start'])
             self.assertEqual(row['end'], source['end'])
             original = row.get('prior_candidate', row)
+            if row['source_kind'] == 'Rust JSON constants readers':
+                self.assertIn(row['start'], (0x1773070, 0x17771b0))
+                self.assertTrue(row['raw_equal'])
+                self.assertTrue(original['relocations'])
+                original = original['prior_candidate']
             self.assertEqual(original['source']['body_sha256'], source['source_sha256'])
             self.assertEqual(source['owner'] == 'global_constants', 'dependency' not in row)
         promoted = [r for r in deps if r['source_kind'] == 'Rust constants JSON methods']

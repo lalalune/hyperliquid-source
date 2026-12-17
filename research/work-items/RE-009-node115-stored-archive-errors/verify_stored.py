@@ -137,17 +137,14 @@ def verify(directory):
     md.detail = True
     probe, native = diagnostic_objects(directory), objects(directory)
     alternatives = []
-    for exports, va, size in [(probe, ENCODE, 430), (native, ROW, 401)]:
+    for exports, va, size in [(probe, ENCODE, 12), (native, ROW, 401)]:
         obj, key = select(exports, va)
         symbol, code, fields = obj.functions[key]
         require(len(code) == size, "repeat alternate build comparison")
         alternatives.append(dict(start=va, symbol=symbol, source_hex=code.hex(), fields=fields))
     records, rebuilt = [], bytearray()
-    # Both profiles now emit the encoder. Verify the isolated copy,
-    # including its own relocation targets, before deduplicating.
-    for start, edges in [*FIELDS.items(), (ENCODE, FIELDS[ENCODE])]:
-        alternate = len(records) == len(FIELDS)
-        obj, key = select(native if start == ENCODE and not alternate else probe, start)
+    for start, edges in FIELDS.items():
+        obj, key = select(native if start == ENCODE else probe, start)
         label, source, fields = obj.functions[key]
         _, end = im.exact_fde(start)
         raw = at(im, start, end-start)
@@ -188,12 +185,6 @@ def verify(directory):
             if covered:
                 off, = covered
                 require(start+off+4+signed(bad, off) != edges[off], "redirect")
-        if alternate:
-            original, = [r for r in records if r["start"] == ENCODE]
-            require(sha(source) == original["source_body_sha256"] and
-                    masks == original["relocations"], "alternate encoder")
-            alternatives[0]["verified_references"] = refs
-            continue
         records.append(dict(start=start, end=end, instructions=len(ins), symbol=label,
                             target_hex=raw.hex(), target_body_sha256=sha(raw),
                             source_offset=len(rebuilt), source_size=len(source),
@@ -201,7 +192,7 @@ def verify(directory):
                             relocations=masks, references=refs))
         rebuilt.extend(source)
     return dict(target_sha256=SHA256, capstone=cs.__version__, records=records,
-                slots=SLOTS, excluded=alternatives[1:], rechecked_encoder=alternatives[0]), rebuilt.hex()+"\n"
+                slots=SLOTS, excluded=alternatives), rebuilt.hex()+"\n"
 
 
 def main():

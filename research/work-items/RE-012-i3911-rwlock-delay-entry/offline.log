@@ -1,0 +1,34 @@
+# RE-012-i3911-rwlock-delay-entry offline verification log
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+--- rebuild.py --self-test --target-dir work/i3911/b1-a ---
+SELF-TEST PASS: 3/3 FDEs (1939 B, 1901 raw-equal B, 0 non-reloc diffs, 1899/1899 bit-flips rejected, 10/10 +8 shifts rejected, rustc-hash 2.1.0=770/770 exact, 2.1.1=769/770 rejected)
+--- net-utils rw_lock unit tests ---
+9 passed; 0 failed; 0 ignored (rw_lock::tests including writer_delay_add_matches_node115_saturation_and_sanitization)
+
+RE-012 #3911 clean Cargo cache, Linux x86-64, Python 3.14.10 and Rust 1.95.0
+Base c3d6659cdce9b476be3652837e606af495080d1e. Hosted job 152232499067 also lacked both probe inputs.
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+The four original CI fetch manifests pin neither probe. Both versions are required before the offline comparison.
+With an empty scratch HOME and CARGO_HOME=$HOME/.cargo, keeping RUSTUP_HOME:
+$ python3 -B research/work-items/RE-012-i3911-rwlock-delay-entry/rebuild.py --self-test
+FileNotFoundError: Expected cached rustc-hash-2.1.0 and rustc-hash-2.1.1 in ~/.cargo/registry/src
+$ cargo fetch --locked --manifest-path research/work-items/RE-012-i3911-rwlock-delay-entry/Cargo.toml
+$ cargo fetch --locked --manifest-path research/work-items/RE-002-node115-rust-vendor-wave7-census/w7_stdlib_sort_btree_deque/Cargo.toml
+  Downloaded rustc-hash v2.1.0
+  Downloaded rustc-hash v2.1.1
+$ CARGO_TARGET_DIR="$PWD/work/i3911-b1" RUSTFLAGS=-Csave-temps cargo +1.95.0 build --manifest-path research/work-items/RE-012-i3911-rwlock-delay-entry/Cargo.toml --release --offline --locked -j 4
+    Finished `release` profile [optimized] target(s) in 2.31s
+$ python3 -B research/work-items/RE-012-i3911-rwlock-delay-entry/rebuild.py --self-test --target-dir work/i3911-b1
+SELF-TEST PASS: 3/3 FDEs (1939 B, 1901 raw-equal B, 0 non-reloc diffs, 1899/1899 bit-flips rejected, 10/10 +8 shifts rejected, rustc-hash 2.1.0=770/770 exact, 2.1.1=769/770 rejected)
+$ python3 -B -m unittest discover -s tests -p test_transport_i3911_rwlock_delay_entry_115.py -v
+test_manifest_integrity (test_transport_i3911_rwlock_delay_entry_115.TestTransportRwLockDelayEntry115.test_manifest_integrity) ... ok
+test_self_test_and_negative_controls (test_transport_i3911_rwlock_delay_entry_115.TestTransportRwLockDelayEntry115.test_self_test_and_negative_controls) ... ok
+test_staged_byte_progress_coverage (test_transport_i3911_rwlock_delay_entry_115.TestTransportRwLockDelayEntry115.test_staged_byte_progress_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 33.907s
+
+OK

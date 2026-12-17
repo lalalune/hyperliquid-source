@@ -1,0 +1,103 @@
+   Compiling node115-evm-rpc-field-identifier-expecting v0.1.0 (/home/user/project/src/node115-evm-rpc-field-identifier-expecting)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests lib.rs (src/node115-evm-rpc-field-identifier-expecting/target/debug/deps/node115_evm_rpc_field_identifier_expecting-6d7d6827dfbed080)
+
+running 2 tests
+test tests::propagates_writer_errors ... ok
+test tests::writes_the_serde_field_identifier_text ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/data.rs (src/node115-evm-rpc-field-identifier-expecting/target/debug/deps/data-915c0dec8d77e167)
+
+running 2 tests
+test data_is_stricter_than_message ... ok
+test nested_option_and_short_circuit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/data_map.rs (src/node115-evm-rpc-field-identifier-expecting/target/debug/deps/data_map-119981f6a9374d44)
+
+running 2 tests
+test invalid_duplicate_value_still_fails ... ok
+test nested_objects_under_error_map ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/error_body.rs (src/node115-evm-rpc-field-identifier-expecting/target/debug/deps/error_body-659f913471211b0e)
+
+running 3 tests
+test data_error_before_trailing_length ... ok
+test null_consumes_data ... ok
+test reordered_fields_and_one_wrapper ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/error_code.rs (src/node115-evm-rpc-field-identifier-expecting/target/debug/deps/error_code-6703a415770bc954)
+
+running 2 tests
+test expected_type ... ok
+test rejects_without_truncating ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/map_keys.rs (src/node115-evm-rpc-field-identifier-expecting/target/debug/deps/map_keys-e8a93e9ffed3a489)
+
+running 2 tests
+test byte_keys_are_exact ... ok
+test numeric_width_and_tag_are_independent ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/message.rs (src/node115-evm-rpc-field-identifier-expecting/target/debug/deps/message-57a807b88269cfaf)
+
+running 2 tests
+test owns_a_copy ... ok
+test preserves_diagnostic_inputs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raw_array.rs (src/node115-evm-rpc-field-identifier-expecting/target/debug/deps/raw_array-6a83d5b4f2739241)
+
+running 2 tests
+test separator_and_element_errors_win ... ok
+test siblings_restore_depth ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raw_json.rs (src/node115-evm-rpc-field-identifier-expecting/target/debug/deps/raw_json-b7eee08e7dac60d4)
+
+running 2 tests
+test byte_positions ... ok
+test raw_failure_precedes_extra_pair ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raw_number.rs (src/node115-evm-rpc-field-identifier-expecting/target/debug/deps/raw_number-de3fd411a0ef0f33)
+
+running 2 tests
+test errors_before_suffix ... ok
+test signed_boundaries_inside_arrays ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/untagged_result.rs (src/node115-evm-rpc-field-identifier-expecting/target/debug/deps/untagged_result-78daa76a348943ba)
+
+running 3 tests
+test untagged::tests::capture_error_is_preserved ... ok
+test untagged::tests::first_match_wins ... ok
+test untagged::tests::retry_reads_the_same_buffer ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_evm_rpc_field_identifier_expecting
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.414s
+
+OK

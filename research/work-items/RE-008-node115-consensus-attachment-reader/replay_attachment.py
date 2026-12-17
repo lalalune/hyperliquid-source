@@ -13,9 +13,10 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/"RE-008-node115-consensus-signature-limbs"))
 from replay_limbs import (ROOT, SHA, FLAGS, CRATE, prepare, Target, Object, MD, check,
-                          sha, compare, load_registry, registered_body, check_operand,
+                          sha, compare, check_operand,
                           table, prior_results)
 from references import imports, describe
+from linked_inputs import load_registry, attachment_input
 
 PARENT, VECTOR, ROW = 0x4e052f0, 0x5824840, 0x4e04e90
 HASH, BLOB, BYTE, WORD = 0x5821430, 0x5824b60, 0x5b56950, 0x5821250
@@ -178,8 +179,7 @@ def verify(dest, archive, cache):
     remaining.remove(ROW)
     evidence = chain(target, inv)
     registry = load_registry({PARENT, HASH, WORD} | {f for f, _ in GOT.values()})
-    prior = {hex(a): dict(id=r["id"], source_sha256=sha(registered_body(registry, target, a)),
-                          target_sha256=sha(target.body(a))) for a, r in sorted(registry.items())}
+    prior = {hex(a): attachment_input(registry, target, a) for a in sorted(registry)}
     fun = build(dest, archive, cache)
     check(fun[HASH][0].body(fun[HASH][2]) == target.body(HASH), "fixed 32 reader")
     external = imports(target)

@@ -54,7 +54,12 @@ def main():
         fresh = subprocess.check_output(
             ["objdump", "-d", f"--start-address={hex(start)}",
              f"--stop-address={hex(stop)}", str(BIN)], text=True)
-        check(f"excerpt verbatim {name}", fresh == (PACKET / name).read_text())
+        # The original objdump header records the absolute capture path.
+        # Substitute only that prefix, retaining the entire disassembly.
+        old = "\n/home/hatch/workspace/repos/hyperliquid-source/work/hl-node-115.bin:"
+        saved = (PACKET / name).read_text()
+        check(f"excerpt {name}", saved.startswith(old)
+              and fresh == f"\n{BIN}:" + saved[len(old):])
     for addr, raw in GATE.items():
         # Raw binary: .text file offset = vaddr - 0x1000.
         check(f"gate raw bytes {hex(addr)}", data[addr - 0x1000:addr - 0x1000 + len(raw)] == raw)

@@ -55,6 +55,25 @@ class RustVendorWave5Census115Tests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertFalse(check(owned, packet, dict(good, **change)))
 
+    def test_repeated_unlinked_body_must_belong_to_the_same_window(self):
+        owner = dict(start=100, end=114, id='owner-1', target='node115',
+                     target_body_sha256='f' * 64, source={'body_sha256': 'f' * 64})
+        packet = dict(target_sha256=peer_comparisons.NODE115)
+        row = dict(start=100, end=114, target_body_sha256='f' * 64,
+                   source_body_sha256='d' * 64, source_size=14,
+                   comparison=dict(bytes=14, relocation_qualified=True))
+        prior = dict(source={'body_sha256': 'd' * 64})
+        def repeated(candidate):
+            owned = {(100, 114): dict(owner, prior_candidate=candidate)}
+            return peer_comparisons.repeats_body(owned, packet, row)
+
+        self.assertTrue(repeated(prior))
+        self.assertTrue(repeated(dict(owner, **prior)))
+        for change in (dict(id='other'), dict(start=99), dict(end=115),
+                       dict(target_body_sha256='e' * 64), dict(source={'body_sha256': 'c' * 64})):
+            with self.subTest(change=change):
+                self.assertFalse(repeated(dict(prior, **change)))
+
     def test_packet_verifies_and_manifest_sha256(self):
         self.mod.verify()
         entries = verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256')

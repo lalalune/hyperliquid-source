@@ -10,7 +10,7 @@ use crate::{format_address_hex, msgpack, Address};
 
 /// All 23 HIP-3 sub-deployer action variants observed in node #115 jump tables
 /// `0x2bc7610` (outer tags 0..=22) and `0x2bc6150` (`hip3Star` sub-tags 0..=7).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
 pub enum Hip3DeployAction {
     Hip3StarModifyApproval = 0,
@@ -36,6 +36,21 @@ pub enum Hip3DeployAction {
     SetPerpAnnotation = 20,
     MigrateDexQuoteToken = 21,
     SetFundingClamps = 22,
+}
+
+// The map compares the outer variant first (0x35bf6cd, 0x4552da8).
+// The eight Star actions share outer rank 15 and compare by their inner
+// discriminant at 0x35bf750. The serialized jump-table tags stay unchanged.
+impl Ord for Hip3DeployAction {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        (self.is_hip3_star(), *self as u8).cmp(&(other.is_hip3_star(), *other as u8))
+    }
+}
+
+impl PartialOrd for Hip3DeployAction {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 impl Hip3DeployAction {
@@ -148,6 +163,25 @@ pub fn encode_sub_deployer_element(
 ) {
     out.push(0x92); // fixarray(2)
     action.encode_msgpack(out);
+    encode_address_field(out, &mut None, 2, addresses);
+}
+
+/// Emit the second tuple field at #115 0x2299050. A pending buffer
+/// represents unsigned elements of an array whose declared length is
+/// independent of the number already buffered. Streaming skips the header.
+pub fn encode_address_field(
+    out: &mut Vec<u8>,
+    pending: &mut Option<Vec<u8>>,
+    hint: u32,
+    addresses: &BTreeSet<Address>,
+) {
+    if let Some(bytes) = pending {
+        msgpack::write_array_len(out, hint as usize);
+        for &byte in bytes.iter() {
+            msgpack::write_u64(out, u64::from(byte));
+        }
+        *pending = None;
+    }
     msgpack::write_array_len(out, addresses.len());
     for addr in addresses {
         let hex = format_address_hex(addr);

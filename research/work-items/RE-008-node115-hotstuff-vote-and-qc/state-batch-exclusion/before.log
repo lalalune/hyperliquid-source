@@ -1,0 +1,20 @@
+running 1 test
+test state_batch_hit_blocks_vote_without_an_ancestor_match ... FAILED
+
+failures:
+
+---- state_batch_hit_blocks_vote_without_an_ancestor_match stdout ----
+
+thread 'state_batch_hit_blocks_vote_without_an_ancestor_match' (21955) panicked at tests/vote_batches.rs:129:5:
+assertion `left == right` failed: VoteEmitted { block_round: 4, block_hash: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], next_leader_round: 5, recipient: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], new_min_vote_time_nanos: 50000004 }
+  left: (4, 50000004)
+ right: (2, 3)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    state_batch_hit_blocks_vote_without_an_ancestor_match
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test vote_batches`

@@ -60,3 +60,7 @@ where records changed, and pre-header.hex where bytes changed. Use those
 records first when reversing the prior symbol histories. The stored error
 probe now exposes the full encoder in both builds. Its old forwarding
 stub is retained in the prior records and the encoder is counted once.
+
+## Replay inputs
+
+This packet pins the original [before and after excerpts](admission/) from the admission probe at `aa3f809232a9bc21b84802f8733004e7b913e34c`. The [join probe](../RE-009-node115-archive-joins/README.md) builds the unchanged admission source as its second executable. This avoids replacing the existing admission evidence. The [report comparison](../RE-009-node115-archive-joins/replay.py) preserves the original object bytes, masks and failure classifications.

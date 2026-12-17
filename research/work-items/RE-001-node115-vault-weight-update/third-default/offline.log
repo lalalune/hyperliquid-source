@@ -1,0 +1,54 @@
+RE-010 #3925 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x3714110 0x3714141
+0x3714110 4889f8 mov rax, rdi
+0x3714113 48c7472000000000 mov qword ptr [rdi + 0x20], 0
+0x371411b 48c747281a40f600 mov qword ptr [rdi + 0x28], 0xf6401a
+0x3714123 c7473000000000 mov dword ptr [rdi + 0x30], 0
+0x371412a 48c70700000000 mov qword ptr [rdi], 0
+0x3714131 48c7470808000000 mov qword ptr [rdi + 8], 8
+0x3714139 0f57c0 xorps xmm0, xmm0
+0x371413c 0f114710 movups xmmword ptr [rdi + 0x10], xmm0
+0x3714140 c3 ret
+FDE 0x44a9430 0x44a97af
+0x44a95da ff15b8ce0302 call qword ptr [rip + 0x203ceb8]
+FDE 0x369a210 0x369a3c2
+0x369a351 8b059115e602 mov eax, dword ptr [rip + 0x2e61591]
+0x369a357 85c0 test eax, eax
+0x369a359 752a jne 0x369a385
+0x369a35b 4d85ff test r15, r15
+0x369a35e 488d054b15e602 lea rax, [rip + 0x2e6154b]
+0x369a365 490f45c7 cmovne rax, r15
+0x369a369 4883c428 add rsp, 0x28
+0x369a36d 5b pop rbx
+0x369a36e 415c pop r12
+0x369a370 415d pop r13
+0x369a372 415e pop r14
+0x369a374 415f pop r15
+0x369a376 5d pop rbp
+0x369a377 c3 ret
+0x369a378 4531ff xor r15d, r15d
+0x369a37b 8b056715e602 mov eax, dword ptr [rip + 0x2e61567]
+0x369a381 85c0 test eax, eax
+0x369a383 74d6 je 0x369a35b
+0x369a385 488d052415e602 lea rax, [rip + 0x2e61524]
+0x369a38c 4889442418 mov qword ptr [rsp + 0x18], rax
+0x369a391 488d442418 lea rax, [rsp + 0x18]
+0x369a396 4889442420 mov qword ptr [rsp + 0x20], rax
+0x369a39b 488d3d4615e602 lea rdi, [rip + 0x2e61546]
+0x369a3a2 488d0d3fe9dc02 lea rcx, [rip + 0x2dce93f]
+0x369a3a9 4c8d0560e9dc02 lea r8, [rip + 0x2dce960]
+0x369a3b0 488d542420 lea rdx, [rsp + 0x20]
+0x369a3b5 be01000000 mov esi, 1
+0x369a3ba ff153056e402 call qword ptr [rip + 0x2e45630]
+0x369a3c0 eb99 jmp 0x369a35b
+0x44a95da 0x64e6498 0x369a210
+0x369a35e 0x64fb8b0 0x3714110
+0x369a3ba 0x64df9f0 0x5c87d50
+82: 0000000000000000 49 FUNC GLOBAL DEFAULT 39 _RNvXs1_NtCs5Av9rWzHob7_3lib6amountNtB5_10ThirdValueNtNtCs4NRVxsYgnAr_4core7default7Default7default
+reverse False 4889f848c747200000000048c747281a40f600c747300000000048c7070000000048c74708080000000f57c00f114710c3 4eecc2cc07ca00e5c0a282a907ba2d27a5fd9d532b30d3f787dd17d91300458f
+82: 0000000000000000 49 FUNC GLOBAL DEFAULT 39 _RNvXs1_NtCs5Av9rWzHob7_3lib6amountNtB5_10ThirdValueNtNtCs4NRVxsYgnAr_4core7default7Default7default
+reverse False 4889f848c747200000000048c747281a40f600c747300000000048c7070000000048c74708080000000f57c00f114710c3 4eecc2cc07ca00e5c0a282a907ba2d27a5fd9d532b30d3f787dd17d91300458f
+82: 0000000000000000 49 FUNC GLOBAL DEFAULT 39 _RNvXs1_NtCs5Av9rWzHob7_3lib6amountNtB5_10ThirdValueNtNtCs4NRVxsYgnAr_4core7default7Default7default
+reverse True 4889f848c7070000000048c74708080000000f57c00f11471048c747200000000048c747281a40f600c7473000000000c3 a595b68587becd16d3f597df15fc015af3499209cb820ee94a1a021c3550231e
+reordered differences 32
+49/49 bytes twice, 49/49 one-bit controls rejected

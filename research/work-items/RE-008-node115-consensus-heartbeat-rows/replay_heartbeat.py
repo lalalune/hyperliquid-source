@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -20,12 +21,41 @@ ITER, TREE, SHRINK = 0x5138730, 0x5169120, 0x580ade0
 MEMCMP, DRIFT_SLOT = 0x64dfb50, 0x64eb268
 
 
+def registered_helpers(target):
+    # Four placements now have full linked bytes and no relocation table.
+    # Compare those entire FDEs directly. Retain the registered relocation
+    # comparison for the query and shrink bodies.
+    objects = load_registry({QUERY, SHRINK})
+    ids = {}
+    for va, row in objects.items():
+        registered_body(objects, target, va)
+        ids[va] = row["id"]
+    linked = {ITER, INSERT, DRIFT, LONG}
+    doc = json.loads((ROOT/"research/byte-windows.json").read_bytes())
+    for row in doc["windows"]:
+        va = row["start"]
+        if va not in linked:
+            continue
+        source = row["source"]
+        code = (ROOT/source["path"]).read_bytes()
+        body = target.body(va)
+        pos = source["offset"]
+        check(va not in ids and row["target"] == "node115" and row["relocations"] is None
+              and source["encoding"] == "binary" and source["length"] == len(body)
+              and row["end"] == target.ends[va] and sha(code) == doc["evidence_sha256"][source["path"]]
+              and source["body_sha256"] == row["target_body_sha256"] == sha(body)
+              and code[pos:pos+len(body)] == body, ("linked helper", hex(va)))
+        ids[va] = row["id"]
+    check(ids.keys() == linked | {QUERY, SHRINK}, "six registered helpers")
+    return ids
+
+
 def trace(target):
     inv, _ = prior_results(target)
     ops = {int(r["pc"], 16): r for r in table("operands.tsv")}
     edge, = incoming(target, SORT, inv, ops)
     check(edge["caller"] == QUERY and edge["pc"] == QUERY+0xa3, "query to sort")
-    known = load_registry({QUERY, ITER, INSERT, DRIFT, LONG, SHRINK})
+    known = registered_helpers(target)
     external = imports(target)
     check(external[MEMCMP] == (6, 12, "memcmp") and target.relative[DRIFT_SLOT] == DRIFT,
           "GLOB_DAT and RELATIVE slots")
@@ -84,8 +114,7 @@ def trace(target):
             evidence.append([i.address, i.bytes.hex(), i.mnemonic, i.op_str])
         record = dict(start=va, end=target.ends[va], sha256=sha(raw), instructions=evidence)
         if va in known:
-            registered_body(known, target, va)
-            record["registered"] = known[va]["id"]
+            record["registered"] = known[va]
         result.append(record)
     return result
 
@@ -135,6 +164,24 @@ def build(dest, target):
     return record, code
 
 
+def call_shape(data):
+    # The Rust crate disambiguator changes when unrelated crate inputs change.
+    # Compare all five edges by complete symbol stem and relocation site.
+    doc = json.loads(data)
+    row, = doc["records"]
+    edges = row["local_calls"]
+    check(len(edges) == len({edge["caller"] for edge in edges.values()}) == 5, "distinct callers")
+    sites = []
+    for name, edge in edges.items():
+        check(re.fullmatch(r"_ZN5alloc3vec16Vec\$LT\$T\$C\$A\$GT\$8dedup_by17h[0-9a-f]{16}E", name)
+              and re.fullmatch(r"_ZN17node115_consensus9heartbeat20query_heartbeat_rows17h[0-9a-f]{16}E",
+                               edge["caller"]), "heartbeat symbol")
+        check(set(edge) == {"caller", "offset", "type", "addend"}, "edge fields")
+        sites.append((edge["offset"], edge["type"], edge["addend"]))
+    row["local_calls"] = sorted(sites)
+    return doc
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
@@ -149,8 +196,14 @@ def main():
         path = HERE/name
         if args.write:
             path.write_bytes(data)
-        check(path.read_bytes() == data, name)
-        print(name, sha(data))
+        saved = path.read_bytes()
+        if name == "records.json":
+            check(call_shape(saved) == call_shape(data), "call sites and target evidence")
+            print("Archived", name, sha(saved))
+            print("Rebuilt", name, sha(data))
+        else:
+            check(saved == data, name)
+            print(name, sha(data))
     print("RE-008", SHA)
     print(sum(len(r["instructions"]) for r in chain), "instructions in", len(chain), "FDEs")
     print("PASS 5 production callers, 357/357 raw bytes at 0x5b2cf00, no masks, 4 mutation controls")

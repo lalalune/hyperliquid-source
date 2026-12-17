@@ -74,10 +74,12 @@ ALLOWED_LOC_SUBSTRINGS = (
 )
 
 sys.path.insert(0, str(ROOT / 'tools'))
-from peer_comparisons import repeats_owned_evidence  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare  # noqa: E402
+from peer_comparisons import same_source  # noqa: E402
+from census_evidence import own_placements  # noqa: E402
+from census_evidence import is_target_disassembly  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -210,7 +212,7 @@ def repeats_owned_comparison(row, owner):
         return False
     if size != owner['end'] - owner['start']:
         return row['comparison'] is None
-    return row.get('source_body_sha256') == owner['source']['body_sha256']
+    return same_source(owner, row.get('source_body_sha256'))
 
 
 def raw_length_mismatch(packet, row, owner):
@@ -234,6 +236,7 @@ def load_occupied_intervals():
     intervals = []
     owned = {}
     bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             if w['target'] == 'node115':
@@ -261,6 +264,8 @@ def load_occupied_intervals():
             continue
         same_target = isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
         for w in rows:
+            if is_target_disassembly(w):
+                continue
             s = w.get('start', w.get('start_va'))
             e = w.get('end', w.get('end_va'))
             if s is None or e is None:
@@ -270,9 +275,11 @@ def load_occupied_intervals():
             if isinstance(e, str):
                 e = int(e, 16) if e.startswith('0x') else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
+                digest = w.get('source_body_sha256', w.get('sha256', w.get('target_body_sha256')))
+                if (p, w.get('id'), s, e, digest) in placements:
+                    continue
                 owner = owned.get((s, e))
-                if (repeats_owned_evidence(d, w, owner)
-                        or (same_target and repeats_owned_comparison(w, owner))
+                if ((same_target and repeats_owned_comparison(w, owner))
                         or raw_length_mismatch(d, w, owner)):
                     continue
                 intervals.append((s, e))

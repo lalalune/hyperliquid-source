@@ -1,0 +1,21 @@
+[package]
+name = "orderbook_i3915_jem_drops"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "ob_drops_cgua"
+path = "src/bin_a.rs"
+
+[[bin]]
+name = "ob_drops_cgub"
+path = "src/bin_b.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

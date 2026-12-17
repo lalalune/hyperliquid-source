@@ -14,12 +14,21 @@ impl Drop for Tracked {
 struct Store {
     log: Log,
     fail: bool,
-    panic_on_ready: bool,
+    fail_after: bool,
+    aws_name: u8,
+    panic_at: Option<&'static str>,
+}
+
+impl Drop for Store {
+    fn drop(&mut self) {
+        self.log.lock().unwrap().push("drop task");
+    }
 }
 
 impl Store {
     fn record(&self, event: &'static str) {
         self.log.lock().unwrap().push(event);
+        assert_ne!(self.panic_at, Some(event));
     }
 
     fn result(&self, error: &'static str) -> Result<(), Tracked> {
@@ -43,7 +52,6 @@ impl EvmMaintenance for Store {
 
     fn archive_ready(&self) {
         self.record("ready");
-        assert!(!self.panic_on_ready, "initializer failed");
     }
 
     fn archive_failed(&self, error: &Tracked) {
@@ -53,7 +61,18 @@ impl EvmMaintenance for Store {
 
     fn after_archive(&self) -> Result<(), Tracked> {
         self.record("after");
-        self.result("drop after error")
+        if self.fail_after {
+            Err(Tracked(self.log.clone(), "drop after error"))
+        } else {
+            Ok(())
+        }
+    }
+
+    fn archive_prune_name_reader() -> Option<fn(&Self) -> u8> {
+        Some(|store| {
+            store.record("config");
+            store.aws_name
+        })
     }
 
     fn after_archive_failed(&self, error: Tracked) {
@@ -74,23 +93,37 @@ impl EvmMaintenance for Store {
 }
 
 fn events(daily: bool, fail: bool, panic_on_ready: bool) -> Vec<&'static str> {
+    run(daily, fail, fail, 21, panic_on_ready.then_some("ready"))
+}
+
+fn run(
+    daily: bool,
+    fail: bool,
+    fail_after: bool,
+    aws_name: u8,
+    panic_at: Option<&'static str>,
+) -> Vec<&'static str> {
     let log = Log::default();
     let store = Arc::new(Store {
         log: log.clone(),
         fail,
-        panic_on_ready,
+        fail_after,
+        aws_name,
+        panic_at,
     });
     let witness = Arc::downgrade(&store);
     let result = std::panic::catch_unwind(move || dispatch_evm_maintenance((store, daily)));
-    assert_eq!(result.is_err(), panic_on_ready);
+    assert_eq!(result.is_err(), panic_at.is_some());
     assert!(witness.upgrade().is_none());
-    Arc::into_inner(log).unwrap().into_inner().unwrap()
+    let mut events = Arc::into_inner(log).unwrap().into_inner().unwrap();
+    assert_eq!(events.pop(), Some("drop task"));
+    events
 }
 
 #[test]
 fn daily_releases_files_before_followup() {
     assert_eq!(
-        events(true, false, false),
+        run(true, false, false, 21, None),
         ["archive", "ready", "drop batch", "after"]
     );
 }
@@ -104,6 +137,7 @@ fn daily_warns_and_continues_after_error() {
             "warn archive",
             "drop archive error",
             "after",
+            "config",
             "warn after",
             "drop after error",
         ]
@@ -125,4 +159,40 @@ fn initializer_panic_releases_batch_and_task_without_followup() {
         events(true, false, true),
         ["archive", "ready", "drop batch"]
     );
+}
+
+#[test]
+fn archive_prune_warning_uses_only_the_two_solo_tags() {
+    for tag in 0..=u8::MAX {
+        let mut expected = vec!["archive", "ready", "drop batch", "after", "config"];
+        // 0x156413f..0x1564145 adds 0xed to AL then takes unsigned JBE.
+        if tag.wrapping_add(0xed) > 1 {
+            expected.push("warn after");
+        }
+        expected.push("drop after error");
+        assert_eq!(run(true, false, true, tag, None), expected, "{tag}");
+    }
+    assert_eq!(
+        run(true, true, true, 19, None),
+        [
+            "archive",
+            "warn archive",
+            "drop archive error",
+            "after",
+            "config",
+            "drop after error"
+        ]
+    );
+}
+
+#[test]
+fn config_and_warning_unwind_release_the_error_and_task() {
+    for stage in ["config", "warn after"] {
+        let mut expected = vec!["archive", "ready", "drop batch", "after", "config"];
+        if stage == "warn after" {
+            expected.push(stage);
+        }
+        expected.push("drop after error");
+        assert_eq!(run(true, false, true, 21, Some(stage)), expected);
+    }
 }

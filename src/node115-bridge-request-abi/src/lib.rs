@@ -7,6 +7,79 @@ pub const REQUEST_LABEL: &[u8; 17] = b"requestWithdrawal";
 pub const ENCODED_LEN: usize = 224;
 pub const DYNAMIC_OFFSET: u32 = 160;
 
+/// First excluded unsigned word in the #115 caller at ELF VA 0x44d7210.
+pub const WITHDRAWAL_LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
+
+/// Initialized fields of the early return. No native padding is exposed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WithdrawalRejection {
+    pub tag: u16,
+    pub scalar0: u64,
+}
+
+/// Project a copied, initialized 128-byte caller snapshot (R8) onto the
+/// tag-5 ABI path. Bytes 16..88 are unrelated to this encoding. This is
+/// an internal memory layout, not a network parser or authorization check.
+pub fn encode_withdrawal_from_caller(
+    input: &[u8; 128],
+) -> Result<[u8; ENCODED_LEN], WithdrawalRejection> {
+    let keys = WithdrawalKeys::from_caller(input)?;
+    Ok(encode_request_withdrawal(
+        &keys.outer.address,
+        &keys.nested.address,
+        keys.nested.word,
+        keys.outer.word,
+    ))
+}
+
+/// Both tree searches compare the address first, then the unsigned word.
+/// The declaration order gives that ordering, not the native memory layout.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+pub struct WithdrawalKey {
+    pub address: [u8; 20],
+    pub word: u64,
+}
+
+impl WithdrawalKey {
+    /// Only the initialized part of a 32-byte native key slot.
+    pub fn native_prefix(&self) -> [u8; 28] {
+        let mut bytes = [0; 28];
+        bytes[..8].copy_from_slice(&self.word.to_le_bytes());
+        bytes[8..].copy_from_slice(&self.address);
+        bytes
+    }
+}
+
+/// Inputs to the outer and nested lookups on the selected continuation.
+/// Constructing these fields does not imply that later checks succeeded.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct WithdrawalKeys {
+    pub outer: WithdrawalKey,
+    pub nested: WithdrawalKey,
+}
+
+impl WithdrawalKeys {
+    pub fn from_caller(input: &[u8; 128]) -> Result<Self, WithdrawalRejection> {
+        let scalar0 = u64::from_le_bytes(input[..8].try_into().unwrap());
+        if scalar0 >= WITHDRAWAL_LIMIT {
+            return Err(WithdrawalRejection {
+                tag: 0x154,
+                scalar0,
+            });
+        }
+        Ok(Self {
+            outer: WithdrawalKey {
+                address: input[88..108].try_into().unwrap(),
+                word: u64::from_le_bytes(input[8..16].try_into().unwrap()),
+            },
+            nested: WithdrawalKey {
+                address: input[108..128].try_into().unwrap(),
+                word: scalar0,
+            },
+        })
+    }
+}
+
 /// Encode the observed five-token request shape as seven 32-byte ABI words.
 ///
 /// The 20-byte and 64-bit input widths match the selected native token
@@ -93,5 +166,52 @@ mod tests {
         let out = encode_request_withdrawal(&[0; 20], &[0; 20], 0, 0);
         assert_eq!(&out[192..209], b"requestWithdrawal");
         assert_eq!(&out[209..], &[0; 15]);
+    }
+}
+
+mod reply;
+pub use reply::withdrawal_reply;
+
+mod handoff;
+pub use handoff::{prepare_withdrawal, SelectionUpdate, WithdrawalInputs};
+
+mod slots;
+pub use slots::{RingUpdate, SlotProbe, WithdrawalStore};
+
+mod ring;
+pub use ring::{withdrawal_position, WithdrawalRow};
+
+mod quorum;
+pub use quorum::WithdrawalWeights;
+
+mod stake;
+pub use stake::{WithdrawalHistory, WithdrawalRoster, WithdrawalStakes, WithdrawalValidators};
+
+mod tracker;
+pub use tracker::{TrackResult, WithdrawalGroup, WithdrawalSelection, WithdrawalTracker};
+
+mod pair;
+pub use pair::{nested_position, outer_position, NativeWithdrawalKey, NestedRing, OuterRing};
+
+impl From<WithdrawalKey> for NativeWithdrawalKey {
+    fn from(key: WithdrawalKey) -> Self {
+        Self {
+            word: key.word,
+            address: key.address,
+        }
+    }
+}
+
+impl WithdrawalKeys {
+    /// Ring/ring branch of the wrapper's paired membership test.
+    /// Resolve the nested ring by logical outer index only after a hit.
+    pub fn ring_positions<'a>(
+        &self,
+        outer: &OuterRing,
+        nested: impl FnOnce(usize) -> &'a NestedRing,
+    ) -> Option<(usize, usize)> {
+        let i = outer_position(outer, &self.outer.into()).ok()?;
+        let j = nested_position(nested(i), &self.nested.into()).ok()?;
+        Some((i, j))
     }
 }

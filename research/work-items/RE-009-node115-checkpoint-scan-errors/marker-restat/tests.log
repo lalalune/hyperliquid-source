@@ -1,0 +1,196 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling node115-checkpoint-discovery v0.1.0 (PROJECT/src/node115-checkpoint-discovery)
+    Finished `release` profile [optimized] target(s) in 0.80s
+     Running unittests src/lib.rs (src/node115-checkpoint-discovery/target/release/deps/node115_checkpoint_discovery-13bf975b27f2de5e)
+
+running 3 tests
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test tests::rejected_rows_borrow_each_owner_and_skip_invalid_suffixes ... ok
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/discovery.rs (src/node115-checkpoint-discovery/target/release/deps/discovery-68f34e82a0aef925)
+
+running 9 tests
+test diagnostics_share_one_utf8_byte_budget_across_the_whole_message ... ok
+test admits_the_node115_uppercase_evm_marker ... ok
+test canonical_spelling_precedes_marker_admission_and_preserves_duplicates ... ok
+test scan_errors_retain_the_original_or_canonical_names_at_each_stage ... ok
+test only_global_or_uppercase_evm_marker_qualifies ... ok
+test selects_an_exact_numeric_height_and_requires_a_regular_marker ... ok
+test shared_mode_counts_rejections_and_one_nonempty_return ... ok
+test visits_more_than_one_small_sort_window ... ok
+test selects_from_a_large_directory_with_aliases_and_missing_markers ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Compiling node115-checkpoint-discovery v0.1.0 (PROJECT/src/node115-checkpoint-discovery)
+   Compiling node115-db v0.1.0 (PROJECT/src/node115-db)
+    Finished `release` profile [optimized] target(s) in 2.92s
+     Running unittests src/lib.rs (src/node115-db/target/release/deps/node115_db-10dbcf2a5221257a)
+
+running 6 tests
+test db_home::exact::tests::only_scan_failure_rechecks_before_drop ... ok
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test rocks_db::batch_flush_failure::failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/checkpoint_home.rs (src/node115-db/target/release/deps/checkpoint_home-64747197f7adf101)
+
+running 3 tests
+test offline_non_utf8_home_keeps_its_bytes ... ok
+test spellings_reach_the_shard_marker_unchanged ... ok
+test exact_and_latest_scan_the_same_outer_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_maintenance.rs (src/node115-db/target/release/deps/checkpoint_maintenance-dda98b8565ebb57c)
+
+running 2 tests
+test scan_errors_survive_even_when_keep_exceeds_count ... ok
+test recheck_each_alias_and_continue_after_four_failures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_publication.rs (src/node115-db/target/release/deps/file_publication-cca40877fc043d5c)
+
+running 6 tests
+test generated_names_follow_the_native_display_shape ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test the_configured_base_holds_the_staged_files ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restore.rs (src/node115-db/target/release/deps/restore-39da4ffdf553bbca)
+
+running 7 tests
+test both_directory_failures_stop_before_publication ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/restore_publication.rs (src/node115-db/target/release/deps/restore_publication-35a9b890832c4878)
+
+running 5 tests
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling node115-checkpoint-discovery v0.1.0 (PROJECT/src/node115-checkpoint-discovery)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running unittests src/lib.rs (src/node115-checkpoint-discovery/target/debug/deps/node115_checkpoint_discovery-71fbc7dd2ac46a0d)
+
+running 3 tests
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test tests::rejected_rows_borrow_each_owner_and_skip_invalid_suffixes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/discovery.rs (src/node115-checkpoint-discovery/target/debug/deps/discovery-53fc401b76513400)
+
+running 9 tests
+test diagnostics_share_one_utf8_byte_budget_across_the_whole_message ... ok
+test admits_the_node115_uppercase_evm_marker ... ok
+test canonical_spelling_precedes_marker_admission_and_preserves_duplicates ... ok
+test only_global_or_uppercase_evm_marker_qualifies ... ok
+test scan_errors_retain_the_original_or_canonical_names_at_each_stage ... ok
+test selects_an_exact_numeric_height_and_requires_a_regular_marker ... ok
+test shared_mode_counts_rejections_and_one_nonempty_return ... ok
+test visits_more_than_one_small_sort_window ... ok
+test selects_from_a_large_directory_with_aliases_and_missing_markers ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Compiling node115-checkpoint-discovery v0.1.0 (PROJECT/src/node115-checkpoint-discovery)
+   Compiling node115-db v0.1.0 (PROJECT/src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.83s
+     Running unittests src/lib.rs (src/node115-db/target/debug/deps/node115_db-a695c6b3d90944ea)
+
+running 6 tests
+test db_home::exact::tests::only_scan_failure_rechecks_before_drop ... ok
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test rocks_db::batch_flush_failure::failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/checkpoint_home.rs (src/node115-db/target/debug/deps/checkpoint_home-2b939d44e52e1769)
+
+running 3 tests
+test offline_non_utf8_home_keeps_its_bytes ... ok
+test spellings_reach_the_shard_marker_unchanged ... ok
+test exact_and_latest_scan_the_same_outer_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_maintenance.rs (src/node115-db/target/debug/deps/checkpoint_maintenance-5e41bff8e078c37e)
+
+running 2 tests
+test scan_errors_survive_even_when_keep_exceeds_count ... ok
+test recheck_each_alias_and_continue_after_four_failures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_publication.rs (src/node115-db/target/debug/deps/file_publication-06c8f72731012a33)
+
+running 6 tests
+test generated_names_follow_the_native_display_shape ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test the_configured_base_holds_the_staged_files ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restore.rs (src/node115-db/target/debug/deps/restore-14e844274a2833d0)
+
+running 7 tests
+test both_directory_failures_stop_before_publication ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/restore_publication.rs (src/node115-db/target/debug/deps/restore_publication-46834a7267d87456)
+
+running 5 tests
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+0

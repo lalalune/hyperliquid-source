@@ -1,0 +1,52 @@
+RE-002 node #115 Tokio MPSC receiver layouts
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils) 2.47
+Compiler objects
+adc33e41be7f22fa97e090beaee7210217837373488a0573ca0e0b83276251e9  work/sf74/canon-a/1/queueprobe.queueprobe.5a5bf92a42020410-cgu.0.rcgu.o
+3bb8e828bc8c28a29cc9ca44e45f17630506a577d180c0be7d48c73eeb1b3e1f  work/sf74/canon-a/16/queueprobe.queueprobe.5a5bf92a42020410-cgu.00.rcgu.o
+adc33e41be7f22fa97e090beaee7210217837373488a0573ca0e0b83276251e9  work/sf74/canon-b/1/queueprobe.queueprobe.5a5bf92a42020410-cgu.0.rcgu.o
+3bb8e828bc8c28a29cc9ca44e45f17630506a577d180c0be7d48c73eeb1b3e1f  work/sf74/canon-b/16/queueprobe.queueprobe.5a5bf92a42020410-cgu.00.rcgu.o
+Replay output
+First offline replay
+61dc2001863df26331cda9b2012d17365c11a5c2eb8e5748f74faab91911806a unlinked-code.bin
+bca901c5cae776d53446ff1f832a237213b61a35af0ec9a3d2e2987ade37af96 linked-code.bin
+e4e31ccff7c8b26eb33013db279772d4ed4092a03df4d0e1e56b23636000d438 linked-comparison.json
+Second offline replay
+61dc2001863df26331cda9b2012d17365c11a5c2eb8e5748f74faab91911806a unlinked-code.bin
+bca901c5cae776d53446ff1f832a237213b61a35af0ec9a3d2e2987ade37af96 linked-code.bin
+e4e31ccff7c8b26eb33013db279772d4ed4092a03df4d0e1e56b23636000d438 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+new 0x2cce430 0x2cce5ec 432 to 444 fields 3
+new 0x2cce5f0 0x2cce796 410 to 422 fields 3
+new 0x2cce7a0 0x2cce95f 435 to 447 fields 3
+new 0x2cce960 0x2cceb23 435 to 451 fields 4
+new 0x2cceb30 0x2cced01 453 to 465 fields 3
+new 0x2cced10 0x2ccee9b 383 to 395 fields 3
+new 0x2cceea0 0x2ccf064 436 to 452 fields 4
+new 0x2ccf070 0x2ccf22d 433 to 445 fields 3
+upgrade 0x2ccf230 0x2ccf3c3 391 to 403 fields 3
+new 0x2ccf3d0 0x2ccf589 430 to 441 fields 3
+new 0x2ccf590 0x2ccf74d 430 to 445 fields 4
+new 0x58189f0 0x5818c00 519 to 528 fields 3
+new 0x5818c00 0x5818df2 486 to 498 fields 4
+new 0x5818e00 0x5818ffe 501 to 510 fields 3
+new 0x5819000 0x58191be 437 to 446 fields 3
+new 0x58191c0 0x58193a2 473 to 482 fields 3
+upgrade 0x58193b0 0x581958e 469 to 478 fields 3
+new 0x5819590 0x5819767 462 to 471 fields 3
+new 0x5819770 0x5819952 473 to 482 fields 3
+new 0x5819960 0x5819b16 429 to 438 fields 3
+new 0x5819b20 0x5819d03 474 to 483 fields 3
+new 0x5819d10 0x5819f03 487 to 499 fields 4
+Other lengths 303 other bodies 5 changed bytes 461
+new 20 unlinked 9018 linked 9244 different 0
+upgrade 2 unlinked 860 linked 881 different 0
+Shifted fields 71 changed bytes 74 other locations 88 changed bytes 264
+Single-bit failures 10125

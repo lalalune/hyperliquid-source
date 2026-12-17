@@ -1,0 +1,19 @@
+RE-001-node115-foundation-tar-marker #3906
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+bash research/work-items/RE-001-node115-foundation-tar-marker/build.sh
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x4468b70 {'bytes': 167, 'raw_equal_bytes': 128, 'relocation_bytes': 40, 'non_relocation_bytes': 127, 'equal_non_relocation_bytes': 127, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [15, 16, 17, 18, 27, 28, 29, 30, 39, 40, 41, 51, 52, 53, 54, 65, 66, 67, 68, 82, 83, 84, 85, 91, 92, 93, 94, 124, 125, 126, 127, 155, 156, 157, 158, 163, 164, 165, 166], 'non_relocation_difference_offsets': []}
+python3 -B -m unittest -v tests.test_foundation_tar_marker_115
+test_addend_and_extent (tests.test_foundation_tar_marker_115.TarMarker.test_addend_and_extent) ... ok
+test_data_and_format (tests.test_foundation_tar_marker_115.TarMarker.test_data_and_format) ... ok
+test_displacements_and_unmasked_bytes (tests.test_foundation_tar_marker_115.TarMarker.test_displacements_and_unmasked_bytes) ... ok
+test_entire_window (tests.test_foundation_tar_marker_115.TarMarker.test_entire_window) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.271s
+
+OK
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml
+test fu::tests::successful_attempt_is_made_once ... ok
+test fu::tests::marker_preserves_directory_spelling_and_discards_the_error ... ok
+160 passed, 0 failed across 530 output lines

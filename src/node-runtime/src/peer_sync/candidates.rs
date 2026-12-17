@@ -139,17 +139,11 @@ impl NvStreamCandidates {
         })
     }
 
-    pub(super) fn next_ip(&mut self, mut random_word: impl FnMut() -> u64) -> Option<Ipv4Addr> {
+    pub(super) fn next_ip(&mut self, random_word: impl FnMut() -> u64) -> Option<Ipv4Addr> {
         if self.queue.is_empty() {
             self.queue.extend(self.roots.iter().copied());
         }
-        // 0x5646050 shuffles all remaining keys, including any appended
-        // since the last attempt. 0x5a854b2 pops at the circular head.
-        for i in (1..self.queue.len()).rev() {
-            let j = sample_index(i + 1, &mut random_word);
-            self.queue.swap(i, j);
-        }
-        self.queue.pop_front()
+        shuffle_pop_peer(&mut self.queue, random_word)
     }
 
     pub(super) fn add_validators(&mut self, entries: Vec<PeerEntry>) -> usize {
@@ -167,6 +161,20 @@ impl NvStreamCandidates {
         );
         self.queue.len() - before
     }
+}
+
+/// Shuffle the remaining IPv4 deque, then consume the head. Both live
+/// (0x5646050 / 0x5a854b2) and catch-up (0x2cad810 / 0x2ad7ac4)
+/// do this. The caller decides when to refill and which roots to use.
+pub fn shuffle_pop_peer(
+    queue: &mut VecDeque<Ipv4Addr>,
+    mut random_word: impl FnMut() -> u64,
+) -> Option<Ipv4Addr> {
+    for i in (1..queue.len()).rev() {
+        let j = sample_index(i + 1, &mut random_word);
+        queue.swap(i, j);
+    }
+    queue.pop_front()
 }
 
 // 0x5a8a350 calls the word generator until the low product is inside

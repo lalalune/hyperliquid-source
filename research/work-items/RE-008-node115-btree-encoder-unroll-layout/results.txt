@@ -1,0 +1,37 @@
+rustc: rustc 1.95.0 (59807616e 2026-04-14) | llc: Ubuntu LLVM version 22.1.8
+rustc-obj map 0x51ff790: compiled 763 B / target 781 B; insns 176/181; ratio 0.9524
+  delete src[54:60] ['jae X', 'jmp X', 'mov    rbp,rax', 'jmp X', 'mov    rax,rbx', 'cmp    rbx,0x8'] | tgt[54:54] []
+  insert src[71:71] [] | tgt[65:66] ['xor    ebx,ebx']
+  insert src[72:72] [] | tgt[67:71] ['movzx  ecx,WORD PTR [rbp+0x13e]', 'cmp    rbx,rcx', 'jb X', 'jmp X']
+  insert src[73:73] [] | tgt[72:74] ['mov    rbp,rax', 'xor    eax,eax']
+  insert src[147:147] [] | tgt[148:152] ['mov    rax,rbx', 'cmp    rbx,0x8', 'jae X', 'jmp X']
+rustc-obj set 0x542d2c0: compiled 703 B / target 721 B; insns 160/165; ratio 0.9477
+  delete src[52:58] ['jae X', 'jmp X', 'mov    r13,rax', 'jmp X', 'mov    rax,rbp', 'cmp    rbp,0x8'] | tgt[52:52] []
+  insert src[69:69] [] | tgt[63:64] ['xor    ebp,ebp']
+  insert src[70:70] [] | tgt[65:69] ['movzx  ecx,WORD PTR [r13+0xe6]', 'cmp    rbp,rcx', 'jb X', 'jmp X']
+  insert src[71:71] [] | tgt[70:72] ['mov    r13,rax', 'xor    eax,eax']
+  insert src[133:133] [] | tgt[134:138] ['mov    rax,rbp', 'cmp    rbp,0x8', 'jae X', 'jmp X']
+llc-plain map 0x51ff790: compiled 765 B / target 781 B; insns 177/181; ratio 0.9497
+  delete src[54:60] ['jae X', 'jmp X', 'mov    rbp,rax', 'jmp X', 'mov    rax,rbx', 'cmp    rbx,0x8'] | tgt[54:54] []
+  insert src[71:71] [] | tgt[65:66] ['xor    ebx,ebx']
+  insert src[72:72] [] | tgt[67:71] ['movzx  ecx,WORD PTR [rbp+0x13e]', 'cmp    rbx,rcx', 'jb X', 'jmp X']
+  insert src[73:73] [] | tgt[72:74] ['mov    rbp,rax', 'xor    eax,eax']
+  insert src[147:147] [] | tgt[148:152] ['mov    rax,rbx', 'cmp    rbx,0x8', 'jae X', 'jmp X']
+  delete src[176:177] ['ud2'] | tgt[181:181] []
+llc-plain set 0x542d2c0: compiled 705 B / target 721 B; insns 161/165; ratio 0.9448
+  delete src[52:58] ['jae X', 'jmp X', 'mov    r13,rax', 'jmp X', 'mov    rax,rbp', 'cmp    rbp,0x8'] | tgt[52:52] []
+  insert src[69:69] [] | tgt[63:64] ['xor    ebp,ebp']
+  insert src[70:70] [] | tgt[65:69] ['movzx  ecx,WORD PTR [r13+0xe6]', 'cmp    rbp,rcx', 'jb X', 'jmp X']
+  insert src[71:71] [] | tgt[70:72] ['mov    r13,rax', 'xor    eax,eax']
+  insert src[133:133] [] | tgt[134:138] ['mov    rax,rbp', 'cmp    rbp,0x8', 'jae X', 'jmp X']
+  delete src[160:161] ['ud2'] | tgt[165:165] []
+llc-guard-1:7 map 0x51ff790: compiled 767 B / target 781 B; insns 177/181; ratio 0.9777
+  insert src[65:65] [] | tgt[65:70] ['xor    ebx,ebx', 'xor    eax,eax', 'movzx  ecx,WORD PTR [rbp+0x13e]', 'cmp    rbx,rcx', 'jb X']
+  insert src[66:66] [] | tgt[71:72] ['xor    ebx,ebx']
+  delete src[68:69] ['xor    ebx,ebx'] | tgt[74:74] []
+  delete src[176:177] ['ud2'] | tgt[181:181] []
+llc-guard-1:7 set 0x542d2c0: compiled 707 B / target 721 B; insns 161/165; ratio 0.9755
+  insert src[63:63] [] | tgt[63:68] ['xor    ebp,ebp', 'xor    eax,eax', 'movzx  ecx,WORD PTR [r13+0xe6]', 'cmp    rbp,rcx', 'jb X']
+  insert src[64:64] [] | tgt[69:70] ['xor    ebp,ebp']
+  delete src[66:67] ['xor    ebp,ebp'] | tgt[72:72] []
+  delete src[160:161] ['ud2'] | tgt[165:165] []

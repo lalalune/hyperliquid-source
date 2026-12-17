@@ -35,9 +35,23 @@ U64_MAX = (1 << 64) - 1
 OVERFLOW_THRESHOLD = 0x1999999999999999
 
 
+def _exact_int(name, value):
+    """Return ``value`` only when it is an exact int field value.
+
+    The modelled fields are plain signed integers read out of the
+    binary's structs. A bool, a float, or an int subclass (whose
+    arithmetic operators could spell a different value than the one
+    it displays) is not such a field value, so reject it instead of
+    silently computing with the spelling.
+    """
+    if type(value) is not int:
+        raise ValueError("%s must be an exact int" % name)
+    return value
+
+
 def to_i32(value):
     """Wrap an integer to signed 32-bit, as the binary's movslq does."""
-    value &= 0xFFFFFFFF
+    value = _exact_int("value", value) & 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -57,6 +71,9 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
+    if not isinstance(text, (bytes, bytearray, memoryview)):
+        raise TypeError("text must be bytes-like")
+    text = bytes(text)
     if not text:
         return False, 0, text
     value = 0
@@ -91,11 +108,19 @@ def group_ratio(elements):
     u64 value correctly rounded to binary64, the same as Python's
     int-to-float conversion of the non-negative sum.
     """
+    if type(elements) not in (list, tuple):
+        raise ValueError("elements must be a list of field triples")
     if not elements:
         return -1.0
     numerator = 0
     divisor = 0
-    for f10, f90, f98 in elements:
+    for element in elements:
+        if type(element) not in (list, tuple) or len(element) != 3:
+            raise ValueError("each element must be an (f10, f90, f98) triple")
+        f10, f90, f98 = element
+        f10 = _exact_int("f10", f10)
+        f90 = _exact_int("f90", f90)
+        f98 = _exact_int("f98", f98)
         numerator = (numerator + f90 + f98) & U64_MAX
         divisor = (divisor + f10) & U64_MAX
     if divisor == 0:
@@ -133,7 +158,7 @@ def indexed_group_ratio(key_text, bound, groups):
         # The bound failure also returns before the array is
         # indexed, so the groups guard belongs after it.
         return False, None
-    if groups is None:
+    if type(groups) not in (list, tuple):
         raise ValueError("groups is required")
     index32 = to_i32(index)
     if index32 < 0 or index32 >= len(groups):

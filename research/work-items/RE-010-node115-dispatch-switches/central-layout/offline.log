@@ -1,0 +1,47 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+
+running 5 tests
+test cases::complete_tables_and_feature_mask ... ok
+test cases::low_vote_discriminants_select_the_same_arm ... ok
+test cases::mode_and_send_guards_are_independent ... ok
+test cases::nested_times_are_inner_first_and_force_is_local ... ok
+test cases::withdrawal_cutoff_and_error_propagation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test cases::complete_tables_and_feature_mask ... ok
+test cases::low_vote_discriminants_select_the_same_arm ... ok
+test cases::mode_and_send_guards_are_independent ... ok
+test cases::nested_times_are_inner_first_and_force_is_local ... ok
+test cases::withdrawal_cutoff_and_error_propagation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 flags ['-Copt-level=3', '-Coverflow-checks=yes', '--edition', '2021'] GOT [(105772224, 8, 23596203, 0), (105779240, 8, 22421792, 0)]
+object equal bytes 2355 be9c7ca86c91cf893fbf58498f94c57a380c34169d49ae1e56b3926df707e34d
+0x2bda7c0 file 0x2bd97c0 equal bytes 2661 46572e355e115ded3e73530df8fb202c0687fc9b0de6450b913f941cea6fadc9
+0x609f00 file 0x609f00 equal bytes 368 0bccb1435cc8ac49c33a66c9cf6c46836530d24f63a22ae943ebd1cfcc703ebb
+two builds equal, wrong handler, wrong GOT and corrupt last cell detected
+d05244bdf6dec9bd3e37dadddf872bc661b2fdecc38b6188e78caf881418d51b  src/action-dispatch/src/router.rs
+c68155bf87ccae0402a0aa56ebfae228553ce22f545dc3be491973b58e9b5f04  src/action-dispatch/src/dispatch.rs
+92b49503695eb38094863c65e5d41b380d23c68b2cf70115da54c1e9fb434242  src/action-wire/src/variants.rs
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .plt:
+
+00000000063f0a50 <_Unwind_Resume@plt>:
+ 63f0a50:	ff 25 22 d7 0f 00    	jmp    *0xfd722(%rip)        # 64ee178 <__register_atfork@plt+0xfc5e8>
+ 63f0a56:	68 01 00 00 00       	push   $0x1
+ 63f0a5b:	e9 d0 ff ff ff       	jmp    63f0a30 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a8600>
+00000000064ee178  0000000600000007 R_X86_64_JUMP_SLOT     0000000000000000 _Unwind_Resume@GCC_3.0 + 0

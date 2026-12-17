@@ -34,6 +34,7 @@ Addresses are ELF virtual addresses.
 import argparse
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -51,7 +52,7 @@ INSERT_DISPATCH, INSERT = 0x54cae80, 0x5afa5d0
 MAP_INSERT = 0x4dbe1e0
 DISPATCHER_A = 0x538cd30
 
-FIXED = {
+FIXED = MappingProxyType({
     # A wrapper: result at rsp+0x160 from 0x54897e0; slice read at +0x20/+0x28
     0x5a055a0: '488dbc2460010000',      # lea rdi, [rsp+0x160]
     0x5a055b0: 'e82b42a8ff',            # call 0x54897e0
@@ -123,10 +124,20 @@ FIXED = {
     0x4e35128: '498d87983d0000',        # lea rax, [r15+0x3d98]   (hash input builder)
     0x4e35137: '498d87503e0000',        # lea rax, [r15+0x3e50]
     0x54815ff: '498d97983d0000',        # lea rdx, [r15+0x3d98]   (rmp serialiser)
-}
+})
 
 
 def bind(data, fdes):
+    # The image is the captured binary and the FDEs its frame extents:
+    # a mutable image could change under the checks, and a torn FDE
+    # record would crash inside frame() instead of being refused.
+    if type(data) is not bytes:
+        raise ValueError('image is not exact bytes')
+    if type(fdes) not in (list, tuple):
+        raise ValueError('fdes is not a list or tuple of records')
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+            raise ValueError('fde record is not an exact start/end record')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
 
@@ -142,6 +153,7 @@ def bind(data, fdes):
     expected = {
         'produce_a': ['0x5a055b0'], 'produce_b': ['0x5a06db6'],
         'take': ['0x5488dd2', '0x548bf13'], 'take2': ['0x5488e0c', '0x548bf4b'],
+        'entry_drop': ['0x5444c62', '0x5489611', '0x548c70d', '0x55f3309', '0x5621809', '0x5636898'],
         'insert_dispatch': ['0x539200b', '0x5392018', '0x5392025', '0x5392032', '0x54cf27f'],
         'insert': ['0x54ca888', '0x54cb058'],
     }

@@ -1,0 +1,39 @@
+     Running tests/child_switches.rs (src/hl-node/target/debug/deps/child_switches-8711790af1466d49)
+test snapshot_switches_keep_presence_without_binding_suffix_values ... ok
+test repeated_child_arguments_are_checked_after_their_values ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cli_and_workspace.rs (src/hl-node/target/debug/deps/cli_and_workspace-2f2d084e229fc11b)
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/command_help.rs (src/hl-node/target/debug/deps/command_help-552182945ad7f733)
+test snapshot_help_distinguishes_required_values_and_flags ... ok
+test root_help_and_unknown_help_targets_stay_separate ... ok
+test missing_subcommand_reports_root_help_as_a_failure ... ok
+test both_help_forms_select_each_of_the_fourteen_commands ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/pending_run_values.rs (src/hl-node/target/debug/deps/pending_run_values-e53475f4b8421ad1)
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... ok
+test run_value_callbacks_precede_the_same_keys_count_check ... ok
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_chain.rs (src/hl-node/target/debug/deps/root_chain-755859794c52b7d5)
+test recursive_results_precede_the_parent_callback ... ok
+test chain_callbacks_precede_occurrence_limit ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/writer_switch_suffix.rs (src/hl-node/target/debug/deps/writer_switch_suffix-d88e17d86161563e)
+test suffix_handling_does_not_consume_a_separate_argument_or_a_value_option ... ok
+test writer_switches_record_presence_even_with_an_attached_suffix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/common_run_settings.rs (src/hl-node/target/debug/deps/common_run_settings-ec6538d720ea7308)
+test an_unrelated_flag_does_not_enable_rpc ... ok
+test both_run_commands_read_the_same_writer_and_rpc_options ... ok
+test rpc_switches_ignore_attached_text_and_share_one_count ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/runtime_integration.rs (src/hl-node/target/debug/deps/runtime_integration-56c7640ee8d04ff6)
+test cli_parsing_and_node115_validators ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s

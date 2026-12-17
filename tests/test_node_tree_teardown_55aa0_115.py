@@ -110,3 +110,94 @@ def test_payload_pointer_read_at_qword_width():
     except ValueError:
         pass
     assert events == []
+
+
+def test_exact_shapes_refused_before_any_emit():
+    class WideZero(int):
+        pass
+
+    class SubNode(Node):
+        pass
+
+    class Duck:
+        payload = "p"
+        down = None
+        next = None
+
+    def refused(root):
+        events = []
+        try:
+            destroy(root, events.append)
+        except ValueError:
+            assert events == [], events
+            return
+        raise AssertionError("expected ValueError, got %r" % (events,))
+
+    # Int-subclass payloads (wide zero included) are not pointer
+    # spellings and must not be released as-is.
+    refused(Node(payload=WideZero(1 << 64)))
+    refused(Node(payload=WideZero(0x5000)))
+    # Non-Node links and roots, Node subclasses included.
+    refused(SubNode(payload="p"))
+    refused(Duck())
+    refused(Node(payload="p", down=Duck()))
+    refused(Node(payload="p", next="sibling"))
+    refused(Node(payload="p", down=SubNode(payload="c")))
+    # A malformed node after a valid prefix refuses with nothing
+    # emitted, in both the next chain and a down subtree.
+    refused(Node(payload="a", next=Node(payload=True)))
+    refused(Node(payload="a", down=Node(payload="c",
+                                        next=Node(payload=WideZero(1)))))
+    # Missing slots refuse cleanly instead of AttributeError.
+    broken = Node(payload="p")
+    del broken.next
+    refused(Node(payload="a", next=broken))
+    # Payload identities and exact-int qword spellings still work,
+    # and emit mutating the tree cannot change the snapshot.
+    root = Node(payload="r", down=Node(payload=(1 << 64) + 0x5000))
+    root.next = Node(payload=None)
+    events = []
+
+    def mutating_emit(event):
+        events.append(event)
+        root.down = None
+        root.next = None
+
+    destroy(root, mutating_emit)
+    assert [e[0] for e in events] == ["release", "free", "release",
+                                      "free", "free"], events
+    assert events[0] == ("release", 0x5000), events
+
+
+def test_revisited_nodes_and_extra_slots_refused():
+    shared = Node(payload="s")
+    events = []
+    try:
+        destroy(Node(payload="r", down=shared, next=shared),
+                events.append)
+    except ValueError:
+        assert events == [], events
+    else:
+        raise AssertionError("shared node freed twice did not raise")
+    cyclic = Node(payload="c")
+    cyclic.next = cyclic
+    try:
+        destroy(cyclic, events.append)
+    except ValueError:
+        assert events == [], events
+    else:
+        raise AssertionError("cyclic next chain did not raise")
+    extra = Node(payload="x")
+    extra.extra = 1
+    try:
+        destroy(extra, events.append)
+    except ValueError:
+        assert events == [], events
+    else:
+        raise AssertionError("extra node slot did not raise")
+    try:
+        destroy(None, "junk")
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("non-callable emit did not raise")

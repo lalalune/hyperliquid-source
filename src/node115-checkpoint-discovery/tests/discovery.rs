@@ -104,6 +104,45 @@ fn admits_the_node115_uppercase_evm_marker() {
 }
 
 #[test]
+fn selects_from_a_large_directory_with_aliases_and_missing_markers() {
+    let tree = Tree::new();
+    let first = u64::MAX - 511;
+    for i in 0..512 {
+        let height = first + (37 * i + 13) % 512;
+        let dir = tree.dir(&height.to_string());
+        if height != first + 1 {
+            marker(&dir, COMPLETE);
+        }
+    }
+    let selected = first + 269;
+    tree.dir(&format!("+{selected}"));
+
+    let rows = candidates(&tree.0).unwrap();
+    let mut expected = Vec::new();
+    for height in (first..=u64::MAX).rev() {
+        if height != first + 1 {
+            expected.push(height);
+        }
+        if height == selected {
+            expected.push(height);
+        }
+    }
+    assert_eq!(
+        rows.iter().map(|row| row.height).collect::<Vec<_>>(),
+        expected
+    );
+    assert!(
+        rows.iter()
+            .all(|row| row.path == tree.0.join(row.height.to_string()))
+    );
+    assert_eq!(
+        find_checkpoint(&tree.0, selected).unwrap().path,
+        tree.0.join(selected.to_string())
+    );
+    assert!(find_checkpoint(&tree.0, first + 1).is_none());
+}
+
+#[test]
 fn only_global_or_uppercase_evm_marker_qualifies() {
     let tree = Tree::new();
     for (height, suffix) in ["EvmState", "evmstate", "RPC", "EXCHANGE"]
@@ -203,43 +242,27 @@ fn diagnostics_share_one_utf8_byte_budget_across_the_whole_message() {
 }
 
 #[test]
-fn exact_and_full_scans_observe_the_argument_cache_at_different_sites() {
-    use node115_checkpoint_discovery::{ScanError, find_with_mode, scan_with_mode};
-    use std::cell::Cell;
-    use std::os::unix::fs::symlink;
-
-    let tree = Tree::new();
-    let calls = Cell::new(0);
-    let init = || calls.set(calls.get() + 1);
-    assert!(matches!(
-        scan_with_mode(&tree.0, init),
-        Err(ScanError::NoHeights(_))
-    ));
-    assert_eq!(calls.replace(0), 0);
-    assert!(find_with_mode(&tree.0, 7, init).is_none());
-    assert_eq!(calls.replace(0), 2);
-
-    let path = tree.dir("7");
-    symlink("7", tree.0.join("007")).unwrap();
-    symlink("missing", path.join(COMPLETE)).unwrap();
-    assert!(matches!(
-        scan_with_mode(&tree.0, init),
-        Err(ScanError::NoComplete(_))
-    ));
-    assert_eq!(calls.replace(0), 4);
-    assert!(find_with_mode(&tree.0, 7, init).is_none());
-    assert_eq!(calls.replace(0), 6);
-
-    marker(&path, "typed");
-    symlink("typed", path.join(EVM)).unwrap();
-    tree.dir("8");
-    let rows = scan_with_mode(&tree.0.join(""), init).unwrap();
-    assert_eq!(rows.iter().map(|r| r.height).collect::<Vec<_>>(), [7, 7]);
-    assert_eq!(calls.replace(0), 3);
-    assert_eq!(find_with_mode(&tree.0, 7, init).unwrap().path, path);
-    assert_eq!(calls.replace(0), 4);
-    assert!(find_with_mode(&tree.0, 8, init).is_none());
-    assert_eq!(calls.get(), 4);
-    let trailing = PathBuf::from(format!("{}///", tree.0.display()));
-    assert_eq!(scan_with_mode(&trailing, init).unwrap(), rows);
+fn shared_mode_counts_rejections_and_one_nonempty_return() {
+    use node115_checkpoint_discovery::{scan_message_with_mode, scan_with_mode};
+    let dir = std::env::temp_dir().join(format!("checkpoint-mode-{}", std::process::id()));
+    let reads = std::cell::Cell::new(0);
+    let init = || reads.set(reads.get() + 1);
+    std::fs::create_dir(&dir).unwrap();
+    for (entry, expected) in [
+        ("junk", 0), ("7", 2), ("07", 4), ("5", 6),
+        ("5/CHECKPOINT_COMPLETE_EVMSTATE", 5), ("7/CHECKPOINT_COMPLETE", 1),
+    ] {
+        let path = dir.join(entry);
+        if entry.contains('/') {
+            std::fs::write(path, []).unwrap();
+        } else {
+            std::fs::create_dir(path).unwrap();
+        }
+        let typed = scan_with_mode(&dir, init);
+        assert_eq!(reads.take(), expected, "{entry}");
+        let rendered = scan_message_with_mode(&dir, init);
+        assert_eq!(reads.take(), expected, "{entry}");
+        assert_eq!(typed.map_err(|e| e.to_string()), rendered);
+    }
+    std::fs::remove_dir_all(dir).unwrap();
 }

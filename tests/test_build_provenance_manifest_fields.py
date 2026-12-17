@@ -24,7 +24,7 @@ class ManifestFieldsTests(unittest.TestCase):
         (self.root / 'provenance/artifacts.json').write_text(json.dumps(manifest))
 
     def test_entry_missing_size_or_sha256_is_value_error(self):
-        for entry in ({'path': 'artifacts/node/115/hl-node', 'sha256': 'a'},
+        for entry in ({'path': 'artifacts/node/115/hl-node', 'sha256': 'a' * 64},
                       {'path': 'artifacts/node/115/hl-node', 'size': 1}):
             with self.subTest(entry=entry):
                 artifact = self.root / 'artifacts/node/115/hl-node'
@@ -36,7 +36,7 @@ class ManifestFieldsTests(unittest.TestCase):
 
     def test_valid_lookup_reaches_artifact_check(self):
         self.write_manifest({'files': [{'path': 'artifacts/node/115/hl-node',
-                                        'sha256': 'a', 'size': 1}]})
+                                        'sha256': 'a' * 64, 'size': 1}]})
         with self.assertRaisesRegex(ValueError, 'Missing artifact'):
             bp.record('115')
 

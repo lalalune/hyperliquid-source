@@ -1,0 +1,46 @@
+// Clean-room model of the node #115 EVM-state RocksDB open (0x4524660, 1,147 B).
+// MIT. Inferred from static disassembly only; names are ours.
+use rocksdb::{BlockBasedOptions, Cache, Options, DB};
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+
+// Byte-sized key compared as a derived-Ord discriminant (movzx + signed setl/setg scan).
+@[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum Kind { K0, K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14, K15, K16, K17, K18, K19, K20, K21, K22, K23, K24, K25, K26, K27, K28 }
+
+pub struct DbHome {
+    pub root: PathBuf,                       // +0x00
+    pub dirs: BTreeMap<Kind, Arc<PathBuf>>,  // root +0x18, height +0x20
+}
+
+impl DbHome {
+    // Stands in for the already-matched guard 0x44699c0 (direct call, crate-private).
+    @[inline(never)]
+    pub(crate) fn check_evm(&self) {
+        if self.root.as_os_str().len() == 7 {
+            panic!("db_home contains db_bundle in path: {:?}", self.root);
+        }
+    }
+}
+
+pub struct EvmDb {
+    pub db: DB,           // 0x50 bytes (rocksdb 0.21 DBCommon)
+    pub dir: Arc<PathBuf>, // out +0x50
+}
+
+@[inline(never)]
+pub fn open_evm(home: &DbHome, kind: Kind, cache_gb: Option<u64>) -> EvmDb {
+    let dir = { let d = home.dirs[&kind].clone(); home.check_evm(); d };
+    let mut bbo = BlockBasedOptions::default();
+    let cache = Cache::new_lru_cache(cache_gb.unwrap_or(2).saturating_mul(1024).saturating_mul(1024 * 1024) as usize);
+    bbo.set_block_cache(&cache);
+    bbo.set_block_size(16 * 1024);
+    let mut opts = Options::default();
+    opts.create_if_missing(true);
+    // C setter 0x5d34c60 stores Options+0x4a8; identified here only as a 128 MiB size field.
+    opts.set_write_buffer_size(128 * 1024 * 1024);
+    opts.set_block_based_table_factory(&bbo);
+    let db = DB::open(&opts, dir.as_path()).unwrap();
+    EvmDb { db, dir }
+}

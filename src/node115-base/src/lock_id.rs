@@ -1,5 +1,5 @@
-// Lock diagnostics from node #115. The stack belongs to one thread, while
-// names and the first observed order of each pair are shared across threads.
+//! Lock diagnostics from node #115. The stack belongs to one thread, while
+//! names and the first observed order of each pair are shared across threads.
 
 use crate::limited_display::LimitedDisplay;
 use crate::occurrences::occurrence;
@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, RwLock};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[repr(C)]
 pub struct CodeLocation {
     pub fln: &'static str,
     pub line: u32,
@@ -70,8 +71,8 @@ impl Drop for LockId {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct LockLocation {
-    pub id: LockIdentity,
+pub struct LockLocation<Id = LockIdentity> {
+    pub id: Id,
     pub call_location: CodeLocation,
 }
 
@@ -82,11 +83,11 @@ pub struct LockOrderWitness {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct LockOrderingViolation {
-    pub reverse_edge: (LockIdentity, LockIdentity),
+pub struct LockOrderingViolation<Id = LockIdentity> {
+    pub reverse_edge: (Id, Id),
     pub reverse_witness: LockOrderWitness,
-    pub lock_a: LockLocation,
-    pub lock_b: LockLocation,
+    pub lock_a: LockLocation<Id>,
+    pub lock_b: LockLocation<Id>,
 }
 
 type Edges = HashMap<(LockIdentity, LockIdentity), LockOrderWitness>;
@@ -402,3 +403,26 @@ mod tests {
         assert!(edges.contains_key(&(x, z)));
     }
 }
+
+/// The Debug vtables select the representation of the identity in each diagnostic.
+pub mod diagnostic {
+    pub use super::LockLocation;
+
+    /// Lock identifier with deadlock-detection toggle (`0x1544000`).
+    #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+    pub struct LockId<Inner> {
+        pub inner: Inner,
+        pub deadlock_detection: bool,
+    }
+}
+
+#[path = "lock_id/held.rs"]
+pub mod held;
+#[path = "lock_id/name.rs"]
+pub mod name;
+#[path = "lock_id/order.rs"]
+pub mod order;
+#[path = "lock_id/registry.rs"]
+mod registry;
+#[path = "lock_id/snapshot.rs"]
+pub mod snapshot;

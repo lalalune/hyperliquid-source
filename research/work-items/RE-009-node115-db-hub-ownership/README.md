@@ -85,15 +85,3 @@ windows are excluded from the new total of one first-party body (291 bytes)
 and 20 Rust dependency bodies (6,316 bytes).
 
 Runtime logs: [Offline fixture, expected caught panic and comparisons](validation.txt).
-
-## Recheck after the database metadata changes
-
-The [prior report](pre-metadata.json) differs from the current report only
-in five generated symbol labels on the directory release at 0x1697d00.
-The two offline rebuilds produced identical raw bodies, relocation offsets,
-addends, target bindings and comparison outcomes across all 39 pairs.
-At +14 and +146 (decimal) the references point 24 bytes past the initializer
-at +127. The other two select the Once vtable and the location in
-library/std/src/sync/once.rs at 219:20. The verifier checks these in the
-linked reconstruction, including vtable shape but excluding method identity.
-[Recheck logs](metadata-validation.txt) include both runs. No windows added.

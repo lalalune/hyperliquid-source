@@ -78,8 +78,29 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
     def peer_snapshot(self):
         # The independent JSON path probe completes the second reference
         # in one peer result. Still replay both historical candidates.
+        splits = {}
+        for name, count in [('residual-splits', 42), ('residual-cleanup-splits', 36),
+                            ('residual-entries', 48), ('residual-bulk', 36),
+                            ('residual-navigation', 35), ('residual-sequences', 79)]:
+            packet = PACKET.parent / ('RE-002-node115-hashbrown-' + name + '-link')
+            rows = json.loads((packet / 'linked-comparison.json').read_bytes())['records']
+            self.assertEqual(len(rows), count)
+            for row in rows:
+                self.assertNotIn(row['id'], splits)
+                splits[row['id']] = (row, str((packet / 'linked-comparison.json').relative_to(ROOT)))
         for w in self.registry['windows']:
-            if w['id'] == 'node115-rsc-5c5f2a0':
+            if w['id'] in splits:
+                record, path = splits.pop(w['id'])
+                prior = w['prior_candidate']
+                for key in ('id', 'label', 'start', 'end', 'dependency', 'component', 'target_body_sha256'):
+                    self.assertEqual(prior[key], w[key])
+                self.assertEqual(w['evidence'], path)
+                self.assertEqual(w['source']['body_sha256'], record['sha256'])
+                self.assertEqual(w['target_body_sha256'], record['sha256'])
+                self.assertIsNone(w['relocations'])
+                self.assertTrue(prior['relocations'])
+                yield prior
+            elif w['id'] == 'node115-rsc-5c5f2a0':
                 prior = w['prior_candidate']
                 for key in ('id', 'label', 'start', 'end', 'dependency', 'target_body_sha256'):
                     self.assertEqual(prior[key], w[key])
@@ -91,6 +112,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 yield prior
             else:
                 yield w
+        self.assertFalse(splits)
 
     def test_windows_registered_and_qualified(self):
         records = self.census['records']
@@ -100,8 +122,23 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         rows = {w['start']: w for w in self.peer_snapshot() if w['id'].startswith(PREFIX)}
         # Several source builds cover the same FDE. Check this packet's
         # candidate even where the registry counts a different build.
-        shared = [w for w in self.peer_snapshot()
-                  if w.get('prior_candidate', {}).get('id', '').startswith('node115-rsc-')]
+        shared = []
+        for w in self.peer_snapshot():
+            # Later insertions can retain two or three versions of a map
+            # helper above its original residual-census candidate.
+            while 'id' in w.get('prior_candidate', {}):
+                earlier = w['prior_candidate']
+                if earlier['id'].startswith('node115-rsc-'):
+                    shared.append(w)
+                    break
+                if w['evidence'] not in (
+                    'research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json',
+                    'research/work-items/RE-002-node115-hashbrown-map-splits-link/linked-comparison.json',
+                ):
+                    break
+                for field in ('id', 'start', 'end', 'target_body_sha256', 'dependency'):
+                    self.assertEqual(w[field], earlier[field])
+                w = earlier
         self.assertEqual(len(shared), 148)
         same_id = {w['start'] for w in shared if w['id'] == w['prior_candidate']['id']}
         self.assertEqual(same_id, {0x5ce7d70, 0x5ce8660, 0x5cf3570, 0x5cf7b10, 0x5cf7cb0,

@@ -1,0 +1,37 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a4d3a08738bab966fa861831e983547be55ff9338e843b2a935c2ba42c4fbc44  src/node115-consensus/Cargo.lock
+87595879f4079e9f45a772a7c7be1dfbe1ca2f0790b5807a3f029c9ecb2b3a49  src/node115-consensus/src/voting.rs
+f3119c05df230677a70e79ba13660abececc73d21d17820e70346fe54806141e  src/node115-consensus/src/wire_codec.rs
+609999b83147f5ad9566a36bf79c098eb089ea2c06ff020ffc3293e59ff79548  src/node115-consensus/tests/timeout_ingress.rs
+test timeout_flow::tests::saturating_timeout_counter_thresholds_and_u64_max ... ok
+test timeout_flow::tests::timer_selector_clears_enabled_sets_done_and_reports_pending_or_complete ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test handler_amplifies_once_before_count_quorum_and_builds_local_tc ... ok
+test handler_distinguishes_stake_boundaries_and_qc_short_circuit ... ok
+test handler_keeps_store_on_last_tied_stake_lookup_failure ... ok
+test proposal_uses_stake_keys_only_after_leader_and_unsigned_watermark ... ok
+test proposal_refresh_precedes_both_round_loads_and_skips_equal_tc ... ok
+test timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash ... ok
+test timeout_caps_by_local_round_only_after_qc_fails_to_advance ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test timeout_round_is_independent_of_parent_hash_and_stake_source ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+research/work-items/RE-008-node115-hotstuff-vote-and-qc/proposal-qc-refresh replay OK
+research/work-items/RE-008-node115-hotstuff-vote-and-qc/ancestor-batch-exclusion replay OK
+research/work-items/RE-008-node115-hotstuff-vote-and-qc/timeout-proposal-ancestry replay OK
+python3 tools/verify_packets.py
+Verified 7104 evidence-packet manifests and 50277 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Stale catalogue: README.md; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1

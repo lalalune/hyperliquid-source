@@ -294,6 +294,7 @@ def verify(binary):
 
 
 if __name__ == "__main__":
+    from replay import verify_export
     parser = argparse.ArgumentParser()
     parser.add_argument("binary", type=Path)
     parser.add_argument("--write", action="store_true")
@@ -303,7 +304,7 @@ if __name__ == "__main__":
         path = HERE/filename
         if args.write:
             path.write_text(value)
-        require(path.read_text() == value, filename)
+        verify_export(path, value)
     print(SHA256, "Capstone", cs.__version__)
     print("Two task tables, 20 field controls and two linked result copies verified")
     for row in report["records"]:

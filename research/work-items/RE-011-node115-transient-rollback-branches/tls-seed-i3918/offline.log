@@ -1,0 +1,275 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+000271ec 0000000000000014 000271f0 FDE cie=00000000 pc=0000000001770b40..0000000001770b92
+0x1770b49 e852000000 call 0x1770ba0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000001770b40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45d78f0>:
+ 1770b40:	48 83 ec 38          	sub    rsp,0x38
+ 1770b44:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 1770b49:	e8 52 00 00 00       	call   1770ba0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45d7890>
+ 1770b4e:	48 8b 0d 23 ef d6 04 	mov    rcx,QWORD PTR [rip+0x4d6ef23]        # 64dfa78 <__register_atfork@plt+0xedee8>
+ 1770b55:	b2 01                	mov    dl,0x1
+ 1770b57:	31 c0                	xor    eax,eax
+ 1770b59:	f0 0f b0 51 30       	lock cmpxchg BYTE PTR [rcx+0x30],dl
+ 1770b5e:	74 0f                	je     1770b6f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45d78c1>
+ 1770b60:	3c 02                	cmp    al,0x2
+ 1770b62:	74 29                	je     1770b8d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45d78a3>
+ 1770b64:	f3 90                	pause
+ 1770b66:	31 c0                	xor    eax,eax
+ 1770b68:	f0 0f b0 51 30       	lock cmpxchg BYTE PTR [rcx+0x30],dl
+ 1770b6d:	75 f1                	jne    1770b60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45d78d0>
+ 1770b6f:	0f 10 44 24 08       	movups xmm0,XMMWORD PTR [rsp+0x8]
+ 1770b74:	0f 10 4c 24 18       	movups xmm1,XMMWORD PTR [rsp+0x18]
+ 1770b79:	0f 10 54 24 28       	movups xmm2,XMMWORD PTR [rsp+0x28]
+ 1770b7e:	0f 11 51 20          	movups XMMWORD PTR [rcx+0x20],xmm2
+ 1770b82:	0f 11 49 10          	movups XMMWORD PTR [rcx+0x10],xmm1
+ 1770b86:	0f 11 01             	movups XMMWORD PTR [rcx],xmm0
+ 1770b89:	c6 41 30 02          	mov    BYTE PTR [rcx+0x30],0x2
+ 1770b8d:	48 83 c4 38          	add    rsp,0x38
+ 1770b91:	c3                   	ret
+
+0072205c 0000000000000050 0038b934 FDE cie=0039672c pc=0000000005be3400..0000000005be3b49
+00027204 0000000000000028 00027208 FDE cie=00000000 pc=0000000001770ba0..0000000001770c98
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005be37b7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x164c79>:
+ 5be37b7:	48 89 e3             	mov    rbx,rsp
+ 5be37ba:	48 8d 44 24 60       	lea    rax,[rsp+0x60]
+ 5be37bf:	48 89 df             	mov    rdi,rbx
+ 5be37c2:	48 89 d6             	mov    rsi,rdx
+ 5be37c5:	48 89 c2             	mov    rdx,rax
+ 5be37c8:	e8 a3 e6 ff ff       	call   5be1e70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1665c0>
+ 5be37cd:	4c 8b 34 24          	mov    r14,QWORD PTR [rsp]
+ 5be37d1:	4d 85 f6             	test   r14,r14
+ 5be37d4:	0f 84 39 02 00 00    	je     5be3a13 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x164a1d>
+ 5be37da:	4c 8b 64 24 08       	mov    r12,QWORD PTR [rsp+0x8]
+ 5be37df:	4c 8b 7c 24 10       	mov    r15,QWORD PTR [rsp+0x10]
+ 5be37e4:	0f 10 44 24 18       	movups xmm0,XMMWORD PTR [rsp+0x18]
+ 5be37e9:	0f 29 84 24 80 00 00 	movaps XMMWORD PTR [rsp+0x80],xmm0
+ 5be37f0:	00
+ 5be37f1:	48 8b 84 24 80 00 00 	mov    rax,QWORD PTR [rsp+0x80]
+ 5be37f8:	00
+ 5be37f9:	48 89 44 24 50       	mov    QWORD PTR [rsp+0x50],rax
+ 5be37fe:	8b 84 24 88 00 00 00 	mov    eax,DWORD PTR [rsp+0x88]
+ 5be3805:	89 44 24 58          	mov    DWORD PTR [rsp+0x58],eax
+ 5be3809:	66 66 66 64 48 8b 04 	data16 data16 data16 mov rax,QWORD PTR fs:0x0
+ 5be3810:	25 00 00 00 00
+ 5be3815:	48 89 c1             	mov    rcx,rax
+ 5be3818:	48 b8 44 73 70 03 2e 	movabs rax,0x13198a2e03707344
+ 5be381f:	8a 19 13
+ 5be3822:	48 33 81 88 fa ff ff 	xor    rax,QWORD PTR [rcx-0x578]
+ 5be3829:	48 f7 e3             	mul    rbx
+ 5be382c:	48 31 d0             	xor    rax,rdx
+ 5be382f:	48 89 81 88 fa ff ff 	mov    QWORD PTR [rcx-0x578],rax
+ 5be3836:	48 b9 d0 31 9f 29 22 	movabs rcx,0xa4093822299f31d0
+ 5be383d:	38 09 a4
+ 5be3840:	48 f7 e1             	mul    rcx
+ 5be3843:	48 8b 0d 2e c2 8f 00 	mov    rcx,QWORD PTR [rip+0x8fc22e]        # 64dfa78 <__register_atfork@plt+0xedee8>
+ 5be384a:	0f b6 49 30          	movzx  ecx,BYTE PTR [rcx+0x30]
+ 5be384e:	80 f9 02             	cmp    cl,0x2
+ 5be3851:	0f 85 b7 02 00 00    	jne    5be3b0e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x164922>
+
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005be388f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x164ba1>:
+ 5be388f:	48 31 c2             	xor    rdx,rax
+
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005be3907 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x164b29>:
+ 5be3907:	48 89 54 01 f8       	mov    QWORD PTR [rcx+rax*1-0x8],rdx
+
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005be3b0e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x164922>:
+ 5be3b0e:	48 89 d3             	mov    rbx,rdx
+ 5be3b11:	49 89 c5             	mov    r13,rax
+ 5be3b14:	ff 15 ce e7 8f 00    	call   QWORD PTR [rip+0x8fe7ce]        # 64e22e8 <__register_atfork@plt+0xf0758>
+ 5be3b1a:	4c 89 e8             	mov    rax,r13
+ 5be3b1d:	48 89 da             	mov    rdx,rbx
+ 5be3b20:	e9 32 fd ff ff       	jmp    5be3857 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x164bd9>
+
+00000000064dfa78  0000000000000008 R_X86_64_RELATIVE                         64ffe90
+00000000064e22e8  0000000000000008 R_X86_64_RELATIVE                         1770b40
+rollback_transient_record
+656
+22b89b3f63c262c934fd04c2475aeeae2631ddcf48a9d276c9b342bdb75f583a
+554157415641554154534881ecb80000000fb62e4080fd0a0f95c14885ff0f94c208ca0f85c10100004889f8488d56010f1046180f294424700f1046280f29842480000000f30f6f4638660f7f842490000000f30f6f4e48660f7f8c24a0000000660febc1660fefc9660f76c80f50c9488d7c244883f10f0f840f0100004889c6ff1500000000488b5c24484885db0f84070100004c8b7424500f104424580f2904248b44246889442410ff1500000000488b0d000000000fb6493080f9020f85610100008b4c2410894c24300f2804240f294424204c8b3b4c8b63084c89e24c21f2f3410f6f0417660fd7c885c90f840e010000f30fbcc94801d14c21e1410fb6140f84d20f892b010000488b73104885f6400f95c780e201410f94c04108f80f842701000049c1ee390fb6d24829d648897310488d51f04c21e24588340f458874171048ff431848c1e1064c89fe4829ce488b542430488956d0660f6f442420f30f7f46c0488d1500000000488956d848c746e000000000660fefc0f30f7f46e848f7d94989440ff8eb14488d4c24704889c6e800000000eb4e488b7424504883c6d80f284424700f288c24800000000f294c24100f290424660f6f8424900000000f288c24a00000000f294c2430660f7f442420488d7c24484889e2488d4c2420ff15000000004080fd0a0f94c04881c4b80000005b415c415d415e415f5dc3be100000004801f24c21e2f3410f6f0417660fd7c84883c61085c90f85d1feffffebe24989c7ff15000000004c89f8e98efeffff66410f6f07660fd7c8f30fbcc9410fb6140fe9befeffffbe010000004889dfba010000004989c5ff15000000004c8b3b4c8b63084c89ff4c89e64c89f2e8000000004889c14c89e8410fb6140f488b731080e201e997feffff
+RELOCATION RECORDS FOR [.text._ZN35node115_transient_rollback_physical25rollback_transient_record17h3a4da122de780957E]:
+OFFSET           TYPE              VALUE
+0000000000000083 R_X86_64_GOTPCREL  _ZN35node115_transient_rollback_physical13address_entry17h86b3c9dcea083a68E-0x0000000000000004
+00000000000000ad R_X86_64_GOTPCREL  _ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E-0x0000000000000004
+00000000000000b4 R_X86_64_GOTPCREL  _ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h84a76009d5c96fdaE-0x0000000000000004
+000000000000016a R_X86_64_PC32     .Lanon.6adc4d630cea660eedbeecdf1863b1e9.4-0x0000000000000004
+0000000000000196 R_X86_64_PLT32    .text._ZN35node115_transient_rollback_physical20erase_transient_slot17hf1b0c64f292b97aeE-0x0000000000000004
+00000000000001e6 R_X86_64_GOTPCREL  _ZN35node115_transient_rollback_physical12restore_slot17h1f906d3a081e42eaE-0x0000000000000004
+000000000000022b R_X86_64_GOTPCREL  _ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E-0x0000000000000004
+0000000000000260 R_X86_64_GOTPCREL  _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h4ebbf69f3173553cE-0x0000000000000004
+0000000000000275 R_X86_64_PLT32    .text._ZN9hashbrown3raw13RawTableInner17find_insert_index17hf8c50670db07444eE-0x0000000000000004
+
+
+0000000000000000 0000000000000043 T _ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E
+50488d3d00000000e8000000004889c148b8447370032e8a1913483381000000004889e248f7e24831d04889810000000048b9d0319f29223809a448f7e14831d059c3 b3002869dbb63305bdb6e16711768406675a65bc1dd0c011181e584fa4cea439
+ of section .text._ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E:
+
+0000000000000000 <_ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E>:
+   0:	50                   	push   rax
+   1:	48 8d 3d 00 00 00 00 	lea    rdi,[rip+0x0]        # 8 <_ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E+0x8>
+			4: R_X86_64_TLSLD	_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h3b755c3020dc9c52E-0x4
+   8:	e8 00 00 00 00       	call   d <_ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E+0xd>
+			9: R_X86_64_PLT32	__tls_get_addr-0x4
+   d:	48 89 c1             	mov    rcx,rax
+  10:	48 b8 44 73 70 03 2e 	movabs rax,0x13198a2e03707344
+  17:	8a 19 13
+  1a:	48 33 81 00 00 00 00 	xor    rax,QWORD PTR [rcx+0x0]
+			1d: R_X86_64_DTPOFF32	_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h3b755c3020dc9c52E
+  21:	48 89 e2             	mov    rdx,rsp
+  24:	48 f7 e2             	mul    rdx
+  27:	48 31 d0             	xor    rax,rdx
+  2a:	48 89 81 00 00 00 00 	mov    QWORD PTR [rcx+0x0],rax
+			2d: R_X86_64_DTPOFF32	_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h3b755c3020dc9c52E
+  31:	48 b9 d0 31 9f 29 22 	movabs rcx,0xa4093822299f31d0
+  38:	38 09 a4
+  3b:	48 f7 e1             	mul    rcx
+  3e:	48 31 d0             	xor    rax,rdx
+  41:	59                   	pop    rcx
+  42:	c3                   	ret
+
+0000000000000000 0000000000000038 B _ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h84a76009d5c96fdaE
+0000000000000000 0000000000000052 T _ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E
+4883ec38488d7c2408e800000000488b0d00000000b20131c0f00fb05130740f3c027429f39031c0f00fb0513075f10f104424080f104c24180f105424280f1151200f1149100f1101c64130024883c438c3 1b753dcc4e0bccb0e78c7be871a3bcfe8ba6d682100bdd81bc777bc5e7de3744
+ of section .text.unlikely._ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E:
+
+0000000000000000 <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E>:
+   0:	48 83 ec 38          	sub    rsp,0x38
+   4:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+   9:	e8 00 00 00 00       	call   e <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E+0xe>
+			a: R_X86_64_PLT32	.text._ZN8foldhash4seed6global20generate_global_seed17hdc033cd1d16c0a40E-0x4
+   e:	48 8b 0d 00 00 00 00 	mov    rcx,QWORD PTR [rip+0x0]        # 15 <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E+0x15>
+			11: R_X86_64_GOTPCREL	_ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h84a76009d5c96fdaE-0x4
+  15:	b2 01                	mov    dl,0x1
+  17:	31 c0                	xor    eax,eax
+  19:	f0 0f b0 51 30       	lock cmpxchg BYTE PTR [rcx+0x30],dl
+  1e:	74 0f                	je     2f <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E+0x2f>
+  20:	3c 02                	cmp    al,0x2
+  22:	74 29                	je     4d <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E+0x4d>
+  24:	f3 90                	pause
+  26:	31 c0                	xor    eax,eax
+  28:	f0 0f b0 51 30       	lock cmpxchg BYTE PTR [rcx+0x30],dl
+  2d:	75 f1                	jne    20 <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E+0x20>
+  2f:	0f 10 44 24 08       	movups xmm0,XMMWORD PTR [rsp+0x8]
+  34:	0f 10 4c 24 18       	movups xmm1,XMMWORD PTR [rsp+0x18]
+  39:	0f 10 54 24 28       	movups xmm2,XMMWORD PTR [rsp+0x28]
+  3e:	0f 11 51 20          	movups XMMWORD PTR [rcx+0x20],xmm2
+  42:	0f 11 49 10          	movups XMMWORD PTR [rcx+0x10],xmm1
+  46:	0f 11 01             	movups XMMWORD PTR [rcx],xmm0
+  49:	c6 41 30 02          	mov    BYTE PTR [rcx+0x30],0x2
+  4d:	48 83 c4 38          	add    rsp,0x38
+  51:	c3                   	ret
+
+rejected single-bit changes 82 extent changes 2
+raw 77 placed 82/82, wrong generator and storage rejected
+rollback_transient_record
+656
+22b89b3f63c262c934fd04c2475aeeae2631ddcf48a9d276c9b342bdb75f583a
+554157415641554154534881ecb80000000fb62e4080fd0a0f95c14885ff0f94c208ca0f85c10100004889f8488d56010f1046180f294424700f1046280f29842480000000f30f6f4638660f7f842490000000f30f6f4e48660f7f8c24a0000000660febc1660fefc9660f76c80f50c9488d7c244883f10f0f840f0100004889c6ff1500000000488b5c24484885db0f84070100004c8b7424500f104424580f2904248b44246889442410ff1500000000488b0d000000000fb6493080f9020f85610100008b4c2410894c24300f2804240f294424204c8b3b4c8b63084c89e24c21f2f3410f6f0417660fd7c885c90f840e010000f30fbcc94801d14c21e1410fb6140f84d20f892b010000488b73104885f6400f95c780e201410f94c04108f80f842701000049c1ee390fb6d24829d648897310488d51f04c21e24588340f458874171048ff431848c1e1064c89fe4829ce488b542430488956d0660f6f442420f30f7f46c0488d1500000000488956d848c746e000000000660fefc0f30f7f46e848f7d94989440ff8eb14488d4c24704889c6e800000000eb4e488b7424504883c6d80f284424700f288c24800000000f294c24100f290424660f6f8424900000000f288c24a00000000f294c2430660f7f442420488d7c24484889e2488d4c2420ff15000000004080fd0a0f94c04881c4b80000005b415c415d415e415f5dc3be100000004801f24c21e2f3410f6f0417660fd7c84883c61085c90f85d1feffffebe24989c7ff15000000004c89f8e98efeffff66410f6f07660fd7c8f30fbcc9410fb6140fe9befeffffbe010000004889dfba010000004989c5ff15000000004c8b3b4c8b63084c89ff4c89e64c89f2e8000000004889c14c89e8410fb6140f488b731080e201e997feffff
+RELOCATION RECORDS FOR [.text._ZN35node115_transient_rollback_physical25rollback_transient_record17h3a4da122de780957E]:
+OFFSET           TYPE              VALUE
+0000000000000083 R_X86_64_GOTPCREL  _ZN35node115_transient_rollback_physical13address_entry17h86b3c9dcea083a68E-0x0000000000000004
+00000000000000ad R_X86_64_GOTPCREL  _ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E-0x0000000000000004
+00000000000000b4 R_X86_64_GOTPCREL  _ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h84a76009d5c96fdaE-0x0000000000000004
+000000000000016a R_X86_64_PC32     .Lanon.6adc4d630cea660eedbeecdf1863b1e9.4-0x0000000000000004
+0000000000000196 R_X86_64_PLT32    .text._ZN35node115_transient_rollback_physical20erase_transient_slot17hf1b0c64f292b97aeE-0x0000000000000004
+00000000000001e6 R_X86_64_GOTPCREL  _ZN35node115_transient_rollback_physical12restore_slot17h1f906d3a081e42eaE-0x0000000000000004
+000000000000022b R_X86_64_GOTPCREL  _ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E-0x0000000000000004
+0000000000000260 R_X86_64_GOTPCREL  _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h4ebbf69f3173553cE-0x0000000000000004
+0000000000000275 R_X86_64_PLT32    .text._ZN9hashbrown3raw13RawTableInner17find_insert_index17hf8c50670db07444eE-0x0000000000000004
+
+
+0000000000000000 0000000000000043 T _ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E
+50488d3d00000000e8000000004889c148b8447370032e8a1913483381000000004889e248f7e24831d04889810000000048b9d0319f29223809a448f7e14831d059c3 b3002869dbb63305bdb6e16711768406675a65bc1dd0c011181e584fa4cea439
+ of section .text._ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E:
+
+0000000000000000 <_ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E>:
+   0:	50                   	push   rax
+   1:	48 8d 3d 00 00 00 00 	lea    rdi,[rip+0x0]        # 8 <_ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E+0x8>
+			4: R_X86_64_TLSLD	_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h3b755c3020dc9c52E-0x4
+   8:	e8 00 00 00 00       	call   d <_ZN8foldhash4seed19gen_per_hasher_seed17ha85c77039991c988E+0xd>
+			9: R_X86_64_PLT32	__tls_get_addr-0x4
+   d:	48 89 c1             	mov    rcx,rax
+  10:	48 b8 44 73 70 03 2e 	movabs rax,0x13198a2e03707344
+  17:	8a 19 13
+  1a:	48 33 81 00 00 00 00 	xor    rax,QWORD PTR [rcx+0x0]
+			1d: R_X86_64_DTPOFF32	_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h3b755c3020dc9c52E
+  21:	48 89 e2             	mov    rdx,rsp
+  24:	48 f7 e2             	mul    rdx
+  27:	48 31 d0             	xor    rax,rdx
+  2a:	48 89 81 00 00 00 00 	mov    QWORD PTR [rcx+0x0],rax
+			2d: R_X86_64_DTPOFF32	_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h3b755c3020dc9c52E
+  31:	48 b9 d0 31 9f 29 22 	movabs rcx,0xa4093822299f31d0
+  38:	38 09 a4
+  3b:	48 f7 e1             	mul    rcx
+  3e:	48 31 d0             	xor    rax,rdx
+  41:	59                   	pop    rcx
+  42:	c3                   	ret
+
+0000000000000000 0000000000000038 B _ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h84a76009d5c96fdaE
+0000000000000000 0000000000000052 T _ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E
+4883ec38488d7c2408e800000000488b0d00000000b20131c0f00fb05130740f3c027429f39031c0f00fb0513075f10f104424080f104c24180f105424280f1151200f1149100f1101c64130024883c438c3 1b753dcc4e0bccb0e78c7be871a3bcfe8ba6d682100bdd81bc777bc5e7de3744
+ of section .text.unlikely._ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E:
+
+0000000000000000 <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E>:
+   0:	48 83 ec 38          	sub    rsp,0x38
+   4:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+   9:	e8 00 00 00 00       	call   e <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E+0xe>
+			a: R_X86_64_PLT32	.text._ZN8foldhash4seed6global20generate_global_seed17hdc033cd1d16c0a40E-0x4
+   e:	48 8b 0d 00 00 00 00 	mov    rcx,QWORD PTR [rip+0x0]        # 15 <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E+0x15>
+			11: R_X86_64_GOTPCREL	_ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h84a76009d5c96fdaE-0x4
+  15:	b2 01                	mov    dl,0x1
+  17:	31 c0                	xor    eax,eax
+  19:	f0 0f b0 51 30       	lock cmpxchg BYTE PTR [rcx+0x30],dl
+  1e:	74 0f                	je     2f <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E+0x2f>
+  20:	3c 02                	cmp    al,0x2
+  22:	74 29                	je     4d <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E+0x4d>
+  24:	f3 90                	pause
+  26:	31 c0                	xor    eax,eax
+  28:	f0 0f b0 51 30       	lock cmpxchg BYTE PTR [rcx+0x30],dl
+  2d:	75 f1                	jne    20 <_ZN8foldhash4seed6global10GlobalSeed9init_slow17h6a461d957aa2cd57E+0x20>
+  2f:	0f 10 44 24 08       	movups xmm0,XMMWORD PTR [rsp+0x8]
+  34:	0f 10 4c 24 18       	movups xmm1,XMMWORD PTR [rsp+0x18]
+  39:	0f 10 54 24 28       	movups xmm2,XMMWORD PTR [rsp+0x28]
+  3e:	0f 11 51 20          	movups XMMWORD PTR [rcx+0x20],xmm2
+  42:	0f 11 49 10          	movups XMMWORD PTR [rcx+0x10],xmm1
+  46:	0f 11 01             	movups XMMWORD PTR [rcx],xmm0
+  49:	c6 41 30 02          	mov    BYTE PTR [rcx+0x30],0x2
+  4d:	48 83 c4 38          	add    rsp,0x38
+  51:	c3                   	ret
+
+rejected single-bit changes 82 extent changes 2
+raw 77 placed 82/82, wrong generator and storage rejected

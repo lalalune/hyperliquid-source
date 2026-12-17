@@ -3,9 +3,12 @@
 
 use std::net::Ipv4Addr;
 use std::path::Path;
+use std::time::Duration;
+
+use net_utils::GossipStatus;
 
 use super::{GossipConfigInner, GossipConfigReloader, OVERRIDE_GOSSIP_CONFIG_FILENAME};
-use crate::{Chain, NodeError};
+use crate::{Chain, LocalStateDecision, LocalStatusPlan, NodeError};
 
 /// Only a selected regular file carries a reload timestamp.
 #[derive(Clone, Debug)]
@@ -43,6 +46,35 @@ impl GossipStartup {
             }
         };
         GossipConfigInner::default_for_chain(chain, roots).map(Self::Fixed)
+    }
+
+    /// Project a prepared checkpoint through join's root selection.
+    /// Upgrade skips this startup call. Local state supplies a fresh
+    /// validator list even when the plan required no status queries.
+    pub fn resolve_join(
+        chain: Chain,
+        plan: &LocalStatusPlan,
+        query: impl FnMut(Ipv4Addr, Duration) -> Result<Option<GossipStatus>, NodeError>,
+        wait: impl FnMut(Duration) -> Result<(), NodeError>,
+        checkpoint_validators: impl FnOnce() -> Vec<Ipv4Addr>,
+    ) -> Result<Option<Self>, NodeError> {
+        let roots = match plan.resolve(query, wait)? {
+            // H selects 0x2b41e22, bypassing the startup child.
+            LocalStateDecision::InitializeForUpgrade => return Ok(None),
+            // Both 0x2addf79 and 0x2ade2a8 produce H+1 for 0x2b421f4.
+            LocalStateDecision::UseLocal => checkpoint_validators(),
+            // 0x2add838 copies the full input vector, including failed peers.
+            LocalStateDecision::StaleTooFarBehind | LocalStateDecision::StaleHardfork => {
+                let LocalStatusPlan::Query { peers, .. } = plan else {
+                    unreachable!("only a status query can reject the checkpoint")
+                };
+                peers.clone()
+            }
+            LocalStateDecision::InsufficientRpcStatuses => {
+                unreachable!("resolve retries this round")
+            }
+        };
+        GossipConfigInner::default_for_chain(chain, roots).map(|inner| Some(Self::Fixed(inner)))
     }
 
     /// The run entry rejects Local at 0x2aeaf90 before reaching the root

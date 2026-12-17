@@ -6,6 +6,7 @@ test_decimal_index_group_count_115.py.
 """
 
 import sys
+from array import array
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -142,6 +143,34 @@ def test_count_beyond_modelled_groups_guard():
     assert keyed_group_sum(b"7x", 2, [[(7, 10)]]) == (False, None)
 
 
+def test_exact_int_fields_refuse_bool_and_float():
+    # count is the signed 32-bit value at [sub + 0x50], the element
+    # key is the +0xb7 byte and the summed value is the +0x10 field:
+    # all are exact integers in the binary. bool would alias 1/0
+    # (True as count sums one group, True as key_byte matches key 1,
+    # True as value adds 1) and float crashes with TypeError in the
+    # masking/arithmetic, so both must refuse with ValueError.
+    groups = [[(1, 10)]]
+    for bad_count in (True, 1.0):
+        try:
+            keyed_group_sum(b"1", bad_count, groups)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for count")
+    for bad_element in ((True, 10), (1.0, 10), (1, True), (1, 10.0)):
+        try:
+            keyed_group_sum(b"1", 1, [[bad_element]])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for element")
+    # Parse failure still returns False before count is read, and a
+    # non-matching element's value is never read, so neither arm
+    # refuses on a malformed value it does not consult.
+    assert keyed_group_sum(b"1x", True, groups) == (False, None)
+    assert keyed_group_sum(b"7", 1, [[(8, True)]]) == (True, 0)
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / \
         "work-items" / "RE-001-decimal-keyed-group-sum-115"
@@ -153,6 +182,36 @@ def test_packet_checks():
     assert (packet / "function_0x61d0df0.txt").read_text()
     assert (packet / "verify.py").read_text()
     assert (packet / "MANIFEST.sha256").read_text()
+
+
+def test_parse_bytes_like_views():
+    # The binary parses a byte view (ptr, len): a memoryview over u16
+    # storage whose bytes spell "12" parses as 12, not as the u16
+    # element value Python iteration would yield.
+    view = memoryview(array("H", [0x3231]))
+    assert parse_decimal_u64(view) == (True, 12, b"")
+    assert keyed_group_sum(view, 1, [[(12, 5)]]) == (True, 5)
+    assert parse_decimal_u64(bytearray(b"12x")) == (True, 12, b"x")
+    # A non-bytes-like spelling refuses instead of iterating
+    # element-wise into a misleading no-digit result.
+    for bad in ("12", 12, None, [0x31, 0x32]):
+        try:
+            parse_decimal_u64(bad)
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("non-bytes-like accepted: %r" % (bad,))
+
+
+def test_wide_view_cursor_and_unconsumed_bytes():
+    # A single digit and a NUL are distinct bytes in the RocksDB Slice.
+    view = memoryview(b"7\0").cast("H")
+    assert parse_decimal_u64(view) == (True, 7, b"\0")
+    assert keyed_group_sum(view, None, None) == (False, None)
+    # The first overflowing digit stays in the slice.
+    overflow = memoryview(b"18446744073709551616").cast("I")
+    assert parse_decimal_u64(overflow) == (False, None, b"6")
+    assert keyed_group_sum(overflow, None, None) == (False, None)
 
 
 if __name__ == "__main__":

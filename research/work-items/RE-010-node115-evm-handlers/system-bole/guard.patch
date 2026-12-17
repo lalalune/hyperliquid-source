@@ -1,0 +1,45 @@
+--- a/main.rs
++++ b/main.rs
+@@ -135,2 +135,6 @@
+-// Explicit stores to the first sixteen bytes vary even for the same tag.
+-// Leave the other bytes unspecified. No uninitialized bytes are read.
++// In the three arm 56 guard failures the native header is initialized
++// in two parts. The value at error +8 is unspecified unless it overflowed.
++// This probe only compares arm 56.
++#[derive(Default)]
++pub struct GuardPadding([u8; 6]);
++
+@@ -142,3 +146,3 @@
+-    BadToken(MaybeUninit<[u8; 6]>, MaybeUninit<usize>) = 0xfa,
+-    Overflow([u8; 6], u64) = 0x154,
+-    Zero(MaybeUninit<[u8; 6]>, MaybeUninit<u64>) = 0x172,
++    BadToken(GuardPadding, MaybeUninit<usize>) = 0xfa,
++    Overflow(GuardPadding, u64) = 0x154,
++    Zero(GuardPadding, MaybeUninit<u64>) = 0x172,
+@@ -354,5 +358,12 @@
+-        match g {
+-            Guard::Token => Self::BadToken(MaybeUninit::new([0; 6]), MaybeUninit::uninit()),
+-            Guard::Zero => Self::Zero(MaybeUninit::new([0; 6]), MaybeUninit::uninit()),
+-            Guard::Overflow(x) => Self::Overflow([0; 6], x),
+-        }
++        let mut error = match g {
++            Guard::Token => Self::BadToken(GuardPadding::default(), MaybeUninit::uninit()),
++            Guard::Zero => Self::Zero(GuardPadding::default(), MaybeUninit::uninit()),
++            Guard::Overflow(x) => Self::Overflow(GuardPadding::default(), x),
++        };
++        let (Self::BadToken(p, _) | Self::Zero(p, _) | Self::Overflow(p, _)) = &mut error else {
++            unreachable!()
++        };
++        // Write the two reserved fields in the order observed at 0x2c0be97.
++        p.0[4..].copy_from_slice(&0u16.to_le_bytes());
++        p.0[..4].copy_from_slice(&0u32.to_le_bytes());
++        error
+@@ -397 +408 @@
+-            MaybeUninit::uninit(),
++            GuardPadding::default(),
+@@ -418 +429 @@
+-            MaybeUninit::uninit(),
++            GuardPadding::default(),
+@@ -434 +445 @@
+-        return Err(ActionError::Overflow([0; 6], 1));
++        return Err(ActionError::Overflow(GuardPadding::default(), 1));

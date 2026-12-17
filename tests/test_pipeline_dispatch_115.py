@@ -159,6 +159,39 @@ def test_fields_read_at_qword_width_before_scan():
     assert calls == ["scan"]
 
 
+def test_int_subclass_flag_and_field_rejected():
+    # A qword is an exact int: an int subclass overriding __and__
+    # would corrupt the native-width mask (flag 1 read as 0, scan
+    # skipped; field 0x1000 read as 0), so subclasses refuse like
+    # bool already does, in the modelled read order.
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+
+    class SubInt(int):
+        pass
+
+    for bad_flag in (EvilAnd(1), SubInt(1)):
+        calls = []
+        try:
+            dispatch({0x10: 0x1000}, "ARG", bad_flag,
+                     lambda obj: calls.append("scan"), lambda *a: None)
+            raise AssertionError("subclass flag did not raise")
+        except ValueError:
+            pass
+        assert calls == []
+    for bad_field in (EvilAnd(0x1000), SubInt(0x1000)):
+        calls = []
+        try:
+            dispatch({0x10: bad_field}, "ARG", 1,
+                     lambda obj: calls.append("scan"), lambda *a: None)
+            raise AssertionError("subclass field did not raise")
+        except ValueError:
+            pass
+        assert calls == ["scan"]
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width_before_scan()
+    test_int_subclass_flag_and_field_rejected()

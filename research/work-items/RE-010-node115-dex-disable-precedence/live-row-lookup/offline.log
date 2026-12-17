@@ -1,0 +1,224 @@
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+004e550c 0000000000000408 0014ede4 FDE cie=0039672c pc=0000000002c47660..0000000002c4d2e9
+005fdf2c 0000000000000050 00267804 FDE cie=0039672c pc=000000000446af70..000000000446b06e
+005fdf80 0000000000000050 00267858 FDE cie=0039672c pc=000000000446b070..000000000446b16e
+00000000064e6a68  0000000000000008 R_X86_64_RELATIVE                         446af70
+00000000064e6c18  0000000000000008 R_X86_64_RELATIVE                         446b070
+00000000064df9f8  0000000b00000006 R_X86_64_GLOB_DAT      0000000000000000 bcmp@GLIBC_2.2.5 + 0
+ 2c47a0d:	ff 15 55 f0 89 03    	call   QWORD PTR [rip+0x389f055]        # 64e6a68 <__register_atfork@plt+0xf4ed8>
+ 2c47abd:	ff 15 a5 ef 89 03    	call   QWORD PTR [rip+0x389efa5]        # 64e6a68 <__register_atfork@plt+0xf4ed8>
+ 2c47cb6:	ff 15 ac ed 89 03    	call   QWORD PTR [rip+0x389edac]        # 64e6a68 <__register_atfork@plt+0xf4ed8>
+ 2c47d41:	ff 15 21 ed 89 03    	call   QWORD PTR [rip+0x389ed21]        # 64e6a68 <__register_atfork@plt+0xf4ed8>
+ 2c49bab:	ff 15 b7 ce 89 03    	call   QWORD PTR [rip+0x389ceb7]        # 64e6a68 <__register_atfork@plt+0xf4ed8>
+ 2c49c21:	ff 15 f1 cf 89 03    	call   QWORD PTR [rip+0x389cff1]        # 64e6c18 <__register_atfork@plt+0xf5088>
+ 2c49d41:	ff 15 d1 ce 89 03    	call   QWORD PTR [rip+0x389ced1]        # 64e6c18 <__register_atfork@plt+0xf5088>
+ 2c49eae:	ff 15 b4 cb 89 03    	call   QWORD PTR [rip+0x389cbb4]        # 64e6a68 <__register_atfork@plt+0xf4ed8>
+ 2c4a7a4:	ff 15 6e c4 89 03    	call   QWORD PTR [rip+0x389c46e]        # 64e6c18 <__register_atfork@plt+0xf5088>
+ 2c4aff1:	ff 15 21 bc 89 03    	call   QWORD PTR [rip+0x389bc21]        # 64e6c18 <__register_atfork@plt+0xf5088>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000446af70
+ 446af70:	55                   	push   rbp
+ 446af71:	41 57                	push   r15
+ 446af73:	41 56                	push   r14
+ 446af75:	41 55                	push   r13
+ 446af77:	41 54                	push   r12
+ 446af79:	53                   	push   rbx
+ 446af7a:	48 83 ec 78          	sub    rsp,0x78
+ 446af7e:	48 89 fb             	mov    rbx,rdi
+ 446af81:	48 85 c9             	test   rcx,rcx
+ 446af84:	74 68                	je     446afee
+ 446af86:	49 89 ce             	mov    r14,rcx
+ 446af89:	48 8b 46 10          	mov    rax,QWORD PTR [rsi+0x10]
+ 446af8d:	66 b9 56 01          	mov    cx,0x156
+ 446af91:	48 85 c0             	test   rax,rax
+ 446af94:	74 7f                	je     446b015
+ 446af96:	49 89 d7             	mov    r15,rdx
+ 446af99:	4c 8b 66 08          	mov    r12,QWORD PTR [rsi+0x8]
+ 446af9d:	4c 69 e8 10 05 00 00 	imul   r13,rax,0x510
+ 446afa4:	31 ed                	xor    ebp,ebp
+ 446afa6:	eb 18                	jmp    446afc0
+ 446afa8:	0f 1f 84 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+ 446afaf:	00
+ 446afb0:	49 81 c4 10 05 00 00 	add    r12,0x510
+ 446afb7:	49 81 c5 f0 fa ff ff 	add    r13,0xfffffffffffffaf0
+ 446afbe:	74 51                	je     446b011
+ 446afc0:	49 3b ac 24 78 03 00 	cmp    rbp,QWORD PTR [r12+0x378]
+ 446afc7:	00
+ 446afc8:	70 e6                	jo     446afb0
+ 446afca:	49 8b 84 24 a0 04 00 	mov    rax,QWORD PTR [r12+0x4a0]
+ 446afd1:	00
+ 446afd2:	4c 39 70 10          	cmp    QWORD PTR [rax+0x10],r14
+ 446afd6:	75 d8                	jne    446afb0
+ 446afd8:	48 8b 78 08          	mov    rdi,QWORD PTR [rax+0x8]
+ 446afdc:	4c 89 fe             	mov    rsi,r15
+ 446afdf:	4c 89 f2             	mov    rdx,r14
+ 446afe2:	ff 15 10 4a 07 02    	call   QWORD PTR [rip+0x2074a10]        # 64df9f8
+ 446afe8:	85 c0                	test   eax,eax
+ 446afea:	75 c4                	jne    446afb0
+ 446afec:	eb 19                	jmp    446b007
+ 446afee:	48 83 7e 10 00       	cmp    QWORD PTR [rsi+0x10],0x0
+ 446aff3:	74 35                	je     446b02a
+ 446aff5:	4c 8b 66 08          	mov    r12,QWORD PTR [rsi+0x8]
+ 446aff9:	66 c7 04 24 56 01    	mov    WORD PTR [rsp],0x156
+ 446afff:	48 89 e7             	mov    rdi,rsp
+ 446b002:	e8 09 58 07 00       	call   44e0810
+ 446b007:	4c 89 63 08          	mov    QWORD PTR [rbx+0x8],r12
+ 446b00b:	66 b9 a2 01          	mov    cx,0x1a2
+ 446b00f:	eb 04                	jmp    446b015
+ 446b011:	66 b9 56 01          	mov    cx,0x156
+ 446b015:	66 89 0b             	mov    WORD PTR [rbx],cx
+ 446b018:	48 89 d8             	mov    rax,rbx
+ 446b01b:	48 83 c4 78          	add    rsp,0x78
+ 446b01f:	5b                   	pop    rbx
+ 446b020:	41 5c                	pop    r12
+ 446b022:	41 5d                	pop    r13
+ 446b024:	41 5e                	pop    r14
+ 446b026:	41 5f                	pop    r15
+ 446b028:	5d                   	pop    rbp
+ 446b029:	c3                   	ret
+ 446b02a:	66 c7 04 24 56 01    	mov    WORD PTR [rsp],0x156
+ 446b030:	48 8d 3d db 81 36 fc 	lea    rdi,[rip+0xfffffffffc3681db]        # 7d3212
+ 446b037:	48 8d 0d ba 15 02 02 	lea    rcx,[rip+0x20215ba]        # 648c5f8
+ 446b03e:	4c 8d 05 4b 09 02 02 	lea    r8,[rip+0x202094b]        # 648b990
+ 446b045:	48 89 e2             	mov    rdx,rsp
+ 446b048:	be 2b 00 00 00       	mov    esi,0x2b
+ 446b04d:	ff 15 4d 46 07 02    	call   QWORD PTR [rip+0x207464d]        # 64df6a0
+ 446b053:	0f 0b                	ud2
+ 446b055:	48 89 c3             	mov    rbx,rax
+ 446b058:	48 89 e7             	mov    rdi,rsp
+ 446b05b:	e8 b0 57 07 00       	call   44e0810
+ 446b060:	48 89 df             	mov    rdi,rbx
+ 446b063:	e8 e8 59 f8 01       	call   63f0a50
+ 446b068:	ff 15 52 44 07 02    	call   QWORD PTR [rip+0x2074452]        # 64df4c0
+ 446b06e:	cc                   	int3
+ 446b06f:	cc                   	int3
+ 446b070:	55                   	push   rbp
+ 446b071:	41 57                	push   r15
+ 446b073:	41 56                	push   r14
+ 446b075:	41 55                	push   r13
+ 446b077:	41 54                	push   r12
+ 446b079:	53                   	push   rbx
+ 446b07a:	48 83 ec 78          	sub    rsp,0x78
+ 446b07e:	48 89 fb             	mov    rbx,rdi
+ 446b081:	48 85 c9             	test   rcx,rcx
+ 446b084:	74 68                	je     446b0ee
+ 446b086:	49 89 ce             	mov    r14,rcx
+ 446b089:	48 8b 46 10          	mov    rax,QWORD PTR [rsi+0x10]
+ 446b08d:	66 b9 56 01          	mov    cx,0x156
+ 446b091:	48 85 c0             	test   rax,rax
+ 446b094:	74 7f                	je     446b115
+ 446b096:	49 89 d7             	mov    r15,rdx
+ 446b099:	4c 8b 66 08          	mov    r12,QWORD PTR [rsi+0x8]
+ 446b09d:	4c 69 e8 10 05 00 00 	imul   r13,rax,0x510
+ 446b0a4:	31 ed                	xor    ebp,ebp
+ 446b0a6:	eb 18                	jmp    446b0c0
+ 446b0a8:	0f 1f 84 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+ 446b0af:	00
+ 446b0b0:	49 81 c4 10 05 00 00 	add    r12,0x510
+ 446b0b7:	49 81 c5 f0 fa ff ff 	add    r13,0xfffffffffffffaf0
+ 446b0be:	74 51                	je     446b111
+ 446b0c0:	49 3b ac 24 78 03 00 	cmp    rbp,QWORD PTR [r12+0x378]
+ 446b0c7:	00
+ 446b0c8:	70 e6                	jo     446b0b0
+ 446b0ca:	49 8b 84 24 a0 04 00 	mov    rax,QWORD PTR [r12+0x4a0]
+ 446b0d1:	00
+ 446b0d2:	4c 39 70 10          	cmp    QWORD PTR [rax+0x10],r14
+ 446b0d6:	75 d8                	jne    446b0b0
+ 446b0d8:	48 8b 78 08          	mov    rdi,QWORD PTR [rax+0x8]
+ 446b0dc:	4c 89 fe             	mov    rsi,r15
+ 446b0df:	4c 89 f2             	mov    rdx,r14
+ 446b0e2:	ff 15 10 49 07 02    	call   QWORD PTR [rip+0x2074910]        # 64df9f8
+ 446b0e8:	85 c0                	test   eax,eax
+ 446b0ea:	75 c4                	jne    446b0b0
+ 446b0ec:	eb 19                	jmp    446b107
+ 446b0ee:	48 83 7e 10 00       	cmp    QWORD PTR [rsi+0x10],0x0
+ 446b0f3:	74 35                	je     446b12a
+ 446b0f5:	4c 8b 66 08          	mov    r12,QWORD PTR [rsi+0x8]
+ 446b0f9:	66 c7 04 24 56 01    	mov    WORD PTR [rsp],0x156
+ 446b0ff:	48 89 e7             	mov    rdi,rsp
+ 446b102:	e8 09 57 07 00       	call   44e0810
+ 446b107:	4c 89 63 08          	mov    QWORD PTR [rbx+0x8],r12
+ 446b10b:	66 b9 a2 01          	mov    cx,0x1a2
+ 446b10f:	eb 04                	jmp    446b115
+ 446b111:	66 b9 56 01          	mov    cx,0x156
+ 446b115:	66 89 0b             	mov    WORD PTR [rbx],cx
+ 446b118:	48 89 d8             	mov    rax,rbx
+ 446b11b:	48 83 c4 78          	add    rsp,0x78
+ 446b11f:	5b                   	pop    rbx
+ 446b120:	41 5c                	pop    r12
+ 446b122:	41 5d                	pop    r13
+ 446b124:	41 5e                	pop    r14
+ 446b126:	41 5f                	pop    r15
+ 446b128:	5d                   	pop    rbp
+ 446b129:	c3                   	ret
+ 446b12a:	66 c7 04 24 56 01    	mov    WORD PTR [rsp],0x156
+ 446b130:	48 8d 3d db 80 36 fc 	lea    rdi,[rip+0xfffffffffc3680db]        # 7d3212
+ 446b137:	48 8d 0d ba 14 02 02 	lea    rcx,[rip+0x20214ba]        # 648c5f8
+ 446b13e:	4c 8d 05 63 08 02 02 	lea    r8,[rip+0x2020863]        # 648b9a8
+ 446b145:	48 89 e2             	mov    rdx,rsp
+ 446b148:	be 2b 00 00 00       	mov    esi,0x2b
+ 446b14d:	ff 15 4d 45 07 02    	call   QWORD PTR [rip+0x207454d]        # 64df6a0
+ 446b153:	0f 0b                	ud2
+ 446b155:	48 89 c3             	mov    rbx,rax
+ 446b158:	48 89 e7             	mov    rdi,rsp
+ 446b15b:	e8 b0 56 07 00       	call   44e0810
+ 446b160:	48 89 df             	mov    rdi,rbx
+ 446b163:	e8 e8 58 f8 01       	call   63f0a50
+ 446b168:	ff 15 52 43 07 02    	call   QWORD PTR [rip+0x2074352]        # 64df4c0
+RE-010 base 7b1575460db65981f2b7b7b0c2d31c869e8ca31c with regression
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+... 3/4
+registry_pdi_lookup_name_index_and_deployer_authorization --- FAILED
+
+failures:
+
+---- registry_pdi_lookup_name_index_and_deployer_authorization stdout ----
+
+thread 'registry_pdi_lookup_name_index_and_deployer_authorization' (14867) panicked at tests/integration.rs:201:5:
+assertion `left == right` failed
+  left: Some(Pdi(1))
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    registry_pdi_lookup_name_index_and_deployer_authorization
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
+Current registry
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

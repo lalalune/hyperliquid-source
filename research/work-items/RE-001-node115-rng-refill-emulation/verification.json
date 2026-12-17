@@ -1,0 +1,146 @@
+{
+  "arms": {
+    "bit15": {
+      "end": "0x5bbb994",
+      "sha256": "963fe9acf58718076c5a6fa97b4cfc297cd0b8d73719ac18d50b7242bf72a944",
+      "start": "0x5bbb630"
+    },
+    "fallback": {
+      "end": "0x5bbb030",
+      "sha256": "22a8929e34ff5d1e13f8829269ad2d630b597b9c34981312fddbc163866be0e0",
+      "start": "0x5bba800"
+    },
+    "mask200": {
+      "end": "0x5bba7fe",
+      "sha256": "e787f6af5ff38fbe899147dac51fec44e1d6887fa0a5ef131bd0a528c38f0245",
+      "start": "0x5bba120"
+    },
+    "mask400": {
+      "end": "0x5bba11a",
+      "sha256": "24663d382ee225bf024a091df6fcf0293aaa29a6059c320ef321561f4c4e46f0",
+      "start": "0x5bb9a60"
+    },
+    "mask4000": {
+      "end": "0x5bbb62a",
+      "sha256": "c04bc82ee291c06eb8e65fe73d86dd880a11f4ff06aec15c62956a579b916892",
+      "start": "0x5bbb030"
+    }
+  },
+  "body_branches": {
+    "bit15": [
+      "0x5bbb698 je after test esi, esi",
+      "0x5bbb85f jne after dec esi"
+    ],
+    "fallback": [
+      "0x5bba918 je after test esi, esi",
+      "0x5bbadf7 jne after dec esi"
+    ],
+    "mask200": [
+      "0x5bba1e2 je after test esi, esi",
+      "0x5bba693 jne after dec esi"
+    ],
+    "mask400": [
+      "0x5bb9ada je after test esi, esi",
+      "0x5bb9fa0 jne after dec esi"
+    ],
+    "mask4000": [
+      "0x5bbb084 je after test esi, esi",
+      "0x5bbb4ad jne after dec esi"
+    ]
+  },
+  "capstone": "5.0.7",
+  "capstone_vector_rows": 726,
+  "controls": {
+    "bit15-rotate-12-as-13": {
+      "changed": [
+        "bit15"
+      ],
+      "rows_changed": 72
+    },
+    "fallback-cache-routed-to-mask200": {
+      "changed": [
+        "dispatch:fallback->mask200"
+      ],
+      "rows_changed": 0
+    },
+    "fallback-counter-plus-5": {
+      "changed": [
+        "fallback"
+      ],
+      "rows_changed": 72
+    },
+    "fallback-rotate-12-as-13": {
+      "changed": [
+        "fallback"
+      ],
+      "rows_changed": 72
+    },
+    "mask200-counter-plus-5": {
+      "changed": [
+        "mask200"
+      ],
+      "rows_changed": 72
+    },
+    "mask200-rotate-12-as-13": {
+      "changed": [
+        "mask200"
+      ],
+      "rows_changed": 72
+    },
+    "mask400-counter-plus-5": {
+      "changed": [
+        "mask400"
+      ],
+      "rows_changed": 72
+    },
+    "mask400-rotate-12-as-13": {
+      "changed": [
+        "mask400"
+      ],
+      "rows_changed": 72
+    },
+    "mask4000-rotate-12-as-13": {
+      "changed": [
+        "mask4000"
+      ],
+      "rows_changed": 72
+    }
+  },
+  "coordinate_system": "ELF virtual addresses",
+  "dispatch": {
+    "bit15/cached": 96,
+    "bit15/detected": 96,
+    "bit15/detected-unstored": 96,
+    "fallback/cached": 96,
+    "fallback/detected": 96,
+    "fallback/detected-unstored": 96,
+    "mask200/cached": 96,
+    "mask200/detected": 96,
+    "mask200/detected-unstored": 96,
+    "mask400/cached": 96,
+    "mask400/detected": 96,
+    "mask400/detected-unstored": 96,
+    "mask4000/cached": 96,
+    "mask4000/detected": 96,
+    "mask4000/detected-unstored": 96
+  },
+  "double_rounds": [
+    0,
+    1,
+    6,
+    10
+  ],
+  "executed_instructions": {
+    "bit15": "173/173",
+    "fallback": "433/433",
+    "mask200": "340/340",
+    "mask400": "324/324",
+    "mask4000": "301/301"
+  },
+  "limits": "CPU-feature detection is a hook; host CPUs, entropy, reseeding and callers are outside this packet.",
+  "runs": 1440,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "vectors": 24,
+  "vectors_file": "src/node115-rng-refill/tests/target_emulation.tsv",
+  "vectors_sha256": "d63e377a5121c24d8e650dccb7e354c9af37650eb7a92a3296c23885521c968d"
+}

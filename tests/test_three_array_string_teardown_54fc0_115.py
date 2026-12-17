@@ -96,3 +96,38 @@ def test_holder_is_not_mutated():
     teardown(holder)
     after = {k: (v[0], list(v[1]), v[2]) for k, v in holder.items()}
     assert before == after
+
+def test_exact_shapes_refused():
+    class Q(int):
+        pass
+
+    class D(dict):
+        pass
+
+    def with_a(vector):
+        holder = empty_holder()
+        holder["A"] = vector
+        return holder
+
+    for fn, label in [
+        (lambda: teardown(with_a((True, [(True, Q(10))], 32))),
+         "int-subclass capacity did not raise"),
+        (lambda: teardown(with_a((True, [], Q(32)))),
+         "int-subclass capacity_bytes did not raise"),
+        (lambda: teardown(D(empty_holder())),
+         "dict-subclass holder did not raise"),
+        (lambda: teardown(with_a((1, [], 32))),
+         "non-bool begin_present did not raise"),
+        (lambda: teardown(with_a((True, [(1, 10)], 32))),
+         "non-bool is_heap did not raise"),
+        (lambda: teardown(with_a((True, "ab", 32))),
+         "string elements did not raise"),
+        (lambda: teardown(with_a((True, [[True, 10]], 32))),
+         "list element did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)

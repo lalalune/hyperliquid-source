@@ -8,7 +8,7 @@ import sys
 import capstone as cs
 
 HERE = Path(__file__).resolve().parent
-ADMISSION = HERE.parent / "RE-009-node115-archive-admission"
+ADMISSION = HERE / "admission"
 sys.path.insert(0, str(HERE.parent / "RE-009-node115-archive-joins"))
 from verify_join import (FREE, Image, Object, PANIC, SHA256, UNWIND, at, compare,
                          destination, import_name, load_image, relative, require, sha, signed)
@@ -270,16 +270,22 @@ def verify(binary):
             bodies.extend(code)
     return dict(target_sha256=SHA256, records=rows, **evidence), bodies.hex()+"\n"
 if __name__ == "__main__":
+    from replay import verify_export
     parser = argparse.ArgumentParser()
     parser.add_argument("binary", type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
+    sys.path.insert(0, str(HERE.parent / "RE-009-node115-archive-admission"))
+    import verify_admission
+    prior, raw = verify_admission.verify(load_image(), args.binary.parent.parent)
+    verify_export(ADMISSION / "records.json", json.dumps(prior, indent=2) + "\n")
+    verify_export(ADMISSION / "rebuilt.hex", raw)
     report, text = verify(args.binary)
     for filename, value in (("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", text)):
         path = HERE/filename
         if args.write:
             path.write_text(value)
-        require(path.read_text() == value, filename)
+        verify_export(path, value)
     print(SHA256, "Capstone", cs.__version__)
     print("9 constructor stores, 8 release operands, 23 field changes, 22 mutation controls")
     for row in report["records"]:

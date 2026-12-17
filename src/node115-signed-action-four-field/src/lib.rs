@@ -1,5 +1,10 @@
-//! Encoder for the bounded node #115 signed-action body at VA 0x2406120.
+//! Selected node #115 signed-action encoders at 0x2406120, 0x2410010 and 0x240ad50.
 
+mod delayed;
+pub use delayed::{encode_action_record, encode_delayed_record};
+mod record;
+mod string_record;
+pub use string_record::encode_string_record;
 pub const TARGET_SHA256: &str = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

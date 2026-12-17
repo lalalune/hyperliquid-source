@@ -1,0 +1,4753 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-i3919-exchange-rodata-got-placements",
+  "issue": 3919,
+  "component": "exchange",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "python": "3.14.10",
+    "platform": "Linux-7.2.15-1-omarchy-x86_64-with-glibc2.44",
+    "captured_binary_executed": false
+  },
+  "got_slot_derivations": {
+    "__udivti3": {
+      "slot_va": "0x64dfaf8",
+      "callee_va": "0x63efec0",
+      "derivation": "unique R_X86_64_RELATIVE in .rela.dyn targeting verified compiler-builtins __udivti3 (0x63efec0)"
+    },
+    "report": {
+      "slot_va": "0x64e4ea8",
+      "callee_va": "0x4524e40",
+      "derivation": "unique R_X86_64_RELATIVE in .rela.dyn targeting diagnostic reporter (0x4524e40)"
+    },
+    "memcmp": {
+      "slot_va": "0x64dfb50",
+      "callee_va": null,
+      "derivation": "unique R_X86_64_GLOB_DAT in .rela.dyn bound to dynamic symbol memcmp"
+    }
+  },
+  "linked_code": {
+    "path": "research/work-items/RE-010-i3919-exchange-rodata-got-placements/linked-code.bin",
+    "size": 7483,
+    "sha256": "3174f49af2b4d7301067a763cfe4db21a1e00ed17d31b19235f75fd56f7ce54e"
+  },
+  "summary": {
+    "windows_upgraded": 135,
+    "business_windows": 11,
+    "debug_expecting_windows": 124,
+    "debug_expecting_multi_occurrence_skipped": 27,
+    "total_bytes": 7483,
+    "relocations_placed": 163,
+    "relocations_residual": 16,
+    "raw_equal_bytes_before": 6771,
+    "raw_equal_bytes_after": 7421,
+    "raw_equal_bytes_gain": 650,
+    "raw_equal_windows_before": 0,
+    "raw_equal_windows_after": 127,
+    "shift_controls_rejected": 163,
+    "bitflip_controls_rejected": 135,
+    "reversals_verified": 135,
+    "deterministic_double_build_verified": true
+  },
+  "skipped_multi_occurrence_debug_anchors": [
+    {
+      "id": "node115-fp-dbg-w1-exchange-25eb960",
+      "start": "0x25eb960",
+      "anchor": "struct Template",
+      "candidate_count": 8,
+      "candidates": [
+        "0x5cb943",
+        "0x5d4f8d",
+        "0x79620f",
+        "0x7c4aeb",
+        "0x7d1c8d",
+        "0x7d1d3d",
+        "0x7d1db5",
+        "0x911576"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-292d270",
+      "start": "0x292d270",
+      "anchor": "tuple struct UnvalidatedKeyword",
+      "candidate_count": 3,
+      "candidates": [
+        "0x7d1433",
+        "0x7d168e",
+        "0x7d16e6"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2a8e010",
+      "start": "0x2a8e010",
+      "anchor": "struct Locus",
+      "candidate_count": 4,
+      "candidates": [
+        "0x452e80",
+        "0x604fe8",
+        "0x7ba25b",
+        "0x929577"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7cca0",
+      "start": "0x2c7cca0",
+      "anchor": "tuple struct Outcome",
+      "candidate_count": 2,
+      "candidates": [
+        "0x7ba859",
+        "0x7c8641"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7cd60",
+      "start": "0x2c7cd60",
+      "anchor": "struct GasAuction",
+      "candidate_count": 10,
+      "candidates": [
+        "0x5ca7d4",
+        "0x5d3e47",
+        "0x5e64f4",
+        "0x795097",
+        "0x7af13c",
+        "0x7b9977",
+        "0x7c398e",
+        "0x7da388",
+        "0x9103d0",
+        "0x9324c5"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7cf30",
+      "start": "0x2c7cf30",
+      "anchor": "struct Reserves",
+      "candidate_count": 2,
+      "candidates": [
+        "0x79c5e4",
+        "0x79c61a"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7cfd0",
+      "start": "0x2c7cfd0",
+      "anchor": "struct Reserve",
+      "candidate_count": 25,
+      "candidates": [
+        "0x457966",
+        "0x5c9578",
+        "0x5c9aa7",
+        "0x5ca4ff",
+        "0x5d2be2",
+        "0x5d3131",
+        "0x5d3b7f",
+        "0x5e70bf",
+        "0x793f41",
+        "0x79441f",
+        "0x794e26",
+        "0x79c5e4",
+        "0x79c61a",
+        "0x79c6eb",
+        "0x79cc5e",
+        "0x7afd50",
+        "0x7ba8e5",
+        "0x7c27d4",
+        "0x7c2cc4",
+        "0x7c36e9",
+        "0x7c845a",
+        "0x90f18a",
+        "0x90f668",
+        "0x91015f",
+        "0x9330da"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2d4a020",
+      "start": "0x2d4a020",
+      "anchor": "tuple struct LegMap",
+      "candidate_count": 3,
+      "candidates": [
+        "0x61686e",
+        "0x7c8333",
+        "0x93a3f8"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2d4a4f0",
+      "start": "0x2d4a4f0",
+      "anchor": "struct ReserveAccumulator",
+      "candidate_count": 2,
+      "candidates": [
+        "0x457966",
+        "0x7c845a"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-36cd210",
+      "start": "0x36cd210",
+      "anchor": "struct Reserve",
+      "candidate_count": 25,
+      "candidates": [
+        "0x457966",
+        "0x5c9578",
+        "0x5c9aa7",
+        "0x5ca4ff",
+        "0x5d2be2",
+        "0x5d3131",
+        "0x5d3b7f",
+        "0x5e70bf",
+        "0x793f41",
+        "0x79441f",
+        "0x794e26",
+        "0x79c5e4",
+        "0x79c61a",
+        "0x79c6eb",
+        "0x79cc5e",
+        "0x7afd50",
+        "0x7ba8e5",
+        "0x7c27d4",
+        "0x7c2cc4",
+        "0x7c36e9",
+        "0x7c845a",
+        "0x90f18a",
+        "0x90f668",
+        "0x91015f",
+        "0x9330da"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-36cd490",
+      "start": "0x36cd490",
+      "anchor": "struct Reserves",
+      "candidate_count": 2,
+      "candidates": [
+        "0x79c5e4",
+        "0x79c61a"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d0f0",
+      "start": "0x3c4d0f0",
+      "anchor": "struct GasAuction",
+      "candidate_count": 10,
+      "candidates": [
+        "0x5ca7d4",
+        "0x5d3e47",
+        "0x5e64f4",
+        "0x795097",
+        "0x7af13c",
+        "0x7b9977",
+        "0x7c398e",
+        "0x7da388",
+        "0x9103d0",
+        "0x9324c5"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d3b0",
+      "start": "0x3c4d3b0",
+      "anchor": "tuple struct Outcome",
+      "candidate_count": 2,
+      "candidates": [
+        "0x7ba859",
+        "0x7c8641"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d810",
+      "start": "0x3c4d810",
+      "anchor": "struct Locus",
+      "candidate_count": 4,
+      "candidates": [
+        "0x452e80",
+        "0x604fe8",
+        "0x7ba25b",
+        "0x929577"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-42290a0",
+      "start": "0x42290a0",
+      "anchor": "tuple struct LegMap",
+      "candidate_count": 3,
+      "candidates": [
+        "0x61686e",
+        "0x7c8333",
+        "0x93a3f8"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-42298d0",
+      "start": "0x42298d0",
+      "anchor": "struct ReserveAccumulator",
+      "candidate_count": 2,
+      "candidates": [
+        "0x457966",
+        "0x7c845a"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dc430",
+      "start": "0x44dc430",
+      "anchor": "tuple struct UnvalidatedKeyword",
+      "candidate_count": 3,
+      "candidates": [
+        "0x7d1433",
+        "0x7d168e",
+        "0x7d16e6"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dccd0",
+      "start": "0x44dccd0",
+      "anchor": "struct Template",
+      "candidate_count": 8,
+      "candidates": [
+        "0x5cb943",
+        "0x5d4f8d",
+        "0x79620f",
+        "0x7c4aeb",
+        "0x7d1c8d",
+        "0x7d1d3d",
+        "0x7d1db5",
+        "0x911576"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9c1f0",
+      "start": "0x4d9c1f0",
+      "anchor": "tuple struct Outcome",
+      "candidate_count": 2,
+      "candidates": [
+        "0x7ba859",
+        "0x7c8641"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-50d9420",
+      "start": "0x50d9420",
+      "anchor": "tuple struct UnvalidatedKeyword",
+      "candidate_count": 3,
+      "candidates": [
+        "0x7d1433",
+        "0x7d168e",
+        "0x7d16e6"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5616610",
+      "start": "0x5616610",
+      "anchor": "struct Locus",
+      "candidate_count": 4,
+      "candidates": [
+        "0x452e80",
+        "0x604fe8",
+        "0x7ba25b",
+        "0x929577"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5616c50",
+      "start": "0x5616c50",
+      "anchor": "struct Template",
+      "candidate_count": 8,
+      "candidates": [
+        "0x5cb943",
+        "0x5d4f8d",
+        "0x79620f",
+        "0x7c4aeb",
+        "0x7d1c8d",
+        "0x7d1d3d",
+        "0x7d1db5",
+        "0x911576"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5942590",
+      "start": "0x5942590",
+      "anchor": "struct ReserveAccumulator",
+      "candidate_count": 2,
+      "candidates": [
+        "0x457966",
+        "0x7c845a"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5a2ef70",
+      "start": "0x5a2ef70",
+      "anchor": "struct GasAuction",
+      "candidate_count": 10,
+      "candidates": [
+        "0x5ca7d4",
+        "0x5d3e47",
+        "0x5e64f4",
+        "0x795097",
+        "0x7af13c",
+        "0x7b9977",
+        "0x7c398e",
+        "0x7da388",
+        "0x9103d0",
+        "0x9324c5"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5a2f0b0",
+      "start": "0x5a2f0b0",
+      "anchor": "struct Reserves",
+      "candidate_count": 2,
+      "candidates": [
+        "0x79c5e4",
+        "0x79c61a"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5a2f1d0",
+      "start": "0x5a2f1d0",
+      "anchor": "struct Reserve",
+      "candidate_count": 25,
+      "candidates": [
+        "0x457966",
+        "0x5c9578",
+        "0x5c9aa7",
+        "0x5ca4ff",
+        "0x5d2be2",
+        "0x5d3131",
+        "0x5d3b7f",
+        "0x5e70bf",
+        "0x793f41",
+        "0x79441f",
+        "0x794e26",
+        "0x79c5e4",
+        "0x79c61a",
+        "0x79c6eb",
+        "0x79cc5e",
+        "0x7afd50",
+        "0x7ba8e5",
+        "0x7c27d4",
+        "0x7c2cc4",
+        "0x7c36e9",
+        "0x7c845a",
+        "0x90f18a",
+        "0x90f668",
+        "0x91015f",
+        "0x9330da"
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5a2f210",
+      "start": "0x5a2f210",
+      "anchor": "tuple struct LegMap",
+      "candidate_count": 3,
+      "candidates": [
+        "0x61686e",
+        "0x7c8333",
+        "0x93a3f8"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-fp-dbg-w1-exchange-22f5a80",
+      "category": "debug_expecting",
+      "start": 36657792,
+      "end": 36657817,
+      "length": 25,
+      "source_offset": 0,
+      "original_body_sha256": "9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc",
+      "source_body_sha256": "b73a48f243adead15af49b55cf9a8ecd4d60f955db228a62c0750c099c9b29c8",
+      "target_body_sha256": "b73a48f243adead15af49b55cf9a8ecd4d60f955db228a62c0750c099c9b29c8",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79d19a",
+          "encoded_hex": "08774afe",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct UnvalidatedOutcomeNameAndDescription', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-24202a0",
+      "category": "debug_expecting",
+      "start": 37880480,
+      "end": 37880505,
+      "length": 25,
+      "source_offset": 25,
+      "original_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "source_body_sha256": "5b275daa94c59fba17575ade6d87b258fd91820a84df7477ee1a23e6771ea2ba",
+      "target_body_sha256": "5b275daa94c59fba17575ade6d87b258fd91820a84df7477ee1a23e6771ea2ba",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7c825e",
+          "encoded_hex": "ac7f3afe",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct Broadcaster', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2420670",
+      "category": "debug_expecting",
+      "start": 37881456,
+      "end": 37881481,
+      "length": 25,
+      "source_offset": 50,
+      "original_body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+      "source_body_sha256": "d31f09a8a70fccf440e40fba738749d254dcf8a990dcc90a15591b9c73cdbc69",
+      "target_body_sha256": "d31f09a8a70fccf440e40fba738749d254dcf8a990dcc90a15591b9c73cdbc69",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".Lanon.5b919252b14911d3de69dd1c2f86b35c.6",
+          "destination_va": "0x455c00",
+          "encoded_hex": "7e5503fe",
+          "rule": "unique .rodata Visitor::expecting literal ('struct RateCurve', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-24208c0",
+      "category": "debug_expecting",
+      "start": 37882048,
+      "end": 37882073,
+      "length": 25,
+      "source_offset": 75,
+      "original_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "source_body_sha256": "6e4fa5c1e90ab16b6c5f6ef01681fae6dd1cd8f73cb22af6703f2939b204f03f",
+      "target_body_sha256": "6e4fa5c1e90ab16b6c5f6ef01681fae6dd1cd8f73cb22af6703f2939b204f03f",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d10e9",
+          "encoded_hex": "17083bfe",
+          "rule": "unique .rodata Visitor::expecting literal ('struct RawRateCurve', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-25eb720",
+      "category": "debug_expecting",
+      "start": 39761696,
+      "end": 39761721,
+      "length": 25,
+      "source_offset": 100,
+      "original_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "source_body_sha256": "3a5cefd0fbe3354084a8688ed1cae4660c97245c8e7a5dbf42a26431d657b096",
+      "target_body_sha256": "3a5cefd0fbe3354084a8688ed1cae4660c97245c8e7a5dbf42a26431d657b096",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1da4",
+          "encoded_hex": "72661efe",
+          "rule": "unique .rodata Visitor::expecting literal ('enum TemplateRole', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-25eb8c0",
+      "category": "debug_expecting",
+      "start": 39762112,
+      "end": 39762137,
+      "length": 25,
+      "source_offset": 125,
+      "original_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "f1cb4db9b6478c36a7c150541e903ba101e30edc5a8e07c48603ae37a95f6cb9",
+      "target_body_sha256": "f1cb4db9b6478c36a7c150541e903ba101e30edc5a8e07c48603ae37a95f6cb9",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1db5",
+          "encoded_hex": "e3641efe",
+          "rule": "unique .rodata Visitor::expecting literal ('struct TemplateTracker', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-25eb9a0",
+      "category": "debug_expecting",
+      "start": 39762336,
+      "end": 39762361,
+      "length": 25,
+      "source_offset": 150,
+      "original_body_sha256": "e8d9e65170ca12b6dbc7c993d7c35b5dfa9b6cf7a70efe2466e4da7b2c009e13",
+      "source_body_sha256": "d330142e35038295e7451c7568eb36477b32ee40ad83903b88731ec36f032aec",
+      "target_body_sha256": "d330142e35038295e7451c7568eb36477b32ee40ad83903b88731ec36f032aec",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1bd4",
+          "encoded_hex": "22621efe",
+          "rule": "unique .rodata Visitor::expecting literal ('enum Hint', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-25ebb50",
+      "category": "debug_expecting",
+      "start": 39762768,
+      "end": 39762793,
+      "length": 25,
+      "source_offset": 175,
+      "original_body_sha256": "5976c5b858661e6b3df0e7d9f62e08a0db2ae9560ef7c49397835a9e211460ad",
+      "source_body_sha256": "e3eb39b2e9daf916374b3c33f636440e368dde058a3afc8de081cb0ccb0baacf",
+      "target_body_sha256": "e3eb39b2e9daf916374b3c33f636440e368dde058a3afc8de081cb0ccb0baacf",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d222a",
+          "encoded_hex": "c8661efe",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant TemplateRole::QuestionOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-25ebce0",
+      "category": "debug_expecting",
+      "start": 39763168,
+      "end": 39763193,
+      "length": 25,
+      "source_offset": 200,
+      "original_body_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+      "source_body_sha256": "01d2c0743da82d7fa0945ac48ed69392a6cfda19a4dc834796957de946eb6121",
+      "target_body_sha256": "01d2c0743da82d7fa0945ac48ed69392a6cfda19a4dc834796957de946eb6121",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1d37",
+          "encoded_hex": "45601efe",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct TemplateId', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-25ebd00",
+      "category": "debug_expecting",
+      "start": 39763200,
+      "end": 39763225,
+      "length": 25,
+      "source_offset": 225,
+      "original_body_sha256": "fe42873dd3792ef97cb1697abfcc2203bc425883ed981a0bf606406804f3bb6b",
+      "source_body_sha256": "85aadc490104e2b2adcc72eabdc4c2d3d61514fc8b30fa2cd31b4596e878b3cd",
+      "target_body_sha256": "85aadc490104e2b2adcc72eabdc4c2d3d61514fc8b30fa2cd31b4596e878b3cd",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d2256",
+          "encoded_hex": "44651efe",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant TemplateRole::StandaloneOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-26a1c90",
+      "category": "debug_expecting",
+      "start": 40508560,
+      "end": 40508585,
+      "length": 25,
+      "source_offset": 250,
+      "original_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "22123baeb44617d7de1f843ab1384c759ae745c25c0fa1bc012fb5b0e5444fc5",
+      "target_body_sha256": "22123baeb44617d7de1f843ab1384c759ae745c25c0fa1bc012fb5b0e5444fc5",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7bd310",
+          "encoded_hex": "6eb611fe",
+          "rule": "unique .rodata Visitor::expecting literal ('enum BoleOperation', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-27730d0",
+      "category": "debug_expecting",
+      "start": 41365712,
+      "end": 41365737,
+      "length": 25,
+      "source_offset": 275,
+      "original_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "source_body_sha256": "71afa39086d24dd8d2f80b4f8a6a6e4d3a72b56b83d1420a6978891e1254d247",
+      "target_body_sha256": "71afa39086d24dd8d2f80b4f8a6a6e4d3a72b56b83d1420a6978891e1254d247",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba955",
+          "encoded_hex": "737804fe",
+          "rule": "unique .rodata Visitor::expecting literal ('struct OutcomeTracker', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2773470",
+      "category": "debug_expecting",
+      "start": 41366640,
+      "end": 41366665,
+      "length": 25,
+      "source_offset": 300,
+      "original_body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+      "source_body_sha256": "811d461e132ee1cfbdb0032629cf9c6d47739538a3835510fe231764ce99bdde",
+      "target_body_sha256": "811d461e132ee1cfbdb0032629cf9c6d47739538a3835510fe231764ce99bdde",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79c54d",
+          "encoded_hex": "cb9002fe",
+          "rule": "unique .rodata Visitor::expecting literal ('struct BolePool', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-27735b0",
+      "category": "debug_expecting",
+      "start": 41366960,
+      "end": 41366985,
+      "length": 25,
+      "source_offset": 325,
+      "original_body_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+      "source_body_sha256": "53cace5fd3fc0e7e872489a22a986de59878471ac09544bfaa6142da971f5218",
+      "target_body_sha256": "53cace5fd3fc0e7e872489a22a986de59878471ac09544bfaa6142da971f5218",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7baab6",
+          "encoded_hex": "f47404fe",
+          "rule": "unique .rodata Visitor::expecting literal ('enum OutcomeSubDeployerActionVariant', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-27736d0",
+      "category": "debug_expecting",
+      "start": 41367248,
+      "end": 41367273,
+      "length": 25,
+      "source_offset": 350,
+      "original_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "source_body_sha256": "7b90f5e0175548e3abbc9e124912577f6a69c123d3365e956f2aa5bbe14de306",
+      "target_body_sha256": "7b90f5e0175548e3abbc9e124912577f6a69c123d3365e956f2aa5bbe14de306",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9873",
+          "encoded_hex": "916104fe",
+          "rule": "unique .rodata Visitor::expecting literal ('struct Annotation', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2773a10",
+      "category": "debug_expecting",
+      "start": 41368080,
+      "end": 41368105,
+      "length": 25,
+      "source_offset": 375,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "7cea728840beae73389695afe5526be8a27f318055c4c3ff9f1c4b59c3cb25ab",
+      "target_body_sha256": "7cea728840beae73389695afe5526be8a27f318055c4c3ff9f1c4b59c3cb25ab",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9c5f",
+          "encoded_hex": "3d6204fe",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UnvalidatedAnnotation', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-292cbf0",
+      "category": "debug_expecting",
+      "start": 43174896,
+      "end": 43174921,
+      "length": 25,
+      "source_offset": 400,
+      "original_body_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+      "source_body_sha256": "eed42be6999431a6e8678a4a150d36a973cd5900b6159fd265e05004aba84366",
+      "target_body_sha256": "eed42be6999431a6e8678a4a150d36a973cd5900b6159fd265e05004aba84366",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9d43",
+          "encoded_hex": "41d1e8fd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct Aqav2DailyInterestRecord', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-292cdb0",
+      "category": "debug_expecting",
+      "start": 43175344,
+      "end": 43175369,
+      "length": 25,
+      "source_offset": 425,
+      "original_body_sha256": "fe42873dd3792ef97cb1697abfcc2203bc425883ed981a0bf606406804f3bb6b",
+      "source_body_sha256": "cf84fd0a489394e88e43743270a2452775b4a97a86a6708d03b310082518e2a7",
+      "target_body_sha256": "cf84fd0a489394e88e43743270a2452775b4a97a86a6708d03b310082518e2a7",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1c9c",
+          "encoded_hex": "da4eeafd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UnvalidatedNamedOutcomeTemplateInstance', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-292cff0",
+      "category": "debug_expecting",
+      "start": 43175920,
+      "end": 43175945,
+      "length": 25,
+      "source_offset": 450,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "4d4cb33a9a284f1e1abc6db762b3881c93dbb7130651bc8894c0dbb9d7b30457",
+      "target_body_sha256": "4d4cb33a9a284f1e1abc6db762b3881c93dbb7130651bc8894c0dbb9d7b30457",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d15f8",
+          "encoded_hex": "f645eafd",
+          "rule": "unique .rodata Visitor::expecting literal ('enum UnvalidatedTemplateRole', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-292d0f0",
+      "category": "debug_expecting",
+      "start": 43176176,
+      "end": 43176201,
+      "length": 25,
+      "source_offset": 475,
+      "original_body_sha256": "68d49c19d81365aaff94c1d42e258c986a3618e84718a61cd53624a9ff29c578",
+      "source_body_sha256": "fbfbd0faf351866fc8d94deac56bad9a2e88c9c567ec5f185c3344265a1dfe99",
+      "target_body_sha256": "fbfbd0faf351866fc8d94deac56bad9a2e88c9c567ec5f185c3344265a1dfe99",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d21a5",
+          "encoded_hex": "a350eafd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant UnvalidatedTemplateRole::StandaloneOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-292d1f0",
+      "category": "debug_expecting",
+      "start": 43176432,
+      "end": 43176457,
+      "length": 25,
+      "source_offset": 500,
+      "original_body_sha256": "1a26588fa5dad1bae1e54193b663fe50762b89d39bc18d9fab156453f7a502ce",
+      "source_body_sha256": "daf44fd9be9a7a5b64dc601c706ae6b61ebf7f2f95c70a088bf2783cdd03ec6e",
+      "target_body_sha256": "daf44fd9be9a7a5b64dc601c706ae6b61ebf7f2f95c70a088bf2783cdd03ec6e",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1dcb",
+          "encoded_hex": "c94beafd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant UsdcRouting::PreferCctp', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-292d330",
+      "category": "debug_expecting",
+      "start": 43176752,
+      "end": 43176777,
+      "length": 25,
+      "source_offset": 525,
+      "original_body_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+      "source_body_sha256": "748e97c1b08d46b7eeb05eedb976e4ec43d65a8beafdaee33f9d7c8128648dbe",
+      "target_body_sha256": "748e97c1b08d46b7eeb05eedb976e4ec43d65a8beafdaee33f9d7c8128648dbe",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d18c4",
+          "encoded_hex": "8245eafd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UnvalidatedTemplateInstance', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-292d750",
+      "category": "debug_expecting",
+      "start": 43177808,
+      "end": 43177833,
+      "length": 25,
+      "source_offset": 550,
+      "original_body_sha256": "1a26588fa5dad1bae1e54193b663fe50762b89d39bc18d9fab156453f7a502ce",
+      "source_body_sha256": "7ed32cd0fe08c3e1833a55c61b3491a47e39ff886d5d89788d1fa5f831728cb4",
+      "target_body_sha256": "7ed32cd0fe08c3e1833a55c61b3491a47e39ff886d5d89788d1fa5f831728cb4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d16e6",
+          "encoded_hex": "843feafd",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct UnvalidatedKeywordToValue', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-292d890",
+      "category": "debug_expecting",
+      "start": 43178128,
+      "end": 43178153,
+      "length": 25,
+      "source_offset": 575,
+      "original_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "source_body_sha256": "38f16e23a79028a39aa33c2706d8fb22a21572eae0a303f9fa2e237dd06a06b5",
+      "target_body_sha256": "38f16e23a79028a39aa33c2706d8fb22a21572eae0a303f9fa2e237dd06a06b5",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9c22",
+          "encoded_hex": "80c3e8fd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UserTokenState', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-292d8d0",
+      "category": "debug_expecting",
+      "start": 43178192,
+      "end": 43178217,
+      "length": 25,
+      "source_offset": 600,
+      "original_body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+      "source_body_sha256": "a6cf62d7368ae1c011b481f1037e8e4869b336a68a839389deb69f7312a517e8",
+      "target_body_sha256": "a6cf62d7368ae1c011b481f1037e8e4869b336a68a839389deb69f7312a517e8",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".Lanon.5b919252b14911d3de69dd1c2f86b35c.6",
+          "destination_va": "0x450630",
+          "encoded_hex": "4e2db2fd",
+          "rule": "unique .rodata Visitor::expecting literal ('enum UsdcRouting', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-292dc30",
+      "category": "debug_expecting",
+      "start": 43179056,
+      "end": 43179081,
+      "length": 25,
+      "source_offset": 625,
+      "original_body_sha256": "13b5342d7eccfb3820dfce018d0134d125c2f23692ad25f2ef4beed40fc5a24f",
+      "source_body_sha256": "eeaff501dec4ecd5a35de5ce7b677acd527b664b4171c58cab70256ebe2b0455",
+      "target_body_sha256": "eeaff501dec4ecd5a35de5ce7b677acd527b664b4171c58cab70256ebe2b0455",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d216e",
+          "encoded_hex": "2c45eafd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant UnvalidatedTemplateRole::QuestionOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-29b0590",
+      "category": "debug_expecting",
+      "start": 43713936,
+      "end": 43713961,
+      "length": 25,
+      "source_offset": 650,
+      "original_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "source_body_sha256": "4d6569df863354dc6994774ded413a984ea8c8631728b9493cafffaf23b13bc7",
+      "target_body_sha256": "4d6569df863354dc6994774ded413a984ea8c8631728b9493cafffaf23b13bc7",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7da464",
+          "encoded_hex": "c29ee2fd",
+          "rule": "unique .rodata Visitor::expecting literal ('enum Aqav2Role', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-exchange-outcome-conversion-2c26590",
+      "category": "business",
+      "start": 46294416,
+      "end": 46294953,
+      "length": 537,
+      "source_offset": 675,
+      "original_body_sha256": "f70a4abca75298d9f498a8eca019aab27d67a7a31af1fa04a10962e133787686",
+      "source_body_sha256": "cc622b8fb97e07bfa67daf460b1f3a2bd15cf76a216ed8278db79ef3421b0a23",
+      "target_body_sha256": "b4bc7e1206491574adca95df06f2d11ee3b40a7dbfada88d44379296659159e3",
+      "raw_equal_before": 521,
+      "raw_equal_after": 529,
+      "raw_equal": false,
+      "placed_count": 2,
+      "residual_count": 2,
+      "placements": [
+        {
+          "offset": 58,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10diagnostic6report17ha8ce49da7f0244d1E",
+          "destination_va": "0x64e4ea8",
+          "encoded_hex": "dae88b03",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for diagnostic report (0x4524e40)"
+        },
+        {
+          "offset": 195,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "memcmp",
+          "destination_va": "0x64dfb50",
+          "encoded_hex": "f9948b03",
+          "rule": "unique .rela.dyn R_X86_64_GLOB_DAT GOT slot for memcmp"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 47,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 479,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-exchange-outcome-conversion-2c267b0",
+      "category": "business",
+      "start": 46294960,
+      "end": 46295462,
+      "length": 502,
+      "source_offset": 1212,
+      "original_body_sha256": "699b9bc0c7d5cfc70da10e7d201afd40351b556f88159700f27bb2dcd73fe42a",
+      "source_body_sha256": "e76ad110f78b4003cb56b4ff8012f68284b5894a7643be6a77dcc145dce37c11",
+      "target_body_sha256": "95e1ffd5ed43fcbc1e7c35dc9f6b39b5cb3466a49f6b93a88513f825e2ab984f",
+      "raw_equal_before": 486,
+      "raw_equal_after": 494,
+      "raw_equal": false,
+      "placed_count": 2,
+      "residual_count": 2,
+      "placements": [
+        {
+          "offset": 56,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10diagnostic6report17ha8ce49da7f0244d1E",
+          "destination_va": "0x64e4ea8",
+          "encoded_hex": "bce68b03",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for diagnostic report (0x4524e40)"
+        },
+        {
+          "offset": 193,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "memcmp",
+          "destination_va": "0x64dfb50",
+          "encoded_hex": "db928b03",
+          "rule": "unique .rela.dyn R_X86_64_GLOB_DAT GOT slot for memcmp"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 45,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-exchange-outcome-conversion-2c269b0",
+      "category": "business",
+      "start": 46295472,
+      "end": 46295930,
+      "length": 458,
+      "source_offset": 1714,
+      "original_body_sha256": "3a3f8964baba7c3ab6876114c34d429c51bfd39bdaf572134a5b900757c2ff11",
+      "source_body_sha256": "c187e04f9bd49cd763d920c89bb376c3129cb7fcd1a75552d2018233892e3780",
+      "target_body_sha256": "72a28ae888feb63c185d5e4662a4f08a1eca801c0b4926ca71cd6801649b4c3e",
+      "raw_equal_before": 442,
+      "raw_equal_after": 450,
+      "raw_equal": false,
+      "placed_count": 2,
+      "residual_count": 2,
+      "placements": [
+        {
+          "offset": 62,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10diagnostic6report17ha8ce49da7f0244d1E",
+          "destination_va": "0x64e4ea8",
+          "encoded_hex": "b6e48b03",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for diagnostic report (0x4524e40)"
+        },
+        {
+          "offset": 199,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "memcmp",
+          "destination_va": "0x64dfb50",
+          "encoded_hex": "d5908b03",
+          "rule": "unique .rela.dyn R_X86_64_GLOB_DAT GOT slot for memcmp"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 51,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7ce30",
+      "category": "debug_expecting",
+      "start": 46648880,
+      "end": 46648905,
+      "length": 25,
+      "source_offset": 2172,
+      "original_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "ade1c2bab58531522edbb6b67b95c64a6f0f3c7feb958821f64c782577abbfc2",
+      "target_body_sha256": "ade1c2bab58531522edbb6b67b95c64a6f0f3c7feb958821f64c782577abbfc2",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7bab88",
+          "encoded_hex": "46ddb3fd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct SettledOutcomeSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7cf70",
+      "category": "debug_expecting",
+      "start": 46649200,
+      "end": 46649225,
+      "length": 25,
+      "source_offset": 2197,
+      "original_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "source_body_sha256": "34984efebd264e452d61ef1f248df2063027a79ef6807f3ffe2124c6bbc02f2d",
+      "target_body_sha256": "34984efebd264e452d61ef1f248df2063027a79ef6807f3ffe2124c6bbc02f2d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79ccb0",
+          "encoded_hex": "2efdb1fd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UserTokenLegState', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7d090",
+      "category": "debug_expecting",
+      "start": 46649488,
+      "end": 46649513,
+      "length": 25,
+      "source_offset": 2222,
+      "original_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "source_body_sha256": "b80ce7b0f190c5a5be594c71840c094d89a61d05f0c6112b6f1631c4c3c1fdc1",
+      "target_body_sha256": "b80ce7b0f190c5a5be594c71840c094d89a61d05f0c6112b6f1631c4c3c1fdc1",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7baba1",
+          "encoded_hex": "ffdab3fd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct SettledQuestionSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7d110",
+      "category": "debug_expecting",
+      "start": 46649616,
+      "end": 46649641,
+      "length": 25,
+      "source_offset": 2247,
+      "original_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "d053abc97673f3203ec9d2e95440833ed4076aefc97cab63a2afb92d132eaa35",
+      "target_body_sha256": "d053abc97673f3203ec9d2e95440833ed4076aefc97cab63a2afb92d132eaa35",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79c6e5",
+          "encoded_hex": "c3f5b1fd",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct ReserveIndex', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7d130",
+      "category": "debug_expecting",
+      "start": 46649648,
+      "end": 46649673,
+      "length": 25,
+      "source_offset": 2272,
+      "original_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "source_body_sha256": "2126277fee5ceef7331b20c887908ecb0f95c8b114466ad829b319596979422a",
+      "target_body_sha256": "2126277fee5ceef7331b20c887908ecb0f95c8b114466ad829b319596979422a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba8a3",
+          "encoded_hex": "61d7b3fd",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct Question', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7d170",
+      "category": "debug_expecting",
+      "start": 46649712,
+      "end": 46649737,
+      "length": 25,
+      "source_offset": 2297,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "e0167331d34143403000ef8407c281837c236d23ce8ee08f00b62ce52b2a94ae",
+      "target_body_sha256": "e0167331d34143403000ef8407c281837c236d23ce8ee08f00b62ce52b2a94ae",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba980",
+          "encoded_hex": "fed7b3fd",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct SettledQuestion', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7d1b0",
+      "category": "debug_expecting",
+      "start": 46649776,
+      "end": 46649801,
+      "length": 25,
+      "source_offset": 2322,
+      "original_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "source_body_sha256": "267f61459aa57a11342fcfd85594465d2778c851450f68d3b27141aeafee77cb",
+      "target_body_sha256": "267f61459aa57a11342fcfd85594465d2778c851450f68d3b27141aeafee77cb",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba942",
+          "encoded_hex": "80d7b3fd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct QuestionSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7d2d0",
+      "category": "debug_expecting",
+      "start": 46650064,
+      "end": 46650089,
+      "length": 25,
+      "source_offset": 2347,
+      "original_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "f1648370889df85de2d7014c5c326a2cdfede785cfffd416d9832d0e2dda429b",
+      "target_body_sha256": "f1648370889df85de2d7014c5c326a2cdfede785cfffd416d9832d0e2dda429b",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba8b8",
+          "encoded_hex": "d6d5b3fd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct OutcomeSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7d330",
+      "category": "debug_expecting",
+      "start": 46650160,
+      "end": 46650185,
+      "length": 25,
+      "source_offset": 2372,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "334485435aff5c7e977bb6bbd1499ad4b0b138365d9b4d07876429f2abbbc85d",
+      "target_body_sha256": "334485435aff5c7e977bb6bbd1499ad4b0b138365d9b4d07876429f2abbbc85d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7babbb",
+          "encoded_hex": "79d8b3fd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct SettledOutcomeHistory', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7d410",
+      "category": "debug_expecting",
+      "start": 46650384,
+      "end": 46650409,
+      "length": 25,
+      "source_offset": 2397,
+      "original_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "cd00fbc8fb8071a00b9ecfff70a4e05a1e7f66e1e46f6d4ac2cdd33163826c74",
+      "target_body_sha256": "cd00fbc8fb8071a00b9ecfff70a4e05a1e7f66e1e46f6d4ac2cdd33163826c74",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79cc5e",
+          "encoded_hex": "3cf8b1fd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct ReserveLegState', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7d430",
+      "category": "debug_expecting",
+      "start": 46650416,
+      "end": 46650441,
+      "length": 25,
+      "source_offset": 2422,
+      "original_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "49f3b505c32dab72b6036d95e5fbb580049adc88735b093b0dc2efd7b4cfd827",
+      "target_body_sha256": "49f3b505c32dab72b6036d95e5fbb580049adc88735b093b0dc2efd7b4cfd827",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba96a",
+          "encoded_hex": "28d5b3fd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct OutcomeSideSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7d4f0",
+      "category": "debug_expecting",
+      "start": 46650608,
+      "end": 46650633,
+      "length": 25,
+      "source_offset": 2447,
+      "original_body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+      "source_body_sha256": "992a94ae3e7b5b868c241c4a06bdb2a067b11bd7d51beffdbd2563894f6b3651",
+      "target_body_sha256": "992a94ae3e7b5b868c241c4a06bdb2a067b11bd7d51beffdbd2563894f6b3651",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".Lanon.5b919252b14911d3de69dd1c2f86b35c.6",
+          "destination_va": "0x452e80",
+          "encoded_hex": "7e597dfd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct LocusMisc', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2c7d550",
+      "category": "debug_expecting",
+      "start": 46650704,
+      "end": 46650729,
+      "length": 25,
+      "source_offset": 2472,
+      "original_body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+      "source_body_sha256": "6440c3a8b0d93f627b14162c348a3d0e0fcf13ba187cacb59b60839a9e7a7d9d",
+      "target_body_sha256": "6440c3a8b0d93f627b14162c348a3d0e0fcf13ba187cacb59b60839a9e7a7d9d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba927",
+          "encoded_hex": "c5d3b3fd",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct SettledOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-2d4a240",
+      "category": "debug_expecting",
+      "start": 47489600,
+      "end": 47489625,
+      "length": 25,
+      "source_offset": 2497,
+      "original_body_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+      "source_body_sha256": "299f3bc8b15e3d8c8cf1f014a1843291198653237e5b1d3c8a9858f3ea84f209",
+      "target_body_sha256": "299f3bc8b15e3d8c8cf1f014a1843291198653237e5b1d3c8a9858f3ea84f209",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".Lanon.5b919252b14911d3de69dd1c2f86b35c.22",
+          "destination_va": "0x457960",
+          "encoded_hex": "0ed770fd",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct ReserveAccumulators', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-exchange-utilization-369ff10",
+      "category": "business",
+      "start": 57278224,
+      "end": 57278526,
+      "length": 302,
+      "source_offset": 2522,
+      "original_body_sha256": "afd4a766c7fd34e090b08264a1e569523dc48b8d9535418a39c8831c27fd62a3",
+      "source_body_sha256": "57ed2449f3ff1e8caa5e320f7ce22cd4bc5f98dfe0d5238027a86799569ef0bd",
+      "target_body_sha256": "57ed2449f3ff1e8caa5e320f7ce22cd4bc5f98dfe0d5238027a86799569ef0bd",
+      "raw_equal_before": 290,
+      "raw_equal_after": 302,
+      "raw_equal": true,
+      "placed_count": 3,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 57,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "abfbe302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 164,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "40fbe302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 242,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "f2fae302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-exchange-equity-36a0040",
+      "category": "business",
+      "start": 57278528,
+      "end": 57278969,
+      "length": 441,
+      "source_offset": 2824,
+      "original_body_sha256": "2064c94afd36eded69cd1c4b905f231c8a0080d588a804562b1c3f4517c31f0c",
+      "source_body_sha256": "6a80f1484b897a23bdc4931f6b653711fc07085b8b15a21b7a0a1ab7a2f2fd67",
+      "target_body_sha256": "5a17e6a9f7a8d0a2b69155c3c7b2baf262d0be52909d20e4d4e1e961cf85f9c8",
+      "raw_equal_before": 401,
+      "raw_equal_after": 425,
+      "raw_equal": false,
+      "placed_count": 6,
+      "residual_count": 4,
+      "placements": [
+        {
+          "offset": 57,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "7bfae302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 161,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "13fae302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 255,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN6report6report17hef767493efc11effE",
+          "destination_va": "0x64e4ea8",
+          "encoded_hex": "654de402",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for diagnostic report (0x4524e40)"
+        },
+        {
+          "offset": 302,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN6report6report17hef767493efc11effE",
+          "destination_va": "0x64e4ea8",
+          "encoded_hex": "364de402",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for diagnostic report (0x4524e40)"
+        },
+        {
+          "offset": 384,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN6report6report17hef767493efc11effE",
+          "destination_va": "0x64e4ea8",
+          "encoded_hex": "e44ce402",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for diagnostic report (0x4524e40)"
+        },
+        {
+          "offset": 421,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN6report6report17hef767493efc11effE",
+          "destination_va": "0x64e4ea8",
+          "encoded_hex": "bf4ce402",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for diagnostic report (0x4524e40)"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 244,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 413,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w4-36a08b0",
+      "category": "business",
+      "start": 57280688,
+      "end": 57281000,
+      "length": 312,
+      "source_offset": 3265,
+      "original_body_sha256": "6aaff19ab60eaa8ff5aaafd06b92e791d6f4951bcae68869840f8c790c50e847",
+      "source_body_sha256": "0a0f064eaa2e6b9a54f0a9c7bb7549dcd7cf74c71ccd2740d10a56c29125f3a5",
+      "target_body_sha256": "0a0f064eaa2e6b9a54f0a9c7bb7549dcd7cf74c71ccd2740d10a56c29125f3a5",
+      "raw_equal_before": 300,
+      "raw_equal_after": 312,
+      "raw_equal": true,
+      "placed_count": 3,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 57,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "0bf2e302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 164,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "a0f1e302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 236,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "58f1e302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-36a09f0",
+      "category": "business",
+      "start": 57281008,
+      "end": 57281317,
+      "length": 309,
+      "source_offset": 3577,
+      "original_body_sha256": "6ff2b800f999d7c3fa8c21251b57e7824513ff0b3bebe4675d168a9b4f118705",
+      "source_body_sha256": "530956c04d71ef806ec4255557813d89a81f8e433559ebeb9acc0a8bb9e39ecf",
+      "target_body_sha256": "f3f5feb20d1b335dd76f9519871e284da8b6d5d5340141c908a37e42918ea3bc",
+      "raw_equal_before": 293,
+      "raw_equal_after": 305,
+      "raw_equal": false,
+      "placed_count": 3,
+      "residual_count": 1,
+      "placements": [
+        {
+          "offset": 57,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "cbf0e302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 164,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "60f0e302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 236,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "18f0e302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 278,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-exchange-yearly-bps-36a0b30",
+      "category": "business",
+      "start": 57281328,
+      "end": 57281906,
+      "length": 578,
+      "source_offset": 3886,
+      "original_body_sha256": "1ecddb43122fb49fbca0fe3788776b74f9da063a8f877772acbd763e69ca4f71",
+      "source_body_sha256": "4e6a47a19fe5276d13497ecfcede160b3a19f04390771e3751886413f0bf634b",
+      "target_body_sha256": "4e6a47a19fe5276d13497ecfcede160b3a19f04390771e3751886413f0bf634b",
+      "raw_equal_before": 550,
+      "raw_equal_after": 578,
+      "raw_equal": true,
+      "placed_count": 7,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 54,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "8eefe302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 158,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "26efe302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 243,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "d1eee302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 346,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "6aeee302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 407,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "2deee302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 496,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "d4ede302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 557,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "97ede302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-exchange-yearly-f64-36a0d80",
+      "category": "business",
+      "start": 57281920,
+      "end": 57282518,
+      "length": 598,
+      "source_offset": 4464,
+      "original_body_sha256": "fd226e5022fba3e01ccb8874953a25644260675c1a9686d05f9c22d44e3aae47",
+      "source_body_sha256": "b3a1238df517cfd929b4dee44ab6747547d128309bfb035587cdb419f9c47573",
+      "target_body_sha256": "7bef359785703ce3ca6bbe09784c734204e78fc47f25759f4d14c08823b6dfc2",
+      "raw_equal_before": 558,
+      "raw_equal_after": 594,
+      "raw_equal": false,
+      "placed_count": 9,
+      "residual_count": 1,
+      "placements": [
+        {
+          "offset": 54,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "3eede302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 160,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "d4ece302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 245,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "7fece302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 348,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "18ece302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 409,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "dbebe302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 444,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".LCPI21_0",
+          "destination_va": "0x451210",
+          "encoded_hex": "d002dbfc",
+          "rule": "unique 16-byte .rodata match for compiler constant .LCPI21_0 (00003043000030450000000000000000)"
+        },
+        {
+          "offset": 452,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".LCPI21_1",
+          "destination_va": "0x450170",
+          "encoded_hex": "28f2dafc",
+          "rule": "unique 16-byte .rodata match for compiler constant .LCPI21_1 (00000000000030430000000000003045)"
+        },
+        {
+          "offset": 516,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "70ebe302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        },
+        {
+          "offset": 577,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "__udivti3",
+          "destination_va": "0x64dfaf8",
+          "encoded_hex": "33ebe302",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for __udivti3 (0x63efec0)"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 472,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-36ccf30",
+      "category": "debug_expecting",
+      "start": 57462576,
+      "end": 57462601,
+      "length": 25,
+      "source_offset": 5062,
+      "original_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "99ded64f9a204a886a55e1fe7dce00275b95a1ee2b6f1e69ef97882308e80a66",
+      "target_body_sha256": "99ded64f9a204a886a55e1fe7dce00275b95a1ee2b6f1e69ef97882308e80a66",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79c6e5",
+          "encoded_hex": "a3f70cfd",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct ReserveIndex', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-36cd1b0",
+      "category": "debug_expecting",
+      "start": 57463216,
+      "end": 57463241,
+      "length": 25,
+      "source_offset": 5087,
+      "original_body_sha256": "9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc",
+      "source_body_sha256": "2d448214d8f35047c3631fb9efe769fc8f23690dce8da72c44522024b80aad8c",
+      "target_body_sha256": "2d448214d8f35047c3631fb9efe769fc8f23690dce8da72c44522024b80aad8c",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79d19a",
+          "encoded_hex": "d8ff0cfd",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct UnvalidatedOutcomeNameAndDescription', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-36cd2d0",
+      "category": "debug_expecting",
+      "start": 57463504,
+      "end": 57463529,
+      "length": 25,
+      "source_offset": 5112,
+      "original_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "source_body_sha256": "9b5e3ab8ec7a4681da41a7014e7ea9e25ca7ec7a61ec83927480e072885e59ed",
+      "target_body_sha256": "9b5e3ab8ec7a4681da41a7014e7ea9e25ca7ec7a61ec83927480e072885e59ed",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79ccb0",
+          "encoded_hex": "cef90cfd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UserTokenLegState', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-36cd370",
+      "category": "debug_expecting",
+      "start": 57463664,
+      "end": 57463689,
+      "length": 25,
+      "source_offset": 5137,
+      "original_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "262a5ff3c1df15bbe4f6c3d10bde013ac1241baa548176b3257bfa395bd26b22",
+      "target_body_sha256": "262a5ff3c1df15bbe4f6c3d10bde013ac1241baa548176b3257bfa395bd26b22",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79cc5e",
+          "encoded_hex": "dcf80cfd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct ReserveLegState', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-36cd3b0",
+      "category": "debug_expecting",
+      "start": 57463728,
+      "end": 57463753,
+      "length": 25,
+      "source_offset": 5162,
+      "original_body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+      "source_body_sha256": "fc40d77b876a58ae1c3a932221068cd5668a53edf7399e00ddbc5e62323640b8",
+      "target_body_sha256": "fc40d77b876a58ae1c3a932221068cd5668a53edf7399e00ddbc5e62323640b8",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79c54d",
+          "encoded_hex": "8bf10cfd",
+          "rule": "unique .rodata Visitor::expecting literal ('struct BolePool', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3bd13e0",
+      "category": "debug_expecting",
+      "start": 62723040,
+      "end": 62723065,
+      "length": 25,
+      "source_offset": 5187,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "21b86c34418ba7cc57a67b72459af02bbf114c8210a054c3742a03743b53f9f4",
+      "target_body_sha256": "21b86c34418ba7cc57a67b72459af02bbf114c8210a054c3742a03743b53f9f4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9c5f",
+          "encoded_hex": "6d88befc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UnvalidatedAnnotation', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4cf50",
+      "category": "debug_expecting",
+      "start": 63229776,
+      "end": 63229801,
+      "length": 25,
+      "source_offset": 5212,
+      "original_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "38f2568880b2b9fa4cb9d90ebd1b81d2821a224d7e45400968839ea74367b84d",
+      "target_body_sha256": "38f2568880b2b9fa4cb9d90ebd1b81d2821a224d7e45400968839ea74367b84d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7bab88",
+          "encoded_hex": "26dcb6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct SettledOutcomeSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4cf70",
+      "category": "debug_expecting",
+      "start": 63229808,
+      "end": 63229833,
+      "length": 25,
+      "source_offset": 5237,
+      "original_body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+      "source_body_sha256": "cfb6a6b9e976cb99aad6943fed39075fa024ef9ba5b070bf3ce60ff423be2f19",
+      "target_body_sha256": "cfb6a6b9e976cb99aad6943fed39075fa024ef9ba5b070bf3ce60ff423be2f19",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba927",
+          "encoded_hex": "a5d9b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct SettledOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4cfd0",
+      "category": "debug_expecting",
+      "start": 63229904,
+      "end": 63229929,
+      "length": 25,
+      "source_offset": 5262,
+      "original_body_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+      "source_body_sha256": "7cbbd28255dbeb511f4f5c0db0411b1e9b378a8234579d654ce14e676d6be844",
+      "target_body_sha256": "7cbbd28255dbeb511f4f5c0db0411b1e9b378a8234579d654ce14e676d6be844",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7baab6",
+          "encoded_hex": "d4dab6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('enum OutcomeSubDeployerActionVariant', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d1b0",
+      "category": "debug_expecting",
+      "start": 63230384,
+      "end": 63230409,
+      "length": 25,
+      "source_offset": 5287,
+      "original_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "source_body_sha256": "5ba705095c350fbc67ec5e3807bf677b97cef5f57b7c0b21ff47d6a000b3564d",
+      "target_body_sha256": "5ba705095c350fbc67ec5e3807bf677b97cef5f57b7c0b21ff47d6a000b3564d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba8a3",
+          "encoded_hex": "e1d6b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct Question', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d330",
+      "category": "debug_expecting",
+      "start": 63230768,
+      "end": 63230793,
+      "length": 25,
+      "source_offset": 5312,
+      "original_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "source_body_sha256": "24998a507caf0948f51efe01174b728f3a1a6cafaf1848b154e6d953df9dcd28",
+      "target_body_sha256": "24998a507caf0948f51efe01174b728f3a1a6cafaf1848b154e6d953df9dcd28",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7baba1",
+          "encoded_hex": "5fd8b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct SettledQuestionSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d350",
+      "category": "debug_expecting",
+      "start": 63230800,
+      "end": 63230825,
+      "length": 25,
+      "source_offset": 5337,
+      "original_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "source_body_sha256": "974f38641c133e3398d0728bc5d439a383d3aa9fdbe1fa735220bf10c76eeb8e",
+      "target_body_sha256": "974f38641c133e3398d0728bc5d439a383d3aa9fdbe1fa735220bf10c76eeb8e",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba942",
+          "encoded_hex": "e0d5b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct QuestionSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d3f0",
+      "category": "debug_expecting",
+      "start": 63230960,
+      "end": 63230985,
+      "length": 25,
+      "source_offset": 5362,
+      "original_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "ccd52b6f571e45aa788bf4011937e0706027612a0c94a2d20430ed51ddb99301",
+      "target_body_sha256": "ccd52b6f571e45aa788bf4011937e0706027612a0c94a2d20430ed51ddb99301",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba96a",
+          "encoded_hex": "68d5b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct OutcomeSideSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d510",
+      "category": "debug_expecting",
+      "start": 63231248,
+      "end": 63231273,
+      "length": 25,
+      "source_offset": 5387,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "10b93a26b563c51317d2dae5562996f88c6235e0f085acf7607ff7d96e988d45",
+      "target_body_sha256": "10b93a26b563c51317d2dae5562996f88c6235e0f085acf7607ff7d96e988d45",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7babbb",
+          "encoded_hex": "99d6b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct SettledOutcomeHistory', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d570",
+      "category": "debug_expecting",
+      "start": 63231344,
+      "end": 63231369,
+      "length": 25,
+      "source_offset": 5412,
+      "original_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "source_body_sha256": "b9ec6f2479da59fa8e166c36572efbe5f21f58b8d45f6c0bbfb95a2ec703ec0d",
+      "target_body_sha256": "b9ec6f2479da59fa8e166c36572efbe5f21f58b8d45f6c0bbfb95a2ec703ec0d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9c22",
+          "encoded_hex": "a0c6b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UserTokenState', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d5b0",
+      "category": "debug_expecting",
+      "start": 63231408,
+      "end": 63231433,
+      "length": 25,
+      "source_offset": 5437,
+      "original_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "1f0fb8d272e0f85fc6697b72c361f24bd90c86a6ce79ad6b575432b4a27d78f1",
+      "target_body_sha256": "1f0fb8d272e0f85fc6697b72c361f24bd90c86a6ce79ad6b575432b4a27d78f1",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba8b8",
+          "encoded_hex": "f6d2b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct OutcomeSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d630",
+      "category": "debug_expecting",
+      "start": 63231536,
+      "end": 63231561,
+      "length": 25,
+      "source_offset": 5462,
+      "original_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "source_body_sha256": "49300f073f7f410647236ba554a73e0b26cdb2a250e1814e05ebd1477385ac06",
+      "target_body_sha256": "49300f073f7f410647236ba554a73e0b26cdb2a250e1814e05ebd1477385ac06",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9873",
+          "encoded_hex": "31c2b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct Annotation', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d670",
+      "category": "debug_expecting",
+      "start": 63231600,
+      "end": 63231625,
+      "length": 25,
+      "source_offset": 5487,
+      "original_body_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+      "source_body_sha256": "72a0a4cd183bc5acd52227fa1f86fd9fe94bc7185585e2038a69fe442da9433a",
+      "target_body_sha256": "72a0a4cd183bc5acd52227fa1f86fd9fe94bc7185585e2038a69fe442da9433a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9d43",
+          "encoded_hex": "c1c6b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct Aqav2DailyInterestRecord', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d6b0",
+      "category": "debug_expecting",
+      "start": 63231664,
+      "end": 63231689,
+      "length": 25,
+      "source_offset": 5512,
+      "original_body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+      "source_body_sha256": "090efa72abc6129faeaceaec32d3be0212b12e67722ebb454db109861ba37c02",
+      "target_body_sha256": "090efa72abc6129faeaceaec32d3be0212b12e67722ebb454db109861ba37c02",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".Lanon.5b919252b14911d3de69dd1c2f86b35c.6",
+          "destination_va": "0x452e80",
+          "encoded_hex": "be5780fc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct LocusMisc', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d710",
+      "category": "debug_expecting",
+      "start": 63231760,
+      "end": 63231785,
+      "length": 25,
+      "source_offset": 5537,
+      "original_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "source_body_sha256": "8b69555053507d7dafa2e7839aaea79bb559e07ae3522644c86516a08ca864c9",
+      "target_body_sha256": "8b69555053507d7dafa2e7839aaea79bb559e07ae3522644c86516a08ca864c9",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba955",
+          "encoded_hex": "33d2b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct OutcomeTracker', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3c4d7d0",
+      "category": "debug_expecting",
+      "start": 63231952,
+      "end": 63231977,
+      "length": 25,
+      "source_offset": 5562,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "265b7440674f86742f5bd0c5de8bfb7475715ef6e8196a380a9a225a8ce5eb10",
+      "target_body_sha256": "265b7440674f86742f5bd0c5de8bfb7475715ef6e8196a380a9a225a8ce5eb10",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba980",
+          "encoded_hex": "9ed1b6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct SettledQuestion', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-3d52900",
+      "category": "debug_expecting",
+      "start": 64301312,
+      "end": 64301337,
+      "length": 25,
+      "source_offset": 5587,
+      "original_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "0789a4d76848a6ed0980823e4102378ce0f05734cf9cd6b9316ad1c724521c91",
+      "target_body_sha256": "0789a4d76848a6ed0980823e4102378ce0f05734cf9cd6b9316ad1c724521c91",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7bd310",
+          "encoded_hex": "fea9a6fc",
+          "rule": "unique .rodata Visitor::expecting literal ('enum BoleOperation', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-42291e0",
+      "category": "debug_expecting",
+      "start": 69374432,
+      "end": 69374457,
+      "length": 25,
+      "source_offset": 5612,
+      "original_body_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+      "source_body_sha256": "70d107594eb7c6fee1bd5b4f32a2d1ce4d449621fe9b3c7d58571c54ab09fdf5",
+      "target_body_sha256": "70d107594eb7c6fee1bd5b4f32a2d1ce4d449621fe9b3c7d58571c54ab09fdf5",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".Lanon.5b919252b14911d3de69dd1c2f86b35c.22",
+          "destination_va": "0x457960",
+          "encoded_hex": "6ee722fc",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct ReserveAccumulators', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4229460",
+      "category": "debug_expecting",
+      "start": 69375072,
+      "end": 69375097,
+      "length": 25,
+      "source_offset": 5637,
+      "original_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "source_body_sha256": "eb951a37c43d19e038305565bfcc2b86259ff596e0abae4f256df408a1627a01",
+      "target_body_sha256": "eb951a37c43d19e038305565bfcc2b86259ff596e0abae4f256df408a1627a01",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7c825e",
+          "encoded_hex": "eced59fc",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct Broadcaster', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dbff0",
+      "category": "debug_expecting",
+      "start": 72204272,
+      "end": 72204297,
+      "length": 25,
+      "source_offset": 5662,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "b26e84ea951e16a448df2e61242f3f6e01e12512d1767d28e09033207eabd1c1",
+      "target_body_sha256": "b26e84ea951e16a448df2e61242f3f6e01e12512d1767d28e09033207eabd1c1",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d15f8",
+          "encoded_hex": "f6552ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('enum UnvalidatedTemplateRole', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dc0d0",
+      "category": "debug_expecting",
+      "start": 72204496,
+      "end": 72204521,
+      "length": 25,
+      "source_offset": 5687,
+      "original_body_sha256": "68d49c19d81365aaff94c1d42e258c986a3618e84718a61cd53624a9ff29c578",
+      "source_body_sha256": "92aafa2c625a3caccf64c7e78b29d3f52c53e98bf710d816a7a5ae7a55c49826",
+      "target_body_sha256": "92aafa2c625a3caccf64c7e78b29d3f52c53e98bf710d816a7a5ae7a55c49826",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d21a5",
+          "encoded_hex": "c3602ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant UnvalidatedTemplateRole::StandaloneOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dc130",
+      "category": "debug_expecting",
+      "start": 72204592,
+      "end": 72204617,
+      "length": 25,
+      "source_offset": 5712,
+      "original_body_sha256": "5976c5b858661e6b3df0e7d9f62e08a0db2ae9560ef7c49397835a9e211460ad",
+      "source_body_sha256": "b41881c6123c1295ff69649e56ffe118d13290d8762c81a1ec04f7b99b24ded3",
+      "target_body_sha256": "b41881c6123c1295ff69649e56ffe118d13290d8762c81a1ec04f7b99b24ded3",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d222a",
+          "encoded_hex": "e8602ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant TemplateRole::QuestionOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dc190",
+      "category": "debug_expecting",
+      "start": 72204688,
+      "end": 72204713,
+      "length": 25,
+      "source_offset": 5737,
+      "original_body_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+      "source_body_sha256": "08b66af63ddec52341522e8a32c517fa9e9163b9c783968057629dae582c6e57",
+      "target_body_sha256": "08b66af63ddec52341522e8a32c517fa9e9163b9c783968057629dae582c6e57",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d18c4",
+          "encoded_hex": "22572ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UnvalidatedTemplateInstance', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dc470",
+      "category": "debug_expecting",
+      "start": 72205424,
+      "end": 72205449,
+      "length": 25,
+      "source_offset": 5762,
+      "original_body_sha256": "1a26588fa5dad1bae1e54193b663fe50762b89d39bc18d9fab156453f7a502ce",
+      "source_body_sha256": "fc44442a3ba54a12a0736068b99656284369835e2327c80666baabfa2e71c2bf",
+      "target_body_sha256": "fc44442a3ba54a12a0736068b99656284369835e2327c80666baabfa2e71c2bf",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d16e6",
+          "encoded_hex": "64522ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct UnvalidatedKeywordToValue', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dc570",
+      "category": "debug_expecting",
+      "start": 72205680,
+      "end": 72205705,
+      "length": 25,
+      "source_offset": 5787,
+      "original_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "source_body_sha256": "84403b49773af44167c59eac670670376504d2165b3c222c414027f4e671f018",
+      "target_body_sha256": "84403b49773af44167c59eac670670376504d2165b3c222c414027f4e671f018",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d10e9",
+          "encoded_hex": "674b2ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct RawRateCurve', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dc5f0",
+      "category": "debug_expecting",
+      "start": 72205808,
+      "end": 72205833,
+      "length": 25,
+      "source_offset": 5812,
+      "original_body_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+      "source_body_sha256": "5b6f7a2bd1e1b8183df7e34ae56a77b9736af66af52e8a534027fb2d8dda46ad",
+      "target_body_sha256": "5b6f7a2bd1e1b8183df7e34ae56a77b9736af66af52e8a534027fb2d8dda46ad",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1d37",
+          "encoded_hex": "35572ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct TemplateId', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dc630",
+      "category": "debug_expecting",
+      "start": 72205872,
+      "end": 72205897,
+      "length": 25,
+      "source_offset": 5837,
+      "original_body_sha256": "1a26588fa5dad1bae1e54193b663fe50762b89d39bc18d9fab156453f7a502ce",
+      "source_body_sha256": "00579d5f2ae7e104f14482fdf3dbb61381abfec027065ca7731de1ca8303803b",
+      "target_body_sha256": "00579d5f2ae7e104f14482fdf3dbb61381abfec027065ca7731de1ca8303803b",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1dcb",
+          "encoded_hex": "89572ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant UsdcRouting::PreferCctp', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dc6d0",
+      "category": "debug_expecting",
+      "start": 72206032,
+      "end": 72206057,
+      "length": 25,
+      "source_offset": 5862,
+      "original_body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+      "source_body_sha256": "2f28c700ced081d37f512ce46b976f4df63a727f6713c4d8155dd3e6f984d6a8",
+      "target_body_sha256": "2f28c700ced081d37f512ce46b976f4df63a727f6713c4d8155dd3e6f984d6a8",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".Lanon.5b919252b14911d3de69dd1c2f86b35c.6",
+          "destination_va": "0x450630",
+          "encoded_hex": "4e3ff7fb",
+          "rule": "unique .rodata Visitor::expecting literal ('enum UsdcRouting', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dc6f0",
+      "category": "debug_expecting",
+      "start": 72206064,
+      "end": 72206089,
+      "length": 25,
+      "source_offset": 5887,
+      "original_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "b9f328a0c241e12032a32aa24e3a464066e504f57fc636389090602922f0d111",
+      "target_body_sha256": "b9f328a0c241e12032a32aa24e3a464066e504f57fc636389090602922f0d111",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1db5",
+          "encoded_hex": "b3562ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct TemplateTracker', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dc8d0",
+      "category": "debug_expecting",
+      "start": 72206544,
+      "end": 72206569,
+      "length": 25,
+      "source_offset": 5912,
+      "original_body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+      "source_body_sha256": "29621db5445187a86748599d7184f5b32a9dc0c97c1ba7cf5ee932561d35ead4",
+      "target_body_sha256": "29621db5445187a86748599d7184f5b32a9dc0c97c1ba7cf5ee932561d35ead4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".Lanon.5b919252b14911d3de69dd1c2f86b35c.6",
+          "destination_va": "0x455c00",
+          "encoded_hex": "1e93f7fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct RateCurve', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dcab0",
+      "category": "debug_expecting",
+      "start": 72207024,
+      "end": 72207049,
+      "length": 25,
+      "source_offset": 5937,
+      "original_body_sha256": "13b5342d7eccfb3820dfce018d0134d125c2f23692ad25f2ef4beed40fc5a24f",
+      "source_body_sha256": "f84516eb768d4ed3bef318d07f6142fc02d567226d4abb0987ffbfc9a38ac648",
+      "target_body_sha256": "f84516eb768d4ed3bef318d07f6142fc02d567226d4abb0987ffbfc9a38ac648",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d216e",
+          "encoded_hex": "ac562ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant UnvalidatedTemplateRole::QuestionOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dcaf0",
+      "category": "debug_expecting",
+      "start": 72207088,
+      "end": 72207113,
+      "length": 25,
+      "source_offset": 5962,
+      "original_body_sha256": "fe42873dd3792ef97cb1697abfcc2203bc425883ed981a0bf606406804f3bb6b",
+      "source_body_sha256": "2afb6a497319f500c5edf71f58c74e40356d27e3f6318101c10f667cb3199753",
+      "target_body_sha256": "2afb6a497319f500c5edf71f58c74e40356d27e3f6318101c10f667cb3199753",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d2256",
+          "encoded_hex": "54572ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant TemplateRole::StandaloneOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dcb10",
+      "category": "debug_expecting",
+      "start": 72207120,
+      "end": 72207145,
+      "length": 25,
+      "source_offset": 5987,
+      "original_body_sha256": "9462e1dbe1efe6f5619d63ee873c6f013ccda7c3002c56d85729a527199898f9",
+      "source_body_sha256": "764ce032cfcf29a173772b9d4a90170248ff31987e38068330d3471275dbe3d2",
+      "target_body_sha256": "764ce032cfcf29a173772b9d4a90170248ff31987e38068330d3471275dbe3d2",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d168e",
+          "encoded_hex": "6c4b2ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct UnvalidatedKeywordToHint', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dcb90",
+      "category": "debug_expecting",
+      "start": 72207248,
+      "end": 72207273,
+      "length": 25,
+      "source_offset": 6012,
+      "original_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "source_body_sha256": "946f6cbd6a8a96ea38e9b882dda03c466b33851eea9e38d4abfbe35027639d7a",
+      "target_body_sha256": "946f6cbd6a8a96ea38e9b882dda03c466b33851eea9e38d4abfbe35027639d7a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1da4",
+          "encoded_hex": "02522ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('enum TemplateRole', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dcc50",
+      "category": "debug_expecting",
+      "start": 72207440,
+      "end": 72207465,
+      "length": 25,
+      "source_offset": 6037,
+      "original_body_sha256": "fe42873dd3792ef97cb1697abfcc2203bc425883ed981a0bf606406804f3bb6b",
+      "source_body_sha256": "52edb9f0c7b1a446b8801a1f36f2ace275ccab1f05ee6067f86ee8c91ba07c1e",
+      "target_body_sha256": "52edb9f0c7b1a446b8801a1f36f2ace275ccab1f05ee6067f86ee8c91ba07c1e",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1c9c",
+          "encoded_hex": "3a502ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UnvalidatedNamedOutcomeTemplateInstance', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-44dcd50",
+      "category": "debug_expecting",
+      "start": 72207696,
+      "end": 72207721,
+      "length": 25,
+      "source_offset": 6062,
+      "original_body_sha256": "e8d9e65170ca12b6dbc7c993d7c35b5dfa9b6cf7a70efe2466e4da7b2c009e13",
+      "source_body_sha256": "dd14ea8d08ccc21f86318acaf03ae5237d94f71e73942060ef7630cf9d4a1323",
+      "target_body_sha256": "dd14ea8d08ccc21f86318acaf03ae5237d94f71e73942060ef7630cf9d4a1323",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1bd4",
+          "encoded_hex": "724e2ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('enum Hint', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-46de010",
+      "category": "debug_expecting",
+      "start": 74309648,
+      "end": 74309673,
+      "length": 25,
+      "source_offset": 6087,
+      "original_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "source_body_sha256": "c53f4bbd5a26d540fde58c4d18525e4d0c5ce7ede6c34ac5b20210f1ce5a3732",
+      "target_body_sha256": "c53f4bbd5a26d540fde58c4d18525e4d0c5ce7ede6c34ac5b20210f1ce5a3732",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7da464",
+          "encoded_hex": "42c40ffc",
+          "rule": "unique .rodata Visitor::expecting literal ('enum Aqav2Role', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9bfc0",
+      "category": "debug_expecting",
+      "start": 81379264,
+      "end": 81379289,
+      "length": 25,
+      "source_offset": 6112,
+      "original_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "source_body_sha256": "b51a3659877029f55f80c58333a31224562695388558b87148308ac12c9a5a89",
+      "target_body_sha256": "b51a3659877029f55f80c58333a31224562695388558b87148308ac12c9a5a89",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba942",
+          "encoded_hex": "70e9a1fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct QuestionSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9bfe0",
+      "category": "debug_expecting",
+      "start": 81379296,
+      "end": 81379321,
+      "length": 25,
+      "source_offset": 6137,
+      "original_body_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+      "source_body_sha256": "ccfeb22506e12934c2043b72e09de6e7f667bb764edbd85e4a150e2a195866ce",
+      "target_body_sha256": "ccfeb22506e12934c2043b72e09de6e7f667bb764edbd85e4a150e2a195866ce",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7baab6",
+          "encoded_hex": "c4eaa1fb",
+          "rule": "unique .rodata Visitor::expecting literal ('enum OutcomeSubDeployerActionVariant', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9c060",
+      "category": "debug_expecting",
+      "start": 81379424,
+      "end": 81379449,
+      "length": 25,
+      "source_offset": 6162,
+      "original_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "source_body_sha256": "5d9ac6b61996b75aaad759856d9d0ae20779229d0cabf10da97ac6f7248a88f4",
+      "target_body_sha256": "5d9ac6b61996b75aaad759856d9d0ae20779229d0cabf10da97ac6f7248a88f4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba8a3",
+          "encoded_hex": "31e8a1fb",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct Question', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9c1b0",
+      "category": "debug_expecting",
+      "start": 81379760,
+      "end": 81379785,
+      "length": 25,
+      "source_offset": 6187,
+      "original_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "1b5703f9305bbbe5589231e3e233c2c707675b29ff14fcd57069ffdad575d877",
+      "target_body_sha256": "1b5703f9305bbbe5589231e3e233c2c707675b29ff14fcd57069ffdad575d877",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba8b8",
+          "encoded_hex": "f6e6a1fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct OutcomeSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9c1d0",
+      "category": "debug_expecting",
+      "start": 81379792,
+      "end": 81379817,
+      "length": 25,
+      "source_offset": 6212,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "3afcad06adf73f774e6e7dd7e6e2af3d7a1c6c3fdea051388db03971bf8dbd32",
+      "target_body_sha256": "3afcad06adf73f774e6e7dd7e6e2af3d7a1c6c3fdea051388db03971bf8dbd32",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba980",
+          "encoded_hex": "9ee7a1fb",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct SettledQuestion', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9c290",
+      "category": "debug_expecting",
+      "start": 81379984,
+      "end": 81380009,
+      "length": 25,
+      "source_offset": 6237,
+      "original_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "682de81d4c1a75964e094a2a166659cf7c279e40c3c72ecfe30412fb1e97acc0",
+      "target_body_sha256": "682de81d4c1a75964e094a2a166659cf7c279e40c3c72ecfe30412fb1e97acc0",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7bab88",
+          "encoded_hex": "e6e8a1fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct SettledOutcomeSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9c570",
+      "category": "debug_expecting",
+      "start": 81380720,
+      "end": 81380745,
+      "length": 25,
+      "source_offset": 6262,
+      "original_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "source_body_sha256": "c063cdda587ddfcf2f0356aa7c93080806b58f6039bfb3088ff3fae99d41a3b5",
+      "target_body_sha256": "c063cdda587ddfcf2f0356aa7c93080806b58f6039bfb3088ff3fae99d41a3b5",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7baba1",
+          "encoded_hex": "1fe6a1fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct SettledQuestionSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9c6f0",
+      "category": "debug_expecting",
+      "start": 81381104,
+      "end": 81381129,
+      "length": 25,
+      "source_offset": 6287,
+      "original_body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+      "source_body_sha256": "892bcf13e8045eff9cb42af5bc6561cd21180745d35c0b7c34b25b123b668adf",
+      "target_body_sha256": "892bcf13e8045eff9cb42af5bc6561cd21180745d35c0b7c34b25b123b668adf",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba927",
+          "encoded_hex": "25e2a1fb",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct SettledOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9c9a0",
+      "category": "debug_expecting",
+      "start": 81381792,
+      "end": 81381817,
+      "length": 25,
+      "source_offset": 6312,
+      "original_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "source_body_sha256": "d1dcb7ac657985f766357a8707760e17d6439b28d295d3829d8394639d756e14",
+      "target_body_sha256": "d1dcb7ac657985f766357a8707760e17d6439b28d295d3829d8394639d756e14",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba955",
+          "encoded_hex": "a3dfa1fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct OutcomeTracker', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9ca20",
+      "category": "debug_expecting",
+      "start": 81381920,
+      "end": 81381945,
+      "length": 25,
+      "source_offset": 6337,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "ffc27a5734ff8b0f77e12b7d908f0d616dc1e384a2c7f6b28b70020e0a6d6336",
+      "target_body_sha256": "ffc27a5734ff8b0f77e12b7d908f0d616dc1e384a2c7f6b28b70020e0a6d6336",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7babbb",
+          "encoded_hex": "89e1a1fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct SettledOutcomeHistory', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-4d9ca40",
+      "category": "debug_expecting",
+      "start": 81381952,
+      "end": 81381977,
+      "length": 25,
+      "source_offset": 6362,
+      "original_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "579b97b8ed09a7cf591adb60583fd61e35c7ac6d6ee4184b56465b62fd02ff73",
+      "target_body_sha256": "579b97b8ed09a7cf591adb60583fd61e35c7ac6d6ee4184b56465b62fd02ff73",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7ba96a",
+          "encoded_hex": "18dfa1fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct OutcomeSideSpec', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-50d9020",
+      "category": "debug_expecting",
+      "start": 84774944,
+      "end": 84774969,
+      "length": 25,
+      "source_offset": 6387,
+      "original_body_sha256": "1a26588fa5dad1bae1e54193b663fe50762b89d39bc18d9fab156453f7a502ce",
+      "source_body_sha256": "fde4b9472d8f79e8a8fd587b50b8f25624b5a5f3461c4b3bfe887507db06c2e4",
+      "target_body_sha256": "fde4b9472d8f79e8a8fd587b50b8f25624b5a5f3461c4b3bfe887507db06c2e4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d16e6",
+          "encoded_hex": "b4866ffb",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct UnvalidatedKeywordToValue', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-50d91f0",
+      "category": "debug_expecting",
+      "start": 84775408,
+      "end": 84775433,
+      "length": 25,
+      "source_offset": 6412,
+      "original_body_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+      "source_body_sha256": "49ec798d4a45466827887b0447b6b6ec86c523a5f5683a507dcdcdaaf7b6797a",
+      "target_body_sha256": "49ec798d4a45466827887b0447b6b6ec86c523a5f5683a507dcdcdaaf7b6797a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d18c4",
+          "encoded_hex": "c2866ffb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UnvalidatedTemplateInstance', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-50d9230",
+      "category": "debug_expecting",
+      "start": 84775472,
+      "end": 84775497,
+      "length": 25,
+      "source_offset": 6437,
+      "original_body_sha256": "13b5342d7eccfb3820dfce018d0134d125c2f23692ad25f2ef4beed40fc5a24f",
+      "source_body_sha256": "3440bf535106be86a0b56accd423a3df114328d31de4530e2eb9d9a3461367e3",
+      "target_body_sha256": "3440bf535106be86a0b56accd423a3df114328d31de4530e2eb9d9a3461367e3",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d216e",
+          "encoded_hex": "2c8f6ffb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant UnvalidatedTemplateRole::QuestionOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-50d9480",
+      "category": "debug_expecting",
+      "start": 84776064,
+      "end": 84776089,
+      "length": 25,
+      "source_offset": 6462,
+      "original_body_sha256": "9462e1dbe1efe6f5619d63ee873c6f013ccda7c3002c56d85729a527199898f9",
+      "source_body_sha256": "b441f0b927af6a75c1013c02d992981569a6ebe3c3df1d76734a249e8adcfd52",
+      "target_body_sha256": "b441f0b927af6a75c1013c02d992981569a6ebe3c3df1d76734a249e8adcfd52",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d168e",
+          "encoded_hex": "fc816ffb",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct UnvalidatedKeywordToHint', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-50d94a0",
+      "category": "debug_expecting",
+      "start": 84776096,
+      "end": 84776121,
+      "length": 25,
+      "source_offset": 6487,
+      "original_body_sha256": "fe42873dd3792ef97cb1697abfcc2203bc425883ed981a0bf606406804f3bb6b",
+      "source_body_sha256": "cc0a2f6e2516306610dc00d1c78e03313746b396d6468be00d5da5856e34d1dd",
+      "target_body_sha256": "cc0a2f6e2516306610dc00d1c78e03313746b396d6468be00d5da5856e34d1dd",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1c9c",
+          "encoded_hex": "ea876ffb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UnvalidatedNamedOutcomeTemplateInstance', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-50d94c0",
+      "category": "debug_expecting",
+      "start": 84776128,
+      "end": 84776153,
+      "length": 25,
+      "source_offset": 6512,
+      "original_body_sha256": "9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc",
+      "source_body_sha256": "177da2f12b4625a051f853b9eb36169c5a89dab44343a1511471d73658a39a42",
+      "target_body_sha256": "177da2f12b4625a051f853b9eb36169c5a89dab44343a1511471d73658a39a42",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79d19a",
+          "encoded_hex": "c83c6cfb",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct UnvalidatedOutcomeNameAndDescription', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-50d95a0",
+      "category": "debug_expecting",
+      "start": 84776352,
+      "end": 84776377,
+      "length": 25,
+      "source_offset": 6537,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "35409ba49e74a8fd5b7816e45210408636f57915a30171b8135ee46b05a6fa7c",
+      "target_body_sha256": "35409ba49e74a8fd5b7816e45210408636f57915a30171b8135ee46b05a6fa7c",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d15f8",
+          "encoded_hex": "46806ffb",
+          "rule": "unique .rodata Visitor::expecting literal ('enum UnvalidatedTemplateRole', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-50d9600",
+      "category": "debug_expecting",
+      "start": 84776448,
+      "end": 84776473,
+      "length": 25,
+      "source_offset": 6562,
+      "original_body_sha256": "68d49c19d81365aaff94c1d42e258c986a3618e84718a61cd53624a9ff29c578",
+      "source_body_sha256": "ec34bfa208f145f32be195fbf0ce8821c8868f24123b044a37057a80ccb77405",
+      "target_body_sha256": "ec34bfa208f145f32be195fbf0ce8821c8868f24123b044a37057a80ccb77405",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d21a5",
+          "encoded_hex": "938b6ffb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant UnvalidatedTemplateRole::StandaloneOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-50d9680",
+      "category": "debug_expecting",
+      "start": 84776576,
+      "end": 84776601,
+      "length": 25,
+      "source_offset": 6587,
+      "original_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "source_body_sha256": "0f20698fa0dcfd2cb70b4d8bbbdf72106b0e738187b0940225dacdcc185d7d7d",
+      "target_body_sha256": "0f20698fa0dcfd2cb70b4d8bbbdf72106b0e738187b0940225dacdcc185d7d7d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7da464",
+          "encoded_hex": "d20d70fb",
+          "rule": "unique .rodata Visitor::expecting literal ('enum Aqav2Role', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-51adbd0",
+      "category": "debug_expecting",
+      "start": 85646288,
+      "end": 85646313,
+      "length": 25,
+      "source_offset": 6612,
+      "original_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "source_body_sha256": "dfe49f63ffd5bd828c71973950d7fd18bfc650ef2ca4cd6216227aa02550a0a9",
+      "target_body_sha256": "dfe49f63ffd5bd828c71973950d7fd18bfc650ef2ca4cd6216227aa02550a0a9",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9873",
+          "encoded_hex": "91bc60fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct Annotation', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-51adcf0",
+      "category": "debug_expecting",
+      "start": 85646576,
+      "end": 85646601,
+      "length": 25,
+      "source_offset": 6637,
+      "original_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "source_body_sha256": "330030bb38fb80a316f1a94e4bd7db336653f61fdad18692b14400394018c1fa",
+      "target_body_sha256": "330030bb38fb80a316f1a94e4bd7db336653f61fdad18692b14400394018c1fa",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9c5f",
+          "encoded_hex": "5dbf60fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UnvalidatedAnnotation', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-53d5950",
+      "category": "debug_expecting",
+      "start": 87906640,
+      "end": 87906665,
+      "length": 25,
+      "source_offset": 6662,
+      "original_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "source_body_sha256": "7bd03b43920ed2dde14e09d862ee504c7acbc282c834251cb068df41fb482263",
+      "target_body_sha256": "7bd03b43920ed2dde14e09d862ee504c7acbc282c834251cb068df41fb482263",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d10e9",
+          "encoded_hex": "87b73ffb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct RawRateCurve', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-53d65b0",
+      "category": "debug_expecting",
+      "start": 87909808,
+      "end": 87909833,
+      "length": 25,
+      "source_offset": 6687,
+      "original_body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+      "source_body_sha256": "43382ea4b7dcea258e2384648cd92fe16991e903f4808bab1ab1695cf60ceffe",
+      "target_body_sha256": "43382ea4b7dcea258e2384648cd92fe16991e903f4808bab1ab1695cf60ceffe",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".Lanon.5b919252b14911d3de69dd1c2f86b35c.6",
+          "destination_va": "0x455c00",
+          "encoded_hex": "3ef607fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct RateCurve', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-exchange-outcome-conversion-555d0a0",
+      "category": "business",
+      "start": 89510048,
+      "end": 89510221,
+      "length": 173,
+      "source_offset": 6712,
+      "original_body_sha256": "02c6c17e109e8b924c941dbdd83145b711ddf2bc37947b2deace1f15c404e4fa",
+      "source_body_sha256": "aeb2bd89f2c1c94dfdd82e2629fe095429649dcb363eb5962d480db0553fae95",
+      "target_body_sha256": "36cb0cd18a1ebea41ea901e204b7a93da6739855d52dc4ae65449acd56f5a9df",
+      "raw_equal_before": 163,
+      "raw_equal_after": 166,
+      "raw_equal": false,
+      "placed_count": 1,
+      "residual_count": 2,
+      "placements": [
+        {
+          "offset": 54,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10diagnostic6report17ha8ce49da7f0244d1E",
+          "destination_va": "0x64e4ea8",
+          "encoded_hex": "ce7df800",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for diagnostic report (0x4524e40)"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 43,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-exchange-outcome-conversion-555d150",
+      "category": "business",
+      "start": 89510224,
+      "end": 89510397,
+      "length": 173,
+      "source_offset": 6885,
+      "original_body_sha256": "c2123814235b36cfd5ab513bc4b8c3637ec7fb50b7bdc73ed8260ab443bc5fb7",
+      "source_body_sha256": "099b29c1acd43b2bad7a7c011507363fdd0a07e9f1ea994d2650fcb78bdef837",
+      "target_body_sha256": "51eb899d1f38abe4167407b38ce5553562daf5115d806a7b94ef7a98d5356a9e",
+      "raw_equal_before": 163,
+      "raw_equal_after": 166,
+      "raw_equal": false,
+      "placed_count": 1,
+      "residual_count": 2,
+      "placements": [
+        {
+          "offset": 54,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10diagnostic6report17ha8ce49da7f0244d1E",
+          "destination_va": "0x64e4ea8",
+          "encoded_hex": "1e7df800",
+          "rule": "unique .rela.dyn R_X86_64_RELATIVE GOT slot for diagnostic report (0x4524e40)"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 43,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-56166b0",
+      "category": "debug_expecting",
+      "start": 90269360,
+      "end": 90269385,
+      "length": 25,
+      "source_offset": 7058,
+      "original_body_sha256": "5976c5b858661e6b3df0e7d9f62e08a0db2ae9560ef7c49397835a9e211460ad",
+      "source_body_sha256": "caee052a573f51917c84897f654a505afe2f589f065e81a949e978b272d3eb94",
+      "target_body_sha256": "caee052a573f51917c84897f654a505afe2f589f065e81a949e978b272d3eb94",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d222a",
+          "encoded_hex": "68bb1bfb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant TemplateRole::QuestionOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5616790",
+      "category": "debug_expecting",
+      "start": 90269584,
+      "end": 90269609,
+      "length": 25,
+      "source_offset": 7083,
+      "original_body_sha256": "e8d9e65170ca12b6dbc7c993d7c35b5dfa9b6cf7a70efe2466e4da7b2c009e13",
+      "source_body_sha256": "e32010ea451d0cc35f51b8cd398cca874e2a49dc0fd05e15af9088cf99ad6771",
+      "target_body_sha256": "e32010ea451d0cc35f51b8cd398cca874e2a49dc0fd05e15af9088cf99ad6771",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1bd4",
+          "encoded_hex": "32b41bfb",
+          "rule": "unique .rodata Visitor::expecting literal ('enum Hint', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-56167d0",
+      "category": "debug_expecting",
+      "start": 90269648,
+      "end": 90269673,
+      "length": 25,
+      "source_offset": 7108,
+      "original_body_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+      "source_body_sha256": "54f1022ac6d5c564b18dea4c97b7a428c6fd880cc4e38de9287f88cfffb878e5",
+      "target_body_sha256": "54f1022ac6d5c564b18dea4c97b7a428c6fd880cc4e38de9287f88cfffb878e5",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1d37",
+          "encoded_hex": "55b51bfb",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct TemplateId', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-56169f0",
+      "category": "debug_expecting",
+      "start": 90270192,
+      "end": 90270217,
+      "length": 25,
+      "source_offset": 7133,
+      "original_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "source_body_sha256": "6ac2a6b7c8e73d105140b9de185ffab955d3b3485ea6bc50a889444294c59a57",
+      "target_body_sha256": "6ac2a6b7c8e73d105140b9de185ffab955d3b3485ea6bc50a889444294c59a57",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1da4",
+          "encoded_hex": "a2b31bfb",
+          "rule": "unique .rodata Visitor::expecting literal ('enum TemplateRole', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5616a90",
+      "category": "debug_expecting",
+      "start": 90270352,
+      "end": 90270377,
+      "length": 25,
+      "source_offset": 7158,
+      "original_body_sha256": "fe42873dd3792ef97cb1697abfcc2203bc425883ed981a0bf606406804f3bb6b",
+      "source_body_sha256": "2e9d7264d0509f167ff4b7f19049f78fe765a8bb45dfb490928b43582dc5f595",
+      "target_body_sha256": "2e9d7264d0509f167ff4b7f19049f78fe765a8bb45dfb490928b43582dc5f595",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d2256",
+          "encoded_hex": "b4b71bfb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant TemplateRole::StandaloneOutcome', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5616ab0",
+      "category": "debug_expecting",
+      "start": 90270384,
+      "end": 90270409,
+      "length": 25,
+      "source_offset": 7183,
+      "original_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "df15ab9affbf96602c1058ff0e583f1f792bb3833db49276eb5e7122aff6578c",
+      "target_body_sha256": "df15ab9affbf96602c1058ff0e583f1f792bb3833db49276eb5e7122aff6578c",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1db5",
+          "encoded_hex": "f3b21bfb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct TemplateTracker', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5616af0",
+      "category": "debug_expecting",
+      "start": 90270448,
+      "end": 90270473,
+      "length": 25,
+      "source_offset": 7208,
+      "original_body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+      "source_body_sha256": "667b2b1f5c990c2215f93114078685bb5dba49664ee1a0403c944086934d9233",
+      "target_body_sha256": "667b2b1f5c990c2215f93114078685bb5dba49664ee1a0403c944086934d9233",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79c54d",
+          "encoded_hex": "4b5a18fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct BolePool', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5616c70",
+      "category": "debug_expecting",
+      "start": 90270832,
+      "end": 90270857,
+      "length": 25,
+      "source_offset": 7233,
+      "original_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "source_body_sha256": "bda82adbc189aa08b0355cb7934efc7940688f1d396c56ffefb66cdbbde16082",
+      "target_body_sha256": "bda82adbc189aa08b0355cb7934efc7940688f1d396c56ffefb66cdbbde16082",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9c22",
+          "encoded_hex": "a02f1afb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UserTokenState', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5616cb0",
+      "category": "debug_expecting",
+      "start": 90270896,
+      "end": 90270921,
+      "length": 25,
+      "source_offset": 7258,
+      "original_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "source_body_sha256": "3e79fb3b018f53e83d77e5701f9e33590b782903e12b2373f8bd0c8025aeb143",
+      "target_body_sha256": "3e79fb3b018f53e83d77e5701f9e33590b782903e12b2373f8bd0c8025aeb143",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79ccb0",
+          "encoded_hex": "ee5f18fb",
+          "rule": "unique .rodata Visitor::expecting literal ('struct UserTokenLegState', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5616d90",
+      "category": "debug_expecting",
+      "start": 90271120,
+      "end": 90271145,
+      "length": 25,
+      "source_offset": 7283,
+      "original_body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+      "source_body_sha256": "0b5d43e15d68a3d19af5cea2724b451a2607f6cdc2fcbf26dab214e609f24613",
+      "target_body_sha256": "0b5d43e15d68a3d19af5cea2724b451a2607f6cdc2fcbf26dab214e609f24613",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".Lanon.5b919252b14911d3de69dd1c2f86b35c.6",
+          "destination_va": "0x452e80",
+          "encoded_hex": "dec0e3fa",
+          "rule": "unique .rodata Visitor::expecting literal ('struct LocusMisc', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-57d18f0",
+      "category": "debug_expecting",
+      "start": 92084464,
+      "end": 92084489,
+      "length": 25,
+      "source_offset": 7308,
+      "original_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "source_body_sha256": "d11085894e69fe212464a03eb7b34bfbc1371ec4dd980b86e7753b99a2bb181b",
+      "target_body_sha256": "d11085894e69fe212464a03eb7b34bfbc1371ec4dd980b86e7753b99a2bb181b",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7c825e",
+          "encoded_hex": "5c69fffa",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct Broadcaster', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-57d1ab0",
+      "category": "debug_expecting",
+      "start": 92084912,
+      "end": 92084937,
+      "length": 25,
+      "source_offset": 7333,
+      "original_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "5d16ef2a56a399b0a0349607188bb957066b515e002c0160b90e703d14ba3258",
+      "target_body_sha256": "5d16ef2a56a399b0a0349607188bb957066b515e002c0160b90e703d14ba3258",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7bd310",
+          "encoded_hex": "4eb8fefa",
+          "rule": "unique .rodata Visitor::expecting literal ('enum BoleOperation', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5a2f190",
+      "category": "debug_expecting",
+      "start": 94564752,
+      "end": 94564777,
+      "length": 25,
+      "source_offset": 7358,
+      "original_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "209542212b055e07df3c3fbc65f38c1b0e8fa56b62a6b2278f3346ae839fa701",
+      "target_body_sha256": "209542212b055e07df3c3fbc65f38c1b0e8fa56b62a6b2278f3346ae839fa701",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79cc5e",
+          "encoded_hex": "bcdad6fa",
+          "rule": "unique .rodata Visitor::expecting literal ('struct ReserveLegState', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5a2f4f0",
+      "category": "debug_expecting",
+      "start": 94565616,
+      "end": 94565641,
+      "length": 25,
+      "source_offset": 7383,
+      "original_body_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+      "source_body_sha256": "74e422c05712695cdefd99c53eb09c70869bb274c3f60d091af6491a371a3d9f",
+      "target_body_sha256": "74e422c05712695cdefd99c53eb09c70869bb274c3f60d091af6491a371a3d9f",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7b9d43",
+          "encoded_hex": "41a8d8fa",
+          "rule": "unique .rodata Visitor::expecting literal ('struct Aqav2DailyInterestRecord', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5a2f510",
+      "category": "debug_expecting",
+      "start": 94565648,
+      "end": 94565673,
+      "length": 25,
+      "source_offset": 7408,
+      "original_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "d73f9168b678c019e59cd99e79249ec41d4b2aff879e42f52092c7ff9e6b2ce3",
+      "target_body_sha256": "d73f9168b678c019e59cd99e79249ec41d4b2aff879e42f52092c7ff9e6b2ce3",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x79c6e5",
+          "encoded_hex": "c3d1d6fa",
+          "rule": "unique .rodata Visitor::expecting literal ('tuple struct ReserveIndex', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5b09090",
+      "category": "debug_expecting",
+      "start": 95457424,
+      "end": 95457449,
+      "length": 25,
+      "source_offset": 7433,
+      "original_body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+      "source_body_sha256": "43e5c0ccc3eefbdc674f6cb9a9872c13b04d77d28a272b463eac7f9db28c5e8a",
+      "target_body_sha256": "43e5c0ccc3eefbdc674f6cb9a9872c13b04d77d28a272b463eac7f9db28c5e8a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".Lanon.5b919252b14911d3de69dd1c2f86b35c.6",
+          "destination_va": "0x450630",
+          "encoded_hex": "8e7594fa",
+          "rule": "unique .rodata Visitor::expecting literal ('enum UsdcRouting', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-exchange-5b098b0",
+      "category": "debug_expecting",
+      "start": 95459504,
+      "end": 95459529,
+      "length": 25,
+      "source_offset": 7458,
+      "original_body_sha256": "1a26588fa5dad1bae1e54193b663fe50762b89d39bc18d9fab156453f7a502ce",
+      "source_body_sha256": "630270cc62f9754fe46c4f61013b861f33183e01769a024a88f18386ff6cedf4",
+      "target_body_sha256": "630270cc62f9754fe46c4f61013b861f33183e01769a024a88f18386ff6cedf4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed_count": 1,
+      "residual_count": 0,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "",
+          "destination_va": "0x7d1dcb",
+          "encoded_hex": "0985ccfa",
+          "rule": "unique .rodata Visitor::expecting literal ('struct variant UsdcRouting::PreferCctp', excluding ' with ')"
+        }
+      ],
+      "relocations": []
+    }
+  ]
+}

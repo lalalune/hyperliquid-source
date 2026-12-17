@@ -14,7 +14,9 @@ OUT = Path(__file__).resolve().parent
 BASE = "RE-008-node115-consensus-"
 sys.path.insert(0, str(OUT.parent / (BASE+"signature-limbs")))
 from replay_limbs import (ROOT, SHA, MD, Target, Object, check, sha, compare, prior_results,
-                          load_registry, registered_body, X86_OP_IMM, table)
+                          X86_OP_IMM, table)
+sys.path.insert(0, str(OUT.parent / (BASE+"attachment-reader")))
+from linked_inputs import load_registry, registered_body
 
 # The earlier number-field and writer packets both use the module name replay.
 DEPTH = OUT.parent / (BASE+"writer-depth")

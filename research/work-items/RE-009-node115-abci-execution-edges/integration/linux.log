@@ -1,0 +1,48 @@
+Thu Dec 17 03:44:07 AM UTC 2026
+2bf9f32418e324f20487fa53b62629be2624d4e1194664e2bfff2767b3974b53  scoped.patch
+bodies.bin: OK
+compiled.json: OK
+lookups.bin: OK
+signers.json: OK
+signers.py: OK
+signers.rs: OK
+running 2 tests
+test panic_releases_only_the_entered_scope ... ok
+test nested_blocks_share_depth_only_on_the_same_thread ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+0x2a8df90 restore_publisher_live_1 81 raw equal 69 outside RELA 69 bound 3
+0x2c7cba0 restore_publisher_live_2 81 raw equal 69 outside RELA 69 bound 3
+0x2aaf8d0 restore_drop_live_1 153 raw equal 141 outside RELA 141 bound 3
+0x2c95b10 restore_drop_live_2 153 raw equal 141 outside RELA 141 bound 3
+0x4468b70 archive_marker 167 raw equal 128 outside RELA 127 bound 10
+0x3915cf0 archive_format_err 58 raw equal 48 outside RELA 46 bound 3
+0x43030c0 archive_error_owned 110 raw equal 96 outside RELA 94 bound 4
+0x4303130 archive_error_static 51 raw equal 46 outside RELA 43 bound 2
+0x5951260 visor_error_drop 8 raw equal 8 outside RELA 8 bound 0
+0x5942b40 replay_visor_state_write 186 raw equal 156 outside RELA 150 bound 9
+0x5a4f110 replay_root_drop 48 raw equal 42 outside RELA 40 bound 2
+0x2e02160 live_root_drop 59 raw equal 51 outside RELA 51 bound 2
+0x37c8560 signer_tree_iter_next 540 raw equal 524 outside RELA 524 bound 4
+0x150bfd0 apply_depth_key 17 raw equal 11 outside RELA 10 bound 1
+0x150d9b0 apply_depth_exit 24 raw equal 18 outside RELA 17 bound 1
+Rejected altered code and altered destinations, including both TLS displacements.
+compiled.json 7e8493f86cdf4bc885cf69ec3c54971acf8287f0a3482012170816b691d7b83b
+bodies.bin 848196d54185f6f1f7ff235623ccf86058fc785bc813d410ea0073871a6f9169
+Rejected changed signer comparison.
+0x3c3d240 573 573 different instructions 25cd3ff8520672935c535c3e637aad3829070ebfa3929f53e9c7ec1d7b79d184
+0x3c3a3f0 770 770 different instructions ca86929f35d38cf2e86ae95056fec6e3cdadd62040736b7062747369bb6ddd81
+0x37c8560 524 540 extent mismatch f691d0e8ea955ba7b540fb483e0a68a75e3e17f1759729bb180938e874ac4a45
+0x27606d0 1262 1260 extent mismatch c09f0cec3218f47601c260448e29c7735e1dd2424f6f61a9b7a78dc2e638ab5a
+0x2760bc0 1262 1260 extent mismatch 7be22006c9858d3c378e14fd75a6788cdcddbe3cbcc7c4a2584c5cf8b9d726f3
+0x5afa7f0 1491 1491 different instructions 14a827e1f729f3ef9b964d15a1a11fef1b3a5891b63d96aa330373f92b1461f0
+0x5afadd0 1491 1491 different instructions 47b9d4292242c4b2a94c13123820c04d3ab13f9e9efbe2bc198aa9a7ed1d3580
+signers.json 617349db94b22c386442a9048ca1ac17df4a042dbc982674e5271765e3b47ee3
+lookups.bin 79dd8aff182725ac8bad7c4ccf4fbb810b4a4a2b11b02309d0c09d4f40cc163d
+bodies.bin: OK
+compiled.json: OK
+lookups.bin: OK
+signers.json: OK
+signers.py: OK
+signers.rs: OK
+Thu Dec 17 03:44:56 AM UTC 2026
+exit 0

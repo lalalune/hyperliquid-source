@@ -8,15 +8,21 @@ below refer to this artifact.
 ## Question and scope
 
 Which account, direction and amount reach the shared ledger from tags
-0xb9 and 0xc1? What fails before a balance can change? The former
-`Admission::handle` fallback passed the payload to its continuation.
-It now supplies `Transfer::UsdClass` after the local checks. Pass that
-checked call to `Admission::resume_account` to run one leg with the
-existing `Book` implementation. The code lives in
-`src/action-dispatch/src/{selection,transfers,account_preparation}.rs`.
-The ledger and tests are in `src/account_preparation/ledger.rs`,
-`src/account_preparation/ledger/tests.rs` and `tests/transfers.rs`
-relative to that crate.
+0xb9 and 0xc1? What fails before a balance can change?
+
+The integrated implementation keeps the existing
+`HandlerArgs::UsdClassTransfer` result for arms 51 and 59. The handler
+in `src/action-dispatch/src/class_transfer.rs` validates the direction
+after the send restriction. `Admission::resume_account` in
+`account_preparation.rs` checks the DEX zero root before settlement.
+The integrated tests feed the same decoded cases to this interface and
+check live ledger effects in both directions.
+
+The [original description](initial-README.md), [input hashes](initial-inputs.sha256),
+[manifest](initial-MANIFEST.sha256) and [offline log](offline.log) record the
+earlier `Transfer::UsdClass` probe. Only the fixture interface was adapted
+for this integration. The table, instruction records and control cases are
+unchanged. Use [inputs.sha256](inputs.sha256) for the integrated code.
 
 ## Observations
 
@@ -96,7 +102,10 @@ carry no new compiled-body or component identity credit.
 
 Change types: non-ui
 
-Test results: Working tree based on `043140db1f03cf49f10d462436a5f385ad28abb3`. Strict Clippy passed. All 238 action-dispatch tests passed in debug and release, as did 12 vault tests. One of 17 Python tests initially reported a stale hash for transfers.rs. Rebuilding the existing transfer packet changed only that observation and its manifest. All 17 then passed. The five collector bodies retain the same 3,316 non-relocation bytes.
+Test results: The integrated dispatch crate passed 250 tests in each of
+the debug and release builds. The [integration log](../RE-010-node115-dispatch-followup/tests.log)
+records these runs. The earlier probe results and its initial hash failure
+are preserved in [the original report](initial-README.md).
 
 Proof of change: [Verifier](verify.py), [source digests](inputs.sha256) and [records](records.json) bind 77 exact FDEs, 22 direct calls, 21 slots in the parent and nine in the ledger. The traces visit 3,616 instructions in 50 of those FDEs. Six injected ledger rejections, 16 vault cases and 17 single-byte mutations check the boundaries.
 

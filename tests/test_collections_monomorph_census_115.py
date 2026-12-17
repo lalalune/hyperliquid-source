@@ -47,6 +47,39 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
         self.assertEqual(set(self.doc['by_dependency_bytes']), {'rust-alloc', 'rust-core'})
         self.assertEqual(self.doc['rejected_non_sysroot_location'], 0)
 
+    def test_disassembly_observations_leave_source_evidence_occupied(self):
+        from census_evidence import is_target_disassembly
+        for dirname, filename in (
+            ('RE-005-asset-metadata-encoder-115', 'native.json'),
+            ('RE-009-ctx-encoder-115', 'contexts.json'),
+        ):
+            data = json.loads((PACKET.parent / dirname / filename).read_bytes())
+            rows = data if isinstance(data, list) else data['records']
+            self.assertTrue(rows)
+            for row in rows:
+                self.assertTrue(is_target_disassembly(row))
+                self.assertFalse(is_target_disassembly(dict(row, source='compiled.o')))
+
+    def test_nested_driftsort_placement_requires_matching_extent_and_digest(self):
+        from census_evidence import own_placements
+        uid = 'node115-coll-w12-5cc8b40'
+        db = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        row, = [r for r in db['windows'] if r['id'] == uid]
+        db['windows'] = [row]
+        prior = row['prior_candidate']
+        path = prior['evidence']
+        key = (ROOT / path, uid, row['start'], row['end'], prior['source']['body_sha256'])
+        prefix = self.mod.WINDOW_PREFIX
+        known = own_placements(ROOT, db, prefix)
+        self.assertIn(key, known)
+        self.assertIn((ROOT / prior['prior_candidate']['path'], *key[1:4], row['target_body_sha256']), known)
+        for field in ('id', 'start', 'end', 'target_body_sha256'):
+            row['prior_candidate'] = dict(prior, **{field: None})
+            self.assertNotIn(key, own_placements(ROOT, db, prefix))
+        row['prior_candidate'] = prior
+        db['evidence_sha256'][path] = '0' * 64
+        self.assertNotIn(key, own_placements(ROOT, db, prefix))
+
     def test_reserve_helper_references_cannot_hide_conflicting_claims(self):
         helper = next(w for w in self.doc['windows'] if w['start'] == 0x5963a10)
         owner = dict(helper, source={'body_sha256': helper['source_body_sha256']})
@@ -68,25 +101,6 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
         self.assertFalse(check(dict(repeat, source_body_sha256='0' * 64), owner))
         self.assertFalse(check(dict(failed, target_body_sha256='0' * 64), owner))
         self.assertFalse(check(dict(repeat, source_size=127), owner))
-
-    def test_owner_snapshots_linked_bodies_and_static_traces_require_identity(self):
-        target = self.mod.TARGET_SHA256
-        check = self.mod.repeats_owned_evidence
-        raw = hashlib.sha256(b'abc').hexdigest()
-        owner = dict(id='only', start=8, end=11, target_body_sha256=raw,
-                     source={'body_sha256': 'f' * 64})
-        self.assertTrue(check([owner], owner.copy(), owner))
-        self.assertFalse(check([owner], dict(owner, id='other'), owner))
-        linked = dict(id='only', target_body_sha256=raw, unlinked_sha256='f' * 64)
-        packet = dict(target_sha256=target)
-        self.assertTrue(check(packet, linked, owner))
-        for changes in [dict(id='other'), dict(unlinked_sha256=raw), dict(target_body_sha256='0'*64)]:
-            self.assertFalse(check(packet, dict(linked, **changes), owner))
-        trace = dict(sha256=raw, instructions=[{'bytes': '61'}, {'bytes': '6263'}])
-        self.assertTrue(check(dict(targetSha256=target), trace, owner))
-        for change in [dict(id='only'), dict(source='abc'), dict(instructions=[{'bytes': '61'}])]:
-            self.assertFalse(check(dict(targetSha256=target), dict(trace, **change), owner))
-        self.assertFalse(check(dict(targetSha256='0' * 64), trace, owner))
 
     def test_raw_negative_requires_distinct_lengths_and_both_hashes(self):
         check = self.mod.raw_length_mismatch

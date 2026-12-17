@@ -43,7 +43,10 @@ fn run<'a>(
     ctx: &HandlerContext,
     rows: &[AliasRow],
 ) -> Result<Transfer<'a>, DispatchError> {
-    run_with_sends(raw, fields, ctx, rows, false)
+    match run_with_sends(raw, fields, ctx, rows, false)? {
+        HandlerArgs::Transfer(request) => Ok(request),
+        _ => panic!("exchange call expected"),
+    }
 }
 
 fn run_with_sends<'a>(
@@ -52,7 +55,7 @@ fn run_with_sends<'a>(
     ctx: &HandlerContext,
     rows: &[AliasRow],
     sends_disabled: bool,
-) -> Result<Transfer<'a>, DispatchError> {
+) -> Result<HandlerArgs<'a>, DispatchError> {
     for (at, s) in fields {
         put(raw, at + 16, s.len() as u64);
     }
@@ -92,7 +95,7 @@ fn run_with_sends<'a>(
             call.arguments
         },
     )?;
-    let HandlerResult::Forwarded(HandlerArgs::Transfer(request)) = reply else {
+    let HandlerResult::Forwarded(request) = reply else {
         panic!("exchange call expected")
     };
     Ok(request)
@@ -523,9 +526,9 @@ fn interpreted_class_transfers_preserve_the_requested_account_and_units() {
         );
         let account = || parse_address(f[7]).unwrap();
         let expected = match num(6) {
-            0x1a2 => Ok(Transfer::UsdClass {
+            0x1a2 => Ok(HandlerArgs::UsdClassTransfer {
                 account: account(),
-                to_perp: num(8) == 0,
+                direction: num(8) as u8,
                 amount: num(9),
             }),
             0xeb => Err(DispatchError::SubAccountNotRegistered {
@@ -552,15 +555,18 @@ fn class_transfer_checks_only_the_final_account_and_rejects_bad_views() {
     let mut ctx = context(4);
     ctx.transfer_classes.insert(DEST, 0);
     assert_eq!(
-        run(&mut raw, &fields, &ctx, &alias),
-        Ok(Transfer::UsdClass {
+        run_with_sends(&mut raw, &fields, &ctx, &alias, false),
+        Ok(HandlerArgs::UsdClassTransfer {
             account: DEST,
             amount: 1_000_000,
-            to_perp: false
+            direction: 1
         })
     );
     ctx.transfer_classes.insert(DEST, 3);
-    assert_eq!(run(&mut raw, &fields, &ctx, &alias), Err(Rejected(0x185)));
+    assert_eq!(
+        run_with_sends(&mut raw, &fields, &ctx, &alias, false),
+        Err(Rejected(0x185))
+    );
     for (index, at) in [(51, 0x48), (59, 0x10)] {
         let mut bytes = action(index);
         let fields: &[(usize, &[u8])] = if index == 51 { &[(8, b"0")] } else { &[] };

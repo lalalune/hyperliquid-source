@@ -40,7 +40,13 @@ class BridgeIdentityWave1Test(unittest.TestCase):
         rows = {item["id"]: item for item in registry["windows"] if item["id"].startswith(PREFIX)}
         document = json.loads((PACKET / "records.json").read_text())
         if not rows:
-            self.skipTest("windows not registered in this checkout yet")
+            record, = document["records"]
+            linked, = [w for w in registry["windows"] if w["start"] == record["start"]]
+            self.assertEqual(linked["id"], "node115-i3917-bridge-withdraw-44d83f0")
+            self.assertEqual((linked["component"], linked["end"]), ("bridge", record["end"]))
+            self.assertEqual(linked["target_body_sha256"], record["target_body_sha256"])
+            self.assertEqual(linked["source"]["body_sha256"], record["target_body_sha256"])
+            return
         self.assertEqual(set(rows), {record["id"] for record in document["records"]})
         for record in document["records"]:
             item = rows[record["id"]]

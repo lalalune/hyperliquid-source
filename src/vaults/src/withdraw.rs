@@ -4,7 +4,9 @@
 
 use std::collections::BTreeMap;
 
-use crate::{sat_add_i64, sat_sub_i64, sat_trunc_i64, Address, TINY_EPS, USD_SCALE};
+use crate::{
+    finite_clamp_i64, sat_add_i64, sat_sub_i64, sat_trunc_i64, Address, TINY_EPS, USD_SCALE,
+};
 
 /// Minimum allowed withdrawal fraction ratio (`0x459b00`: `1e-8`).
 pub const MIN_WITHDRAW_RATIO: f64 = 1e-8;
@@ -101,6 +103,7 @@ where
     let mut sum_overflows = 0usize;
 
     if req.vault_tag == 2 && !req.child_vaults.is_empty() {
+        // 0x44ab6ea visits each stored key after the vault address lookup.
         for &child in &req.child_vaults {
             let part = equity_of(child);
             let (grown, ovf) = sat_add_i64(total, part);
@@ -124,7 +127,10 @@ where
         };
     };
 
-    if req.vault_tag != 1 && req.request_time < entry.unlock_time {
+    // Unlike the full-width child check, 0x44ab8b2, 0x44ab8c8 and
+    // 0x44abd21 test only the low dword of the saved tag.
+    let bypass_lock = req.vault_tag as u32 == 1;
+    if !bypass_lock && req.request_time < entry.unlock_time {
         return WithdrawGateOutcome::Rejected {
             code: ERR_LOCKUP_NOT_EXPIRED,
         };
@@ -156,7 +162,9 @@ where
         };
     }
 
-    let limit = sat_trunc_i64(frac * base_f);
+    // At 0x44abbc2 and 0x44abdbb the gate tests the product for
+    // finiteness before conversion, including overflow from finite inputs.
+    let limit = finite_clamp_i64(frac * base_f);
     if limit > 0 && (limit as u64) > amount {
         let diff = (limit as i128) - (amount as i128);
         if diff < EXCESS_DUST_THRESHOLD as i128 {
@@ -180,7 +188,7 @@ where
                 code: ERR_LEADER_SLACK_VIOLATION,
             };
         }
-        if sat_trunc_i64(diff * base_f) < LEADER_MIN_REMAINING_EQUITY {
+        if finite_clamp_i64(diff * base_f) < LEADER_MIN_REMAINING_EQUITY {
             return WithdrawGateOutcome::Rejected {
                 code: ERR_LEADER_MIN_REMAINING,
             };
@@ -199,7 +207,7 @@ where
         }
     }
 
-    if req.vault_tag == 1 {
+    if bypass_lock {
         return WithdrawGateOutcome::Admitted {
             kind: 0,
             shown_ratio: Some(product),

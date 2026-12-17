@@ -15,7 +15,8 @@ PRIOR = HERE.parent/"RE-008-node115-consensus-attachment-reader"
 sys.path.insert(0, str(PRIOR))
 import replay_attachment as row
 from replay_limbs import (ROOT, SHA, FLAGS, CRATE, prepare, Target, Object, MD, check,
-                          sha, compare, load_registry, registered_body, check_operand)
+                          sha, compare, check_operand)
+from linked_inputs import load_registry, registered_body
 from references import imports
 
 PINS = {"attach.rs": "2084794e58f2f444e7c3355cc9ba1eb2c4fa947b5ea79ad972ac336b59988996",

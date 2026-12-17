@@ -1,0 +1,36 @@
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Two independent rustc builds agree
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c206b0..0x2c20a84 925/980 raw, 924 equal outside 14 relocations
+92 callers, five table entries, five GOT slots, resume PLT and 40 LSDA bytes checked
+FDE records differ in length (object 88, native 84), four extra trailing zeros
+test_both_sides_of_each_branch (tests.test_action_dispatch_user_class_115.UserClass.test_both_sides_of_each_branch) ... ok
+test_class_checks_and_cleanup (tests.test_action_dispatch_user_class_115.UserClass.test_class_checks_and_cleanup) ... ok
+test_full_body_and_callers (tests.test_action_dispatch_user_class_115.UserClass.test_full_body_and_callers) ... ok
+test_masks_and_placed_operands (tests.test_action_dispatch_user_class_115.UserClass.test_masks_and_placed_operands) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.359s
+
+OK
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c206b0..0x2c20a84 925/980 raw, 924 equal outside 14 relocations
+92 callers, five table entries, five GOT slots, resume PLT and 40 LSDA bytes checked
+FDE records differ in length (object 88, native 84), four extra trailing zeros
+
+running 5 tests
+test class_check_collapses_both_nonzero_values ... ok
+test fixed_set_and_missing_mapping_short_circuit ... ok
+test mixed_keys_precede_exemptions_and_user_errors ... ok
+test first_class_is_sticky_and_unclassified_keys_skip_the_user ... ok
+test record_lookup_uses_the_mapped_index_and_first_token ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s

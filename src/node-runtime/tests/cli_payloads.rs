@@ -115,7 +115,7 @@ fn command_fields_and_first_failure_follow_the_extractor() {
                 "missing" => assert_eq!(message, format!("missing required option --{key}")),
                 "invalid" => match key {
                     "node-ip" => assert_eq!(message, "NodeIpParseError"),
-                    "replica-cmds-style" => assert!(message.contains("Unrecognized")),
+                    "replica-cmds-style" => assert!(message.starts_with("Matching variant not found for --replica-cmds-style:")),
                     _ => assert!(message.contains(&format!("--{key}")), "{message} {line}"),
                 },
                 _ => panic!("{line}"),

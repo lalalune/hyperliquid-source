@@ -1,0 +1,24 @@
+tier-binding replay (only tier_binding.rs hash changed)
+6124ddacaa9b815a182dea80a706c2740badb55a15059650d72f87858ca47721  research/work-items/RE-012-position-integer-115/tier-binding/offline.log
+3effb890674aa408499919e2858d5e766d25204f71672b6f9f0715ccb0deda61  -
+0 '' '' mismatches 0
+3 '' '' mismatches 0
+3 '56..60' '52..56' mismatches 53280
+3 'key < 50' 'key < 49' mismatches 720
+3 '3..7' '2..6' mismatches 14400
+3 'token, head))' 'token, len))' mismatches 15480
+3 'head as usize' '0' mismatches 11520
+3 'len as usize' 'len.min(1) as usize' mismatches 8976
+3 'Stop::MissingMetadata' 'Stop::InvalidSnapshot' mismatches 2880
+direct-response replay (only tier_binding.rs hash changed)
+6ef1dc143df4b112eefae4fc90f6302e5c23c1eaada0f5e8e67656aee55fb16b  research/work-items/RE-012-position-integer-115/direct-response/offline.log
+55db044667b5ccd32a3282f4cb60423acbad730db59af1774ffb2738af19b783  -
+3 '' '' mismatches 0
+3 'signed(16)' 'signed(24)' mismatches 6678
+3 'signed(48)' 'signed(40)' mismatches 3594
+3 'signed(32)' 'signed(24)' mismatches 1416
+3 'signed(8)' 'signed(40)' mismatches 1416
+3 '[..4]' '[4..8]' mismatches 1416
+3 'divisor == 0' 'divisor == 3' mismatches 2232
+3 'assets.entry_decimals(&p).map_err(Stop::Asset)?;' '' mismatches 1350
+3 'range,' 'range: range.min(50),' mismatches 72

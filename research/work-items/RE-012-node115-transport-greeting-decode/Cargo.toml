@@ -1,0 +1,22 @@
+[workspace]
+
+[package]
+name = "greetings"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["full"] }
+net-utils = { path = "../../../src/net-utils", features = ["tcp-client", "channels"] }
+bincode-fork = { path = "../../../src/bincode-fork" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.net-utils]
+codegen-units = 24

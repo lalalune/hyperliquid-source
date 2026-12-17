@@ -1,0 +1,5 @@
+thread 'ip_call_uses_merged_signer_and_does_not_retire_it' (36767) panicked at tests/profile_ip_jail.rs:57:17:
+assertion `left == right` failed: Some([8, 8, 8, 8]) None false
+--
+thread 'blocked_jail_keeps_profile_but_failed_cooldown_keeps_everything' (36766) panicked at tests/profile_ip_jail.rs:87:5:
+assertion failed: s.jailed_signers.contains(&OLD)

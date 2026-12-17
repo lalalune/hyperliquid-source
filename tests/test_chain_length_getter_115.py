@@ -110,6 +110,37 @@ def test_node_pointers_read_at_qword_width():
     except ValueError:
         pass
 
+def test_float_pointer_does_not_alias_a_node():
+    chain = {1: 2, 2: 1}
+    for bad_head in (1.0, 2.0):
+        try:
+            chain_length(bad_head, chain)
+            raise AssertionError("float head %r did not raise" % bad_head)
+        except ValueError:
+            pass
+    try:
+        chain_length(1, {1: 2.0, 2: 1})
+        raise AssertionError("float link did not raise")
+    except ValueError:
+        pass
+
+
+def test_getter_refuses_malformed_shapes():
+    chain = {"h": "a", "a": "h"}
+    outer = {"field788": {"field28": "h"}}
+    for bad_out in ({}, [None, None], "x"):
+        try:
+            chain_length_getter(outer, bad_out, chain)
+            raise AssertionError("bad out %r did not raise" % (bad_out,))
+        except ValueError:
+            pass
+    try:
+        chain_length("h", [("h", "h")])
+        raise AssertionError("list chain did not raise")
+    except ValueError:
+        pass
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

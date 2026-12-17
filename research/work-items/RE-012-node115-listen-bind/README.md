@@ -105,6 +105,13 @@ local retry call reaches the 173-byte copy. The bind input boundary,
 inlining of bind_addr, indirect drop identities, panic paths, data layout
 and original compiler graph remain open. No transport gate is advanced.
 
+## Later source change
+
+The [delay packet](../RE-012-node115-listen-bind-delay/README.md) closes the
+three delay poll extents with a generic argument in listener.rs. The saved
+records and `rebuilt.hex` here describe the former source. Replay `proof.py`
+with that file from `git show 3a5cd51ec:src/net-utils/src/tcp/listener.rs`.
+
 ## Offline reproduction
 
 Use Linux x86-64, cached crates, Rust 1.95.0 (LLVM 22.1.2), Python 3.14.10

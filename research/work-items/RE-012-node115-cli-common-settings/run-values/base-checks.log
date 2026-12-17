@@ -1,0 +1,34 @@
+error: cannot update the lock file src/hl-node/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+--- src/hl-node/Cargo.lock
++++ work/runval/src/hl-node/Cargo.lock
+@@ -899,6 +899,10 @@
+ [[package]]
+ name = "node115-latency-ema-projection"
+ version = "0.1.0"
++dependencies = [
++ "node115-checkpoint-clock-text",
++ "zmij",
++]
+
+ [[package]]
+ name = "node115-level-change-record"
+--- src/node-runtime/Cargo.lock
++++ work/runval/src/node-runtime/Cargo.lock
+@@ -430,6 +430,10 @@
+ [[package]]
+ name = "node115-latency-ema-projection"
+ version = "0.1.0"
++dependencies = [
++ "node115-checkpoint-clock-text",
++ "zmij",
++]
+
+ [[package]]
+ name = "node115-listener-prefix"
+python3 tools/verify_packets.py
+Verified 7004 evidence-packet manifests and 49669 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Stale catalogue: README.md; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+2

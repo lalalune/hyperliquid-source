@@ -7,7 +7,7 @@ use node115_fees::schedule::{is_monotonically_non_increasing, matches_node115_0x
 use node115_fees::vlm::{
     OPEN_ORDER_PASS_HEAD, OPEN_ORDER_REJECT_HEAD, OpenOrderDecision, OpenOrderDescriptor,
     PRIVILEGED_OPEN_ORDER_ADDRESSES, RawVlm, ScaledVlm, UserVolumeTotals, check_open_order_cap,
-    fold_user_volumes, fold_users_raw_volume, open_order_limit,
+    fold_user_volumes, fold_users_scaled_volume, open_order_limit,
 };
 use node115_fees::{fee_rate_map_codec, fee_schedule_compose};
 
@@ -178,21 +178,21 @@ fn volume_fold_and_open_order_cap_match_node115() {
         vec![OverflowKind::UnsignedAdd, OverflowKind::UnsignedAdd]
     );
 
-    let batch = fold_users_raw_volume(
-        RawVlm(100),
+    let batch = fold_users_scaled_volume(
+        ScaledVlm(100),
         [(
             &[UserVolumeTotals {
                 raw: RawVlm(250),
-                scaled: ScaledVlm(0),
+                scaled: ScaledVlm(20),
             }][..],
             UserVolumeTotals {
                 raw: RawVlm(50),
-                scaled: ScaledVlm(0),
+                scaled: ScaledVlm(20),
             },
         )],
         &mut sink,
     );
-    assert_eq!(batch, RawVlm(400));
+    assert_eq!(batch, ScaledVlm(140));
 
     // Open-order limit math (0x5495210)
     assert_eq!(open_order_limit(&addr(1), ScaledVlm(0)), 1_000);
@@ -469,9 +469,9 @@ fn fee_tiers_staking_referral_spot_and_builder_fees() {
 #[test]
 fn protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115() {
     use node115_fees::{
-        BaseFeeRates, COMBINED_SUBACCOUNT_MIN_RAW_VLM, FeeSchedule, MAX_FEE_RATE,
+        BaseFeeRates, COMBINED_SUBACCOUNT_MAX_SCALED_VLM, FeeSchedule, MAX_FEE_RATE,
         MIN_NET_PROTOCOL_FEE, MIN_POSITIVE_FEE_RATE, MmFeeTier, PROTOCOL_FEE_SCALES,
-        SCHEDULE_CANCEL_MAX_DAYS_AHEAD, SCHEDULE_CANCEL_MAX_PER_DAY, SCHEDULE_CANCEL_MIN_RAW_VLM,
+        SCHEDULE_CANCEL_MAX_DAYS_AHEAD, SCHEDULE_CANCEL_MAX_PER_DAY, SCHEDULE_CANCEL_MIN_SCALED_VLM,
         SolvencyCheckInputs, StakeDiscountTier, VipFeeTier, check_combined_subaccount_volume_gate,
         check_net_fee_solvency_0x36a58d0, check_schedule_cancel_volume_gate, fee_schedule_compose,
         is_valid_maker_rate, is_valid_taker_rate,
@@ -481,10 +481,10 @@ fn protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115() {
     assert_eq!(MIN_NET_PROTOCOL_FEE, 5e-6);
     assert_eq!(MIN_POSITIVE_FEE_RATE, 0.0001);
     assert_eq!(MAX_FEE_RATE, 0.001);
-    assert_eq!(SCHEDULE_CANCEL_MIN_RAW_VLM, 100_000_000);
+    assert_eq!(SCHEDULE_CANCEL_MIN_SCALED_VLM, 100_000_000);
     assert_eq!(SCHEDULE_CANCEL_MAX_DAYS_AHEAD, 5);
     assert_eq!(SCHEDULE_CANCEL_MAX_PER_DAY, 10);
-    assert_eq!(COMBINED_SUBACCOUNT_MIN_RAW_VLM, 2_000_000_000);
+    assert_eq!(COMBINED_SUBACCOUNT_MAX_SCALED_VLM, 2_000_000_000);
 
     // Rate dust/cap bounds (`0x36a2ef3..0x36a3059`)
     assert!(is_valid_taker_rate(0.0));
@@ -570,21 +570,34 @@ fn protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115() {
     );
 
     // Volume gates (`0x2c2cb40` & `0x2c59480`)
-    assert_eq!(check_schedule_cancel_volume_gate(RawVlm(99_999_999)), Err(999_999.99));
-    assert_eq!(check_schedule_cancel_volume_gate(RawVlm(100_000_000)), Ok(()));
+    assert_eq!(check_schedule_cancel_volume_gate(ScaledVlm(99_999_999)), Err(999_999.99));
+    assert_eq!(check_schedule_cancel_volume_gate(ScaledVlm(100_000_000)), Ok(()));
 
     let mut sink = RecordingOverflowSink::default();
-    assert!(!check_combined_subaccount_volume_gate(
-        RawVlm(1_500_000_000),
-        &[RawVlm(500_000_000)],
-        &mut sink,
-    ));
-    assert!(check_combined_subaccount_volume_gate(
-        RawVlm(1_500_000_000),
-        &[RawVlm(500_000_001)],
-        &mut sink,
-    ));
+    for (sub, expected) in [(500_000_000, Ok(())), (500_000_001, Err(0x119))] {
+        assert_eq!(
+            check_combined_subaccount_volume_gate(
+                ScaledVlm(1_500_000_000),
+                &[ScaledVlm(sub)],
+                &mut sink,
+            ),
+            expected
+        );
+    }
     assert!(sink.events.is_empty());
+    assert_eq!(
+        check_combined_subaccount_volume_gate(ScaledVlm(2_000_000_000), &[], &mut sink),
+        Ok(())
+    );
+    assert_eq!(
+        check_combined_subaccount_volume_gate(
+            ScaledVlm(u64::MAX),
+            &[ScaledVlm(1), ScaledVlm(2)],
+            &mut sink,
+        ),
+        Err(0x119)
+    );
+    assert_eq!(sink.events, vec![OverflowKind::UnsignedAdd; 2]);
 }
 
 #[test]
@@ -805,36 +818,42 @@ fn fee_trial_referral_claim_and_builder_cap_match_node115() {
             .is_ok()
     );
 
-    // 5. 10-builder per-user approval cap (`0x3c1a510`: `0xa` -> `0x13c`)
+    // 5. The unsigned JA at 0x3c1a60f tests the count before any builder lookup.
     let mut reg = BuilderFeeRegistry::default();
-    for i in 1..=MAX_APPROVED_BUILDERS {
-        assert_eq!(
-            approve_builder_fee_capped(&mut reg, alice, addr(100 + i as u8), 0.0005),
-            Ok(())
-        );
+    for i in 1..=10 {
+        approve_builder_fee_capped(&mut reg, alice, addr(100 + i), 0.0005).unwrap();
     }
-    // 11th distinct builder rejected (`0x13c`)
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0005),
-        Err(FeeLifecycleError::TooManyBuildersApproved)
-    );
-    assert_eq!(
-        FeeLifecycleError::TooManyBuildersApproved.status_word(),
-        Some(ERR_TOO_MANY_BUILDERS)
-    );
-    // Updating existing builder or removing via 0.0 succeeds
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(101), 0.0002),
-        Ok(())
-    );
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(101), 0.0),
-        Ok(())
-    );
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0005),
-        Ok(())
-    );
+    let key = addr(101);
+    let mut neighbor = key;
+    neighbor[19] ^= 1;
+    approve_builder_fee_capped(&mut reg, alice, key, 0.0002).unwrap();
+    assert_eq!(reg.approvals.len(), 10);
+    assert_eq!(reg.approvals[&(alice, key)], 0.0002);
+    approve_builder_fee_capped(&mut reg, alice, neighbor, 0.0003).unwrap();
+    assert_eq!(reg.approvals.len(), 11);
+    assert_eq!(MAX_APPROVED_BUILDERS, 11);
+    assert_eq!(reg.approvals[&(alice, neighbor)], 0.0003);
+
+    let full = reg.clone();
+    for builder in [key, neighbor, addr(200)] {
+        let error = approve_builder_fee_capped(&mut reg, alice, builder, 0.0004).unwrap_err();
+        assert_eq!(error, FeeLifecycleError::TooManyBuildersApproved);
+        assert_eq!(error.status_word(), Some(ERR_TOO_MANY_BUILDERS));
+        assert_eq!(ERR_TOO_MANY_BUILDERS, 0x13c);
+        assert_eq!(reg, full);
+    }
+    approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0).unwrap();
+    assert_eq!(reg, full);
+    let mut other = alice;
+    other[19] ^= 1;
+    approve_builder_fee_capped(&mut reg, other, key, 0.0001).unwrap();
+    approve_builder_fee_capped(&mut reg, alice, key, 0.0).unwrap();
+    assert!(!reg.approvals.contains_key(&(alice, key)));
+    assert_eq!(reg.approvals[&(other, key)], 0.0001);
+    approve_builder_fee_capped(&mut reg, alice, neighbor, 0.0004).unwrap();
+    assert_eq!(reg.approvals[&(alice, neighbor)], 0.0004);
+    approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0005).unwrap();
+    assert_eq!(reg.approvals.len(), 12);
 }
 
 #[test]

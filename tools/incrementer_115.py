@@ -56,7 +56,16 @@ def _native(value, mask, label):
 
 
 def _field70(obj):
-    if 0x70 not in obj:
+    # The object is documented as a plain dict mapping byte offsets to
+    # field values. Without this gate a list aliases it (a list holding
+    # the value 0x70 somewhere passes the ``in`` test and takes the
+    # store at index 0x70), a dict subclass can spell the field through
+    # its own __getitem__/__setitem__, and a float key 112.0 hashes and
+    # compares equal to the offset, so the field is read and written
+    # under a key that is not the offset.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict: %r" % (obj,))
+    if not any(type(key) is int and key == 0x70 for key in obj):
         raise ValueError("missing +0x70 field")
     return _native(obj[0x70], MASK32, "field +0x70")
 

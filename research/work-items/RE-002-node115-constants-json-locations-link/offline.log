@@ -1,0 +1,72 @@
+RE-002-node115-constants-json-locations-link
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10
+constants harness retained compiler root 1
+b360a7b5e5dd70c88aa89d2560d204eeaa835cceb0b31d84cb9560a2fb04d167 source-code.bin
+f0b43260125fb12358ae8b38bd4ffedef1d4d403a02ce7b1de81d429c53c0e77 linked-code.bin
+9e0e39a1a058d6297641235531b5f1f6e15d7fb92c8210f0c64dafe59b13e4ac linked-comparison.json
+constants harness retained compiler root 2
+b360a7b5e5dd70c88aa89d2560d204eeaa835cceb0b31d84cb9560a2fb04d167 source-code.bin
+f0b43260125fb12358ae8b38bd4ffedef1d4d403a02ce7b1de81d429c53c0e77 linked-code.bin
+9e0e39a1a058d6297641235531b5f1f6e15d7fb92c8210f0c64dafe59b13e4ac linked-comparison.json
+constants harness retained compiler root 3
+b360a7b5e5dd70c88aa89d2560d204eeaa835cceb0b31d84cb9560a2fb04d167 source-code.bin
+f0b43260125fb12358ae8b38bd4ffedef1d4d403a02ce7b1de81d429c53c0e77 linked-code.bin
+9e0e39a1a058d6297641235531b5f1f6e15d7fb92c8210f0c64dafe59b13e4ac linked-comparison.json
+RE-015-i3909-cgu-reloc-placements/rebuild.py --check
+{
+  "windows_processed": 28,
+  "already_raw_equal_skipped": 11,
+  "first_party_windows_processed": 22,
+  "dependency_windows_processed": 6,
+  "total_bytes": 18345,
+  "raw_equal_bytes_before": 16888,
+  "raw_equal_bytes_after": 18297,
+  "newly_raw_equal_windows": 26,
+  "newly_raw_equal_first_party_windows": 21,
+  "newly_raw_equal_dependency_windows": 5,
+  "partial_windows_remaining": 2,
+  "placed_relocations": 366,
+  "residual_relocations": 12,
+  "placement_basis_counts": {
+    "aws_name_table_str": 79,
+    "cgu_export_got": 9,
+    "cgu_func": 36,
+    "cgu_residual_pair_body": 16,
+    "ext_func_got": 10,
+    "ext_func_nearest": 2,
+    "got_dynsym": 1,
+    "jump_table": 7,
+    "pinned_external_slot": 157,
+    "pinned_serde_json_crate_got": 1,
+    "pinned_std_census_got": 2,
+    "plt_dynsym": 15,
+    "relro_aws_table": 1,
+    "relro_location_cgu_block": 2,
+    "relro_location_exact": 4,
+    "relro_vtable_exact": 3,
+    "rodata_cgu_block": 10,
+    "rodata_cst4_pool": 1,
+    "rodata_cst8_pool": 1,
+    "rodata_literal_unique": 9
+  },
+  "negative_controls": {
+    "reversibility_windows_verified": 28,
+    "plus8_shift_controls_failed": 366,
+    "peek_error_swap_controls_failed": 16,
+    "aws_table_swap_controls_failed": 65,
+    "one_bit_corruption_controls_failed": 28
+  }
+}
+python3 -B -m unittest tests.test_constants_i3909_cgu_reloc_placements_115 -v
+test_committed_check_and_negative_controls (tests.test_constants_i3909_cgu_reloc_placements_115.ConstantsCguRelocPlacementsTests.test_committed_check_and_negative_controls) ... ok
+test_first_party_functions_raw_equal_and_zero_vendor_rewrites (tests.test_constants_i3909_cgu_reloc_placements_115.ConstantsCguRelocPlacementsTests.test_first_party_functions_raw_equal_and_zero_vendor_rewrites) ... ok
+test_manifest_sha256_complete (tests.test_constants_i3909_cgu_reloc_placements_115.ConstantsCguRelocPlacementsTests.test_manifest_sha256_complete) ... ok
+test_peek_error_and_aws_table_swap_controls_fail (tests.test_constants_i3909_cgu_reloc_placements_115.ConstantsCguRelocPlacementsTests.test_peek_error_and_aws_table_swap_controls_fail) ... ok
+test_summary_and_raw_equal_counts (tests.test_constants_i3909_cgu_reloc_placements_115.ConstantsCguRelocPlacementsTests.test_summary_and_raw_equal_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.344s
+
+OK

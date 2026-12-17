@@ -130,6 +130,9 @@ def bind(data, fdes):
         raise ValueError('insert census changed')
     panics = lea_refs(data, PANIC_TEMPLATE)
     panic_frames = [hex(frame(fdes, v)) for v in panics]
+    if panics != [0x2d2511b, 0x5a061ff, 0x5a07a54] or \
+            panic_frames != ['0x2d23610', hex(WRAPPER_A), hex(WRAPPER_B)]:
+        raise ValueError('panic template reference census changed')
 
     return {
         'target': RELATIVE,

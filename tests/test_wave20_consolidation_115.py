@@ -39,6 +39,7 @@ class Wave20Consolidation115(unittest.TestCase):
         path = 'research/work-items/RE-002-node115-collections-peer-relocations/previous.json'
         for kind, count, size in [('Rust Tokio task methods', 33, 7387),
                                   ('Rust Tokio task cells', 25, 8843),
+                                  ('Rust Tokio runtime cores', 12, 2048),
                                   ('Rust JSON content methods', 2, 391),
                                   ('Rust Tokio task results', 7, 2548),
                                   ('Rust JSON variant ends', 17, 7031),
@@ -46,7 +47,12 @@ class Wave20Consolidation115(unittest.TestCase):
                                   ('Rust Tokio task bindings', 4, 1356),
                                   ('Rust Tokio owned tasks', 10, 4010),
                                   ('Rust Tokio paired tasks', 6, 2370),
-                                  ('Rust JSON position errors', 1, 85)]:
+                                  ('Rust JSON position errors', 1, 85),
+                                  ('Rust Tokio channel cleanup', 4, 685),
+                                  ('Rust Tokio channel guards', 5, 759),
+                                  ('Rust JSON container lookahead', 2, 658),
+                                  ('Rust JSON primitive visitors', 5, 1884),
+                                  ('Rust JSON string visitors', 1, 352)]:
             placed = [r for r in promoted if r['source_kind'] == kind]
             self.assertEqual((len(placed), sum(r['end'] - r['start'] for r in placed)), (count, size))
             for w in placed:
@@ -67,7 +73,12 @@ class Wave20Consolidation115(unittest.TestCase):
                     self.assertNotIn('dependency', w)
                     self.assertIsNotNone(w['relocations'])
             promoted = [w for w in promoted if w['prior_candidate'].get('path') != archive]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4055, 1161018))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4077, 1171611))
+        splits = [r for r in promoted if r['source_kind'] == 'Rust BTreeMap recursive insertions']
+        self.assertCountEqual([(r['start'], r['end'] - r['start']) for r in splits],
+                              [(0x1CA8E10, 2842), (0x4C7E0D0, 2842)])
+        self.assertTrue(all(r['dependency'] == 'rust-alloc' and 'insert_recursing' in r['label']
+                            for r in splits))
         aborts = [r for r in promoted if r['source_kind'] == 'Rust Tokio abort callback']
         self.assertEqual(len(aborts), 51)
         self.assertTrue(all(r['end'] - r['start'] == 58 for r in aborts))
@@ -83,7 +94,7 @@ class Wave20Consolidation115(unittest.TestCase):
         nested = [r for r in promoted if r['source_kind'] == 'Rust 1.95.0 nested map drop glue']
         self.assertEqual((len(nested), sum(r['end'] - r['start'] for r in nested)), (45, 7343))
         json_rows = [r for r in promoted if r['id'].startswith('node115-w20-serde-json-')]
-        self.assertEqual((len(json_rows), sum(r['end'] - r['start'] for r in json_rows)), (64, 27480))
+        self.assertEqual((len(json_rows), sum(r['end'] - r['start'] for r in json_rows)), (72, 30374))
         self.assertTrue(all(r['dependency'] == 'vendored-crates' for r in json_rows))
         entries = [r for r in promoted if r['id'].startswith('node115-w20-fp-base-node-forks-')]
         self.assertEqual((len(entries), sum(r['end'] - r['start'] for r in entries)), (6, 751))

@@ -1,0 +1,168 @@
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+GNU nm (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+probe.rs 82532b8a83b4492453de07c17daa67c891cac5de3057e6b0c82bbbf79d1f49c0
+raw_result.rs 5447f81eed91a41f2637b0a0915eee4cc24fdb76c67baeacfddc24bfdd0716f3
+untagged.rs 391fc723ef600d42193a8778722eacecac74737d15d4c5fe9fa8164409ae5284
+raw_custom.rs ead9039a1c5c91de464da23d541faa93a08acffef579685c1bcc702a8c755eec
+003d89e0 0000000000000030 000422b8 FDE cie=0039672c pc=0000000001751380..00000000017514d6 88db64695fb557ae826e8b211efa8a0ba9f94151c643db8d9db13c508f6e61ce
+0x1751406 488d7c2420 lea rdi, [rsp + 0x20]
+0x175140b 4889e6 mov rsi, rsp
+0x175140e e88dc7faff call 0x16fdba0
+0x1751413 49be0100000000000080 movabs r14, 0x8000000000000001
+0x175141d 4c39742420 cmp qword ptr [rsp + 0x20], r14
+0x1751422 7542 jne 0x1751466
+0x1751424 488d7c2420 lea rdi, [rsp + 0x20]
+0x1751429 e8a2bdffff call 0x174d1d0
+0x175142e 488d7c2420 lea rdi, [rsp + 0x20]
+0x1751433 4889e6 mov rsi, rsp
+0x1751436 e855cbfaff call 0x16fdf90
+0x175143b 4c39742420 cmp qword ptr [rsp + 0x20], r14
+0x1751440 7524 jne 0x1751466
+0x1751442 488d7c2420 lea rdi, [rsp + 0x20]
+0x1751447 e884bdffff call 0x174d1d0
+0x175144c 488d3deef7d2fe lea rdi, [rip - 0x12d0812]
+0x1751453 be3d000000 mov esi, 0x3d
+0x1751458 e8930dffff call 0x17421f0
+0x175145d 48894308 mov qword ptr [rbx + 8], rax
+0x1751461 4c8933 mov qword ptr [rbx], r14
+0x1751464 eb41 jmp 0x17514a7
+0x480c41 b'data did not match any variant of untagged enum JsonRpcResult'
+00024a28 0000000000000030 00024a2c FDE cie=00000000 pc=00000000017421f0..000000000174226b f1390d0195ee67038b63ea8cb62b0ee5944067db8253cddd1dec032e2296dff7
+0x17421f0 4157 push r15
+0x17421f2 4156 push r14
+0x17421f4 53 push rbx
+0x17421f5 4883ec20 sub rsp, 0x20
+0x17421f9 4889f3 mov rbx, rsi
+0x17421fc 4885f6 test rsi, rsi
+0x17421ff 790b jns 0x174220c
+0x1742201 31ff xor edi, edi
+0x1742203 4889de mov rsi, rbx
+0x1742206 ff158cd2d904 call qword ptr [rip + 0x4d9d28c]
+0x174220c 7425 je 0x1742233
+0x174220e 4989ff mov r15, rdi
+0x1742211 4889df mov rdi, rbx
+0x1742214 ff1566d2d904 call qword ptr [rip + 0x4d9d266]
+0x174221a 4885c0 test rax, rax
+0x174221d 743e je 0x174225d
+0x174221f 4989c6 mov r14, rax
+0x1742222 4889c7 mov rdi, rax
+0x1742225 4c89fe mov rsi, r15
+0x1742228 4889da mov rdx, rbx
+0x174222b ff15d7d2d904 call qword ptr [rip + 0x4d9d2d7]
+0x1742231 eb06 jmp 0x1742239
+0x1742233 41be01000000 mov r14d, 1
+0x1742239 48895c2408 mov qword ptr [rsp + 8], rbx
+0x174223e 4c89742410 mov qword ptr [rsp + 0x10], r14
+0x1742243 48895c2418 mov qword ptr [rsp + 0x18], rbx
+0x1742248 488d7c2408 lea rdi, [rsp + 8]
+0x174224d ff159df2d904 call qword ptr [rip + 0x4d9f29d]
+0x1742253 4883c420 add rsp, 0x20
+0x1742257 5b pop rbx
+0x1742258 415e pop r14
+0x174225a 415f pop r15
+0x174225c c3 ret
+0x174225d bf01000000 mov edi, 1
+0x1742262 4889de mov rsi, rbx
+0x1742265 ff152dd2d904 call qword ptr [rip + 0x4d9d22d]
+00000000064df498  0000000000000008 R_X86_64_RELATIVE                         141e264
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+00000000064e14f0  0000000000000008 R_X86_64_RELATIVE                         5c53f00
+8 outcomes, 3 ownership/suffix cases, corrupted literal rejected b'data did not match any variant of untagged enum JsonRpcResult\n'
+_ZN6result9from_text17h4bf43d7c6dd54677E
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 20          	sub    $0x20,%rsp
+   9:	48 89 f3             	mov    %rsi,%rbx
+   c:	48 85 f6             	test   %rsi,%rsi
+   f:	79 0b                	jns    1c <_ZN6result9from_text17h4bf43d7c6dd54677E+0x1c>
+  11:	31 ff                	xor    %edi,%edi
+  13:	48 89 de             	mov    %rbx,%rsi
+  16:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 1c <_ZN6result9from_text17h4bf43d7c6dd54677E+0x1c>
+			18: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+  1c:	74 25                	je     43 <_ZN6result9from_text17h4bf43d7c6dd54677E+0x43>
+  1e:	49 89 ff             	mov    %rdi,%r15
+  21:	48 89 df             	mov    %rbx,%rdi
+  24:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 2a <_ZN6result9from_text17h4bf43d7c6dd54677E+0x2a>
+			26: R_X86_64_GOTPCREL	malloc-0x4
+  2a:	48 85 c0             	test   %rax,%rax
+  2d:	74 3e                	je     6d <_ZN6result9from_text17h4bf43d7c6dd54677E+0x6d>
+  2f:	49 89 c6             	mov    %rax,%r14
+  32:	48 89 c7             	mov    %rax,%rdi
+  35:	4c 89 fe             	mov    %r15,%rsi
+  38:	48 89 da             	mov    %rbx,%rdx
+  3b:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 41 <_ZN6result9from_text17h4bf43d7c6dd54677E+0x41>
+			3d: R_X86_64_GOTPCREL	memcpy-0x4
+  41:	eb 06                	jmp    49 <_ZN6result9from_text17h4bf43d7c6dd54677E+0x49>
+  43:	41 be 01 00 00 00    	mov    $0x1,%r14d
+  49:	48 89 5c 24 08       	mov    %rbx,0x8(%rsp)
+  4e:	4c 89 74 24 10       	mov    %r14,0x10(%rsp)
+  53:	48 89 5c 24 18       	mov    %rbx,0x18(%rsp)
+  58:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  5d:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 63 <_ZN6result9from_text17h4bf43d7c6dd54677E+0x63>
+			5f: R_X86_64_GOTPCREL	_ZN6result6custom6Custom13from_rendered17hb14cf7c3b2c1b93dE-0x4
+  63:	48 83 c4 20          	add    $0x20,%rsp
+  67:	5b                   	pop    %rbx
+  68:	41 5e                	pop    %r14
+  6a:	41 5f                	pop    %r15
+  6c:	c3                   	ret
+  6d:	bf 01 00 00 00       	mov    $0x1,%edi
+  72:	48 89 de             	mov    %rbx,%rsi
+  75:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 7b <_ZN6result9from_text17h4bf43d7c6dd54677E+0x7b>
+			77: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+
+rejected five displaced slots
+8 outcomes, 3 ownership/suffix cases, corrupted literal rejected b'data did not match any variant of untagged enum JsonRpcResult\n'
+_ZN6result9from_text17h4bf43d7c6dd54677E
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 20          	sub    $0x20,%rsp
+   9:	48 89 f3             	mov    %rsi,%rbx
+   c:	48 85 f6             	test   %rsi,%rsi
+   f:	79 0b                	jns    1c <_ZN6result9from_text17h4bf43d7c6dd54677E+0x1c>
+  11:	31 ff                	xor    %edi,%edi
+  13:	48 89 de             	mov    %rbx,%rsi
+  16:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 1c <_ZN6result9from_text17h4bf43d7c6dd54677E+0x1c>
+			18: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+  1c:	74 25                	je     43 <_ZN6result9from_text17h4bf43d7c6dd54677E+0x43>
+  1e:	49 89 ff             	mov    %rdi,%r15
+  21:	48 89 df             	mov    %rbx,%rdi
+  24:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 2a <_ZN6result9from_text17h4bf43d7c6dd54677E+0x2a>
+			26: R_X86_64_GOTPCREL	malloc-0x4
+  2a:	48 85 c0             	test   %rax,%rax
+  2d:	74 3e                	je     6d <_ZN6result9from_text17h4bf43d7c6dd54677E+0x6d>
+  2f:	49 89 c6             	mov    %rax,%r14
+  32:	48 89 c7             	mov    %rax,%rdi
+  35:	4c 89 fe             	mov    %r15,%rsi
+  38:	48 89 da             	mov    %rbx,%rdx
+  3b:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 41 <_ZN6result9from_text17h4bf43d7c6dd54677E+0x41>
+			3d: R_X86_64_GOTPCREL	memcpy-0x4
+  41:	eb 06                	jmp    49 <_ZN6result9from_text17h4bf43d7c6dd54677E+0x49>
+  43:	41 be 01 00 00 00    	mov    $0x1,%r14d
+  49:	48 89 5c 24 08       	mov    %rbx,0x8(%rsp)
+  4e:	4c 89 74 24 10       	mov    %r14,0x10(%rsp)
+  53:	48 89 5c 24 18       	mov    %rbx,0x18(%rsp)
+  58:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  5d:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 63 <_ZN6result9from_text17h4bf43d7c6dd54677E+0x63>
+			5f: R_X86_64_GOTPCREL	_ZN6result6custom6Custom13from_rendered17hb14cf7c3b2c1b93dE-0x4
+  63:	48 83 c4 20          	add    $0x20,%rsp
+  67:	5b                   	pop    %rbx
+  68:	41 5e                	pop    %r14
+  6a:	41 5f                	pop    %r15
+  6c:	c3                   	ret
+  6d:	bf 01 00 00 00       	mov    $0x1,%edi
+  72:	48 89 de             	mov    %rbx,%rsi
+  75:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 7b <_ZN6result9from_text17h4bf43d7c6dd54677E+0x7b>
+			77: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+
+rejected five displaced slots
+{"compiler_hex": "41574156534883ec204889f34885f6790b31ff4889deff150000000074254989ff4889dfff15000000004885c0743e4989c64889c74c89fe4889daff1500000000eb0641be0100000048895c24084c8974241048895c2418488d7c2408ff15000000004883c4205b415e415fc3bf010000004889deff1500000000", "end": 24388203, "placed_equal": 123, "raw_equal": 103, "relocations": [{"addend": -4, "displacement": 81384076, "kind": "R_X86_64_GOTPCREL", "offset": 24, "slot": 105772184, "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error", "target": 21095012}, {"addend": -4, "displacement": 81384038, "kind": "R_X86_64_GOTPCREL", "offset": 38, "slot": 105772160, "symbol": "malloc", "target": 104159280}, {"addend": -4, "displacement": 81384151, "kind": "R_X86_64_GOTPCREL", "offset": 61, "slot": 105772296, "symbol": "memcpy", "target": "memcpy@GLIBC_2.14"}, {"addend": -4, "displacement": 81392285, "kind": "R_X86_64_GOTPCREL", "offset": 95, "slot": 105780464, "symbol": "_ZN6result6custom6Custom13from_rendered17hb14cf7c3b2c1b93dE", "target": 96812800}, {"addend": -4, "displacement": 81383981, "kind": "R_X86_64_GOTPCREL", "offset": 119, "slot": 105772184, "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error", "target": 21095012}], "source": "placed.hex", "source_body_sha256": "f1390d0195ee67038b63ea8cb62b0ee5944067db8253cddd1dec032e2296dff7", "source_offset": 0, "start": 24388080, "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_body_sha256": "f1390d0195ee67038b63ea8cb62b0ee5944067db8253cddd1dec032e2296dff7"}
+41574156534883ec204889f34885f6790b31ff4889deff158cd2d90474254989ff4889dfff1566d2d9044885c0743e4989c64889c74c89fe4889daff15d7d2d904eb0641be0100000048895c24084c8974241048895c2418488d7c2408ff159df2d9044883c4205b415e415fc3bf010000004889deff152dd2d904

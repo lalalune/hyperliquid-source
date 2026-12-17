@@ -1,0 +1,1100 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3922-async-rpc-polls",
+  "issue": 3922,
+  "component": "evm-rpc",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_size": 105896032,
+  "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "compile_profile": "release (opt-level=3, lto=thin, overflow-checks=true, tikv-jemallocator=0.6.0)",
+  "summary": {
+    "windows": 6,
+    "total_bytes": 7536,
+    "raw_equal_bytes": 6972,
+    "relocation_count": 141,
+    "relocation_bytes": 564,
+    "relocation_qualified_windows": 6,
+    "relaxed_sites": 0,
+    "location_anchors": 10
+  },
+  "locations": [
+    {
+      "location_va": "0x642dc48",
+      "file": "evm_rpc/src/evm_store.rs",
+      "line": 452,
+      "col": 61
+    },
+    {
+      "location_va": "0x6444ef0",
+      "file": "evm_rpc/src/evm_store.rs",
+      "line": 245,
+      "col": 38
+    },
+    {
+      "location_va": "0x6444f98",
+      "file": "evm_rpc/src/evm_store.rs",
+      "line": 309,
+      "col": 49
+    },
+    {
+      "location_va": "0x6445010",
+      "file": "evm_rpc/src/evm_store.rs",
+      "line": 213,
+      "col": 31
+    },
+    {
+      "location_va": "0x6445620",
+      "file": "evm_rpc/src/evm_rpc.rs",
+      "line": 322,
+      "col": 108
+    },
+    {
+      "location_va": "0x6445738",
+      "file": "evm_rpc/src/evm_rpc.rs",
+      "line": 245,
+      "col": 49
+    },
+    {
+      "location_va": "0x6445770",
+      "file": "evm_rpc/src/evm_rpc.rs",
+      "line": 254,
+      "col": 49
+    },
+    {
+      "location_va": "0x64457a8",
+      "file": "evm_rpc/src/evm_rpc.rs",
+      "line": 308,
+      "col": 110
+    },
+    {
+      "location_va": "0x64457e0",
+      "file": "evm_rpc/src/evm_rpc.rs",
+      "line": 317,
+      "col": 34
+    },
+    {
+      "location_va": "0x6445850",
+      "file": "evm_rpc/src/evm_rpc.rs",
+      "line": 357,
+      "col": 44
+    }
+  ],
+  "negative_controls": [
+    "NC1_non_reloc_byte_flip_rejected(offset=0)",
+    "NC2_overlapping_relocation_rejected",
+    "NC3_shifted_target_va_rejected",
+    "NC4_corrupted_location_anchor_rejected",
+    "NC5_forged_target_digest_rejected"
+  ],
+  "records": [
+    {
+      "id": "node115-fp-i3922-evm-rpc-async-2a23350",
+      "component": "evm-rpc",
+      "attribution": "first_party_logic",
+      "label": "evm_rpc.rs:322 eth_getBlockByHash async poll (0x2a23350)",
+      "symbol": "_ZN5mybin14LocalRpcServer13__rpc_2a2335028_$u7b$$u7b$closure$u7d$$u7d$17hed02f26a5d60e5dcE",
+      "start": 44184400,
+      "end": 44185818,
+      "start_va": "0x2a23350",
+      "end_va": "0x2a238da",
+      "size": 1418,
+      "target_body_sha256": "590be5b86537b686b1f1d0e08ca39a466c5d59829b6bfcd436b9aee4729cb273",
+      "source_offset": 0,
+      "source_body_sha256": "e9921d5df683776d41f0e0465f6066a86123e68e80053552b8f1a2143171456d",
+      "raw_equal_bytes": 1302,
+      "relocation_bytes": 116,
+      "non_relocation_bytes": 1302,
+      "equal_non_relocation_bytes": 1302,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "location_vas": [
+        "0x642dc48",
+        "0x6444ef0",
+        "0x6445620"
+      ],
+      "relocations": [
+        {
+          "offset": 33,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 108,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 288,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 333,
+          "type": 2,
+          "addend": 12,
+          "width": 4
+        },
+        {
+          "offset": 639,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 857,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 870,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 987,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1046,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1081,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1104,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1158,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1180,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1216,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1222,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1229,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1235,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1247,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1253,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1267,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1273,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1288,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1332,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1340,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1371,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1384,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1393,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1408,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1414,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3922-evm-rpc-async-2a28300",
+      "component": "evm-rpc",
+      "attribution": "first_party_logic",
+      "label": "evm_rpc.rs:245 block-hash Vec async poll (0x2a28300)",
+      "symbol": "_ZN5mybin14LocalRpcServer13__rpc_2a2830028_$u7b$$u7b$closure$u7d$$u7d$17h0cac705f47b88593E",
+      "start": 44204800,
+      "end": 44206301,
+      "start_va": "0x2a28300",
+      "end_va": "0x2a288dd",
+      "size": 1501,
+      "target_body_sha256": "c75dc4dae827fededdb05aacced85bf27b1ca379bcb69c399fb88d83f606cfba",
+      "source_offset": 1418,
+      "source_body_sha256": "c5f1b65f58e7d1bda2186890b7aff0c1fa9ee69e672921a62191934a01165502",
+      "raw_equal_bytes": 1393,
+      "relocation_bytes": 108,
+      "non_relocation_bytes": 1393,
+      "equal_non_relocation_bytes": 1393,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "location_vas": [
+        "0x642dc48",
+        "0x6444f98",
+        "0x6445738"
+      ],
+      "relocations": [
+        {
+          "offset": 33,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 97,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 283,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 316,
+          "type": 2,
+          "addend": 12,
+          "width": 4
+        },
+        {
+          "offset": 623,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 694,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 848,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 858,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 958,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 987,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1108,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1236,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1322,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1328,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1335,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1341,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1348,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1354,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1363,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1369,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1388,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1431,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1439,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1462,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1471,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1491,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1497,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3922-evm-rpc-async-2a288e0",
+      "component": "evm-rpc",
+      "attribution": "first_party_logic",
+      "label": "evm_rpc.rs:254 block-number Vec async poll (0x2a288e0)",
+      "symbol": "_ZN5mybin14LocalRpcServer13__rpc_2a288e028_$u7b$$u7b$closure$u7d$$u7d$17h222dd54c2a9e22d7E",
+      "start": 44206304,
+      "end": 44207218,
+      "start_va": "0x2a288e0",
+      "end_va": "0x2a28c72",
+      "size": 914,
+      "target_body_sha256": "6de4bb13e68c044355df0e9aeb42bf9a6fa1d8fb2c4a5ca0974d2e9c8e073cc5",
+      "source_offset": 2919,
+      "source_body_sha256": "6f8e8b2dbe49ae793a2ac97669325f99eabdd84391391ecbe833048bb610ac1b",
+      "raw_equal_bytes": 842,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 842,
+      "equal_non_relocation_bytes": 842,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "location_vas": [
+        "0x6445770"
+      ],
+      "relocations": [
+        {
+          "offset": 32,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 79,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 226,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 471,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 564,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 591,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 694,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 703,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 788,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 794,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 801,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 807,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 823,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 847,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 880,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 889,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 904,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 910,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3922-evm-rpc-async-2a28c80",
+      "component": "evm-rpc",
+      "attribution": "first_party_logic",
+      "label": "evm_rpc.rs:308 block-hash U256 async poll (0x2a28c80)",
+      "symbol": "_ZN5mybin14LocalRpcServer13__rpc_2a28c8028_$u7b$$u7b$closure$u7d$$u7d$17h62cb704becc4c932E",
+      "start": 44207232,
+      "end": 44208912,
+      "start_va": "0x2a28c80",
+      "end_va": "0x2a29310",
+      "size": 1680,
+      "target_body_sha256": "00f906ed663a70d69375eaccbd28def4a81d7d1c81e2106a737e954b0451ca45",
+      "source_offset": 3833,
+      "source_body_sha256": "01cd4c2d55b881aa1ccfe0558584f31a7e954d7e901cdbd3949889bde6a87de3",
+      "raw_equal_bytes": 1572,
+      "relocation_bytes": 108,
+      "non_relocation_bytes": 1572,
+      "equal_non_relocation_bytes": 1572,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "location_vas": [
+        "0x642dc48",
+        "0x6445010",
+        "0x64457a8"
+      ],
+      "relocations": [
+        {
+          "offset": 33,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 97,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 277,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 310,
+          "type": 2,
+          "addend": 12,
+          "width": 4
+        },
+        {
+          "offset": 593,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 787,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 800,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 893,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 925,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1109,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1412,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1421,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1507,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1513,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1520,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1526,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1533,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1539,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1548,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1554,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1574,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1613,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1621,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1641,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1650,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1670,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1676,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3922-evm-rpc-async-2a29310",
+      "component": "evm-rpc",
+      "attribution": "first_party_logic",
+      "label": "evm_rpc.rs:317 block-number U256 async poll (0x2a29310)",
+      "symbol": "_ZN5mybin14LocalRpcServer13__rpc_2a2931028_$u7b$$u7b$closure$u7d$$u7d$17h388dbbbedd0c7de7E",
+      "start": 44208912,
+      "end": 44210004,
+      "start_va": "0x2a29310",
+      "end_va": "0x2a29754",
+      "size": 1092,
+      "target_body_sha256": "42f42fb6564eb02e9a6c8df642e0d24066f34e9a08e9ad0fad68a697e690b3d7",
+      "source_offset": 5513,
+      "source_body_sha256": "25aad65a6c8c4d6cc9eafb1da67ff590f6cc1b04f5e1bed3451f668f534d2f24",
+      "raw_equal_bytes": 1016,
+      "relocation_bytes": 76,
+      "non_relocation_bytes": 1016,
+      "equal_non_relocation_bytes": 1016,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "location_vas": [
+        "0x64457e0"
+      ],
+      "relocations": [
+        {
+          "offset": 33,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 78,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 218,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 461,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 547,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 572,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 704,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 871,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 880,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 966,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 972,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 979,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 985,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 996,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1025,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1058,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1067,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1082,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1088,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3922-evm-rpc-async-2a29d30",
+      "component": "evm-rpc",
+      "attribution": "first_party_logic",
+      "label": "evm_rpc.rs:357 eth_getTransactionByBlockNumberAndIndex async poll (0x2a29d30)",
+      "symbol": "_ZN5mybin14LocalRpcServer13__rpc_2a29d3028_$u7b$$u7b$closure$u7d$$u7d$17he4271430a4cdbf1bE",
+      "start": 44211504,
+      "end": 44212435,
+      "start_va": "0x2a29d30",
+      "end_va": "0x2a2a0d3",
+      "size": 931,
+      "target_body_sha256": "bc82ca43d33621cedc6d86cd510f3e4a778e6aaa3d85db9a6e7e73312307fbe9",
+      "source_offset": 6605,
+      "source_body_sha256": "9a0b21e132397e85626b43680b112505a94c4ef1ed0e1e93fa6b374a65250502",
+      "raw_equal_bytes": 847,
+      "relocation_bytes": 84,
+      "non_relocation_bytes": 847,
+      "equal_non_relocation_bytes": 847,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "location_vas": [
+        "0x6445850"
+      ],
+      "relocations": [
+        {
+          "offset": 33,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 89,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 260,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 516,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 604,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 634,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 651,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 708,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 738,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 747,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 769,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 805,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 811,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 818,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 824,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 840,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 864,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 897,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 906,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 921,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 927,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    }
+  ]
+}

@@ -6,20 +6,19 @@
 //! - `0x2b2be60..0x2b2c4f1` (`block_reader.rs:29:26`)
 //! - `0x2a0acc0..0x2a0b327` (`block_reader.rs:45:114`, `BlockReader::range_query_inclusive` at `0x449de1`)
 
-pub mod block_contents;
-pub mod data_entries;
 pub mod footer;
-pub mod index_policy;
-pub mod index_value;
-pub mod range_deletions;
-pub mod stored_block;
 
 use std::collections::BTreeMap;
+
+pub mod index_value;
+pub mod stored_block;
 
 mod table;
 pub use table::BlockTable;
 
 pub use node115_indexed_artifact_variant::IndexedArtifactVariant;
+
+pub mod data_entries;
 
 use node115_block_handle_codec::{BlockHandle, DecodeStatus, InputSlice, decode_into};
 
@@ -32,6 +31,8 @@ pub enum BlockReadError {
         backing_len: usize,
     },
 }
+
+pub mod index_policy;
 
 /// Offline slice-backed reader using the exact node #115 `BlockHandle` wire codec.
 #[derive(Clone, Copy, Debug)]
@@ -94,6 +95,8 @@ impl<'a> OfflineBlockReader<'a> {
     }
 }
 
+pub mod block_contents;
+
 /// Offline height-indexed block store modeling `BlockReader::block` (`0x2a191e0`)
 /// and `BlockReader::range_query_inclusive` (`0x2a0acc0`).
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -126,6 +129,8 @@ impl IndexedBlockReader {
             .collect()
     }
 }
+
+pub mod range_deletions;
 
 /// Single-run blocking-task wrapper modeling `db/src/block_reader.rs:29:26` (`0x2b2be60`:
 /// `[internal exception] blocking task ran twice`).

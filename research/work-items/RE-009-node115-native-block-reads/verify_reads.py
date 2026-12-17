@@ -12,12 +12,14 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / name) for name in (
     "RE-009-node115-block-table-keys", "RE-009-node115-rocksdb-checkpoint-properties")]
 from verify_keys import GET, POINT, SCAN, check, INDIRECT
-from verify_properties import Object, SHA256, at, caption, compare, import_name, load_image, relative, require, sha, signed
+from verify_properties import Object, SHA256, at, caption, compare, load_image, relative, require, sha, signed
 
 # Compiler offsets pair with node call sites by operation. The parent
 # functions differ in size. No displacement mask aligns these parents.
 NATIVE = {
     POINT: [(83, 0x2698fae, "pinnableslice_value"), (107, 0x2698ff2, "pinnableslice_destroy")],
+    GET: [(35, 0x2a0d83b, "readoptions_create"), (94, 0x2a0d87c, "get_pinned"),
+          (425, 0x2a0d9ed, "readoptions_destroy")],
     SCAN: [(205, 0x26980bc, "readoptions_create"), (220, 0x26980cc, "create_iterator"),
            (341, 0x2698140, "iter_seek_for_prev"), (395, 0x2698181, "iter_seek"),
            (449, 0x26981bf, "iter_valid"), (501, 0x26981f3, "iter_prev"),
@@ -37,7 +39,7 @@ CLEANUP = {
     0x64df4a0: (0x635de30, "_rjem_sdallocx"),
 }
 CHILDREN = [(POINT, 35, 0x2698f77, GET, "10get_pinned17"),
-            (GET, 564, 0x2a0da43, 0x29edc80, "ReadOptions"),
+            (GET, 486, 0x2a0da43, 0x29edc80, "ReadOptions"),
             (SCAN, 1036, 0x269852a, 0x26ac0f0, "DBRawIteratorWithThreadMode"),
             (SCAN, 1069, 0x269854b, 0x2437f20, "ReadOptions")]
 FIELDS = {
@@ -55,42 +57,6 @@ def inspect(image):
         require(relative(image, site, b"\xff\x15") == slot, f"slot {site:#x}")
     for va, code in FIELDS.items():
         require(at(image, va, len(code)//2).hex() == code, f"field {va:#x}")
-
-
-def verify_pin_call(image, obj, sec, target, instructions, slots):
-    # A separate archive driver already qualified this helper. Require the
-    # same complete section, field offsets, operands and literal here.
-    packet = HERE.parent / "RE-009-node115-pinned-block-value"
-    pin = json.loads((packet/"records.json").read_text())
-    row, = [r for r in pin["records"] if r["start"] == GET]
-    _, code, fields = obj.functions[sec]
-    require(pin["target_sha256"] == SHA256 and row["target_hex"] == target.hex() and
-            row["source_body_sha256"] == sha(code) and code == obj.data[sec], "pin body")
-    refs = []
-    for field, edge, mask, ref in zip(fields, obj.edges(sec), row["relocations"],
-                                      row["references"], strict=True):
-        n, k, add, (sym, section, pos) = edge
-        require((n, k, add) == field == (mask["offset"], mask["kind"], -4), "pin field")
-        dest = ref["destination"]
-        op, = [i for i in instructions if i.address+i.size == GET+n+4]
-        require(op.address == ref["site"] and GET+n+4+signed(target, n) == dest, "pin operand")
-        if k == 9:
-            tag, address = pin["slots"][str(dest)]
-            require(tag in sym and op.mnemonic == "call", "pin slot")
-            if address is None:
-                require(import_name(image, dest) == sym, "pin import")
-            else:
-                require(slots[dest] == address, "pin destination")
-        elif k == 2:
-            require(op.mnemonic == "lea" and dest == 0x602622 and
-                    obj.data[section][pos:] == at(image, dest, 152), "pin diagnostic")
-        else:
-            require(k == 4 and op.mnemonic == "call" and
-                    {0x29edc80: "ReadOptions", 0x63f0a50: "_Unwind_Resume"}[dest] in sym,
-                    "pin call")
-        refs.append(dict(offset=n, site=op.address, destination=dest))
-    require(len(refs) == 16, "pin references")
-    return refs
 
 
 def verify(image, directory):
@@ -154,10 +120,7 @@ def verify(image, directory):
         calc = compare(code, target, masks) if len(target) == len(code) else None
         bindings = []
         refs = {n: (k, a, r[0]) for n, k, a, r in obj.edges(sec)}
-        if va == GET:
-            require(calc and calc["relocation_qualified"], "pin comparison")
-            bindings = verify_pin_call(image, obj, sec, target, instructions, slots)
-        elif va in NATIVE:
+        if va in NATIVE:
             require(calc is None, "revisit parent")
             for off, site, suffix in NATIVE[va]:
                 require(refs[off] == (9, -4, "rocksdb_"+suffix), f"operation {site:#x}")

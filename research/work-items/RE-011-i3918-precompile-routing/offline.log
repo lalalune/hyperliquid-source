@@ -1,0 +1,13 @@
+Packet: RE-011-i3918-precompile-routing (issue #3918, component evm)
+Target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+FDEs matched: 4 (3155 B total, 2556 raw-equal B, 656 reloc B, 164 relocs, 0 non-reloc diffs)
+  node115-fp-i3918-evm-format-scaled-1e5-38c0450: 0x38c0450..0x38c0503 (179 B, raw_equal=159, relocs=5, cgu=1, qualified=True)
+  node115-fp-i3918-evm-read-precompile-dispatcher-38be030: 0x38be030..0x38be494 (1124 B, raw_equal=1036, relocs=22, cgu=1, qualified=True)
+  node115-fp-i3918-evm-read-precompile-addresses-set-38be4a0: 0x38be4a0..0x38be7f6 (854 B, raw_equal=620, relocs=67, cgu=16, qualified=True)
+  node115-fp-i3918-evm-read-precompile-provider-ctor-38be800: 0x38be800..0x38bebe6 (998 B, raw_equal=741, relocs=70, cgu=16, qualified=True)
+Negative controls:
+  NC1_bitflip_non_reloc_byte_rejected: True
+  NC2_truncated_body_rejected: True
+  NC3_shifted_target_va_rejected: True
+  NC4_corrupted_relocation_offset_rejected: True

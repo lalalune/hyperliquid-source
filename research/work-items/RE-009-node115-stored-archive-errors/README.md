@@ -50,11 +50,9 @@ literals, GOT and PLT bindings, and the UTF-8 error vtable layout and
 slots. Callback and allocator interiors remain separate. No credit for
 0x1968f20, the full caller chain, linked data, ELF or snapshot parity.
 
-ThinLTO still produces a 401-byte decoder in the native build.
-[Earlier measurements](pre-header.json) preserve the 12-byte encoder
-forwarder. After the checked header change both profiles produce the
-430-byte encoder. The verifier checks both copies with their own data
-references and counts the body once. The isolated binary compiles the same stored.rs using
+ThinLTO produces a 401-byte decoder in the native build and a 12-byte
+encoder forwarding stub in the isolated build. Both are preserved as
+excluded results. The isolated binary compiles the same stored.rs using
 the public checked reader. No single linked-image match is implied.
 [Prior comparisons](prior.json) preserve the old source bytes and
 measurements for all changed bodies in admission and pin verification,

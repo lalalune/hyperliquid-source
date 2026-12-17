@@ -93,7 +93,28 @@ def test_wrapped_leaf_sum():
 
 def test_index_leaf_sign_extends():
     assert index_leaf([10, 20, 30], 1) == 20
-    assert index_leaf([10, 20, 30], -1) == 30  # Python mirrors the index
+    # i is sign-extended before the load, so -1 reads before the array:
+    # the entry is missing, not the last element.
+    assert index_leaf([10, 20, 30], (1 << 32) + 1) == 20
+
+
+def test_negative_entries_raise():
+    # Python's negative indexing must not invent the entry the binary
+    # reads before the array; the model promises IndexError there.
+    for call in (lambda: index_leaf([10, 20, 30], -1),
+                 lambda: group_sum([group(1)], -1)):
+        try:
+            call()
+        except IndexError:
+            pass
+        else:
+            raise AssertionError("expected IndexError for a negative entry")
+    try:
+        index_leaf([10, 20, 30], True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool index accepted")
 
 
 def test_missing_group_raises():

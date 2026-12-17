@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """Rebuild the packet's independently authored Rust and byte-compare it with node #115.
 
-Reads packet.json (crate directory, build recipe and the compared functions),
-compiles the crate's opaque/lib.rs and main.rs with rustc 1.95.0, extracts each named function
+Reads packet.json (crate directory and the compared functions), compiles the
+crate's opaque.rs and main.rs with rustc 1.95.0, extracts each named function
 and its relocations from the object file and compares it with the complete
 node #115 FDE extent at the recorded address using tools/byte_progress.compare.
 
   verify.py            offline check of the committed bodies.bin/records.json
   verify.py --rebuild  also recompile and require byte-identical bodies
   verify.py --write    recompile and rewrite bodies.bin and records.json
-  verify.py --bodies F check F in place of bodies.bin (used by corruption tests,
-                       so the committed file is never modified)
 
 Nothing here runs the captured node. Target bytes are read only to compare.
 """
@@ -105,43 +103,17 @@ class Target:
         return extent
 
 
-THIN_LOCAL_FLAGS = ["--crate-type=bin", "--crate-name", "recon", "-C", "relocation-model=pie",
-                    "-C", "codegen-units=16", "-C", "save-temps"]
-
-
-def build(crate: Path, config):
-    """Return the object files that hold the reconstructed functions.
-
-    recipe "object": one unlinked codegen unit (`--emit=obj`).
-    recipe "thin-local": a real link of the bin with rustc's default
-    crate-local ThinLTO over 16 codegen units; the post-ThinLTO objects are
-    read back with `-C save-temps`. The linked program is never run.
-    """
+def build(crate: Path):
     version = subprocess.check_output([*RUSTC, "--version"], text=True).strip()
     if version != RUSTC_VERSION:
         raise SystemExit(f"need {RUSTC_VERSION}, found {version}")
-    extra = config.get("extra_flags", [])
     with tempfile.TemporaryDirectory(prefix="node115-risk-") as temp:
         rlib = Path(temp) / "libopaque.rlib"
+        obj = Path(temp) / "recon.o"
         subprocess.check_call([*RUSTC, *COMMON, *OPAQUE_FLAGS, "-o", str(rlib), str(crate / "opaque" / "lib.rs")])
-        if config.get("recipe", "object") == "object":
-            obj = Path(temp) / "recon.o"
-            subprocess.check_call([*RUSTC, *COMMON, *MAIN_FLAGS, *extra, "--extern", f"opaque={rlib}",
-                                   "-o", str(obj), str(crate / "main.rs")])
-            return [obj.read_bytes()]
-        subprocess.check_call([*RUSTC, *COMMON, *THIN_LOCAL_FLAGS, *extra, "--extern", f"opaque={rlib}",
-                               "-o", "recon", str(crate / "main.rs")], cwd=temp)
-        objects = sorted(Path(temp).glob("recon.recon.*.rcgu.o"))
-        if not objects:
-            raise SystemExit("no post-ThinLTO objects were saved")
-        return [path.read_bytes() for path in objects]
-
-
-def all_functions(objects):
-    merged = {}
-    for obj in objects:
-        merged.update(functions(obj))
-    return merged
+        subprocess.check_call([*RUSTC, *COMMON, *MAIN_FLAGS, "--extern", f"opaque={rlib}",
+                               "-o", str(obj), str(crate / "main.rs")])
+        return obj.read_bytes()
 
 
 def functions(obj: bytes):
@@ -241,17 +213,14 @@ def document(config, records):
     return {"work_item": PACKET.name, "task": config["task"], "component": config["component"],
             "target": {"path": "artifacts/node/115/hl-node", "sha256": TARGET_SHA256},
             "crate": config["crate"], "compiler": RUSTC_VERSION,
-            "recipe": config.get("recipe", "object"),
-            "flags": {"common": COMMON, "opaque": OPAQUE_FLAGS,
-                      "main": (MAIN_FLAGS if config.get("recipe", "object") == "object" else THIN_LOCAL_FLAGS)
-                      + config.get("extra_flags", [])},
+            "flags": {"common": COMMON, "opaque": OPAQUE_FLAGS, "main": MAIN_FLAGS},
             "boundary": "complete .eh_frame FDE extent at each start address",
             "summary": summary(records), "records": records}
 
 
-def check_committed(config, target, bodies_path):
+def check_committed(config, target, body_path):
     doc = json.loads((PACKET / "records.json").read_text())
-    bodies = bodies_path.read_bytes()
+    bodies = body_path.read_bytes()
     if doc["target"]["sha256"] != TARGET_SHA256 or doc["summary"] != summary(doc["records"]):
         raise SystemExit("records.json header or summary is inconsistent")
     if [r["id"] for r in doc["records"]] != [w["id"] for w in config["windows"]]:
@@ -311,15 +280,18 @@ def main() -> int:
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--report", action="store_true")
-    parser.add_argument("--bodies", type=Path, default=PACKET / "bodies.bin")
+    parser.add_argument("--bodies", type=Path,
+                        help="compare a temporary corruption fixture against the pinned records")
     args = parser.parse_args()
+    if args.bodies is not None and (args.write or args.rebuild):
+        parser.error("--bodies is for offline comparison only")
     config, target = load_config(), Target()
     if args.write or args.rebuild:
-        bodies, records = make_records(config, target, all_functions(build(ROOT / config["crate"], config)))
+        bodies, records = make_records(config, target, functions(build(ROOT / config["crate"])))
         if args.write:
             (PACKET / "bodies.bin").write_bytes(bodies)
             (PACKET / "records.json").write_text(json.dumps(document(config, records), indent=1) + "\n")
-    doc, committed, controls = check_committed(config, target, args.bodies)
+    doc, committed, controls = check_committed(config, target, args.bodies or PACKET / "bodies.bin")
     def plain(rows):
         # Symbol names carry build-path-dependent hashes; they are descriptive only.
         return [{**r, "relocations": r["relocations"] and

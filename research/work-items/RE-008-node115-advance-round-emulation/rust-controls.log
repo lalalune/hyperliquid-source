@@ -1,0 +1,47 @@
+== baseline: exit 0
+test minimum_vote_time_condition_is_retained ... ok
+test advance_round_matches_emulated_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M1 treat an equal certificate round as stale: exit 101
+test minimum_vote_time_condition_is_retained ... ok
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:108:9:
+  assertion `left == right` failed: A04: returned flag
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M2 report the TC code for a same-round QC: exit 101
+test advance_round_matches_emulated_target ... FAILED
+test minimum_vote_time_condition_is_retained ... ok
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:132:9:
+  assertion `left == right` failed: A06: counter code
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M3 ask for the leader of the old round: exit 101
+test minimum_vote_time_condition_is_retained ... ok
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:144:9:
+  assertion `left == right` failed: A04: proposer queries
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M4 keep the timeout counter: exit 101
+test minimum_vote_time_condition_is_retained ... ok
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:119:9:
+  assertion `left == right` failed: A04
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M5 rank the voted test ahead of the skipped-round test: exit 101
+test minimum_vote_time_condition_is_retained ... ok
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:136:27:
+  assertion `left == right` failed: A24
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M6 clear the leader timer flag for another leader: exit 101
+test minimum_vote_time_condition_is_retained ... ok
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:127:9:
+  assertion `left == right` failed: A26
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M7 toggle the primary timer flag: exit 101
+test minimum_vote_time_condition_is_retained ... ok
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:124:9:
+  assertion `left == right` failed: A26
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+OK

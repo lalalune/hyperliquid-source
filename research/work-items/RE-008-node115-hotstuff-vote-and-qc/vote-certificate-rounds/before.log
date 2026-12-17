@@ -1,0 +1,20 @@
+error[E0599]: no function or associated item named `from_block` found for struct `PendingBlockHeader` in the current scope
+  --> tests/vote_certificate.rs:49:42
+   |
+49 |         let header = PendingBlockHeader::from_block(&recovery(extra), [6; 32], 17);
+   |                                          ^^^^^^^^^^ function or associated item not found in `PendingBlockHeader`
+
+error[E0599]: no function or associated item named `from_block` found for struct `PendingBlockHeader` in the current scope
+  --> tests/vote_certificate.rs:65:37
+   |
+65 |         let h = PendingBlockHeader::from_block(&b, [6; 32], 5);
+   |                                     ^^^^^^^^^^ function or associated item not found in `PendingBlockHeader`
+
+error[E0599]: no function or associated item named `from_block` found for struct `PendingBlockHeader` in the current scope
+  --> tests/vote_certificate.rs:84:38
+   |
+84 |     let header = PendingBlockHeader::from_block(&b, [6; 32], 5);
+   |                                      ^^^^^^^^^^ function or associated item not found in `PendingBlockHeader`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-consensus` (test "vote_certificate") due to 3 previous errors

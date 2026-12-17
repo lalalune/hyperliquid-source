@@ -1,7 +1,7 @@
 use super::*;
 use crate::{
     account_windows::Limits,
-    aliases::{AliasTable, Overrides},
+    aliases::{AliasRow, AliasTable, Overrides},
     checks::{DexState, TradingState},
     selection::{ActionView, HandlerContext, HandlerResult, SelectorState},
     set_referrer::Moment,
@@ -63,6 +63,131 @@ fn specs(count: u8) -> Vec<SpotTokenSpec> {
 
 #[test]
 fn interpreted_legs_match_both_ledgers_and_secondary_counter() {
+    assert_eq!(check_legs(None, None), 1536);
+}
+
+#[test]
+fn both_class_transfers_settle_the_interpreted_dex_zero_rows() {
+    for arm in [51, 59] {
+        for enabled in [None, Some(false), Some(true)] {
+            assert_eq!(check_legs(Some(arm), enabled), 712);
+        }
+    }
+}
+
+#[test]
+fn a_key_only_vault_cannot_silently_bypass_the_permission_byte() {
+    with_state(|gate, book| {
+        let overrides = BTreeMap::from([(USER, [2; 20])]);
+        let mut gate = Admission {
+            overrides: Overrides::Tree(&overrides),
+            aliases: AliasTable {
+                rows: &[],
+                buckets: &[],
+                controls: &[],
+                seeds: [0; 2],
+            },
+            restricted: gate.restricted,
+            selector: gate.selector,
+            state: gate.state,
+            accounts: gate.accounts,
+        };
+        for (token, error) in [(0, InvalidReference(0xb7)), (1, Rejected(0x15))] {
+            book.dexes[0].token = token;
+            assert_eq!(
+                book.transfer(&mut gate, USER, 0, Direction::FromSpot, 0),
+                Err(error)
+            );
+        }
+        assert!(book.touched.is_empty());
+        assert!(gate.state.secondary_value.is_empty());
+    });
+}
+
+fn class_leg(
+    gate: &mut Admission<'_>,
+    book: &mut Ledgers<'_>,
+    user: Address,
+    arm: u64,
+    to_spot: u8,
+    amount: u64,
+) -> Result<(), DispatchError> {
+    let mut raw = [0; 80];
+    raw[..8].copy_from_slice(&(0x86 + arm).to_le_bytes());
+    // Keep the admission key distinct so only settlement can insert the
+    // balance owner. Exercise an explicit child in the user path.
+    let effective = [0x77; 20];
+    let vault = gate.accounts.vaults.rows.contains_key(&user);
+    let mut text = format!("{}.{:06}", amount / 1_000_000, amount % 1_000_000);
+    let caller = if arm == 51 && !vault {
+        use std::fmt::Write;
+        text.push_str(" subaccount:0x");
+        for byte in user {
+            write!(text, "{byte:02x}").unwrap();
+        }
+        effective
+    } else {
+        user
+    };
+    if arm == 51 {
+        raw[0x18..0x20].copy_from_slice(&(text.len() as u64).to_le_bytes());
+        raw[0x48] = 1 - to_spot;
+    } else {
+        raw[8..16].copy_from_slice(&amount.to_le_bytes());
+        raw[16] = 1 - to_spot;
+    }
+    let aliases = [AliasRow {
+        hash: 0,
+        key: user,
+        target: effective,
+    }];
+    let overrides = if vault {
+        BTreeMap::from([(user, effective)])
+    } else {
+        BTreeMap::new()
+    };
+    let mut gate = Admission {
+        overrides: Overrides::Tree(&overrides),
+        aliases: AliasTable {
+            rows: if vault { &[] } else { &aliases },
+            buckets: &[],
+            controls: &[],
+            seeds: [0; 2],
+        },
+        restricted: gate.restricted,
+        selector: gate.selector,
+        state: gate.state,
+        accounts: gate.accounts,
+    };
+    gate.state.dexes.push(DexState::default());
+    gate.state.users.insert(effective, None);
+    let ctx = HandlerContext {
+        transfer_classes: BTreeMap::from([(user, 1)]),
+        ..Default::default()
+    };
+    let strings = [(8, text.as_bytes())];
+    let result = gate
+        .handle(
+            ActionView {
+                strings: &strings,
+                ..ActionView::inline(&raw)
+            },
+            caller,
+            &ctx,
+            |_, _| panic!("unexpected lookup"),
+            |call| call,
+        )
+        .unwrap();
+    let HandlerResult::Forwarded(call) = result else {
+        panic!("missing DEX handoff");
+    };
+    let result = gate.resume_account::<(), _>(call, &ctx, book, |_, _, _| panic!())?;
+    assert_eq!(result, HandlerResult::Success);
+    Ok(())
+}
+
+fn check_legs(arm: Option<u64>, enabled: Option<bool>) -> usize {
+    let mut checked = 0;
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../research/work-items/RE-010-node115-account-ledgers/legs.tsv"
@@ -74,6 +199,12 @@ fn interpreted_legs_match_both_ledgers_and_secondary_counter() {
         assert_eq!(input.len(), 23);
         let num = |n: usize| input[n].parse::<u64>().unwrap();
         let signed = |n: usize| input[n].parse::<i64>().unwrap();
+        if arm.is_some()
+            && (num(1) != 0 || num(3) >= crate::admission::TIMED_ROUTER_MAX_CWITHDRAW_WORD)
+        {
+            continue;
+        }
+        checked += 1;
         with_state(|gate, book| {
             let dex = num(1) as usize;
             let token = num(2) as usize;
@@ -82,6 +213,10 @@ fn interpreted_legs_match_both_ledgers_and_secondary_counter() {
             } else {
                 PROTECTED_VAULT_SET_B[0]
             };
+            if let Some(allow) = enabled {
+                let vault = gate.accounts.vaults.rows.entry(user).or_default();
+                vault.borrow_lend_enabled = allow;
+            }
             let context = ledger(user, signed(4), num(5));
             let price = f64::from_bits(num(13));
             book.dexes[dex].token = token;
@@ -118,7 +253,11 @@ fn interpreted_legs_match_both_ledgers_and_secondary_counter() {
             } else {
                 Direction::FromSpot
             };
-            let result = book.transfer(gate, user, dex, direction, num(3));
+            let result = match arm {
+                Some(index) => class_leg(gate, book, user, index, num(0) as u8, num(3)),
+                None => book.transfer(gate, user, dex, direction, num(3)),
+            };
+            let blocked = enabled.is_some_and(|allow| !allow || token != 0);
             let code = match result {
                 Ok(()) => 0x1a2u16.to_string(),
                 Err(Rejected(code)) => code.to_string(),
@@ -161,6 +300,32 @@ fn interpreted_legs_match_both_ledgers_and_secondary_counter() {
                 gate.accounts.vaults.other_dex_users.contains(&user),
                 dex == 1 && input[22] != "-"
             );
+            let expected = if blocked {
+                assert!(book.touched.is_empty());
+                assert!(spot.credited_tokens.is_empty());
+                (
+                    "21",
+                    signed(4),
+                    signed(7),
+                    num(8),
+                    num(9),
+                    num(10),
+                    signed(14),
+                    "-",
+                )
+            } else {
+                (
+                    input[15],
+                    signed(16),
+                    signed(17),
+                    num(18),
+                    num(19),
+                    num(20),
+                    signed(21),
+                    input[22],
+                )
+            };
+            let events = events.join(",");
             assert_eq!(
                 (
                     code.as_str(),
@@ -170,22 +335,14 @@ fn interpreted_legs_match_both_ledgers_and_secondary_counter() {
                     row.hold,
                     row.entry_ntl,
                     gate.state.secondary_value[&user],
-                    events.join(",")
+                    events.as_str()
                 ),
-                (
-                    input[15],
-                    signed(16),
-                    signed(17),
-                    num(18),
-                    num(19),
-                    num(20),
-                    signed(21),
-                    input[22].to_string()
-                ),
+                expected,
                 "case {i}, {line}"
             );
         });
     }
+    checked
 }
 
 #[test]

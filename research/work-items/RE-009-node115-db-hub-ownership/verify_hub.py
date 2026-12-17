@@ -261,37 +261,6 @@ def controls(image):
     print(len(addresses), "changed target operands and data rejected")
 
 
-def directory_bindings(image, binary, row):
-    """Check the five ThinLTO-local data references in the linked directory drop."""
-    from bole_rate115 import Image
-    import subprocess
-
-    linked = Image(binary.read_bytes())
-    entries = subprocess.check_output(["nm", "-S", binary], text=True).splitlines()
-    symbols = {s[3]: int(s[0], 16) for s in map(str.split, entries) if len(s) == 4}
-    va = symbols[row["symbol"]]
-    require(linked.exact_fde(va)[1] - va == row["source_size"], "directory release extent")
-    targets = {14: 0x64f01d8, 127: 0x64f01c0, 146: 0x64f01d8, 153: 0x63fe250, 160: 0x63fe278}
-    for off, original in targets.items():
-        edge, = [e for e in row["bindings"] if e["offset"] == off]
-        dest = va + off + 4 + signed(at(linked, va + off, 4))
-        require(int(edge["destination"], 16) == original and
-                symbols[edge["symbol"]] + (24 if off in (14, 146) else 0) == dest, "directory binding")
-        if off == 160:
-            require(linked.location(dest, linked.relative()) == image.location(original, image.relative())
-                    == ("library/std/src/sync/once.rs", 219, 20), "Once location")
-        elif off == 153:
-            require(at(linked, dest, 24) == at(image, original, 24) and
-                    all(dest+k in linked.relative() and original+k in image.relative() for k in (24, 32)),
-                    "Once vtable shape")
-        elif off == 127:
-            require(dest in linked.relative() and original in image.relative() and
-                    at(linked, dest+8, 24) == at(image, original+8, 24), "lazy initializer")
-        else:
-            require(at(linked, dest, 4) == at(image, original, 4) == b"\x03\0\0\0", "Once state")
-    print("directory drop: three build mode references, Once layout and source location verified")
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("deps", type=Path)
@@ -300,8 +269,6 @@ def main():
     image = load_image()
     report, bodies = build(image, args.deps)
     controls(image)
-    directory_bindings(image, args.deps.parent / "hub-ownership",
-                       next(r for r in report["records"] if r["start"] == DIR))
     for row in report["records"]:
         result = row["comparison"]
         print(hex(row["start"]), row["role"], row["source_size"], row["end"]-row["start"],

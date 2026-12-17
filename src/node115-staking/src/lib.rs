@@ -97,8 +97,8 @@ pub use rewards::{
     COMMISSION_BPS_SCALE, DecayedStakeEntry, EMISSION_BASE_FACTOR, EMISSION_QUADRATIC_COEFF,
     MS_PER_SECOND, PeriodicTriggerMask, REWARD_FRACTION_CEILING, SECONDS_PER_YEAR,
     STAKING_DECAY_FACTOR, StakingPeriodicBuckets, ValidatorDistributionOutcome,
-    apply_decay_staking_step, clamp_f64_to_u64, distribute_validator_staged_reward,
-    reward_rate_per_step, stage_validator_rewards,
+    apply_decay_staking_step, checked_epoch_stake_total, clamp_f64_to_u64,
+    distribute_validator_staged_reward, reward_rate_per_step, stage_validator_rewards,
 };
 pub use snapshot::{
     EpochSnapshot, STATUS_MISSING_EPOCH, STATUS_NOT_VALIDATOR, SnapshotError, SnapshotStore,
@@ -114,7 +114,8 @@ pub use validator_lifecycle::{
     TAG_VALIDATOR_RECENT_SIGNER_OR_IP_CHANGE, TAG_VALIDATOR_SIGNER_ADDRESS_CONFLICT,
     TAG_VALIDATOR_SIGNER_ALREADY_USED,
     VALIDATOR_DESC_MAX_LEN, VALIDATOR_DESC_MIN_LEN, VALIDATOR_NAME_MAX_LEN, VALIDATOR_NAME_MIN_LEN,
-    ValidatorLifecycleError, ValidatorLifecycleState, ValidatorProfileInput, is_global_ipv4,
+    ValidatorLifecycleError, ValidatorLifecycleState, ValidatorProfileInput, ValidatorProfilePatch,
+    is_global_ipv4,
     validate_validator_profile,
 };
 pub use withdrawal_queue::{

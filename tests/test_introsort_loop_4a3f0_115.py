@@ -198,6 +198,19 @@ class HeapsortTest(unittest.TestCase):
             heapsort(arr, 0, size)
             self.assertEqual(arr, sorted(pairs))
 
+    def test_heapsort_empty_and_single(self):
+        # No parent exists below two elements: heapify must not
+        # start at hole -1 and sift through the element before
+        # the range (which never terminated when that element
+        # was the larger one).
+        arr = [(9, 9), (1, 1)]
+        heapsort(arr, 1, 2)
+        self.assertEqual(arr, [(9, 9), (1, 1)])
+        heapsort(arr, 1, 1)
+        self.assertEqual(arr, [(9, 9), (1, 1)])
+        heapsort(arr, 0, 0)
+        self.assertEqual(arr, [(9, 9), (1, 1)])
+
     def test_heapsort_subrange(self):
         pairs = [(9, 1), (8, 2)] + [(5, 5)] * 20 + [(1, 9)]
         arr = list(pairs)

@@ -52,7 +52,14 @@ def main():
         fresh = subprocess.check_output(
             ["objdump", "-d", f"--start-address={hex(start)}",
              f"--stop-address={hex(stop)}", str(BIN)], text=True)
-        check(f"excerpt verbatim {name}", fresh == (PACKET / name).read_text())
+        saved = (PACKET / name).read_text()
+        # The authenticated objdump header embeds the original checkout directory.
+        # Compare the filename, ELF format and every subsequent byte verbatim.
+        header = "\n" + str(BIN) + ":"
+        check(f"excerpt path {name}", fresh.startswith(header))
+        original, sep, body = saved.partition("/work/hl-node-115.bin:")
+        check(f"excerpt {name}", original.startswith("\n/") and bool(sep)
+              and fresh[len(header):] == body)
     for addr, raw in GATE.items():
         # Raw binary: .text file offset = vaddr - 0x1000.
         check(f"gate raw bytes {hex(addr)}", data[addr - 0x1000:addr - 0x1000 + len(raw)] == raw)

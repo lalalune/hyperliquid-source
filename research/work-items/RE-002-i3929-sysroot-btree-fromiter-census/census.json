@@ -1,0 +1,2331 @@
+{
+  "schema_version": 1,
+  "issue": 3929,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "x86_64-unknown-linux-gnu, edition=2021, opt-level=3, overflow-checks=yes, lto=thin, codegen-units=16, zero external crates, tikv-jemallocator 0.6.0 GlobalAlloc ABI shim (jem_abi.rs), offline",
+  "window_prefix": "node115-i3929-sb-",
+  "summary": {
+    "windows": 23,
+    "bytes": 7350,
+    "raw_equal_bytes": 6627,
+    "raw_equal_windows": 0,
+    "location_proven_windows": 0,
+    "rejected_non_sysroot_locations": 0,
+    "unique_bodies": 8,
+    "bodies_bin_bytes": 2418,
+    "bodies_bin_sha256": "5fb09f2fcb53adde8a555ec22fef177824f554da52496cf5e4a88b6c899f6478",
+    "by_dependency": {
+      "rust-alloc": {
+        "windows": 12,
+        "bytes": 4512,
+        "raw_equal_bytes": 4130
+      },
+      "rust-core": {
+        "windows": 11,
+        "bytes": 2838,
+        "raw_equal_bytes": 2497
+      }
+    },
+    "by_module": {
+      "bt_big": 23
+    },
+    "by_family": {
+      "<alloc::vec::Vec<T> as alloc::vec": {
+        "windows": 12,
+        "bytes": 4512
+      },
+      "core::slice::sort::stable": {
+        "windows": 11,
+        "bytes": 2838
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "node115-i3929-sb-22c1d60",
+      "start": 36445536,
+      "end": 36445912,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0f033291cb1ae257E",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 0,
+      "source_body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c",
+      "target_body_sha256": "275cae9925c89d5113350ec4429865bfb69254de418eeabcad52ebeb073dbc65",
+      "raw_equal": false,
+      "raw_equal_bytes": 344,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-22c4da0",
+      "start": 36457888,
+      "end": 36458264,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0f033291cb1ae257E",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 0,
+      "source_body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c",
+      "target_body_sha256": "1de489c7fdc3277d5df6488e3db99c7f7cd9925e4fbb782379c1d3b67479b75f",
+      "raw_equal": false,
+      "raw_equal_bytes": 344,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-22c5800",
+      "start": 36460544,
+      "end": 36460920,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0784b68c78cc2f48E",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 376,
+      "source_body_sha256": "457c1eecea772121fc83a6cd67aa036bb956c27658d0d0e7cdf47d32f1e8859c",
+      "target_body_sha256": "855ec45c4a96dfe01381a14edecd304eefc5f3997c3bdcd846d6a27898a63f4e",
+      "raw_equal": false,
+      "raw_equal_bytes": 344,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-22caf10",
+      "start": 36482832,
+      "end": 36483208,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0174ed583f6cc01bE",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 752,
+      "source_body_sha256": "4a6dbcba996b9e5d10fe52b0e0ba3c29424f55cc3363dcc6af5baf4e0542866d",
+      "target_body_sha256": "9a4539a651cbfa7675273712ff8faec429568d1d8488f9961d25b30cb0b14671",
+      "raw_equal": false,
+      "raw_equal_bytes": 344,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-36e2240",
+      "start": 57549376,
+      "end": 57549634,
+      "bytes": 258,
+      "dependency": "rust-core",
+      "crate": "core",
+      "module": "bt_big",
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17hdeb0edfe2569827fE",
+      "demangled": "core::slice::sort::stable::driftsort_main",
+      "source_offset": 1128,
+      "source_body_sha256": "5fdccdde75a331ac0aeb196019d8d1768e17231eb5b0990ede48e6d3f0905bec",
+      "target_body_sha256": "cfc796a0be4c343c68d1b3e6a6a437e1b3e4a219500f8e22a459fd252a7c4d0a",
+      "raw_equal": false,
+      "raw_equal_bytes": 227,
+      "relocation_bytes": 32,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-36e3e40",
+      "start": 57556544,
+      "end": 57556802,
+      "bytes": 258,
+      "dependency": "rust-core",
+      "crate": "core",
+      "module": "bt_big",
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h46115ab53ba7eafaE",
+      "demangled": "core::slice::sort::stable::driftsort_main",
+      "source_offset": 1386,
+      "source_body_sha256": "308012cf37ff39ea3ae55110caa6da3491f1017517e9527a9a197015ab7cf7c8",
+      "target_body_sha256": "a19da067d3c003f5ec00b749ec0cddf34461c54e4ae4ac1676ca5250402236c4",
+      "raw_equal": false,
+      "raw_equal_bytes": 227,
+      "relocation_bytes": 32,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-36ecc20",
+      "start": 57592864,
+      "end": 57593122,
+      "bytes": 258,
+      "dependency": "rust-core",
+      "crate": "core",
+      "module": "bt_big",
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h46115ab53ba7eafaE",
+      "demangled": "core::slice::sort::stable::driftsort_main",
+      "source_offset": 1386,
+      "source_body_sha256": "308012cf37ff39ea3ae55110caa6da3491f1017517e9527a9a197015ab7cf7c8",
+      "target_body_sha256": "c06f301b96d4765f5cb9d5307f4578c43bf230d1612d8ec2e52120b36c5a06f2",
+      "raw_equal": false,
+      "raw_equal_bytes": 227,
+      "relocation_bytes": 32,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-36f9dd0",
+      "start": 57646544,
+      "end": 57646802,
+      "bytes": 258,
+      "dependency": "rust-core",
+      "crate": "core",
+      "module": "bt_big",
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h8d1b3ef8a36779fbE",
+      "demangled": "core::slice::sort::stable::driftsort_main",
+      "source_offset": 1644,
+      "source_body_sha256": "85f7d02281409d91a649f725dabd8956f79f991aa92b9a4aa5ae4e5f9a75daa0",
+      "target_body_sha256": "6f2baa6d0523f9588aa09760625a8f0a429eb7cfe016b20d9fec8a5d08b9d3f3",
+      "raw_equal": false,
+      "raw_equal_bytes": 227,
+      "relocation_bytes": 32,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-36fa9f0",
+      "start": 57649648,
+      "end": 57649906,
+      "bytes": 258,
+      "dependency": "rust-core",
+      "crate": "core",
+      "module": "bt_big",
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h8d1b3ef8a36779fbE",
+      "demangled": "core::slice::sort::stable::driftsort_main",
+      "source_offset": 1644,
+      "source_body_sha256": "85f7d02281409d91a649f725dabd8956f79f991aa92b9a4aa5ae4e5f9a75daa0",
+      "target_body_sha256": "89c05df26d3dd142d48186d524ab1b0ea8ddbcb025f4be9fcce56eb3f2dbd629",
+      "raw_equal": false,
+      "raw_equal_bytes": 227,
+      "relocation_bytes": 32,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-37027b0",
+      "start": 57681840,
+      "end": 57682098,
+      "bytes": 258,
+      "dependency": "rust-core",
+      "crate": "core",
+      "module": "bt_big",
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17hdeb0edfe2569827fE",
+      "demangled": "core::slice::sort::stable::driftsort_main",
+      "source_offset": 1128,
+      "source_body_sha256": "5fdccdde75a331ac0aeb196019d8d1768e17231eb5b0990ede48e6d3f0905bec",
+      "target_body_sha256": "476878932d9a2ea80fc7dbe432caf68231e15b6d15644b61abc6cce0388bcfad",
+      "raw_equal": false,
+      "raw_equal_bytes": 227,
+      "relocation_bytes": 32,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-3d78500",
+      "start": 64455936,
+      "end": 64456312,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0784b68c78cc2f48E",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 376,
+      "source_body_sha256": "457c1eecea772121fc83a6cd67aa036bb956c27658d0d0e7cdf47d32f1e8859c",
+      "target_body_sha256": "70041939172c8f5cc36d925fc72b87a611a982ea89a6a5619fe270d3a9357375",
+      "raw_equal": false,
+      "raw_equal_bytes": 342,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-3d7f570",
+      "start": 64484720,
+      "end": 64485096,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0174ed583f6cc01bE",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 752,
+      "source_body_sha256": "4a6dbcba996b9e5d10fe52b0e0ba3c29424f55cc3363dcc6af5baf4e0542866d",
+      "target_body_sha256": "855747299d5cf5a78621e769edff619530b008e6a665c2df042369bb5c72a6b5",
+      "raw_equal": false,
+      "raw_equal_bytes": 342,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-3d7fb90",
+      "start": 64486288,
+      "end": 64486664,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0f033291cb1ae257E",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 0,
+      "source_body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c",
+      "target_body_sha256": "88aa315a0b41186a2e07a74dbf61e71b1faff1ea4b7834a800b2ffbd0a25d772",
+      "raw_equal": false,
+      "raw_equal_bytes": 343,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-3d80e10",
+      "start": 64491024,
+      "end": 64491400,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0f033291cb1ae257E",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 0,
+      "source_body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c",
+      "target_body_sha256": "fb4ba14068fe0fa2f4b39711fdcb1ff20d229d86eabbb11a47d24bbace70a534",
+      "raw_equal": false,
+      "raw_equal_bytes": 343,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-4f37900",
+      "start": 83065088,
+      "end": 83065346,
+      "bytes": 258,
+      "dependency": "rust-core",
+      "crate": "core",
+      "module": "bt_big",
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h4968042baaaee999E",
+      "demangled": "core::slice::sort::stable::driftsort_main",
+      "source_offset": 1902,
+      "source_body_sha256": "ae80266499068e914457e55a65ebd9e202bdb093fbe76d50e3ab317fa48b089f",
+      "target_body_sha256": "16622d72a2903074b258272f10e38c4569daab8bf07e8a2a910e7900b0fc8ce3",
+      "raw_equal": false,
+      "raw_equal_bytes": 227,
+      "relocation_bytes": 32,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-4f38a90",
+      "start": 83069584,
+      "end": 83069842,
+      "bytes": 258,
+      "dependency": "rust-core",
+      "crate": "core",
+      "module": "bt_big",
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h46115ab53ba7eafaE",
+      "demangled": "core::slice::sort::stable::driftsort_main",
+      "source_offset": 1386,
+      "source_body_sha256": "308012cf37ff39ea3ae55110caa6da3491f1017517e9527a9a197015ab7cf7c8",
+      "target_body_sha256": "f59d96b74685817638dd490d8bb786a5e65606a1221d4eb695e523e7d1b8d371",
+      "raw_equal": false,
+      "raw_equal_bytes": 227,
+      "relocation_bytes": 32,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-4f3dd00",
+      "start": 83090688,
+      "end": 83090946,
+      "bytes": 258,
+      "dependency": "rust-core",
+      "crate": "core",
+      "module": "bt_big",
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17hdeb0edfe2569827fE",
+      "demangled": "core::slice::sort::stable::driftsort_main",
+      "source_offset": 1128,
+      "source_body_sha256": "5fdccdde75a331ac0aeb196019d8d1768e17231eb5b0990ede48e6d3f0905bec",
+      "target_body_sha256": "1fac5f8dc37d0a12269b43a04410af4fe5720ebc9ebd325c6537b0487eee81be",
+      "raw_equal": false,
+      "raw_equal_bytes": 227,
+      "relocation_bytes": 32,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-4f3e700",
+      "start": 83093248,
+      "end": 83093506,
+      "bytes": 258,
+      "dependency": "rust-core",
+      "crate": "core",
+      "module": "bt_big",
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h3ce10edf189973f5E",
+      "demangled": "core::slice::sort::stable::driftsort_main",
+      "source_offset": 2160,
+      "source_body_sha256": "385a36a20e42fa36e67edc62b3ce4b4edc5dea26dd5fad83a32be095a694fa70",
+      "target_body_sha256": "e62554a3802d1681a84da5b3b28e9d508b7f266e2c5ec4e727c041e47341aa28",
+      "raw_equal": false,
+      "raw_equal_bytes": 227,
+      "relocation_bytes": 32,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-4f452a0",
+      "start": 83120800,
+      "end": 83121058,
+      "bytes": 258,
+      "dependency": "rust-core",
+      "crate": "core",
+      "module": "bt_big",
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h8d1b3ef8a36779fbE",
+      "demangled": "core::slice::sort::stable::driftsort_main",
+      "source_offset": 1644,
+      "source_body_sha256": "85f7d02281409d91a649f725dabd8956f79f991aa92b9a4aa5ae4e5f9a75daa0",
+      "target_body_sha256": "da7a88de50055ea179c9010c1e2fa8b974b965ac858cb1b2ec2bb5fc77ff499c",
+      "raw_equal": false,
+      "raw_equal_bytes": 227,
+      "relocation_bytes": 32,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-5ad5590",
+      "start": 95245712,
+      "end": 95246088,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0f033291cb1ae257E",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 0,
+      "source_body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c",
+      "target_body_sha256": "febecf4603ada0577f3b208edbdbd34baeae042cb6f85c52b60665d2734fc55b",
+      "raw_equal": false,
+      "raw_equal_bytes": 346,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-5ad9d70",
+      "start": 95264112,
+      "end": 95264488,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0f033291cb1ae257E",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 0,
+      "source_body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c",
+      "target_body_sha256": "2935037732e267f06198c4b64b90407c2b5a726127e06722a60e1674fffede4f",
+      "raw_equal": false,
+      "raw_equal_bytes": 346,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-5add0f0",
+      "start": 95277296,
+      "end": 95277672,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0784b68c78cc2f48E",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 376,
+      "source_body_sha256": "457c1eecea772121fc83a6cd67aa036bb956c27658d0d0e7cdf47d32f1e8859c",
+      "target_body_sha256": "a44937f11e0d59c7380094ededd9e15391dcf4b47bf8ae0efc9363665ad83dc6",
+      "raw_equal": false,
+      "raw_equal_bytes": 346,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-sb-5ade760",
+      "start": 95283040,
+      "end": 95283416,
+      "bytes": 376,
+      "dependency": "rust-alloc",
+      "crate": "alloc",
+      "module": "bt_big",
+      "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h0174ed583f6cc01bE",
+      "demangled": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "source_offset": 752,
+      "source_body_sha256": "4a6dbcba996b9e5d10fe52b0e0ba3c29424f55cc3363dcc6af5baf4e0542866d",
+      "target_body_sha256": "21bca0091aea5db19140b262f45de1c60b236735b3b58be5497cb5766322613c",
+      "raw_equal": false,
+      "raw_equal_bytes": 346,
+      "relocation_bytes": 36,
+      "locations": [],
+      "relocations": [
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "id": "node115-i3929-sb-22c1d60",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 36445536,
+      "end": 36445912,
+      "target_body_sha256": "275cae9925c89d5113350ec4429865bfb69254de418eeabcad52ebeb073dbc65",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 376,
+        "body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-22c4da0",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 36457888,
+      "end": 36458264,
+      "target_body_sha256": "1de489c7fdc3277d5df6488e3db99c7f7cd9925e4fbb782379c1d3b67479b75f",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 376,
+        "body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-22c5800",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 36460544,
+      "end": 36460920,
+      "target_body_sha256": "855ec45c4a96dfe01381a14edecd304eefc5f3997c3bdcd846d6a27898a63f4e",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 376,
+        "length": 376,
+        "body_sha256": "457c1eecea772121fc83a6cd67aa036bb956c27658d0d0e7cdf47d32f1e8859c"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-22caf10",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 36482832,
+      "end": 36483208,
+      "target_body_sha256": "9a4539a651cbfa7675273712ff8faec429568d1d8488f9961d25b30cb0b14671",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 752,
+        "length": 376,
+        "body_sha256": "4a6dbcba996b9e5d10fe52b0e0ba3c29424f55cc3363dcc6af5baf4e0542866d"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-36e2240",
+      "label": "core (rustc-1.95.0) core::slice::sort::stable::driftsort_main",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 57549376,
+      "end": 57549634,
+      "target_body_sha256": "cfc796a0be4c343c68d1b3e6a6a437e1b3e4a219500f8e22a459fd252a7c4d0a",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1128,
+        "length": 258,
+        "body_sha256": "5fdccdde75a331ac0aeb196019d8d1768e17231eb5b0990ede48e6d3f0905bec"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-36e3e40",
+      "label": "core (rustc-1.95.0) core::slice::sort::stable::driftsort_main",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 57556544,
+      "end": 57556802,
+      "target_body_sha256": "a19da067d3c003f5ec00b749ec0cddf34461c54e4ae4ac1676ca5250402236c4",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1386,
+        "length": 258,
+        "body_sha256": "308012cf37ff39ea3ae55110caa6da3491f1017517e9527a9a197015ab7cf7c8"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-36ecc20",
+      "label": "core (rustc-1.95.0) core::slice::sort::stable::driftsort_main",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 57592864,
+      "end": 57593122,
+      "target_body_sha256": "c06f301b96d4765f5cb9d5307f4578c43bf230d1612d8ec2e52120b36c5a06f2",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1386,
+        "length": 258,
+        "body_sha256": "308012cf37ff39ea3ae55110caa6da3491f1017517e9527a9a197015ab7cf7c8"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          6,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-36f9dd0",
+      "label": "core (rustc-1.95.0) core::slice::sort::stable::driftsort_main",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 57646544,
+      "end": 57646802,
+      "target_body_sha256": "6f2baa6d0523f9588aa09760625a8f0a429eb7cfe016b20d9fec8a5d08b9d3f3",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1644,
+        "length": 258,
+        "body_sha256": "85f7d02281409d91a649f725dabd8956f79f991aa92b9a4aa5ae4e5f9a75daa0"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          7,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-36fa9f0",
+      "label": "core (rustc-1.95.0) core::slice::sort::stable::driftsort_main",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 57649648,
+      "end": 57649906,
+      "target_body_sha256": "89c05df26d3dd142d48186d524ab1b0ea8ddbcb025f4be9fcce56eb3f2dbd629",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1644,
+        "length": 258,
+        "body_sha256": "85f7d02281409d91a649f725dabd8956f79f991aa92b9a4aa5ae4e5f9a75daa0"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          8,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-37027b0",
+      "label": "core (rustc-1.95.0) core::slice::sort::stable::driftsort_main",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 57681840,
+      "end": 57682098,
+      "target_body_sha256": "476878932d9a2ea80fc7dbe432caf68231e15b6d15644b61abc6cce0388bcfad",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1128,
+        "length": 258,
+        "body_sha256": "5fdccdde75a331ac0aeb196019d8d1768e17231eb5b0990ede48e6d3f0905bec"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          9,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-3d78500",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64455936,
+      "end": 64456312,
+      "target_body_sha256": "70041939172c8f5cc36d925fc72b87a611a982ea89a6a5619fe270d3a9357375",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 376,
+        "length": 376,
+        "body_sha256": "457c1eecea772121fc83a6cd67aa036bb956c27658d0d0e7cdf47d32f1e8859c"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          10,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-3d7f570",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64484720,
+      "end": 64485096,
+      "target_body_sha256": "855747299d5cf5a78621e769edff619530b008e6a665c2df042369bb5c72a6b5",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 752,
+        "length": 376,
+        "body_sha256": "4a6dbcba996b9e5d10fe52b0e0ba3c29424f55cc3363dcc6af5baf4e0542866d"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          11,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-3d7fb90",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64486288,
+      "end": 64486664,
+      "target_body_sha256": "88aa315a0b41186a2e07a74dbf61e71b1faff1ea4b7834a800b2ffbd0a25d772",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 376,
+        "body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          12,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-3d80e10",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64491024,
+      "end": 64491400,
+      "target_body_sha256": "fb4ba14068fe0fa2f4b39711fdcb1ff20d229d86eabbb11a47d24bbace70a534",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 376,
+        "body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          13,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-4f37900",
+      "label": "core (rustc-1.95.0) core::slice::sort::stable::driftsort_main",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 83065088,
+      "end": 83065346,
+      "target_body_sha256": "16622d72a2903074b258272f10e38c4569daab8bf07e8a2a910e7900b0fc8ce3",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1902,
+        "length": 258,
+        "body_sha256": "ae80266499068e914457e55a65ebd9e202bdb093fbe76d50e3ab317fa48b089f"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          14,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-4f38a90",
+      "label": "core (rustc-1.95.0) core::slice::sort::stable::driftsort_main",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 83069584,
+      "end": 83069842,
+      "target_body_sha256": "f59d96b74685817638dd490d8bb786a5e65606a1221d4eb695e523e7d1b8d371",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1386,
+        "length": 258,
+        "body_sha256": "308012cf37ff39ea3ae55110caa6da3491f1017517e9527a9a197015ab7cf7c8"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          15,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-4f3dd00",
+      "label": "core (rustc-1.95.0) core::slice::sort::stable::driftsort_main",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 83090688,
+      "end": 83090946,
+      "target_body_sha256": "1fac5f8dc37d0a12269b43a04410af4fe5720ebc9ebd325c6537b0487eee81be",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1128,
+        "length": 258,
+        "body_sha256": "5fdccdde75a331ac0aeb196019d8d1768e17231eb5b0990ede48e6d3f0905bec"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          16,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-4f3e700",
+      "label": "core (rustc-1.95.0) core::slice::sort::stable::driftsort_main",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 83093248,
+      "end": 83093506,
+      "target_body_sha256": "e62554a3802d1681a84da5b3b28e9d508b7f266e2c5ec4e727c041e47341aa28",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 2160,
+        "length": 258,
+        "body_sha256": "385a36a20e42fa36e67edc62b3ce4b4edc5dea26dd5fad83a32be095a694fa70"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          17,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-4f452a0",
+      "label": "core (rustc-1.95.0) core::slice::sort::stable::driftsort_main",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 83120800,
+      "end": 83121058,
+      "target_body_sha256": "da7a88de50055ea179c9010c1e2fa8b974b965ac858cb1b2ec2bb5fc77ff499c",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1644,
+        "length": 258,
+        "body_sha256": "85f7d02281409d91a649f725dabd8956f79f991aa92b9a4aa5ae4e5f9a75daa0"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          18,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-5ad5590",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 95245712,
+      "end": 95246088,
+      "target_body_sha256": "febecf4603ada0577f3b208edbdbd34baeae042cb6f85c52b60665d2734fc55b",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 376,
+        "body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          19,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-5ad9d70",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 95264112,
+      "end": 95264488,
+      "target_body_sha256": "2935037732e267f06198c4b64b90407c2b5a726127e06722a60e1674fffede4f",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 376,
+        "body_sha256": "448a846486e9a44e5659c8ca842587751f635e6ca366961ebdd53152aa64009c"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          20,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-5add0f0",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 95277296,
+      "end": 95277672,
+      "target_body_sha256": "a44937f11e0d59c7380094ededd9e15391dcf4b47bf8ae0efc9363665ad83dc6",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 376,
+        "length": 376,
+        "body_sha256": "457c1eecea772121fc83a6cd67aa036bb956c27658d0d0e7cdf47d32f1e8859c"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          21,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-sb-5ade760",
+      "label": "alloc (rustc-1.95.0) <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 95283040,
+      "end": 95283416,
+      "target_body_sha256": "21bca0091aea5db19140b262f45de1c60b236735b3b58be5497cb5766322613c",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 752,
+        "length": 376,
+        "body_sha256": "4a6dbcba996b9e5d10fe52b0e0ba3c29424f55cc3363dcc6af5baf4e0542866d"
+      },
+      "source_kind": "rustc 1.95.0 zero-dependency ThinLTO sysroot rebuild (jemalloc ABI shim)",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic rebuilt offline with zero external crates (ThinLTO, overflow-checks=yes) and verified under PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/census.json",
+        "pointer": [
+          "records",
+          22,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

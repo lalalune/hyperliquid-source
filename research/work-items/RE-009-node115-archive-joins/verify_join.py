@@ -301,6 +301,7 @@ def static():
 
 
 if __name__ == "__main__":
+    from replay import verify_export
     parser = argparse.ArgumentParser()
     parser.add_argument("binary", type=Path)
     parser.add_argument("--write", action="store_true")
@@ -316,7 +317,7 @@ if __name__ == "__main__":
         path = HERE / name
         if args.write:
             path.write_text(contents)
-        require(path.read_text() == contents, name)
+        verify_export(path, contents)
     for row in rows:
         print(hex(row["start"]), row["role"], row["end"]-row["start"],
               len(row["bindings"]), "relocations, all positions challenged")

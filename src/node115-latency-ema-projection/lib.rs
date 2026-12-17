@@ -6,12 +6,16 @@
 //! `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 //! Evidence: `research/work-items/RE-008-node115-latency-ema-projection`.
 //!
-//! The model owns no native layout. Container search, allocation, the later
-//! ordering step and the consumer of the built collection are outside it.
+//! The line adapter models the ordered set path and normal consumer returns.
+//! Allocation failures and the external writer implementations remain outside it.
 #![no_std]
 #![forbid(unsafe_code)]
 
 extern crate alloc;
+
+pub mod line;
+#[cfg(feature = "json")]
+mod number;
 
 use alloc::vec::Vec;
 
@@ -38,6 +42,7 @@ pub struct DenominatorNotPositive;
 
 /// One collected row: the caller's key bytes and the sanitised quotient.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[repr(C)]
 pub struct Row {
     pub key: Key,
     pub value: f64,
@@ -108,6 +113,106 @@ where
         }
     }
     Ok(rows)
+}
+
+/// Compact adjacent runs in place after the collector's ordering step.
+/// The last row of each run survives, including its exact value bits.
+/// This helper itself neither sorts nor merges separated equal keys.
+#[inline(never)]
+pub fn compact_adjacent(rows: &mut Vec<Row>) {
+    rows.dedup_by(|current, previous| {
+        if current.key != previous.key {
+            return false;
+        }
+        core::mem::swap(current, previous);
+        true
+    });
+}
+
+/// Ordinary collector slot. Only the key and the two quotient lanes have
+/// established meanings here. The byte arrays preserve the intervening gaps.
+#[repr(C)]
+#[derive(Clone, Debug)]
+pub struct Slot {
+    pub key: Key,
+    pub opaque: [u8; 20],
+    pub numerator: f64,
+    pub denominator: f64,
+    pub tail: [u8; 72],
+}
+
+/// Search a logically sorted ordinary ring. The result is a logical index
+/// on success or the insertion index on a miss. At a wrapped boundary an
+/// equal pivot wins immediately, even if more copies follow it.
+#[inline(never)]
+pub fn locate(rows: &alloc::collections::VecDeque<Slot>, key: &Key) -> Result<usize, usize> {
+    rows.binary_search_by(|slot| slot.key.cmp(key))
+}
+
+/// Project the ordinary arm of the row closure, including missing keys.
+pub fn project_ordinary(
+    rows: &alloc::collections::VecDeque<Slot>,
+    key: &Key,
+) -> Result<Option<Row>, DenominatorNotPositive> {
+    let record = locate(rows, key)
+        .ok()
+        .and_then(|index| rows.get(index))
+        .map(|slot| Record {
+            num: slot.numerator,
+            denom: slot.denominator,
+        });
+    project_row(key, record)
+}
+
+/// Tree value. Only the quotient lanes have established meanings.
+#[derive(Clone, Debug)]
+#[repr(C)]
+pub struct Tracker {
+    pub prefix: [u8; 16],
+    pub numerator: f64,
+    pub denominator: f64,
+    pub tail: [u8; 72],
+}
+
+/// Two representations searched by the collector.
+pub enum Trackers {
+    Ordinary(alloc::collections::VecDeque<Slot>),
+    Tree(alloc::collections::BTreeMap<Key, Tracker>),
+}
+
+impl Trackers {
+    /// Select the quotient lanes before checking the denominator.
+    pub fn lookup(&self, key: &Key) -> Option<Record> {
+        match self {
+            Self::Ordinary(rows) => {
+                let slot = rows.get(locate(rows, key).ok()?)?;
+                Some(Record {
+                    num: slot.numerator,
+                    denom: slot.denominator,
+                })
+            }
+            Self::Tree(tree) => tree.get(key).map(|v| Record {
+                num: v.numerator,
+                denom: v.denominator,
+            }),
+        }
+    }
+}
+
+impl Trackers {
+    /// Collect requested keys in set iteration order, before sort/build.
+    /// A BTreeSet models the observed zero-sized map values.
+    pub fn collect_keys(
+        &self,
+        keys: &alloc::collections::BTreeSet<Key>,
+    ) -> Result<Vec<Row>, DenominatorNotPositive> {
+        collect(keys.iter(), |key| self.lookup(key))
+    }
+
+    /// Apply the row closure to either representation.
+    pub fn project(&self, key: &Key) -> Result<Option<Row>, DenominatorNotPositive> {
+        project_row(key, self.lookup(key))
+    }
 }
 
 #[cfg(test)]

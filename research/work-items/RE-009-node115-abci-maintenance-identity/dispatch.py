@@ -112,10 +112,10 @@ LOC = {
 }
 
 
-def bindings(target, obj, fields, native, start=START, counts=(185, 38), extra=None):
-    insns = target.disassemble(start, native)
-    decoded = operands(insns, start, start + len(native))
-    require(len(insns) == counts[0] and len(fields) == len(decoded) == counts[1], "extent or field count")
+def bindings(target, obj, fields, native):
+    insns = target.disassemble(START, native)
+    decoded = operands(insns, START, START + len(native))
+    require(len(insns) == 185 and len(fields) == len(decoded) == 38, "extent or field count")
     require(set(decoded) == {r["offset"] for r, _ in fields}, "different relocation offsets")
     plt = imports(target)
     links = []
@@ -145,8 +145,6 @@ def bindings(target, obj, fields, native, start=START, counts=(185, 38), extra=N
             methods = [target.relative[dest+i] for i in (24, 32)]
             require(methods == [0x1568980, 0x155fd80], row)
             row["native_methods"] = [hex(i) for i in methods]
-        elif extra is not None and dest != 0x63f0a50:
-            extra(target, obj, dest, ref, row)
         else:
             require(ref == "_Unwind_Resume" and plt[dest] == ref, row)
         links.append(row)

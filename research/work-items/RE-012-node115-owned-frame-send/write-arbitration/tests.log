@@ -1,0 +1,63 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+bef784d06fadafef3bf5b6b3bd34cbc4b5d78b0caf7f770cdca21e183785adcc  src/node115-owned-frame-send/lib.rs
+838df04f2e18b237c4dc7604a49159d94b3b302fe7f877b85f6677799d5e55e5  src/node115-owned-frame-send/Cargo.lock
+
+running 5 tests
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::zero_progress_releases_frame ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 2 tests
+test ready_success_zero_and_error_win_even_if_expired ... ok
+test second_chunk_suspends_then_expires_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+owned=true exit=0 release=12
+owned=true exit=1 release=12
+owned=true exit=2 release=12
+owned=true exit=3 release=12
+owned=false exit=0 release=1
+owned=false exit=1 release=1
+owned=false exit=2 release=1
+owned=false exit=3 release=1
+
+running 5 tests
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::zero_progress_releases_frame ... ok
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 2 tests
+test ready_success_zero_and_error_win_even_if_expired ... ok
+test second_chunk_suspends_then_expires_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+owned=true exit=0 release=12
+owned=true exit=1 release=12
+owned=true exit=2 release=12
+owned=true exit=3 release=12
+owned=false exit=0 release=1
+owned=false exit=1 release=1
+owned=false exit=2 release=1
+owned=false exit=3 release=1

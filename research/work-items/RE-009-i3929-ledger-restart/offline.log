@@ -1,0 +1,18 @@
+$ cargo +1.95.0 test ... --test ledger_restart   # base
+test every_ledger_change_moves_the_root ... FAILED
+test account_state_continues_after_a_restart ... FAILED
+test checkpoints_without_ledgers_keep_their_root ... FAILED
+test altered_missing_or_foreign_ledgers_are_refused ... FAILED
+  left: 1
+ right: 7
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml   # after
+cargo_exit=0
+passed 74 failed 0
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test every_ledger_change_moves_the_root ... ok
+test checkpoints_without_ledgers_keep_their_root ... ok
+test account_state_continues_after_a_restart ... ok
+test altered_missing_or_foreign_ledgers_are_refused ... ok

@@ -6,30 +6,47 @@ pub const TARGET_SHA256: &str = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39
 /// one decimal digit, provided the value fits in an unsigned 64-bit integer.
 /// It validates only; the target callback returns a unit-like success result.
 pub fn accepts_u64_decimal(input: &[u8]) -> bool {
+    validate_u64_decimal(input).is_ok()
+}
+
+/// Return the diagnostic selected by the #115 callback at 0x56544b0.
+pub fn validate_u64_decimal(input: &[u8]) -> Result<(), &'static str> {
+    const DIGIT: &str = "invalid digit found in string";
+    if input.is_empty() {
+        return Err("cannot parse integer from empty string");
+    }
     let digits = match input.first() {
         Some(b'+') => &input[1..],
         _ => input,
     };
     if digits.is_empty() {
-        return false;
+        return Err(DIGIT);
     }
     let mut value = 0u64;
     for &byte in digits {
         if !byte.is_ascii_digit() {
-            return false;
+            return Err(DIGIT);
         }
         let digit = u64::from(byte - b'0');
         let Some(next) = value.checked_mul(10).and_then(|n| n.checked_add(digit)) else {
-            return false;
+            return Err("number too large to fit in target type");
         };
         value = next;
     }
-    true
+    Ok(())
 }
 
 /// The observed Boolean callback admits only the exact lowercase ASCII words.
 pub fn accepts_lowercase_bool(input: &[u8]) -> bool {
-    matches!(input, b"true" | b"false")
+    validate_lowercase_bool(input).is_ok()
+}
+
+/// Return the diagnostic selected by the #115 callback at 0x56547d0.
+pub fn validate_lowercase_bool(input: &[u8]) -> Result<(), &'static str> {
+    match input {
+        b"true" | b"false" => Ok(()),
+        _ => Err("provided string was not `true` or `false`"),
+    }
 }
 
 /// Validate the whole `node-ip` option and return the diagnostic text observed

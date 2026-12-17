@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-i3928-core-logic-wave2",
+  "issue": 3928,
+  "component": "staking",
+  "target_release": "115",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": "release (opt-level=3, lto=thin, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0)"
+  },
+  "bodies_sha256": "6b4250b883162f44979c04eac7ab258bb7e4192446a9cf4f0b6052c39a336764",
+  "summary": {
+    "windows": 4,
+    "bytes": 773,
+    "raw_equal_windows": 1,
+    "raw_equal_bytes": 727,
+    "relocation_count": 12,
+    "relocation_bytes": 48,
+    "relocation_qualified_windows": 4,
+    "non_relocation_diffs": 0
+  },
+  "records": [
+    {
+      "name": "btree_unit_jailing_search_tree",
+      "id": "node115-staking-i3928-w2-btree-unit-jailing-search-tree",
+      "label": "staking/c_staking/jailing.rs BTreeMap<(), JailingInfo> search_tree (0x35bd510)",
+      "component": "staking",
+      "target": "node115",
+      "start": 56349968,
+      "end": 56350051,
+      "start_hex": "0x35bd510",
+      "end_hex": "0x35bd563",
+      "bytes": 83,
+      "source_offset": 0,
+      "source_body_sha256": "fe0e202dcd84118b11e05556b15c5f564e78f18b78eb95c80cb9ffeb8fd595a9",
+      "target_body_sha256": "fe0e202dcd84118b11e05556b15c5f564e78f18b78eb95c80cb9ffeb8fd595a9",
+      "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17hb6614a09ba9a57d3E",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched 100.00% raw-equal (0 relocations) by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=yes)",
+      "caller_context": "Called exclusively by 0x3d6e9d0 (c_staking/jailing.rs).",
+      "raw_equal": true,
+      "raw_equal_bytes": 83,
+      "relocation_count": 0,
+      "relocation_bytes": 0,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": []
+    },
+    {
+      "name": "drop_l1map_into_iter_time",
+      "id": "node115-staking-i3928-w2-drop-l1map-into-iter-time",
+      "label": "staking/c_staking/jailing.rs drop_in_place<L1MapIntoIter<[u8; 20], Time>> (0x3d8ce70)",
+      "component": "staking",
+      "target": "node115",
+      "start": 64540272,
+      "end": 64540362,
+      "start_hex": "0x3d8ce70",
+      "end_hex": "0x3d8ceca",
+      "bytes": 90,
+      "source_offset": 83,
+      "source_body_sha256": "c3c7677e90b396d4c56f8bed76c89e528ba90185b90c5b93d665b4bc2aaa3a9c",
+      "target_body_sha256": "d2148d9947072e9d8d33d15df557069e7ecc96d5624f68abbd41bd7161398070",
+      "symbol": "_ZN4core3ptr95drop_in_place$LT$base_stub..L1MapIntoIter$LT$$u5b$u8$u3b$$u20$20$u5d$$C$base_stub..Time$GT$$GT$17hc4cb80f84f36d1ccE",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=yes, tikv-jemallocator=0.6.0)",
+      "caller_context": "Called exclusively by 0x3d6f520 (c_staking/jailing.rs).",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 2,
+      "relocation_bytes": 8,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h8a3c98efdf8fe539E.llvm.11085387630892917247"
+        }
+      ]
+    },
+    {
+      "name": "drop_l1map_unit_jailing",
+      "id": "node115-staking-i3928-w2-drop-l1map-unit-jailing",
+      "label": "staking/c_staking/jailing.rs drop_in_place<L1Map<(), JailingInfo>> (0x36d5620)",
+      "component": "staking",
+      "target": "node115",
+      "start": 57497120,
+      "end": 57497228,
+      "start_hex": "0x36d5620",
+      "end_hex": "0x36d568c",
+      "bytes": 108,
+      "source_offset": 173,
+      "source_body_sha256": "52c69b94c2694e768497c19f7bd90d376631693849afad5550927fc3b5c516c0",
+      "target_body_sha256": "7f84672c8c0ffc85dda472029ce62626fad24f259361379dbe21c9b3051397dd",
+      "symbol": "_ZN4core3ptr78drop_in_place$LT$base_stub..L1Map$LT$$LP$$RP$$C$base_stub..JailingInfo$GT$$GT$17he2b5e1fafebb16f7E",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=yes, tikv-jemallocator=0.6.0)",
+      "caller_context": "Called exclusively by 0x3676a30 (c_staking/jailing.rs).",
+      "raw_equal": false,
+      "raw_equal_bytes": 90,
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfc91112e85e83983E"
+        },
+        {
+          "offset": 34,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hf1ec044efefa7fc0E"
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 96,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        }
+      ]
+    },
+    {
+      "name": "vd_bsearch_32_u64",
+      "id": "node115-staking-i3928-w2-vd-bsearch-32-u64",
+      "label": "staking.rs VecDeque<([u8; 32], u64)>::binary_search_by (0x455abb0)",
+      "component": "staking",
+      "target": "node115",
+      "start": 72723376,
+      "end": 72723868,
+      "start_hex": "0x455abb0",
+      "end_hex": "0x455ad9c",
+      "bytes": 492,
+      "source_offset": 281,
+      "source_body_sha256": "5fbd57e0ec15a0e4ae625246c1d92eb8d4b6f1f6193712b745716aa9a854c85a",
+      "target_body_sha256": "df472f316049c94d23c431beecba7752d3a4b6ecadc6bae90d7d35b5339b5b98",
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hc793256caadee12bE",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=yes, tikv-jemallocator=0.6.0)",
+      "caller_context": "Called exclusively by 0x4351520 (l1/src/staking.rs).",
+      "raw_equal": false,
+      "raw_equal_bytes": 472,
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp"
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp"
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp"
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp"
+        },
+        {
+          "offset": 445,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp"
+        }
+      ]
+    }
+  ]
+}

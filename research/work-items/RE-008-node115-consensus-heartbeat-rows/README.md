@@ -75,6 +75,32 @@ establish the original build profile.
   an owning iterator to 0x5169120 and writes 0x8000000000000000 to the
   leading word. The public API models this as the ordered tree arm.
 
+## Reconciliation on main
+
+The [new offline run](reconciliation.log) uses main
+`6db0590d1e0349cead3be882449011d09258651d`. The consensus Rust changes
+and tests are from Shaw Walters, commit
+`224d1a3020521d27d75dfd5ea79575ed3e97e55c` in PR #11149. The later
+proposal ordering, voting and timeout tests on main are retained.
+
+The original replay stopped in `load_registry` because four linked helpers
+now have no relocation list. Their complete linked sections must equal
+the authenticated target bytes. The query and shrink helpers still use
+the registered relocation checks. A second replay reproduced all five
+357-byte sections, but the final file comparison rejected the changed Rust
+symbol hashes. The replay now checks each complete caller and callee stem
+and requires five distinct pairs. It compares the sorted offsets, relocation
+types and addends independently of the final 16 hexadecimal digits in
+each symbol. All remaining fields compare unchanged. The archived
+`records.json` and `bodies.bin` retain their original hashes.
+
+The [quorum](../RE-008-node115-consensus-qc-reader/README.md) and
+[timeout](../RE-008-node115-consensus-timeout-reader/README.md) replays
+reproduced their original reports. The existing bincode-fork wire types
+retain ordered vote vectors. The new prefix readers deliver normalized
+verifier types, the unconsumed suffix and the charge at each exit.
+Reader and comparison tests use synthetic data.
+
 ## Remaining differences
 
 The separate [Rust layout probe](probe.rs) compiles with the allocator

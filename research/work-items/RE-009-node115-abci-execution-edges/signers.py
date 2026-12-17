@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 import subprocess
 from edges import HERE, ROOT, Target, compare, extract, operands, require, sha
-from audit import extract as vote_object
+from dispatch import extract as vote_object
 
-PREV = HERE.parent / "RE-009-node115-abci-maintenance-identity"
-VOTES = HERE.parent / "RE-009-node115-abci-vote-identity"
+PREV = HERE / "inputs" / "RE-009-node115-abci-maintenance-identity"
+VOTES = HERE / "inputs" / "RE-009-node115-abci-vote-identity"
 CALLS = {
     0x27606d0: ("live", "l1"), 0x2760bc0: ("live", "abci"),
     0x5afa7f0: ("replay", "l1"), 0x5afadd0: ("replay", "abci"),

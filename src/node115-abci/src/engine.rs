@@ -51,6 +51,59 @@ pub struct EngineBlock {
     pub synthetic_local_root: Option<Digest>,
 }
 
+/// Fields consumed from the nested block by compact apply at 0x5a04e71.
+/// This is an in-memory projection, not a wire decoder.
+#[derive(Clone, Debug)]
+pub struct CompactReplayBlock {
+    block: EngineBlock,
+    header_actions: u64,
+    incoming_clock: ClockWords,
+}
+
+impl CompactReplayBlock {
+    /// Supply the pointee at outer +0x18, never a native pointer. Ignore the
+    /// vector allocation words and any bytes after the clock. Vote routing
+    /// and timer eligibility are separate inputs to the replay fixture.
+    pub fn from_nested_prefix(
+        bytes: &[u8],
+        external_votes: Vec<ExternalDigestVote>,
+        timer_eligible_heights: Vec<u64>,
+    ) -> Option<Self> {
+        let prefix = bytes.first_chunk::<0x44>()?;
+        let word = |offset: usize| u64::from_le_bytes(prefix[offset..][..8].try_into().unwrap());
+        let dword = |offset: usize| u32::from_le_bytes(prefix[offset..][..4].try_into().unwrap());
+        Some(Self {
+            block: EngineBlock {
+                prev_round: word(0x20),
+                new_round: word(0x18),
+                expected_loader_seq: word(0x28),
+                expected_copied_round: word(0x30),
+                external_votes,
+                timer_eligible_heights,
+                synthetic_local_root: None,
+            },
+            header_actions: word(0x10),
+            incoming_clock: ClockWords {
+                date_word: dword(0x38),
+                seconds: dword(0x3c),
+                nanos: dword(0x40),
+            },
+        })
+    }
+
+    /// Bind prepared rows without replacing the independent header count.
+    /// The restored image takes precedence over the synthetic chain fallback.
+    pub fn input<'a, T>(&'a self, rows: &'a [T], chain: ChainName) -> CheckpointBlockInput<'a, T> {
+        CheckpointBlockInput {
+            block: &self.block,
+            rows,
+            header_actions: self.header_actions,
+            chain,
+            incoming_clock: Some(self.incoming_clock),
+        }
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct EngineBlockReport {
     pub height: u64,
@@ -174,6 +227,7 @@ pub struct CheckpointBlockInput<'a, T> {
     pub block: &'a EngineBlock,
     pub rows: &'a [T],
     pub header_actions: u64,
+    /// Fallback for synthetic states without a compact image.
     pub chain: ChainName,
     /// None leaves the clock pair unchanged for fixtures without clock inputs.
     pub incoming_clock: Option<ClockWords>,
@@ -285,6 +339,11 @@ impl AbciEngine {
                 state_copied: self.state.inner.copied_round,
                 block_copied: block.expected_copied_round,
             });
+        }
+        if let Some(actual) = self.state.restored_chain_tag
+            && actual != crate::state::REQUIRED_REPLAY_CHAIN.tag()
+        {
+            return Err(BlockAdmissionError::RestoredChainMismatch { actual });
         }
         validate_digest_votes(&block.external_votes)
     }
@@ -485,8 +544,9 @@ impl AbciEngine {
         }))
     }
 
-    /// Retain the cadence-selected root and emit its original ordered tree
-    /// through the same 0x537d5e0 line encoder as live root publication.
+    /// Record a restored indexed tree and return its computed abci_hashes line
+    /// when the cadence gate admits it. Formatting borrows the hash input so a
+    /// different exchange tree cannot be attached to this result.
     pub fn record_restored_root_with_line<F>(
         &mut self,
         rows: &[ReductionRow],
@@ -495,16 +555,10 @@ impl AbciEngine {
     where
         F: FnMut(&mut RootSelectorCell, usize) -> u64,
     {
-        let Some(report) = self.record_restored_root(rows, fallback_cpuid)? else {
-            return Ok(None);
-        };
-        let line = AbciHashRecord {
-            height: report.height,
-            digest: report.digest,
-            tree: &ReductionNode::Nested(rows.to_vec()),
-        }
-        .json_line();
-        Ok(Some((report, line)))
+        Ok(self.record_restored_root(rows, fallback_cpuid)?.map(|report| {
+            let line = crate::abci_hash::computed_hash_line(report.height, &report.digest, rows);
+            (report, line)
+        }))
     }
 
     fn select_and_record_root<F>(
@@ -851,7 +905,7 @@ pub struct ApplyBlockPipelineInput<'a> {
     pub block_parent_time: (u64, u64),
     pub header_actions: u64,
     pub payload_actions: u64,
-    /// Raw Locus `chn` tag from the restored state, under the historical field name.
+    /// Fallback Locus `chn` tag for states without a compact image.
     pub feature_version: u8,
     /// Seed for the existing raw history maximum. Drained rows can advance it.
     pub prune_watermark: Option<u64>,
@@ -893,25 +947,28 @@ pub fn select_checkpoints_to_prune(mut heights: Vec<u64>, keep: usize) -> Vec<u6
     heights.into_iter().take(drop_count).collect()
 }
 
-/// Build the effective argument list at 0x38c48a3 without launching a shell.
-/// The final regular file suppresses the archive. TAR_COMPLETE is excluded
-/// inside each selected checkpoint, preserving order and repeated heights.
+/// Build the daily EVM checkpoint tar command after the selected rows and
+/// both output paths are known (node #115: `0x38c40f0`).
+///
+/// A regular final tar suppresses work. A `TAR_COMPLETE` below an input
+/// member is instead excluded from the output. Heights retain their supplied
+/// order and multiplicity. This builds a command but does not run it.
 pub fn build_daily_evm_tar_command(
     db_home: &Path,
-    heights: &[u64],
-    temporary: &Path,
+    selected_heights: &[u64],
+    temporary_archive: &Path,
     final_archive: &Path,
 ) -> Option<Command> {
-    if heights.is_empty() || final_archive.is_file() {
+    if selected_heights.is_empty() || final_archive.is_file() {
         return None;
     }
     let mut cmd = Command::new("tar");
-    cmd.arg(format!("--exclude=**/{TAR_COMPLETE_MARKER}"))
+    cmd.arg("--exclude=**/TAR_COMPLETE")
         .arg("-C")
         .arg(db_home.join("checkpoint"))
         .arg("-cf")
-        .arg(temporary)
-        .args(heights.iter().map(u64::to_string));
+        .arg(temporary_archive)
+        .args(selected_heights.iter().map(u64::to_string));
     Some(cmd)
 }
 
@@ -943,7 +1000,7 @@ pub fn plan_daily_evm_archive_completion(
     }
 }
 
-/// Return the path of the `TAR_COMPLETE` marker for a daily archive directory.
+/// Return the `TAR_COMPLETE` member path below a supplied directory.
 pub fn tar_complete_marker_path(dir: &Path) -> PathBuf {
     dir.join(TAR_COMPLETE_MARKER)
 }
@@ -968,6 +1025,52 @@ mod evm_checkpoint;
 mod maintenance;
 pub use maintenance::{EvmMaintenance, dispatch_evm_maintenance};
 pub use evm_checkpoint::{EvmCheckpointEntry, select_evm_checkpoint_entries};
+
+/// The two failed searches before the #115 archive filter call at 0x38c615e.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TarredCheckpointError {
+    NoCheckpointFromYesterday,
+    NoTarredCheckpoint,
+}
+
+/// Select prune candidates from rows in the archive caller's post-sort order.
+/// The lookup tests decimal height keys in yesterday's collection. Probe
+/// TAR_COMPLETE independently in both directions, even for a single row.
+/// MARKED_FOR_DELETION bypasses the limits only after all three searches succeed.
+pub fn select_tarred_evm_checkpoints(
+    entries: Vec<EvmCheckpointEntry>,
+    mut yesterday_contains: impl FnMut(&str) -> bool,
+    is_file: impl Fn(&str) -> bool,
+    on_straggler: impl FnMut(&EvmCheckpointEntry),
+) -> Result<Vec<EvmCheckpointEntry>, TarredCheckpointError> {
+    let upper_exclusive = entries
+        .iter()
+        .find(|row| yesterday_contains(&row.height.to_string()))
+        .ok_or(TarredCheckpointError::NoCheckpointFromYesterday)?
+        .height;
+    let tar_complete =
+        |row: &&EvmCheckpointEntry| is_file(&format!("{}/{TAR_COMPLETE_MARKER}", row.dir));
+    let min_expected = entries
+        .iter()
+        .find(tar_complete)
+        .ok_or(TarredCheckpointError::NoTarredCheckpoint)?
+        .height;
+    let max_inclusive = entries
+        .iter()
+        .rfind(tar_complete)
+        .ok_or(TarredCheckpointError::NoTarredCheckpoint)?
+        .height;
+
+    Ok(evm_checkpoint::candidates(
+        entries,
+        &min_expected,
+        &upper_exclusive,
+        &max_inclusive,
+        is_file,
+        on_straggler,
+    )
+    .collect())
+}
 
 /// Classification of an EVM checkpoint directory by `0x3d5dca0` (`l1/src/abci/engine.rs:557`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

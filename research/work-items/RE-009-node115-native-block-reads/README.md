@@ -54,24 +54,17 @@ semantic evidence only. No C++ body identity is claimed.
 | --- | --- | --- | --- | --- |
 | 0x2698f40 | Point read | 143 / 394 | Unaligned | Excluded |
 | 0x2698000 | Scan | 1,194 / 1,484 | Unaligned | Excluded |
-| 0x2a0d810 | get_pinned | 576 / 576 | 513 | Recheck |
+| 0x2a0d810 | get_pinned | 498 / 576 | Unaligned | Excluded |
 | 0x29edc80 | Point read options drop | 93 / 93 | 81 | Match |
 | 0x26ac0f0 | Raw iterator drop | 103 / 103 | 87 | Match |
 | 0x2437f20 | Scan read options drop | 93 / 93 | 81 | Match |
-
-With eight codegen units on the driver, the 16 fields and 152-byte
-diagnostic of get_pinned also agree with the [archive comparison](../RE-009-node115-pinned-block-value/README.md).
-That helper was already counted there. [Rerun](linkage.txt) and the
-[previous 498-byte result](pre-linkage.json) with [raw bytes](pre-linkage.hex)
-preserve the difference. The default build after linking the readers
-produced a 573-byte helper with a 58-byte unwind drop, which failed.
 
 The current probe holds the Rpc handle through the
 [owned open](../RE-009-node115-owned-native-open/README.md). The change
 to the 80-byte DB moved four scan operands one byte earlier. All three
 cleanup comparisons still reproduce.
 
-The two ReadOptions targets are separate FDEs and have identical rebuilt bytes.
+The two ReadOptions targets are separate FDEs and share a rebuilt function.
 Both are reached through the specified caller operands. Only the ten
 four-byte compiler GOTPCREL fields with addend −4 are masked across the
 three matching targets. All 249 other bytes agree. Only 289 dependency

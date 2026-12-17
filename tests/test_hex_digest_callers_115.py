@@ -74,6 +74,16 @@ class HexDigestCallersTests(unittest.TestCase):
         # leaf site xor r8d, r8d -> xor r9d, r9d: site leaves the fixed 32-byte shape
         self._rejects(self._patch(0x41c5200 + 2, b'\xc9'))
 
+    def test_missing_slot_call_rejected(self):
+        # nop out the slot call at the first 20-byte site: the census
+        # bind reports drops to 628 calls / 439 in that shape, which
+        # must be refused instead of silently rewriting the packet
+        self._rejects(self._patch(0x21f393d, b'\x90\x90'))
+
+    def test_pinned_table_is_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x2eabb51] = '00'
+
     def test_direct_call_rejected(self):
         # turn the slot call at the first 20-byte site into call rel32 to the encoder
         site = 0x21f393d

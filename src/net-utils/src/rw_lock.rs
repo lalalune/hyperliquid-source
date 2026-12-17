@@ -128,20 +128,54 @@ pub struct WriterDelay {
 }
 
 impl WriterDelay {
-    // The input is an elapsed u64 nanosecond count divided by 1e9.
+    // 0x4771f70..0x4772146: saturating count, positive-infinite cap at u64::MAX
+    // as f64, non-finite/negative sums sanitized to 0.0, and single-instruction
+    // maxsd selection for max_seconds.
     fn add(&mut self, seconds: f64) {
         self.count = self.count.saturating_add(1);
         let sum = self.total_seconds + seconds;
-        self.total_seconds = if sum.is_infinite() {
+        self.total_seconds = if sum.is_infinite() && sum.is_sign_positive() {
             u64::MAX as f64
-        } else {
+        } else if sum.is_finite() && sum >= 0.0 {
             sum
+        } else {
+            0.0
         };
-        self.max_seconds = self.max_seconds.max(seconds);
+        self.max_seconds = if self.max_seconds > seconds {
+            self.max_seconds
+        } else {
+            seconds
+        };
     }
 }
 
 pub type Delays = HashMap<ReadSite, WriterDelay>;
+
+/// Render the typed drain returned by `compute_write` into sorted, unique rows.
+/// For up to 20 sites, #115 preserves drain order on ties (0x4768da0).
+/// The larger sort's tie order is unresolved. Map iteration is not chronological.
+pub fn delay_report(
+    drained: impl IntoIterator<Item = (ReadSite, WriterDelay)>,
+) -> Vec<(String, WriterDelay)> {
+    let mut rows: Vec<_> = drained
+        .into_iter()
+        .map(|(site, delay)| (site.report_key(), delay))
+        .collect();
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    collapse_report_runs(&mut rows);
+    rows
+}
+
+fn collapse_report_runs(rows: &mut Vec<(String, WriterDelay)>) {
+    // 0x477c6b0 swaps the entire incoming row into the retained slot.
+    rows.dedup_by(|incoming, retained| {
+        if incoming.0 != retained.0 {
+            return false;
+        }
+        std::mem::swap(incoming, retained);
+        true
+    });
+}
 
 #[derive(Debug)]
 struct Samples {
@@ -364,3 +398,15 @@ impl<T> ProfiledRwLock<T> {
 
 #[cfg(test)]
 mod tests;
+
+impl ReadSite {
+    /// Owned key for the drained delay report. Distinct sites can render alike,
+    /// so keep the original site as the accumulator key.
+    pub fn report_key(self) -> String {
+        // 0x477cc06 and 0x477cf4b format only the caller variant.
+        match self {
+            Self::Caller(CodeLocation { fln, line }) => format!("{fln}:{line}").replace('/', ":"),
+            Self::Named(name) => name.to_owned(),
+        }
+    }
+}

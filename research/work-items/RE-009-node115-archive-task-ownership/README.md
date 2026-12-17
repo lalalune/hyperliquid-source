@@ -66,3 +66,5 @@ Proof of change: [Offline logs](validation.txt) cover repeated suspension,
 completion, partial and malformed ranges, cancellation and worker failure.
 The first portion rechecks the earlier archive packet. Its windows are
 excluded from this count. The captured node was never executed.
+
+The [join packet](../RE-009-node115-archive-joins/README.md) documents the locked dependency update and the [report comparison](../RE-009-node115-archive-joins/replay.py) used for the current Linux replay. Both linked spawn excerpts remain rejected.

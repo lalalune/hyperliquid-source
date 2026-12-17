@@ -1,0 +1,34 @@
+   Compiling bincode-fork v0.1.0 (PROJECT/src/bincode-fork)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running tests/byte_vector_slice.rs (src/bincode-fork/target/debug/deps/byte_vector_slice-94b25528eee3ef51)
+
+running 3 tests
+test copy_only_declared_bytes_and_keep_nonbyte_validation ... ok
+test short_blob_preserves_entire_payload ... FAILED
+test charge_precedes_slice_check ... FAILED
+
+failures:
+
+---- short_blob_preserves_entire_payload stdout ----
+
+thread 'short_blob_preserves_entire_payload' (18132) panicked at tests/byte_vector_slice.rs:12:13:
+assertion `left == right` failed
+  left: Err(UnexpectedEnd { additional: 1 })
+ right: Err(InvalidBytesLength)
+
+---- charge_precedes_slice_check stdout ----
+
+thread 'charge_precedes_slice_check' (18130) panicked at tests/byte_vector_slice.rs:39:9:
+assertion `left == right` failed
+  left: Err(UnexpectedEnd { additional: 1 })
+ right: Err(InvalidBytesLength)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    charge_precedes_slice_check
+    short_blob_preserves_entire_payload
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test byte_vector_slice`

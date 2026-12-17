@@ -1,0 +1,78 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 rustc 1.95.0 (59807616e 2026-04-14)
+0x56496ec 488d3538112efb lea rsi, [rip - 0x4d1eec8]
+0x564977a 488d35aa102efb lea rsi, [rip - 0x4d1ef56]
+0x56496fb f20f100535f9e0fa movsd xmm0, qword ptr [rip - 0x51f06cb]
+0x5649789 f20f1005bff7e0fa movsd xmm0, qword ptr [rip - 0x51f0841]
+0x47725b7 f20f10055967cefb movsd xmm0, qword ptr [rip - 0x43198a7]
+0x477272f f20f1005596dcefb movsd xmm0, qword ptr [rip - 0x43192a7]
+0x477274d f20f1005e36dcefb movsd xmm0, qword ptr [rip - 0x431921d]
+0x5649b06 ff15f4c0e900 call qword ptr [rip + 0xe9c0f4]
+0x5649b60 ff159ac0e900 call qword ptr [rip + 0xe9c09a]
+0x64965c8 000000000000000060000000000000000800000000000000000000000000000000000000000000000000000000000000 ['0x476ff50', '0x476fe80', '0x4772530', '0x4772530']
+0x4772201 4d89cf mov r15, r9
+0x4772204 4d89c6 mov r14, r8
+0x4772353 410f1006 movups xmm0, xmmword ptr [r14]
+0x4772366 410f1007 movups xmm0, xmmword ptr [r15]
+0x4772478 488d054941d201 lea rax, [rip + 0x1d24149]
+0x477250a 4c89ff mov rdi, r15
+0x4772512 4c89f7 mov rdi, r14
+0x477250d e8dee3ffff call 0x47708f0
+0x4772515 e886ddffff call 0x47702a0
+0x47724e0 e86bdaffff call 0x476ff50
+0x476fffa e8f1080000 call 0x47708f0
+0x476ff91 e8ca6cffff call 0x4766c60
+0x476ffc6 e8956cffff call 0x4766c60
+0x476fea0 e88b260000 call 0x4772530
+0x476fea8 e8a3000000 call 0x476ff50
+0x476febe e88d000000 call 0x476ff50
+0x47725ae 498b5f18 mov rbx, qword ptr [r15 + 0x18]
+0x4772715 f20f1003 movsd xmm0, qword ptr [rbx]
+0x4772728 41807f5800 cmp byte ptr [r15 + 0x58], 0
+0x477273d 498b5f38 mov rbx, qword ptr [r15 + 0x38]
+0x47728a1 f20f1003 movsd xmm0, qword ptr [rbx]
+0x4772914 ff1506e7d601 call qword ptr [rip + 0x1d6e706]
+0x477292d c6855c02000001 mov byte ptr [rbp + 0x25c], 1
+libnode115_base-b655135d73d9bee3.rlib a6046d5e97424b17439f8f08b5e5df80edbe7e21a88261460c5f2c57ef581c1c
+libtikv_jemallocator-39f553f55acda356.rlib 140b5cc0a03491f78e443dbd5bfea1cfbe68cd9e683081308c141cd767cf869e
+libparking_lot-d92a3ec6c0589237.rlib a5924e95e955375fd9d267c827960eda675835ea486784eeaf277fbbcb28a0f5
+libtokio-efaacbd325f9d3a9.rlib 9cbed24ba6a677e48bdb5782644ea3b222f1d9b0f37624bd49fb0889a821d8b5
+
+running 1 test
+test release_paths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+150 a14f7dede0ddd3454caf8fc0c8efae11cf90aa077abcd52f2e9ff9d22da97020
+primary limits 61 ['0x47702a0', '0x47708f0']
+0x47702a0 0 53 61 2 field shifts rejected, all byte mutations rejected
+secondary limits 61 ['0x47702a0', '0x47708f0']
+0x47708f0 61 53 61 2 field shifts rejected, all byte mutations rejected
+consume policy 81 ['0x476fe80']
+0x476fe80 122 69 81 5 field shifts rejected, all byte mutations rejected
+limits..Policy$ 203 target 209
+7factory28 544 target 1203
+drop_in_place$LT$limits..Limits$ 58 target 61
+two cross-site substitutions rejected
+libnode115_base-b655135d73d9bee3.rlib a6046d5e97424b17439f8f08b5e5df80edbe7e21a88261460c5f2c57ef581c1c
+libtikv_jemallocator-39f553f55acda356.rlib 140b5cc0a03491f78e443dbd5bfea1cfbe68cd9e683081308c141cd767cf869e
+libparking_lot-d92a3ec6c0589237.rlib a5924e95e955375fd9d267c827960eda675835ea486784eeaf277fbbcb28a0f5
+libtokio-efaacbd325f9d3a9.rlib 9cbed24ba6a677e48bdb5782644ea3b222f1d9b0f37624bd49fb0889a821d8b5
+
+running 1 test
+test release_paths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+150 a14f7dede0ddd3454caf8fc0c8efae11cf90aa077abcd52f2e9ff9d22da97020
+primary limits 61 ['0x47702a0', '0x47708f0']
+0x47702a0 0 53 61 2 field shifts rejected, all byte mutations rejected
+secondary limits 61 ['0x47702a0', '0x47708f0']
+0x47708f0 61 53 61 2 field shifts rejected, all byte mutations rejected
+consume policy 81 ['0x476fe80']
+0x476fe80 122 69 81 5 field shifts rejected, all byte mutations rejected
+limits..Policy$ 203 target 209
+7factory28 544 target 1203
+drop_in_place$LT$limits..Limits$ 58 target 61
+two cross-site substitutions rejected

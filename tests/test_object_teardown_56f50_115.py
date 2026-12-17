@@ -158,3 +158,91 @@ def test_capacities_and_buffer_sizes_read_at_qword_width():
     assert ("dispose_string", "obj+0x68[1]", "sized", 0) in ops
     assert ("free_buffer", "obj+0x68", 0x50) in ops
     assert ("tail_free_buffer", "obj+0x08", 0x40) in ops
+
+
+def test_exact_shapes_refused_and_unread_slots_stay_unread():
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+
+    class DictSub(dict):
+        pass
+
+    class ListSub(list):
+        pass
+
+    class TupleSub(tuple):
+        pass
+
+    class StrSub(str):
+        pass
+
+    def refused(mutate):
+        obj = _empty()
+        mutate(obj)
+        try:
+            teardown(obj)
+        except ValueError:
+            return
+        raise AssertionError("accepted malformed shape: %r" % (obj,))
+
+    # Lying-__and__ qwords must not mask capacity/size to zero.
+    refused(lambda o: o.update(strvec_68=[("a", EvilAnd(0x40))]))
+    refused(lambda o: o.update(buf_68={"begin": True,
+                                       "size": EvilAnd(0x40)}))
+    refused(lambda o: o.update(buf_08={"begin": True,
+                                       "size": EvilAnd(0x40)}))
+    # Flags and buffer begin/end_differs are plain bools, not truthy.
+    refused(lambda o: o.update(flag_148=1))
+    refused(lambda o: o.update(flag_c8="yes"))
+    refused(lambda o: o.update(buf_98={"begin": 1, "size": 8}))
+    refused(lambda o: o.update(
+        buf_198={"begin": False, "end_differs": "yes", "size": 0}))
+    # Plain dicts with plain-str keys and every read member present.
+    try:
+        teardown(DictSub(_empty()))
+        raise AssertionError("accepted dict-subclass object")
+    except ValueError:
+        pass
+    refused(lambda o: o.update({StrSub("flag_148"): o.pop("flag_148")}))
+    refused(lambda o: o.pop("buf_50"))
+    refused(lambda o: o.update(buf_50=DictSub({"begin": True,
+                                               "size": 8})))
+    refused(lambda o: o.update(buf_50={StrSub("begin"): True,
+                                       "size": 8}))
+    refused(lambda o: o.update(buf_50={"size": 8}))
+    refused(lambda o: o.update(buf_50={"begin": True}))
+    refused(lambda o: o.update(buf_118={"begin": False, "size": 0}))
+    # Vectors are plain lists; records are plain dicts.
+    refused(lambda o: o.update(records=()))
+    refused(lambda o: o.update(records=(r for r in [])))
+    refused(lambda o: o.update(records=ListSub()))
+    refused(lambda o: o.update(records=[DictSub(_record())]))
+    refused(lambda o: o.update(records=[dict(_record(), flag_00=1)]))
+    refused(lambda o: o.update(
+        records=[dict(_record(), count_strings=(("a", None),))]))
+    refused(lambda o: o.update(
+        records=[dict(_record(), strvec=(s for s in []))]))
+    # Strings and elements are plain 2-tuples, not duck unpackables.
+    refused(lambda o: o.update(strvec_68=[["a", None]]))
+    refused(lambda o: o.update(strvec_68=[{"a": 1, None: 2}]))
+    refused(lambda o: o.update(strvec_68=[TupleSub(("a", None))]))
+    refused(lambda o: o.update(elems_38=[[None, ("a", None)]]))
+    refused(lambda o: o.update(elems_08=[[("a", None), ("b", None)]]))
+    refused(lambda o: o.update(elems_38=()))
+    refused(lambda o: o.update(elems_08=(e for e in [])))
+
+    # Unread slots stay unread: extra members, a null-begin buffer's
+    # size (junk or absent), string text, pointer identity.
+    obj = _empty()
+    obj["extra"] = {"junk": 1}
+    obj["buf_50"] = {"begin": False, "size": True, "extra": 1}
+    obj["buf_98"] = {"begin": False}
+    obj["strvec_68"] = [(object(), None)]
+    obj["ptr_1f0"] = object()
+    obj["records"] = [dict(_record(), extra=1,
+                           strvec_buf={"begin": False})]
+    ops = teardown(obj)
+    assert ops[0] == ("member_call", "obj+0x1f0", 0x5F3C850)
+    assert ("dispose_string", "obj+0x68[0]", "short") in ops
+    assert ops[-1] == ("plain_return",)

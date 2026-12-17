@@ -28,6 +28,7 @@ import json
 import re
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -37,7 +38,7 @@ PACKET = ROOT / 'research/work-items/RE-008-hex-digest-callers-115'
 SLOT, ENCODER, TABLE = 0x64e4d08, 0x2eabb50, 0x455d40
 LEAF_SITES = (0x41c5203, 0x41c794d)
 
-FIXED = {
+FIXED = MappingProxyType({
     0x2eabb51: '488d044d01000000',  # lea rax, [rcx*2+1]
     0x2eabb59: '4839c6',            # cmp rsi, rax
     0x2eabb5c: '0f8622010000',      # jbe (capacity too small)
@@ -50,7 +51,7 @@ FIXED = {
     0x41c51f6: 'be42000000',        # leaf site: mov esi, 0x42
     0x41c51fb: 'b920000000',        # mov ecx, 0x20
     0x41c5200: '4531c0',            # xor r8d, r8d
-}
+})
 TAGS = (b'tx_hash', b'block_hash', b'hash', b'evm', b'abci', b'digest', b'user', b'address')
 SHAPE = re.compile(rb'\xbe(.)\x00\x00\x00\xb9(.)\x00\x00\x00', re.S)
 
@@ -123,6 +124,17 @@ def string_ties(data, fdes, functions):
 
 
 def bind(data, fdes):
+    # The image is the captured binary and the FDEs its frame extents:
+    # a mutable image could change under the checks, and a torn FDE
+    # record would crash inside the frame lookup instead of being
+    # refused as changed evidence.
+    if type(data) is not bytes:
+        raise ValueError('image is not exact bytes')
+    if type(fdes) not in (list, tuple):
+        raise ValueError('fdes is not a list or tuple of records')
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+            raise ValueError('fde record is not an exact start/end record')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     if relative_relocations(data).get(SLOT) != ENCODER:
@@ -133,6 +145,14 @@ def bind(data, fdes):
         raise ValueError('direct calls to the encoder appeared')
     calls, loads = slot_sites(data)
     shapes, other = classify(data, calls)
+    # Pin the census this packet reports: 629 slot calls (609 in the
+    # three fixed shapes, 20 other) and 39 slot loads. Without this a
+    # missing or extra encoder call site passed bind and silently
+    # rewrote the reported census.
+    if (len(calls), len(loads), sum(len(v) for v in shapes.values()), len(other)) != (629, 39, 609, 20):
+        raise ValueError('hex encoder call census changed')
+    if {shape: len(sites) for shape, sites in shapes.items()} != {(42, 20): 440, (66, 32): 123, (34, 16): 46}:
+        raise ValueError('hex encoder fixed-shape census changed')
     fn = function_of(fdes)
     for (cap, length) in shapes:
         if cap != 2 * length + 2:

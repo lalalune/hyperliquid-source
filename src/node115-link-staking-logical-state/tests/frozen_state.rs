@@ -1,4 +1,4 @@
-use node115_link_staking_state::{Key, Mode, Relation, RelationKind, Write, apply};
+use node115_link_staking_logical_state::{Key, Mode, Relation, RelationKind, Write, apply};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn key(s: &str) -> Key {

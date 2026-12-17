@@ -1,0 +1,14 @@
+[package]
+name = "node115-transient-rollback-physical"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+[lib]
+path = "lib.rs"
+[workspace]
+
+[dependencies]
+hashbrown = { version = "=0.17.2", default-features = false, features = ["default-hasher", "inline-more", "raw-entry"] }
+# Unify hashbrown's existing foldhash dependency with #115's TLS seed path.
+foldhash = { version = "=0.2.0", features = ["std"] }

@@ -9,18 +9,9 @@ mod tcp {
     use node115_tcp_frame_plan::{CHUNK_BYTES, Header, OverLimit, admit};
     pub mod asynchronous;
     mod deadline;
-    mod incoming;
-    mod listener;
-    use net_utils::tcp::{
-        ACCEPT_RETRY_SLEEP_SECS, LZ4_STATS_WINDOW_SECS, TRAFFIC_RECORDER_WINDOW_SECS,
-    };
 }
 
-#[path = "../../../../src/net-utils/src/ip_semaphore/observer.rs"]
-mod observer;
-
 mod ip_semaphore {
-    pub use super::observer::Observer;
     use std::{cell::Cell, num::NonZeroUsize};
 
     thread_local! {

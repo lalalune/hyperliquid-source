@@ -1,0 +1,52 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+deploy dispatcher                        0x2c47660..0x2c4d2e9 23689 B sha256 60f6a969d83d1731dcdf772db78d46517cfaffe2b5e8c380fee66e3910291910
+asset stage, raw 3/15 (modelled)         0x2c66560..0x2c6672e   462 B sha256 5134293b86343d4f9968d309cb44aa2ffea6239d66eecf40ddcb274bd09b9bb6
+group stage, raw 8/9/10 (modelled)       0x2c66730..0x2c66a1d   749 B sha256 62759386c0a98e225f1531048e6e84c69e9343788fe9f4a7b5f71c9160094483
+group stage, raw 6 (modelled)            0x2c66a20..0x2c66cfd   733 B sha256 1b425c9d3351ef6c839f3f811e9920ccda75ec107e893110c14e30b0d3fac157
+group stage, raw 13 (modelled)           0x2c66d00..0x2c66fdd   733 B sha256 456d3676c7e9d4376989deffbb857002850dcde21a4de0357d7551a081fe39eb
+group stage, raw 7 (modelled)            0x2c66fe0..0x2c672bd   733 B sha256 ad52663ca7139c910b6492e48ae799a98468b8ea94dccfbe62a3ef24ed91c0d0
+group stage, raw 12 (modelled)           0x2c672c0..0x2c6759d   733 B sha256 7fc6e3fdc4f581b1685a6acb154af04fadd429187eab746764ac39683e6a34b4
+status drop                              0x44e0810..0x44e0b5a   842 B sha256 e8c136eb7b8f24923666832f0e90775dc8a2d1b34ed125cf971b2042f8664646
+VecDeque binary search                   0x4552d70..0x4553089   793 B sha256 8bac9fb4cd1ff7e6a5095092e4bc0c4de74364c8ffe240c80869602ae8030abd
+sub-deployer membership lookup           0x469e170..0x469e2d2   354 B sha256 8d486545e01b1d156457fb8cb7a4ae6e9308cfaa13555375e9006ef1bb0d65d4
+stage 0x2c66730: only success store 0x1a2 at 0x2c668dd follows flag +0x28 = 1 at 0x2c668d9
+stage 0x2c66a20: only success store 0x1a2 at 0x2c66bbd follows flag +0x28 = 1 at 0x2c66bb9
+stage 0x2c66d00: only success store 0x1a2 at 0x2c66e9d follows flag +0x28 = 1 at 0x2c66e99
+stage 0x2c66fe0: only success store 0x1a2 at 0x2c6717d follows flag +0x28 = 1 at 0x2c67179
+stage 0x2c672c0: only success store 0x1a2 at 0x2c6745d follows flag +0x28 = 1 at 0x2c67459
+raw -> arm: 0:0x2c4775d 1:0x2c4775d 2:0x2c4797b 3:0x2c478c3 4:0x2c47994 5:0x2c4798f 6:0x2c47bd2 7:0x2c47826 8:0x2c476ae 9:0x2c476ae 10:0x2c476ae 11:0x2c47994 12:0x2c47b3a 13:0x2c4778e 14:0x2c47994 15:0x2c478be 16:0x2c47777 17:0x2c479ad
+state -> target: 0:0x2c48109 1:0x2c481aa 2:0x2c48156 3:0x2c48160
+selector (CL) per raw tag: 0:0x08 1:0x08 2:0x09 3:0x0c 4:0x0a 5:0x0b 6:0x0d 7:0x0e 8:0x0f 9:0x12 10:0x16 11:0x17 12:0x10 13:0x11 14:0x13 15:0x14 16:0x15 17.0:0x00 17.1:0x01 17.2:0x02 17.3:0x03 17.4:0x04 17.5:0x05 17.6:0x06 17.7:0x07
+records 1200, steps 139911: err:0x156 16, err:0x178 584, err:0xf0:perp DEX already migrated 8, err:0xf0:perp DEX not disabled 8, err:0xf3 22, err:0xf4 464, ok 98
+instructions executed per body: 0x2c47660:625, 0x44e0810:19, 0x4552d70:203, 0x469e170:80
+control 0x2c48358 74->eb AL gate je -> jmp: skip the disabled check    288/600 records change
+control 0x2c48366 74->75 disabled byte test je -> jne                  384/600 records change
+control 0x2c48371 78->79 disabled status 0x178 -> 0x179                288/600 records change
+control 0x2c48388 95->94 Main status setne -> sete (0xf3/0xf4 swap)    192/600 records change
+control 0x2c483db 85->84 owner-only test jne -> je                      75/600 records change
+control 0x2c4858b d1->d0 membership key movzx edx, cl -> al             69/600 records change
+control 0x2c483a5 70->71 owner compare schema+0x70 -> +0x71             25/600 records change
+control 0x2c47ce6 85->84 migration Main test jne -> je                  24/600 records change
+control 0x2c480f5 68->69 migration state byte +0x468 -> +0x469          12/600 records change
+control 0x2c47a68 08->09 RegisterAsset selector 8 -> 9                   6/600 records change
+control 0x2c48339 48->49 hip3Star selector cmovs -> cmovns              21/600 records change
+control 0x2c47a2c 01->00 name-arm AL 1 -> 0                            144/600 records change
+control stage flag +0x28 = 0 (raw 6/7/8/9/10/12/13)               84/600 records change
+decoy: VecDeque sorted by the raw action byte (Rust derive order)  12/600 records change
+oracle.tsv sha256 30fbeca45ef1b1ccc7da386be4264066130d52e502063e155d7dd594a0af3625
+OK: oracle.tsv re-derived from #115 bytes
+digest control: verify.py refuses another input
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+== landed
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+landed: authorization_emulated passed
+== pre-94a1b61b7
+assertion `left == right` failed: auth	0	-	0x08	hip3	1	other	flat	err:0x178	-
+  left: Err(UnauthorizedDeployer)
+ right: Err(DexDisabled(UserDisabled))
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test authorization_emulated`
+pre-94a1b61b7: authorization_emulated FAILED
+== landed: whole dex-registry suite
+dex-registry: 20 passed, 0 failed

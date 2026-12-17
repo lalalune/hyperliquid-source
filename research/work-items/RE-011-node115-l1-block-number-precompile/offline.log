@@ -1,0 +1,171 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+00578b18 000000000000004c 001e23f0 FDE cie=0039672c pc=00000000038e3b40..00000000038e3ced
+read precompile table record 0x646e638 -> RELATIVE 0x38e3b40
+slot 0x64df480 -> 0x6355830 _rjem_malloc
+slot 0x64df480 -> 0x6355830 _rjem_malloc
+slot 0x64df4a0 -> 0x635de30 _rjem_sdallocx
+slot 0x64df8c8 -> 0x64040c0 PROMOTABLE_ODD_VTABLE
+slot 0x64df8c0 -> 0x64040e8 PROMOTABLE_EVEN_VTABLE
+slot 0x64e1ad0 -> 0x161c4c0 promotable_even_drop
+slot 0x64e1ac8 -> 0x161c3f0 promotable_odd_drop
+slot 0x64df498 -> 0x141e264 raw_vec12handle_error
+slot 0x64df498 -> 0x141e264 raw_vec12handle_error
+slot 0x64df4a0 -> 0x635de30 _rjem_sdallocx
+vtable 0x64040c0+0x20 drop -> 0x161c3f0
+vtable 0x64040e8+0x20 drop -> 0x161c4c0
+all code destinations are FDE starts
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000038e3b40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24648f0>:
+ 38e3b40:	55                   	push   rbp
+ 38e3b41:	41 57                	push   r15
+ 38e3b43:	41 56                	push   r14
+ 38e3b45:	41 55                	push   r13
+ 38e3b47:	41 54                	push   r12
+ 38e3b49:	53                   	push   rbx
+ 38e3b4a:	48 83 ec 28          	sub    rsp,0x28
+ 38e3b4e:	48 81 f9 d0 07 00 00 	cmp    rcx,0x7d0
+ 38e3b55:	77 19                	ja     38e3b70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24648c0>
+ 38e3b57:	49 89 ce             	mov    r14,rcx
+ 38e3b5a:	49 89 cd             	mov    r13,rcx
+ 38e3b5d:	49 c1 e5 05          	shl    r13,0x5
+ 38e3b61:	4a 8d 04 29          	lea    rax,[rcx+r13*1]
+ 38e3b65:	48 05 e8 03 00 00    	add    rax,0x3e8
+ 38e3b6b:	4c 39 c0             	cmp    rax,r8
+ 38e3b6e:	76 27                	jbe    38e3b97 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2464899>
+ 38e3b70:	48 b8 01 00 00 00 00 	movabs rax,0x8000000000000001
+ 38e3b77:	00 00 80 
+ 38e3b7a:	48 89 47 08          	mov    QWORD PTR [rdi+0x8],rax
+ 38e3b7e:	48 c7 07 00 00 00 00 	mov    QWORD PTR [rdi],0x0
+ 38e3b85:	48 89 f8             	mov    rax,rdi
+ 38e3b88:	48 83 c4 28          	add    rsp,0x28
+ 38e3b8c:	5b                   	pop    rbx
+ 38e3b8d:	41 5c                	pop    r12
+ 38e3b8f:	41 5d                	pop    r13
+ 38e3b91:	41 5e                	pop    r14
+ 38e3b93:	41 5f                	pop    r15
+ 38e3b95:	5d                   	pop    rbp
+ 38e3b96:	c3                   	ret
+ 38e3b97:	4d 89 c4             	mov    r12,r8
+ 38e3b9a:	49 89 ff             	mov    r15,rdi
+ 38e3b9d:	48 8b 46 30          	mov    rax,QWORD PTR [rsi+0x30]
+ 38e3ba1:	48 8b 68 28          	mov    rbp,QWORD PTR [rax+0x28]
+ 38e3ba5:	bf 20 00 00 00       	mov    edi,0x20
+ 38e3baa:	ff 15 d0 b8 bf 02    	call   QWORD PTR [rip+0x2bfb8d0]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 38e3bb0:	48 85 c0             	test   rax,rax
+ 38e3bb3:	0f 84 f7 00 00 00    	je     38e3cb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2464780>
+ 38e3bb9:	48 89 c3             	mov    rbx,rax
+ 38e3bbc:	bf 20 00 00 00       	mov    edi,0x20
+ 38e3bc1:	ff 15 b9 b8 bf 02    	call   QWORD PTR [rip+0x2bfb8b9]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 38e3bc7:	48 85 c0             	test   rax,rax
+ 38e3bca:	0f 84 f0 00 00 00    	je     38e3cc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2464770>
+ 38e3bd0:	4d 01 ee             	add    r14,r13
+ 38e3bd3:	48 0f cd             	bswap  rbp
+ 38e3bd6:	48 c7 00 20 00 00 00 	mov    QWORD PTR [rax],0x20
+ 38e3bdd:	0f 57 c0             	xorps  xmm0,xmm0
+ 38e3be0:	0f 11 03             	movups XMMWORD PTR [rbx],xmm0
+ 38e3be3:	48 c7 43 10 00 00 00 	mov    QWORD PTR [rbx+0x10],0x0
+ 38e3bea:	00 
+ 38e3beb:	48 89 6b 18          	mov    QWORD PTR [rbx+0x18],rbp
+ 38e3bef:	be 20 00 00 00       	mov    esi,0x20
+ 38e3bf4:	48 89 c7             	mov    rdi,rax
+ 38e3bf7:	31 d2                	xor    edx,edx
+ 38e3bf9:	ff 15 a1 b8 bf 02    	call   QWORD PTR [rip+0x2bfb8a1]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 38e3bff:	48 89 d8             	mov    rax,rbx
+ 38e3c02:	48 83 c8 01          	or     rax,0x1
+ 38e3c06:	f6 c3 01             	test   bl,0x1
+ 38e3c09:	48 8b 0d b8 bc bf 02 	mov    rcx,QWORD PTR [rip+0x2bfbcb8]        # 64df8c8 <__register_atfork@plt+0xedd38>
+ 38e3c10:	48 0f 44 0d a8 bc bf 	cmove  rcx,QWORD PTR [rip+0x2bfbca8]        # 64df8c0 <__register_atfork@plt+0xedd30>
+ 38e3c17:	02 
+ 38e3c18:	48 0f 45 c3          	cmovne rax,rbx
+ 38e3c1c:	48 89 5c 24 10       	mov    QWORD PTR [rsp+0x10],rbx
+ 38e3c21:	48 c7 44 24 18 20 00 	mov    QWORD PTR [rsp+0x18],0x20
+ 38e3c28:	00 00 
+ 38e3c2a:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+ 38e3c2f:	48 89 4c 24 08       	mov    QWORD PTR [rsp+0x8],rcx
+ 38e3c34:	49 81 c6 08 08 00 00 	add    r14,0x808
+ 38e3c3b:	4d 39 e6             	cmp    r14,r12
+ 38e3c3e:	76 28                	jbe    38e3c68 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24647c8>
+ 38e3c40:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 38e3c45:	48 b8 01 00 00 00 00 	movabs rax,0x8000000000000001
+ 38e3c4c:	00 00 80 
+ 38e3c4f:	49 89 47 08          	mov    QWORD PTR [r15+0x8],rax
+ 38e3c53:	49 c7 07 00 00 00 00 	mov    QWORD PTR [r15],0x0
+ 38e3c5a:	f6 c3 01             	test   bl,0x1
+ 38e3c5d:	75 38                	jne    38e3c97 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2464799>
+ 38e3c5f:	48 8b 05 6a de bf 02 	mov    rax,QWORD PTR [rip+0x2bfde6a]        # 64e1ad0 <__register_atfork@plt+0xeff40>
+ 38e3c66:	eb 36                	jmp    38e3c9e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2464792>
+ 38e3c68:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 38e3c6d:	48 8b 4c 24 10       	mov    rcx,QWORD PTR [rsp+0x10]
+ 38e3c72:	48 8b 54 24 18       	mov    rdx,QWORD PTR [rsp+0x18]
+ 38e3c77:	4c 89 ff             	mov    rdi,r15
+ 38e3c7a:	49 89 57 10          	mov    QWORD PTR [r15+0x10],rdx
+ 38e3c7e:	48 8b 54 24 20       	mov    rdx,QWORD PTR [rsp+0x20]
+ 38e3c83:	49 89 57 18          	mov    QWORD PTR [r15+0x18],rdx
+ 38e3c87:	49 89 07             	mov    QWORD PTR [r15],rax
+ 38e3c8a:	49 89 4f 08          	mov    QWORD PTR [r15+0x8],rcx
+ 38e3c8e:	4d 89 77 20          	mov    QWORD PTR [r15+0x20],r14
+ 38e3c92:	e9 ee fe ff ff       	jmp    38e3b85 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24648ab>
+ 38e3c97:	48 8b 05 2a de bf 02 	mov    rax,QWORD PTR [rip+0x2bfde2a]        # 64e1ac8 <__register_atfork@plt+0xeff38>
+ 38e3c9e:	ba 20 00 00 00       	mov    edx,0x20
+ 38e3ca3:	48 89 de             	mov    rsi,rbx
+ 38e3ca6:	ff d0                	call   rax
+ 38e3ca8:	4c 89 ff             	mov    rdi,r15
+ 38e3cab:	e9 d5 fe ff ff       	jmp    38e3b85 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24648ab>
+ 38e3cb0:	bf 01 00 00 00       	mov    edi,0x1
+ 38e3cb5:	be 20 00 00 00       	mov    esi,0x20
+ 38e3cba:	ff 15 d8 b7 bf 02    	call   QWORD PTR [rip+0x2bfb7d8]        # 64df498 <__register_atfork@plt+0xed908>
+ 38e3cc0:	bf 08 00 00 00       	mov    edi,0x8
+ 38e3cc5:	be 20 00 00 00       	mov    esi,0x20
+ 38e3cca:	ff 15 c8 b7 bf 02    	call   QWORD PTR [rip+0x2bfb7c8]        # 64df498 <__register_atfork@plt+0xed908>
+ 38e3cd0:	0f 0b                	ud2
+ 38e3cd2:	49 89 c6             	mov    r14,rax
+ 38e3cd5:	be 20 00 00 00       	mov    esi,0x20
+ 38e3cda:	48 89 df             	mov    rdi,rbx
+ 38e3cdd:	31 d2                	xor    edx,edx
+ 38e3cdf:	ff 15 bb b7 bf 02    	call   QWORD PTR [rip+0x2bfb7bb]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 38e3ce5:	4c 89 f7             	mov    rdi,r14
+ 38e3ce8:	e8 63 cd b0 02       	call   63f0a50 <_Unwind_Resume@plt>
+
+target sha256 13140101350388de26fa832d001925e1372137936c100c0d31bd66603f84b675
+_ZN34node115_l1_block_number_precompile14ReadPrecompile15l1_block_number17h65d713896f6c6809E
+429
+f7145b7035bb329e2aa421577897db428d0e566c6288ae1f29060dff70c7a58a
+000000000000006c R_X86_64_GOTPCREL _rjem_malloc-0x0000000000000004
+0000000000000083 R_X86_64_GOTPCREL _rjem_malloc-0x0000000000000004
+00000000000000bb R_X86_64_GOTPCREL _rjem_sdallocx-0x0000000000000004
+00000000000000cc R_X86_64_GOTPCREL _ZN5bytes5bytes21PROMOTABLE_ODD_VTABLE17h5d095b6efca52e6dE-0x0000000000000004
+00000000000000d4 R_X86_64_GOTPCREL _ZN5bytes5bytes22PROMOTABLE_EVEN_VTABLE17h9025d5cf82a6eadbE-0x0000000000000004
+0000000000000122 R_X86_64_GOTPCREL _ZN5bytes5bytes20promotable_even_drop17h02113b30a38735b4E-0x0000000000000004
+000000000000015a R_X86_64_GOTPCREL _ZN5bytes5bytes19promotable_odd_drop17hc67e3d451b7944a5E-0x0000000000000004
+000000000000017c R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004
+000000000000018c R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004
+00000000000001a1 R_X86_64_GOTPCREL _rjem_sdallocx-0x0000000000000004
+00000000000001a9 R_X86_64_PLT32 _Unwind_Resume-0x0000000000000004
+raw unequal bytes 44 all inside the 11 relocation fields
+385/429 raw, 429/429 placed 13140101350388de26fa832d001925e1372137936c100c0d31bd66603f84b675 single-bit 429, extent 2, shifted slots 11 rejected
+_ZN34node115_l1_block_number_precompile14ReadPrecompile15l1_block_number17h65d713896f6c6809E
+429
+f7145b7035bb329e2aa421577897db428d0e566c6288ae1f29060dff70c7a58a
+000000000000006c R_X86_64_GOTPCREL _rjem_malloc-0x0000000000000004
+0000000000000083 R_X86_64_GOTPCREL _rjem_malloc-0x0000000000000004
+00000000000000bb R_X86_64_GOTPCREL _rjem_sdallocx-0x0000000000000004
+00000000000000cc R_X86_64_GOTPCREL _ZN5bytes5bytes21PROMOTABLE_ODD_VTABLE17h5d095b6efca52e6dE-0x0000000000000004
+00000000000000d4 R_X86_64_GOTPCREL _ZN5bytes5bytes22PROMOTABLE_EVEN_VTABLE17h9025d5cf82a6eadbE-0x0000000000000004
+0000000000000122 R_X86_64_GOTPCREL _ZN5bytes5bytes20promotable_even_drop17h02113b30a38735b4E-0x0000000000000004
+000000000000015a R_X86_64_GOTPCREL _ZN5bytes5bytes19promotable_odd_drop17hc67e3d451b7944a5E-0x0000000000000004
+000000000000017c R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004
+000000000000018c R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004
+00000000000001a1 R_X86_64_GOTPCREL _rjem_sdallocx-0x0000000000000004
+00000000000001a9 R_X86_64_PLT32 _Unwind_Resume-0x0000000000000004
+raw unequal bytes 44 all inside the 11 relocation fields
+385/429 raw, 429/429 placed 13140101350388de26fa832d001925e1372137936c100c0d31bd66603f84b675 single-bit 429, extent 2, shifted slots 11 rejected

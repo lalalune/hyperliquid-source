@@ -1,5 +1,5 @@
 use node115_abci::abci_hash::{
-    ReductionNode, ReductionRow,
+    ReductionNode, ReductionRow, blake3_hash,
     compact_exchange::{FragmentError, compact_exchange_rows},
 };
 
@@ -11,11 +11,14 @@ fn image(freeze: Option<u64>) -> Vec<u8> {
         (0x4228, 0x1020304050607080),
         (0x4230, u64::MAX),
         (0x4238, 0.125f64.to_bits()),
+        (0x4240, 0),
+        (0x4248, u64::MAX),
         (0x4270, 37),
         (0x10f0, freeze.unwrap_or(u64::MAX)),
     ] {
         b[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
     }
+    set_clock(&mut b, 1970, 1, 0, 0);
     b[0x10e8..0x10ec].copy_from_slice(&u32::from(freeze.is_some()).to_le_bytes());
     b[0x42ac..0x42b0].copy_from_slice(&[0, 1, 1, 0]);
     b
@@ -36,8 +39,16 @@ fn ten_slots_match_independent_reference_digests() {
     for freeze in [None, Some(0), Some(0xfedcba9876543210)] {
         let key = freeze.map_or_else(|| "None".to_owned(), |v| v.to_string());
         let mut actual = Vec::new();
-        let rows = compact_exchange_rows(&image(freeze), 41).unwrap();
-        assert_eq!(rows.len(), 10);
+        let mut rows = compact_exchange_rows(&image(freeze), 41).unwrap();
+        assert_eq!(rows.len(), 12);
+        assert_eq!(rows.remove(7).index, 27);
+        assert_eq!(
+            rows.remove(2),
+            ReductionRow {
+                index: 15,
+                value: ReductionNode::Leaf(blake3_hash(&[0; 12])),
+            }
+        );
         collect(&rows, "", &mut actual);
         let expected:Vec<_>=include_str!("../../../research/work-items/RE-009-node115-compact-exchange-root-fragment/reference.tsv")
             .lines().map(|s|s.split_ascii_whitespace().collect::<Vec<_>>()).filter(|r|r[0]==key)
@@ -73,4 +84,89 @@ fn rejects_wrong_height_bad_tag_invalid_flag_and_nonfinite_limit() {
         compact_exchange_rows(&b, 41),
         Err(FragmentError::NonFiniteLimit { slot: 25 })
     );
+}
+
+fn set_clock(b: &mut [u8], year: i32, ordinal: i32, seconds: u32, nanos: u32) {
+    let packed = (year << 13) | (ordinal << 4);
+    b[0x4288..0x428c].copy_from_slice(&packed.to_le_bytes());
+    b[0x428c..0x4290].copy_from_slice(&seconds.to_le_bytes());
+    b[0x4290..0x4294].copy_from_slice(&nanos.to_le_bytes());
+}
+
+#[test]
+fn last_hlp_cancel_time_uses_signed_epoch_and_raw_fraction() {
+    // #115 visitor 0x141b1e0. Extreme words probe arithmetic only.
+    for (year, ordinal, seconds, nanos, epoch) in [
+        (1969, 365, 86399, 999999999, -1i64),
+        (2000, 60, 7, 123456789, 951782407),
+        (0, 1, 0, 1, -62167219200),
+        (-399, 1, 0, 7, -74758377600),
+        (-262144, 0, 0, 0, -8334632937600),
+        (262143, 511, u32::MAX, u32::MAX, 8214605908095),
+    ] {
+        let mut b = image(None);
+        set_clock(&mut b, year, ordinal, seconds, nanos);
+        let mut bytes = [0; 12];
+        bytes[..8].copy_from_slice(&epoch.to_le_bytes());
+        bytes[8..].copy_from_slice(&nanos.to_le_bytes());
+        let rows = compact_exchange_rows(&b, 41).unwrap();
+        assert_eq!(rows[2].index, 15);
+        assert_eq!(rows[2].value, ReductionNode::Leaf(blake3_hash(&bytes)));
+        b[0x4288] ^= 15;
+        b[0x4294] ^= 1;
+        assert_eq!(compact_exchange_rows(&b, 41).unwrap(), rows);
+        b[0x4290] ^= 1;
+        assert_ne!(compact_exchange_rows(&b, 41).unwrap()[2], rows[2]);
+    }
+}
+
+#[test]
+fn pvs_hashes_only_the_two_words_and_preserves_empty_leaves() {
+    let mut b = image(None);
+    let leaves = |bytes: &[u8]| {
+        let rows = compact_exchange_rows(bytes, 41).unwrap();
+        let mut out = Vec::new();
+        collect(&rows, "", &mut out);
+        out
+    };
+    let base = leaves(&b);
+    // Independent BLAKE3 vectors for eight zero bytes, eight ff bytes and empty input.
+    let empty = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262";
+    let pvs: Vec<_> = base
+        .iter()
+        .filter(|(path, _)| path.starts_with("27."))
+        .map(|(path, hash)| (path.as_str(), hash.as_str()))
+        .collect();
+    assert_eq!(
+        pvs,
+        [
+            (
+                "27.0.0",
+                "71e0a99173564931c0b8acc52d2685a8e39c64dc52e3d02390fdac2a12b155cb"
+            ),
+            ("27.0.1", empty),
+            (
+                "27.1.0",
+                "73919af90e1fee9f2c6585e4534a6fa9e04931c0090b9c7ab9e631b16d8c8da0"
+            ),
+            ("27.1.1", empty),
+        ]
+    );
+
+    for pos in 0x423f..=0x4250 {
+        b[pos] ^= 1;
+        let changed = leaves(&b);
+        b[pos] ^= 1;
+        let affected = match pos {
+            0x423f => "25",
+            0x4240..=0x4247 => "27.0.0",
+            0x4248..=0x424f => "27.1.0",
+            _ => "",
+        };
+        assert_eq!(base.len(), changed.len());
+        for ((path, hash), (new_path, new_hash)) in base.iter().zip(&changed) {
+            assert_eq!(path, new_path);
+            assert_eq!(hash != new_hash, path == affected, "{pos:#x} at {path}");
+        }
+    }
 }

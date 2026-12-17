@@ -1,0 +1,1140 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-i3914-utils-rmp-hash",
+  "issue": 3914,
+  "component": "l1-shared",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF64 linked virtual address"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "edition": "2021",
+    "profile": "opt-level=3, lto=thin, overflow-checks=true, codegen-units=1",
+    "crates": {
+      "tikv-jemallocator": "0.6.0",
+      "serde": "1.0.228",
+      "rmp-serde": "1.3.0",
+      "tiny-keccak": "2.0.2",
+      "blake3": "1.7.0"
+    }
+  },
+  "bodies_path": "research/work-items/RE-001-i3914-utils-rmp-hash/bodies.bin",
+  "bodies_sha256": "8424dfb3c79e2287b6a37f0402dcc0e921de1f51e1307a2d8f3592ed49b52b4c",
+  "bodies_bytes": 3040,
+  "records": [
+    {
+      "id": "node115-i3914-utils-rmp-blake3-38d2920",
+      "label": "l1/src/utils.rs rmp_blake3 copy 1 (0x38d2920)",
+      "component": "l1-shared",
+      "target": "node115",
+      "start": 59582752,
+      "end": 59583224,
+      "start_hex": "0x38d2920",
+      "end_hex": "0x38d2af8",
+      "length": 472,
+      "source_offset": 0,
+      "source_body_sha256": "a4c870c2583f7872acbf78681c5a2c64c5ed4132c543410baad9840d3c0ab992",
+      "target_body_sha256": "6189e150a36a35323b3b755b5d276faa2a5d7b7310ec39634b708088876a16b7",
+      "compiled_symbol": ".text._ZN20i3914_utils_rmp_hash16i3914_rmp_blake317h881ab130bd899397E",
+      "location": {
+        "va": "0x646e9a8",
+        "file": "l1/src/utils.rs",
+        "line": 28,
+        "col": 43
+      },
+      "anchor": {
+        "va": "0x38d299d",
+        "hex": "0f100d3c51b8fc0f294c24400f10154051b8fc"
+      },
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 2,
+          "addend": 12
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 294,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 419,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 468,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 472,
+        "raw_equal_bytes": 410,
+        "relocation_bytes": 64,
+        "non_relocation_bytes": 408,
+        "equal_non_relocation_bytes": 408,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          55,
+          56,
+          57,
+          99,
+          100,
+          101,
+          102,
+          128,
+          129,
+          130,
+          131,
+          140,
+          141,
+          142,
+          143,
+          261,
+          262,
+          263,
+          264,
+          275,
+          276,
+          277,
+          278,
+          294,
+          295,
+          296,
+          297,
+          344,
+          345,
+          346,
+          347,
+          366,
+          367,
+          368,
+          369,
+          373,
+          374,
+          375,
+          376,
+          380,
+          381,
+          382,
+          383,
+          396,
+          397,
+          398,
+          399,
+          411,
+          412,
+          413,
+          419,
+          420,
+          421,
+          422,
+          460,
+          461,
+          462,
+          463,
+          468,
+          469,
+          470,
+          471
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3914-utils-rmp-blake3-38d2b00",
+      "label": "l1/src/utils.rs rmp_blake3 copy 2 (0x38d2b00)",
+      "component": "l1-shared",
+      "target": "node115",
+      "start": 59583232,
+      "end": 59583704,
+      "start_hex": "0x38d2b00",
+      "end_hex": "0x38d2cd8",
+      "length": 472,
+      "source_offset": 472,
+      "source_body_sha256": "a4c870c2583f7872acbf78681c5a2c64c5ed4132c543410baad9840d3c0ab992",
+      "target_body_sha256": "1da3a6619e8faf3ed961c14f12bbbca7437b6e2b98ca5b396e65e6e727cc65b0",
+      "compiled_symbol": ".text._ZN20i3914_utils_rmp_hash16i3914_rmp_blake317h881ab130bd899397E",
+      "location": {
+        "va": "0x646e9a8",
+        "file": "l1/src/utils.rs",
+        "line": 28,
+        "col": 43
+      },
+      "anchor": {
+        "va": "0x38d2b7d",
+        "hex": "0f100d5c4fb8fc0f294c24400f1015604fb8fc"
+      },
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 2,
+          "addend": 12
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 294,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 419,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 468,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 472,
+        "raw_equal_bytes": 410,
+        "relocation_bytes": 64,
+        "non_relocation_bytes": 408,
+        "equal_non_relocation_bytes": 408,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          55,
+          56,
+          57,
+          99,
+          100,
+          101,
+          102,
+          128,
+          129,
+          130,
+          131,
+          140,
+          141,
+          142,
+          143,
+          261,
+          262,
+          263,
+          264,
+          275,
+          276,
+          277,
+          278,
+          294,
+          295,
+          296,
+          297,
+          344,
+          345,
+          346,
+          347,
+          366,
+          367,
+          368,
+          369,
+          373,
+          374,
+          375,
+          376,
+          380,
+          381,
+          382,
+          383,
+          396,
+          397,
+          398,
+          399,
+          411,
+          412,
+          413,
+          419,
+          420,
+          421,
+          422,
+          460,
+          461,
+          462,
+          463,
+          468,
+          469,
+          470,
+          471
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3914-utils-rmp-keccak-38d2ce0",
+      "label": "l1/src/utils.rs rmp_keccak copy 1 (0x38d2ce0)",
+      "component": "l1-shared",
+      "target": "node115",
+      "start": 59583712,
+      "end": 59584229,
+      "start_hex": "0x38d2ce0",
+      "end_hex": "0x38d2ee5",
+      "length": 517,
+      "source_offset": 944,
+      "source_body_sha256": "e58bae38a1a6070c573a9a35d115ef4ee6b28df9846a411ccad712294e78c717",
+      "target_body_sha256": "6a9a86a14dfa2da0a4267fcb2bcb1eef7814540c59693d249292aab363e153f0",
+      "compiled_symbol": ".text._ZN20i3914_utils_rmp_hash16i3914_rmp_keccak17h9b3ebb6e0e2b2eb6E",
+      "location": {
+        "va": "0x646e9c0",
+        "file": "l1/src/utils.rs",
+        "line": 19,
+        "col": 42
+      },
+      "anchor": {
+        "va": "0x38d2dad",
+        "hex": "48c78424f00000008800000066c78424f80000000100"
+      },
+      "relocations": [
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 404,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 437,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 463,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 513,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 517,
+        "raw_equal_bytes": 463,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 461,
+        "equal_non_relocation_bytes": 461,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          61,
+          62,
+          63,
+          237,
+          238,
+          239,
+          240,
+          264,
+          265,
+          266,
+          267,
+          281,
+          282,
+          283,
+          284,
+          316,
+          317,
+          318,
+          319,
+          373,
+          374,
+          375,
+          376,
+          404,
+          405,
+          406,
+          407,
+          411,
+          412,
+          413,
+          414,
+          418,
+          419,
+          420,
+          421,
+          437,
+          438,
+          439,
+          440,
+          455,
+          456,
+          457,
+          463,
+          464,
+          465,
+          466,
+          505,
+          506,
+          507,
+          508,
+          513,
+          514,
+          515,
+          516
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3914-utils-rmp-keccak-38d2ef0",
+      "label": "l1/src/utils.rs rmp_keccak copy 2 (0x38d2ef0)",
+      "component": "l1-shared",
+      "target": "node115",
+      "start": 59584240,
+      "end": 59584757,
+      "start_hex": "0x38d2ef0",
+      "end_hex": "0x38d30f5",
+      "length": 517,
+      "source_offset": 1461,
+      "source_body_sha256": "e58bae38a1a6070c573a9a35d115ef4ee6b28df9846a411ccad712294e78c717",
+      "target_body_sha256": "b3ad9b7db161fd3aac184d5a6bae2eeee68a1ecb62238f228c2e8cff11ab2f28",
+      "compiled_symbol": ".text._ZN20i3914_utils_rmp_hash16i3914_rmp_keccak17h9b3ebb6e0e2b2eb6E",
+      "location": {
+        "va": "0x646e9c0",
+        "file": "l1/src/utils.rs",
+        "line": 19,
+        "col": 42
+      },
+      "anchor": {
+        "va": "0x38d2fbd",
+        "hex": "48c78424f00000008800000066c78424f80000000100"
+      },
+      "relocations": [
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 404,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 437,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 463,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 513,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 517,
+        "raw_equal_bytes": 463,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 461,
+        "equal_non_relocation_bytes": 461,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          61,
+          62,
+          63,
+          237,
+          238,
+          239,
+          240,
+          264,
+          265,
+          266,
+          267,
+          281,
+          282,
+          283,
+          284,
+          316,
+          317,
+          318,
+          319,
+          373,
+          374,
+          375,
+          376,
+          404,
+          405,
+          406,
+          407,
+          411,
+          412,
+          413,
+          414,
+          418,
+          419,
+          420,
+          421,
+          437,
+          438,
+          439,
+          440,
+          455,
+          456,
+          457,
+          463,
+          464,
+          465,
+          466,
+          505,
+          506,
+          507,
+          508,
+          513,
+          514,
+          515,
+          516
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3914-utils-rmp-keccak-38d3100",
+      "label": "l1/src/utils.rs rmp_keccak copy 3 (0x38d3100)",
+      "component": "l1-shared",
+      "target": "node115",
+      "start": 59584768,
+      "end": 59585285,
+      "start_hex": "0x38d3100",
+      "end_hex": "0x38d3305",
+      "length": 517,
+      "source_offset": 1978,
+      "source_body_sha256": "e58bae38a1a6070c573a9a35d115ef4ee6b28df9846a411ccad712294e78c717",
+      "target_body_sha256": "1658a47191d192bca98571e6f5eef1d2453aca5580de366ddbfe017da12914bc",
+      "compiled_symbol": ".text._ZN20i3914_utils_rmp_hash16i3914_rmp_keccak17h9b3ebb6e0e2b2eb6E",
+      "location": {
+        "va": "0x646e9c0",
+        "file": "l1/src/utils.rs",
+        "line": 19,
+        "col": 42
+      },
+      "anchor": {
+        "va": "0x38d31cd",
+        "hex": "48c78424f00000008800000066c78424f80000000100"
+      },
+      "relocations": [
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 404,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 437,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 463,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 513,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 517,
+        "raw_equal_bytes": 463,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 461,
+        "equal_non_relocation_bytes": 461,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          61,
+          62,
+          63,
+          237,
+          238,
+          239,
+          240,
+          264,
+          265,
+          266,
+          267,
+          281,
+          282,
+          283,
+          284,
+          316,
+          317,
+          318,
+          319,
+          373,
+          374,
+          375,
+          376,
+          404,
+          405,
+          406,
+          407,
+          411,
+          412,
+          413,
+          414,
+          418,
+          419,
+          420,
+          421,
+          437,
+          438,
+          439,
+          440,
+          455,
+          456,
+          457,
+          463,
+          464,
+          465,
+          466,
+          505,
+          506,
+          507,
+          508,
+          513,
+          514,
+          515,
+          516
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3914-utils-rmp-keccak-4e36af0",
+      "label": "l1/src/utils.rs rmp_keccak &Vec<T> copy 4 (0x4e36af0)",
+      "component": "l1-shared",
+      "target": "node115",
+      "start": 82012912,
+      "end": 82013457,
+      "start_hex": "0x4e36af0",
+      "end_hex": "0x4e36d11",
+      "length": 545,
+      "source_offset": 2495,
+      "source_body_sha256": "429b2e4f0ebfe416af1fbd239661713ddda75b5a58ccc027dba1d95ce4659575",
+      "target_body_sha256": "dc785c2a55cef5ee25ba918f5c540dc0aef80377129e1b12bba63aee7cd1d61f",
+      "compiled_symbol": ".text._ZN20i3914_utils_rmp_hash20i3914_rmp_keccak_vec17h4349d6a6923049b1E",
+      "location": {
+        "va": "0x649da58",
+        "file": "l1/src/utils.rs",
+        "line": 19,
+        "col": 42
+      },
+      "anchor": {
+        "va": "0x4e36bd9",
+        "hex": "48c78424f00000008800000066c78424f80000000100"
+      },
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 309,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 401,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 432,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 439,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 483,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 491,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 533,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 545,
+        "raw_equal_bytes": 491,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 489,
+        "equal_non_relocation_bytes": 489,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          89,
+          90,
+          91,
+          265,
+          266,
+          267,
+          268,
+          292,
+          293,
+          294,
+          295,
+          309,
+          310,
+          311,
+          312,
+          344,
+          345,
+          346,
+          347,
+          401,
+          402,
+          403,
+          404,
+          432,
+          433,
+          434,
+          435,
+          439,
+          440,
+          441,
+          442,
+          446,
+          447,
+          448,
+          449,
+          465,
+          466,
+          467,
+          468,
+          483,
+          484,
+          485,
+          491,
+          492,
+          493,
+          494,
+          533,
+          534,
+          535,
+          536,
+          541,
+          542,
+          543,
+          544
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "summary": {
+    "window_count": 6,
+    "total_bytes": 3040,
+    "raw_equal_bytes": 2700,
+    "relocation_bytes": 352,
+    "relocation_count": 88,
+    "relocation_qualified_windows": 6,
+    "non_relocation_diff_bytes": 0
+  }
+}

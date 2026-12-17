@@ -95,6 +95,13 @@ def hash_delegate(data, seed):
     data = bytes(data)
     length = len(data)
     seed = _exact(seed, "seed") & MASK
+    if not 129 <= length <= 240:
+        # The parent delegates only 129..240 here (it handles
+        # 0..128 itself). Outside that range the opening stripes
+        # and the middle loop read past the input / secret table,
+        # and _rd64's short slices would silently zero-pad those
+        # reads into a plausible-looking hash.
+        raise ValueError("data length must be in 129..240")
     acc = (length * PRIME64_1) & MASK
     for i in range(8):
         acc = (acc + _mix16(data, 16 * i, 16 * i, seed)) & MASK

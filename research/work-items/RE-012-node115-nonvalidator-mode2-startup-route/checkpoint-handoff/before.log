@@ -1,0 +1,29 @@
+error[E0432]: unresolved import `hl_node::cli::CheckpointHandoff`
+   --> tests/nonvalidator_startup.rs:497:13
+    |
+497 |         use hl_node::cli::CheckpointHandoff;
+--
+error[E0432]: unresolved import `hl_node::cli::CheckpointHandoff`
+   --> tests/nonvalidator_startup.rs:555:13
+    |
+555 |         use hl_node::cli::CheckpointHandoff;
+--
+error[E0599]: no method named `select_checkpoint` found for struct `NonValidatorGossip<L>` in the current scope
+   --> tests/nonvalidator_startup.rs:504:19
+    |
+504 |             ready.select_checkpoint(
+--
+error[E0599]: no method named `select_checkpoint` found for struct `NonValidatorGossip<L>` in the current scope
+   --> tests/nonvalidator_startup.rs:518:14
+    |
+517 |           let CheckpointHandoff::Missing(config) = ready
+--
+error[E0599]: no method named `select_checkpoint` found for struct `NonValidatorGossip<L>` in the current scope
+   --> tests/nonvalidator_startup.rs:532:33
+    |
+532 |             let handoff = ready.select_checkpoint(
+--
+error[E0599]: no method named `select_checkpoint` found for struct `NonValidatorGossip<L>` in the current scope
+   --> tests/nonvalidator_startup.rs:563:28
+    |
+563 |         let result = ready.select_checkpoint(

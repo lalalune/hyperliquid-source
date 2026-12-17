@@ -18,7 +18,7 @@ peer-stream = ["async-tcp", "channels", "dep:futures-util", "tokio/macros"]
 
 [dependencies]
 global-constants = { path = "../global-constants", optional = true }
-serde = { version = "=1.0.228", optional = true }
+serde = { version = ">=1.0.228, <=1.0.229", optional = true }
 serde_json = { version = "=1.0.154", optional = true }
 rand = { version = "=0.8.5", optional = true }
 rayon-core = { version = "=1.12.1", optional = true }
@@ -53,9 +53,50 @@ node115-write-progress = { path = "../node115-write-progress" }
 [dev-dependencies]
 tokio = { version = ">=1.52.3, <=1.53.1", features = ["test-util"] }
 
+# Resolve every published dependency from the repository, including those of the
+# optional features, so this crate builds with an empty registry.
 [patch.crates-io]
+anyhow = { path = "../node115-base/vendor/anyhow-1.0.86" }
 autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
+bytes = { path = "vendor/bytes-1.12.2" }
+cfg-if = { path = "vendor/cfg-if-1.0.5" }
+crossbeam-deque = { path = "vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "vendor/crossbeam-utils-0.8.23" }
+futures-core = { path = "vendor/futures-core-0.3.34" }
+futures-task = { path = "vendor/futures-task-0.3.34" }
+futures-util = { path = "vendor/futures-util-0.3.31" }
+getrandom = { path = "vendor/getrandom-0.2.17" }
+itoa = { path = "../node-runtime/vendor/itoa-1.0.19" }
+libc = { path = "vendor/libc-0.2.191" }
+lock_api = { path = "vendor/lock_api-0.4.14" }
+memchr = { path = "../node-runtime/vendor/memchr-2.8.3" }
+mio = { path = "vendor/mio-1.2.5" }
 num-traits = { path = "../node-runtime/vendor/num-traits-0.2.19" }
+parking_lot = { path = "vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "vendor/pin-project-lite-0.2.19" }
+pin-utils = { path = "vendor/pin-utils-0.1.1" }
+ppv-lite86 = { path = "vendor/ppv-lite86-0.2.21" }
+proc-macro2 = { path = "../node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../node-runtime/vendor/quote-1.0.47" }
+rand = { path = "vendor/rand-0.8.5" }
+rand_chacha = { path = "vendor/rand_chacha-0.3.1" }
+rand_core = { path = "vendor/rand_core-0.6.4" }
+rayon-core = { path = "vendor/rayon-core-1.12.1" }
+scopeguard = { path = "vendor/scopeguard-1.2.0" }
+serde = { path = "../node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../node-runtime/vendor/serde_derive-1.0.229" }
+serde_json = { path = "../node-runtime/vendor/serde_json-1.0.154" }
+smallvec = { path = "vendor/smallvec-1.16.6" }
+socket2 = { path = "vendor/socket2-0.6.5" }
+syn = { path = "../node-runtime/vendor/syn-3.0.10" }
+tokio = { path = "vendor/tokio-1.53.1" }
+tokio-macros = { path = "vendor/tokio-macros-2.7.2" }
+unicode-ident = { path = "../node-runtime/vendor/unicode-ident-1.0.27" }
+zerocopy = { path = "vendor/zerocopy-0.8.66" }
+zmij = { path = "../node-runtime/vendor/zmij-1.0.23" }
 
 [profile.release]
 opt-level = 3

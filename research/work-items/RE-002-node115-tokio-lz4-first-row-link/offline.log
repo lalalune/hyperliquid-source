@@ -1,0 +1,35 @@
+RE-002 node #115 compression snapshot iterator
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils) 2.47
+Build a
+fe68012ffb09761d62376e880f848549ab5d008e720f7e57ce1d05b4a13e7c74  work/sf106/build-a/probe.rs
+
+running 2 tests
+test tests::exhausted_iterator_and_unsigned_carry ... ok
+test tests::skips_empty_intervals_and_stops_at_first_nonempty ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+iterator drain.drain.2b8142561082453f-cgu.0.rcgu.o section 4 object 807ecc336200cc72577145f4bece21d821861fb7935ba8ec3bd99df655d7c935 code 326bdb497198eff4db4062b5fbe4f86638d0e7ac5207d1725e1c3a110f26049e
+326bdb497198eff4db4062b5fbe4f86638d0e7ac5207d1725e1c3a110f26049e unlinked-code.bin
+2fd78a379b24312414b832c6e0123b17ab90a3f8a996ae67a2478be2f5622090 linked-code.bin
+b03e9ebf210d4bd43b94e8d3299877e4129311998a9074cc66c2bc94eb906b1c linked-comparison.json
+Build b
+fe68012ffb09761d62376e880f848549ab5d008e720f7e57ce1d05b4a13e7c74  work/sf106/build-b/probe.rs
+
+running 2 tests
+test tests::exhausted_iterator_and_unsigned_carry ... ok
+test tests::skips_empty_intervals_and_stops_at_first_nonempty ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+iterator drain.drain.2b8142561082453f-cgu.0.rcgu.o section 4 object 807ecc336200cc72577145f4bece21d821861fb7935ba8ec3bd99df655d7c935 code 326bdb497198eff4db4062b5fbe4f86638d0e7ac5207d1725e1c3a110f26049e
+326bdb497198eff4db4062b5fbe4f86638d0e7ac5207d1725e1c3a110f26049e unlinked-code.bin
+2fd78a379b24312414b832c6e0123b17ab90a3f8a996ae67a2478be2f5622090 linked-code.bin
+b03e9ebf210d4bd43b94e8d3299877e4129311998a9074cc66c2bc94eb906b1c linked-comparison.json
+Independent checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Prior 405 3cbbebf9503254439e937407ac3eb7fe0697ec0db694e984223bd00bc5357c52 from 0x477d970
+0x4782260 to 0x47823f6 unlinked 398 linked 406 different 0 2fd78a379b24312414b832c6e0123b17ab90a3f8a996ae67a2478be2f5622090
+Shifted 2 2 alternatives 2 4
+Single-bit failures 406

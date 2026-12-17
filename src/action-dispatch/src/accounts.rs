@@ -16,6 +16,8 @@ use std::collections::{BTreeMap, BTreeSet};
 pub struct AccountState {
     /// Primary, named, reverse and pending-removal indexes at +0x3af0.
     pub agents: crate::agent::State,
+    /// Exchange +0x3968. The only admitted token is zero.
+    pub aqav2_roles: BTreeMap<Address, action_wire::user::Aqav2Role>,
     pub borrow_lend: crate::account_preparation::borrow_lend::Windows,
     pub windows: crate::account_windows::State,
     pub vaults: crate::vault::State,
@@ -41,6 +43,9 @@ pub struct AccountState {
     /// Bridge +0x80, keyed by withdrawal user and nonce.
     pub bridge_withdrawals:
         BTreeMap<bridge::BridgeRequestKey, crate::withdrawal_signing::WithdrawalVotes>,
+    /// Bridge +0xb8 and +0x1a0 for finalized withdrawal votes (arm 47).
+    pub finalization_votes: bridge::raw_signature_tracker::RawSignatureTracker,
+    pub finished_withdrawals: BTreeMap<bridge::BridgeRequestKey, [u8; 12]>,
     /// LinkStakingUser relationships at exchange +0x40a0.
     pub staking_links: BTreeMap<Address, node115_staking::link_staking_state::Link>,
     /// Keys inserted at +0xb78 by actions since the borrowed admission snapshot.
@@ -189,6 +194,11 @@ impl AccountState {
             deadline,
             now,
         );
+        if let crate::schedule_cancel::Outcome::InsufficientVolume { reported } = result {
+            return Err(DispatchError::ScheduleCancelVolume {
+                reported_bits: reported.to_bits(),
+            });
+        }
         status(result.native_tag())
     }
 
@@ -206,6 +216,10 @@ impl AccountState {
             .stake_counts
             .get(&original)
             .ok_or(DispatchError::MissingStakeCounts(original))?;
+        // 0x2c592c5 looks up the same map written at 0x2962a25.
+        if self.aqav2_roles.contains_key(&original) {
+            counts[2] = 1;
+        }
         // Category 3 is the live venue +0x4c byte at 0x420e615.
         if let Some(venue) = self.outcomes.venues.get(&original) {
             counts[3] = u64::from(venue.active);

@@ -24,7 +24,7 @@ The target reader checks the pinned digest, indexed FDE and .text extent before 
 
 The binder checks code references, slot destinations, unwind import, literals, tracking sites and error vtable slots. The probe location for the marker call is distinct from the native source location. These checks do not establish identity of every callee. Negative controls change a code byte and, for bodies with relocation fields, a masked operand. Each altered destination must fail independently of the normalized byte comparison. The two error constructors `43030c0` and `4303130` and error drop `5951260` already had registered extents and receive no additional credit.
 
-[signers.py](signers.py) records [all seven consumers and three comparison sites](signers.json). A 20-byte field explains the reads without determining the full trailing message layout. Replacing the previous 65-byte field in the isolated vote probe produces exactly the same [four failed compiler excerpts](../RE-009-node115-abci-vote-identity/transition.bin). The live attempts measure 1,262 versus 1,260 bytes. Replay measures 1,491 each with instruction differences. The two new lookup attempts have the right extents (573 and 770) but differ in register use, copy order and loop code. Their outlined step is 524 versus 540 bytes. [lookups.bin](lookups.bin) retains these failures. Exposing the standard iterator directly in [edges.rs](edges.rs) reproduces the 540-byte body. No failed body contributes bytes.
+[signers.py](signers.py) records [all seven consumers and three comparison sites](signers.json). A 20-byte field explains the reads without determining the full trailing message layout. Replacing the previous 65-byte field in the isolated vote probe produces exactly the same [four failed compiler excerpts](inputs/RE-009-node115-abci-vote-identity/transition.bin). The live attempts measure 1,262 versus 1,260 bytes. Replay measures 1,491 each with instruction differences. The two new lookup attempts have the right extents (573 and 770) but differ in register use, copy order and loop code. Their outlined step is 524 versus 540 bytes. [lookups.bin](lookups.bin) retains these failures. Exposing the standard iterator directly in [edges.rs](edges.rs) reproduces the 540-byte body. No failed body contributes bytes.
 
 ## Evidence
 
@@ -42,3 +42,9 @@ python3 -B "$p/signers.py" --out work/abci-execution-edges
 ```
 
 Runtime logs: [Redacted offline commands and results](offline.log). The captured node was never executed. Whole-program equivalence and the remaining 16 functions stay open.
+
+## Inputs for a separate replay
+
+The signer probe uses [the original vote inputs](inputs/RE-009-node115-abci-vote-identity/) and [tracker stubs](inputs/RE-009-node115-abci-maintenance-identity/) from commit `aa3f809232a9bc21b84802f8733004e7b913e34c`. All five input files retain their original hashes. The transition path in `signers.json` is relative to `inputs/`. The packet keeps all seven failed comparisons. The vote and tracker inputs confer no additional coverage.
+
+Both scripts import the existing [maintenance helpers](../RE-009-node115-abci-maintenance-identity/dispatch.py) directly. The four retained vote records use the existing extractor's supported addends. The alternate snapshot probe and publication implementation are unnecessary. The Linux build and suite results above refer to the original comparison.

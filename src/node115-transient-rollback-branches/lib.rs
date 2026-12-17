@@ -2,6 +2,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 extern crate alloc;
+pub mod rehash;
 use alloc::collections::BTreeMap;
 pub type Address = [u8; 20];
 pub type Word = [u8; 32];

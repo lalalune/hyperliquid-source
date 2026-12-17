@@ -1,5 +1,5 @@
 //! Directed lock acquisition edges in node #115 (0x154b3b0).
-use super::{CodeLocation, LockOrderWitness, diagnostic, name::LockIdRef};
+use super::{CodeLocation, LockOrderWitness, LockOrderingViolation, diagnostic, name::LockIdRef};
 use std::{
     collections::{HashMap, hash_map::Entry},
     hash::BuildHasher,
@@ -7,14 +7,7 @@ use std::{
 };
 
 pub type Site = diagnostic::LockLocation<LockIdRef>;
-#[derive(Clone, PartialEq, Eq)]
-pub struct Conflict {
-    pub reverse_edge: (LockIdRef, LockIdRef),
-    pub reverse_witness: LockOrderWitness,
-    pub lock_a: Site,
-    pub lock_b: Site,
-}
-
+pub type Conflict = LockOrderingViolation<LockIdRef>;
 pub type Edges<S> = HashMap<(LockIdRef, LockIdRef), LockOrderWitness, S>;
 
 #[cfg(all(target_arch = "x86_64", target_os = "linux"))]

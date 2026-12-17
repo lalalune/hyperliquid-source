@@ -1,0 +1,75 @@
+RE-001 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+Capstone 5.0.7
+g++ (GCC) 16.2.1 20260810
+GNU objdump (GNU Binutils) 2.47
+Previous packet manifest, unchanged hashes for raw evidence
+9d1d8b8c5f9c0dc2aa6e105b6c1c3eaab59127612f224a264fb4230e4c7aa505  work/3906-level-access/before.sha256
+19a311da58d6c7e98d8a18547f92dc1deed29120c740cc98090e0395e6671cdc  verify.py
+2ab4d62fb2f699eef4dd0e90ff30206e2ccc72c10c2487e3f336d96861c22610  tools/downward_group_scan_115.py
+ef2f5ecf28103ccaa839e614665cd202c335194386a520ebd6c0725510e49475  tests/test_downward_group_scan_115.py
+Model pin and checkout-header failures before updating the active references
+FAIL manifest tools/downward_group_scan_115.py
+FAIL excerpt verbatim scanner_0x5d52bb0.objdump
+Release compile and expected debug failures
+release offsets verified
+research/work-items/RE-001-node115-rocksdb-level-access/layout.cc:8:40: error: static assertion failed
+research/work-items/RE-001-node115-rocksdb-level-access/layout.cc:20:50: error: static assertion failed
+research/work-items/RE-001-node115-rocksdb-level-access/layout.cc:8:40: error: static assertion failed
+    8 | static_assert(offsetof(DBImpl, mutex_) == 0x700);
+      |                                        ^
+  • the comparison reduces to ‘(1856 == 1792)’
+research/work-items/RE-001-node115-rocksdb-level-access/layout.cc:20:50: error: static assertion failed
+   20 | static_assert(offsetof(DBImpl, refitting_level_) == 0x1688);
+      |                                                  ^
+  • the comparison reduces to ‘(6040 == 5768)’
+Prior model compared against the proposal
+index_leaf 621 bounded accesses verified
+prior disagreements 108
+group_sum 621 bounded accesses verified
+prior disagreements 108
+scans verified 1364
+Original packet replay
+PASS artifact digest
+PASS manifest README.md
+PASS manifest records.json
+PASS manifest frames.txt
+PASS manifest relocations.txt
+PASS manifest verify.py
+PASS manifest export_excerpts.py
+PASS manifest census.py
+PASS manifest scanner_0x5d52bb0.objdump
+PASS manifest stub_0x60d5390.objdump
+PASS manifest index_leaf_0x5f6c740.objdump
+PASS manifest group_sum_0x5f6c300.objdump
+PASS manifest leaf_0x5da4de0.objdump
+PASS manifest tools/downward_group_scan_115.py
+PASS manifest tests/test_downward_group_scan_115.py
+PASS excerpt scanner_0x5d52bb0.objdump
+PASS excerpt stub_0x60d5390.objdump
+PASS excerpt index_leaf_0x5f6c740.objdump
+PASS excerpt group_sum_0x5f6c300.objdump
+PASS excerpt leaf_0x5da4de0.objdump
+PASS gate raw bytes 0x5d52c15
+PASS gate in fresh objdump 0x5d52c15
+PASS gate raw bytes 0x5f6c744
+PASS gate in fresh objdump 0x5f6c744
+PASS gate raw bytes 0x5da4e04
+PASS gate in fresh objdump 0x5da4e04
+PASS census scanner calls
+PASS census scanner jumps
+PASS census stub calls
+PASS census stub jumps
+PASS census index_leaf calls
+PASS census index_leaf jumps
+PASS census group_sum calls
+PASS census group_sum jumps
+PASS census leaf calls
+PASS census leaf jumps
+PASS model tests
+ALL CHECKS PASSED
+python3 -B -m pytest -q --tb=short tests/test_downward_group_scan_115.py tests/test_last_slot_scan_52bb0_115.py tests/test_double_accumulation_115.py tests/test_compaction_consumer_a010_115.py tests/test_level_stats_formatter_115.py tests/test_stats_level_byte_115.py tests/test_decimal_keyed_group_sum_115.py
+........................................................................ [ 52%]
+................................................................         [100%]
+136 passed in 3.93s

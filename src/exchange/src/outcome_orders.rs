@@ -5,7 +5,7 @@ use crate::{
     trading::{OrderContext, OrderError},
 };
 use action_dispatch::{accounts::AccountState, outcome::State};
-use node115_assets::SpotAsset;
+use node115_assets::{Side, SpotAsset};
 
 pub(crate) const OUTCOME_UNIT: u64 = 100_000_000;
 pub(crate) const OUTCOME_TICK: u64 = 1_000;
@@ -192,13 +192,32 @@ impl Exchange {
         state: &AccountState,
     ) -> Result<(), OrderError> {
         let pair = &self.spot_meta.universe[row.asset.0 as usize];
-        if !self.spot_notional_ok(
-            row,
-            context.user,
-            state,
-            (prices.bid, prices.ask),
-            OUTCOME_UNIT,
-        )? {
+        let token = pair.base.0 as usize;
+        if row.side == Side::Ask {
+            let total = state
+                .rewards
+                .spot
+                .user_states
+                .get(&context.user)
+                .and_then(|balances| balances.get(&token))
+                .map_or(0, |b| b.total);
+            let scale = self.spot_meta.tokens[token]
+                .wei_per_sz()
+                .map_err(OrderError::Metadata)?;
+            if row.lots >= total / scale {
+                return Ok(());
+            }
+        }
+        let price = match row.side {
+            Side::Ask => row.price.max(prices.bid),
+            Side::Bid if prices.ask != 0 => row.price.min(prices.ask),
+            Side::Bid => row.price,
+        };
+        let amount = u128::from(price) * u128::from(row.lots);
+        if amount < u128::from(OUTCOME_UNIT)
+            && context.user != [0xff; 20]
+            && context.user != [0xee; 20]
+        {
             return Err(OrderError::MinimumNotional {
                 external,
                 quote: pair.quote,

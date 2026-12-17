@@ -164,3 +164,25 @@ reporting backend remain open. The name and threshold factory is an
 independent projection. The shared observer types, dependencies, lookup
 tables, caller code and complete net_utils code and data identity remain
 unproved. This work leaves the identity gate open.
+
+### Delay recorder replay on December 13
+
+The [delay recorder change](../RE-012-i3911-rwlock-delay-entry/README.md)
+at `e34d78474` changed the emitted reset body. The clean offline build at
+`d27d6fa9f` failed the historical record comparison. Its first six object
+bodies and the four qualified comparisons are unchanged. At `0x4780430`,
+the reset body grew from 1,056 to 1,080 bytes against a 1,039-byte target.
+Only the source digest, source size and relocation offsets of that last
+record changed. All three extent mismatches remain open.
+
+The command above now checks this observed 725-byte compute and 1,080-byte
+reset combination against its own [records](delay-records.json) and
+[object bytes](delay-rebuilt.hex). The original and inlined captures stay
+intact. The [offline run](delay-replay.log) records the two current input
+hashes, the original failure and the successful replay with mutation controls.
+
+[Two further clean builds](delay-validation.txt) reproduced the same
+records and code. The log includes debug and release tests for the
+updated lock. The replay selects the three observed pairs of compute and
+reset extents explicitly, so a new layout cannot overwrite an earlier
+capture when saving a report.

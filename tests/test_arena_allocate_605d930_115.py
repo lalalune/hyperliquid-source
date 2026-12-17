@@ -168,6 +168,31 @@ def test_bool_and_float_operands_refuse():
             pass
         assert slow.calls == []
 
+def test_slow_arm_never_reads_end_field():
+    # cmp/jb at 0x605d93b branches to the slow window before
+    # the end load at 0x605d940: a malformed end spelling
+    # (bool, str, int subclass) mutated in after construction
+    # must stay unread on the slow arm, with neither field
+    # written; the fast arm still refuses it.
+    class SubInt(int):
+        pass
+
+    for bad_end in (True, "0x5000", SubInt(0x5000)):
+        a = Arena(end=0x5000, remaining=0x10)
+        a.end = bad_end
+        slow = Slow()
+        assert arena_allocate(a, 0x100, slow) == slow.result
+        assert slow.calls == [(0x100, 0)]
+        assert a.remaining == 0x10
+        assert a.end is bad_end
+        a.remaining = 0x800
+        try:
+            arena_allocate(a, 0x100, Slow())
+            raise AssertionError("fast arm accepted malformed end")
+        except ValueError:
+            pass
+
+
 def _run():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0

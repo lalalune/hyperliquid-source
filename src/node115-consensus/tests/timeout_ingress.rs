@@ -1,0 +1,468 @@
+//! Synthetic recovery boundary for the #115 timeout handler.
+use node115_consensus::{
+    nested_certificate::{
+        sigmap::SigMap,
+        signer::{SignaturePrimitives, VoteFrame},
+        stake::{StakeMap, StakeSet},
+    },
+    *,
+};
+const CTX: Context = Context {
+    pair: [7, 250],
+    quorum_fraction_bits: 0.5f64.to_bits(),
+};
+const A: Address = [1; 20];
+const B: Address = [2; 20];
+
+struct Fixture(StakeSet);
+impl Fixture {
+    fn new() -> Self {
+        Self(StakeSet {
+            stakes: StakeMap::tree([(A, 3), (B, 1)]),
+            validators: [A, B].into(),
+            validator_count: 2,
+        })
+    }
+}
+impl StakeSetProvider for Fixture {
+    fn stake_set(&self, _: &Context, round: u64) -> Option<&StakeSet> {
+        (round == 250).then_some(&self.0)
+    }
+}
+impl ProposerProvider for Fixture {
+    fn proposer_for_round(&self, _: u64) -> Option<Address> {
+        Some(A)
+    }
+}
+impl SignaturePrimitives for Fixture {
+    fn digest(&self, _: u64, _: &VoteFrame) -> [u8; 32] {
+        unreachable!()
+    }
+    fn recover(&self, signature: &[u8; 65], _: &[u8; 32]) -> Option<Address> {
+        Some(signature[..20].try_into().unwrap())
+    }
+}
+impl AdmissionPrimitives for Fixture {
+    fn digest_payload(&self, _: u64, _: &[u8]) -> [u8; 32] {
+        [0; 32]
+    }
+}
+
+fn input(signer: Address, round: u64) -> SignedTimeoutInput {
+    let mut signature = [0; 65];
+    signature[..20].copy_from_slice(&signer);
+    SignedTimeoutInput {
+        signer,
+        signature,
+        timeout_round: round,
+        hardfork_pair: CTX.pair,
+        high_qc: Certificate {
+            sigs: SigMap::empty_ring(),
+            pair: CTX.pair,
+            f30: 250,
+            f38: 250,
+            f40: 250,
+            hash: [0; 32],
+        },
+    }
+}
+
+#[test]
+fn timeout_caps_by_local_round_only_after_qc_fails_to_advance() {
+    let f = Fixture::new();
+    for (current, remote, old, expected) in [
+        (251, u64::MAX, 0, 251),
+        (900, 400, 300, 400),
+        (900, 400, 950, 950),
+        (u64::MAX, u64::MAX, 0, u64::MAX),
+    ] {
+        let mut state = RoundState::new(A, current);
+        let mut votes = HotStuffVoteState::default();
+        if old != 0 {
+            votes.signer_rounds.insert(A, old);
+        }
+        let msg = input(A, remote);
+        let out = votes
+            .record_signed_timeout(&mut state, msg.clone(), &CTX, &f, &f, &f)
+            .unwrap()
+            .unwrap();
+        assert!(out.updated_highest_qc && !out.advance.advanced);
+        assert_eq!(votes.signer_rounds[&A], expected);
+        assert_eq!(state.timeouts, vec![msg.into()]);
+    }
+    let mut state = RoundState::new(A, 250);
+    state.timeouts.push(input(B, 300).into());
+    let mut votes = HotStuffVoteState::default();
+    let out = votes
+        .record_signed_timeout(&mut state, input(A, 400), &CTX, &f, &f, &f)
+        .unwrap()
+        .unwrap();
+    assert!(out.advance.advanced);
+    assert_eq!(state.round, 251);
+    assert!(state.timeouts.is_empty() && votes.signer_rounds.is_empty());
+}
+
+#[test]
+fn prefilter_precedes_admission_and_replacement_is_strict() {
+    let f = Fixture::new();
+    let mut state = RoundState::new(A, 500);
+    let mut votes = HotStuffVoteState::default();
+    let mut bad = input(A, 900);
+    bad.signature[19] ^= 1;
+    assert_eq!(
+        votes.record_signed_timeout(&mut state, bad.clone(), &CTX, &f, &f, &f),
+        Err(TimeoutAdmissionError::InvalidSigner)
+    );
+    assert!(
+        votes.highest_qc.is_none() && votes.signer_rounds.is_empty() && state.timeouts.is_empty()
+    );
+    for key in [B, A] {
+        votes
+            .record_signed_timeout(&mut state, input(key, 400), &CTX, &f, &f, &f)
+            .unwrap();
+    }
+    for round in [249, 250] {
+        bad.high_qc.f30 = round;
+        assert_eq!(
+            votes.record_signed_timeout(&mut state, bad.clone(), &CTX, &f, &f, &f),
+            Ok(None)
+        );
+    }
+    assert_eq!(votes.signer_rounds[&A], 400);
+    state.timeouts[0].high_qc_round = 249;
+    state.timeouts[0].high_qc.f30 = 249;
+    let msg = input(A, 501);
+    votes
+        .record_signed_timeout(&mut state, msg.clone(), &CTX, &f, &f, &f)
+        .unwrap();
+    assert_eq!(state.timeouts, vec![msg.into(), input(B, 400).into()]);
+    assert_eq!(votes.signer_rounds[&A], 500);
+    assert_eq!(votes.signer_rounds[&B], 400);
+}
+
+use node115_consensus::voting::{TimeoutHandlerError, TimeoutHandlerOutcome};
+
+#[test]
+fn handler_amplifies_once_before_count_quorum_and_builds_local_tc() {
+    use TimeoutHandlerOutcome::*;
+    let f = Fixture::new();
+    let mut state = RoundState::new(A, 500);
+    let mut votes = HotStuffVoteState::default();
+    let first = votes
+        .handle_signed_timeout(&mut state, input(A, 501), &CTX, &f, &f, &f)
+        .unwrap();
+    let Checked { check, .. } = first else {
+        panic!()
+    };
+    assert!(check.amplified_local_timeout && !check.quorum_reached);
+    assert!(state.timed_out_this_round);
+    let outbound = state.outbound.clone();
+    assert!(!outbound.is_empty());
+    assert_eq!(
+        votes.handle_signed_timeout(&mut state, input(A, 502), &CTX, &f, &f, &f),
+        Ok(Ignored)
+    );
+    let second = votes
+        .handle_signed_timeout(&mut state, input(B, 900), &CTX, &f, &f, &f)
+        .unwrap();
+    let Checked { check, .. } = second else {
+        panic!()
+    };
+    assert!(!check.amplified_local_timeout && check.quorum_reached && check.should_try_propose);
+    assert_eq!(state.outbound, outbound);
+    assert_eq!(state.round, 501);
+    assert!(state.timeouts.is_empty() && !state.timed_out_this_round);
+    let tc: VerifiableTimeoutCertificate = state.last_tc.unwrap().into();
+    assert_eq!(tc.round, 500);
+    assert_eq!(
+        tc.signatures.iter().map(|s| s.signer).collect::<Vec<_>>(),
+        [A, B]
+    );
+    assert_eq!(votes.signer_rounds[&B], 500);
+    assert_eq!(votes.signer_rounds[&A], 500);
+}
+
+#[test]
+fn handler_keeps_store_on_last_tied_stake_lookup_failure() {
+    let f = Fixture::new();
+    let mut state = RoundState::new(A, 500);
+    let mut votes = HotStuffVoteState::default();
+    // A sorts before existing B. B wins the tie even though A arrived last.
+    let mut old = input(B, 500);
+    old.high_qc.f40 = 249;
+    state.timeouts.push(old.into());
+    assert_eq!(
+        votes.handle_signed_timeout(&mut state, input(A, 500), &CTX, &f, &f, &f),
+        Err(TimeoutHandlerError::Stake(
+            TimeoutStakeError::MissingStakeSet { round: 249 }
+        ))
+    );
+    assert_eq!(state.timeouts.len(), 2);
+    assert_eq!(votes.signer_rounds[&A], 500);
+    assert!(state.outbound.is_empty() && state.last_tc.is_none());
+}
+
+#[test]
+fn handler_distinguishes_stake_boundaries_and_qc_short_circuit() {
+    use TimeoutHandlerOutcome::*;
+    let mut f = Fixture::new();
+    let ctx = Context {
+        quorum_fraction_bits: 0,
+        ..CTX
+    };
+    for (a, b, amplify, quorum) in [
+        (1, 2, false, false),
+        (2, 1, true, false),
+        (3, 1, true, true),
+        (u64::MAX - 1, 1, false, true),
+        (u64::MAX - 2, 1, true, true),
+    ] {
+        f.0.stakes = StakeMap::tree([(A, a), (B, b)]);
+        let mut state = RoundState::new(A, 500);
+        let mut votes = HotStuffVoteState::default();
+        let result = votes
+            .handle_signed_timeout(&mut state, input(A, 500), &ctx, &f, &f, &f)
+            .unwrap();
+        let Checked { check, .. } = result else {
+            panic!()
+        };
+        assert_eq!(
+            (check.amplified_local_timeout, check.quorum_reached),
+            (amplify, quorum)
+        );
+        assert_eq!(state.last_tc.is_some(), quorum);
+    }
+    let mut state = RoundState::new(A, 250);
+    let mut votes = HotStuffVoteState::default();
+    assert!(matches!(
+        votes.handle_signed_timeout(&mut state, input(A, 500), &ctx, &f, &f, &f),
+        Ok(QcAdvanced(_))
+    ));
+    assert_eq!(state.round, 251);
+    assert!(state.outbound.is_empty() && state.last_tc.is_none());
+}
+
+struct Schedule(u64, u64, Result<Address, u8>);
+impl ProposerProvider for Schedule {
+    fn proposer_for_round(&self, _: u64) -> Option<Address> {
+        Some(A)
+    }
+}
+impl BlockProposerProvider for Schedule {
+    type Error = u8;
+    fn proposer_for_block(&self, round: u64, stake: u64) -> Result<Address, u8> {
+        assert_eq!((round, stake), (self.0, self.1));
+        self.2
+    }
+}
+
+#[test]
+fn proposal_refresh_precedes_both_round_loads_and_skips_equal_tc() {
+    let f = Fixture::new();
+    let mut state = RoundState::new(A, 500);
+    let mut votes = HotStuffVoteState::default();
+    let mut old = input(A, 500).high_qc;
+    old.f40 = 17;
+    votes.process_certificate(&mut state, &f, old.clone());
+    state.last_tc = select_highest_qc_timeout(499, &[input(A, 499).into()]);
+    assert_eq!(
+        votes.proposal_guards(&mut state, 0, &CTX, &f, &Schedule(500, 17, Ok(A))),
+        TryProposeDecision::StakeLookupFailed { stake_round: 17 }
+    );
+    assert!(state.last_tc.is_some());
+    let mut newer = input(A, 701);
+    newer.high_qc.f30 = 700;
+    state.last_tc = select_highest_qc_timeout(701, &[newer.into()]);
+    assert_eq!(
+        votes.proposal_guards(&mut state, 500, &CTX, &f, &Schedule(701, 250, Ok(A))),
+        TryProposeDecision::Propose
+    );
+    assert!(state.last_tc.is_none());
+    assert_eq!(state.round, 701);
+    assert_eq!(votes.certified_blocks.get(&700), Some(&[0; 32]));
+}
+
+#[test]
+fn proposal_uses_stake_keys_only_after_leader_and_unsigned_watermark() {
+    use TryProposeDecision::*;
+    let mut f = Fixture::new();
+    f.0.stakes = StakeMap::tree([(B, 1)]);
+    let mut state = RoundState::new(A, u64::MAX);
+    let mut votes = HotStuffVoteState::default();
+    votes.process_certificate(&mut state, &f, input(A, 500).high_qc);
+    let mut other = A;
+    other[19] ^= 1;
+    for (leader, last, expected) in [
+        (Err(40), u64::MAX, ProposerLookupFailed(40)),
+        (Ok(other), u64::MAX, NotLeader { leader: other }),
+        (
+            Ok(A),
+            u64::MAX,
+            AlreadyProposedForRound {
+                last_proposed_round: u64::MAX,
+            },
+        ),
+        (Ok(A), u64::MAX - 1, SelfNotInStakeSet),
+    ] {
+        assert_eq!(
+            votes.proposal_guards(&mut state, last, &CTX, &f, &Schedule(u64::MAX, 250, leader)),
+            expected
+        );
+    }
+    state.round = 0;
+    assert_eq!(
+        votes.proposal_guards(&mut state, 0, &CTX, &f, &Schedule(0, 250, Ok(A))),
+        AlreadyProposedForRound {
+            last_proposed_round: 0
+        }
+    );
+}
+
+#[test]
+fn zero_hash_compares_both_state_rounds() {
+    use AncestorChainOutcome::*;
+    for (committed, anchor, ok) in [
+        (0, 0, true),
+        (0, 1, false),
+        (8, 7, false),
+        (8, 8, true),
+        (8, 9, false),
+        (u64::MAX, u64::MAX, true),
+    ] {
+        let votes = HotStuffVoteState {
+            committed_round: committed,
+            zero_hash_round: anchor,
+            ..Default::default()
+        };
+        assert_eq!(
+            votes.collect_uncommitted_ancestors([0; 32]),
+            if ok {
+                Complete {
+                    ancestor_tx_hashes: vec![],
+                }
+            } else {
+                MissingBlock([0; 32])
+            }
+        );
+    }
+}
+
+#[test]
+fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
+    use node115_consensus::voting::ProposalStep::*;
+    let f = Fixture::new();
+    let schedule = Schedule(501, 250, Ok(A));
+    let mut rounds = RoundState::new(A, 500);
+    let mut votes = HotStuffVoteState::default();
+    let first = votes
+        .handle_timeout_and_proposal(&mut rounds, input(A, 501), &CTX, &f, &f, &schedule, 0)
+        .unwrap();
+    assert_eq!(first.1, NotScheduled);
+    let mut retained = input(A, 500).high_qc;
+    retained.f30 = 400;
+    retained.hash = [7; 32];
+    votes.process_certificate(&mut rounds, &schedule, retained.clone());
+    let mut missing = [0; 32];
+    missing[31] = 1;
+    votes.pending_blocks.insert(
+        retained.hash,
+        PendingBlockHeader {
+            block_hash: retained.hash,
+            parent_hash: missing,
+            parent_round: 399,
+            block_round: 400,
+            validator_set_round: 250,
+            timestamp_nanos: 1,
+            tx_hashes: vec![[8; 32], [9; 32], [8; 32]],
+        },
+    );
+    for (last, parent, expected) in [
+        (
+            501,
+            missing,
+            GuardRejected(TryProposeDecision::AlreadyProposedForRound {
+                last_proposed_round: 501,
+            }),
+        ),
+        (
+            500,
+            missing,
+            RequestAncestor {
+                hash: missing,
+                argument: 5,
+            },
+        ),
+        (
+            500,
+            [0; 32],
+            AncestorsReady {
+                excluded: [[8; 32], [9; 32]].into(),
+            },
+        ),
+    ] {
+        let mut v = votes.clone();
+        v.pending_blocks
+            .get_mut(&retained.hash)
+            .unwrap()
+            .parent_hash = parent;
+        let mut r = rounds.clone();
+        let (_, step) = v
+            .handle_timeout_and_proposal(&mut r, input(B, 900), &CTX, &f, &f, &schedule, last)
+            .unwrap();
+        v.excluded_batches.insert([10; 32]);
+        let mut mark = last;
+        let rows = [([8; 32], u64::MAX), ([10; 32], u64::MAX), ([11; 32], 5_000_000)];
+        use node115_consensus::voting::proposal_order::{ProposalBatch, ProposalOrderKey};
+        let mut batches = vec![ProposalBatch {
+            size: 1,
+            auxiliary: 0,
+            hash: [12; 32],
+            key: ProposalOrderKey(0, 0, 0),
+        }];
+        batches.extend(rows.map(|(hash, size)| ProposalBatch {
+            hash,
+            size,
+            auxiliary: u64::MAX,
+            key: ProposalOrderKey(-1, u32::MAX, 0),
+        }));
+        let result = step.select_batches(&v, batches, r.round, &mut mark, 1);
+        if matches!(expected, AncestorsReady { .. }) {
+            assert_eq!(result, Some(vec![[11; 32]]));
+            assert_eq!(mark, 501);
+        } else {
+            assert_eq!(result, None);
+            assert_eq!(mark, last);
+        }
+        assert_eq!(step, expected);
+        assert_eq!(r.round, 501);
+        assert_eq!(r.last_tc.unwrap().high_qc.hash, [0; 32]);
+    }
+}
+
+#[test]
+fn proposal_order_uses_unsigned_ties_and_preserves_equal_keys() {
+    use node115_consensus::voting::proposal_order::{
+        ProposalBatch, ProposalOrderKey, order_proposal_batches,
+    };
+    for len in [2, 20, 21, 65, 101] {
+        let mut rows = (0..len)
+            .map(|id| ProposalBatch {
+                hash: [id; 32],
+                size: u64::from(255 - id),
+                auxiliary: u64::from(id),
+                key: match id % 4 {
+                    0 => ProposalOrderKey(1, u32::MAX, 0),
+                    1 => ProposalOrderKey(1, 0, u32::MAX),
+                    2 => ProposalOrderKey(i32::MIN, u32::MAX, u32::MAX),
+                    _ => ProposalOrderKey(1, 0, 1),
+                },
+            })
+            .collect::<Vec<_>>();
+        let expected = [2, 3, 1, 0]
+            .into_iter()
+            .flat_map(|start| rows.iter().skip(start).step_by(4).cloned())
+            .collect::<Vec<_>>();
+        order_proposal_batches(&mut rows);
+        assert_eq!(rows, expected);
+    }
+}

@@ -1,0 +1,170 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ['--edition', '2021', '-Copt-level=3', '-Coverflow-checks=yes', '--emit=obj', '-Cno-prepopulate-passes', '-Cpasses=function(memcpyopt),default<O3>'] ['rustc', '+1.95.0', '--crate-type=lib', '-O', '--edition=2021', '--emit=obj', '-Coverflow-checks=yes', 'typed.rs'] ['-Cpasses=function(loop(loop-reduce),codegenprepare,early-cse)', '-Cllvm-args=--disable-cgp', '-Cllvm-args=--disable-lsr'] ['rustc', '+1.95.0', '-Copt-level=3', '-Coverflow-checks=yes', '--edition', '2021', '--crate-name', 'red', '--crate-type', 'bin', '--emit=obj', '-Ccodegen-units=16', '-Clto=thin']
+0x2c127af ff15c3528d03 -> 0x64e7a78
+0x2c12954 e8578cfcff -> 0x2bdb5b0
+RELATIVE [(105806456, 8, 57422064, 0), (105811496, 8, 69033136, 0)]
+0x2bdb5b0 before 747 / 865
+0x36c30f0 before 125 / 133
+0x41d5cb0 before 88 / 91
+0x2bdb5b0 file 0x2bda5b0 equal and negatives 865 02c93694392d879135970acbce17604777654fda60fa91e4e99251ad77730a3f
+0x36c30f0 file 0x36c20f0 equal and negatives 133 4f46362dd74e86bec30ef318798087799d998527dd42e9f87f8779c6a252226d
+0x41d5cb0 file 0x41d4cb0 equal and negatives 91 0c0a7533080dc5e0dcf95da04546889c610dba58224a3ee7b96e76327dea8526
+0x60a080 file 0x60a080 equal and negatives 368 a10d8a30e813f68aa1a218ca5a2b76fb59fb5ebafead1b176bc4bfa7c9e169cc
+0x79afb0 file 0x79afb0 equal and negatives 368 1ef9a00d8cf15f30ca17261e5ecdb9aef6dcf11fbdaadd230457d32a64cfd6fd
+33 wrong bindings rejected
+c68155bf87ccae0402a0aa56ebfae228553ce22f545dc3be491973b58e9b5f04  src/action-dispatch/src/dispatch.rs
+8944ffcafaa9e968828b1595de01358cbaebaba4bc62eb088533c911e3f798f2  src/action-dispatch/src/key_selector.rs
+ba5b590444937942b46488ad7384bd6165fa3f793bd663ff906eeffb5b5f8b94  src/action-dispatch/src/classifier.rs
+b0495292416ff87ac7ac15015d85cc4105f7e6f305b00539a3eeda03c7358918  research/work-items/RE-010-node115-key-selector-body/verify.py
+5ef4d3b6715d64def687aa582b94e4731753fb28c940aad9aa0c180742b41c45  research/work-items/RE-010-node115-classifier-body/verify.py
+8e86ed71b1ed9440fba09371f899cc3ba2b61f234335a1cc96eefd1ce2358836  research/work-items/RE-010-node115-reduction-classifier/verify.py
+14d20dba1a72347fd804c4e3a471b24ff1ea534f807df8d439561641961e9a16  research/work-items/action-dispatch-tag-tables-115/arms.tsv
+warning: unexpected `cfg` condition name: `bench`
+   --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:147:13
+    |
+147 | #![cfg_attr(bench, feature(test))]
+    |             ^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `bench`
+   --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:153:7
+    |
+153 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:1011:7
+     |
+1011 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/key.rs:2433:7
+     |
+2433 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdh.rs:277:7
+    |
+277 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/recovery.rs:425:7
+    |
+425 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/mod.rs:327:23
+    |
+327 |                 #[cfg(secp256k1_fuzz)]
+    |                       ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `secp256k1` (lib) generated 7 warnings
+warning: enum `TextOutput` is never used
+  --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:15:10
+   |
+15 | pub enum TextOutput<'a> {
+   |          ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan_utf8` is never used
+  --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:22:8
+   |
+22 | pub fn scan_utf8<'a>(
+   |        ^^^^^^^^^
+
+warning: variant `Bytes` is never constructed
+  --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:59:5
+   |
+57 | enum Mode {
+   |      ---- variant in this enum
+58 |     Text,
+59 |     Bytes,
+   |     ^^^^^
+   |
+   = note: `Mode` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `scan_bytes` is never used
+   --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:143:8
+    |
+143 | pub fn scan_bytes<'a>(
+    |        ^^^^^^^^^^
+
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/key_selector.rs (work/target/ad/debug/deps/key_selector-12a1569012b129a2)
+
+running 2 tests
+test projected_rows_and_unsigned_boundaries ... ok
+test all_selectors_and_nested_inputs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reduction.rs (work/target/ad/debug/deps/reduction-7a2c2c661f72befa)
+
+running 2 tests
+test empty_and_mixed_flags_survive_nested_signatures ... ok
+test only_batch_modify_discards_the_length_error_before_testing_any_row ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

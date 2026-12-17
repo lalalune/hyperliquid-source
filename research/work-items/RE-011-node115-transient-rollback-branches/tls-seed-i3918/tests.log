@@ -1,0 +1,39 @@
+research/work-items/RE-011-node115-transient-rollback-branches/address-reserve-i3918/replay.py
+rejected single-bit changes 341 extent changes 2
+raw 335 placed 341/341, two wrong slots rejected
+research/work-items/RE-011-node115-transient-rollback-branches/inner-insert-i3918/replay.py
+rejected single-bit changes 603 extent changes 2
+593/603 raw, 603/603 placed d23f2e8885c58d61ae87d89d35e0d30caf3a5b9a0231d0f539cdf1162e64c1e5 wrong destinations rejected 3
+research/work-items/RE-011-node115-transient-rollback-branches/inner-remove-i3918/replay.py
+rejected single-bit changes 348 extent changes 2
+remove raw equal 348/348, no masks
+research/work-items/RE-011-node115-transient-rollback-branches/outer-lookup-i3918/replay.py
+rejected single-bit changes 256 extent changes 2
+raw 253 placed 256/256, adjacent slot rejected
+research/work-items/RE-011-node115-transient-rollback-branches/record-restore-i3918/replay.py
+rejected single-bit changes 24 extent changes 2
+rejected shifted pointer, control and counter corruptions
+4096 transitions, 64 retained addresses, 16 slots each, 256 old bits, replace/erase/repeat
+research/work-items/RE-011-node115-transient-rollback-branches/tls-seed-i3918/replay.py
+rejected single-bit changes 82 extent changes 2
+raw 77 placed 82/82, wrong generator and storage rejected
+research/work-items/RE-011-node115-transient-rollback-branches/zero-caller-i3918/replay.py
+rejected single-bit changes 189 extent changes 2
+raw 174 placed 189/189, rejected four wrong destinations
+
+running 6 tests
+test tests::lookups_preserve_membership_and_distinguish_every_address_bit ... ok
+test tests::tag_ten_selects_only_record_fields_and_ignores_absent_context ... ok
+test remove::tests::remove_returns_both_words_and_checks_all_lanes ... ok
+test tests::grow_replace_then_erase ... ok
+test tests::vacancy_reserves_before_insertion_only_on_miss ... ok
+test tests::zero_rollback_projects_value_and_keeps_empty_address ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+passed

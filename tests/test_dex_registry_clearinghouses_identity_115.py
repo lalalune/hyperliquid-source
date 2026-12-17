@@ -53,11 +53,18 @@ class DexRegistryClearinghousesIdentity115Tests(unittest.TestCase):
         registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
         rows = {w['id']: w for w in registry['windows']}
         for index, row in enumerate(self.doc['records']):
-            item = rows[row['id']]
+            # The symbol packet registered the same compiler body at 0x446aef0.
+            key = ('node115-i3920-symbol-446aef0'
+                   if row['id'] == 'node115-fp-dex-registry-identity-446aef0' else row['id'])
+            item = rows[key]
+            self.assertEqual(item['target_body_sha256'], row['target_body_sha256'])
             self.assertEqual((item['component'], item['start'], item['end']),
                              (EXPECTED['component'], row['start'], row['end']))
             self.assertNotIn('dependency', item)
-            self.assertEqual(item['relocations']['pointer'], ['records', index, 'relocations'])
+            if key == row['id']:
+                self.assertEqual(item['relocations']['pointer'], ['records', index, 'relocations'])
+            else:
+                self.assertIn('RE-007-node115-dex-registry-identity-batch-3/', item['evidence'])
             self.assertEqual(item['source']['body_sha256'], row['source_body_sha256'])
 
 

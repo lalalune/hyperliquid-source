@@ -34,11 +34,10 @@ release](../RE-001-node115-foundation-stream-release/README.md).
 [The probe](probe.rs) connects the recovered DbKind gate to the existing
 DailyLiner and native shard leases. It supplies the profile, home, clock and
 random word. The type parameters preserve the observed empty tree strides.
-The [buffer probe](buffer.rs) isolates the optional buffered file. The [earlier combined build](pre-linkage.json)
-took 125 bytes against 103. Both current builds produce the same
-103-byte body and field layout. The [rerun](linkage.txt) follows the
-flush call through its own object, including open, buffer flush and
-error cleanup. The combined build also supplies registration cleanup.
+The [buffer probe](buffer.rs) isolates the optional buffered file. In the
+combined build its drop takes 125 bytes against 103. Only the isolated
+build reproduces that function. Conversely the combined build supplies
+the registration cleanup. No single executable match is claimed.
 
 [The verifier](verify_writer.py) decodes complete target FDEs and compares
 complete live object functions. For the six matches only four-byte PLT32
@@ -52,7 +51,7 @@ The isolated 442-byte BufWriter drop also matches the previously counted
 RPC dependency outside its relocations. The EVM copy measures 482 bytes.
 The linked Registration method measures 434 against 347. The six later
 route releases compare a sentinel and take 158 against 153 bytes. The
-present writer takes 330 against 360, previously 282. These misses, the complete constructors,
+present writer takes 282 against 360. These misses, the complete constructors,
 transitive data, unwind metadata, original type names, flush timing and
 whole-ELF identity remain open. No first-party or milestone credit.
 

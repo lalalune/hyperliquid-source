@@ -160,25 +160,10 @@ def verify(release):
                              operands=expected)
 
     stream = edges(daily)
-    # Liner::flush now owns the lazy open, flush and error drop. Follow
-    # the release probe's actual dependency object through thin LTO.
-    deps = release/"deps"
-    stem, = [p.name for p in deps.glob("route_writer-*") if p.samefile(release/"route-writer")]
-    require("5Liner5flush17" in stream[0], "flush call")
-    flush, = [(obj, sec) for path in deps.glob(stem+".node115_base-*.rcgu.o.rcgu.o")
-              for obj in [Object(path.read_bytes())]
-              for sec, (label, code, _) in obj.functions.items()
-              if label == stream[0] and len(code) == route_live[label]]
-    ops = edges(flush)
-    require("OpenOptions4open" in ops[2] and "flush_buf" in ops[4] and
-            "io..error..Error" in ops[5] and "5Liner6writer" in ops[6], "flush dependencies")
-    # The ordinary buffer release is inline. The cleanup arm still
-    # references the separate optional buffer destructor.
-    opt = select(routes, BUF)
-    require(stream[1:4] == edges(opt)[:3] and stream[4:6] == ["_rjem_sdallocx"]*2 and
-            stream[6:9] == edges(token)[:3] and stream[9] == "close" and
-            stream[10] == name(opt) and stream[13] == name(token) and
-            stream.count(name(token)) == stream.count(name(opt)) == 1, "release dependencies")
+    require("5Liner6writer" in stream[0] and "flush_buf" in stream[1] and
+            "io..error..Error" in stream[2] and stream.count(name(token)) == 1 and
+            stream.count(name(select(routes, BUF))) == 2, "release dependencies")
+    require(edges(token)[0] in stream, "registration")
     for n in (4, 5, 8, 14):
         require(edges(select(routes, f"Route$LT${n}_usize")).count(name(daily)) == 2, "writer")
     records, rebuilt = [], bytearray()
@@ -229,14 +214,8 @@ def verify(release):
                                 source_body_sha256=sha(code), comparison=result,
                                 relocations=masks, references=refs))
             rebuilt.extend(code)
-    # Both probes now produce the same optional buffer destructor.
-    # Check all six operand types, retaining one record per target.
-    require(opt[0].functions[opt[1]][1:] == buf[0].functions[buf[1]][1:] and
-            DIRECT[0x582c410] in edges(opt)[0] and edges(opt)[1:] == edges(buf)[1:],
-            "writer buffer")
-    obs["writer_buffer"] = dict(symbol=name(opt), operands=edges(opt))
     excluded = []
-    for start, pair in [(SOME, daily), (RPC, daily),
+    for start, pair in [(SOME, daily), (RPC, daily), (GROUPS[0][1], select(routes, BUF)),
                         *((row[4], select(routes, f"Route$LT${row[0]}_usize")) for row in ROWS),
                         *((addr, select(routes, f"Route$LT${n}_usize"))
                           for addr, n in zip(DROPS, (8, 4, 8)))]:

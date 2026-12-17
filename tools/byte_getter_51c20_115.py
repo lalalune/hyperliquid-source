@@ -35,7 +35,9 @@ INT32_MAX = 2 ** 31 - 1
 
 
 def _byte(value, label):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass masks through its own
+    # __and__, so its face value is not the byte in the object.
+    if type(value) is not int:
         raise ValueError("%s must be an integer byte" % label)
     # The routine reads one byte (cmpb $0x1 for the flag, a byte load
     # for the default): bits above bit 7 are not in the object.
@@ -43,7 +45,7 @@ def _byte(value, label):
 
 
 def _selector(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("selector must be an integer")
     # The selector is the signed dword at +0x100, tested with test/jns:
     # read the low 32 bits and sign-extend them.

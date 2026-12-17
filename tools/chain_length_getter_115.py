@@ -26,7 +26,11 @@ binary has no null checks and would fault on a dangling pointer,
 and a chain that never returns to its head would loop forever;
 the model raises KeyError for a missing link (mirroring a fault
 on an out-of-range read) and ValueError for a cycle that never
-returns to head (mirroring the unbounded loop). Counts use plain
+returns to head (mirroring the unbounded loop). Pointer spellings
+that would alias a distinct node in the chain map (floats and int
+subclasses, which hash/compare equal to plain ints) and containers
+aliasing the documented plain dict/list shapes are refused with
+ValueError. Counts use plain
 Python integers (the binary wraps at 64 bits; tests stay inside
 the range where wrapping is invisible).
 """
@@ -37,15 +41,28 @@ MASK64 = (1 << 64) - 1
 def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
     # (a wide zero is null); opaque tokens pass through unchanged.
-    if isinstance(value, bool):
+    # A float or int-subclass spelling is neither: 1.0 hashes and
+    # compares equal to node 1, so it would alias that node in the
+    # chain map instead of naming a distinct (missing) pointer.
+    if isinstance(value, bool) or isinstance(value, float):
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     if type(value) is int:
         masked = value & MASK64
         return masked
+    if isinstance(value, int):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    return value
+
+
+def _exact_shape(value, kind, name):
+    """Reject containers aliasing a documented plain shape."""
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
     return value
 
 
 def _masked_map(mapping, name):
+    _exact_shape(mapping, dict, name)
     out = {}
     for key, value in mapping.items():
         masked = _ptr(key, name)
@@ -83,6 +100,7 @@ def forwarding_stub(member, chain):
     Loads the chain head at [member + 0x28] and returns the
     counter's result unchanged.
     """
+    _exact_shape(member, dict, "member object")
     return chain_length(member["field28"], chain)
 
 
@@ -94,6 +112,14 @@ def chain_length_getter(outer, out, chain):
     1 unconditionally. There is no null check anywhere in this
     behavior; a missing field raises KeyError, mirroring a fault.
     """
+    _exact_shape(outer, dict, "outer object")
     member = outer["field788"]
-    out[0] = forwarding_stub(member, chain)
+    result = forwarding_stub(member, chain)
+    # Validate the store target before mutating it: ``out`` is the
+    # documented one-element list, not any object accepting [0] = x
+    # (a dict would silently take the store at key 0).
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
+    out[0] = result
     return 1

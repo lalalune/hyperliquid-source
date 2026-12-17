@@ -9,8 +9,8 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "RE-009-node115-abci-snapshot-identity"))
-from audit import (ROOT, SRC, Target, LocalData, compare, imports,
+sys.path.insert(0, str(HERE.parent / "RE-009-node115-abci-maintenance-identity"))
+from dispatch import (ROOT, SRC, Target, LocalData, compare, imports,
                    location, operands, require, sha)
 
 def build(out):

@@ -1,0 +1,20 @@
+running 1 test
+test absolute_seconds_boundary_across_midnight ... FAILED
+
+failures:
+
+---- absolute_seconds_boundary_across_midnight stdout ----
+
+thread 'absolute_seconds_boundary_across_midnight' (24717) panicked at tests/vote_drift.rs:33:5:
+assertion `left == right` failed: 86396499999999 vs 86400000000000: VoteEmitted { block_round: 1, block_hash: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], next_leader_round: 2, recipient: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], new_min_vote_time_nanos: 86400000000000 }
+  left: true
+ right: false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    absolute_seconds_boundary_across_midnight
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test vote_drift`

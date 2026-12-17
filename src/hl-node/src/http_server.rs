@@ -4,30 +4,37 @@
 mod fee_history;
 #[cfg(test)]
 mod fee_history_rpc_tests;
+mod rpc_params;
 
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use evm_rpc::{
-    EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_WRITE_FORWARD_METHOD,
-    ExpensiveCallLimiter, FeeHistoryResult, JSONRPC_INVALID_PARAMS, JSONRPC_METHOD_NOT_FOUND, LimiterSelector,
-    MethodRouter, PermitOutcome, compute_fee_history_range, decode_raw_tx_hex, parse_number_text,
-    validate_log_filter_limits,
+    EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_MAX_BODY_BYTES,
+    EVM_RPC_WRITE_FORWARD_METHOD, ExpensiveCallLimiter, FeeHistoryResult, JSONRPC_INVALID_PARAMS,
+    JSONRPC_INVALID_REQUEST, JSONRPC_METHOD_NOT_FOUND, JSONRPC_PARSE_ERROR, LimiterSelector,
+    MethodRouter, PermitOutcome,
 };
 use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::{InfoRequestKind, parse_info_request_kind};
-use info_api::response::spot_meta::SpotMetadata;
-use info_api::router::{INFO_HTTP_PATH, RequestAccess, check_request_access};
-use node115_abci::abci_hash::blake3_hash;
+use info_api::response::spot_meta::{SpotMetadata, SpotToken};
+use info_api::router::{HTTP_STATUS_INTERNAL_ERROR, INFO_HTTP_PATH, RequestAccess, check_request_access};
+use node115_base::address_text::parse_address20;
 
-use crate::engine::{NodeEngine, format_hex_32};
+use crate::engine::{NodeEngine, format_hex_20, format_hex_32};
+use rpc_params::RpcError;
 
-const MAX_HTTP_BODY_BYTES: usize = 256 * 1024;
+pub const MAX_HTTP_BODY_BYTES: usize = EVM_RPC_MAX_BODY_BYTES;
+/// Connections served at once. Later ones get a 503 until capacity returns.
+pub const MAX_CONNECTIONS: usize = 64;
+const MAX_HTTP_HEAD_BYTES: usize = 32 * 1024;
+/// Time allowed for a client to deliver a whole request.
+const REQUEST_DEADLINE: Duration = Duration::from_secs(5);
 
 #[derive(Clone, Copy, Debug)]
 pub struct HttpServerConfig {
@@ -48,6 +55,7 @@ struct ServerState {
     serve_evm_rpc: bool,
     evm_router: MethodRouter<&'static str>,
     evm_limiter: Mutex<ExpensiveCallLimiter>,
+    shutdown: Arc<AtomicBool>,
 }
 
 /// Running pure-std localhost HTTP server with clean cooperative shutdown.
@@ -75,30 +83,41 @@ impl LocalHttpServer {
         }
         let _ = evm_router.register(EVM_RPC_WRITE_FORWARD_METHOD, EVM_RPC_WRITE_FORWARD_METHOD);
 
+        let shutdown = Arc::new(AtomicBool::new(false));
         let state = Arc::new(ServerState {
             engine,
             serve_info: cfg.serve_info,
             serve_evm_rpc: cfg.serve_evm_rpc,
             evm_router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(16, 16, 5.0, 5.0)),
+            shutdown: Arc::clone(&shutdown),
         });
-        let shutdown = Arc::new(AtomicBool::new(false));
         let stop_flag = Arc::clone(&shutdown);
 
         let handle = thread::spawn(move || {
+            let mut workers: Vec<JoinHandle<()>> = Vec::new();
             while !stop_flag.load(Ordering::Relaxed) {
-                match listener.accept() {
-                    Ok((mut stream, peer_addr)) => {
-                        let _ = stream.set_nonblocking(false);
-                        let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
-                        let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
-                        let _ = handle_connection(&mut stream, peer_addr.ip(), &state);
-                    }
-                    Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
-                        thread::sleep(Duration::from_millis(5));
-                    }
-                    Err(_) => break,
+                // Accept errors concern one connection or a passing resource limit.
+                let Ok((mut stream, peer_addr)) = listener.accept() else {
+                    thread::sleep(Duration::from_millis(5));
+                    continue;
+                };
+                let _ = stream.set_nonblocking(false);
+                let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
+                workers.retain(|worker| !worker.is_finished());
+                if workers.len() >= MAX_CONNECTIONS {
+                    let _ = write_response(&mut stream, &HttpError::Busy.response());
+                    continue;
                 }
+                let state = Arc::clone(&state);
+                let stop = Arc::clone(&stop_flag);
+                workers.push(thread::spawn(move || {
+                    let _ = handle_connection(&mut stream, peer_addr.ip(), &state, &stop);
+                }));
+            }
+            // Requests that already arrived still get their reply.
+            for worker in workers {
+                let _ = worker.join();
             }
         });
 
@@ -119,6 +138,13 @@ impl LocalHttpServer {
             let _ = h.join();
         }
     }
+
+    /// Return after `POST /shutdown`, when the requests in progress are done.
+    pub fn wait_until_shutdown(mut self) {
+        if let Some(h) = self.handle.take() {
+            let _ = h.join();
+        }
+    }
 }
 
 impl Drop for LocalHttpServer {
@@ -130,74 +156,157 @@ impl Drop for LocalHttpServer {
     }
 }
 
+type Response = (u16, &'static str, String);
+
+#[derive(Debug)]
+enum HttpError {
+    BadRequest(&'static str),
+    BodyTooLarge,
+    HeadTooLarge,
+    Timeout,
+    Busy,
+    /// The client left, or the server stopped, before a request started.
+    Closed,
+}
+
+impl HttpError {
+    fn response(&self) -> Response {
+        let (status, reason, detail) = match self {
+            Self::BadRequest(detail) => (400, "Bad Request", *detail),
+            Self::BodyTooLarge => (413, "Payload Too Large", "request body too large"),
+            Self::HeadTooLarge => (431, "Request Header Fields Too Large", "request head too large"),
+            Self::Timeout => (408, "Request Timeout", "request incomplete"),
+            Self::Busy => (503, "Service Unavailable", "too many connections"),
+            Self::Closed => (400, "Bad Request", "no request"),
+        };
+        let limit = match self {
+            Self::BodyTooLarge => format!(",\"maxBytes\":{MAX_HTTP_BODY_BYTES}"),
+            _ => String::new(),
+        };
+        (status, reason, format!("{{\"error\":\"{detail}\"{limit}}}"))
+    }
+}
+
 fn handle_connection(
     stream: &mut TcpStream,
     peer_ip: IpAddr,
     state: &ServerState,
+    stop: &AtomicBool,
 ) -> io::Result<()> {
-    let Some((method, path, body)) = read_http_request(stream)? else {
-        return Ok(());
+    let response = match read_http_request(stream, stop) {
+        Ok((method, path, body)) => dispatch_request(&method, &path, &body, peer_ip, state),
+        Err(HttpError::Closed) => return Ok(()),
+        Err(error) => error.response(),
     };
+    write_response(stream, &response)
+}
 
-    let (status, reason, resp_body) = dispatch_request(&method, &path, &body, peer_ip, state);
-    if status == 204 {
+fn write_response(stream: &mut TcpStream, response: &Response) -> io::Result<()> {
+    let (status, reason, body) = response;
+    if *status == 204 {
         write!(stream, "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")?;
         return stream.flush();
     }
     let reply = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{resp_body}",
-        resp_body.len()
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
     );
     stream.write_all(reply.as_bytes())?;
     stream.flush()
 }
 
-fn read_http_request(stream: &mut TcpStream) -> io::Result<Option<(String, String, Vec<u8>)>> {
-    let mut buf = Vec::with_capacity(1024);
+/// Append the next bytes, waking often enough to notice the deadline or a stop.
+fn read_more(
+    stream: &mut TcpStream,
+    buf: &mut Vec<u8>,
+    deadline: Instant,
+    stop: &AtomicBool,
+) -> Result<(), HttpError> {
     let mut chunk = [0u8; 2048];
-    let header_end;
     loop {
-        let n = stream.read(&mut chunk)?;
-        if n == 0 {
-            return Ok(None);
+        match stream.read(&mut chunk) {
+            Ok(0) if buf.is_empty() => return Err(HttpError::Closed),
+            Ok(0) => return Err(HttpError::BadRequest("request ended early")),
+            Ok(n) => {
+                buf.extend_from_slice(&chunk[..n]);
+                return Ok(());
+            }
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+            Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
+                if buf.is_empty() && stop.load(Ordering::Relaxed) {
+                    return Err(HttpError::Closed);
+                }
+            }
+            Err(_) => return Err(HttpError::Closed),
         }
-        buf.extend_from_slice(&chunk[..n]);
-        if let Some(pos) = find_header_end(&buf) {
-            header_end = pos;
-            break;
-        }
-        if buf.len() > 32 * 1024 {
-            return Ok(None);
+        if Instant::now() >= deadline {
+            return Err(HttpError::Timeout);
         }
     }
+}
 
-    let head = String::from_utf8_lossy(&buf[..header_end]);
+fn read_http_request(
+    stream: &mut TcpStream,
+    stop: &AtomicBool,
+) -> Result<(String, String, Vec<u8>), HttpError> {
+    stream
+        .set_read_timeout(Some(Duration::from_millis(100)))
+        .map_err(|_| HttpError::Closed)?;
+    let deadline = Instant::now() + REQUEST_DEADLINE;
+    let mut buf = Vec::with_capacity(1024);
+    let header_end = loop {
+        if let Some(pos) = find_header_end(&buf) {
+            break pos;
+        }
+        if buf.len() > MAX_HTTP_HEAD_BYTES {
+            return Err(HttpError::HeadTooLarge);
+        }
+        if Instant::now() >= deadline {
+            return Err(HttpError::Timeout);
+        }
+        read_more(stream, &mut buf, deadline, stop)?;
+    };
+
+    let head = std::str::from_utf8(&buf[..header_end])
+        .map_err(|_| HttpError::BadRequest("invalid request head"))?;
     let mut lines = head.lines();
-    let req_line = lines.next().unwrap_or("");
-    let mut parts = req_line.split_whitespace();
+    let mut parts = lines.next().unwrap_or("").split_whitespace();
     let method = parts.next().unwrap_or("").to_string();
     let path = parts.next().unwrap_or("").to_string();
 
-    let mut content_len = 0usize;
-    for line in lines {
-        if let Some((k, v)) = line.split_once(':')
-            && k.eq_ignore_ascii_case("content-length")
-            && let Ok(parsed) = v.trim().parse::<usize>()
-        {
-            content_len = parsed.min(MAX_HTTP_BODY_BYTES);
+    let mut length = None;
+    for (name, value) in lines.filter_map(|line| line.split_once(':')) {
+        if name.eq_ignore_ascii_case("transfer-encoding") {
+            return Err(HttpError::BadRequest("transfer encoding is not supported"));
         }
+        if name.eq_ignore_ascii_case("content-length") {
+            let value = value.trim();
+            let parsed = value
+                .bytes()
+                .all(|b| b.is_ascii_digit())
+                .then(|| value.parse::<usize>().ok())
+                .flatten()
+                .ok_or(HttpError::BadRequest("invalid content length"))?;
+            if length.is_some_and(|seen| seen != parsed) {
+                return Err(HttpError::BadRequest("conflicting content lengths"));
+            }
+            length = Some(parsed);
+        }
+    }
+    let length = length.unwrap_or(0);
+    if length > MAX_HTTP_BODY_BYTES {
+        return Err(HttpError::BodyTooLarge);
     }
 
-    let mut body = buf[header_end + 4..].to_vec();
-    while body.len() < content_len {
-        let n = stream.read(&mut chunk)?;
-        if n == 0 {
-            break;
+    let body_start = header_end + 4;
+    while buf.len() - body_start < length {
+        if Instant::now() >= deadline {
+            return Err(HttpError::Timeout);
         }
-        body.extend_from_slice(&chunk[..n]);
+        read_more(stream, &mut buf, deadline, stop)?;
     }
-    body.truncate(content_len);
-    Ok(Some((method, path, body)))
+    buf.truncate(body_start + length);
+    Ok((method, path, buf.split_off(body_start)))
 }
 
 fn find_header_end(buf: &[u8]) -> Option<usize> {
@@ -214,7 +323,7 @@ fn dispatch_request(
     if method == "GET" && path == "/health" {
         let eng = state.engine.read().expect("engine read lock");
         let json = format!(
-            "{{\"status\":\"ok\",\"chain\":\"{}\",\"height\":{},\"round\":{},\"committedRound\":{},\"abciStateRoot\":\"{}\",\"evmKvCount\":{},\"evmBlockGasLimit\":{},\"serveInfo\":{},\"serveEvmRpc\":{},\"subsystems\":26}}",
+            "{{\"status\":\"ok\",\"chain\":\"{}\",\"height\":{},\"round\":{},\"committedRound\":{},\"abciStateRoot\":\"{}\",\"evmKvCount\":{},\"evmBlockGasLimit\":{},\"serveInfo\":{},\"serveEvmRpc\":{},\"livePeers\":\"disabled\",\"subsystems\":26}}",
             eng.chain_display(),
             eng.latest_height(),
             eng.latest_round(),
@@ -226,6 +335,18 @@ fn dispatch_request(
             state.serve_evm_rpc,
         );
         return (200, "OK", json);
+    }
+
+    if method == "POST" && path == "/shutdown" {
+        if !peer_ip.is_loopback() {
+            return (
+                403,
+                "Forbidden",
+                format!("{{\"error\":\"shutdown requires loopback peer: {peer_ip}\"}}"),
+            );
+        }
+        state.shutdown.store(true, Ordering::Relaxed);
+        return (200, "OK", "{\"status\":\"shutting_down\"}".to_string());
     }
 
     if method == "POST" && path == INFO_HTTP_PATH {
@@ -277,9 +398,16 @@ fn handle_info_request(
         );
     }
 
+    // The #115 request arm at 0x29763cf constructs its result without a state read.
+    if kind == InfoRequestKind::MaxMarketOrderNtls {
+        return (200, "OK", info_api::response::max_market_order_ntls_json());
+    }
+
     let eng = engine.read().expect("engine read lock");
     let wire_name = kind.as_wire_name();
     let (acc_cs, ctr_cs, stg_cs) = eng.lt_hashes().checksums();
+    let address = |name| extract_json_string_field(body, name).and_then(|text| parse_address20(&text).ok());
+    let (user, builder) = (address(b"user".as_slice()), address(b"builder".as_slice()));
     let payload = match kind {
         InfoRequestKind::ExchangeStatus => format!(
             "{{\"type\":\"exchangeStatus\",\"chain\":\"{}\",\"height\":{},\"round\":{},\"committedRound\":{},\"abciStateRoot\":\"{}\",\"books\":{},\"activeTriggers\":{},\"activeTwaps\":{},\"beginBlockPhases\":{},\"ltHashes\":{{\"accounts\":\"{}\",\"contracts\":\"{}\",\"storage\":\"{}\"}}}}",
@@ -296,41 +424,174 @@ fn handle_info_request(
             format_hex_32(&ctr_cs),
             format_hex_32(&stg_cs),
         ),
-        InfoRequestKind::Meta | InfoRequestKind::AllPerpMetas | InfoRequestKind::PerpDexs => format!(
-            "{{\"type\":\"{wire_name}\",\"chain\":\"{}\",\"height\":{},\"universe\":[],\"marginTables\":[]}}",
-            eng.chain_display(),
-            eng.latest_height(),
-        ),
         InfoRequestKind::SpotMeta => {
-            // Market metadata is absent from the locally reconstructed engine.
-            let mut body = Vec::new();
-            SpotMetadata::default()
-                .write_json(&mut body)
-                .expect("writing spot metadata to memory");
-            String::from_utf8(body).expect("spot metadata writer emits UTF-8")
+            let tokens: Vec<SpotToken<'_>> = eng
+                .spot_tokens()
+                .iter()
+                .enumerate()
+                .map(|(idx, spec)| SpotToken {
+                    name: spec.name.as_str(),
+                    sz_decimals: spec.sz_decimals,
+                    wei_decimals: spec.wei_decimals,
+                    index: idx as u64,
+                    token_id: [0u8; 16],
+                    is_canonical: idx == 0,
+                    evm_contract: None,
+                    full_name: None,
+                    deployer_trading_fee_share: 0.0,
+                    deployer_label: None,
+                })
+                .collect();
+            let mut out = Vec::new();
+            SpotMetadata {
+                universe: &[],
+                tokens: &tokens,
+            }
+            .write_json(&mut out)
+            .expect("writing spot metadata to memory");
+            String::from_utf8(out).expect("spot metadata writer emits UTF-8")
         }
-        InfoRequestKind::ClearinghouseState | InfoRequestKind::SpotClearinghouseState => format!(
-            "{{\"type\":\"{wire_name}\",\"chain\":\"{}\",\"height\":{},\"abciStateRoot\":\"{}\",\"marginSummary\":{{\"accountValue\":\"0.0\",\"totalMarginUsed\":\"0.0\"}},\"assetPositions\":[]}}",
-            eng.chain_display(),
-            eng.latest_height(),
-            eng.abci_state_root_hex(),
-        ),
-        InfoRequestKind::OpenOrders | InfoRequestKind::FrontendOpenOrders => format!(
-            "{{\"type\":\"{wire_name}\",\"height\":{},\"activeTriggers\":{},\"activeTwaps\":{},\"orders\":[]}}",
-            eng.latest_height(),
-            eng.active_trigger_count(),
-            eng.active_twap_count(),
-        ),
-        InfoRequestKind::DelegatorSummary | InfoRequestKind::Delegations => format!(
-            "{{\"type\":\"{wire_name}\",\"height\":{},\"pendingWithdrawalUsers\":{}}}",
-            eng.latest_height(),
-            eng.pending_staking_withdrawals_count(),
-        ),
-        InfoRequestKind::UserFees => format!(
-            "{{\"type\":\"userFees\",\"height\":{},\"protocolFeeScalesCount\":{}}}",
-            eng.latest_height(),
-            node115_fees::solvency::PROTOCOL_FEE_SCALES.len(),
-        ),
+        InfoRequestKind::SpotClearinghouseState if user.is_some() => {
+            let user = user.unwrap_or_default();
+            let tokens = eng.spot_tokens();
+            let balances: Vec<serde_json::Value> = eng
+                .spot_user_balances(&user)
+                .into_iter()
+                .map(|(tok_idx, bal)| {
+                    let coin = tokens
+                        .get(tok_idx)
+                        .map(|t| t.name.clone())
+                        .unwrap_or_else(|| format!("@{tok_idx}"));
+                    serde_json::json!({
+                        "coin": coin,
+                        "token": tok_idx,
+                        "total": bal.total.to_string(),
+                        "hold": bal.hold.to_string(),
+                        "entryNtl": bal.entry_ntl.to_string(),
+                    })
+                })
+                .collect();
+            serde_json::json!({
+                "type": wire_name,
+                "chain": eng.chain_display(),
+                "height": eng.latest_height(),
+                "abciStateRoot": eng.abci_state_root_hex(),
+                "user": format_hex_20(&user),
+                "balances": balances,
+            })
+            .to_string()
+        }
+        // Books are lost on restart, and prices and sizes are raw integers.
+        InfoRequestKind::OpenOrders | InfoRequestKind::FrontendOpenOrders if user.is_some() => {
+            let user = user.unwrap_or_default();
+            let mut orders: Vec<serde_json::Value> = eng
+                .open_orders_for_user(&user)
+                .into_iter()
+                .map(|(asset, rec)| {
+                    serde_json::json!({
+                        "asset": asset,
+                        "oid": rec.oid,
+                        "side": if rec.side == node115_assets::pdi::Side::Bid { "B" } else { "A" },
+                        "limitPx": rec.limit_px.0.to_string(),
+                        "sz": rec.sz.0.to_string(),
+                        "origSz": rec.orig_sz.0.to_string(),
+                        "reduceOnly": rec.reduce_only,
+                        "timestamp": rec.timestamp,
+                        "isTrigger": false,
+                    })
+                })
+                .collect();
+            if kind == InfoRequestKind::FrontendOpenOrders {
+                for trig in eng.trigger_orders_for_user(&user) {
+                    orders.push(serde_json::json!({
+                        "oid": trig.oid,
+                        "side": if trig.side == node115_assets::pdi::Side::Bid { "B" } else { "A" },
+                        "limitPx": trig.limit_px.0.to_string(),
+                        "sz": trig.sz.0.to_string(),
+                        "reduceOnly": trig.reduce_only,
+                        "timestamp": trig.timestamp,
+                        "isTrigger": true,
+                        "triggerPx": trig.trigger.trigger_px.0.to_string(),
+                        "isPositionTpsl": trig.is_position_tpsl,
+                    }));
+                }
+            }
+            serde_json::json!({
+                "type": wire_name,
+                "height": eng.latest_height(),
+                "user": format_hex_20(&user),
+                "activeTriggers": eng.active_trigger_count(),
+                "activeTwaps": eng.active_twap_count(),
+                "orders": orders,
+            })
+            .to_string()
+        }
+        InfoRequestKind::ApprovedBuilders if user.is_some() => {
+            let response = info_api::handler::approved_builders_response(body, |user| {
+                eng.approved_builders_for_user(&user)
+                    .into_iter()
+                    .map(|(builder, _)| builder)
+            });
+            if response.status != 200 {
+                return (response.status, "Unprocessable Entity", response.body);
+            }
+            response.body
+        }
+        InfoRequestKind::WebData2 if user.is_some() => {
+            let user = user.unwrap_or_default();
+            let mut mids = serde_json::Map::new();
+            let tokens = eng.spot_tokens();
+            for (asset, mid) in eng.all_book_mids() {
+                let coin = tokens
+                    .get(asset as usize)
+                    .map(|t| t.name.clone())
+                    .unwrap_or_else(|| asset.to_string());
+                mids.insert(coin, serde_json::Value::String(mid.0.to_string()));
+            }
+            let open_orders: Vec<serde_json::Value> = eng.open_orders_for_user(&user)
+                .into_iter()
+                .map(|(asset, rec)| {
+                    serde_json::json!({
+                        "asset": asset,
+                        "oid": rec.oid,
+                        "side": if rec.side == node115_assets::pdi::Side::Bid { "B" } else { "A" },
+                        "limitPx": rec.limit_px.0.to_string(),
+                        "sz": rec.sz.0.to_string(),
+                    })
+                })
+                .collect();
+            serde_json::json!({
+                "type": "webData2",
+                "chain": eng.chain_display(),
+                "height": eng.latest_height(),
+                "mids": serde_json::Value::Object(mids),
+                "openOrders": open_orders,
+            })
+            .to_string()
+        }
+        InfoRequestKind::DelegatorSummary | InfoRequestKind::Delegations if user.is_some() => {
+            let user = user.unwrap_or_default();
+            format!(
+                "{{\"type\":\"{wire_name}\",\"height\":{},\"user\":\"{}\",\"undelegated\":{},\"userPendingWithdrawals\":{},\"pendingWithdrawalUsers\":{}}}",
+                eng.latest_height(),
+                format_hex_20(&user),
+                eng.staking_user_balance(&user),
+                eng.staking_pending_for_user(&user),
+                eng.pending_staking_withdrawals_count(),
+            )
+        }
+        InfoRequestKind::MaxBuilderFee if user.is_some() && builder.is_some() => {
+            let (user, builder) = (user.unwrap_or_default(), builder.unwrap_or_default());
+            let approved = eng.approved_builder_fee(&user, &builder).unwrap_or(0.0);
+            serde_json::json!({
+                "type": "maxBuilderFee",
+                "height": eng.latest_height(),
+                "user": format_hex_20(&user),
+                "builder": format_hex_20(&builder),
+                "maxFeeRate": approved,
+            })
+            .to_string()
+        }
         InfoRequestKind::FileSnapshot => format!(
             "{{\"type\":\"fileSnapshot\",\"height\":{},\"abciStateRoot\":\"{}\",\"accountsHashChecksum\":\"{}\",\"storageHashChecksum\":\"{}\",\"restoredFrom\":{}}}",
             eng.latest_height(),
@@ -340,18 +601,71 @@ fn handle_info_request(
             eng.restored_from_checkpoint()
                 .map_or_else(|| "null".to_string(), |h| h.to_string()),
         ),
-        _ => format!(
-            "{{\"type\":\"{wire_name}\",\"chain\":\"{}\",\"height\":{},\"abciStateRoot\":\"{}\",\"evmKvCount\":{}}}",
-            eng.chain_display(),
-            eng.latest_height(),
-            eng.abci_state_root_hex(),
-            eng.evm_kv_count(),
-        ),
+        // A well-formed reply here would present missing state as a real value.
+        // #115 answers a failed request with 500 (`0x2e3fdeb`, `0x2e4082b`).
+        _ => {
+            return (
+                HTTP_STATUS_INTERNAL_ERROR,
+                "Internal Server Error",
+                format!("{{\"error\":\"{wire_name} requires state that is not loaded\"}}"),
+            );
+        }
     };
     (200, "OK", payload)
 }
 
 fn handle_evm_rpc(body: &[u8], state: &ServerState) -> (u16, &'static str, String) {
+    let trimmed = body.trim_ascii_start();
+    if trimmed.first() == Some(&b'[') {
+        let items: Vec<serde_json::Value> = match serde_json::from_slice(trimmed) {
+            Ok(v) => v,
+            Err(_) => {
+                return (
+                    200,
+                    "OK",
+                    format!(
+                        "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
+                    ),
+                );
+            }
+        };
+        if items.is_empty() {
+            return (
+                200,
+                "OK",
+                format!(
+                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
+                ),
+            );
+        }
+        let mut replies = Vec::with_capacity(items.len());
+        for item in items {
+            if !item.is_object() {
+                replies.push(format!(
+                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
+                ));
+                continue;
+            }
+            let Ok(item_bytes) = serde_json::to_vec(&item) else {
+                replies.push(format!(
+                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
+                ));
+                continue;
+            };
+            let (status, _, resp) = handle_evm_rpc_single(&item_bytes, state);
+            if status != 204 {
+                replies.push(resp);
+            }
+        }
+        if replies.is_empty() {
+            return (204, "No Content", String::new());
+        }
+        return (200, "OK", format!("[{}]", replies.join(",")));
+    }
+    handle_evm_rpc_single(body, state)
+}
+
+fn handle_evm_rpc_single(body: &[u8], state: &ServerState) -> (u16, &'static str, String) {
     let Some(method_name) = extract_json_string_field(body, b"method") else {
         return (
             200,
@@ -394,38 +708,51 @@ fn dispatch_evm_call(
     };
 
     // Enforce `evm_rpc::ExpensiveCallLimiter` on call/estimateGas/getLogs paths.
-    let maybe_selector = match canonical_method {
+    let selector = match canonical_method {
         "eth_call" | "eth_estimateGas" => Some(LimiterSelector::CallOrEstimateGas),
         "eth_getLogs" => Some(LimiterSelector::FilterLogs),
         _ => None,
     };
-    if let Some(sel) = maybe_selector {
+    if let Some(sel) = selector {
         let outcome = state
             .evm_limiter
             .lock()
             .expect("limiter lock")
             .try_acquire(sel);
         if outcome != PermitOutcome::Acquired {
-            return (
-                200,
-                "OK",
-                format!(
-                    "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":-32000,\"message\":\"rate limited\"}}}}"
-                ),
-            );
+            return (200, "OK", RpcError::RateLimited.response(id_json));
         }
     }
-
-    let eng = state.engine.read().expect("engine read lock");
-    let chain_id_num: u64 = match eng.chain() {
-        ChainName::Local => 996,
-        ChainName::Sandbox => 997,
-        ChainName::Testnet => 998,
-        ChainName::Mainnet => 999,
+    let params = json_field(body, b"params");
+    let response = if canonical_method == "eth_feeHistory" {
+        fee_history_response(params, state, id_json)
+    } else {
+        match evm_result(canonical_method, params, state) {
+            Ok(result) => format!("{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"result\":{result}}}"),
+            Err(error) => error.response(id_json),
+        }
     };
-    let result_json = match canonical_method {
-        "eth_chainId" => format!("\"0x{chain_id_num:x}\""),
-        "net_version" => format!("\"{chain_id_num}\""),
+    if let Some(sel) = selector {
+        state.evm_limiter.lock().expect("limiter lock").release(sel);
+    }
+    (200, "OK", response)
+}
+
+fn evm_result(
+    method: &'static str,
+    params: Option<&[u8]>,
+    state: &ServerState,
+) -> Result<String, RpcError> {
+    let eng = state.engine.read().expect("engine read lock");
+    let (selector, chain_id): (u8, u64) = match eng.chain() {
+        ChainName::Local => (0, 996),
+        ChainName::Sandbox => (1, 997),
+        ChainName::Testnet => (2, 998),
+        ChainName::Mainnet => (3, 999),
+    };
+    Ok(match method {
+        "eth_chainId" => format!("\"0x{chain_id:x}\""),
+        "net_version" => format!("\"{chain_id}\""),
         "web3_clientVersion" => format!("\"hyperliquid evm {}\"", eng.chain_display()),
         "eth_blockNumber" => format!("\"0x{:x}\"", eng.latest_height()),
         "eth_syncing" => "false".to_string(),
@@ -433,99 +760,71 @@ fn dispatch_evm_call(
             // The local engine currently has no imported EVM parent header on either lane.
             format!(r#""0x{:x}""#, evm_rpc::gas_price::MIN_GAS_PRICE_WEI)
         }
-        "eth_usingBigBlocks" => {
-            if eng.using_big_blocks() {
-                "true".to_string()
-            } else {
-                "false".to_string()
+        "eth_usingBigBlocks" => eng.using_big_blocks().to_string(),
+        "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
+        "eth_getBlockByNumber" => {
+            let height = match rpc_params::nth_string(params, 0)? {
+                Some(text) => rpc_params::block_number(&text)?.unwrap_or(eng.latest_height()),
+                None => eng.latest_height(),
+            };
+            match eng.block_digest_at_height(height) {
+                // The hash is the digest of the local block, not an EVM header hash.
+                Some(digest) => format!(
+                    "{{\"number\":\"0x{height:x}\",\"hash\":\"{}\",\"gasLimit\":\"0x{:x}\",\"transactions\":[]}}",
+                    format_hex_32(&digest),
+                    eng.evm_block_gas_limit(),
+                ),
+                None => "null".to_string(),
             }
         }
-        "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
-        "eth_getBlockByNumber" => format!(
-            "{{\"number\":\"0x{:x}\",\"hash\":\"{}\",\"gasLimit\":\"0x{:x}\",\"transactions\":[]}}",
-            eng.latest_height(),
-            eng.abci_state_root_hex(),
-            eng.evm_block_gas_limit(),
-        ),
-        "eth_feeHistory" => match fee_history::admit(json_field(body, b"params"), || eng.latest_height()) {
-            Err(error) => return (200, "OK", error.response(id_json)),
-            Ok(fee_history::Admission::Empty) => FeeHistoryResult::default().to_string(),
-            Ok(fee_history::Admission::RequiresHistory) => {
-                // The existing local history fixture represents only its fixed latest window.
-                // Serving other historical rows needs a real EVM history reader.
-                let selector = parse_number_text("latest").expect("latest selector");
-                let history = match compute_fee_history_range(5, selector, eng.latest_height()) {
-                    Ok(Some(range)) => FeeHistoryResult {
-                        oldest_block: range.oldest_block,
-                        base_fee_per_gas: vec![1_000_000_000],
-                        gas_used_ratio: vec![0.0],
-                        ..Default::default()
-                    },
-                    Ok(None) | Err(_) => FeeHistoryResult::default(),
-                };
-                history.to_string()
+        "eth_getTransactionCount" | "eth_getStorageAt" | "eth_getCode" => {
+            let address = rpc_params::nth_string(params, 0)?.ok_or(RpcError::MissingParams)?;
+            let address = parse_address20(&address).map_err(|_| RpcError::InvalidParams)?;
+            let storage = method == "eth_getStorageAt";
+            // Only the current state is held.
+            if let Some(text) = rpc_params::nth_string(params, if storage { 2 } else { 1 })?
+                && rpc_params::block_number(&text)?.is_some_and(|height| height != eng.latest_height())
+            {
+                return Err(RpcError::Unavailable(method));
             }
-        },
+            match method {
+                "eth_getTransactionCount" => format!("\"0x{:x}\"", eng.user_nonce(&address).unwrap_or(0)),
+                "eth_getStorageAt" => {
+                    let slot = rpc_params::nth_string(params, 1)?.ok_or(RpcError::MissingParams)?;
+                    let slot = rpc_params::storage_slot(&slot)?;
+                    format!("\"{}\"", format_hex_32(&eng.evm_storage_slot(address, slot).unwrap_or_default()))
+                }
+                _ => {
+                    let code = eng.evm_code(address).unwrap_or_default();
+                    let digits: String = code.iter().map(|byte| format!("{byte:02x}")).collect();
+                    format!("\"0x{digits}\"")
+                }
+            }
+        }
         "eth_getLogs" => {
-            if !validate_log_filter_limits(0, [0, 0, 0, 0]) {
-                return (
-                    200,
-                    "OK",
-                    format!(
-                        "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"filter limit exceeded\"}}}}"
-                    ),
-                );
-            }
+            rpc_params::check_log_filter(params)?;
+            // No EVM block has been executed, so the local log set is empty.
             "[]".to_string()
         }
         "eth_sendRawTransaction" => {
-            let Some(raw_hex) = extract_first_param_string(body) else {
-                if let Some(sel) = maybe_selector {
-                    state.evm_limiter.lock().expect("limiter lock").release(sel);
-                }
-                return (
-                    200,
-                    "OK",
-                    format!(
-                        "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"missing raw tx hex param\"}}}}"
-                    ),
-                );
-            };
-            match decode_raw_tx_hex(raw_hex.as_bytes()) {
-                Ok(decoded) => {
-                    let tx_hash = blake3_hash(&decoded);
-                    format!("\"{}\"", format_hex_32(&tx_hash))
-                }
-                Err(_) => {
-                    if let Some(sel) = maybe_selector {
-                        state.evm_limiter.lock().expect("limiter lock").release(sel);
-                    }
-                    return (
-                        200,
-                        "OK",
-                        format!(
-                            "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"invalid raw tx hex\"}}}}"
-                        ),
-                    );
-                }
-            }
+            return Err(rpc_params::send_raw_transaction(params, selector));
         }
-        _ => format!(
-            "{{\"method\":\"{canonical_method}\",\"blockNumber\":\"0x{:x}\",\"abciStateRoot\":\"{}\"}}",
-            eng.latest_height(),
-            eng.abci_state_root_hex(),
-        ),
+        // Headers, accounts, receipts and execution need an EVM database.
+        _ => return Err(RpcError::Unavailable(method)),
+    })
+}
+
+fn fee_history_response(params: Option<&[u8]>, state: &ServerState, id_json: &str) -> String {
+    let eng = state.engine.read().expect("engine read lock");
+    let history = match fee_history::admit(params, || eng.latest_height()) {
+        Err(error) => return error.response(id_json),
+        Ok(fee_history::Admission::Empty) => FeeHistoryResult::default(),
+        // Fee rows come from EVM headers, and none has been imported.
+        Ok(fee_history::Admission::RequiresHistory) => {
+            return RpcError::Unavailable("eth_feeHistory").response(id_json);
+        }
     };
-
-    if let Some(sel) = maybe_selector {
-        state.evm_limiter.lock().expect("limiter lock").release(sel);
-    }
-
-    (
-        200,
-        "OK",
-        format!("{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"result\":{result_json}}}"),
-    )
+    format!("{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"result\":{history}}}")
 }
 
 /// Locate an immediate member of an object, preserving the encoded value for reply IDs.
@@ -618,17 +917,6 @@ fn extract_json_string_field(body: &[u8], key: &[u8]) -> Option<String> {
     }
 }
 
-fn extract_first_param_string(body: &[u8]) -> Option<String> {
-    let text = std::str::from_utf8(body).ok()?;
-    let idx = text.find("\"params\"")?;
-    let after = text[idx + 8..].trim_start();
-    let after = after.strip_prefix(':')?.trim_start();
-    let after = after.strip_prefix('[')?.trim_start();
-    let rest = after.strip_prefix('"')?;
-    let end = rest.find('"')?;
-    Some(rest[..end].to_string())
-}
-
 fn skip_ws(input: &[u8], cursor: &mut usize) {
     while let Some(&b) = input.get(*cursor) {
         if matches!(b, b' ' | b'\t' | b'\r' | b'\n') {
@@ -701,6 +989,7 @@ mod tests {
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
             serve_info: false,
             serve_evm_rpc: true,
+            shutdown: Arc::new(AtomicBool::new(false)),
         };
         let replies = ["eth_gasPrice", "eth_bigBlockGasPrice"].map(|method| {
             let body = format!(r#"{{"jsonrpc":"2.0","id":7,"method":"{method}","params":[]}}"#);

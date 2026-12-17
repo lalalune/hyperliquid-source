@@ -109,3 +109,48 @@ pub fn keys<'a, A, B>(
 ) -> impl Iterator<Item = KeyPair> + 'a {
     first.chain(second)
 }
+
+/// Remaining rows with their saved address and the word selected by this cursor.
+pub struct FilterCursor<'a> {
+    pub address: Address,
+    /// Values project only the u64 at native value offset 0x10.
+    pub rows: &'a Map<u64, u64>,
+    pub wanted: u64,
+}
+
+/// Logical stream from the single-phase filtered walkers. The active selection
+/// survives until its child ends. Newly opened children inherit the outer
+/// selection, while the supplemental cursor retains its own selection.
+pub fn filtered_keys<'a>(
+    active: Option<FilterCursor<'a>>,
+    outer: &'a Outer<u64>,
+    wanted: u64,
+    supplement: Option<FilterCursor<'a>>,
+) -> impl Iterator<Item = KeyPair> + 'a {
+    let children = outer.entries().map(move |(&address, rows)| FilterCursor {
+        address,
+        rows,
+        wanted,
+    });
+    active
+        .into_iter()
+        .chain(children)
+        .chain(supplement)
+        .flat_map(
+            |FilterCursor {
+                 address,
+                 rows,
+                 wanted,
+             }| {
+                rows.entries().filter_map(move |(&key, &word)| {
+                    (word == wanted).then_some(KeyPair { address, key })
+                })
+            },
+        )
+}
+
+pub mod dispatch;
+pub mod event_vec;
+pub mod native_filter;
+pub mod perpetual;
+pub mod spot;

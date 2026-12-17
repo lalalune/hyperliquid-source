@@ -51,6 +51,11 @@ class DigestQuorumVotesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.bind(data, self.fdes)
 
+    def test_stake_check_census_rejected(self):
+        # call 0x36c7f70 at 0x28a9c5b: rel32 low byte 0x10 -> 0x11 moves the
+        # target off the stake check, so one of its 13 call sites is gone
+        self._rejects(self._patch(0x28a9c5b + 1, b'\x11'))
+
     def test_multiplier_rejected(self):
         # mov edx, 3 -> 2
         self._rejects(self._patch(0x422e24d + 1, b'\x02'))

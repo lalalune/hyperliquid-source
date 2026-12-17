@@ -29,8 +29,9 @@ node, entry object, or field raises KeyError, mirroring a fault. A
 key or field value is read at unsigned 64-bit width, mirroring
 that the binary fields are exactly that wide: bits above bit 63 are
 not in the object, so a key of 2**64 is the stored key 0 and a
-field10 of -1 is the stored qword 2**64 - 1. A non-integer (float,
-bool, str) key or field still raises ValueError.
+field10 of -1 is the stored qword 2**64 - 1. A key or field that
+is not an exact int (float, bool, str, or an int subclass whose
+arithmetic could spell a different qword) still raises ValueError.
 A chain that never returns to head loops forever in the binary; the
 model raises ValueError instead, as a model-only guard. The local
 set's insert helper 0x5f90bb0 is modelled only as insert-if-absent:
@@ -67,7 +68,11 @@ def _masked_map(mapping, name):
 
 
 def _u64(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
+        # Exact int only: an int subclass could spell a different
+        # qword through __and__ than its face value when masked
+        # below, so the seen-set key / summed field would not be
+        # the value the caller wrote.
         raise ValueError("field value %r is not an integer qword" % (value,))
     # The key at F + 0x0 and the field at F + 0x10 are qwords: read
     # them at 64-bit width instead of rejecting a representation

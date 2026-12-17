@@ -8,16 +8,33 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from compare_empty_tracker import FIELD, SLOT, compare, load_helpers
+import struct
+
+from compare_empty_tracker import FIELD, SLOT, compare, load_helpers, name_leaf_bytes
 
 sys.path.insert(0, str(Path.cwd() / "tools"))
 from abci_hash_slots_115 import bind
-from elf_index import unwind_index
+from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 from freeze_snapshot_115 import read_va, relative_relocations, rip_target
 
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 DRIVER_SHA = "6791575648e65e8ef4fe42536b7327f85c57327cb2423255b598fb2b1d83828f"
+
+
+def import_name(data, slot):
+    """Symbol of the R_X86_64_GLOB_DAT relocation at `slot`."""
+    found = {s["name"]: s for s in sections(data)}
+    symbols, strings = found[".dynsym"], found[".dynstr"]
+    for sec in sections(data):
+        if sec["type"] != 4:
+            continue
+        for offset in range(sec["offset"], sec["offset"] + sec["size"], 24):
+            where, info, _ = struct.unpack_from("<QQq", data, offset)
+            if where == slot and info & 0xFFFFFFFF == 6:
+                name = strings["offset"] + struct.unpack_from("<I", data, symbols["offset"] + (info >> 32) * 24)[0]
+                return data[name:data.index(b"\0", name)].decode()
+    raise AssertionError(f"no GLOB_DAT relocation at {slot:#x}")
 
 
 def native():
@@ -63,8 +80,31 @@ def native():
     assert (reloc[0x64A61F0], reloc[0x64A6268], reloc[0x64A6270], reloc[0x64A6290], reloc[0x64A6298], reloc[0x649A708]) == (
         0x141B610, 0x14CEAC0, 0x14CEAA0, 0x4DA1BA0, 0x4D9DB00, 0x14199B0,
     )
+    # Correction: 0x141a8c0 (FDE 0x141a8c0..0x141a9f7) writes the length word before the bytes.
+    assert (0x141A8C0, 0x141A9F7) in extents and (0x141ADB0, 0x141AF60) in extents
+    for va, raw in {
+        0x141B610: "31c0483b06711b",         # write only when [node] == 0x8000000000000000
+        0x141B618: "488b4608",               # mov rax, [rsi+8]: leaf writer
+        0x141B624: "4889c7",                 # mov rdi, rax: writer is the first argument
+        0x141A8C9: "4889d3",                 # mov rbx, rdx: keep the byte length
+        0x141A8CF: "4889542418",             # mov [rsp+0x18], rdx: length word for the slow path
+        0x141A8DE: "4883f908",               # cmp rcx, 8: room for the length word?
+        0x141A8E8: "48891c014883c008",       # mov [rcx+rax], rbx; add rax, 8: LE64 length stored
+        0x141A903: "498b7e084c01ff4889da",   # rdi = buffer + position; rdx = length: then the bytes
+        0x141A924: "488d442418ba08000000",   # lea rax, [rsp+0x18]; mov edx, 8: same eight bytes
+        0x141A980: "4c89f74889da",           # rdi = writer, rdx = length: bytes through the slow path
+        0x141ADEB: "4c8d7b20",               # slow path: hasher at writer + 0x20
+    }.items():
+        verify_bytes(va, bytes.fromhex(raw))
+    for va, prefix, slot in ((0x141A90D, "ff15", 0x64DF508), (0x141A937, "ff15", 0x64DF4A8),
+                             (0x141A986, "ff15", 0x64DF4A8), (0x141ADF1, "4c8b35", 0x64DF510)):
+        op = bytes.fromhex(prefix)
+        assert rip_target(data, va, op, len(op) + 4) == slot, hex(va)
+    assert import_name(data, 0x64DF508) == "memcpy"
+    assert (reloc[0x64DF4A8], reloc[0x64DF510]) == (0x141ADB0, 0x160B3A0)
     print(f"PASS: node #115 SHA-256 {TARGET}")
     print("PASS: named tracker fields, raw name bytes, zero-width branch and tracked-row count")
+    print("PASS: 0x141a8c0 stores the LE64 byte length before the name bytes on both paths")
 
 
 def driver(folder, rustc, tmp):
@@ -109,12 +149,22 @@ def controls(folder, rustc, tmp):
                                       "exchange_abci_hash": slots}).encode())
 
     zero = leaf(bytes(8))
+    rejected = 0
     for name, raw in (("", b""), ("abc", b"abc"), ("验证", bytes.fromhex("e9aa8ce8af81"))):
-        exact = [[0, leaf(raw)], [1, []], [2, [[2, zero]]]]
+        assert name_leaf_bytes(raw) == struct.pack("<Q", len(raw)) + raw
+        exact = [[0, leaf(name_leaf_bytes(raw))], [1, []], [2, [[2, zero]]]]
         tracker = {"i": [], "hsc": [], "name": name}
         source = checkpoint("ordinary.rmp", tracker)
         good = compare(kit, helper, height, *source, *reference("ordinary.json", exact))
         assert good["ordered_vtg_slot_matches"] and all(good["fields"].values())
+        # Negative controls: the original packet's unprefixed name leaf, and a
+        # character-count prefix (differs only for the multibyte name).
+        for wrong in {raw, struct.pack("<Q", len(name)) + raw} - {name_leaf_bytes(raw)}:
+            stale = compare(kit, helper, height, *source, *reference("unprefixed.json", [[0, leaf(wrong)], *exact[1:]]))
+            assert not stale["ordered_vtg_slot_matches"]
+            assert stale["fields"] == {"name": False, "hsc": True, "i": True}
+            rejected += 1
+    assert rejected == 4
     distinct = [[0, leaf(b"other")], [1, []], exact[2]]
     bad = reference("different.json", distinct)
     mismatch = compare(kit, helper, height, *source, *bad)
@@ -141,6 +191,7 @@ def controls(folder, rustc, tmp):
     assert run.returncode == 1 and not json.loads(run.stdout)["ordered_vtg_slot_matches"]
     print(f"PASS: msgpack {msgpack.__version__}; empty, ASCII and multibyte name controls")
     print("PASS: full slot matches; wrong name, wrong empty shape, nonempty scope and stale digest differentiated")
+    print(f"PASS: {rejected} rejected name leaves: 3 unprefixed (original rule), 1 character-count prefix")
 
 
 if __name__ == "__main__":

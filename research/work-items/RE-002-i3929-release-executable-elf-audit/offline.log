@@ -1,0 +1,3 @@
+$ python3 research/work-items/RE-002-i3929-release-executable-elf-audit/elf_audit.py --self-test --verify-rebuilt work/i8595/target/release/hl-node
+Verified target #115 ELF ground truth (105,896,032 B, 135,313 FDEs, 59,534 RELATIVE relocs, 7 DT_NEEDED / 53 VERNEED versions).
+Negative controls rejected (6/6): altered_eh_frame_hdr_fde_count, altered_verneed_glibc_floor, corrupted_relative_reloc_count, executable_gnu_stack, missing_bind_now, missing_dt_needed_libssl

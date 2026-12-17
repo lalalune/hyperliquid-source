@@ -66,3 +66,42 @@ pub fn check_peer_reachability(unreachable: &[Ipv4Addr]) -> Result<(), String> {
         ))
     }
 }
+
+/// Logical fields of the 0x18-byte allocation passed at #115 0x5a6a45d.
+/// Offsets are +0, +8, +16 and +17. This is not a native ABI type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TimeLockInput {
+    pub last: u64,
+    pub active: u64,
+    pub chain: crate::Chain,
+    pub publisher: bool,
+}
+
+impl TimeLockInput {
+    /// Candidates are converted name slices in provider order. Read failures
+    /// enter as an empty iterator or absent active bytes. Diagnostics omitted.
+    pub fn from_candidates<B: AsRef<[u8]>>(
+        chain: crate::Chain,
+        publisher: bool,
+        names: impl IntoIterator<Item = impl AsRef<[u8]>>,
+        active: impl FnOnce() -> Option<B>,
+    ) -> Self {
+        // Both decimal loops accept an optional plus, with no whitespace.
+        fn index(bytes: &[u8]) -> Option<u64> {
+            std::str::from_utf8(bytes).ok()?.parse().ok()
+        }
+
+        // 0x5a69fef takes the final accepted slot, even if it is zero.
+        let last = names
+            .into_iter()
+            .filter_map(|name| index(name.as_ref().strip_suffix(b".json")?))
+            .last()
+            .unwrap_or_default();
+        Self {
+            last,
+            active: active().and_then(|b| index(b.as_ref())).unwrap_or_default(),
+            chain,
+            publisher,
+        }
+    }
+}

@@ -241,3 +241,62 @@ fn greeting_charges_before_fetching_each_field_and_retains_failed_charges() {
         assert_eq!(decoder.reader().remaining(), &[0xaa]);
     }
 }
+
+#[test]
+fn broadcast_group_and_tcp_id_implement_independent_bincode_codecs() {
+    use bincode_fork::{
+        AllowedEnumVariants, Decode, DecodeError, decode_from_slice, encode_to_vec, standard,
+    };
+
+    // Standalone round-trips match the 0x2ce1590 / 0x2cd79c0 varint wire tags.
+    for (group, wire) in [
+        (BroadcastGroup::Default, &[0u8][..]),
+        (BroadcastGroup::SplitClientBlocks, &[1u8][..]),
+    ] {
+        assert_eq!(encode_to_vec(&group, standard()).unwrap(), wire);
+        assert_eq!(decode_from_slice::<BroadcastGroup>(wire, standard()).unwrap(), (group, 1));
+    }
+    assert_eq!(encode_to_vec(&TcpId::Live, standard()).unwrap(), &[0u8]);
+    assert_eq!(
+        decode_from_slice::<TcpId>(&[0u8], standard()).unwrap(),
+        (TcpId::Live, 1)
+    );
+
+    // Multi-byte varint encodings (u16 tag 251) and out-of-range discriminants
+    assert_eq!(
+        decode_from_slice::<BroadcastGroup>(&[251, 1, 0], standard()).unwrap(),
+        (BroadcastGroup::SplitClientBlocks, 3)
+    );
+    assert_eq!(
+        decode_from_slice::<BroadcastGroup>(&[2], standard()),
+        Err(DecodeError::UnexpectedVariant {
+            type_name: "BroadcastGroup",
+            allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+            found: 2,
+        })
+    );
+    assert_eq!(
+        decode_from_slice::<TcpId>(&[1], standard()),
+        Err(DecodeError::UnexpectedVariant {
+            type_name: "TcpId",
+            allowed: &AllowedEnumVariants::Range { min: 0, max: 0 },
+            found: 1,
+        })
+    );
+
+    // Standalone enum decode still charges 4 bytes (u32) against the limit.
+    assert_eq!(
+        decode_from_slice::<BroadcastGroup>(&[0], standard().with_limit_bytes(3)),
+        Err(DecodeError::LimitExceeded)
+    );
+    assert_eq!(
+        decode_from_slice::<TcpId>(&[0], standard().with_limit_bytes(3)),
+        Err(DecodeError::LimitExceeded)
+    );
+    let mut dec = bincode_fork::DecoderImpl::new(
+        bincode_fork::SliceReader::new(&[0]),
+        standard().with_limit_bytes(4),
+    );
+    assert_eq!(TcpId::decode(&mut dec).unwrap(), TcpId::Live);
+    assert_eq!(dec.bytes_read(), 4);
+}

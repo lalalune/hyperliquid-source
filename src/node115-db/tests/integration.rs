@@ -54,6 +54,13 @@ fn owned_db_home_checkpoint_guard_and_live_vs_slow_budgets() {
     assert_eq!(slow.cache_budget_bytes, SLOW_DEFAULT_CACHE_BUDGET);
     assert_eq!(slow.cache_budget_bytes, 16 * 1024 * 1024 * 1024);
 
+    for (flag, override_gib) in [(0, 999), (1, 4)] {
+        let slow = OwnedDbOpenConfig::for_profile(OpenProfile::Slow, flag, override_gib);
+        assert_eq!(slow.block_size, 0x8000);
+        let live = OwnedDbOpenConfig::for_profile(OpenProfile::Live, flag, override_gib);
+        assert_eq!(live.block_size, 0x4000);
+    }
+
     assert_eq!(open_cache_budget(OpenProfile::Slow, 1, 4), 4u64 << 30);
     assert_eq!(open_cache_budget(OpenProfile::Live, 1, 1u64 << 34), u64::MAX);
 }

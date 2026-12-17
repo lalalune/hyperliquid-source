@@ -6,10 +6,14 @@
 //! `lib.rs`, `de/decoder.rs`, `de/impls.rs`, `enc/write.rs`) alongside re-exports
 //! of the verified node #115 serialization micro-crates.
 
+pub mod abci;
+mod calendar;
 pub mod config;
 pub mod de;
 pub mod enc;
 pub mod error;
+pub mod forward;
+pub mod peers;
 
 /// Re-exports of verified node #115 serialization micro-crates for cross-validation
 /// and downstream integration.

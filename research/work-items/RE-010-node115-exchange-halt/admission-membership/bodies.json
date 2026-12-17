@@ -1,0 +1,98 @@
+[
+  {
+    "address": "0x469e170",
+    "label": ".text._ZN12subdeployers15subdep_contains17h09c11d32097f1635E",
+    "compiler_hex": "default-subdep_contains.hex",
+    "variant": "default",
+    "source_sha256": "c718e78ed2af9a07c9b9920e8098872e67a583e4dd3f65c3ce2032dab59e21f9",
+    "size": 370,
+    "raw_sha256": "830fb5c0bf4bf6c5f0168534501842548a3b36063367bbe6ae4e500a92bc26bd",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "target_size": 354,
+    "target_body_sha256": "8d486545e01b1d156457fb8cb7a4ae6e9308cfaa13555375e9006ef1bb0d65d4",
+    "raw_equal": false,
+    "raw_matching": null,
+    "relocations": [
+      [
+        "000000000000003f",
+        "R_X86_64_PLT32",
+        "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h8cca64e96e87d5ffE-0x0000000000000004"
+      ],
+      [
+        "000000000000007a",
+        "R_X86_64_PLT32",
+        "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h96a32ec8e1fe0f46E-0x0000000000000004"
+      ],
+      [
+        "00000000000000c8",
+        "R_X86_64_GOTPCREL",
+        "memcmp-0x0000000000000004"
+      ]
+    ],
+    "attribution": "dex-registry"
+  },
+  {
+    "address": "0x35bf6c0",
+    "label": ".text._ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h8cca64e96e87d5ffE",
+    "compiler_hex": "default-search_tree.hex",
+    "variant": "default",
+    "source_sha256": "c718e78ed2af9a07c9b9920e8098872e67a583e4dd3f65c3ce2032dab59e21f9",
+    "size": 368,
+    "raw_sha256": "a472d20675f641fd10fc489c69c9947a53d7409e69ff670dccd3317d4f9e10fa",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "target_size": 368,
+    "target_body_sha256": "a472d20675f641fd10fc489c69c9947a53d7409e69ff670dccd3317d4f9e10fa",
+    "raw_equal": true,
+    "raw_matching": 368,
+    "relocations": [],
+    "attribution": "rust-alloc"
+  },
+  {
+    "address": "0x4552d70",
+    "label": ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h96a32ec8e1fe0f46E",
+    "compiler_hex": "default-binary_search_by.hex",
+    "variant": "default",
+    "source_sha256": "c718e78ed2af9a07c9b9920e8098872e67a583e4dd3f65c3ce2032dab59e21f9",
+    "size": 793,
+    "raw_sha256": "8bac9fb4cd1ff7e6a5095092e4bc0c4de74364c8ffe240c80869602ae8030abd",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "target_size": 793,
+    "target_body_sha256": "8bac9fb4cd1ff7e6a5095092e4bc0c4de74364c8ffe240c80869602ae8030abd",
+    "raw_equal": true,
+    "raw_matching": 793,
+    "relocations": [],
+    "attribution": "rust-alloc"
+  },
+  {
+    "address": "0x469e170",
+    "label": ".text._ZN12subdeployers15subdep_contains17h09c11d32097f1635E",
+    "compiler_hex": "compact-subdep_contains.hex",
+    "variant": "compact",
+    "source_sha256": "c718e78ed2af9a07c9b9920e8098872e67a583e4dd3f65c3ce2032dab59e21f9",
+    "size": 354,
+    "raw_sha256": "26f850137933a19126f5564bcc966262e463d514b770c5ec310f4b7800a6e1f6",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "target_size": 354,
+    "target_body_sha256": "8d486545e01b1d156457fb8cb7a4ae6e9308cfaa13555375e9006ef1bb0d65d4",
+    "raw_equal": false,
+    "raw_matching": 211,
+    "relocations": [
+      [
+        "000000000000003f",
+        "R_X86_64_PLT32",
+        "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h8cca64e96e87d5ffE-0x0000000000000004"
+      ],
+      [
+        "000000000000006f",
+        "R_X86_64_PLT32",
+        "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h96a32ec8e1fe0f46E-0x0000000000000004"
+      ],
+      [
+        "00000000000000bd",
+        "R_X86_64_GOTPCREL",
+        "memcmp-0x0000000000000004"
+      ]
+    ],
+    "attribution": "dex-registry"
+  }
+]

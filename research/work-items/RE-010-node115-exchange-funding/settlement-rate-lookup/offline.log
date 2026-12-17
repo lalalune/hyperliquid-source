@@ -1,0 +1,197 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+dc5de26ee854ef8aadc865ad32ece0f07bec7814c4721cc0e1107d3b1e3c7dce  src/node115-funding-read-reset/Cargo.lock
+379ebd3b57b73e790e44bfa63be4c2d30feb765d3ffff8daca4c54ec1eba70ee  src/node115-funding-read-reset/lib.rs
+da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36  tools/bole_rate115.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+1214b56654d091d754f2baefa9e6cce0bc8d3bade70786ff2b2a08e60992503a  research/work-items/RE-010-node115-exchange-funding/settlement-rate-lookup/lookup.rs
+00071028 0000000000000010 0007102c FDE cie=00000000 pc=00000000024c7360..00000000024c7481
+00228d80 0000000000000010 00228d84 FDE cie=00000000 pc=0000000004551d60..0000000004551e81
+005f0290 0000000000000050 00259b68 FDE cie=0039672c pc=0000000004205370..0000000004205dde
+ 420549d:	48 8b 43 18          	mov    rax,QWORD PTR [rbx+0x18]
+ 42054a1:	48 89 44 24 30       	mov    QWORD PTR [rsp+0x30],rax
+ 42054a6:	4c 8b 7b 08          	mov    r15,QWORD PTR [rbx+0x8]
+ 42054aa:	48 8b 43 10          	mov    rax,QWORD PTR [rbx+0x10]
+ 42054ae:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 4205517:	4c 89 74 24 38       	mov    QWORD PTR [rsp+0x38],r14
+ 420551c:	4d 39 e5             	cmp    r13,r12
+ 420551f:	0f 85 8b 00 00 00    	jne    42055b0
+ 4205525:	4d 85 ff             	test   r15,r15
+ 4205528:	74 c6                	je     42054f0
+ 420552a:	48 8b 4c 24 10       	mov    rcx,QWORD PTR [rsp+0x10]
+ 420552f:	4c 89 f8             	mov    rax,r15
+ 4205532:	0f b7 b8 ba 00 00 00 	movzx  edi,WORD PTR [rax+0xba]
+ 4205539:	41 89 f8             	mov    r8d,edi
+ 420553c:	41 c1 e0 03          	shl    r8d,0x3
+ 4205540:	48 c7 c6 a8 ff ff ff 	mov    rsi,0xffffffffffffffa8
+ 4205547:	48 c7 c2 ff ff ff ff 	mov    rdx,0xffffffffffffffff
+ 420554e:	66 90                	xchg   ax,ax
+ 4205550:	4d 8d 0c 30          	lea    r9,[r8+rsi*1]
+ 4205554:	49 83 f9 a8          	cmp    r9,0xffffffffffffffa8
+ 4205558:	74 36                	je     4205590
+ 420555a:	4c 3b 74 d0 10       	cmp    r14,QWORD PTR [rax+rdx*8+0x10]
+ 420555f:	41 0f 97 c1          	seta   r9b
+ 4205563:	41 80 d9 00          	sbb    r9b,0x0
+ 4205567:	48 83 c6 f8          	add    rsi,0xfffffffffffffff8
+ 420556b:	48 ff c2             	inc    rdx
+ 420556e:	41 80 f9 01          	cmp    r9b,0x1
+ 4205572:	74 dc                	je     4205550
+ 4205574:	41 0f b6 f9          	movzx  edi,r9b
+ 4205578:	85 ff                	test   edi,edi
+ 420557a:	0f 84 80 00 00 00    	je     4205600
+ 4205580:	48 83 e9 01          	sub    rcx,0x1
+ 4205584:	73 17                	jae    420559d
+ 4205586:	e9 65 ff ff ff       	jmp    42054f0
+ 420558b:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+ 4205590:	48 89 fa             	mov    rdx,rdi
+ 4205593:	48 83 e9 01          	sub    rcx,0x1
+ 4205597:	0f 82 53 ff ff ff    	jb     42054f0
+ 420559d:	48 8b 84 d0 c0 00 00 	mov    rax,QWORD PTR [rax+rdx*8+0xc0]
+ 42055a4:	00
+ 42055a5:	eb 8b                	jmp    4205532
+ 42055a7:	66 0f 1f 84 00 00 00 	nop    WORD PTR [rax+rax*1+0x0]
+ 42055ae:	00 00
+ 42055b0:	48 8b bc 24 20 01 00 	mov    rdi,QWORD PTR [rsp+0x120]
+ 42055b7:	00
+ 42055b8:	48 8d 74 24 38       	lea    rsi,[rsp+0x38]
+ 42055bd:	e8 9e c7 34 00       	call   4551d60
+ 42055c2:	48 3b 54 24 30       	cmp    rdx,QWORD PTR [rsp+0x30]
+ 42055c7:	0f 93 c1             	setae  cl
+ 42055ca:	08 c1                	or     cl,al
+ 42055cc:	f6 c1 01             	test   cl,0x1
+ 42055cf:	0f 85 1b ff ff ff    	jne    42054f0
+ 42055d5:	48 03 54 24 10       	add    rdx,QWORD PTR [rsp+0x10]
+ 42055da:	4c 39 ea             	cmp    rdx,r13
+ 42055dd:	b8 00 00 00 00       	mov    eax,0x0
+ 42055e2:	49 0f 43 c5          	cmovae rax,r13
+ 42055e6:	48 29 c2             	sub    rdx,rax
+ 42055e9:	48 c1 e2 04          	shl    rdx,0x4
+ 42055ed:	49 8d 04 17          	lea    rax,[r15+rdx*1]
+ 42055f1:	48 83 c0 08          	add    rax,0x8
+ 42055f5:	eb 0c                	jmp    4205603
+ 42055f7:	66 0f 1f 84 00 00 00 	nop    WORD PTR [rax+rax*1+0x0]
+ 42055fe:	00 00
+ 4205600:	48 29 f0             	sub    rax,rsi
+ 4205603:	f2 0f 10 08          	movsd  xmm1,QWORD PTR [rax]
+ 4551d60:	48 8b 47 18          	mov    rax,QWORD PTR [rdi+0x18]
+ 4551d64:	48 85 c0             	test   rax,rax
+ 4551d67:	0f 84 97 00 00 00    	je     4551e04
+ 4551d6d:	48 8b 17             	mov    rdx,QWORD PTR [rdi]
+ 4551d70:	48 8b 4f 10          	mov    rcx,QWORD PTR [rdi+0x10]
+ 4551d74:	45 31 c0             	xor    r8d,r8d
+ 4551d77:	48 39 d1             	cmp    rcx,rdx
+ 4551d7a:	4c 0f 43 c2          	cmovae r8,rdx
+ 4551d7e:	4c 29 c1             	sub    rcx,r8
+ 4551d81:	48 29 ca             	sub    rdx,rcx
+ 4551d84:	49 89 c1             	mov    r9,rax
+ 4551d87:	49 29 d1             	sub    r9,rdx
+ 4551d8a:	76 7e                	jbe    4551e0a
+ 4551d8c:	4c 8b 47 08          	mov    r8,QWORD PTR [rdi+0x8]
+ 4551d90:	4d 8b 10             	mov    r10,QWORD PTR [r8]
+ 4551d93:	48 8b 3e             	mov    rdi,QWORD PTR [rsi]
+ 4551d96:	49 39 fa             	cmp    r10,rdi
+ 4551d99:	0f 97 c0             	seta   al
+ 4551d9c:	1c 00                	sbb    al,0x0
+ 4551d9e:	0f b6 c0             	movzx  eax,al
+ 4551da1:	84 c0                	test   al,al
+ 4551da3:	0f 84 c3 00 00 00    	je     4551e6c
+ 4551da9:	3d ff 00 00 00       	cmp    eax,0xff
+ 4551dae:	0f 85 b9 00 00 00    	jne    4551e6d
+ 4551db4:	31 c9                	xor    ecx,ecx
+ 4551db6:	49 83 f9 01          	cmp    r9,0x1
+ 4551dba:	74 33                	je     4551def
+ 4551dbc:	0f 1f 40 00          	nop    DWORD PTR [rax+0x0]
+ 4551dc0:	48 89 c8             	mov    rax,rcx
+ 4551dc3:	4c 89 ce             	mov    rsi,r9
+ 4551dc6:	48 d1 ee             	shr    rsi,1
+ 4551dc9:	48 01 f1             	add    rcx,rsi
+ 4551dcc:	49 89 ca             	mov    r10,rcx
+ 4551dcf:	49 c1 e2 04          	shl    r10,0x4
+ 4551dd3:	4b 39 3c 10          	cmp    QWORD PTR [r8+r10*1],rdi
+ 4551dd7:	48 0f 47 c8          	cmova  rcx,rax
+ 4551ddb:	49 29 f1             	sub    r9,rsi
+ 4551dde:	49 83 f9 01          	cmp    r9,0x1
+ 4551de2:	77 dc                	ja     4551dc0
+ 4551de4:	48 89 c8             	mov    rax,rcx
+ 4551de7:	48 c1 e0 04          	shl    rax,0x4
+ 4551deb:	4d 8b 14 00          	mov    r10,QWORD PTR [r8+rax*1]
+ 4551def:	49 39 fa             	cmp    r10,rdi
+ 4551df2:	74 04                	je     4551df8
+ 4551df4:	48 83 d1 00          	adc    rcx,0x0
+ 4551df8:	31 c0                	xor    eax,eax
+ 4551dfa:	49 39 fa             	cmp    r10,rdi
+ 4551dfd:	0f 95 c0             	setne  al
+ 4551e00:	48 01 ca             	add    rdx,rcx
+ 4551e03:	c3                   	ret
+ 4551e04:	31 d2                	xor    edx,edx
+ 4551e06:	31 c9                	xor    ecx,ecx
+ 4551e08:	eb 06                	jmp    4551e10
+ 4551e0a:	48 01 c8             	add    rax,rcx
+ 4551e0d:	48 89 c2             	mov    rdx,rax
+ 4551e10:	48 29 ca             	sub    rdx,rcx
+ 4551e13:	48 c1 e1 04          	shl    rcx,0x4
+ 4551e17:	48 03 4f 08          	add    rcx,QWORD PTR [rdi+0x8]
+ 4551e1b:	b8 01 00 00 00       	mov    eax,0x1
+ 4551e20:	48 85 d2             	test   rdx,rdx
+ 4551e23:	74 59                	je     4551e7e
+ 4551e25:	48 8b 36             	mov    rsi,QWORD PTR [rsi]
+ 4551e28:	31 ff                	xor    edi,edi
+ 4551e2a:	48 83 fa 01          	cmp    rdx,0x1
+ 4551e2e:	74 24                	je     4551e54
+ 4551e30:	49 89 f8             	mov    r8,rdi
+ 4551e33:	49 89 d1             	mov    r9,rdx
+ 4551e36:	49 d1 e9             	shr    r9,1
+ 4551e39:	4c 01 cf             	add    rdi,r9
+ 4551e3c:	49 89 fa             	mov    r10,rdi
+ 4551e3f:	49 c1 e2 04          	shl    r10,0x4
+ 4551e43:	4a 39 34 11          	cmp    QWORD PTR [rcx+r10*1],rsi
+ 4551e47:	49 0f 47 f8          	cmova  rdi,r8
+ 4551e4b:	4c 29 ca             	sub    rdx,r9
+ 4551e4e:	48 83 fa 01          	cmp    rdx,0x1
+ 4551e52:	77 dc                	ja     4551e30
+ 4551e54:	48 89 fa             	mov    rdx,rdi
+ 4551e57:	48 c1 e2 04          	shl    rdx,0x4
+ 4551e5b:	48 39 34 11          	cmp    QWORD PTR [rcx+rdx*1],rsi
+ 4551e5f:	75 04                	jne    4551e65
+ 4551e61:	31 c0                	xor    eax,eax
+ 4551e63:	eb 04                	jmp    4551e69
+ 4551e65:	48 83 d7 00          	adc    rdi,0x0
+ 4551e69:	48 89 fa             	mov    rdx,rdi
+ 4551e6c:	c3                   	ret
+ 4551e6d:	48 c1 e1 04          	shl    rcx,0x4
+ 4551e71:	4c 01 c1             	add    rcx,r8
+ 4551e74:	b8 01 00 00 00       	mov    eax,0x1
+ 4551e79:	48 85 d2             	test   rdx,rdx
+ 4551e7c:	75 a7                	jne    4551e25
+ 4551e7e:	31 d2                	xor    edx,edx
+ 4551e80:	c3                   	ret
+a74df3d97e82af58fefc5524879d5a5922efde5f1425b7290faf93d75eecb052  work/i3919/lookup/release.txt
+fc56987167be873dc39883d188042e12cf5787759832308b6ce07c89345e1892  research/work-items/RE-010-node115-exchange-funding/settlement-rate-lookup/search.rs
+0000000000000000 0000000000000123 T funding_search
+   17b20:	e9 cb fe ff ff       	jmp    179f0 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hd2349fb63d79d582E>
+0000000000000000 0000000000000121 T _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hd2349fb63d79d582E
+efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541  work/i3919/lookup/a/body
+   17b20:	e9 cb fe ff ff       	jmp    179f0 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hd2349fb63d79d582E>
+0000000000000000 0000000000000121 T _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hd2349fb63d79d582E
+efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541  work/i3919/lookup/b/body
+0 [0] 2 queries
+1 [0, 1, 31, 63] 16 queries
+2 [0, 1, 31, 63] 24 queries
+7 [0, 1, 31, 63] 64 queries
+31 [0, 1, 31, 63] 256 queries
+32 [0, 1, 31, 63] 264 queries
+63 [0, 1, 31, 63] 512 queries
+64 [0, 1, 31, 63] 520 queries
+65 [0] 132 queries
+143 [0] 288 queries
+1727 [0] 3456 queries
+queries 5534 hits 2735 locations and bits 63f5cf05666527131742c7d33e3d03eb6e131c0cf4ffaf82fabc999f581d9783
+rejected 0x42055f4 64 63 1 (1, 25769808880)
+rejected 0x42055e4 64 63 3 (11936128518282651045, 25769808904)
+rejected 0x42055ca 64 0 0 (0, 25769807880)
+rejected 0x42055a1 143 0 1 (-1, None)
+rejected 0x4205543 143 0 23 (4595641944754880512, 25769807976)
+0x42055bd e89ec73400 0x4551d60 289 efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541
+0x2dc1526 e8355e70ff 0x24c7360 289 efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541

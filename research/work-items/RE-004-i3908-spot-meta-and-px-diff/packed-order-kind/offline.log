@@ -1,0 +1,139 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU nm (GNU Binutils for Ubuntu) 2.42
+incoming 0x3d1a200
+0x6476678 000000000000000013000000000000004e02000019000000 l1/src/spot_meta.rs
+0x6493b30 00000000000000003900000000000000fa0200001a000000 indexmap/src/map.rs
+0x647a850 00000000000000003e000000000000003b00000023000000 indexmap/src/map/core.rs
+0x647a958 000000000000000045000000000000005900000009000000 hashbrown-0.15.2/src/raw/mod.rs
+0x647a970 000000000000000045000000000000005e0700001d000000 hashbrown-0.15.2/src/raw/mod.rs
+0x647a940 000000000000000045000000000000005800000009000000 hashbrown-0.15.2/src/raw/mod.rs
+capstone 5.0.7
+FDE 0x25da0b0 0x25da1fa 83c696a55bb2b8442ef01f4d70b4ab47ff2ef6687bf998d00c16b97237eb2ed1
+0x25da0b0 4883ec18 sub rsp, 0x18
+0x25da0b4 440fb64e09 movzx r9d, byte ptr [rsi + 9]
+0x25da0b9 4180f902 cmp r9b, 2
+0x25da0bd 7508 jne 0x25da0c7
+0x25da0bf 0fb606 movzx eax, byte ptr [rsi]
+0x25da0c2 e9f3000000 jmp 0x25da1ba
+0x25da0c7 4989d0 mov r8, rdx
+0x25da0ca 48ba4b598638d6c56d34 movabs rdx, 0x346dc5d63886594b
+0x25da0d4 4c89c0 mov rax, r8
+0x25da0d7 48f7e2 mul rdx
+0x25da0da 48c1ea0b shr rdx, 0xb
+0x25da0de 4869c210270000 imul rax, rdx, 0x2710
+0x25da0e5 4929c0 sub r8, rax
+0x25da0e8 4c3b4110 cmp r8, qword ptr [rcx + 0x10]
+0x25da0ec 0f92c0 setb al
+0x25da0ef 483b5150 cmp rdx, qword ptr [rcx + 0x50]
+0x25da0f3 0f85dd000000 jne 0x25da1d6
+0x25da0f9 84c0 test al, al
+0x25da0fb 0f84df000000 je 0x25da1e0
+0x25da101 488b4108 mov rax, qword ptr [rcx + 8]
+0x25da105 49c1e005 shl r8, 5
+0x25da109 420fb644001d movzx eax, byte ptr [rax + r8 + 0x1d]
+0x25da10f 83f807 cmp eax, 7
+0x25da112 0f83d5000000 jae 0x25da1ed
+0x25da118 440fb64608 movzx r8d, byte ptr [rsi + 8]
+0x25da11d 488b0e mov rcx, qword ptr [rsi]
+0x25da120 8d5002 lea edx, [rax + 2]
+0x25da123 89d6 mov esi, edx
+0x25da125 83e601 and esi, 1
+0x25da128 488d34f6 lea rsi, [rsi + rsi*8]
+0x25da12c 48ffc6 inc rsi
+0x25da12f f6c202 test dl, 2
+0x25da132 7411 je 0x25da145
+0x25da134 486bf664 imul rsi, rsi, 0x64
+0x25da138 4189d2 mov r10d, edx
+0x25da13b 4183e20e and r10d, 0xe
+0x25da13f 4183fa02 cmp r10d, 2
+0x25da143 7431 je 0x25da176
+0x25da145 f6c204 test dl, 4
+0x25da148 7516 jne 0x25da160
+0x25da14a 6641ba6900 mov r10w, 0x69
+0x25da14f 83f806 cmp eax, 6
+0x25da152 741b je 0x25da16f
+0x25da154 66448917 mov word ptr [rdi], r10w
+0x25da158 4889f8 mov rax, rdi
+0x25da15b 4883c418 add rsp, 0x18
+0x25da15f c3 ret
+0x25da160 4869f610270000 imul rsi, rsi, 0x2710
+0x25da167 83e20c and edx, 0xc
+0x25da16a 83fa04 cmp edx, 4
+0x25da16d 7407 je 0x25da176
+0x25da16f 4869f600e1f505 imul rsi, rsi, 0x5f5e100
+0x25da176 4889c8 mov rax, rcx
+0x25da179 4809f0 or rax, rsi
+0x25da17c 48c1e820 shr rax, 0x20
+0x25da180 7414 je 0x25da196
+0x25da182 4889c8 mov rax, rcx
+0x25da185 31d2 xor edx, edx
+0x25da187 48f7f6 div rsi
+0x25da18a 6641ba6900 mov r10w, 0x69
+0x25da18f 4839ce cmp rsi, rcx
+0x25da192 7612 jbe 0x25da1a6
+0x25da194 ebbe jmp 0x25da154
+0x25da196 89c8 mov eax, ecx
+0x25da198 31d2 xor edx, edx
+0x25da19a f7f6 div esi
+0x25da19c 6641ba6900 mov r10w, 0x69
+0x25da1a1 4839ce cmp rsi, rcx
+0x25da1a4 77ae ja 0x25da154
+0x25da1a6 4885d2 test rdx, rdx
+0x25da1a9 75a9 jne 0x25da154
+0x25da1ab 4488442410 mov byte ptr [rsp + 0x10], r8b
+0x25da1b0 4889442408 mov qword ptr [rsp + 8], rax
+0x25da1b5 488b4c2409 mov rcx, qword ptr [rsp + 9]
+0x25da1ba 884708 mov byte ptr [rdi + 8], al
+0x25da1bd 48894f09 mov qword ptr [rdi + 9], rcx
+0x25da1c1 44884f11 mov byte ptr [rdi + 0x11], r9b
+0x25da1c5 6641baa201 mov r10w, 0x1a2
+0x25da1ca 66448917 mov word ptr [rdi], r10w
+0x25da1ce 4889f8 mov rax, rdi
+0x25da1d1 4883c418 add rsp, 0x18
+0x25da1d5 c3 ret
+0x25da1d6 31c0 xor eax, eax
+0x25da1d8 84c0 test al, al
+0x25da1da 0f8521ffffff jne 0x25da101
+0x25da1e0 488d3dc1c6e903 lea rdi, [rip + 0x3e9c6c1]
+0x25da1e7 ff154356f003 call qword ptr [rip + 0x3f05643]
+0x25da1ed 488d3d64e0e903 lea rdi, [rip + 0x3e9e064]
+0x25da1f4 ff154e56f003 call qword ptr [rip + 0x3f0564e]
+0x25da1e0 0x64768a8 b'l1/src/perp_meta.rs' 163 38 0x64df830 0x1680c10
+0x25da1ed 0x6478258 b'l1/src/perp_meta.rs' 287 28 0x64df848 0x1681e40
+single-bit body negatives 330
+12128 b62e9a4095ceddb93b1c2f44fab06a4593d0bb0b2cfa3af2d673ab311de8dd24 Counter({'1a2': 6197, 'lookup': 3825, '69': 1596, 'precision': 510})
+no bypass 5354
+truncate 276
+zero 84
+floor 1344
+lose kind 646
+src/perp_grid.rs 28e6aadb0814fd5b3ec0c7c1d9ebfdba28f81cfa8c8919f6d8ed762015687bec
+src/meta.rs f7aadb2ade8cdb1beae1f9f724ee61fb9bf2336bfc66a05e1f9a07e2d2714962
+src/pdi.rs 72b1eae4b8dcd19646ab1d85bf6df59bf9334fb4a00494176210f08150df7cb0
+Cargo.lock 698cbdf3bc82b1530f77b543b3440cdfa30389236d60f4f91cf56c7b5691c585
+debug test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+debug test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+debug test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+debug test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+debug test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+debug test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+debug test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+debug test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+debug test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+debug test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+debug test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+debug 12128 matched 1eb6000cf888a34b3c0a0643d9301b1697cd89a4fa2620ba125e0470438d923b
+release test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release 12128 matched 1eb6000cf888a34b3c0a0643d9301b1697cd89a4fa2620ba125e0470438d923b

@@ -1,0 +1,15 @@
+## vaultSummaries handler future (whole FDE) [0x2969340, 0x29698c1)
+ 2969372: 0f 10 43 10                  	movups	xmm0, xmmword ptr [rbx + 0x10]
+ 2969376: 0f 11 43 26                  	movups	xmmword ptr [rbx + 0x26], xmm0
+ 296937a: 48 8b 4b 1d                  	mov	rcx, qword ptr [rbx + 0x1d]
+ 296937e: 48 89 4b 33                  	mov	qword ptr [rbx + 0x33], rcx
+ 29696c1: 48 85 c9                     	test	rcx, rcx
+ 29696c4: 48 0f 4e c8                  	cmovle	rcx, rax
+ 29696c8: 48 81 e9 00 dd 6d 00         	sub	rcx, 0x6ddd00
+ 29696cf: 48 0f 42 c8                  	cmovb	rcx, rax
+ 296973e: e8 3d 1f 05 00               	call	0x29bb680 <.text+0x15a2380>
+ 294efb5: 73 60                        	jae	0x294f017 <.text+0x1535d17>
+ 294efde: 80 3c 24 01                  	cmp	byte ptr [rsp], 0x1
+ 294f00e: 41 81 f8 ff ff 00 00         	cmp	r8d, 0xffff
+14	vaultSummaries	0x2975b46	inline	0x2975baa	0x2969340	16	0x2975b9b	0x2969340	0x6442ed0	0x29693ed	0x297ec20	0x297ec7c	0x6442c20	0x297ec93	0x2979780	0x29797c1	0x29d7770	qualified	0x29d77fc	0x29d7f95	0x2a366a0	0x2a36706	0x2975be7	17	0	0x2f01059	0x2f01063	0x2ef7330
+14	vaultSummaries	0x2975b46	inline	0x2975baa	0x2969340	16	0x2975b9b	0x2969340	0x64430f0	0x2969544	0x297f560	0x297f5c4	0x6442ac0	0x297f5e0	0x2979c10	0x2979c5c	0x29b1d20	qualified	0x29b1d99	0x29b25a2	0x2a58040	0x2a580af	0x2975be7	17	0	0x2f01059	0x2f01063	0x2ef7330

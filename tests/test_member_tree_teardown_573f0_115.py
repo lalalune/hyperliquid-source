@@ -106,3 +106,55 @@ def test_capacity_read_at_qword_width_manual_arm_only():
             string=("s", True if i == 5 else None))
     ops = teardown("n0", nodes)
     assert ("dispose_string", "n5", "m_dispose") in ops
+
+
+def test_exact_shapes_refused():
+    class Q(int):
+        pass
+
+    for fn, label in [
+        (lambda: teardown("a", {"a": _node(string=("s", Q(7)))}),
+         "int-subclass capacity did not raise"),
+        (lambda: teardown("a", [("a", _node())]),
+         "non-map nodes did not raise"),
+        (lambda: teardown("a", {"a": _node(string="ab")}),
+         "string pair did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+
+
+def test_exact_node_shapes_and_revisits_refused():
+    class S(str):
+        pass
+
+    for fn, label in [
+        (lambda: teardown("a", {"a": dict(_node(), extra=1)}),
+         "extra node field did not raise"),
+        (lambda: teardown("a", {"a": {"next": None, "child": None}}),
+         "missing string field did not raise"),
+        (lambda: teardown("a", {"a": {S("next"): None, "child": None,
+                                      "string": ("s", None)}}),
+         "str-subclass node key did not raise"),
+        (lambda: teardown("zzz", {"a": _node()}),
+         "missing root node did not raise"),
+        (lambda: teardown("a", {"a": _node(next_id=[])}),
+         "unhashable next id did not raise"),
+        (lambda: teardown(None, "junk"),
+         "non-map nodes with null root did not raise"),
+        (lambda: teardown("a", {
+            "a": _node(next_id="d", child_id="b"),
+            "b": _node(),
+            "d": _node(child_id="b")}),
+         "shared node freed twice did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)

@@ -1,0 +1,221 @@
+bash research/work-items/RE-005-node115-bridge-request-abi-layout/withdrawal-update-return/run.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7
+6cb91fc8a5094b199299e34fe9f3dafec69de82baf049873e3d9d138858ad554  src/node115-bridge-request-abi/Cargo.lock
+d1352ce62b78705064442f775f2666ba6a43b28ede188f6f875e99a2ff2b4d06  src/node115-bridge-request-abi/src/handoff.rs
+a35f36c0f03b45f4983ccb447e7abe2ea8e3823070b5447f044803f48946860c  src/node115-bridge-request-abi/src/lib.rs
+043810e902a0b76c0d152c77868876f46d4660103555234c29cdcc985a0018d4  src/node115-bridge-request-abi/src/reply.rs
+ce76ea1ff0df944181165356491d5d42b7488aca8f5e18390813bc87b23c4c9f  src/node115-bridge-request-abi/src/ring.rs
+f9c597d3964ea0e7dd4df8dc893cb6ad5ffffcb3d5afc7dbf4850ceadec9f065  src/node115-bridge-request-abi/src/slots.rs
+9dac10320d8f67b98d50ac5d9caa16bb53552b0006f64bd2a345a7f7c47770dc  src/node115-bridge-request-abi/tests/caller.rs
+dc4701a1c42244d915517bacf78a1ed101216ef11d29a48ade21bcecde83fa51  src/node115-bridge-request-abi/tests/handoff.rs
+cd7095814ae1f997fe0c657e447c4df4c7cf54c0c17cd37e4b1db2cadda59bc7  src/node115-bridge-request-abi/tests/lookup.rs
+be62212fc5dc3e56a4f9d03348fae2292377b19a98360dbdf1f6fbcbecdaee52  src/node115-bridge-request-abi/tests/reply.rs
+0cfdcf5b3ae8c07300c6030edf33d8d7ed2c1007e96ce507407713907ac2dace  src/node115-bridge-request-abi/tests/slots.rs
+   Compiling node115-bridge-request-abi v0.1.0 (src/node115-bridge-request-abi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
+     Running unittests src/lib.rs (src/node115-bridge-request-abi/target/debug/deps/node115_bridge_request_abi-219c81ea9cd727c9)
+
+running 4 tests
+test tests::every_fixed_input_byte_lands_at_its_observed_word_offset ... ok
+test tests::exact_head_and_dynamic_tail_offsets ... ok
+test tests::scalar_bytes_are_big_endian_and_do_not_overlap_adjacent_fields ... ok
+test tests::zero_inputs_preserve_the_literal_tail ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/caller.rs (src/node115-bridge-request-abi/target/debug/deps/caller-928c9c5719ce1fd6)
+
+running 2 tests
+test first_excluded_value_returns_original_word ... ok
+test last_included_value_and_unrestricted_second_word ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/handoff.rs (src/node115-bridge-request-abi/target/debug/deps/handoff-dece9c9f10c88191)
+
+running 2 tests
+test reject_before_reply_or_membership ... ok
+test miss_only_sets_tag ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lookup.rs (src/node115-bridge-request-abi/target/debug/deps/lookup-31c80fded955588c)
+
+running 2 tests
+test address_precedes_unsigned_numeric_tiebreak ... ok
+test lookup_word_pairing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reply.rs (src/node115-bridge-request-abi/target/debug/deps/reply-d63fe83a997fd921)
+
+running 2 tests
+test early_writes_preserve_unrelated_bytes ... ok
+test require_full_tag_before_extracting_payload ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/slots.rs (src/node115-bridge-request-abi/target/debug/deps/slots-7c98caded823d801)
+
+running 5 tests
+test conversion_is_only_for_misses ... ok
+test tree_snapshot_guards_and_tail ... ok
+test ring_miss_hit_and_tag_guard ... ok
+test full_ring_growth_preserves_target_split ... ok
+test update_return_preserves_unwritten_bytes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_bridge_request_abi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-bridge-request-abi v0.1.0 (src/node115-bridge-request-abi)
+    Finished `release` profile [optimized] target(s) in 0.72s
+     Running unittests src/lib.rs (src/node115-bridge-request-abi/target/release/deps/node115_bridge_request_abi-f1ff496b89bd3055)
+
+running 4 tests
+test tests::every_fixed_input_byte_lands_at_its_observed_word_offset ... ok
+test tests::exact_head_and_dynamic_tail_offsets ... ok
+test tests::scalar_bytes_are_big_endian_and_do_not_overlap_adjacent_fields ... ok
+test tests::zero_inputs_preserve_the_literal_tail ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/caller.rs (src/node115-bridge-request-abi/target/release/deps/caller-3474b85d9dc670d9)
+
+running 2 tests
+test first_excluded_value_returns_original_word ... ok
+test last_included_value_and_unrestricted_second_word ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/handoff.rs (src/node115-bridge-request-abi/target/release/deps/handoff-9cac2a2007691afb)
+
+running 2 tests
+test miss_only_sets_tag ... ok
+test reject_before_reply_or_membership ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lookup.rs (src/node115-bridge-request-abi/target/release/deps/lookup-d8990a9d81b908ee)
+
+running 2 tests
+test address_precedes_unsigned_numeric_tiebreak ... ok
+test lookup_word_pairing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reply.rs (src/node115-bridge-request-abi/target/release/deps/reply-19e0335ff54f7978)
+
+running 2 tests
+test early_writes_preserve_unrelated_bytes ... ok
+test require_full_tag_before_extracting_payload ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/slots.rs (src/node115-bridge-request-abi/target/release/deps/slots-415a81b50b308023)
+
+running 5 tests
+test full_ring_growth_preserves_target_split ... ok
+test tree_snapshot_guards_and_tail ... ok
+test update_return_preserves_unwritten_bytes ... ok
+test conversion_is_only_for_misses ... ok
+test ring_miss_hit_and_tag_guard ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_bridge_request_abi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-005 #3917 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x368acd0 0x368b9c4 0x3689cd0 5f2f69047c27f47657d8dc6266a7d234118926443d4adf2de8da3ab8bd526b96
+0x368b460 488d7c2410 lea rdi, [rsp + 0x10]
+0x368b465 4c89fe mov rsi, r15
+0x368b468 488d942400020000 lea rdx, [rsp + 0x200]
+0x368b470 488b8c24c0000000 mov rcx, qword ptr [rsp + 0xc0]
+0x368b478 e8d3286500 call 0x3cddd50
+0x368b47d 84db test bl, bl
+0x368b47f 0f855cf9ffff jne 0x368ade1
+0x368b51f 488d7c2410 lea rdi, [rsp + 0x10]
+0x368b524 4c89fe mov rsi, r15
+0x368b527 488d942400020000 lea rdx, [rsp + 0x200]
+0x368b52f 488b8c24c0000000 mov rcx, qword ptr [rsp + 0xc0]
+0x368b537 e814286500 call 0x3cddd50
+0x368b53c e9a0f8ffff jmp 0x368ade1
+FDE 0x3cddd50 0x3cde2f9 0x3cdcd50 6b0dccc8b13a5ebb01d30f9817cc5e54dcf10947619204dea482c5db3d86f787
+0x3cddd61 48894c2410 mov qword ptr [rsp + 0x10], rcx
+0x3cddd66 4889542418 mov qword ptr [rsp + 0x18], rdx
+0x3cddd6b 4989f4 mov r12, rsi
+0x3cddd6e 48897c2408 mov qword ptr [rsp + 8], rdi
+0x3cde00e e89dc68600 call 0x454a6b0
+0x3cde013 e962020000 jmp 0x3cde27a
+0x3cde18a 488b442408 mov rax, qword ptr [rsp + 8]
+0x3cde18f 488b542410 mov rdx, qword ptr [rsp + 0x10]
+0x3cde194 498b4d40 mov rcx, qword ptr [r13 + 0x40]
+0x3cde198 48894848 mov qword ptr [rax + 0x48], rcx
+0x3cde19c 410f104500 movups xmm0, xmmword ptr [r13]
+0x3cde1a1 410f104d10 movups xmm1, xmmword ptr [r13 + 0x10]
+0x3cde1a6 410f105520 movups xmm2, xmmword ptr [r13 + 0x20]
+0x3cde1ab 410f105d30 movups xmm3, xmmword ptr [r13 + 0x30]
+0x3cde1b0 0f115838 movups xmmword ptr [rax + 0x38], xmm3
+0x3cde1b4 0f115028 movups xmmword ptr [rax + 0x28], xmm2
+0x3cde1b8 0f114818 movups xmmword ptr [rax + 0x18], xmm1
+0x3cde1bc 0f114008 movups xmmword ptr [rax + 8], xmm0
+0x3cde1c0 0f1002 movups xmm0, xmmword ptr [rdx]
+0x3cde1c3 0f104a10 movups xmm1, xmmword ptr [rdx + 0x10]
+0x3cde1c7 0f105220 movups xmm2, xmmword ptr [rdx + 0x20]
+0x3cde1cb 0f105a30 movups xmm3, xmmword ptr [rdx + 0x30]
+0x3cde1cf 410f114500 movups xmmword ptr [r13], xmm0
+0x3cde1d4 410f114d10 movups xmmword ptr [r13 + 0x10], xmm1
+0x3cde1d9 410f115520 movups xmmword ptr [r13 + 0x20], xmm2
+0x3cde1de 410f115d30 movups xmmword ptr [r13 + 0x30], xmm3
+0x3cde1e3 488b4a40 mov rcx, qword ptr [rdx + 0x40]
+0x3cde1e7 49894d40 mov qword ptr [r13 + 0x40], rcx
+0x3cde1eb b901000000 mov ecx, 1
+0x3cde1f0 e993000000 jmp 0x3cde288
+0x3cde25a e881cca2ff call 0x370aee0
+0x3cde25f 48837c242000 cmp qword ptr [rsp + 0x20], 0
+0x3cde265 7409 je 0x3cde270
+0x3cde267 31c9 xor ecx, ecx
+0x3cde269 488b442408 mov rax, qword ptr [rsp + 8]
+0x3cde26e eb18 jmp 0x3cde288
+0x3cde270 4c8b642428 mov r12, qword ptr [rsp + 0x28]
+0x3cde275 488b5c2430 mov rbx, qword ptr [rsp + 0x30]
+0x3cde27a 488b442408 mov rax, qword ptr [rsp + 8]
+0x3cde27f 493b5c2418 cmp rbx, qword ptr [r12 + 0x18]
+0x3cde284 7317 jae 0x3cde29d
+0x3cde286 31c9 xor ecx, ecx
+0x3cde288 488908 mov qword ptr [rax], rcx
+0x3cde28b 4881c408010000 add rsp, 0x108
+0x3cde292 5b pop rbx
+0x3cde293 415c pop r12
+0x3cde295 415d pop r13
+0x3cde297 415e pop r14
+0x3cde299 415f pop r15
+0x3cde29b 5d pop rbp
+0x3cde29c c3 ret -
+0x3cde29d 488d3da97faefc lea rdi, [rip - 0x3518057]
+0x3cde2a4 488d15ddf97902 lea rdx, [rip + 0x279f9dd]
+0x3cde2ab be14000000 mov esi, 0x14
+0x3cde2b0 ff15ba148002 call qword ptr [rip + 0x28014ba]
+rejected changed store/tag 0x3cde198
+rejected changed store/tag 0x3cde1bc
+rejected changed store/tag 0x3cde1eb
+cases 1048
+opt 0 equal 84888 03c141c7f039f4f2dcc7a56f1c3eb1fc0a1b7a1bac87c2fc530175b9337a117d
+opt 3 equal 84888 03c141c7f039f4f2dcc7a56f1c3eb1fc0a1b7a1bac87c2fc530175b9337a117d

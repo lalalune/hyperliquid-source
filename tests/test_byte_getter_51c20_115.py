@@ -109,6 +109,25 @@ def main():
     check(byte_getter(src) == 0,
           "non-negative selector never reads mutated default")
 
+    # Exact ints only: an int subclass masks through its own
+    # __and__, so a subclass flag 0 read as byte 1 (selector
+    # arm), a subclass selector -1 read as dword 0, and a
+    # subclass default 0 read as byte 1.
+    class Spelling(int):
+        def __and__(self, other):
+            return int.__and__(self, other) + 1
+
+    expect_raises(lambda: ByteSource(Spelling(0), 0, b"\x41", 0x99),
+                  "subclass flag raises")
+    expect_raises(lambda: ByteSource(1, Spelling(-1), b"\x41", 0x99),
+                  "subclass selector raises")
+    expect_raises(lambda: ByteSource(0, 0, b"", Spelling(0)),
+                  "subclass default raises")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    src.flag = Spelling(0)
+    expect_raises(lambda: byte_getter(src),
+                  "mutated subclass flag raises")
+
     print("%d checks pass" % CHECKS[0])
 
 

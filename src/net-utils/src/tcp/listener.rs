@@ -80,8 +80,11 @@ pub(crate) async fn sleep_seconds(seconds: f64) {
     }
 }
 
-async fn wait(seconds: f64) {
-    tokio::time::sleep(Duration::from_secs_f64(seconds)).await;
+// Its LSDA at 0x5a2f760 gives the f64 conversion panic (+0x2b1) and the
+// Sleep constructor (+0x184) separate landing pads. A generic argument
+// converted in place reproduces them. A plain f64 argument shares one.
+async fn wait<D: Into<f64>>(seconds: D) {
+    tokio::time::sleep(Duration::from_secs_f64(seconds.into())).await;
 }
 
 #[cfg(test)]

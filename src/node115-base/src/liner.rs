@@ -35,6 +35,7 @@ impl Liner {
         })
     }
 
+    #[inline]
     pub(crate) fn flush(&mut self) {
         use std::io::Write;
         if let Err(error) = self.writer().flush() {

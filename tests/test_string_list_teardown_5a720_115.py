@@ -79,3 +79,34 @@ def test_fields_read_at_qword_width():
         pass
     else:
         raise AssertionError("bool count accepted")
+
+def test_exact_shapes_refused():
+    class Q(int):
+        pass
+
+    class D(dict):
+        pass
+
+    class S(str):
+        pass
+
+    for fn, label in [
+        (lambda: dispose_string({"inline": False, "capacity": Q(15)}),
+         "int-subclass capacity did not raise"),
+        (lambda: destroy_holder([], "heap", Q(3)),
+         "int-subclass count did not raise"),
+        (lambda: dispose_string(D(inline=False, capacity=15)),
+         "dict-subclass string did not raise"),
+        (lambda: destroy_node(D(empty_node())),
+         "dict-subclass node did not raise"),
+        (lambda: destroy_holder("abc", "heap", 1),
+         "string nodes did not raise"),
+        (lambda: destroy_holder([], S("heap"), 1),
+         "str-subclass begin did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)

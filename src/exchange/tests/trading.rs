@@ -35,8 +35,8 @@ fn state() -> (Exchange, OrderContext) {
             DexMetadata::Main {
                 asset_to_recent_oi: vec![],
                 override_max_oi_per_second: vec![],
-                reset_recent_oi_bucket_guard: vec![],
-                assets_at_open_interest_cap: vec![],
+                reset_recent_oi_bucket_guard: Default::default(),
+                assets_at_open_interest_cap: Default::default(),
             },
             ch,
         )
@@ -2640,13 +2640,13 @@ fn release_rest_uses_original_lots_and_removes_only_empty_entries() {
     let mut errors = vec![];
     // A synthetic inconsistent price would underflow only the value.
     removed.order.limit_px.0 += 1;
-    ex.release_perp_rest(&removed, false, |e| errors.push(e))
+    ex.release_removed_perp_rest(&removed, false, |e| errors.push(e))
         .unwrap();
     assert_eq!(ex.open_orders.counts[&user], 1);
     let house = &ex.dex_registry.get(Pdi(0)).unwrap().clearinghouse;
     assert_eq!(house.margin.leverage_index[&user].assets[&0], saved);
     removed.order.limit_px.0 -= 1;
-    ex.release_perp_rest(&removed, true, |e| errors.push(e))
+    ex.release_removed_perp_rest(&removed, true, |e| errors.push(e))
         .unwrap();
     assert_eq!(ex.open_orders.counts[&user], 0);
     let house = &ex.dex_registry.get(Pdi(0)).unwrap().clearinghouse;

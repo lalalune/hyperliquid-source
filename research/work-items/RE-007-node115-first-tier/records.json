@@ -1,0 +1,114 @@
+{
+  "work_item": "RE-007-node115-first-tier",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type=lib",
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "--emit=obj",
+    "src/clearinghouse/src/margin_tiers.rs"
+  ],
+  "source_sha256": "759ca2d0a0816ec0b7fb9762b5a647e5209d67f0de520c65e01ea750e97fb825",
+  "records": [
+    {
+      "start": 59461152,
+      "end": 59461498,
+      "fde": {
+        "fde": 18996252,
+        "cie": 17028612,
+        "start": 59461152,
+        "end": 59461498,
+        "lsda": 2948384
+      },
+      "file_offset": 59457056,
+      "source_offset": 0,
+      "source_body_sha256": "db397a22de2c2ee0b3a9d5e15ac7f1417450af62a7bd2911a31978d97f7e9557",
+      "target_body_sha256": "d1ed9c9ce31ef694a60fadc254bbc6fbe84c510595e636377d73db7c91db46fb",
+      "relocations": [
+        {
+          "offset": 319,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 325,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 334,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 340,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x646ebd8",
+        "0x64df830",
+        "0x646e380",
+        "0x64df830"
+      ],
+      "locations": [
+        [
+          "0x646ebd8",
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          534,
+          47
+        ],
+        [
+          "0x646e380",
+          "l1/src/clearinghouse/margin_table.rs",
+          139,
+          57
+        ]
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "redirected GOT",
+        "missing relocation"
+      ],
+      "bytes": 346,
+      "raw_equal_bytes": 330,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 330,
+      "equal_non_relocation_bytes": 330,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        319,
+        320,
+        321,
+        322,
+        325,
+        326,
+        327,
+        328,
+        334,
+        335,
+        336,
+        337,
+        340,
+        341,
+        342,
+        343
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

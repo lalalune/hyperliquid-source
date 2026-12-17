@@ -249,6 +249,7 @@ fn capacity_guard_stays_before_profile_and_duplicate_guards() {
             address,
             RegisteredValidator {
                 profile,
+                registered_at: NOW,
                 last_signer_or_ip_change: NOW,
                 total_delegated: 0,
             },

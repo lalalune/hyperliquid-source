@@ -66,6 +66,18 @@ class SysrootImportPlacements(unittest.TestCase):
         pos = 0
         for index, r in enumerate(report["records"]):
             w = owners[r["id"]]
+            if w["evidence"] in {
+                "research/work-items/RE-002-node115-hashbrown-residual-splits-link/linked-comparison.json",
+                "research/work-items/RE-002-node115-hashbrown-residual-cleanup-splits-link/linked-comparison.json",
+                "research/work-items/RE-002-node115-hashbrown-residual-entries-link/linked-comparison.json",
+                "research/work-items/RE-002-node115-hashbrown-residual-bulk-link/linked-comparison.json",
+                "research/work-items/RE-002-node115-hashbrown-residual-navigation-link/linked-comparison.json",
+                "research/work-items/RE-002-node115-hashbrown-residual-sequences-link/linked-comparison.json",
+            }:
+                self.assertIsNone(w["relocations"])
+                self.assertEqual(w["source"]["body_sha256"], r["target_body_sha256"])
+                self.assertEqual(w["prior_candidate"]["id"], r["id"])
+                w = w["prior_candidate"]
             ref = w["source"]
             a, b = r["start"], r["end"]
             self.assertEqual((a, b, b), (w["start"], w["end"], extents[a]))

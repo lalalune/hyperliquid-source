@@ -1,0 +1,122 @@
+# RE-006: node #115 order-book FDEs rebuilt with the workspace ThinLTO + jemalloc profile
+
+- Component ID: `orderbook` (acceptance issue 3915, task RE-006)
+- Target: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
+- Question: which still-unmatched FDEs of `RE-006-node115-orderbook-closure` can be reproduced
+  byte-for-byte, at their exact `.eh_frame` extent, from independently authored Rust?
+- Claim status: observation (byte comparison) for the listed windows; names, types and field
+  meanings are inferences. No gate is requested and `identity` stays open.
+
+## Result
+
+**11 windows / 6,438 B, all complete FDEs, 0 non-relocation differences, 5,961 B raw-equal.**
+Nine windows (5,838 B) are first-party functions. Two (600 B) are sysroot generics instantiated
+over reconstructed closures; they carry a `dependency` tag and get no first-party credit.
+
+| Target FDE | Size | Reconstruction (`harness/l1/src`) | Kind |
+|---|---:|---|---|
+| `0x2c31ae0`, `0x5573bb0` (spot books at `+0x3ad8`), `0x5573680` (`+0x4648`) | 3 x 392 | `spot_cancel.rs` | first-party |
+| `0x556c5e0` (`+0x3ad8`), `0x556c780` (`+0x4648`) | 2 x 404 | `order_quote.rs` | first-party |
+| `0x58dfbc0` (0x2c8-byte events), `0x58dff20` (0x2b8) | 2 x 860 | `unlink.rs` | first-party |
+| `0x58df360` (0x2b8-byte events), `0x58df790` (0x2c8) | 2 x 1,067 | `link.rs` | first-party |
+| `0x46deb90` | 285 | `refpx.rs` closure in `<[usize; 2]>::map` | `rust-core` |
+| `0x5b840b0` | 315 | `with_books.rs` closure in `Vec::from_iter` | `rust-alloc` |
+
+Closure inventory after this packet: 43 / 180 FDEs have a window; 137 (734,710 B) do not.
+
+## Recovered semantics
+
+- **Spot cancel** (`0x2c31ae0` family). An empty batch of 0x2c8-byte events is live across
+  `books.get(asset).unwrap()` (`books.rs:19:47`). The book routine (`0x23cdf70` / `0x58e0b40`)
+  receives `(book, oid, user, exchange, &mut events, flag)` and returns a byte where 2 means done.
+  The caller then always appends event discriminant 3 with inner niche `0x8000000000000002`,
+  commits the batch (`0x241a3c0` / `0x593be40`), and returns `Ok` (tag `0x1a2`), or tag `0xc9`
+  with that byte at `+2` and a `u32` from `0x46aae30(1, asset, exchange + 0x90)` at `+4`.
+- **Order quote** (`0x556c5e0` family). `books[asset]` (`books.rs:14:16`), then order id to entry
+  index (`0x4ef4010`), entry `value` (stride 0x18, `+0x10`), and slab slot (stride 0x110, tag 2
+  vacant). The slot owner (`+0xf8`, 20 B) must equal the caller's user. The quote callee takes
+  `limit_px` (`+0xb0`) and `sz` (`+0xe0`); a missing order, other owner or error gives 0.
+- **Unlink** (`0x58dfbc0`, `0x58dff20`). `Slab::unlink_order(key, asset, &mut events, &mut total,
+  Option<&mut Level>)` returns `Option<(node, level_is_empty)>`. In order, it
+  1. takes the node out of the slab and puts its slot on the free list;
+  2. pushes the `Remove` diff (event discriminant 2, kind 3) with px, asset, oid, user and side;
+  3. subtracts the size from the book total; an underflow is reported through GOT slot
+     `0x64e4ea8` and leaves 0;
+  4. without a level, returns `false`; otherwise it requires `limit_px >= 0`, advances
+     `first_normal` if it named this order, and removes the priority entry when there is one;
+  5. saturating-subtracts the level total (`+0x70`) and count (`+0x78`), with no report;
+  6. relinks the neighbours or the level's head and tail. A missing neighbour panics.
+- **Link** (`0x58df360`, `0x58df790`). `Slab::link(order, asset, &mut events, &mut total, &mut Level,
+  before: Option<usize>)` returns the new slot. In order, it
+  1. adds the size to the book total; an overflow is reported and saturates;
+  2. looks up `before`. A live order there gives the new order's neighbours; `None` or a vacant
+     slot means the tail;
+  3. pushes the `New` diff (event discriminant 2) with the order id of `before`, if any, and size;
+  4. fills the first free slot, or appends one. A live slot on the free list panics with
+     `expected vacant entry {key}`;
+  5. relinks the neighbours or the level's head and tail;
+  6. adds to the level total (reported, unlike in unlink) and saturating-adds 1 to the count.
+
+  It does not touch `first_normal` or the priority map.
+- **Priority key**. The argument of `0x4de02d0` is `{oid: u64, priority: u32}` in memory, but
+  `priority` is stored first. With rustc 1.95.0 that order follows from declaring `priority`
+  first. A derived `Ord` would then sort by priority before order id (inference).
+- **Slab node**. The landing pad releases `node + 0x20`, so the links wrap a separate 0xf0-byte
+  order type instead of being fields of it.
+- **Reference price pair** (`0x46deb90`). For each of two assets: read the book's `+0x108` price;
+  if the asset is the skipped one return it, otherwise call the GOT-indirect adjustment, whose
+  zero value at `+8` selects `Err(u8)`.
+- **Book list** (`0x5b840b0`). Collects `(asset, &books[asset])` pairs.
+
+The two `spot` offsets match the perp dex vectors already recorded at `+0x3ac0` / `+0x4630`
+in `RE-006-node115-orderbook-fde-rebuild`: the spot `Books` vector follows directly.
+
+## Reproduce
+
+```sh
+(cd research/work-items/RE-006-node115-orderbook-ws-thinlto/harness && cargo +1.95.0 fetch --locked)
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-ws-thinlto/census.py --rebuild
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_orderbook_ws_thinlto_115 -v
+(cd research/work-items/RE-006-node115-orderbook-ws-thinlto && sha256sum -c MANIFEST.sha256)
+```
+
+`--generate` rewrites `windows.json` and `bodies.bin`; `--register` applies them to
+`research/byte-windows.json`. Toolchain: `rustc 1.95.0 (59807616e 2026-04-14)`, `opt-level = 3`,
+`overflow-checks = true`, `lto = "thin"`, `codegen-units = 256` for the `l1` harness crate, and the
+locked `tikv-jemallocator 0.6.0` global allocator (the profile established by
+`RE-004-node115-wave20-fp-l1-census`). Bodies are read from the post-ThinLTO objects. No captured
+binary is executed.
+
+## Comparison and modelling assumptions
+
+- Extents are complete FDEs from `tools/fde_extents.py` and must equal the closure record. Only the
+  four-byte fields of recorded `PC32`, `PLT32`, `GOTPCREL`, `GOTPCRELX` and `REX_GOTPCRELX`
+  relocations are masked; every other byte must be equal.
+- `targets.json` binds each FDE to one compiled symbol; a body from another symbol is rejected.
+- Out-of-line callees (`cancel.rs`, `margin.rs`, `events.rs`, `ext/`) are placeholders that model
+  only signature and linkage. Callee identity, `Location` contents, vtables and unwind tables are
+  not compared.
+- The `spot_cancel` bodies are private functions with a direct caller. LLVM's argument promotion
+  then drops `sret`, which removes the `mov rax, rbx` return copy, as in the target.
+- `link.rs` runs the book-total add and one `Some(key)` through a trait resolved only at
+  instantiation, and tests `prev` with `is_none` before `if let`. These set the block order and are
+  not claimed as source structure.
+- `unlink.rs` tests the two queue ends through a trait resolved only at instantiation, and a second
+  function owns an `Order`. The first sets the block order, the second keeps the order's drop glue
+  out of line. Neither is claimed as source structure.
+- `pair_px` and `with_books` use one closure twice so the sysroot generic stays out of line.
+- Source text that reproduces a body is not unique; these devices are not recovered source.
+
+## Negative results and controls
+
+- `0x2360700` (307 B) has the semantics of `0x5b840b0`, but this source gives the 315-byte form:
+  the target keeps the capacity in `rax` and does not duplicate the empty-list test. Calling the
+  index helper from another codegen unit did not change that. It stays unmatched.
+- `Slab::unlink_order` with the size check written as `overflowing_sub`, with the end test written
+  as a tuple match, or with links and order fields in one struct gives 836 to 847 bytes, not 860.
+- `0x23cd2d0` and `0x23cd700` (1,061 B) are `Slab::link` for the other exchange layout. `link.rs`
+  gives 1,067 bytes: it computes `node + 0x20` at entry, the target only on the landing pads.
+  They stay unmatched.
+- The tests require failure for a flipped non-relocation byte, a shifted window, a dropped
+  relocation record and swapped compiled symbols.

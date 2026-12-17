@@ -6,7 +6,7 @@
 //! Target binary: Linux x86-64 `hl-node` #115, SHA-256
 //! `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-use crate::{sat_add_i64, sat_sub_i64, sat_trunc_i64, Address};
+use crate::{finite_clamp_i64, sat_add_i64, sat_sub_i64, sat_trunc_i64, Address};
 
 /// Maximum accepted initial USD value (`0x44ae34b`: `0x0ccc_cccc_cccc_cccc`).
 pub const MAX_INITIAL_USD: u64 = 0x0ccc_cccc_cccc_cccc;
@@ -160,7 +160,9 @@ where
 
 /// Reconstructs the leader/follower cap of `Vault::max_withdrawable` (`0x44abfb0..0x44ac60e`).
 ///
-/// - Computes `user_equity = sat_trunc_i64(share_fraction * (total_equity as f64))`.
+/// - Multiplies signed equity by the stored fraction. Non-finite products become
+///   zero before truncation (0x44ac381..0x44ac3ea). This models the arithmetic
+///   after lookup, without imposing an admission policy on stored fractions.
 /// - For a non-leader follower, returns `user_equity.max(0) as u64`.
 /// - For the vault leader, reserves at least `max(LEADER_MIN_REMAINING_USD, sat_trunc_i64(follower_equity * (0.05 / 0.95)))`
 ///   matching `0x44ac458..0x44ac4d5` (`0x459240` = `0.052631578947368425`, `0x5f5e100` = `$100`).
@@ -169,10 +171,7 @@ pub fn max_withdrawable_for_user(
     share_fraction: f64,
     is_leader: bool,
 ) -> u64 {
-    if total_equity <= 0 || !share_fraction.is_finite() || share_fraction <= 0.0 {
-        return 0;
-    }
-    let user_equity = sat_trunc_i64(share_fraction * (total_equity as f64));
+    let user_equity = finite_clamp_i64(share_fraction * (total_equity as f64));
     if user_equity <= 0 {
         return 0;
     }
@@ -188,4 +187,22 @@ pub fn max_withdrawable_for_user(
     let min_keep = ratio_keep.max(LEADER_MIN_REMAINING_USD);
     let (withdrawable, _) = sat_sub_i64(user_equity, min_keep);
     withdrawable.max(0) as u64
+}
+
+#[cfg(test)]
+mod tests {
+    use super::max_withdrawable_for_user as cap;
+
+    #[test]
+    fn signed_share_product_is_checked_after_multiplication() {
+        assert_eq!(cap(1, f64::MAX, false), i64::MAX as u64);
+        for leader in [false, true] {
+            assert_eq!(cap(2, f64::MAX, leader), 0);
+            assert_eq!(cap(2, f64::NAN, leader), 0);
+        }
+        // Synthetic signed operands at the post-lookup boundary.
+        assert_eq!(cap(-200_000_001, -1.0, true), 100_000_001);
+        assert_eq!(cap(-2, -0.5, false), 1);
+        assert_eq!(cap(-2, 0.5, false), 0);
+    }
 }

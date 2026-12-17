@@ -1,10 +1,14 @@
 //! Selected funding read-then-reset handoff from node #115.
 //! Rows are a logical projection; native allocation/tree shapes are premises.
+mod distribution;
+pub use distribution::{Distribution, FundingTime};
+mod sampling;
+pub use sampling::Sampling;
 mod producer;
 pub use producer::{CollectedPremium, SampleInterval};
 
 use node115_funding_rate::{Config, rate};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub struct Row {
     pub group_word: u64,
@@ -22,27 +26,149 @@ pub enum Stop {
     KeyOverflow,
 }
 
+#[derive(Default)]
+pub struct FundingBatch {
+    pub rates: BTreeMap<u64, f64>,
+    pub missing_keys: Vec<u64>,
+}
+
+/// The two checked arithmetic exits before the rate call.
+#[derive(Debug, PartialEq, Eq)]
+pub enum KeyFault {
+    Multiply { row: usize },
+    Add { row: usize, index: u64 },
+}
+
+impl FundingBatch {
+    /// Fold in caller order. On failure the batch describes the temporary
+    /// map and missing list at the fault, before any settlement or unwind.
+    pub fn read_into(
+        &mut self,
+        rows: &[Row],
+        configs: &[Config<'_>],
+        exclusions: &[BTreeSet<u64>],
+    ) -> Result<(), KeyFault> {
+        assert_eq!(rows.len(), exclusions.len());
+        visit_rates(rows, configs, |read| {
+            self.collect_reads(std::slice::from_ref(&read), exclusions)
+        })
+    }
+
+    /// Apply direct helper results in traversal order before settlement.
+    pub fn collect_reads(&mut self, reads: &[RateRead], exclusions: &[BTreeSet<u64>]) {
+        for read in reads {
+            let value = read.value.unwrap_or_else(|| {
+                if read.key < 10_000 && !exclusions[read.row].contains(&read.key) {
+                    self.missing_keys.push(read.key);
+                }
+                0.0
+            });
+            self.rates.insert(read.key, value);
+        }
+    }
+}
+
 /// Snapshot direct rate-helper results in outer-row then inner-index order.
-/// `None` stops at the helper result: the native caller's subsequent fallback
-/// is deliberately not modelled. Normal diagnostics and stable inputs assumed.
+/// Pass successful reads to FundingBatch::collect_reads for the caller fallback.
 pub fn read_rates(rows: &[Row], configs: &[Config<'_>]) -> Result<Vec<RateRead>, Stop> {
-    assert_eq!(rows.len(), configs.len(), "paired row premise");
     let mut results = Vec::new();
+    visit_rates(rows, configs, |read| results.push(read)).map_err(|_| Stop::KeyOverflow)?;
+    Ok(results)
+}
+
+fn visit_rates(
+    rows: &[Row],
+    configs: &[Config<'_>],
+    mut visit: impl FnMut(RateRead),
+) -> Result<(), KeyFault> {
+    assert_eq!(rows.len(), configs.len(), "paired row premise");
     for (row_index, (row, config)) in rows.iter().zip(configs).enumerate() {
         for index in 0..row.item_count {
             let key = row
                 .group_word
                 .checked_mul(10_000)
-                .and_then(|x| x.checked_add(index))
-                .ok_or(Stop::KeyOverflow)?;
-            results.push(RateRead {
+                .ok_or(KeyFault::Multiply { row: row_index })?
+                .checked_add(index)
+                .ok_or(KeyFault::Add {
+                    row: row_index,
+                    index,
+                })?;
+            visit(RateRead {
                 row: row_index,
                 key,
                 value: rate(key, &row.samples, config),
             });
         }
     }
-    Ok(results)
+    Ok(())
+}
+
+/// A stop preserves completed rows. The failing settlement can already
+/// have changed external balances, but its samples have not been cleared.
+#[derive(Debug, PartialEq, Eq)]
+pub enum DistributionStop<E> {
+    Read(KeyFault),
+    Settlement { row: usize, error: E },
+}
+
+/// Enter after the distribution gate. All paired rows contribute to one
+/// map before settlement begins. The callback includes result cleanup.
+pub fn distribute<E>(
+    rows: &mut [Row],
+    configs: &[Config<'_>],
+    exclusions: &[BTreeSet<u64>],
+    mut settle: impl FnMut(usize, &BTreeMap<u64, f64>) -> Result<(), E>,
+) -> Result<(), DistributionStop<E>> {
+    assert_eq!(rows.len(), configs.len());
+    assert_eq!(rows.len(), exclusions.len());
+    let mut ledgers = vec![(); rows.len()];
+    distribute_to(
+        rows,
+        configs,
+        exclusions,
+        &mut ledgers,
+        |_| unreachable!(),
+        |i, _, rates| settle(i, rates),
+    )
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PairMismatch {
+    BeforeRead,
+    BeforeSettlement,
+}
+
+/// The sample and clearinghouse slices can differ in length. Metadata
+/// (group, count, config and exclusions) is required only for paired rows.
+/// Both diagnostics are assumed to return without changing either length.
+/// A read fault precedes the second diagnostic and any ledger writes.
+pub fn distribute_to<L, E>(
+    rows: &mut [Row],
+    configs: &[Config<'_>],
+    exclusions: &[BTreeSet<u64>],
+    ledgers: &mut [L],
+    mut mismatch: impl FnMut(PairMismatch),
+    mut settle: impl FnMut(usize, &mut L, &BTreeMap<u64, f64>) -> Result<(), E>,
+) -> Result<(), DistributionStop<E>> {
+    let unequal = rows.len() != ledgers.len();
+    if unequal {
+        mismatch(PairMismatch::BeforeRead);
+    }
+    let n = rows.len().min(ledgers.len());
+    let mut batch = FundingBatch::default();
+    batch
+        .read_into(&rows[..n], &configs[..n], &exclusions[..n])
+        .map_err(DistributionStop::Read)?;
+    drop(batch.missing_keys);
+    if unequal {
+        mismatch(PairMismatch::BeforeSettlement);
+    }
+    for (index, (row, ledger)) in rows.iter_mut().zip(ledgers).enumerate() {
+        settle(index, ledger, &batch.rates)
+            .map_err(|error| DistributionStop::Settlement { row: index, error })?;
+        reset_after_normal_helper(row);
+    }
+    Ok(())
 }
 
 /// Resume at the native selected reset after the intervening per-row helper
@@ -131,5 +257,33 @@ mod tests {
             read_rates(&overflow, &[config(&empty)]),
             Err(Stop::KeyOverflow)
         );
+    }
+}
+
+#[cfg(test)]
+mod settlement_tests {
+    use super::*;
+
+    #[test]
+    fn excluded_and_large_keys_still_enter_rates() {
+        let mut batch = FundingBatch::default();
+        let value = f64::from_bits(0x7ff8_0000_0000_00ab);
+        let reads = [
+            (0, 9999, None),
+            (1, 9999, None),
+            (0, 10000, None),
+            (0, 1, Some(-0.0)),
+            (1, 2, None),
+            (1, 2, Some(value)),
+            (0, 9999, None),
+        ]
+        .map(|(row, key, value)| RateRead { row, key, value });
+        batch.collect_reads(&reads, &[BTreeSet::new(), BTreeSet::from([9999])]);
+        assert_eq!(batch.missing_keys, [9999, 2, 9999]);
+        assert_eq!(batch.rates.len(), 4);
+        assert_eq!(batch.rates[&9999].to_bits(), 0);
+        assert_eq!(batch.rates[&10000].to_bits(), 0);
+        assert_eq!(batch.rates[&1].to_bits(), (-0.0_f64).to_bits());
+        assert_eq!(batch.rates[&2].to_bits(), value.to_bits());
     }
 }

@@ -11,7 +11,7 @@ None currently identified.
 
 ### qcp-checkpoint-replay-root-fixture: Connect checkpoint restore, replay references, and root validation in one bounded fixture
 
-- Component: `storage`; work type: integration; readiness: **recorded**; evidence: **reviewed**.
+- Component: `storage`; work type: integration; readiness: **recorded**; evidence: **partial**.
 - Reservation: **unknown** (unavailable — no valid coordinator ledger stored)
 - Linked issue: [#3923](https://github.com/lalalune/hyperliquid-source/issues/3923) — active checkpoint and state validation work area; issue is an epic, not a task reservation
 - Question: What is the smallest independently checked offline fixture that connects a restored checkpoint, its first replay record, and a provenance-bounded expected root?

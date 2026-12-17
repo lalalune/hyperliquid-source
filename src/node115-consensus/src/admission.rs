@@ -7,6 +7,8 @@
 //! - `0x2786870`: signed block wrapper
 //! - `0x2786a20`: timeout message wrapper
 
+pub mod owned;
+
 use crate::block_rules::{
     BlockJustification, BlockProposerProvider, BlockRuleError, ConsensusBlock, verify_block_rules,
 };

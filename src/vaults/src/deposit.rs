@@ -202,6 +202,7 @@ where
     if (req.raw_mode as u32) == 2 && !req.child_vaults.is_empty() {
         let mut sorted = req.child_vaults.clone();
         sorted.sort();
+        // 0x44aeb1c calls the amount helper for each key after the vault address lookup.
         for child in sorted {
             let v = equity_of(child);
             let (sum, ovf) = sat_add_i64(vault_equity, v);

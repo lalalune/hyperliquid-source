@@ -43,7 +43,8 @@ pub struct Vault {
     pub closed: bool,
     pub allow_deposits: bool,
     pub always_close_on_withdraw: bool,
-    /// Byte +0xb7, tested for token-zero supply and withdrawal at 0x2c75154.
+    /// Byte +0xb7, tested for token-zero supply and withdrawal at 0x2c75154
+    /// and for direct class transfers at 0x2a830b5.
     pub borrow_lend_enabled: bool,
 }
 
@@ -189,19 +190,6 @@ pub struct FeeRoutes {
     pub remainder: Address,
 }
 
-impl FeeRoutes {
-    /// 0x4479590. Repeated recipients and zero transfers are significant.
-    pub fn distribute(&self, fee: i64, mut credit: impl FnMut(Address, i64)) {
-        let mut remaining = fee;
-        for &(key, rate) in &self.rates {
-            let value = vaults::finite_clamp_i64(fee as f64 * rate);
-            remaining = remaining.saturating_sub(value);
-            credit(key, value);
-        }
-        credit(self.remainder, remaining);
-    }
-}
-
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Equity {
     /// Signed contribution from positions to the DEX 0 base conversion.
@@ -311,14 +299,19 @@ impl State {
     /// 0x4479590, with a zero first amount for creation. It computes each
     /// share against the full fee, then pays the signed remainder.
     fn pay_fee(&mut self, ledger: &mut Context, fee: i64, price: f64, named: bool) {
-        if named {
-            change(ledger, [0xfe; 20], fee);
+        let mut remaining = fee;
+        let recipient = if named {
+            [0xfe; 20]
         } else {
-            self.fee_routes
-                .as_ref()
-                .unwrap()
-                .distribute(fee, |user, amount| change(ledger, user, amount));
-        }
+            let routes = self.fee_routes.as_ref().unwrap();
+            for &(key, rate) in &routes.rates {
+                let value = vaults::finite_clamp_i64(fee as f64 * rate);
+                remaining = remaining.saturating_sub(value);
+                change(ledger, key, value);
+            }
+            routes.remainder
+        };
+        change(ledger, recipient, remaining);
         self.fee_value = self.fee_value.saturating_add(converted(fee, price));
     }
 
@@ -635,5 +628,18 @@ impl State {
             return Err(Rejected(0x2a));
         }
         Ok(child)
+    }
+}
+
+impl FeeRoutes {
+    /// 0x4479590. Repeated recipients and zero transfers are significant.
+    pub fn distribute(&self, fee: i64, mut credit: impl FnMut(Address, i64)) {
+        let mut remaining = fee;
+        for &(key, rate) in &self.rates {
+            let value = vaults::finite_clamp_i64(fee as f64 * rate);
+            remaining = remaining.saturating_sub(value);
+            credit(key, value);
+        }
+        credit(self.remainder, remaining);
     }
 }

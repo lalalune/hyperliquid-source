@@ -36,6 +36,31 @@ class CollectionReferences(unittest.TestCase):
         self.assertEqual((digest(placed), digest(failed)), (report["placed_sha256"], report["rejected_sha256"]))
         db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
         live = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
+        # Replay the original predictions for the deque and tree candidates,
+        # including failures later resolved by whole-function comparisons.
+        for name, count, peers in (("deque", 159, 132), ("drop", 270, 45)):
+            packet = PACKET.parent / f"RE-002-node115-hashbrown-collections-{name}-link"
+            claim = packet / "linked-comparison.json"
+            rows = json.loads((ROOT / claim).read_bytes())["records"]
+            self.assertEqual(len(rows), count)
+            restored = 0
+            for row in rows:
+                a = int(row["id"].rsplit("-", 1)[1], 16)
+                w = live[a]
+                prior = w["prior_candidate"]
+                self.assertEqual(w["id"], row["id"])
+                self.assertEqual(w["evidence"], str(claim))
+                self.assertEqual(w["source"]["body_sha256"], row["sha256"])
+                self.assertEqual(w["target_body_sha256"], row["sha256"])
+                self.assertIsNone(w["relocations"])
+                for key in ("id", "start", "end", "component", "dependency", "label", "target_body_sha256"):
+                    self.assertEqual(w[key], prior[key])
+                if prior["evidence"] == str(PACKET / "comparison.json"):
+                    restored += 1
+                else:
+                    self.assertEqual(prior["source"]["body_sha256"], row["unlinked_sha256"])
+                live[a] = prior
+            self.assertEqual(restored, peers)
         superseded = []
         for a, w in live.items():
             prior = w.get("prior_candidate", {})
@@ -48,7 +73,12 @@ class CollectionReferences(unittest.TestCase):
             self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
             superseded.append(a)
             live[a] = prior
-        self.assertEqual(len(superseded), 13)
+        self.assertEqual(len(superseded), 28)
+        self.assertTrue({0x243A180, 0x243AB00, 0x26B56D0, 0x29F2270, 0x29F48D0, 0x2ABDA90, 0x2AC6F60}
+                        <= set(superseded))
+        self.assertTrue({0x1C64F90, 0x34B0ED0, 0x1CB9350, 0x34C8530, 0x351B730, 0x4C7F7F0,
+                         0x5C4E660, 0x5C4E900}
+                        <= set(superseded))
         # Later placements also completed some of the disjoint witnesses.
         # Rebuild their original input using the same compiler archive and mask.
         for a, _, _, _ in report["witnesses"]:

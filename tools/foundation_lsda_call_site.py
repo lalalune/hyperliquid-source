@@ -427,10 +427,13 @@ def analyse(path=TARGET):
 def compare_recorded(recorded, derived, path=''):
     problems = []
     if isinstance(recorded, dict) and isinstance(derived, dict):
-        for key in sorted(recorded):
+        for key in sorted(set(recorded) | set(derived)):
             sub = path + '/' + key
             if key not in derived:
                 problems.append('%s: recorded but not derived' % sub)
+                continue
+            if key not in recorded:
+                problems.append('%s: derived but not recorded' % sub)
                 continue
             problems.extend(compare_recorded(recorded[key], derived[key], sub))
     elif isinstance(recorded, list) and isinstance(derived, list):

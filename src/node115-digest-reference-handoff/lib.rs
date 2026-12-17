@@ -3,13 +3,14 @@
 //!
 //! This is a logical projection, not a quorum or signature verifier. Inputs are
 //! already-populated tracker and registry maps. In particular, `selected` is
-//! state to inspect, not evidence that a digest is authenticated. Timer policy,
+//! state to inspect, not evidence that a digest is authenticated. Native floating-point status flags,
 //! vote admission, quorum selection, opaque signature values, the second native
 //! collection, native container layout, and diagnostic effects are not modeled.
 //! See RE-017-node115-digest-reference-handoff for the target binding and limits.
 #![no_std]
 
 extern crate alloc;
+pub mod timer;
 
 use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::vec::Vec;

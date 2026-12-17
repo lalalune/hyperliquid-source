@@ -1,0 +1,223 @@
+start	pc	retained	gnu	equal
+0x2d23610	0x2d23744	mov rcx, qword ptr [r12]	mov    rcx,QWORD PTR [r12]	1
+0x2d23610	0x2d23748	mov qword ptr [rsp + 0x230], rcx	mov    QWORD PTR [rsp+0x230],rcx	1
+0x2d23610	0x2d23750	cmp rcx, 2	cmp    rcx,0x2	1
+0x2d23610	0x2d23754	jne 0x2d2375c	jne    2d2375c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3024cd4>	1
+0x2d23610	0x2d23756	mov al, 1	mov    al,0x1	1
+0x2d23610	0x2d23758	xor ecx, ecx	xor    ecx,ecx	1
+0x2d23610	0x2d2375a	jmp 0x2d23793	jmp    2d23793 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3024c9d>	1
+0x2d23610	0x2d2375c	xor edi, edi	xor    edi,edi	1
+0x2d23610	0x2d2375e	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x2d23610	0x2d23763	mov rax, qword ptr [rax]	mov    rax,QWORD PTR [rax]	1
+0x2d23610	0x2d23766	inc rax	inc    rax	1
+0x2d23610	0x2d23769	mov rbx, 0xffffffffffffffff	mov    rbx,0xffffffffffffffff	1
+0x2d23610	0x2d23770	cmovne rbx, rax	cmovne rbx,rax	1
+0x2d23610	0x2d23774	lea rdi, [rsp + 0x30]	lea    rdi,[rsp+0x30]	1
+0x2d23610	0x2d23779	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x2d23610	0x2d2377e	mov qword ptr [rax], rbx	mov    QWORD PTR [rax],rbx	1
+0x2d23610	0x2d242fd	call 0x22ed900	call   22ed900 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a5ab30>	1
+0x2d23610	0x2d24302	cmp dword ptr [rsp + 0x230], 2	cmp    DWORD PTR [rsp+0x230],0x2	1
+0x2d23610	0x2d2430a	je 0x2d2432b	je     2d2432b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3024105>	1
+0x2d23610	0x2d2430c	xor edi, edi	xor    edi,edi	1
+0x2d23610	0x2d2430e	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x2d23610	0x2d24313	mov rbx, qword ptr [rax]	mov    rbx,QWORD PTR [rax]	1
+0x2d23610	0x2d24316	cmp rbx, 1	cmp    rbx,0x1	1
+0x2d23610	0x2d2431a	adc rbx, -1	adc    rbx,0xffffffffffffffff	1
+0x2d23610	0x2d2431e	lea rdi, [rsp + 0x30]	lea    rdi,[rsp+0x30]	1
+0x2d23610	0x2d24323	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x2d23610	0x2d24328	mov qword ptr [rax], rbx	mov    QWORD PTR [rax],rbx	1
+0x2d23610	0x2d255de	test r15b, r15b	test   r15b,r15b	1
+0x2d23610	0x2d255e1	je 0x2d255f8	je     2d255f8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3022e38>	1
+0x2d23610	0x2d255e3	cmp dword ptr [rsp + 0x230], 2	cmp    DWORD PTR [rsp+0x230],0x2	1
+0x2d23610	0x2d255eb	je 0x2d255f8	je     2d255f8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3022e38>	1
+0x2d23610	0x2d255ed	lea rdi, [rsp + 0x10]	lea    rdi,[rsp+0x10]	1
+0x2d23610	0x2d255f2	call qword ptr [rip + 0x37bb5b0]	call   QWORD PTR [rip+0x37bb5b0]	1
+0x5a04e40	0x5a04f6f	mov rcx, qword ptr [r12]	mov    rcx,QWORD PTR [r12]	1
+0x5a04e40	0x5a04f73	mov qword ptr [rsp + 0x1a8], rcx	mov    QWORD PTR [rsp+0x1a8],rcx	1
+0x5a04e40	0x5a04f7b	cmp rcx, 2	cmp    rcx,0x2	1
+0x5a04e40	0x5a04f7f	mov qword ptr [rsp + 0x1f0], r9	mov    QWORD PTR [rsp+0x1f0],r9	1
+0x5a04e40	0x5a04f87	mov qword ptr [rsp + 0x1e8], r10	mov    QWORD PTR [rsp+0x1e8],r10	1
+0x5a04e40	0x5a04f8f	jne 0x5a04f97	jne    5a04f97 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x343499>	1
+0x5a04e40	0x5a04f91	mov al, 1	mov    al,0x1	1
+0x5a04e40	0x5a04f93	xor ecx, ecx	xor    ecx,ecx	1
+0x5a04e40	0x5a04f95	jmp 0x5a04fc6	jmp    5a04fc6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x34346a>	1
+0x5a04e40	0x5a04f97	xor edi, edi	xor    edi,edi	1
+0x5a04e40	0x5a04f99	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x5a04e40	0x5a04f9e	mov rax, qword ptr [rax]	mov    rax,QWORD PTR [rax]	1
+0x5a04e40	0x5a04fa1	inc rax	inc    rax	1
+0x5a04e40	0x5a04fa4	mov rbx, 0xffffffffffffffff	mov    rbx,0xffffffffffffffff	1
+0x5a04e40	0x5a04fab	cmovne rbx, rax	cmovne rbx,rax	1
+0x5a04e40	0x5a04faf	lea rdi, [rsp + 0x10]	lea    rdi,[rsp+0x10]	1
+0x5a04e40	0x5a04fb4	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x5a04e40	0x5a04fb9	mov qword ptr [rax], rbx	mov    QWORD PTR [rax],rbx	1
+0x5a04e40	0x5a055b0	call 0x54897e0	call   54897e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8bec50>	1
+0x5a04e40	0x5a055b5	cmp dword ptr [rsp + 0x1a8], 2	cmp    DWORD PTR [rsp+0x1a8],0x2	1
+0x5a04e40	0x5a055bd	je 0x5a055de	je     5a055de <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x342e52>	1
+0x5a04e40	0x5a055bf	xor edi, edi	xor    edi,edi	1
+0x5a04e40	0x5a055c1	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x5a04e40	0x5a055c6	mov rbx, qword ptr [rax]	mov    rbx,QWORD PTR [rax]	1
+0x5a04e40	0x5a055c9	cmp rbx, 1	cmp    rbx,0x1	1
+0x5a04e40	0x5a055cd	adc rbx, -1	adc    rbx,0xffffffffffffffff	1
+0x5a04e40	0x5a055d1	lea rdi, [rsp + 0x10]	lea    rdi,[rsp+0x10]	1
+0x5a04e40	0x5a055d6	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x5a04e40	0x5a055db	mov qword ptr [rax], rbx	mov    QWORD PTR [rax],rbx	1
+0x5a04e40	0x5a065ba	test r14b, r14b	test   r14b,r14b	1
+0x5a04e40	0x5a065bd	je 0x5a065d4	je     5a065d4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x341e5c>	1
+0x5a04e40	0x5a065bf	cmp dword ptr [rsp + 0x1a8], 2	cmp    DWORD PTR [rsp+0x1a8],0x2	1
+0x5a04e40	0x5a065c7	je 0x5a065d4	je     5a065d4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x341e5c>	1
+0x5a04e40	0x5a065c9	lea rdi, [rsp + 0x10]	lea    rdi,[rsp+0x10]	1
+0x5a04e40	0x5a065ce	call qword ptr [rip + 0xada5d4]	call   QWORD PTR [rip+0xada5d4]	1
+0x5a06600	0x5a06733	mov rcx, qword ptr [r15]	mov    rcx,QWORD PTR [r15]	1
+0x5a06600	0x5a06736	mov qword ptr [rsp + 0x1b0], rcx	mov    QWORD PTR [rsp+0x1b0],rcx	1
+0x5a06600	0x5a0673e	cmp rcx, 2	cmp    rcx,0x2	1
+0x5a06600	0x5a06742	mov qword ptr [rsp + 0x208], r9	mov    QWORD PTR [rsp+0x208],r9	1
+0x5a06600	0x5a0674a	mov qword ptr [rsp + 0x200], r10	mov    QWORD PTR [rsp+0x200],r10	1
+0x5a06600	0x5a06752	jne 0x5a0675a	jne    5a0675a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x341cd6>	1
+0x5a06600	0x5a06754	mov al, 1	mov    al,0x1	1
+0x5a06600	0x5a06756	xor ecx, ecx	xor    ecx,ecx	1
+0x5a06600	0x5a06758	jmp 0x5a06788	jmp    5a06788 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x341ca8>	1
+0x5a06600	0x5a0675a	xor edi, edi	xor    edi,edi	1
+0x5a06600	0x5a0675c	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x5a06600	0x5a06761	mov rax, qword ptr [rax]	mov    rax,QWORD PTR [rax]	1
+0x5a06600	0x5a06764	inc rax	inc    rax	1
+0x5a06600	0x5a06767	mov rbx, 0xffffffffffffffff	mov    rbx,0xffffffffffffffff	1
+0x5a06600	0x5a0676e	cmovne rbx, rax	cmovne rbx,rax	1
+0x5a06600	0x5a06772	lea rdi, [rsp + 0x20]	lea    rdi,[rsp+0x20]	1
+0x5a06600	0x5a06777	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x5a06600	0x5a0677c	mov qword ptr [rax], rbx	mov    QWORD PTR [rax],rbx	1
+0x5a06600	0x5a06db6	call 0x5486720	call   5486720 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8c1d10>	1
+0x5a06600	0x5a06dbb	cmp dword ptr [rsp + 0x1b0], 2	cmp    DWORD PTR [rsp+0x1b0],0x2	1
+0x5a06600	0x5a06dc3	je 0x5a06de4	je     5a06de4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x34164c>	1
+0x5a06600	0x5a06dc5	xor edi, edi	xor    edi,edi	1
+0x5a06600	0x5a06dc7	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x5a06600	0x5a06dcc	mov rbx, qword ptr [rax]	mov    rbx,QWORD PTR [rax]	1
+0x5a06600	0x5a06dcf	cmp rbx, 1	cmp    rbx,0x1	1
+0x5a06600	0x5a06dd3	adc rbx, -1	adc    rbx,0xffffffffffffffff	1
+0x5a06600	0x5a06dd7	lea rdi, [rsp + 0x20]	lea    rdi,[rsp+0x20]	1
+0x5a06600	0x5a06ddc	call 0x150bfd0	call   150bfd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x483c460>	1
+0x5a06600	0x5a06de1	mov qword ptr [rax], rbx	mov    QWORD PTR [rax],rbx	1
+0x5a06600	0x5a07e7d	test r14b, r14b	test   r14b,r14b	1
+0x5a06600	0x5a07e80	je 0x5a07e97	je     5a07e97 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x340599>	1
+0x5a06600	0x5a07e82	cmp dword ptr [rsp + 0x1b0], 2	cmp    DWORD PTR [rsp+0x1b0],0x2	1
+0x5a06600	0x5a07e8a	je 0x5a07e97	je     5a07e97 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x340599>	1
+0x5a06600	0x5a07e8c	lea rdi, [rsp + 0x18]	lea    rdi,[rsp+0x18]	1
+0x5a06600	0x5a07e91	call qword ptr [rip + 0xad8d11]	call   QWORD PTR [rip+0xad8d11]	1
+0x27606d0	0x27606e9	mov rbp, rdx	mov    rbp,rdx	1
+0x27606d0	0x276072b	add rbp, 0x30	add    rbp,0x30	1
+0x27606d0	0x2760734	mov rdx, rbp	mov    rdx,rbp	1
+0x27606d0	0x2760737	call qword ptr [rip + 0x3d85d33]	call   QWORD PTR [rip+0x3d85d33]	1
+0x27606d0	0x2760796	mov rdx, rbp	mov    rdx,rbp	1
+0x27606d0	0x2760799	call qword ptr [rip + 0x3d84779]	call   QWORD PTR [rip+0x3d84779]	1
+0x27606d0	0x27608c8	mov rdx, rbp	mov    rdx,rbp	1
+0x27606d0	0x27608cb	call qword ptr [rip + 0x3d85ba7]	call   QWORD PTR [rip+0x3d85ba7]	1
+0x2760bc0	0x2760bd9	mov rbp, rdx	mov    rbp,rdx	1
+0x2760bc0	0x2760c1b	add rbp, 0x30	add    rbp,0x30	1
+0x2760bc0	0x2760c24	mov rdx, rbp	mov    rdx,rbp	1
+0x2760bc0	0x2760c27	call qword ptr [rip + 0x3d85843]	call   QWORD PTR [rip+0x3d85843]	1
+0x2760bc0	0x2760c86	mov rdx, rbp	mov    rdx,rbp	1
+0x2760bc0	0x2760c89	call qword ptr [rip + 0x3d84289]	call   QWORD PTR [rip+0x3d84289]	1
+0x2760bc0	0x2760db8	mov rdx, rbp	mov    rdx,rbp	1
+0x2760bc0	0x2760dbb	call qword ptr [rip + 0x3d856b7]	call   QWORD PTR [rip+0x3d856b7]	1
+0x5afa7f0	0x5afa809	mov r13, rdx	mov    r13,rdx	1
+0x5afa7f0	0x5afa843	add r13, 0x30	add    r13,0x30	1
+0x5afa7f0	0x5afa84c	mov rdx, r13	mov    rdx,r13	1
+0x5afa7f0	0x5afa84f	call qword ptr [rip + 0x9ebc1b]	call   QWORD PTR [rip+0x9ebc1b]	1
+0x5afa7f0	0x5afa8b6	mov rdx, r13	mov    rdx,r13	1
+0x5afa7f0	0x5afa8b9	call qword ptr [rip + 0x9ea659]	call   QWORD PTR [rip+0x9ea659]	1
+0x5afa7f0	0x5afa9e5	mov rdx, r13	mov    rdx,r13	1
+0x5afa7f0	0x5afa9e8	call qword ptr [rip + 0x9eba8a]	call   QWORD PTR [rip+0x9eba8a]	1
+0x5afadd0	0x5afade9	mov r13, rdx	mov    r13,rdx	1
+0x5afadd0	0x5afae23	add r13, 0x30	add    r13,0x30	1
+0x5afadd0	0x5afae2c	mov rdx, r13	mov    rdx,r13	1
+0x5afadd0	0x5afae2f	call qword ptr [rip + 0x9eb63b]	call   QWORD PTR [rip+0x9eb63b]	1
+0x5afadd0	0x5afae96	mov rdx, r13	mov    rdx,r13	1
+0x5afadd0	0x5afae99	call qword ptr [rip + 0x9ea079]	call   QWORD PTR [rip+0x9ea079]	1
+0x5afadd0	0x5afafc5	mov rdx, r13	mov    rdx,r13	1
+0x5afadd0	0x5afafc8	call qword ptr [rip + 0x9eb4aa]	call   QWORD PTR [rip+0x9eb4aa]	1
+0x22ec9b0	0x22ecbe0	lea rsi, [r13 + 0xd88]	lea    rsi,[r13+0xd88]	1
+0x22ec9b0	0x22ecbe7	lea rdi, [rsp + 0x20]	lea    rdi,[rsp+0x20]	1
+0x22ec9b0	0x22ecbec	mov rdx, qword ptr [rsp]	mov    rdx,QWORD PTR [rsp]	1
+0x22ec9b0	0x22ecbf0	call qword ptr [rip + 0x41f8322]	call   QWORD PTR [rip+0x41f8322]	1
+0x22ec9b0	0x22ecbf6	cmp byte ptr [rsp + 0x20], 0	cmp    BYTE PTR [rsp+0x20],0x0	1
+0x22ec9b0	0x22ecbfb	je 0x22eceb9	je     22eceb9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a5b577>	1
+0x22ec9b0	0x22ecc01	mov r14, qword ptr [rsp + 0xc8]	mov    r14,QWORD PTR [rsp+0xc8]	1
+0x54848e0	0x5484b45	lea rsi, [rax + 0xd88]	lea    rsi,[rax+0xd88]	1
+0x54848e0	0x5484b4c	lea rdi, [rsp + 0x30]	lea    rdi,[rsp+0x30]	1
+0x54848e0	0x5484b51	mov rdx, qword ptr [rsp + 8]	mov    rdx,QWORD PTR [rsp+0x8]	1
+0x54848e0	0x5484b56	call qword ptr [rip + 0x10603bc]	call   QWORD PTR [rip+0x10603bc]	1
+0x54848e0	0x5484b5c	mov ax, 0x36	mov    ax,0x36	1
+0x54848e0	0x5484b60	cmp byte ptr [rsp + 0x30], 1	cmp    BYTE PTR [rsp+0x30],0x1	1
+0x54848e0	0x5484b65	jne 0x5484de6	jne    5484de6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8c364a>	1
+0x54851a0	0x5485405	lea rsi, [rax + 0x18f8]	lea    rsi,[rax+0x18f8]	1
+0x54851a0	0x548540c	lea rdi, [rsp + 0x30]	lea    rdi,[rsp+0x30]	1
+0x54851a0	0x5485411	mov rdx, qword ptr [rsp + 8]	mov    rdx,QWORD PTR [rsp+0x8]	1
+0x54851a0	0x5485416	call qword ptr [rip + 0x105fafc]	call   QWORD PTR [rip+0x105fafc]	1
+0x54851a0	0x548541c	mov ax, 0x36	mov    ax,0x36	1
+0x54851a0	0x5485420	cmp byte ptr [rsp + 0x30], 1	cmp    BYTE PTR [rsp+0x30],0x1	1
+0x54851a0	0x5485425	jne 0x54856a6	jne    54856a6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8c2d8a>	1
+0x3c3a3f0	0x3c3a3fe	mov r14, rdx	mov    r14,rdx	1
+0x3c3a3f0	0x3c3a591	movdqu xmm0, xmmword ptr [rdx + 0x3c]	movdqu xmm0,XMMWORD PTR [rdx+0x3c]	1
+0x3c3a3f0	0x3c3a596	movdqu xmm1, xmmword ptr [r14]	movdqu xmm1,XMMWORD PTR [r14]	1
+0x3c3a3f0	0x3c3a59b	pcmpeqb xmm1, xmm0	pcmpeqb xmm1,xmm0	1
+0x3c3a3f0	0x3c3a59f	movd xmm0, dword ptr [rdx + 0x4c]	movd   xmm0,DWORD PTR [rdx+0x4c]	1
+0x3c3a3f0	0x3c3a5a4	movd xmm2, dword ptr [r14 + 0x10]	movd   xmm2,DWORD PTR [r14+0x10]	1
+0x3c3a3f0	0x3c3a5aa	pcmpeqb xmm2, xmm0	pcmpeqb xmm2,xmm0	1
+0x3c3a3f0	0x3c3a5ae	pand xmm2, xmm1	pand   xmm2,xmm1	1
+0x3c3a3f0	0x3c3a5b2	pmovmskb ecx, xmm2	pmovmskb ecx,xmm2	1
+0x3c3a3f0	0x3c3a5b6	cmp ecx, 0xffff	cmp    ecx,0xffff	1
+0x3c3a3f0	0x3c3a5bc	je 0x3c3a620	je     3c3a620 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x210de10>	1
+0x3c3a3f0	0x3c3a505	movdqu xmm0, xmmword ptr [rdx + 0x54]	movdqu xmm0,XMMWORD PTR [rdx+0x54]	1
+0x3c3a3f0	0x3c3a50a	movdqu xmm1, xmmword ptr [r14]	movdqu xmm1,XMMWORD PTR [r14]	1
+0x3c3a3f0	0x3c3a50f	pcmpeqb xmm1, xmm0	pcmpeqb xmm1,xmm0	1
+0x3c3a3f0	0x3c3a513	movd xmm0, dword ptr [rdx + 0x64]	movd   xmm0,DWORD PTR [rdx+0x64]	1
+0x3c3a3f0	0x3c3a518	movd xmm2, dword ptr [r14 + 0x10]	movd   xmm2,DWORD PTR [r14+0x10]	1
+0x3c3a3f0	0x3c3a51e	pcmpeqb xmm2, xmm0	pcmpeqb xmm2,xmm0	1
+0x3c3a3f0	0x3c3a522	pand xmm2, xmm1	pand   xmm2,xmm1	1
+0x3c3a3f0	0x3c3a526	pmovmskb edi, xmm2	pmovmskb edi,xmm2	1
+0x3c3a3f0	0x3c3a52a	mov rdx, rsi	mov    rdx,rsi	1
+0x3c3a3f0	0x3c3a52d	cmp edi, 0xffff	cmp    edi,0xffff	1
+0x3c3a3f0	0x3c3a533	je 0x3c3a620	je     3c3a620 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x210de10>	1
+0x3c3d240	0x3c3d24b	mov r14, rdx	mov    r14,rdx	1
+0x3c3d240	0x3c3d3d1	movdqu xmm0, xmmword ptr [rdx + 0x3c]	movdqu xmm0,XMMWORD PTR [rdx+0x3c]	1
+0x3c3d240	0x3c3d3d6	movdqu xmm1, xmmword ptr [r14]	movdqu xmm1,XMMWORD PTR [r14]	1
+0x3c3d240	0x3c3d3db	pcmpeqb xmm1, xmm0	pcmpeqb xmm1,xmm0	1
+0x3c3d240	0x3c3d3df	movd xmm0, dword ptr [rdx + 0x4c]	movd   xmm0,DWORD PTR [rdx+0x4c]	1
+0x3c3d240	0x3c3d3e4	movd xmm2, dword ptr [r14 + 0x10]	movd   xmm2,DWORD PTR [r14+0x10]	1
+0x3c3d240	0x3c3d3ea	pcmpeqb xmm2, xmm0	pcmpeqb xmm2,xmm0	1
+0x3c3d240	0x3c3d3ee	pand xmm2, xmm1	pand   xmm2,xmm1	1
+0x3c3d240	0x3c3d3f2	pmovmskb ecx, xmm2	pmovmskb ecx,xmm2	1
+0x3c3d240	0x3c3d3f6	cmp ecx, 0xffff	cmp    ecx,0xffff	1
+0x3c3d240	0x3c3d3fc	je 0x3c3d45b	je     3c3d45b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x210afd5>	1
+0x3c3d240	0x3c3d345	movdqu xmm0, xmmword ptr [rdx + 0x54]	movdqu xmm0,XMMWORD PTR [rdx+0x54]	1
+0x3c3d240	0x3c3d34a	movdqu xmm1, xmmword ptr [r14]	movdqu xmm1,XMMWORD PTR [r14]	1
+0x3c3d240	0x3c3d34f	pcmpeqb xmm1, xmm0	pcmpeqb xmm1,xmm0	1
+0x3c3d240	0x3c3d353	movd xmm0, dword ptr [rdx + 0x64]	movd   xmm0,DWORD PTR [rdx+0x64]	1
+0x3c3d240	0x3c3d358	movd xmm2, dword ptr [r14 + 0x10]	movd   xmm2,DWORD PTR [r14+0x10]	1
+0x3c3d240	0x3c3d35e	pcmpeqb xmm2, xmm0	pcmpeqb xmm2,xmm0	1
+0x3c3d240	0x3c3d362	pand xmm2, xmm1	pand   xmm2,xmm1	1
+0x3c3d240	0x3c3d366	pmovmskb edi, xmm2	pmovmskb edi,xmm2	1
+0x3c3d240	0x3c3d36a	mov rdx, rsi	mov    rdx,rsi	1
+0x3c3d240	0x3c3d36d	cmp edi, 0xffff	cmp    edi,0xffff	1
+0x3c3d240	0x3c3d373	je 0x3c3d45b	je     3c3d45b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x210afd5>	1
+0x36ca5b0	0x36ca5bd	mov r14, rdx	mov    r14,rdx	1
+0x36ca5b0	0x36ca8ad	movdqu xmm0, xmmword ptr [rdx + 0x20]	movdqu xmm0,XMMWORD PTR [rdx+0x20]	1
+0x36ca5b0	0x36ca8b2	movdqu xmm1, xmmword ptr [r14]	movdqu xmm1,XMMWORD PTR [r14]	1
+0x36ca5b0	0x36ca8b7	pcmpeqb xmm1, xmm0	pcmpeqb xmm1,xmm0	1
+0x36ca5b0	0x36ca8bb	movd xmm0, dword ptr [rdx + 0x30]	movd   xmm0,DWORD PTR [rdx+0x30]	1
+0x36ca5b0	0x36ca8c0	movd xmm2, dword ptr [r14 + 0x10]	movd   xmm2,DWORD PTR [r14+0x10]	1
+0x36ca5b0	0x36ca8c6	pcmpeqb xmm2, xmm0	pcmpeqb xmm2,xmm0	1
+0x36ca5b0	0x36ca8ca	pand xmm2, xmm1	pand   xmm2,xmm1	1
+0x36ca5b0	0x36ca8ce	pmovmskb ecx, xmm2	pmovmskb ecx,xmm2	1
+0x36ca5b0	0x36ca8d2	cmp ecx, 0xffff	cmp    ecx,0xffff	1
+0x36ca5b0	0x36ca8d8	jne 0x36ca850	jne    36ca850 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x267dbe0>	1
+0x36ca5b0	0x36ca7b5	movdqu xmm0, xmmword ptr [rdx + 0x40]	movdqu xmm0,XMMWORD PTR [rdx+0x40]	1
+0x36ca5b0	0x36ca7ba	movdqu xmm1, xmmword ptr [r14]	movdqu xmm1,XMMWORD PTR [r14]	1
+0x36ca5b0	0x36ca7bf	pcmpeqb xmm1, xmm0	pcmpeqb xmm1,xmm0	1
+0x36ca5b0	0x36ca7c3	movd xmm0, dword ptr [rdx + 0x50]	movd   xmm0,DWORD PTR [rdx+0x50]	1
+0x36ca5b0	0x36ca7c8	movd xmm2, dword ptr [r14 + 0x10]	movd   xmm2,DWORD PTR [r14+0x10]	1
+0x36ca5b0	0x36ca7ce	pcmpeqb xmm2, xmm0	pcmpeqb xmm2,xmm0	1
+0x36ca5b0	0x36ca7d2	pand xmm2, xmm1	pand   xmm2,xmm1	1
+0x36ca5b0	0x36ca7d6	pmovmskb edi, xmm2	pmovmskb edi,xmm2	1
+0x36ca5b0	0x36ca7da	mov rsi, rcx	mov    rsi,rcx	1
+0x36ca5b0	0x36ca7dd	cmp edi, 0xffff	cmp    edi,0xffff	1
+0x36ca5b0	0x36ca7e3	je 0x36ca820	je     36ca820 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x267dc10>	1

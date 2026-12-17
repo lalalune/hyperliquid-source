@@ -1,0 +1,118 @@
+RE-001 #3906 node #115 Linux x86-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e8de0745a464a95217321db90a09d904926a53298b534c263b9fce46782c0c7b  src/node115-base/Cargo.lock
+5f209350281ec98e0f671e886c9fb7ecfdf43c04a6fe59d412c69f299d667492  src/node115-base/tests/collector_calendar.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+0x57a6f23 ff152fa2d300 call qword ptr [rip + 0xd3a22f]
+0x57a6f34 be54000000 mov esi, 0x54
+0x57a6f5b ff25ffa1d300 jmp qword ptr [rip + 0xd3a1ff]
+0x50e8a35 e8264eeeff call 0x4fcd860 0x4fcd860
+0x4fcd8b0 488d0559967d00 lea rax, [rip + 0x7d9659] 0x57a6f10
+0x57a6f23 ff152fa2d300 call qword ptr [rip + 0xd3a22f] 0x64e1158
+0x57a6f5b ff25ffa1d300 jmp qword ptr [rip + 0xd3a1ff] 0x64e1160
+equal bytes 28560 wrong separators rejected 16 wrong edges rejected 8
+0000a558 0000000000000034 0000a55c FDE cie=00000000 pc=00000000015027d0..00000000015028e1
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000015027d0
+ 15027d0:	41 57                	push   r15
+ 15027d2:	41 56                	push   r14
+ 15027d4:	53                   	push   rbx
+ 15027d5:	48 81 ec d0 00 00 00 	sub    rsp,0xd0
+ 15027dc:	48 89 fb             	mov    rbx,rdi
+ 15027df:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 15027e4:	ff 15 46 e1 fd 04    	call   QWORD PTR [rip+0x4fde146]        # 64e0930
+ 15027ea:	83 7c 24 20 02       	cmp    DWORD PTR [rsp+0x20],0x2
+ 15027ef:	0f 84 97 00 00 00    	je     150288c
+ 15027f5:	48 8b 84 24 a0 00 00 	mov    rax,QWORD PTR [rsp+0xa0]
+ 15027fc:	00
+ 15027fd:	48 3d 00 ca 9a 3b    	cmp    rax,0x3b9aca00
+ 1502803:	0f 83 8f 00 00 00    	jae    1502898
+ 1502809:	48 8b 8c 24 98 00 00 	mov    rcx,QWORD PTR [rsp+0x98]
+ 1502810:	00
+ 1502811:	48 89 0c 24          	mov    QWORD PTR [rsp],rcx
+ 1502815:	89 44 24 08          	mov    DWORD PTR [rsp+0x8],eax
+ 1502819:	48 c7 44 24 10 00 00 	mov    QWORD PTR [rsp+0x10],0x0
+ 1502820:	00 00
+ 1502822:	c7 44 24 18 00 00 00 	mov    DWORD PTR [rsp+0x18],0x0
+ 1502829:	00
+ 150282a:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 150282f:	48 89 e6             	mov    rsi,rsp
+ 1502832:	48 8d 54 24 10       	lea    rdx,[rsp+0x10]
+ 1502837:	e8 d4 19 78 04       	call   5c84210
+ 150283c:	4c 8b 74 24 28       	mov    r14,QWORD PTR [rsp+0x28]
+ 1502841:	83 7c 24 20 01       	cmp    DWORD PTR [rsp+0x20],0x1
+ 1502846:	74 5e                	je     15028a6
+ 1502848:	4c 89 f0             	mov    rax,r14
+ 150284b:	48 c1 e8 20          	shr    rax,0x20
+ 150284f:	75 63                	jne    15028b4
+ 1502851:	41 bf 07 45 2e c2    	mov    r15d,0xc22e4507
+ 1502857:	4d 0f af fe          	imul   r15,r14
+ 150285b:	49 c1 ef 30          	shr    r15,0x30
+ 150285f:	41 8d bf 3b f9 0a 00 	lea    edi,[r15+0xaf93b]
+ 1502866:	ff 15 84 d7 fd 04    	call   QWORD PTR [rip+0x4fdd784]        # 64dfff0
+ 150286c:	85 c0                	test   eax,eax
+ 150286e:	74 64                	je     15028d4
+ 1502870:	41 69 cf 80 51 01 00 	imul   ecx,r15d,0x15180
+ 1502877:	41 29 ce             	sub    r14d,ecx
+ 150287a:	89 43 04             	mov    DWORD PTR [rbx+0x4],eax
+ 150287d:	44 89 73 08          	mov    DWORD PTR [rbx+0x8],r14d
+ 1502881:	c7 43 0c 00 00 00 00 	mov    DWORD PTR [rbx+0xc],0x0
+ 1502888:	31 c0                	xor    eax,eax
+ 150288a:	eb 36                	jmp    15028c2
+ 150288c:	48 8b 7c 24 28       	mov    rdi,QWORD PTR [rsp+0x28]
+ 1502891:	e8 ea a0 fc ff       	call   14cc980
+ 1502896:	eb 21                	jmp    15028b9
+ 1502898:	48 8d 3d b1 0a fc 04 	lea    rdi,[rip+0x4fc0ab1]        # 64c3350
+ 150289f:	e8 dc a0 fc ff       	call   14cc980
+ 15028a4:	eb 13                	jmp    15028b9
+ 15028a6:	8b 74 24 30          	mov    esi,DWORD PTR [rsp+0x30]
+ 15028aa:	4c 89 f7             	mov    rdi,r14
+ 15028ad:	e8 7e 9f fc ff       	call   14cc830
+ 15028b2:	eb 05                	jmp    15028b9
+ 15028b4:	e8 37 a1 fc ff       	call   14cc9f0
+ 15028b9:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax
+ 15028bd:	b8 01 00 00 00       	mov    eax,0x1
+ 15028c2:	89 03                	mov    DWORD PTR [rbx],eax
+ 15028c4:	48 89 d8             	mov    rax,rbx
+ 15028c7:	48 81 c4 d0 00 00 00 	add    rsp,0xd0
+ 15028ce:	5b                   	pop    rbx
+ 15028cf:	41 5e                	pop    r14
+ 15028d1:	41 5f                	pop    r15
+ 15028d3:	c3                   	ret
+ 15028d4:	48 8d 3d b5 bd ef 04 	lea    rdi,[rip+0x4efbdb5]        # 63fe690
+ 15028db:	ff 15 4f cf fd 04    	call   QWORD PTR [rip+0x4fdcf4f]        # 64df830
+debug
+running 2 tests
+test collector_calendar_day_edges ... 198844 collector frames matched
+ok
+test reject_invalid_inputs_before_rendering ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 6 tests
+test calendar_parser_consumes_the_entire_input_and_preserves_parse_error_kinds ... ok
+test duration_preserves_the_leap_second_at_the_end_of_a_minute ... ok
+test fractional_seconds_are_symmetric_across_zero_and_the_second_boundary ... ok
+test milliseconds_drop_submillisecond_precision_and_clamp_before_epoch ... ok
+test stored_bucket_uses_saturating_multiplication_before_calendar_conversion ... ok
+test unsigned_millis_reaches_the_last_calendar_day_and_reports_the_original_input ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release
+running 2 tests
+test collector_calendar_day_edges ... 198844 collector frames matched
+ok
+test reject_invalid_inputs_before_rendering ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 6 tests
+test calendar_parser_consumes_the_entire_input_and_preserves_parse_error_kinds ... ok
+test duration_preserves_the_leap_second_at_the_end_of_a_minute ... ok
+test fractional_seconds_are_symmetric_across_zero_and_the_second_boundary ... ok
+test milliseconds_drop_submillisecond_precision_and_clamp_before_epoch ... ok
+test stored_bucket_uses_saturating_multiplication_before_calendar_conversion ... ok
+test unsigned_millis_reaches_the_last_calendar_day_and_reports_the_original_input ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

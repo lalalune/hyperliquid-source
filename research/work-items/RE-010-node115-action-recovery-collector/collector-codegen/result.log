@@ -1,0 +1,30 @@
+542 synthetic collector/cleanup cases, 6 landing pads, 151 instruction addresses, 3 mutations rejected
+build 0 14ca67f5c166eb20a712c55ad2731ff099ede779470f991ebe1e58dc5e61669f 537 Rust checks
+build 1 14ca67f5c166eb20a712c55ad2731ff099ede779470f991ebe1e58dc5e61669f 537 Rust checks
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 collector.rs 52578a40c2d724c4efad28d8c7606fb88d394756a409193598d8367791db4d1d
+capstone 5.0.7
+0x36d1860 128 3658678b633b2e950fda8cc38637095a39df3c25b01db802e92210d2d6f8d764 bound object
+pad 0x36d18a4 0x36d18a4
+pad 0x36d18da 0x36d18da
+panic Location object 00000000000000000c000000000000004e00000009000000
+0x3713300 529 7c627a54e47ea28c485d179de8c21bf889e21efce22cbc6ace385e15f97d224b bound object
+pad 0x37134c2 0x37134d6
+pad 0x37134da 0x37134ed
+pad 0x37134d4 0x37134e7
+pad 0x371350b 0x371351d
+original expectation ([0, 418, 0], 2, 'abort', [0])
+observed ('abort', 2, [0, 2], [57750742, 57481380, 57750759], '6eaf0c9f3c9cf0ac65e48e3789907c9d4092840177fb4b04884179128a59ab8d')
+case ([0, 418], 3, [0, 417, 0], [3]) ('abort', 2, [3], [57750765, 57750813], '6eaf0c9f3c9cf0ac65e48e3789907c9d4092840177fb4b04884179128a59ab8d')
+case ([0, 418, 1], 6, [2, 3, 4, -1], [0, 2]) ('abort', 4, [0, 2], [57750742, 57481380, 57481434], 'b14e068e418e01a6516d0ba3588e280123f59ac5a45e0906d0fe6a2a1efc6db5')
+cases 801 7cad50b24b1ff54901959989f3783c2492e00edc9518189610e0ab291202de5d
+abort 172
+capacity 473
+ok 122
+recover 34
+0x36d1860 rust 41 unvisited ['0x36d1878', '0x36d18bd']
+0x36d1860 node 41 unvisited ['0x36d1878', '0x36d18bd']
+0x3713300 rust 111 unvisited ['0x37134c0']
+0x3713300 node 113 unvisited ['0x37134d4']
+rejected 0x3713300 0xb0 output or guard
+rejected 0x3713300 0x11c call count or exit ok 1 capacity 1 [] [418] [] []
+rejected 0x36d1860 0x6c released success

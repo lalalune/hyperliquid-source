@@ -73,6 +73,16 @@ class StartupCheckFlagTests(unittest.TestCase):
         # '.lz4' -> '.lz5'
         self._rejects(self._patch(0x1500e71 + 7, b'\x35'))
 
+    def test_pinned_table_is_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x2ae4604] = '00'
+
+    def test_mutable_image_and_torn_fde_rejected(self):
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, [{'start': '0x1000', 'end': 0x2000}])
+
     def test_tolerance_string_rejected(self):
         # '.tolerance' -> '.toleranse'
         self._rejects(self._patch(0x4388e5 + 10, b's'))

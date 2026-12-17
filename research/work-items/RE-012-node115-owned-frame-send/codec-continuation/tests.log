@@ -1,0 +1,126 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+05852e09006d2b998bd2949b8e1031108ac3ebdce3ec682785af9ad06d390714  src/net-utils/src/tcp.rs
+5e083b28e7be7f09ebe4b0194a99c4c4324ea7d8fe4d0f5404fdb86ea09e62c5  src/net-utils/tests/tcp_selected_send.rs
+9a7a31c1e88745c5f37b6e3f6df178b9fa13e43456d6eec22eb4e624a011ea54  src/net-utils/Cargo.lock
+7198e679359344b488182c7bff2dc68fdbad67686919c90f8d294698fbb1ee6f  src/node115-owned-frame-send/lib.rs
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: unexpected `cfg` condition value: `bench`
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+running 2 tests
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 13 tests
+test asynchronous::early_eof_and_cancellation_retain_the_request ... ok
+test asynchronous::header_deadline_is_optional_and_distinct_from_body_expiry ... ok
+test asynchronous::limit_alert_quotes_the_description_but_the_error_omits_it ... ok
+test asynchronous::prefix_admission_and_lz4_accounting_are_separate ... ok
+test asynchronous::failed_write_charges_one_chunk_and_only_compressed_bodies_count ... ok
+test asynchronous::suspended_header_preserves_progress_and_charges_only_once ... ok
+test asynchronous::body_expiry_restarts_after_the_first_four_million_bytes ... ok
+test asynchronous::truncated_payload_stops_after_the_first_requested_chunk ... ok
+test asynchronous::each_wire_chunk_starts_its_own_timer_and_charges_once ... ok
+test asynchronous::write_policy_checks_both_endpoint_exceptions_and_size_edges ... ok
+test compression_allocation_checks_the_product_before_division ... ok
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test asynchronous::progress_follows_completed_body_chunks ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+running 3 tests
+test blocking_adapter_retries_interrupt_and_preserves_would_block ... ok
+test expanded_lz4_crosses_chunk_boundary_without_raw_fallback ... ok
+test resumed_selection_preserves_prefix_and_charges ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: unexpected `cfg` condition value: `bench`
+warning: `chrono` (lib) generated 1 warning
+running 2 tests
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 13 tests
+test asynchronous::early_eof_and_cancellation_retain_the_request ... ok
+test asynchronous::header_deadline_is_optional_and_distinct_from_body_expiry ... ok
+test asynchronous::limit_alert_quotes_the_description_but_the_error_omits_it ... ok
+test asynchronous::prefix_admission_and_lz4_accounting_are_separate ... ok
+test asynchronous::failed_write_charges_one_chunk_and_only_compressed_bodies_count ... ok
+test asynchronous::suspended_header_preserves_progress_and_charges_only_once ... ok
+test asynchronous::truncated_payload_stops_after_the_first_requested_chunk ... ok
+test asynchronous::body_expiry_restarts_after_the_first_four_million_bytes ... ok
+test asynchronous::write_policy_checks_both_endpoint_exceptions_and_size_edges ... ok
+test compression_allocation_checks_the_product_before_division ... ok
+test asynchronous::progress_follows_completed_body_chunks ... ok
+test asynchronous::each_wire_chunk_starts_its_own_timer_and_charges_once ... ok
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 3 tests
+test blocking_adapter_retries_interrupt_and_preserves_would_block ... ok
+test expanded_lz4_crosses_chunk_boundary_without_raw_fallback ... ok
+test resumed_selection_preserves_prefix_and_charges ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+rustc 1.95.0 (59807616e 2026-04-14)
+7198e679359344b488182c7bff2dc68fdbad67686919c90f8d294698fbb1ee6f  src/node115-owned-frame-send/lib.rs
+838df04f2e18b237c4dc7604a49159d94b3b302fe7f877b85f6677799d5e55e5  src/node115-owned-frame-send/Cargo.lock
+running 5 tests
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::zero_progress_releases_frame ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+owned=true exit=0 release=12
+owned=true exit=1 release=12
+owned=true exit=2 release=12
+owned=true exit=3 release=12
+owned=false exit=0 release=1
+owned=false exit=1 release=1
+owned=false exit=2 release=1
+owned=false exit=3 release=1
+running 5 tests
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::zero_progress_releases_frame ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+owned=true exit=0 release=12
+owned=true exit=1 release=12
+owned=true exit=2 release=12
+owned=true exit=3 release=12
+owned=false exit=0 release=1
+owned=false exit=1 release=1
+owned=false exit=2 release=1
+owned=false exit=3 release=1
+base
+error[E0599]: no function or associated item named `from_selected` found for struct `FrameSender` in the current scope
+warning: unused variable: `bytes`
+warning: 1 warning emitted
+early
+assertion `left == right` failed
+  left: 2
+ right: 0
+reverse
+assertion `left == right` failed
+  left: 21
+ right: 12

@@ -1,0 +1,101 @@
+RE-009 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+5 indirect calls, config, base/src/u.rs:665:9, tag gate, 3 cleanup rows OK
+rejected bit flip at file offset 0x4d97e8d
+rejected bit flip at file offset 0x1563140
+rejected bit flip at file offset 0x63fc580
+rejected bit flip at file offset 0x17a5a4
+rejected bit flip at file offset 0x17a5af
+rejected bit flip at file offset 0x376173
+Before
+running 4 tests
+test daily_warns_and_continues_after_error ... ok
+test daily_releases_files_before_followup ... ok
+test prune_has_no_daily_side_effects ... ok
+test initializer_panic_releases_batch_and_task_without_followup ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Intermediate fixture failure (fail_after=false)
+  left: ["archive", "warn archive", "drop archive error", "after"]
+ right: ["archive", "warn archive", "drop archive error", "after", "config", "drop after error"]
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+After
+running 6 tests
+test daily_releases_files_before_followup ... ok
+test config_and_warning_unwind_release_the_error_and_task ... ok
+test initializer_panic_releases_batch_and_task_without_followup ... ok
+test daily_warns_and_continues_after_error ... ok
+test archive_prune_warning_uses_only_the_two_solo_tags ... ok
+test prune_has_no_daily_side_effects ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Full component
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Prior dispatcher probe
+error: no matching package named `chrono` found
+location searched: crates.io index
+required by package `abci-maintenance-probe v0.1.0 (./research/work-items/RE-009-node115-abci-maintenance-identity/probe)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+
+Cached offline rerun, intermediate lookup in dispatcher
+maintenance.rs 9da66d6fc1a81223dfcd6a6560b81f8c1b84bd73b72b3b049f4ec42ed7893f79
+ValueError: flat negative changed
+target 832 d2c382e08d58ae6fa00005ab7e06e2048f4ff83fd5e17981171fa9968f4da36f
+compare dispatch _ZN8boundary8dispatch17h08fabdd3ecbba37dE 834 38 53097a0aea168b3ecd412f6021a575fe9901f1d4882d37db0dbf99f2ae9d7c42 matches recorded False
+compare flat _ZN8boundary8dispatch17h08fabdd3ecbba37dE 828 37 10c5797f27e60f903fefcdc8e0dce14dc190c2c0bb3f3ffa9b3b61d2fe63c323 matches recorded False
+
+Final split handler, focused tests
+maintenance.rs c9094eb9cfdc1571daba4f7b6332e47c1c55717e95441d22e698c3524f034b3a
+running 6 tests
+test daily_warns_and_continues_after_error ... ok
+test config_and_warning_unwind_release_the_error_and_task ... ok
+test daily_releases_files_before_followup ... ok
+test prune_has_no_daily_side_effects ... ok
+test initializer_panic_releases_batch_and_task_without_followup ... ok
+test archive_prune_warning_uses_only_the_two_solo_tags ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Full component aggregate, 98 passed, 0 failed, 1 ignored
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+
+Final dispatcher comparison against unchanged bodies.bin and compiled.json
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x4d98c40 832 d2c382e08d58ae6fa00005ab7e06e2048f4ff83fd5e17981171fa9968f4da36f
+rejected flat scope 826 bytes 37 fields 89480ca12fa4049845c9f0bdaf76b2d1e7bb3d2853f4117442cf45a1293878b8
+_ZN8boundary8dispatch17h08fabdd3ecbba37dE 832 d1df9fb7151a4d33ebc235af212e75d54e8edad1511992e7958420ac5ca7454d {'bytes': 832, 'raw_equal_bytes': 683, 'relocation_bytes': 152, 'non_relocation_bytes': 680, 'equal_non_relocation_bytes': 680, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [46, 47, 48, 49, 62, 63, 64, 65, 85, 86, 87, 88, 109, 110, 111, 112, 177, 178, 179, 180, 189, 190, 191, 192, 221, 222, 223, 233, 234, 235, 236, 240, 241, 242, 243, 254, 255, 256, 257, 283, 284, 285, 286, 342, 343, 344, 345, 354, 355, 356, 357, 386, 387, 388, 398, 399, 400, 401, 405, 406, 407, 408, 419, 420, 421, 422, 459, 460, 461, 462, 493, 494, 495, 496, 566, 567, 568, 569, 575, 576, 577, 578, 589, 590, 591, 592, 611, 612, 613, 614, 635, 636, 637, 638, 647, 648, 649, 650, 656, 657, 658, 659, 668, 669, 670, 671, 674, 675, 676, 677, 683, 684, 685, 686, 705, 706, 707, 708, 712, 713, 714, 715, 719, 720, 721, 722, 735, 736, 737, 738, 751, 752, 753, 789, 790, 791, 792, 814, 815, 816, 817, 822, 823, 824, 825, 828, 829, 830, 831], 'non_relocation_difference_offsets': []}
+185 instructions, 38 operands bound. Rejected opcode and detected destination mutation.
+bodies.bin d1df9fb7151a4d33ebc235af212e75d54e8edad1511992e7958420ac5ca7454d
+compiled.json 4e374927bfffac372d3f02be713737bfdb773df9b55a07ba71603a3fe767009b

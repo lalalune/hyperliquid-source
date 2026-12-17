@@ -15,6 +15,7 @@ use bincode_fork::{
     ByteVec, Decode, DecodeError, DecoderImpl, Encode, EncodeError, EncoderImpl, Reader, Writer,
     decode_from_slice, encode_to_vec, standard,
 };
+use bridge::Bridge2State;
 use bridge::contracts::{canonical_bridge2_address, canonical_usdc2_address};
 use clearinghouse::liquidation::{
     BackstopPositionAllocation, LiquidationAction, backstop_liquidate_position_allocation,
@@ -22,11 +23,18 @@ use clearinghouse::liquidation::{
 };
 use clearinghouse::margin_user_state::MarginStateError;
 use clearinghouse::spot_clearinghouse::{
-    SpotBalance, SpotClearinghouse, SpotClearinghouseError, SpotTokenSpec, TokenGenesis,
+    SpotBalance, SpotClearinghouseError, SpotTokenSpec, TokenGenesis,
 };
 use evm::system::{
     CoreWriterFrame, CoreWriterFrameError, EvmBlockKind, parse_core_writer_frame,
 };
+use evm::{
+    EvmStateAdapter, HyperEvmBlockEnv, HyperEvmSpecId, ReadPrecompileOutput,
+    ReadPrecompileProvider, TxAdmissionError, dispatch_read_precompile,
+};
+use info_api::handler::{InfoStateSnapshot, OpenOrderSummary, SpotBalanceSummary};
+use info_api::response::DelegatorSummary;
+use info_api::response::spot_meta::{SpotMetadata, SpotToken};
 use exchange::bole_liquidation::{
     BeginBlockPhase, BoleLiquidationCrossOrder, SpotPairMeta, build_bole_liquidation_spot_order,
 };
@@ -50,7 +58,6 @@ use node115_abci::state::{
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Ntl, Px, Sz};
 use node115_base::bucket_guard::BucketGuard;
-use node115_base::l1_map::L1Map;
 use node115_base::runtime_utils::{
     ChainKind as BaseChainKind, ProductionGuard, QuorumPolicy, WalletAddress,
 };
@@ -61,16 +68,17 @@ use node115_consensus::commit::{
 };
 use node115_db::db_home::{DbHome, DbHomeError, LoadLatestCheckpointError};
 use node115_db::rocks_db::{
-    PersistentShardKvStore, RocksDbShard, RocksDbTooLargeError, validate_tcp_rocksdb_size,
+    DbWriteBatchOp, PersistentShardKvStore, RocksDbShard, RocksDbTooLargeError, validate_tcp_rocksdb_size,
 };
 use node115_fees::lifecycle::{
     FeeLifecycleError, approve_builder_fee_capped, is_zero_fee_system_address,
 };
-use node115_fees::tiers::{BuilderFeeRegistry, FeeSchedule};
+use node115_fees::tiers::FeeSchedule;
 use node115_orderbook::Books;
 use node115_orderbook::impact_walk::{aggregate_l2_levels, impact_walk_levels};
 use node115_orderbook::matching::L2Level;
-use node115_orderbook::trigger::TriggerBook;
+use node115_orderbook::slab::OrderRecord;
+use node115_orderbook::trigger::{Tpsl, TriggerBook, TriggerCondition, TriggerOrder};
 use node115_orderbook::twap::TwapEngine;
 use node115_staking::delegation::StakingChain;
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
@@ -78,15 +86,22 @@ use node115_staking::stake_requirement::{
     StakeRequirementCategory, StakeRequirementError, category_required_stake,
     unit_stake_requirement,
 };
-use node115_staking::withdrawal_queue::{
-    QueuedWithdrawal, WithdrawalQueueError, WithdrawalQueueState,
-};
+use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError};
+
+use crate::checkpoint_dir;
+use crate::ledgers::Ledgers;
 
 /// Magic header for `checkpoint.bin` written under `DbHome::checkpoint_dir_for_height`.
 const CHECKPOINT_MAGIC: [u8; 8] = *b"HLN115CP";
 
+/// Account state stored beside `checkpoint.bin`. Older checkpoints lack it.
+const LEDGERS_FILE: &str = "ledgers.bin";
+
+/// Column family shared by live EVM state and gossip snapshots.
+const EVM_KV_FAMILY: &str = "default";
+
 /// Maximum decompressed local checkpoint payload admitted for restore (16 MiB).
-const MAX_CHECKPOINT_BYTES: u64 = 16 * 1024 * 1024;
+pub(crate) const MAX_CHECKPOINT_BYTES: u64 = 16 * 1024 * 1024;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NodeBlock {
@@ -330,6 +345,31 @@ pub fn format_hex_32(digest: &[u8; 32]) -> String {
     out
 }
 
+pub fn format_hex_20(addr: &[u8; 20]) -> String {
+    let mut out = String::with_capacity(42);
+    out.push_str("0x");
+    for &b in addr {
+        out.push(HEX_LOWER[(b >> 4) as usize] as char);
+        out.push(HEX_LOWER[(b & 0x0f) as usize] as char);
+    }
+    out
+}
+
+pub fn parse_hex_20(hex: &str) -> Option<[u8; 20]> {
+    let stripped = hex.strip_prefix("0x").unwrap_or(hex);
+    if stripped.len() != 40 {
+        return None;
+    }
+    let bytes = stripped.as_bytes();
+    let mut out = [0u8; 20];
+    for (idx, slot) in out.iter_mut().enumerate() {
+        let hi = from_hex_nibble(bytes[idx * 2])?;
+        let lo = from_hex_nibble(bytes[idx * 2 + 1])?;
+        *slot = (hi << 4) | lo;
+    }
+    Some(out)
+}
+
 pub fn parse_hex_32(hex: &str) -> Option<[u8; 32]> {
     let stripped = hex.strip_prefix("0x").unwrap_or(hex);
     if stripped.len() != 64 {
@@ -408,6 +448,37 @@ fn new_abci_state(checkpoint_path: PathBuf, height: u64, round: u64) -> AbciStat
     )
 }
 
+/// Return the live EVM store to the state being resumed. Blocks write to it
+/// before their checkpoint exists, so a kill leaves it ahead. Node #115 also
+/// rebuilds its live `EvmState` from the selected checkpoint (`0x44681e0`).
+fn reset_live_store(
+    db_home: &DbHome,
+    store: PersistentShardKvStore,
+    expected: &BTreeMap<Vec<u8>, Vec<u8>>,
+) -> Result<PersistentShardKvStore, EngineError> {
+    if store.len_in_cf(EVM_KV_FAMILY) == expected.len()
+        && expected.iter().all(|(k, v)| store.get(EVM_KV_FAMILY, k) == Some(v.as_slice()))
+    {
+        return Ok(store);
+    }
+    // A kill after the removal repeats this reset on the next start.
+    match fs::remove_file(store.root_dir().join(format!("{EVM_KV_FAMILY}.kv"))) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
+        _ => {}
+    }
+    let mut store = PersistentShardKvStore::open(db_home.root(), RocksDbShard::EvmState)?;
+    let puts: Vec<_> = expected
+        .iter()
+        .map(|(key, value)| DbWriteBatchOp::Put {
+            cf: EVM_KV_FAMILY.to_string(),
+            key: key.clone(),
+            value: value.clone(),
+        })
+        .collect();
+    store.write_batch(&puts)?;
+    Ok(store)
+}
+
 fn encode_kv_entry(k: &[u8], v: &[u8]) -> Vec<u8> {
     let mut buf = Vec::with_capacity(16 + k.len() + v.len());
     buf.extend_from_slice(&(k.len() as u64).to_le_bytes());
@@ -443,29 +514,49 @@ pub const BINARY_HARDFORK_VERSION: u64 = 1;
 pub struct NodeEngine {
     chain: ChainName,
     db_home: DbHome,
-    evm_kv_store: PersistentShardKvStore,
+    /// Absent while blocks are replayed on a detached engine.
+    evm_kv_store: Option<PersistentShardKvStore>,
     abci_state: AbciState,
     binary_hardfork_version: u64,
     state_time: (u64, u64),
     feature_version: u8,
-    using_big_blocks: bool,
     blocks_digest: [u8; 32],
     evm_kvs: BTreeMap<Vec<u8>, Vec<u8>>,
     lt_hashes: LtHashes,
     applied_blocks: Vec<NodeBlock>,
     books: Books<u32>,
     twap_engine: TwapEngine,
-    trigger_book: TriggerBook,
     commit_store: TwoChainCommitStore,
     bucket_guard: BucketGuard,
     last_begin_block_phases: Vec<&'static str>,
     next_bole_oid: u64,
-    withdrawal_queue: WithdrawalQueueState,
-    spot_clearinghouse: SpotClearinghouse,
-    builder_fee_registry: BuilderFeeRegistry,
-    user_nonces: L1Map<[u8; 20], u64>,
+    ledgers: Ledgers,
+    bridge2_state: Bridge2State,
+    evm_state: EvmStateAdapter,
     abci_state_root: [u8; 32],
     restored_from_checkpoint: Option<u64>,
+}
+
+/// Access to the trigger orders, which are part of the state root.
+pub struct TriggerBookMut<'a>(&'a mut NodeEngine);
+
+impl std::ops::Deref for TriggerBookMut<'_> {
+    type Target = TriggerBook;
+    fn deref(&self) -> &TriggerBook {
+        &self.0.ledgers.triggers
+    }
+}
+
+impl std::ops::DerefMut for TriggerBookMut<'_> {
+    fn deref_mut(&mut self) -> &mut TriggerBook {
+        &mut self.0.ledgers.triggers
+    }
+}
+
+impl Drop for TriggerBookMut<'_> {
+    fn drop(&mut self) {
+        self.0.refresh_state_root();
+    }
 }
 
 impl NodeEngine {
@@ -476,10 +567,41 @@ impl NodeEngine {
     pub fn open_or_restore(chain: ChainName, data_dir: &Path) -> Result<Self, EngineError> {
         let db_home = DbHome::new(data_dir)?;
         fs::create_dir_all(db_home.checkpoint_subdir())?;
-        let evm_kv_store = PersistentShardKvStore::open(db_home.root(), RocksDbShard::EvmState)?;
+        checkpoint_dir::recover(&db_home.checkpoint_subdir())?;
+        let store = PersistentShardKvStore::open(db_home.root(), RocksDbShard::EvmState)?;
+        let mut engine = Self::load_checkpoint(chain, db_home)?;
+        // Only a verified checkpoint may replace the live store.
+        engine.evm_kv_store = Some(reset_live_store(&engine.db_home, store, &engine.evm_kvs)?);
+        Ok(engine)
+    }
 
+    /// Read the last checkpoint without changing anything in `data_dir`, so a
+    /// node may be using it. Returned changes are not stored in the EVM store.
+    pub fn inspect(chain: ChainName, data_dir: &Path) -> Result<Self, EngineError> {
+        Self::load_checkpoint(chain, DbHome::new(data_dir)?)
+    }
+
+    /// A second engine at the last checkpoint of this one, for replaying blocks
+    /// that may have to be discarded. It does not write to the live EVM store.
+    pub(crate) fn detached(&self) -> Result<Self, EngineError> {
+        Self::load_checkpoint(self.chain, self.db_home.clone())
+    }
+
+    /// Continue from a detached engine whose checkpoint is already stored.
+    /// State outside checkpoints (books, TWAPs, bridge and EVM adapter) starts
+    /// empty, as it does after a restart.
+    /// After an error this engine has no live store and must not be used.
+    pub(crate) fn adopt(&mut self, mut next: Self) -> Result<(), EngineError> {
+        if let Some(store) = self.evm_kv_store.take() {
+            next.evm_kv_store = Some(reset_live_store(&next.db_home, store, &next.evm_kvs)?);
+        }
+        *self = next;
+        Ok(())
+    }
+
+    fn load_checkpoint(chain: ChainName, db_home: DbHome) -> Result<Self, EngineError> {
         match db_home.load_latest_checkpoint_with_payload_file("checkpoint.bin") {
-            Ok(candidate) => Self::restore_checkpoint(chain, db_home, evm_kv_store, candidate.height),
+            Ok(candidate) => Self::restore_checkpoint(chain, db_home, candidate.height),
             Err(
                 LoadLatestCheckpointError::OuterDirDoesNotExist { .. }
                 | LoadLatestCheckpointError::NoCheckpointsToLoad { .. },
@@ -488,27 +610,31 @@ impl NodeEngine {
                 let mut engine = Self {
                     chain,
                     db_home,
-                    evm_kv_store,
+                    evm_kv_store: None,
                     abci_state: new_abci_state(cp_root, 0, 0),
                     binary_hardfork_version: BINARY_HARDFORK_VERSION,
                     state_time: (0, 0),
                     feature_version: REQUIRED_FEATURE_VERSION,
-                    using_big_blocks: false,
                     blocks_digest: blake3_hash(&[chain_to_u8(chain)]),
                     evm_kvs: BTreeMap::new(),
                     lt_hashes: LtHashes::new(),
                     applied_blocks: Vec::new(),
                     books: Books::new(),
                     twap_engine: TwapEngine::new(),
-                    trigger_book: TriggerBook::new(),
                     commit_store: TwoChainCommitStore::new(0, 0),
                     bucket_guard: BucketGuard::new(60_000),
                     last_begin_block_phases: Vec::new(),
                     next_bole_oid: 1,
-                    withdrawal_queue: WithdrawalQueueState::default(),
-                    spot_clearinghouse: SpotClearinghouse::new(),
-                    builder_fee_registry: BuilderFeeRegistry::default(),
-                    user_nonces: L1Map::new(),
+                    ledgers: Ledgers::default(),
+                    bridge2_state: Bridge2State::new(
+                        chain,
+                        canonical_bridge2_address(chain).unwrap_or([0u8; 20]),
+                    ),
+                    evm_state: {
+                        let mut adapter = EvmStateAdapter::new();
+                        adapter.install_system_contract_markers();
+                        adapter
+                    },
                     abci_state_root: [0u8; 32],
                     restored_from_checkpoint: None,
                 };
@@ -522,7 +648,6 @@ impl NodeEngine {
     fn restore_checkpoint(
         chain: ChainName,
         db_home: DbHome,
-        evm_kv_store: PersistentShardKvStore,
         height: u64,
     ) -> Result<Self, EngineError> {
         let cp_dir = db_home.checkpoint_dir_for_height(height);
@@ -530,15 +655,17 @@ impl NodeEngine {
         let lt_path = db_home.lt_hashes_path(height);
         let meta_path = cp_dir.join("abci_state_meta.json");
 
-        let committed_round = if meta_path.is_file() {
-            let meta_text = fs::read_to_string(&meta_path)?;
-            if let Some(state_hf) = extract_json_u64(&meta_text, "\"hardfork_version\":") {
-                validate_state_hardfork_not_newer(state_hf, BINARY_HARDFORK_VERSION)
+        let committed_round = match fs::read(&meta_path) {
+            Ok(bytes) => {
+                let meta: CheckpointMetadata = serde_json::from_slice(&bytes).map_err(|e| {
+                    EngineError::CheckpointLoad(format!("{}: {e}", meta_path.display()))
+                })?;
+                validate_state_hardfork_not_newer(meta.hardfork_version, BINARY_HARDFORK_VERSION)
                     .map_err(EngineError::StateHardforkNewer)?;
+                meta.committed_round
             }
-            extract_json_u64(&meta_text, "\"committed_round\":")
-        } else {
-            None
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => None,
+            Err(err) => return Err(err.into()),
         };
 
         let compressed = fs::read(&cp_path)?;
@@ -584,31 +711,52 @@ impl NodeEngine {
             )?,
         };
 
+        // The root below covers these bytes, including their absence.
+        let ledger_path = cp_dir.join(LEDGERS_FILE);
+        let ledgers = match fs::read(&ledger_path) {
+            Ok(bytes) => Ledgers::decode(&bytes).map_err(|e| {
+                EngineError::CheckpointLoad(format!("{}: {e}", ledger_path.display()))
+            })?,
+            // An earlier format kept these ledgers outside the state root.
+            Err(_) if cp_dir.join("domain_state.json").exists() => {
+                return Err(EngineError::CheckpointLoad(format!(
+                    "{}: domain_state.json is no longer supported",
+                    cp_dir.display()
+                )));
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ledgers::default(),
+            Err(err) => return Err(err.into()),
+        };
+
         let evm_kvs: BTreeMap<Vec<u8>, Vec<u8>> = rec.evm_kvs.into_iter().collect();
         let mut engine = Self {
             chain,
             db_home,
-            evm_kv_store,
+            evm_kv_store: None,
             abci_state: new_abci_state(cp_dir, rec.height, rec.round),
             binary_hardfork_version: BINARY_HARDFORK_VERSION,
             state_time: (rec.height, 0),
             feature_version: REQUIRED_FEATURE_VERSION,
-            using_big_blocks: false,
             blocks_digest: rec.blocks_digest,
             evm_kvs,
             lt_hashes,
             applied_blocks: rec.applied_blocks,
             books: Books::new(),
             twap_engine: TwapEngine::new(),
-            trigger_book: TriggerBook::new(),
             commit_store: TwoChainCommitStore::new(committed_round.unwrap_or(rec.round), rec.round),
             bucket_guard: BucketGuard::new(60_000),
             last_begin_block_phases: Vec::new(),
             next_bole_oid: 1,
-            withdrawal_queue: WithdrawalQueueState::default(),
-            spot_clearinghouse: SpotClearinghouse::new(),
-            builder_fee_registry: BuilderFeeRegistry::default(),
-            user_nonces: L1Map::new(),
+            ledgers,
+            bridge2_state: Bridge2State::new(
+                chain,
+                canonical_bridge2_address(chain).unwrap_or([0u8; 20]),
+            ),
+            evm_state: {
+                let mut adapter = EvmStateAdapter::new();
+                adapter.install_system_contract_markers();
+                adapter
+            },
             abci_state_root: [0u8; 32],
             restored_from_checkpoint: Some(rec.height),
         };
@@ -627,17 +775,25 @@ impl NodeEngine {
             path: lt_path.clone(),
             reason: e.to_string(),
         })?;
-        let (acc_cs, ctr_cs, stg_cs) = engine.lt_hashes.checksums();
-        for needle in [
-            format!("\"abci_state_root\":\"{}\"", format_hex_32(&computed)),
-            format!("\"accounts_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}}", engine.lt_hashes.accounts_hash.n_elements, engine.lt_hashes.accounts_hash.n_bytes, format_hex_32(&acc_cs)),
-            format!("\"contracts_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}}", engine.lt_hashes.contracts_hash.n_elements, engine.lt_hashes.contracts_hash.n_bytes, format_hex_32(&ctr_cs)),
-            format!("\"storage_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}}", engine.lt_hashes.storage_hash.n_elements, engine.lt_hashes.storage_hash.n_bytes, format_hex_32(&stg_cs)),
+        let sidecar: CheckpointHashSummary = serde_json::from_str(&lt_text).map_err(|e| {
+            EngineError::LtHashesMismatch { path: lt_path.clone(), reason: e.to_string() }
+        })?;
+        let (accounts, contracts, storage) = engine.lt_hashes.checksums();
+        if sidecar.abci_state_root != format_hex_32(&computed) {
+            return Err(EngineError::LtHashesMismatch {
+                path: lt_path, reason: "abci_state_root differs".into(),
+            });
+        }
+        for (name, recorded, actual, checksum) in [
+            ("accounts_hash", sidecar.accounts_hash, &engine.lt_hashes.accounts_hash, accounts),
+            ("contracts_hash", sidecar.contracts_hash, &engine.lt_hashes.contracts_hash, contracts),
+            ("storage_hash", sidecar.storage_hash, &engine.lt_hashes.storage_hash, storage),
         ] {
-            if !lt_text.contains(&needle) {
+            if recorded.n_elements != actual.n_elements || recorded.n_bytes != actual.n_bytes
+                || recorded.checksum != format_hex_32(&checksum)
+            {
                 return Err(EngineError::LtHashesMismatch {
-                    path: lt_path,
-                    reason: format!("missing expected {needle}"),
+                    path: lt_path, reason: format!("{name} differs"),
                 });
             }
         }
@@ -674,15 +830,16 @@ impl NodeEngine {
     }
 
     pub fn using_big_blocks(&self) -> bool {
-        self.using_big_blocks
+        self.ledgers.using_big_blocks
     }
 
     pub fn set_using_big_blocks(&mut self, enabled: bool) {
-        self.using_big_blocks = enabled;
+        self.ledgers.using_big_blocks = enabled;
+        self.refresh_state_root();
     }
 
     pub fn evm_block_gas_limit(&self) -> u64 {
-        EvmBlockKind::from_using_big_blocks(self.using_big_blocks).gas_limit()
+        EvmBlockKind::from_using_big_blocks(self.ledgers.using_big_blocks).gas_limit()
     }
 
     /// Validate a `CoreWriter` (`0x3333...3333`) v1 `RawAction` frame (`evm::system`).
@@ -711,8 +868,9 @@ impl NodeEngine {
     }
 
     pub fn credit_staking_balance(&mut self, user: StakingAddress, wei: u64) {
-        let entry = self.withdrawal_queue.user_balances.entry(user).or_insert(0);
+        let entry = self.ledgers.withdrawals.user_balances.entry(user).or_insert(0);
         *entry = entry.saturating_add(wei);
+        self.refresh_state_root();
     }
 
     pub fn queue_staking_withdrawal(
@@ -721,12 +879,20 @@ impl NodeEngine {
         user: StakingAddress,
         amount: u64,
     ) -> Result<JailingTime, WithdrawalQueueError> {
-        self.withdrawal_queue
-            .queue_withdrawal(chain_to_staking_chain(self.chain), now, user, amount)
+        let queued = self.ledgers.withdrawals.queue_withdrawal(
+            chain_to_staking_chain(self.chain),
+            now,
+            user,
+            amount,
+        );
+        self.refresh_state_root();
+        queued
     }
 
     pub fn drain_mature_staking_withdrawals(&mut self, now: JailingTime) -> Vec<QueuedWithdrawal> {
-        self.withdrawal_queue.drain_mature_withdrawals(now)
+        let drained = self.ledgers.withdrawals.drain_mature_withdrawals(now);
+        self.refresh_state_root();
+        drained
     }
 
     pub fn abci_state_root(&self) -> [u8; 32] {
@@ -772,8 +938,9 @@ impl NodeEngine {
         &mut self.twap_engine
     }
 
-    pub fn trigger_book_mut(&mut self) -> &mut TriggerBook {
-        &mut self.trigger_book
+    /// The state root follows when the returned guard is dropped.
+    pub fn trigger_book_mut(&mut self) -> TriggerBookMut<'_> {
+        TriggerBookMut(self)
     }
 
     pub fn active_twap_count(&self) -> usize {
@@ -781,7 +948,7 @@ impl NodeEngine {
     }
 
     pub fn active_trigger_count(&self) -> usize {
-        self.trigger_book.len()
+        self.ledgers.triggers.len()
     }
 
     pub fn last_begin_block_phases(&self) -> &[&'static str] {
@@ -789,7 +956,7 @@ impl NodeEngine {
     }
 
     pub fn pending_staking_withdrawals_count(&self) -> usize {
-        self.withdrawal_queue.pending_by_user.len()
+        self.ledgers.withdrawals.pending_by_user.len()
     }
 
     /// Evaluate clearinghouse liquidation/backstop/ADL status (`clearinghouse::liquidation`).
@@ -848,7 +1015,7 @@ impl NodeEngine {
         oids.iter()
             .copied()
             .filter(|oid| {
-                self.trigger_book
+                self.ledgers.triggers
                     .get(*oid)
                     .is_some_and(|ord| ord.trigger.should_trigger(ord.side, mark_px))
             })
@@ -857,7 +1024,7 @@ impl NodeEngine {
 
     /// Both live state and gossip snapshots use the EVM shard's default family.
     pub fn persistent_evm_storage_get(&self, key: &[u8]) -> Option<&[u8]> {
-        self.evm_kv_store.get("default", key)
+        self.evm_kv_store.as_ref()?.get(EVM_KV_FAMILY, key)
     }
 
     /// Enforce node #115's 100 GB TCP-streamed RocksDB ceiling (`0x5a69415`).
@@ -946,17 +1113,19 @@ impl NodeEngine {
 
     /// Record a per-user nonce in the node #115 hybrid `L1Map` (`base/src/l1_map`).
     pub fn record_user_nonce(&mut self, user: [u8; 20], nonce: u64) -> Option<u64> {
-        self.user_nonces.insert(user, nonce)
+        let previous = self.ledgers.nonces.insert(user, nonce);
+        self.refresh_state_root();
+        previous
     }
 
     /// Read a user's last recorded nonce from the hybrid `L1Map`.
     pub fn user_nonce(&self, user: &[u8; 20]) -> Option<u64> {
-        self.user_nonces.get(user).copied()
+        self.ledgers.nonces.get(user).copied()
     }
 
     /// Returns `true` once `user_nonces` has promoted from `Small(VecDeque)` to `Large(BTreeMap)`.
     pub fn user_nonces_is_large(&self) -> bool {
-        self.user_nonces.is_large()
+        self.ledgers.nonces.is_large()
     }
 
     /// Keccak-256 of the exact signing preimage returned here (0x36aa9a0).
@@ -1014,16 +1183,20 @@ impl NodeEngine {
 
     /// Register a spot token spec in `SpotClearinghouse`, returning its assigned token index.
     pub fn register_spot_token(&mut self, spec: SpotTokenSpec) -> usize {
-        let idx = self.spot_clearinghouse.tokens.len();
-        self.spot_clearinghouse.tokens.push(spec);
+        let idx = self.ledgers.spot.tokens.len();
+        self.ledgers.spot.tokens.push(spec);
+        self.refresh_state_root();
         idx
+    }
+
+    pub fn spot_token_count(&self) -> usize {
+        self.ledgers.spot.tokens.len()
     }
 
     /// Stage pre-genesis allocation data for `token` in `SpotClearinghouse`.
     pub fn stage_spot_token_genesis(&mut self, token: usize, genesis: TokenGenesis) {
-        self.spot_clearinghouse
-            .token_to_genesis
-            .insert(token, genesis);
+        self.ledgers.spot.token_to_genesis.insert(token, genesis);
+        self.refresh_state_root();
     }
 
     /// Credit a user's `SpotBalance` in `SpotClearinghouse` (`0x3bfa910`) and return the updated balance.
@@ -1034,14 +1207,17 @@ impl NodeEngine {
         delta_wei: u64,
     ) -> Result<SpotBalance, SpotClearinghouseError> {
         let bal = self
-            .spot_clearinghouse
+            .ledgers
+            .spot
             .user_states
             .entry(user)
             .or_default()
             .entry(token)
             .or_default();
-        bal.apply_delta(token, false, delta_wei, false, |_| None)?;
-        Ok(*bal)
+        let applied = bal.apply_delta(token, false, delta_wei, false, |_| None);
+        let balance = *bal;
+        self.refresh_state_root();
+        applied.map(|_| balance)
     }
 
     /// Validate that `token` is eligible for genesis (`0x3bfa810`).
@@ -1049,7 +1225,7 @@ impl NodeEngine {
         &self,
         token: usize,
     ) -> Result<usize, SpotClearinghouseError> {
-        self.spot_clearinghouse.validate_token_before_genesis(token)
+        self.ledgers.spot.validate_token_before_genesis(token)
     }
 
     /// Validate genesis max supply (`>= 100M lots`), Hyperliquidity 1% rule (`"HYPE"` exempt),
@@ -1061,7 +1237,7 @@ impl NodeEngine {
         no_hyperliquidity: bool,
         enforce_hyperliquidity_min: bool,
     ) -> Result<(), SpotClearinghouseError> {
-        self.spot_clearinghouse
+        self.ledgers.spot
             .validate_genesis_supply_and_hyperliquidity(
                 token,
                 max_supply_wei,
@@ -1077,7 +1253,10 @@ impl NodeEngine {
         builder: [u8; 20],
         max_fee_rate: f64,
     ) -> Result<(), FeeLifecycleError> {
-        approve_builder_fee_capped(&mut self.builder_fee_registry, user, builder, max_fee_rate)
+        let approved =
+            approve_builder_fee_capped(&mut self.ledgers.builder_fees, user, builder, max_fee_rate);
+        self.refresh_state_root();
+        approved
     }
 
     /// Check whether `user` is one of node #115's zero-fee system addresses (`[0xff; 20]` / `[0xfe; 20]`).
@@ -1105,14 +1284,389 @@ impl NodeEngine {
         )
     }
 
+    pub fn spot_tokens(&self) -> &[SpotTokenSpec] {
+        &self.ledgers.spot.tokens
+    }
+
+    pub fn spot_user_balances(&self, user: &[u8; 20]) -> Vec<(usize, SpotBalance)> {
+        self.ledgers.spot.user_balances(user)
+    }
+
+    pub fn spot_hold_fits_total(&self, user: &[u8; 20], token: usize, wei: u64) -> bool {
+        self.ledgers.spot.spot_hold_fits_total(user, token, wei)
+    }
+
+    pub fn spot_available_covering(
+        &self,
+        user: &[u8; 20],
+        token: usize,
+        wei: u64,
+    ) -> Result<u64, u8> {
+        self.ledgers.spot.spot_available_covering(user, token, wei)
+    }
+
+    pub fn books(&self) -> &Books<u32> {
+        &self.books
+    }
+
+    pub fn books_mut(&mut self) -> &mut Books<u32> {
+        &mut self.books
+    }
+
+    pub fn open_orders_for_user(&self, user: &[u8; 20]) -> Vec<(u32, &OrderRecord)> {
+        self.books
+            .open_orders_for_user(user)
+            .into_iter()
+            .map(|(&asset, rec)| (asset, rec))
+            .collect()
+    }
+
+    pub fn trigger_orders_for_user(&self, user: &[u8; 20]) -> Vec<&TriggerOrder> {
+        self.ledgers.triggers.orders_for_user(user)
+    }
+
+    pub fn book_bbo(&self, asset: u32) -> (Option<Px>, Option<Px>) {
+        self.books.bbo(&asset)
+    }
+
+    pub fn all_book_mids(&self) -> Vec<(u32, Px)> {
+        self.books
+            .iter()
+            .filter_map(|(&asset, book)| book.mid_px().map(|mid| (asset, mid)))
+            .collect()
+    }
+
+    pub fn book_l2_snapshot(
+        &self,
+        asset: u32,
+        n_sig_figs: Option<u32>,
+        mantissa: Option<u64>,
+        max_levels: usize,
+    ) -> (Vec<L2Level>, Vec<L2Level>) {
+        self.books
+            .get(&asset)
+            .map(|book| book.l2_snapshot_aggregated(n_sig_figs, mantissa, max_levels))
+            .unwrap_or_default()
+    }
+
+    pub fn staking_user_balance(&self, user: &[u8; 20]) -> u64 {
+        self.ledgers.withdrawals
+            .user_balances
+            .get(user)
+            .copied()
+            .unwrap_or(0)
+    }
+
+    pub fn staking_pending_for_user(&self, user: &[u8; 20]) -> u64 {
+        self.ledgers.withdrawals
+            .pending_by_user
+            .get(user)
+            .map_or(0, |v| v.pending_count)
+    }
+
+    pub fn approved_builders_for_user(&self, user: &[u8; 20]) -> Vec<([u8; 20], f64)> {
+        self.ledgers.builder_fees
+            .approvals
+            .iter()
+            .filter_map(|((u, b), &rate)| if u == user { Some((*b, rate)) } else { None })
+            .collect()
+    }
+
+    pub fn approved_builder_fee(&self, user: &[u8; 20], builder: &[u8; 20]) -> Option<f64> {
+        self.ledgers.builder_fees
+            .approvals
+            .get(&(*user, *builder))
+            .copied()
+    }
+
+    pub fn block_digest_at_height(&self, height: u64) -> Option<[u8; 32]> {
+        if height > self.latest_height() {
+            return None;
+        }
+        if height == 0 {
+            return Some(blake3_hash(&[chain_to_u8(self.chain)]));
+        }
+        let key = evm_rpc::store::build_block_height_key(b"blk:", height);
+        let bytes = self.evm_kvs.get(&key)?;
+        if bytes.len() == 32 {
+            let mut out = [0u8; 32];
+            out.copy_from_slice(bytes);
+            Some(out)
+        } else {
+            None
+        }
+    }
+
+    pub fn set_evm_storage_slot(
+        &mut self,
+        addr: [u8; 20],
+        slot: [u8; 32],
+        value: [u8; 32],
+    ) -> Result<[u8; 32], EngineError> {
+        let limbs = [
+            u64::from_be_bytes(slot[24..32].try_into().unwrap()),
+            u64::from_be_bytes(slot[16..24].try_into().unwrap()),
+            u64::from_be_bytes(slot[8..16].try_into().unwrap()),
+            u64::from_be_bytes(slot[0..8].try_into().unwrap()),
+        ];
+        let key = evm_rpc::build_storage_key(b"stor:", &addr, limbs);
+        self.upsert_evm_kv(key, value.to_vec())?;
+        let root = self.compute_state_root()?;
+        self.abci_state_root = root;
+        Ok(root)
+    }
+
+    pub fn evm_storage_slot(&self, addr: [u8; 20], slot: [u8; 32]) -> Option<[u8; 32]> {
+        let limbs = [
+            u64::from_be_bytes(slot[24..32].try_into().unwrap()),
+            u64::from_be_bytes(slot[16..24].try_into().unwrap()),
+            u64::from_be_bytes(slot[8..16].try_into().unwrap()),
+            u64::from_be_bytes(slot[0..8].try_into().unwrap()),
+        ];
+        let key = evm_rpc::build_storage_key(b"stor:", &addr, limbs);
+        if let Some(bytes) = self.evm_kvs.get(&key) {
+            if bytes.len() == 32 {
+                let mut out = [0u8; 32];
+                out.copy_from_slice(bytes);
+                return Some(out);
+            }
+            return None;
+        }
+        let adapted = self.evm_state.storage_peek(&addr, &slot);
+        if adapted != [0u8; 32] {
+            Some(adapted)
+        } else {
+            None
+        }
+    }
+
+    pub fn set_evm_code(&mut self, addr: [u8; 20], bytecode: Vec<u8>) -> Result<[u8; 32], EngineError> {
+        let mut key = Vec::with_capacity(5 + 20);
+        key.extend_from_slice(b"code:");
+        key.extend_from_slice(&addr);
+        self.upsert_evm_kv(key, bytecode)?;
+        let root = self.compute_state_root()?;
+        self.abci_state_root = root;
+        Ok(root)
+    }
+
+    pub fn evm_code(&self, addr: [u8; 20]) -> Option<&[u8]> {
+        let mut key = Vec::with_capacity(5 + 20);
+        key.extend_from_slice(b"code:");
+        key.extend_from_slice(&addr);
+        self.evm_kvs
+            .get(&key)
+            .map(Vec::as_slice)
+            .or_else(|| self.evm_state.code_at(&addr))
+    }
+
+    /// Borrow the integrated node #115 `Bridge2State` validator quorum/deposit/withdrawal engine.
+    pub fn bridge2_state(&self) -> &Bridge2State {
+        &self.bridge2_state
+    }
+
+    /// Mutably borrow the integrated node #115 `Bridge2State` engine.
+    pub fn bridge2_state_mut(&mut self) -> &mut Bridge2State {
+        &mut self.bridge2_state
+    }
+
+    /// Borrow the integrated 3-keyspace (`Ea`/`Ec`/`Es`) HyperEVM state adapter.
+    pub fn evm_state(&self) -> &EvmStateAdapter {
+        &self.evm_state
+    }
+
+    /// Mutably borrow the integrated HyperEVM state adapter.
+    pub fn evm_state_mut(&mut self) -> &mut EvmStateAdapter {
+        &mut self.evm_state
+    }
+
+    /// Construct a validated node #115 `HyperEvmBlockEnv` (`0x433dc40..0x433e79c`)
+    /// honoring active dual-block mode, hardfork spec, and `0.1 gwei` base-fee floor.
+    pub fn evm_block_env(
+        &self,
+        timestamp: u64,
+        raw_base_fee_wei: u64,
+        spec_id: HyperEvmSpecId,
+    ) -> HyperEvmBlockEnv {
+        HyperEvmBlockEnv::build(
+            self.latest_height(),
+            timestamp,
+            EvmBlockKind::from_using_big_blocks(self.ledgers.using_big_blocks),
+            raw_base_fee_wei,
+            spec_id,
+            0,
+            self.latest_height(),
+            0,
+        )
+    }
+
+    /// Admit an EVM transaction against the active node #115 `HyperEvmBlockEnv`
+    /// (Osaka `16,777,216` tx gas cap, block gas limit, and `0.1 gwei` base-fee floor).
+    pub fn admit_evm_tx(
+        &self,
+        timestamp: u64,
+        raw_base_fee_wei: u64,
+        spec_id: HyperEvmSpecId,
+        gas_limit: u64,
+        max_fee_wei: u64,
+    ) -> Result<(), TxAdmissionError> {
+        self.evm_block_env(timestamp, raw_base_fee_wei, spec_id)
+            .admit_tx(gas_limit, max_fee_wei)
+    }
+
+    /// Dispatch any of the 21 node #115 HyperEVM read precompiles (`0x0800..=0x0814`).
+    pub fn call_read_precompile(
+        &self,
+        suffix: u16,
+        input: &[u8],
+        gas_limit: u64,
+        provider: &impl ReadPrecompileProvider,
+    ) -> ReadPrecompileOutput {
+        dispatch_read_precompile(suffix, input, gas_limit, provider)
+    }
+
+    /// Materialize a read-only `InfoStateSnapshot` for `info_api::handler::InfoApiServer`
+    /// directly from live `NodeEngine` spot, orderbook, staking, and builder-fee state.
+    pub fn info_state_snapshot(&self, exchange_time_ms: u64) -> InfoStateSnapshot {
+        let mut snap = InfoStateSnapshot::new(self.chain, self.latest_height(), exchange_time_ms);
+
+        let tokens: Vec<SpotToken<'_>> = self
+            .ledgers
+            .spot
+            .tokens
+            .iter()
+            .enumerate()
+            .map(|(index, spec)| SpotToken {
+                name: spec.name.as_str(),
+                sz_decimals: spec.sz_decimals,
+                wei_decimals: spec.wei_decimals,
+                index: index as u64,
+                token_id: [0u8; 16],
+                is_canonical: index == 0,
+                evm_contract: None,
+                full_name: Some(spec.name.as_str()),
+                deployer_trading_fee_share: 0.0,
+                deployer_label: None,
+            })
+            .collect();
+        let mut meta_buf = Vec::new();
+        let meta = SpotMetadata {
+            universe: &[],
+            tokens: &tokens,
+        };
+        if meta
+        .write_json(&mut meta_buf)
+        .is_ok()
+            && let Ok(json) = String::from_utf8(meta_buf)
+        {
+            snap.spot_meta_json = json;
+        }
+
+        for (&user, balances) in &self.ledgers.spot.user_states {
+            let entries = balances
+                .iter()
+                .map(|(&tok_idx, bal)| {
+                    let coin = self
+                        .ledgers
+                        .spot
+                        .tokens
+                        .get(tok_idx)
+                        .map_or_else(|| format!("TOK{tok_idx}"), |s| s.name.clone());
+                    SpotBalanceSummary {
+                        coin,
+                        token: tok_idx as u32,
+                        total: bal.total.to_string(),
+                        hold: bal.hold.to_string(),
+                    }
+                })
+                .collect();
+            snap.spot_balances.insert(user, entries);
+        }
+
+        for (&asset, book) in self.books.iter() {
+            let coin = format!("@{asset}");
+            for rec in book.open_orders() {
+                snap.open_orders
+                    .entry(rec.user)
+                    .or_default()
+                    .push(OpenOrderSummary {
+                        coin: coin.clone(),
+                        side: match rec.side {
+                            Side::Bid => "B".to_string(),
+                            Side::Ask => "A".to_string(),
+                        },
+                        limit_px: rec.limit_px.raw().to_string(),
+                        sz: rec.sz.raw().to_string(),
+                        oid: rec.oid,
+                        timestamp: rec.timestamp,
+                    });
+            }
+        }
+
+        for (&user, &undelegated) in &self.ledgers.withdrawals.user_balances {
+            let n_pending = self
+                .ledgers
+                .withdrawals
+                .pending_by_user
+                .get(&user)
+                .map_or(0, |v| v.pending_count);
+            snap.delegator_summaries.insert(
+                user,
+                DelegatorSummary {
+                    delegated: 0.0,
+                    undelegated: undelegated as f64,
+                    total_pending_withdrawal: 0.0,
+                    n_pending_withdrawals: n_pending,
+                },
+            );
+        }
+
+        let mut builders = BTreeSet::new();
+        for (&(user, builder), &rate) in &self.ledgers.builder_fees.approvals {
+            let bps_tenths = (rate.max(0.0) * 100_000.0).round() as u64;
+            snap.max_builder_fees.insert((user, builder), bps_tenths);
+            builders.insert(builder);
+        }
+        snap.approved_builders = builders.into_iter().collect();
+
+        snap
+    }
+
+    pub fn state_summary_json(&self) -> String {
+        let (acc_cs, ctr_cs, stg_cs) = self.lt_hashes.checksums();
+        let val = serde_json::json!({
+            "chain": self.chain_display(),
+            "height": self.latest_height(),
+            "round": self.latest_round(),
+            "committed_round": self.committed_round(),
+            "hardfork_version": self.binary_hardfork_version,
+            "abci_state_root": self.abci_state_root_hex(),
+            "evm_kv_count": self.evm_kv_count(),
+            "using_big_blocks": self.using_big_blocks(),
+            "evm_block_gas_limit": self.evm_block_gas_limit(),
+            "spot_token_count": self.ledgers.spot.tokens.len(),
+            "staking_users_count": self.ledgers.withdrawals.user_balances.len(),
+            "builder_approvals_count": self.ledgers.builder_fees.approvals.len(),
+            "user_nonces_count": self.ledgers.nonces.len(),
+            "lt_hashes": {
+                "accounts": format_hex_32(&acc_cs),
+                "contracts": format_hex_32(&ctr_cs),
+                "storage": format_hex_32(&stg_cs),
+            }
+        });
+        serde_json::to_string_pretty(&val).expect("serialize state summary") + "
+"
+    }
+
     fn upsert_evm_kv(&mut self, k: Vec<u8>, v: Vec<u8>) -> Result<(), EngineError> {
         let old_enc = self.evm_kvs.get(&k).map(|old_v| encode_kv_entry(&k, old_v));
         let new_enc = encode_kv_entry(&k, &v);
         self.lt_hashes
             .storage_hash
             .replace(old_enc.as_deref(), &new_enc);
-        self.evm_kv_store
-            .put("default", k.clone(), v.clone())?;
+        if let Some(store) = &mut self.evm_kv_store {
+            store.put(EVM_KV_FAMILY, k.clone(), v.clone())?;
+        }
         self.evm_kvs.insert(k, v);
         Ok(())
     }
@@ -1229,7 +1783,8 @@ impl NodeEngine {
             .flatten()
             .unwrap_or(0);
         let mut ob_buf = Vec::new();
-        ob_buf.extend_from_slice(&(self.books.len() as u64).to_le_bytes());
+        // Books are not stored, so a root over their number could not be restored.
+        ob_buf.extend_from_slice(&0u64.to_le_bytes());
         ob_buf.extend_from_slice(&scale.to_le_bytes());
         ob_buf.extend_from_slice(&scaled_sample.to_le_bytes());
         let orderbook_digest = blake3_hash(&ob_buf);
@@ -1250,12 +1805,12 @@ impl NodeEngine {
         (evm_kvs_digest, orderbook_digest, staking_digest, bridge_digest)
     }
 
-    /// Compute the exact 32-byte node #115 BLAKE3 reduction-tree state root
-    /// (`node115_abci::abci_hash::compute_reduction_tree_root`).
+    /// Hash this engine's state with the #115 BLAKE3 reduction tree. The leaves
+    /// are local, so the result is not comparable with a #115 state root.
     pub fn compute_state_root(&self) -> Result<[u8; 32], EngineError> {
         let (evm_kvs_digest, orderbook_digest, staking_digest, bridge_digest) =
             self.compute_slot_digests();
-        let rows = [
+        let mut rows = vec![
             ReductionRow {
                 index: 0,
                 value: ReductionNode::Leaf(self.blocks_digest),
@@ -1277,8 +1832,20 @@ impl NodeEngine {
                 value: ReductionNode::Leaf(bridge_digest),
             },
         ];
+        let ledgers = self.ledgers.encode();
+        if !ledgers.is_empty() {
+            rows.push(ReductionRow {
+                index: 5,
+                value: ReductionNode::Leaf(blake3_hash(&ledgers)),
+            });
+        }
         compute_reduction_tree_root(&rows)
             .map_err(|e| EngineError::Codec(format!("reduction tree encode failed: {e:?}")))
+    }
+
+    fn refresh_state_root(&mut self) {
+        self.abci_state_root =
+            self.compute_state_root().expect("fixed 32-byte leaves always encode");
     }
 
     /// Persist a verifiable checkpoint (`checkpoint.bin` + `lt_hashes.json`) under
@@ -1320,13 +1887,7 @@ impl NodeEngine {
         let compressed = net_utils::compress_prepend_size(&raw)
             .map_err(|e| EngineError::Codec(format!("checkpoint lz4 failed: {e:?}")))?;
 
-        let cp_dir = self.db_home.checkpoint_dir_for_height(self.latest_height());
-        fs::create_dir_all(&cp_dir)?;
-        let cp_path = cp_dir.join("checkpoint.bin");
-        fs::write(&cp_path, compressed)?;
-
         let (acc_cs, ctr_cs, stg_cs) = self.lt_hashes.checksums();
-        let lt_path = self.db_home.lt_hashes_path(self.latest_height());
         let lt_json = format!(
             "{{\"chain\":\"{}\",\"height\":{},\"round\":{},\"lt_hash_lanes\":{},\"abci_state_root\":\"{}\",\"evm_kvs_digest\":\"{}\",\"accounts_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}},\"contracts_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}},\"storage_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}}}}\n",
             self.chain_display(),
@@ -1345,8 +1906,6 @@ impl NodeEngine {
             self.lt_hashes.storage_hash.n_bytes,
             format_hex_32(&stg_cs),
         );
-        fs::write(lt_path, lt_json)?;
-
         let meta_json = format!(
             "{{\"height\":{},\"round\":{},\"hardfork_version\":{},\"committed_round\":{}}}\n",
             self.latest_height(),
@@ -1354,19 +1913,52 @@ impl NodeEngine {
             self.binary_hardfork_version,
             self.commit_store.committed_round,
         );
-        fs::write(cp_dir.join("abci_state_meta.json"), meta_json)?;
-        fs::write(cp_dir.join("CHECKPOINT_COMPLETE"), b"")?;
-
+        let ledgers = self.ledgers.encode();
+        let cp_dir = self.db_home.checkpoint_dir_for_height(self.latest_height());
+        checkpoint_dir::publish(
+            &cp_dir,
+            &[
+                ("checkpoint.bin", &compressed),
+                // Written even when empty, so that it always replaces an older one.
+                (LEDGERS_FILE, &ledgers),
+                ("lt_hashes.json", lt_json.as_bytes()),
+                ("abci_state_meta.json", meta_json.as_bytes()),
+                ("CHECKPOINT_COMPLETE", b""),
+            ],
+        )?;
         Ok(cp_dir)
     }
 }
 
-fn extract_json_u64(src: &str, key: &str) -> Option<u64> {
-    let rest = src.split_once(key)?.1.trim_start();
-    let end = rest
-        .find(|c: char| !c.is_ascii_digit())
-        .unwrap_or(rest.len());
-    rest[..end].parse::<u64>().ok()
+#[derive(serde::Deserialize)]
+struct CheckpointMetadata {
+    hardfork_version: u64,
+    #[serde(default, deserialize_with = "deserialize_saved_committed_round")]
+    committed_round: Option<u64>,
+}
+
+fn deserialize_saved_committed_round<'de, D>(deserializer: D) -> Result<Option<u64>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    // Missing fields on older checkpoints use the serde default. If a
+    // watermark is present, it has to be a numeric round.
+    serde::Deserialize::deserialize(deserializer).map(Some)
+}
+
+#[derive(serde::Deserialize)]
+struct CheckpointHashSummary {
+    abci_state_root: String,
+    accounts_hash: LaneSummary,
+    contracts_hash: LaneSummary,
+    storage_hash: LaneSummary,
+}
+
+#[derive(serde::Deserialize)]
+struct LaneSummary {
+    n_elements: u64,
+    n_bytes: u64,
+    checksum: String,
 }
 
 /// Wire `NodeEngine` directly into `node_runtime::peer_sync::BlockSink` so blocks

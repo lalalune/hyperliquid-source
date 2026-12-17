@@ -1,0 +1,140 @@
+# offline.log: finalized-vote-decision (RE-005, #3917)
+date (UTC): 2026-12-17T03:11:28Z
+repository base: bd8eef8021f7cf0ccb76a7fde32d1397dfc3cc01
+host: Linux x86_64; python 3.12.3
+Static analysis and offline tests only. The node binary was read as bytes and never executed.
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/finalized-vote-decision/verify.py
+target artifacts/node/115/hl-node: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7, numpy 2.3.5, python 3.12.3
+FDE ranges: 10; anchors: 171/171; RIP targets: 6; Locations: 3
+  Location 0x6468b38: l1/src/raw_signature_tracker.rs:231:9
+  Location 0x6487748: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs:204:1
+  Location 0x6487a00: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/filter.rs:243:17
+  slot 0x64e6478: RELATIVE 0x36ca5b0
+  slot 0x64dfb50: GLOB_DAT memcmp
+  slot 0x64df4a0: RELATIVE 0x635de30
+  census 0x368c5b0: e8_rel32=['0x3f0eb42']; e9_rel32=[]; rip_lea=[]; relative_slots=[]
+  census 0x3f0eb10: e8_rel32=['0x44d7df5']; e9_rel32=[]; rip_lea=[]; relative_slots=[]
+  census 0x4351f60: e8_rel32=['0x368cc57']; e9_rel32=[]; rip_lea=[]; relative_slots=[]
+  census 0x36872c0: e8_rel32=['0x368c0cb', '0x368c114', '0x368cdf3', '0x368ce40']; e9_rel32=[]; rip_lea=[]; relative_slots=[]
+  Rust constants: {'OUTSTANDING_VOTE_LIMIT': '0x897', 'NO_DECISION_SENTINEL': '0x8000000000000001'}
+negative controls: 18 single-byte patches + truncated target + dropped anchor
+PASS
+
+## cargo test (debug, release) for src/bridge, clippy findings in the new files, rustfmt
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+     Running unittests src/lib.rs (work/target-bridge/debug/deps/bridge-ecf4be1755df2c57)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/agent_builder.rs (work/target-bridge/debug/deps/agent_builder-46023d37e411c6bf)
+test caller_tests_nonzero_without_assuming_the_producers_tag_range ... ok
+test missing_registry_entry_panics_before_encoding - should panic ... ok
+test native_layout_and_chain_selection ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finished_flat.rs (work/target-bridge/debug/deps/finished_flat-e094a3c9df4b11a4)
+test full_hit_precedes_conversion_and_growth_only_on_miss ... ok
+test present_return_replaces_wrapped_value_and_preserves_caller_payload ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target-bridge/debug/deps/integration-071fc1c926928704)
+test all_8_bridge_request_tags_encode_exact_abi_layouts ... ok
+test bridge_withdrawal_mutation_boundary_and_corruption_cases ... ok
+test canonical_arbitrum_contracts_and_bridge2_balance_guard ... ok
+test eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays ... ok
+test eth_event_wire_and_mutation_state_join_cleanly ... ok
+test request_withdrawal_tag5_matches_micro_crate_and_synthetic_keccak_vector ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/raw_signature_tracker.rs (work/target-bridge/debug/deps/raw_signature_tracker-6070b47d2690bd33)
+test an_already_quorate_set_records_without_deciding ... ok
+test decided_entries_reject_other_values_and_accept_late_votes ... ok
+test decision_needs_a_strict_two_thirds_stake_crossing ... ok
+test finalized_withdrawal_vote_runs_followups_once ... ok
+test guards_before_the_entry_leave_state_untouched ... ok
+test handoff_with_zero_tag_reaches_no_voter ... ok
+test outstanding_vote_limit_applies_only_to_new_pairs ... ok
+test repeated_votes_and_split_values_do_not_combine ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/withdrawal.rs (work/target-bridge/debug/deps/withdrawal-83b7581ad97966f3)
+test debit_precedes_mode_initialization_even_if_initialization_panics ... ok
+test underflow_keeps_insertion_and_duplicate_skips_debit ... ok
+test zero_and_positive_debits_force_the_cell ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_entry.rs (work/target-bridge/debug/deps/withdrawal_entry-1dca9da88ac9284a)
+test amount_gate_precedes_lookup ... ok
+test helper_error_keeps_full_image_including_overlap_at_96 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_lookup.rs (work/target-bridge/debug/deps/withdrawal_lookup-5562a83af32868d9)
+test earlier_errors_win_over_empty_map ... ok
+test fresh_request_requires_both_keys_but_preserves_independent_prefix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_return.rs (work/target-bridge/debug/deps/withdrawal_return-b6b64f0aa25f7920)
+test every_single_bit_neighbor_forwards_key_and_last_two_lanes ... ok
+test sentinel_returns_absent_without_touching_payload_or_calling_followups ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_rows.rs (work/target-bridge/debug/deps/withdrawal_rows-98a7ea99de8aae1e)
+test all_small_ring_splits_and_removal_positions ... ok
+test sentinel_width_and_post_removal_order ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_selection.rs (work/target-bridge/debug/deps/withdrawal_selection-6e2ec2fc14b1e6d9)
+test both_wrapped_lookups_feed_finished_update ... ok
+test cleanup_stops_at_tall_tree_after_prior_calls ... ok
+test discarded_handles_release_each_leaf_once_and_ignore_null_metadata ... ok
+test drain_child_edges_and_final_ancestor_chain ... ok
+test payload_is_rootless_only_on_selection ... ok
+test release_both_spans_before_backing_even_on_miss_or_skip ... ok
+test selected_second_tree_checks_root_before_length_and_cleanup ... ok
+test skip_miss_and_stops_keep_outer_removal ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== release
+     Running unittests src/lib.rs (work/target-bridge/release/deps/bridge-2b45fe84caf73671)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/agent_builder.rs (work/target-bridge/release/deps/agent_builder-de9862418fe165fa)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finished_flat.rs (work/target-bridge/release/deps/finished_flat-a21b8c068bda0704)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target-bridge/release/deps/integration-9fe460741e6b75dc)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/raw_signature_tracker.rs (work/target-bridge/release/deps/raw_signature_tracker-ec08a98b08d50c79)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/withdrawal.rs (work/target-bridge/release/deps/withdrawal-59a80f3182ed8fb4)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_entry.rs (work/target-bridge/release/deps/withdrawal_entry-0ca99d5a435b6be5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_lookup.rs (work/target-bridge/release/deps/withdrawal_lookup-809ba4c1b561ac26)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_return.rs (work/target-bridge/release/deps/withdrawal_return-a8f583f2ea6c1249)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_rows.rs (work/target-bridge/release/deps/withdrawal_rows-cc3bd9d5f1269bac)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_selection.rs (work/target-bridge/release/deps/withdrawal_selection-0a867600ca6fe579)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== clippy findings in the new files
+(end of clippy findings)
+rustfmt --check: clean
+
+## RUSTUP_TOOLCHAIN=1.95.0 python3 research/work-items/RE-005-node115-bridge-request-mutation/finalized-vote-decision/rust_mutants.py
+mutant limit > to >= (0x368cc62 ja): killed by outstanding_vote_limit_applies_only_to_new_pairs
+mutant before latch removed (0x368ce32): killed by an_already_quorate_set_records_without_deciding
+mutant decided value counted (0x43521f8): killed by outstanding_vote_limit_applies_only_to_new_pairs
+mutant existing pair charged (0x368cb75): killed by outstanding_vote_limit_applies_only_to_new_pairs
+mutant decided conflict ignored (0x368ca94): killed by decided_entries_reject_other_values_and_accept_late_votes
+mutant late vote decides again (0x368cde5): killed by decided_entries_reject_other_values_and_accept_late_votes
+mutant membership ignored (0x368c8d1): killed by guards_before_the_entry_leave_state_untouched
+7/7 mutants killed
+
+## make verify (manifest without this log)
+python3 tools/artifacts.py verify
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 7057 evidence-packet manifests and 50000 entries (0 grandfathered rows reference no committed file).
+
+## make catalogue-check
+python3 tools/catalogue.py --check
+Stale catalogue: README.md; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1

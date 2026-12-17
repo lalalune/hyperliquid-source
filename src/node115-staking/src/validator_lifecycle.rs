@@ -13,9 +13,11 @@
 //! The signer-change guard is backed by `protected-signer/`.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::time::Duration;
 
-use crate::delegation::{StakingChain, add_secs_saturating};
-use crate::jailing::{Address, JailingTime};
+use crate::delegation::StakingChain;
+use crate::jailing::{Address, JailingAction, JailingError, JailingTime, record_jail, submit_vote};
+use crate::snapshot::{history::StakeHistory, membership::StakeRow};
 
 /// Native tags from `0x2c77640`, `0x3c3d480`, `0x3c3a700`, `0x469b540`, `0x4225b80`.
 pub const TAG_ACTION_DISABLED_ON_CHAIN: u16 = 0x092; // 146
@@ -34,6 +36,8 @@ pub const TAG_VALIDATOR_SIGNER_ADDRESS_CONFLICT: u16 = 0x137; // 311
 pub const TAG_CANNOT_UNREGISTER_WITH_DELEGATIONS: u16 = 0x144; // 324
 pub const TAG_INVALID_INPUT_NUMBER: u16 = 0x154; // 340
 pub const TAG_INVALID_INPUT: u16 = 0x155; // 341
+
+pub const TAG_PROFILE_INPUT_TOO_LONG: u16 = 0x158;
 
 /// Verified bounds from `0x2c778a2`, `0x3c3d5d3`, and `0x469b5ee..0x469b64b`.
 pub const MAX_REGISTERED_VALIDATORS: usize = 1_000; // cmp [rsi+0xe8], 0x3e7; jbe
@@ -58,6 +62,7 @@ pub enum ValidatorLifecycleError {
     DelegationsDisabled,
     SelfDelegationInsufficient,
     InvalidInputNumber,
+    ProfileInputTooLong { len: usize },
     InvalidInput,
     IpAddressNotGlobal,
     NameLengthOutOfRange { len: usize },
@@ -87,6 +92,7 @@ impl ValidatorLifecycleError {
             Self::SelfDelegationInsufficient => {
                 crate::delegation::TAG_SELF_DELEGATION_INSUFFICIENT
             }
+            Self::ProfileInputTooLong { .. } => TAG_PROFILE_INPUT_TOO_LONG,
             Self::InvalidInputNumber => TAG_INVALID_INPUT_NUMBER,
             Self::InvalidInput => TAG_INVALID_INPUT,
             Self::IpAddressNotGlobal => TAG_VALIDATOR_IP_NOT_GLOBAL,
@@ -149,6 +155,31 @@ pub struct ValidatorProfileInput {
     pub signer: Address,
 }
 
+/// Fields supplied in the change arm of 0x3c3d480. An omitted field
+/// inherits the current value. Explicit signer/IP inputs consume cooldowns.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct ValidatorProfilePatch {
+    pub node_ip: Option<[u8; 4]>,
+    pub name: Option<String>,
+    pub description: Option<String>,
+    pub commission_bps: Option<u64>,
+    pub disable_delegations: Option<bool>,
+    pub signer: Option<Address>,
+}
+
+impl From<ValidatorProfileInput> for ValidatorProfilePatch {
+    fn from(profile: ValidatorProfileInput) -> Self {
+        Self {
+            node_ip: Some(profile.node_ip),
+            name: Some(profile.name),
+            description: Some(profile.description),
+            commission_bps: Some(profile.commission_bps),
+            disable_delegations: Some(profile.disable_delegations),
+            signer: Some(profile.signer),
+        }
+    }
+}
+
 /// Reconstructs `0x469b540..0x469b725` (`ValidatorProfile::validate`, slot `0x64e9650`).
 pub fn validate_validator_profile(
     profile: &ValidatorProfileInput,
@@ -184,6 +215,8 @@ pub fn validate_validator_profile(
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RegisteredValidator {
     pub profile: ValidatorProfileInput,
+    /// First timestamp in the +0x288 map value, independent of profile edits.
+    pub registered_at: JailingTime,
     pub last_signer_or_ip_change: JailingTime,
     pub total_delegated: u64,
 }
@@ -198,19 +231,126 @@ pub struct ValidatorLifecycleState {
     pub self_delegation_requirement: u64,
     pub per_validator_change_cooldown_secs: u64,
     pub global_change_cooldown_secs: u64,
+    /// Nanosecond remainders set by set_profile_cooldowns.
+    pub per_validator_change_cooldown_nanos: u32,
+    pub global_change_cooldown_nanos: u32,
     pub last_global_signer_or_ip_change: Option<JailingTime>,
     pub validators: BTreeMap<Address, RegisteredValidator>,
+    /// Active profiles whose imported +0x288 row is absent. Both inline
+    /// timestamps are ignored for these keys until registration restores the row.
+    pub missing_time_rows: BTreeSet<Address>,
     /// The chain-selected 20-byte keys consulted by the guard at `0x3c377b0`.
     pub protected_validators: BTreeSet<Address>,
+    /// Pending +0x98 votes by target signer, then voting signer.
+    pub jail_votes: BTreeMap<Address, BTreeMap<Address, JailingTime>>,
     /// State +0x180, checked against current signers and written on retirement.
     pub jailed_signers: BTreeSet<Address>,
+    /// State +0x1a8, retained on successful manual unjail.
+    pub jailed_until: BTreeMap<Address, JailingTime>,
+    /// State +0x1c8, indexed by signer independently of profile clocks.
+    pub last_manual_unjail: BTreeMap<Address, JailingTime>,
     /// Membership in native state +0x1e8, including historical key-only inputs.
     pub retired_signers: BTreeSet<Address>,
     /// The owner at value +8 for imported full records and every retirement made here.
     pub retired_signer_owners: BTreeMap<Address, Address>,
+    /// First word of +0x1e8 values. Missing for undated legacy inputs.
+    pub retired_signer_rounds: BTreeMap<Address, u64>,
+}
+
+// 0x15ed960 converts representable nonnegative seconds to nearest-even
+// nanoseconds. Its exceptional path scales to microseconds first.
+fn profile_duration(seconds: f64) -> Duration {
+    Duration::try_from_secs_f64(seconds).unwrap_or_else(|_| {
+        let micros = (seconds * 1_000_000.0).round();
+        let value = if micros.is_finite() {
+            if micros < 0.0 || micros > u64::MAX as f64 {
+                micros.clamp(0.0, u64::MAX as f64)
+            } else {
+                micros
+            }
+        } else {
+            0.0
+        };
+        Duration::from_micros(value as u64)
+    })
 }
 
 impl ValidatorLifecycleState {
+    /// Import binary64 seconds from state +0x348 (local) and +0x340 (global).
+    pub fn set_profile_cooldowns(&mut self, local: f64, global: f64) {
+        let local = profile_duration(local);
+        let global = profile_duration(global);
+        self.per_validator_change_cooldown_secs = local.as_secs();
+        self.per_validator_change_cooldown_nanos = local.subsec_nanos();
+        self.global_change_cooldown_secs = global.as_secs();
+        self.global_change_cooldown_nanos = global.subsec_nanos();
+    }
+
+    // Current profiles enforce signer uniqueness.
+    fn signer_owner(&self, signer: Address) -> Option<&Address> {
+        self.validators
+            .iter()
+            .find_map(|(owner, v)| (v.profile.signer == signer).then_some(owner))
+    }
+
+    /// Admitted action at 0x3c3c260. Weights are the effective signer
+    /// map from 0x4224b30. Missing snapshot skips only the vote arm.
+    pub fn apply_jailing_action(
+        &mut self,
+        signer: Address,
+        now: JailingTime,
+        action: JailingAction,
+        weights: Option<&BTreeMap<Address, u64>>,
+    ) -> Result<(), JailingError> {
+        match action {
+            JailingAction::ManualUnjail => return self.manual_unjail(signer, now),
+            JailingAction::SelfJail => {
+                // 0x3c35ddd receives the owner key after the signer match.
+                let blocked = self
+                    .signer_owner(signer)
+                    .is_some_and(|owner| !self.permits_signer_change(owner));
+                if !blocked {
+                    record_jail(
+                        &mut self.jailed_signers,
+                        &mut self.jailed_until,
+                        signer,
+                        None,
+                    );
+                }
+            }
+            JailingAction::VoteToJail { target, jail_until } => {
+                // 0x3c3c401 compares the profile signer, not the map key.
+                if let Some(weights) = weights
+                    && self.is_peer_target(target)
+                {
+                    self.apply_peer_vote(signer, target, jail_until, weights);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Manual action inside 0x3c3c260, after caller admission. The
+    /// protected set contains owners, whereas both time maps use signers.
+    pub fn manual_unjail(&mut self, signer: Address, now: JailingTime) -> Result<(), JailingError> {
+        crate::jailing::manual_unjail(
+            signer,
+            now,
+            self.retired_signers.contains(&signer)
+                || self.retired_signer_owners.contains_key(&signer),
+            || {
+                self.protected_validators.iter().any(|key| {
+                    self.validators
+                        .get(key)
+                        .is_some_and(|v| v.profile.signer == signer)
+                })
+            },
+            &mut self.jailed_signers,
+            &self.jailed_until,
+            &mut self.last_manual_unjail,
+        )
+    }
+
     fn permits_signer_change(&self, actor: &Address) -> bool {
         if !self.protected_validators.contains(actor) {
             return true;
@@ -227,7 +367,27 @@ impl ValidatorLifecycleState {
             })
     }
 
-    fn retire_signer(&mut self, signer: Address, owner: Address) {
+    // 0x3c35a10 with a zero deadline discriminator. After successful
+    // insertion the unique current signer resolves back to this owner.
+    fn jail_current_signer(&mut self, owner: Address) {
+        if self.permits_signer_change(&owner) {
+            self.jailed_signers
+                .insert(self.validators[&owner].profile.signer);
+        }
+    }
+
+    fn retire_signer(
+        &mut self,
+        signer: Address,
+        owner: Address,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) {
+        if let Some(history) = history {
+            self.retired_signer_rounds
+                .insert(signer, history.latest_round().unwrap_or(0));
+        } else {
+            self.retired_signer_rounds.remove(&signer);
+        }
         self.jailed_signers.insert(signer);
         self.retired_signers.insert(signer);
         self.retired_signer_owners.insert(signer, owner);
@@ -280,6 +440,64 @@ impl ValidatorLifecycleState {
         initial_wei: u64,
         available_balance: u64,
     ) -> Result<(), ValidatorLifecycleError> {
+        self.register_validator_with_jail_flag(
+            chain, now, validator, profile, initial_wei, available_balance, true,
+        )
+    }
+
+    /// Registration action +0x60 controls jailing independently of the
+    /// delegation flag. The flagless API preserves its previous skip behavior.
+    #[allow(clippy::too_many_arguments)]
+    pub fn register_validator_with_jail_flag(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        validator: Address,
+        profile: ValidatorProfileInput,
+        initial_wei: u64,
+        available_balance: u64,
+        skip_jail: bool,
+    ) -> Result<(), ValidatorLifecycleError> {
+        self.register_inner(
+            chain,
+            now,
+            validator,
+            profile,
+            initial_wei,
+            available_balance,
+            skip_jail,
+            None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn register_inner(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        validator: Address,
+        profile: ValidatorProfileInput,
+        initial_wei: u64,
+        available_balance: u64,
+        skip_jail: bool,
+        live: Option<&mut crate::DelegationState>,
+    ) -> Result<(), ValidatorLifecycleError> {
+        let (requirement, native_token_exists, cached_total) = match &live {
+            Some(state) => (
+                state.self_delegation_requirement,
+                state.native_token_exists,
+                state
+                    .validator_total_delegated
+                    .get(&validator)
+                    .copied()
+                    .unwrap_or(0),
+            ),
+            None => (
+                self.self_delegation_requirement,
+                self.native_token_exists,
+                initial_wei,
+            ),
+        };
         if !self.permissionless && !self.allowlist.contains(&validator) {
             return Err(ValidatorLifecycleError::InvalidValidator);
         }
@@ -289,14 +507,14 @@ impl ValidatorLifecycleState {
         if initial_wei > MAX_INITIAL_WEI {
             return Err(ValidatorLifecycleError::InvalidInputNumber);
         }
-        if initial_wei != 0 || self.self_delegation_requirement != 0 {
+        if initial_wei != 0 || requirement != 0 {
             if profile.disable_delegations {
                 return Err(ValidatorLifecycleError::DelegationsDisabled);
             }
-            if !self.native_token_exists {
+            if !native_token_exists {
                 return Err(ValidatorLifecycleError::NativeTokenMissing);
             }
-            if initial_wei < self.self_delegation_requirement {
+            if initial_wei < requirement {
                 return Err(ValidatorLifecycleError::SelfDelegationInsufficient);
             }
             if available_balance < initial_wei {
@@ -309,7 +527,17 @@ impl ValidatorLifecycleState {
         // Native 0x3c3d85f propagates profile errors before the duplicate check
         // at 0x3c3d911, so invalid profiles win even for registered addresses.
         self.validate_profile_in_state(validator, &profile, None)?;
-        if self.validators.contains_key(&validator) {
+        if let Some(state) = live {
+            state.insert_active_stake(validator)?;
+            state.validators.insert(
+                validator,
+                crate::ValidatorDelegationInfo {
+                    profile_disabled: profile.disable_delegations,
+                    delegations_disabled: false,
+                    registered_at: now,
+                },
+            );
+        } else if self.validators.contains_key(&validator) {
             return Err(ValidatorLifecycleError::ValidatorAlreadyRegistered);
         }
 
@@ -317,33 +545,98 @@ impl ValidatorLifecycleState {
             validator,
             RegisteredValidator {
                 profile,
-                last_signer_or_ip_change: now,
-                total_delegated: initial_wei,
+                registered_at: now,
+                // 0x3c3d9c0 initializes row +0xc to packed 1970-001 at midnight.
+                last_signer_or_ip_change: JailingTime::new(719_163, 0, 0),
+                total_delegated: cached_total,
             },
         );
+        self.missing_time_rows.remove(&validator);
+        // 0x3c3f01e follows both the active profile and time row writes.
+        if !skip_jail {
+            self.jail_current_signer(validator);
+        }
         Ok(())
     }
 
-    /// Reconstructs `CValidatorAction::ChangeProfile` (`0x2c776c3` -> `0x3c3d480` -> `0x469b540` + cooldowns `0x135`/`0x136`).
+    /// Inner lifecycle change with all profile fields supplied.
     pub fn change_profile(
         &mut self,
         now: JailingTime,
         validator: Address,
         new_profile: ValidatorProfileInput,
     ) -> Result<(), ValidatorLifecycleError> {
+        self.patch_profile(now, validator, new_profile.into())
+    }
+
+    /// Apply supplied fields, then validate the entire merged profile.
+    pub fn patch_profile(
+        &mut self,
+        now: JailingTime,
+        validator: Address,
+        patch: ValidatorProfilePatch,
+    ) -> Result<(), ValidatorLifecycleError> {
+        self.patch_profile_with_jail_flag(now, validator, patch, true)
+    }
+
+    /// Native +0x4d suppresses the jail call when set. The convenience
+    /// methods without a flag preserve their previous skip behavior.
+    pub fn patch_profile_with_jail_flag(
+        &mut self,
+        now: JailingTime,
+        validator: Address,
+        patch: ValidatorProfilePatch,
+        skip_jail: bool,
+    ) -> Result<(), ValidatorLifecycleError> {
+        self.patch_profile_with_history(now, validator, patch, skip_jail, None)
+    }
+
+    /// Supply the live history to date retirement. An empty store stamps
+    /// zero at 0x3c36e72. With no history input the stamp is unknown.
+    pub fn patch_profile_with_history(
+        &mut self,
+        now: JailingTime,
+        validator: Address,
+        patch: ValidatorProfilePatch,
+        skip_jail: bool,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) -> Result<(), ValidatorLifecycleError> {
         if !self.permissionless && !self.allowlist.contains(&validator) {
             return Err(ValidatorLifecycleError::InvalidValidator);
+        }
+        // 0x3c3d578 precedes even the active-map lookup. The numeric
+        // ceiling coincides with the initial stake limit.
+        if patch.commission_bps.is_some_and(|bps| bps > MAX_INITIAL_WEI) {
+            return Err(ValidatorLifecycleError::InvalidInputNumber);
         }
         let existing = self
             .validators
             .get(&validator)
             .ok_or(ValidatorLifecycleError::UnknownValidator)?;
+        // 0x3c3e161 and 0x3c3e2fc guard supplied strings before the
+        // stricter 50-byte name limit in the profile primitive.
+        for (field, limit) in [(&patch.name, 100), (&patch.description, 1_000)] {
+            if let Some(value) = field {
+                let len = value.len();
+                if len > limit {
+                    return Err(ValidatorLifecycleError::ProfileInputTooLong { len });
+                }
+            }
+        }
+        // 0x3c3e970 checks the flags saved before the fallback selections.
+        let check_clocks = patch.signer.is_some() || patch.node_ip.is_some();
+        let old = &existing.profile;
+        let new_profile = ValidatorProfileInput {
+            node_ip: patch.node_ip.unwrap_or(old.node_ip),
+            name: patch.name.unwrap_or_else(|| old.name.clone()),
+            description: patch.description.unwrap_or_else(|| old.description.clone()),
+            commission_bps: patch.commission_bps.unwrap_or(old.commission_bps),
+            disable_delegations: patch.disable_delegations.unwrap_or(old.disable_delegations),
+            signer: patch.signer.unwrap_or(old.signer),
+        };
         let prev_commission = existing.profile.commission_bps;
         let old_signer = existing.profile.signer;
         let signer_changed = old_signer != new_profile.signer;
-        let signer_or_ip_changed =
-            signer_changed || existing.profile.node_ip != new_profile.node_ip;
-        let last_val_change = existing.last_signer_or_ip_change;
 
         self.validate_profile_in_state(validator, &new_profile, Some(prev_commission))?;
 
@@ -351,15 +644,24 @@ impl ValidatorLifecycleState {
             return Err(ValidatorLifecycleError::InvalidInput);
         }
 
-        if signer_or_ip_changed {
-            let val_unlock =
-                add_secs_saturating(last_val_change, self.per_validator_change_cooldown_secs);
+        if check_clocks {
+            // 0x3c3eb40 branches to 0x3c3f063 before either deadline.
+            if self.missing_time_rows.contains(&validator) {
+                return Err(ValidatorLifecycleError::InvalidInput);
+            }
+            let last_val_change = existing.last_signer_or_ip_change;
+            let val_unlock = last_val_change.cooldown_deadline(
+                self.per_validator_change_cooldown_secs,
+                self.per_validator_change_cooldown_nanos,
+            );
             if val_unlock > now {
                 return Err(ValidatorLifecycleError::ValidatorSignerOrIpChangedRecently);
             }
             if let Some(last_global) = self.last_global_signer_or_ip_change {
-                let global_unlock =
-                    add_secs_saturating(last_global, self.global_change_cooldown_secs);
+                let global_unlock = last_global.cooldown_deadline(
+                    self.global_change_cooldown_secs,
+                    self.global_change_cooldown_nanos,
+                );
                 if global_unlock > now {
                     return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
                 }
@@ -369,20 +671,37 @@ impl ValidatorLifecycleState {
 
         if let Some(entry) = self.validators.get_mut(&validator) {
             entry.profile = new_profile;
-            if signer_or_ip_changed {
+            if check_clocks {
                 entry.last_signer_or_ip_change = now;
             }
+        }
+        // 0x3c3e9d2 checks presence even for a repeated address.
+        if patch.node_ip.is_some() && !skip_jail {
+            self.jail_current_signer(validator);
         }
         // 0x3c3ea31 skips retirement when all 20 signer bytes are unchanged.
         // Only a successful signer change reaches 0x3c36ba0 via 0x3c3ea49.
         if signer_changed {
-            self.retire_signer(old_signer, validator);
+            self.retire_signer(old_signer, validator, history);
         }
         Ok(())
     }
 
     /// Reconstructs `0x3c3dacd..0x3c3dadc` unregister zero-delegation check (`0x144`).
-    pub fn unregister_validator(&mut self, validator: Address) -> Result<(), ValidatorLifecycleError> {
+    pub fn unregister_validator(
+        &mut self,
+        validator: Address,
+    ) -> Result<(), ValidatorLifecycleError> {
+        self.unregister_validator_with_history(validator, None)
+    }
+
+    /// Supply the live history to date retirement. An empty store stamps
+    /// zero at 0x3c36e72. With no history input the stamp is unknown.
+    pub fn unregister_validator_with_history(
+        &mut self,
+        validator: Address,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) -> Result<(), ValidatorLifecycleError> {
         let entry = self
             .validators
             .get(&validator)
@@ -394,10 +713,90 @@ impl ValidatorLifecycleState {
         }
         let signer = entry.profile.signer;
         self.validators.remove(&validator);
+        self.missing_time_rows.remove(&validator);
         // The native unregister arm calls the same retirement writer at
         // 0x3c3e77b; retaining membership prevents immediate signer reuse.
-        self.retire_signer(signer, validator);
+        self.retire_signer(signer, validator, history);
         Ok(())
+    }
+}
+
+// 0x3d99000 swaps equal adjacent rows before compacting the vector.
+// The last occurrence supplies the entire weight, never a sum.
+#[inline(never)]
+fn keep_last_signer_weight(rows: &mut Vec<(Address, u64)>) {
+    rows.dedup_by(|next, prev| {
+        if next.0 != prev.0 {
+            return false;
+        }
+        std::mem::swap(next, prev);
+        true
+    });
+}
+
+impl ValidatorLifecycleState {
+    /// Final projection in 0x4224b30 via 0x3dbfff0. A missing profile
+    /// preserves the owner address, including newly added protected keys.
+    pub fn signer_weights(
+        &self,
+        selected: &crate::snapshot::SelectedOwners,
+    ) -> BTreeMap<Address, u64> {
+        let mut rows: Vec<_> = selected
+            .voting_weights(&self.protected_validators)
+            .into_iter()
+            .map(|(owner, weight)| {
+                let signer = self
+                    .validators
+                    .get(&owner)
+                    .map_or(owner, |v| v.profile.signer);
+                (signer, weight)
+            })
+            .collect();
+        rows.sort_by_key(|row| row.0);
+        keep_last_signer_weight(&mut rows);
+        rows.into_iter().collect()
+    }
+
+    /// Peer vote at 0x3c3c552 after admission. Supply the selected rows
+    /// of the exact epoch, or None for the missing lookup edge.
+    pub fn vote_to_jail_from_snapshot(
+        &mut self,
+        voter: Address,
+        target: Address,
+        jail_until: JailingTime,
+        selected: Option<&crate::snapshot::SelectedOwners>,
+    ) {
+        let Some(selected) = selected else {
+            return;
+        };
+        if !self.is_peer_target(target) {
+            return;
+        }
+        let weights = self.signer_weights(selected);
+        self.apply_peer_vote(voter, target, jail_until, &weights);
+    }
+
+    fn is_peer_target(&self, target: Address) -> bool {
+        self.signer_owner(target)
+            .is_some_and(|owner| !self.protected_validators.contains(owner))
+    }
+
+    fn apply_peer_vote(
+        &mut self,
+        voter: Address,
+        target: Address,
+        jail_until: JailingTime,
+        weights: &BTreeMap<Address, u64>,
+    ) {
+        if let Some(median) = submit_vote(&mut self.jail_votes, voter, target, jail_until, weights)
+        {
+            record_jail(
+                &mut self.jailed_signers,
+                &mut self.jailed_until,
+                target,
+                Some(median),
+            );
+        }
     }
 }
 
@@ -411,7 +810,7 @@ mod tests {
 
     fn t(days: i32, secs: u32) -> JailingTime {
         JailingTime {
-            major: days,
+            major: 719_163 + days,
             seconds: secs,
             nanos: 0,
         }
@@ -499,6 +898,7 @@ mod tests {
             })
         );
 
+        st.change_profile(t(1, 0), addr(1), good_profile(100)).unwrap();
         // Changing IP before 600s cooldown fails with 0x135
         let mut moved = good_profile(100);
         moved.node_ip = [1, 1, 1, 1];
@@ -532,5 +932,121 @@ mod tests {
         st.validators.get_mut(&addr(1)).unwrap().total_delegated = 0;
         st.unregister_validator(addr(1)).unwrap();
         assert!(!st.validators.contains_key(&addr(1)));
+    }
+}
+
+impl crate::DelegationState {
+    /// Active map removal called at 0x3c3df4e. Absence is tolerated.
+    #[inline(never)]
+    fn remove_active_stake(&mut self, owner: &Address) -> Option<crate::ActiveValidatorStake> {
+        self.active_stakes.remove(owner)
+    }
+}
+
+impl ValidatorLifecycleState {
+    /// Unregister against live TokenDelegate state. The cached registration
+    /// amount can be stale in either direction. The +0x110 row is read only.
+    pub fn unregister_live(
+        &mut self,
+        owner: Address,
+        live: &mut crate::DelegationState,
+        history: &StakeHistory<StakeRow>,
+    ) -> Result<(), ValidatorLifecycleError> {
+        let total = live
+            .validator_total_delegated
+            .get(&owner)
+            .copied()
+            .unwrap_or(0);
+        if total != 0 {
+            return Err(ValidatorLifecycleError::CannotUnregisterWithDelegations {
+                total_delegated: total,
+            });
+        }
+        let signer = self
+            .validators
+            .get(&owner)
+            .ok_or(ValidatorLifecycleError::UnknownValidator)?
+            .profile
+            .signer;
+        live.remove_active_stake(&owner);
+        self.validators.remove(&owner);
+        live.validators.remove(&owner);
+        self.missing_time_rows.remove(&owner);
+        self.retire_signer(signer, owner, Some(history));
+        Ok(())
+    }
+}
+
+impl crate::DelegationState {
+    /// 0x4225b80 enters the active map before the profile write.
+    #[inline(never)]
+    fn insert_active_stake(&mut self, owner: Address) -> Result<(), ValidatorLifecycleError> {
+        match self.active_stakes.entry(owner) {
+            std::collections::btree_map::Entry::Occupied(_) => {
+                Err(ValidatorLifecycleError::ValidatorAlreadyRegistered)
+            }
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(crate::ActiveValidatorStake {
+                    epoch_min_stake: 0,
+                    current_stake: 0,
+                });
+                Ok(())
+            }
+        }
+    }
+}
+
+impl ValidatorLifecycleState {
+    /// 0x2c77a3c..0x2c77b06. Live balances and staking configuration
+    /// supply the exchange inputs. A late delegation error is returned
+    /// after profile publication, before any enclosing transaction rollback.
+    #[allow(clippy::too_many_arguments)]
+    pub fn register_live(
+        &mut self,
+        live: &mut crate::DelegationState,
+        chain: StakingChain,
+        now: JailingTime,
+        owner: Address,
+        profile: ValidatorProfileInput,
+        initial_wei: u64,
+        skip_jail: bool,
+    ) -> Result<(), u16> {
+        self.register_live_at(live, chain, now, owner, profile, initial_wei, skip_jail, None)
+    }
+
+    /// Supply history and its query clock together for live execution.
+    /// Only detached inputs use the pre-resolved current_epoch field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn register_live_at(
+        &mut self,
+        live: &mut crate::DelegationState,
+        chain: StakingChain,
+        now: JailingTime,
+        owner: Address,
+        profile: ValidatorProfileInput,
+        initial_wei: u64,
+        skip_jail: bool,
+        history: Option<(&StakeHistory<StakeRow>, u64)>,
+    ) -> Result<(), u16> {
+        self.register_inner(
+            chain,
+            now,
+            owner,
+            profile,
+            initial_wei,
+            live.available_to_delegate(&owner),
+            skip_jail,
+            Some(live),
+        )
+        .map_err(ValidatorLifecycleError::native_tag)?;
+        if initial_wei != 0 {
+            live.handle_token_delegate_at(chain, now, owner, owner, initial_wei, 0, history)
+                .map_err(crate::DelegationError::native_tag)?;
+            // The detached API caches the initial amount. Mirror the actual
+            // aggregate here only after the delegation write succeeds.
+            self.validators.get_mut(&owner).unwrap().total_delegated =
+                live.validator_total_delegated[&owner];
+        }
+        Ok(())
     }
 }

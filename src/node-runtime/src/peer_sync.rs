@@ -101,7 +101,7 @@ mod stake;
 mod worker;
 pub use batch::{ClientBatchError, verify_client_batch};
 pub use bootstrap::{BootstrapReply, NvReplay, ReplayOutcome, ReplaySpanExit};
-pub use candidates::{CandidateFailure, NvStreamCandidates};
+pub use candidates::{CandidateFailure, NvStreamCandidates, shuffle_pop_peer};
 pub use channel::{NvReadError, NvReceiver, NvSender};
 pub use execution::{NvExecutionPublisher, NvExecutionSnapshot, NvExecutionUpdate, NvProposers};
 pub use inbox::{ReplayInbox, ReplaySender};

@@ -1,0 +1,89 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 63013472,
+  "end": 63013769,
+  "target_hex": "415653504889fbf30f6f02660f6e4a10660f76d2660f740df4b883fc660f74d0660fdbca660fd7c13dffff0000746cf30f6f02660f6e4a10660f740d10d983fc660f740518c183fc660fdbc1660fd7c03dffff000074444989f6488dbeb00000004889d6e837ecaf004885c07453803800744ef30f6f4008f30f6f4818f30f7e50288b487085c9746a0f1058300f1060400f1068500f107060eb58c743680000000048c7437000000000660fefc0f30f7f03f30f7f431048c7432000000000eb5d410f1046680f1103f3410f6f4678f30f7f431048c7432000000000c743680000000048b8000000000000f03f48894370eb2bf20f107878f30f7f03f30f7f4b10660fd653200f115b280f1163380f116b480f117358894b68f20f117b704889d84883c4085b415ec3",
+  "target_body_sha256": "fa9ca98ce159283d3c22178f3f5da9ea5d93d21130473f695adebaa4cdf4638e",
+  "source": "src/node115-fees/src/cached_state.rs",
+  "source_sha256": "221ec2e1d8b40cae7382c29f82c5da3276810932de17ea55aa32fad2b130b87c",
+  "symbol": "_ZN12cached_state13FeeStateCache14user_fee_state17h4287d1f8ddcf1fdfE",
+  "source_body_sha256": "c3b917dba3615c433b954c9ae88b35bb637d1e56daffe6454d5fe3d5ef9083b8",
+  "relocations": [
+    {
+      "offset": 24,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "symbol": ".LCPI1_0",
+      "target_va": "0x453b70"
+    },
+    {
+      "offset": 60,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "symbol": ".LCPI1_1",
+      "target_va": "0x455bb0"
+    },
+    {
+      "offset": 68,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "symbol": ".LCPI1_2",
+      "target_va": "0x4543c0"
+    },
+    {
+      "offset": 101,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "symbol": ".text._ZN12cached_state6lookup17haf04c985872b0573E",
+      "target_va": "0x4716f00"
+    }
+  ],
+  "comparison": {
+    "bytes": 297,
+    "raw_equal_bytes": 282,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 281,
+    "equal_non_relocation_bytes": 281,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      24,
+      25,
+      26,
+      27,
+      60,
+      61,
+      62,
+      63,
+      68,
+      69,
+      70,
+      71,
+      101,
+      102,
+      103
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "got_slot": "0x64e6a50",
+  "indirect_call_candidates": [
+    "0x285cc29",
+    "0x285cc51",
+    "0x297b0bd",
+    "0x2beb0eb",
+    "0x2bec454",
+    "0x53431d3",
+    "0x53431fb",
+    "0x5343ac4",
+    "0x5343af5",
+    "0x54c2c2b",
+    "0x54c3f94",
+    "0x54c464b",
+    "0x54c59b4"
+  ],
+  "rejected_bit_flips": 297
+}

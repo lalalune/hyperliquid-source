@@ -6,11 +6,12 @@
 //! - `0x3c17590..0x3c17fb9` (2,601 B): `set_referrer` (`0xa2`/`0xa3`/`0xa5`/`0xa6`, bucket refresh `max(custom, 1000)`)
 //! - `0x3c17fc0..0x3c18252` (658 B): `claim_rewards` (`$1.00` / `100_000_000` wei threshold, `0xaa`/`0xab`)
 //! - `0x3c18390..0x3c18a7e` (1,774 B): `start_fee_trial` (`0x149..0x14d`, 90d cooldown `0x5a`, 14d duration `0x0e`)
-//! - `0x3c1a510..0x3c1ae41` (2,353 B): `approve_builder_fee` (10-builder cap `0xa`, `0x13c`)
+//! - `0x3c1a510..0x3c1ae41` (2,353 B): `approve_builder_fee` (pre-write count > 10 `0xa`, `0x13c`)
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::UserAddress;
+use crate::selection::{FeeState, current_state};
 use crate::tiers::{BaseFeeRates, BuilderFeeError, BuilderFeeRegistry, FeeSchedule};
 
 /// Right-shifted cumulative `RawVlm` cutoff in `0x3c17560..0x3c1756b`:
@@ -67,8 +68,9 @@ pub const FEE_TRIAL_COOLDOWN_DAYS: u32 = 90;
 /// Duration of a newly started fee trial in `0x3c186d4` (`mov esi, 0xe` = 14 days).
 pub const FEE_TRIAL_DURATION_DAYS: u32 = 14;
 
-/// Maximum approved builders per user in `0x3c1a60b` (`cmp rax, 0xa` = 10).
-pub const MAX_APPROVED_BUILDERS: usize = 10;
+/// Largest reachable count from empty. The writer accepts a pre-write count
+/// of ten (unsigned JA at 0x3c1a60f), so a new key can become entry eleven.
+pub const MAX_APPROVED_BUILDERS: usize = 11;
 
 /// Exact `UserError` / `Result` `u16` discriminants from master jump table `0x7d8c1c` (`0x46ef710`).
 pub const ERR_SELF_REFER: u16 = 0x00a2;
@@ -178,6 +180,10 @@ pub struct UserFeeLifecycleState {
     pub token_states: BTreeMap<usize, UserRewardEntry>,
     pub active_trial: Option<ActiveFeeTrial>,
     pub last_trial_end_day: Option<u32>,
+    /// Active fee record of the shared map entry (`byte [entry] = 1`, record at `+0x08..+0x80`),
+    /// written by the daily selection at `0x54c8213..0x54c827f`; `None` while the entry is
+    /// absent or inactive.
+    pub fee_state: Option<FeeState>,
 }
 
 impl UserFeeLifecycleState {
@@ -531,32 +537,61 @@ impl FeeLifecycleTracker {
         (user_fee_scale * (ref_disc - user_disc)).max(0.0)
     }
 
-    /// Evaluates `FeeTracker::user_fee_state` (`0x3c18260..0x3c18389`).
-    /// - Zero-fee system addresses (`[0xff; 20]`, `[0xfe; 20]`) return zero rates and `fee_scale = 0.0`.
-    /// - Unknown users return `self.schedule.rates` with `fee_scale = 1.0`.
-    /// - Known users return their active trial effective rates (when present) or schedule base rates
-    ///   with `fee_scale = 1.0`.
+    /// Evaluates `FeeTracker::user_fee_state` (`0x3c18260..0x3c18389`) through
+    /// [`current_state`].
+    /// - Zero-fee system addresses (`[0xff; 20]`, `[0xfe; 20]`) return zero rates and
+    ///   `fee_scale = 0.0`, even when an entry exists.
+    /// - An active record (`fee_state`) is returned as stored: its rates and its factor as
+    ///   `fee_scale` (`0x3c182d3..0x3c1837e`; interpreted in
+    ///   `RE-004-node115-fee-tier-selection-115/reader.py`).
+    /// - Otherwise users return `self.schedule.rates` with `fee_scale = 1.0`.
+    /// - A modeled active trial keeps its effective rates with `fee_scale = 1.0`. How the trial
+    ///   writer fills the shared entry is not re-derived here.
+    ///
+    /// Rate lanes 0 and 1 are cross and add (quote input `+0x3c`); lanes 2 and 3 are taken as
+    /// spot cross and add from the base-rate field order.
     #[must_use]
     pub fn user_fee_state(&self, user: &UserAddress) -> UserFeeStateSnapshot {
-        if is_zero_fee_system_address(user) {
+        let entry = self
+            .user_states
+            .get(user)
+            .filter(|_| !is_zero_fee_system_address(user));
+        if let Some(trial) = entry.and_then(|s| s.active_trial) {
             return UserFeeStateSnapshot {
-                rates: BaseFeeRates {
-                    perp_cross: 0.0,
-                    perp_add: 0.0,
-                    spot_cross: 0.0,
-                    spot_add: 0.0,
-                },
-                fee_scale: 0.0,
-                active_trial: None,
+                rates: trial.effective_rates,
+                fee_scale: 1.0,
+                active_trial: Some(trial),
             };
         }
-        let active_trial = self.user_states.get(user).and_then(|s| s.active_trial);
-        let rates = active_trial.map_or(self.schedule.rates, |t| t.effective_rates);
+        let base = self.schedule.rates;
+        let state = current_state(
+            [
+                base.perp_cross,
+                base.perp_add,
+                base.spot_cross,
+                base.spot_add,
+            ],
+            user,
+            entry.and_then(|s| s.fee_state.as_ref()),
+        );
+        let [perp_cross, perp_add, spot_cross, spot_add] = state.rates;
         UserFeeStateSnapshot {
-            rates,
-            fee_scale: 1.0,
-            active_trial,
+            rates: BaseFeeRates {
+                perp_cross,
+                perp_add,
+                spot_cross,
+                spot_add,
+            },
+            fee_scale: state.factor,
+            active_trial: None,
         }
+    }
+
+    /// Applies one selected record as the daily driver does at `0x54c8213..0x54c827f`: the
+    /// entry becomes active and holds the record. The change test and tag filtering stay with
+    /// the caller (see [`crate::selection::FeeStateMap::update`]).
+    pub fn record_fee_state(&mut self, user: UserAddress, state: FeeState) {
+        self.user_states.entry(user).or_default().fee_state = Some(state);
     }
 
     /// Evaluates `FeeTracker::register_referrer` (`0x3c193d0..0x3c1a24b`).
@@ -597,8 +632,8 @@ impl FeeLifecycleTracker {
     }
 }
 
-/// Enforces node #115's 10-builder per-user approval cap (`0x3c1a510..0x3c1ae41`,
-/// `cmp rax, 0xa` -> `0x13c`) on top of `BuilderFeeRegistry::approve`.
+/// At 0x3c1a5f4 zero bypasses the count check. All nonzero writes,
+/// including replacements, pass the same guard before builder lookup.
 pub fn approve_builder_fee_capped(
     registry: &mut BuilderFeeRegistry,
     user: UserAddress,
@@ -606,13 +641,11 @@ pub fn approve_builder_fee_capped(
     max_fee_rate: f64,
 ) -> Result<(), FeeLifecycleError> {
     if max_fee_rate != 0.0
-        && !registry.approvals.contains_key(&(user, builder))
         && registry
             .approvals
-            .keys()
-            .filter(|(u, _)| *u == user)
-            .count()
-            >= MAX_APPROVED_BUILDERS
+            .range((user, [0; 20])..=(user, [u8::MAX; 20]))
+            .nth(MAX_APPROVED_BUILDERS - 1)
+            .is_some()
     {
         return Err(FeeLifecycleError::TooManyBuildersApproved);
     }

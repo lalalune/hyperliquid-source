@@ -1,0 +1,13 @@
+error[E0609]: no field `signer_rounds` on type `node115_consensus::HotStuffVoteState`
+  --> tests/timeout_ingress.rs:82:19
+   |
+82 |             votes.signer_rounds.insert(A, old);
+   |                   ^^^^^^^^^^^^^ unknown field
+   |
+--
+error[E0599]: no method named `record_signed_timeout` found for struct `node115_consensus::HotStuffVoteState` in the current scope
+  --> tests/timeout_ingress.rs:86:14
+   |
+85 |           let out = votes
+   |  ___________________-
+86 | |             .record_signed_timeout(&mut state, msg.clone(), &CTX, &f, &f, &f)

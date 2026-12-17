@@ -138,7 +138,7 @@ def compare_restore(im, directory):
         obj = Object(raw)
         for sec, (name, _, _) in obj.functions.items():
             if name in live and any(s in name for s in (
-                "from_checkpoint17", "restore_using17", "copy_sidecar17"
+                "from_checkpoint17", "restore_evm_checkpoint_with_sleep17", "copy_sidecar17"
             )):
                 require(name not in roots, "ambiguous symbol")
                 roots[name] = obj, sec
@@ -156,25 +156,11 @@ def compare_restore(im, directory):
 
     # Only the success-capable command handler reaches the file copy.
     candidates = []
-    failures = []
     for name, root in roots.items():
-        if "from_checkpoint17" not in name:
-            continue
-        edges = [e[3][0] for e in root[0].edges(root[1])]
-        if any("restore_using" in label for label in edges):
-            middle = child(root, "restore_using")
-            calls = [e[3][0] for e in middle[0].edges(middle[1])]
-            for fragment in ("copy_sidecar", "prepare_first_copy_with_mode",
-                             "prepare_checkpoint_copy_with_mode"):
-                require(sum(fragment in s for s in calls) == 1, fragment)
-            candidates.append((root, middle))
-        else:
-            # The always-failing injected runner stops at the live copy.
-            require(sum("prepare_first_copy_with_mode" in s for s in edges) == 1
-                    and not any("copy_sidecar" in s or "prepare_checkpoint_copy" in s
-                                for s in edges), "failure projection")
-            failures.append(root)
-    require(len(failures) == 1, "expected one inlined failure path")
+        if "from_checkpoint17" in name:
+            middle = child(root, "restore_evm_checkpoint_with_sleep")
+            if any("copy_sidecar" in e[3][0] for e in middle[0].edges(middle[1])):
+                candidates.append((root, middle))
     (root, middle), = candidates
     display = child(root, "7Display3fmt")
     record = []

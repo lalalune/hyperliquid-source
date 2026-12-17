@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 extern crate self as node115_base;
-use integrated::file_read;
+use integrated::daily_liner;
 #[path = "../../../src/node115-base/src/restart.rs"]
 mod restart;
 

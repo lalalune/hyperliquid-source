@@ -1664,9 +1664,27 @@ fn schedule_cancel_uses_the_original_volume_and_preserves_trigger_counts() {
         (USER, volume(99_999_999)),
         (ALIAS, volume(u64::MAX)),
     ]));
+    let low_volume = Err(ScheduleCancelVolume {
+        reported_bits: 999_999.99_f64.to_bits(),
+    });
+    for line in include_str!(
+        "../../../research/work-items/RE-010-node115-dispatch-admission/schedule-volume/bits.txt"
+    )
+    .lines()
+    {
+        let (scaled, bits) = line.split_once(' ').unwrap();
+        context.cancel_volumes.perpetual[0].insert(USER, volume(scaled.parse().unwrap()));
+        let expected = Err(ScheduleCancelVolume {
+            reported_bits: bits.parse().unwrap(),
+        });
+        assert_eq!(run(&mut gate, &context, 1, 5002), expected);
+        assert_eq!(run(&mut gate, &context, 0, 0), expected);
+        assert!(gate.accounts.scheduled_cancels.entries.is_empty());
+    }
+    context.cancel_volumes.perpetual[0].insert(USER, volume(99_999_999));
     assert_eq!(run(&mut gate, &context, 1, LIMIT), Err(Overflow(1)));
-    assert_eq!(run(&mut gate, &context, 1, LIMIT - 1), Err(Rejected(0x11d)));
-    assert_eq!(run(&mut gate, &context, 0, u64::MAX), Err(Rejected(0x11d)));
+    assert_eq!(run(&mut gate, &context, 1, LIMIT - 1), low_volume);
+    assert_eq!(run(&mut gate, &context, 0, u64::MAX), low_volume);
     context.cancel_volumes.spot.insert(USER, volume(1));
     let ok = Ok(HandlerResult::Success);
     assert_eq!(run(&mut gate, &context, 0, u64::MAX), ok);
@@ -1684,7 +1702,7 @@ fn schedule_cancel_uses_the_original_volume_and_preserves_trigger_counts() {
     tracker.entries.get_mut(&USER).unwrap().fired_count = 9;
     assert_eq!(run(&mut gate, &context, 1, 7000), ok);
     context.cancel_volumes.spot.clear();
-    assert_eq!(run(&mut gate, &context, 0, 0), Err(Rejected(0x11d)));
+    assert_eq!(run(&mut gate, &context, 0, 0), low_volume);
     assert_eq!(
         gate.accounts.scheduled_cancels.entries[&USER].deadline,
         Moment::from_unix_millis(7000)
@@ -3389,3 +3407,118 @@ mod force_epoch;
 
 #[path = "handler_admission/agent.rs"]
 mod agent;
+
+#[test]
+fn role_dispatch_precedes_continuation() {
+    let mut gate = Admission {
+        overrides: Overrides::Tree(&BTreeMap::from([(USER, ALIAS)])),
+        aliases: empty_table(),
+        restricted: &BTreeSet::new(),
+        selector: &SelectorState::default(),
+        state: &mut state(),
+        accounts: &mut Default::default(),
+    };
+    let mut request = bytes(84);
+    put(&mut request, 8, 3);
+    assert_eq!(
+        gate.handle(
+            ActionView::inline(&request),
+            USER,
+            &HandlerContext::default(),
+            unexpected,
+            |_| ()
+        ),
+        Err(Rejected(0xfa))
+    );
+}
+
+#[test]
+fn role_dispatch_matches_inner_elf_decisions() {
+    use action_dispatch::{action_wire::user::Aqav2Role, schedule_cancel::Volume};
+    let log = include_str!(
+        "../../../research/work-items/RE-010-node115-exchange-aqav2/dispatch/static.log"
+    );
+    let mut totals = [0; 2];
+    for line in log.lines().filter_map(|s| s.strip_prefix("case ")) {
+        let mut fields = line.split_whitespace();
+        let [chain, size, token, role, dup, balance, cost, tag, error, member]: [u64; 10] =
+            std::array::from_fn(|_| fields.next().unwrap().parse().unwrap());
+        let user = address("0707070707070707070707070707070707070701");
+        let mut gate = Admission {
+            overrides: Overrides::Tree(&BTreeMap::from([(user, ALIAS)])),
+            aliases: empty_table(),
+            restricted: &BTreeSet::new(),
+            selector: &SelectorState::default(),
+            state: &mut state(),
+            accounts: &mut Default::default(),
+        };
+        gate.state.spot.frozen.resize(size as usize, None);
+        let mut ctx = HandlerContext {
+            mode_b9a: chain as u8,
+            ..Default::default()
+        };
+        ctx.stake_counts.insert(user, [0; 4]);
+        ctx.cancel_volumes.spot.insert(
+            user,
+            Volume {
+                scaled: cost,
+                raw: 0,
+            },
+        );
+        gate.accounts.staking.user_balances.insert(user, balance);
+        if dup == 1 {
+            gate.accounts.aqav2_roles.insert(user, Aqav2Role::Technical);
+        }
+        let mut request = bytes(84);
+        put(&mut request, 8, token);
+        request[16] = role as u8;
+        let got = gate.handle(
+            ActionView::inline(&request[..17]),
+            user,
+            &ctx,
+            unexpected,
+            |_| (),
+        );
+        let expected = match tag {
+            14 => Ok(HandlerResult::Success),
+            15 => Err(Rejected(error as u16)),
+            _ => panic!("{line}"),
+        };
+        assert_eq!(got, expected, "{line}");
+        totals[(tag - 14) as usize] += 1;
+        assert_eq!(gate.accounts.aqav2_roles.len(), member as usize);
+        if member == 1 {
+            let stored = gate.accounts.aqav2_roles[&user];
+            assert_eq!(
+                fields.next().unwrap(),
+                format!(
+                    "0707070707070707070707070707070707070701/0/{}",
+                    stored as u8
+                )
+            );
+        }
+        assert!(fields.next().is_none());
+        if tag == 14 {
+            // A new role reserves one unit even with the old count snapshot.
+            if cost == 0 && chain == 0 && balance == 200_000 {
+                ctx.now = action_dispatch::set_referrer::Moment::new(719_165, 1, 99);
+                gate.accounts.staking.native_token_exists = true;
+                let mut withdrawal = bytes(61);
+                put(&mut withdrawal, 40, 1);
+                assert_eq!(
+                    gate.handle(ActionView::inline(&withdrawal), user, &ctx, unexpected, |_| ()),
+                    Err(Rejected(0x142))
+                );
+            }
+            request[16] ^= 1;
+            assert_eq!(
+                gate.handle(ActionView::inline(&request), user, &ctx, unexpected, |_| ()),
+                Err(Rejected(0x102))
+            );
+        }
+    }
+    assert_eq!(totals, [24, 48]);
+}
+
+#[path = "handler_admission/finalization.rs"]
+mod finalization;

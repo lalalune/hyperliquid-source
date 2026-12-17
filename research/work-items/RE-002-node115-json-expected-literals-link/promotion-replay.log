@@ -1,0 +1,73 @@
+RE-002 node #115 JSON private name replay, Linux x86-64
+Base e5bb71011085f61ea4e2ef5536c31a8e792f32cb. Input and linked code unchanged.
+The ValueError lines are from the original comparators on the remapped builds.
+The corrected comparators checked the default and remapped objects separately.
+Cargo checkout paths and temporary directory names have been redacted.
+
+Commands for each pair of $packet and $manifest
+  RE-002-node115-json-expected-literals-link RE-002-node115-rmp-serde-json-monomorph-census/harness
+  RE-002-node115-json-pair-cleanups-link RE-002-node115-thinlto-wave5-census/w5_serde_http
+  b=research/work-items
+  export CARGO_BUILD_JOBS=2
+  d=$(mktemp -d)
+  RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path "$b/$manifest/Cargo.toml" --target-dir "$d"
+  python3 -B "$b/$packet/rebuild.py" --evidence-root "$b" --objects "$d/x86_64-unknown-linux-gnu/release/deps"
+  # Repeat with a private copy of the cached Cargo registry in $CARGO_HOME and
+  # RUSTFLAGS="-C save-temps --remap-path-prefix=$CARGO_HOME=/root/.cargo".
+  python3 -B tests/test_json_thinlto_promotions_115.py -v
+
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+Capstone 5.0.7
+RE-002-node115-json-expected-literals-link
+ValueError: not enough values to unpack (expected 1, got 0)
+Verifying expected-literals default-cache
+9cad8f7038ce67393264104ad632cefd01e2b1061585846057ee838736323975 source-code.bin
+3dc5ffab75c09ba0f6933f8901238a6e31c94d524112ba701c5e7575a92f5132 linked-code.bin
+ThinLTO promotion ID 10194434059991640153 -> 18432167207287030282
+ThinLTO promotion ID 3693667032372646016 -> 10587401559940870513
+ThinLTO promotion ID 15691468879833116775 -> 2778423596827534135
+ThinLTO promotion ID 8288760429384445851 -> 3848763018285202809
+ThinLTO promotion ID 1784765510771540839 -> 6574262829013816965
+261f768071f589d6ec4c4d35cdb953e71279a55ad11d73bdf612b79dbceb8e44 linked-comparison.json
+Verifying expected-literals remap-expected-literals
+9cad8f7038ce67393264104ad632cefd01e2b1061585846057ee838736323975 source-code.bin
+3dc5ffab75c09ba0f6933f8901238a6e31c94d524112ba701c5e7575a92f5132 linked-code.bin
+ThinLTO promotion ID 10194434059991640153 -> 9895946499542673067
+ThinLTO promotion ID 3693667032372646016 -> 18171626289861790033
+ThinLTO promotion ID 15691468879833116775 -> 10517600938903566649
+ThinLTO promotion ID 8288760429384445851 -> 18178319078766735801
+ThinLTO promotion ID 1784765510771540839 -> 9709027364358438483
+e296d373b60d1c17b9c347c3ebc2ae3aa72def57c89625263eb93a04af124182 linked-comparison.json
+PASS
+RE-002-node115-json-pair-cleanups-link
+ValueError: source and FDE extent
+Verifying pair-cleanups default-cache
+79643b9af33fe3a0409d2824304fd47c0627087ff3add7f6033b0503f99a8005 source-code.bin
+6cb3036936458b6a67ef9fde83d2b464d4d4b3e0c06707ad4f393daea4c17cb7 linked-code.bin
+ThinLTO promotion ID 12465565710903083220 -> 4754861401272792896
+ThinLTO promotion ID 9113773921622053662 -> 7268825145887902548
+1c7f6187c8ade8343fa75ee9a255afc35472f19aa050f189498b3ac9d5b35e84 linked-comparison.json
+Verifying pair-cleanups remap-pair-cleanups
+79643b9af33fe3a0409d2824304fd47c0627087ff3add7f6033b0503f99a8005 source-code.bin
+6cb3036936458b6a67ef9fde83d2b464d4d4b3e0c06707ad4f393daea4c17cb7 linked-code.bin
+ThinLTO promotion ID 12465565710903083220 -> 13927246215387131517
+ThinLTO promotion ID 9113773921622053662 -> 10895853187309345945
+4f4a59ce922c813cb06577a313710826d341c426b40aef3dbfca1b39c7e91822 linked-comparison.json
+PASS
+test_anon_constant_and_mangled_name (__main__.ThinLtoPromotions.test_anon_constant_and_mangled_name) ... ok
+test_consistent_renaming_only (__main__.ThinLtoPromotions.test_consistent_renaming_only) ... ok
+test_only_complete_private_names (__main__.ThinLtoPromotions.test_only_complete_private_names) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.067s
+
+OK

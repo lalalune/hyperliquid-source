@@ -106,3 +106,11 @@ Runtime logs: [offline checks](validation.txt), [rebuilt objects](rebuilt.hex)
 and [verifier](verify_join.py). One bit is flipped at every position
 of all nine bodies, including masked fields. A separate control set
 changes 276 bytes individually in the dispatch tables and literals.
+
+## Replaying on the current dependency graph
+
+The selected sources and original records come from `aa3f809232a9bc21b84802f8733004e7b913e34c`. On main `fce9f91c7e1c2e364a0d7f9bfc61334400cebed1` the locked build required two local dependencies of the latency reader. Refreshing the lock preserved every crates.io version and checksum.
+
+The Linux replay initially failed the final report comparison. All four compiler byte files were identical. The differences were compiler-generated symbol identifiers and link displacements in five already rejected excerpts. [The report check](replay.py) compares the original records after removing Rust hash suffixes, anonymous symbol hashes and LLVM unit identifiers from symbol names. In the length-mismatched `unmatched` and `spawns` excerpts alone it also skips external direct call and jump operands and final RIP-relative displacements. Their sizes, all remaining instruction bytes and native references stay checked. No matched body receives an additional mask. No rejected excerpt receives credit.
+
+The [header check](../RE-009-node115-archive-header-layout/check.sh) rebuilds the existing admission probe in this same Cargo graph. It leaves the earlier admission records intact. The new header and admission comparisons still fail as complete bodies.

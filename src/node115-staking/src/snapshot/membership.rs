@@ -1,0 +1,140 @@
+//! Staking signer gate (0x3c3b2b0) and CSigner wrapper (0x2b70940).
+use super::history::StakeHistory;
+use crate::{
+    ActiveValidatorStake, Address, DelegationState, JailingAction, JailingError, JailingTime,
+    ValidatorLifecycleState,
+};
+use std::collections::BTreeMap;
+
+/// Fields consumed by 0x4224b30 in a resolved history value.
+#[derive(Default)]
+pub struct StakeRow {
+    pub limit: Option<usize>,
+    pub active: BTreeMap<Address, ActiveValidatorStake>,
+}
+
+/// Live profiles and the chain's protected owners reside on ValidatorLifecycleState.
+/// The history clock (+0x80) is separate from the action timestamp.
+pub struct StakingView<'a> {
+    pub history: &'a StakeHistory<StakeRow>,
+    pub clock: u64,
+    pub delegations: &'a DelegationState,
+    pub live_limit: Option<usize>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SignerError {
+    NotMember,
+    Action(JailingError),
+}
+
+impl SignerError {
+    pub const fn status_code(self) -> u16 {
+        match self {
+            Self::NotMember => 0x99,
+            Self::Action(err) => err.status_code(),
+        }
+    }
+}
+
+impl StakingView<'_> {
+    fn weights(
+        &self,
+        state: &ValidatorLifecycleState,
+        historical: Option<&StakeRow>,
+    ) -> BTreeMap<Address, u64> {
+        let (active, limit) = match historical {
+            Some(row) => (&row.active, row.limit),
+            None => (&self.delegations.active_stakes, self.live_limit),
+        };
+        state.signer_weights(&state.select_epoch_owners(active, limit, self.delegations))
+    }
+
+    /// An absent history row falls back to the live prefix at 0x3c3b2ea.
+    /// A present empty map or a zero cap still uses that historical row.
+    pub fn contains_signer(&self, state: &ValidatorLifecycleState, signer: &Address) -> bool {
+        if state.permissionless {
+            let row = self.history.resolve(self.clock).map(|(_, value)| value);
+            self.weights(state, row).contains_key(signer)
+        } else {
+            state.allowlist.iter().any(|owner| {
+                state
+                    .validators
+                    .get(owner)
+                    .is_some_and(|v| v.profile.signer == *signer)
+            })
+        }
+    }
+
+    /// Reject before any action writes. Only the peer arm requires historical
+    /// weights after admission. Its miss at 0x3c3c565 succeeds without a vote.
+    pub fn apply_signer_action(
+        &self,
+        state: &mut ValidatorLifecycleState,
+        signer: Address,
+        now: JailingTime,
+        action: JailingAction,
+    ) -> Result<(), SignerError> {
+        if !self.contains_signer(state, &signer) {
+            return Err(SignerError::NotMember);
+        }
+        let weights = match action {
+            JailingAction::VoteToJail { .. } => self
+                .history
+                .resolve(self.clock)
+                .map(|(_, row)| self.weights(state, Some(row))),
+            _ => None,
+        };
+        state
+            .apply_jailing_action(signer, now, action, weights.as_ref())
+            .map_err(SignerError::Action)
+    }
+}
+
+/// History configuration at staking +0x70 and +0x78, independent of
+/// reward scheduling and of the per-row validator limit.
+pub struct HistoryPolicy {
+    pub interval: u64,
+    pub capacity: usize,
+}
+
+impl StakeHistory<StakeRow> {
+    /// History and retired signer effects of 0x3c3f780. The incoming
+    /// round is separate from the stored clock used for the lagged read.
+    pub fn tick_retirements(
+        &mut self,
+        state: &mut ValidatorLifecycleState,
+        policy: HistoryPolicy,
+        round: u64,
+        clock: u64,
+        limit: Option<usize>,
+        live: &DelegationState,
+    ) {
+        if self
+            .latest_round()
+            .is_none_or(|last| round >= last.saturating_add(policy.interval))
+        {
+            self.capture(round, limit, live, policy.capacity);
+        }
+        if let Some((&key, _)) = self.resolve(clock) {
+            for signer in state.expired_signers(key) {
+                state.retired_signer_rounds.remove(&signer);
+                state.retired_signer_owners.remove(&signer);
+                state.retired_signers.remove(&signer);
+                state.jailed_signers.remove(&signer);
+            }
+        }
+    }
+}
+
+impl ValidatorLifecycleState {
+    /// 0x3d6c410 gathers keys before either map is mutated. Undated
+    /// records cannot establish expiry, including legacy key-only imports.
+    #[inline(never)]
+    fn expired_signers(&self, key: u64) -> Vec<Address> {
+        self.retired_signer_rounds
+            .iter()
+            .filter_map(|(&signer, &stamp)| (stamp < key).then_some(signer))
+            .collect()
+    }
+}

@@ -7,9 +7,9 @@
 //! - `0x25d3f20..0x25d4cab`, `0x4468e30..0x44699c0`, `0x59ffa30..0x5a007bb` (`db_home.rs:21:24`):
 //!   checkpoint directory discovery (`node115-checkpoint-discovery`).
 
-use crate::owned_db_home::OwnedDbDir;
 use crate::rocks_db::RocksDbShard;
 use std::fmt;
+use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -22,10 +22,18 @@ pub use node115_replica_end_height::{
 pub use node115_restore_copy::prepare_first_copy;
 
 mod checkpoint;
+mod exact;
 pub use checkpoint::CheckpointHome;
+
+mod maintenance;
+mod retention;
+pub use retention::checkpoint_removal_paths;
 
 mod restore;
 pub use restore::{COPY_HEIGHT_FILE, RestoreWrites};
+
+pub mod publish;
+pub use publish::Staging;
 
 /// Subdirectory name checked at `0x4469a72` (`rodata 0x459a58`) and `node115-restore-copy`.
 pub const EVM_STATE_SUBDIR: &str = "EvmState";
@@ -155,10 +163,13 @@ impl DbHome {
     }
 
     pub fn find_checkpoint_at(&self, height: u64) -> Option<CheckpointCandidate> {
-        node115_checkpoint_discovery::find_with_mode(
-            &self.checkpoint_subdir(),
+        exact::select(
+            || node115_checkpoint_discovery::scan_message_with_mode(
+                &self.checkpoint_subdir(),
+                crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+            ),
             height,
-            OwnedDbDir::initialize_build_mode,
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
         )
     }
 
@@ -166,18 +177,57 @@ impl DbHome {
         &self,
         selected_checkpoint_dir: &Path,
     ) -> io::Result<Command> {
-        node115_restore_copy::prepare_first_copy_with_mode(
-            selected_checkpoint_dir,
-            &self.root,
-            OwnedDbDir::initialize_build_mode,
-        )
+        prepare_first_copy(selected_checkpoint_dir, &self.root)
+    }
+
+    /// Prepare the second mode-1 copy after the historical tree was restored to the live home.
+    /// A typed marker resolving to a regular file skips the source and destination checks.
+    /// An unmarked backup with an existing destination returns AlreadyExists.
+    pub fn prepare_checkpoint_backup(
+        &self,
+        selected: &CheckpointCandidate,
+    ) -> io::Result<Option<Command>> {
+        let checkpoint = self.checkpoint_dir_for_height(selected.height);
+        let marker =
+            crate::rocks_db::RocksDbShard::EvmState.checkpoint_complete_marker_path(&checkpoint);
+        if marker.is_file() {
+            return Ok(None);
+        }
+
+        let mut source = selected.path.as_os_str().to_os_string();
+        source.push("/EvmState");
+        if !Path::new(&source).is_dir() {
+            return Err(io::Error::new(
+                io::ErrorKind::NotADirectory,
+                "checkpoint EvmState directory unavailable",
+            ));
+        }
+        let destination = checkpoint.join(EVM_STATE_SUBDIR);
+        match fs::symlink_metadata(&destination) {
+            Ok(_) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::AlreadyExists,
+                    format!(
+                        "checkpoint backup destination already exists: {}",
+                        destination.display()
+                    ),
+                ));
+            }
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error),
+        }
+
+        fs::create_dir_all(&checkpoint)?;
+        let mut command = Command::new("cp");
+        command.arg("-al").arg(source).arg(destination);
+        Ok(Some(command))
     }
 
     /// Complete result of the marker scan at 0x4468e30, before selection.
     pub fn scan_checkpoints(&self) -> Result<Vec<CheckpointCandidate>, ScanError> {
         node115_checkpoint_discovery::scan_with_mode(
             &self.checkpoint_subdir(),
-            OwnedDbDir::initialize_build_mode,
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
         )
     }
 
@@ -206,10 +256,7 @@ impl DbHome {
     ) -> Result<CheckpointCandidate, LoadLatestCheckpointError> {
         use LoadLatestCheckpointError as LoadError;
         let dir = self.checkpoint_subdir();
-        let rows = match node115_checkpoint_discovery::scan_with_mode(
-            &dir,
-            OwnedDbDir::initialize_build_mode,
-        ) {
+        let rows = match self.scan_checkpoints() {
             Ok(rows) => rows,
             Err(ScanError::Listing(e)) => return Err(LoadError::Io(e)),
             Err(ScanError::Missing(dir)) => return Err(LoadError::OuterDirDoesNotExist { dir }),

@@ -122,3 +122,71 @@ impl AccountState {
         Ok(HandlerResult::Success)
     }
 }
+
+impl AccountState {
+    /// VoteEthFinalizedWithdrawal, 0x2c08451 -> 0x2c02dd0. The amount
+    /// has passed the entry bound. The signer is the original caller.
+    pub(crate) fn finalize_withdrawal<R>(
+        &mut self,
+        signer: Address,
+        input: &[u8; 88],
+        context: &HandlerContext,
+        has_dex_zero: bool,
+    ) -> Result<HandlerResult<R>, DispatchError> {
+        use DispatchError::Rejected;
+        let snapshots = crate::force_epoch::selected(self.epochs.as_ref(), &context.snapshots);
+        let active = snapshots
+            .snapshot_for_epoch(snapshots.active_epoch)
+            .map_err(|_| Rejected(STATUS_MISSING_EPOCH))?;
+        let validator = active
+            .key_for_signer(&signer)
+            .ok_or(Rejected(STATUS_NOT_VALIDATOR))?;
+        // Both lookups use the same request rows as ValidatorSignWithdrawal.
+        let key = BridgeRequestKey {
+            word: u64::from_le_bytes(input[32..40].try_into().unwrap()),
+            address: input[48..68].try_into().unwrap(),
+        };
+        let request = Withdrawal {
+            amount: u64::from_le_bytes(input[40..48].try_into().unwrap()),
+            recipient: input[68..].try_into().unwrap(),
+        };
+        if !self
+            .bridge_withdrawals
+            .get(&key)
+            .is_some_and(|row| row.candidates.contains_key(&request))
+        {
+            return Err(Rejected(0x94));
+        }
+        let (days, seconds, nanos) = context.now.ok_or(DispatchError::MissingTime)?.parts();
+        let mut time = [0; 12];
+        let date = node115_daycount_date::node115_date_from_ce_days(days);
+        time[..4].copy_from_slice(&date.to_le_bytes());
+        time[4..8].copy_from_slice(&seconds.to_le_bytes());
+        time[8..].copy_from_slice(&nanos.to_le_bytes());
+        let mut tagged_lookup = [1; 33];
+        tagged_lookup[1..].copy_from_slice(&validator);
+        let handoff = bridge::state::WithdrawalHandoff {
+            key,
+            prefix: input[..32].try_into().unwrap(),
+            tagged_lookup,
+        };
+        let mut result = [0; 112];
+        handoff.vote_and_finish(
+            &mut self.finalization_votes,
+            snapshots.as_ref(),
+            |key| {
+                self.bridge_withdrawals.remove(key);
+            },
+            |key| {
+                self.finished_withdrawals.insert(key.clone(), time);
+            },
+            &mut result,
+        );
+        // 0x2c02e9e requires DEX 0 only after a decision. The sink at
+        // 0x3fbb2a0 discards the delta. Surface the native panic as a stop.
+        if result[2] == 1 && !has_dex_zero {
+            return Err(DispatchError::MissingDexRoot);
+        }
+        Ok(HandlerResult::Success)
+    }
+}

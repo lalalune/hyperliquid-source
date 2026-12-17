@@ -1,7 +1,8 @@
 //! Offline reconstruction of the two EVM restore modes at 0x44681e0.
 use super::{CheckpointCandidate, CheckpointMode, DbHome, LT_HASHES_FILENAME};
 use crate::owned_db_home::OwnedDbDir;
-use crate::rocks_db::{RocksDbShard, write_bytes_atomic};
+use crate::rocks_db::RocksDbShard;
+use super::publish::{self, Staging};
 use std::{fs, io, path::Path, process::Command, thread, time::Duration};
 
 #[path = "../../../node115-base/src/limited_display.rs"]
@@ -19,31 +20,6 @@ pub struct RestoreWrites {
 }
 
 impl DbHome {
-    /// Prepare the second copy at #115 0x44684dc after the live copy succeeds.
-    /// The standalone offline adapter refuses an occupied destination to avoid
-    /// nesting the command's output on retry. The native caller only checks the
-    /// typed marker. Serialize preparation and execution for this height.
-    pub fn prepare_checkpoint_backup(
-        &self,
-        selected: &CheckpointCandidate,
-    ) -> io::Result<Option<Command>> {
-        let dir = self.checkpoint_dir_for_height(selected.height);
-        if is_file(&RocksDbShard::EvmState.checkpoint_complete_marker_path(&dir)) {
-            return Ok(None);
-        }
-        let command = node115_restore_copy::prepare_checkpoint_copy_with_mode(
-            &selected.path,
-            &dir,
-            OwnedDbDir::initialize_build_mode,
-        )?;
-        match fs::symlink_metadata(dir.join("EvmState")) {
-            Ok(_) => return Err(io::ErrorKind::AlreadyExists.into()),
-            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e),
-        }
-        Ok(Some(command))
-    }
-
     /// Restore a selected row into a prepared offline fixture. The caller
     /// supplies directory copying so this API never launches a process itself.
     /// The live EvmState directory must already have been cleared by the caller.
@@ -57,8 +33,8 @@ impl DbHome {
         self.restore_evm_checkpoint_with_sleep(selected, mode, copy_tree, thread::sleep)
     }
 
-    /// Supply an offline clock for the sidecar retry waits. This fixture
-    /// uses a sibling temporary file when no configured home is available.
+    /// Supply an offline clock for the sidecar retry waits. Directory commands
+    /// and marker publication do not use the copy_file schedule.
     pub fn restore_evm_checkpoint_with_sleep(
         &self,
         selected: &CheckpointCandidate,
@@ -66,8 +42,34 @@ impl DbHome {
         copy_tree: impl FnMut(Command) -> io::Result<()>,
         sleep: impl FnMut(Duration),
     ) -> io::Result<RestoreWrites> {
+        // The node stages below its configured base (global 0x64f06c0 + 0x18),
+        // which a home path alone does not identify.
+        let mut staging = Staging::new(self.root().to_string_lossy());
+        self.restore_evm_checkpoint_staged(
+            selected,
+            mode,
+            &mut staging,
+            copy_tree,
+            publish::execute,
+            sleep,
+        )
+    }
+
+    /// The caller supplies the staging base and names and runs every command:
+    /// the `cp -al` copies through `copy_tree` and the `mv` publications of
+    /// 0x1505a50 (marker) and 0x422f320 (height) through `publish`. This
+    /// entry point never launches a process itself.
+    pub fn restore_evm_checkpoint_staged<N: FnMut() -> String>(
+        &self,
+        selected: &CheckpointCandidate,
+        mode: CheckpointMode,
+        staging: &mut Staging<N>,
+        copy_tree: impl FnMut(Command) -> io::Result<()>,
+        mut publish: impl FnMut(Command) -> io::Result<()>,
+        sleep: impl FnMut(Duration),
+    ) -> io::Result<RestoreWrites> {
         self.restore_using(selected, mode, copy_tree, sleep, |_, path, data| {
-            write_bytes_atomic(path, data)
+            staging.write_bytes_to_file(data, path, &mut publish)
         })
     }
 

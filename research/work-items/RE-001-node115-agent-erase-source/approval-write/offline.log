@@ -1,0 +1,449 @@
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+b2f26a345cac302da0f0a4784c8f74f72268b1e0306af073ef6628cf9e80c629  research/work-items/RE-010-node115-agent-approval/cases.jsonl
+9d109f5055c917f74b2b47afc48452e748ff8be103c933e9c3367c0546c01574  src/node115-agent-erase-state/tests/approval.rs
+57 exact FDEs, 15 linked slots, 4 imports
+407 call inputs, 167 writer cases, 1067066 steps, 4771 visited instructions, 35 rejected corruptions
+artifacts/node/115/hl-node:     file format elf64-x86-64
+artifacts/node/115/hl-node:     file format elf64-x86-64
+artifacts/node/115/hl-node:     file format elf64-x86-64
+artifacts/node/115/hl-node:     file format elf64-x86-64
+artifacts/node/115/hl-node:     file format elf64-x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+68541f46a8fcaeefd24d8e6d12bb07bb1691f4fccec39e6fcd265de6dd5793f6  src/node115-agent-erase-state/Cargo.toml
+13dcdb153add480ecee491c23b344bbddf61ef243329f8e40dfa6347f2f9b4de  src/node115-agent-erase-state/Cargo.lock
+7dec3351fd95359bb9b980073528e6439d33804536a8527fe48c69f7c1a6bf09  src/node115-agent-erase-state/lib.rs
+30aed212ba51ae2f5fcada78782090f6a1ba4f13fc3e989fd7b4790c5d736ffa  src/node115-agent-erase-state/tracker.rs
+ef12fd2c2a69be050c4ab3000b9dcf2e2d945e98b3125f1788f18d901cad0ddf  src/node115-agent-erase-state/tests/decoded.rs
+53e8fc6889aa8a65b5123d2c6f6bf1a3acdb1c8dc950b98134a420c2e59d540d  src/node115-agent-erase-state/tests/cases.tsv
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+{"cases": 9600, "hits": 4800, "misses": 4800, "differences": 0, "rejected": 4, "inputs": "ffd9bfac708d7c809aeb46ab7af94a8e3f6325e9e88bf6a692640f57ea6efe7e", "outputs": "2d742166669635de006ab2b342b1652a18af5d422b87b530e63e5169227341d4"}
+{"compared": 76, "differences": 0, "controls": 5, "inputs": "2632c37a7f987047fa76fb5dd15876c65a0c6e76d4dc0cfa33b13194b0d1bacb", "outputs": "b24fbca1768562a94fa3f88a5c35ab71d5ff10c45a9c10d1a0e1eb41c355a369"}
+243479d3ac49cd6e709b9b266c9673314b16cf75fbca146e2ae6aa1e457e5d6c  src/node115-agent-erase-state/tests/named.rs
+004e7204 0000000000000050 00150adc FDE cie=0039672c pc=0000000002c75620..0000000002c7637b
+0059b08c 0000000000000050 00204964 FDE cie=0039672c pc=0000000003be7200..0000000003be7996
+00000000064e0f78  0000000000000008 R_X86_64_RELATIVE                         162a9a0
+00000000064e7ee0  0000000000000008 R_X86_64_RELATIVE                         3be7200
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 7c936d 677d83 1aef5328 190852e2 4f13c46c ac g}...S(..R.O..l.
+ 7c937d 05f984 e73c83a5 cae32a05 e88ca6a0 35 ....<....*.....5
+ 7c938d 0edb54 0194851a 764dbf39 4da4b348 b8 ..T....vM.9M..H.
+ 7c939d 8e8090 d22051af 83e4cbae f4          .... Q......
+ 2c758ae:	ba 06 00 00 00       	mov    edx,0x6
+ 2c758b8:	ff 15 ba b6 86 03    	call   QWORD PTR [rip+0x386b6ba]        # 64e0f78
+ 2c75966:	74 2a                	je     2c75992
+ 2c75968:	eb 44                	jmp    2c759ae
+ 2c75983:	48 8d 0d 4a 20 7f fd 	lea    rcx,[rip+0xfffffffffd7f204a]        # 4679d4
+ 2c7598a:	41 3b 1e             	cmp    ebx,DWORD PTR [r14]
+ 2c7598d:	0f 9c c2             	setl   dl
+ 2c75990:	75 1c                	jne    2c759ae
+ 2c75992:	8b 94 24 10 01 00 00 	mov    edx,DWORD PTR [rsp+0x110]
+ 2c75999:	3b 11                	cmp    edx,DWORD PTR [rcx]
+ 2c7599b:	0f 92 c2             	setb   dl
+ 2c7599e:	75 0e                	jne    2c759ae
+ 2c759a0:	8b 4c 24 04          	mov    ecx,DWORD PTR [rsp+0x4]
+ 2c759a4:	3b 08                	cmp    ecx,DWORD PTR [rax]
+ 2c759a6:	0f 82 24 02 00 00    	jb     2c75bd0
+ 2c759ac:	eb 08                	jmp    2c759b6
+ 2c759ae:	84 d2                	test   dl,dl
+ 2c759de:	ba 00 4e ed 00       	mov    edx,0xed4e00
+ 2c759e8:	ff 15 8a b5 86 03    	call   QWORD PTR [rip+0x386b58a]        # 64e0f78
+ 2c75a71:	74 31                	je     2c75aa4
+ 2c75a91:	48 8d 0d 3c 1f 7f fd 	lea    rcx,[rip+0xfffffffffd7f1f3c]        # 4679d4
+ 2c75a98:	41 3b 1e             	cmp    ebx,DWORD PTR [r14]
+ 2c75a9b:	0f 9f c2             	setg   dl
+ 2c75a9e:	0f 85 24 01 00 00    	jne    2c75bc8
+ 2c75aa4:	8b 94 24 10 01 00 00 	mov    edx,DWORD PTR [rsp+0x110]
+ 2c75aab:	3b 11                	cmp    edx,DWORD PTR [rcx]
+ 2c75aad:	0f 97 c2             	seta   dl
+ 2c75ab0:	0f 85 12 01 00 00    	jne    2c75bc8
+ 2c75ab6:	8b 4c 24 04          	mov    ecx,DWORD PTR [rsp+0x4]
+ 2c75aba:	3b 08                	cmp    ecx,DWORD PTR [rax]
+ 2c75abc:	0f 87 0e 01 00 00    	ja     2c75bd0
+ 2c75bd5:	66 c7 00 58 00       	mov    WORD PTR [rax],0x58
+ 2c75d0d:	e9 67 01 00 00       	jmp    2c75e79
+ 2c75e79:	41 b9 0a 00 00 00    	mov    r9d,0xa
+ 2c75f54:	48 3d 80 96 98 00    	cmp    rax,0x989680
+ 2c75f5a:	73 7a                	jae    2c75fd6
+ 2c75f5f:	e9 95 00 00 00       	jmp    2c75ff9
+ 2c75fd6:	48 b9 bf d5 ed bd ce 	movabs rcx,0xdbe6fecebdedd5bf
+ 2c75fe0:	48 f7 e1             	mul    rcx
+ 2c75fe3:	48 c1 ea 21          	shr    rdx,0x21
+ 2c75fe7:	48 83 fa 46          	cmp    rdx,0x46
+ 2c75feb:	41 b9 46 00 00 00    	mov    r9d,0x46
+ 2c75ff1:	4c 0f 42 ca          	cmovb  r9,rdx
+ 2c75ff5:	49 83 c1 0a          	add    r9,0xa
+ 2c75ff9:	48 8b b4 24 28 01 00 	mov    rsi,QWORD PTR [rsp+0x128]
+ 2c76000:	00
+ 2c76001:	48 8b 8c 24 20 01 00 	mov    rcx,QWORD PTR [rsp+0x120]
+ 2c76008:	00
+ 2c76009:	8b 43 68             	mov    eax,DWORD PTR [rbx+0x68]
+ 2c7600c:	89 44 24 58          	mov    DWORD PTR [rsp+0x58],eax
+ 2c76010:	48 8b 43 60          	mov    rax,QWORD PTR [rbx+0x60]
+ 2c76014:	48 89 44 24 50       	mov    QWORD PTR [rsp+0x50],rax
+ 2c76019:	4c 89 7c 24 60       	mov    QWORD PTR [rsp+0x60],r15
+ 2c7601e:	4c 89 64 24 68       	mov    QWORD PTR [rsp+0x68],r12
+ 2c76023:	48 89 4c 24 70       	mov    QWORD PTR [rsp+0x70],rcx
+ 2c76028:	48 8b 8c 24 18 01 00 	mov    rcx,QWORD PTR [rsp+0x118]
+ 2c7602f:	00
+ 2c76030:	48 8b 01             	mov    rax,QWORD PTR [rcx]
+ 2c76033:	48 89 44 24 78       	mov    QWORD PTR [rsp+0x78],rax
+ 2c76038:	8b 41 08             	mov    eax,DWORD PTR [rcx+0x8]
+ 2c7603b:	89 84 24 80 00 00 00 	mov    DWORD PTR [rsp+0x80],eax
+ 2c76042:	41 0f 10 45 00       	movups xmm0,XMMWORD PTR [r13+0x0]
+ 2c76047:	0f 11 84 24 84 00 00 	movups XMMWORD PTR [rsp+0x84],xmm0
+ 2c7604e:	00
+ 2c7604f:	41 8b 45 10          	mov    eax,DWORD PTR [r13+0x10]
+ 2c76053:	89 84 24 94 00 00 00 	mov    DWORD PTR [rsp+0x94],eax
+ 2c7605a:	48 8b 4c 24 10       	mov    rcx,QWORD PTR [rsp+0x10]
+ 2c7605f:	8b 41 10             	mov    eax,DWORD PTR [rcx+0x10]
+ 2c76062:	89 44 24 40          	mov    DWORD PTR [rsp+0x40],eax
+ 2c76066:	f3 0f 6f 01          	movdqu xmm0,XMMWORD PTR [rcx]
+ 2c7606a:	66 0f 7f 44 24 30    	movdqa XMMWORD PTR [rsp+0x30],xmm0
+ 2c76070:	48 8d bc 24 a0 00 00 	lea    rdi,[rsp+0xa0]
+ 2c76077:	00
+ 2c76078:	48 8d 54 24 30       	lea    rdx,[rsp+0x30]
+ 2c7607d:	48 8d 4c 24 50       	lea    rcx,[rsp+0x50]
+ 2c76082:	4c 8d 44 24 60       	lea    r8,[rsp+0x60]
+ 2c76087:	ff 15 53 1e 87 03    	call   QWORD PTR [rip+0x3871e53]        # 64e7ee0
+ 2c7608d:	66 81 bc 24 a0 00 00 	cmp    WORD PTR [rsp+0xa0],0x1a2
+ 3be7211:	49 89 ff             	mov    r15,rdi
+ 3be7214:	49 8b 68 10          	mov    rbp,QWORD PTR [r8+0x10]
+ 3be7218:	48 8d 45 ef          	lea    rax,[rbp-0x11]
+ 3be721c:	48 83 f8 ef          	cmp    rax,0xffffffffffffffef
+ 3be7220:	77 13                	ja     3be7235
+ 3be7222:	66 41 c7 07 56 00    	mov    WORD PTR [r15],0x56
+ 3be7228:	49 8b 30             	mov    rsi,QWORD PTR [r8]
+ 3be722b:	48 85 f6             	test   rsi,rsi
+ 3be722e:	75 4f                	jne    3be727f
+ 3be723b:	4c 89 8c 24 08 01 00 	mov    QWORD PTR [rsp+0x108],r9
+ 3be7250:	49 8d 58 24          	lea    rbx,[r8+0x24]
+ 3be7254:	48 8d be 90 00 00 00 	lea    rdi,[rsi+0x90]
+ 3be725b:	48 89 de             	mov    rsi,rbx
+ 3be725e:	e8 9d f8 b2 00       	call   4716b00
+ 3be7263:	48 85 c0             	test   rax,rax
+ 3be7266:	74 28                	je     3be7290
+ 3be7268:	66 41 c7 07 59 00    	mov    WORD PTR [r15],0x59
+ 3be726e:	4c 8b 44 24 20       	mov    r8,QWORD PTR [rsp+0x20]
+ 3be7285:	ff 15 15 82 8f 02    	call   QWORD PTR [rip+0x28f8215]        # 64df4a0
+ 3be72b6:	e8 85 01 b3 00       	call   4717440
+ 3be72fc:	e8 1f f9 2f 00       	call   3ee6c20
+ 3be738c:	e8 8f f2 2d 00       	call   3ec6620
+ 3be73d6:	0f 84 12 02 00 00    	je     3be75ee
+ 3be73e8:	eb 13                	jmp    3be73fd
+ 3be73f0:	49 83 c5 38          	add    r13,0x38
+ 3be73f4:	4d 39 ef             	cmp    r15,r13
+ 3be73f7:	0f 84 f1 01 00 00    	je     3be75ee
+ 3be73fd:	4b 39 6c 2e 10       	cmp    QWORD PTR [r14+r13*1+0x10],rbp
+ 3be7402:	75 ec                	jne    3be73f0
+ 3be7404:	4b 8b 5c 2e 08       	mov    rbx,QWORD PTR [r14+r13*1+0x8]
+ 3be7409:	48 89 df             	mov    rdi,rbx
+ 3be740c:	4c 89 e6             	mov    rsi,r12
+ 3be740f:	48 89 ea             	mov    rdx,rbp
+ 3be7412:	ff 15 e0 85 8f 02    	call   QWORD PTR [rip+0x28f85e0]        # 64df9f8
+ 3be7418:	85 c0                	test   eax,eax
+ 3be741a:	75 d4                	jne    3be73f0
+ 3be741c:	4f 8d 3c 2e          	lea    r15,[r14+r13*1]
+ 3be7420:	43 8b 44 2e 34       	mov    eax,DWORD PTR [r14+r13*1+0x34]
+ 3be7425:	89 84 24 20 01 00 00 	mov    DWORD PTR [rsp+0x120],eax
+ 3be742c:	43 0f 10 44 2e 24    	movups xmm0,XMMWORD PTR [r14+r13*1+0x24]
+ 3be7432:	0f 29 84 24 10 01 00 	movaps XMMWORD PTR [rsp+0x110],xmm0
+ 3be7439:	00
+ 3be743a:	48 8b 4c 24 20       	mov    rcx,QWORD PTR [rsp+0x20]
+ 3be743f:	48 8b 41 30          	mov    rax,QWORD PTR [rcx+0x30]
+ 3be7443:	48 89 44 24 60       	mov    QWORD PTR [rsp+0x60],rax
+ 3be7448:	0f 10 01             	movups xmm0,XMMWORD PTR [rcx]
+ 3be744b:	0f 10 49 10          	movups xmm1,XMMWORD PTR [rcx+0x10]
+ 3be744f:	0f 10 51 20          	movups xmm2,XMMWORD PTR [rcx+0x20]
+ 3be7453:	0f 29 54 24 50       	movaps XMMWORD PTR [rsp+0x50],xmm2
+ 3be7458:	0f 29 4c 24 40       	movaps XMMWORD PTR [rsp+0x40],xmm1
+ 3be745d:	0f 29 44 24 30       	movaps XMMWORD PTR [rsp+0x30],xmm0
+ 3be7462:	4b 8b 34 2e          	mov    rsi,QWORD PTR [r14+r13*1]
+ 3be7466:	48 85 f6             	test   rsi,rsi
+ 3be7469:	74 0b                	je     3be7476
+ 3be746b:	48 89 df             	mov    rdi,rbx
+ 3be746e:	31 d2                	xor    edx,edx
+ 3be7470:	ff 15 2a 80 8f 02    	call   QWORD PTR [rip+0x28f802a]        # 64df4a0
+ 3be74d6:	ff 15 94 9a 8f 02    	call   QWORD PTR [rip+0x28f9a94]        # 64e0f70
+ 3be7549:	ff 15 29 9a 8f 02    	call   QWORD PTR [rip+0x28f9a29]        # 64e0f78
+ 3be75bd:	ff 15 dd 94 8f 02    	call   QWORD PTR [rip+0x28f94dd]        # 64e0aa0
+ 3be75e1:	48 8d 84 24 a4 00 00 	lea    rax,[rsp+0xa4]
+ 3be75e8:	00
+ 3be75e9:	e9 e5 01 00 00       	jmp    3be77d3
+ 3be75ee:	48 8b 84 24 08 01 00 	mov    rax,QWORD PTR [rsp+0x108]
+ 3be75f5:	00
+ 3be75f6:	48 85 c0             	test   rax,rax
+ 3be75f9:	0f 88 d2 02 00 00    	js     3be78d1
+ 3be75ff:	48 01 c0             	add    rax,rax
+ 3be7602:	48 8b 4c 24 70       	mov    rcx,QWORD PTR [rsp+0x70]
+ 3be7607:	48 8b ac 24 d0 00 00 	mov    rbp,QWORD PTR [rsp+0xd0]
+ 3be760e:	00
+ 3be760f:	48 83 c0 03          	add    rax,0x3
+ 3be7613:	48 c7 c3 ff ff ff ff 	mov    rbx,0xffffffffffffffff
+ 3be761a:	48 0f 43 d8          	cmovae rbx,rax
+ 3be761e:	f3 0f 6f 05 47 1d be 	movdqu xmm0,XMMWORD PTR [rip+0xfffffffffcbe1d47]        # 7c936d
+ 3be7625:	fc
+ 3be7626:	f3 0f 6f 09          	movdqu xmm1,XMMWORD PTR [rcx]
+ 3be762a:	66 0f 74 c8          	pcmpeqb xmm1,xmm0
+ 3be762e:	66 0f 6e 05 47 1d be 	movd   xmm0,DWORD PTR [rip+0xfffffffffcbe1d47]        # 7c937d
+ 3be7635:	fc
+ 3be7636:	66 0f 6e 51 10       	movd   xmm2,DWORD PTR [rcx+0x10]
+ 3be763b:	66 0f 74 d0          	pcmpeqb xmm2,xmm0
+ 3be763f:	66 0f db d1          	pand   xmm2,xmm1
+ 3be7643:	66 0f d7 c2          	pmovmskb eax,xmm2
+ 3be7647:	3d ff ff 00 00       	cmp    eax,0xffff
+ 3be764c:	74 6b                	je     3be76b9
+ 3be764e:	f3 0f 6f 05 2b 1d be 	movdqu xmm0,XMMWORD PTR [rip+0xfffffffffcbe1d2b]        # 7c9381
+ 3be7655:	fc
+ 3be7656:	f3 0f 6f 09          	movdqu xmm1,XMMWORD PTR [rcx]
+ 3be765a:	66 0f 74 c8          	pcmpeqb xmm1,xmm0
+ 3be765e:	66 0f 6e 05 2b 1d be 	movd   xmm0,DWORD PTR [rip+0xfffffffffcbe1d2b]        # 7c9391
+ 3be7665:	fc
+ 3be7666:	66 0f 6e 51 10       	movd   xmm2,DWORD PTR [rcx+0x10]
+ 3be766b:	66 0f 74 d0          	pcmpeqb xmm2,xmm0
+ 3be766f:	66 0f db d1          	pand   xmm2,xmm1
+ 3be7673:	66 0f d7 c2          	pmovmskb eax,xmm2
+ 3be7677:	3d ff ff 00 00       	cmp    eax,0xffff
+ 3be767c:	74 3b                	je     3be76b9
+ 3be767e:	f3 0f 6f 05 0f 1d be 	movdqu xmm0,XMMWORD PTR [rip+0xfffffffffcbe1d0f]        # 7c9395
+ 3be7685:	fc
+ 3be7686:	f3 0f 6f 09          	movdqu xmm1,XMMWORD PTR [rcx]
+ 3be768a:	66 0f 74 c8          	pcmpeqb xmm1,xmm0
+ 3be768e:	66 0f 6e 05 0f 1d be 	movd   xmm0,DWORD PTR [rip+0xfffffffffcbe1d0f]        # 7c93a5
+ 3be7695:	fc
+ 3be7696:	66 0f 6e 51 10       	movd   xmm2,DWORD PTR [rcx+0x10]
+ 3be769b:	66 0f 74 d0          	pcmpeqb xmm2,xmm0
+ 3be769f:	66 0f db d1          	pand   xmm2,xmm1
+ 3be76a3:	66 0f d7 c2          	pmovmskb eax,xmm2
+ 3be76a7:	3d ff ff 00 00       	cmp    eax,0xffff
+ 3be76ac:	74 0b                	je     3be76b9
+ 3be76ae:	48 39 5c 24 78       	cmp    QWORD PTR [rsp+0x78],rbx
+ 3be76f8:	ff 15 b2 e9 8f 02    	call   QWORD PTR [rip+0x28fe9b2]        # 64e60b0
+ 3be7766:	e8 d5 fc b2 00       	call   4717440
+ 3be77a1:	e8 0a 56 2e 00       	call   3eccdb0
+ 3be77a6:	66 41 c7 07 a2 01    	mov    WORD PTR [r15],0x1a2
+ 3be77f1:	8b 84 24 20 01 00 00 	mov    eax,DWORD PTR [rsp+0x120]
+ 3be7809:	e8 52 95 d1 ff       	call   3900d60
+ 3be7827:	49 8d 9d 20 01 00 00 	lea    rbx,[r13+0x120]
+ 3be783f:	e8 fc fb b2 00       	call   4717440
+ 3be7871:	e8 1a 2f 2e 00       	call   3eca790
+ 3be78a9:	e8 32 87 d4 ff       	call   392ffe0
+ 3be78c2:	66 41 c7 07 5a 00    	mov    WORD PTR [r15],0x5a
+ 3be78c8:	49 89 5f 08          	mov    QWORD PTR [r15+0x8],rbx
+ 3be78cc:	e9 9d f9 ff ff       	jmp    3be726e
+ 3be78d8:	e9 25 fd ff ff       	jmp    3be7602
+ 3be7918:	ff 15 d2 80 8f 02    	call   QWORD PTR [rip+0x28f80d2]        # 64df9f0
+ 3be7927:	ff 15 f3 7c 8f 02    	call   QWORD PTR [rip+0x28f7cf3]        # 64df620
+ 3be793f:	ff 15 5b 7b 8f 02    	call   QWORD PTR [rip+0x28f7b5b]        # 64df4a0
+ 3be7948:	e8 03 91 80 02       	call   63f0a50
+ 3be7958:	e8 83 86 d4 ff       	call   392ffe0
+ 3be795f:	ff 15 5b 7b 8f 02    	call   QWORD PTR [rip+0x28f7b5b]        # 64df4c0
+ 3be7978:	e8 d3 90 80 02       	call   63f0a50
+ 3be7988:	ff 15 12 7b 8f 02    	call   QWORD PTR [rip+0x28f7b12]        # 64df4a0
+ 3be7991:	e8 ba 90 80 02       	call   63f0a50
+0 418 0 e1f1e30b04fe6899785dc59e9faabc224e86d6e3ce0c18b05d587de7c0dd3a08
+1 418 0 086067b8ad4f5957615c76fcdf23c208062458231663136dabd391a7377238a1
+2 418 0 e1f1e30b04fe6899785dc59e9faabc224e86d6e3ce0c18b05d587de7c0dd3a08
+3 418 0 98def78c34675435d90abc146b01800e70da23e2b9909d979c27b562f3663b82
+4 418 0 e1f1e30b04fe6899785dc59e9faabc224e86d6e3ce0c18b05d587de7c0dd3a08
+5 418 0 faba489dd18a655a41d02c9c6eb1bbcd99e74cda96a1aea6afda2a6f46e0e935
+6 418 0 be42834325a09fc97d0b42a551590290e2afb237a9656190a19516412e7e32d6
+7 418 0 8b84bc237301c9829c6a564d4f4d999c541e47083dcff87b9c2fc5282cd9d947
+8 418 0 be42834325a09fc97d0b42a551590290e2afb237a9656190a19516412e7e32d6
+9 418 0 7e027eca1ea83c55c7d22099d748e3bd070f5565d8fb0f0f5225c4b3d04ba729
+10 418 0 be42834325a09fc97d0b42a551590290e2afb237a9656190a19516412e7e32d6
+11 418 0 6f704c6da17147374b160f4ad5620d7d6f9736b2895ac1f98734ec0caa379c64
+12 418 0 7984390c6590689a13ec0f42f5b745bc440599336ee67a1b911fc94e9f8f493e
+13 418 0 086067b8ad4f5957615c76fcdf23c208062458231663136dabd391a7377238a1
+14 418 0 7984390c6590689a13ec0f42f5b745bc440599336ee67a1b911fc94e9f8f493e
+15 418 0 98def78c34675435d90abc146b01800e70da23e2b9909d979c27b562f3663b82
+16 418 0 7984390c6590689a13ec0f42f5b745bc440599336ee67a1b911fc94e9f8f493e
+17 418 0 faba489dd18a655a41d02c9c6eb1bbcd99e74cda96a1aea6afda2a6f46e0e935
+18 84 0 753e006b372e228f671effcf95feb65d3b6881bf989ded42f9bf3f1c0e4aad4f
+19 84 0 d0e3c868ce9cc1321d7bb5fb09d5725ddd30e0742e0a0671455c8a89a7d3270a
+20 89 0 753e006b372e228f671effcf95feb65d3b6881bf989ded42f9bf3f1c0e4aad4f
+21 89 0 d0e3c868ce9cc1321d7bb5fb09d5725ddd30e0742e0a0671455c8a89a7d3270a
+22 89 0 753e006b372e228f671effcf95feb65d3b6881bf989ded42f9bf3f1c0e4aad4f
+23 89 0 d0e3c868ce9cc1321d7bb5fb09d5725ddd30e0742e0a0671455c8a89a7d3270a
+24 86 0 753e006b372e228f671effcf95feb65d3b6881bf989ded42f9bf3f1c0e4aad4f
+25 86 0 d0e3c868ce9cc1321d7bb5fb09d5725ddd30e0742e0a0671455c8a89a7d3270a
+26 84 0 b6f6cdacf3d5ca66c3225f4746bf3c45f6c8f8e9bca6f2f095b146051e5c24f1
+27 84 0 96b45c43743363f83fb7f149fe2d0c9af9b982bdf295b3a05703c401159d4920
+28 89 0 b6f6cdacf3d5ca66c3225f4746bf3c45f6c8f8e9bca6f2f095b146051e5c24f1
+29 89 0 96b45c43743363f83fb7f149fe2d0c9af9b982bdf295b3a05703c401159d4920
+30 89 0 b6f6cdacf3d5ca66c3225f4746bf3c45f6c8f8e9bca6f2f095b146051e5c24f1
+31 89 0 96b45c43743363f83fb7f149fe2d0c9af9b982bdf295b3a05703c401159d4920
+32 86 0 b6f6cdacf3d5ca66c3225f4746bf3c45f6c8f8e9bca6f2f095b146051e5c24f1
+33 86 0 96b45c43743363f83fb7f149fe2d0c9af9b982bdf295b3a05703c401159d4920
+34 418 0 697fcaf01183b656a96c007a960d3f09207fe87e185a83bcd4be6bc32f9b5047
+35 418 0 e4208a6e437877c150f4374bff5b2efb099fa2668a30fe4cf0d18ae48403e912
+36 418 0 4f6fe9dddfa0a45d4aabd1ae2ad7f90f31871046a30f924613aeb2817fbb7fe7
+37 418 0 fa0e79ecc0452839c6d19ecba7be5756bc179f316b7627084d9909d0d1320af6
+38 418 0 95e9bf033f15ceae1ba34f0115fae51e6a4d6417a49718d0710e67767f93d18d
+39 86 0 e1f1e30b04fe6899785dc59e9faabc224e86d6e3ce0c18b05d587de7c0dd3a08
+40 418 0 11b2bb1c2577b45834b2767fde4df5d4683649a44c83951e6c4df577a1657f4d
+41 418 0 3faa09ff20cda6bb11fd7caad96eac41d76e9a99336a30e440021f57f1dc7971
+42 88 0 e1f1e30b04fe6899785dc59e9faabc224e86d6e3ce0c18b05d587de7c0dd3a08
+43 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+44 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+45 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+46 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+47 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+48 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+49 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+50 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+51 88 0 e1f1e30b04fe6899785dc59e9faabc224e86d6e3ce0c18b05d587de7c0dd3a08
+52 418 0 697fcaf01183b656a96c007a960d3f09207fe87e185a83bcd4be6bc32f9b5047
+53 418 0 e4208a6e437877c150f4374bff5b2efb099fa2668a30fe4cf0d18ae48403e912
+54 418 0 4f6fe9dddfa0a45d4aabd1ae2ad7f90f31871046a30f924613aeb2817fbb7fe7
+55 418 0 fa0e79ecc0452839c6d19ecba7be5756bc179f316b7627084d9909d0d1320af6
+56 418 0 95e9bf033f15ceae1ba34f0115fae51e6a4d6417a49718d0710e67767f93d18d
+57 86 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+58 418 0 11b2bb1c2577b45834b2767fde4df5d4683649a44c83951e6c4df577a1657f4d
+59 418 0 3faa09ff20cda6bb11fd7caad96eac41d76e9a99336a30e440021f57f1dc7971
+60 88 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+61 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+62 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+63 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+64 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+65 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+66 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+67 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+68 92 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+69 88 0 afbf60f9c7bfd5ac843b24b6fab75f87bea2028e3a185958b0cf8296992cc443
+70 418 0 463b667353588dc601cec521d3fce17d035444b5ff58c374326bb2d70885f29f
+71 418 0 d5bde3d5182926154dafc9e3817af5f924abd0f8419e75f5802b817577345809
+72 418 0 2f758cfe5ff76236a94ca133c9059bbec56dceaea0e87576d24197d80ae2ea32
+73 418 0 51c54df3831fb51714ebcf003b675404b7cdb01d796d198d5499d459d3a0732a
+74 418 0 f88e7e5481580ef3e94f81da1370dacfe532184593832dcb1b4d7327f1d71459
+75 86 0 946237e7bdb7ffbcfd89b1af46e6438236965eda02e43765cfac48dfb80567a4
+76 418 0 074ca68e550c4677ff6a249e493e24819515108a5c743d6230523e54eee0c7f5
+77 418 0 c41853f26050fe8d048a76b0378f991cd903fe08ca052fdc0250ae7a502455ad
+78 88 0 946237e7bdb7ffbcfd89b1af46e6438236965eda02e43765cfac48dfb80567a4
+79 418 0 29db2335f6587352cc7c2491a48dd9f6e4c8780437ecce5de8a8b1c91865234d
+80 92 0 946237e7bdb7ffbcfd89b1af46e6438236965eda02e43765cfac48dfb80567a4
+81 92 0 946237e7bdb7ffbcfd89b1af46e6438236965eda02e43765cfac48dfb80567a4
+82 92 0 946237e7bdb7ffbcfd89b1af46e6438236965eda02e43765cfac48dfb80567a4
+83 92 0 946237e7bdb7ffbcfd89b1af46e6438236965eda02e43765cfac48dfb80567a4
+84 92 0 946237e7bdb7ffbcfd89b1af46e6438236965eda02e43765cfac48dfb80567a4
+85 92 0 946237e7bdb7ffbcfd89b1af46e6438236965eda02e43765cfac48dfb80567a4
+86 92 0 946237e7bdb7ffbcfd89b1af46e6438236965eda02e43765cfac48dfb80567a4
+87 88 0 946237e7bdb7ffbcfd89b1af46e6438236965eda02e43765cfac48dfb80567a4
+88 418 0 8172c27c5413d22b58ec33ca6a23081fdf9eb069305d72c81fa735025456deda
+89 418 0 9c5e70178277261af7229938d30aa3696ee231412bf258303b203ce1b6cea3a5
+90 418 0 1683eb5ab58dc875f7a0c6a32a8c2b74668e86455f5224e30ca52f4d303952fc
+91 418 0 d6451cbdf4c1172f77d4c7a8ba4f1898a110bd6cc1bd1a3fb70e59d11f20df42
+92 418 0 24bcc81bfd5794784088aa8d25cdfbf7db298a06ed2a1c56610db682e0b386d9
+93 86 0 a7403f32b7a71b32f276d030bb3d02e2736261e04e0dd8cd76c91ec16363a80a
+94 418 0 d1786f51ad9efbfee55f797fdff53b2f23ff4cf11c2466bf31afadbf135bd6c2
+95 418 0 d5f9ec56545e62c7292b8e14ab278bcb779ebafcc97bac7e77cc63bf2c41deac
+96 88 0 a7403f32b7a71b32f276d030bb3d02e2736261e04e0dd8cd76c91ec16363a80a
+97 418 0 a2944a781b9ad4b43f62780cce485c6d38e1c61d20f955270be08fd048a20d08
+98 418 0 ee56e5bba462e7dc34702dcf8676634950a08cc63c8a4d9f3bd7e5e30633b8e1
+99 92 0 a7403f32b7a71b32f276d030bb3d02e2736261e04e0dd8cd76c91ec16363a80a
+100 92 0 a7403f32b7a71b32f276d030bb3d02e2736261e04e0dd8cd76c91ec16363a80a
+101 92 0 a7403f32b7a71b32f276d030bb3d02e2736261e04e0dd8cd76c91ec16363a80a
+102 92 0 a7403f32b7a71b32f276d030bb3d02e2736261e04e0dd8cd76c91ec16363a80a
+103 92 0 a7403f32b7a71b32f276d030bb3d02e2736261e04e0dd8cd76c91ec16363a80a
+104 92 0 a7403f32b7a71b32f276d030bb3d02e2736261e04e0dd8cd76c91ec16363a80a
+105 88 0 a7403f32b7a71b32f276d030bb3d02e2736261e04e0dd8cd76c91ec16363a80a
+106 418 0 281d19e13c733b7c06c84dc694778538cff6df50087fd141579589d80400ba0b
+107 418 0 76dc354b6b0d209c6505fdf39723e0fde38821b6af08c25ee52247a226750eeb
+108 418 0 d472522a692e5dbe8ccf9252e4ff80d1cfe57c4939ba37e1808c5751f26a0341
+109 90 3 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+110 90 3 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+111 86 0 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+112 90 3 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+113 90 3 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+114 88 0 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+115 418 0 836b820863098abab54d88fca31dcb4c8134dd4eadb0767b698132fa6e00ab8c
+116 418 0 9097b36f23fc3b88f756172d1d4e3fe24610a17078deaeb09718864283c642cd
+117 418 0 a4f2c3abe5b73b337c2f33b203e8aa1c95d9ac1b82500c54e5cdc150e1327b26
+118 92 0 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+119 92 0 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+120 92 0 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+121 92 0 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+122 92 0 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+123 88 0 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+124 418 0 1a85393a16f7937607aa8ddebbe61d9a490fcd8e1e338d8b42da3db20669d577
+125 418 0 264f770b09d94ac800a56afb67c20e1e3dc287e881631fccb4607cf660d53f2d
+126 418 0 74059c35a37ea3be931e3abdcba1d668f2096a9542532335c2d0fd2a5789cad6
+127 418 0 16c47b0aacdbee8e2c90ca2daddf2e5ef0ff72d2a74e82371b7c66bd7899ac7c
+128 90 3 4ef9f0da443a3d29c001d1676d91aba0f3140a6a7b5522ca0ace99c7b07c0910
+129 86 0 4ef9f0da443a3d29c001d1676d91aba0f3140a6a7b5522ca0ace99c7b07c0910
+130 90 3 4ef9f0da443a3d29c001d1676d91aba0f3140a6a7b5522ca0ace99c7b07c0910
+131 90 3 4ef9f0da443a3d29c001d1676d91aba0f3140a6a7b5522ca0ace99c7b07c0910
+132 88 0 4ef9f0da443a3d29c001d1676d91aba0f3140a6a7b5522ca0ace99c7b07c0910
+133 418 0 9f8caf3789a27095c94c5136acb7ca781ad314faabad4e44783a44a31394412e
+134 418 0 5c3dada0daa60dfe2ba5004c5058e92229233c3315dd7546d51b8d36acff5a59
+135 418 0 c351a9cfa5e73ddded6967faebd0347489e5382f5faa4503eb036e5af23af96c
+136 418 0 34e2100d7fabe3ead9386a1ba7df552ed6f8cba779f73d5b488b9ab961199ba8
+137 92 0 4ef9f0da443a3d29c001d1676d91aba0f3140a6a7b5522ca0ace99c7b07c0910
+138 92 0 4ef9f0da443a3d29c001d1676d91aba0f3140a6a7b5522ca0ace99c7b07c0910
+139 92 0 4ef9f0da443a3d29c001d1676d91aba0f3140a6a7b5522ca0ace99c7b07c0910
+140 92 0 4ef9f0da443a3d29c001d1676d91aba0f3140a6a7b5522ca0ace99c7b07c0910
+141 88 0 4ef9f0da443a3d29c001d1676d91aba0f3140a6a7b5522ca0ace99c7b07c0910
+142 418 0 2ba6498356655257e4cb23cedeb4f15126bd0997bc3c1c02dd1cc462a6ff8fd7
+143 418 0 fcbe96a7b9b060a73336fa5768db634cf9dc4b6183ca09d37978b564a33f6b4f
+144 418 0 2568ec4578877d743b06148a322353a96dfef040913ca945c54deae975c3feb3
+145 90 3 d381fea74eaf116c4ca5207ccdd1d5081a09461fec3b201b2e0b6a49bd901a6e
+146 90 3 edaf7855fe6aa24f30e7342994a0a4d35027f1a7225dfa84abfd58a74316858e
+147 90 23 f6d748fa1f7564d20c4cd5f6fe35a64d1d4601bfdaef802288311235b77a1259
+148 90 23 e8e9c8ada7e47eafe8d9e0576a7baa14a82d45b28cfb367e9f559f5768d4cb33
+149 90 23 8c82d471a7bcebc29fb11b6f93699c1a0df1ebb881f9e3fd6ecbd1aaf476aee5
+150 90 23 efe95cced389e4b10ff07e1092df3fd88f261f6d4dd64fb3593c561e68555435
+151 418 0 e8c11f6b688fafd99fff9924c9cb0ca7daf4e1cf94c7882c8224e77c7628d949
+152 90 3 ded23294b331e650e77a14ab495809a73dc88a38b87ba836f3826416d77f4d71
+153 418 0 b36a6b15c56755aace49b6be43cb2d4b4b5dc417ed5ad9e26c005234772449b1
+154 90 23 ddfbbbcd15140400b08d91b7f4cf96df06d038c89ad311b6f522f8ead0ad9548
+155 418 0 80b6ca988761d6da5128ceb9c4a8317e5c395c7fecd0bf21f8af9c20461b579d
+156 90 25 73852c7bb86f199a7401214cb7ed1d8a295422a44d31375ce6d7f59f6c72074c
+157 418 0 65260e6fd7f627744aee5b897d6ce6f3fb1b05b621997c2ad7b5d2685583695f
+158 90 163 85b8b34aea99c186f26943084f5bf9b0aab5f3f8c2c963a16fac1488945d1db8
+159 418 0 407985691ca0f7722c35e8f9fce72e0e0bea474db18a686b09837acf30abfe55
+160 418 0 a250a4e61abe6333a921fdb6419d6ac01c96047ffbbfe4d0b73426bc92d545eb
+161 418 0 87d34e8286f6e3e1c66ac328f32ef9c2e061af29e4541b0bf07835e7c0db0a5f
+162 418 0 65aea58e332039c04c33110e3e230fcb24b3156b1cf100e22f518a832c01787f
+163 418 0 e48087e5f23ecb736980eb2d3eb906cddff3e9e924b2183a4d24d958c62352a8
+164 418 0 8f992b07563c0b01360b3ed8cf16b22debd88efb37dcfed2e05dd570fad18590
+165 418 0 8aaf520b1c89eed4103367f436527aaa2946c313918d62345444a8f6e13d2e40
+166 418 0 60f215aadeeb61ee49e173908e22f545bfeab7ba2c784fd0515c839db4bbbfd4
+cf0f53f8262fbf5c55c616f68e1baf4f6f8b7fd07eea4fefaf024ccd0a3a2989 1ce491a484a485cf7cffeebff1ea19f8875a34910f671f758d2db0e29641f4ef
+deadline 138 123000000 23122 88 0
+deadline 140 123000000 23123 418 0
+deadline 142 123000000 23124 418 0
+deadline 146 123000000 15552017122 418 0
+deadline 148 123000000 15552017123 418 0
+deadline 150 123000000 15552017124 88 0
+deadline 166 122999999 23123 418 0
+deadline 167 122999999 15552017123 88 0
+deadline 172 123000001 23123 88 0
+deadline 173 123000001 15552017123 418 0
+rejected 34 4 'a'
+rejected 39 4 'ëëëëëëëë'
+rejected 142 4 'n0'
+rejected 152 7 'member'
+rejected 156 7 18446744073709551615
+rejected 42 6 ''
+{"writer_states": 167, "deadline_checks": 10, "mismatches": 0, "rejected": 6}

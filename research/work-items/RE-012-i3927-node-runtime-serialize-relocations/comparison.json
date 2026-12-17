@@ -1,0 +1,1701 @@
+{
+  "schema_version": 1,
+  "task": "RE-001",
+  "issue": 3927,
+  "component": "node-runtime",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "environment": {
+    "capstone": "5.0.7"
+  },
+  "eligible_censuses": [
+    "RE-001-node115-first-party-serialize-census",
+    "RE-001-node115-first-party-serialize-wave2-census",
+    "RE-001-node115-first-party-serialize-wave3-census",
+    "RE-001-node115-first-party-serialize-wave4-census",
+    "RE-001-node115-first-party-serialize-wave5-census"
+  ],
+  "totals": {
+    "eligible_windows": 15,
+    "upgraded_windows": 15,
+    "upgraded_bytes": 5627,
+    "full_raw_equal_windows": 0,
+    "full_raw_equal_bytes": 0,
+    "partial_windows": 15,
+    "proposed_relocations": 48,
+    "accepted_relocations": 48,
+    "rejected_relocations": 0,
+    "orig_raw_equal_bytes": 4924,
+    "new_raw_equal_bytes": 5094,
+    "raw_equal_gain_bytes": 170,
+    "shift8_controls_tested": 48,
+    "shift8_controls_rejected": 48,
+    "jt_shift4_controls_tested": 0,
+    "jt_shift4_controls_rejected": 0,
+    "bitflip_controls_tested": 15,
+    "bitflip_controls_rejected": 15,
+    "reversibility_verified": 15
+  },
+  "rules": {
+    "elf_glob_dat_memcpy": 2,
+    "elf_got_add_overflow": 2,
+    "elf_got_json_syntax": 15,
+    "elf_got_panic": 1,
+    "elf_got_sub_overflow": 2,
+    "nv_do_reserve_and_handle": 22,
+    "rodata_auth_str_uniq": 4
+  },
+  "placed_bin": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-serialize-relocations/placed.bin",
+    "bytes": 5627,
+    "sha256": "e7b0bb6f98b69a62233f5946d81f2a598bfd04707a5e97a8941b2c74272e4f40"
+  },
+  "rejected_bin": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-serialize-relocations/rejected.bin",
+    "bytes": 5627,
+    "sha256": "21d1c3c8118da0d0b49e9d372b66caf341577ca7307e68bb2b632507d0b00a47"
+  },
+  "records": [
+    {
+      "id": "node115-fp-ser2-node-runtime-38dc5a0",
+      "label": "node-runtime struct serialize ErrTimeWindow (0x38dc5a0)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+      "start": 59622816,
+      "end": 59623368,
+      "start_va": "0x38dc5a0",
+      "end_va": "0x38dc7c8",
+      "bytes": 552,
+      "target_body_sha256": "79e084f047d291bfcecaf0908d2288848994453c5667a169620cf7fcb36681a3",
+      "prior_body_sha256": "2eba7dac488634068da2750794d86613187108b5380ca09fb459793c3d3df095",
+      "source_offset": 0,
+      "source_body_sha256": "26e23051871c49d3f0009750161a7a53349253c39f71ef986b71519f72020ead",
+      "rejected_offset": 0,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 17,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 491,
+      "new_raw_equal_bytes": 516,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 312,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64df508",
+          "rule": "elf_glob_dat_memcpy"
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x43bd910",
+          "rule": "nv_do_reserve_and_handle"
+        },
+        {
+          "offset": 407,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 480,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x43bd910",
+          "rule": "nv_do_reserve_and_handle"
+        },
+        {
+          "offset": 516,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x43bd910",
+          "rule": "nv_do_reserve_and_handle"
+        },
+        {
+          "offset": 535,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64df520",
+          "rule": "elf_got_add_overflow"
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64df848",
+          "rule": "elf_got_sub_overflow"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 87,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 133,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 529,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 542,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-node-runtime-4fac950",
+      "label": "node-runtime struct serialize PeerConnectionStatus (0x4fac950)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "start": 83544400,
+      "end": 83544681,
+      "start_va": "0x4fac950",
+      "end_va": "0x4faca69",
+      "bytes": 281,
+      "target_body_sha256": "53684bdeb45d744b9eec30a18b45d6464eb333f09a292e91a68f465ffd51e84d",
+      "prior_body_sha256": "b0370f1bf56cc3ad7dadeebe924684577872ca107628f6a97a44b881f36e689c",
+      "source_offset": 552,
+      "source_body_sha256": "4d56f06aab48c4c52c4606674ba59149b750764f9cc15d15cdcd04e21d807423",
+      "rejected_offset": 552,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 7,
+      "placed_reloc_count": 4,
+      "surviving_reloc_count": 3,
+      "orig_raw_equal_bytes": 257,
+      "new_raw_equal_bytes": 271,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 96,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": "0x451d50",
+          "rule": "rodata_auth_str_uniq"
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 235,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 62,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-node-runtime-51cd440",
+      "label": "node-runtime struct serialize BlockEventsLogA (0x51cd440)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "start": 85775424,
+      "end": 85775756,
+      "start_va": "0x51cd440",
+      "end_va": "0x51cd58c",
+      "bytes": 332,
+      "target_body_sha256": "85f0e4db878aeaaa508b2089487342cc821e2d8ec16440588f38fd088d7d3258",
+      "prior_body_sha256": "8ccb22f49989b3be39ccdd593c1bc46702207cb6a6c2f5859d47aea19902ab09",
+      "source_offset": 833,
+      "source_body_sha256": "9625908b19e99d1bbd0ae47ab7dac8db533b60c418f8eab4f3bd83cd1b925bd4",
+      "rejected_offset": 833,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 12,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 286,
+      "new_raw_equal_bytes": 293,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 276,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 62,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 108,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 150,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-node-runtime-51cd980",
+      "label": "node-runtime struct serialize BlockEventsLogB (0x51cd980)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "start": 85776768,
+      "end": 85777109,
+      "start_va": "0x51cd980",
+      "end_va": "0x51cdad5",
+      "bytes": 341,
+      "target_body_sha256": "40c8a41cd800cbb0971e7ec0acc78a3b89ac67031ff63d8d95997d705cb5376d",
+      "prior_body_sha256": "42063c4818e13921606cbc064b6db548e140ea3c43371e2e97c6f92345c5e2fe",
+      "source_offset": 1165,
+      "source_body_sha256": "9b93091034313523eec25df08635d678afefcf99f6ff4e25c99830c1f73a445a",
+      "rejected_offset": 1165,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 12,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 295,
+      "new_raw_equal_bytes": 302,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 65,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 247,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-node-runtime-51cdae0",
+      "label": "node-runtime struct serialize BlockEventsLogC (0x51cdae0)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "start": 85777120,
+      "end": 85777461,
+      "start_va": "0x51cdae0",
+      "end_va": "0x51cdc35",
+      "bytes": 341,
+      "target_body_sha256": "0e375a2885a763d3a37cd6d0f3da7dacbda4483951ca058cee1a764abee66c4d",
+      "prior_body_sha256": "6a3c38b2feb88c4eec8b069a84a3b55f2fe507609dd1f0329244ea3da0e3eba7",
+      "source_offset": 1506,
+      "source_body_sha256": "041606c2d200c09bccdac1ce34d77bf4ffe40c5e65bc44ec2f4dfcdb21c4ae32",
+      "rejected_offset": 1506,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 12,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 295,
+      "new_raw_equal_bytes": 302,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 65,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 247,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-node-runtime-51cdc40",
+      "label": "node-runtime struct serialize BlockEventsLogD (0x51cdc40)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "start": 85777472,
+      "end": 85777813,
+      "start_va": "0x51cdc40",
+      "end_va": "0x51cdd95",
+      "bytes": 341,
+      "target_body_sha256": "10f626e5e0b06953312bae32cf286ba73ae44db47caf9bc4eda0ece5fa101a39",
+      "prior_body_sha256": "6221e99c8d6dc7ca227f2c97f3c699c786b7cff8b97034bc7c2efbd2ecaa823d",
+      "source_offset": 1847,
+      "source_body_sha256": "5cf812308ee6eb9fdbbf3222fb4f65ff6c83e7154a2d802408a0372c03397c99",
+      "rejected_offset": 1847,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 12,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 295,
+      "new_raw_equal_bytes": 302,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 65,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 247,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-node-runtime-51cdda0",
+      "label": "node-runtime struct serialize BlockEventsLogE (0x51cdda0)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "start": 85777824,
+      "end": 85778165,
+      "start_va": "0x51cdda0",
+      "end_va": "0x51cdef5",
+      "bytes": 341,
+      "target_body_sha256": "d3ff00a17f7cb21caca1a71fcddaebc49630953c7f585853b26d36dfe925987f",
+      "prior_body_sha256": "8943f67335f7ae95c5b744dcc826c8e447ed3ef06a8a3b5a538f2103a36db168",
+      "source_offset": 2188,
+      "source_body_sha256": "d1cd6cfdf493a2cacf5180c3ed6a3a0eaf05aec1a1dfdd5adfff6520f8613fda",
+      "rejected_offset": 2188,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 12,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 295,
+      "new_raw_equal_bytes": 302,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 65,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 247,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-node-runtime-51ce050",
+      "label": "node-runtime struct serialize BlockEventsLogI (0x51ce050)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "start": 85778512,
+      "end": 85778844,
+      "start_va": "0x51ce050",
+      "end_va": "0x51ce19c",
+      "bytes": 332,
+      "target_body_sha256": "ffe47baa277911dd54fa3193203f9283bd6cb1ee344fe0eaf23805afa756cb44",
+      "prior_body_sha256": "866777e896439cb0d97703eaa568652070315461f535981f37fcdd5eb2d8452a",
+      "source_offset": 2529,
+      "source_body_sha256": "774d39588c73d86225e9acb85a4324f1cb0f252e31b628853156e5e105c8dee4",
+      "rejected_offset": 2529,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 12,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 286,
+      "new_raw_equal_bytes": 293,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 276,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 62,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 108,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 150,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-node-runtime-51ce1a0",
+      "label": "node-runtime struct serialize BlockEventsLogF (0x51ce1a0)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "start": 85778848,
+      "end": 85779189,
+      "start_va": "0x51ce1a0",
+      "end_va": "0x51ce2f5",
+      "bytes": 341,
+      "target_body_sha256": "9f56899d53756c1cd67e38050c8005f861c54e70855c8d08a17acaa1719cfb3f",
+      "prior_body_sha256": "be35dcd60d2e386b99883b2ff179f23b4bd1252baee4e7e4e1d5d44c5ef5da74",
+      "source_offset": 2861,
+      "source_body_sha256": "18e994fe05f4e3dffd846aa0cce7539361ea514cb2a6533e078fee216562525e",
+      "rejected_offset": 2861,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 12,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 295,
+      "new_raw_equal_bytes": 302,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 65,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 247,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-node-runtime-51ce6f0",
+      "label": "node-runtime struct serialize BlockEventsLogG (0x51ce6f0)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "start": 85780208,
+      "end": 85780549,
+      "start_va": "0x51ce6f0",
+      "end_va": "0x51ce845",
+      "bytes": 341,
+      "target_body_sha256": "1b118384fa208b643fec334ffceaa5061aba73563ca7e7930611f7f5cb199d84",
+      "prior_body_sha256": "dfcaab7e49fed9580cd0008049921eeef4693c27ab32ab56a1e2301fb8be461b",
+      "source_offset": 3202,
+      "source_body_sha256": "ba7fcca942b3da6d758292de52110bc3a1407fc597bc8c49c35fe3dce63d736c",
+      "rejected_offset": 3202,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 12,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 295,
+      "new_raw_equal_bytes": 302,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 65,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 247,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-node-runtime-51ce850",
+      "label": "node-runtime struct serialize BlockEventsLogH (0x51ce850)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "start": 85780560,
+      "end": 85780901,
+      "start_va": "0x51ce850",
+      "end_va": "0x51ce9a5",
+      "bytes": 341,
+      "target_body_sha256": "174201e8aa07ae51506225e6b3129fba65121d734a39d698178bf2a2880fdb40",
+      "prior_body_sha256": "e4443dd3bb6cae4d9face7b584393a25525c15ff0f96c0465ee7a6b913f9b550",
+      "source_offset": 3543,
+      "source_body_sha256": "98bd4be32a43f130479985d5a8eec89e9be6e225a7fd716a205d9e4258564eda",
+      "rejected_offset": 3543,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 12,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 295,
+      "new_raw_equal_bytes": 302,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 65,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 247,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-node-runtime-5a80250",
+      "label": "node-runtime struct serialize NvStreamSignedActions (0x5a80250)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "start": 94896720,
+      "end": 94897001,
+      "start_va": "0x5a80250",
+      "end_va": "0x5a80369",
+      "bytes": 281,
+      "target_body_sha256": "27c1d0eec780285d6ded6ee5e68be2c72e6458fecd70473dbcc58fc80137498a",
+      "prior_body_sha256": "99e67a1721923b12d6893281336539377229123c1539d17a2b04cb95f8a8d658",
+      "source_offset": 3884,
+      "source_body_sha256": "0984f09115077879973b040e0fa54a905aeb7e49601b75cc7acbb899a03d78a5",
+      "rejected_offset": 3884,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 7,
+      "placed_reloc_count": 3,
+      "surviving_reloc_count": 4,
+      "orig_raw_equal_bytes": 254,
+      "new_raw_equal_bytes": 265,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 235,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 62,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 96,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser4-node-runtime-51c9fd0",
+      "label": "node-runtime struct serialize BlockTimingAux (0x51c9fd0)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+      "start": 85762000,
+      "end": 85762408,
+      "start_va": "0x51c9fd0",
+      "end_va": "0x51ca168",
+      "bytes": 408,
+      "target_body_sha256": "59b89ee9ef0567f0dabb907ec0fbdef1eaa633ed270966b4296055f9194b4a73",
+      "prior_body_sha256": "56aafa986baaa399d7514fe376d3c4aba0a2abc2159d5b3dbca554156eb285de",
+      "source_offset": 4165,
+      "source_body_sha256": "fe91d8e4c1756405532b7579de0e137e26bb8d7f02a6a5b1841d27a997cf9b25",
+      "rejected_offset": 4165,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 15,
+      "placed_reloc_count": 5,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 351,
+      "new_raw_equal_bytes": 370,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": "0x4504e0",
+          "rule": "rodata_auth_str_uniq"
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": "0x91fade",
+          "rule": "rodata_auth_str_uniq"
+        },
+        {
+          "offset": 241,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": "0x91faf5",
+          "rule": "rodata_auth_str_uniq"
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 392,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 76,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 107,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 199,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 214,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 278,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser4-node-runtime-51cce30",
+      "label": "node-runtime struct serialize ActionHashAuxEvent (0x51cce30)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+      "start": 85773872,
+      "end": 85774265,
+      "start_va": "0x51cce30",
+      "end_va": "0x51ccfb9",
+      "bytes": 393,
+      "target_body_sha256": "38795b9d8d13b1882dcc8681b4526aabaf9f68a992482161b5843042d483be85",
+      "prior_body_sha256": "4514858200c23ca2ed44f2b53dc7a06ec951831defe4a9806f7e4c0c62201653",
+      "source_offset": 4573,
+      "source_body_sha256": "0e6cd5c4a66ca0ad9df7e4d87b6a51f3b700ca6cee8749ef0aa2d711ddd45b1a",
+      "rejected_offset": 4573,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 14,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 12,
+      "orig_raw_equal_bytes": 341,
+      "new_raw_equal_bytes": 348,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 65,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 223,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 245,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 309,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser5-node-runtime-5a72c10",
+      "label": "node-runtime struct serialize LatencyJailConfig (0x5a72c10)",
+      "component": "node-runtime",
+      "prior_evidence": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+      "start": 94841872,
+      "end": 94842533,
+      "start_va": "0x5a72c10",
+      "end_va": "0x5a72ea5",
+      "bytes": 661,
+      "target_body_sha256": "981734ef8b45f8a79f3614b794ed923c16ae206ebc3f8204b809e8e14dc725e2",
+      "prior_body_sha256": "7f2cd22f20ef9af5b634f548efd1679f7a9694aad933e900874b3fdb94b07f3d",
+      "source_offset": 4966,
+      "source_body_sha256": "070c546bc1b35da7b99c14bcf0ecd8e4a7f5065ce4d76d2731f25f95ab23913a",
+      "rejected_offset": 4966,
+      "rejected_flip_byte": 0,
+      "orig_reloc_count": 19,
+      "placed_reloc_count": 9,
+      "surviving_reloc_count": 10,
+      "orig_raw_equal_bytes": 593,
+      "new_raw_equal_bytes": 624,
+      "raw_equal": false,
+      "placed": [
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64df508",
+          "rule": "elf_glob_dat_memcpy"
+        },
+        {
+          "offset": 381,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64e0b08",
+          "rule": "elf_got_json_syntax"
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        },
+        {
+          "offset": 526,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64df730",
+          "rule": "elf_got_panic"
+        },
+        {
+          "offset": 586,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        },
+        {
+          "offset": 622,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": "0x5963a10",
+          "rule": "nv_do_reserve_and_handle"
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64df520",
+          "rule": "elf_got_add_overflow"
+        },
+        {
+          "offset": 657,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": "0x64df848",
+          "rule": "elf_got_sub_overflow"
+        }
+      ],
+      "rejected": [],
+      "relocations": [
+        {
+          "offset": 91,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 508,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 550,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 638,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 651,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

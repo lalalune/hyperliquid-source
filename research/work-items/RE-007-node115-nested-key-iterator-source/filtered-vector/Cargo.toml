@@ -1,0 +1,15 @@
+[package]
+name="filter_collect"
+version="0.1.0"
+edition="2024"
+[workspace]
+[[bin]]
+name="filter_collect"
+path="candidate.rs"
+[dependencies]
+tikv-jemallocator="=0.6.0"
+[profile.release]
+overflow-checks=true
+lto="thin"
+[dependencies.node115-oracle-nested-keys]
+path="../../../../src/node115-oracle-nested-keys"

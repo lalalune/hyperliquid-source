@@ -71,9 +71,12 @@ def parse_kv_text(text):
             return Status(INVALID_ARGUMENT, MISMATCHED), {}
         if body[j] != "=":
             return Status(INVALID_ARGUMENT, UNEXPECTED_CHAR), {}
-        if j == pos:
-            return Status(INVALID_ARGUMENT, EMPTY_KEY), {}
         key = body[pos:j].strip()
+        if not key:
+            # A segment that is only whitespace before '=' (only
+            # reachable after a ';', since the whole body is
+            # stripped) is an empty key too, not a "" entry.
+            return Status(INVALID_ARGUMENT, EMPTY_KEY), {}
         k = j + 1
         while k < n and body[k] != ";":
             k += 1

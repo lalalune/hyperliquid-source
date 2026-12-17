@@ -17,8 +17,8 @@ PREFIX = 'node115-re006-obfde-'
 PINNED = ('README.md', 'windows.json', 'bodies.bin')
 
 
-def dump(doc, newline, ascii_only=False):
-    return json.dumps(doc, separators=(',', ':'), ensure_ascii=ascii_only) + ('\n' if newline else '')
+def dump(doc, newline):
+    return json.dumps(doc, separators=(',', ':'), ensure_ascii=False) + ('\n' if newline else '')
 
 
 def main():
@@ -27,8 +27,7 @@ def main():
     text = reg_path.read_text(encoding='utf-8')
     reg = json.loads(text)
     newline = text.endswith('\n')
-    ascii_only = next((a for a in (False, True) if dump(reg, newline, a) == text), None)
-    if ascii_only is None:
+    if dump(reg, newline) != text:
         sys.exit('register: registry serialization round-trip differs; refusing to rewrite')
     doc = json.loads((root / PACKET / 'windows.json').read_text())
     if doc['target']['sha256'] != reg['targets']['node115']['sha256']:
@@ -47,7 +46,7 @@ def main():
     for name in PINNED:
         rel = f'{PACKET}/{name}'
         reg['evidence_sha256'][rel] = hashlib.sha256((root / rel).read_bytes()).hexdigest()
-    out = dump(reg, newline, ascii_only)
+    out = dump(reg, newline)
     if out != text:
         reg_path.write_text(out, encoding='utf-8')
     print(f'register: {len(new)} windows / {sum(w["end"] - w["start"] for w in new)} B under {PREFIX}*')

@@ -1,0 +1,76 @@
+922128 slot 36 6870a504 matches [36]
+53785b0 498b5d00 mov rbx, qword ptr [r13]
+53785b4 4881fb86000000 cmp rbx, 0x86
+53785bb 0f84ff000000 je 0x53786c0
+53785c1 e9a1010000 jmp 0x5378767
+53786af 498b5d00 mov rbx, qword ptr [r13]
+53786b3 4881fb86000000 cmp rbx, 0x86
+53786ba 0f85a7000000 jne 0x5378767
+53786c0 48b80000000000000080 movabs rax, 0x8000000000000000
+53786ca 493985f0000000 cmp qword ptr [r13 + 0xf0], rax
+53786d1 0f85e7000000 jne 0x53787be
+5378767 4889d8 mov rax, rbx
+537876a 4883e814 sub rax, 0x14
+537876e ba4d000000 mov edx, 0x4d
+5378773 480f42c2 cmovb rax, rdx
+5378777 488b6c2408 mov rbp, qword ptr [rsp + 8]
+537877c 4889e9 mov rcx, rbp
+537877f 4883e914 sub rcx, 0x14
+5378783 480f42ca cmovb rcx, rdx
+5378787 4839c8 cmp rax, rcx
+537878a 0f85d0150000 jne 0x5379d60
+5378790 4883f870 cmp rax, 0x70
+5378794 0f8726ffffff ja 0x53786c0
+537879a 488d0d87995afb lea rcx, [rip - 0x4a56679]
+53787a1 48630481 movsxd rax, dword ptr [rcx + rax*4]
+53787a5 4801c8 add rax, rcx
+53787a8 ffe0 jmp rax
+5379190 498b4538 mov rax, qword ptr [r13 + 0x38]
+5379194 483b442440 cmp rax, qword ptr [rsp + 0x40]
+5379199 0f85c10b0000 jne 0x5379d60
+537919f 498b7d10 mov rdi, qword ptr [r13 + 0x10]
+53791a3 498b7518 mov rsi, qword ptr [r13 + 0x18]
+53791a7 488b542418 mov rdx, qword ptr [rsp + 0x18]
+53791ac 488b4c2420 mov rcx, qword ptr [rsp + 0x20]
+53791b1 e8aad60b00 call 0x5436860
+53791b6 84c0 test al, al
+53791b8 0f84a20b0000 je 0x5379d60
+53791be 498b7d28 mov rdi, qword ptr [r13 + 0x28]
+53791c2 498b7530 mov rsi, qword ptr [r13 + 0x30]
+53791c6 488b542430 mov rdx, qword ptr [rsp + 0x30]
+53791cb 488b4c2438 mov rcx, qword ptr [rsp + 0x38]
+53791d0 e88bd60b00 call 0x5436860
+53791d5 e9790b0000 jmp 0x5379d53
+5379d53 84c0 test al, al
+5379d55 0f8565e9ffff jne 0x53786c0
+5379d5b 0f1f440000 nop dword ptr [rax + rax]
+5379d60 488d7c2408 lea rdi, [rsp + 8]
+5379d65 e836200600 call 0x53dbda0
+5436860 4839ce cmp rsi, rcx
+5436863 754b jne 0x54368b0
+5436865 4885f6 test rsi, rsi
+5436868 7449 je 0x54368b3
+543686a 48ffce dec rsi
+543686d 0f1f00 nop dword ptr [rax]
+5436870 f30f6f07 movdqu xmm0, xmmword ptr [rdi]
+5436874 f30f6f0a movdqu xmm1, xmmword ptr [rdx]
+5436878 660f74c8 pcmpeqb xmm1, xmm0
+543687c 660f6e4710 movd xmm0, dword ptr [rdi + 0x10]
+5436881 660f6e5210 movd xmm2, dword ptr [rdx + 0x10]
+5436886 660f74d0 pcmpeqb xmm2, xmm0
+543688a 660fdbd1 pand xmm2, xmm1
+543688e 660fd7c2 pmovmskb eax, xmm2
+5436892 4883c6ff add rsi, -1
+5436896 0f92c1 setb cl
+5436899 3dffff0000 cmp eax, 0xffff
+543689e 0f94c0 sete al
+54368a1 750c jne 0x54368af
+54368a3 4883c214 add rdx, 0x14
+54368a7 4883c714 add rdi, 0x14
+54368ab 84c9 test cl, cl
+54368ad 75c1 jne 0x5436870
+54368af c3 ret
+54368b0 31c0 xor eax, eax
+54368b2 c3 ret
+54368b3 b001 mov al, 1
+54368b5 c3 ret

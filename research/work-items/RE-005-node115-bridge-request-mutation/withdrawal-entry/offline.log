@@ -1,0 +1,200 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+RE-005 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+0021b5e8 000000000000004c 0021b5ec FDE cie=00000000 pc=00000000044d7b10..00000000044d7f07
+0015bb48 0000000000000040 0015bb4c FDE cie=00000000 pc=00000000036ca5b0..00000000036ca93b
+00000000064e6478  0000000000000008 R_X86_64_RELATIVE                         36ca5b0
+0x44d7b10 55 push rbp
+0x44d7b11 4157 push r15
+0x44d7b13 4156 push r14
+0x44d7b15 4155 push r13
+0x44d7b17 4154 push r12
+0x44d7b19 53 push rbx
+0x44d7b1a 4881ec78010000 sub rsp, 0x178
+0x44d7b21 4889fb mov rbx, rdi
+0x44d7b24 4c8b7a20 mov r15, qword ptr [rdx + 0x20]
+0x44d7b28 488b6a28 mov rbp, qword ptr [rdx + 0x28]
+0x44d7b2c 0f1002 movups xmm0, xmmword ptr [rdx]
+0x44d7b2f 0f104a10 movups xmm1, xmmword ptr [rdx + 0x10]
+0x44d7b33 0f298c2440010000 movaps xmmword ptr [rsp + 0x140], xmm1
+0x44d7b3b 0f29842430010000 movaps xmmword ptr [rsp + 0x130], xmm0
+0x44d7b43 48b8cccccccccccccc0c movabs rax, 0xccccccccccccccc
+0x44d7b4d 4839c5 cmp rbp, rax
+0x44d7b50 0f8359010000 jae 0x44d7caf
+0x44d7b56 4989d5 mov r13, rdx
+0x44d7b59 4989f6 mov r14, rsi
+0x44d7b5c 4c894c2458 mov qword ptr [rsp + 0x58], r9
+0x44d7b61 498b4058 mov rax, qword ptr [r8 + 0x58]
+0x44d7b65 488d7c2460 lea rdi, [rsp + 0x60]
+0x44d7b6a 4d89c4 mov r12, r8
+0x44d7b6d 4c89c6 mov rsi, r8
+0x44d7b70 4889ca mov rdx, rcx
+0x44d7b73 4889c1 mov rcx, rax
+0x44d7b76 ff15fce80002 call qword ptr [rip + 0x200e8fc]
+0x44d7b7c 0fb7442460 movzx eax, word ptr [rsp + 0x60]
+0x44d7b81 0f10442462 movups xmm0, xmmword ptr [rsp + 0x62]
+0x44d7b86 0f104c2472 movups xmm1, xmmword ptr [rsp + 0x72]
+0x44d7b8b 0f29442410 movaps xmmword ptr [rsp + 0x10], xmm0
+0x44d7b90 0f294c2420 movaps xmmword ptr [rsp + 0x20], xmm1
+0x44d7b95 3da2010000 cmp eax, 0x1a2
+0x44d7b9a 0f851d010000 jne 0x44d7cbd
+0x44d7ba0 498d4530 lea rax, [r13 + 0x30]
+0x44d7ba4 4983c544 add r13, 0x44
+0x44d7ba8 0f28442410 movaps xmm0, xmmword ptr [rsp + 0x10]
+0x44d7bad 0f284c2420 movaps xmm1, xmmword ptr [rsp + 0x20]
+0x44d7bb2 0f29842410010000 movaps xmmword ptr [rsp + 0x110], xmm0
+0x44d7bba 0f298c2420010000 movaps xmmword ptr [rsp + 0x120], xmm1
+0x44d7caf 66c7035401 mov word ptr [rbx], 0x154
+0x44d7cb4 48896b08 mov qword ptr [rbx + 8], rbp
+0x44d7cb8 e9d8000000 jmp 0x44d7d95
+0x44d7cbd 0f108424c0000000 movups xmm0, xmmword ptr [rsp + 0xc0]
+0x44d7cc5 0f114360 movups xmmword ptr [rbx + 0x60], xmm0
+0x44d7cc9 0f10842482000000 movups xmm0, xmmword ptr [rsp + 0x82]
+0x44d7cd1 0f108c2492000000 movups xmm1, xmmword ptr [rsp + 0x92]
+0x44d7cd9 0f109424a2000000 movups xmm2, xmmword ptr [rsp + 0xa2]
+0x44d7ce1 0f109c24b2000000 movups xmm3, xmmword ptr [rsp + 0xb2]
+0x44d7ce9 0f115b52 movups xmmword ptr [rbx + 0x52], xmm3
+0x44d7ced 0f115342 movups xmmword ptr [rbx + 0x42], xmm2
+0x44d7cf1 0f114b32 movups xmmword ptr [rbx + 0x32], xmm1
+0x44d7cf5 0f114322 movups xmmword ptr [rbx + 0x22], xmm0
+0x44d7cf9 0f28442410 movaps xmm0, xmmword ptr [rsp + 0x10]
+0x44d7cfe 0f284c2420 movaps xmm1, xmmword ptr [rsp + 0x20]
+0x44d7d03 0f114b12 movups xmmword ptr [rbx + 0x12], xmm1
+0x44d7d07 0f114302 movups xmmword ptr [rbx + 2], xmm0
+0x44d7d0b 668903 mov word ptr [rbx], ax
+0x44d7d0e e982000000 jmp 0x44d7d95
+0x44d7d95 4889d8 mov rax, rbx
+0x44d7d98 4881c478010000 add rsp, 0x178
+0x44d7d9f 5b pop rbx
+0x44d7da0 415c pop r12
+0x44d7da2 415d pop r13
+0x44d7da4 415e pop r14
+0x44d7da6 415f pop r15
+0x44d7da8 5d pop rbp
+0x44d7da9 c3 ret
+0x44d7daa 4d8daeb8000000 lea r13, [r14 + 0xb8]
+0x44d7db1 0f28842410010000 movaps xmm0, xmmword ptr [rsp + 0x110]
+0x44d7db9 0f288c2420010000 movaps xmm1, xmmword ptr [rsp + 0x120]
+0x44d7dc1 0f114c2421 movups xmmword ptr [rsp + 0x21], xmm1
+0x44d7dc6 0f11442411 movups xmmword ptr [rsp + 0x11], xmm0
+0x44d7dcb c644241001 mov byte ptr [rsp + 0x10], 1
+0x44d7dd0 48c7042401000000 mov qword ptr [rsp], 1
+0x44d7dd8 488d7c2460 lea rdi, [rsp + 0x60]
+0x44d7ddd 488d542438 lea rdx, [rsp + 0x38]
+0x44d7de2 488d8c2430010000 lea rcx, [rsp + 0x130]
+0x44d7dea 4c8d442410 lea r8, [rsp + 0x10]
+0x44d7def 4c89ee mov rsi, r13
+0x44d7df2 4d89e1 mov r9, r12
+0x44d7df5 e8166da3ff call 0x3f0eb10
+0x36ca6e1 66c7039b00 mov word ptr [rbx], 0x9b
+0x36ca6e6 48c7430800000000 mov qword ptr [rbx + 8], 0
+0x36ca6ee e937020000 jmp 0x36ca92a
+0x36ca906 41f6c501 test r13b, 1
+0x36ca90a 7419 je 0x36ca925
+0x36ca90c 0f28442450 movaps xmm0, xmmword ptr [rsp + 0x50]
+0x36ca911 0f284c2460 movaps xmm1, xmmword ptr [rsp + 0x60]
+0x36ca916 0f114b12 movups xmmword ptr [rbx + 0x12], xmm1
+0x36ca91a 0f114302 movups xmmword ptr [rbx + 2], xmm0
+0x36ca91e 66c703a201 mov word ptr [rbx], 0x1a2
+0x36ca923 eb05 jmp 0x36ca92a
+0x36ca925 66c7032b00 mov word ptr [rbx], 0x2b
+0x36ca92a 4889d8 mov rax, rbx
+0x36ca92d 4883c470 add rsp, 0x70
+0x36ca931 5b pop rbx
+0x36ca932 415c pop r12
+0x36ca934 415d pop r13
+0x36ca936 415e pop r14
+0x36ca938 415f pop r15
+0x36ca93a c3 ret
+rejected 0x44d7b43 48b8cdcccccccccccc0c
+rejected 0x44d7b50 0f8259010000
+rejected 0x44d7b76 ff15fde80002
+rejected 0x44d7b95 3da3010000
+rejected 0x44d7cc5 0f114361
+PASS 112/112 forwarded offsets, 5/5 corruptions rejected
+   Compiling bridge v0.1.0 (./src/bridge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running unittests src/lib.rs (src/bridge/target/debug/deps/bridge-2678d7287a015da0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/bridge/target/debug/deps/integration-9ce8f47dbee6e6a4)
+
+running 6 tests
+test all_8_bridge_request_tags_encode_exact_abi_layouts ... ok
+test canonical_arbitrum_contracts_and_bridge2_balance_guard ... ok
+test bridge_withdrawal_mutation_boundary_and_corruption_cases ... ok
+test eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays ... ok
+test eth_event_wire_and_mutation_state_join_cleanly ... ok
+test request_withdrawal_tag5_matches_micro_crate_and_synthetic_keccak_vector ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_entry.rs (src/bridge/target/debug/deps/withdrawal_entry-fcdccbc04c0f5d69)
+
+running 2 tests
+test amount_gate_precedes_lookup ... ok
+test helper_error_keeps_full_image_including_overlap_at_96 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bridge
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-chain-name-codec v0.1.0 (./src/node115-chain-name-codec)
+   Compiling node115-token-id-permutation-adapter v0.1.0 (./src/node115-token-id/permutation-adapter)
+   Compiling node115-bridge-permutation v0.1.0 (./src/node115-bridge-preimage/permutation-adapter)
+   Compiling node115-spot-mark-codec v0.1.0 (./src/node115-spot-mark-codec)
+   Compiling global-constants v0.1.0 (./src/global-constants)
+   Compiling node115-bridge-preimage v0.1.0 (./src/node115-bridge-preimage)
+   Compiling node115-token-id v0.1.0 (./src/node115-token-id)
+   Compiling node115-bridge-event-name-decoder v0.1.0 (./src/node115-bridge-event-name-decoder)
+   Compiling node115-bridge-request-abi v0.1.0 (./src/node115-bridge-request-abi)
+   Compiling node115-bridge-word-flatten v0.1.0 (./src/node115-bridge-word-flatten)
+   Compiling node115-bridge-request-mutation v0.1.0 (./src/node115-bridge-request-mutation)
+   Compiling bridge v0.1.0 (./src/bridge)
+    Finished `release` profile [optimized] target(s) in 1.32s
+     Running unittests src/lib.rs (src/bridge/target/release/deps/bridge-216a5d571239e75d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/bridge/target/release/deps/integration-cc96878566ae8d32)
+
+running 6 tests
+test all_8_bridge_request_tags_encode_exact_abi_layouts ... ok
+test canonical_arbitrum_contracts_and_bridge2_balance_guard ... ok
+test eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays ... ok
+test bridge_withdrawal_mutation_boundary_and_corruption_cases ... ok
+test eth_event_wire_and_mutation_state_join_cleanly ... ok
+test request_withdrawal_tag5_matches_micro_crate_and_synthetic_keccak_vector ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_entry.rs (src/bridge/target/release/deps/withdrawal_entry-d62554b2df17631c)
+
+running 2 tests
+test amount_gate_precedes_lookup ... ok
+test helper_error_keeps_full_image_including_overlap_at_96 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bridge
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

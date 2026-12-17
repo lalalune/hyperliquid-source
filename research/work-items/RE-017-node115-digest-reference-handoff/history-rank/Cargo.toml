@@ -1,0 +1,12 @@
+[package]
+name="retention"
+version="0.1.0"
+edition="2024"
+license="MIT"
+
+[dependencies]
+node115-digest-reference-handoff={path="../../../../src/node115-digest-reference-handoff"}
+
+[profile.release]
+lto="thin"
+overflow-checks=true

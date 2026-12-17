@@ -444,7 +444,13 @@ impl Exchange {
             }
         });
         if let Some(lots) = resting {
-            if let Some(ledger) = state.leverage_index.get(&user) {
+            // The side cap and 0x4480c14 debit both use the +0xa8 user.
+            // Funding may own its only snapshot, as in protected updates.
+            if let Some(ledger) = state
+                .leverage_index
+                .get(&user)
+                .or_else(|| house.funding.leverage_users.get(&user))
+            {
                 let row = ledger.assets.get(&asset.0);
                 let side = usize::from(ask);
                 let held = row.map_or(0, |r| r.side_quantities[side]);

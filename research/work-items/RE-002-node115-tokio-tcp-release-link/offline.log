@@ -1,0 +1,16 @@
+RE-002 node #115 TCP stream and Arc cleanup
+First offline replay
+39cf66c57d27fc0353327bc14070c991ff7de489afb17f81dde8e5246cdb0772 linked-code.bin
+5a158f637cf88ccaadb7557fe49fde1b8dc1eca6d90486112cde53c283a7024e linked-comparison.json
+Second offline replay
+39cf66c57d27fc0353327bc14070c991ff7de489afb17f81dde8e5246cdb0772 linked-code.bin
+5a158f637cf88ccaadb7557fe49fde1b8dc1eca6d90486112cde53c283a7024e linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+upgrade 0x476bb00 0x476bb1e 26 to 30 fields 1
+upgrade 0x4783b10 0x4783b60 57 to 80 fields 7
+upgrade 0x4783b60 0x4783bf4 120 to 148 fields 7
+upgrade 0x4783d80 0x4783e14 120 to 148 fields 7
+upgrade 4 unlinked 323 linked 406 different 0
+Shifted fields 22 changed bytes 23 alternatives 13 changed bytes 32
+Single-bit failures 406

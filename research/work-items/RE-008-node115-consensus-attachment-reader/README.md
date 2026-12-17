@@ -75,3 +75,22 @@ checks the older registered scalar separately. Among the frozen 300 direct
 references only the attachment row advances coverage, to 276 functions
 and 104,322 of 121,063 bytes. The callback is nested. The outer vector,
 other direct helpers, data layout and full linked image remain open.
+
+## Replaying the linked helpers
+
+The [Linux recheck](reconciliation.log) uses main
+`6db0590d1e0349cead3be882449011d09258651d` and the 16 selected RE-008
+entries from `aa3f809232a9bc21b84802f8733004e7b913e34c`. The original
+reader treated a null relocation list as a pointer. This stopped the
+attachment, blob and ordered writer comparisons after eight common
+helpers received fully linked registrations. [The helper check](linked_inputs.py)
+compares all bytes of each linked helper to the authenticated target
+and retains the original object checks for the remaining inputs.
+
+The five attachment helper hashes in records.json describe the older
+object sections. Their source digests, original relocation lists and
+target digests are verified independently of the linked bytes. At
+0x141e251 the linked row has a different identifier. The replay requires
+the current identifier before reporting the historical one. The log
+includes 13 single-byte corruption controls for the two checks. No
+archived records, comparison fields or original tests were regenerated.

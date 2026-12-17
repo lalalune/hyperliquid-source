@@ -231,10 +231,10 @@ Ran 12 tests in 28.216s
 FAILED (errors=1)
 make -k verify catalogue-check (before updating this log)
     ~~~~~~~~^^^^^^
-  File "<repo>/tools/byte_progress.py", line 170, in evidence
+  File "/home/shaw/Work/hyperliquid-source/tools/byte_progress.py", line 170, in evidence
     require(path in pinned and digest(data) == pinned[path], 'Byte evidence digest changed: ' + path)
     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<repo>/tools/byte_progress.py", line 11, in require
+  File "/home/shaw/Work/hyperliquid-source/tools/byte_progress.py", line 11, in require
     raise ValueError(message)
 ValueError: Byte evidence digest changed: research/work-items/RE-001-node115-foundation-restart/records.json
 make: *** [Makefile:32: catalogue-check] Error 1

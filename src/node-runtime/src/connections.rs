@@ -14,7 +14,7 @@ pub use quorum::{SignatureListResult, StateMapPolicy, state_quorum, state_signat
 pub use replay::{ReplayConnections, ReplayEncodeError, ReplaySchedule};
 pub use snapshot::{CachedGossipState, EvmKvsSource, GossipNext, GossipSession, GossipSnapshot};
 pub use startup::{
-    GossipStateRestore, ReceivedGossipState, RestoredGossipState, StateQuorum, StateVote,
+    AdmittedState, GossipStateRestore, ReceivedGossipState, RestoredGossipState, StateQuorum, StateVote,
 };
 
 use core::fmt;

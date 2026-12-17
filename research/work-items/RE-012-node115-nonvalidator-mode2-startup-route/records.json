@@ -1,0 +1,261 @@
+{
+ "cited_anchors": {
+  "RE-009-node115-startup-result-task-state": [
+   "0x2af4d07 call 0x2ad7140",
+   "0x2af4d51 L = result+0x30",
+   "0x2af523a save L",
+   "0x2af5c28 O+0x380 = L"
+  ]
+ },
+ "cli": {
+  "executor_table": "0x60411c[0] -> 0x2ae45b7",
+  "mode_store": "0x2ae4604 byte parent+0x248 = 2",
+  "poller_call": "0x2ae4627 -> 0x2aeaef0 with rdi = parent+0x220 (poller +0x28 = parent +0x248)",
+  "straight_line_instructions": 18,
+  "tag": 2
+ },
+ "corruption_controls": [
+  {
+   "control": "mode immediate 2 -> 3",
+   "outcome": "rejected: bytes at 0x2af06d9 (cmp dl,2; jne 0x2af07eb)"
+  },
+  {
+   "control": "outer table entry 4 -> state-3 block",
+   "outcome": "rejected: outer table [45024955, 45037563, 45037576, 45025100, 45025100]"
+  },
+  {
+   "control": "pending jump redirected into the non-2 arm",
+   "outcome": "rejected: mode-2 partition"
+  },
+  {
+   "control": "rbp written on the handoff path",
+   "outcome": "rejected: rbp written on the path: ['0x2aec369']"
+  },
+  {
+   "control": "result copy reads +0x388",
+   "outcome": "rejected: bytes at 0x2af07aa (r14 = copy+0x380; rsi=[r14+0x18]; edi=[rbx+0x22])"
+  },
+  {
+   "control": "carry reads +0xb18",
+   "outcome": "rejected: mode byte is not the first byte at RSI for 0x2af0660"
+  },
+  {
+   "control": "engine builder slot retargeted",
+   "outcome": "rejected: engine builder slot target"
+  },
+  {
+   "control": "Location line 60 -> 61",
+   "outcome": "rejected: Location 0x6448100"
+  },
+  {
+   "control": "visor check writes its pointer",
+   "outcome": "rejected: write through the tracked pointer at 0x5a69f02"
+  },
+  {
+   "control": "second call into 0x2b41b70 on the arm",
+   "outcome": "rejected: call census [45025095, 45025887] [45025071]"
+  }
+ ],
+ "failure_exits": {
+  "arc_overflow": "0x2af06ed lock inc [Arc]; jle 0x2af397f -> ud2",
+  "hardfork_version": "0x2af07c7 nonzero 0x595aff0 -> 0x2af3815 format \"failed to validate hardfork version: {}\" -> panic_fmt at node/src/startup.rs:60:21 (0x2af38e1) -> ud2 0x2af397f",
+  "panic_slots": {
+   "0x2af3802": "slot 0x64e1368 relative -> 0x1681e60",
+   "0x2af380f": "slot 0x64e1360 relative -> 0x1681e80",
+   "0x2af38e1": "slot 0x64df6b8 relative -> 0x1680e80"
+  },
+  "pending": "output tag 2, state 4; resume 0x6042a8[4] -> 0x2af071d re-polls 0x2af45f0",
+  "resume_after_completion": "0x6042a8[1] -> 0x2af37fb Location node/src/startup.rs:43:15",
+  "resume_after_panic": "0x6042a8[2] -> 0x2af3808 Location node/src/startup.rs:43:15"
+ },
+ "fde_extents": {
+  "0x2ae41e0": "0x2ae41e0..0x2ae6d66",
+  "0x2aeaef0": "0x2aeaef0..0x2af0654",
+  "0x2af0660": "0x2af0660..0x2af45e1",
+  "0x2af45f0": "0x2af45f0..0x2af652a",
+  "0x595aff0": "0x595aff0..0x595b1a0",
+  "0x5a69e60": "0x5a69e60..0x5a6a635"
+ },
+ "mode_carry": {
+  "after_entry_copy": [
+   "+0x28",
+   "+0x38"
+  ],
+  "callee_0x5a69e60_rsi_reads": [
+   "0x5a69f02"
+  ],
+  "calls_in_window": [
+   {
+    "pointer_args": {
+     "rcx": "S+0xad0",
+     "rdi": "SP+0x3210"
+    },
+    "site": "0x2aebc4a",
+    "target": "0x1629690",
+    "via": "slot 0x64e0990 relative"
+   },
+   {
+    "pointer_args": {
+     "rdi": "G+0x43460d",
+     "rsi": "SP+0x3210"
+    },
+    "site": "0x2aebd64",
+    "target": "0x5c9b830",
+    "via": "slot 0x64e0ae8 relative"
+   },
+   {
+    "pointer_args": {},
+    "site": "0x2aebd97",
+    "target": "0x635de30",
+    "via": "slot 0x64df4a0 relative"
+   },
+   {
+    "pointer_args": {},
+    "site": "0x2aebdc7",
+    "target": "0x4ec71b0",
+    "via": "slot 0x64e7418 relative"
+   },
+   {
+    "pointer_args": {
+     "rdi": "SP+0x350",
+     "rsi": "S+0xae8"
+    },
+    "site": "0x2aebdfb",
+    "target": "0x2a64130",
+    "via": "direct"
+   },
+   {
+    "pointer_args": {
+     "rdi": "S+0xb38"
+    },
+    "site": "0x2aebe66",
+    "target": "0x2ab0370",
+    "via": "direct"
+   },
+   {
+    "pointer_args": {
+     "rsi": "S+0x140"
+    },
+    "site": "0x2aebe8a",
+    "target": "0x5a69e60",
+    "via": "slot 0x64e7420 relative"
+   },
+   {
+    "pointer_args": {
+     "rdi": "S+0xb30",
+     "rsi": "SP+0x3e0"
+    },
+    "site": "0x2aec025",
+    "target": "0x51cf360",
+    "via": "slot 0x64e7428 relative"
+   },
+   {
+    "pointer_args": {
+     "rdi": "SP+0x3e0",
+     "rsi": "S+0xb30"
+    },
+    "site": "0x2aec04a",
+    "target": "0x232e7d0",
+    "via": "direct"
+   },
+   {
+    "pointer_args": {},
+    "site": "0x2aec0e2",
+    "target": "0x5a62220",
+    "via": "slot 0x64e7430 relative"
+   }
+  ],
+  "rsi_at_0x2aec151": "S+0x1728",
+  "state_bytes_holding_mode_at_call": [
+   "+0x100",
+   "+0x140",
+   "+0x16c8",
+   "+0x1728",
+   "+0x28",
+   "+0x38",
+   "+0xb10",
+   "+0xb8"
+  ],
+  "unknown_base_stores": 1
+ },
+ "named_inputs": {
+  "hardfork_checker_0x595aff0": "name record 0x64b6818 \"node_metadata\"; Location 0x64b6778 base/src/data_cache.rs:97:9; mismatch template 0x431d79 \"unexpected state hardfork version: {}...\"",
+  "visor_time_lock_0x5a69e60": "root cell 0x64f06c0 (slot 0x64e0918) with template 0x435d62 \"{}/hyperliquid_data/spawn_visor_time_lock_alerter\"; Location node/src/visor_time_lock.rs:46:53; suffix 0x93ae93 \".json\""
+ },
+ "poller_handoff": {
+  "box_word": "0x2aec184 rbp = [rsp+0x760] = output+0x380",
+  "builder_call": "0x2aec3ef slot 0x64e7440 -> 0x5a6bfb0 (rdi = rbp, rsi = r14 = rsp+0x3e0 copy of S+0xb30, edx = byte S+0x2a1a)",
+  "call": "0x2aec151 0x2af0660(rdi=rsp+0x3e0, rsi=S+0x1728, rdx=[rsp+0x18])",
+  "calls_on_path": [
+   "0x2aec1e7 slot 0x64e7250 relative -> 0x5a8cdb0",
+   "0x2aec1f6 direct -> 0x2ac67f0",
+   "0x2aec204 direct -> 0x2ac2bf0",
+   "0x2aec24d slot 0x64df508 import -> memcpy",
+   "0x2aec350 slot 0x64e7438 relative -> 0x5a6dd30",
+   "0x2aec3da slot 0x64df508 import -> memcpy",
+   "0x2aee6e1 slot 0x64df9f0 relative -> 0x5c87d50"
+  ],
+  "path_instructions_0x2aec18c_to_0x2aec3e9": 101,
+  "pending": "0x2aec156 [rsp+0x3e0]==2 -> byte [r15]=3 -> 0x2aec9fd",
+  "rbp_writers_on_path": []
+ },
+ "result_transfer": {
+  "box_word": "0x2af07aa r14 = [rsp+0x24d8] = result+0x380",
+  "checker": "0x2af07ba slot 0x64e7468 -> 0x595aff0(edi = byte future+0x22, rsi = [result+0x380]+0x18)",
+  "copy": "memcpy(rsp+0x2158, rsp+0x5f0, 0x3b8) at 0x2af079c",
+  "inner_call": "0x2af072f 0x2af45f0(rdi=rsp+0x5f0, rsi=rbx+0x28, rdx=r13)",
+  "return": "memcpy([rsp] = r15 = caller output, rsp+0x2158, 0x3b8) at 0x2af07da; state 1"
+ },
+ "startup_future": {
+  "calls_0x2af45f0": [
+   "0x2af072f"
+  ],
+  "calls_0x2b41b70": [
+   "0x2af0a5f"
+  ],
+  "inner_table_entry_3": "0x6042bc[3] -> 0x2af0a45",
+  "mode2_arm_exits": {
+   "calls": [
+    "0x2af072f direct -> 0x2af45f0",
+    "0x2af079c slot 0x64df508 import -> memcpy",
+    "0x2af07a5 direct -> 0x2ac2bf0",
+    "0x2af07ba slot 0x64e7468 relative -> 0x595aff0",
+    "0x2af07da slot 0x64df508 import -> memcpy",
+    "0x2af388d direct -> 0x2a5dc30",
+    "0x2af38e1 slot 0x64df6b8 relative -> 0x1680e80"
+   ],
+   "locations": {
+    "0x2af38d2": "node/src/startup.rs:60:21"
+   },
+   "ret": [
+    "0x2af244c"
+   ],
+   "ud2": [
+    "0x2af397f"
+   ]
+  },
+  "mode2_arm_instructions": 80,
+  "mode2_arm_state_values": {
+   "0x2af0747": 4,
+   "0x2af07e6": 1
+  },
+  "mode_test": "0x2af06c2 movzx edx,[rbx]; 0x2af06d9 cmp dl,2; jne 0x2af07eb",
+  "non2_arm_instructions": 1922,
+  "outer_table": {
+   "base": "0x6042a8",
+   "bound": "entry 5 would be inner table base 0x6042bc",
+   "entries": [
+    "0x2af06bb",
+    "0x2af37fb",
+    "0x2af3808",
+    "0x2af074c",
+    "0x2af071d"
+   ]
+  },
+  "state_stores": "0x2af2438 mov [rbx+0x21], al (normal flow); 0x2af45bc mov byte [rbx+0x21], 2 (landing pad before _Unwind_Resume)"
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ }
+}

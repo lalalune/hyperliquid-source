@@ -1,0 +1,54 @@
+   Compiling node115-latency-ema-projection v0.1.0 (src/node115-latency-ema-projection)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running unittests lib.rs (src/node115-latency-ema-projection/target/debug/deps/node115_latency_ema_projection-5e3e3eb7caea2500)
+
+running 11 tests
+test tests::absent_record_yields_no_row ... ok
+test tests::assertion_boundary_ends_the_collection ... ok
+test tests::collection_grows_past_the_first_allocation ... ok
+test tests::collection_keeps_iterator_order_and_skips_absent_keys ... ok
+test tests::collection_of_absent_keys_is_empty ... ok
+test tests::found_record_copies_every_key_byte ... ok
+test tests::found_record_with_unusable_quotient_is_still_a_row ... ok
+test tests::negative_and_nan_denominators_reach_the_assertion ... ok
+test tests::positive_denominator_divides ... ok
+test tests::sanitisation_matches_each_native_class ... ok
+test tests::zero_denominator_gives_positive_zero_without_the_numerator ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/compact.rs (src/node115-latency-ema-projection/target/debug/deps/compact-f359cfdd953820bf)
+
+running 1 test
+test last_payload_of_each_adjacent_run_survives ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/key_input.rs (src/node115-latency-ema-projection/target/debug/deps/key_input-c76c74b827fc9f1a)
+
+running 1 test
+test sorted_input_filters_absent_and_unrequested_entries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tree.rs (src/node115-latency-ema-projection/target/debug/deps/tree-49ca838fa653a681)
+
+running 2 tests
+test selected_lanes_in_both_representations ... ok
+test tree_layout_and_descent ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wrapped.rs (src/node115-latency-ema-projection/target/debug/deps/wrapped-931e7efcffa743ac)
+
+running 2 tests
+test every_split_and_length ... ok
+test only_the_selected_denominator_can_fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_latency_ema_projection
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

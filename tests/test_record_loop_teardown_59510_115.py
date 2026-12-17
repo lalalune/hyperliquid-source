@@ -122,3 +122,22 @@ def test_capacity_plus_one_wraps_at_qword_width():
     record = [("heap", (1 << 64) - 1)] + [SHORT] * 10
     ops = record_loop_teardown({"records": [record], "buffer_size": 0x1D8})
     assert ops[0] == (0, 0, "free_string", 0)
+
+def test_exact_shapes_refused():
+    class D(dict):
+        pass
+
+    class S(str):
+        pass
+
+    _expect_value_error(lambda: record_loop_teardown(
+        D(records=[], buffer_size=0x1D8)))
+    _expect_value_error(lambda: record_loop_teardown(
+        {"records": (), "buffer_size": 0x1D8}))
+    _expect_value_error(lambda: record_loop_teardown(
+        {"records": [tuple([SHORT] * 11)], "buffer_size": 0x1D8}))
+    for field in (["heap", 3], ("short", 3), ("heap", 3, 4),
+                  (S("heap"), 3)):
+        record = [field] + [SHORT] * 10
+        _expect_value_error(lambda record=record: record_loop_teardown(
+            {"records": [record], "buffer_size": 0x1D8}))

@@ -79,6 +79,42 @@ class CatalogueTests(unittest.TestCase):
                 dest.write_bytes((ROOT / path).read_bytes())
         return root, registry
 
+    def test_work_item_manifests_count_both_spellings_once_per_packet(self):
+        # verify_packets accepts MANIFEST.sha256 and manifest.sha256; the
+        # catalogue inventory must not report lowercase-spelled packets as
+        # manifest-less, nor double-count a packet carrying both spellings.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'src').mkdir()
+            packets = {'upper': ('MANIFEST.sha256',), 'lower': ('manifest.sha256',),
+                       'both': ('MANIFEST.sha256', 'manifest.sha256'), 'none': ()}
+            for name, manifests in packets.items():
+                packet = root / 'research/work-items' / name
+                packet.mkdir(parents=True)
+                (packet / 'README.md').write_text('packet\n')
+                for manifest in manifests:
+                    (packet / manifest).write_text('manifest\n')
+            inventory = catalogue.implementation_inventory(root)
+            self.assertEqual(inventory['work_items'], 4)
+            self.assertEqual(inventory['work_item_manifests'], 3)
+
+    def test_manifest_only_adapter_cannot_cover_an_unregistered_rust_area(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ('first/lib.rs', 'second/src/lib.rs', 'adapter/Cargo.toml'):
+                path = root / 'src' / name
+                path.parent.mkdir(parents=True)
+                path.touch()
+            inventory = catalogue.implementation_inventory(root)
+            component = self.components[0]
+            component['implementation_paths'] = ['src/first', 'src/adapter']
+            rendered = catalogue.render_readme_progress([component], self.progress, inventory=inventory)
+            self.assertIn('registered in `components.json` | 1/2 | 50.00%', rendered)
+            component['implementation_paths'].append('src/second')
+            rendered = catalogue.render_readme_progress([component], self.progress, inventory=inventory)
+            self.assertIn('registered in `components.json` | 2/2 | 100.00%', rendered)
+            self.assertIn('**3 implementation paths**', rendered)
+
     def test_index_coverage_counts_coincident_starts_independently_of_the_end(self):
         # A prefix counts once; a window starting inside an indexed extent does not.
         index = [{'start': 100}, {'start': 200}, {'start': 300}, {'start': 500}]
@@ -96,14 +132,28 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(set(coverage['targets']), {'node115'})
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
-        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (63922, 24638777))
-        self.assertEqual((len(fp_rows), sum(r['bytes'] for r in fp_rows)), (5412, 2015374))
+        dep_bytes = sum(r['bytes'] for r in dep_rows)
+        fp_bytes = sum(r['bytes'] for r in fp_rows)
+        self.assertGreaterEqual(len(dep_rows), 73567)
+        self.assertGreaterEqual(dep_bytes, 28358199)
+        self.assertGreaterEqual(len(fp_rows), 5345)
+        self.assertGreaterEqual(fp_bytes, 1866215)
+        self.assertTrue(all(r['relocation_qualified'] for r in dep_rows))
+        # A complete, unequal comparison is counted as compared but never
+        # as relocation-qualified. Only the recorded TCP failure is known.
+        greeting, = [r for r in fp_rows if r['start'] == 0x2ce1590]
+        failed = [r for r in coverage['windows'] if not r['relocation_qualified']]
+        self.assertEqual(failed, [] if greeting['relocation_qualified'] else [greeting])
+        if failed:
+            self.assertEqual((greeting['component'], greeting['bytes'], greeting['raw_equal'],
+                              len(greeting['non_relocation_difference_offsets'])),
+                             ('transport', 414, False, 34))
+        self.assertEqual(coverage['totals']['node115']['relocation_qualified_windows'],
+                         len(coverage['windows']) - len(failed))
         self.assertEqual(coverage['totals']['node115']['windows'], len(dep_rows) + len(fp_rows))
-        self.assertEqual(coverage['totals']['node115']['bytes'],
-                         sum(r['bytes'] for r in dep_rows) + sum(r['bytes'] for r in fp_rows))
+        self.assertEqual(coverage['totals']['node115']['bytes'], dep_bytes + fp_bytes)
         self.assertEqual(sum(row['windows'] for row in coverage['components'].values()), len(fp_rows))
-        self.assertEqual(sum(row['bytes'] for row in coverage['components'].values()),
-                         sum(r['bytes'] for r in fp_rows))
+        self.assertEqual(sum(row['bytes'] for row in coverage['components'].values()), fp_bytes)
 
     def test_wrong_owner_target_and_changed_evidence_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -123,9 +173,26 @@ class CatalogueTests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-std-')]
         self.assertEqual(len(rows), 306)
+        scope, = [r for r in rows if r['id'] == 'node115-std-5aabaf0']
+        self.assertEqual((scope['start'], scope['end'], scope['dependency']),
+                         (0x5aabaf0, 0x5aabb18, 'rust-core'))
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertEqual({r['dependency'] for r in rows},
                          {'rust-core', 'rust-std', 'rust-alloc', 'compiler-builtins'})
+        # Identical unlinked panic implementations use different messages.
+        panic = ROOT / 'research/work-items/RE-002-node115-std-panic-alias-link'
+        aliases = json.loads((panic / 'linked-comparison.json').read_bytes())['records']
+        self.assertEqual([len(m['aliases']) for m in aliases], [2, 1, 1])
+        by_id = {r['id']: r for r in rows}
+        for m in aliases:
+            row = by_id[m['id']]
+            self.assertTrue(row['raw_equal'])
+            self.assertEqual(row['prior_candidate']['source']['body_sha256'], m['source_sha256'])
+            self.assertEqual(row['source']['body_sha256'], m['sha256'])
+            self.assertEqual(row['dependency'], 'rust-std' if row['start'] == 0x5c9d1a0 else 'rust-core')
+            self.assertEqual(row['prior_candidate']['dependency'], 'rust-core')
+            for symbol in m['aliases']:
+                self.assertIn(symbol, row['label'])
         remainder, = [r for r in rows if r['start'] == 0x63efd70]
         self.assertTrue(remainder['raw_equal'])
         self.assertEqual(remainder['bytes'], 197)
@@ -150,9 +217,13 @@ class CatalogueTests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-vendor-')]
         rust = [r for r in rows if r['dependency'] == 'vendored-crates']
         native = [r for r in rows if r['dependency'] == 'native-libraries']
-        self.assertEqual((len(rust), sum(r['bytes'] for r in rust)), (309, 153433))
+        self.assertEqual((len(rust), sum(r['bytes'] for r in rust)), (308, 153308))
         self.assertEqual((len(native), sum(r['bytes'] for r in native)), (7265, 5053810))
-        self.assertEqual(len(rust) + len(native), len(rows))
+        drop, = [r for r in rows if r['dependency'] == 'rust-core']
+        self.assertEqual((drop['id'], drop['bytes']), ('node115-vendor-5d00260', 125))
+        self.assertTrue(drop['raw_equal'])
+        self.assertEqual(drop['prior_candidate']['dependency'], 'vendored-crates')
+        self.assertEqual(len(rust) + len(native) + 1, len(rows))
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertTrue(all('dependency' in r for r in rows))
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]

@@ -1,4 +1,4 @@
-//! DEX legs from 0x2a83ef0 and 0x2c037a0 after the applicable vault check.
+//! DEX legs issued by account preparation and direct USD class transfers.
 //! Only modes 0 (spot source) and 1 (DEX source) reach this boundary.
 use super::{AccountState, Address, Admission, Book, Dex, Direction, Risk};
 use crate::{
@@ -142,7 +142,7 @@ impl Book for Ledgers<'_> {
             has_positions: ledger
                 .accounts
                 .get(&user)
-                .is_some_and(|row| row.positions.iter().any(|p| p.size != 0)),
+                .is_some_and(|row| !row.positions.is_empty()),
         })
     }
 
@@ -170,6 +170,20 @@ impl Book for Ledgers<'_> {
         amount: u64,
     ) -> Result<(), DispatchError> {
         let token = self.dexes.get(dex).ok_or(InvalidReference(0x7c8))?.token;
+        // 0x2a830a3. Direct class transfers can reach a vault. The same
+        // +0xb7 byte controls borrow/lend supply and withdrawal.
+        if let Some(vault) = gate.accounts.vaults.rows.get(&user) {
+            if token != 0 || !vault.borrow_lend_enabled {
+                return Err(Rejected(0x15));
+            }
+        } else if gate.overrides.resolve(&user).is_some() {
+            // A key-only view proves membership but lacks the permission byte.
+            return Err(if token != 0 {
+                Rejected(0x15)
+            } else {
+                InvalidReference(0xb7)
+            });
+        }
         let units = i64::try_from(amount).map_err(|_| InvalidReference(0x28))?;
         let wei = amount.checked_mul(100).ok_or(Rejected(0x106))?;
         let accounts = &mut *gate.accounts;

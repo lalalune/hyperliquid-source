@@ -13,16 +13,14 @@ use std::path::{Path, PathBuf};
 mod limited_display;
 use limited_display::LimitedDisplay;
 
-#[path = "../../node115-base/src/numeric_paths.rs"]
-mod numeric_paths;
+mod predicate;
+use predicate::matches_kind;
 
-// Standalone callers lack an OwnedDbDir. DbHome supplies its own shared
-// initializer for the same state word at 0x64f01d8.
 #[allow(dead_code)]
 #[path = "../../node115-base/src/build_mode.rs"]
 mod build_mode;
 
-fn standalone_mode() {
+fn initialize_arguments() {
     let _ = build_mode::cached_arguments();
 }
 
@@ -74,35 +72,11 @@ impl std::error::Error for ScanError {
     }
 }
 
-/// Scan an already-formatted checkpoint directory. The node returns a
-/// nonempty vector of completed rows before a caller selects a height.
-pub fn scan(directory: &Path) -> Result<Vec<Candidate>, ScanError> {
-    scan_with_mode(directory, standalone_mode)
-}
-
-#[path = "../../node115-base/src/metadata_probe.rs"]
-mod metadata_probe;
-
-/// Scan using the database owner's shared argument cache initializer.
-/// A rejected marker pair observes the cache twice, at 0x4469394 and
-/// 0x446939e. A successful scan observes it once more at 0x4469473.
-pub fn scan_with_mode(
-    directory: &Path,
-    initialize: impl Fn(),
-) -> Result<Vec<Candidate>, ScanError> {
-    if !metadata_probe::is_dir(directory, &initialize) {
+fn canonical_paths(directory: &Path, initialize: &impl Fn()) -> Result<Vec<String>, ScanError> {
+    if !matches_kind::<true>(directory, initialize) {
         return Err(ScanError::Missing(directory.to_owned()));
     }
-    // DbHome always appends "/checkpoint". For the lower-level Path API
-    // keep read_dir and numeric_paths on the same prefix even with trailing
-    // separators. An empty prefix after trimming denotes the root.
-    let base = directory.to_str().map(|s| s.trim_end_matches('/'));
-    let listed = match base {
-        Some("") => Path::new("/"),
-        Some(path) => Path::new(path),
-        None => directory,
-    };
-    let rows: Vec<_> = fs::read_dir(listed)
+    let rows: Vec<_> = fs::read_dir(directory)
         .map_err(ScanError::Listing)?
         .filter_map(Result::ok)
         .map(|entry| {
@@ -123,38 +97,99 @@ pub fn scan_with_mode(
     let paths: BTreeSet<_> = admit_listing(View::Directories, Ok::<_, ScanError>(&entries))?
         .into_iter()
         .collect();
-    // 0x4468fa4 clones the original set for the diagnostic. The call at
-    // 0x4468ff1 normalizes aliases before any marker probe. A non-UTF-8
-    // parent cannot have yielded a valid full name through admit_listing.
-    let Some(parent) = base else {
-        return Err(ScanError::NoHeights(paths));
-    };
-    let mut canonical = numeric_paths::numeric_paths(paths.clone(), parent, None);
-    if canonical.is_empty() {
+    let mut heights: Vec<u64> = paths
+        .iter()
+        .filter_map(|name| Path::new(name).file_name()?.to_str()?.parse().ok())
+        .collect();
+    if heights.is_empty() {
         return Err(ScanError::NoHeights(paths));
     }
-    canonical.reverse();
+    heights.sort_unstable_by(|a, b| b.cmp(a));
+    // Entry admission already requires UTF-8 for the full joined name.
+    Ok(heights
+        .into_iter()
+        .map(|height| {
+            directory
+                .join(height.to_string())
+                .into_os_string()
+                .into_string()
+                .expect("admitted checkpoint directory is UTF-8")
+        })
+        .collect())
+}
+
+// 0x446916b parses the last component again. The rejected vector borrows
+// whole String records, including distinct rows with equal canonical names.
+fn scan_markers(
+    paths: &[String],
+    initialize: impl Fn(),
+) -> (Vec<Candidate>, Vec<&String>) {
     let mut completed = Vec::new();
-    for name in &canonical {
+    let mut rejected = Vec::new();
+    for name in paths {
         let Some(height) = name.rsplit('/').next().and_then(|s| s.parse().ok()) else {
             continue;
         };
         let path = Path::new(name);
-        let marker = |filename: &str| metadata_probe::is_file(&path.join(filename), &initialize);
-        if marker("CHECKPOINT_COMPLETE") || marker("CHECKPOINT_COMPLETE_EVMSTATE") {
+        if matches_kind::<false>(&path.join("CHECKPOINT_COMPLETE"), &initialize)
+            || matches_kind::<false>(&path.join("CHECKPOINT_COMPLETE_EVMSTATE"), &initialize)
+        {
             completed.push(Candidate {
                 height,
                 path: path.to_owned(),
             });
         } else {
+            // Both Once reads precede even the capacity check for this borrow.
+            // 0x4469394 and 0x446939e each have a separate slow path.
             initialize();
             initialize();
+            rejected.push(name);
         }
     }
-    if completed.is_empty() {
-        return Err(ScanError::NoComplete(canonical));
+    if !completed.is_empty() {
+        // 0x4469471 skips this check for the two-vector diagnostic.
+        initialize();
     }
-    initialize();
+    (completed, rejected)
+}
+
+/// Typed view retaining the canonical paths for callers inspecting failures.
+pub fn scan(directory: &Path) -> Result<Vec<Candidate>, ScanError> {
+    scan_with_mode(directory, initialize_arguments)
+}
+
+/// Use the database owner's argument cache for the marker loop and success path.
+pub fn scan_with_mode(
+    directory: &Path,
+    initialize: impl Fn(),
+) -> Result<Vec<Candidate>, ScanError> {
+    let paths = canonical_paths(directory, &initialize)?;
+    let (completed, _) = scan_markers(&paths, initialize);
+    if completed.is_empty() {
+        return Err(ScanError::NoComplete(paths));
+    }
+    Ok(completed)
+}
+
+/// Render the scan failure before releasing the borrowed list and its owners.
+/// This projects the message only, without the native error object or backtrace.
+pub fn scan_message(directory: &Path) -> Result<Vec<Candidate>, String> {
+    scan_message_with_mode(directory, initialize_arguments)
+}
+
+/// Use the database owner's argument cache for the marker loop and success path.
+pub fn scan_message_with_mode(
+    directory: &Path,
+    initialize: impl Fn(),
+) -> Result<Vec<Candidate>, String> {
+    let paths = canonical_paths(directory, &initialize).map_err(|error| error.to_string())?;
+    let (completed, rejected) = scan_markers(&paths, initialize);
+    if completed.is_empty() {
+        return Err(LimitedDisplay(format_args!(
+            "unable to load any current checkpoint from {paths:?} {rejected:?}"
+        ))
+        .to_string());
+    }
     Ok(completed)
 }
 
@@ -170,22 +205,27 @@ pub fn candidates(directory: &Path) -> io::Result<Vec<Candidate>> {
 /// Select the first admitted row matching this height. The native caller
 /// also gets the no-candidate sentinel on the ordinary listing-failure path.
 pub fn find_checkpoint(directory: &Path, requested: u64) -> Option<Candidate> {
-    find_with_mode(directory, requested, standalone_mode)
+    scan_message(directory)
+        .ok()?
+        .into_iter()
+        .find(|row| row.height == requested)
 }
 
-/// The exact selector at 0x4468c20 observes the state before scanning
-/// and again on the error arm. A successful scan can still miss the height.
-pub fn find_with_mode(
-    directory: &Path,
-    requested: u64,
-    initialize: impl Fn(),
-) -> Option<Candidate> {
-    initialize();
-    match scan_with_mode(directory, &initialize) {
-        Ok(rows) => rows.into_iter().find(|row| row.height == requested),
-        Err(_error) => {
-            initialize();
-            None
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejected_rows_borrow_each_owner_and_skip_invalid_suffixes() {
+        let paths =
+            ["7", "7", "", "18446744073709551616", "+", "0"].map(|s| format!("missing\0/{s}"));
+        let reads = std::cell::Cell::new(0);
+        let (accepted, rejected) = scan_markers(&paths, || reads.set(reads.get() + 1));
+        assert_eq!(reads.get(), 6);
+        assert!(accepted.is_empty());
+        assert_eq!(rejected.len(), 3);
+        for (row, owner) in rejected.into_iter().zip([0, 1, 5]) {
+            assert!(std::ptr::eq(row, &paths[owner]));
         }
     }
 }

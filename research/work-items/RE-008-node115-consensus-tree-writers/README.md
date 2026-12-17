@@ -98,3 +98,13 @@ lists under gaps. No padding or alignment is applied. The QC size writers
 call two limb helpers and the TC byte writer inlines the round. These are
 the next compiler boundaries to resolve. No consensus milestone or
 whole-image gate changes.
+
+## Replaying the writer builds on main
+
+The [Linux recheck](../RE-008-node115-consensus-attachment-reader/reconciliation.log)
+repeats both builds and the later [timed map](../RE-008-node115-consensus-timed-map/README.md).
+All four former extent failures at 0x51ff790, 0x5200190, 0x542d2c0
+and 0x542d860 have complete replacements. The three certificate
+specializations at 0x51ffaa0, 0x5201150 and 0x51ff410 remain unequal.
+The historical reference replay above describes the original branch.
+Current main also has later linked helper registrations.

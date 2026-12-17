@@ -142,3 +142,26 @@ def test_count_and_pointer_reload_after_clear():
     assert reads == ["nodes", "count", "buffer", "buffer", "count"]
     assert ops[-3:] == [("memset_buffer", 24), ("zero_slots", (0x10, 0x18)),
                         ("free_buffer", 40)]
+
+
+def test_exact_shapes_refused():
+    class S(str):
+        pass
+
+    for holder, label in [
+        (_holder({SHORT: 1}, "heap", 0), "dict nodes did not raise"),
+        (_holder((SHORT,), "heap", 0), "tuple nodes did not raise"),
+        (_holder([["heap", 3]], "heap", 0),
+         "list string field did not raise"),
+        (_holder([("heap", 3, 4)], "heap", 0),
+         "overlong heap field did not raise"),
+        (_holder([("short", 3)], "heap", 0),
+         "overlong short field did not raise"),
+        (_holder([], S("heap"), 0), "str-subclass buffer did not raise"),
+    ]:
+        try:
+            list_string_teardown(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)

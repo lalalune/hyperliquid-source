@@ -1,0 +1,77 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+indexed FDE 0x173edc0 0x173f53f
+0x173f1cb f30f7e4710 movq xmm0, qword ptr [rdi + 0x10]
+0x173f1d0 66480f7ec0 movq rax, xmm0
+0x173f1d5 48b9ffffffffffffff7f movabs rcx, 0x7fffffffffffffff
+0x173f1df 4821c1 and rcx, rax
+0x173f1e2 48b8000000000000f07f movabs rax, 0x7ff0000000000000
+0x173f1ec 4839c1 cmp rcx, rax
+0x173f1ef 0f8d0bfcffff jge 0x173ee00
+0x173f1f5 4989e4 mov r12, rsp
+0x173f1f8 4c89e7 mov rdi, r12
+0x173f1fb ff15cf21da04 call qword ptr [rip + 0x4da21cf]
+0x173f201 4989c6 mov r14, rax
+0x173f204 4d29e6 sub r14, r12
+0x173f207 488b0b mov rcx, qword ptr [rbx]
+0x173f20a 4c8b7b10 mov r15, qword ptr [rbx + 0x10]
+0x173f20e 4c29f9 sub rcx, r15
+0x173f211 4939ce cmp r14, rcx
+0x173f214 0f87e9020000 ja 0x173f503
+0x173f21a 4c39e0 cmp rax, r12
+0x173f21d 0f843a010000 je 0x173f35d
+0x173f223 488b7b08 mov rdi, qword ptr [rbx + 8]
+0x173f227 4c01ff add rdi, r15
+0x173f22a 4889e6 mov rsi, rsp
+0x173f22d e922010000 jmp 0x173f354
+0x173f354 4c89f2 mov rdx, r14
+0x173f357 ff15ab01da04 call qword ptr [rip + 0x4da01ab]
+0x173f35d 4d01f7 add r15, r14
+0x173f360 4c897b10 mov qword ptr [rbx + 0x10], r15
+0x173f364 31c0 xor eax, eax
+0x173f503 b901000000 mov ecx, 1
+0x173f508 41b801000000 mov r8d, 1
+0x173f50e 4889df mov rdi, rbx
+0x173f511 4c89fe mov rsi, r15
+0x173f514 4c89f2 mov rdx, r14
+0x173f517 e8b417faff call 0x16e0cd0
+0x173f51c 4c8b7b10 mov r15, qword ptr [rbx + 0x10]
+0x173f520 e9fefcffff jmp 0x173f223
+indexed FDE 0x5d0e4c0 0x5d0e871
+0x5d0e647 418d442405 lea eax, [r12 + 5]
+0x5d0e64c 83f815 cmp eax, 0x15
+0x5d0e64f 7338 jae 0x5d0e689
+0x5d0e7be 66c703302e mov word ptr [rbx], 0x2e30
+0x5d0e7c3 c6430230 mov byte ptr [rbx + 2], 0x30
+0x5d0e7c7 4883c303 add rbx, 3
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+RE-016-node115-raw-response-translation g success tag",
+    "different code category arm",
+    "wrong zero digit pair",
+    "wrong finite float boundary"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+RE-011-node115-fee-history-ratio-json 35 selected native instructions matched in 3 indexed ranges
+2 relocated float calls, fixed window -5..15, and 633 signed exponent records verified
+rustc -V
+rustc 1.95.0 (59807616e 2026-04-14)
+readelf --version
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+cargo build --locked --offline --manifest-path src/node115-raw-response-translation/Cargo.toml --target-dir work/float-build
+
+rustc --edition=2024 ./research/work-items/RE-016-node115-raw-response-translation/finite-error-data/probe.rs --extern node115_raw_response_translation=work/float-build/debug/libnode115_raw_response_translation.rlib -L dependency=work/float-build/debug/deps -o work/float-build/probe
+
+1e-6 {"fee":[1e-6,false]} FiniteFloat
+1e-5 {"fee":[0.00001,false]} FiniteFloat
+1e15 {"fee":[1000000000000000.0,false]} FiniteFloat
+1e16 {"fee":[1e+16,false]} FiniteFloat
+-0 {"fee":[-0.0,false]} FiniteFloat
+5e-324 {"fee":[5e-324,false]} FiniteFloat
+inf {"fee":[null,false]} {"fee":[null,false]}
+cases 1270 mismatches 1267 [('1e-323', '{"fee":[1e-323,false]}', 'FiniteFloat'), ('-1e-323', '{"fee":[-1e-323,false]}', 'FiniteFloat'), ('1e-322', '{"fee":[1e-322,false]}', 'FiniteFloat')]
+Traceback (most recent call last):
+  File "./research/work-items/RE-016-node115-raw-response-translation/finite-error-data/check.py", line 87, in <module>
+    assert not diff
+           ^^^^^^^^
+AssertionError

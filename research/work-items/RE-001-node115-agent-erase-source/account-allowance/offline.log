@@ -1,0 +1,814 @@
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+57 exact FDEs, 15 linked slots, 4 imports
+407 call inputs, 167 writer cases, 1067066 steps, 4771 visited instructions, 35 rejected corruptions
+rustc 1.95.0 (59807616e 2026-04-14)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+{"compared": 76, "differences": 0, "controls": 5, "inputs": "2632c37a7f987047fa76fb5dd15876c65a0c6e76d4dc0cfa33b13194b0d1bacb", "outputs": "b24fbca1768562a94fa3f88a5c35ab71d5ff10c45a9c10d1a0e1eb41c355a369"}
+{"writer_states": 167, "deadline_checks": 10, "mismatches": 0, "rejected": 6}
+{"entries": 407, "states": 167, "changed": 4, "mismatches": 0}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2090feb28656a16802e71b432ac287ecbbf5a7c9e82837bf59c4a70b5be6bae7  src/node115-agent-erase-state/approval.rs
+efed002417925f0a8b3c21f438464acbe12ca314e90a059584882688e368573e  src/node115-agent-erase-state/tracker.rs
+1deeecff870f41ddf1f7136eda215a592f82a77ec4033b02bae6a91b8b790685  src/node115-agent-erase-state/approval/accounts.rs
+78eb36aa36914f86a6088a5cfcf98e73ed4648e9e06ad06f06f67245d7f62159  research/work-items/RE-010-node115-agent-approval/verify.py
+b2f26a345cac302da0f0a4784c8f74f72268b1e0306af073ef6628cf9e80c629  research/work-items/RE-010-node115-agent-approval/cases.jsonl
+f280e4452d189e0e43b0906b72ad1a3d73b8dee5e9d09112c27abb5a787b9c4f  research/work-items/RE-010-node115-agent-approval/writes.jsonl
+3f4095d14e97d5281cadafb83e2db4a7d738350823a5515c6398adc200ab5e50  tools/risk_position_update115.py
+000cab50 0000000000000044 000cab54 FDE cie=00000000 pc=000000000294bcd0..000000000294bd73
+000cec84 0000000000000030 000cec88 FDE cie=00000000 pc=00000000029dfea0..00000000029dfefe
+000d45f8 000000000000004c 000d45fc FDE cie=00000000 pc=0000000002a8ae60..0000000002a8b095
+00251fb4 0000000000000038 00251fb8 FDE cie=00000000 pc=00000000046f3fc0..00000000046f40b0
+004e7204 0000000000000050 00150adc FDE cie=0039672c pc=0000000002c75620..0000000002c7637b
+00616c78 0000000000000050 00280550 FDE cie=0039672c pc=00000000046e7ff0..00000000046e83b8
+00616ccc 0000000000000050 002805a4 FDE cie=0039672c pc=00000000046e83c0..00000000046e8788
+00616d20 0000000000000050 002805f8 FDE cie=0039672c pc=00000000046e87c0..00000000046e8b88
+00000000064e4ea8  0000000000000008 R_X86_64_RELATIVE                         4524e40
+00000000064e5be8  0000000000000008 R_X86_64_RELATIVE                         46f3fc0
+00000000064e7ee0  0000000000000008 R_X86_64_RELATIVE                         3be7200
+ 2c756ad:	48 69 e8 10 05 00 00 	imul   rbp,rax,0x510
+ 2c75708:	49 81 c7 10 05 00 00 	add    r15,0x510
+ 2c7574b:	e8 f0 1c aa 01       	call   4717440
+ 2c75780:	e8 bb 0f 27 01       	call   3ee6740
+ 2c75813:	e8 a8 11 27 01       	call   3ee69c0
+ 2c75c73:	ff 15 6f ff 86 03    	call   QWORD PTR [rip+0x386ff6f]        # 64e5be8
+ 2c75e79:	41 b9 0a 00 00 00    	mov    r9d,0xa
+ 2c75edc:	e8 9f 09 aa 01       	call   4716880
+ 2c75f2f:	e8 6c 9f d6 ff       	call   29dfea0
+ 2c75f4f:	e8 7c 5d cd ff       	call   294bcd0
+ 2c75f54:	48 3d 80 96 98 00    	cmp    rax,0x989680
+ 2c75ff5:	49 83 c1 0a          	add    r9,0xa
+ 2c76087:	ff 15 53 1e 87 03    	call   QWORD PTR [rip+0x3871e53]        # 64e7ee0
+ 46f3fc9:	48 8d 0d 04 53 0e fc 	lea    rcx,[rip+0xfffffffffc0e5304]        # 7d92d4
+ 46f3fd7:	ff e0                	jmp    rax
+ 46f3fd9:	8b 05 89 9b e0 01    	mov    eax,DWORD PTR [rip+0x1e09b89]        # 64fdb68
+ 46f3fe3:	48 8d 05 66 9b e0 01 	lea    rax,[rip+0x1e09b66]        # 64fdb50
+ 46f3ff0:	8b 05 52 9b e0 01    	mov    eax,DWORD PTR [rip+0x1e09b52]        # 64fdb48
+ 46f3ffa:	48 8d 05 2f 9b e0 01 	lea    rax,[rip+0x1e09b2f]        # 64fdb30
+ 46f4007:	8b 05 7b 9b e0 01    	mov    eax,DWORD PTR [rip+0x1e09b7b]        # 64fdb88
+ 46f4011:	48 8d 05 58 9b e0 01 	lea    rax,[rip+0x1e09b58]        # 64fdb70
+ 46f4037:	48 8d 1d f2 9a e0 01 	lea    rbx,[rip+0x1e09af2]        # 64fdb30
+ 46f404a:	48 8d 3d f7 9a e0 01 	lea    rdi,[rip+0x1e09af7]        # 64fdb48
+ 46f4051:	eb 36                	jmp    46f4089
+ 46f4053:	48 8d 1d f6 9a e0 01 	lea    rbx,[rip+0x1e09af6]        # 64fdb50
+ 46f4066:	48 8d 3d fb 9a e0 01 	lea    rdi,[rip+0x1e09afb]        # 64fdb68
+ 46f406d:	eb 1a                	jmp    46f4089
+ 46f406f:	48 8d 1d fa 9a e0 01 	lea    rbx,[rip+0x1e09afa]        # 64fdb70
+ 46f4082:	48 8d 3d ff 9a e0 01 	lea    rdi,[rip+0x1e09aff]        # 64fdb88
+ 46e8018:	48 b8 11 d0 ae 3d fc 	movabs rax,0x955a54fc3daed011
+ 46e8027:	c7 44 24 58 4c 78 65 	mov    DWORD PTR [rsp+0x58],0x9965784c
+ 46e8041:	48 b8 7d b9 97 2a 23 	movabs rax,0xa37053232a97b97d
+ 46e80c3:	48 8d 3d 90 37 0f fc 	lea    rdi,[rip+0xfffffffffc0f3790]        # 7db85a
+ 46e80dd:	49 83 c6 14          	add    r14,0x14
+ 46e8113:	48 b8 8b 91 1d d4 c6 	movabs rax,0xd623a0c6d41d918b
+ 46e8122:	c7 44 24 58 06 47 d9 	mov    DWORD PTR [rsp+0x58],0x79d94706
+ 46e8147:	48 b8 a4 0c f2 73 de 	movabs rax,0x27774fde73f20ca4
+ 46e81c3:	48 8d 3d a4 36 0f fc 	lea    rdi,[rip+0xfffffffffc0f36a4]        # 7db86e
+ 46e81dd:	49 83 c6 14          	add    r14,0x14
+ 46e8213:	48 b8 75 42 e2 2d c0 	movabs rax,0x68b7e4c02de24275
+ 46e8222:	c7 44 24 58 b0 10 17 	mov    DWORD PTR [rsp+0x58],0x621710b0
+ 46e8247:	48 b8 a8 9a 7f 8a b7 	movabs rax,0xc5f9bcb78a7f9aa8
+ 46e827c:	4c 8d 35 ff 35 0f fc 	lea    r14,[rip+0xfffffffffc0f35ff]        # 7db882
+ 46e8323:	48 b8 d8 cd cc e2 2a 	movabs rax,0xb88bf82ae2cccdd8
+ 46e8332:	c7 44 24 58 aa ce f8 	mov    DWORD PTR [rsp+0x58],0x49f8ceaa
+ 46e8357:	48 b8 f0 27 b2 ab fa 	movabs rax,0x36e88dfaabb227f0
+ 46e83e8:	48 b8 76 c8 16 ca a1 	movabs rax,0x232d8ba1ca16c876
+ 46e83f7:	c7 44 24 58 40 24 b4 	mov    DWORD PTR [rsp+0x58],0x87b42440
+ 46e8411:	48 b8 5a c9 9d f6 45 	movabs rax,0x4841f345f69dc95a
+ 46e8493:	48 8d 3d 84 33 0f fc 	lea    rdi,[rip+0xfffffffffc0f3384]        # 7db81e
+ 46e84ad:	49 83 c6 14          	add    r14,0x14
+ 46e84e3:	48 b8 10 11 10 cf d0 	movabs rax,0x8a9cf8d0cf101110
+ 46e84f2:	c7 44 24 58 69 a1 38 	mov    DWORD PTR [rsp+0x58],0x4d38a169
+ 46e8517:	48 b8 80 f0 cd 23 da 	movabs rax,0xa0f35bda23cdf080
+ 46e8593:	48 8d 3d 98 32 0f fc 	lea    rdi,[rip+0xfffffffffc0f3298]        # 7db832
+ 46e85ad:	49 83 c6 14          	add    r14,0x14
+ 46e85e3:	48 b8 5d 1e f2 f6 14 	movabs rax,0xff212a14f6f21e5d
+ 46e85f2:	c7 44 24 58 8b d7 62 	mov    DWORD PTR [rsp+0x58],0xad62d78b
+ 46e8617:	48 b8 a8 2f e7 3b bd 	movabs rax,0xc18b76bd3be72fa8
+ 46e864c:	4c 8d 35 f3 31 0f fc 	lea    r14,[rip+0xfffffffffc0f31f3]        # 7db846
+ 46e86f3:	48 b8 61 42 ac d1 e5 	movabs rax,0xbc5dabe5d1ac4261
+ 46e8702:	c7 44 24 58 df 8c 51 	mov    DWORD PTR [rsp+0x58],0xe8518cdf
+ 46e8727:	48 b8 df 35 ae e8 ef 	movabs rax,0x685856efe8ae35df
+ 46e87e8:	48 b8 fe 0b f6 af 7a 	movabs rax,0x6eb3157aaff60bfe
+ 46e87f7:	c7 44 24 58 1a d7 30 	mov    DWORD PTR [rsp+0x58],0xb330d71a
+ 46e8811:	48 b8 17 20 54 cf c0 	movabs rax,0xef321bc0cf542017
+ 46e8893:	48 8d 3d fc 2f 0f fc 	lea    rdi,[rip+0xfffffffffc0f2ffc]        # 7db896
+ 46e88ad:	49 83 c6 14          	add    r14,0x14
+ 46e88e3:	48 b8 8c a6 a0 35 0e 	movabs rax,0x154db0e35a0a68c
+ 46e88f2:	c7 44 24 58 94 85 1a 	mov    DWORD PTR [rsp+0x58],0x761a8594
+ 46e8917:	48 b8 3c 83 a5 ca e3 	movabs rax,0xe8052ae3caa5833c
+ 46e8993:	48 8d 3d 10 2f 0f fc 	lea    rdi,[rip+0xfffffffffc0f2f10]        # 7db8aa
+ 46e89ad:	49 83 c6 14          	add    r14,0x14
+ 46e89e3:	48 b8 8e 80 90 d2 20 	movabs rax,0x83af5120d290808e
+ 46e89f2:	c7 44 24 58 e4 cb ae 	mov    DWORD PTR [rsp+0x58],0xf4aecbe4
+ 46e8a17:	48 b8 4d bf 39 4d a4 	movabs rax,0xb848b3a44d39bf4d
+ 46e8a4c:	4c 8d 35 6b 2e 0f fc 	lea    r14,[rip+0xfffffffffc0f2e6b]        # 7db8be
+ 46e8af3:	48 b8 46 2b 51 0f 74 	movabs rax,0x4e3b6740f512b46
+ 46e8b02:	c7 44 24 58 aa bb 5b 	mov    DWORD PTR [rsp+0x58],0x215bbbaa
+ 46e8b27:	48 b8 94 6b f3 13 5c 	movabs rax,0xe4157d5c13f36b94
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 7d92d4 4aadf103 05adf103 33adf103 1cadf103  J.......3.......
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 7db81e 80f0 cd23da5b f3a01011 10cfd0f8 9c8a ...#.[..........
+ 7db82e 69a1 384da82f e73bbd76 8bc15d1e f2f6 i.8M./.;.v..]...
+ 7db83e 142a 21ff8bd7 62addf35 aee8ef56 5868 .*!...b..5...VXh
+ 7db84e 6142 acd1e5ab 5dbcdf8c 51e8a40c f273 aB....]...Q....s
+ 7db85e de4f 77278b91 1dd4c6a0 23d60647 d979 .Ow'......#..G.y
+ 7db86e a89a 7f8ab7bc f9c57542 e22dc0e4 b768 ........uB.-...h
+ 7db87e b010 1762f027 b2abfa8d e836d8cd cce2 ...b.'.....6....
+ 7db88e 2af8 8bb8aace f8493c83 a5cae32a 05e8 *......I<....*..
+ 7db89e 8ca6 a0350edb 54019485 1a764dbf 394d ...5..T....vM.9M
+ 7db8ae a4b3 48b88e80 90d22051 af83e4cb aef4 ..H..... Q......
+ 7db8be 946b f3135c7d 15e4462b 510f74b6 e304 .k..\}..F+Q.t...
+ 7db8ce aabb 5b21                            ..[!
+ 2a8ae96:	49 83 c7 60          	add    r15,0x60
+ 2a8aebc:	e8 1f bd c8 01       	call   4716be0
+ 2a8aed8:	48 0f 44 e8          	cmove  rbp,rax
+ 2a8aedc:	4c 8b 65 50          	mov    r12,QWORD PTR [rbp+0x50]
+ 2a8aee0:	48 8b 45 58          	mov    rax,QWORD PTR [rbp+0x58]
+ 2a8aee7:	48 01 dd             	add    rbp,rbx
+ 2a8aeea:	72 61                	jb     2a8af4d
+ 2a8aeef:	4d 01 f4             	add    r12,r14
+ 2a8aef2:	0f 82 89 00 00 00    	jb     2a8af81
+ 2a8aef8:	49 81 c7 10 05 00 00 	add    r15,0x510
+ 2a8af05:	49 81 c5 f0 fa ff ff 	add    r13,0xfffffffffffffaf0
+ 2a8af1a:	48 89 44 24 40       	mov    QWORD PTR [rsp+0x40],rax
+ 2a8af1f:	48 8d 44 24 40       	lea    rax,[rsp+0x40]
+ 2a8af45:	ff 15 a5 4a a5 03    	call   QWORD PTR [rip+0x3a54aa5]        # 64df9f0
+ 2a8af5b:	ff 15 47 9f a5 03    	call   QWORD PTR [rip+0x3a59f47]        # 64e4ea8
+ 2a8af68:	49 01 dc             	add    r12,rbx
+ 2a8af6b:	72 03                	jb     2a8af70
+ 2a8af78:	4d 01 f4             	add    r12,r14
+ 2a8af8d:	ff 15 15 9f a5 03    	call   QWORD PTR [rip+0x3a59f15]        # 64e4ea8
+ 2a8af9d:	4c 01 f0             	add    rax,r14
+ 2a8afa0:	0f 82 52 ff ff ff    	jb     2a8aef8
+ 2a8afb8:	48 81 c7 f0 03 00 00 	add    rdi,0x3f0
+ 2a8afc4:	e8 f7 bc c8 01       	call   4716cc0
+ 2a8afdd:	48 0f 45 c8          	cmovne rcx,rax
+ 2a8afe1:	4c 8b 71 40          	mov    r14,QWORD PTR [rcx+0x40]
+ 2a8afe5:	48 8b 59 48          	mov    rbx,QWORD PTR [rcx+0x48]
+ 2a8afec:	48 01 e8             	add    rax,rbp
+ 2a8afef:	72 57                	jb     2a8b048
+ 2a8aff4:	4c 01 e2             	add    rdx,r12
+ 2a8aff7:	72 74                	jb     2a8b06d
+ 2a8aff9:	48 83 c4 48          	add    rsp,0x48
+ 2a8b03d:	ff 15 ad 49 a5 03    	call   QWORD PTR [rip+0x3a549ad]        # 64df9f0
+ 2a8b051:	ff 15 51 9e a5 03    	call   QWORD PTR [rip+0x3a59e51]        # 64e4ea8
+ 2a8b057:	49 01 ee             	add    r14,rbp
+ 2a8b061:	49 0f 43 c6          	cmovae rax,r14
+ 2a8b068:	4c 01 e2             	add    rdx,r12
+ 2a8b079:	ff 15 29 9e a5 03    	call   QWORD PTR [rip+0x3a59e29]        # 64e4ea8
+ 2a8b082:	4c 01 e3             	add    rbx,r12
+ 2a8b08c:	48 0f 43 d3          	cmovae rdx,rbx
+ 29dfec1:	e8 9a af 0a 00       	call   2a8ae60
+ 29dfec9:	48 01 d8             	add    rax,rbx
+ 29dfecc:	72 08                	jb     29dfed6
+ 29dfece:	48 83 c4 18          	add    rsp,0x18
+ 29dfee2:	ff 15 c0 4f b0 03    	call   QWORD PTR [rip+0x3b04fc0]        # 64e4ea8
+ 29dfee8:	49 01 de             	add    r14,rbx
+ 29dfef2:	49 0f 43 c6          	cmovae rax,r14
+ 29dfef6:	48 83 c4 18          	add    rsp,0x18
+ 294bcf6:	49 83 c4 18          	add    r12,0x18
+ 294bd18:	e8 43 f1 13 00       	call   2a8ae60
+ 294bd20:	4c 01 f0             	add    rax,r14
+ 294bd23:	72 0e                	jb     294bd33
+ 294bd25:	49 83 c4 40          	add    r12,0x40
+ 294bd3c:	ff 15 66 91 b9 03    	call   QWORD PTR [rip+0x3b99166]        # 64e4ea8
+ 294bd42:	4d 01 f5             	add    r13,r14
+ 294bd4c:	4c 0f 42 e8          	cmovb  r13,rax
+ 294bd53:	49 83 c4 40          	add    r12,0x40
+ 294bd64:	48 83 c4 18          	add    rsp,0x18
+[[0, 0, 0], 0, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 0, "trace": ["check", "check"]}]
+[[1, 2, 9999996], 0, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 0, "trace": ["check", "check"]}]
+[[1, 2, 9999997], 0, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 10, "trace": ["check", "check"]}]
+[[1, 9999999998, 1], 0, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 11, "trace": ["check", "check"]}]
+[[699999999998, 1, 1], 0, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 80, "trace": ["check", "check"]}]
+[[18446744073709551615, 1, 0], 0, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 80, "trace": ["check", "check", "overflow"]}]
+[[1, 0, 18446744073709551615], 0, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 80, "trace": ["check", "check", "overflow"]}]
+[[18446744073709551615, 18446744073709551615, 18446744073709551615], 0, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 80, "trace": ["check", "check", "overflow", "overflow"]}]
+[[0, 0, 0], 18446744073709551615, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 0, "trace": ["check", "check", "overflow", "overflow"]}]
+[[1, 2, 9999996], 18446744073709551615, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 0, "trace": ["check", "check", "overflow", "overflow"]}]
+[[1, 2, 9999997], 18446744073709551615, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 10, "trace": ["check", "check", "overflow", "overflow"]}]
+[[1, 9999999998, 1], 18446744073709551615, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 11, "trace": ["check", "check", "overflow", "overflow"]}]
+[[699999999998, 1, 1], 18446744073709551615, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 80, "trace": ["check", "check", "overflow", "overflow"]}]
+[[18446744073709551615, 1, 0], 18446744073709551615, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 80, "trace": ["check", "check", "overflow", "overflow", "overflow"]}]
+[[1, 0, 18446744073709551615], 18446744073709551615, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 80, "trace": ["check", "check", "overflow", "overflow", "overflow"]}]
+[[18446744073709551615, 18446744073709551615, 18446744073709551615], 18446744073709551615, {"kind": "extra", "label": "x", "deadline": [16139706, 17, 123000000], "limit": 80, "trace": ["check", "check", "overflow", "overflow", "overflow", "overflow"]}]
+0 skip 0
+1 skip 0
+2 skip 0
+3 skip 0
+4 skip 0
+5 bonus 0 0
+6 skip 0
+7 bonus 0 0
+8 skip 0
+9 bonus 0 0
+10 skip 0
+11 bonus 0 0
+12 skip 0
+13 bonus 0 0
+14 skip 0
+15 bonus 0 0
+16 skip 0
+17 bonus 0 0
+18 reject 344 0
+19 reject 344 0
+20 skip 0
+21 bonus 0 0
+22 reject 344 0
+23 reject 344 0
+24 skip 0
+25 skip 0
+26 skip 0
+27 skip 0
+28 reject 87 0
+29 reject 87 0
+30 reject 87 0
+31 reject 87 0
+32 skip 0
+33 bonus 0 0
+34 skip 0
+35 bonus 0 0
+36 reject 87 0
+37 reject 87 0
+38 skip 0
+39 bonus 0 0
+40 skip 0
+41 bonus 0 0
+42 skip 0
+43 skip 0
+44 reject 87 0
+45 reject 87 0
+46 reject 87 0
+47 reject 87 0
+48 skip 0
+49 bonus 0 0
+50 skip 0
+51 skip 0
+52 skip 0
+53 bonus 0 0
+54 reject 88 0
+55 reject 88 0
+56 reject 87 0
+57 reject 87 0
+58 reject 87 0
+59 reject 87 0
+60 reject 87 0
+61 reject 87 0
+62 reject 87 0
+63 reject 87 0
+64 reject 87 0
+65 reject 87 0
+66 bonus 0 0
+67 skip 0
+68 bonus 0 0
+69 skip 0
+70 bonus 0 0
+71 skip 0
+72 bonus 0 0
+73 skip 0
+74 bonus 0 0
+75 skip 0
+76 bonus 0 0
+77 skip 0
+78 bonus 0 0
+79 skip 0
+80 bonus 0 0
+81 skip 0
+82 bonus 0 0
+83 skip 0
+84 bonus 0 0
+85 skip 0
+86 bonus 0 0
+87 skip 0
+88 bonus 0 0
+89 skip 0
+90 bonus 0 0
+91 skip 0
+92 bonus 0 0
+93 skip 0
+94 bonus 0 0
+95 skip 0
+96 bonus 0 0
+97 skip 0
+98 bonus 0 0
+99 skip 0
+100 bonus 0 0
+101 skip 0
+102 bonus 0 0
+103 skip 0
+104 bonus 0 0
+105 skip 0
+106 reject 87 0
+107 reject 87 0
+108 reject 87 0
+109 reject 87 0
+110 bonus 0 0
+111 skip 0
+112 bonus 0 0
+113 skip 0
+114 bonus 0 0
+115 skip 0
+116 bonus 0 0
+117 skip 0
+118 bonus 0 0
+119 skip 0
+120 bonus 0 0
+121 skip 0
+122 bonus 0 0
+123 skip 0
+124 bonus 0 0
+125 skip 0
+126 bonus 0 0
+127 skip 0
+128 bonus 0 0
+129 skip 0
+130 reject 87 0
+131 reject 87 0
+132 reject 87 0
+133 reject 87 0
+134 reject 88 0
+135 reject 88 0
+136 reject 88 0
+137 reject 88 0
+138 reject 88 0
+139 reject 88 0
+140 skip 0
+141 bonus 0 0
+142 skip 0
+143 bonus 0 0
+144 skip 0
+145 bonus 0 0
+146 skip 0
+147 bonus 0 0
+148 skip 0
+149 bonus 0 0
+150 reject 88 0
+151 reject 88 0
+152 reject 88 0
+153 reject 88 0
+154 reject 137 0
+155 reject 137 0
+156 reject 137 0
+157 reject 137 0
+158 reject 137 0
+159 reject 137 0
+160 reject 137 0
+161 reject 137 0
+162 reject 87 0
+163 reject 87 0
+164 skip 0
+165 bonus 0 0
+166 skip 0
+167 reject 88 0
+168 reject 88 0
+169 bonus 0 0
+170 skip 0
+171 bonus 0 0
+172 reject 88 0
+173 skip 0
+174 reject 88 0
+175 bonus 0 0
+176 skip 0
+177 bonus 0 0
+178 reject 88 0
+179 skip 0
+180 reject 88 0
+181 bonus 0 0
+182 skip 0
+183 bonus 0 0
+184 reject 88 0
+185 reject 88 0
+186 reject 88 0
+187 bonus 0 0
+188 skip 0
+189 bonus 0 0
+190 reject 88 0
+191 reject 88 0
+192 bonus 0 0
+193 bonus 0 0
+194 skip 0
+195 bonus 0 0
+196 reject 88 0
+197 reject 88 0
+198 reject 88 0
+199 bonus 0 0
+200 reject 85 0
+201 skip 0
+202 reject 85 0
+203 skip 0
+204 reject 85 0
+205 reject 88 0
+206 reject 87 0
+207 reject 87 0
+208 reject 85 0
+209 reject 371 0
+210 reject 85 0
+211 reject 371 0
+212 reject 85 0
+213 reject 88 0
+214 reject 87 0
+215 reject 87 0
+216 reject 85 0
+217 skip 0
+218 reject 85 0
+219 skip 0
+220 reject 85 0
+221 reject 88 0
+222 reject 87 0
+223 reject 87 0
+224 reject 85 0
+225 skip 0
+226 reject 85 0
+227 skip 0
+228 reject 85 0
+229 reject 88 0
+230 reject 87 0
+231 reject 87 0
+232 reject 85 0
+233 reject 371 0
+234 reject 85 0
+235 reject 371 0
+236 reject 85 0
+237 reject 88 0
+238 reject 87 0
+239 reject 87 0
+240 reject 85 0
+241 skip 0
+242 reject 85 0
+243 skip 0
+244 reject 85 0
+245 reject 88 0
+246 reject 87 0
+247 reject 87 0
+248 bonus 0 0
+249 skip 0
+250 skip 0
+251 skip 0
+252 reject 88 0
+253 reject 88 0
+254 reject 87 0
+255 reject 87 0
+256 reject 371 0
+257 reject 371 0
+258 reject 371 0
+259 reject 371 0
+260 reject 88 0
+261 reject 88 0
+262 reject 87 0
+263 reject 87 0
+264 bonus 0 0
+265 skip 0
+266 skip 0
+267 skip 0
+268 reject 88 0
+269 reject 88 0
+270 reject 87 0
+271 reject 87 0
+272 bonus 0 0
+273 skip 0
+274 skip 0
+275 skip 0
+276 reject 88 0
+277 reject 88 0
+278 reject 87 0
+279 reject 87 0
+280 reject 371 0
+281 reject 371 0
+282 reject 371 0
+283 reject 371 0
+284 reject 88 0
+285 reject 88 0
+286 reject 87 0
+287 reject 87 0
+288 bonus 0 0
+289 skip 0
+290 skip 0
+291 skip 0
+292 reject 88 0
+293 reject 88 0
+294 reject 87 0
+295 reject 87 0
+296 bonus 0 0
+297 skip 0
+298 skip 0
+299 skip 0
+300 reject 88 0
+301 reject 88 0
+302 reject 87 0
+303 reject 87 0
+304 reject 371 0
+305 reject 371 0
+306 reject 371 0
+307 reject 371 0
+308 reject 88 0
+309 reject 88 0
+310 reject 87 0
+311 reject 87 0
+312 bonus 0 0
+313 skip 0
+314 skip 0
+315 skip 0
+316 reject 88 0
+317 reject 88 0
+318 reject 87 0
+319 reject 87 0
+320 bonus 80 0
+321 bonus 10 0
+322 bonus 10 0
+323 bonus 10 0
+324 bonus 10 0
+325 bonus 80 0
+326 bonus 10 0
+327 bonus 10 0
+328 bonus 10 0
+329 bonus 10 0
+330 bonus 80 0
+331 bonus 10 0
+332 bonus 10 0
+333 bonus 10 0
+334 bonus 10 0
+335 bonus 0 0
+336 bonus 10 0
+337 bonus 0 0
+338 bonus 0 0
+339 bonus 0 0
+340 bonus 0 0
+341 bonus 0 0
+342 bonus 10 0
+343 bonus 0 0
+344 bonus 0 0
+345 bonus 0 0
+346 bonus 0 0
+347 bonus 0 0
+348 bonus 10 0
+349 bonus 0 0
+350 bonus 10 0
+351 bonus 0 0
+352 bonus 10 0
+353 bonus 10 0
+354 bonus 10 0
+355 bonus 10 0
+356 bonus 10 0
+357 bonus 10 0
+358 bonus 10 0
+359 bonus 10 0
+360 bonus 10 0
+361 bonus 10 0
+362 bonus 10 0
+363 bonus 10 0
+364 bonus 10 0
+365 bonus 10 0
+366 bonus 10 0
+367 bonus 10 0
+368 bonus 11 0
+369 bonus 10 0
+370 bonus 11 0
+371 bonus 11 0
+372 bonus 10 0
+373 bonus 11 0
+374 bonus 11 0
+375 bonus 11 0
+376 bonus 11 0
+377 bonus 11 0
+378 bonus 10 0
+379 bonus 11 0
+380 bonus 11 0
+381 bonus 11 0
+382 bonus 11 0
+383 bonus 79 0
+384 bonus 10 0
+385 bonus 79 0
+386 bonus 80 0
+387 bonus 79 0
+388 bonus 80 0
+389 bonus 80 0
+390 bonus 10 0
+391 bonus 80 0
+392 bonus 80 0
+393 bonus 80 0
+394 bonus 80 0
+395 bonus 80 0
+396 bonus 10 0
+397 bonus 80 0
+398 bonus 80 0
+399 bonus 80 0
+400 bonus 80 0
+401 bonus 80 0
+402 bonus 10 0
+403 bonus 80 0
+404 bonus 80 1
+405 bonus 80 0
+406 bonus 80 1
+407 write 418 0 0
+408 write 418 0 0
+409 write 418 0 0
+410 write 418 0 0
+411 write 418 0 0
+412 write 418 0 0
+413 write 418 0 0
+414 write 418 0 0
+415 write 418 0 0
+416 write 418 0 0
+417 write 418 0 0
+418 write 418 0 0
+419 write 418 0 0
+420 write 418 0 0
+421 write 418 0 0
+422 write 418 0 0
+423 write 418 0 0
+424 write 418 0 0
+425 write 84 0 0
+426 write 84 0 0
+427 write 89 0 0
+428 write 89 0 0
+429 write 89 0 0
+430 write 89 0 0
+431 write 86 0 0
+432 write 86 0 0
+433 write 84 0 0
+434 write 84 0 0
+435 write 89 0 0
+436 write 89 0 0
+437 write 89 0 0
+438 write 89 0 0
+439 write 86 0 0
+440 write 86 0 0
+441 write 418 0 0
+442 write 418 0 0
+443 write 418 0 0
+444 write 418 0 0
+445 write 418 0 0
+446 write 86 0 0
+447 write 418 0 0
+448 write 418 0 0
+449 write 88 0 0
+450 write 92 0 0
+451 write 92 0 0
+452 write 92 0 0
+453 write 92 0 0
+454 write 92 0 0
+455 write 92 0 0
+456 write 92 0 0
+457 write 92 0 0
+458 write 88 0 0
+459 write 418 0 0
+460 write 418 0 0
+461 write 418 0 0
+462 write 418 0 0
+463 write 418 0 0
+464 write 86 0 0
+465 write 418 0 0
+466 write 418 0 0
+467 write 88 0 0
+468 write 92 0 0
+469 write 92 0 0
+470 write 92 0 0
+471 write 92 0 0
+472 write 92 0 0
+473 write 92 0 0
+474 write 92 0 0
+475 write 92 0 0
+476 write 88 0 0
+477 write 418 0 0
+478 write 418 0 0
+479 write 418 0 0
+480 write 418 0 0
+481 write 418 0 0
+482 write 86 0 0
+483 write 418 0 0
+484 write 418 0 0
+485 write 88 0 0
+486 write 418 0 0
+487 write 92 0 0
+488 write 92 0 0
+489 write 92 0 0
+490 write 92 0 0
+491 write 92 0 0
+492 write 92 0 0
+493 write 92 0 0
+494 write 88 0 0
+495 write 418 0 0
+496 write 418 0 0
+497 write 418 0 0
+498 write 418 0 0
+499 write 418 0 0
+500 write 86 0 0
+501 write 418 0 0
+502 write 418 0 0
+503 write 88 0 0
+504 write 418 0 0
+505 write 418 0 0
+506 write 92 0 0
+507 write 92 0 0
+508 write 92 0 0
+509 write 92 0 0
+510 write 92 0 0
+511 write 92 0 0
+512 write 88 0 0
+513 write 418 0 0
+514 write 418 0 0
+515 write 418 0 0
+516 write 90 3 0
+517 write 90 3 0
+518 write 86 0 0
+519 write 90 3 0
+520 write 90 3 0
+521 write 88 0 0
+522 write 418 0 0
+523 write 418 0 0
+524 write 418 0 0
+525 write 92 0 0
+526 write 92 0 0
+527 write 92 0 0
+528 write 92 0 0
+529 write 92 0 0
+530 write 88 0 0
+531 write 418 0 0
+532 write 418 0 0
+533 write 418 0 0
+534 write 418 0 0
+535 write 90 3 0
+536 write 86 0 0
+537 write 90 3 0
+538 write 90 3 0
+539 write 88 0 0
+540 write 418 0 0
+541 write 418 0 0
+542 write 418 0 0
+543 write 418 0 0
+544 write 92 0 0
+545 write 92 0 0
+546 write 92 0 0
+547 write 92 0 0
+548 write 88 0 0
+549 write 418 0 0
+550 write 418 0 0
+551 write 418 0 0
+552 write 90 3 0
+553 write 90 3 0
+554 write 90 23 0
+555 write 90 23 0
+556 write 90 23 0
+557 write 90 23 0
+558 write 418 0 0
+559 write 90 3 0
+560 write 418 0 0
+561 write 90 23 0
+562 write 418 0 0
+563 write 90 25 0
+564 write 418 0 0
+565 write 90 163 0
+566 write 418 0 0
+567 write 418 0 0
+568 write 418 0 0
+569 write 418 0 0
+570 write 418 0 0
+571 write 418 0 0
+572 write 418 0 0
+573 write 418 0 0
+574 bonus 0 0
+575 bonus 0 0
+576 bonus 10 0
+577 bonus 11 0
+578 bonus 80 0
+579 bonus 80 1
+580 bonus 80 1
+581 bonus 80 2
+582 bonus 0 2
+583 bonus 0 2
+584 bonus 10 2
+585 bonus 11 2
+586 bonus 80 2
+587 bonus 80 3
+588 bonus 80 3
+589 bonus 80 4
+changed 321 6 bonus 80 0
+changed 576 7 bonus 0 0
+changed 582 7 bonus 0 0
+changed 589 7 bonus 80 2
+{"decisions": 407, "writes": 167, "multi_map": 16, "bonus_checks": 171, "changed": 4, "mismatches": 0}

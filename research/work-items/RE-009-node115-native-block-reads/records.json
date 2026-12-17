@@ -4,7 +4,7 @@
     {
       "start": 40472384,
       "end": 40472778,
-      "symbol": "_ZN18native_block_reads5point17he1d7aaad6932f40eE",
+      "symbol": "_ZN18native_block_reads5point17ha780b0b463a1a964E",
       "instructions": 93,
       "source_offset": 0,
       "source_size": 143,
@@ -39,8 +39,8 @@
         }
       ],
       "labels": {
-        "21": "_ZN10node115_db12block_reader5table10BlockTable3key17hd872589f5364101cE",
-        "35": "_ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$10get_pinned17hcc5ae71f06f5aa0eE",
+        "21": "_ZN10node115_db12block_reader5table10BlockTable3key17hfbdc12307919db27E",
+        "35": "_ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$10get_pinned17h3a9ba0d14716761aE",
         "83": "rocksdb_pinnableslice_value",
         "107": "rocksdb_pinnableslice_destroy",
         "126": "_rjem_sdallocx"
@@ -64,7 +64,7 @@
     {
       "start": 40468480,
       "end": 40469964,
-      "symbol": "_ZN18native_block_reads4scan17h2350bc326a0f0c2cE",
+      "symbol": "_ZN18native_block_reads4scan17h0471be4d204ae27eE",
       "instructions": 326,
       "source_offset": 143,
       "source_size": 1194,
@@ -239,9 +239,9 @@
         }
       ],
       "labels": {
-        "152": "_ZN10node115_db12block_reader5table10BlockTable3key17hd872589f5364101cE",
-        "175": "_ZN10node115_db12block_reader5table10BlockTable3key17hd872589f5364101cE",
-        "189": "_ZN10node115_db12block_reader5table10BlockTable10key_prefix17ha8df48a8ecfe2df6E",
+        "152": "_ZN10node115_db12block_reader5table10BlockTable3key17hfbdc12307919db27E",
+        "175": "_ZN10node115_db12block_reader5table10BlockTable3key17hfbdc12307919db27E",
+        "189": "_ZN10node115_db12block_reader5table10BlockTable10key_prefix17h4d52cf53fa6dbee4E",
         "205": "rocksdb_readoptions_create",
         "220": "rocksdb_create_iterator",
         "341": "rocksdb_iter_seek_for_prev",
@@ -255,17 +255,17 @@
         "611": "bcmp",
         "654": "memcmp",
         "739": "rocksdb_iter_value",
-        "799": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h8b21b27e4cbffe82E",
+        "799": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17ha2540d9ea0360350E",
         "877": "rocksdb_iter_next",
         "927": "_rjem_sdallocx",
         "936": "rocksdb_iter_destroy",
         "947": "rocksdb_readoptions_destroy",
         "974": "_rjem_sdallocx",
-        "986": "anon.6",
+        "986": "anon.20",
         "992": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
         "1023": "_rjem_sdallocx",
-        "1036": ".text._ZN4core3ptr171drop_in_place$LT$rocksdb..db_iterator..DBRawIteratorWithThreadMode$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$$GT$17h8be8d8d47a85b45fE",
-        "1069": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17hc438bad9d7fe80f8E",
+        "1036": ".text._ZN4core3ptr171drop_in_place$LT$rocksdb..db_iterator..DBRawIteratorWithThreadMode$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$$GT$17hd28ed5c7d778eb7fE",
+        "1069": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h04339f767edd8833E",
         "1092": "_rjem_sdallocx",
         "1126": "_rjem_sdallocx",
         "1149": "_rjem_sdallocx",
@@ -346,277 +346,141 @@
     {
       "start": 44095504,
       "end": 44096080,
-      "symbol": "_ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$10get_pinned17hcc5ae71f06f5aa0eE",
+      "symbol": "_ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$10get_pinned17h3a9ba0d14716761aE",
       "instructions": 143,
       "source_offset": 1337,
-      "source_size": 576,
-      "source_body_sha256": "20be84256b6db72fcb5d8052f847cba921364321f872f554605557c76432204b",
+      "source_size": 498,
+      "source_body_sha256": "e86291cdcfbe62da78560231072ad740218873139c9e87980ed5bf48a1e89428",
       "target_hex": "554157415641554154534883ec784889f348897c241049bf0000000000000080488b2a4c8b6a084c8b7210ff155f89ad034989c448894424704c897c24404c897c24584885c00f849100000048896c2408488b7b3048c7442420000000004c8d4424204c89e64c89ea4c89f1ff15de96ad03488b6c24204885ed0f84af0000004889efff15ff1dad03488d7c24284889ee4889c2ff15961dad034c896c24184c8b6c24284c8b742430488b5c243848b800000000000000804939c54c8b7c24100f85e30000004885db797e31ff4c8b6c24184889deff15ad1bad030f0bbf98000000ff15881bad034885c00f84040100004989c6488d35174dbffdba980000004889c7ff15ef1bad034c8b7c241049c707980000004d89770849c74710980000004885ed0f85a2000000e9ab0000004885c074464c8b7c241049894710b801000000488b6c2408eb3d74534889df4989ddff15191bad034885c00f84a90000004889c34889c74c89f64c89eaff15861bad034989de4c89ebeb2f31c0488b6c24084c8b7c24104989470848b800000000000000804989074885ed7530eb3c41be010000004531ed31db4889efff151647ad034d892f4d89770849895f10488b6c24084c8b6c24184885ed740e4c89ef4889ee31d2ff15b61aad034c89e7ff159581ad034c89f84883c4785b415c415d415e415f5dc348896c2408bf01000000bb98000000e9c9feffffbf010000004c89ebe9b7feffff4989c6488b7424084885f6740b4c89ef31d2ff15621aad03488d7c2440e83802feff4c89f7e800309e03",
       "target_body_sha256": "12fdef3617546eb4b9efd7652f227fdc1a56113c1a8e7c8eebd00c666f32b1a3",
       "relocations": [
         {
-          "offset": 45,
+          "offset": 35,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 110,
+          "offset": 94,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 133,
+          "offset": 117,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 150,
+          "offset": 134,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 215,
+          "offset": 173,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 228,
+          "offset": 191,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 247,
+          "offset": 210,
           "kind": 2,
           "addend": -4
         },
         {
-          "offset": 261,
+          "offset": 224,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 339,
+          "offset": 300,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 366,
+          "offset": 327,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 430,
+          "offset": 380,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 470,
+          "offset": 416,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 479,
+          "offset": 425,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 554,
+          "offset": 476,
           "kind": 9,
           "addend": -4
         },
         {
-          "offset": 564,
+          "offset": 486,
           "kind": 4,
           "addend": -4
         },
         {
-          "offset": 572,
+          "offset": 494,
           "kind": 4,
           "addend": -4
         }
       ],
       "labels": {
-        "45": "rocksdb_readoptions_create",
-        "110": "rocksdb_get_pinned",
-        "133": "strlen",
-        "150": "_RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy",
-        "215": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
-        "228": "_rjem_malloc",
-        "247": "anon.3",
-        "261": "memcpy",
-        "339": "_rjem_malloc",
-        "366": "memcpy",
-        "430": "free",
-        "470": "_rjem_sdallocx",
-        "479": "rocksdb_readoptions_destroy",
-        "554": "_rjem_sdallocx",
-        "564": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17hc438bad9d7fe80f8E",
-        "572": "_Unwind_Resume"
+        "35": "rocksdb_readoptions_create",
+        "94": "rocksdb_get_pinned",
+        "117": "strlen",
+        "134": "_RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy",
+        "173": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "191": "_rjem_malloc",
+        "210": "anon.21",
+        "224": "memcpy",
+        "300": "_rjem_malloc",
+        "327": "memcpy",
+        "380": "free",
+        "416": "_rjem_sdallocx",
+        "425": "rocksdb_readoptions_destroy",
+        "476": "_rjem_sdallocx",
+        "486": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h04339f767edd8833E",
+        "494": "_Unwind_Resume"
       },
       "bindings": [
         {
-          "offset": 45,
+          "offset": 35,
           "site": 44095547,
-          "destination": 105800096
+          "slot": 105800096,
+          "callee": 97733776
         },
         {
-          "offset": 110,
+          "offset": 94,
           "site": 44095612,
-          "destination": 105803616
+          "slot": 105803616,
+          "callee": 97734208
         },
         {
-          "offset": 133,
-          "site": 44095635,
-          "destination": 105772696
-        },
-        {
-          "offset": 150,
-          "site": 44095652,
-          "destination": 105772608
-        },
-        {
-          "offset": 215,
-          "site": 44095717,
-          "destination": 105772184
-        },
-        {
-          "offset": 228,
-          "site": 44095730,
-          "destination": 105772160
-        },
-        {
-          "offset": 247,
-          "site": 44095748,
-          "destination": 6301218
-        },
-        {
-          "offset": 261,
-          "site": 44095763,
-          "destination": 105772296
-        },
-        {
-          "offset": 339,
-          "site": 44095841,
-          "destination": 105772160
-        },
-        {
-          "offset": 366,
-          "site": 44095868,
-          "destination": 105772296
-        },
-        {
-          "offset": 430,
-          "site": 44095932,
-          "destination": 105783512
-        },
-        {
-          "offset": 470,
-          "site": 44095972,
-          "destination": 105772192
-        },
-        {
-          "offset": 479,
+          "offset": 425,
           "site": 44095981,
-          "destination": 105798536
-        },
-        {
-          "offset": 554,
-          "site": 44096056,
-          "destination": 105772192
-        },
-        {
-          "offset": 564,
-          "site": 44096067,
-          "destination": 43965568
-        },
-        {
-          "offset": 572,
-          "site": 44096075,
-          "destination": 104794704
+          "slot": 105798536,
+          "callee": 97733920
         }
       ],
-      "comparison": {
-        "bytes": 576,
-        "raw_equal_bytes": 513,
-        "relocation_bytes": 64,
-        "non_relocation_bytes": 512,
-        "equal_non_relocation_bytes": 512,
-        "raw_equal": false,
-        "relocation_qualified": true,
-        "raw_difference_offsets": [
-          45,
-          46,
-          47,
-          48,
-          110,
-          111,
-          112,
-          113,
-          133,
-          134,
-          135,
-          136,
-          150,
-          151,
-          152,
-          153,
-          215,
-          216,
-          217,
-          218,
-          228,
-          229,
-          230,
-          231,
-          247,
-          248,
-          249,
-          250,
-          261,
-          262,
-          263,
-          264,
-          339,
-          340,
-          341,
-          342,
-          366,
-          367,
-          368,
-          369,
-          430,
-          431,
-          432,
-          433,
-          470,
-          471,
-          472,
-          473,
-          479,
-          480,
-          481,
-          482,
-          554,
-          555,
-          556,
-          557,
-          564,
-          565,
-          566,
-          567,
-          573,
-          574,
-          575
-        ],
-        "non_relocation_difference_offsets": []
-      }
+      "comparison": null
     },
     {
       "start": 43965568,
       "end": 43965661,
-      "symbol": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17hc438bad9d7fe80f8E",
+      "symbol": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h04339f767edd8833E",
       "instructions": 30,
-      "source_offset": 1913,
+      "source_offset": 1835,
       "source_size": 93,
       "source_body_sha256": "89dadd606f29bb389eab1549083dad810a376e6d5d79b44463183b5759e3aa90",
       "target_hex": "415653504889fb49be0000000000000080488b7f30ff15ed7eaf03488b334889f048f7d8700e730c488b7b0831d2ff15ec17af03488b73184c39f674184885f67413488b7b2031d24883c4085b415eff25cb17af034883c4085b415ec3",
@@ -688,9 +552,9 @@
     {
       "start": 40550640,
       "end": 40550743,
-      "symbol": "_ZN4core3ptr171drop_in_place$LT$rocksdb..db_iterator..DBRawIteratorWithThreadMode$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$$GT$17h8be8d8d47a85b45fE",
+      "symbol": "_ZN4core3ptr171drop_in_place$LT$rocksdb..db_iterator..DBRawIteratorWithThreadMode$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$$GT$17hd28ed5c7d778eb7fE",
       "instructions": 32,
-      "source_offset": 2006,
+      "source_offset": 1928,
       "source_size": 103,
       "source_body_sha256": "f38cefd333d6e1bb87e9510b1ad8be3735d7681f2de247fc510e259001c1951a",
       "target_hex": "415653504889fb49be0000000000000080488b7f38ff159d8fe303488b7b30ff15739ae303488b334889f048f7d8700e730c488b7b0831d2ff157233e303488b73184c39f674184885f67413488b7b2031d24883c4085b415eff255133e3034883c4085b415ec3",
@@ -777,9 +641,9 @@
     {
       "start": 37977888,
       "end": 37977981,
-      "symbol": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17hc438bad9d7fe80f8E",
+      "symbol": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h04339f767edd8833E",
       "instructions": 30,
-      "source_offset": 2109,
+      "source_offset": 2031,
       "source_size": 93,
       "source_body_sha256": "89dadd606f29bb389eab1549083dad810a376e6d5d79b44463183b5759e3aa90",
       "target_hex": "415653504889fb49be0000000000000080488b7f30ff154ddc0a04488b334889f048f7d8700e730c488b7b0831d2ff154c750a04488b73184c39f674184885f67413488b7b2031d24883c4085b415eff252b750a044883c4085b415ec3",

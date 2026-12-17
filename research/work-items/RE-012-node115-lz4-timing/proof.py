@@ -194,16 +194,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_text(data)
         else:
-            expected = (HERE / name).read_text()
-            if name == 'records.json' and data != expected:
-                # The timed admission build places the same shared draw under
-                # ip_semaphore::timing. Check the entire alternative record.
-                pinned = json.loads(expected)
-                draw, = (r for r in pinned['supporting'] if r['start'] == DRAW)
-                require(draw['symbol'] == '_ZN9net_utils12ip_semaphore13sample_one_in', 'original draw')
-                draw['symbol'] = '_ZN9net_utils12ip_semaphore6timing13sample_one_in'
-                expected = json.dumps(pinned, indent=2)+'\n'
-            require(expected == data, name+' changed')
+            require((HERE / name).read_text() == data, name+' changed')
     if args.fixture:
         factors = struct.unpack('<79d', bytes.fromhex(report['native']['factors']))
         expected = ''.join(str(int(f)) for f in factors)

@@ -58,7 +58,7 @@ calls survive the reset. The secondary 0.5 is independent of name
 scaling. No compression-ratio warning follows from this field.
 
 The [stream](../../../src/net-utils/src/tcp/asynchronous.rs) now
-times both codecs with `tcp-reports`. The [original timing module](../RE-012-node115-lz4-observer/timing-before.txt)
+times both codecs with `tcp-reports`. The [timing module](../../../src/net-utils/src/tcp/asynchronous/timing.rs)
 uses the same [draw](../../../src/net-utils/src/ip_semaphore.rs)
 as IP admission and the shared ObserverStats. Its read-only snapshot
 takes the resolved AwsName. It applies the factor when displaying the
@@ -92,12 +92,6 @@ metadata remain distinct gaps. No change to transport identity or
 claim of a complete denominator.
 
 ## Reproduce
-
-The [observer insertion](../RE-012-node115-lz4-observer/README.md) now
-uses the full timing entry. To replay these earlier object sizes, use a
-separate source copy. Restore the files listed in the historical replay
-instructions there before building. The in-memory exercise also runs
-against the updated production module.
 
 Linux x86-64, Rust 1.95.0 and LLVM 22.1.2, Python 3.14.10, GNU
 objdump 2.47 with `-d -Mintel --no-show-raw-insn` over the relevant

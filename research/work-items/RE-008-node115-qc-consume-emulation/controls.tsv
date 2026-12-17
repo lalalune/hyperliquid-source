@@ -1,0 +1,11 @@
+id	va	original	patched	mutation	changed_vectors	vector_ids
+C01	0x2e087a2	76	72	jbe->jb: equal QC round replaces the payload	3	P02,P12,P15
+C02	0x2e0879e	50	48	compare state+0x748 instead of +0x750	6	P01,P04,P05,P06,P12,P13
+C03	0x2e08932	48ffc5	909090	drop inc: advance receives tag 0x8000000000000000	6	P01,P04,P05,P06,P11,P13
+C04	0x2e08946	08	10	advance round argument from rsp+0x10	6	P01,P04,P05,P06,P11,P13
+C05	0x2e1fe4d	71	70	jno->jo: swap ring and tree arms	39	R01,R03,R04,R05,R06,R10,R11,R12,R13,R14,R15,R17,R18,R19,R23,R24,R26,R28,R29,R30,R31,R32,R33,R34,R35,P01,P02,P03,P04,P05,P06,P07,P08,P09,P10,P11,P12,P13,P14
+C06	0x2e1ff63	84	85	je->jne after the 32-byte comparison	22	R03,R04,R05,R06,R10,R11,R13,R14,R15,R17,R18,R19,R23,R24,R26,R28,R30,R31,R32,R35,P13,P14
+C07	0x2e1ff50	d9	d8	pcmpeqb second half against first half	11	R03,R10,R13,R14,R17,R18,R23,R28,R30,R31,P14
+C08	0x2e1fea9	74	75	tree equality exit inverted	11	R14,R15,R16,R17,R18,R19,R20,R22,R26,R27,P14
+C09	0x24c5fc6	47	42	ring binary search cmova->cmovb	3	R28,R32,R35
+C10	0x2e1fef2	83	82	ring found-index bound jae->jb	15	R03,R04,R05,R06,R10,R11,R13,R23,R24,R28,R30,R31,R32,R35,P13

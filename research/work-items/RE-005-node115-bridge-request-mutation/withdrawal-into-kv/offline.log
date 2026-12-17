@@ -1,0 +1,57 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [25] .got              PROGBITS        00000000064df458 64dd458 00ed00 00  WA  0   0  8
+00133da8 0000000000000010 00133dac FDE cie=00000000 pc=00000000034affe0..00000000034afff3
+0056cf24 0000000000000024 001d67fc FDE cie=0039672c pc=00000000037c6450..00000000037c658c
+0056d334 0000000000000024 001d6c0c FDE cie=0039672c pc=00000000037c9b00..00000000037c9c14
+0001c168 0000000000000018 0001c16c FDE cie=00000000 pc=0000000001680c90..0000000001680cab
+0x37c6576 e8659aceff
+0x37c9bfe e8dd63ceff
+node115-std-1680c90 a8415476f175ecc76cc4068cc7115b48a91f7abc73a9f3452a9170f94805df01
+00000000064e1f18  0000000000000008 R_X86_64_RELATIVE                         1680c90
+    16: 0000000000000000   270 FUNC    GLOBAL DEFAULT    6 wide
+default.o wide 270 316 extent mismatch
+    13: 0000000000000000   234 FUNC    GLOBAL DEFAULT    3 narrow
+default.o narrow 234 276 extent mismatch
+    18: 0000000000000000   257 FUNC    GLOBAL DEFAULT    8 wide
+probe.o wide 257 316 extent mismatch
+    16: 0000000000000000   221 FUNC    GLOBAL DEFAULT    5 narrow
+probe.o narrow 221 276 extent mismatch
+     3: 0000000000000000    19 FUNC    LOCAL  DEFAULT    3 _ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17h94c7dbfd57f804afE
+  [ 3] .text.unlikely._ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17h94c7dbfd57f804afE PROGBITS        0000000000000000 000040 000013 00  AX  0   0 16
+  [ 4] .rela.text.unlikely._ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17h94c7dbfd57f804af RELA            0000000000000000 000610 000030 18   I 24   3  8
+ at offset 0x610 contains 2 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000004  0000000d00000002 R_X86_64_PC32          0000000000000000 .rodata.str.0 - 4
+000000000000000f  0000000f00000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking14panic_nounwind - 4
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.unlikely._ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17h94c7dbfd57f804afE + 0
+00000018 0000000000000010 0000001c FDE cie=00000000 pc=0000000000000000..0000000000000013
+    16: 0000000000000000   270 FUNC    GLOBAL DEFAULT    6 wide
+default.o wide 270 316 extent mismatch
+    13: 0000000000000000   234 FUNC    GLOBAL DEFAULT    3 narrow
+default.o narrow 234 276 extent mismatch
+    18: 0000000000000000   257 FUNC    GLOBAL DEFAULT    8 wide
+probe.o wide 257 316 extent mismatch
+    16: 0000000000000000   221 FUNC    GLOBAL DEFAULT    5 narrow
+probe.o narrow 221 276 extent mismatch
+     3: 0000000000000000    19 FUNC    LOCAL  DEFAULT    3 _ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17h94c7dbfd57f804afE
+  [ 3] .text.unlikely._ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17h94c7dbfd57f804afE PROGBITS        0000000000000000 000040 000013 00  AX  0   0 16
+  [ 4] .rela.text.unlikely._ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17h94c7dbfd57f804af RELA            0000000000000000 000610 000030 18   I 24   3  8
+ at offset 0x610 contains 2 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000004  0000000d00000002 R_X86_64_PC32          0000000000000000 .rodata.str.0 - 4
+000000000000000f  0000000f00000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking14panic_nounwind - 4
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.unlikely._ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17h94c7dbfd57f804afE + 0
+00000018 0000000000000010 0000001c FDE cie=00000000 pc=0000000000000000..0000000000000013
+0x797d20 b'attempted to instantiate uninhabited type `hard_quorum_policy::NoVoter`'
+50488d3d00000000be47000000ff1500000000 50488d3d387d2efdbe47000000ff15251f0303 11 raw equal, 19 placed, 13 rejected

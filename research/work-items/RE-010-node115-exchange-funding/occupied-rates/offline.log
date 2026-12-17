@@ -1,0 +1,113 @@
+550a26bcc8a52bbfd784bbdb5effdc507ee9b65b1558efcc5c55c8ddcc67b9f3  research/work-items/RE-010-node115-exchange-funding/occupied-rates/../root-growth/growth.py
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4e7fbef91129ffc1e4f99bed70f193b8980b8ba0454825ad4f5be273c6d59f6c  research/work-items/RE-010-node115-exchange-funding/occupied-rates/replace.rs
+f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e  src/node115-base/src/l1_map.rs
+da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36  tools/bole_rate115.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+00071028 0000000000000010 0007102c FDE cie=00000000 pc=00000000024c7360..00000000024c7481
+0009e594 0000000000000030 0009e598 FDE cie=00000000 pc=00000000026deb80..00000000026dec85
+00293fc0 0000000000000048 00293fc4 FDE cie=00000000 pc=0000000004fa4e60..0000000004fa5514
+00401708 0000000000000050 0006afe0 FDE cie=0039672c pc=0000000001c8e630..0000000001c8f01b
+00403a20 0000000000000050 0006d2f8 FDE cie=0039672c pc=0000000001cf11a0..0000000001cf19e0
+00456834 000000000000004c 000c010c FDE cie=0039672c pc=000000000236bbf0..000000000236be11
+0045e958 0000000000000040 000c8230 FDE cie=0039672c pc=00000000023b9ba0..00000000023b9d2d
+004e1594 0000000000000050 0014ae6c FDE cie=0039672c pc=0000000002bdf8f0..0000000002beafa1
+004fe0b8 0000000000000050 00167990 FDE cie=0039672c pc=0000000002dc13a0..0000000002dc17e2
+005f0290 0000000000000050 00259b68 FDE cie=0039672c pc=0000000004205370..0000000004205dde
+0066895c 0000000000000048 002d2234 FDE cie=0039672c pc=0000000004f39d60..0000000004f39e74
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064e59b8  0000000000000008 R_X86_64_RELATIVE                         4f39d60
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+00000000064df568  0000000800000006 R_X86_64_GLOB_DAT      0000000000000000 memmove@GLIBC_2.2.5 + 0
+ 2bdfca0:	49 ff c5             	inc    r13
+ 2bdfca3:	48 8d 7c 24 60       	lea    rdi,[rsp+0x60]
+ 2bdfca8:	48 89 de             	mov    rsi,rbx
+ 2bdfcab:	f2 0f 10 44 24 30    	movsd  xmm0,QWORD PTR [rsp+0x30]
+ 2bdfcb1:	e8 ea 16 1e 00       	call   2dc13a0
+ 2bdfcb6:	49 39 ed             	cmp    r13,rbp
+ 2bdfcb9:	74 85                	je     2bdfc40
+ 2bdfcbb:	b8 10 27 00 00       	mov    eax,0x2710
+ 2dc168c:	48 8b 43 08          	mov    rax,QWORD PTR [rbx+0x8]
+ 2dc1690:	48 85 c0             	test   rax,rax
+ 2dc1693:	0f 84 82 00 00 00    	je     2dc171b
+ 2dc1699:	48 8b 4b 10          	mov    rcx,QWORD PTR [rbx+0x10]
+ 2dc169d:	0f b7 b8 ba 00 00 00 	movzx  edi,WORD PTR [rax+0xba]
+ 2dc16a4:	41 89 f8             	mov    r8d,edi
+ 2dc16a7:	41 c1 e0 03          	shl    r8d,0x3
+ 2dc16ab:	48 c7 c6 a8 ff ff ff 	mov    rsi,0xffffffffffffffa8
+ 2dc16b2:	48 c7 c2 ff ff ff ff 	mov    rdx,0xffffffffffffffff
+ 2dc16b9:	0f 1f 80 00 00 00 00 	nop    DWORD PTR [rax+0x0]
+ 2dc16c0:	4d 8d 0c 30          	lea    r9,[r8+rsi*1]
+ 2dc16c4:	49 83 f9 a8          	cmp    r9,0xffffffffffffffa8
+ 2dc16c8:	74 26                	je     2dc16f0
+ 2dc16ca:	4c 3b 74 d0 10       	cmp    r14,QWORD PTR [rax+rdx*8+0x10]
+ 2dc16cf:	41 0f 97 c1          	seta   r9b
+ 2dc16d3:	41 80 d9 00          	sbb    r9b,0x0
+ 2dc16d7:	48 83 c6 f8          	add    rsi,0xfffffffffffffff8
+ 2dc16db:	48 ff c2             	inc    rdx
+ 2dc16de:	41 80 f9 01          	cmp    r9b,0x1
+ 2dc16e2:	74 dc                	je     2dc16c0
+ 2dc16e4:	41 0f b6 f9          	movzx  edi,r9b
+ 2dc16e8:	85 ff                	test   edi,edi
+ 2dc16ea:	74 17                	je     2dc1703
+ 2dc16ec:	eb 05                	jmp    2dc16f3
+ 2dc16ee:	66 90                	xchg   ax,ax
+ 2dc16f0:	48 89 fa             	mov    rdx,rdi
+ 2dc16f3:	48 83 e9 01          	sub    rcx,0x1
+ 2dc16f7:	72 24                	jb     2dc171d
+ 2dc16f9:	48 8b 84 d0 c0 00 00 	mov    rax,QWORD PTR [rax+rdx*8+0xc0]
+ 2dc1700:	00
+ 2dc1701:	eb 9a                	jmp    2dc169d
+ 2dc1703:	48 29 f0             	sub    rax,rsi
+ 2dc1706:	f2 0f 10 00          	movsd  xmm0,QWORD PTR [rax]
+ 2dc170a:	f2 0f 10 4c 24 08    	movsd  xmm1,QWORD PTR [rsp+0x8]
+ 2dc1710:	f2 0f 11 08          	movsd  QWORD PTR [rax],xmm1
+ 2dc1714:	b8 01 00 00 00       	mov    eax,0x1
+ 2dc1719:	eb 5e                	jmp    2dc1779
+ 2dc1779:	48 81 c4 c8 00 00 00 	add    rsp,0xc8
+ 2dc1780:	5b                   	pop    rbx
+ 2dc1781:	41 5c                	pop    r12
+ 2dc1783:	41 5d                	pop    r13
+ 2dc1785:	41 5e                	pop    r14
+ 2dc1787:	41 5f                	pop    r15
+ 2dc1789:	5d                   	pop    rbp
+ 2dc178a:	c3                   	ret
+ 420555a:	4c 3b 74 d0 10       	cmp    r14,QWORD PTR [rax+rdx*8+0x10]
+ 420555f:	41 0f 97 c1          	seta   r9b
+ 4205563:	41 80 d9 00          	sbb    r9b,0x0
+ 4205567:	48 83 c6 f8          	add    rsi,0xfffffffffffffff8
+ 420556b:	48 ff c2             	inc    rdx
+ 420556e:	41 80 f9 01          	cmp    r9b,0x1
+ 4205572:	74 dc                	je     4205550
+ 4205574:	41 0f b6 f9          	movzx  edi,r9b
+ 4205578:	85 ff                	test   edi,edi
+ 420557a:	0f 84 80 00 00 00    	je     4205600
+ 4205580:	48 83 e9 01          	sub    rcx,0x1
+ 4205584:	73 17                	jae    420559d
+ 4205586:	e9 65 ff ff ff       	jmp    42054f0
+ 420558b:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+ 4205590:	48 89 fa             	mov    rdx,rdi
+ 4205593:	48 83 e9 01          	sub    rcx,0x1
+ 4205597:	0f 82 53 ff ff ff    	jb     42054f0
+ 420559d:	48 8b 84 d0 c0 00 00 	mov    rax,QWORD PTR [rax+rdx*8+0xc0]
+ 42055a4:	00
+edge 0 root 3776 final ac9b6964e9946d4423f1fbb97cb1372f7239801fdc1bc595540c16222f020f49
+edge 1 root 3776 final 6f5a082ed17d3ffecfb3a65f2daeb86b73c6d838d5c26c648b2e1f6c863855d9
+edge 2 root 3776 final d1665686b5cc1c0d70b743b9a668ea4f32c4c27c7d582fc7b797571363127ab5
+edge 3 root 3776 final 3bca424d402361f294d992f2df1bb07b8dc477c5aad287e6c710fece438c881e
+edge 4 root 3776 final e356def3ece2677598b84878f2c54653f066a382a5d2bd9d2fcb21a213ef14ce
+edge 5 root 4224 final f21a7a3db78bd6dd8f1f1a23c6694b5f5f43b710c8ffbab5ee05c837802fd9f9
+edge 6 root 4224 final 44bcc3d125e9de0a0007679207f5b5daa79a18a873317cd9566c49056b37a450
+edge 7 root 4672 final d6b82c61dba23587070140c2f759738bd84a2e316e012353fb17e61fdaf6e567
+edge 8 root 4672 final 79e464c2d787b0a01356a26df6e791c89acc3340273f0af102bca0b938fa78c7
+edge 9 root 4672 final 398fbec870889b590053afffe50481470e5c3ff789ab5e5817aa8ab760d3709a
+edge 10 root 4672 final e5eb5e3be763361fa5504df8c7c361353089859ab10bf184be71d7a8541d9395
+edge 11 root 4672 final 3ab9cd9b0de64440d8738ac27502d009a1780451a802bb4793b224d8031fee72
+leaf internal root 4752 396 36 comparisons 51153 33b68e3834c1ec0dabece0ba833a53d0ea8f35b29d6c09517480ef20fe68c744
+rejected 0x2dc1715 1 0 option
+rejected 0x2dc1713 8 0 storage
+rejected 0x2dc1709 0 8 previous

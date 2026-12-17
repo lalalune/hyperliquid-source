@@ -1,0 +1,30 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (<repo>/src/node115-digest-reference-handoff)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running tests/insertion.rs (src/node115-digest-reference-handoff/target/debug/deps/insertion-b3c85412d7760d32)
+
+running 3 tests
+test microsecond_overflow_reopens_primary_before_eviction ... FAILED
+test leap_and_range_boundaries ... FAILED
+test midnight_handoff_at_one_nanosecond ... ok
+
+failures:
+
+---- microsecond_overflow_reopens_primary_before_eviction stdout ----
+
+thread 'microsecond_overflow_reopens_primary_before_eviction' (58122) panicked at tests/insertion.rs:71:66:
+called `Option::unwrap()` on a `None` value
+
+---- leap_and_range_boundaries stdout ----
+
+thread 'leap_and_range_boundaries' (58121) panicked at tests/insertion.rs:36:14:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    leap_and_range_boundaries
+    microsecond_overflow_reopens_primary_before_eviction
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test insertion`

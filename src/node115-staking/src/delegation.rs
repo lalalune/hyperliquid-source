@@ -12,6 +12,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::jailing::{Address, JailingTime};
+use crate::snapshot::{history::StakeHistory, membership::StakeRow};
 
 /// Native action-error / success tags verified in `0x2c68bb0`, `0x3c34fd0`,
 /// `0x4221f40`, `0x4221510`, and `0x4225a30`.
@@ -221,6 +222,22 @@ impl DelegationState {
         amount: u64,
         is_undelegate_raw: u8,
     ) -> Result<(), DelegationError> {
+        self.handle_token_delegate_at(chain, now, user, validator, amount, is_undelegate_raw, None)
+    }
+
+    /// Supply history and its query clock together for live execution.
+    /// Only detached inputs use the pre-resolved current_epoch field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn handle_token_delegate_at(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        user: Address,
+        validator: Address,
+        amount: u64,
+        is_undelegate_raw: u8,
+        history: Option<(&StakeHistory<StakeRow>, u64)>,
+    ) -> Result<(), DelegationError> {
         if !self.native_token_exists {
             return Err(DelegationError::NativeTokenMissing);
         }
@@ -239,7 +256,9 @@ impl DelegationState {
                     if self.permanent_self_delegation_validators.contains(&validator) {
                         self.self_delegation_requirement
                     } else {
-                        let unlock_at = add_secs_saturating(info.registered_at, 31_557_600);
+                        // 0x2c68e38..0x2c68e40: 31557600.0 through slot 0x64e7e88,
+                        // the deadline shared with manual unjail and profile clocks.
+                        let unlock_at = info.registered_at.cooldown_deadline(31_557_600, 0);
                         if unlock_at < now {
                             0
                         } else {
@@ -256,7 +275,7 @@ impl DelegationState {
             _ => DelegationMode::UncheckedUndelegate,
         };
 
-        self.delegate_or_undelegate(chain, now, user, validator, amount, mode)
+        self.delegate_or_undelegate_at(chain, now, user, validator, amount, mode, history)
     }
 
     /// Reconstructs `0x3c34fd0` (`c_staking::delegate_or_undelegate`) + `0x4221f40` / `0x4221510`
@@ -270,12 +289,31 @@ impl DelegationState {
         amount: u64,
         mode: DelegationMode,
     ) -> Result<(), DelegationError> {
+        self.delegate_or_undelegate_at(chain, now, user, validator, amount, mode, None)
+    }
+
+    /// Supply history and its query clock together for live execution.
+    /// Only detached inputs use the pre-resolved current_epoch field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn delegate_or_undelegate_at(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        user: Address,
+        validator: Address,
+        amount: u64,
+        mode: DelegationMode,
+        history: Option<(&StakeHistory<StakeRow>, u64)>,
+    ) -> Result<(), DelegationError> {
         if !self.active_stakes.contains_key(&validator) {
             return Err(DelegationError::UnknownValidator);
         }
-        let current_epoch = self
-            .current_epoch
-            .ok_or(DelegationError::MissingEpochState)?;
+        // 0x3c35145..0x3c35163 consumes the key, even for an empty row.
+        let current_epoch = match history {
+            Some((rows, clock)) => rows.resolve(clock).map(|(&key, _)| key),
+            None => self.current_epoch,
+        }
+        .ok_or(DelegationError::MissingEpochState)?;
 
         match mode {
             DelegationMode::Delegate { no_lockup } => {

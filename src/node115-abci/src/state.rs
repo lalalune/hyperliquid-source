@@ -5,8 +5,7 @@
 //! - `0x3c12800..0x3c12af5` (`state.rs:76..82`): persisted height verification `[S+0x28]`
 //! - `0x3c13520..0x3c13609` (`state.rs:123:37`): loader handoff tag `1` (`0x3c1353b`)
 //! - `0x26a2c80..0x26a326e` (`state.rs:151`): `/dev/null` skip + `.rmp` vs pretty-JSON serialization
-//! - `0x22ed1f0..0x22ed70a` (`state.rs:201`): snapshot publication and linked path replacement
-//! - `0x2d236c3 -> 0x2d2523c` (`exchange.rs:607:17`): reject a freeze below the current height
+//! - `0x22ed1f0..0x22ed70a` (`state.rs:201`): periodic state save and link warning
 //! - `0x22ec9b0..0x22ed1ec` (`state.rs:460`): action success status `0x1a2` (`0x22ec9c9`)
 
 use std::fmt;
@@ -14,13 +13,19 @@ use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::Path;
 
+pub mod diagnostic;
+pub mod expected;
+pub mod named_checkpoint;
+pub mod read;
+mod publication;
+pub use publication::{SnapshotPublisher, publish_snapshot};
+pub mod restore;
+pub mod save_link;
+
 use node115_db::db_home::find_checkpoint;
 
 pub use node115_checkpoint_clock_text::{CheckpointClocks, ClockWords};
 use node115_checkpoint_clock_text::read_compact_checkpoint_clocks;
-
-mod publication;
-pub use publication::{SnapshotPublisher, publish_snapshot};
 
 use crate::actions::ActionState;
 use crate::lt_hash::{LT_HASH_BYTES, LtHash, LtHashes};
@@ -47,9 +52,10 @@ pub const CHECKPOINT_JSON_INITIAL_CAPACITY: usize = 0x80;
 /// Two-space pretty-JSON indentation literal at `0x26a2e4b` (`.rodata 0x5f3cc0`).
 pub const CHECKPOINT_JSON_INDENT: &str = "  ";
 
-/// Buffered ABCI state serialization capacity proven at `0x26a2881` (`state.rs:193/195`)
-/// and `0x4e4b8c1` (`state.rs:161`): `0x1000400` (`16 MiB + 1 KiB = 16,778,240` bytes).
-pub const STATE_SERIALIZE_BUF_CAPACITY: usize = 0x100_0400;
+/// Initial output capacity in all four named MessagePack wrappers.
+/// At 0x4e4b89a and 0x26a2856 the Vec starts as (0, 1, 0). The separate
+/// serializer options are recorded in [`named_checkpoint::STATE_RMP_OPTIONS`].
+pub const STATE_SERIALIZE_BUF_CAPACITY: usize = 0;
 
 /// Nanoseconds-per-second divisor proven at `0x26a2979` (`.rodata 0x458d50` = `1e9_f64`).
 pub const ELAPSED_NANOS_PER_SEC: f64 = 1_000_000_000.0;
@@ -241,14 +247,14 @@ impl From<io::Error> for CheckpointBundleError {
 }
 
 impl AbciCheckpointBundle {
-    /// Publish the completion marker only after both payloads have been replaced.
+    /// Atomically persist metadata + `lt_hashes.json` + `CHECKPOINT_COMPLETE` into `checkpoint_dir`.
     pub fn save_to_checkpoint_dir(&self, checkpoint_dir: &Path) -> io::Result<()> {
         fs::create_dir_all(checkpoint_dir)?;
-        let marker = checkpoint_dir.join("CHECKPOINT_COMPLETE");
-        match fs::remove_file(&marker) {
-            Ok(()) => {}
-            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e),
+        // A previous completed save must not make a partially overwritten bundle loadable.
+        match fs::remove_file(checkpoint_dir.join("CHECKPOINT_COMPLETE")) {
+            Ok(()) => (),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => (),
+            Err(error) => return Err(error),
         }
         let hf_height_json = match self.hardfork_height {
             Some(h) => h.to_string(),
@@ -269,7 +275,7 @@ impl AbciCheckpointBundle {
             encode_lt_hash_json(&self.lt_hashes.storage_hash),
         );
         write_atomic(&checkpoint_dir.join("lt_hashes.json"), lt_json.as_bytes())?;
-        write_atomic(&marker, b"")?;
+        write_atomic(&checkpoint_dir.join("CHECKPOINT_COMPLETE"), b"")?;
         Ok(())
     }
 
@@ -344,33 +350,35 @@ fn field_value<'a>(src: &'a str, quoted_key: &str) -> Option<&'a str> {
     Some(suffix.trim_start().strip_prefix(':')?.trim_start())
 }
 
-fn metadata_token<'a>(src: &'a str, key: &str) -> Option<&'a str> {
-    let rest = field_value(src, key)?;
-    let end = rest.find([',', '}'])?;
-    Some(rest[..end].trim_end_matches([' ', '\n', '\r', '\t']))
+fn json_value_ended(rest: &str) -> bool {
+    let rest = rest.trim_start_matches([' ', '\t', '\n', '\r']);
+    rest.starts_with(',') || rest.starts_with('}')
 }
 
-fn decimal_u64(text: &str) -> Option<u64> {
-    if (text.len() > 1 && text.starts_with('0')) || !text.bytes().all(|b| b.is_ascii_digit()) {
+fn parse_unsigned_value(rest: &str) -> Option<u64> {
+    let end = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
+    let digits = &rest[..end];
+    if digits.is_empty() || (digits.len() > 1 && digits.starts_with('0')) || !json_value_ended(&rest[end..]) {
         return None;
     }
-    text.parse().ok()
+    digits.parse().ok()
 }
 
 fn extract_u64_field(src: &str, key: &str) -> Option<u64> {
-    decimal_u64(metadata_token(src, key)?)
+    parse_unsigned_value(field_value(src, key)?)
 }
 
 fn extract_opt_u64_field(src: &str, key: &str) -> Option<Option<u64>> {
-    match metadata_token(src, key)? {
-        "null" => Some(None),
-        value => decimal_u64(value).map(Some),
+    let rest = field_value(src, key)?;
+    if let Some(tail) = rest.strip_prefix("null") {
+        json_value_ended(tail).then_some(None)
+    } else {
+        parse_unsigned_value(rest).map(Some)
     }
 }
 
-/// Models the unsigned check at `exchange.rs:607:17` when a freeze is scheduled.
-/// The live and replay branches at `0x2d236c3`, `0x5a04ede` and `0x5a066a9`
-/// reach the assertion only below the current height. Equality is permitted here.
+/// Local freeze-height check. The periodic save FDE at 0x22ed1f0 logs a link instead.
+/// `freeze_height >= current_height`.
 pub fn validate_freeze_height(
     freeze_height: u64,
     current_height: u64,
@@ -402,6 +410,8 @@ pub struct AbciState {
     pub actions: ActionState,
     /// Absent in legacy fixtures providing only a height, round and pair.
     pub clocks: Option<CheckpointClocks>,
+    /// Raw Locus chn from compact state. Synthetic fixtures supply it at admission.
+    pub(crate) restored_chain_tag: Option<u8>,
 }
 
 impl AbciState {
@@ -416,6 +426,7 @@ impl AbciState {
             periodic_root_cadence,
             actions: ActionState::default(),
             clocks: None,
+            restored_chain_tag: None,
         }
     }
 
@@ -462,6 +473,7 @@ impl AbciState {
             word(0x39c8),
             hardfork_height,
         );
+        state.restored_chain_tag = Some(image[0xb9a]);
         state.actions = ActionState {
             index_tag: word(0),
             index: word(8),
@@ -549,6 +561,7 @@ impl AbciState {
                 payload_actions,
             });
         }
+        let restored_chain_tag = self.restored_chain_tag.unwrap_or(restored_chain_tag);
         if restored_chain_tag != REQUIRED_REPLAY_CHAIN.tag() {
             return Err(ApplyBlockPreconditionError::FeatureVersionMismatch {
                 expected: REQUIRED_REPLAY_CHAIN.tag(),

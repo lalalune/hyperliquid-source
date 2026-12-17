@@ -1,0 +1,32 @@
+RE-001 #3913 bash research/work-items/RE-001-node115-fees-discount-debug/parent-adapter/test.sh
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+ 36ccc95:	48 8d 05 24 d5 d9 02 	lea    rax,[rip+0x2d9d524]        # 646a1c0 <__register_atfork@plt+0x78630>
+ 36cccba:	48 8d 0d 1f d5 d9 02 	lea    rcx,[rip+0x2d9d51f]        # 646a1e0 <__register_atfork@plt+0x78650>
+ 36ccce6:	48 8d 05 13 c1 d9 02 	lea    rax,[rip+0x2d9c113]        # 6468e00 <__register_atfork@plt+0x77270>
+ 36ccc9c:	48 89 44 24 50       	mov    QWORD PTR [rsp+0x50],rax
+ 36ccca6:	48 89 44 24 60       	mov    QWORD PTR [rsp+0x60],rax
+ 36cccb0:	48 89 44 24 70       	mov    QWORD PTR [rsp+0x70],rax
+ 36cccd1:	48 89 84 24 90 00 00 00 	mov    QWORD PTR [rsp+0x90],rax
+ 36ccc90:	48 89 74 24 48       	mov    QWORD PTR [rsp+0x48],rsi
+ 36ccca1:	48 89 7c 24 58       	mov    QWORD PTR [rsp+0x58],rdi
+ 36cccab:	4c 89 44 24 68       	mov    QWORD PTR [rsp+0x68],r8
+ 36cccb5:	4c 89 4c 24 78       	mov    QWORD PTR [rsp+0x78],r9
+ 36cccc1:	48 89 8c 24 80 00 00 00 	mov    QWORD PTR [rsp+0x80],rcx
+ 36cccc9:	4c 89 94 24 88 00 00 00 	mov    QWORD PTR [rsp+0x88],r10
+ 36cccd9:	48 8d 44 24 10       	lea    rax,[rsp+0x10]
+ 36cccde:	48 89 84 24 98 00 00 00 	mov    QWORD PTR [rsp+0x98],rax
+ 36ccced:	48 89 84 24 a0 00 00 00 	mov    QWORD PTR [rsp+0xa0],rax
+ 3d818cf:	48 8d 1d 6a 08 70 02 	lea    rbx,[rip+0x270086a]        # 6482140 <__register_atfork@plt+0x905b0>
+ 3d818f0:	4c 89 64 24 10       	mov    QWORD PTR [rsp+0x10],r12
+ 3d818f5:	49 83 c4 08          	add    r12,0x8
+ 3d818fc:	4c 89 fe             	mov    rsi,r15
+ 3d818ff:	48 89 da             	mov    rdx,rbx
+ 3d81902:	ff d5                	call   rbp
+000000000646a1d8  0000000000000008 R_X86_64_RELATIVE                         1688450
+000000000646a1f8  0000000000000008 R_X86_64_RELATIVE                         3713980
+0000000006468e18  0000000000000008 R_X86_64_RELATIVE                         46dc810
+0000000006482158  0000000000000008 R_X86_64_RELATIVE                         46dc810
+parent and list dispatch checks passed

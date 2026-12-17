@@ -19,8 +19,8 @@ fn setup() -> (Exchange, Bucket) {
     let main = DexMetadata::Main {
         asset_to_recent_oi: vec![],
         override_max_oi_per_second: vec![],
-        reset_recent_oi_bucket_guard: vec![],
-        assets_at_open_interest_cap: vec![],
+        reset_recent_oi_bucket_guard: Default::default(),
+        assets_at_open_interest_cap: Default::default(),
     };
     let ch = PerpDexClearinghouse {
         funding_samples: BTreeMap::from([
@@ -296,4 +296,95 @@ fn distribution_updates_accounts_before_reusing_sample_buffers() {
         .unwrap()
         .is_none());
     assert_eq!(ex.end_block().updated_funding_rates, 0);
+}
+
+#[test]
+fn residual_fault_stops_at_current_dex_before_sample_reset() {
+    use exchange::{
+        clearinghouse::leverage_aggregate::{Fault, Row, User},
+        clock::ExchangeTime,
+        funding_settlement::{DistributionFault, FundingAccount},
+        funding_settlement_user::Position,
+    };
+    let stamp = ExchangeTime::from_words([0xfd0016, 59, 501]).unwrap();
+    let empty = BTreeMap::new();
+    let exclusions = BTreeSet::new();
+    let rows = [
+        row(0, 1, &empty, &exclusions),
+        row(7, 0, &empty, &exclusions),
+    ];
+    let key = [1; 20];
+    for stop in 0..=2 {
+        let (mut ex, mut bucket) = setup();
+        for i in 0..2 {
+            let ch = &mut ex.dex_registry.get_mut(Pdi(i)).unwrap().clearinghouse;
+            ch.oracle_prices = vec![1_000_000];
+            ch.funding_samples = BTreeMap::from([(0, vec![0.0002, 0.0004])]);
+            for (id, size, margin_mode) in [(1, 3, 0), (2, -2, 1)] {
+                let position = Position {
+                    size,
+                    margin_mode,
+                    isolated_balance: 100,
+                    funding_accumulators: [0; 3],
+                };
+                ch.funding.accounts.insert(
+                    [id; 20],
+                    FundingAccount {
+                        cross_balance: 100,
+                        positions: BTreeMap::from([(0, position)]),
+                    },
+                );
+            }
+            ch.funding.zero_leverage.insert((key, 0));
+            let secondary = Row {
+                price: 1,
+                side_values: [1234; 2],
+                side_quantities: [0; 2],
+                size: 1,
+                leverage: if i == stop { 7 } else { 0 },
+            };
+            ch.funding.leverage_users.insert(
+                key,
+                User {
+                    assets: BTreeMap::from([(0, secondary)]),
+                    aggregate: 1000,
+                },
+            );
+        }
+        let result = ex.begin_block_and_settle(21, stamp, &mut bucket, &rows);
+        if stop < 2 {
+            assert_eq!(
+                result.unwrap_err(),
+                FundingStop::Settlement {
+                    row: Pdi(stop),
+                    cause: DistributionFault::Leverage {
+                        user: key,
+                        asset: 0,
+                        cause: Fault::NewLeverageZero,
+                    },
+                }
+            );
+        } else {
+            let (_, reports) = result.unwrap().unwrap();
+            assert_eq!(reports.len(), 2);
+            for report in reports {
+                assert_eq!(report.records.len(), 2);
+                assert_eq!(report.total_payment, -13);
+            }
+        }
+        for i in 0..2 {
+            let ch = &ex.dex_registry.get(Pdi(i)).unwrap().clearinghouse;
+            assert_eq!(ch.funding_samples[&0].len(), if i < stop { 0 } else { 2 });
+            assert_eq!(ch.funding.leverage_users[&key].assets[&0].leverage, 0);
+            let accounts = &ch.funding.accounts;
+            assert_eq!(
+                accounts[&key].cross_balance,
+                if i <= stop { 76 } else { 100 }
+            );
+            assert_eq!(
+                accounts[&[2; 20]].positions[&0].isolated_balance,
+                if i <= stop { 124 } else { 100 }
+            );
+        }
+    }
 }

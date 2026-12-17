@@ -11,25 +11,25 @@
 //! - `0x5a69415..0x5a6941f`: `(size >> 11) > 0x2e90edc` (`>= 100_000_000_000` B `"RocksDb too large"`).
 //! - `0x3d525a0..0x3d526e6`: `InvalidMarkerWrite` (tag 0) / `InvalidDataWrite` (tag 1).
 
-#[cfg(test)]
-mod batch_flush_failure;
-pub mod blob_record;
-pub mod current;
+use std::collections::BTreeMap;
 pub mod file_inventory;
-pub mod manifest_tables;
-pub mod persisted_layout;
-pub mod wal_batch;
+
+use std::fs::{self, File};
+pub mod current;
+
+use std::io::{self, Read, Write};
 pub mod wal_records;
 
-use std::collections::BTreeMap;
-use std::fs::{self, File};
-use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
+
+pub mod blob_record;
 
 pub use node115_block_handle_codec::{
     BAD_BLOCK_HANDLE, BlockHandle, DecodeStatus, InputSlice, decode_into, decode_varint64, encode,
     encode_varint64,
 };
+pub mod wal_batch;
+
 pub use node115_owned_db_open::{
     BLOCK_SIZE, COMPANION_BYTES, DEFAULT_CACHE_BUDGET, ERROR_NICHE, OPTIONS_FLAG,
     result_word_is_error_niche,
@@ -59,6 +59,8 @@ pub const OWNED_DB_DIR_FORBIDDEN_SUBSTR: &str = "checkpoint";
 /// The three EVM table names identify prefixed keys in a single family.
 /// See RE-009-node115-owned-native-open for the empty descriptor path.
 pub const EVM_STATE_COLUMN_FAMILIES: [&str; 1] = ["default"];
+
+pub mod persisted_layout;
 
 /// On-disk RocksDB shard identity proven in `0x5a007c0` (`Exchange`/`Rpc`) and `0x44699c0` (`EvmState`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
@@ -136,6 +138,8 @@ impl RocksDbShard {
         }
     }
 }
+
+pub mod manifest_tables;
 
 /// Binary-grounded open option profile for a node #115 RocksDB shard.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -217,8 +221,9 @@ pub enum DbWriteBatchOp {
 
 const KV_FILE_MAGIC: &[u8; 8] = b"HL115KV1";
 
-/// Offline shard fixture. Each family file is replaced independently.
-/// A failed batch may have already committed earlier families.
+/// Pure-std crash-safe on-disk KV store for a single node #115 `RocksDbShard`,
+/// supporting multiple column families, atomic write-batch persistence, and atomic
+/// checkpoint snapshot creation (`CHECKPOINT_COMPLETE`).
 #[derive(Clone, Debug)]
 pub struct PersistentShardKvStore {
     root_dir: PathBuf,
@@ -294,25 +299,45 @@ impl PersistentShardKvStore {
     /// Validate all column families before applying any operation, then flush
     /// the touched families with per-file replacement.
     pub fn write_batch(&mut self, ops: &[DbWriteBatchOp]) -> io::Result<()> {
-        let mut pending = BTreeMap::new();
         for op in ops {
             let family = match op {
                 DbWriteBatchOp::Put { cf, .. } | DbWriteBatchOp::Delete { cf, .. } => cf,
             };
-            let current = self.cf_mut(family)?;
-            let entries = pending.entry(family).or_insert_with(|| current.clone());
+            self.cf_mut(family)?;
+        }
+
+        // Retain each original family until its file replacement succeeds.
+        // A later family can fail after earlier families have already persisted.
+        let mut originals = BTreeMap::new();
+        for op in ops {
+            let family = match op {
+                DbWriteBatchOp::Put { cf, .. } | DbWriteBatchOp::Delete { cf, .. } => cf,
+            };
+            if !originals.contains_key(family) {
+                originals.insert(family.clone(), self.cf_mut(family)?.clone());
+            }
+        }
+        let mut touched = BTreeMap::<String, ()>::new();
+        for op in ops {
             match op {
-                DbWriteBatchOp::Put { key, value, .. } => {
-                    entries.insert(key.clone(), value.clone());
+                DbWriteBatchOp::Put { cf, key, value } => {
+                    self.cf_mut(cf)?.insert(key.clone(), value.clone());
+                    touched.insert(cf.clone(), ());
                 }
-                DbWriteBatchOp::Delete { key, .. } => {
-                    entries.remove(key);
+                DbWriteBatchOp::Delete { cf, key } => {
+                    self.cf_mut(cf)?.remove(key);
+                    touched.insert(cf.clone(), ());
                 }
             }
         }
-        for (cf, entries) in pending {
-            write_kv_file_atomic(&self.root_dir.join(format!("{cf}.kv")), &entries)?;
-            *self.cf_mut(cf)? = entries;
+        for cf in touched.keys() {
+            if let Err(error) = self.flush_cf(cf) {
+                for (family, original) in originals {
+                    self.data.insert(family, original);
+                }
+                return Err(error);
+            }
+            originals.remove(cf);
         }
         Ok(())
     }
@@ -326,26 +351,24 @@ impl PersistentShardKvStore {
             return Ok(shard_ckpt);
         }
         fs::create_dir_all(&shard_ckpt)?;
-        // Offline replacement can span multiple files. Revoke stale completion
-        // before replacing any of them and publish global completion last.
-        let global = checkpoint_root.join("CHECKPOINT_COMPLETE");
-        let marker_bytes = match fs::read(&shard_marker) {
-            Ok(bytes) => bytes,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => Vec::new(),
-            Err(e) => return Err(e),
+        let marker = checkpoint_root.join("CHECKPOINT_COMPLETE");
+        let prior_shard_marker = match fs::read(&shard_marker) {
+            Ok(contents) => Some(contents),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+            Err(error) => return Err(error),
         };
-        for path in [&global, &shard_marker] {
+        for path in [&marker, &shard_marker] {
             match fs::remove_file(path) {
-                Ok(()) => {}
-                Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-                Err(e) => return Err(e),
+                Ok(()) => (),
+                Err(error) if error.kind() == io::ErrorKind::NotFound => (),
+                Err(error) => return Err(error),
             }
         }
         for (cf, entries) in &self.data {
             write_kv_file_atomic(&shard_ckpt.join(format!("{cf}.kv")), entries)?;
         }
-        write_bytes_atomic(&shard_marker, &marker_bytes)?;
-        write_bytes_atomic(&global, b"")?;
+        write_bytes_atomic(&shard_marker, prior_shard_marker.as_deref().unwrap_or(b""))?;
+        write_bytes_atomic(&marker, b"")?;
         Ok(shard_ckpt)
     }
 
@@ -444,3 +467,6 @@ pub fn interpret_open_word(word: u64) -> Result<u64, u64> {
         Ok(word)
     }
 }
+
+#[cfg(test)]
+mod batch_flush_failure;

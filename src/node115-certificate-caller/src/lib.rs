@@ -1,5 +1,6 @@
 //! Selected variant-0 block serialization and its caller decision.
 //! Logical normalized inputs; no native ABI or real signature verification.
+use node115_nested_certificate_decision::digest::PREFIX;
 use node115_nested_certificate_decision::keccak::keccak256;
 use node115_nested_certificate_decision::sigmap::Signature;
 use node115_nested_certificate_decision::signer::SignaturePrimitives;
@@ -7,7 +8,29 @@ use node115_nested_certificate_decision::verifier::StakeSetProvider;
 use node115_nested_certificate_decision::{Certificate, Context, Output, Verdict, decide_nested};
 use node115_varint_buffer_writer::write_u64;
 
+mod nested;
+pub use nested::NestedScratch;
+mod owners;
+pub use owners::{AttachmentBytes, AttachmentList, OwnerEvent, OwnerSnapshot, adapt_retained};
 mod packed_time;
+mod replay;
+mod retained;
+pub use replay::replay_caller;
+pub use retained::{Attachment, HeaderLengthMismatch, Release, RetainedRow};
+mod rules;
+pub use rules::replay_rules;
+mod signed;
+pub use signed::{SignedGates, replay_signed};
+mod size;
+pub use size::{count_timeout_bytes, variant_zero_size};
+mod timeout_lane;
+pub use timeout_lane::{
+    TimeoutChild, timeout_lane, timeout_local_bridge, timeout_scheduled_bridge,
+};
+mod timeout_storage;
+mod timeout_verify;
+pub use timeout_verify::{replay_timeout_ring, replay_timeout_ring_join, replay_timeout_tree};
+mod tree_release;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Timestamp {
@@ -63,7 +86,9 @@ fn certificate(out: &mut Vec<u8>, cert: &Certificate) {
 /// correctly projected native seconds/nanos; timeout rows are supplied in
 /// native iterator order. Native allocation/error ABI is not modeled.
 pub fn serialize_variant_zero(block: &Block) -> Vec<u8> {
-    let mut out = vec![0];
+    let size = variant_zero_size(block).expect("invalid variant-zero size or signature ring");
+    let mut out = Vec::with_capacity(size);
+    out.push(0);
     out.extend_from_slice(&block.address);
     u64v(&mut out, block.hashes.len() as u64);
     for hash in &block.hashes {
@@ -101,13 +126,26 @@ pub fn serialize_variant_zero(block: &Block) -> Vec<u8> {
             }
         }
     }
+    debug_assert_eq!(out.len(), size);
     out
 }
-/// Domain-separated variant-0 digest; uses the prior Keccak implementation.
+/// Replay the digest join at 0x57e8e4b after serializer cleanup.
+/// Only success carries live bytes. On error even partial writes are ignored.
+/// Unknown tags are outside the native table and rejected by this adapter.
+pub fn digest_writer_result(tag: u64, written: &[u8]) -> Option<[u8; 32]> {
+    let payload = match tag {
+        8 => written,
+        0..=7 => &[],
+        _ => return None,
+    };
+    let preimage = [PREFIX.as_slice(), payload].concat();
+    Some(keccak256(&preimage))
+}
+
+/// The logical serializer produces only successful results. Host panics
+/// (including invalid input) are not native serializer error tags.
 pub fn block_digest(block: &Block) -> [u8; 32] {
-    let mut preimage = b"Hyperliquid Consensus Payload".to_vec();
-    preimage.extend_from_slice(&serialize_variant_zero(block));
-    keccak256(&preimage)
+    digest_writer_result(8, &serialize_variant_zero(block)).unwrap()
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -164,10 +202,34 @@ pub fn decide<F, P: StakeSetProvider, S: SignaturePrimitives>(
             ..
         } => (optional.as_ref().unwrap_or(primary).hash, *round),
     };
+    finish(
+        hash,
+        expected_parent,
+        nested.hash,
+        round,
+        caller_round,
+        || block_digest(block),
+        || {},
+    )
+}
+
+// The typed path omits external initialization effects. Replay supplies
+// the observed state-dependent call between the two digest evaluations.
+fn finish<F>(
+    hash: [u8; 32],
+    expected_parent: [u8; 32],
+    nested_hash: [u8; 32],
+    round: u64,
+    caller_round: u64,
+    mut digest: impl FnMut() -> [u8; 32],
+    mismatch: impl FnOnce(),
+) -> Decision<F> {
     if hash != expected_parent {
         return Decision::ParentDigestMismatch;
     }
-    if block_digest(block) != nested.hash {
+    if digest() != nested_hash {
+        mismatch();
+        let _ = digest();
         return Decision::BlockDigestMismatch;
     }
     if round.saturating_add(1) != caller_round.saturating_add(1) {

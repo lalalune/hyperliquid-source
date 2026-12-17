@@ -114,3 +114,31 @@ class DispatchReferences(unittest.TestCase):
                          (6457, 6995, 345395, 367715, 5790))
         trials = [t for group in proof["direct_shape_trials"].values() for t in group]
         self.assertEqual((len(trials), sum(t["observed"] != t["va"] for t in trials)), (41, 37))
+
+    def test_enum_reader_placements(self):
+        import runpy
+        packet = PACKET.parent / "RE-002-node115-serde-enum-reader-placements"
+        report = packet / "comparison.json"
+        comparisons = runpy.run_path(str(packet / "replay.py"))["reconstruct"]()
+        self.assertEqual(comparisons, json.loads(report.read_bytes()))
+        registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        rows = {w["id"]: w for w in registry["windows"]}
+        for i, record in enumerate(comparisons["records"]):
+            w = rows[record["id"]]
+            while w["evidence"] != str(report.relative_to(ROOT)):
+                w = w["prior_candidate"]
+            old = w["prior_candidate"]
+            self.assertEqual(old["evidence"], str((PACKET / "linked-comparison.json").relative_to(ROOT)))
+            self.assertEqual(old["source"]["body_sha256"], record["predecessor_sha256"])
+            for key in ("id", "start", "end", "target_body_sha256", "dependency", "component"):
+                self.assertEqual(w[key], old[key])
+            self.assertEqual(w["source"]["body_sha256"], record["source_body_sha256"])
+            self.assertEqual(w["source"]["offset"], record["source_offset"])
+            self.assertEqual(w["source"]["path"], "research/work-items/RE-002-node115-serde-json-variant-link/"
+                             + record["group"] + "-code.bin")
+            if record["relocations"]:
+                self.assertEqual(w["relocations"], dict(path=w["evidence"], pointer=["records", i, "relocations"]))
+                self.assertNotEqual(w["source"]["body_sha256"], w["target_body_sha256"])
+            else:
+                self.assertIsNone(w["relocations"])
+                self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])

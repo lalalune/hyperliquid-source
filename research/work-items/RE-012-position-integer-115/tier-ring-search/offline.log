@@ -1,0 +1,236 @@
+RE-012 #3921 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU nm (GNU Binutils for Ubuntu) 2.42
+tier_search.rs cf2e44f331f7c41ee06206960efb9ae82503af701583770558b9cc95cedb0e5d
+driver.rs 9b9d32c8a6652e7926a9abdbb47edae71616b6581aa85ad692f5752044947a3f
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+002297f8 0000000000000010 002297fc FDE cie=00000000 pc=0000000004556c50..0000000004556d6b
+001aca64 0000000000000030 001aca68 FDE cie=00000000 pc=0000000003c43150..0000000003c432f4
+3c43217 488d4630 lea rax, [rsi + 0x30]
+3c4321b 488d4c240c lea rcx, [rsp + 0xc]
+3c43220 4989fe mov r14, rdi
+3c43223 4889c7 mov rdi, rax
+3c43226 4989f7 mov r15, rsi
+3c43229 4889ce mov rsi, rcx
+3c4322c e81f3a9100 call 0x4556c50
+3c43231 a801 test al, 1
+3c43233 0f85ae000000 jne 0x3c432e7
+3c43239 4c89f9 mov rcx, r15
+3c4323c 493b5748 cmp rdx, qword ptr [r15 + 0x48]
+3c43240 0f83a1000000 jae 0x3c432e7
+3c43246 4c89f7 mov rdi, r14
+3c43249 48035140 add rdx, qword ptr [rcx + 0x40]
+3c4324d 31c0 xor eax, eax
+3c4324f 4839da cmp rdx, rbx
+3c43252 480f43c3 cmovae rax, rbx
+3c43256 4829c2 sub rdx, rax
+3c43259 488b4138 mov rax, qword ptr [rcx + 0x38]
+3c4325d 488d0cd2 lea rcx, [rdx + rdx*8]
+3c43261 488d04c8 lea rax, [rax + rcx*8]
+3c43265 4883c008 add rax, 8
+3c43269 eb07 jmp 0x3c43272
+0 cases 150552 wrapped fixtures 1584
+3 cases 150552 wrapped fixtures 1584
+0000000000000000 000000000000011d T position_tier_search
+Relocation section '.rela.eh_frame' at offset 0x220 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.position_tier_search + 0
+target/source 283 9df5403fa946c9fa02eb09214f1b45f887d1ed73e722e596e00f33e8539a41c2 285 9fd0e5a79a9df350bd33b51f9f012647487bc65afea4a859d33f958310487422
+0000000000000000 000000000000011d T position_tier_search
+Relocation section '.rela.eh_frame' at offset 0x220 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.position_tier_search + 0
+target/source 283 9df5403fa946c9fa02eb09214f1b45f887d1ed73e722e596e00f33e8539a41c2 285 9fd0e5a79a9df350bd33b51f9f012647487bc65afea4a859d33f958310487422
+4556c50 488b4718 mov rax, qword ptr [rdi + 0x18]
+4556c54 4885c0 test rax, rax
+4556c57 0f8491000000 je 0x4556cee
+4556c5d 488b17 mov rdx, qword ptr [rdi]
+4556c60 4c8b4710 mov r8, qword ptr [rdi + 0x10]
+4556c64 31c9 xor ecx, ecx
+4556c66 4939d0 cmp r8, rdx
+4556c69 480f43ca cmovae rcx, rdx
+4556c6d 4929c8 sub r8, rcx
+4556c70 4c29c2 sub rdx, r8
+4556c73 4989c1 mov r9, rax
+4556c76 4929d1 sub r9, rdx
+4556c79 767a jbe 0x4556cf5
+4556c7b 488b7f08 mov rdi, qword ptr [rdi + 8]
+4556c7f 448b17 mov r10d, dword ptr [rdi]
+4556c82 8b0e mov ecx, dword ptr [rsi]
+4556c84 4139ca cmp r10d, ecx
+4556c87 0f97c0 seta al
+4556c8a 1c00 sbb al, 0
+4556c8c 0fb6c0 movzx eax, al
+4556c8f 84c0 test al, al
+4556c91 0f84be000000 je 0x4556d55
+4556c97 3dff000000 cmp eax, 0xff
+4556c9c 0f85b4000000 jne 0x4556d56
+4556ca2 31f6 xor esi, esi
+4556ca4 4983f901 cmp r9, 1
+4556ca8 742f je 0x4556cd9
+4556caa 660f1f440000 nop word ptr [rax + rax]
+4556cb0 4889f0 mov rax, rsi
+4556cb3 4d89c8 mov r8, r9
+4556cb6 49d1e8 shr r8, 1
+4556cb9 4c01c6 add rsi, r8
+4556cbc 4c8d14f6 lea r10, [rsi + rsi*8]
+4556cc0 42390cd7 cmp dword ptr [rdi + r10*8], ecx
+4556cc4 480f47f0 cmova rsi, rax
+4556cc8 4d29c1 sub r9, r8
+4556ccb 4983f901 cmp r9, 1
+4556ccf 77df ja 0x4556cb0
+4556cd1 488d04f6 lea rax, [rsi + rsi*8]
+4556cd5 448b14c7 mov r10d, dword ptr [rdi + rax*8]
+4556cd9 4139ca cmp r10d, ecx
+4556cdc 7404 je 0x4556ce2
+4556cde 4883d600 adc rsi, 0
+4556ce2 31c0 xor eax, eax
+4556ce4 4139ca cmp r10d, ecx
+4556ce7 0f95c0 setne al
+4556cea 4801f2 add rdx, rsi
+4556ced c3 ret
+4556cee 31d2 xor edx, edx
+4556cf0 4531c0 xor r8d, r8d
+4556cf3 eb06 jmp 0x4556cfb
+4556cf5 4c01c0 add rax, r8
+4556cf8 4889c2 mov rdx, rax
+4556cfb 4b8d0cc0 lea rcx, [r8 + r8*8]
+4556cff 48c1e103 shl rcx, 3
+4556d03 48034f08 add rcx, qword ptr [rdi + 8]
+4556d07 4c29c2 sub rdx, r8
+4556d0a b801000000 mov eax, 1
+4556d0f 4885d2 test rdx, rdx
+4556d12 7454 je 0x4556d68
+4556d14 8b36 mov esi, dword ptr [rsi]
+4556d16 31ff xor edi, edi
+4556d18 4883fa01 cmp rdx, 1
+4556d1c 7423 je 0x4556d41
+4556d1e 6690 nop
+4556d20 4989f8 mov r8, rdi
+4556d23 4989d1 mov r9, rdx
+4556d26 49d1e9 shr r9, 1
+4556d29 4c01cf add rdi, r9
+4556d2c 4c8d14ff lea r10, [rdi + rdi*8]
+4556d30 423934d1 cmp dword ptr [rcx + r10*8], esi
+4556d34 490f47f8 cmova rdi, r8
+4556d38 4c29ca sub rdx, r9
+4556d3b 4883fa01 cmp rdx, 1
+4556d3f 77df ja 0x4556d20
+4556d41 488d14ff lea rdx, [rdi + rdi*8]
+4556d45 3934d1 cmp dword ptr [rcx + rdx*8], esi
+4556d48 7504 jne 0x4556d4e
+4556d4a 31c0 xor eax, eax
+4556d4c eb04 jmp 0x4556d52
+4556d4e 4883d700 adc rdi, 0
+4556d52 4889fa mov rdx, rdi
+4556d55 c3 ret
+4556d56 4b8d04c0 lea rax, [r8 + r8*8]
+4556d5a 488d0cc7 lea rcx, [rdi + rax*8]
+4556d5e b801000000 mov eax, 1
+4556d63 4885d2 test rdx, rdx
+4556d66 75ac jne 0x4556d14
+4556d68 31d2 xor edx, edx
+4556d6a c3 ret
+0 488b4718 mov rax, qword ptr [rdi + 0x18]
+4 4885c0 test rax, rax
+7 0f8491000000 je 0x9e
+d 488b17 mov rdx, qword ptr [rdi]
+10 4c8b4710 mov r8, qword ptr [rdi + 0x10]
+14 31c9 xor ecx, ecx
+16 4939d0 cmp r8, rdx
+19 480f43ca cmovae rcx, rdx
+1d 4929c8 sub r8, rcx
+20 4c29c2 sub rdx, r8
+23 4989c1 mov r9, rax
+26 4929d1 sub r9, rdx
+29 767a jbe 0xa5
+2b 488b7f08 mov rdi, qword ptr [rdi + 8]
+2f 448b17 mov r10d, dword ptr [rdi]
+32 8b0e mov ecx, dword ptr [rsi]
+34 4139ca cmp r10d, ecx
+37 0f97c0 seta al
+3a 1c00 sbb al, 0
+3c 0fb6c0 movzx eax, al
+3f 84c0 test al, al
+41 745a je 0x9d
+43 3dff000000 cmp eax, 0xff
+48 0f85ba000000 jne 0x108
+4e 31f6 xor esi, esi
+50 4983f901 cmp r9, 1
+54 7433 je 0x89
+56 662e0f1f840000000000 nop word ptr cs:[rax + rax]
+60 4889f0 mov rax, rsi
+63 4d89c8 mov r8, r9
+66 49d1e8 shr r8, 1
+69 4c01c6 add rsi, r8
+6c 4c8d14f6 lea r10, [rsi + rsi*8]
+70 42390cd7 cmp dword ptr [rdi + r10*8], ecx
+74 480f47f0 cmova rsi, rax
+78 4d29c1 sub r9, r8
+7b 4983f901 cmp r9, 1
+7f 77df ja 0x60
+81 488d04f6 lea rax, [rsi + rsi*8]
+85 448b14c7 mov r10d, dword ptr [rdi + rax*8]
+89 4139ca cmp r10d, ecx
+8c 7404 je 0x92
+8e 4883d600 adc rsi, 0
+92 31c0 xor eax, eax
+94 4139ca cmp r10d, ecx
+97 0f95c0 setne al
+9a 4801f2 add rdx, rsi
+9d c3 ret
+9e 31d2 xor edx, edx
+a0 4531c0 xor r8d, r8d
+a3 eb06 jmp 0xab
+a5 4c01c0 add rax, r8
+a8 4889c2 mov rdx, rax
+ab 4b8d0cc0 lea rcx, [r8 + r8*8]
+af 48c1e103 shl rcx, 3
+b3 48034f08 add rcx, qword ptr [rdi + 8]
+b7 4c29c2 sub rdx, r8
+ba b801000000 mov eax, 1
+bf 4885d2 test rdx, rdx
+c2 7456 je 0x11a
+c4 8b36 mov esi, dword ptr [rsi]
+c6 31ff xor edi, edi
+c8 4883fa01 cmp rdx, 1
+cc 7423 je 0xf1
+ce 6690 nop
+d0 4989f8 mov r8, rdi
+d3 4989d1 mov r9, rdx
+d6 49d1e9 shr r9, 1
+d9 4c01cf add rdi, r9
+dc 4c8d14ff lea r10, [rdi + rdi*8]
+e0 423934d1 cmp dword ptr [rcx + r10*8], esi
+e4 490f47f8 cmova rdi, r8
+e8 4c29ca sub rdx, r9
+eb 4883fa01 cmp rdx, 1
+ef 77df ja 0xd0
+f1 488d14ff lea rdx, [rdi + rdi*8]
+f5 3934d1 cmp dword ptr [rcx + rdx*8], esi
+f8 7506 jne 0x100
+fa 31c0 xor eax, eax
+fc 4889fa mov rdx, rdi
+ff c3 ret
+100 4883d700 adc rdi, 0
+104 4889fa mov rdx, rdi
+107 c3 ret
+108 4b8d04c0 lea rax, [r8 + r8*8]
+10c 488d0cc7 lea rcx, [rdi + rax*8]
+110 b801000000 mov eax, 1
+115 4885d2 test rdx, rdx
+118 75aa jne 0xc4
+11a 31d2 xor edx, edx
+11c c3 ret
+visited target/source, paired states 90 91 89
+VA:offset 4556c50:0 4556c54:4 4556c57:7 4556c5d:d 4556c60:10 4556c64:14 4556c66:16 4556c69:19 4556c6d:1d 4556c70:20 4556c73:23 4556c76:26 4556c79:29 4556c7b:2b 4556c7f:2f 4556c82:32 4556c84:34 4556c87:37 4556c8a:3a 4556c8c:3c 4556c8f:3f 4556c91:41 4556c97:43 4556c9c:48 4556ca2:4e 4556ca4:50 4556ca8:54 4556cb0:60 4556cb3:63 4556cb6:66 4556cb9:69 4556cbc:6c 4556cc0:70 4556cc4:74 4556cc8:78 4556ccb:7b 4556ccf:7f 4556cd1:81 4556cd5:85 4556cd9:89 4556cdc:8c 4556cde:8e 4556ce2:92 4556ce4:94 4556ce7:97 4556cea:9a 4556ced:9d 4556cee:9e 4556cf0:a0 4556cf5:a5 4556cf8:a8 4556cfb:ab 4556cff:af 4556d03:b3 4556d07:b7 4556d0a:ba 4556d0f:bf 4556d12:c2 4556d14:c4 4556d16:c6 4556d18:c8 4556d1c:cc 4556d20:d0 4556d23:d3 4556d26:d6 4556d29:d9 4556d2c:dc 4556d30:e0 4556d34:e4 4556d38:e8 4556d3b:eb 4556d3f:ef 4556d41:f1 4556d45:f5 4556d48:f8 4556d4a:fa 4556d4e:100 4556d52:fc 4556d52:104 4556d55:9d 4556d55:ff 4556d55:107 4556d56:108 4556d5a:10c 4556d5e:110 4556d63:115 4556d66:118 4556d68:11a 4556d6a:11c
+rejected source offset 0x34 AssertionError(('0x4556c84', '0x34'))
+rejected source offset 0x42 AssertionError(('0x4556d55', '0x9e'))
+rejected source offset 0x70 AssertionError(('0x4556cc0', '0x70'))
+rejected source offset 0x75 AssertionError()
+rejected source offset 0x95 AssertionError(('0x4556ce4', '0x94'))
+rejected source offset 0xfc AssertionError(('0x4556d52', '0xfc'))
+rejected source offset 0x101 AssertionError()

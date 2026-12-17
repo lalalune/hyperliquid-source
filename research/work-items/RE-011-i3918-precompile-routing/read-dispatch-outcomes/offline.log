@@ -1,0 +1,70 @@
+RE-011 #115 bash research/work-items/RE-011-i3918-precompile-routing/read-dispatch-outcomes/replay.sh
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 python3 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+0809 0x646e638 RELATIVE 0x38e3b40 0x38e3ced
+ 38be23c:	48 89 fb             	mov    rbx,rdi
+ 38be23f:	31 c0                	xor    eax,eax
+ 38be241:	e9 39 02 00 00       	jmp    38be47f
+ 38be438:	48 8b 5c 24 10       	mov    rbx,QWORD PTR [rsp+0x10]
+ 38be43d:	48 c7 43 08 00 00 00 	mov    QWORD PTR [rbx+0x8],0x0
+ 38be444:	00
+ 38be445:	48 b8 01 00 00 00 00 	movabs rax,0x8000000000000001
+ 38be44c:	00 00 80
+ 38be44f:	48 89 43 10          	mov    QWORD PTR [rbx+0x10],rax
+ 38be453:	eb 25                	jmp    38be47a
+ 38be455:	48 8b 5c 24 10       	mov    rbx,QWORD PTR [rsp+0x10]
+ 38be45a:	48 8d 7b 08          	lea    rdi,[rbx+0x8]
+ 38be45e:	48 8b 74 24 20       	mov    rsi,QWORD PTR [rsp+0x20]
+ 38be463:	48 8b 54 24 28       	mov    rdx,QWORD PTR [rsp+0x28]
+ 38be468:	48 8b 4c 24 30       	mov    rcx,QWORD PTR [rsp+0x30]
+ 38be46d:	4c 8b 44 24 38       	mov    r8,QWORD PTR [rsp+0x38]
+ 38be472:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 38be477:	ff 50 18             	call   QWORD PTR [rax+0x18]
+ 38be47a:	b8 01 00 00 00       	mov    eax,0x1
+ 38be47f:	48 89 03             	mov    QWORD PTR [rbx],rax
+ 38e3b4e:	48 81 f9 d0 07 00 00 	cmp    rcx,0x7d0
+ 38e3b55:	77 19                	ja     38e3b70
+ 38e3b57:	49 89 ce             	mov    r14,rcx
+ 38e3b5a:	49 89 cd             	mov    r13,rcx
+ 38e3b5d:	49 c1 e5 05          	shl    r13,0x5
+ 38e3b61:	4a 8d 04 29          	lea    rax,[rcx+r13*1]
+ 38e3b65:	48 05 e8 03 00 00    	add    rax,0x3e8
+ 38e3b6b:	4c 39 c0             	cmp    rax,r8
+ 38e3b6e:	76 27                	jbe    38e3b97
+ 38e3b70:	48 b8 01 00 00 00 00 	movabs rax,0x8000000000000001
+ 38e3b77:	00 00 80
+ 38e3b7a:	48 89 47 08          	mov    QWORD PTR [rdi+0x8],rax
+ 38e3b7e:	48 c7 07 00 00 00 00 	mov    QWORD PTR [rdi],0x0
+ 38e3bd0:	4d 01 ee             	add    r14,r13
+ 38e3bd3:	48 0f cd             	bswap  rbp
+ 38e3bd6:	48 c7 00 20 00 00 00 	mov    QWORD PTR [rax],0x20
+ 38e3bdd:	0f 57 c0             	xorps  xmm0,xmm0
+ 38e3be0:	0f 11 03             	movups XMMWORD PTR [rbx],xmm0
+ 38e3be3:	48 c7 43 10 00 00 00 	mov    QWORD PTR [rbx+0x10],0x0
+ 38e3bea:	00
+ 38e3beb:	48 89 6b 18          	mov    QWORD PTR [rbx+0x18],rbp
+ 38e3c34:	49 81 c6 08 08 00 00 	add    r14,0x808
+ 38e3c3b:	4d 39 e6             	cmp    r14,r12
+ 38e3c3e:	76 28                	jbe    38e3c68
+ 38e3c8e:	4d 89 77 20          	mov    QWORD PTR [r15+0x20],r14
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+debug
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+suffix and disabled cases 131072
+prefix bit mutations rejected 3024
+block callback gas cases 10010
+release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+suffix and disabled cases 131072
+prefix bit mutations rejected 3024
+block callback gas cases 10010

@@ -2,6 +2,7 @@
 //! word, including in the selector at 0x2bdb5b0. The caller supplies borrowed
 //! referents for pointer fields. No integer from an action is dereferenced.
 
+mod preflight;
 use crate::{
     admission::{MULTISIG_ARM_INDEX, PRIOR_KEY_REJECT_CODE},
     aliases::{AliasError, AliasTable, Overrides},
@@ -10,6 +11,7 @@ use crate::{
     router::{arm_for_tag, ArgShape, RouterArm},
 };
 use action_wire::Address;
+use node115_staking::StakeRequirementCategory;
 use std::collections::BTreeSet;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,6 +35,10 @@ pub enum DispatchError {
     TrialDateOverflow,
     /// Error 0xe7, including the colliding address at +2.
     DuplicateSubAccount(Address),
+    /// Schedule cancel error 0x11d carries the binary64 volume at +8.
+    ScheduleCancelVolume {
+        reported_bits: u64,
+    },
     /// Error 0xec, binary64 volume divided by 100 at +8.
     SubAccountVolume {
         reported_bits: u64,
@@ -64,6 +70,7 @@ pub enum DispatchError {
     InvalidDexIndex(usize),
     InvalidText(usize),
     InvalidSignerAction(u8),
+    InvalidAqav2Role(u8),
     InvalidJailTime,
     /// 0xa0 carries the existing deadline at output +4.
     JailedUntil(node115_staking::JailingTime),
@@ -235,6 +242,12 @@ pub enum HandlerArgs<'a> {
     },
     /// Inputs at the transfer-specific exchange call, after local guards.
     Transfer(crate::transfers::Transfer<'a>),
+    /// DEX 0 call at 0x2c037e7. The direction is the inverted toPerp byte.
+    UsdClassTransfer {
+        account: Address,
+        amount: u64,
+        direction: u8,
+    },
     /// Arm 53 passes an optional decoded signer set to 0x2c77bb0.
     ConvertToMultiSigUser(Option<crate::multisig_signers::MultiSigSigners>),
     /// The shared argument at 0x2c74e40 for arms 56 and 74. An absent amount leaves
@@ -766,6 +779,48 @@ pub struct HandlerCall<'a> {
 }
 
 impl Admission<'_> {
+    /// Shared 0x2c59480 gate for categories 2 and 3.
+    pub(crate) fn check_deployment_stake(
+        &self,
+        user: Address,
+        context: &HandlerContext,
+        category: StakeRequirementCategory,
+    ) -> Result<(), DispatchError> {
+        if self
+            .accounts
+            .staking_links
+            .get(&user)
+            .is_some_and(|link| link.tag != 0)
+        {
+            return Err(DispatchError::Rejected(0x118));
+        }
+        let volume = |key| context.cancel_volumes.aggregate(key).scaled;
+        let total = self
+            .accounts
+            .sub_accounts
+            .children
+            .get(&user)
+            .into_iter()
+            .flatten()
+            .fold(volume(user), |sum, child| {
+                sum.saturating_add(volume(child.address))
+            });
+        if total > 2_000_000_000 {
+            return Err(DispatchError::Rejected(0x119));
+        }
+        let (_, required) = self
+            .accounts
+            .required_stake(user, context, Some(category))?;
+        if self
+            .accounts
+            .stake_balances(user)
+            .is_none_or(|(_, _, available)| available < required)
+        {
+            return Err(DispatchError::Rejected(0x11a));
+        }
+        Ok(())
+    }
+
     /// Run the shared checks and the recovered local branches. The continuation
     /// owns the rest of the selected handler, including downstream effects.
     pub fn handle<'a, R>(
@@ -835,6 +890,33 @@ impl Admission<'_> {
                 let mode = *action.bytes.get(0x45).ok_or(DispatchError::Truncated)?;
                 let peer = action.bytes[0x30..0x44].try_into().unwrap();
                 return self.accounts.link_staking(original, peer, mode);
+            }
+            84 => {
+                use action_wire::user::Aqav2Role;
+                // 0x2c0564f copies the original user, not the admission alias.
+                if checked_token(8)? != 0 {
+                    return Err(Rejected(0x101));
+                }
+                if self.accounts.aqav2_roles.contains_key(&original)
+                    || context
+                        .stake_counts
+                        .get(&original)
+                        .is_some_and(|c| c[2] != 0)
+                {
+                    return Err(Rejected(0x102));
+                }
+                let role = match load(action.bytes, 16, 1)? {
+                    0 => Aqav2Role::Technical,
+                    1 => Aqav2Role::Treasury,
+                    other => return Err(DispatchError::InvalidAqav2Role(other as u8)),
+                };
+                self.check_deployment_stake(
+                    original,
+                    context,
+                    StakeRequirementCategory::Category2,
+                )?;
+                self.accounts.aqav2_roles.insert(original, role);
+                return Ok(HandlerResult::Success);
             }
             85 => {
                 let trading = action
@@ -960,6 +1042,16 @@ impl Admission<'_> {
                 return self
                     .accounts
                     .sign_withdrawal(original, &action.bytes[8..], context);
+            }
+            47 => {
+                check_limit(word(48)?)?;
+                let payload = action.bytes.get(8..96).ok_or(DispatchError::Truncated)?;
+                return self.accounts.finalize_withdrawal(
+                    original,
+                    payload.try_into().unwrap(),
+                    context,
+                    !self.state.dexes.is_empty(),
+                );
             }
             49 | 50 | 63 | 64 if context.mode_b9a == 3 => return Err(Rejected(0x91)),
             63 => {
@@ -1148,6 +1240,7 @@ impl Admission<'_> {
                     payload,
                 }
             }
+            51 | 59 => self.class_transfer(arm.index, &action, original, context)?,
             53 => HandlerArgs::ConvertToMultiSigUser(crate::multisig_signers::decode(&action)?),
             82 => {
                 // 0x285e370 clones the DEX name. The amount guards run at
@@ -1174,26 +1267,39 @@ impl Admission<'_> {
                     mode: 2,
                 }
             }
-            56 | 74 => {
-                let system = arm.index == 56;
-                let offset = if system { 0x18 } else { 0x20 };
-                let token = checked_token(offset)?;
-                let kind = *action
-                    .bytes
-                    .get(offset + 8)
-                    .ok_or(DispatchError::Truncated)?;
+            56 => {
+                use crate::system_bole::{BoleInput, Guard};
+                // The native payload is complete. For short views preserve
+                // the token rejection before requiring the kind byte.
+                let Some(&kind) = action.bytes.get(0x20) else {
+                    checked_token(0x18)?;
+                    return Err(DispatchError::Truncated);
+                };
+                let input = BoleInput {
+                    amount: [word(8)?, word(16)?],
+                    token: word(0x18)? as usize,
+                    kind,
+                };
+                let (amount, token, kind) = input
+                    .convert::<LIMIT>(self.state.spot.frozen.len())
+                    .map_err(|error| match error {
+                        Guard::Token => Rejected(0xfa),
+                        Guard::Zero => Rejected(0x172),
+                        Guard::Overflow(value) => Overflow(value),
+                    })?;
+                HandlerArgs::SystemBole {
+                    amount,
+                    token,
+                    kind,
+                }
+            }
+            74 => {
+                let token = checked_token(0x20)?;
+                let kind = *action.bytes.get(0x28).ok_or(DispatchError::Truncated)?;
                 // 0x2c74a96 tests the optional string's capacity before its
                 // length. None skips parsing, including the decimal lookup.
-                let absent = if system { 0 } else { 1 << 63 };
-                let amount = if word(8)? == absent {
+                let amount = if word(8)? == 1 << 63 {
                     None
-                } else if system {
-                    let amount = word(16)?;
-                    check_limit(amount)?;
-                    if amount == 0 {
-                        return Err(Rejected(0x172));
-                    }
-                    Some(amount)
                 } else {
                     Some(context.units(
                         action.text(8)?,
@@ -1266,7 +1372,7 @@ impl Admission<'_> {
                 )?;
                 return Ok(HandlerResult::DigestVote { selected });
             }
-            29 | 33 | 40 | 51 | 57 | 59 | 69 | 71 | 81 => {
+            29 | 33 | 40 | 57 | 69 | 71 | 81 => {
                 HandlerArgs::Transfer(self.transfer(arm.index, &action, original, context)?)
             }
             64 => HandlerArgs::ReassessFees([0xf6401a, 0, 0]),

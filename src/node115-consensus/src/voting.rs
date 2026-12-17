@@ -5,9 +5,18 @@
 //!
 //! Backed by `research/work-items/RE-008-node115-hotstuff-vote-and-qc`.
 
+pub mod batch_lookup;
+pub mod certified;
+pub mod proposal_order;
+pub mod proposal_ring;
+mod proposal_time;
+pub mod request;
+use proposal_order::ProposalBatch;
+
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::block_rules::BlockProposerProvider;
+use crate::block_rules::{BlockJustification, BlockProposerProvider, ConsensusBlock};
+use crate::nested_certificate::Certificate;
 use crate::round_progression::{
     Address, AdvanceRoundReport, ProposerProvider, RoundState, advance_round,
 };
@@ -15,13 +24,16 @@ use crate::round_progression::{
 /// Maximum cumulative tx-batch bytes per block enforced at `0x2e082e3` (`cmp rbp, 0x4c4b40`).
 pub const MAX_BLOCK_TX_BYTES: u64 = 5_000_000;
 
-/// Maximum future block timestamp drift (`block.time - now <= 3.5s`) at `.rodata 0x459518`.
+/// Absolute timestamp limit in both directions (legacy constant names) at `.rodata 0x459518`.
 pub const MAX_FUTURE_BLOCK_DRIFT_SECS_BITS: u64 = 0x400c_0000_0000_0000; // 3.5 s
 pub const MAX_FUTURE_BLOCK_DRIFT_NANOS: u64 = 3_500_000_000;
 
 /// Vote pacing delay (`0.05s` = 50 ms) at `.rodata 0x459038` when `[state+0xbd4] != 0`.
 pub const VOTE_PACING_DELAY_SECS_BITS: u64 = 0x3fa9_9999_9999_999a; // 0.05 s
 pub const VOTE_PACING_DELAY_NANOS: u64 = 50_000_000;
+
+/// Block digest carried by a quorum certificate.
+pub type CertifiedHash = [u8; 32];
 
 /// Zero 32-byte genesis parent hash checked at `0x2e07e2b` / `0x2e20bae`.
 pub const GENESIS_HASH: [u8; 32] = [0u8; 32];
@@ -38,11 +50,59 @@ pub struct PendingBlockHeader {
     pub tx_hashes: Vec<[u8; 32]>,
 }
 
+impl PendingBlockHeader {
+    /// Project a decoded block into the vote path. Hash and time are supplied
+    /// separately because ConsensusBlock models only block validation fields.
+    pub fn from_block(block: &ConsensusBlock, block_hash: [u8; 32], timestamp_nanos: u64) -> Self {
+        // The TC supplies the routing round even when an extra QC supplies the link.
+        let (parent_round, certificate) = match &block.justification {
+            BlockJustification::Qc(qc) => (qc.f30, qc),
+            BlockJustification::Tc { tc, extra_qc } => {
+                (tc.round, extra_qc.as_ref().unwrap_or(&tc.high_qc))
+            }
+        };
+        // 0x5960913..0x596092d differs from block proposer validation.
+        let validator_set_round = if certificate.f38.saturating_add(1) == certificate.f30 {
+            certificate.f38
+        } else {
+            certificate.f40
+        };
+        Self {
+            block_hash,
+            parent_hash: certificate.hash,
+            parent_round,
+            block_round: parent_round.saturating_add(1),
+            validator_set_round,
+            timestamp_nanos,
+            tx_hashes: block.tx_hashes.clone(),
+        }
+    }
+}
+
 /// Quorum Certificate summary processed by `0x2e08750` (`process_qc`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct QcSummary {
     pub round: u64,
     pub block_hash: [u8; 32],
+}
+
+/// A summary-only caller cannot supply the signature collection or stake rounds.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum StoredQc {
+    Summary(QcSummary),
+    Full(Certificate),
+}
+
+impl StoredQc {
+    pub fn summary(&self) -> QcSummary {
+        match self {
+            Self::Summary(summary) => *summary,
+            Self::Full(qc) => QcSummary {
+                round: qc.f30,
+                block_hash: qc.hash,
+            },
+        }
+    }
 }
 
 /// Equivocation safety record emitted by `0x2e1fe30` when two distinct block hashes
@@ -60,6 +120,124 @@ pub struct ProcessQcOutcome {
     pub equivocation_alert: Option<QcEquivocationAlert>,
     pub updated_highest_qc: bool,
     pub advance: AdvanceRoundReport,
+}
+
+/// Logical exits of 0x2e08b90. The two early successes both return tag 0x2e.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum TimeoutHandlerOutcome {
+    Ignored,
+    QcAdvanced(ProcessQcOutcome),
+    Checked {
+        qc: ProcessQcOutcome,
+        check: crate::TimeoutCheckOutcome,
+    },
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum TimeoutHandlerError {
+    Admission(crate::TimeoutAdmissionError),
+    /// The timeout and signer round have already been recorded.
+    Stake(crate::TimeoutStakeError),
+}
+
+/// Boundaries in 0x2e13ea0. RequestAncestor describes the input to
+/// 0x2e20050, before the helper decides whether to enqueue anything.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum ProposalStep<E> {
+    NotScheduled,
+    GuardRejected(crate::TryProposeDecision<E>),
+    RequestAncestor { hash: [u8; 32], argument: u32 },
+    AncestorsReady { excluded: BTreeSet<[u8; 32]> },
+}
+
+impl<E> ProposalStep<E> {
+    /// Continue to the watermark store at 0x2e14c28. Supply time-eligible
+    /// (hash, size) rows in target sort order and the raw state+0x8d1 byte.
+    /// Some(empty) still enters construction. None leaves the watermark alone.
+    pub fn select_ordered_batches(
+        &self,
+        state: &HotStuffVoteState,
+        rows: impl IntoIterator<Item = ([u8; 32], u64)>,
+        current_round: u64,
+        last_proposed_round: &mut u64,
+        empty_flag: u8,
+    ) -> Option<Vec<[u8; 32]>> {
+        let Self::AncestorsReady { excluded } = self else {
+            return None;
+        };
+        let eligible = rows.into_iter().filter(|(hash, _)| {
+            !excluded.contains(hash) && !state.excluded_batches.contains(hash)
+        });
+        Self::select_prefix(state, eligible, current_round, last_proposed_round, empty_flag)
+    }
+
+    /// Supply time-eligible rows in collection order. Only survivors of
+    /// both exclusion lookups participate in the sort at 0x2e14acc.
+    pub fn select_batches(
+        &self,
+        state: &HotStuffVoteState,
+        mut rows: Vec<ProposalBatch>,
+        current_round: u64,
+        last_proposed_round: &mut u64,
+        empty_flag: u8,
+    ) -> Option<Vec<[u8; 32]>> {
+        let Self::AncestorsReady { excluded } = self else {
+            return None;
+        };
+        rows.retain(|row| {
+            !excluded.contains(&row.hash) && !state.excluded_batches.contains(&row.hash)
+        });
+        Self::select_survivors(state, rows, current_round, last_proposed_round, empty_flag)
+    }
+
+    fn select_survivors(
+        state: &HotStuffVoteState,
+        mut rows: Vec<ProposalBatch>,
+        current_round: u64,
+        last_proposed_round: &mut u64,
+        empty_flag: u8,
+    ) -> Option<Vec<[u8; 32]>> {
+        proposal_order::order_proposal_batches(&mut rows);
+        Self::select_prefix(
+            state,
+            rows.into_iter().map(|row| (row.hash, row.size)),
+            current_round,
+            last_proposed_round,
+            empty_flag,
+        )
+    }
+
+    fn select_prefix(
+        state: &HotStuffVoteState,
+        rows: impl IntoIterator<Item = ([u8; 32], u64)>,
+        current_round: u64,
+        last_proposed_round: &mut u64,
+        empty_flag: u8,
+    ) -> Option<Vec<[u8; 32]>> {
+        let mut selected = Vec::new();
+        let mut total = 0u64;
+        for (hash, size) in rows {
+            total = total.saturating_add(size);
+            if total > MAX_BLOCK_TX_BYTES {
+                break;
+            }
+            selected.push(hash);
+            if selected.len() == 100 {
+                break;
+            }
+        }
+        if selected.is_empty()
+            && !state.pending_blocks.values().any(|block| {
+                block.parent_round.saturating_add(1) > state.committed_round
+                    && !block.tx_hashes.is_empty()
+            })
+            && empty_flag != 1
+        {
+            return None;
+        }
+        *last_proposed_round = current_round;
+        Some(selected)
+    }
 }
 
 /// Result of `0x2e20b00` (`collect_uncommitted_ancestors`).
@@ -88,10 +266,14 @@ pub enum TryVoteOutcome<PE> {
     MissingParentBlock([u8; 32]),
     NonIncreasingTimestamp,
     IncompleteAncestorChain([u8; 32]),
+    BatchInUncommittedAncestor([u8; 32]),
+    BatchExcludedByState([u8; 32]),
     BlockPayloadTooLarge { total_bytes: u64 },
+    MissingStakeSet { round: u64 },
     NotInActiveStakeSet,
     AlreadyTimedOutInRound,
     BlockTooFarInFuture { drift_nanos: u64 },
+    BlockTooFarInPast { drift_nanos: u64 },
     NextLeaderLookupFailed(PE),
 }
 
@@ -100,16 +282,217 @@ pub enum TryVoteOutcome<PE> {
 #[derive(Clone, Debug, Default)]
 pub struct HotStuffVoteState {
     pub committed_round: u64,
+    /// State+0x388, used for a zero hash at either depth in 0x2e20b00.
+    pub zero_hash_round: u64,
     pub last_voted_round: u64,
     pub min_vote_time_nanos: u64,
     pub vote_pacing_enabled: bool,
-    pub highest_qc: Option<QcSummary>,
-    pub certified_blocks: BTreeMap<u64, [u8; 32]>,
+    pub highest_qc: Option<StoredQc>,
+    /// Per-address rounds at state+0x988, independent of the timeout collection.
+    pub signer_rounds: BTreeMap<Address, u64>,
+    pub certified_blocks: BTreeMap<u64, CertifiedHash>,
     pub pending_blocks: BTreeMap<[u8; 32], PendingBlockHeader>,
+    /// Logical keys of the state collection at +0xd8, supplied by the caller.
+    pub excluded_batches: BTreeSet<[u8; 32]>,
     pub local_tx_sizes: BTreeMap<[u8; 32], u64>,
+    /// Second collection at state+0x2a0, consulted only on a +0x280 miss.
+    pub fallback_tx_sizes: BTreeMap<[u8; 32], u64>,
+}
+
+/// The vote queries the stake map before checking the timeout flag.
+/// A missing snapshot (tag 0x28) is distinct from a missing key.
+pub trait VoteMembership {
+    fn membership(&self, round: u64, address: &Address) -> Option<bool>;
+}
+
+impl VoteMembership for crate::nested_certificate::history::StakeHistory {
+    fn membership(&self, round: u64, address: &Address) -> Option<bool> {
+        self.lookup(round).map(|set| set.stakes.contains(address))
+    }
+}
+
+/// For callers that already selected the stake keys for this block.
+impl VoteMembership for BTreeSet<Address> {
+    fn membership(&self, _: u64, address: &Address) -> Option<bool> {
+        Some(self.contains(address))
+    }
 }
 
 impl HotStuffVoteState {
+    /// Follow the synchronous call at 0x2e11a27 through the two exits
+    /// of the ancestor query. No proposal has been written at this point.
+    pub fn handle_timeout_and_proposal<P: ProposerProvider + BlockProposerProvider>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        input: crate::SignedTimeoutInput,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        primitives: &impl crate::AdmissionPrimitives,
+        proposers: &P,
+        last_proposed_round: u64,
+    ) -> Result<(TimeoutHandlerOutcome, ProposalStep<P::Error>), TimeoutHandlerError> {
+        let result =
+            self.handle_signed_timeout(rounds, input, context, stakes, primitives, proposers)?;
+        if !matches!(&result, TimeoutHandlerOutcome::Checked { check, .. } if check.should_try_propose)
+        {
+            return Ok((result, ProposalStep::NotScheduled));
+        }
+        let decision =
+            self.proposal_guards(rounds, last_proposed_round, context, stakes, proposers);
+        if decision != crate::TryProposeDecision::Propose {
+            return Ok((result, ProposalStep::GuardRejected(decision)));
+        }
+        // The guard has resolved the full QC. It can be newer than the TC's QC.
+        let Some(StoredQc::Full(qc)) = &self.highest_qc else {
+            unreachable!("proposal eligibility requires a full QC");
+        };
+        let step = match self.collect_uncommitted_ancestors(qc.hash) {
+            AncestorChainOutcome::MissingBlock(hash) => {
+                ProposalStep::RequestAncestor { hash, argument: 5 }
+            }
+            AncestorChainOutcome::Complete { ancestor_tx_hashes } => ProposalStep::AncestorsReady {
+                excluded: ancestor_tx_hashes.into_iter().collect(),
+            },
+        };
+        Ok((result, step))
+    }
+
+    /// Proposal entry through membership (0x2e13ea0..0x2e14355).
+    /// A QC refresh may itself advance the round and clear the retained TC.
+    pub fn proposal_guards<P: ProposerProvider + BlockProposerProvider>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        last_proposed_round: u64,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        proposers: &P,
+    ) -> crate::TryProposeDecision<P::Error> {
+        if let Some(tc) = &rounds.last_tc
+            && self
+                .highest_qc
+                .as_ref()
+                .is_none_or(|old| tc.high_qc.f30 > old.summary().round)
+        {
+            self.process_certificate(rounds, proposers, tc.high_qc.clone());
+        }
+        let Some(StoredQc::Full(qc)) = &self.highest_qc else {
+            return crate::TryProposeDecision::MissingFullQc;
+        };
+        crate::wire_codec::proposal_checks(
+            proposers,
+            rounds.self_address,
+            rounds.round,
+            qc.f40,
+            Some(last_proposed_round),
+            || {
+                stakes
+                    .stake_set(context, qc.f40)
+                    .map(|set| set.stakes.contains(&rounds.self_address))
+            },
+        )
+    }
+
+    /// Receive one timeout in a signer-ordered round map. Only the store
+    /// path calls 0x2e112f0, using the same context as admission. Proposal
+    /// scheduling remains with the caller via the check's should_try_propose.
+    pub fn handle_signed_timeout(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        input: crate::SignedTimeoutInput,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        primitives: &impl crate::AdmissionPrimitives,
+        proposers: &impl ProposerProvider,
+    ) -> Result<TimeoutHandlerOutcome, TimeoutHandlerError> {
+        let Some(qc) = self
+            .record_signed_timeout(rounds, input, context, stakes, primitives, proposers)
+            .map_err(TimeoutHandlerError::Admission)?
+        else {
+            return Ok(TimeoutHandlerOutcome::Ignored);
+        };
+        if qc.advance.advanced {
+            return Ok(TimeoutHandlerOutcome::QcAdvanced(qc));
+        }
+        let checker = crate::TimeoutStakes {
+            context,
+            provider: stakes,
+        };
+        let check = crate::check_timeout_quorum_and_advance(rounds, &checker, proposers)
+            .map_err(TimeoutHandlerError::Stake)?;
+        Ok(TimeoutHandlerOutcome::Checked { qc, check })
+    }
+
+    /// Handler prefix at 0x2e08b90, through the store preceding 0x2e097b2.
+    /// As in the native map, existing rows must be unique and sorted by signer.
+    /// None means an existing signer has an equal or newer QC. An advancing
+    /// QC clears the collection and bypasses both the store and quorum check.
+    pub fn record_signed_timeout(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        input: crate::SignedTimeoutInput,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        primitives: &impl crate::AdmissionPrimitives,
+        proposers: &impl ProposerProvider,
+    ) -> Result<Option<ProcessQcOutcome>, crate::TimeoutAdmissionError> {
+        let slot = rounds
+            .timeouts
+            .binary_search_by_key(&input.signer, |row| row.signer);
+        if let Ok(index) = slot
+            && rounds.timeouts[index].high_qc_round >= input.high_qc.f30
+        {
+            return Ok(None);
+        }
+        let admitted = crate::admit_signed_timeout(input, context, stakes, primitives)?;
+        let outcome = self.process_certificate(rounds, proposers, admitted.high_qc.clone());
+        if !outcome.advance.advanced {
+            let seen = self.signer_rounds.entry(admitted.signer).or_default();
+            *seen = (*seen).max(rounds.round.min(admitted.timeout_round));
+
+            // The logical map iterates by address in either backing representation.
+            let rows = &mut rounds.timeouts;
+            match slot {
+                Ok(index) => rows[index] = admitted.into(),
+                Err(index) => rows.insert(index, admitted.into()),
+            }
+        }
+        Ok(Some(outcome))
+    }
+
+    /// Replace pending blocks from decoded physical slots at state+0x2c0.
+    /// The logical key is the supplied block hash. Spare slots are ignored.
+    /// Reject malformed bounds or nonascending live keys before changing state.
+    pub fn load_pending_ring(
+        &mut self,
+        slots: &[PendingBlockHeader],
+        head: usize,
+        len: usize,
+    ) -> Option<()> {
+        if len > slots.len() {
+            return None;
+        }
+        let mut pending = BTreeMap::new();
+        if len != 0 {
+            // 0x2e07ae8 normalizes once, then visits the tail before the prefix.
+            let start = head.checked_sub(slots.len()).unwrap_or(head);
+            if start >= slots.len() {
+                return None;
+            }
+            let (prefix, tail) = slots.split_at(start);
+            for block in tail.iter().chain(prefix).take(len) {
+                if pending
+                    .last_key_value()
+                    .is_some_and(|(key, _)| *key >= block.block_hash)
+                {
+                    return None;
+                }
+                pending.insert(block.block_hash, block.clone());
+            }
+        }
+        self.pending_blocks = pending;
+        Some(())
+    }
+
     /// Reconstructs `0x2e1fe30` (`record_qc_and_check_equivocation`).
     pub fn record_qc_and_check_equivocation(
         &mut self,
@@ -130,24 +513,50 @@ impl HotStuffVoteState {
         }
     }
 
-    /// Reconstructs `0x2e08750` (`process_qc`):
-    /// 1. Records `(qc.round, qc.block_hash)` and detects 32-byte equivocation (`0x2e1fe30`).
-    /// 2. Updates `highest_qc` when `qc.round > highest_qc.round`.
-    /// 3. Advances consensus round via `advance_round(round_state, qc.round, None)` (`0x2e19920`).
+    pub fn highest_certificate(&self) -> Option<&Certificate> {
+        match &self.highest_qc {
+            Some(StoredQc::Full(qc)) => Some(qc),
+            _ => None,
+        }
+    }
+
+    /// Process a previously admitted QC. The native replacement at
+    /// 0x2e088f6 moves the entire 0x68-byte record, including the signature map.
+    pub fn process_certificate<Q, P: ProposerProvider>(
+        &mut self,
+        round_state: &mut RoundState<Q>,
+        proposers: &P,
+        qc: Certificate,
+    ) -> ProcessQcOutcome {
+        self.apply_qc(round_state, proposers, StoredQc::Full(qc))
+    }
+
+    /// Summary-only projection for callers without a decoded certificate.
     pub fn process_qc<P: ProposerProvider>(
         &mut self,
         round_state: &mut RoundState,
         proposers: &P,
         qc: QcSummary,
     ) -> ProcessQcOutcome {
+        self.apply_qc(round_state, proposers, StoredQc::Summary(qc))
+    }
+
+    fn apply_qc<Q, P: ProposerProvider>(
+        &mut self,
+        round_state: &mut RoundState<Q>,
+        proposers: &P,
+        incoming: StoredQc,
+    ) -> ProcessQcOutcome {
+        let qc = incoming.summary();
         let equivocation_alert = self.record_qc_and_check_equivocation(qc);
-        let updated_highest_qc = match self.highest_qc {
-            Some(prev) if qc.round <= prev.round => false,
-            _ => {
-                self.highest_qc = Some(qc);
-                true
-            }
-        };
+        let updated_highest_qc = self
+            .highest_qc
+            .as_ref()
+            .is_none_or(|prev| qc.round > prev.summary().round);
+        if updated_highest_qc {
+            self.highest_qc = Some(incoming);
+        }
+        // Both branches call 0x2e19920, including equal or older QCs.
         let advance = advance_round(round_state, qc.round, None, proposers);
         ProcessQcOutcome {
             equivocation_alert,
@@ -165,7 +574,7 @@ impl HotStuffVoteState {
 
         loop {
             if cur_hash == GENESIS_HASH {
-                if self.committed_round == 0 {
+                if self.committed_round == self.zero_hash_round {
                     return AncestorChainOutcome::Complete { ancestor_tx_hashes };
                 }
                 return AncestorChainOutcome::MissingBlock(cur_hash);
@@ -187,13 +596,63 @@ impl HotStuffVoteState {
         }
     }
 
+    // Both availability (0x2e07db3) and charging (0x2e08156) use 0x2e1f740.
+    fn batch_size(&self, hash: &[u8; 32]) -> Option<&u64> {
+        self.local_tx_sizes
+            .get(hash)
+            .or_else(|| self.fallback_tx_sizes.get(hash))
+    }
+
     /// Reconstructs `0x2e07a00` (`try_vote`) in exact native predicate order.
     pub fn try_vote<P: BlockProposerProvider>(
         &mut self,
         round_state: &RoundState,
         now_nanos: u64,
-        active_validators: &BTreeSet<Address>,
+        active_validators: &impl VoteMembership,
         proposers: &P,
+    ) -> TryVoteOutcome<P::Error> {
+        self.vote_with_lookup(
+            round_state,
+            now_nanos,
+            active_validators,
+            proposers,
+            |state, key| state.batch_size(key).copied(),
+            |size| size,
+            |_, _| {},
+        )
+    }
+
+    /// Use the physical batch collections instead of pre-resolved size maps.
+    /// Availability alone never needs the backing object's size.
+    pub fn try_vote_from_store<P: BlockProposerProvider>(
+        &mut self,
+        round_state: &RoundState,
+        now_nanos: u64,
+        active_validators: &impl VoteMembership,
+        proposers: &P,
+        store: &batch_lookup::BatchStore,
+        mut resolve_size: impl FnMut(u64) -> u64,
+    ) -> TryVoteOutcome<P::Error> {
+        self.vote_with_lookup(
+            round_state,
+            now_nanos,
+            active_validators,
+            proposers,
+            |_, key| store.lookup(key),
+            |batch| resolve_size(batch.backing),
+            |_, _| {},
+        )
+    }
+
+    fn vote_with_lookup<P: BlockProposerProvider, T>(
+        &mut self,
+        round_state: &RoundState,
+        now_nanos: u64,
+        active_validators: &impl VoteMembership,
+        proposers: &P,
+        lookup: impl Fn(&Self, &[u8; 32]) -> Option<T>,
+        mut size: impl FnMut(T) -> u64,
+        mut request: impl FnMut([u8; 32], u8),
     ) -> TryVoteOutcome<P::Error> {
         if now_nanos < self.min_vote_time_nanos {
             return TryVoteOutcome::VotePacingNotElapsed;
@@ -212,50 +671,85 @@ impl HotStuffVoteState {
             return TryVoteOutcome::NoBlockForCurrentRound;
         };
 
-        for tx_hash in &block.tx_hashes {
-            if !self.local_tx_sizes.contains_key(tx_hash) {
-                return TryVoteOutcome::MissingTxBatch(*tx_hash);
+        // 0x2e07f51 moves the parent into the cursor. The committed
+        // header supplies a lower bound but is not itself walked.
+        let mut child = &block;
+        while child.block_round > self.committed_round {
+            // The lookup loop at 0x2e07d80 runs before each parent lookup.
+            for tx_hash in &child.tx_hashes {
+                if lookup(self, tx_hash).is_none() {
+                    request(child.block_hash, 3);
+                    return TryVoteOutcome::MissingTxBatch(*tx_hash);
+                }
             }
-        }
-
-        if block.parent_hash == GENESIS_HASH {
-            if block.timestamp_nanos == 0 {
-                return TryVoteOutcome::NonIncreasingTimestamp;
+            if child.parent_hash == GENESIS_HASH {
+                if child.timestamp_nanos == 0 {
+                    return TryVoteOutcome::NonIncreasingTimestamp;
+                }
+                break;
             }
-        } else {
-            let Some(parent) = self.pending_blocks.get(&block.parent_hash) else {
-                return TryVoteOutcome::MissingParentBlock(block.parent_hash);
+            let Some(parent) = self.pending_blocks.get(&child.parent_hash) else {
+                // Both map representations route misses to 0x2e08282.
+                request(child.parent_hash, 4);
+                return if child.parent_hash == block.parent_hash {
+                    TryVoteOutcome::MissingParentBlock(child.parent_hash)
+                } else {
+                    TryVoteOutcome::IncompleteAncestorChain(child.parent_hash)
+                };
             };
-            if block.timestamp_nanos <= parent.timestamp_nanos {
+            // Strict descent also rules out cycles.
+            if child.timestamp_nanos <= parent.timestamp_nanos {
                 return TryVoteOutcome::NonIncreasingTimestamp;
             }
+            child = parent;
         }
 
-        if let AncestorChainOutcome::MissingBlock(missing) =
-            self.collect_uncommitted_ancestors(block.parent_hash)
-        {
-            return TryVoteOutcome::IncompleteAncestorChain(missing);
-        }
+        let ancestor_batches = match self.collect_uncommitted_ancestors(block.parent_hash) {
+            AncestorChainOutcome::MissingBlock(missing) => {
+                return TryVoteOutcome::IncompleteAncestorChain(missing);
+            }
+            AncestorChainOutcome::Complete { ancestor_tx_hashes } => {
+                BTreeSet::from_iter(ancestor_tx_hashes)
+            }
+        };
 
         let mut total_bytes = 0u64;
         for tx_hash in &block.tx_hashes {
-            let sz = self.local_tx_sizes.get(tx_hash).copied().unwrap_or(0);
-            total_bytes = total_bytes.saturating_add(sz);
+            // 0x2e0821a queries the ancestor set before charging this batch.
+            if ancestor_batches.contains(tx_hash) {
+                return TryVoteOutcome::BatchInUncommittedAncestor(*tx_hash);
+            }
+            // Both state representations reject a hit before the charge at 0x2e080db.
+            if self.excluded_batches.contains(tx_hash) {
+                return TryVoteOutcome::BatchExcludedByState(*tx_hash);
+            }
+            let Some(batch) = lookup(self, tx_hash) else {
+                return TryVoteOutcome::MissingTxBatch(*tx_hash);
+            };
+            total_bytes = total_bytes.saturating_add(size(batch));
         }
         if total_bytes > MAX_BLOCK_TX_BYTES {
             return TryVoteOutcome::BlockPayloadTooLarge { total_bytes };
         }
 
-        if !active_validators.contains(&round_state.self_address) {
-            return TryVoteOutcome::NotInActiveStakeSet;
+        // 0x2e0840d resolves the snapshot, 0x2e0844f tests only its key.
+        let round = block.validator_set_round;
+        match active_validators.membership(round, &round_state.self_address) {
+            None => return TryVoteOutcome::MissingStakeSet { round },
+            Some(false) => return TryVoteOutcome::NotInActiveStakeSet,
+            Some(true) => {}
         }
         if round_state.timed_out_this_round {
             return TryVoteOutcome::AlreadyTimedOutInRound;
         }
-        if let Some(drift_nanos) = block.timestamp_nanos.checked_sub(now_nanos)
-            && drift_nanos > MAX_FUTURE_BLOCK_DRIFT_NANOS
-        {
-            return TryVoteOutcome::BlockTooFarInFuture { drift_nanos };
+        // 0x1567c04 clears the sign before the strict comparison at 0x2e0849c.
+        let drift_nanos = block.timestamp_nanos.abs_diff(now_nanos);
+        if drift_nanos > MAX_FUTURE_BLOCK_DRIFT_NANOS {
+            return if block.timestamp_nanos < now_nanos {
+                TryVoteOutcome::BlockTooFarInPast { drift_nanos }
+            } else {
+                TryVoteOutcome::BlockTooFarInFuture { drift_nanos }
+            };
         }
 
         let next_leader_round = block.parent_round.saturating_add(2);

@@ -106,3 +106,44 @@ def test_non_bool_buffer_inline_is_rejected():
         except ValueError:
             continue
         raise AssertionError("accepted buffer_inline=%r" % (value,))
+
+
+def test_exact_shapes_refused():
+    class Q(int):
+        pass
+
+    class D(dict):
+        pass
+
+    for holder, label in [
+        ({"nodes": Q(1), "count": 0, "buffer_inline": True},
+         "int-subclass nodes did not raise"),
+        (D(nodes=0, count=0, buffer_inline=True),
+         "dict-subclass holder did not raise"),
+    ]:
+        try:
+            list_teardown(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+
+
+def test_exact_holder_keys_refused():
+    class S(str):
+        pass
+
+    for holder, label in [
+        ({"nodes": 0, "count": 0, "buffer_inline": True, "x": 1},
+         "extra holder field did not raise"),
+        ({"nodes": 0, "buffer_inline": True},
+         "missing count did not raise"),
+        ({S("nodes"): 0, "count": 0, "buffer_inline": True},
+         "str-subclass holder key did not raise"),
+    ]:
+        try:
+            list_teardown(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)

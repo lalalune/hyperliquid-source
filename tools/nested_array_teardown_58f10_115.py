@@ -41,8 +41,11 @@ def _qword(name, value):
 
 
 def _begin_nonnull(holder):
-    value = holder["begin_nonnull"]
-    if not isinstance(value, bool):
+    try:
+        value = holder["begin_nonnull"]
+    except KeyError:
+        raise ValueError("holder is missing 'begin_nonnull'")
+    if type(value) is not bool:
         raise ValueError("begin_nonnull must be a bool")
     return value
 
@@ -55,7 +58,14 @@ def nested_array_teardown(holder):
     Returns the ordered op list."""
     if holder is None:
         return []
-    elements = holder["elements"]
+    if not isinstance(holder, dict):
+        raise ValueError("holder is not a map: %r" % (holder,))
+    try:
+        elements = holder["elements"]
+    except KeyError:
+        raise ValueError("holder is missing 'elements'")
+    if type(elements) is not list:
+        raise ValueError("elements is not a list: %r" % (elements,))
     begin = _begin_nonnull(holder)
     ops = []
     walked = False
@@ -65,7 +75,17 @@ def nested_array_teardown(holder):
         walked = True
         if element is None:
             continue
+        if type(element) is not dict or not {
+                "string_alloc"} <= set(element) <= {
+                "string_alloc", "capacity"} or any(
+                type(key) is not str for key in element):
+            raise ValueError("element is not an exact map: %r"
+                             % (element,))
+        if type(element["string_alloc"]) is not bool:
+            raise ValueError("string_alloc must be a bool")
         if element["string_alloc"]:
+            if "capacity" not in element:
+                raise ValueError("element is missing 'capacity'")
             capacity = _qword("capacity", element["capacity"])
             ops.append(("free_string", (capacity + 1) & MASK64))
         ops.append(("free_element", ELEMENT_SIZE))
@@ -73,7 +93,11 @@ def nested_array_teardown(holder):
     if walked:
         begin = _begin_nonnull(holder)
     if begin:
-        size = _qword("buffer_bytes", holder["buffer_bytes"])
+        try:
+            buffer_bytes = holder["buffer_bytes"]
+        except KeyError:
+            raise ValueError("holder is missing 'buffer_bytes'")
+        size = _qword("buffer_bytes", buffer_bytes)
         ops.append(("free_buffer", size))
     ops.append(("free_inner", INNER_SIZE))
     return ops

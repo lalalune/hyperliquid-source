@@ -41,14 +41,17 @@ def list_teardown(holder):
     "count": int (buffer element count),
     "buffer_inline": bool (begin == holder+0x30)}.
     Returns the ordered op list."""
+    if type(holder) is not dict or set(holder) != {
+            "nodes", "count", "buffer_inline"} or any(
+            type(key) is not str for key in holder):
+        raise ValueError("holder is not an exact map: %r" % (holder,))
     nodes = holder["nodes"]
     # The chain length is a count of walked nodes: it cannot be negative,
     # fractional or wider than a qword.
-    if not isinstance(nodes, int) or isinstance(nodes, bool) \
-            or not 0 <= nodes <= MASK64:
+    if type(nodes) is not int or not 0 <= nodes <= MASK64:
         raise ValueError("nodes must be an unsigned 64-bit integer")
     buffer_inline = holder["buffer_inline"]
-    if not isinstance(buffer_inline, bool):
+    if type(buffer_inline) is not bool:
         raise ValueError("buffer_inline must be a bool")
     ops = []
     for _ in range(nodes):

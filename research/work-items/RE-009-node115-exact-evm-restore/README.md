@@ -94,15 +94,3 @@ Runtime logs: [Offline controls and comparisons](validation.txt).
 The harness catches the four expected panics. Synthetic single-owner
 fixtures leave races, error formatting, historical compatibility,
 native data identity and full component and ELF identity open.
-
-## Restore metadata rerun
-
-The [restore predicate changes](../RE-009-node115-restore-metadata/README.md)
-exposed an obsolete assertion for the missing EVM directory. The fixture
-now expects the prefix at 0x438840 followed by the full source path.
-The preflight projection at the call to 0x38b3830 is now 561 bytes.
-This one size field is the only difference from
-[the earlier comparison](pre-metadata.json). The matched selector bytes,
-relocations and bindings are unchanged. Use a fresh target directory
-when switching revisions. Older saved objects with single-digit
-codegen-unit suffixes can coexist with the current two-digit names.

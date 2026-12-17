@@ -1,0 +1,257 @@
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+
+use global_constants::ChainName;
+use info_api::handler::{
+    InfoApiServer, InfoStateSnapshot, OpenOrderSummary, PerpClearinghouseSummary, PerpMetaEntry,
+    SpotBalanceSummary, NOT_FROM_LOCALHOST_PREFIX,
+};
+use info_api::request::{InfoRequestKind, ALL_INFO_REQUEST_KINDS};
+use info_api::response::DelegatorSummary;
+use info_api::router::HANDLE_REQUEST_RATE_LIMITER;
+
+fn seeded_info_server() -> InfoApiServer {
+    let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 500_000, 1_700_000_000_000);
+    snap.perp_universe.push(PerpMetaEntry {
+        name: "BTC".to_string(),
+        sz_decimals: 5,
+        max_leverage: 50,
+    });
+    let user = [0x11; 20];
+    let builder = [0x22; 20];
+    snap.clearinghouse_states.insert(
+        user,
+        PerpClearinghouseSummary {
+            account_value: "12345.67".to_string(),
+            total_ntl_pos: "5000.0".to_string(),
+            total_raw_usd: "12345.67".to_string(),
+            withdrawable: "7345.67".to_string(),
+            time: 1_700_000_000_000,
+        },
+    );
+    snap.spot_balances.insert(
+        user,
+        vec![SpotBalanceSummary {
+            coin: "USDC".to_string(),
+            token: 0,
+            total: "1000.0".to_string(),
+            hold: "50.0".to_string(),
+        }],
+    );
+    snap.open_orders.insert(
+        user,
+        vec![OpenOrderSummary {
+            coin: "BTC".to_string(),
+            side: "B".to_string(),
+            limit_px: "90000.0".to_string(),
+            sz: "0.25".to_string(),
+            oid: 99,
+            timestamp: 1_700_000_000_000,
+        }],
+    );
+    snap.delegator_summaries.insert(
+        user,
+        DelegatorSummary {
+            delegated: 500.5,
+            undelegated: 25.0,
+            total_pending_withdrawal: 0.0,
+            n_pending_withdrawals: 0,
+        },
+    );
+    snap.max_builder_fees.insert((user, builder), 15);
+    snap.user_roles.insert(user, "user".to_string());
+    snap.perps_at_oi_cap.push("HYPE".to_string());
+    snap.approved_builders.push(builder);
+    InfoApiServer::new(snap)
+}
+
+#[test]
+fn max_market_order_ntls_preserves_pair_order_and_amount_strings() {
+    let mut srv = seeded_info_server();
+    let peer = IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1));
+    let request = br#"{"type":"maxMarketOrderNtls"}"#;
+    let expected = r#"[[25,"30000000.0"],[20,"5000000.0"],[10,"2000000.0"],[1,"500000.0"]]"#;
+    for height in [0, u64::MAX] {
+        srv.snapshot.height = height;
+        let response = srv.handle_post(peer, request, 0.0);
+        assert_eq!(response.status, 200);
+        assert_eq!(response.body, expected);
+        assert_eq!(srv.active_snapshot_readers(), 0);
+    }
+    let unknown = br#"{"type":"maxMarketOrderNtlS"}"#;
+    assert_eq!(srv.handle_post(peer, unknown, 0.0).status, 422);
+}
+
+#[test]
+fn all_55_info_request_variants_dispatch_cleanly_with_guard_balance() {
+    let mut srv = seeded_info_server();
+    let loopback = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    let user_hex = format!("0x{}", "11".repeat(20));
+    let builder_hex = format!("0x{}", "22".repeat(20));
+
+    assert_eq!(ALL_INFO_REQUEST_KINDS.len(), 55);
+    for &kind in &ALL_INFO_REQUEST_KINDS {
+        let req = format!(
+            r#"{{"type":"{}","user":"{}","builder":"{}"}}"#,
+            kind.as_wire_name(),
+            user_hex,
+            builder_hex
+        );
+        let resp = srv.handle_post(loopback, req.as_bytes(), 0.005);
+        assert_eq!(
+            resp.status,
+            200,
+            "variant {:?} failed: {}",
+            kind,
+            resp.body
+        );
+        assert_eq!(srv.active_snapshot_readers(), 0);
+        let metric = srv.last_metric.expect("metric recorded");
+        assert_eq!(metric.metric_label, HANDLE_REQUEST_RATE_LIMITER);
+        assert_eq!(metric.kind, kind);
+        assert_eq!(metric.sanitized_elapsed_secs, 0.005);
+    }
+    assert_eq!(srv.total_requests, 55);
+}
+
+#[test]
+fn state_backed_info_responses_match_expected_wire_shapes() {
+    let mut srv = seeded_info_server();
+    let loopback = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    let user_hex = format!("0x{}", "11".repeat(20));
+    let builder_hex = format!("0x{}", "22".repeat(20));
+
+    let meta = srv.handle_post(loopback, br#"{"type":"meta"}"#, 0.001);
+    assert_eq!(meta.body, r#"{"universe":[{"name":"BTC","szDecimals":5,"maxLeverage":50}]}"#);
+
+    let ch = srv.handle_post(
+        loopback,
+        format!(r#"{{"type":"clearinghouseState","user":"{user_hex}"}}"#).as_bytes(),
+        0.002,
+    );
+    assert!(ch.body.contains(r#""accountValue":"12345.67""#));
+    assert!(ch.body.contains(r#""withdrawable":"7345.67""#));
+
+    let spot = srv.handle_post(
+        loopback,
+        format!(r#"{{"type":"spotClearinghouseState","user":"{user_hex}"}}"#).as_bytes(),
+        0.002,
+    );
+    assert!(spot.body.contains(r#""coin":"USDC""#));
+    assert!(spot.body.contains(r#""total":"1000.0""#));
+
+    let orders = srv.handle_post(
+        loopback,
+        format!(r#"{{"type":"openOrders","user":"{user_hex}"}}"#).as_bytes(),
+        0.002,
+    );
+    assert!(orders.body.contains(r#""oid":99"#));
+
+    let del = srv.handle_post(
+        loopback,
+        format!(r#"{{"type":"delegatorSummary","user":"{user_hex}"}}"#).as_bytes(),
+        0.002,
+    );
+    assert_eq!(
+        del.body,
+        r#"{"delegated":"500.5","undelegated":"25.0","totalPendingWithdrawal":"0.0","nPendingWithdrawals":0}"#
+    );
+
+    let mbf = srv.handle_post(
+        loopback,
+        format!(r#"{{"type":"maxBuilderFee","user":"{user_hex}","builder":"{builder_hex}"}}"#).as_bytes(),
+        0.001,
+    );
+    assert_eq!(mbf.body, "15");
+
+    let role = srv.handle_post(
+        loopback,
+        format!(r#"{{"type":"userRole","user":"{user_hex}"}}"#).as_bytes(),
+        0.001,
+    );
+    assert_eq!(role.body, r#"{"role":"user"}"#);
+}
+
+#[test]
+fn adversarial_localhost_gate_json_errors_and_elapsed_sanitization() {
+    let mut srv = seeded_info_server();
+    let remote_v4 = IpAddr::V4(Ipv4Addr::new(10, 0, 0, 5));
+    let remote_v6 = IpAddr::V6("2001:db8::1".parse().unwrap());
+    let local_v6 = IpAddr::V6(Ipv6Addr::LOCALHOST);
+
+    // fileSnapshot rejected for non-loopback IPv4 & IPv6 with exact "not from localhost: " prefix
+    for remote in [remote_v4, remote_v6] {
+        let resp = srv.handle_post(remote, br#"{"type":"fileSnapshot"}"#, 0.001);
+        assert_eq!(resp.status, 403);
+        assert!(resp.body.contains(NOT_FROM_LOCALHOST_PREFIX));
+        assert_eq!(srv.active_snapshot_readers(), 0);
+    }
+    // Loopback IPv6 allowed
+    let ok_v6 = srv.handle_post(local_v6, br#"{"type":"fileSnapshot","outPath":"snap.bin"}"#, 0.001);
+    assert_eq!(ok_v6.status, 200);
+    assert!(ok_v6.body.contains(r#""outPath":"snap.bin""#));
+
+    // Non-loopback allowed for ordinary read queries; non-finite/negative elapsed sanitized to 0.0
+    for bad_elapsed in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let resp = srv.handle_post(remote_v4, br#"{"type":"meta"}"#, bad_elapsed);
+        assert_eq!(resp.status, 200);
+        assert_eq!(srv.last_metric.unwrap().sanitized_elapsed_secs, 0.0);
+    }
+
+    // Malformed JSON, non-object, missing type, unknown variant, bad address -> 422
+    for bad_body in [
+        &b"[]"[..],
+        &b"{}"[..],
+        &br#"{"type":"nonExistentInfoMethod"}"#[..],
+        &br#"{"type":"clearinghouseState"}"#[..],
+        &br#"{"type":"clearinghouseState","user":"0x1234"}"#[..],
+        &br#"{"type":"meta"} trailing"#[..],
+    ] {
+        let resp = srv.handle_post(remote_v4, bad_body, 0.001);
+        assert_eq!(resp.status, 422, "body={:?} got={:?}", String::from_utf8_lossy(bad_body), resp);
+        assert_eq!(srv.active_snapshot_readers(), 0);
+    }
+    let _ = InfoRequestKind::Meta;
+}
+
+#[test]
+fn approved_builders_reads_only_the_requested_owner_in_key_order() {
+    let mut srv = seeded_info_server();
+    let ip = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    let owner = [0x11; 20];
+    let mut other = owner;
+    other[19] ^= 1;
+    srv.snapshot.max_builder_fees.clear();
+    srv.snapshot.max_builder_fees.insert((other, [7; 20]), 99);
+    srv.snapshot.approved_builders.push([7; 20]);
+    let request = br#"{"type":"approvedBuilders","user":"0x1111111111111111111111111111111111111111"}"#;
+    assert_eq!(srv.handle_post(ip, request, 0.0).body, "[]");
+
+    let mut key = [0; 20];
+    key[19] = 0xab;
+    for builder in [[0xff; 20], key, [0; 20]] {
+        srv.snapshot.max_builder_fees.insert((owner, builder), 9);
+    }
+    let response = srv.handle_post(ip, request, 0.0);
+    assert_eq!(response.status, 200);
+    assert_eq!(
+        response.body,
+        r#"["0x0000000000000000000000000000000000000000","0x00000000000000000000000000000000000000ab","0xffffffffffffffffffffffffffffffffffffffff"]"#
+    );
+    assert_eq!(srv.active_snapshot_readers(), 0);
+}
+
+#[test]
+fn approved_builders_requires_a_top_level_address_before_lookup() {
+    use info_api::handler::approved_builders_response;
+    for bad in [
+        r#"{"type":"approvedBuilders"}"#,
+        r#"{"type":"approvedBuilders","user":"0x00"}"#,
+        r#"{"type":"approvedBuilders","user":"0x111111111111111111111111111111111111111G"}"#,
+        r#"{"type":"approvedBuilders","nested":{"user":"0x1111111111111111111111111111111111111111"}}"#,
+    ] {
+        let result = approved_builders_response(bad.as_bytes(), |_| -> Vec<[u8; 20]> {
+            panic!("invalid owner must not trigger a lookup")
+        });
+        assert_eq!(result.status, 422);
+    }
+}

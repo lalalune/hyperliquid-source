@@ -1,0 +1,67 @@
+RE-012 #3921 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 x86_64 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+004e7678 0000000000000050 00150f50 FDE cie=0039672c pc=0000000002c7fd80..0000000002c80666
+00517f1c 0000000000000050 001817f4 FDE cie=0039672c pc=0000000002f063f0..0000000002f06b22
+00000000064e7f28  0000000000000008 R_X86_64_RELATIVE                         2f063f0
+00000000064e8ba8  0000000000000008 R_X86_64_RELATIVE                         38b54b0
+00000000064e8bb0  0000000000000008 R_X86_64_RELATIVE                         3beb700
+00000000064e4ea8  0000000000000008 R_X86_64_RELATIVE                         4524e40
+0x2f0678b 88d87eba53ffbc369bc110965193632166ade52e8cadb5d2c5e948e0d51ca46a bit flip rejected at 0x2f067a6
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002f0678b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e41ca5>:
+ 2f0678b:	48 83 7c 24 58 00                               	cmp    QWORD PTR [rsp+0x58],0x0
+ 2f06791:	74 3d                                           	je     2f067d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e41c60>
+ 2f06793:	80 7c 24 16 00                                  	cmp    BYTE PTR [rsp+0x16],0x0
+ 2f06798:	0f 85 0d 02 00 00                               	jne    2f069ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e41a85>
+ 2f0679e:	48 8b 4c 24 30                                  	mov    rcx,QWORD PTR [rsp+0x30]
+ 2f067a3:	0f b6 49 1d                                     	movzx  ecx,BYTE PTR [rcx+0x1d]
+ 2f067a7:	66 0f 28 44 24 60                               	movapd xmm0,XMMWORD PTR [rsp+0x60]
+ 2f067ad:	48 8d 3d ec be 73 fd                            	lea    rdi,[rip+0xfffffffffd73beec]        # 6426a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5705d90>
+ 2f067b4:	f2 0f 5e 04 cf                                  	divsd  xmm0,QWORD PTR [rdi+rcx*8]
+ 2f067b9:	66 0f 29 44 24 40                               	movapd XMMWORD PTR [rsp+0x40],xmm0
+0x2f06810 63f435aabf28d9a475ae336770a6492e83ec2024d7020f3c41f7edbb3a82d076 bit flip rejected at 0x2f0685d
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002f06810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e41c20>:
+ 2f06810:	45 01 ed                                        	add    r13d,r13d
+ 2f06813:	0f 57 c0                                        	xorps  xmm0,xmm0
+ 2f06816:	f2 41 0f 2a c5                                  	cvtsi2sd xmm0,r13d
+ 2f0681b:	f2 0f 10 0d 8d 2a 55 fd                         	movsd  xmm1,QWORD PTR [rip+0xfffffffffd552a8d]        # 4592b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ef180>
+ 2f06823:	f2 0f 5e c8                                     	divsd  xmm1,xmm0
+ 2f06827:	f2 0f 5c 4c 24 78                               	subsd  xmm1,QWORD PTR [rsp+0x78]
+ 2f0682d:	f2 0f 59 4c 24 40                               	mulsd  xmm1,QWORD PTR [rsp+0x40]
+ 2f06833:	0f 57 e4                                        	xorps  xmm4,xmm4
+ 2f06836:	f2 48 0f 2a e0                                  	cvtsi2sd xmm4,rax
+ 2f0683b:	f2 0f 5e 25 5d 31 55 fd                         	divsd  xmm4,QWORD PTR [rip+0xfffffffffd55315d]        # 4599a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58eea90>
+ 2f06843:	f2 0f 5e e1                                     	divsd  xmm4,xmm1
+ 2f06847:	66 0f 57 c0                                     	xorpd  xmm0,xmm0
+ 2f0684b:	66 0f 2e c4                                     	ucomisd xmm0,xmm4
+ 2f0684f:	0f 83 0b ff ff ff                               	jae    2f06760 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e41cd0>
+ 2f06855:	66 0f 2e 25 cb 28 55 fd                         	ucomisd xmm4,QWORD PTR [rip+0xfffffffffd5528cb]        # 459128 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ef308>
+ 2f0685d:	0f 87 fd fe ff ff                               	ja     2f06760 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e41cd0>
+VA 0x6426a0 c52e69e38a80111925c9dceceeb51ea0820b66a8619b1dc946a63449dbd70e09 mutation at index 25 rejected
+one-round decimal mismatches 195
+0x4592b0 000000000000f03f 1.0
+0x4599a0 0000000080842e41 1000000.0
+0x459128 00003426f56b0c43 1000000000000000.0
+baseline lib.rs 2e57fa20e4fb97b6a5f1bd20c5cf6ccf23f0ab071e98096e8c90f0e995b9021a
+baseline base.rs f995cecf0b9fe08366917561416ae2460b2b9da6446f9ef444b59204f3a62585
+opt 0 mismatches 3744 of 4096 results a40d306a0b9c0abc57ecfbfabb5ab174a2e9bccda84e5ac0e8ea9e5596a79573
+opt 3 mismatches 3744 of 4096 results a40d306a0b9c0abc57ecfbfabb5ab174a2e9bccda84e5ac0e8ea9e5596a79573
+fixed lib.rs 6792013e4c524d9030918f6521d9da0d3c4ff11cf4fb06d44d35dba1e4ec4ccd
+fixed base.rs f995cecf0b9fe08366917561416ae2460b2b9da6446f9ef444b59204f3a62585
+opt 0 mismatches 0 of 4096 results 7eaadcb145aea433bcd3940af99f34561f33dc90b23bb480fa42da47ffea7a79
+raw table identical 2048 bytes c52e69e38a80111925c9dceceeb51ea0820b66a8619b1dc946a63449dbd70e09
+opt 3 mismatches 0 of 4096 results 7eaadcb145aea433bcd3940af99f34561f33dc90b23bb480fa42da47ffea7a79
+raw table identical 2048 bytes c52e69e38a80111925c9dceceeb51ea0820b66a8619b1dc946a63449dbd70e09

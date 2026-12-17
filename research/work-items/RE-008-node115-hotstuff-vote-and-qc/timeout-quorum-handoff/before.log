@@ -1,0 +1,12 @@
+error[E0432]: unresolved imports `node115_consensus::voting::TimeoutHandlerError`, `node115_consensus::voting::TimeoutHandlerOutcome`
+   --> tests/timeout_ingress.rs:143:33
+    |
+143 | use node115_consensus::voting::{TimeoutHandlerError, TimeoutHandlerOutcome};
+    |                                 ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^ no `TimeoutHandlerOutcome` in `voting`
+    |                                 |
+--
+error[E0422]: cannot find struct, variant or union type `Checked` in this scope
+   --> tests/timeout_ingress.rs:154:9
+    |
+154 |     let Checked { check, .. } = first else {
+    |         ^^^^^^^ not found in this scope

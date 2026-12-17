@@ -23,6 +23,33 @@ fn fresh_temp_dir(label: &str) -> PathBuf {
 }
 
 #[test]
+fn raw_name_bytes_have_no_trim_or_lossy_aliases() {
+    for name in AwsName::ALL {
+        let bytes = name.as_str().as_bytes();
+        assert_eq!(AwsName::classify_bytes(bytes), name.discriminant());
+        for suffix in [0, b' ', 0xff] {
+            let mut malformed = bytes.to_vec();
+            malformed.push(suffix);
+            assert_eq!(AwsName::classify_bytes(&malformed), AwsName::UNKNOWN_SENTINEL);
+        }
+    }
+    for bad in [b"".as_slice(), b"\xffEc", b"\xc0\x80", b"ec", b" Ec"] {
+        assert_eq!(AwsName::classify_bytes(bad), AwsName::UNKNOWN_SENTINEL);
+    }
+}
+
+#[test]
+fn aws_name_display_applies_formatter_padding_and_precision() {
+    // All 79 branches of 0x1774e60 tail-call Formatter::pad via 0x64df720.
+    for name in AwsName::ALL {
+        let wire = name.as_str();
+        assert_eq!(format!("{name:*>16}"), format!("{wire:*>16}"));
+        assert_eq!(format!("{name:^12.3}"), format!("{wire:^12.3}"));
+        assert_eq!(format!("{name:.0}"), "");
+    }
+}
+
+#[test]
 fn aws_name_all_79_variants_roundtrip_and_node115_shifts() {
     assert_eq!(AwsName::COUNT, 79);
     assert_eq!(AwsName::ALL.len(), 79);
@@ -50,6 +77,18 @@ fn aws_name_all_79_variants_roundtrip_and_node115_shifts() {
     assert_eq!(AwsName::from_discriminant(79), None);
     assert_eq!(AwsName::from_discriminant(255), None);
     assert_eq!(format!("{VariantNotFound:?}"), "VariantNotFound");
+}
+
+#[test]
+fn config_selectors_cover_every_valid_name() {
+    for (index, name) in AwsName::ALL.into_iter().enumerate() {
+        let factor: f64 = match index {
+            1 | 2 | 9..=13 | 15 | 16 | 18 | 20 | 22 | 25 | 26 | 35..=38 => 1.0,
+            _ => 5.0,
+        };
+        assert_eq!(name.scheduled_factor().to_bits(), factor.to_bits());
+        assert_eq!(name.scratch_name_pair(), (2, index != 62 && index != 63));
+    }
 }
 
 #[test]
@@ -164,6 +203,26 @@ fn static_config_json_grammar_and_whitespace_mask() {
 }
 
 #[test]
+fn missing_name_default_precedes_document_end_check() {
+    for doc in ["{} garbage", "[] garbage", r#"{"other": 123} garbage"#] {
+        let mut calls = 0;
+        let result = parse_static_config_json(doc, || {
+            calls += 1;
+            AwsName::Ec
+        });
+        assert_eq!(calls, 1, "{doc}");
+        assert_eq!(result, Err(StaticConfigParseError::TrailingCharacters));
+        assert!(std::panic::catch_unwind(|| {
+            parse_static_config_json(doc, || panic!("missing fallback file"))
+        })
+        .is_err());
+    }
+    for doc in ["{", "[", r#"{"other": }"#, r#"{"aws_name":"Ec"} garbage"#] {
+        assert!(parse_static_config_json(doc, || panic!("unexpected fallback")).is_err());
+    }
+}
+
+#[test]
 fn static_config_filesystem_paths_and_fallbacks() {
     // Case 1: /cham exists -> selected over /hl; /code/static_config valid.
     let home = fresh_temp_dir("cham");
@@ -267,6 +326,53 @@ fn resolve_cham_dir_panics_when_hl_blocked_by_regular_file() {
 }
 
 #[test]
+fn process_default_resolves_home_again() {
+    use global_constants::static_config::read_process_aws_name;
+
+    // Run this test in isolation so HOME never changes for other tests.
+    const CHILD: &str = "GLOBAL_CONSTANTS_TEST_HOME";
+    let Some(root) = std::env::var_os(CHILD) else {
+        let home = fresh_temp_dir("process-default");
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "process_default_resolves_home_again"])
+            .env(CHILD, &home)
+            .env("HOME", &home)
+            .status()
+            .unwrap();
+        fs::remove_dir_all(home).unwrap();
+        assert!(status.success());
+        return;
+    };
+
+    let root = PathBuf::from(root);
+    let code = root.join("alternate/code");
+    fs::create_dir_all(&code).unwrap();
+    let config = code.join("static_config");
+    let read = || read_process_aws_name(code.to_str().unwrap());
+    assert_eq!(read(), AwsName::NvTestnet);
+    fs::write(&config, "{").unwrap();
+    assert_eq!(read(), AwsName::NvTestnet);
+    fs::write(&config, r#"{"aws_name":"Ea"}"#).unwrap();
+    assert_eq!(read(), AwsName::Ea);
+    assert!(!root.join("hl").exists());
+
+    fs::write(&config, "{}").unwrap();
+    fs::write(root.join("alternate/aws_name"), "Ea2").unwrap();
+    assert!(std::panic::catch_unwind(read).is_err());
+    assert!(root.join("hl").is_dir());
+    fs::write(root.join("hl/aws_name"), " NvMainnet3\n").unwrap();
+    assert_eq!(read(), AwsName::NvMainnet3);
+    fs::create_dir(root.join("cham")).unwrap();
+    fs::write(root.join("cham/aws_name"), "DummyNv").unwrap();
+    fs::write(&config, "[]").unwrap();
+    assert_eq!(read(), AwsName::DummyNv);
+    assert_eq!(
+        read_aws_name(code.to_str().unwrap(), root.join("alternate").to_str().unwrap()),
+        AwsName::Ea2
+    );
+}
+
+#[test]
 fn lazy_lock_concurrency_and_poisoning_and_home_dir_resolution() {
     use std::sync::atomic::AtomicUsize;
     use std::sync::{Arc, LazyLock};
@@ -309,4 +415,15 @@ fn lazy_lock_concurrency_and_poisoning_and_home_dir_resolution() {
     // 3. `home_dir()` resolves non-empty path on Linux (using std::env::home_dir -> HOME / getpwuid_r).
     let resolved = global_constants::home_dir();
     assert!(!resolved.is_empty());
+}
+
+#[test]
+fn aws_name_is_scratch_matches_1568d80_predicate() {
+    let mut scratch = Vec::new();
+    for v in AwsName::ALL {
+        if v.is_scratch() {
+            scratch.push(v);
+        }
+    }
+    assert_eq!(scratch, vec![AwsName::ScratchDummy, AwsName::ScratchCron]);
 }

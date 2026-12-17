@@ -126,3 +126,18 @@ fn checked_hour(hour: u8) -> anyhow::Result<u8> {
 }
 
 include!("time/modified.rs");
+
+/// Convert a supplied Linux realtime reading into the three words consumed
+/// at 0x4e3dfca. The UTC producer accepts seconds beyond the u32 day splitter.
+/// Errors represent clock or calendar failures before rotation can run.
+pub fn collector_stamp(
+    seconds: i64,
+    nanos: u64,
+) -> Result<crate::latency_ema_projection::line::Stamp, crate::time_producer::Error> {
+    let sample = crate::time_producer::from_clock_read(seconds, nanos)?;
+    Ok([
+        sample.date.packed as u32,
+        sample.seconds_of_day,
+        sample.nanoseconds,
+    ])
+}

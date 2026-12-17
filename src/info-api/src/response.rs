@@ -3,6 +3,7 @@
 
 pub mod spot;
 pub mod spot_meta;
+pub mod vault_summaries;
 
 use std::io::{self, Write};
 
@@ -50,6 +51,30 @@ fn wire_amount(value: f64) -> String {
         text.remove(0);
     }
     text
+}
+
+/// Node #115 maxMarketOrderNtls. The constructor at 0x2f16100 chains a
+/// three-row slice with one final pair. The collector at 0x2ee6460 divides
+/// the unsigned amount by 1e6 before the tuple serializer at 0x2eb1920.
+pub fn max_market_order_ntls_json() -> String {
+    use std::fmt::Write as _;
+
+    const ROWS: [(u8, u64); 4] = [
+        (25, 30_000_000_000_000),
+        (20, 5_000_000_000_000),
+        (10, 2_000_000_000_000),
+        (1, 500_000_000_000),
+    ];
+    let mut json = String::from("[");
+    for (i, (key, amount)) in ROWS.into_iter().enumerate() {
+        if i != 0 {
+            json.push(',');
+        }
+        let text = wire_amount(amount as f64 / 1_000_000.0);
+        write!(json, r#"[{key},"{text}"]"#).expect("writing to a String");
+    }
+    json.push(']');
+    json
 }
 
 impl DelegatorSummary {
