@@ -26,6 +26,7 @@ RECORDS = {
     "MainOrHip3::Main": ["asset_to_recent_oi", "override_max_oi_per_second", "reset_recent_oi_bucket_guard",
                          "assets_at_open_interest_cap"],
     "MainOrHip3::Hip3": ["schema", "state", "hip3_backstop_liquidator_state", "ss"],
+    "Hip3Schema": ["name", "deployer", "oracle_updater", "fee_recipient", "asset_to_oi_cap", "sub_deployers"],
 }
 KIND = "first-party clean-room rebuild"
 EVERY = [n for names in RECORDS.values() for n in names]
@@ -36,7 +37,11 @@ OWNED = {
     0x44643f0: "MainOrHip3::Main",
     0x2b94110: "Hip3Limits", 0x443f590: "Hip3Limits", 0x5469400: "Hip3Limits",
     0x1b71080: "Hip3Limits", 0x30dc610: "Hip3Limits", 0x49fb510: "Hip3Limits",
+    0x1f17dc0: "Hip3Limits", 0x4060ee0: "Hip3Limits",
+    0x2b949e0: "Hip3Schema", 0x2b94b40: "Hip3Schema", 0x443fe60: "Hip3Schema", 0x443ffc0: "Hip3Schema",
+    0x5469cd0: "Hip3Schema",
 }
+JSON = (0x1f17dc0, 0x4060ee0)
 NAMELESS = [0x1aeb300, 0x3370780, 0x4afa940, 0x17fcec0, 0x2f81210, 0x47d40a0, 0x1808950]
 PHOFF, = struct.unpack_from("<Q", NODE, 32)
 PHNUM, = struct.unpack_from("<H", NODE, 56)
@@ -134,7 +139,8 @@ def derive():
 def expected(doc):
     out = {}
     for r in doc["owned"]:
-        out[r["start"]] = ("dex-registry", "%s MessagePack reader, field names in the body (%#x)" % (r["record"], r["start"]))
+        kind = "JSON" if r["start"] in JSON else "MessagePack"
+        out[r["start"]] = ("dex-registry", "%s %s reader, field names in the body (%#x)" % (r["record"], kind, r["start"]))
     for r in doc["row_visitors"]:
         what = (r["element_symbol"] or "not compared").split("any_inner::<")[-1]
         out[r["start"]] = ("foundation", "L1Map row-list visitor (%#x); element decoder %#x: %s; compiled body is the "
