@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 584,485 | 834 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 587,179 | 837 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,409 | 71 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,645 | 81 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 22,918 | 82 |
@@ -57,9 +57,6 @@ Both complete source and target extents are authenticated. These candidates have
 
 | Target / candidate | Attribution | Target bytes | Source bytes | Result |
 | --- | --- | ---: | ---: | --- |
-| node115: Listener inline delay poll (0x2a90a50) | foundation | 955 | 953 | Unmatched; no aligned-byte comparison |
-| node115: Listener inline delay poll (0x2c7f360) | foundation | 955 | 953 | Unmatched; no aligned-byte comparison |
-| node115: Listener nonzero delay poll (0x5a2f760) | foundation | 784 | 772 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2a64130) | node-runtime | 2,727 | 2,550 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2b905a0) | node-runtime | 2,722 | 2,550 | Unmatched; no aligned-byte comparison |
 | node115: IpSemaphore constructor (0x47710e0) | transport | 1,402 | 902 | Unmatched; no aligned-byte comparison |
@@ -83,9 +80,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,703,208/83,719,936 bytes (36.67371%). Raw-equal positions: 30,228,901/83,719,936 (36.10717%). Whole ELF reproduced: no.
+Compared .text: 30,705,902/83,719,936 bytes (36.67693%). Raw-equal positions: 30,231,595/83,719,936 (36.11039%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,662 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,665 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -3051,6 +3048,8 @@ Of 135,313 node #115 unwind-index entries, 79,662 start at the address of a comp
 | [foundation duration from seconds (0x15ed960)](../research/work-items/RE-001-node115-foundation-cadence/records.json) | `0x15ed960..0x15edb81` | first-party clean-room rebuild | 521/545 (95.60%) |
 | [foundation ensure_dirs diagnostic (0x1500b90)](../research/work-items/RE-001-node115-foundation-record-writer/records.json) | `0x1500b90..0x1500c03` | first-party clean-room rebuild | 90/115 (78.26%) |
 | [foundation cached argument summary (0x1560a40)](../research/work-items/RE-001-node115-foundation-build-mode/records.json) | `0x1560a40..0x1560aab` | first-party clean-room rebuild | 67/107 (62.62%) |
+| [Listener inline delay poll (0x2a90a50)](../research/work-items/RE-012-node115-listen-bind-delay/records.json) | `0x2a90a50..0x2a90e0b` | first-party clean-room rebuild (relocations placed) | 955/955 (100.00%) |
+| [Listener inline delay poll (0x2c7f360)](../research/work-items/RE-012-node115-listen-bind-delay/records.json) | `0x2c7f360..0x2c7f71b` | first-party clean-room rebuild (relocations placed) | 955/955 (100.00%) |
 | [foundation file age (0x1505b70)](../research/work-items/RE-001-node115-foundation-file-age/records.json) | `0x1505b70..0x1505cd8` | first-party clean-room rebuild | 313/360 (86.94%) |
 | [foundation file metadata error (0x1505d60)](../research/work-items/RE-001-node115-foundation-file-age/records.json) | `0x1505d60..0x1505dd3` | first-party clean-room rebuild | 90/115 (78.26%) |
 | [foundation modification timestamp error (0x1505ce0)](../research/work-items/RE-001-node115-foundation-file-age/records.json) | `0x1505ce0..0x1505d53` | first-party clean-room rebuild | 90/115 (78.26%) |
@@ -3434,6 +3433,7 @@ Of 135,313 node #115 unwind-index entries, 79,662 start at the address of a comp
 | [foundation data cache path (0x59429e0)](../research/work-items/RE-001-node115-foundation-cache-path/records.json) | `0x59429e0..0x5942b3e` | first-party clean-room rebuild | 298/350 (85.14%) |
 | [foundation data cache startup write (0x5942c00)](../research/work-items/RE-001-node115-foundation-cache-path/records.json) | `0x5942c00..0x5942cba` | first-party clean-room rebuild | 156/186 (83.87%) |
 | [Listener retry delay poll (0x5a2f550)](../research/work-items/RE-012-node115-listen-bind/records.json) | `0x5a2f550..0x5a2f661` | first-party rebuild | 228/273 (83.52%) |
+| [Listener nonzero delay poll (0x5a2f760)](../research/work-items/RE-012-node115-listen-bind-delay/records.json) | `0x5a2f760..0x5a2fa70` | first-party clean-room rebuild (relocations placed) | 784/784 (100.00%) |
 | [Foundation nested blocking extra capture (0x269ab70)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x269ab70..0x269ae1e` | Rust 1.95.0 blocking dispatch with scheduler and runtime references | 682/686 (99.42%) |
 | [Foundation nested blocking slice capture (0x269ae20)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x269ae20..0x269b095` | Rust 1.95.0 blocking dispatch with scheduler and runtime references | 625/629 (99.36%) |
 | [Foundation nested blocking slice capture (0x4e35990)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e35990..0x4e35c05` | Rust 1.95.0 blocking dispatch with scheduler and runtime references | 623/629 (99.05%) |
