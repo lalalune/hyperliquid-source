@@ -1,0 +1,416 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "start": "0x3716780",
+      "end": "0x37168b1",
+      "sha256": "8b8298f382ae5e73423d0e3204a3edf60cc0f77b828500b014c7c9e84a223e39",
+      "instructions": 83
+    },
+    {
+      "start": "0x36ce7a0",
+      "end": "0x36ce7f2",
+      "sha256": "191ce87d20feac2a9ec151717e9601c547ad3f3c55afc899cc0624439aa8e9c8",
+      "instructions": 27
+    },
+    {
+      "start": "0x5c9f140",
+      "end": "0x5c9f14e",
+      "sha256": "0b0b5a83226dd3cea7bb9440997f9084d26499ef9a19999b6782a3cb9574aa20",
+      "instructions": 3
+    },
+    {
+      "start": "0x371c310",
+      "end": "0x371c56d",
+      "sha256": "e90abfb8102a3b2c9600a4cee2c8f1df525f41589c2790f8d37d0c59d36d4efc",
+      "instructions": 109
+    }
+  ],
+  "edges": [
+    {
+      "site": "0x3716798",
+      "op": "jne",
+      "operand": "0x371680b",
+      "target": "0x371680b"
+    },
+    {
+      "site": "0x37167aa",
+      "op": "jne",
+      "operand": "0x3716816",
+      "target": "0x3716816"
+    },
+    {
+      "site": "0x37167b4",
+      "op": "jne",
+      "operand": "0x371682a",
+      "target": "0x371682a"
+    },
+    {
+      "site": "0x37167d6",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2dc9edc]",
+      "slot": "0x64e06b8",
+      "relocation": {
+        "type": 6,
+        "symbol": "syscall"
+      }
+    },
+    {
+      "site": "0x37167df",
+      "op": "jne",
+      "operand": "0x37167f7",
+      "target": "0x37167f7"
+    },
+    {
+      "site": "0x37167f1",
+      "op": "jne",
+      "operand": "0x371687f",
+      "target": "0x371687f"
+    },
+    {
+      "site": "0x37167fe",
+      "op": "je",
+      "operand": "0x371685b",
+      "target": "0x371685b"
+    },
+    {
+      "site": "0x371680e",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2dc9e94]",
+      "slot": "0x64e06a8",
+      "relocation": {
+        "type": 8,
+        "target": "0x5c843b0"
+      }
+    },
+    {
+      "site": "0x3716814",
+      "op": "jmp",
+      "operand": "0x371679a",
+      "target": "0x371679a"
+    },
+    {
+      "site": "0x3716816",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2dc9e94]",
+      "slot": "0x64e06b0",
+      "relocation": {
+        "type": 8,
+        "target": "0x5c9f140"
+      }
+    },
+    {
+      "site": "0x3716828",
+      "op": "je",
+      "operand": "0x37167b6",
+      "target": "0x37167b6"
+    },
+    {
+      "site": "0x3716853",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2dc8e47]",
+      "slot": "0x64df6a0",
+      "relocation": {
+        "type": 8,
+        "target": "0x1680c30"
+      }
+    },
+    {
+      "site": "0x3716879",
+      "op": "jmp",
+      "operand": "qword ptr [rip + 0x2dc9e39]",
+      "slot": "0x64e06b8",
+      "relocation": {
+        "type": 6,
+        "symbol": "syscall"
+      }
+    },
+    {
+      "site": "0x371687f",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2dc9e2b]",
+      "slot": "0x64e06b0",
+      "relocation": {
+        "type": 8,
+        "target": "0x5c9f140"
+      }
+    },
+    {
+      "site": "0x3716887",
+      "op": "jne",
+      "operand": "0x37167f7",
+      "target": "0x37167f7"
+    },
+    {
+      "site": "0x3716891",
+      "op": "jmp",
+      "operand": "0x37167f7",
+      "target": "0x37167f7"
+    },
+    {
+      "site": "0x371689e",
+      "op": "call",
+      "operand": "0x36ce7a0",
+      "target": "0x36ce7a0"
+    },
+    {
+      "site": "0x37168a6",
+      "op": "call",
+      "operand": "0x63f0a50",
+      "target": "0x63f0a50"
+    },
+    {
+      "site": "0x37168ab",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2dc8c0f]",
+      "slot": "0x64df4c0",
+      "relocation": {
+        "type": 8,
+        "target": "0x1680cab"
+      }
+    },
+    {
+      "site": "0x36ce7a8",
+      "op": "jne",
+      "operand": "0x36ce7bc",
+      "target": "0x36ce7bc"
+    },
+    {
+      "site": "0x36ce7ba",
+      "op": "jne",
+      "operand": "0x36ce7e2",
+      "target": "0x36ce7e2"
+    },
+    {
+      "site": "0x36ce7c3",
+      "op": "je",
+      "operand": "0x36ce7c7",
+      "target": "0x36ce7c7"
+    },
+    {
+      "site": "0x36ce7dc",
+      "op": "jmp",
+      "operand": "qword ptr [rip + 0x2e11ed6]",
+      "slot": "0x64e06b8",
+      "relocation": {
+        "type": 6,
+        "symbol": "syscall"
+      }
+    },
+    {
+      "site": "0x36ce7e2",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2e11ec8]",
+      "slot": "0x64e06b0",
+      "relocation": {
+        "type": 8,
+        "target": "0x5c9f140"
+      }
+    },
+    {
+      "site": "0x36ce7ea",
+      "op": "jne",
+      "operand": "0x36ce7bc",
+      "target": "0x36ce7bc"
+    },
+    {
+      "site": "0x36ce7f0",
+      "op": "jmp",
+      "operand": "0x36ce7bc",
+      "target": "0x36ce7bc"
+    },
+    {
+      "site": "0x371c332",
+      "op": "je",
+      "operand": "0x371c4dd",
+      "target": "0x371c4dd"
+    },
+    {
+      "site": "0x371c419",
+      "op": "je",
+      "operand": "0x371c4c2",
+      "target": "0x371c4c2"
+    },
+    {
+      "site": "0x371c42c",
+      "op": "call",
+      "operand": "0x35cac10",
+      "target": "0x35cac10"
+    },
+    {
+      "site": "0x371c482",
+      "op": "call",
+      "operand": "0x36d6d40",
+      "target": "0x36d6d40"
+    },
+    {
+      "site": "0x371c4b2",
+      "op": "call",
+      "operand": "0x3716780",
+      "target": "0x3716780"
+    },
+    {
+      "site": "0x371c4d5",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2dc3255]",
+      "slot": "0x64df730",
+      "relocation": {
+        "type": 8,
+        "target": "0x1680e60"
+      }
+    },
+    {
+      "site": "0x371c4db",
+      "op": "jmp",
+      "operand": "0x371c520",
+      "target": "0x371c520"
+    },
+    {
+      "site": "0x371c4e4",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2dc3346]",
+      "slot": "0x64df830",
+      "relocation": {
+        "type": 8,
+        "target": "0x1680c10"
+      }
+    },
+    {
+      "site": "0x371c4ea",
+      "op": "jmp",
+      "operand": "0x371c520",
+      "target": "0x371c520"
+    },
+    {
+      "site": "0x371c513",
+      "op": "jmp",
+      "operand": "0x371c515",
+      "target": "0x371c515"
+    },
+    {
+      "site": "0x371c51a",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2dcaa98]",
+      "slot": "0x64e6fb8",
+      "relocation": {
+        "type": 8,
+        "target": "0x5bbf660"
+      }
+    },
+    {
+      "site": "0x371c522",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2dc2f98]",
+      "slot": "0x64df4c0",
+      "relocation": {
+        "type": 8,
+        "target": "0x1680cab"
+      }
+    },
+    {
+      "site": "0x371c52b",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2dc3957]",
+      "slot": "0x64dfe88",
+      "relocation": {
+        "type": 8,
+        "target": "0x5bb19f0"
+      }
+    },
+    {
+      "site": "0x371c568",
+      "op": "jmp",
+      "operand": "0x371c47f",
+      "target": "0x371c47f"
+    }
+  ],
+  "slots": {
+    "0x64e06a8": {
+      "type": 8,
+      "target": "0x5c843b0"
+    },
+    "0x64e06b0": {
+      "type": 8,
+      "target": "0x5c9f140"
+    },
+    "0x64e06b8": {
+      "type": 6,
+      "symbol": "syscall"
+    },
+    "0x64dfe90": {
+      "type": 8,
+      "target": "0x6500090"
+    },
+    "0x64df6a0": {
+      "type": 8,
+      "target": "0x1680c30"
+    },
+    "0x64df4c0": {
+      "type": 8,
+      "target": "0x1680cab"
+    }
+  },
+  "location": {
+    "va": "0x6468f30",
+    "bytes": "00000000000000003d000000000000000b0100002a000000",
+    "relocation": {
+      "type": 8,
+      "target": "0x44d483"
+    },
+    "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/latch.rs",
+    "line": 267,
+    "column": 42
+  },
+  "lsda": {
+    "va": "0x2c0e90",
+    "raw": "ff9b21011b00b4010000b40125960200d90140000099020aab0201a3020e0000",
+    "callsites": [
+      {
+        "start": "0x3716780",
+        "end": "0x3716834",
+        "landing": null,
+        "action": 0
+      },
+      {
+        "start": "0x3716834",
+        "end": "0x3716859",
+        "landing": "0x3716896",
+        "action": 0
+      },
+      {
+        "start": "0x3716859",
+        "end": "0x3716899",
+        "landing": null,
+        "action": 0
+      },
+      {
+        "start": "0x3716899",
+        "end": "0x37168a3",
+        "landing": "0x37168ab",
+        "action": 1
+      },
+      {
+        "start": "0x37168a3",
+        "end": "0x37168b1",
+        "landing": null,
+        "action": 0
+      }
+    ]
+  },
+  "fact_count": 64,
+  "rejected_byte_mutations": [
+    "0x371678d",
+    "0x37167b6",
+    "0x37167be",
+    "0x37167cf",
+    "0x37167fa",
+    "0x3716868",
+    "0x371688d",
+    "0x36ce7a4",
+    "0x36ce7c0",
+    "0x5c9f140",
+    "0x371c4ae"
+  ],
+  "normalization_masks": [],
+  "target_execution": false
+}

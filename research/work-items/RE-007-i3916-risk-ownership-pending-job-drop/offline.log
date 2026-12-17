@@ -1,0 +1,4 @@
+PASS #115 pending-job drop: 334 bytes, 98 instructions, 14 direct CFG edges, 3 LSDA rows, all 5 calls assigned; 15 corruption/boundary controls
+One dynamic drop call has local cleanup; normal tail-free and unwind free resolve to the same RELATIVE target. Join job/callback/drop association checked.
+Static-only; dynamic vtable targets, allocator internals and all five mark-collect extent mismatches remain unresolved.
+RE-007-node115-risk-mark-collect: 0/5 complete FDEs relocation-qualified (0 raw-equal), 4059 target bytes, 0 raw-equal bytes, 0 non-relocation differences, 5 unmatched, 0 negative controls rejected

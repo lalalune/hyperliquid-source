@@ -194,3 +194,6 @@ fn object_contract() {
     assert_eq!(rows[0].values, [2, 4]);
     assert_eq!(&x[end..], b"tail");
 }
+
+mod ignored;
+pub use ignored::ignore_value;
