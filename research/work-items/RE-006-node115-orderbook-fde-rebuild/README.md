@@ -13,7 +13,7 @@
 
 ## Result
 
-**9 windows / 3,855 B, all complete FDEs, 0 non-relocation differences, 3,398 / 3,855 B raw-equal.**
+**11 windows / 5,401 B, all complete FDEs, 0 non-relocation differences, 4,842 / 5,401 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -27,10 +27,12 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x2c3f390` | 585 | `perp_op` closure on `ExM` (depth counter `+0x58`, inlined perp cursor) | `books.rs:19:47` unwrap (`0x6437540`); `UnknownPdi` (0x156) `Result::unwrap` |
 | `0x559cb10` | 585 | same on `ExL` | same lead |
 | `0x5593ec0` | 585 | same on `ExM`, second copy with different callees | same lead |
+| `0x55c7b00` | 773 | `lib_jem.rs`: `ExL::ob_cancel_user_books` (validate, copy the group book-index vector, per book: book cancel, side cancel, commit) | `books.rs:19:47` lead; direct `malloc` / `sdallocx` GOT calls; `panic_in_cleanup` pad |
+| `0x55c7e10` | 773 | same on `ExM` (spot books `+0x3ad8`, side `+0x3ce8`) | same |
 
-Denominators: 9 / 180 candidate FDEs; 3,855 / 750,257 candidate bytes (0.51%). Before this packet
-27 of the 180 were registered. At `origin/main @ 3a592a306`, counting every registry shard plus this
-packet, 133 of the 180 have no window. This is a selected-window count,
+Denominators: 11 / 180 candidate FDEs; 5,401 / 750,257 candidate bytes (0.72%). Before this packet
+27 of the 180 were registered. At `origin/main @ ece32524b`, counting every registry shard plus this
+packet, 131 of the 180 (729,982 B) have no window. This is a selected-window count,
 not a census of the order book.
 
 ### Recovered semantics
@@ -98,6 +100,18 @@ the reason byte is a constant at each call site (0x27, 0x09, 0x10 seen); the tar
 called from a local caller. Unknown: names and meaning of the callees, the reason codes, the event
 variant and the `0xc9` error variant.
 
+Allocating group cancel (`0x55c7b00` on `ExL`, `0x55c7e10` on `ExM`, pool `jem`). Arguments:
+`(sret, &exchange, group, &user [u8; 20], all: bool)`. A validator reached through the GOT (slot
+`0x64e7d10`) gets `(&exchange+0x90, group, user copy)`; a non-`Ok` result (tag != 0x1a2) is copied
+whole (0x70 B) to the return slot. With `all` set, `groups.get(group).unwrap()` (0x158-byte elements
+at `+0xa8`) and its `Vec<usize>` at `+0x50` is copied (overflow-checked `to_vec`, `malloc`,
+`memcpy`). For each index: an empty pending vector, `spot_books.get(i).unwrap()`, book callee
+`0x58f46b0(book, user, true, exchange, &mut pending, 0x10)`, side callee
+`0x5a1c770(exchange+0x4858, user, 1u64, i, exchange, &mut pending)`, commit `0x593be40(pending,
+exchange)`; the user is copied again before each call (callees may write their by-value argument);
+the copy is freed with `sdallocx(ptr, len*8, 0)`. Unknown: the role of the 0x158-byte group
+elements, callee names, and the meaning of the reason byte 0x10 and the constant 1.
+
 ## Reproduce
 
 ```sh
@@ -109,6 +123,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-f
 ```
 
 Toolchain: `rustc 1.95.0 (59807616e 2026-04-14)`, x86-64 Linux, offline, no external crates.
+Pool `jem` (`lib_jem.rs`): node #115 is LTO-linked against jemalloc, so `Vec` allocation appears as
+direct `malloc` / `sdallocx` GOT calls without an alignment argument. `lib_jem.rs` is built as an
+rlib (`-C relocation-model=pie -C codegen-units=1 -C embed-bitcode=yes`) and ThinLTO-linked
+(`-C lto=thin -C save-temps --emit=obj,link`, unresolved externs ignored, never run) into a
+throwaway bin; its global allocator is an in-file shim with the jemalloc call shape
+(`malloc` for align <= 16 and <= size, else `mallocx`; sized `sdallocx`), so no crate download is
+needed. The compared bodies come from the post-LTO `main.ob_jem.*.rcgu.o` object.
 `stubs.rs` is built as an rlib at `opt-level=3`. `lib_pie.rs` is built with `--crate-type=lib
 -C relocation-model=pie -C opt-level=3 -C overflow-checks=yes -C codegen-units=256 -C save-temps`.
 Each `mod` becomes one codegen unit and rustc runs crate-local ThinLTO across them; the compared
@@ -140,10 +161,12 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 5 / 5 registered windows are relocation-qualified; 0 unmatched attempts are recorded in
+- 11 / 11 registered windows are relocation-qualified; 0 unmatched attempts are recorded in
   `windows.json` for this revision.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.
+- The `jem` allocator shim reproduces the call shape of the allocator, not jemalloc itself; the
+  relocation names (`malloc`, `sdallocx`) are masked like every other relocation field.
 - No gate is requested. Next question: can the level/slab link and unlink FDEs
   (`0x58dfbc0`, `0x58dff20`, `0x23cd2d0` family) be rebuilt the same way?
