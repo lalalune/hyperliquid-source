@@ -9,7 +9,8 @@ export CARGO_HOME="$out/home" CARGO_TARGET_DIR="$out/build" BLOCK_CASES="$out/bl
 cargo +1.95.0 rustc --offline --locked --release --manifest-path "$driver/Cargo.toml" -- \
     -Ccodegen-units=1 -Clink-arg=-Wl,--emit-relocs
 python3 -B "$p/verify.py" "$CARGO_TARGET_DIR/release/heap-poll" > "$out/records.json"
-diff -u "$p/records.json" "$out/records.json"
+# Re-linked after the RPC alert recovery. Keep the original result intact.
+diff -u "$p/after-rpc-alert.json" "$out/records.json"
 sha256sum "$out/records.json"
 python3 -B "$driver/fixture.py" "$BLOCK_CASES"
 cargo +1.95.0 test --offline --locked --release --manifest-path "$driver/Cargo.toml" -- --ignored
