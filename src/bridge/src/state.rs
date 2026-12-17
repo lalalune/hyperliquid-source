@@ -209,14 +209,94 @@ impl WithdrawalHandoff {
         on_present: impl FnOnce(&crate::BridgeRequestKey),
         output: &mut [u8; 112],
     ) {
+        let Ok(()) = self.try_finish(
+            helper,
+            |key| {
+                on_present(key);
+                Ok::<_, std::convert::Infallible>(())
+            },
+            output,
+        );
+    }
+
+    fn try_finish<E>(
+        self,
+        helper: &[u8; 96],
+        on_present: impl FnOnce(&crate::BridgeRequestKey) -> Result<(), E>,
+        output: &mut [u8; 112],
+    ) -> Result<(), E> {
         let present = helper[..8] != 0x8000_0000_0000_0001_u64.to_le_bytes();
         if present {
-            on_present(&self.key);
+            on_present(&self.key)?;
             output[3..35].copy_from_slice(&helper[64..96]);
         }
         output[2] = u8::from(present);
         output[..2].copy_from_slice(&BRIDGE2_OK_DISCRIMINANT.to_le_bytes());
+        Ok(())
     }
+
+    /// Normal continuation at 0x44d7dfa given the underlying 0x368c5b0
+    /// image and both collections as they stand after 0x3f0eb10 returns.
+    /// Supply the original R9 pointee as finished_value. An offline stop
+    /// leaves completed mutations visible and the output untouched.
+    pub fn finish_rows(
+        self,
+        helper: &[u8; 96],
+        removals: [WithdrawalRemoval<'_>; 2],
+        finished: &mut FinishedWithdrawals,
+        finished_value: [u8; 12],
+        mut release: impl FnMut(u64, u64),
+        output: &mut [u8; 112],
+    ) -> Result<(), WithdrawalFinishStop> {
+        self.try_finish(
+            helper,
+            |key| {
+                for (side, removal) in [WithdrawalSide::At80, WithdrawalSide::AtB8]
+                    .into_iter()
+                    .zip(removals)
+                {
+                    if removal.rows.side != side {
+                        return Err(WithdrawalFinishStop::Removal(
+                            side,
+                            WithdrawalSelectionStop::InvalidStorage,
+                        ));
+                    }
+                    // A miss skips just the payload drop. On a hit the zero
+                    // root makes 0x3935fe0 return without a release.
+                    let result = match removal.flat {
+                        Some(slots) => removal
+                            .rows
+                            .take_with_tree_cleanup(key, slots, removal.images, &mut release)
+                            .map(|_| ()),
+                        None => removal
+                            .rows
+                            .take_tree_with_cleanup(key, removal.images, &mut release)
+                            .map(|_| ()),
+                    };
+                    result.map_err(|stop| WithdrawalFinishStop::Removal(side, stop))?;
+                }
+                finished
+                    .put(key, finished_value, &mut [0; 12])
+                    .map_err(WithdrawalFinishStop::Finished)
+            },
+            output,
+        )
+    }
+}
+
+/// Physical backing for the selected row of a flat outer collection.
+/// Supply None for a tree descriptor, Some(&[]) for a zero-capacity ring.
+/// The image map covers both enclosing and nested node addresses.
+pub struct WithdrawalRemoval<'a> {
+    pub rows: &'a mut WithdrawalRows,
+    pub flat: Option<&'a [[u8; 96]]>,
+    pub images: &'a std::collections::BTreeMap<u64, Vec<u8>>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum WithdrawalFinishStop {
+    Removal(WithdrawalSide, WithdrawalSelectionStop),
+    Finished(FlatWithdrawalStop),
 }
 
 /// Flat representation at owner +0x1a0. Only initialized fields of each
