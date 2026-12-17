@@ -144,7 +144,7 @@ fn miss_value<'a>(
             let row = resolve(ptr).ok_or(ContextSnapshot)?;
             (row.get(72..92).ok_or(ContextSnapshot)? == user).then_some(&row[8..])
         }
-        _ => return Err(GroupCacheMiss),
+        _ => super::account::indexed_user(&state[0x14d8..], user, resolve)?.map(|row| &row[8..]),
     };
     let default = resolve(0x64fd9b0).ok_or(ContextSnapshot)?;
     if default.get(64..68).ok_or(ContextSnapshot)? != [0; 4] {
