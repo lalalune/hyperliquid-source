@@ -523,45 +523,55 @@ impl SpotPricing<'_> {
         use PriceFailure::{Local, Unavailable};
         let id = self.rows.reverse(*token).ok_or(Unavailable)?.ok_or(Local)?;
         let pair = self.rows.members(id).ok_or(Unavailable)?.ok_or(Local)?;
-        // Both calls at 0x3c4ab2c and 0x3c4ab46 precede the result check.
+        // 0x469f430 returns a native error separately from unreadable
+        // snapshot bytes. Both members run before 0x3c4ab4b selects an error.
         let [first, second] = pair.map(|id| {
-            let index = self.rows.singleton(id).ok_or(Unavailable)?;
-            index
-                .map(|i| get(i).map(|book| (i, book)).ok_or(Unavailable))
-                .transpose()
+            let Some(index) = self.rows.singleton(id)? else {
+                return Some(Err(0));
+            };
+            let book = get(index)?;
+            let mut sides = book.first_levels.map(i64::unsigned_abs);
+            if index != spot {
+                // 0x469f757 and 0x469f789 convert in input order. The
+                // first error wins, and successful outputs exchange sides.
+                let [bid, ask] = sides.map(|value| {
+                    if value == 0 {
+                        Some(Ok(0))
+                    } else {
+                        Some(self.complement_price(index, value)?.map(|(_, p)| p))
+                    }
+                });
+                match (bid?, ask?) {
+                    (Ok(b), Ok(a)) => sides = [a, b],
+                    (Err(code), _) | (_, Err(code)) => return Some(Err(code)),
+                }
+            }
+            Some(Ok((index, book.last_price, sides)))
         });
+        let [first, second] = [first.ok_or(Unavailable)?, second.ok_or(Unavailable)?];
+        let entries = [first.map_err(|_| Local)?, second.map_err(|_| Local)?];
+        // 0x3c05b2b..0x3c05b39 rejects a stale pair before 0x46deb90
+        // can attempt a stored-price conversion, even for a zero price.
+        if !entries.iter().any(|entry| entry.0 == spot) {
+            return Err(Local);
+        }
         let mut levels = [0; 2];
         let mut stored = [0; 2];
-        let mut member = false;
-        for (i, entry) in [first?, second?].into_iter().enumerate() {
-            let (index, book) = entry.ok_or(Local)?;
-            let mut sides = book.first_levels.map(i64::unsigned_abs);
-            if index == spot {
-                member = true;
-                stored[i] = book.last_price;
+        for (i, (index, last, sides)) in entries.into_iter().enumerate() {
+            stored[i] = if index == spot {
+                last
             } else {
-                let convert = |value| {
-                    self.complement_price(index, value)
-                        .ok_or(Unavailable)?
-                        .map(|(_, p)| p)
-                        .map_err(|_| Local)
-                };
-                // Complementing reverses the sides. Only absent levels skip conversion.
-                sides.reverse();
-                for value in &mut sides {
-                    if *value != 0 {
-                        *value = convert(*value)?;
-                    }
-                }
-                stored[i] = convert(book.last_price)?;
-            }
+                self.complement_price(index, last)
+                    .ok_or(Unavailable)?
+                    .map_err(|_| Local)?
+                    .1
+            };
             levels[0] = levels[0].max(sides[0]);
             if sides[1] != 0 && (levels[1] == 0 || sides[1] < levels[1]) {
                 levels[1] = sides[1];
             }
         }
-        // The caller tests the first result qword, even for an unconverted zero.
-        if !member || stored[0] == 0 {
+        if stored[0] == 0 {
             return Err(Local);
         }
         let mut values = [0; 6];
