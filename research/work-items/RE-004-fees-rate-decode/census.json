@@ -1,0 +1,118 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 57300032,
+      "end": 57300128,
+      "source_offset": 0,
+      "source_body_sha256": "6808d8c6990955bd1be60b558cf767ae9581aa5cede4ff62a63e296ec0a71149",
+      "target_body_sha256": "3a2cb1ba3cbc515566ce6a23bd803715559c91570202ef8ffa7c57f01af00246",
+      "relocations": [
+        {
+          "offset": 11,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.32fe007eb5c98a4bb798a68cd6479c2e.0",
+          "symbol_va": 7984319
+        },
+        {
+          "offset": 26,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct17h19277e113fb0b824E",
+          "symbol_va": 49645456
+        }
+      ],
+      "unwind": [
+        [
+          0,
+          7,
+          8,
+          {
+            "16": [
+              "OFFSET",
+              -8
+            ]
+          }
+        ],
+        [
+          1,
+          7,
+          16,
+          {
+            "16": [
+              "OFFSET",
+              -8
+            ]
+          }
+        ],
+        [
+          5,
+          7,
+          64,
+          {
+            "16": [
+              "OFFSET",
+              -8
+            ],
+            "3": [
+              "OFFSET",
+              -16
+            ]
+          }
+        ],
+        [
+          94,
+          7,
+          16,
+          {
+            "16": [
+              "OFFSET",
+              -8
+            ],
+            "3": [
+              "OFFSET",
+              -16
+            ]
+          }
+        ],
+        [
+          95,
+          7,
+          8,
+          {
+            "16": [
+              "OFFSET",
+              -8
+            ],
+            "3": [
+              "OFFSET",
+              -16
+            ]
+          }
+        ]
+      ],
+      "target_hex": "534883ec304889fb488d1570800ffd488d7c2408b90f000000e832338bff837c240801751b488d4424100f10000f1048100f114b180f114308b801000000eb140f104424100f1143080f104424200f11431831c04889034889d84883c4305bc3",
+      "bytes": 96,
+      "raw_equal_bytes": 88,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 88,
+      "equal_non_relocation_bytes": 88,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        11,
+        12,
+        13,
+        14,
+        26,
+        27,
+        28,
+        29
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

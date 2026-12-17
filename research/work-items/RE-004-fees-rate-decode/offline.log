@@ -1,0 +1,39 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+rate-a local callee size 3742
+rate-b local callee size 3742
+two builds 6808d8c6990955bd1be60b558cf767ae9581aa5cede4ff62a63e296ec0a71149 one-CGU negative length 2842
+fde 0xe0132c [[0, 7, 8, {'16': ['OFFSET', -8]}], [1, 7, 16, {'16': ['OFFSET', -8]}], [5, 7, 64, {'16': ['OFFSET', -8], '3': ['OFFSET', -16]}], [94, 7, 16, {'16': ['OFFSET', -8], '3': ['OFFSET', -16]}], [95, 7, 8, {'16': ['OFFSET', -8], '3': ['OFFSET', -16]}]]
+0x36a5440 53 push rbx
+0x36a5441 4883ec30 sub rsp, 0x30
+0x36a5445 4889fb mov rbx, rdi
+0x36a5448 488d1570800ffd lea rdx, [rip - 0x2f07f90]
+0x36a544f 488d7c2408 lea rdi, [rsp + 8]
+0x36a5454 b90f000000 mov ecx, 0xf
+0x36a5459 e832338bff call 0x2f58790
+0x36a545e 837c240801 cmp dword ptr [rsp + 8], 1
+0x36a5463 751b jne 0x36a5480
+0x36a5465 488d442410 lea rax, [rsp + 0x10]
+0x36a546a 0f1000 movups xmm0, xmmword ptr [rax]
+0x36a546d 0f104810 movups xmm1, xmmword ptr [rax + 0x10]
+0x36a5471 0f114b18 movups xmmword ptr [rbx + 0x18], xmm1
+0x36a5475 0f114308 movups xmmword ptr [rbx + 8], xmm0
+0x36a5479 b801000000 mov eax, 1
+0x36a547e eb14 jmp 0x36a5494
+0x36a5480 0f10442410 movups xmm0, xmmword ptr [rsp + 0x10]
+0x36a5485 0f114308 movups xmmword ptr [rbx + 8], xmm0
+0x36a5489 0f10442420 movups xmm0, xmmword ptr [rsp + 0x20]
+0x36a548e 0f114318 movups xmmword ptr [rbx + 0x18], xmm0
+0x36a5492 31c0 xor eax, eax
+0x36a5494 488903 mov qword ptr [rbx], rax
+0x36a5497 4889d8 mov rax, rbx
+0x36a549a 4883c430 add rsp, 0x30
+0x36a549e 5b pop rbx
+0x36a549f c3 ret
+FeeSchedule 0x337dc30 3d4ce4170424a210cb6da797fc53e3c77e4e1f15c9d440ba9154be7c45985aee
+FeeSchedule calls ['0x337e037']
+FeeRateMapSerde 0x2f58790 7b9c8104fda5747761c78d4d2ce27faeeb3f5cc2c8cd4c720697c75c823dd375
+excluded 0x27667a0 helper 0x17c4630 different bytes 175
+excluded 0x5497a80 helper 0x47c0210 different bytes 181
+rejected 768 bit flips including both displacements
+{'bytes': 96, 'raw_equal_bytes': 88, 'relocation_bytes': 8, 'non_relocation_bytes': 88, 'equal_non_relocation_bytes': 88, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 26, 27, 28, 29], 'non_relocation_difference_offsets': []}
