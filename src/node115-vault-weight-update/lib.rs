@@ -356,3 +356,78 @@ fn prepass_skips_nonpositive_delta_and_gates_children() {
         assert_eq!(n, calls);
     }
 }
+
+/// Reporting sites after 0x44aee4c returns to the admitted transfer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RecordOverflow {
+    Unsigned,
+    Signed,
+}
+
+impl WeightChange {
+    /// Complete the admitted transfer's weight update and source record.
+    /// The transfer rejects negative amounts before calling the weight helper.
+    /// Return the scaled amount written to result+8, or None for that excluded input.
+    pub fn settle_transfer(
+        self,
+        map: &mut BTreeMap<[u8; 20], Value>,
+        source: [u8; 20],
+        aux: [u8; 12],
+        mut report: impl FnMut(RecordOverflow),
+    ) -> Option<f64> {
+        let delta = self.delta;
+        let amount = u64::try_from(delta).ok()?;
+        self.write_back(map, source, aux);
+
+        // Resolve the source after insertion. The tail begins at value+8.
+        let tail = &mut map.get_mut(&source).unwrap().tail;
+        let unsigned = u64::from_le_bytes(tail[..8].try_into().unwrap());
+        let updated = unsigned.checked_add(amount).unwrap_or_else(|| {
+            report(RecordOverflow::Unsigned);
+            u64::MAX
+        });
+        tail[..8].copy_from_slice(&updated.to_le_bytes());
+
+        let signed = i64::from_le_bytes(tail[8..16].try_into().unwrap());
+        let updated = signed.checked_add(delta).unwrap_or_else(|| {
+            report(RecordOverflow::Signed);
+            i64::MAX
+        });
+        tail[8..16].copy_from_slice(&updated.to_le_bytes());
+        tail[28..40].copy_from_slice(&aux);
+        Some(delta as f64 / 1_000_000.0)
+    }
+}
+
+#[test]
+fn admitted_record_effects_require_nonnegative_delta() {
+    let mut map = BTreeMap::new();
+    let result = WeightChange::prepare(10, -1, || unreachable!()).settle_transfer(
+        &mut map,
+        [1; 20],
+        [2; 12],
+        |_| unreachable!(),
+    );
+    assert_eq!(result, None);
+    assert!(map.is_empty());
+}
+
+#[test]
+fn transfer_reports_unsigned_before_signed_and_keeps_first_stamp() {
+    let key = [204; 20];
+    let mut tail = [0xa5; 40];
+    tail[..8].copy_from_slice(&u64::MAX.to_le_bytes());
+    tail[8..16].copy_from_slice(&i64::MAX.to_le_bytes());
+    let mut map = BTreeMap::from([(key, Value { ratio: 0.75, tail })]);
+    let mut events = Vec::new();
+    let result = WeightChange::prepare(0, 1, || unreachable!()).settle_transfer(
+        &mut map,
+        key,
+        [7; 12],
+        |site| events.push(site),
+    );
+    assert_eq!(events, [RecordOverflow::Unsigned, RecordOverflow::Signed]);
+    assert_eq!(result, Some(0.000001));
+    tail[28..].fill(7);
+    assert_eq!(map[&key], Value { ratio: 1.0, tail });
+}
