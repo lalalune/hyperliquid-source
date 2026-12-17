@@ -70,6 +70,29 @@ pub fn encode_category(tag: u8) -> Option<Vec<u8>> {
     ProposalCategory::from_tag(tag).map(|category| encode_name(category.name()))
 }
 
+/// Append quorum as written by #115 VA 0x2459ba0 and its unsigned writer.
+pub fn append_quorum_field(out: &mut Vec<u8>, mode: u8, quorum: u64) {
+    if mode != 0 {
+        append_name(out, "quorum");
+    }
+    match quorum {
+        0..=127 => out.push(quorum as u8),
+        128..=255 => out.extend_from_slice(&[0xcc, quorum as u8]),
+        256..=65535 => {
+            out.push(0xcd);
+            out.extend_from_slice(&(quorum as u16).to_be_bytes());
+        }
+        65536..=0xffff_ffff => {
+            out.push(0xce);
+            out.extend_from_slice(&(quorum as u32).to_be_bytes());
+        }
+        _ => {
+            out.push(0xcf);
+            out.extend_from_slice(&quorum.to_be_bytes());
+        }
+    }
+}
+
 /// Append the proposal category field at #115 VA 0x245a590.
 /// The serializer byte at +0x1b gates the key. Only zero omits it.
 /// The typed input restricts dispatch to the four defined table entries.
@@ -139,6 +162,29 @@ mod tests {
                 digit(pair[0]) * 16 + digit(pair[1])
             })
             .collect()
+    }
+
+    #[test]
+    fn quorum_boundary_encodings_match_target() {
+        let log = include_str!(
+            "../../../research/work-items/RE-005-node115-action-named-wire/proposal-quorum/target.log"
+        );
+        let mut count = 0;
+        for row in log.lines().filter_map(|line| line.strip_prefix("wire ")) {
+            let mut fields = row.split_whitespace();
+            let mode = fields.next().unwrap().parse().unwrap();
+            let quorum = fields.next().unwrap().parse().unwrap();
+            let expected = decode_hex(fields.next().unwrap());
+            for spare in 0..=16 {
+                let mut output = Vec::with_capacity(3 + spare);
+                output.extend_from_slice(b"abc");
+                append_quorum_field(&mut output, mode, quorum);
+                assert_eq!(&output[..3], b"abc");
+                assert_eq!(&output[3..], expected);
+                count += 1;
+            }
+        }
+        assert_eq!(count, 748);
     }
 
     #[test]
