@@ -1,0 +1,26 @@
+[package]
+name = "shard-router"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "access.rs"
+
+[[bin]]
+name = "shard-router"
+path = "router.rs"
+
+[dependencies]
+db-router = { path = "../RE-009-node115-db-router-construction" }
+dir-lifetime = { path = "../RE-009-node115-owned-dir-lifetime" }
+global-constants = { path = "../../../src/global-constants" }
+node115-db = { path = "../../../src/node115-db" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]

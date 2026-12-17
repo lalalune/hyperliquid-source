@@ -1,0 +1,3421 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-009-i3923-abci-l1map-serializers-wave2",
+  "issue": "#3923",
+  "component": "abci",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "rustc_flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=abci_l1map_serializers_w2",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=true",
+    "-C",
+    "codegen-units=1",
+    "--emit=obj"
+  ],
+  "forbid_unsafe_code": true,
+  "double_build_deterministic": true,
+  "unique_compiled_shapes": 35,
+  "window_count": 71,
+  "total_bytes": 19309,
+  "raw_equal_bytes": 18644,
+  "raw_equal_pct": 96.56,
+  "total_relocations": 174,
+  "total_masked_bytes": 696,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "2d5d8c1190f43dd8ff6fc709b4d3019bdd622404e0c517fbc1517d91fd5c951e",
+  "records": [
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2339b60",
+      "label": "abci rmp_serde L1Map field serializer 'token_to_pending_evm_contract' (stride 32 B) (0x2339b60)",
+      "component": "abci",
+      "target": "node115",
+      "start": 36936544,
+      "end": 36936824,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 32,
+      "field_key": "token_to_pending_evm_contract",
+      "symbol_needle": "l1map_fld_s32_token_to_pending_evm_contract",
+      "target_body_sha256": "6091608fa03b2c64bcac0dde3e75b4506273c33df06eff6804f125ca05557e92",
+      "source_offset": 0,
+      "source_body_sha256": "edce6b9c2c8eee71e6514134c37a01cceedb65622e4a3df1b647c39cf82de53b",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 280,
+        "body_sha256": "edce6b9c2c8eee71e6514134c37a01cceedb65622e4a3df1b647c39cf82de53b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 269,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-233aba0",
+      "label": "abci rmp_serde L1Map field serializer 'evm_transfer_escrows' (stride 56 B) (0x233aba0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 36940704,
+      "end": 36940990,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 56,
+      "field_key": "evm_transfer_escrows",
+      "symbol_needle": "l1map_fld_s56_evm_transfer_escrows",
+      "target_body_sha256": "82a674e91ce138b3020e0c7ecc1f1ce314ff955b42cb121cdf716eb052f232ff",
+      "source_offset": 280,
+      "source_body_sha256": "6ebfcd890046b3d0e17c437d4bb43161349eb0fe8150cc795c2ce1a319f033fa",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 280,
+        "length": 286,
+        "body_sha256": "6ebfcd890046b3d0e17c437d4bb43161349eb0fe8150cc795c2ce1a319f033fa"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 275,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-233b250",
+      "label": "abci rmp_serde L1Map field serializer 'token_fees_collected' (stride 16 B) (0x233b250)",
+      "component": "abci",
+      "target": "node115",
+      "start": 36942416,
+      "end": 36942696,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 16,
+      "field_key": "token_fees_collected",
+      "symbol_needle": "l1map_fld_s16_token_fees_collected",
+      "target_body_sha256": "734756e4f84a697773a6969a3e3c81d8e1159ec171a15fc596d1d94440fdd6f5",
+      "source_offset": 566,
+      "source_body_sha256": "eaa9ed85759d485ad34017e04ebb5b1b08a962f14ed79cca07c5e15a38b538d2",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 566,
+        "length": 280,
+        "body_sha256": "eaa9ed85759d485ad34017e04ebb5b1b08a962f14ed79cca07c5e15a38b538d2"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 269,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2830040",
+      "label": "abci rmp_serde L1Map field serializer 'u' (stride 80 B) (0x2830040)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42139712,
+      "end": 42140010,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 80,
+      "field_key": "u",
+      "symbol_needle": "l1map_fld_s80_u",
+      "target_body_sha256": "431d68a2ddfa2a7ff5707723b1efe16ac37a356d417901b974a9a1cde39089ca",
+      "source_offset": 846,
+      "source_body_sha256": "d302f8aa16ce077bc199cd5e6eabdeabaa11cd47ee09d63efbc13ef4c7ec4684",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 846,
+        "length": 298,
+        "body_sha256": "d302f8aa16ce077bc199cd5e6eabdeabaa11cd47ee09d63efbc13ef4c7ec4684"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 286,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2830170",
+      "label": "abci rmp_serde L1Map field serializer 'extra_destination_fractions' (stride 32 B) (0x2830170)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42140016,
+      "end": 42140296,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 32,
+      "field_key": "extra_destination_fractions",
+      "symbol_needle": "l1map_fld_s32_extra_destination_fractions",
+      "target_body_sha256": "19379f5da921a6dd78ac848307958b8f937a316350db93e5428cfa25eb7f0f35",
+      "source_offset": 1144,
+      "source_body_sha256": "c6ad0a7f301f5f817138b2c868156696c1e1d3039f46af30a3ca9de246f989bd",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 1144,
+        "length": 280,
+        "body_sha256": "c6ad0a7f301f5f817138b2c868156696c1e1d3039f46af30a3ca9de246f989bd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-28304e0",
+      "label": "abci rmp_serde L1Map field serializer 'dts' (stride 104 B) (0x28304e0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42140896,
+      "end": 42141182,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 104,
+      "field_key": "dts",
+      "symbol_needle": "l1map_fld_s104_dts",
+      "target_body_sha256": "0ed6182ace68a5f3a641fb27ad276edc3c61f66982524cbaf20844431db296d3",
+      "source_offset": 1424,
+      "source_body_sha256": "d562a4b232763b5d63bbc9b7f92b946c8d88e44e03d421a8700fcbaf84714d09",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 1424,
+        "length": 286,
+        "body_sha256": "d562a4b232763b5d63bbc9b7f92b946c8d88e44e03d421a8700fcbaf84714d09"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 274,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-293c520",
+      "label": "abci rmp_serde L1Map field serializer 'token_to_approx_usdc_pxs' (stride 16 B) (0x293c520)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43238688,
+      "end": 43238968,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 16,
+      "field_key": "token_to_approx_usdc_pxs",
+      "symbol_needle": "l1map_fld_s16_token_to_approx_usdc_pxs",
+      "target_body_sha256": "801856ca6cc12f464df59825d324287461ea868950c9f8e2c847d503eef9766f",
+      "source_offset": 1710,
+      "source_body_sha256": "fa18b6a0dfd2be85ba6b01737daa735b7743f9db0fc3d99c0a09d4de10c27772",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 1710,
+        "length": 280,
+        "body_sha256": "fa18b6a0dfd2be85ba6b01737daa735b7743f9db0fc3d99c0a09d4de10c27772"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-293c6a0",
+      "label": "abci rmp_serde L1Map field serializer 'token_name_to_canonical_deployer' (stride 48 B) (0x293c6a0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43239072,
+      "end": 43239370,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "token_name_to_canonical_deployer",
+      "symbol_needle": "l1map_fld_s48_token_name_to_canonical_deployer",
+      "target_body_sha256": "1aa865a947c8e79d20b2acebfd1f51c407846b3bd63759986771b168a908e762",
+      "source_offset": 1990,
+      "source_body_sha256": "f57ff31d108fc29a209a81d2b3b978c3403c18532e51734c6290fd5f7b5442dc",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 1990,
+        "length": 298,
+        "body_sha256": "f57ff31d108fc29a209a81d2b3b978c3403c18532e51734c6290fd5f7b5442dc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 286,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-293e190",
+      "label": "abci rmp_serde L1Map field serializer 'quote_token_to_status' (stride 16 B) (0x293e190)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43245968,
+      "end": 43246248,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 16,
+      "field_key": "quote_token_to_status",
+      "symbol_needle": "l1map_fld_s16_quote_token_to_status",
+      "target_body_sha256": "50d8e14b8ec6307ab071db7da709a68ddddfe228134b3a099dd484952aea7371",
+      "source_offset": 2288,
+      "source_body_sha256": "13b0164e5abfe2b746dfc0cf4e46f72d5f0fdfc16f59b8d4da5bb3833003ba89",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 2288,
+        "length": 280,
+        "body_sha256": "13b0164e5abfe2b746dfc0cf4e46f72d5f0fdfc16f59b8d4da5bb3833003ba89"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-293f620",
+      "label": "abci rmp_serde L1Map field serializer 'collected_builder_fees' (stride 56 B) (0x293f620)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43251232,
+      "end": 43251518,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 56,
+      "field_key": "collected_builder_fees",
+      "symbol_needle": "l1map_fld_s56_collected_builder_fees",
+      "target_body_sha256": "b7fdb37b8c5c0704b296ca98a0edeac5b86a166198b2ac2c76809e0dc1be6dd2",
+      "source_offset": 2568,
+      "source_body_sha256": "76ccc2d03f55ae732d4212574737fc3ce13d29e2c6d114ec41fe44faff01adcc",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 2568,
+        "length": 286,
+        "body_sha256": "76ccc2d03f55ae732d4212574737fc3ce13d29e2c6d114ec41fe44faff01adcc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 274,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-29401a0",
+      "label": "abci rmp_serde L1Map field serializer 'token_to_first_time_enabled_as_quote' (stride 24 B) (0x29401a0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43254176,
+      "end": 43254465,
+      "size": 289,
+      "kind": "l1map_field_const",
+      "stride": 24,
+      "field_key": "token_to_first_time_enabled_as_quote",
+      "symbol_needle": "l1map_fld_s24_token_to_first_time_enabled_as_quote",
+      "target_body_sha256": "91a8ae6085a0c1e05e2f5af69f4e18ea976302a3a3d4fb815f1604a0767dab5d",
+      "source_offset": 2854,
+      "source_body_sha256": "6530faad56e7720e3e5731b14f972c1f4ab4d6bb220ced7d275e3b3adb1dbcf9",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 2854,
+        "length": 289,
+        "body_sha256": "6530faad56e7720e3e5731b14f972c1f4ab4d6bb220ced7d275e3b3adb1dbcf9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2940cc0",
+      "label": "abci rmp_serde L1Map field serializer 'ta2' (stride 168 B) (0x2940cc0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43257024,
+      "end": 43257319,
+      "size": 295,
+      "kind": "l1map_field_const",
+      "stride": 168,
+      "field_key": "ta2",
+      "symbol_needle": "l1map_fld_s168_ta2",
+      "target_body_sha256": "6e4689d30385a1b17a523a9024a0b70e88f09a8895cfd3ae65b8481f63354f9b",
+      "source_offset": 3143,
+      "source_body_sha256": "83f4c7fb778817b96812486b0914c8242a32082210846fc3ec0a7b66fcbd5e11",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 3143,
+        "length": 295,
+        "body_sha256": "83f4c7fb778817b96812486b0914c8242a32082210846fc3ec0a7b66fcbd5e11"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 283,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2a1d2a0",
+      "label": "abci rmp_serde L1Map field serializer 'put' (stride 32 B) (0x2a1d2a0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 44159648,
+      "end": 44159928,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 32,
+      "field_key": "put",
+      "symbol_needle": "l1map_fld_s32_put",
+      "target_body_sha256": "a53d32c9e00495dcd082b272ae51c32563468d867a415683ffeca490e8274255",
+      "source_offset": 3438,
+      "source_body_sha256": "8631a303c1ea86c68f23f2ac9e22bae738b8c96facd7aaf3352b1a1540fec2de",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 3438,
+        "length": 280,
+        "body_sha256": "8631a303c1ea86c68f23f2ac9e22bae738b8c96facd7aaf3352b1a1540fec2de"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2b70e20",
+      "label": "abci rmp_serde L1Map field serializer 'vlt' (stride 208 B) (0x2b70e20)",
+      "component": "abci",
+      "target": "node115",
+      "start": 45551136,
+      "end": 45551431,
+      "size": 295,
+      "kind": "l1map_field_const",
+      "stride": 208,
+      "field_key": "vlt",
+      "symbol_needle": "l1map_fld_s208_vlt",
+      "target_body_sha256": "3ead58c721c930b34eed7a977c0d7a99dcfe85d60c0110c751e14f0ffdca7ac3",
+      "source_offset": 3718,
+      "source_body_sha256": "398281f928361ad3d6046408270de24b9b75f22b777926e3c736182155ad94e5",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 3718,
+        "length": 295,
+        "body_sha256": "398281f928361ad3d6046408270de24b9b75f22b777926e3c736182155ad94e5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 283,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2b70f50",
+      "label": "abci rmp_serde L1Map field serializer 'uaR' (stride 48 B) (0x2b70f50)",
+      "component": "abci",
+      "target": "node115",
+      "start": 45551440,
+      "end": 45551738,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "uaR",
+      "symbol_needle": "l1map_fld_s48_uaR",
+      "target_body_sha256": "7b6ade1f4da6ae307da18f30239d033fab4dccdf72644f93d0846f6fb5ce845a",
+      "source_offset": 4013,
+      "source_body_sha256": "5dfe5ba70a67a3ffe1131d334d27535b0b2161483e8cfc41b2736b2654f6ace8",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 4013,
+        "length": 298,
+        "body_sha256": "5dfe5ba70a67a3ffe1131d334d27535b0b2161483e8cfc41b2736b2654f6ace8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 286,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce6550",
+      "label": "abci rmp_serde L1Map field serializer 'user_to_display_name' (stride 48 B) (0x2ce6550)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47080784,
+      "end": 47081082,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "user_to_display_name",
+      "symbol_needle": "l1map_fld_s48_user_to_display_name",
+      "target_body_sha256": "12b41a2be46569b67270303a6e8a1d310f4cbdac5591cb134fc90e3f1ac47ef9",
+      "source_offset": 4311,
+      "source_body_sha256": "1888223c8cb1817e6c582001de22b47478364618727c3e5a611dc68a7552e654",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 4311,
+        "length": 298,
+        "body_sha256": "1888223c8cb1817e6c582001de22b47478364618727c3e5a611dc68a7552e654"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 286,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce67b0",
+      "label": "abci rmp_serde L1Map field serializer 'vpv' (stride 56 B) (0x2ce67b0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47081392,
+      "end": 47081678,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 56,
+      "field_key": "vpv",
+      "symbol_needle": "l1map_fld_s56_vpv",
+      "target_body_sha256": "2faa1b6e1f703c84192befadc076b3031e5be4d78ad25127508f35834d8cf617",
+      "source_offset": 4609,
+      "source_body_sha256": "8cf5b3251175b56c807cc0ee5439d99f285e88c2f4e6de33ed7abbfbce4a7c5c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 4609,
+        "length": 286,
+        "body_sha256": "8cf5b3251175b56c807cc0ee5439d99f285e88c2f4e6de33ed7abbfbce4a7c5c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 274,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce75d0",
+      "label": "abci rmp_serde L1Map field serializer 'validator_to_staged_rewards' (stride 32 B) (0x2ce75d0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47085008,
+      "end": 47085288,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 32,
+      "field_key": "validator_to_staged_rewards",
+      "symbol_needle": "l1map_fld_s32_validator_to_staged_rewards",
+      "target_body_sha256": "176d7474eef27ea7d91abc372e40af64259e3ccdc1bbb8ce918253460d4461ed",
+      "source_offset": 4895,
+      "source_body_sha256": "c6ad0a7f301f5f817138b2c868156696c1e1d3039f46af30a3ca9de246f989bd",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 4895,
+        "length": 280,
+        "body_sha256": "c6ad0a7f301f5f817138b2c868156696c1e1d3039f46af30a3ca9de246f989bd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce7750",
+      "label": "abci rmp_serde L1Map field serializer 'user_to_evm_to_l1_wei_remaining' (stride 32 B) (0x2ce7750)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47085392,
+      "end": 47085672,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 32,
+      "field_key": "user_to_evm_to_l1_wei_remaining",
+      "symbol_needle": "l1map_fld_s32_user_to_evm_to_l1_wei_remaining",
+      "target_body_sha256": "41e06e9623edcacbda147bebbb8a4a439bd004fee08c566bbcc6112a4953aaa2",
+      "source_offset": 5175,
+      "source_body_sha256": "4a4a65787b684ac98be00e83b2f95385d31fccd89dfe55aa7bda3e74220c753b",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 5175,
+        "length": 280,
+        "body_sha256": "4a4a65787b684ac98be00e83b2f95385d31fccd89dfe55aa7bda3e74220c753b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce83c0",
+      "label": "abci rmp_serde L1Map field serializer 'validator_to_state' (stride 48 B) (0x2ce83c0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47088576,
+      "end": 47088874,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "validator_to_state",
+      "symbol_needle": "l1map_fld_s48_validator_to_state",
+      "target_body_sha256": "155f604390567feef752d2cc06eeb5965f1448a202ad5c406cad5cf7cec72b42",
+      "source_offset": 5455,
+      "source_body_sha256": "3a17b506bb6c3adb8daa069a163bd19f0de61fa7efb997a961d22832cb7e2a43",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 5455,
+        "length": 298,
+        "body_sha256": "3a17b506bb6c3adb8daa069a163bd19f0de61fa7efb997a961d22832cb7e2a43"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 286,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce8bb0",
+      "label": "abci rmp_serde L1Map field serializer 'user_states' (stride 48 B) (0x2ce8bb0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47090608,
+      "end": 47090906,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "user_states",
+      "symbol_needle": "l1map_fld_s48_user_states",
+      "target_body_sha256": "c02f833a1a06ab0536e534895a52761163779e66ef049f8f5edee9914eb23f93",
+      "source_offset": 5753,
+      "source_body_sha256": "db40a2d5a85dccd21092577f78336f866f293b4500d9084f11d30953fa75e93f",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 5753,
+        "length": 298,
+        "body_sha256": "db40a2d5a85dccd21092577f78336f866f293b4500d9084f11d30953fa75e93f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 286,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce9040",
+      "label": "abci rmp_serde dynamic-key L1Map field serializer (stride 32 B) (0x2ce9040)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47091776,
+      "end": 47092047,
+      "size": 271,
+      "kind": "l1map_field_dyn",
+      "stride": 32,
+      "field_key": null,
+      "symbol_needle": "l1map_dyn_s32",
+      "target_body_sha256": "d6f64abf2f0832c5e610662d26f7bdfb6a13bfa819be1bc81c862be4ba2cd409",
+      "source_offset": 6051,
+      "source_body_sha256": "bde3b5dfde4714b17b8861fcfd8fec06c841a78a3613619c0c465f9563f195c7",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 6051,
+        "length": 271,
+        "body_sha256": "bde3b5dfde4714b17b8861fcfd8fec06c841a78a3613619c0c465f9563f195c7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 2,
+      "masked_bytes": 8,
+      "raw_equal_bytes": 263,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce9150",
+      "label": "abci rmp_serde L1Map field serializer 'user_to_scheduled_cancel' (stride 48 B) (0x2ce9150)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47092048,
+      "end": 47092346,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "user_to_scheduled_cancel",
+      "symbol_needle": "l1map_fld_s48_user_to_scheduled_cancel",
+      "target_body_sha256": "59019796a0e237df381ebc48a091e5b0bb7019189eb463259023b7aeaad4efd9",
+      "source_offset": 6322,
+      "source_body_sha256": "66576ca99afb36fb3aeb7942a756b08c0abbbfbd7ad3f401165e0756333efb4c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 6322,
+        "length": 298,
+        "body_sha256": "66576ca99afb36fb3aeb7942a756b08c0abbbfbd7ad3f401165e0756333efb4c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 286,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce9280",
+      "label": "abci rmp_serde L1Map field serializer 'uts' (stride 32 B) (0x2ce9280)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47092352,
+      "end": 47092632,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 32,
+      "field_key": "uts",
+      "symbol_needle": "l1map_fld_s32_uts",
+      "target_body_sha256": "23a4de5657389d3c04816c99d30eaae793a11f2f85b2b61cb549055cd0a35aaa",
+      "source_offset": 6620,
+      "source_body_sha256": "8631a303c1ea86c68f23f2ac9e22bae738b8c96facd7aaf3352b1a1540fec2de",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 6620,
+        "length": 280,
+        "body_sha256": "8631a303c1ea86c68f23f2ac9e22bae738b8c96facd7aaf3352b1a1540fec2de"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce9400",
+      "label": "abci rmp_serde L1Map field serializer 'user_to_evm_state' (stride 56 B) (0x2ce9400)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47092736,
+      "end": 47093022,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 56,
+      "field_key": "user_to_evm_state",
+      "symbol_needle": "l1map_fld_s56_user_to_evm_state",
+      "target_body_sha256": "68d9cd9e95de93ca1ca97c0ee0aa7d27512199fd13f75e1ffad17cb9fafd46f3",
+      "source_offset": 6900,
+      "source_body_sha256": "8b76d7535d551d102a27211626eebeb8087c6a11227cd83f6d81bc70c04f6556",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 6900,
+        "length": 286,
+        "body_sha256": "8b76d7535d551d102a27211626eebeb8087c6a11227cd83f6d81bc70c04f6556"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 274,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce9cc0",
+      "label": "abci rmp_serde L1Map field serializer 'retired_signers' (stride 56 B) (0x2ce9cc0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47094976,
+      "end": 47095262,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 56,
+      "field_key": "retired_signers",
+      "symbol_needle": "l1map_fld_s56_retired_signers",
+      "target_body_sha256": "c511917094f7bba581281ab5a2c958293f76f0a7cff2304ba14e787c3575854f",
+      "source_offset": 7186,
+      "source_body_sha256": "be0ccdb67835b3f2a3b93c506f6f8cd278992223a0e960941a47c36da0a3fc73",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 7186,
+        "length": 286,
+        "body_sha256": "be0ccdb67835b3f2a3b93c506f6f8cd278992223a0e960941a47c36da0a3fc73"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 274,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2ce9e40",
+      "label": "abci rmp_serde L1Map field serializer 'proposals' (stride 160 B) (0x2ce9e40)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47095360,
+      "end": 47095658,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 160,
+      "field_key": "proposals",
+      "symbol_needle": "l1map_fld_s160_proposals",
+      "target_body_sha256": "559aed215b725ef7da6c7d685ec727fd377407d910bf812fd80026605e7dcdb2",
+      "source_offset": 7472,
+      "source_body_sha256": "742b172b7ada2f4df86e165335b9c147f08293b772f9076479d7dad5fef85549",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 7472,
+        "length": 298,
+        "body_sha256": "742b172b7ada2f4df86e165335b9c147f08293b772f9076479d7dad5fef85549"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 286,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2d55e70",
+      "label": "abci L1Map::serialize (stride 104 B) (0x2d55e70)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47537776,
+      "end": 47537995,
+      "size": 219,
+      "kind": "l1map_pub",
+      "stride": 104,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s104",
+      "target_body_sha256": "1f36aabf7df5b0693e698491985abf2bb52e672ae7e5b469a7be80fe0b0b9413",
+      "source_offset": 7770,
+      "source_body_sha256": "c4c6b13b5392abc138d1ba50ec5dfcce7726db8fc129bc13dda2c553111ba6a2",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 7770,
+        "length": 219,
+        "body_sha256": "c4c6b13b5392abc138d1ba50ec5dfcce7726db8fc129bc13dda2c553111ba6a2"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 215,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2d56030",
+      "label": "abci L1Map::serialize (stride 96 B) (0x2d56030)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47538224,
+      "end": 47538457,
+      "size": 233,
+      "kind": "l1map_pub",
+      "stride": 96,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s96",
+      "target_body_sha256": "378c3051639653094040de4348e6f0549391a77bd00df7accb3033ae18512443",
+      "source_offset": 7989,
+      "source_body_sha256": "9c335668c49fe346a9ee856cd12194f884d08c58ad03ab6559c7b6c8e03dfad0",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 7989,
+        "length": 233,
+        "body_sha256": "9c335668c49fe346a9ee856cd12194f884d08c58ad03ab6559c7b6c8e03dfad0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 220,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 229,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2d564b0",
+      "label": "abci L1Map::serialize (stride 112 B) (0x2d564b0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47539376,
+      "end": 47539595,
+      "size": 219,
+      "kind": "l1map_pub",
+      "stride": 112,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s112",
+      "target_body_sha256": "da5f633b685607aaac392f1679225d5a4741d12ef58f08aefaf045b7ee73a845",
+      "source_offset": 8222,
+      "source_body_sha256": "179b86362ed78af6fb6754f78cccaebeb08f477de1fa55ff7fe5d9cb00b00c7e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 8222,
+        "length": 219,
+        "body_sha256": "179b86362ed78af6fb6754f78cccaebeb08f477de1fa55ff7fe5d9cb00b00c7e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 215,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2d56750",
+      "label": "abci L1Map::serialize (stride 48 B) (0x2d56750)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47540048,
+      "end": 47540281,
+      "size": 233,
+      "kind": "l1map_pub",
+      "stride": 48,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s48",
+      "target_body_sha256": "130e28bb440e7d2cb7af359fbf594aaa9356ceb3945476b74e2b2a7460c69e94",
+      "source_offset": 8441,
+      "source_body_sha256": "f29a883286cec6456a10836c79a88ebfa096e68bd2f2b120dc102e89443d1fc5",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 8441,
+        "length": 233,
+        "body_sha256": "f29a883286cec6456a10836c79a88ebfa096e68bd2f2b120dc102e89443d1fc5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 220,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 229,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2d56af0",
+      "label": "abci L1Map::serialize (stride 24 B) (0x2d56af0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47540976,
+      "end": 47541198,
+      "size": 222,
+      "kind": "l1map_pub",
+      "stride": 24,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s24",
+      "target_body_sha256": "275f9cc91de1b2dd6589b5860dcaa29f27f745baa90dad3ee9c79a222c4be61b",
+      "source_offset": 8674,
+      "source_body_sha256": "d8609f66fd60948f2f8afac906bfddaf9b260ac26f52326d65e3cd0d3fedf914",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 8674,
+        "length": 222,
+        "body_sha256": "d8609f66fd60948f2f8afac906bfddaf9b260ac26f52326d65e3cd0d3fedf914"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 209,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 218,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2d56e50",
+      "label": "abci L1Map::serialize (stride 80 B) (0x2d56e50)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47541840,
+      "end": 47542073,
+      "size": 233,
+      "kind": "l1map_pub",
+      "stride": 80,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s80",
+      "target_body_sha256": "e9bb50d9db9e27247b8abf3ed46e08dcd984872139083200f6a3a3edc111abaa",
+      "source_offset": 8896,
+      "source_body_sha256": "f1cd96516375485ac1be4fa56983ebcc3abbda9379d84e0c6e32e4576e6568c5",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 8896,
+        "length": 233,
+        "body_sha256": "f1cd96516375485ac1be4fa56983ebcc3abbda9379d84e0c6e32e4576e6568c5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 220,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 229,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2d571d0",
+      "label": "abci L1Map::serialize (stride 56 B) (0x2d571d0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47542736,
+      "end": 47542955,
+      "size": 219,
+      "kind": "l1map_pub",
+      "stride": 56,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s56",
+      "target_body_sha256": "2e13ca16e5054e26d823c1e1ec873218e9c1c1ba3798dd8142d33aee267b8023",
+      "source_offset": 9129,
+      "source_body_sha256": "60b0da8525ca4a06dfa78594cabba8e6a5e9c6b95ac49256b1e5c594edb957f0",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 9129,
+        "length": 219,
+        "body_sha256": "60b0da8525ca4a06dfa78594cabba8e6a5e9c6b95ac49256b1e5c594edb957f0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 215,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2d579b0",
+      "label": "abci L1Map::serialize (stride 48 B) (0x2d579b0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47544752,
+      "end": 47544985,
+      "size": 233,
+      "kind": "l1map_pub",
+      "stride": 48,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s48",
+      "target_body_sha256": "ecda6bdd82c3a200d428beaab0e008e83922bdcc1d06ad4c881424f5d8b8f795",
+      "source_offset": 8441,
+      "source_body_sha256": "f29a883286cec6456a10836c79a88ebfa096e68bd2f2b120dc102e89443d1fc5",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 8441,
+        "length": 233,
+        "body_sha256": "f29a883286cec6456a10836c79a88ebfa096e68bd2f2b120dc102e89443d1fc5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 220,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 229,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-2d57b80",
+      "label": "abci L1Map::serialize (stride 16 B) (0x2d57b80)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47545216,
+      "end": 47545434,
+      "size": 218,
+      "kind": "l1map_pub",
+      "stride": 16,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s16",
+      "target_body_sha256": "f4f051b957ece80f78f206a24fed3e5cc1e9958b13fc96855fd83c60a9b660d7",
+      "source_offset": 9348,
+      "source_body_sha256": "821aacea994eb3733adee30da506cde605bc1d9ebf40447f67c6d73e1028d1f9",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 9348,
+        "length": 218,
+        "body_sha256": "821aacea994eb3733adee30da506cde605bc1d9ebf40447f67c6d73e1028d1f9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 205,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 214,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-4da9070",
+      "label": "abci L1Map::serialize (stride 104 B) (0x4da9070)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81432688,
+      "end": 81432907,
+      "size": 219,
+      "kind": "l1map_pub",
+      "stride": 104,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s104",
+      "target_body_sha256": "29f481c392c2f0b40ce0508d85d5ef3259ab310b1a61b1df280988bd9cbfce6d",
+      "source_offset": 7770,
+      "source_body_sha256": "c4c6b13b5392abc138d1ba50ec5dfcce7726db8fc129bc13dda2c553111ba6a2",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 7770,
+        "length": 219,
+        "body_sha256": "c4c6b13b5392abc138d1ba50ec5dfcce7726db8fc129bc13dda2c553111ba6a2"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 216,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-4da9220",
+      "label": "abci L1Map::serialize (stride 24 B) (0x4da9220)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81433120,
+      "end": 81433342,
+      "size": 222,
+      "kind": "l1map_pub",
+      "stride": 24,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s24",
+      "target_body_sha256": "358a4a0d7b4729c438139ef3c65e8f6f09993917db7ad97ccd606e98a1880a66",
+      "source_offset": 8674,
+      "source_body_sha256": "d8609f66fd60948f2f8afac906bfddaf9b260ac26f52326d65e3cd0d3fedf914",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 8674,
+        "length": 222,
+        "body_sha256": "d8609f66fd60948f2f8afac906bfddaf9b260ac26f52326d65e3cd0d3fedf914"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 209,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 219,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-4da94e0",
+      "label": "abci L1Map::serialize (stride 96 B) (0x4da94e0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81433824,
+      "end": 81434057,
+      "size": 233,
+      "kind": "l1map_pub",
+      "stride": 96,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s96",
+      "target_body_sha256": "188139169eb2fdc7ec47a120873670c770bafa507ef40878a1f338c2594acddd",
+      "source_offset": 7989,
+      "source_body_sha256": "9c335668c49fe346a9ee856cd12194f884d08c58ad03ab6559c7b6c8e03dfad0",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 7989,
+        "length": 233,
+        "body_sha256": "9c335668c49fe346a9ee856cd12194f884d08c58ad03ab6559c7b6c8e03dfad0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 220,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 230,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-4da96b0",
+      "label": "abci L1Map::serialize (stride 56 B) (0x4da96b0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81434288,
+      "end": 81434507,
+      "size": 219,
+      "kind": "l1map_pub",
+      "stride": 56,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s56",
+      "target_body_sha256": "4ad3e06c68fd3e29ab4825747acce719a0c0ebd7bcf8694cb0ee009343925c8a",
+      "source_offset": 9129,
+      "source_body_sha256": "60b0da8525ca4a06dfa78594cabba8e6a5e9c6b95ac49256b1e5c594edb957f0",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 9129,
+        "length": 219,
+        "body_sha256": "60b0da8525ca4a06dfa78594cabba8e6a5e9c6b95ac49256b1e5c594edb957f0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 216,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-4da9cc0",
+      "label": "abci L1Map::serialize (stride 16 B) (0x4da9cc0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81435840,
+      "end": 81436058,
+      "size": 218,
+      "kind": "l1map_pub",
+      "stride": 16,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s16",
+      "target_body_sha256": "87d931b5399256808bcc47b19f95516ad0ea1d3d898cf772485aecf3c0031f49",
+      "source_offset": 9348,
+      "source_body_sha256": "821aacea994eb3733adee30da506cde605bc1d9ebf40447f67c6d73e1028d1f9",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 9348,
+        "length": 218,
+        "body_sha256": "821aacea994eb3733adee30da506cde605bc1d9ebf40447f67c6d73e1028d1f9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 205,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 215,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-4da9f80",
+      "label": "abci L1Map::serialize (stride 112 B) (0x4da9f80)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81436544,
+      "end": 81436763,
+      "size": 219,
+      "kind": "l1map_pub",
+      "stride": 112,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s112",
+      "target_body_sha256": "4fff466840376c829663bfd5e20578a49cc7be68884ace31af99dd62035343db",
+      "source_offset": 8222,
+      "source_body_sha256": "179b86362ed78af6fb6754f78cccaebeb08f477de1fa55ff7fe5d9cb00b00c7e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 8222,
+        "length": 219,
+        "body_sha256": "179b86362ed78af6fb6754f78cccaebeb08f477de1fa55ff7fe5d9cb00b00c7e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 216,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-4daa060",
+      "label": "abci L1Map::serialize (stride 48 B) (0x4daa060)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81436768,
+      "end": 81437001,
+      "size": 233,
+      "kind": "l1map_pub",
+      "stride": 48,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s48",
+      "target_body_sha256": "d3f390dadd7c78f7f38b9bca7a46ca43bead1d8c584a7c89283c034905c26abf",
+      "source_offset": 8441,
+      "source_body_sha256": "f29a883286cec6456a10836c79a88ebfa096e68bd2f2b120dc102e89443d1fc5",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 8441,
+        "length": 233,
+        "body_sha256": "f29a883286cec6456a10836c79a88ebfa096e68bd2f2b120dc102e89443d1fc5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 220,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 230,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-4daa150",
+      "label": "abci L1Map::serialize (stride 80 B) (0x4daa150)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81437008,
+      "end": 81437241,
+      "size": 233,
+      "kind": "l1map_pub",
+      "stride": 80,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s80",
+      "target_body_sha256": "1de9105063357cca1a1af1abd6daf4b1d510abe4d1002b241a6b759368ef12ef",
+      "source_offset": 8896,
+      "source_body_sha256": "f1cd96516375485ac1be4fa56983ebcc3abbda9379d84e0c6e32e4576e6568c5",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 8896,
+        "length": 233,
+        "body_sha256": "f1cd96516375485ac1be4fa56983ebcc3abbda9379d84e0c6e32e4576e6568c5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 220,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 230,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-4daa6a0",
+      "label": "abci L1Map::serialize (stride 48 B) (0x4daa6a0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81438368,
+      "end": 81438601,
+      "size": 233,
+      "kind": "l1map_pub",
+      "stride": 48,
+      "field_key": null,
+      "symbol_needle": "l1map_pub_s48",
+      "target_body_sha256": "c18072962dcd2ec206c38fed2ba32775a074cb2c13c4905759de7b641a4c7a24",
+      "source_offset": 8441,
+      "source_body_sha256": "f29a883286cec6456a10836c79a88ebfa096e68bd2f2b120dc102e89443d1fc5",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 8441,
+        "length": 233,
+        "body_sha256": "f29a883286cec6456a10836c79a88ebfa096e68bd2f2b120dc102e89443d1fc5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 220,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 1,
+      "masked_bytes": 4,
+      "raw_equal_bytes": 230,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-4e0f340",
+      "label": "abci rmp_serde L1Map field serializer 'dts' (stride 104 B) (0x4e0f340)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81851200,
+      "end": 81851486,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 104,
+      "field_key": "dts",
+      "symbol_needle": "l1map_fld_s104_dts",
+      "target_body_sha256": "71fc823eb51dfcf0fa8cac19e69403aea7695b74e116c0f6d482ae1ccf339a4c",
+      "source_offset": 1424,
+      "source_body_sha256": "d562a4b232763b5d63bbc9b7f92b946c8d88e44e03d421a8700fcbaf84714d09",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 1424,
+        "length": 286,
+        "body_sha256": "d562a4b232763b5d63bbc9b7f92b946c8d88e44e03d421a8700fcbaf84714d09"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 276,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-56733f0",
+      "label": "abci rmp_serde L1Map field serializer 'user_states' (stride 48 B) (0x56733f0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90649584,
+      "end": 90649882,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "user_states",
+      "symbol_needle": "l1map_fld_s48_user_states",
+      "target_body_sha256": "9f09498db247199698e404dea842144831b19d46e08f77da5629bd44cd6539f0",
+      "source_offset": 5753,
+      "source_body_sha256": "db40a2d5a85dccd21092577f78336f866f293b4500d9084f11d30953fa75e93f",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 5753,
+        "length": 298,
+        "body_sha256": "db40a2d5a85dccd21092577f78336f866f293b4500d9084f11d30953fa75e93f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 287,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-56739b0",
+      "label": "abci rmp_serde L1Map field serializer 'retired_signers' (stride 56 B) (0x56739b0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90651056,
+      "end": 90651342,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 56,
+      "field_key": "retired_signers",
+      "symbol_needle": "l1map_fld_s56_retired_signers",
+      "target_body_sha256": "bb365b7896e6281e61c97be933ecf6c80f9c96b269966dd097e0f8666fa805ee",
+      "source_offset": 7186,
+      "source_body_sha256": "be0ccdb67835b3f2a3b93c506f6f8cd278992223a0e960941a47c36da0a3fc73",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 7186,
+        "length": 286,
+        "body_sha256": "be0ccdb67835b3f2a3b93c506f6f8cd278992223a0e960941a47c36da0a3fc73"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 275,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5673cd0",
+      "label": "abci rmp_serde L1Map field serializer 'user_to_scheduled_cancel' (stride 48 B) (0x5673cd0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90651856,
+      "end": 90652154,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "user_to_scheduled_cancel",
+      "symbol_needle": "l1map_fld_s48_user_to_scheduled_cancel",
+      "target_body_sha256": "494024072c1c1ff1a5249083c847acbcfc9051eb75d3e2efd0b2910bc86e5588",
+      "source_offset": 6322,
+      "source_body_sha256": "66576ca99afb36fb3aeb7942a756b08c0abbbfbd7ad3f401165e0756333efb4c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 6322,
+        "length": 298,
+        "body_sha256": "66576ca99afb36fb3aeb7942a756b08c0abbbfbd7ad3f401165e0756333efb4c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 287,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5673e00",
+      "label": "abci rmp_serde L1Map field serializer 'vlt' (stride 208 B) (0x5673e00)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90652160,
+      "end": 90652455,
+      "size": 295,
+      "kind": "l1map_field_const",
+      "stride": 208,
+      "field_key": "vlt",
+      "symbol_needle": "l1map_fld_s208_vlt",
+      "target_body_sha256": "f67084b35aba33f800cc4c91316edaf2095acb4ff888788a8a9f27d3ecaf04a1",
+      "source_offset": 3718,
+      "source_body_sha256": "398281f928361ad3d6046408270de24b9b75f22b777926e3c736182155ad94e5",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 3718,
+        "length": 295,
+        "body_sha256": "398281f928361ad3d6046408270de24b9b75f22b777926e3c736182155ad94e5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 284,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5674390",
+      "label": "abci rmp_serde L1Map field serializer 'extra_destination_fractions' (stride 32 B) (0x5674390)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90653584,
+      "end": 90653864,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 32,
+      "field_key": "extra_destination_fractions",
+      "symbol_needle": "l1map_fld_s32_extra_destination_fractions",
+      "target_body_sha256": "c72d7b62ba7daa8934c03d744c9999bf9636354dc9a7edd7d4b7aea92d9562f4",
+      "source_offset": 1144,
+      "source_body_sha256": "c6ad0a7f301f5f817138b2c868156696c1e1d3039f46af30a3ca9de246f989bd",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 1144,
+        "length": 280,
+        "body_sha256": "c6ad0a7f301f5f817138b2c868156696c1e1d3039f46af30a3ca9de246f989bd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 269,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-56744b0",
+      "label": "abci rmp_serde L1Map field serializer 'collected_builder_fees' (stride 56 B) (0x56744b0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90653872,
+      "end": 90654158,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 56,
+      "field_key": "collected_builder_fees",
+      "symbol_needle": "l1map_fld_s56_collected_builder_fees",
+      "target_body_sha256": "b0921796c984117fb4525aa73fbe67f9b81a0c088278e9af000111b3b47d34d1",
+      "source_offset": 2568,
+      "source_body_sha256": "76ccc2d03f55ae732d4212574737fc3ce13d29e2c6d114ec41fe44faff01adcc",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 2568,
+        "length": 286,
+        "body_sha256": "76ccc2d03f55ae732d4212574737fc3ce13d29e2c6d114ec41fe44faff01adcc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 275,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5675e90",
+      "label": "abci rmp_serde L1Map field serializer 'validator_to_state' (stride 48 B) (0x5675e90)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90660496,
+      "end": 90660794,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "validator_to_state",
+      "symbol_needle": "l1map_fld_s48_validator_to_state",
+      "target_body_sha256": "68ea7ef5966f885d8bf031ba64c7e283ba7a79a5eb8f6b2362b56f5b6b18233c",
+      "source_offset": 5455,
+      "source_body_sha256": "3a17b506bb6c3adb8daa069a163bd19f0de61fa7efb997a961d22832cb7e2a43",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 5455,
+        "length": 298,
+        "body_sha256": "3a17b506bb6c3adb8daa069a163bd19f0de61fa7efb997a961d22832cb7e2a43"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 287,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5676020",
+      "label": "abci rmp_serde L1Map field serializer 'user_to_evm_state' (stride 56 B) (0x5676020)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90660896,
+      "end": 90661182,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 56,
+      "field_key": "user_to_evm_state",
+      "symbol_needle": "l1map_fld_s56_user_to_evm_state",
+      "target_body_sha256": "73d9a14f23b1729abc6b391b64fd9d13325b8a9b21b4c8908cf4239f9aef7357",
+      "source_offset": 6900,
+      "source_body_sha256": "8b76d7535d551d102a27211626eebeb8087c6a11227cd83f6d81bc70c04f6556",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 6900,
+        "length": 286,
+        "body_sha256": "8b76d7535d551d102a27211626eebeb8087c6a11227cd83f6d81bc70c04f6556"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 275,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-56761a0",
+      "label": "abci rmp_serde L1Map field serializer 'user_to_display_name' (stride 48 B) (0x56761a0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90661280,
+      "end": 90661578,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "user_to_display_name",
+      "symbol_needle": "l1map_fld_s48_user_to_display_name",
+      "target_body_sha256": "ae19c7836815f6eba025ea02419fa6c0aba6487c07b477fa1cb7afe57570968a",
+      "source_offset": 4311,
+      "source_body_sha256": "1888223c8cb1817e6c582001de22b47478364618727c3e5a611dc68a7552e654",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 4311,
+        "length": 298,
+        "body_sha256": "1888223c8cb1817e6c582001de22b47478364618727c3e5a611dc68a7552e654"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 287,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-56762d0",
+      "label": "abci rmp_serde L1Map field serializer 'vpv' (stride 56 B) (0x56762d0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90661584,
+      "end": 90661870,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 56,
+      "field_key": "vpv",
+      "symbol_needle": "l1map_fld_s56_vpv",
+      "target_body_sha256": "386a2ce344467a61ad61756613538c090a694e1628bae9cf2271b1db063ad201",
+      "source_offset": 4609,
+      "source_body_sha256": "8cf5b3251175b56c807cc0ee5439d99f285e88c2f4e6de33ed7abbfbce4a7c5c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 4609,
+        "length": 286,
+        "body_sha256": "8cf5b3251175b56c807cc0ee5439d99f285e88c2f4e6de33ed7abbfbce4a7c5c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 275,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5676c30",
+      "label": "abci rmp_serde L1Map field serializer 'proposals' (stride 160 B) (0x5676c30)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90663984,
+      "end": 90664282,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 160,
+      "field_key": "proposals",
+      "symbol_needle": "l1map_fld_s160_proposals",
+      "target_body_sha256": "f43b1e6f1d3a009da6e3b82a94fde945a69d5c16de7f2f15447275b69fada20b",
+      "source_offset": 7472,
+      "source_body_sha256": "742b172b7ada2f4df86e165335b9c147f08293b772f9076479d7dad5fef85549",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 7472,
+        "length": 298,
+        "body_sha256": "742b172b7ada2f4df86e165335b9c147f08293b772f9076479d7dad5fef85549"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 287,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5677e30",
+      "label": "abci rmp_serde L1Map field serializer 'u' (stride 80 B) (0x5677e30)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90668592,
+      "end": 90668890,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 80,
+      "field_key": "u",
+      "symbol_needle": "l1map_fld_s80_u",
+      "target_body_sha256": "ec8c6544f4cd3de30983542f890b55f1ad89d3fbd7c10e2745d23901c3ebe5f9",
+      "source_offset": 846,
+      "source_body_sha256": "d302f8aa16ce077bc199cd5e6eabdeabaa11cd47ee09d63efbc13ef4c7ec4684",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 846,
+        "length": 298,
+        "body_sha256": "d302f8aa16ce077bc199cd5e6eabdeabaa11cd47ee09d63efbc13ef4c7ec4684"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 287,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-56789c0",
+      "label": "abci rmp_serde L1Map field serializer 'validator_to_staged_rewards' (stride 32 B) (0x56789c0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90671552,
+      "end": 90671832,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 32,
+      "field_key": "validator_to_staged_rewards",
+      "symbol_needle": "l1map_fld_s32_validator_to_staged_rewards",
+      "target_body_sha256": "13bd6956eb85dcdc04926ce688858310a30c5f68e1df2087b87f15db2641b021",
+      "source_offset": 4895,
+      "source_body_sha256": "c6ad0a7f301f5f817138b2c868156696c1e1d3039f46af30a3ca9de246f989bd",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 4895,
+        "length": 280,
+        "body_sha256": "c6ad0a7f301f5f817138b2c868156696c1e1d3039f46af30a3ca9de246f989bd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 269,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5678ae0",
+      "label": "abci rmp_serde L1Map field serializer 'uaR' (stride 48 B) (0x5678ae0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90671840,
+      "end": 90672138,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "uaR",
+      "symbol_needle": "l1map_fld_s48_uaR",
+      "target_body_sha256": "7feac09744c6c3e0c582fb50adeb43874140ea9ac792b21d6a59e545302b5788",
+      "source_offset": 4013,
+      "source_body_sha256": "5dfe5ba70a67a3ffe1131d334d27535b0b2161483e8cfc41b2736b2654f6ace8",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 4013,
+        "length": 298,
+        "body_sha256": "5dfe5ba70a67a3ffe1131d334d27535b0b2161483e8cfc41b2736b2654f6ace8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 287,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5678d30",
+      "label": "abci rmp_serde dynamic-key L1Map field serializer (stride 32 B) (0x5678d30)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90672432,
+      "end": 90672703,
+      "size": 271,
+      "kind": "l1map_field_dyn",
+      "stride": 32,
+      "field_key": null,
+      "symbol_needle": "l1map_dyn_s32",
+      "target_body_sha256": "71c3bad108402389a8e89d2e009345411c770ea54663df8baca34a66c9570e10",
+      "source_offset": 6051,
+      "source_body_sha256": "bde3b5dfde4714b17b8861fcfd8fec06c841a78a3613619c0c465f9563f195c7",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 6051,
+        "length": 271,
+        "body_sha256": "bde3b5dfde4714b17b8861fcfd8fec06c841a78a3613619c0c465f9563f195c7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 2,
+      "masked_bytes": 8,
+      "raw_equal_bytes": 264,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5678ea0",
+      "label": "abci rmp_serde dynamic-key L1Map field serializer (stride 32 B) (0x5678ea0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90672800,
+      "end": 90673071,
+      "size": 271,
+      "kind": "l1map_field_dyn",
+      "stride": 32,
+      "field_key": null,
+      "symbol_needle": "l1map_dyn_s32",
+      "target_body_sha256": "5b0f3d7d9f0c5c4afa2c35936ec5bcab7aad3fff74e74362dacd59d827945bf0",
+      "source_offset": 6051,
+      "source_body_sha256": "bde3b5dfde4714b17b8861fcfd8fec06c841a78a3613619c0c465f9563f195c7",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 6051,
+        "length": 271,
+        "body_sha256": "bde3b5dfde4714b17b8861fcfd8fec06c841a78a3613619c0c465f9563f195c7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 2,
+      "masked_bytes": 8,
+      "raw_equal_bytes": 264,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5679bf0",
+      "label": "abci rmp_serde L1Map field serializer 'uts' (stride 32 B) (0x5679bf0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90676208,
+      "end": 90676488,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 32,
+      "field_key": "uts",
+      "symbol_needle": "l1map_fld_s32_uts",
+      "target_body_sha256": "9b509f97fa367b747b0b236c60ccf86500afe74344200a1bc5565fe7458fd937",
+      "source_offset": 6620,
+      "source_body_sha256": "8631a303c1ea86c68f23f2ac9e22bae738b8c96facd7aaf3352b1a1540fec2de",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 6620,
+        "length": 280,
+        "body_sha256": "8631a303c1ea86c68f23f2ac9e22bae738b8c96facd7aaf3352b1a1540fec2de"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 269,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5aada00",
+      "label": "abci rmp_serde L1Map field serializer 'token_to_first_time_enabled_as_quote' (stride 24 B) (0x5aada00)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95083008,
+      "end": 95083297,
+      "size": 289,
+      "kind": "l1map_field_const",
+      "stride": 24,
+      "field_key": "token_to_first_time_enabled_as_quote",
+      "symbol_needle": "l1map_fld_s24_token_to_first_time_enabled_as_quote",
+      "target_body_sha256": "413acde0793d579e01ff487fc548f4219fa81a0b606f21f559da7a36be62d6fc",
+      "source_offset": 2854,
+      "source_body_sha256": "6530faad56e7720e3e5731b14f972c1f4ab4d6bb220ced7d275e3b3adb1dbcf9",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 2854,
+        "length": 289,
+        "body_sha256": "6530faad56e7720e3e5731b14f972c1f4ab4d6bb220ced7d275e3b3adb1dbcf9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5aaf000",
+      "label": "abci rmp_serde L1Map field serializer 'token_to_approx_usdc_pxs' (stride 16 B) (0x5aaf000)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95088640,
+      "end": 95088920,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 16,
+      "field_key": "token_to_approx_usdc_pxs",
+      "symbol_needle": "l1map_fld_s16_token_to_approx_usdc_pxs",
+      "target_body_sha256": "a2a32c1f34ff692f80cfea8b1d2e4c4ed38ac0068624cd7289ae2acbaa6083e1",
+      "source_offset": 1710,
+      "source_body_sha256": "fa18b6a0dfd2be85ba6b01737daa735b7743f9db0fc3d99c0a09d4de10c27772",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 1710,
+        "length": 280,
+        "body_sha256": "fa18b6a0dfd2be85ba6b01737daa735b7743f9db0fc3d99c0a09d4de10c27772"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5aaf650",
+      "label": "abci rmp_serde L1Map field serializer 'ta2' (stride 168 B) (0x5aaf650)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95090256,
+      "end": 95090551,
+      "size": 295,
+      "kind": "l1map_field_const",
+      "stride": 168,
+      "field_key": "ta2",
+      "symbol_needle": "l1map_fld_s168_ta2",
+      "target_body_sha256": "7e40684bea8171fe6f715e804642c98ab7bc37d52cee05e85a310151b8606106",
+      "source_offset": 3143,
+      "source_body_sha256": "83f4c7fb778817b96812486b0914c8242a32082210846fc3ec0a7b66fcbd5e11",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 3143,
+        "length": 295,
+        "body_sha256": "83f4c7fb778817b96812486b0914c8242a32082210846fc3ec0a7b66fcbd5e11"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 283,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5ab0a20",
+      "label": "abci rmp_serde L1Map field serializer 'quote_token_to_status' (stride 16 B) (0x5ab0a20)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95095328,
+      "end": 95095608,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 16,
+      "field_key": "quote_token_to_status",
+      "symbol_needle": "l1map_fld_s16_quote_token_to_status",
+      "target_body_sha256": "44a87cafbc0eeb88bbf7ed48fca9e77d10fb5e4e44aa7f944b166eec59e573fa",
+      "source_offset": 2288,
+      "source_body_sha256": "13b0164e5abfe2b746dfc0cf4e46f72d5f0fdfc16f59b8d4da5bb3833003ba89",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 2288,
+        "length": 280,
+        "body_sha256": "13b0164e5abfe2b746dfc0cf4e46f72d5f0fdfc16f59b8d4da5bb3833003ba89"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5ab0b40",
+      "label": "abci rmp_serde L1Map field serializer 'token_name_to_canonical_deployer' (stride 48 B) (0x5ab0b40)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95095616,
+      "end": 95095914,
+      "size": 298,
+      "kind": "l1map_field_const",
+      "stride": 48,
+      "field_key": "token_name_to_canonical_deployer",
+      "symbol_needle": "l1map_fld_s48_token_name_to_canonical_deployer",
+      "target_body_sha256": "961c6528f129e517e252d47caf4b5857aa077a4173d726a5059ad93c2b9f4719",
+      "source_offset": 1990,
+      "source_body_sha256": "f57ff31d108fc29a209a81d2b3b978c3403c18532e51734c6290fd5f7b5442dc",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 1990,
+        "length": 298,
+        "body_sha256": "f57ff31d108fc29a209a81d2b3b978c3403c18532e51734c6290fd5f7b5442dc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 286,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5b68120",
+      "label": "abci rmp_serde L1Map field serializer 'evm_transfer_escrows' (stride 56 B) (0x5b68120)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95846688,
+      "end": 95846974,
+      "size": 286,
+      "kind": "l1map_field_const",
+      "stride": 56,
+      "field_key": "evm_transfer_escrows",
+      "symbol_needle": "l1map_fld_s56_evm_transfer_escrows",
+      "target_body_sha256": "b5da040b1b9096abff7ea74ccb78cabe52a290bf3d43bfb7b67f2406f87fe3d8",
+      "source_offset": 280,
+      "source_body_sha256": "6ebfcd890046b3d0e17c437d4bb43161349eb0fe8150cc795c2ce1a319f033fa",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 280,
+        "length": 286,
+        "body_sha256": "6ebfcd890046b3d0e17c437d4bb43161349eb0fe8150cc795c2ce1a319f033fa"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 274,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5b683d0",
+      "label": "abci rmp_serde L1Map field serializer 'token_to_pending_evm_contract' (stride 32 B) (0x5b683d0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95847376,
+      "end": 95847656,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 32,
+      "field_key": "token_to_pending_evm_contract",
+      "symbol_needle": "l1map_fld_s32_token_to_pending_evm_contract",
+      "target_body_sha256": "f816800e81be4f77f63c3042496435e652107f0b8b3e8a0ce32681157ac04534",
+      "source_offset": 0,
+      "source_body_sha256": "edce6b9c2c8eee71e6514134c37a01cceedb65622e4a3df1b647c39cf82de53b",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 280,
+        "body_sha256": "edce6b9c2c8eee71e6514134c37a01cceedb65622e4a3df1b647c39cf82de53b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-l1map-w2-5b69840",
+      "label": "abci rmp_serde L1Map field serializer 'token_fees_collected' (stride 16 B) (0x5b69840)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95852608,
+      "end": 95852888,
+      "size": 280,
+      "kind": "l1map_field_const",
+      "stride": 16,
+      "field_key": "token_fees_collected",
+      "symbol_needle": "l1map_fld_s16_token_fees_collected",
+      "target_body_sha256": "69fe3c04f7f236b4774d863dd4535951c9ae5c5de7dfc8ba390fae8dd894f92e",
+      "source_offset": 566,
+      "source_body_sha256": "eaa9ed85759d485ad34017e04ebb5b1b08a962f14ed79cca07c5e15a38b538d2",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 566,
+        "length": 280,
+        "body_sha256": "eaa9ed85759d485ad34017e04ebb5b1b08a962f14ed79cca07c5e15a38b538d2"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

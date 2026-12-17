@@ -1,0 +1,355 @@
+{
+ "facts": {
+  "callers": [
+   {
+    "function": "0x2c766e0",
+    "rdi_kept": true,
+    "row_in_rsi": true,
+    "slots": [
+     "0x64e7ee8",
+     "0x64e7ef0"
+    ],
+    "tracker": "rsi+0x3af0"
+   },
+   {
+    "function": "0x54848e0",
+    "rdi_kept": true,
+    "row_in_rsi": true,
+    "slots": [
+     "0x64e7ee8",
+     "0x64e7ef0"
+    ],
+    "tracker": "r14+0x3af0"
+   },
+   {
+    "function": "0x54851a0",
+    "rdi_kept": true,
+    "row_in_rsi": true,
+    "slots": [
+     "0x64e7ee8",
+     "0x64e7ef0"
+    ],
+    "tracker": "r14+0x4660"
+   },
+   {
+    "function": "0x560dbb0",
+    "rdi_kept": true,
+    "row_in_rsi": true,
+    "slots": [
+     "0x64e7ee8",
+     "0x64e7ef0"
+    ],
+    "tracker": "rsi+0x4660"
+   },
+   {
+    "function": "0x560dca0",
+    "rdi_kept": true,
+    "row_in_rsi": true,
+    "slots": [
+     "0x64e7ee8",
+     "0x64e7ef0"
+    ],
+    "tracker": "rsi+0x3af0"
+   }
+  ],
+  "deserializer": {
+   "paths": {
+    "member absent, removals absent": {
+     "field_0xd8": [
+      "imm:0x0",
+      "imm:0x8",
+      "imm:0x0",
+      "const:0x6422a30",
+      "const:0x6422a38",
+      "const:0x6422a40",
+      "const:0x6422a48",
+      "ret:0x29af3c0@0x1ed2580:rax",
+      "ret:0x29af3c0@0x1ed2580:rdx"
+     ],
+     "first_words": [
+      "at:rsp+0xd8",
+      "at:rsp+0x180",
+      "at:rsp+0x130",
+      "imm:0x0",
+      "imm:0x0"
+     ],
+     "other_fields_use_0xd8_sources": false,
+     "rax": true
+    },
+    "member absent, removals present": {
+     "field_0xd8": [
+      "imm:0x0",
+      "imm:0x8",
+      "imm:0x0",
+      "const:0x6422a30",
+      "const:0x6422a38",
+      "const:0x6422a40",
+      "const:0x6422a48",
+      "ret:0x29af3c0@0x1ed2580:rax",
+      "ret:0x29af3c0@0x1ed2580:rdx"
+     ],
+     "first_words": [
+      "at:rsp+0xd8",
+      "at:rsp+0x180",
+      "at:rsp+0x130",
+      "imm:0x0",
+      "at:rsp+0x30"
+     ],
+     "other_fields_use_0xd8_sources": false,
+     "rax": true
+    },
+    "member present, removals absent": {
+     "field_0xd8": [
+      "at:rsp+0x3b8",
+      "at:rsp+0x3c0",
+      "at:rsp+0x3c8",
+      "at:rsp+0x3d0",
+      "at:rsp+0x3d8",
+      "at:rsp+0x3e0",
+      "at:rsp+0x3e8",
+      "at:rsp+0x3f0",
+      "at:rsp+0x3f8"
+     ],
+     "first_words": [
+      "at:rsp+0xd8",
+      "at:rsp+0x180",
+      "at:rsp+0x130",
+      "at:rsp+0x3b8",
+      "imm:0x0"
+     ],
+     "other_fields_use_0xd8_sources": false,
+     "rax": true
+    },
+    "member present, removals present": {
+     "field_0xd8": [
+      "at:rsp+0x3b8",
+      "at:rsp+0x3c0",
+      "at:rsp+0x3c8",
+      "at:rsp+0x3d0",
+      "at:rsp+0x3d8",
+      "at:rsp+0x3e0",
+      "at:rsp+0x3e8",
+      "at:rsp+0x3f0",
+      "at:rsp+0x3f8"
+     ],
+     "first_words": [
+      "at:rsp+0xd8",
+      "at:rsp+0x180",
+      "at:rsp+0x130",
+      "at:rsp+0x3b8",
+      "at:rsp+0x30"
+     ],
+     "other_fields_use_0xd8_sources": false,
+     "rax": true
+    }
+   },
+   "saved_from_decoder": [
+    "at:rsp+0x240",
+    "at:rsp+0x248",
+    "at:rsp+0x250",
+    "at:rsp+0x258",
+    "at:rsp+0x260",
+    "at:rsp+0x268",
+    "at:rsp+0x270",
+    "at:rsp+0x278",
+    "at:rsp+0x280",
+    "at:rsp+0x240"
+   ]
+  },
+  "edges": [
+   [
+    "0x1d81d5f",
+    "0x1ed1180",
+    "0x1d7f620"
+   ],
+   [
+    "0x1f2c2fd",
+    "0x1ed1180",
+    "0x1f2bd40"
+   ],
+   [
+    "0x1ed1953",
+    "0x1e2e860",
+    "0x1ed1180"
+   ],
+   [
+    "0x1ed2a5b",
+    "0x1e2e860",
+    "0x1ed1180"
+   ],
+   [
+    "0x1e2e925",
+    "0x2b54560",
+    "0x1e2e860"
+   ],
+   [
+    "0x2b54606",
+    "0x1ddf3b0",
+    "0x2b54560"
+   ],
+   [
+    "0x2b546a7",
+    "0x2b6c660",
+    "0x2b54560"
+   ]
+  ],
+  "exchange_serializers": [
+   {
+    "field": "r15+0x3af0",
+    "first": [
+     "lea",
+     "mov",
+     true
+    ],
+    "function": "0x5480950",
+    "name": "agent_tracker",
+    "rsi": true,
+    "serializer": "0x4d6fce0"
+   },
+   {
+    "field": "r15+0x4660",
+    "first": [
+     "lea",
+     "mov",
+     true
+    ],
+    "function": "0x5481900",
+    "name": "agent_tracker",
+    "rsi": true,
+    "serializer": "0x4d6fce0"
+   }
+  ],
+  "lookup": {
+   "calls": [
+    [
+     "0x4717440"
+    ],
+    [
+     "0x3ee6e80",
+     "rdi=+0xf0"
+    ],
+    [
+     "0x3ec72b0",
+     "rsi=+0xf0",
+     "rdx=+0xd8"
+    ],
+    [
+     "0x0"
+    ],
+    [
+     "0x0"
+    ]
+   ],
+   "loads": [
+    "0xe0",
+    "0xe8",
+    "0x110",
+    "0x118"
+   ],
+   "miss_value": [
+    [
+     "mov",
+     "('m', 4, None, 1, 0, False)",
+     "('i', 0)"
+    ],
+    [
+     "mov",
+     "('m', 4, None, 1, 8, False)",
+     "('i', 8)"
+    ],
+    [
+     "xorps",
+     "('x', 0)",
+     "('x', 0)"
+    ],
+    [
+     "movx",
+     "('m', 4, None, 1, 16, False)",
+     "('x', 0)"
+    ]
+   ],
+   "shifts": [
+    6,
+    6
+   ]
+  },
+  "tracker_serializer": [
+   [
+    "user_to_main_agent",
+    "0x0",
+    "0x52c9980"
+   ],
+   [
+    "user_to_extra_agents",
+    "0x48",
+    "0x5272000"
+   ],
+   [
+    "agent_to_user",
+    "0x90",
+    "0x52a0ac0"
+   ],
+   [
+    "address_to_nonce_set",
+    "0xd8",
+    "0x52d8d30"
+   ],
+   [
+    "user_to_pending_agent_removals",
+    "0x120",
+    "0x52a7fc0"
+   ]
+  ]
+ },
+ "patch_controls": [
+  {
+   "broken": [
+    "callers"
+   ],
+   "bytes": "f0->f8",
+   "va": "0x5484b9c",
+   "what": "caller tracker +0x3af0 -> +0x3af8"
+  },
+  {
+   "broken": [
+    "lookup"
+   ],
+   "bytes": "10->28",
+   "va": "0x3be7e96",
+   "what": "lookup hasher key +0x110 -> +0x128"
+  },
+  {
+   "broken": [
+    "tracker serializer"
+   ],
+   "bytes": "d8->90",
+   "va": "0x4d6fe43",
+   "what": "serializer field pointer +0xd8 -> +0x90"
+  },
+  {
+   "broken": [
+    "exchange serializers"
+   ],
+   "bytes": "60->68",
+   "va": "0x5481ddc",
+   "what": "exchange B tracker +0x4660 -> +0x4668"
+  },
+  {
+   "broken": [
+    "deserializer"
+   ],
+   "bytes": "b8->b0",
+   "va": "0x1ed19b7",
+   "what": "member save rsp+0x3b8 -> rsp+0x3b0"
+  },
+  {
+   "broken": [
+    "deserializer"
+   ],
+   "bytes": "18->d0",
+   "va": "0x1ed29c2",
+   "what": "final copy rsp+0x318 -> rsp+0x3d0"
+  }
+ ],
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

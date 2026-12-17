@@ -1,16 +1,16 @@
 //! Node #115 two-level admission at 0x4770f40 and 0x47849c0.
+//!
+//! The node records its per-address attempt as `ip_semaphore.rs:37:51`. Keep
+//! that call on line 37 below, because the lock profile and the deadlock
+//! witness both report it. The maintenance gate at 0x154ce40 takes the sample
+//! by value and shares its saturating sum with `node115_base::time::Sample`.
 
 use node115_base::{
     l1_map::L1Map,
     lock_id::{CodeLocation, LockId},
-    time::{NaiveDateTime, utc_now},
+    time::{NaiveDateTime, Sample, utc_now},
 };
-use std::{
-    net::IpAddr,
-    panic::Location,
-    sync::Arc,
-    time::{Duration, Instant},
-};
+use std::{net::IpAddr, panic::Location, sync::Arc, time::Instant};
 
 type Pair = (OwnedSemaphorePermit, OwnedSemaphorePermit);
 
@@ -212,6 +212,35 @@ impl Profile {
     }
 }
 
+impl Profile {
+    // The receiver is the profile block (pool +0x78, registry +0x70); the
+    // registry is a separate argument (RSI/RDX at 0x4774de3 and 0x4774e29).
+    // #115 records wait and hold times (0x4784a38 and 0x4784ba4..0x4784bf8:
+    // checked_duration_since with backwards clock and +inf clamped to 0.0),
+    // then samples after unlocking. The admission caller consumes only the result.
+    #[inline(never)]
+    fn timed_acquire(
+        &self,
+        registry: &PerIp,
+        ip: &IpAddr,
+        // Both paths pass this location in R8. No use survives in this body.
+        _site: CodeLocation,
+        _allow_sample: bool,
+    ) -> (Result<OwnedSemaphorePermit, TryAcquireError>, f64, f64) {
+        let start = Instant::now();
+        let mut state = registry.lock_registry();
+        let acquired = Instant::now();
+        let wait = elapsed_secs(acquired, start);
+        let result = state.acquire(*ip, utc_now());
+        drop(state);
+        let held = elapsed_secs(Instant::now(), acquired);
+        #[cfg(feature = "tokio-permits")]
+        registry.finish_sample(_allow_sample, sample_one_in);
+        (result, wait, held)
+    }
+}
+
+
 impl std::fmt::Debug for Profile {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         f.debug_struct("Profile")
@@ -280,29 +309,6 @@ impl PerIp {
         )
     }
 
-    // #115 records wait and hold times (0x4784a38 and 0x4784ba4..0x4784bf8:
-    // checked_duration_since with backwards clock and +inf clamped to 0.0),
-    // then samples after unlocking. The admission caller consumes only the result.
-    #[inline(never)]
-    fn timed_acquire(
-        &self,
-        ip: &IpAddr,
-        // Both paths pass this location in R8. No use survives in this body.
-        _site: CodeLocation,
-        _allow_sample: bool,
-    ) -> (Result<OwnedSemaphorePermit, TryAcquireError>, f64, f64) {
-        let start = Instant::now();
-        let mut state = self.lock_registry();
-        let acquired = Instant::now();
-        let wait = elapsed_secs(acquired, start);
-        let result = state.acquire(*ip, utc_now());
-        drop(state);
-        let held = elapsed_secs(Instant::now(), acquired);
-        #[cfg(feature = "tokio-permits")]
-        self.finish_sample(_allow_sample, sample_one_in);
-        (result, wait, held)
-    }
-
     #[cfg(feature = "tokio-permits")]
     fn finish_sample(&self, allow: bool, draw: impl FnOnce(std::num::NonZeroUsize) -> bool) {
         if allow && self.profile.enabled {
@@ -341,7 +347,7 @@ impl Registry {
         ip: IpAddr,
         now: NaiveDateTime,
     ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-        if self.cadence.tick(&now) {
+        if self.cadence.tick(Sample(now)) {
             prune(&mut self.map, |_, s| s.available_permits() != self.limit);
         }
         // Matches node #115 0x4784ae0 (0x476bf70) and 0x4784aee (0x476fb90)
@@ -404,7 +410,7 @@ fn demote(map: &mut L1Map<IpAddr, Arc<Semaphore>>, minimum: usize) {
 #[derive(Debug)]
 pub(crate) struct Cadence {
     interval: f64,
-    last: Option<NaiveDateTime>,
+    last: Option<Sample>,
 }
 
 impl Cadence {
@@ -415,20 +421,24 @@ impl Cadence {
         }
     }
 
+    // The current sample and the interval are read at 0x154ce5f..0x154ce72,
+    // ahead of the previous sample at 0x154ce76.
     #[inline(never)]
-    pub(crate) fn tick(&mut self, now: &NaiveDateTime) -> bool {
-        if self.last.is_some_and(|last| {
-            // 0x154ce88 uses the same bounded conversion as client deadlines.
-            let delay: Duration = node115_base::cadence::duration_from_seconds(self.interval);
-            let nanos = delay.as_nanos().min(i64::MAX as u128) as i64;
-            let deadline = last.checked_add_signed(chrono::TimeDelta::nanoseconds(nanos));
-            deadline.as_ref().unwrap_or(&NaiveDateTime::MAX) >= now
-        }) {
-            return false;
+    pub(crate) fn tick(&mut self, now: Sample) -> bool {
+        let due = match self.last {
+            None => true,
+            Some(_) => passed(now, self.interval, self.last.unwrap()),
+        };
+        if due {
+            self.last = Some(now);
         }
-        self.last = Some(*now);
-        true
+        due
     }
+}
+
+#[inline(always)]
+fn passed(now: Sample, interval: f64, previous: Sample) -> bool {
+    previous + interval < now
 }
 
 fn code_location(location: &Location<'static>) -> CodeLocation {
@@ -455,41 +465,30 @@ impl LockSite {
         Self(LockId::new(name))
     }
 
-    #[inline(never)]
+    #[inline]
     #[track_caller]
     pub(crate) fn run(
         &self,
         request: Request<'_>,
         skip_worker_check: bool,
     ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-        let id = &self.0;
-        // The caller site keys the worker warning independently of the lock name.
-        let site = code_location(Location::caller());
-        id.with_tracking(|_, _| {
-            if id.deadlock_detection && !skip_worker_check && on_rayon_worker() {
-                use node115_base::limited_display::LimitedDisplay;
-                // The TLS snapshot at 0x4774ce1 precedes occurrence sampling.
-                // The current lock is already on the stack at this point.
-                let stack = LockId::held_locks();
-                if let Some(n) = node115_base::occurrences::occurrence(site, Instant::now()) {
-                    eprintln!(
-                        "[error] {} @@ [self: {:?}] @ [stack: {:?}] n_occurrences={n}",
-                        LimitedDisplay(format_args!("unexpected rayon thread index")),
-                        LimitedDisplay(&id),
-                        LimitedDisplay(&stack)
-                    );
-                }
-            }
-            request
-                .registry
-                .timed_acquire(request.ip, *request.site, true)
-                .0
-        })
+        self.0.worker_scope(
+            || {
+                request
+                    .registry
+                    .profile
+                    .timed_acquire(request.registry, request.ip, *request.site, true)
+                    .0
+            },
+            skip_worker_check,
+            on_rayon_worker,
+        )
     }
 }
 
 // The packed permit model has no Rayon runtime. Only the native permit
 // feature includes the worker-index branch at 0x4774cc2.
+#[inline]
 fn on_rayon_worker() -> bool {
     #[cfg(feature = "tokio-permits")]
     {

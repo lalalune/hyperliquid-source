@@ -7,7 +7,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from byte_progress import load_registry
+import byte_progress
 
 PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-009-node115-abci-batch-placement"
 spec = importlib.util.spec_from_file_location("batch_placement", PACKET / "verify.py")
@@ -29,7 +29,7 @@ class BatchPlacement(unittest.TestCase):
         self.assertEqual(linked, (PACKET / "linked.bin").read_bytes())
         self.assertEqual(sum(r["unplaced"]["raw_equal_bytes"] for r in actual["records"]), 719)
         self.assertEqual(len(linked), 794)
-        registry = load_registry(probe.ROOT)
+        registry = byte_progress.load_registry(probe.ROOT)
         for row in actual["records"]:
             start, end = row["start"], row["start"] + row["placed"]["bytes"]
             w, = [w for w in registry["windows"] if w["target"] == "node115"

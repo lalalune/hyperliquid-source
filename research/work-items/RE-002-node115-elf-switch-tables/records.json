@@ -1,0 +1,910 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "sources": {
+    "initiator": {
+      "symbol": "initiator",
+      "object_sha256": "496c2218f8124eb75bd91a72a7642f6bc3a2c46f76537818d37eeb2d514de492",
+      "text": "488b070fb600488d0d00000000488b14c1488d0d00000000486304814801c8488b3e488b4e08488b49184889c6ffe1",
+      "tables": [
+        ".rodata..Lswitch.table.initiator",
+        ".rodata..Lswitch.table.initiator.4.rel"
+      ],
+      "labels": [
+        "User",
+        "Library",
+        "Remote"
+      ]
+    },
+    "stream": {
+      "symbol": "stream",
+      "object_sha256": "496c2218f8124eb75bd91a72a7642f6bc3a2c46f76537818d37eeb2d514de492",
+      "text": "488b070fb600488d0d00000000488b14c1488d0d00000000486304814801c8488b3e488b4e08488b49184889c6ffe1",
+      "tables": [
+        ".rodata..Lswitch.table.stream",
+        ".rodata..Lswitch.table.stream.7.rel"
+      ],
+      "labels": [
+        "InactiveStreamId",
+        "UnexpectedFrameType",
+        "PayloadTooBig",
+        "Rejected",
+        "ReleaseCapacityTooBig",
+        "OverflowedStreamId",
+        "MalformedHeaders",
+        "MissingUriSchemeAndAuthority",
+        "PollResetAfterSendResponse",
+        "SendPingWhilePending",
+        "SendSettingsWhilePending",
+        "PeerDisabledServerPush"
+      ]
+    },
+    "explain": {
+      "symbol": "explain",
+      "object_sha256": "496c2218f8124eb75bd91a72a7642f6bc3a2c46f76537818d37eeb2d514de492",
+      "text": "488b070fb600488d0d00000000488b14c1488d0d00000000486304814801c8488b3e488b4e08488b49184889c6ffe1",
+      "tables": [
+        ".rodata..Lswitch.table.explain",
+        ".rodata..Lswitch.table.explain.3.rel"
+      ],
+      "labels": [
+        "inactive stream",
+        "unexpected frame type",
+        "payload too big",
+        "rejected",
+        "release capacity too big",
+        "stream ID overflowed",
+        "malformed headers",
+        "request URI missing scheme and authority",
+        "poll_reset after send_response is illegal",
+        "send_ping before received previous pong",
+        "sending SETTINGS before received previous ACK",
+        "sending PUSH_PROMISE to peer who disabled server push"
+      ]
+    },
+    "io_kind": {
+      "symbol": "io_kind",
+      "object_sha256": "496c2218f8124eb75bd91a72a7642f6bc3a2c46f76537818d37eeb2d514de492",
+      "text": "488b070fb600488d0d00000000488b14c1488d0d00000000486304814801c8488b3e488b4e08488b49184889c6ffe1",
+      "tables": [
+        ".rodata..Lswitch.table.io_kind",
+        ".rodata..Lswitch.table.io_kind.5.rel"
+      ],
+      "labels": [
+        "NotFound",
+        "PermissionDenied",
+        "ConnectionRefused",
+        "ConnectionReset",
+        "HostUnreachable",
+        "NetworkUnreachable",
+        "ConnectionAborted",
+        "NotConnected",
+        "AddrInUse",
+        "AddrNotAvailable",
+        "NetworkDown",
+        "BrokenPipe",
+        "AlreadyExists",
+        "WouldBlock",
+        "NotADirectory",
+        "IsADirectory",
+        "DirectoryNotEmpty",
+        "ReadOnlyFilesystem",
+        "FilesystemLoop",
+        "StaleNetworkFileHandle",
+        "InvalidInput",
+        "InvalidData",
+        "TimedOut",
+        "WriteZero",
+        "StorageFull",
+        "NotSeekable",
+        "QuotaExceeded",
+        "FileTooLarge",
+        "ResourceBusy",
+        "ExecutableFileBusy",
+        "Deadlock",
+        "CrossesDevices",
+        "TooManyLinks",
+        "InvalidFilename",
+        "ArgumentListTooLong",
+        "Interrupted",
+        "Unsupported",
+        "UnexpectedEof",
+        "OutOfMemory",
+        "InProgress",
+        "Other",
+        "Uncategorized"
+      ]
+    },
+    "user": {
+      "symbol": "user",
+      "object_sha256": "496c2218f8124eb75bd91a72a7642f6bc3a2c46f76537818d37eeb2d514de492",
+      "text": "488b070fb600488d0d00000000488b14c1488d0d00000000486304814801c8488b3e488b4e08488b49184889c6ffe1",
+      "tables": [
+        ".rodata..Lswitch.table.user",
+        ".rodata..Lswitch.table.user.8.rel"
+      ],
+      "labels": [
+        "Body",
+        "BodyWriteAborted",
+        "MakeService",
+        "Service",
+        "UnexpectedHeader",
+        "UnsupportedVersion",
+        "UnsupportedRequestMethod",
+        "UnsupportedStatusCode",
+        "AbsoluteUriRequired",
+        "NoUpgrade",
+        "ManualUpgrade",
+        "WithoutShutdownNonHttp1",
+        "DispatchGone"
+      ]
+    },
+    "short": {
+      "symbol": "short",
+      "object_sha256": "496c2218f8124eb75bd91a72a7642f6bc3a2c46f76537818d37eeb2d514de492",
+      "text": "488b070fb600488d0d00000000488b14c1488d0d00000000486304814801c8488b3e488b4e08488b49184889c6ffe1",
+      "tables": [
+        ".rodata..Lswitch.table.short",
+        ".rodata..Lswitch.table.short.6.rel"
+      ],
+      "labels": [
+        "Body",
+        "MakeService",
+        "Service",
+        "UnexpectedHeader",
+        "UnsupportedVersion",
+        "UnsupportedRequestMethod",
+        "UnsupportedStatusCode",
+        "AbsoluteUriRequired",
+        "NoUpgrade",
+        "ManualUpgrade",
+        "WithoutShutdownNonHttp1"
+      ]
+    },
+    "initiator_direct": {
+      "symbol": "_ZN54_$LT$switch..Initiator$u20$as$u20$core..fmt..Debug$GT$3fmt17h5cfc77ca19453d96E",
+      "object_sha256": "bd4a0aedb81ad7327c904b0aeee9c9afdaf050bfa4a97ab6485d6c6873e998ab",
+      "text": "0fb607c1e003488d0d00000000488b1408488d0d00000000488b0408488b3e488b4e08488b49184889c6ffe1",
+      "tables": [
+        ".rodata..Lswitch.table.initiator",
+        ".data.rel.ro..Lswitch.table.initiator.6"
+      ],
+      "labels": [
+        "User",
+        "Library",
+        "Remote"
+      ]
+    },
+    "stream_direct": {
+      "symbol": "_ZN56_$LT$switch..StreamError$u20$as$u20$core..fmt..Debug$GT$3fmt17hf3ff198018b08b04E",
+      "object_sha256": "bd4a0aedb81ad7327c904b0aeee9c9afdaf050bfa4a97ab6485d6c6873e998ab",
+      "text": "0fb607c1e003488d0d00000000488b1408488d0d00000000488b0408488b3e488b4e08488b49184889c6ffe1",
+      "tables": [
+        ".rodata..Lswitch.table.stream",
+        ".data.rel.ro..Lswitch.table.stream.9"
+      ],
+      "labels": [
+        "InactiveStreamId",
+        "UnexpectedFrameType",
+        "PayloadTooBig",
+        "Rejected",
+        "ReleaseCapacityTooBig",
+        "OverflowedStreamId",
+        "MalformedHeaders",
+        "MissingUriSchemeAndAuthority",
+        "PollResetAfterSendResponse",
+        "SendPingWhilePending",
+        "SendSettingsWhilePending",
+        "PeerDisabledServerPush"
+      ]
+    }
+  },
+  "fields": [
+    {
+      "offset": 9,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 20,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    }
+  ],
+  "records": [
+    {
+      "start": 22744160,
+      "end": 22744204,
+      "probe": "stream_direct",
+      "source_offset": 0,
+      "comparison": {
+        "bytes": 44,
+        "raw_equal_bytes": 36,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 36,
+        "equal_non_relocation_bytes": 36,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "29c67ebee2ba5a09e7d8ba781c58b7ed8b66a7a5a81a609d297ed1d321cac13a",
+      "literals": [
+        4522992,
+        4623573,
+        4623592,
+        4561152,
+        4623605,
+        4623626,
+        4548224,
+        4623644,
+        4623672,
+        4623698,
+        4623718,
+        4623742
+      ],
+      "slots": [
+        104856984
+      ]
+    },
+    {
+      "start": 22982144,
+      "end": 22982191,
+      "probe": "initiator",
+      "source_offset": 44,
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "cd433970a06604a0bdeeb693a9c0703a95aa4dc7cca2ed1a12a4320451b7ad6f",
+      "literals": [
+        4563180,
+        4630041,
+        4630048
+      ],
+      "slots": [
+        104846544,
+        104865496
+      ]
+    },
+    {
+      "start": 23728816,
+      "end": 23728863,
+      "probe": "io_kind",
+      "source_offset": 91,
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "e0d672930b38172acc5c55635bfcdadb8d7dd1149f452c79529c8577c25726a8",
+      "literals": [
+        4558176,
+        4539856,
+        4700440,
+        4700457,
+        4700472,
+        4700487,
+        4700505,
+        4700522,
+        4700534,
+        4543312,
+        4700543,
+        4700554,
+        4700564,
+        4700577,
+        4700587,
+        4700600,
+        4700612,
+        4700629,
+        4700647,
+        4700661,
+        4700683,
+        4700695,
+        4558184,
+        4700706,
+        4700715,
+        4700726,
+        4700737,
+        4700750,
+        4700762,
+        4700774,
+        4560672,
+        4700792,
+        4700806,
+        4700818,
+        4700833,
+        4700852,
+        4700863,
+        4700874,
+        4700887,
+        4700898,
+        4700908,
+        4700913
+      ],
+      "slots": []
+    },
+    {
+      "start": 23897920,
+      "end": 23897964,
+      "probe": "initiator_direct",
+      "source_offset": 138,
+      "comparison": {
+        "bytes": 44,
+        "raw_equal_bytes": 36,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 36,
+        "equal_non_relocation_bytes": 36,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "be05f89bc3c93500ab2d967b656c9c1e4e0e228ca5a58b18186426cef04529e4",
+      "literals": [
+        4563180,
+        4704738,
+        4704745
+      ],
+      "slots": []
+    },
+    {
+      "start": 24080224,
+      "end": 24080268,
+      "probe": "stream_direct",
+      "source_offset": 182,
+      "comparison": {
+        "bytes": 44,
+        "raw_equal_bytes": 36,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 36,
+        "equal_non_relocation_bytes": 36,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "aed20e4eb415169a687614566e13ebf184692e50f9923ee0d536ecc4c28a784e",
+      "literals": [
+        4522992,
+        4708371,
+        4708390,
+        4561152,
+        4708403,
+        4708424,
+        4548224,
+        4708442,
+        4708470,
+        4708496,
+        4708516,
+        4708540
+      ],
+      "slots": [
+        104904872
+      ]
+    },
+    {
+      "start": 24781280,
+      "end": 24781327,
+      "probe": "initiator",
+      "source_offset": 226,
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "4c11824d37d0367c86100fe9d42af7a96c4c96fd6b6287838110d667034ec0e0",
+      "literals": [
+        4563180,
+        4821682,
+        4821689
+      ],
+      "slots": [
+        104961680
+      ]
+    },
+    {
+      "start": 24816752,
+      "end": 24816799,
+      "probe": "explain",
+      "source_offset": 273,
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "6706cdbfaedd481aceb2399e3d9138ff1d5e551221175e50ea5a797b581aee1e",
+      "literals": [
+        4831212,
+        4831227,
+        4831248,
+        4560344,
+        4831263,
+        4831287,
+        4831307,
+        4831324,
+        4831364,
+        4831405,
+        4831444,
+        4831489
+      ],
+      "slots": []
+    },
+    {
+      "start": 38694064,
+      "end": 38694108,
+      "probe": "initiator_direct",
+      "source_offset": 320,
+      "comparison": {
+        "bytes": 44,
+        "raw_equal_bytes": 36,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 36,
+        "equal_non_relocation_bytes": 36,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "b9f483f36f6d5e2176330b77b2da249c823536fa5a069789560a5adb2bd72ef1",
+      "literals": [
+        4563180,
+        6222518,
+        6222525
+      ],
+      "slots": []
+    },
+    {
+      "start": 45352656,
+      "end": 45352700,
+      "probe": "stream_direct",
+      "source_offset": 364,
+      "comparison": {
+        "bytes": 44,
+        "raw_equal_bytes": 36,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 36,
+        "equal_non_relocation_bytes": 36,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "451ea524ada2245966dcc5a34785079b00bd50d8e85e5f44a7b881f69552eba5",
+      "literals": [
+        4522992,
+        6318730,
+        6318749,
+        4561152,
+        6318762,
+        6318783,
+        4548224,
+        6318801,
+        6318829,
+        6318855,
+        6318875,
+        6318899
+      ],
+      "slots": [
+        105149376
+      ]
+    },
+    {
+      "start": 48687792,
+      "end": 48687839,
+      "probe": "initiator",
+      "source_offset": 408,
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "c3d5e09c92829114afb683dec456bede5222973962b877462ad454ae7864e939",
+      "literals": [
+        4563180,
+        6414350,
+        6414357
+      ],
+      "slots": [
+        105208352
+      ]
+    },
+    {
+      "start": 48687856,
+      "end": 48687903,
+      "probe": "stream",
+      "source_offset": 455,
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "4d9e7e75dddc40a860e9b210447a745163f36f0027ca71ad7dbc7736b88330ee",
+      "literals": [
+        4522992,
+        6414159,
+        6414178,
+        4561152,
+        6414191,
+        6414212,
+        4548224,
+        6414230,
+        6414258,
+        6414284,
+        6414304,
+        6414328
+      ],
+      "slots": []
+    },
+    {
+      "start": 48699008,
+      "end": 48699055,
+      "probe": "user",
+      "source_offset": 502,
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "0d3d66d7001bf5546aa442e9b82fa688a3cbad60579531df01230b39d3903fe1",
+      "literals": [
+        4562976,
+        4525296,
+        6417303,
+        6417314,
+        4546960,
+        6417321,
+        6417339,
+        6417363,
+        6417384,
+        6417403,
+        6417412,
+        6417425,
+        6417448
+      ],
+      "slots": []
+    },
+    {
+      "start": 48779824,
+      "end": 48779871,
+      "probe": "short",
+      "source_offset": 549,
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "97073e7a4adb72db714f72a45b6e2871744770ae157632b63012e7a7d3aac553",
+      "literals": [
+        4562976,
+        6427644,
+        6427655,
+        4546960,
+        6427662,
+        6427680,
+        6427704,
+        6427725,
+        6427744,
+        6427753,
+        6427766
+      ],
+      "slots": []
+    },
+    {
+      "start": 48831040,
+      "end": 48831087,
+      "probe": "initiator",
+      "source_offset": 596,
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "6ba29613bd197026a6a5d69f58fba86ae3f5d41213eae6f7e010d7de7315dd36",
+      "literals": [
+        4563180,
+        6434443,
+        6434450
+      ],
+      "slots": [
+        105232928
+      ]
+    },
+    {
+      "start": 48831088,
+      "end": 48831135,
+      "probe": "stream",
+      "source_offset": 643,
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "65928e4ceb654320fb5c5b4aeb985d21b578a2f50c9e399d8c5bec4a2601af9a",
+      "literals": [
+        4522992,
+        6434252,
+        6434271,
+        4561152,
+        6434284,
+        6434305,
+        4548224,
+        6434323,
+        6434351,
+        6434377,
+        6434397,
+        6434421
+      ],
+      "slots": []
+    },
+    {
+      "start": 96699376,
+      "end": 96699423,
+      "probe": "io_kind",
+      "source_offset": 690,
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_sha256": "1f7d97d0017e7938ec3d903c7e3174ee299c430ee2ef3d11b823e14ddcd1030b",
+      "literals": [
+        4558176,
+        4539856,
+        9712104,
+        9712121,
+        9712136,
+        9712151,
+        9712169,
+        9712186,
+        9712198,
+        4543312,
+        9712207,
+        9712218,
+        9712228,
+        9712241,
+        9712251,
+        9712264,
+        9712276,
+        9712293,
+        9712311,
+        9712325,
+        9712347,
+        9712359,
+        4558184,
+        9712370,
+        9712379,
+        9712390,
+        9712401,
+        9712414,
+        9712426,
+        9712438,
+        4560672,
+        9712456,
+        9712470,
+        9712482,
+        9712497,
+        9712516,
+        9712527,
+        9712538,
+        9712551,
+        9712562,
+        9712572,
+        9712577
+      ],
+      "slots": []
+    }
+  ]
+}

@@ -8,6 +8,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+
 PACKET = "research/work-items/RE-008-node115-staking-identity-batch-1"
 # RE-001-i3928-core-logic-wave1 already matched the other functions.
 REGISTERED = {"saturating_stake_sum"}
@@ -28,7 +31,7 @@ class StakingIdentityBatch1Tests(unittest.TestCase):
 
     def test_registered_windows(self):
         records = json.loads((ROOT / PACKET / "records.json").read_text())["records"]
-        windows = json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]
+        windows = byte_progress.load_registry(ROOT)["windows"]
         ours = [w for w in windows if w["evidence"] == f"{PACKET}/records.json"]
         self.assertEqual([(w["start"], w["end"]) for w in ours],
                          [(r["start"], r["end"]) for r in records if r["name"] in REGISTERED])

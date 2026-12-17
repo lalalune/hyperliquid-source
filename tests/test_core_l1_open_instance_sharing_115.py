@@ -21,6 +21,8 @@ class TestCoreL1OpenInstanceSharing115(unittest.TestCase):
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertIn('STATIC PASS', res.stdout)
         self.assertIn('0x5828160 (caller 0x5a65489)', res.stdout)
+        self.assertIn('ASYNC CALLER PASS', res.stdout)
+        self.assertIn('node/src/gossip_config.rs:285:35', res.stdout)
 
 
 if __name__ == '__main__':

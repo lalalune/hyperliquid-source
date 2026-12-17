@@ -71,6 +71,24 @@ the original set. The pair helper is outside this denominator.
 Five intervals still lack a qualifying build. Whole-handler identity
 and the component identity gate remain open.
 
+## Registry replay
+
+At `f3fffd4d5f` the [independent gate build](../../RE-010-node115-admission-freeze/README.md)
+and three [arm 56 bodies](../../RE-010-node115-system-bole-layout/README.md)
+were already registered. The new pair entry adds exactly 529 bytes.
+The [cross-check](../../../../tests/test_action_dispatch_freeze_and_transfers_115.py)
+compares those four independently compiled sections byte for byte,
+including the zeroed object operands. All four agree. In the gate, four
+references have matching locations and widths but differ in whether
+the linker can relax them (GOTPCREL versus GOTPCRELX). The cross-check
+also verifies the two remaining wrapper residuals without counting them.
+
+The registry was split into shards in `7df1729940`. Replaying all three
+probes with the new loader reproduces the same records and compiled
+sections. The integrated audit still reproduces [after.log](after.log).
+See [cross-check output](registry.log). The loader hash in
+[inputs.sha256](inputs.sha256) refers to this replay.
+
 Runtime logs: [Comparison and interpreted replay](comparison.log).
 No captured executable, private key or network transaction was used.
 
@@ -78,6 +96,7 @@ No captured executable, private key or network transaction was used.
 p=research/work-items/RE-010-node115-dispatch-admission/freeze
 sha256sum -c "$p/inputs.sha256"
 python3 -B "$p/verify.py"
+python3 -B -m unittest -v tests.test_action_dispatch_freeze_and_transfers_115
 python3 -B research/work-items/RE-010-node115-dispatch-integration/audit.py
 cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test freeze_admission
 (cd "$p" && sha256sum -c MANIFEST.sha256)

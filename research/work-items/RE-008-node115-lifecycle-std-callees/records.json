@@ -2,7 +2,7 @@
  "work_item": "RE-008-node115-lifecycle-std-callees",
  "target": "artifacts/node/115/hl-node",
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "source_sha256": "06d67ff0b71d44f8a5cd5c8fc8dc76dd7b22604756aac9cd60b7c55ac7528e32",
+ "source_sha256": "d8fb88937613ea8cff9323784922e20017ad0176a90f15db13c0326bfece45d6",
  "records": [
   {
    "start": 72753552,
@@ -93,7 +93,7 @@
    },
    "file_offset": 64029488,
    "source_offset": 0,
-   "symbol": "drop_in_place",
+   "symbol": "drop_in_place$LT$re008_lifecycle_std_callees..BufferPair",
    "source_body_sha256": "4ba3395047db4162c2ef6ee54b254f0f54c93d2cfbf97fe5ef8c6b888181cfdb",
    "target_body_sha256": "a706abb1f48a1882f6274206ce354d9cdda4071772353227f9a4fae3000bd2dc",
    "relocations": [
@@ -126,6 +126,71 @@
      "addend": -4,
      "symbol": "_rjem_sdallocx",
      "resolved_va": "0x64df4a0"
+    }
+   ]
+  },
+  {
+   "start": 59984384,
+   "end": 59984617,
+   "fde": {
+    "fde": 14915872,
+    "cie": 13266648,
+    "start": 59984384,
+    "end": 59984617,
+    "lsda": null,
+    "index": 62582,
+    "next_index_upper_bound": 59984624,
+    "section": ".text"
+   },
+   "file_offset": 59980288,
+   "source_offset": 0,
+   "symbol": "BTreeSet$LT$re008_lifecycle_std_callees..SetKey88",
+   "source_body_sha256": "a6003100bce133d11151dfc773bc9091dc60bdf7cda2a767507e62ed3212b2d3",
+   "target_body_sha256": "dd57ceb580e5590d9d855a9bed6c58e8b3d86ba20fc03dc89eb12f62ed2d0316",
+   "relocations": [
+    {
+     "offset": 102,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 151,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 102,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb8a7bfa6a8e5e5bcE",
+     "resolved_va": "0x39089d0"
+    },
+    {
+     "offset": 129,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved_va": "0x64df4a0"
+    },
+    {
+     "offset": 151,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb8a7bfa6a8e5e5bcE",
+     "resolved_va": "0x39089d0"
     }
    ]
   }
