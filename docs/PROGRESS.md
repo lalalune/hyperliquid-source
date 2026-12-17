@@ -23,7 +23,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 53,119 | 249 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 39,544 | 158 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 46,994 | 141 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,224 | 144 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 52,787 | 184 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 125,594 | 420 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 135,086 | 310 |
@@ -82,9 +82,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,516,032/83,719,936 bytes (36.45014%). Raw-equal positions: 30,056,219/83,719,936 (35.90091%). Whole ELF reproduced: no.
+Compared .text: 30,519,262/83,719,936 bytes (36.45400%). Raw-equal positions: 30,059,130/83,719,936 (35.90439%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,139 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,142 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79246,5 +79246,8 @@ Of 135,313 node #115 unwind-index entries, 79,139 start at the address of a comp
 | [Consensus signed status admission (0x2786d60)](../research/work-items/RE-008-node115-consensus-identity-batch-10/records.json) | `0x2786d60..0x2786e88` | first-party clean-room rebuild | 268/296 (90.54%) |
 | [Consensus packed-time bincode VecWriter encoder (0x4eca830)](../research/work-items/RE-008-node115-consensus-identity-batch-10/records.json) | `0x4eca830..0x4eca952` | first-party clean-room rebuild | 284/290 (97.93%) |
 | [Consensus packed-time bincode SizeWriter encoder (0x4eca960)](../research/work-items/RE-008-node115-consensus-identity-batch-10/records.json) | `0x4eca960..0x4ecaa82` | first-party clean-room rebuild | 284/290 (97.93%) |
+| [Bridge2 15-field state serializer (0x44d2370)](../research/work-items/RE-011-node115-bridge-identity-batch-14/records.json) | `0x44d2370..0x44d279a` | Rust 1.95.0 bridge::serialize::serialize_state with typed MessagePack boundaries | 960/1,066 (90.06%) |
+| [Bridge2 15-field state serializer (0x5afb950)](../research/work-items/RE-011-node115-bridge-identity-batch-14/records.json) | `0x5afb950..0x5afbd84` | Rust 1.95.0 bridge::serialize::serialize_state with typed MessagePack boundaries | 971/1,076 (90.24%) |
+| [Bridge2 15-field state serializer (0x291e600)](../research/work-items/RE-011-node115-bridge-identity-batch-14/records.json) | `0x291e600..0x291ea40` | Rust 1.95.0 bridge::serialize::serialize_state with typed MessagePack boundaries | 980/1,088 (90.07%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
