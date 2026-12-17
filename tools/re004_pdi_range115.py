@@ -90,7 +90,14 @@ def verify_cases(text: str) -> int:
     if reader.fieldnames != ["start", "end", "base", "index", "result", "value"]:
         raise ValueError("wrong case columns")
     rows = 0
+    seen = set()
     for row in reader:
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError(f"malformed case row: {row}")
+        key = tuple(row[name] for name in ("start", "end", "base", "index"))
+        if key in seen:
+            raise ValueError(f"duplicate case row: {key}")
+        seen.add(key)
         values = [int(row[name]) for name in ("start", "end", "base", "index")]
         if any(value < 0 or value > MAX for value in values):
             raise ValueError(f"value outside u64: {row}")
