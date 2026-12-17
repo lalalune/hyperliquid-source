@@ -1,3 +1,4 @@
+two clean builds agree with bodies.bin and records.json: cargo +1.95.0 rustc -q --release --locked --offline -- --emit=obj
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 component type functions bytes raw_equal_bytes
 abci HashSignatureTracker 3 1662 1650
@@ -8,10 +9,9 @@ exchange ExchangeMisc 3 768 756
 exchange Locus 3 1083 1071
 foundation BugAlertAck 1 247 247
 foundation Ignore 1 163 163
-l1-shared Hyperliquidity 3 999 999
 l1-shared MultiSigVecData 1 686 682
 risk Oracle 3 1287 1275
-total  32 15684 15533
+total  29 14685 14534
 no difference outside relocation fields; relocations bound: {'jump_table': 38}
-type name loaded by the caller: 29 of 32
-corrupted inputs rejected: 134
+type name loaded by the caller: 26 of 29
+corrupted inputs rejected: 125

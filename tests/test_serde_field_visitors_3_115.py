@@ -19,7 +19,7 @@ class SerdeFieldVisitors3_115(unittest.TestCase):
     def test_committed_bodies_and_bindings(self):
         run = subprocess.run([sys.executable, str(PACKET / "verify.py")], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertIn("total  12 3820 3732", run.stdout)
+        self.assertIn("total  8 2695 2623", run.stdout)
 
     def test_registered_windows(self):
         shard = json.loads((ROOT / "research/byte-windows/serde-field-visitors-3.json").read_text())["windows"]

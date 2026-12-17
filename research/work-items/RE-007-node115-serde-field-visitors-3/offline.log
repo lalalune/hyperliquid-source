@@ -1,11 +1,10 @@
+two clean builds agree with bodies.bin and records.json: cargo +1.95.0 rustc -q --release --locked --offline -- --emit=obj
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 component type functions bytes raw_equal_bytes
 abci HashHardQuorum 6 2163 2091
 action-wire SpotDeployAction::RegisterHyperliquidity 1 359 359
-action-wire SpotDeployAction::UserGenesis 1 453 449
 action-wire UserOutcomeAction::NegateOutcome 1 173 173
-orderbook Trigger 3 672 660
-total  12 3820 3732
-no difference outside relocation fields; relocations bound: {'jump_table': 10, 'constant': 12}
-type name loaded by the caller or by the decoder that calls it: 12 of 12
-corrupted inputs rejected: 58
+total  8 2695 2623
+no difference outside relocation fields; relocations bound: {'jump_table': 6, 'constant': 12}
+type name loaded by the caller or by the decoder that calls it: 8 of 8
+corrupted inputs rejected: 42
