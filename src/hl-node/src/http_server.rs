@@ -13,8 +13,9 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use evm_rpc::{
-    EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_WRITE_FORWARD_METHOD,
-    ExpensiveCallLimiter, FeeHistoryResult, JSONRPC_INVALID_PARAMS, JSONRPC_METHOD_NOT_FOUND, LimiterSelector,
+    EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_MAX_BODY_BYTES,
+    EVM_RPC_WRITE_FORWARD_METHOD, ExpensiveCallLimiter, FeeHistoryResult, JSONRPC_INVALID_PARAMS,
+    JSONRPC_INVALID_REQUEST, JSONRPC_METHOD_NOT_FOUND, JSONRPC_PARSE_ERROR, LimiterSelector,
     MethodRouter, PermitOutcome, compute_fee_history_range, decode_raw_tx_hex, parse_number_text,
     validate_log_filter_limits,
 };
@@ -28,7 +29,7 @@ use node115_abci::abci_hash::blake3_hash;
 
 use crate::engine::{NodeEngine, format_hex_20, format_hex_32};
 
-const MAX_HTTP_BODY_BYTES: usize = 256 * 1024;
+const MAX_HTTP_BODY_BYTES: usize = EVM_RPC_MAX_BODY_BYTES;
 
 #[derive(Clone, Copy, Debug)]
 pub struct HttpServerConfig {
@@ -139,16 +140,30 @@ impl Drop for LocalHttpServer {
     }
 }
 
+enum ReadHttpRequest {
+    Eof,
+    PayloadTooLarge { content_len: usize },
+    Ready { method: String, path: String, body: Vec<u8> },
+}
+
 fn handle_connection(
     stream: &mut TcpStream,
     peer_ip: IpAddr,
     state: &ServerState,
 ) -> io::Result<()> {
-    let Some((method, path, body)) = read_http_request(stream)? else {
-        return Ok(());
+    let (status, reason, resp_body) = match read_http_request(stream)? {
+        ReadHttpRequest::Eof => return Ok(()),
+        ReadHttpRequest::PayloadTooLarge { content_len } => (
+            413,
+            "Payload Too Large",
+            format!(
+                "{{\"error\":\"request body exceeds {MAX_HTTP_BODY_BYTES} byte limit\",\"contentLength\":{content_len}}}"
+            ),
+        ),
+        ReadHttpRequest::Ready { method, path, body } => {
+            dispatch_request(&method, &path, &body, peer_ip, state)
+        }
     };
-
-    let (status, reason, resp_body) = dispatch_request(&method, &path, &body, peer_ip, state);
     if status == 204 {
         write!(stream, "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")?;
         return stream.flush();
@@ -161,14 +176,14 @@ fn handle_connection(
     stream.flush()
 }
 
-fn read_http_request(stream: &mut TcpStream) -> io::Result<Option<(String, String, Vec<u8>)>> {
+fn read_http_request(stream: &mut TcpStream) -> io::Result<ReadHttpRequest> {
     let mut buf = Vec::with_capacity(1024);
     let mut chunk = [0u8; 2048];
     let header_end;
     loop {
         let n = stream.read(&mut chunk)?;
         if n == 0 {
-            return Ok(None);
+            return Ok(ReadHttpRequest::Eof);
         }
         buf.extend_from_slice(&chunk[..n]);
         if let Some(pos) = find_header_end(&buf) {
@@ -176,7 +191,7 @@ fn read_http_request(stream: &mut TcpStream) -> io::Result<Option<(String, Strin
             break;
         }
         if buf.len() > 32 * 1024 {
-            return Ok(None);
+            return Ok(ReadHttpRequest::Eof);
         }
     }
 
@@ -193,7 +208,10 @@ fn read_http_request(stream: &mut TcpStream) -> io::Result<Option<(String, Strin
             && k.eq_ignore_ascii_case("content-length")
             && let Ok(parsed) = v.trim().parse::<usize>()
         {
-            content_len = parsed.min(MAX_HTTP_BODY_BYTES);
+            if parsed > MAX_HTTP_BODY_BYTES {
+                return Ok(ReadHttpRequest::PayloadTooLarge { content_len: parsed });
+            }
+            content_len = parsed;
         }
     }
 
@@ -206,7 +224,7 @@ fn read_http_request(stream: &mut TcpStream) -> io::Result<Option<(String, Strin
         body.extend_from_slice(&chunk[..n]);
     }
     body.truncate(content_len);
-    Ok(Some((method, path, body)))
+    Ok(ReadHttpRequest::Ready { method, path, body })
 }
 
 fn find_header_end(buf: &[u8]) -> Option<usize> {
@@ -575,6 +593,57 @@ fn handle_info_request(
 }
 
 fn handle_evm_rpc(body: &[u8], state: &ServerState) -> (u16, &'static str, String) {
+    let trimmed = body.trim_ascii_start();
+    if trimmed.first() == Some(&b'[') {
+        let items: Vec<serde_json::Value> = match serde_json::from_slice(trimmed) {
+            Ok(v) => v,
+            Err(_) => {
+                return (
+                    200,
+                    "OK",
+                    format!(
+                        "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
+                    ),
+                );
+            }
+        };
+        if items.is_empty() {
+            return (
+                200,
+                "OK",
+                format!(
+                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
+                ),
+            );
+        }
+        let mut replies = Vec::with_capacity(items.len());
+        for item in items {
+            if !item.is_object() {
+                replies.push(format!(
+                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
+                ));
+                continue;
+            }
+            let Ok(item_bytes) = serde_json::to_vec(&item) else {
+                replies.push(format!(
+                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
+                ));
+                continue;
+            };
+            let (status, _, resp) = handle_evm_rpc_single(&item_bytes, state);
+            if status != 204 {
+                replies.push(resp);
+            }
+        }
+        if replies.is_empty() {
+            return (204, "No Content", String::new());
+        }
+        return (200, "OK", format!("[{}]", replies.join(",")));
+    }
+    handle_evm_rpc_single(body, state)
+}
+
+fn handle_evm_rpc_single(body: &[u8], state: &ServerState) -> (u16, &'static str, String) {
     let Some(method_name) = extract_json_string_field(body, b"method") else {
         return (
             200,

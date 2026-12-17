@@ -232,6 +232,8 @@ dependencies = [
  "node115-abci",
  "node115-abci-checkpoint-replay-fixture",
  "node115-abstraction-kind-decoder",
+ "node115-adjacent-last",
+ "node115-asset-metadata-encoder",
  "node115-assets",
  "node115-base",
  "node115-bole-entry-prefix",
@@ -246,6 +248,8 @@ dependencies = [
  "node115-evm-rpc-field-identifier-expecting",
  "node115-evm-scaled-precompile-selector",
  "node115-execution-publication",
+ "node115-fee-active-scaling",
+ "node115-fee-window-scan",
  "node115-fees",
  "node115-finite-ratio-clamp",
  "node115-first-party-byte-census",
@@ -258,6 +262,7 @@ dependencies = [
  "node115-latency-pair",
  "node115-link-staking-logical-state",
  "node115-liquidity-bucket",
+ "node115-mixed-tuple-threshold",
  "node115-msgpack-number-identifier",
  "node115-noop-preimage",
  "node115-octet-record-encoder",
@@ -274,6 +279,7 @@ dependencies = [
  "node115-replay-forward-frame",
  "node115-ring-span",
  "node115-rlp-flag-pair",
+ "node115-rmp-ring-slices",
  "node115-rpc-flat-materializer",
  "node115-scale-zero-caller",
  "node115-scheduled-factor",
@@ -290,6 +296,7 @@ dependencies = [
  "node115-tree-next",
  "node115-user-admission-prefix",
  "node115-varint-size-state",
+ "node115-wrapped-u64-search",
  "serde",
  "serde_json",
  "vaults",
@@ -434,10 +441,21 @@ name = "node115-action-msgpack-identifier"
 version = "0.1.0"
 
 [[package]]
+name = "node115-adjacent-last"
+version = "0.1.0"
+
+[[package]]
 name = "node115-agent-erase-state"
 version = "0.1.0"
 dependencies = [
  "node115-daycount-date",
+]
+
+[[package]]
+name = "node115-asset-metadata-encoder"
+version = "0.1.0"
+dependencies = [
+ "node115-context-encoder",
 ]
 
 [[package]]
@@ -839,6 +857,10 @@ name = "node115-f64-powi-leaf"
 version = "0.1.0"
 
 [[package]]
+name = "node115-fee-active-scaling"
+version = "0.1.0"
+
+[[package]]
 name = "node115-fee-failure-selection"
 version = "0.1.0"
 dependencies = [
@@ -871,6 +893,10 @@ version = "0.1.0"
 dependencies = [
  "node115-daycount-date",
 ]
+
+[[package]]
+name = "node115-fee-window-scan"
+version = "0.1.0"
 
 [[package]]
 name = "node115-fees"
@@ -1140,6 +1166,10 @@ name = "node115-mid-market-plan"
 version = "0.1.0"
 
 [[package]]
+name = "node115-mixed-tuple-threshold"
+version = "0.1.0"
+
+[[package]]
 name = "node115-modify-window-admission"
 version = "0.1.0"
 
@@ -1320,7 +1350,6 @@ version = "0.1.0"
 name = "node115-peer-queue"
 version = "0.1.0"
 dependencies = [
- "node115-owned-frame-send",
  "node115-peers-response-set",
 ]
 
@@ -1492,6 +1521,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-rlp-flag-pair"
+version = "0.1.0"
+
+[[package]]
+name = "node115-rmp-ring-slices"
 version = "0.1.0"
 
 [[package]]
@@ -1854,6 +1887,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-wide-byte-select"
+version = "0.1.0"
+
+[[package]]
+name = "node115-wrapped-u64-search"
 version = "0.1.0"
 
 [[package]]
