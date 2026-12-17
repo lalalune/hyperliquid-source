@@ -163,6 +163,20 @@ def main():
     except ValueError:
         check("bool capacity raises", True)
     check("capacity is read after emit", len(calls) == 1)
+
+    # 8. The +0x548 slot is a qword pointer, so a plain integer
+    # null spelling (0, or 2**64 wrapping to it) takes the same
+    # early return as None: no produce, no emit, no disposal.
+    for null_field in (0, 2 ** 64):
+        calls.clear()
+        result, events = run({"ptr_0x548": null_field,
+                              "field_0x360": "sink"}, produce, emit)
+        check("null qword slot returns: %r" % null_field,
+              result == "returned")
+        check("null qword slot events: %r" % null_field,
+              events == ["early-return: +0x548 slot null"])
+        check("null qword slot makes no calls: %r" % null_field,
+              calls == [])
     print("%d checks pass" % len(CHECKS))
 
 
