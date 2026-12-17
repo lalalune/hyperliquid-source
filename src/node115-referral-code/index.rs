@@ -135,12 +135,22 @@ fn lookup(
             },
         });
     }
-    let representation = if count < 32 { Deque } else { Tree };
+    Ok(Lookup {
+        occupied: tree_position(header, memory, layout, compare)?.is_some(),
+        representation: if count < 32 { Deque } else { Tree },
+    })
+}
+
+// Preserve the hit location for occupied modification, including internal keys.
+fn tree_position(
+    header: &[u8],
+    memory: &Allocations<'_>,
+    layout: TreeLayout,
+    compare: impl Fn(&[u8]) -> Result<Ordering, SnapshotError>,
+) -> Result<Option<(u64, usize)>, SnapshotError> {
+    let count = word(header, 24)?;
     if count == 0 {
-        return Ok(Lookup {
-            occupied: false,
-            representation,
-        });
+        return Ok(None);
     }
     let mut address = word(header, 8)?;
     let mut height = word(header, 16)?;
@@ -161,26 +171,32 @@ fn lookup(
         while edge < n {
             let start = layout.keys + edge * layout.stride;
             match compare(node.get(start..start + layout.stride).ok_or(Truncated)?)? {
-                Ordering::Equal => {
-                    return Ok(Lookup {
-                        occupied: true,
-                        representation,
-                    })
-                }
+                Ordering::Equal => return Ok(Some((address, edge))),
                 Ordering::Greater => break,
                 Ordering::Less => edge += 1,
             }
         }
         if height == 0 {
-            return Ok(Lookup {
-                occupied: false,
-                representation,
-            });
+            return Ok(None);
         }
         address = word(node, layout.edges + edge * 8)?;
         height -= 1;
     }
 }
+
+const ADDRESS_TREE: TreeLayout = TreeLayout {
+    keys: 0x378,
+    stride: 20,
+    len: 0x456,
+    edges: 0x458,
+};
+
+const CODE_TREE: TreeLayout = TreeLayout {
+    keys: 8,
+    stride: 24,
+    len: 0x1ee,
+    edges: 0x1f0,
+};
 
 /// Registration entry helper at 0x3ccb770, state +0xf8.
 pub fn lookup_referrer(
@@ -191,12 +207,7 @@ pub fn lookup_referrer(
     lookup(
         header,
         memory,
-        TreeLayout {
-            keys: 0x378,
-            stride: 20,
-            len: 0x456,
-            edges: 0x458,
-        },
+        ADDRESS_TREE,
         || referrer(header, memory, user),
         |key| Ok(key.cmp(user)),
     )
@@ -211,12 +222,7 @@ pub fn lookup_code(
     lookup(
         header,
         memory,
-        TreeLayout {
-            keys: 8,
-            stride: 24,
-            len: 0x1ee,
-            edges: 0x1f0,
-        },
+        CODE_TREE,
         || code(header, memory, requested),
         |slot| compare_code(slot, memory, requested),
     )

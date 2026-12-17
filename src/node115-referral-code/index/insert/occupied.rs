@@ -24,7 +24,10 @@ fn string<'a>(
 }
 
 /// Includes vacant writes via modify_with_buffers. Requires a one-to-one
-/// mapping with independently owned strings. Snapshot errors are atomic.
+/// mapping with independently owned strings. Supports an address tree
+/// above the demotion threshold. Code trees support foreign-owner
+/// rejection only. Use modify_with_trees for vacant tree insertion.
+/// Snapshot errors are atomic.
 pub fn modify(
     state: &mut [u8],
     user: Address,
@@ -34,21 +37,53 @@ pub fn modify(
     copies: Copies,
     buffers: [Option<u64>; 2],
 ) -> Result<ModifyOutcome, SnapshotError> {
+    use super::super::{compare_code, tree_position, ADDRESS_TREE, CODE_TREE};
     use ModifyOutcome::*;
-    match modify_with_buffers(state, user, requested, quota, memory, copies, buffers)? {
-        ExistingReferrer => (),
-        result => return Ok(result),
+    if requested.len() > 100 {
+        return Ok(Complete(Status::CodeTooLong));
+    }
+    let a = state.get(0xf8..).ok_or(Truncated)?;
+    let tree = word(a, 0)? == 1 << 63;
+    if !tree {
+        match modify_with_buffers(state, user, requested, quota, memory, copies, buffers)? {
+            ExistingReferrer => (),
+            result => return Ok(result),
+        }
+    } else if word(a, 24)? < 32 {
+        return Ok(NeedsStorageOrTree);
     }
     let view: Allocations = memory.iter().map(|(&k, v)| (k, v.as_slice())).collect();
     let (a, b) = state[0xf8..].split_at_mut(32);
-    if word(b, 0)? == 1 << 63 || word(b, 24)? > 64 {
+    let (left, start) = if tree {
+        let Some((node, i)) = tree_position(a, &view, ADDRESS_TREE, |key| Ok(key.cmp(&user)))?
+        else {
+            return Ok(NeedsStorageOrTree);
+        };
+        (node, i * 80)
+    } else {
+        let Entry::Occupied(i) = referrer(a, &view, &user)? else {
+            return Err(InvalidLayout);
+        };
+        (
+            word(a, 8)?,
+            (word(a, 16)? as usize + i) % word(a, 0)? as usize * 104 + 24,
+        )
+    };
+    if word(b, 0)? == 1 << 63 {
+        // Inline read at 0x3c1980f, before any old-key removal or demotion.
+        if let Some((node, i)) = tree_position(b, &view, CODE_TREE, |slot| {
+            compare_code(slot, &view, requested)
+        })? {
+            let owner = 0x110 + i * 20;
+            if view[&node][owner..owner + 20] != user {
+                return Ok(Complete(Status::CodeTaken));
+            }
+        }
         return Ok(NeedsStorageOrTree);
     }
-    let Entry::Occupied(i) = referrer(a, &view, &user)? else {
-        return Err(InvalidLayout);
-    };
-    let left = word(a, 8)?;
-    let start = (word(a, 16)? as usize + i) % word(a, 0)? as usize * 104 + 24;
+    if word(b, 24)? > 64 {
+        return Ok(NeedsStorageOrTree);
+    }
     let right = word(b, 8)?;
     if left == right || word(a, 24)? != word(b, 24)? {
         return Err(InvalidLayout);
