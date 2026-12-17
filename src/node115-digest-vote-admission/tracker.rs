@@ -112,3 +112,39 @@ pub fn record(
     }
     result
 }
+
+/// Owned projection of one 104-byte result of 0x5373e40.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Rechecked {
+    pub height: u64,
+    pub digest: Digest,
+    pub support: Support,
+}
+
+/// Rescan under one stable support context. The predicate represents the
+/// weighted check followed on success by the 20-byte count gate. Assumes
+/// valid ordered maps, normal helper returns and successful allocations.
+/// Finish selection for every height before the caller starts pruning.
+pub fn recheck(
+    history: &mut History,
+    mut supported: impl FnMut(&Candidate) -> bool,
+) -> Vec<Rechecked> {
+    let mut rows = Vec::new();
+    for (&height, entry) in history {
+        if entry.selected.is_some() {
+            continue;
+        }
+        for (&digest, support) in &entry.candidates {
+            if supported(&support.members()) {
+                entry.selected = Some(digest);
+                rows.push(Rechecked {
+                    height,
+                    digest,
+                    support: support.clone(),
+                });
+                break;
+            }
+        }
+    }
+    rows
+}

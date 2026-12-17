@@ -15,6 +15,13 @@ pub fn enable_extra_flush() {
     EXTRA_FLUSH.store(true, Ordering::Relaxed);
 }
 
+/// Failure boundaries in the producer, without modeling panic unwinding.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CollectorError {
+    Denominator,
+    Clock(crate::time_producer::Error),
+}
+
 /// The directory and its registration precede the writer at +0x48.
 /// Only the directory, date (+0x98) and optional hour (+0xa8) enter rotation.
 pub struct DailyLiner {
@@ -125,6 +132,45 @@ impl DailyLiner {
     #[must_use]
     pub fn last_time(&self) -> NaiveDateTime {
         self.last_time
+    }
+
+    /// Project the requested keys before reading UTC (0x5a71d90).
+    /// No hits still produces a frame. A denominator assertion aborts
+    /// the entire batch before the writer can sample the clock.
+    pub fn collect_latency(
+        &mut self,
+        trackers: &crate::latency_ema_projection::Trackers,
+        keys: &std::collections::BTreeSet<crate::latency_ema_projection::Key>,
+        clock: impl FnOnce() -> (i64, u64),
+    ) -> Result<(), CollectorError> {
+        let rows = trackers
+            .build_rows(keys)
+            .map_err(|_| CollectorError::Denominator)?;
+        let (seconds, nanos) = clock();
+        self.write_collector(rows, seconds, nanos)
+            .map_err(CollectorError::Clock)?;
+        Ok(())
+    }
+
+    /// Consume projected rows with one supplied realtime sample (0x4e3dfb0).
+    /// The same reading drives rotation, JSON, the flush gate and the return.
+    /// Clock errors stand in for failure before the target enters rotation.
+    pub fn write_collector(
+        &mut self,
+        rows: crate::latency_ema_projection::line::Rows,
+        seconds: i64,
+        nanos: u64,
+    ) -> Result<crate::latency_ema_projection::line::Stamp, crate::time_producer::Error> {
+        let stamp = time::collector_stamp(seconds, nanos)?;
+        let time = chrono::DateTime::from_timestamp(seconds, stamp[2])
+            .ok_or(crate::time_producer::Error::DateRange)?
+            .naive_utc();
+        self.write_with(&time, |stream| {
+            if let Some(line) = rows.json_line(stamp) {
+                stream.write_record(&time, &line);
+            }
+        });
+        Ok(stamp)
     }
 
     /// Write preframed bytes after selecting the bucket.

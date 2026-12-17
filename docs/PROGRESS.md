@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 418,812 | 716 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 420,273 | 723 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,164 | 61 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 21,869 | 74 |
@@ -16,17 +16,17 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,486 | 139 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 226,736 | 671 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 171,536 | 179 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 180,126 | 181 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 113,964 | 515 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 114,281 | 516 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 53,119 | 249 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 45,628 | 139 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 46,994 | 141 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 38,693 | 154 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 124,790 | 417 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 129,284 | 292 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 130,052 | 294 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,404 | 24 |
@@ -45,10 +45,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 4,769,033/4,826,351 (98.81%) | 4,146/7,086 (58.51%) | 7,086/7,086 (100.00%) |
-| node115 | rust-core | 4,815,170/4,856,651 (99.15%) | 7,688/10,632 (72.31%) | 10,632/10,632 (100.00%) |
+| node115 | rust-core | 4,815,660/4,857,141 (99.15%) | 7,690/10,634 (72.32%) | 10,634/10,634 (100.00%) |
 | node115 | rust-std | 439,804/452,313 (97.23%) | 553/1,019 (54.27%) | 1,019/1,019 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,844,160/11,084,824 (97.83%) | 34,650/42,464 (81.60%) | 42,464/42,464 (100.00%) |
+| node115 | vendored-crates | 10,846,383/11,087,047 (97.83%) | 34,652/42,466 (81.60%) | 42,466/42,466 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -59,8 +59,6 @@ Both complete source and target extents are authenticated. These candidates have
 | --- | --- | ---: | ---: | --- |
 | node115: Consensus signing write_tree (0x51ff790) | consensus | 781 | 763 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing write_set (0x542d2c0) | consensus | 721 | 703 | Unmatched; no aligned-byte comparison |
-| node115: Action dispatch direct router at 0x2bdbaa0 | action-dispatch | 4,293 | 4,173 | Unmatched; no aligned-byte comparison |
-| node115: Action dispatch timed router at 0x55f99b0 | action-dispatch | 4,297 | 4,177 | Unmatched; no aligned-byte comparison |
 | node115: action-dispatch token and pair freeze check | action-dispatch | 1,019 | 953 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing tree_size (0x5200190) | consensus | 761 | 743 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing set_size (0x542d860) | consensus | 676 | 658 | Unmatched; no aligned-byte comparison |
@@ -90,9 +88,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,230,437/83,719,936 bytes (36.10901%). Raw-equal positions: 29,767,173/83,719,936 (35.55566%). Whole ELF reproduced: no.
+Compared .text: 30,245,652/83,719,936 bytes (36.12718%). Raw-equal positions: 29,781,473/83,719,936 (35.57274%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,929 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -8594,9 +8592,9 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [serde Visitor::expecting (enum OrderDescription) (0x25ebb10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x25ebb10..0x25ebb29` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (enum OrderDescription) (0x44dc4f0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x44dc4f0..0x44dc509` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (enum OrderDescription) (0x51ad680)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x51ad680..0x51ad699` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (enum QuorumStatus) (0x292c9d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x292c9d0..0x292c9e9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (enum QuorumStatus) (0x36cd050)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36cd050..0x36cd069` | first-party clean-room rebuild | 22/25 (88.00%) |
-| [serde Visitor::expecting (enum QuorumStatus) (0x53d5d70)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x53d5d70..0x53d5d89` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (enum QuorumStatus) (0x292c9d0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x292c9d0..0x292c9e9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (enum QuorumStatus) (0x36cd050)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x36cd050..0x36cd069` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (enum QuorumStatus) (0x53d5d70)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x53d5d70..0x53d5d89` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum ReadPrecompileResult) (0x26a1c20)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x26a1c20..0x26a1c39` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (enum ReferenceOracleKey) (0x25eb510)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x25eb510..0x25eb529` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (enum ReferenceOracleKey) (0x36cd030)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36cd030..0x36cd049` | first-party clean-room rebuild | 22/25 (88.00%) |
@@ -8620,9 +8618,9 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [serde Visitor::expecting (enum VaultSpotMode) (0x292cfd0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292cfd0..0x292cfe9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum VaultSpotMode) (0x44dcb70)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x44dcb70..0x44dcb89` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum VaultSpotMode) (0x4d9c4f0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c4f0..0x4d9c509` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [serde Visitor::expecting (struct AbciStateDe) (0x22f5c60)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x22f5c60..0x22f5c79` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct AbciStateDe) (0x3c4d7b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x3c4d7b0..0x3c4d7c9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct AbciStateDe) (0x5616dd0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5616dd0..0x5616de9` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct AbciStateDe) (0x22f5c60)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x22f5c60..0x22f5c79` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct AbciStateDe) (0x3c4d7b0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x3c4d7b0..0x3c4d7c9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct AbciStateDe) (0x5616dd0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x5616dd0..0x5616de9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct AbstractionCounters) (0x2420450)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2420450..0x2420469` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct AbstractionCounters) (0x3c4d870)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x3c4d870..0x3c4d889` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct AbstractionCounters) (0x4d9c020)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4d9c020..0x4d9c039` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -8671,7 +8669,7 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [serde Visitor::expecting (struct CloidTracker) (0x2773dd0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2773dd0..0x2773de9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct CloidTracker) (0x43512e0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43512e0..0x43512f9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct CloidTracker) (0x4d9ca60)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4d9ca60..0x4d9ca79` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct ColdQuorumL1Hash) (0x57d1970)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x57d1970..0x57d1989` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct ColdQuorumL1Hash) (0x57d1970)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x57d1970..0x57d1989` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct ConvertToMultiSigUserAction) (0x24201e0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x24201e0..0x24201f9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct ConvertToMultiSigUserAction) (0x4464a90)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4464a90..0x4464aa9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct ConvertToMultiSigUserAction) (0x59423b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x59423b0..0x59423c9` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -8721,15 +8719,15 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [serde Visitor::expecting (struct GossipPriorityGasAuction) (0x292d930)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x292d930..0x292d949` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct GossipPriorityGasAuction) (0x4229200)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4229200..0x4229219` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct GossipPriorityGasAuction) (0x53d5b70)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x53d5b70..0x53d5b89` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct HardforkHashTracker) (0x27737d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x27737d0..0x27737e9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct HardforkHashTracker) (0x4229100)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4229100..0x4229119` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct HardforkHashTracker) (0x5b094d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5b094d0..0x5b094e9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct HashHardQuorum) (0x27731b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x27731b0..0x27731c9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct HashHardQuorum) (0x4229120)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4229120..0x4229139` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct HashHardQuorum) (0x5b09050)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5b09050..0x5b09069` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct HashSignatureTracker) (0x2773b90)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2773b90..0x2773ba9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct HashSignatureTracker) (0x4228f10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4228f10..0x4228f29` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct HashSignatureTracker) (0x5b09030)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5b09030..0x5b09049` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct HardforkHashTracker) (0x27737d0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x27737d0..0x27737e9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct HardforkHashTracker) (0x4229100)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x4229100..0x4229119` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct HardforkHashTracker) (0x5b094d0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x5b094d0..0x5b094e9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct HashHardQuorum) (0x27731b0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x27731b0..0x27731c9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct HashHardQuorum) (0x4229120)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x4229120..0x4229139` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct HashHardQuorum) (0x5b09050)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x5b09050..0x5b09069` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct HashSignatureTracker) (0x2773b90)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x2773b90..0x2773ba9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct HashSignatureTracker) (0x4228f10)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x4228f10..0x4228f29` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct HashSignatureTracker) (0x5b09030)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x5b09030..0x5b09049` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Hip3BackstopLiquidatorParams) (0x2c7cf90)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2c7cf90..0x2c7cfa9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct Hip3BackstopLiquidatorParams) (0x44dc610)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x44dc610..0x44dc629` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct Hip3BackstopLiquidatorParams) (0x56167b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x56167b0..0x56167c9` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -8780,8 +8778,8 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [serde Visitor::expecting (struct LogFlattenDeserializer) (0x50d9500)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x50d9500..0x50d9519` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct LogUnflattenDeserializer) (0x29b05d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x29b05d0..0x29b05e9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct LogUnflattenDeserializer) (0x50d93a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x50d93a0..0x50d93b9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct LtHash) (0x36cd190)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36cd190..0x36cd1a9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct LtHashes) (0x38dbb80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x38dbb80..0x38dbb99` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct LtHash) (0x36cd190)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x36cd190..0x36cd1a9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct LtHashes) (0x38dbb80)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x38dbb80..0x38dbb99` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct MmFees) (0x2773630)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2773630..0x2773649` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct MmFees) (0x36cd4d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36cd4d0..0x36cd4e9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct MmFees) (0x5616c90)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5616c90..0x5616ca9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
@@ -9043,9 +9041,9 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [serde Visitor::expecting (struct VipFees) (0x27733b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x27733b0..0x27733c9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VipFees) (0x36ccf10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36ccf10..0x36ccf29` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VipFees) (0x5616d50)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5616d50..0x5616d69` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
-| [serde Visitor::expecting (struct VoteAbciDigestAction) (0x29b03b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x29b03b0..0x29b03c9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct VoteAbciDigestAction) (0x4459fd0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4459fd0..0x4459fe9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct VoteAbciDigestAction) (0x5941e70)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5941e70..0x5941e89` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct VoteAbciDigestAction) (0x29b03b0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x29b03b0..0x29b03c9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct VoteAbciDigestAction) (0x4459fd0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x4459fd0..0x4459fe9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct VoteAbciDigestAction) (0x5941e70)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x5941e70..0x5941e89` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VoteEthDepositAction) (0x292dd50)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x292dd50..0x292dd69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VoteEthDepositAction) (0x4692c80)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x4692c80..0x4692c99` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VoteEthDepositAction) (0x5942670)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x5942670..0x5942689` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -9055,9 +9053,9 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [serde Visitor::expecting (struct VoteEthFinalizedWithdrawalAction) (0x292d9f0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x292d9f0..0x292da09` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VoteEthFinalizedWithdrawalAction) (0x44662d0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x44662d0..0x44662e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VoteEthFinalizedWithdrawalAction) (0x53d6530)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x53d6530..0x53d6549` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [serde Visitor::expecting (struct VoteL1HashAction) (0x292dd70)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x292dd70..0x292dd89` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct VoteL1HashAction) (0x4454ba0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4454ba0..0x4454bb9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct VoteL1HashAction) (0x5942830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5942830..0x5942849` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct VoteL1HashAction) (0x292dd70)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x292dd70..0x292dd89` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct VoteL1HashAction) (0x4454ba0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x4454ba0..0x4454bb9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (struct VoteL1HashAction) (0x5942830)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x5942830..0x5942849` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct WaitingTwap) (0x2d4a360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2d4a360..0x2d4a379` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct WaitingTwap) (0x38dbbe0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x38dbbe0..0x38dbbf9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct WaitingTwap) (0x5a2f090)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5a2f090..0x5a2f0a9` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -9125,9 +9123,9 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [serde Visitor::expecting (struct variant SetGossipPriority::Params) (0x292d6b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x292d6b0..0x292d6c9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct variant SetGossipPriority::Params) (0x46ddd90)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x46ddd90..0x46ddda9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct variant SetGossipPriority::Params) (0x53d60b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x53d60b0..0x53d60c9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (tuple struct AbciDigest) (0x292d2b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x292d2b0..0x292d2c9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (tuple struct AbciDigest) (0x41c6970)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x41c6970..0x41c6989` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (tuple struct AbciDigest) (0x53d5ab0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x53d5ab0..0x53d5ac9` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (tuple struct AbciDigest) (0x292d2b0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x292d2b0..0x292d2c9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (tuple struct AbciDigest) (0x41c6970)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x41c6970..0x41c6989` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (tuple struct AbciDigest) (0x53d5ab0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x53d5ab0..0x53d5ac9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (tuple struct AbstractionReturns) (0x2773a90)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2773a90..0x2773aa9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (tuple struct AbstractionReturns) (0x44dc690)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x44dc690..0x44dc6a9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (tuple struct AbstractionReturns) (0x5b096d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5b096d0..0x5b096e9` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -9232,12 +9230,12 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [serde Visitor::expecting (tuple struct Wei) (0x26a16e0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x26a16e0..0x26a16f9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (tuple struct Wei) (0x43514a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43514a0..0x43514b9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (tuple struct Wei) (0x4e39740)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4e39740..0x4e39759` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (unit struct ColdHardQuorumPolicy) (0x2420960)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2420960..0x2420979` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (unit struct ColdHardQuorumPolicy) (0x42297b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x42297b0..0x42297c9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (unit struct ColdHardQuorumPolicy) (0x53d63d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x53d63d0..0x53d63e9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (unit struct NoopHardQuorumPolicy) (0x2773c90)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2773c90..0x2773ca9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (unit struct NoopHardQuorumPolicy) (0x4229140)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4229140..0x4229159` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (unit struct NoopHardQuorumPolicy) (0x5942450)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5942450..0x5942469` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (unit struct ColdHardQuorumPolicy) (0x2420960)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x2420960..0x2420979` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (unit struct ColdHardQuorumPolicy) (0x42297b0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x42297b0..0x42297c9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (unit struct ColdHardQuorumPolicy) (0x53d63d0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x53d63d0..0x53d63e9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (unit struct NoopHardQuorumPolicy) (0x2773c90)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x2773c90..0x2773ca9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (unit struct NoopHardQuorumPolicy) (0x4229140)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x4229140..0x4229159` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
+| [serde Visitor::expecting (unit struct NoopHardQuorumPolicy) (0x5942450)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x5942450..0x5942469` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [addr2line (rustc-1.95.0-sysroot) _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs4X4t9plM...](../research/work-items/RE-002-node115-sysroot-thin-link/linked-comparison.json) | `0x141c240..0x141c267` | Rust ThinLTO sysroot link | 39/39 (100.00%) |
 | [addr2line (rustc-1.95.0-sysroot) _RNvMs_NtCs4X4t9plMPHF_9addr2line4lineNtB4_5Lines13find_location](../research/work-items/RE-002-node115-sysroot-thin-link/linked-comparison.json) | `0x141c267..0x141c3a0` | Rust ThinLTO sysroot link | 313/313 (100.00%) |
 | [addr2line (rustc-1.95.0-sysroot) _RNvNtCs4X4t9plMPHF_9addr2line4line23has_backward_slash_root](../research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json) | `0x141c3a0..0x141c3d3` | published-artifact | 51/51 (100.00%) |
@@ -10142,7 +10140,7 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [base <&LockOrderingViolation as Debug>::fmt (0x15441c0)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x15441c0..0x1544265` | Linked Rust lock diagnostic formatter | 165/165 (100.00%) |
 | [base <&LogSettings as Debug>::fmt (7 fields, 0x1544270)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1544270..0x154446c` | first-party clean-room rebuild | 441/508 (86.81%) |
 | [base <&PhraseCheckError as Debug>::fmt (0x1544470)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1544470..0x15444a3` | first-party clean-room rebuild | 43/51 (84.31%) |
-| [base/src/short_string.rs:52 short_string_pack_rec (0x15472b0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x15472b0..0x1547309` | first-party clean-room rebuild | 69/89 (77.53%) |
+| [base/src/short_string.rs:52 short_string_pack_rec (0x15472b0)](../research/work-items/RE-001-node115-foundation-short-string-placement/records.json) | `0x15472b0..0x1547309` | Rust short-string packer with five placed references | 89/89 (100.00%) |
 | [base <LockLocation as Debug>::fmt (0x1552350)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x1552350..0x155242d` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
 | [base <CodeLocation as Debug>::fmt (0x1552430)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1552430..0x155250d` | first-party clean-room rebuild | 189/221 (85.52%) |
 | [base <LockOrderWitness as Debug>::fmt (0x15527d0)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x15527d0..0x15528ad` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
@@ -16307,8 +16305,8 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [assets qtys::scale_one_minus_frac (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x2bde660..0x2bde713` | first-party clean-room rebuild | 143/179 (79.89%) |
 | [assets SpotMeta::set_full_name (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x2c54190..0x2c5425e` | first-party clean-room rebuild | 178/206 (86.41%) |
 | [transport transport gossip <ClientBlocksError as bincode_fork::Decode>::decode::<DecoderImpl<SliceReader, Configuration>> (0x2e464f0) (RE-005-node115-transport-runtime-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x2e464f0..0x2e466a7` | first-party clean-room rebuild | 400/439 (91.12%) |
-| [vaults SubAccountTracker::master_lookup (l1/src/sub_account.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x366af60..0x366b035` | first-party clean-room rebuild | 198/213 (92.96%) |
-| [vaults SubAccountTracker::is_sub_account (l1/src/sub_account.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x366b040..0x366b0c6` | first-party clean-room rebuild | 127/134 (94.78%) |
+| [vaults SubAccountTracker::master_lookup (l1/src/sub_account.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-i3925-sub-account-lookup-relocations/comparison.json) | `0x366af60..0x366b035` | first-party clean-room rebuild | 213/213 (100.00%) |
+| [vaults SubAccountTracker::is_sub_account (l1/src/sub_account.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-i3925-sub-account-lookup-relocations/comparison.json) | `0x366b040..0x366b0c6` | first-party clean-room rebuild | 134/134 (100.00%) |
 | [risk SpotClearinghouse::check_zero_balances (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x3bf48e0..0x3bf4948` | first-party clean-room rebuild | 96/104 (92.31%) |
 | [risk SpotClearinghouse::user_state (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x3bf4c30..0x3bf4ca2` | first-party clean-room rebuild | 83/114 (72.81%) |
 | [risk SpotClearinghouse::burn_user_token (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x3bfa340..0x3bfa3f4` | first-party clean-room rebuild | 160/180 (88.89%) |
@@ -48112,7 +48110,7 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [action-wire Visitor::expecting(unit struct NoopAction) (0x26a1b10)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x26a1b10..0x26a1b29` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [vaults Visitor::expecting(tuple struct Share) (0x26a1b50)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x26a1b50..0x26a1b69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [exchange Visitor::expecting(enum BoleOperation) (0x26a1c90)](../research/work-items/RE-010-i3919-exchange-rodata-got-placements/linked-comparison.json) | `0x26a1c90..0x26a1ca9` | first-party clean-room rebuild (placed unique .rodata/.rela.dyn references) | 25/25 (100.00%) |
-| [abci Visitor::expecting(tuple struct L1TxHash) (0x2773070)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x2773070..0x2773089` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [abci Visitor::expecting(tuple struct L1TxHash) (0x2773070)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x2773070..0x2773089` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [exchange Visitor::expecting(struct OutcomeTracker) (0x27730d0)](../research/work-items/RE-010-i3919-exchange-rodata-got-placements/linked-comparison.json) | `0x27730d0..0x27730e9` | first-party clean-room rebuild (placed unique .rodata/.rela.dyn references) | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct ReferenceOracleConfigs) (0x2773110)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x2773110..0x2773129` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [risk Visitor::expecting(struct FundingTracker) (0x2773210)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x2773210..0x2773229` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -48425,7 +48423,7 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [l1-shared Visitor::expecting(tuple struct Decibps) (0x4228ed0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4228ed0..0x4228ee9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [l1-shared Visitor::expecting(tuple struct SystemNonce) (0x4228f30)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4228f30..0x4228f49` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [exchange Visitor::expecting(tuple struct LegMap) (0x42290a0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x42290a0..0x42290b9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [abci Visitor::expecting(tuple struct L1TxHash) (0x4229160)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4229160..0x4229179` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [abci Visitor::expecting(tuple struct L1TxHash) (0x4229160)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x4229160..0x4229179` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [risk Visitor::expecting(enum ReferenceOracleMode) (0x4229180)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4229180..0x4229199` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [risk Visitor::expecting(struct ReferenceOracleConfigChange) (0x42291a0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x42291a0..0x42291b9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [risk Visitor::expecting(struct ReferenceOracleConfigs) (0x42291c0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x42291c0..0x42291d9` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -48624,7 +48622,7 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [assets Visitor::expecting(tuple struct Token) (0x4d9c490)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4d9c490..0x4d9c4a9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [risk Visitor::expecting(struct UserBalance) (0x4d9c4d0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4d9c4d0..0x4d9c4e9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [exchange Visitor::expecting(struct SettledQuestionSpec) (0x4d9c570)](../research/work-items/RE-010-i3919-exchange-rodata-got-placements/linked-comparison.json) | `0x4d9c570..0x4d9c589` | first-party clean-room rebuild (placed unique .rodata/.rela.dyn references) | 25/25 (100.00%) |
-| [abci Visitor::expecting(tuple struct L1TxHash) (0x4d9c630)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4d9c630..0x4d9c649` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [abci Visitor::expecting(tuple struct L1TxHash) (0x4d9c630)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x4d9c630..0x4d9c649` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [l1-shared Visitor::expecting(tuple struct SystemNonce) (0x4d9c650)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4d9c650..0x4d9c669` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [risk Visitor::expecting(enum ReferenceOracleMode) (0x4d9c690)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4d9c690..0x4d9c6a9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [risk Visitor::expecting(struct ReferenceOracleConfigChange) (0x4d9c6b0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4d9c6b0..0x4d9c6c9` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -62905,6 +62903,8 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [Storage _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt (0x1696190)](../research/work-items/RE-009-node115-owned-dir-lifetime/records.json) | `0x1696190..0x16961a4` | sysroot-crate rebuild | 16/20 (80.00%) |
 | [Storage _ZN4core3ptr55drop_in_place$LT$dir_lifetime..singleton..Singleton$GT$17hf9d5788dcbf5b87eE (0x1696730)](../research/work-items/RE-009-node115-owned-dir-lifetime/records.json) | `0x1696730..0x169677f` | sysroot-crate rebuild | 63/79 (79.75%) |
 | [Action dispatch central router at 0x2bda7c0](../research/work-items/RE-010-node115-dispatch-switches/central-layout/offline.log) | `0x2bda7c0..0x2bdb225` | first-party rebuild | 2,661/2,661 (100.00%) |
+| [Action dispatch direct router at 0x2bdbaa0](../research/work-items/RE-010-node115-router-mode-guard/records.json) | `0x2bdbaa0..0x2bdcb65` | first-party rebuild | 3,921/4,293 (91.33%) |
+| [Action dispatch timed router at 0x55f99b0](../research/work-items/RE-010-node115-router-mode-guard/records.json) | `0x55f99b0..0x55faa79` | first-party rebuild | 3,947/4,297 (91.85%) |
 | [Exchange nonce admission with counters at +0x16b0/+0x16b8 (ABI probe, contracted callees)](../research/work-items/RE-010-node115-exchange-transitions/bindings.json) | `0x560dbb0..0x560dc99` | first-party clean-room rebuild | 227/233 (97.42%) |
 | [Traffic map mutex default (0x4780920)](../research/work-items/RE-002-node115-tokio-tcp-counters-link/linked-comparison.json) | `0x4780920..0x4780981` | Rust TCP stream counters | 97/97 (100.00%) |
 | [Compression map mutex default (0x47834c0)](../research/work-items/RE-002-node115-tokio-tcp-counters-link/linked-comparison.json) | `0x47834c0..0x4783521` | Rust TCP stream counters | 97/97 (100.00%) |
@@ -63059,7 +63059,7 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [alloc collection VecDeque::binary_search_by emitted for L1 map (0x57fb910)](../research/work-items/RE-001-node115-foundation-map-search/records.json) | `0x57fb910..0x57fba31` | sysroot-crate rebuild | 289/289 (100.00%) |
 | [alloc collection VecDeque::binary_search_by emitted for L1 map (0x57fc090)](../research/work-items/RE-001-node115-foundation-map-search/records.json) | `0x57fc090..0x57fc1ab` | sysroot-crate rebuild | 283/283 (100.00%) |
 | [alloc collection VecDeque::binary_search_by emitted for L1 map (0x57fc1b0)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x57fc1b0..0x57fc37b` | peer-relocation Rust sysroot placement | 459/459 (100.00%) |
-| [ABCI restore unwrap boundary (state.rs:102:40, hl_node.rs:346:66) (0x564a680)](../research/work-items/RE-009-node115-abci-checkpoint-execution/compiled.json) | `0x564a680..0x564a6e5` | first-party clean-room rebuild | 76/101 (75.25%) |
+| [ABCI restore unwrap boundary (state.rs:102:40, hl_node.rs:346:66) (0x564a680)](../research/work-items/RE-009-node115-abci-restore-placement/records.json) | `0x564a680..0x564a6e5` | Rust ABCI state read with independently placed RELA fields | 101/101 (100.00%) |
 | [ABCI hash writer bridge (0x2bb37c0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x2bb37c0..0x2bb39c3` | first-party clean-room rebuild | 433/515 (84.08%) |
 | [ABCI hash writer bridge (0x548d8c0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x548d8c0..0x548dac3` | first-party clean-room rebuild | 438/515 (85.05%) |
 | [ABCI hash writer bridge (0x548dad0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x548dad0..0x548dcd3` | first-party clean-room rebuild | 439/515 (85.24%) |
@@ -63136,7 +63136,7 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [ABCI reduction node drop (0x563a8e0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x563a8e0..0x563a9b1` | first-party clean-room rebuild | 191/209 (91.39%) |
 | [ABCI reduction row drop (0x2312020)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x2312020..0x23120f1` | first-party clean-room rebuild | 185/209 (88.52%) |
 | [ABCI reduction row drop (0x5b26420)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x5b26420..0x5b264f1` | first-party clean-room rebuild | 189/209 (90.43%) |
-| [ABCI batch iterator next (0x229b760)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x229b760..0x229b88e` | first-party clean-room rebuild | 273/302 (90.40%) |
+| [ABCI batch iterator next (0x229b760)](../research/work-items/RE-009-node115-abci-batch-placement/records.json) | `0x229b760..0x229b88e` | Rust ABCI action group with independent RELA placement | 302/302 (100.00%) |
 | [ABCI batch input vector drop (0x22fc7f0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x22fc7f0..0x22fc8d2` | first-party clean-room rebuild | 206/226 (91.15%) |
 | [ABCI batch input vector drop (0x5623030)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x5623030..0x5623112` | first-party clean-room rebuild | 208/226 (92.04%) |
 | [ABCI batch output vector drop (0x2305400)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x2305400..0x2305505` | first-party clean-room rebuild | 241/261 (92.34%) |
@@ -64566,8 +64566,8 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [Rust 1.95.0 ABCI owned group take local result (0x54485f0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x54485f0..0x544876d` | published-artifact | 328/381 (86.09%) |
 | [Rust 1.95.0 ABCI owned group take cross result (0x54488b0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x54488b0..0x5448a19` | published-artifact | 308/361 (85.32%) |
 | [Rust 1.95.0 ABCI owned group take worker result (0x5448a20)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5448a20..0x5448b52` | published-artifact | 263/306 (85.95%) |
-| [ABCI owned group map group (0x5618890)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5618890..0x5618986` | first-party clean-room rebuild | 223/246 (90.65%) |
-| [ABCI owned group map group (0x5618990)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5618990..0x5618a86` | first-party clean-room rebuild | 223/246 (90.65%) |
+| [ABCI owned group map group (0x5618890)](../research/work-items/RE-009-node115-abci-batch-placement/records.json) | `0x5618890..0x5618986` | Rust ABCI action group with independent RELA placement | 246/246 (100.00%) |
+| [ABCI owned group map group (0x5618990)](../research/work-items/RE-009-node115-abci-batch-placement/records.json) | `0x5618990..0x5618a86` | Rust ABCI action group with independent RELA placement | 246/246 (100.00%) |
 | [Rust 1.95.0 ABCI owned group drop job closure (0x562f590)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x562f590..0x562f696` | published-artifact | 235/262 (89.69%) |
 | [Rust 1.95.0 ABCI owned group drop result cell (0x5630410)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5630410..0x563050c` | published-artifact | 234/252 (92.86%) |
 | [Rust 1.95.0 ABCI owned group drop result cell (0x5a4ab60)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5a4ab60..0x5a4ac5c` | published-artifact | 234/252 (92.86%) |
@@ -70533,6 +70533,22 @@ Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a comp
 | [Paired pre-settlement margin checks for child netting](../research/work-items/RE-007-node115-netting-margin/records.json) | `0x4486790..0x44868e7` | first-party clean-room rebuild | 330/343 (96.21%) |
 | [Action dispatch user and asset class admission at 0x2c206b0](../research/work-items/RE-010-node115-admission-user-class/records.json) | `0x2c206b0..0x2c20a84` | first-party rebuild | 925/980 (94.39%) |
 | [Bridge ABI address and fixed 32-byte pair encoder](../research/work-items/RE-011-node115-bridge-identity-batch-5/records.json) | `0x4302cd0..0x4302e41` | Rust 1.95.0 clean-room ABI tuple encoder and ELF-based placement | 369/369 (100.00%) |
+| [Bridge validator set update tuple encoder](../research/work-items/RE-011-node115-bridge-identity-batch-6/records.json) | `0x44e8f00..0x44e9694` | Rust 1.95.0 token conversion and ELF-based placement | 1,940/1,940 (100.00%) |
+| [Bridge validator set partial token cleanup](../research/work-items/RE-011-node115-bridge-identity-batch-6/records.json) | `0x44e1830..0x44e19c1` | Rust 1.95.0 token conversion and ELF-based placement | 401/401 (100.00%) |
+| [SpotClearinghouse hold release (hold -= wei, floor 0 with reporter) (0x3c0daf0)](../research/work-items/RE-007-node115-risk-spot-hold-release/records.json) | `0x3c0daf0..0x3c0dc2d` | first-party clean-room rebuild | 286/317 (90.22%) |
+| [l1/dex_registry zipped (perp_dexes, clearinghouses) user-state scan closure (0x2c774c0)](../research/work-items/RE-007-node115-dex-registry-user-state-scan/records.json) | `0x2c774c0..0x2c77640` | first-party clean-room rebuild | 338/384 (88.02%) |
+| [l1/dex_registry zipped (perp_dexes, clearinghouses) user-state scan closure (0x560f890)](../research/work-items/RE-007-node115-dex-registry-user-state-scan/records.json) | `0x560f890..0x560fa10` | first-party clean-room rebuild | 348/384 (90.62%) |
+| [Bridge validator set temporary ownership adapter](../research/work-items/RE-011-node115-bridge-identity-batch-7/records.json) | `0x3676390..0x3676427` | Rust 1.95.0 validator set hash assembly and ELF-based placement | 151/151 (100.00%) |
+| [Bridge validator set ABI hash builder](../research/work-items/RE-011-node115-bridge-identity-batch-7/records.json) | `0x3b5eaf0..0x3b5efaf` | Rust 1.95.0 validator set hash assembly and ELF-based placement | 1,215/1,215 (100.00%) |
+| [Bridge validator set unwind cleanup](../research/work-items/RE-011-node115-bridge-identity-batch-7/records.json) | `0x36dc810..0x36dc869` | Rust 1.95.0 validator set hash assembly and ELF-based placement | 89/89 (100.00%) |
+| [base/lu.rs boxed spawn, 0xa0-byte future (0x15d6230)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x15d6230..0x15d6310` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 166/224 (74.11%) |
+| [base/lu.rs boxed spawn, 0xb0-byte future (0x2a90f00)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a90f00..0x2a90fe0` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 161/224 (71.88%) |
+| [base/lu.rs boxed spawn, 0x280-byte future (0x2a911a0)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a911a0..0x2a91280` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 162/224 (72.32%) |
+| [base/lu.rs boxed spawn, 0x9a0-byte future (0x2a90fe0)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a90fe0..0x2a910c0` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 163/224 (72.77%) |
+| [base/lu.rs boxed spawn, 0x1ad0-byte future (0x2a910c0)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a910c0..0x2a911a0` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 163/224 (72.77%) |
+| [Bridge invalidation message array token conversion](../research/work-items/RE-011-node115-bridge-identity-batch-8/records.json) | `0x3da7c40..0x3da7d5b` | Rust 1.95.0 token conversion and ELF-based placement | 283/283 (100.00%) |
+| [foundation TAR_COMPLETE marker attempt (0x4468b70)](../research/work-items/RE-001-node115-foundation-tar-marker/records.json) | `0x4468b70..0x4468c17` | first-party clean-room rebuild | 128/167 (76.65%) |
+| [foundation direct or tracked value selection (0x565c340)](../research/work-items/RE-001-node115-foundation-file-value/records.json) | `0x565c340..0x565c3ee` | first-party clean-room rebuild | 153/174 (87.93%) |
 | [Foundation L1Map lazy value (0x24226c0)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x24226c0..0x24227d7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |
 | [Foundation L1Map lazy value (0x2422930)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x2422930..0x2422a37` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 242/263 (92.02%) |
 | [Foundation L1Map lazy value (0x4da4790)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x4da4790..0x4da48a7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |

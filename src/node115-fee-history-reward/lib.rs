@@ -1,8 +1,10 @@
 //! Selected fee-history reward row and ordered-percentile arithmetic.
 //!
-//! Rows supplied to selection must already be in the caller's established
-//! order. The total is independent of their weights. This models no sorting,
-//! receipt clone, RPC schema, allocator failure, native panic or runtime ABI.
+//! Rows supplied to [`select_ordered`] must already be in the caller's
+//! established order and its total is independent of their weights.
+//! [`block_rewards`] composes construction, reward ordering and the native
+//! total for one block. This models no receipt clone, RPC schema, allocator
+//! failure, native panic or runtime ABI.
 #![no_std]
 #![forbid(unsafe_code)]
 extern crate alloc;
@@ -90,4 +92,39 @@ pub fn select_ordered(
         out.push(rows[cursor].reward);
     }
     Ok(out)
+}
+
+/// Failure of [`block_rewards`]: the native code panics at the matching
+/// `fee_history.rs` Location instead of returning.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BlockRewardError {
+    /// `fee_history.rs:34:28`, checked subtraction of cumulative gas.
+    CumulativeUnderflow(CumulativeUnderflow),
+    /// `fee_history.rs:68:13`, checked weight addition. Rows built by
+    /// [`build_reward_rows`] telescope to the last zipped cumulative value,
+    /// so this path is not reached through [`block_rewards`].
+    WeightOverflow(WeightOverflow),
+}
+
+/// Reward percentiles of one block, as composed inside the #115 fee-history
+/// future between `0x2a20d80` and `0x2a210d0`.
+///
+/// Rows are built from the zipped prefix, ordered by ascending reward, and
+/// selected against the cumulative gas of the **last receipt of the whole
+/// receipt list** (zero for no receipts), not the zipped prefix.
+/// The target orders 2..=20 rows by insertion sort `0x26ce540` and longer
+/// slices through `0x57e6000`; reward ties may come out in another order than
+/// here. Equal-reward rows only move weight inside their group, so group
+/// boundary sums and every selected reward are unchanged.
+pub fn block_rewards(
+    tx: &[TxFields],
+    cumulative: &[u64],
+    base_fee: u64,
+    percentiles: &[f64],
+) -> Result<Vec<u128>, BlockRewardError> {
+    let mut rows = build_reward_rows(tx, cumulative, base_fee)
+        .map_err(BlockRewardError::CumulativeUnderflow)?;
+    rows.sort_unstable_by_key(|row| row.reward);
+    let total = cumulative.last().copied().unwrap_or(0);
+    select_ordered(&rows, percentiles, total).map_err(BlockRewardError::WeightOverflow)
 }

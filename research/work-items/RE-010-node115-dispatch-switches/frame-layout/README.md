@@ -80,6 +80,7 @@ sections). lifetime.json keeps every remaining hunk.
 | none (unpatched IR) | 4,317 | 994 | 12 | 4,321 | 997 | 12 | 0x198 |
 | lifetime.start before the call only | 4,291 | 1,002 | 6 | 4,295 | 1,005 | 6 | 0x128 |
 | start before the call, end at the router join | 4,286 | 1,008 | 2 | 4,290 | 1,011 | 2 | 0x118 |
+| same, plus Disabled fold joined to the send tag phi | 4,281 | 1,008 | 1 | 4,285 | 1,011 | 1 | 0x118 |
 
 * The unpatched probe reproduces the rustc build of the same step exactly
   (same sizes, frame and 12 hunks), so separate lowering with llc does not
@@ -90,6 +91,18 @@ sections). lifetime.json keeps every remaining hunk.
   copy from [rsp], constant 0xf store, amount-error stores), and so do frame
   0x118 and the timer slots. Two hunks per router remain: the
   SendToEvmWithData cmp/jne duplicate and the rebuild-only 0x92 store.
+* The fourth probe also removes the tag store of the Disabled fold and
+  branches it into the reply-tag phi of the SendToEvmWithData fold (incoming
+  value 15). The 0x92 path then matches the target in both routers: it stores
+  0x92 at [rsp+0x80] and jumps to the shared mov al, 0xf (0x2bdcae8 to
+  0x2bdc948). One hunk per router remains, the duplicated
+  cmp word [rsp], 0x1a2 / jne 0x2bdc8ee after the send call (0x2bdbdcd,
+  12 bytes). The rebuild jumps into the shared mov al, 0xe / cmp / je block
+  instead.
+* Two more hand-patched variants did not remove that hunk (run outside the
+  script, not recorded in lifetime.json): an inverted icmp/br on the send
+  result, and branch weights making the Disabled path cold (2000:1, 64:1,
+  8:1), which only moves the Disabled block to the function end.
 * Start-only is not enough. The temporary then stays live to the function
   exit and pushes the exit timer slots from [rsp+0xf0] to [rsp+0x118].
 * rustc MIR shows why the source forms tried so far fail. With GVN (on by
@@ -122,8 +135,8 @@ No router is byte-equal; extents still differ, so the registry keeps
 `extent-mismatch` and no aligned or normalized credit is claimed.
 `src/action-dispatch/src/dispatch.rs` is not modified, because the sibling
 `result-flow` and `return-flow` packets pin Rust offsets of the current
-build. Next: find the CWithdraw source form that gives the probed markers
-(start before the call, end at the router join) for its result temporary
-colourable into `[rsp]`, then the source of the SendToEvmWithData check
+build. Next: find source forms that give the probed IR (CWithdraw result markers
+from the call to the router join; Disabled fold sharing the send fold tag
+phi), and the cause of the remaining SendToEvmWithData check
 duplication; apply the full set to `dispatch.rs` only together with a
 refresh of the parent and sibling packets.

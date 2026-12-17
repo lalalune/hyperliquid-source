@@ -157,6 +157,36 @@ def build_scorecard(repo_root: Path) -> dict:
         else:
             top_ext_locks.append([d.name, ext, len(pkgs)])
 
+    # Nested first-party crates lock separately from their parent directory.
+    nested_ext_locks = []
+    nested_lock_count = 0
+    offline_locked = [d.name for d in top_crates if (d / 'Cargo.lock').is_file()]
+    offline_locked = sorted(set(offline_locked) - {row[0] for row in top_ext_locks})
+    for lk in sorted(src_dir.rglob('Cargo.lock')):
+        if 'vendor' in lk.parts or lk.parent.parent == src_dir:
+            continue
+        nested_lock_count += 1
+        pkgs = tomllib.loads(lk.read_text(encoding='utf-8')).get('package', [])
+        ext = sum(1 for p in pkgs if 'source' in p)
+        if ext:
+            nested_ext_locks.append([lk.parent.relative_to(src_dir).as_posix(), ext, len(pkgs)])
+        else:
+            offline_locked.append(lk.parent.relative_to(src_dir).as_posix())
+
+    # First-party manifests that state no license (vendored packages excluded).
+    first_party = [m for m in sorted(src_dir.rglob('Cargo.toml')) if 'vendor' not in m.parts]
+    vendored = [m for m in src_dir.rglob('Cargo.toml') if 'vendor' in m.parts]
+    unlicensed = [
+        m.relative_to(repo_root).as_posix() for m in first_party
+        if not (p := tomllib.loads(m.read_text(encoding='utf-8')).get('package', {})).get('license')
+        and not p.get('license-file')
+    ]
+    src_dirs = sorted(f'src/{p.name}' for p in src_dir.iterdir() if p.is_dir())
+    owned = {p for c in components_doc['components'] for p in c.get('implementation_paths', [])}
+    owned_count = sum(d in owned for d in src_dirs)
+    core_ext = [r['crate'].removeprefix('src/') for r in core_locks if r['external_sources']]
+    core_clean = sum(1 for r in core_locks if r['has_lock'] and not r['external_sources'])
+
     release_requirements = [
         {
             'id': 'RR-01',
@@ -165,7 +195,7 @@ def build_scorecard(repo_root: Path) -> dict:
             'summary': (
                 f"{sum(gate_totals.values())}/92 component gates passed "
                 f"(23/23 mapped, 23/23 built, 23/23 behavior, {gate_totals['identity']}/23 identity); "
-                f"309/309 src/ dirs owned in research/components.json."
+                f"{owned_count}/{len(src_dirs)} src/ dirs owned in research/components.json."
             ),
         },
         {
@@ -183,9 +213,9 @@ def build_scorecard(repo_root: Path) -> dict:
             'name': 'Public dependencies and system libraries',
             'status': 'open',
             'summary': (
-                f"src/hl-node/Cargo.lock has 0 external sources (27 vendored crates licensed); "
-                f"24/27 core component lockfiles offline, 3/27 (net-utils, action-dispatch, exchange) "
-                f"still carry external crates.io lock entries; 4/7 DT_NEEDED libs (libstdc++, libssl, libcrypto, libm) "
+                f"src/hl-node/Cargo.lock has 0 external sources ({len(vendored)} vendored manifests in src/); "
+                f"{core_clean}/{len(core_locks)} core component lockfiles offline, external crates.io "
+                f"lock entries remain in: {', '.join(core_ext + [r[0] for r in nested_ext_locks]) or 'none'}; 4/7 DT_NEEDED libs (libstdc++, libssl, libcrypto, libm) "
                 f"and 104/131 target z_vendor crates remain outside hl-node."
             ),
         },
@@ -205,9 +235,10 @@ def build_scorecard(repo_root: Path) -> dict:
             'name': 'Source and license closure',
             'status': 'partial',
             'summary': (
-                'SBOM verified (RE-002-i3929-release-source-license-bom): 27/27 vendored crates carry '
+                'SBOM verified (RE-002-i3929-release-source-license-bom): every vendored crate carries '
                 'permissive SPDX + bundled license files, 0 production include_bytes!/proprietary binary refs; '
-                '60/310 first-party Cargo.toml manifests still omit explicit package.license = "MIT".'
+                f'{len(first_party) - len(unlicensed)}/{len(first_party)} first-party Cargo.toml manifests '
+                'declare a license. Unlinked crates and private forks still block closure.'
             ),
         },
         {
@@ -291,8 +322,15 @@ def build_scorecard(repo_root: Path) -> dict:
             'with_lockfile': top_with_lock,
             'zero_external_sources': top_offline_locks,
             'without_lockfile_count': len(top_without_lock),
+            'without_lockfile': top_without_lock,
             'with_external_sources_count': len(top_ext_locks),
             'with_external_sources': top_ext_locks,
+        },
+        'cargo_crates': [m.parent.relative_to(src_dir).as_posix() for m in first_party],
+        'offline_locked_crates': sorted(offline_locked),
+        'nested_src_locks': {
+            'lockfiles': nested_lock_count,
+            'with_external_sources': nested_ext_locks,
         },
         'release_requirements_count': len(release_requirements),
         'release_requirements': release_requirements,
@@ -320,6 +358,17 @@ def assert_scorecard_invariants(doc: dict) -> None:
         raise ValueError('src/hl-node/Cargo.lock missing or contains external sources')
     if doc['release_requirements_count'] != 11:
         raise ValueError('Expected 11 release requirements')
+
+
+def assert_no_lock_regression(live: dict, committed: dict) -> None:
+    """A crate that was offline-locked in the snapshot must stay that way.
+
+    New crates that lock registry packages are reported, not rejected.
+    """
+    lost = set(committed['offline_locked_crates']) - set(live['offline_locked_crates'])
+    regressed = sorted(lost & set(live['cargo_crates']))
+    if regressed:
+        raise ValueError(f'No longer offline-locked: {regressed}')
 
 
 def run_negative_controls(doc: dict) -> dict:
@@ -361,6 +410,14 @@ def run_negative_controls(doc: dict) -> dict:
         'missing_release_requirement',
         lambda d: d.__setitem__('release_requirements_count', 10),
     )
+    mut = json.loads(json.dumps(doc))
+    mut['offline_locked_crates'].remove('action-dispatch')
+    try:
+        assert_no_lock_regression(mut, doc)
+    except ValueError as err:
+        controls['offline_lock_regression'] = str(err)
+    else:
+        raise AssertionError('Negative control unexpectedly passed: offline_lock_regression')
     return controls
 
 
@@ -368,7 +425,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--generate', action='store_true', help='Write scorecard.json')
     parser.add_argument('--verify', action='store_true', help='Verify live scorecard + monotonic baseline')
-    parser.add_argument('--self-test', action='store_true', help='Verify + 6 negative controls')
+    parser.add_argument('--self-test', action='store_true', help='Verify + 7 negative controls')
     args = parser.parse_args()
 
     packet_dir = Path(__file__).resolve().parent
@@ -392,6 +449,7 @@ def main() -> int:
     if args.verify or args.self_test:
         committed = load_json(sc_path)
         assert_scorecard_invariants(committed)
+        assert_no_lock_regression(live, committed)
         if live['component_gates']['passed_gates'] < committed['component_gates']['passed_gates']:
             raise ValueError('Passed component gate count regressed below baseline')
         print(
@@ -402,7 +460,7 @@ def main() -> int:
         )
         if args.self_test:
             controls = run_negative_controls(live)
-            print(f'Negative controls rejected ({len(controls)}/6): {", ".join(sorted(controls))}')
+            print(f'Negative controls rejected ({len(controls)}/7): {", ".join(sorted(controls))}')
         return 0
 
     parser.print_help()

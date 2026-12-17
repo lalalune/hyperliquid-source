@@ -91,12 +91,52 @@ fn cancel_batch(
     Some(out)
 }
 
+// 0x22781fb tests human readability independently of named fields.
+fn write_bytes(out: &mut Vec<u8>, data: &[u8], human: bool) -> Option<()> {
+    if human {
+        let length = data.len().checked_mul(2)?.checked_add(2)?;
+        u32::try_from(length).ok()?;
+        let mut text = Vec::with_capacity(length);
+        text.extend_from_slice(b"0x");
+        for &byte in data {
+            text.extend_from_slice(&[hex_digit(byte >> 4), hex_digit(byte & 15)]);
+        }
+        write_str(out, &text);
+    } else {
+        match u32::try_from(data.len()).ok()? {
+            n @ 0..=255 => out.extend_from_slice(&[0xc4, n as u8]),
+            n @ 256..=65535 => {
+                out.push(0xc5);
+                out.extend_from_slice(&(n as u16).to_be_bytes());
+            }
+            n => {
+                out.push(0xc6);
+                out.extend_from_slice(&n.to_be_bytes());
+            }
+        }
+        out.extend_from_slice(data);
+    }
+    Some(())
+}
+
 /// Serialize one supported native action, preserving the caller's output prefix.
 /// The full tag word is required. Only initialized fields need to be supplied.
+/// Byte payloads use binary mode.
 /// Snapshot bounds and selector checks are adapter policy.
 pub fn encode_action_record(
     prefix: &[u8],
     mode: ContainerMode,
+    record: &[u8],
+    snapshot_base: u64,
+    snapshot: &[u8],
+) -> Option<Vec<u8>> {
+    action_with_format(prefix, mode, false, record, snapshot_base, snapshot)
+}
+
+fn action_with_format(
+    prefix: &[u8],
+    mode: ContainerMode,
+    human: bool,
     record: &[u8],
     snapshot_base: u64,
     snapshot: &[u8],
@@ -107,6 +147,64 @@ pub fn encode_action_record(
         0x86 => b"noop",
         0x89 | 0x8a => return cancel_batch(prefix, mode, record, snapshot_base, snapshot),
         0x8b => b"claimRewards",
+        0x8e | 0xd1 => {
+            let span = |at: usize| {
+                let length = u32::try_from(word(at + 16)?).ok()?;
+                if length == 0 {
+                    return Some(&[][..]);
+                }
+                let ptr = word(at + 8)?;
+                ptr.checked_add(length.into())?;
+                let offset = usize::try_from(ptr.checked_sub(snapshot_base)?).ok()?;
+                snapshot.get(offset..)?.get(..length as usize)
+            };
+            let mut out = prefix.to_vec();
+            let map = mode == ContainerMode::Map;
+            let send = tag == 0xd1;
+            let fields = if send { 12 } else { 2 };
+            out.push(if map { 0x80 } else { 0x90 } | fields);
+            if send {
+                // 0x240f270 reads the chain and encoding from adjacent bytes
+                // after the destination id. The data descriptor precedes the U256.
+                let chain = super::HyperliquidChain::from_byte(*record.get(189)?)?;
+                let encoding: &[u8] = match *record.get(188)? {
+                    0 => b"hex",
+                    1 => b"base58",
+                    _ => return None,
+                };
+                let destination = u32::from_le_bytes(record.get(184..188)?.try_into().ok()?);
+                field_str(&mut out, mode, "type", b"sendToEvmWithData");
+                field_str(
+                    &mut out,
+                    mode,
+                    "signatureChainId",
+                    &super::u256_hex(record[136..168].try_into().ok()?),
+                );
+                field_str(
+                    &mut out,
+                    mode,
+                    "hyperliquidChain",
+                    chain.as_str().as_bytes(),
+                );
+                field_str(&mut out, mode, "token", span(8)?);
+                field_str(&mut out, mode, "amount", span(32)?);
+                field_str(&mut out, mode, "sourceDex", span(56)?);
+                field_str(&mut out, mode, "destinationRecipient", span(80)?);
+                field_str(&mut out, mode, "addressEncoding", encoding);
+                field_u64(&mut out, mode, "destinationChainId", destination.into());
+                field_u64(&mut out, mode, "gasLimit", word(168)?);
+            } else {
+                field_str(&mut out, mode, "type", b"evmRawTx");
+            }
+            if map {
+                write_str(&mut out, b"data");
+            }
+            write_bytes(&mut out, span(if send { 104 } else { 8 })?, human)?;
+            if send {
+                field_u64(&mut out, mode, "nonce", word(176)?);
+            }
+            return Some(out);
+        }
         0x98 => b"scheduleCancel",
         0xa9 => {
             // 0x29ab270 emits the trailing asset before the leading TWAP id.
@@ -123,6 +221,29 @@ pub fn encode_action_record(
             return Some(out);
         }
         0xc6 => b"reassessFees",
+        0xc8 => {
+            // 0x291876d counts the optional destination, whose data
+            // begins immediately after its selector at body offset 9.
+            let present = *record.get(16)?;
+            if present > 1 {
+                return None;
+            }
+            let mut out = prefix.to_vec();
+            out.push(
+                if mode == ContainerMode::Map {
+                    0x82
+                } else {
+                    0x92
+                } + present,
+            );
+            field_str(&mut out, mode, "type", b"reserveRequestWeight");
+            field_u64(&mut out, mode, "weight", word(8)?);
+            if present == 1 {
+                let address = address_hex(record.get(17..37)?.try_into().ok()?);
+                field_str(&mut out, mode, "destination", &address);
+            }
+            return Some(out);
+        }
         0xce => b"agentEnableDexAbstraction",
         _ => {
             return match FourFieldAction::from_record(record) {
@@ -186,7 +307,7 @@ pub fn encode_delayed_record(
         write_str(&mut out, b"action");
     }
     let inner = &record[0x10..0x100];
-    out = encode_action_record(&out, mode, inner, snapshot_base, snapshot)?;
+    out = action_with_format(&out, mode, human_readable, inner, snapshot_base, snapshot)?;
     if map {
         write_str(&mut out, b"id");
     }
@@ -215,18 +336,7 @@ pub fn encode_delayed_record(
         write_str(&mut out, &address_hex(data.try_into().ok()?));
     } else {
         write_str(&mut out, b"Evm");
-        if human_readable {
-            let mut text = [0; 66];
-            text[..2].copy_from_slice(b"0x");
-            for (pair, byte) in text[2..].chunks_exact_mut(2).zip(data) {
-                pair[0] = hex_digit(byte >> 4);
-                pair[1] = hex_digit(byte & 15);
-            }
-            write_str(&mut out, &text);
-        } else {
-            out.extend_from_slice(&[0xc4, 32]);
-            out.extend_from_slice(data);
-        }
+        write_bytes(&mut out, data, human_readable)?;
     }
     Some(out)
 }
@@ -234,6 +344,63 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn send_to_evm_data_precedes_nonce_in_tuple() {
+        let mut r = [0u8; 190];
+        r[0] = 0xd1;
+        r[120] = 2;
+        r[176] = 128;
+        r[188] = 1;
+        let encode = |record: &[u8]| {
+            action_with_format(&[], ContainerMode::Array, true, record, 0, &[0, 175])
+        };
+        assert_eq!(encode(&r[..189]), None);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x9c\xb1sendToEvmWithData\xa30x0\xa5Local\xa0\xa0\xa0\xa0\xa6base58\0\0\xa60x00af\xcc\x80"
+        );
+        r[188] = 2;
+        assert_eq!(encode(&r), None);
+    }
+
+    #[test]
+    fn raw_tx_length_and_format_are_independent_of_field_names() {
+        let mut r = [0; 32];
+        r[0] = 142;
+        for (len, header) in [
+            (255u64, &[0xc4, 255][..]),
+            (256, &[0xc5, 1, 0]),
+            (65535, &[0xc5, 255, 255]),
+            (65536, &[0xc6, 0, 1, 0, 0]),
+        ] {
+            r[24..].copy_from_slice(&len.to_le_bytes());
+            let pool = vec![0xaf; len as usize];
+            let out = encode_action_record(&[], ContainerMode::Array, &r, 0, &pool).unwrap();
+            assert_eq!(&out[10..out.len() - pool.len()], header);
+            assert_eq!(&out[out.len() - pool.len()..], pool);
+        }
+        r[24..].copy_from_slice(&2u64.to_le_bytes());
+        let out = action_with_format(&[], ContainerMode::Map, true, &r, 0, &[0, 175]).unwrap();
+        assert_eq!(out, b"\x82\xa4type\xa8evmRawTx\xa4data\xa60x00af");
+    }
+
+    #[test]
+    fn weight_destination_has_no_alignment_gap() {
+        let mut r = [0u8; 37];
+        r[0] = 200;
+        let encode = |r: &[u8]| encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        assert_eq!(encode(&r[..17]).unwrap(), b"\x92\xb4reserveRequestWeight\0");
+        r[16] = 1;
+        r[36] = 0xaf;
+        assert_eq!(encode(&r[..36]), None);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x93\xb4reserveRequestWeight\0\xd9\x2a0x00000000000000000000000000000000000000af"
+        );
+        r[16] = 2;
+        assert_eq!(encode(&r), None);
+    }
 
     #[test]
     fn client_id_preserves_zeroes_and_uses_the_last_four_bytes_for_asset() {

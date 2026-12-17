@@ -941,3 +941,85 @@ fn state_string_rejection_owns_only_valid_text_diagnostics() {
         );
     }
 }
+
+#[test]
+fn binary_checkpoint_rejects_at_first_field_or_missing_element() {
+    use node115_abci::state::restore::CheckpointPrefix::{Binary, Str};
+    for (body, expected) in [
+        (&[][..], "invalid length 0, expected struct AbciStateDe with 1 element"),
+        (&[255, 0x80], "invalid type: integer `255`, expected struct Exchange"),
+    ] {
+        let mut text = String::new();
+        let error = Binary(body).binary_rejection(|s| {
+            text = s;
+            17
+        });
+        assert_eq!(text, expected);
+        assert_eq!(
+            error,
+            Some(DecoderError::Rmp([6, text.capacity() as u64, 17, text.len() as u64]))
+        );
+    }
+    assert_eq!(Str(b"").binary_rejection(|_| panic!()), None);
+}
+
+#[test]
+fn root_depth_precedes_empty_container_errors() {
+    for (marker, expected) in [
+        (0x80, "missing field `exchange`"),
+        (0x90, "invalid length 0, expected struct AbciStateDe with 1 element"),
+    ] {
+        for depth in [1, 2, 32] {
+            let bytes = [marker, 0xc0];
+            let mut input = DecoderInput::Rmp {
+                span_00: &bytes,
+                span_10: &bytes,
+                byte_20: 1,
+                word_22: depth,
+                byte_24: 0,
+                argument: 0,
+            };
+            let error = input.read_root_prefix(|text| {
+                assert_ne!(depth, 1);
+                assert_eq!(text, expected);
+                42
+            }).unwrap_err();
+            if depth == 1 {
+                assert_eq!(error, DecoderError::Rmp([8, 0, 0, 0]));
+            } else {
+                assert!(matches!(error, DecoderError::Rmp([6, _, 42, _])));
+            }
+            let DecoderInput::Rmp { span_10, word_22, .. } = input else { unreachable!() };
+            assert_eq!(span_10, &[0xc0]);
+            assert_eq!(word_22, depth - 1);
+        }
+    }
+}
+
+#[test]
+fn root_keys_preserve_the_value_and_defer_non_bytes() {
+    use node115_abci::state::restore::{CheckpointPrefix, RootKey};
+    let bytes = b"\x83\xa8exchang\xff\x00\xc4\x08exchange\x01\x02\x03";
+    CheckpointFormat::Rmp
+        .decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
+            assert_eq!(
+                input.read_root_prefix(|_| panic!()),
+                Ok(CheckpointPrefix::Map(3))
+            );
+            assert_eq!(input.read_root_key(), Ok(RootKey::Unknown));
+            input.read_prefix().unwrap();
+            assert_eq!(input.read_root_key(), Ok(RootKey::Exchange));
+            input.read_prefix().unwrap();
+            assert_eq!(input.read_root_key(), Ok(RootKey::Deferred));
+            assert!(matches!(
+                input,
+                DecoderInput::Rmp {
+                    span_10: [2, 3],
+                    word_22: 31,
+                    ..
+                }
+            ));
+            Ok(())
+        })
+        .unwrap();
+}

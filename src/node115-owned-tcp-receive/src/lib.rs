@@ -188,3 +188,34 @@ impl Receiver {
         }
     }
 }
+
+impl Receiver {
+    /// Complete one receive event with the codec timing handoff shared by
+    /// the RPC and listener polls. The clock supplies time since an arbitrary
+    /// fixed origin. Only a successful compressed decode reads it twice.
+    /// The recorder receives actual decoded length, wire length and seconds.
+    pub fn step_frame_timed<E, D>(
+        &mut self,
+        event: Event<'_, E>,
+        decode: impl FnOnce(&[u8], u64) -> Result<Vec<u8>, D>,
+        mut now: impl FnMut() -> std::time::Duration,
+        mut progress: impl FnMut(u64, u64),
+        record: impl FnOnce(usize, usize, f64),
+    ) -> Result<Outcome<E>, D> {
+        self.step_frame(
+            event,
+            |wire, maximum| {
+                let start = now();
+                let decoded = decode(wire, maximum)?;
+                let elapsed = now().saturating_sub(start);
+                record(decoded.len(), wire.len(), elapsed.as_secs_f64());
+                Ok(decoded)
+            },
+            |report| {
+                if let Report::Progress { read, total } = report {
+                    progress(read, total);
+                }
+            },
+        )
+    }
+}

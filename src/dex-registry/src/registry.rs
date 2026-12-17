@@ -6,6 +6,7 @@
 //! - `l1/src/dex_registry/dex_registry.rs:37` (`0x2c774c0` — zipped `(perp_dexes, clearinghouses)` scan)
 
 pub mod asset;
+pub mod decimal;
 pub mod oracle;
 
 use crate::{

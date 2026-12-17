@@ -365,3 +365,20 @@ fn chn_map_slot_commits_once() {
     assert_eq!(&data[at..], b" ?");
     assert_eq!(slot, Some(ChainName::Mainnet));
 }
+
+#[test]
+fn locus_field_writes_both_result_bytes() {
+    use node115_chain_name_codec::locus_field;
+    let mut out = [255; 2];
+    for (key, tag) in [
+        ("chn", 5),
+        ("uaR", 7),
+        ("uar", 16),
+        ("msc", 15),
+        ("ctx", 0),
+        ("chn\0", 16),
+    ] {
+        out.fill(255);
+        assert_eq!(locus_field(&mut out, key), &[0, tag]);
+    }
+}

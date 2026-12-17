@@ -800,6 +800,7 @@ impl Encode for crate::de::GossipStatusWire {
 #[derive(Clone, Copy)]
 pub enum GossipResponseRef<'a> {
     ClientBlocksError(&'a crate::de::ClientBlocksErrorWire),
+    Addresses(&'a crate::peers::PeerSet),
     Status(Option<&'a crate::de::GossipStatusWire>),
 }
 
@@ -827,9 +828,107 @@ impl Encode for GossipResponseRef<'_> {
                 }
                 Ok(())
             }
+            Self::Addresses(peers) => {
+                encoder.write_u32(1)?;
+                peers.encode(encoder)
+            }
             Self::Status(status) => {
                 encoder.write_u32(2)?;
                 status.encode(encoder)
+            }
+        }
+    }
+}
+
+// #115 0x5aaa630 and the inline tree row at 0x5200688.
+impl Encode for crate::peers::Peer {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_u32(0)?;
+        // The sizing pass checks room for the entire key before adding four.
+        encoder.write_bytes(&self.key)?;
+        self.flag.encode(encoder)?;
+        encoder.write_u64(self.value)
+    }
+}
+
+impl Encode for crate::peers::PeerSet {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Small(rows) => {
+                encoder.write_usize(rows.len())?;
+                for row in rows {
+                    row.encode(encoder)?;
+                }
+            }
+            Self::Tree(rows) => {
+                encoder.write_usize(rows.len())?;
+                for (&key, &(value, flag)) in rows {
+                    crate::peers::Peer { key, value, flag }.encode(encoder)?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+// #115 0x5b56e10 / 0x5b56f70. Vec supplies the outer count.
+impl Encode for node115_attachment_reader::Attachment {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_bytes(&self.id)?;
+        self.bytes.as_ref().encode(encoder)
+    }
+}
+
+// #115 0x59681d0 dereferences the recovery byte after eight compact words.
+impl Encode for crate::de::BlockSignature {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.limbs.encode(encoder)?;
+        encoder.write_u8(self.recovery)
+    }
+}
+
+// Votes are already in traversal order in these wire projections. The
+// fixed digest and signer each take one checked step in the sizing pass.
+impl Encode for crate::de::QuorumWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.fields.encode(encoder)?;
+        encoder.write_bytes(&self.hash)?;
+        encoder.write_usize(self.votes.len())?;
+        for (signer, signature) in &self.votes {
+            encoder.write_bytes(signer)?;
+            signature.encode(encoder)?;
+        }
+        Ok(())
+    }
+}
+
+impl Encode for crate::de::TimeoutWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_u64(self.field)?;
+        self.quorum.encode(encoder)?;
+        encoder.write_usize(self.votes.len())?;
+        for (signer, value, signature) in &self.votes {
+            encoder.write_bytes(signer)?;
+            encoder.write_u64(*value)?;
+            signature.encode(encoder)?;
+        }
+        Ok(())
+    }
+}
+
+// #115 0x5967060 and 0x5967290 use a compact variant, then a raw
+// presence byte for the trailing quorum only on the timeout arm.
+impl Encode for crate::de::BlockParentWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Quorum(quorum) => {
+                encoder.write_u32(0)?;
+                quorum.encode(encoder)
+            }
+            Self::Timeout { certificate, extra } => {
+                encoder.write_u32(1)?;
+                certificate.encode(encoder)?;
+                extra.encode(encoder)
             }
         }
     }

@@ -23,6 +23,7 @@ PERMISSIVE_VENDOR_LICENSES = frozenset({
     'MIT OR Apache-2.0',
     'Apache-2.0 OR MIT',
     'Unlicense OR MIT',
+    'BSD-2-Clause OR Apache-2.0 OR MIT',
     '(MIT OR Apache-2.0) AND Unicode-3.0',
     'CC0-1.0',
     'BSD-3-Clause',
@@ -49,6 +50,25 @@ def _unique_object(pairs):
 
 def load_json(path: Path):
     return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
+
+
+def without_test_functions(text: str) -> str:
+    """Blank `#[test]` functions, keeping line numbers.
+
+    Relies on rustfmt's layout: the body ends at the first `}` indented like the
+    attribute. Without such a line the text is kept, so it is still audited.
+    """
+    lines = text.split('\n')
+    index = 0
+    while index < len(lines):
+        if lines[index].strip() == '#[test]':
+            closing = lines[index][: len(lines[index]) - len(lines[index].lstrip())] + '}'
+            end = next((i for i in range(index + 1, len(lines)) if lines[i].rstrip() == closing), None)
+            if end is not None:
+                lines[index:end + 1] = [''] * (end + 1 - index)
+                index = end
+        index += 1
+    return '\n'.join(lines)
 
 
 def build_bom(repo_root: Path) -> dict:
@@ -192,6 +212,8 @@ def build_bom(repo_root: Path) -> dict:
                             'dependency': dep_name,
                             'optional': optional,
                             'patched_in_hl_node': dep_name in patched_crates,
+                            'patched_in_manifest': dep_name
+                            in doc.get('patch', {}).get('crates-io', {}),
                             'spec': spec,
                         })
 
@@ -275,7 +297,10 @@ def build_bom(repo_root: Path) -> dict:
         text = rs.read_text(encoding='utf-8', errors='replace')
         if '#![forbid(unsafe_code)]' in text:
             forbid_unsafe_files += 1
-        prod_text = text if is_test else text.split('#[cfg(test)]', 1)[0]
+        prod_text = (
+            text if is_test
+            else without_test_functions(text.split('#[cfg(test)]', 1)[0])
+        )
         file_has_unsafe = False
         for lineno, line in enumerate(prod_text.splitlines(), 1):
             stripped = line.lstrip()
@@ -428,6 +453,11 @@ def assert_bom_invariants(bom: dict) -> None:
         raise ValueError(
             f"Non-permissive vendored licenses: {mi['vendored_non_permissive_licenses']}"
         )
+    if mi['first_party_missing_explicit_license']:
+        raise ValueError(
+            'First-party manifests missing package.license: '
+            f"{mi['first_party_missing_explicit_license']}"
+        )
     iso = bom['proprietary_isolation']
     if iso['prod_include_bytes_or_str']:
         raise ValueError(
@@ -477,6 +507,12 @@ def run_negative_controls(live_bom: dict) -> dict:
         ),
     )
     expect_fail(
+        'first_party_manifest_without_license',
+        lambda d: d['manifest_inventory']['first_party_missing_explicit_license'].append(
+            'src/node115-foo/Cargo.toml'
+        ),
+    )
+    expect_fail(
         'production_include_bytes_transplantation',
         lambda d: d['proprietary_isolation']['prod_include_bytes_or_str'].append(
             {'file': 'src/hl-node/src/main.rs', 'line': 1, 'code': 'include_bytes!("hl-node")'}
@@ -486,6 +522,16 @@ def run_negative_controls(live_bom: dict) -> dict:
         'unpinned_dockerfile_base',
         lambda d: d['hl_node_workspace'].__setitem__('dockerfile_all_digest_pinned', False),
     )
+    source = (
+        '#[test]\nfn reads_log() {\n    include_str!("target.log");\n}\n'
+        'fn production() {\n    include_bytes!("hl-node");\n}\n'
+    )
+    kept = without_test_functions(source)
+    if 'target.log' in kept or 'include_bytes!("hl-node")' not in kept:
+        raise AssertionError('Test-function filter hid production code or kept test code')
+    if without_test_functions('#[test]\nfn open() { include_bytes!("x")') == '':
+        raise AssertionError('Unterminated test function escaped the audit')
+    controls['production_include_after_test_function'] = 'production line kept for audit'
     return controls
 
 
@@ -549,7 +595,7 @@ def main() -> int:
         )
         if args.self_test:
             controls = run_negative_controls(live)
-            print(f'Negative controls rejected ({len(controls)}/6): {", ".join(sorted(controls))}')
+            print(f'Negative controls rejected ({len(controls)}/8): {", ".join(sorted(controls))}')
         return 0
 
     parser.print_help()

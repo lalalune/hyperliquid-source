@@ -8,6 +8,8 @@
 
 extern crate alloc;
 
+pub mod locus;
+
 /// Chain-name enum in the observed tag order.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
@@ -474,6 +476,34 @@ fn number_suffix(input: &[u8], mut at: usize, mut magnitude: u64) -> Option<Nume
     ))
 }
 
+/// Write the two initialized result bytes of the Locus field visitor.
+/// Byte zero marks success. Byte one selects the map arm, with 16 for
+/// an unrecognized field. The chain arm is index 5.
+#[inline(never)]
+pub fn locus_field<'a>(out: &'a mut [u8; 2], key: &str) -> &'a mut [u8; 2] {
+    out[1] = match key {
+        "ctx" => 0,
+        "cls" => 1,
+        "scl" => 2,
+        "ftr" => 3,
+        "ust" => 4,
+        "chn" => 5,
+        "pdl" => 6,
+        "uaR" => 7,
+        "blp" => 8,
+        "qus" => 9,
+        "ctr" => 10,
+        "uac" => 11,
+        "vlt" => 12,
+        "hcm" => 13,
+        "pmu" => 14,
+        "msc" => 15,
+        _ => 16,
+    };
+    out[0] = 0;
+    out
+}
+
 /// Outcome at the enclosing map's decoded field dispatch.
 #[derive(Debug, Eq, PartialEq)]
 pub enum ChainFieldRead {
@@ -496,7 +526,7 @@ pub fn read_chain_field(
     if *cursor > input.len() {
         return None;
     }
-    if key != "chn" {
+    if locus_field(&mut [0; 2], key)[1] != 5 {
         return Some(Other);
     }
     if slot.is_some() {

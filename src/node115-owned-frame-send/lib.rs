@@ -717,3 +717,105 @@ fn epoll_ready(flags: u32) -> u8 {
         | (u8::from(has(PRI)) << 4)
         | (u8::from(has(ERR)) << 5)
 }
+
+/// One Linux driver turn after pending registrations are processed.
+/// The injected wait returns only the initialized prefix, or a raw errno.
+/// Err exposes the driver's fatal branch to the offline caller. EINTR
+/// returns normally to the outer driver without a second wait.
+pub fn wait_epoll<'events, 'driver>(
+    timeout: Option<Duration>,
+    signal: &mut bool,
+    wait: impl FnOnce(i32) -> Result<&'events [[u8; 12]], i32>,
+    resolve: impl FnMut(u64) -> &'driver WriteDriver,
+) -> Result<(), i32> {
+    let millis = timeout.map_or(-1, |delay| {
+        let rounded = delay.as_nanos().div_ceil(1_000_000);
+        i32::try_from(rounded).unwrap_or(i32::MAX)
+    });
+    match wait(millis) {
+        Ok(records) => dispatch_epoll(records, signal, resolve),
+        Err(4) => {}
+        Err(errno) => return Err(errno),
+    }
+    Ok(())
+}
+
+/// Logical signal registry entry for an already initialized driver.
+/// The version word represents the uncontended publication path.
+#[derive(Default)]
+pub struct SignalSlot {
+    pub pending: std::sync::atomic::AtomicBool,
+    pub subscribed: std::sync::atomic::AtomicBool,
+    pub version: AtomicU64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum ParkFailure {
+    Wait(i32),
+    Closed,
+    Receive(i32),
+}
+
+/// Direct I/O park through signal processing, before the next driver hook.
+/// The receive adapter supplies Linux recv counts or errno, without live I/O.
+/// Fatal branches are reported to the caller for offline inspection.
+pub fn park_io<'events, 'driver>(
+    timeout: Option<Duration>,
+    signal: &mut bool,
+    wait: impl FnOnce(i32) -> Result<&'events [[u8; 12]], i32>,
+    resolve: impl FnMut(u64) -> &'driver WriteDriver,
+    mut receive: impl FnMut(&mut [u8], i32) -> Result<usize, i32>,
+    slots: &[SignalSlot],
+    mut notify: impl FnMut(usize),
+) -> Result<(), ParkFailure> {
+    wait_epoll(timeout, signal, wait, resolve).map_err(ParkFailure::Wait)?;
+    if !std::mem::take(signal) {
+        return Ok(());
+    }
+    let mut scratch = [0; 128];
+    loop {
+        match receive(&mut scratch, 0) {
+            Ok(0) => return Err(ParkFailure::Closed),
+            Ok(_) => continue,
+            Err(11) => break,
+            Err(errno) => return Err(ParkFailure::Receive(errno)),
+        }
+    }
+    for (index, slot) in slots.iter().enumerate() {
+        if slot.pending.swap(false, Ordering::SeqCst) && slot.subscribed.load(Ordering::SeqCst) {
+            slot.version.fetch_add(2, Ordering::SeqCst);
+            notify(index);
+        }
+    }
+    Ok(())
+}
+
+/// One timer-backed I/O park on an initialized driver (0x5cfdd00).
+/// The caller supplies the next absolute wheel tick under exclusive access.
+/// A missing elapsed duration means the clock precedes the driver epoch.
+/// Run park_io and any post-I/O hook inside the park callback. The returned
+/// tick is the argument for timer processing at 0x5ceaa20.
+pub fn park_timer(
+    cached_tick: &mut u64,
+    next: Option<u64>,
+    limit: Option<Duration>,
+    mut elapsed: impl FnMut() -> Option<Duration>,
+    park: impl FnOnce(Option<Duration>) -> Result<(), ParkFailure>,
+) -> Result<u64, ParkFailure> {
+    let mut now = || {
+        elapsed()
+            .unwrap_or_default()
+            .as_millis()
+            .min(u128::from(u64::MAX - 2)) as u64
+    };
+    *cached_tick = next.map_or(0, |tick| tick.max(1));
+    let timeout = match next {
+        None => limit,
+        Some(tick) => {
+            let left = Duration::from_millis(tick.saturating_sub(now()));
+            Some(limit.map_or(left, |cap| left.min(cap)))
+        }
+    };
+    park(timeout)?;
+    Ok(now())
+}

@@ -1,0 +1,27 @@
+--- current
++++ combined
+@@ -92,9 +92,12 @@
+
+ // 0x17077c0 handles strings and EOF before 0x17006b0 sees the token.
+ #[inline(never)]
+-fn marker(c: &mut Cursor<'_>) -> Result<String, Fault> {
++fn marker(c: &mut Cursor<'_>) -> Result<Data, Fault> {
+     let unexpected = match c.peek() {
+-        Some(b'"') => return strings::quoted(c).map_err(Fault::from),
++        Some(b'"') => {
++            let inner = strings::quoted(c)?;
++            return parse_detailed(&inner).map_err(|e| Fault::Inner(Box::new(e), c.pos));
++        }
+         Some(b'[') => Unexpected::Sequence,
+         Some(b'{') => Unexpected::Map,
+         _ => match strings::numbers::scalar(c)? {
+@@ -160,8 +163,7 @@
+             _ => return Err(c.at_next(6).into()),
+         }
+         if entries.is_empty() && key == "$serde_json::private::RawValue" {
+-            let inner = marker(c)?;
+-            let parsed = parse_detailed(&inner).map_err(|e| Fault::Inner(Box::new(e), c.pos))?;
++            let parsed = marker(c)?;
+             match c.peek() {
+                 Some(b'}') => c.pos += 1,
+                 Some(b',') => return Err(c.at_next(21).into()),

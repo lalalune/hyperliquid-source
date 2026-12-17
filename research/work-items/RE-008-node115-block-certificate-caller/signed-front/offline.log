@@ -1,0 +1,324 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+838a498c01b01d55da9c060a271baac56d5a31d379a66cd650c7d99c3945c03b  src/node115-certificate-caller/src/lib.rs
+5df1724747e8ae90452277660529d3d9fcd2a2d713dafd935a3effb76464f2c7  src/node115-certificate-caller/src/signed.rs
+8e4b45e3e09cf3e8ec6a02f79f2a43caa33615df16f52fd52cfc46a90b4e2899  src/node115-certificate-caller/Cargo.lock
+d4002b013d84fc403f2e856a16c0454aa498a0f7eabe4fd42dd136b81811d8b0  tools/consensus_signer_front_115.py
+38be6ab1556503ac3f119f9f8799aa6ce8c90d83dd873d4f3e4789536175ea65  src/node115-nested-certificate-decision/src/stake.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+FDE 0x57e8970 0x57e8bc5 ed3df3ecf6e7c2cb88638f090190ede2c8c8c7e69841c18e80c4f8b92750be4c
+0x57e8970 55 push rbp
+0x57e8971 4157 push r15
+0x57e8973 4156 push r14
+0x57e8975 4155 push r13
+0x57e8977 4154 push r12
+0x57e8979 53 push rbx
+0x57e897a 4881ecc8000000 sub rsp, 0xc8
+0x57e8981 4989d4 mov r12, rdx
+0x57e8984 4989f7 mov r15, rsi
+0x57e8987 4889fb mov rbx, rdi
+0x57e898a 49be0100000000000080 movabs r14, 0x8000000000000001
+0x57e8994 488d4618 lea rax, [rsi + 0x18]
+0x57e8998 488d8ea8000000 lea rcx, [rsi + 0xa8]
+0x57e899f 4c39b6a8000000 cmp qword ptr [rsi + 0xa8], r14
+0x57e89a6 480f44c8 cmove rcx, rax
+0x57e89aa 4c397618 cmp qword ptr [rsi + 0x18], r14
+0x57e89ae 488d4620 lea rax, [rsi + 0x20]
+0x57e89b2 480f45c1 cmovne rax, rcx
+0x57e89b6 488b5040 mov rdx, qword ptr [rax + 0x40]
+0x57e89ba 488d7c2468 lea rdi, [rsp + 0x68]
+0x57e89bf 4c89e6 mov rsi, r12
+0x57e89c2 ff15e8dacf00 call qword ptr [rip + 0xcfdae8]
+0x57e89c8 0fb6442468 movzx eax, byte ptr [rsp + 0x68]
+0x57e89cd 3c2e cmp al, 0x2e
+0x57e89cf 0f8504010000 jne 0x57e8ad9
+0x57e89d5 4c89642428 mov qword ptr [rsp + 0x28], r12
+0x57e89da 488b7c2470 mov rdi, qword ptr [rsp + 0x70]
+0x57e89df 48c744245800000000 mov qword ptr [rsp + 0x58], 0
+0x57e89e8 4c897c2460 mov qword ptr [rsp + 0x60], r15
+0x57e89ed 418b872c010000 mov eax, dword ptr [r15 + 0x12c]
+0x57e89f4 89442450 mov dword ptr [rsp + 0x50], eax
+0x57e89f8 410f10871c010000 movups xmm0, xmmword ptr [r15 + 0x11c]
+0x57e8a00 0f29442440 movaps xmmword ptr [rsp + 0x40], xmm0
+0x57e8a05 418b872c010000 mov eax, dword ptr [r15 + 0x12c]
+0x57e8a0c 89442420 mov dword ptr [rsp + 0x20], eax
+0x57e8a10 410f10871c010000 movups xmm0, xmmword ptr [r15 + 0x11c]
+0x57e8a18 0f29442410 movaps xmmword ptr [rsp + 0x10], xmm0
+0x57e8a1d 49ffce dec r14
+0x57e8a20 4c3937 cmp qword ptr [rdi], r14
+0x57e8a23 0f85f8000000 jne 0x57e8b21
+0x57e8a29 488b4708 mov rax, qword ptr [rdi + 8]
+0x57e8a2d 4885c0 test rax, rax
+0x57e8a30 0f8464010000 je 0x57e8b9a
+0x57e8a36 488b4f10 mov rcx, qword ptr [rdi + 0x10]
+0x57e8a3a 48894c2408 mov qword ptr [rsp + 8], rcx
+0x57e8a3f 4c8b350a71cf00 mov r14, qword ptr [rip + 0xcf710a]
+0x57e8a46 488d7060 lea rsi, [rax + 0x60]
+0x57e8a4a 4889442438 mov qword ptr [rsp + 0x38], rax
+0x57e8a4f 0fb7803e010000 movzx eax, word ptr [rax + 0x13e]
+0x57e8a56 4889442430 mov qword ptr [rsp + 0x30], rax
+0x57e8a5b 8d048500000000 lea eax, [rax*4]
+0x57e8a62 488d2c80 lea rbp, [rax + rax*4]
+0x57e8a66 49c7c5ffffffff mov r13, 0xffffffffffffffff
+0x57e8a6d 0f1f00 nop dword ptr [rax]
+0x57e8a70 4885ed test rbp, rbp
+0x57e8a73 7439 je 0x57e8aae
+0x57e8a75 4c8d6614 lea r12, [rsi + 0x14]
+0x57e8a79 ba14000000 mov edx, 0x14
+0x57e8a7e 488d7c2410 lea rdi, [rsp + 0x10]
+0x57e8a83 41ffd6 call r14
+0x57e8a86 4898 cdqe
+0x57e8a88 4885c0 test rax, rax
+0x57e8a8b 0f98c1 sets cl
+0x57e8a8e 0f9fc0 setg al
+0x57e8a91 28c8 sub al, cl
+0x57e8a93 49ffc5 inc r13
+0x57e8a96 4883c5ec add rbp, -0x14
+0x57e8a9a 4c89e6 mov rsi, r12
+0x57e8a9d 3c01 cmp al, 1
+0x57e8a9f 74cf je 0x57e8a70
+0x57e8aa1 0fb6c0 movzx eax, al
+0x57e8aa4 85c0 test eax, eax
+0x57e8aa6 0f8486000000 je 0x57e8b32
+0x57e8aac eb05 jmp 0x57e8ab3
+0x57e8aae 4c8b6c2430 mov r13, qword ptr [rsp + 0x30]
+0x57e8ab3 488b4c2408 mov rcx, qword ptr [rsp + 8]
+0x57e8ab8 4883e901 sub rcx, 1
+0x57e8abc 488b442438 mov rax, qword ptr [rsp + 0x38]
+0x57e8ac1 0f82d3000000 jb 0x57e8b9a
+0x57e8ac7 48894c2408 mov qword ptr [rsp + 8], rcx
+0x57e8acc 4a8b84e840010000 mov rax, qword ptr [rax + r13*8 + 0x140]
+0x57e8ad4 e96dffffff jmp 0x57e8a46
+0x57e8ad9 8b4c2469 mov ecx, dword ptr [rsp + 0x69]
+0x57e8add 8b54246c mov edx, dword ptr [rsp + 0x6c]
+0x57e8ae1 895304 mov dword ptr [rbx + 4], edx
+0x57e8ae4 894b01 mov dword ptr [rbx + 1], ecx
+0x57e8ae7 488b4c2470 mov rcx, qword ptr [rsp + 0x70]
+0x57e8aec 0f10842488000000 movups xmm0, xmmword ptr [rsp + 0x88]
+0x57e8af4 0f114320 movups xmmword ptr [rbx + 0x20], xmm0
+0x57e8af8 0f10842498000000 movups xmm0, xmmword ptr [rsp + 0x98]
+0x57e8b00 0f114330 movups xmmword ptr [rbx + 0x30], xmm0
+0x57e8b04 488b9424a8000000 mov rdx, qword ptr [rsp + 0xa8]
+0x57e8b0c 48895340 mov qword ptr [rbx + 0x40], rdx
+0x57e8b10 0f10442478 movups xmm0, xmmword ptr [rsp + 0x78]
+0x57e8b15 0f114310 movups xmmword ptr [rbx + 0x10], xmm0
+0x57e8b19 8803 mov byte ptr [rbx], al
+0x57e8b1b 48894b08 mov qword ptr [rbx + 8], rcx
+0x57e8b1f eb7c jmp 0x57e8b9d
+0x57e8b21 498db71c010000 lea rsi, [r15 + 0x11c]
+0x57e8b28 e8b3c90000 call 0x57f54e0
+0x57e8b2d 4885c0 test rax, rax
+0x57e8b30 7568 jne 0x57e8b9a
+0x57e8b32 4d8da730010000 lea r12, [r15 + 0x130]
+0x57e8b39 4c8d6c2468 lea r13, [rsp + 0x68]
+0x57e8b3e 488d742458 lea rsi, [rsp + 0x58]
+0x57e8b43 4c89ef mov rdi, r13
+0x57e8b46 e8f5010000 call 0x57e8d40
+0x57e8b4b 488d7c2410 lea rdi, [rsp + 0x10]
+0x57e8b50 4c89e6 mov rsi, r12
+0x57e8b53 4c89ea mov rdx, r13
+0x57e8b56 ff157c7fcf00 call qword ptr [rip + 0xcf7f7c]
+0x57e8b5c 807c241001 cmp byte ptr [rsp + 0x10], 1
+0x57e8b61 750c jne 0x57e8b6f
+0x57e8b63 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+0x57e8b68 488b07 mov rax, qword ptr [rdi]
+0x57e8b6b ff10 call qword ptr [rax]
+0x57e8b6d eb2b jmp 0x57e8b9a
+0x57e8b6f f30f6f442411 movdqu xmm0, xmmword ptr [rsp + 0x11]
+0x57e8b75 660f6e4c2421 movd xmm1, dword ptr [rsp + 0x21]
+0x57e8b7b 660f6e542450 movd xmm2, dword ptr [rsp + 0x50]
+0x57e8b81 660f74442440 pcmpeqb xmm0, xmmword ptr [rsp + 0x40]
+0x57e8b87 660f74d1 pcmpeqb xmm2, xmm1
+0x57e8b8b 660fdbc2 pand xmm0, xmm2
+0x57e8b8f 660fd7c0 pmovmskb eax, xmm0
+0x57e8b93 3dffff0000 cmp eax, 0xffff
+0x57e8b98 7418 je 0x57e8bb2
+0x57e8b9a c60301 mov byte ptr [rbx], 1
+0x57e8b9d 4889d8 mov rax, rbx
+0x57e8ba0 4881c4c8000000 add rsp, 0xc8
+0x57e8ba7 5b pop rbx
+0x57e8ba8 415c pop r12
+0x57e8baa 415d pop r13
+0x57e8bac 415e pop r14
+0x57e8bae 415f pop r15
+0x57e8bb0 5d pop rbp
+0x57e8bb1 c3 ret
+0x57e8bb2 4889df mov rdi, rbx
+0x57e8bb5 4c89fe mov rsi, r15
+0x57e8bb8 488b542428 mov rdx, qword ptr [rsp + 0x28]
+0x57e8bbd ff15fdd8cf00 call qword ptr [rip + 0xcfd8fd]
+0x57e8bc3 ebd8 jmp 0x57e8b9d
+0x4faddcf e89cab8300 call 0x57e8970
+0x4fae125 e846a88300 call 0x57e8970
+{"target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "va": "0x57e8970", "size": 597, "body": "ed3df3ecf6e7c2cb88638f090190ede2c8c8c7e69841c18e80c4f8b92750be4c", "source": "5df1724747e8ae90452277660529d3d9fcd2a2d713dafd935a3effb76464f2c7", "comparison": "semantic only"}
+{'ring': 1139, 'stakes': 2226, 'tree': 1174, 'stakes,digest,recover,verify': 529, 'excluded_damage': 272, 'none': 615, 'stakes,digest,recover,err_drop': 82, 'stakes,digest,recover': 91}
+ce9331447f7b0096d7941d6e92fed727cd30305863f5010860c05967e792c2eb  work/i3926-front.txt
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+2928 complete signed records, rounds and callback traces
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+2928 complete signed records, rounds and callback traces
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node

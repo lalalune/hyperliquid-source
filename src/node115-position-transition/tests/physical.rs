@@ -54,3 +54,38 @@ fn sixty_fourth_row_stays_in_ring() {
     assert_eq!(rows.shape().2, 64);
     assert_eq!(active, 1);
 }
+
+#[test]
+fn merge_again_after_promotion() {
+    let rows = PositionRing::from_slots((0..64).map(|k| entry(k, 1)).collect(), 0, 64).unwrap();
+    let first = Storage::Ring { rows, active: 64 }
+        .combine_ring(
+            PositionRing::from_slots(vec![entry(64, 1)], 0, 1).unwrap(),
+            |_, _| panic!(),
+        )
+        .unwrap();
+    let second = first
+        .combine_ring(
+            PositionRing::from_slots(vec![entry(11, -1), entry(65, 0)], 0, 2).unwrap(),
+            |_, _| panic!(),
+        )
+        .unwrap();
+    let Storage::Tree(image) = second else {
+        panic!()
+    };
+    assert_eq!(&image[24..32], &66u64.to_le_bytes());
+    assert_eq!(&image[32..40], &64u64.to_le_bytes());
+}
+
+#[test]
+fn empty_source_does_not_demote() {
+    let mut image = vec![0; 40];
+    image[..8].copy_from_slice(&(1u64 << 63).to_le_bytes());
+    let same = Storage::Tree(image.clone())
+        .combine_ring(
+            PositionRing::from_slots(vec![], 0, 0).unwrap(),
+            |_, _| panic!(),
+        )
+        .unwrap();
+    assert!(matches!(same, Storage::Tree(t) if t==image));
+}

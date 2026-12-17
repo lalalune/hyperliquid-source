@@ -227,3 +227,51 @@ impl RetainedRow<'_> {
         }
     }
 }
+
+impl RetainedRow<'_> {
+    /// Replay with the descriptor's state word at both signed calls and
+    /// the nested verifier. Supply initialized parent and child stack images.
+    /// The nested verifier overwrites the child's signed result in place.
+    /// The mismatch initializer state is separate from the descriptor.
+    #[allow(clippy::too_many_arguments)]
+    pub fn replay_admission(
+        &self,
+        out: &mut [u8; 72],
+        header: &[[u8; 32]],
+        attachments: &[Attachment<'_>],
+        scratch: [[u8; 72]; 2],
+        gates: &impl super::SignedGates,
+        nested: impl FnOnce(&mut [u8; 72], &[u8; 0x68], u64),
+        initializer_state: u32,
+        slow_path: impl FnOnce(),
+    ) -> Result<(), HeaderLengthMismatch> {
+        let state = word(self.descriptor, 8);
+        let [mut parent, child] = scratch;
+        let shared = std::cell::Cell::new(child);
+        self.replay(
+            out,
+            header,
+            attachments,
+            |block| {
+                let prefix = block[..0x178].try_into().unwrap();
+                if block.len() == 0x178 {
+                    super::replay_signed(&mut parent, prefix, state, gates);
+                    parent
+                } else {
+                    let mut record = shared.get();
+                    super::replay_signed(&mut record, prefix, state, gates);
+                    shared.set(record);
+                    record
+                }
+            },
+            |qc| {
+                let mut record = shared.get();
+                nested(&mut record, qc.try_into().unwrap(), state);
+                record
+            },
+            |block| gates.digest_zero(block[..0x178].try_into().unwrap()),
+            initializer_state,
+            slow_path,
+        )
+    }
+}

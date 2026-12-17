@@ -1,0 +1,218 @@
+{
+ "conclusion": "No configuration reproduces the body. Opt-level s/z reproduce the bit-test dispatch but keep or drop the release calls; O3 and PGO keep the native prologue or inline the release before dispatch merging and select a jump table.",
+ "function": {
+  "bytes": 197,
+  "end": "0x2cbfd05",
+  "panic_location": "0x644e428 node/src/startup.rs:355:17",
+  "start": "0x2cbfc40"
+ },
+ "matched": false,
+ "native_landing_pad": {
+  "inner_order": [
+   "0x20",
+   "0x13",
+   "0x10"
+  ],
+  "release": "cap at [rbx+rax], ptr at [rbx+rax+8], rax=8 or 0x20, sdallocx slot 0x64df4a0 with flags 0, Unwind_Resume duplicated",
+  "switch": "cmp al,0x13; ja; bt 0x70003 (outer 0,1,16,17,18); cmp 3; cmp 0x13"
+ },
+ "rows": [
+  {
+   "bytes": 197,
+   "deallocate_calls": 0,
+   "inline_release_calls": 2,
+   "instructions": 56,
+   "label": "native-2cbfc40",
+   "panic_prologue_equal": true,
+   "sha256": "7636055d24544f7ae47ae4052cc56c79604b2db23ac3e595dad54091f7be5494",
+   "switch": "bit-test"
+  },
+  {
+   "bytes": 217,
+   "configuration": "as o3-cdylib plus -C llvm-args=-jump-table-density=40",
+   "deallocate_calls": 0,
+   "inline_release_calls": 2,
+   "instructions": 63,
+   "label": "density40",
+   "matched_instructions": 22,
+   "panic_prologue_equal": true,
+   "raw_equal": false,
+   "sha256": "fbb0eb26792597b33d68797fd4128253a9ae8597679504bba76245824e60660b",
+   "switch": "jump-table"
+  },
+  {
+   "bytes": 220,
+   "configuration": "as o3-cdylib plus -C jump-tables=no",
+   "deallocate_calls": 0,
+   "inline_release_calls": 2,
+   "instructions": 67,
+   "label": "jump-tables-no",
+   "matched_instructions": 25,
+   "panic_prologue_equal": true,
+   "raw_equal": false,
+   "sha256": "c00c12af8cd92a1ce499081327885d415e6d7e4125242f3617fda715b1b3dab6",
+   "switch": "compare-chain"
+  },
+  {
+   "bytes": 187,
+   "configuration": "error O3, startup O2, root O3 ThinLTO",
+   "deallocate_calls": 0,
+   "inline_release_calls": 2,
+   "instructions": 52,
+   "label": "lib-23",
+   "matched_instructions": 29,
+   "panic_prologue_equal": true,
+   "raw_equal": false,
+   "sha256": "4b9d9b8cb8f1fffe28340ccd73350895d6b2e25f58908d7e0d271e1d4ba03201",
+   "switch": "jump-table"
+  },
+  {
+   "bytes": 181,
+   "configuration": "error O3, startup rlib Os, cdylib root O3 ThinLTO",
+   "deallocate_calls": 2,
+   "inline_release_calls": 0,
+   "instructions": 50,
+   "label": "lib-s3",
+   "matched_instructions": 23,
+   "panic_prologue_equal": false,
+   "raw_equal": false,
+   "sha256": "89e93d82efb7be98abc64e0222009e5d8c676412e23888ff12fe3046a1894954",
+   "switch": "bit-test"
+  },
+  {
+   "bytes": 181,
+   "configuration": "lib-s3 with an executable root",
+   "deallocate_calls": 2,
+   "inline_release_calls": 0,
+   "instructions": 50,
+   "label": "lib-s3-bin",
+   "matched_instructions": 23,
+   "panic_prologue_equal": false,
+   "raw_equal": false,
+   "sha256": "89e93d82efb7be98abc64e0222009e5d8c676412e23888ff12fe3046a1894954",
+   "switch": "bit-test"
+  },
+  {
+   "bytes": 185,
+   "configuration": "lib-s3 with -C lto=fat",
+   "deallocate_calls": 0,
+   "inline_release_calls": 0,
+   "instructions": 51,
+   "label": "lib-s3-fat",
+   "matched_instructions": 22,
+   "panic_prologue_equal": false,
+   "raw_equal": false,
+   "sha256": "2b0b4914b20f1b61b870205843276562ef247f2261b1ed7a91d6fd44d479d02c",
+   "switch": "bit-test"
+  },
+  {
+   "bytes": 203,
+   "configuration": "lib-s3 with -Zshare-generics=no (RUSTC_BOOTSTRAP)",
+   "deallocate_calls": 0,
+   "inline_release_calls": 2,
+   "instructions": 60,
+   "label": "lib-s3-noshare",
+   "matched_instructions": 22,
+   "panic_prologue_equal": false,
+   "raw_equal": false,
+   "sha256": "7960282a2ab7fb35fb30418ccc84f2f1ca24183a62d1b2974a411ba5f08173b3",
+   "switch": "jump-table"
+  },
+  {
+   "bytes": 181,
+   "configuration": "error O3, startup Os, root Os ThinLTO",
+   "deallocate_calls": 2,
+   "inline_release_calls": 0,
+   "instructions": 50,
+   "label": "lib-ss",
+   "matched_instructions": 23,
+   "panic_prologue_equal": false,
+   "raw_equal": false,
+   "sha256": "89e93d82efb7be98abc64e0222009e5d8c676412e23888ff12fe3046a1894954",
+   "switch": "bit-test"
+  },
+  {
+   "bytes": 203,
+   "configuration": "lib-ss with -Zshare-generics=no (RUSTC_BOOTSTRAP)",
+   "deallocate_calls": 0,
+   "inline_release_calls": 2,
+   "instructions": 60,
+   "label": "lib-ss-noshare",
+   "matched_instructions": 22,
+   "panic_prologue_equal": false,
+   "raw_equal": false,
+   "sha256": "7960282a2ab7fb35fb30418ccc84f2f1ca24183a62d1b2974a411ba5f08173b3",
+   "switch": "jump-table"
+  },
+  {
+   "bytes": 155,
+   "configuration": "error O3, startup Oz, root O3 ThinLTO",
+   "deallocate_calls": 0,
+   "inline_release_calls": 0,
+   "instructions": 49,
+   "label": "lib-z3",
+   "matched_instructions": 23,
+   "panic_prologue_equal": false,
+   "raw_equal": false,
+   "sha256": "c4205295afdcc2e012a639de5d53ae61ce0435c01e8cbc3fac000a196bcdfc26",
+   "switch": "bit-test"
+  },
+  {
+   "bytes": 155,
+   "configuration": "error O3, startup Oz, root Oz ThinLTO",
+   "deallocate_calls": 0,
+   "inline_release_calls": 0,
+   "instructions": 49,
+   "label": "lib-zz",
+   "matched_instructions": 23,
+   "panic_prologue_equal": false,
+   "raw_equal": false,
+   "sha256": "c4205295afdcc2e012a639de5d53ae61ce0435c01e8cbc3fac000a196bcdfc26",
+   "switch": "bit-test"
+  },
+  {
+   "bytes": 187,
+   "configuration": "error+root rlib/cdylib, opt-level=3, ThinLTO (ownership packet build)",
+   "deallocate_calls": 0,
+   "inline_release_calls": 2,
+   "instructions": 52,
+   "label": "o3-cdylib",
+   "matched_instructions": 29,
+   "panic_prologue_equal": true,
+   "raw_equal": false,
+   "sha256": "4b9d9b8cb8f1fffe28340ccd73350895d6b2e25f58908d7e0d271e1d4ba03201",
+   "switch": "jump-table"
+  },
+  {
+   "bytes": 181,
+   "configuration": "as o3-cdylib with -C opt-level=s on both crates",
+   "deallocate_calls": 2,
+   "inline_release_calls": 0,
+   "instructions": 50,
+   "label": "os-cdylib",
+   "matched_instructions": 23,
+   "panic_prologue_equal": false,
+   "raw_equal": false,
+   "sha256": "89e93d82efb7be98abc64e0222009e5d8c676412e23888ff12fe3046a1894954",
+   "switch": "bit-test"
+  },
+  {
+   "bytes": 201,
+   "configuration": "all O3, executable root, -Cprofile-use from the rebuilt probe only (the panic never runs)",
+   "deallocate_calls": 0,
+   "inline_release_calls": 2,
+   "instructions": 59,
+   "label": "pgo-o3",
+   "matched_instructions": 25,
+   "panic_prologue_equal": false,
+   "raw_equal": false,
+   "sha256": "cc83cda027206107240a988ac6945348ea3f34de5e87b64febc4d61e2a7e8fab",
+   "switch": "jump-table"
+  }
+ ],
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14), LLVM 22 (.comment of the target names the same rustc)"
+}

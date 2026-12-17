@@ -3,7 +3,7 @@
 
 use crate::{
     builder_fees::OrderAccounts,
-    funding_settlement::FundingAccount,
+    funding_settlement::{FundingAccount, FundingLedger},
     orchestrator::{Exchange, PerpDexClearinghouse},
     trading::{OrderContext, OrderError, PerpOrder},
     Address,
@@ -139,41 +139,53 @@ impl MarginState {
     fn protected_position(
         &mut self,
         user: Address,
-        account: &mut FundingAccount,
+        ledger: &mut FundingLedger,
         asset: PerpAsset,
     ) -> Result<(), PerpSubmissionError> {
         const TERMS: PositionTerms = PositionTerms {
             leverage: 20,
             table_id: 50,
         };
-        let old_leverage = if let Some(pos) = account.positions.get_mut(&asset.0) {
-            let old = self.terms.get(&(user, asset)).ok_or(InvalidState)?.leverage;
-            match pos.margin_mode {
-                0 => (),
-                1 if old > TERMS.leverage => return Ok(()),
-                1 => {
-                    account.cross_balance =
-                        account.cross_balance.saturating_add(pos.isolated_balance);
-                    pos.margin_mode = 0;
-                    // +8 is inactive after the switch and retains its old bits.
+        let account = ledger.accounts.entry(user).or_default();
+        let (old_leverage, size, keep_isolated) =
+            if let Some(pos) = account.positions.get_mut(&asset.0) {
+                let old = self.terms.get(&(user, asset)).ok_or(InvalidState)?.leverage;
+                match pos.margin_mode {
+                    0 => (),
+                    1 if old > TERMS.leverage => (),
+                    1 => {
+                        account.cross_balance =
+                            account.cross_balance.saturating_add(pos.isolated_balance);
+                        pos.margin_mode = 0;
+                        // +8 is inactive after the switch and retains its old bits.
+                    }
+                    _ => return Err(InvalidState),
                 }
-                _ => return Err(InvalidState),
-            }
-            Some(old)
-        } else {
-            account.positions.insert(
-                asset.0,
-                Position {
-                    margin_mode: 0,
-                    isolated_balance: 0,
-                    size: 0,
-                    funding_accumulators: [0; 3],
-                },
-            );
-            None
-        };
-        self.terms.insert((user, asset), TERMS);
-        if old_leverage != Some(TERMS.leverage) {
+                (Some(old), pos.size, pos.margin_mode == 1)
+            } else {
+                account.positions.insert(
+                    asset.0,
+                    Position {
+                        margin_mode: 0,
+                        isolated_balance: 0,
+                        size: 0,
+                        funding_accumulators: [0; 3],
+                    },
+                );
+                (None, 0, false)
+            };
+        if !keep_isolated {
+            // The +4 write survives a later size or secondary failure.
+            self.terms.insert((user, asset), TERMS);
+            ledger.zero_leverage.remove(&(user, asset.0));
+        }
+        // Even the isolated skip at 0x4201c36 joins 0x4201c95. Equal
+        // sizes suppress the size notification, but the two writes at
+        // 0x4207010 and 0x420702e can still saturate independently.
+        let total = ledger.absolute_sizes.entry(asset.0).or_default();
+        let magnitude = size.checked_abs().ok_or(InvalidState)?;
+        *total = total.saturating_sub(magnitude).saturating_add(magnitude);
+        if !keep_isolated && old_leverage != Some(TERMS.leverage) {
             leverage_aggregate::update(&mut self.leverage_index, &user, asset.0, TERMS.leverage)
                 .map_err(|_| InvalidState)?;
         }
@@ -190,11 +202,13 @@ impl PerpDexClearinghouse {
     ) -> Result<(), PerpSubmissionError> {
         let local = asset.local_index() as usize;
         let market = self.perp_meta.universe.get(local).ok_or(InvalidState)?;
-        let account = self.funding.accounts.entry(user).or_default();
         if protected {
             self.funding.touched.insert(user);
-            return self.margin.protected_position(user, account, asset);
+            return self
+                .margin
+                .protected_position(user, &mut self.funding, asset);
         }
+        let account = self.funding.accounts.entry(user).or_default();
         let Some(pos) = account.positions.get(&asset.0) else {
             return Ok(());
         };

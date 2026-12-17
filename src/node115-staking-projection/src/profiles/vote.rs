@@ -1,5 +1,6 @@
 //! Single admitted validator vote in #115 0x368b9d0.
 //! The caller selects the entry and supplies storage and quorum operations.
+pub mod store;
 const TREE: u64 = 1 << 63;
 pub type Records = [[u64; 4]; 2];
 pub const REJECTED: Records = [[TREE + 1, 0, 0, 0], [0; 4]];

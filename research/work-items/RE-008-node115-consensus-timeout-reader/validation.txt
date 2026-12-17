@@ -1,0 +1,515 @@
+RE-008 static #115 timeout-certificate reader and integration
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+86d9e3bc64da1c245e82b63b96c27a1a5cc102bd8a91287f8a30f5069a5c481c  src/node115-consensus/src/certificate_decode.rs
+a3ae54a3b7e038b57fe96f09c54e0aea045bb1fc31802e8e496338aada57bd3d  src/node115-consensus/tests/timeout_certificate.rs
+$ rustfmt +1.95.0 --edition 2021 --check research/work-items/RE-008-node115-consensus-timeout-reader/{cases,tc}.rs
+$ rustfmt +1.95.0 --edition 2024 --check src/node115-consensus/{src/certificate_decode,tests/timeout_certificate}.rs
+First test fixture omitted TC round from its calculated budget
+assertion `left == right` failed
+  left: 292
+ right: 273
+$ cargo +1.95.0 test --offline --locked  --manifest-path src/node115-consensus/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.93s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test invalid_round_and_huge_counts_leave_error_state ... ok
+test composite_parent_preserves_following_qc_and_wide_fields ... ok
+test transient_row_charge_and_short_input ... ok
+test retains_last_complete_vote_across_sort_and_storage_thresholds ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-consensus/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 36.33s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test composite_parent_preserves_following_qc_and_wide_fields ... ok
+test invalid_round_and_huge_counts_leave_error_state ... ok
+test transient_row_charge_and_short_input ... ok
+test retains_last_complete_vote_across_sort_and_storage_thresholds ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked  --manifest-path src/node115-certificate-caller/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-certificate-caller/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.07s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-consensus/Cargo.toml --all-targets -- -D warnings
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 38.82s
+$ python3 -B research/work-items/RE-008-node115-consensus-timeout-reader/replay_timeout.py --write --cargo-target work/re008-next/consensus-target
+68 target instructions across five FDEs
+    Finished `release` profile [optimized] target(s) in 26.26s
+running 3 tests
+test marked_integers_and_overflows ... ok
+test prefixes_and_limits ... ok
+test short_long_and_repeated_keys ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+0x5968f10 qc7timeout source 576 target 886 excluded
+0x58258f0 qc12timed_vector source 747 target 693 excluded
+0x5820c70 qc9timed_row source 419 target 469 excluded
+0x542c290 qc11timed_value source 462 target 617 excluded
+0x4dbf950 qc9from_rows source 5771 target 289 excluded
+Six helper slot and one Location pointer mutations rejected
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 records.json 80fb658cdb1ac7ca2d19b2f09b3c61ee9346d99bd6ea91d4acf4b33d6d3d4983
+$ python3 -B research/work-items/RE-008-node115-consensus-timeout-reader/replay_timeout.py
+68 target instructions across five FDEs
+    Finished `release` profile [optimized] target(s) in 56.17s
+running 3 tests
+test marked_integers_and_overflows ... ok
+test prefixes_and_limits ... ok
+test short_long_and_repeated_keys ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+0x5968f10 qc7timeout source 576 target 886 excluded
+0x58258f0 qc12timed_vector source 747 target 693 excluded
+0x5820c70 qc9timed_row source 419 target 469 excluded
+0x542c290 qc11timed_value source 462 target 617 excluded
+0x4dbf950 qc9from_rows source 5771 target 289 excluded
+Six helper slot and one Location pointer mutations rejected
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 records.json 80fb658cdb1ac7ca2d19b2f09b3c61ee9346d99bd6ea91d4acf4b33d6d3d4983
+$ python3 -B research/work-items/RE-008-node115-consensus-qc-reader/replay_qc.py
+test discriminants_and_short_payloads ... ok
+test every_limit_and_truncation ... ok
+test normalization_and_overflow ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 records.json b0a851db92b8c5f39660d3f4275bfec3bdae86553f75f3e9e988973e54f586b2
+75 instructions across 7 FDEs
+QC comparison, excluded from registry {'bytes': 494, 'raw_equal_bytes': 433, 'relocation_bytes': 28, 'non_relocation_bytes': 466, 'equal_non_relocation_bytes': 433, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [13, 29, 30, 31, 32, 60, 61, 62, 63, 91, 92, 93, 94, 122, 123, 124, 125, 153, 154, 155, 156, 175, 185, 186, 187, 188, 212, 214, 217, 219, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 263, 265, 266, 267, 332, 359, 361, 364, 366, 376, 377, 378, 379, 393, 403, 413, 418, 433, 438, 484], 'non_relocation_difference_offsets': [13, 175, 212, 214, 217, 219, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 263, 265, 266, 267, 332, 359, 361, 364, 366, 393, 403, 413, 418, 433, 438, 484]}
+Consensus and integration Python tests, tools.run_tests.test_command
+Testing test_consensus_bincode_decode_and_staking_byte_matches_115.py
+Ran 2 tests in 8.605s
+OK
+Testing test_consensus_bincode_encode_byte_matches_115.py
+Ran 2 tests in 10.276s
+OK
+Testing test_consensus_block_batch_115.py
+23 passed in 5.64s
+Testing test_consensus_closure_115.py
+Ran 2 tests in 3.903s
+OK
+Testing test_consensus_round_floor_115.py
+24 passed in 25.33s
+Testing test_consensus_signer_front_115.py
+24 passed in 9.07s
+Testing test_consensus_staking_byte_matches_115.py
+Ran 2 tests in 9.874s
+OK
+Testing test_consensus_staking_debug_byte_matches_115.py
+Ran 2 tests in 16.559s
+OK
+Testing test_consensus_staking_logic_byte_matches_115.py
+Ran 2 tests in 15.509s
+OK
+Testing test_node115_consensus_address_count_admission.py
+Ran 4 tests in 8.273s
+OK
+Testing test_node115_consensus_crate_map.py
+Ran 4 tests in 1.547s
+OK
+Testing test_node115_consensus_liner_abbreviation.py
+Ran 4 tests in 11.800s
+OK
+Testing test_node115_consensus_listener_peer_admission.py
+Ran 4 tests in 19.032s
+OK
+Testing test_node115_consensus_local_delivery.py
+Ran 4 tests in 13.456s
+OK
+Testing test_node115_consensus_outbound_age_gates.py
+Ran 4 tests in 20.404s
+OK
+Testing test_node115_consensus_override_descent.py
+Ran 4 tests in 9.893s
+OK
+Testing test_node115_consensus_three_way_poll.py
+Ran 4 tests in 12.175s
+OK
+Testing test_node115_consensus_timeout_flow.py
+Ran 58 tests in 0.071s
+OK
+Testing test_node115_consensus_timer_conversion.py
+Ran 13 tests in 2.040s
+OK
+attempted 19 failed 0 []
+Initial integration failure excerpts
+error[E0432]: unresolved import `crate::address_text`
+error: could not compile `node115-base` (lib) due to 1 previous error
+error: cannot update the lock file src/hl-node/Cargo.lock because --locked was passed to prevent this
+error[E0432]: unresolved import `node115_storage_key_builder`
+error: could not compile `node115-abci` (lib) due to 1 previous error
+error[E0432]: unresolved import `serde`
+error[E0432]: unresolved import `serde_json`
+error: cannot find attribute `serde` in this scope
+error: cannot find attribute `serde` in this scope
+error: cannot find attribute `serde` in this scope
+error[E0433]: cannot find module or crate `serde_json` in this scope
+error[E0004]: non-exhaustive patterns: `Ok(CliAction::CommandVersion(_))` not covered
+error: could not compile `hl-node` (bin "hl-node") due to 1 previous error
+error[E0432]: unresolved import `node115_abci::shared_presence`
+error: could not compile `node115-abci` (test "shared_presence") due to 1 previous error
+error[E0599]: no method named `record_restored_root_with_line` found for struct `AbciEngine` in the current scope
+error[E0599]: no method named `record_restored_root_with_line` found for struct `AbciEngine` in the current scope
+error: could not compile `node115-abci` (test "restored_root") due to 2 previous errors
+error[E0308]: mismatched types
+error[E0308]: mismatched types
+error: could not compile `node115-abci` (test "integration") due to 2 previous errors
+test checkpoint_metadata_rejects_non_integer_height_and_round ... FAILED
+test failed_checkpoint_overwrite_does_not_leave_completed_mixed_bundle ... FAILED
+test result: FAILED. 21 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.24s
+error: test failed, to rerun pass `--test integration`
+test checkpoint_bundle_loads_quoted_bytes_at_decoded_width ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.33s
+Cargo locked input changes (offline local paths)
+lock
++ "zmij",
++ "snap",
++ "twox-hash",
++name = "snap"
++version = "1.1.1"
++[[package]]
++name = "twox-hash"
++version = "2.1.5"
++[[package]]
+node115-abci
++ "node115-storage-key-builder",
++ "snap",
++ "twox-hash",
++name = "node115-storage-key-builder"
++version = "0.1.0"
++[[package]]
++[[package]]
++name = "snap"
++version = "1.1.1"
++[[package]]
++name = "twox-hash"
++version = "2.1.5"
+node-runtime
++ "node115-storage-key-builder",
++ "snap",
++ "twox-hash",
++name = "node115-storage-key-builder"
++version = "0.1.0"
++[[package]]
++name = "snap"
++version = "1.1.1"
++[[package]]
++name = "twox-hash"
++version = "2.1.5"
++[[package]]
+hl-node
++ "node115-storage-key-builder",
+http
++ "serde",
++ "serde_json",
+node115-abci.sidecar
++ "node115-json-string-scanner",
++name = "node115-json-string-scanner"
++version = "0.1.0"
++[[package]]
+node-runtime.sidecar
++ "node115-json-string-scanner",
+hl-node.sidecar
++ "node115-json-string-scanner",
+$ cargo +1.95.0 check --offline --locked --manifest-path src/action-dispatch/Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 48.62s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/exchange/Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 34s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/node-runtime/Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.09s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 33.18s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml --test cid_address
+running 2 tests
+test row_failure_preserves_the_existing_key_order ... ok
+test address_body_length_prefix_and_hex_pairs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B research/work-items/RE-009-node115-daily-archive-tar-command/verify.py
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 6 FDEs; 292 authenticated instruction rows
+PASS final regular-file gate, exclusion format, prefix and shell handoffs
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --no-fail-fast
+     Running unittests src/lib.rs (work/re008-timeout/abci/debug/deps/node115_abci-77d1104be7fecc94)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/account_checkpoint_remove.rs (work/re008-timeout/abci/debug/deps/account_checkpoint_remove-164adb71b9874c83)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/action_execution.rs (work/re008-timeout/abci/debug/deps/action_execution-172d3d429c7dde02)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_compression.rs (work/re008-timeout/abci/debug/deps/checkpoint_compression-529375603ce36a2e)
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_execution.rs (work/re008-timeout/abci/debug/deps/checkpoint_execution-9b8c7a42ba342f3c)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/compact_exchange_fragment.rs (work/re008-timeout/abci/debug/deps/compact_exchange_fragment-737290c3231df72c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/contract_lthash.rs (work/re008-timeout/abci/debug/deps/contract_lthash-7ef98a8c853a888a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/deferred_successor_root.rs (work/re008-timeout/abci/debug/deps/deferred_successor_root-7979b87de49e47ba)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/evm_checkpoint_filter.rs (work/re008-timeout/abci/debug/deps/evm_checkpoint_filter-c5fc7496789c8eed)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/evm_maintenance.rs (work/re008-timeout/abci/debug/deps/evm_maintenance-a13a6851f7fda7e7)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/re008-timeout/abci/debug/deps/integration-4515c79697f749e9)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 79.53s
+     Running tests/linked_checkpoint_digest.rs (work/re008-timeout/abci/debug/deps/linked_checkpoint_digest-d7f32ff76b8b2e76)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_compact_restore.rs (work/re008-timeout/abci/debug/deps/lthash_compact_restore-6aba18396673cc89)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_native_sidecar.rs (work/re008-timeout/abci/debug/deps/lthash_native_sidecar-0ffb36ace803475e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_rebuild.rs (work/re008-timeout/abci/debug/deps/lthash_rebuild-9701c5377cc4614d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/native_lthash_sidecar_read.rs (work/re008-timeout/abci/debug/deps/native_lthash_sidecar_read-381737ddeb57c545)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.91s
+     Running tests/post_restore_image.rs (work/re008-timeout/abci/debug/deps/post_restore_image-58f907ef0b578a13)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+     Running tests/prepare_action_group.rs (work/re008-timeout/abci/debug/deps/prepare_action_group-4631e9c9c43fc653)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/qword_ring_root.rs (work/re008-timeout/abci/debug/deps/qword_ring_root-06f50bb293111ac5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/replay_mismatch_stop.rs (work/re008-timeout/abci/debug/deps/replay_mismatch_stop-1cd1e1e96ee5fa53)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replay_pair_guard.rs (work/re008-timeout/abci/debug/deps/replay_pair_guard-3d2c574e6cc9f34b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/restored_root.rs (work/re008-timeout/abci/debug/deps/restored_root-ae370ce0b506954f)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/retention_row_count.rs (work/re008-timeout/abci/debug/deps/retention_row_count-8cea33455f85fb11)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_context_mode.rs (work/re008-timeout/abci/debug/deps/root_context_mode-60ec4b0835b5c3a3)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+     Running tests/root_history_order.rs (work/re008-timeout/abci/debug/deps/root_history_order-88a185b19778ec1b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_node.rs (work/re008-timeout/abci/debug/deps/root_node-36792320cb554c18)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/shared_presence.rs (work/re008-timeout/abci/debug/deps/shared_presence-b3bb672460939494)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/snapshot_publication.rs (work/re008-timeout/abci/debug/deps/snapshot_publication-5fa2046463549e12)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/storage_slot_lthash.rs (work/re008-timeout/abci/debug/deps/storage_slot_lthash-7523f0f04dbaa611)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/timed_drain.rs (work/re008-timeout/abci/debug/deps/timed_drain-5bc1b9ac7cafee4b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/top_level_root_capture.rs (work/re008-timeout/abci/debug/deps/top_level_root_capture-2bd03bb7118c7bb9)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+   Doc-tests node115_abci
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib fee_history
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.03s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test command_version --test action_signing --test cli_and_workspace
+test recovery_uses_the_action_digest_and_native_scalar_order ... ok
+test public_recovery_vectors_cover_every_v_and_curve_failure_stage ... ok
+test signer_entries_match_direct_inner_and_outer_recovery ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test root_version_reports_target_build_stamp ... ok
+test child_version_reports_qualified_command_name_and_child_version ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.88s
+Census blockers and replays
+SystemExit: Window node115-coll-w12-14c6b40 (0x14c6b40..0x14c6c5e) overlaps occupied windows
+ValueError: Byte evidence digest changed: research/work-items/RE-010-node115-action-public-recovery/records.json
+work/re008-timeout/w14.log:SystemExit: Window node115-ser-w14-4e0f0d0 (0x4e0f0d0..0x4e0f1ed) overlaps occupied windows
+work/re008-timeout/w14.log:AssertionError: True is not false : overlap at 0x4e0f0d0
+work/re008-timeout/wave.log:AssertionError: Tuples differ: (0, 0) != (33, 7387)
+work/re008-timeout/wave.log:AssertionError: registered Wave-20 windows differ from the merge plan
+$ python3 -B research/work-items/RE-010-node115-action-public-recovery/linked.py
+RE-010-node115-action-public-recovery a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records.json d306bd7ef2a768bfd0488e3db2e854aae19a84967d1c47b278bd82b8687429ec
+rebuilt.hex 5dadceb58bd03392925c7f055056019ec0972626a9b4288f923430d297c7caff
+0x1536a90 1183 / 1247 raw, 1183 / 1183 unmasked, 16 fields, 0 LSDA bytes
+0x5c4dfd0 109 / 137 raw, 101 / 101 unmasked, 9 fields, 0 LSDA bytes
+0x5c4de70 21 / 25 raw, 21 / 21 unmasked, 1 fields, 0 LSDA bytes
+0x1536fe0 39 / 51 raw, 39 / 39 unmasked, 3 fields, 0 LSDA bytes
+0x1534050 39 / 51 raw, 39 / 39 unmasked, 3 fields, 0 LSDA bytes
+0x14cca30 37 / 45 raw, 37 / 37 unmasked, 2 fields, 0 LSDA bytes
+0x14cc260 135 / 158 raw, 134 / 134 unmasked, 6 fields, 28 LSDA bytes
+0x14cb6f0 57 / 72 raw, 56 / 56 unmasked, 4 fields, 12 LSDA bytes
+0x14cb580 8 / 12 raw, 8 / 8 unmasked, 1 fields, 0 LSDA bytes
+0x14cb9b0 7 / 11 raw, 7 / 7 unmasked, 1 fields, 0 LSDA bytes
+0x14cbbd0 29 / 33 raw, 29 / 29 unmasked, 1 fields, 0 LSDA bytes
+Two links, three action references, all 29 table entries and two previous error methods
+Rejected 13 opcode mutations, 51 shifted destinations and 29 altered jump entries
+Downcast data {'source_type_id': 'a231687f4efb29d3835597cbad169b94', 'target_type_id': '59f4401a15bbd3031742ef9198fb7558', 'equal': False}
+Existing recovery windows 11
+0x1536a90 16
+0x5c4dfd0 9
+0x5c4de70 1
+0x1536fe0 3
+0x1534050 3
+0x14cca30 2
+0x14cc260 6
+0x14cb6f0 4
+0x14cb580 1
+0x14cb9b0 1
+0x14cbbd0 1
+Rebound verified packet digest
+Verified original priorities, identical target bounds and ownership. Placements 5345
+Verified manifest references, old hash then live hash
+RE-008-node115-consensus-qc-reader ../../../src/node115-consensus/src/certificate_decode.rs 5085b42f5a8465087653b4c4974b338ab82300e860fbd7fbcbe89a2ebf4af94f 86d9e3bc64da1c245e82b63b96c27a1a5cc102bd8a91287f8a30f5069a5c481c
+RE-001-ttl-option-maps-115 tests/test_ttl_option_maps_115.py 101e0c254ebcf1f05408053f0c351ed3251b46d48f0b7c5f703617ae93e70176 726e230e226e408046b8e568c4284a38868a73f910464857f07a999d1109e1a4
+RE-001-ttl-option-maps-115 tools/ttl_option_maps_115.py 6c761b720447bb0c00dc883330fdd2b7c90a23acafcc8c3dae7794d9a8a8080c 30774519e1d3e4a337a06d7627058426432d32303129309d060e113bdf7d4995
+RE-002-node115-ser-encode-wave14-census README.md 191e4f7fbf3718db9aac499fdd845f5879c8819825e37445e523ba22b69beef7 f9fe8e7ce754bd7df65e0a239ed7235d7c35eb78960ce765397c3a861621dc25
+RE-review-open-20261106 README.md 17bc60abff97496a0b6573ddc19bee6ce79da637666633e0d737b7373668f695 cdd1f556c8b6013ebeee62616d89787733b0f69a594c9d7e91c83e955d292ff8
+RE-007-node115-hip3-record-source tools/elf_index.py f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec61909d9388f340d0cdd70e 3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03
+RE-007-node115-hip3-record-source tools/fde_extents.py 69798abfa12273bf8e3fa0be6e46dcb0a7807f2803287bbaa0916143ae527714 d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2
+$ python3 -B research/work-items/RE-007-node115-hip3-record-source/verify.py
+{
+  "issue": 3920,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 13,
+  "selected_bytes": 6164,
+  "selected_instructions": 1587,
+  "semantic_facts": 417,
+  "semantic_corruptions_rejected": [
+    "wrong field count",
+    "wrong array field count",
+    "wrong first key guard",
+    "swap timestamp source",
+    "repeat first timestamp",
+    "wrong counter source",
+    "wrong enum field",
+    "wrong enum key guard",
+    "wrong boolean field",
+    "mistake Time for extension",
+    "space instead of T",
+    "wrong time subfield",
+    "wrong fixed map threshold",
+    "array instead of map",
+    "map instead of array",
+    "off-by-one str8 boundary",
+    "wrong str8 marker",
+    "wrong uint8 boundary",
+    "wrong uint16 boundary",
+    "wrong uint32 boundary",
+    "wrong uint16 marker",
+    "wrong word byte order",
+    "wrong uint32 marker",
+    "wrong uint64 marker",
+    "separator length two",
+    "wrong separator byte register",
+    "integer marker instead of boolean",
+    "wrong raw marker range",
+    "date/time formatter swapped",
+    "time/date formatter swapped",
+    "wrong disabled-state mapping",
+    "wrong disabled field key"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+Lookup fixture failures, first run
+AssertionError: "No provenance/artifacts.json entry" does not match "Invalid artifact record"
+AssertionError: "Missing artifact" does not match "Invalid artifact record"
+AssertionError: "No provenance/artifacts.json entry" does not match "Invalid artifact record"
+AssertionError: "Missing artifact" does not match "Invalid artifact record"
+Testing test_ttl_option_maps_115.py
+Testing test_elf_index.py
+Ran 5 tests in 0.001s
+OK
+Testing test_elf_index_cli.py
+Ran 3 tests in 0.491s
+OK
+Testing test_elf_index_diagnostics.py
+Ran 1 test in 0.003s
+OK
+Testing test_elf_index_inventory_dup_keys.py
+Ran 3 tests in 0.001s
+OK
+Testing test_elf_index_manifest_lookup.py
+Ran 5 tests in 0.026s
+OK
+Testing test_elf_index_section_name_encoding.py
+Ran 2 tests in 0.000s
+OK
+Testing test_elf_index_shstrtab.py
+Ran 2 tests in 0.000s
+OK
+Testing test_fde_extents.py
+Ran 20 tests in 0.003s
+OK
+Testing test_fde_extents_cie_aug_encoding.py
+Ran 2 tests in 0.000s
+OK
+Testing test_fde_extents_cli.py
+Ran 2 tests in 7.966s
+OK
+Testing test_fde_extents_duplicate_except.py
+Ran 2 tests in 0.001s
+OK
+Testing test_fde_extents_duplicate_frame.py
+Ran 2 tests in 0.001s
+OK
+Testing test_fde_extents_inventory_dup_keys.py
+Ran 3 tests in 0.001s
+OK
+Testing test_fde_extents_manifest_lookup.py
+Ran 5 tests in 0.014s
+OK
+attempted 15 failed 0 []
+TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+..............................................
+----------------------------------------------------------------------
+Ran 46 tests in 72.972s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+$ make catalogue catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+Final verification by file with tools.run_tests.test_command
+Testing test_ser_encode_wave14_census_115.py
+Ran 3 tests in 38.117s
+OK
+PASS: 266/266 relocation-qualified & Location-audited, 115,690 B (106,775/115,690 = 92.29% raw-equal), 0 first-party leakage, 0 overlaps, rebuild=False
+Testing test_collections_monomorph_census_115.py
+Ran 7 tests in 4.283s
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+Testing test_hl_node_workspace_115.py
+Ran 4 tests in 0.013s
+OK
+Testing test_wave20_consolidation_115.py
+Ran 6 tests in 22.983s
+OK
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+Testing test_node115_catalogue.py
+Ran 14 tests in 194.913s
+OK
+Testing test_first_party_byte_census_115.py
+Ran 5 tests in 13.229s
+OK
+attempted 6 failed 0 []

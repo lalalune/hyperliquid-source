@@ -431,3 +431,218 @@ fn transfer_reports_unsigned_before_signed_and_keeps_first_stamp() {
     tail[28..].fill(7);
     assert_eq!(map[&key], Value { ratio: 1.0, tail });
 }
+
+/// Logical inputs to #115 0x44ae810. Children must be the valid set in
+/// traversal order (empty for an absent root or zero count).
+pub struct Transfer<'a> {
+    pub vault: [u8; 20],
+    pub source: [u8; 20],
+    pub leader: [u8; 20],
+    pub mode: u64,
+    pub policy: u8,
+    pub flags: u8,
+    pub children: &'a [[u8; 20]],
+    pub delta: i64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum AdmissionStop<E> {
+    Rejected(u16),
+    Lookup(E),
+    NegativeAmountPanic,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum AdmissionEvent {
+    ChildOverflow,
+    LeaderTotalOverflow,
+    Log(u16),
+}
+
+/// Saved arguments at the debit boundary. Consume once after admission.
+#[must_use]
+pub struct Admitted<'a> {
+    transfer: Transfer<'a>,
+    initial: i64,
+}
+
+impl Admitted<'_> {
+    pub fn initial(&self) -> i64 {
+        self.initial
+    }
+
+    pub fn transfer(&self) -> &Transfer<'_> {
+        &self.transfer
+    }
+}
+
+impl<'a> Transfer<'a> {
+    /// The two membership bits are results for this vault from the pure
+    /// predicates at 0x421a3c0 and 0x421a520, respectively.
+    pub fn admit<E>(
+        self,
+        map: &BTreeMap<[u8; 20], Value>,
+        [allow_negative, bypass_share]: [bool; 2],
+        mut lookup: impl FnMut([u8; 20]) -> Result<i64, E>,
+        available: impl FnOnce([u8; 20]) -> u64,
+        mut report: impl FnMut(AdmissionEvent),
+    ) -> Result<Admitted<'a>, AdmissionStop<E>> {
+        use AdmissionStop::*;
+        let other = self.source != self.leader;
+        if other && self.mode == 1 {
+            return Err(Rejected(0x16));
+        }
+        if other && self.policy == 0 {
+            return Err(Rejected(0x17));
+        }
+        let mut initial = lookup(self.vault).map_err(Lookup)?;
+        if self.mode as u32 == 2 {
+            for &key in self.children {
+                let child = lookup(key).map_err(Lookup)?;
+                initial = initial.checked_add(child).unwrap_or_else(|| {
+                    report(AdmissionEvent::ChildOverflow);
+                    initial.saturating_add(child)
+                });
+            }
+        }
+        if initial < 0 && !allow_negative {
+            return Err(Rejected(9));
+        }
+        if self.flags == 0 && self.mode as u32 != 1 && other && !bypass_share {
+            let ratio = map.get(&self.leader).ok_or(Rejected(2))?.ratio;
+            let product = initial as f64 * ratio;
+            let units = if product.is_finite() {
+                product as i64
+            } else {
+                0
+            };
+            let share = units as f64 / 1_000_000.0;
+            // The unsigned operation precedes both the floor and sign checks.
+            let total = (initial.max(0) as u64)
+                .checked_add(self.delta as u64)
+                .unwrap_or_else(|| {
+                    report(AdmissionEvent::LeaderTotalOverflow);
+                    u64::MAX
+                });
+            // Every nonzero denominator here is at least 1e-6.
+            if share < 1e-7 || total == 0 || share / (total as f64 / 1_000_000.0) < 0.05 {
+                return Err(Rejected(2));
+            }
+        }
+        let capacity = available(self.source);
+        let requested = u64::try_from(self.delta).map_err(|_| NegativeAmountPanic)?;
+        if capacity < requested {
+            report(AdmissionEvent::Log(0x34));
+            return Err(Rejected(0x2d));
+        }
+        Ok(Admitted {
+            transfer: self,
+            initial,
+        })
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Movement {
+    Debit([u8; 20], u64),
+    Credit([u8; 20], u64),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SettlementEvent {
+    DebitOverflow,
+    CreditOverflow,
+    Weight(WeightOverflow),
+    Record(RecordOverflow),
+}
+
+impl Admitted<'_> {
+    /// Continue at #115 0x44aed88. Each helper may change context+0x4a8,
+    /// so read the signed balance after it returns. Supply the indexed view
+    /// as it stands after credit. On a conversion stop the context effects
+    /// have already occurred, but the weight map has not been written.
+    pub fn settle_indexed(
+        self,
+        balance: &mut i64,
+        mut apply: impl FnMut(Movement, &mut i64),
+        post_credit: &amount::IndexedAmounts<'_>,
+        parameters: &[[u64; 12]],
+        map: &mut BTreeMap<[u8; 20], Value>,
+        aux: [u8; 12],
+        mut report: impl FnMut(SettlementEvent),
+    ) -> Result<f64, amount::BaseStop> {
+        let t = self.transfer;
+        let amount = t.delta as u64; // Nonnegative by admission.
+        apply(Movement::Debit(t.source, amount), balance);
+        *balance = balance.checked_sub(t.delta).unwrap_or_else(|| {
+            report(SettlementEvent::DebitOverflow);
+            i64::MIN
+        });
+        apply(Movement::Credit(t.vault, amount), balance);
+        *balance = balance.checked_add(t.delta).unwrap_or_else(|| {
+            report(SettlementEvent::CreditOverflow);
+            i64::MAX
+        });
+
+        let owner = AmountOwner {
+            key: t.vault,
+            mode: t.mode as u32,
+            children: Some(t.children),
+        };
+        let change = WeightChange::prepare_indexed(
+            self.initial,
+            t.delta,
+            owner,
+            post_credit,
+            parameters,
+            |event| report(SettlementEvent::Weight(event)),
+        )?;
+        Ok(change
+            .settle_transfer(map, t.source, aux, |event| {
+                report(SettlementEvent::Record(event))
+            })
+            .expect("admission checked the amount sign"))
+    }
+}
+
+/// Logical base rows at context+0x60 and address membership at +0x128.
+/// The separate position set at +0x110 is unchanged by these writes.
+#[derive(Default)]
+pub struct BaseLedger {
+    pub rows: BTreeMap<[u8; 20], amount::BaseFallback>,
+    pub members: std::collections::BTreeSet<[u8; 20]>,
+}
+
+impl BaseLedger {
+    /// #115 0x447db40 / 0x4472ea0 on admitted (signed-range) amounts.
+    /// Materialize even a zero movement. Report before replacing row+0x48.
+    pub fn apply(&mut self, movement: Movement, overflow: impl FnOnce()) {
+        let (key, units) = match movement {
+            Movement::Debit(key, units) | Movement::Credit(key, units) => (key, units),
+        };
+        let units = i64::try_from(units).expect("admitted amount");
+        let row = self.rows.entry(key).or_default();
+        self.members.insert(key);
+        let change = match movement {
+            Movement::Debit(..) => -units,
+            Movement::Credit(..) => units,
+        };
+        row.start = row.start.checked_add(change).unwrap_or_else(|| {
+            overflow();
+            row.start.saturating_add(change)
+        });
+    }
+}
+
+#[test]
+fn same_base_row_saturates_before_credit() {
+    let mut ledger = BaseLedger::default();
+    let key = [9; 20];
+    ledger.apply(Movement::Credit(key, 0), || unreachable!());
+    assert!(ledger.members.contains(&key));
+    ledger.rows.get_mut(&key).unwrap().start = i64::MIN;
+    let mut reports = 0;
+    ledger.apply(Movement::Debit(key, 1), || reports += 1);
+    ledger.apply(Movement::Credit(key, 1), || reports += 1);
+    assert_eq!((reports, ledger.rows[&key].start), (1, i64::MIN + 1));
+}

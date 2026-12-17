@@ -3,6 +3,7 @@
 
 use crate::begin_block::{Bucket, FundingBatch, FundingRow, FundingStop};
 use crate::clock::ExchangeTime;
+use crate::margin_acceptance::MarginState;
 use crate::orchestrator::{Exchange, PerpDexClearinghouse};
 use crate::Address;
 use clearinghouse::leverage_aggregate;
@@ -93,7 +94,18 @@ impl FundingLedger {
         prices: &[u64],
         time: Option<Timestamp>,
     ) -> Result<Distribution, DistributionFault> {
+        self.distribute_with_margin(rates, prices, time, None)
+    }
+
+    fn distribute_with_margin(
+        &mut self,
+        rates: &BTreeMap<u64, f64>,
+        prices: &[u64],
+        time: Option<Timestamp>,
+        margin: Option<&mut MarginState>,
+    ) -> Result<Distribution, DistributionFault> {
         self.reduce(
+            margin,
             |user, account| {
                 settle(
                     &mut account.positions,
@@ -118,6 +130,7 @@ impl CompactFundingLedger {
         time: Option<Timestamp>,
     ) -> Result<Distribution, DistributionFault> {
         self.reduce(
+            None,
             |user, account| {
                 settle_compact(
                     &mut account.positions,
@@ -231,6 +244,7 @@ impl MixedFundingLedger {
         time: Option<Timestamp>,
     ) -> Result<Distribution, DistributionFault> {
         self.reduce(
+            None,
             |user, account| match &mut account.positions {
                 FundingPositions::Compact(rows) => {
                     settle_compact(rows, rates, prices, &mut account.cross_balance, user, time)
@@ -247,6 +261,7 @@ impl MixedFundingLedger {
 impl<P> Ledger<P> {
     fn reduce(
         &mut self,
+        margin: Option<&mut MarginState>,
         settle_user: impl Fn(Address, &mut Account<P>) -> Result<Settlement, Fault>,
         lookup: impl Fn(&mut P, u64) -> Option<&mut Position>,
     ) -> Result<Distribution, DistributionFault> {
@@ -308,8 +323,25 @@ impl<P> Ledger<P> {
             add(total, size, &mut batch.saturations);
             // Funding leaves the position leverage unchanged. Only a zero
             // previous word reaches 0x4204018 after the size writes.
-            if self.zero_leverage.contains(&(user, asset)) {
-                leverage_aggregate::update(&mut self.leverage_users, &user, asset, 0)
+            // Both consumers read the same native position +4 and user
+            // index at +0xa8. Prefer decoded terms per key and the complete
+            // margin user when present. Funding-only snapshots can supply
+            // either projection independently.
+            let zero = margin
+                .as_ref()
+                .and_then(|state| state.terms.get(&(user, node115_assets::PerpAsset(asset))))
+                .map_or_else(
+                    || self.zero_leverage.contains(&(user, asset)),
+                    |t| t.leverage == 0,
+                );
+            if zero {
+                let index = match margin {
+                    Some(state) if state.leverage_index.contains_key(&user) => {
+                        &mut state.leverage_index
+                    }
+                    _ => &mut self.leverage_users,
+                };
+                leverage_aggregate::update(index, &user, asset, 0)
                     .map_err(|cause| DistributionFault::Leverage { user, asset, cause })?;
             }
             batch.adjustment = Some(largest);
@@ -327,7 +359,8 @@ impl PerpDexClearinghouse {
         time: Option<Timestamp>,
     ) -> Result<Distribution, DistributionFault> {
         let prices: Vec<u64> = self.oracle_prices.iter().map(|&word| word as u64).collect();
-        self.funding.distribute(rates, &prices, time)
+        self.funding
+            .distribute_with_margin(rates, &prices, time, Some(&mut self.margin))
     }
 }
 

@@ -8,6 +8,8 @@ use crate::{
 
 pub mod asset;
 pub mod batch;
+pub mod consumer;
+pub mod priority;
 pub mod spot;
 pub mod storage;
 

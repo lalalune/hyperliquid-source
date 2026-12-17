@@ -564,3 +564,85 @@ pub fn command_help_text(sub: Subcommand) -> String {
     }
     out
 }
+
+/// Non-validator state at the first listener poll (node #115, 0x2aebdfb).
+/// No socket has been opened. Keep the policy alive across that boundary.
+#[derive(Debug)]
+pub struct NonValidatorStartup {
+    chain: node_runtime::Chain,
+    artifacts: node_runtime::GossipArtifacts,
+}
+
+impl NonValidatorStartup {
+    pub fn artifacts(&self) -> &node_runtime::GossipArtifacts {
+        &self.artifacts
+    }
+
+    pub fn chain(&self) -> node_runtime::Chain {
+        self.chain
+    }
+
+    pub fn listen_address(&self) -> std::net::SocketAddr {
+        // 0x2aebddb initializes both the port selector and poll state to zero.
+        node_runtime::NodePort::Gossip.listen_address()
+    }
+}
+
+impl ParsedCommand {
+    /// Project tag 2 through the chain guard and artifact loader. The caller
+    /// supplies an authenticated policy when the selected chain requires it.
+    pub fn prepare_non_validator(
+        &self,
+        verified: impl FnOnce(
+            node_runtime::Chain,
+        ) -> Result<node_runtime::GossipArtifact, node_runtime::NodeError>,
+    ) -> Result<Option<NonValidatorStartup>, node_runtime::NodeError> {
+        use node_runtime::{Chain, GossipArtifacts, NodeError};
+
+        if self.subcommand != Subcommand::RunNonValidator {
+            return Ok(None);
+        }
+        let chain = Chain::from(self.chain);
+        if chain == Chain::Local {
+            return Err(NodeError::Config("unsupported chain".into()));
+        }
+        let artifacts = GossipArtifacts::load(chain, verified)?;
+        Ok(Some(NonValidatorStartup { chain, artifacts }))
+    }
+}
+
+/// Owned inputs for the next stage of mode-2 startup. The artifact
+/// policy and selected roots are separate inputs, even on cache hits.
+#[cfg(unix)]
+pub struct NonValidatorGossip<L> {
+    pub listener: L,
+    pub artifacts: node_runtime::GossipArtifacts,
+    pub gossip: node_runtime::gossip_config::GossipStartup,
+}
+
+#[cfg(unix)]
+impl NonValidatorStartup {
+    /// Project the successful bind route through gossip config selection.
+    /// The caller owns retries and supplies the completed listener. This
+    /// projection assumes intervening time-lock and setup checks succeed.
+    pub async fn bind_and_resolve<L, F>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+    ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+    {
+        // 0x2aebe02 suspends on tag 2. Do not consult the override yet.
+        let listener = bind(self.listen_address()).await;
+        // The mode-2 arm writes an absent vector at 0x2af06fd. An empty
+        // supplied vector would take a different path at 0x5644ffc.
+        let gossip =
+            node_runtime::gossip_config::GossipStartup::resolve(directory, self.chain, None)?;
+        Ok(NonValidatorGossip {
+            listener,
+            artifacts: self.artifacts,
+            gossip,
+        })
+    }
+}

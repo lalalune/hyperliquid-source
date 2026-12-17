@@ -1,4 +1,4 @@
-use bridge::state::{FinishedWithdrawals, FlatWithdrawalStop, WithdrawalHandoff};
+use bridge::state::{FinishedWithdrawals, WithdrawalHandoff};
 use bridge::BridgeRequestKey;
 
 fn key(address: u8, word: u64) -> BridgeRequestKey {
@@ -63,7 +63,7 @@ fn full_hit_precedes_conversion_and_growth_only_on_miss() {
             map.put(&key(1, 0), [99; 12], &mut old).unwrap();
             assert_eq!(old, [0; 12]);
         }
-        let before = map.clone();
+        assert!(!map.is_tree());
         old.fill(0xab);
         let result = map.put(&key(2, 0), [0; 12], &mut old);
         if capacity < 64 {
@@ -73,9 +73,11 @@ fn full_hit_precedes_conversion_and_growth_only_on_miss() {
             assert_eq!(old[4..], [0xab; 8]);
             continue;
         }
-        assert_eq!(result, Err(FlatWithdrawalStop::ConvertToTree));
-        assert_eq!(map, before);
-        assert_eq!(old, [0xab; 12]);
+        result.unwrap();
+        assert!(map.is_tree());
+        assert_eq!(map.entries().count(), 65);
+        assert_eq!(&old[..4], &[0; 4]);
+        assert_eq!(&old[4..], &[0xab; 8]);
     }
 }
 
@@ -130,4 +132,51 @@ fn full_ring_every_head_and_insertion_rank() {
     }
     println!("validated {cases} full ring insertions");
     assert_eq!(cases, 87360);
+}
+
+#[test]
+fn promote_wrapped_rows_and_exchange_tree_values() {
+    let mut cases = 0;
+    for capacity in [64, 65, 97] {
+        for prefix in 1..=64 {
+            let mut map = FinishedWithdrawals::with_capacity(capacity);
+            let mut rows = Vec::new();
+            let mut old = [0; 12];
+            for i in (0..prefix).rev().chain(prefix..64) {
+                let k = key(1, (1 << 63) + i * 2 + 1);
+                let v = std::array::from_fn(|j| 1 + i as u8 + j as u8);
+                map.put(&k, v, &mut old).unwrap();
+                rows.insert(if i < prefix { 0 } else { rows.len() }, (k, v));
+            }
+            assert_eq!(map.head(), capacity - prefix as usize);
+            for rank in 0..=64 {
+                let mut tree = map.clone();
+                let mut expected = rows.clone();
+                let k = key(1, (1 << 63) + rank * 2);
+                old.fill(0xa5);
+                tree.put(&k, [77; 12], &mut old).unwrap();
+                assert_eq!(old, [0, 0, 0, 0, 165, 165, 165, 165, 165, 165, 165, 165]);
+                assert!(tree.is_tree());
+                assert_eq!((tree.capacity(), tree.head()), (0, 0));
+                expected.insert(rank as usize, (k, [77; 12]));
+                for (key, value) in &mut expected {
+                    tree.put(key, [93; 12], &mut old).unwrap();
+                    assert_eq!(old, *value);
+                    *value = [93; 12];
+                }
+                for k in [key(0, u64::MAX), key(1, 0), key(2, 0)] {
+                    old.fill(0xbe);
+                    tree.put(&k, [55; 12], &mut old).unwrap();
+                    assert_eq!(&old[..4], &[0; 4]);
+                    assert_eq!(&old[4..], &[0xbe; 8]);
+                    expected.push((k, [55; 12]));
+                }
+                expected.sort();
+                assert!(tree.entries().eq(&expected));
+                cases += 1;
+            }
+        }
+    }
+    assert_eq!(cases, 12480);
+    println!("promotion cases {cases}");
 }

@@ -97,7 +97,31 @@ pub enum CheckpointPrefix<'a> {
     Deferred,
 }
 
+/// Root map dispatch before any Exchange has been installed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum RootKey {
+    Exchange,
+    Unknown,
+    /// Other marker families or a cached marker. Cursor unchanged.
+    Deferred,
+}
+
+const EMPTY_STATE: &str = "invalid length 0, expected struct AbciStateDe with 1 element";
+
 impl CheckpointPrefix<'_> {
+    /// 0x2f909a0 receives the entire binary body as a sequence. The
+    /// first field expects Exchange, so even a single byte fails there.
+    pub fn binary_rejection(&self, store: impl FnOnce(String) -> u64) -> Option<DecoderError> {
+        let Self::Binary(body) = self else {
+            return None;
+        };
+        let message = match body.first() {
+            None => EMPTY_STATE.to_owned(),
+            Some(byte) => format!("invalid type: integer `{byte}`, expected struct Exchange"),
+        };
+        Some(DecoderError::owned_rmp(message, store))
+    }
+
     /// The top-level AbciStateDe visitor rejects even valid strings.
     /// Return an offline handle from store for the owned tag-6 diagnostic.
     /// Invalid UTF-8 replaces the temporary byte-array rejection at
@@ -109,9 +133,7 @@ impl CheckpointPrefix<'_> {
         let words = match std::str::from_utf8(bytes) {
             Ok(text) => {
                 let message = format!("invalid type: string {text:?}, expected struct AbciStateDe");
-                let capacity = message.capacity() as u64;
-                let len = message.len() as u64;
-                [6, capacity, store(message), len]
+                return Some(DecoderError::owned_rmp(message, store));
             }
             Err(error) => {
                 let reason = error.error_len().map_or(0, |n| 1 | ((n as u64) << 8));
@@ -123,6 +145,71 @@ impl CheckpointPrefix<'_> {
 }
 
 impl<'a> DecoderInput<'a> {
+    /// Enter the root visitor. Nonempty containers stop before the first
+    /// key (0x3266718) or Exchange call (0x3266e6b), with depth charged.
+    /// Scalar arguments and deferred markers still need further dispatch.
+    /// The store callback retains owned diagnostics using offline handles.
+    pub fn read_root_prefix(
+        &mut self,
+        store: impl FnOnce(String) -> u64,
+    ) -> Result<CheckpointPrefix<'a>, DecoderError> {
+        use CheckpointPrefix::*;
+        let prefix = self.read_prefix()?;
+        let error = match &prefix {
+            Str(_) => prefix.string_rejection(store),
+            Binary(_) => prefix.binary_rejection(store),
+            Array(count) | Map(count) => {
+                let Self::Rmp { word_22, .. } = self else {
+                    unreachable!()
+                };
+                // Zero on entry takes the checked-subtraction panic path.
+                *word_22 = word_22.checked_sub(1).expect("checkpoint depth underflow");
+                if *word_22 == 0 {
+                    return Err(DecoderError::Rmp([8, 0, 0, 0]));
+                }
+                if *count != 0 {
+                    return Ok(prefix);
+                }
+                let message = match prefix {
+                    Map(_) => "missing field `exchange`",
+                    _ => EMPTY_STATE,
+                };
+                Some(DecoderError::owned_rmp(message.to_owned(), store))
+            }
+            Scalar(_) | Deferred => None,
+        };
+        error.map_or(Ok(prefix), Err)
+    }
+
+    /// Read the next key of a nonempty root map (0x3266718). Leave the
+    /// value for Exchange (0x32caf70) or the ignored-value reader (0x31d5e50).
+    pub fn read_root_key(&mut self) -> Result<RootKey, DecoderError> {
+        let Self::Rmp {
+            byte_20: 1,
+            argument: 0,
+            span_10,
+            ..
+        } = self
+        else {
+            return Ok(RootKey::Deferred);
+        };
+        if !matches!(span_10.first(), None | Some(0xa0..=0xbf | 0xc4..=0xc6 | 0xd9..=0xdb)) {
+            return Ok(RootKey::Deferred);
+        }
+        // Invalid UTF-8 takes the byte comparison at 0x3266a49. Valid
+        // strings and binary keys compare against the same eight bytes.
+        match self.read_prefix()? {
+            CheckpointPrefix::Str(key) | CheckpointPrefix::Binary(key) => {
+                Ok(if key == b"exchange" {
+                    RootKey::Exchange
+                } else {
+                    RootKey::Unknown
+                })
+            }
+            _ => unreachable!(),
+        }
+    }
+
     /// Read one fresh marker at 0x3266520. Only the second span advances.
     /// The error image zeros unused padding and retains ELF descriptor VAs.
     pub fn read_prefix(&mut self) -> Result<CheckpointPrefix<'a>, DecoderError> {
@@ -429,6 +516,12 @@ const IO_KINDS: [&str; 42] = [
 ];
 
 impl DecoderError {
+    fn owned_rmp(message: String, store: impl FnOnce(String) -> u64) -> Self {
+        let capacity = message.capacity() as u64;
+        let len = message.len() as u64;
+        Self::Rmp([6, capacity, store(message), len])
+    }
+
     /// Resolve markers and inline I/O kinds locally, leaving other I/O and
     /// text handles to the caller. Reject invalid marker and kind records.
     pub fn checkpoint_detail(&self, render: impl FnOnce(RmpArgument) -> String) -> Option<String> {

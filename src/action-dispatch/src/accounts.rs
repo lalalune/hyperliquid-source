@@ -189,6 +189,11 @@ impl AccountState {
             deadline,
             now,
         );
+        if let crate::schedule_cancel::Outcome::InsufficientVolume { reported } = result {
+            return Err(DispatchError::ScheduleCancelVolume {
+                reported_bits: reported.to_bits(),
+            });
+        }
         status(result.native_tag())
     }
 

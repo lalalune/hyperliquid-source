@@ -41,6 +41,24 @@ pub(super) fn indexed<'a>(
     user: &[u8; 20],
     resolve: &impl Fn(u64) -> Option<&'a [u8]>,
 ) -> Result<Option<&'a [u8]>, CallerStop> {
+    probe::<152, 128>(map, user, resolve)
+}
+
+// 0x26fe6d0 uses the same control and index layout as 0x3ee6740,
+// but a shorter row and a different offset for the twenty-byte key.
+pub(super) fn indexed_user<'a>(
+    map: &[u8],
+    user: &[u8; 20],
+    resolve: &impl Fn(u64) -> Option<&'a [u8]>,
+) -> Result<Option<&'a [u8]>, CallerStop> {
+    probe::<96, 72>(map, user, resolve)
+}
+
+pub(super) fn probe<'a, const STRIDE: u64, const KEY: usize>(
+    map: &[u8],
+    user: &[u8; 20],
+    resolve: &impl Fn(u64) -> Option<&'a [u8]>,
+) -> Result<Option<&'a [u8]>, CallerStop> {
     let count = word(map, 16)?;
     let controls = word(map, 24)?;
     let mask = word(map, 32)?;
@@ -68,10 +86,14 @@ pub(super) fn indexed<'a>(
             if index >= count {
                 return Err(AccountIndex);
             }
-            let offset = index.checked_mul(152).ok_or(AccountIndex)?;
-            let rows = resolve(word(map, 8)?).ok_or(ContextSnapshot)?;
+            let offset = index.checked_mul(STRIDE).ok_or(AccountIndex)?;
+            let ptr = word(map, 8)?;
+            if ptr == 0 {
+                return Err(ContextSnapshot);
+            }
+            let rows = resolve(ptr).ok_or(ContextSnapshot)?;
             let row = rows.get(offset as usize..).ok_or(ContextSnapshot)?;
-            if row.get(128..148).ok_or(ContextSnapshot)? == user {
+            if row.get(KEY..KEY + 20).ok_or(ContextSnapshot)? == user {
                 return Ok(Some(row));
             }
         }

@@ -13,7 +13,9 @@ use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::Path;
 
+pub mod expected;
 pub mod named_checkpoint;
+pub mod read;
 pub mod restore;
 pub mod save_link;
 

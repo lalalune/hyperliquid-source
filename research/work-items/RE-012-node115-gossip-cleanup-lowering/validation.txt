@@ -1,0 +1,36 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ readelf -p .comment artifacts/node/115/hl-node (first line)
+  [     0]  rustc version 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-012-node115-gossip-cleanup-lowering/build.sh work/lowering   (14 builds; objects listed in work/lowering/objects.txt)
+density40=work/lowering/v/density40/startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o
+jump-tables-no=work/lowering/v/jump-tables-no/startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o
+lib-23=work/lowering/v/lib-23/root.startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o.rcgu.o
+lib-s3=work/lowering/v/lib-s3/root.startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o.rcgu.o
+lib-s3-bin=work/lowering/v/lib-s3-bin/root.startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o.rcgu.o
+lib-s3-fat=work/lowering/v/lib-s3-fat/root.o
+lib-s3-noshare=work/lowering/v/lib-s3-noshare/root.startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o.rcgu.o
+lib-ss=work/lowering/v/lib-ss/root.startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o.rcgu.o
+lib-ss-noshare=work/lowering/v/lib-ss-noshare/root.startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o.rcgu.o
+lib-z3=work/lowering/v/lib-z3/root.startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o.rcgu.o
+lib-zz=work/lowering/v/lib-zz/root.startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o.rcgu.o
+o3-cdylib=work/lowering/v/o3-cdylib/startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o
+os-cdylib=work/lowering/v/os-cdylib/startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o
+pgo-o3=work/lowering/v/pgo-o3/root.startup.startup.7d0bdbcfa83be338-cgu.0.rcgu.o.rcgu.o
+$ python3 -B research/work-items/RE-012-node115-gossip-cleanup-lowering/verify.py artifacts/node/115/hl-node --self-test <objects>
+self-test: 4/4 controls fail closed
+{"bytes": 197, "deallocate_calls": 0, "inline_release_calls": 2, "instructions": 56, "label": "native-2cbfc40", "panic_prologue_equal": true, "sha256": "7636055d24544f7ae47ae4052cc56c79604b2db23ac3e595dad54091f7be5494", "switch": "bit-test"}
+{"bytes": 217, "deallocate_calls": 0, "inline_release_calls": 2, "instructions": 63, "label": "density40", "matched_instructions": 22, "panic_prologue_equal": true, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "fbb0eb26792597b33d68797fd4128253a9ae8597679504bba76245824e60660b", "switch": "jump-table"}
+{"bytes": 220, "deallocate_calls": 0, "inline_release_calls": 2, "instructions": 67, "label": "jump-tables-no", "matched_instructions": 25, "panic_prologue_equal": true, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "c00c12af8cd92a1ce499081327885d415e6d7e4125242f3617fda715b1b3dab6", "switch": "compare-chain"}
+{"bytes": 187, "deallocate_calls": 0, "inline_release_calls": 2, "instructions": 52, "label": "lib-23", "matched_instructions": 29, "panic_prologue_equal": true, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "4b9d9b8cb8f1fffe28340ccd73350895d6b2e25f58908d7e0d271e1d4ba03201", "switch": "jump-table"}
+{"bytes": 181, "deallocate_calls": 2, "inline_release_calls": 0, "instructions": 50, "label": "lib-s3", "matched_instructions": 23, "panic_prologue_equal": false, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "89e93d82efb7be98abc64e0222009e5d8c676412e23888ff12fe3046a1894954", "switch": "bit-test"}
+{"bytes": 181, "deallocate_calls": 2, "inline_release_calls": 0, "instructions": 50, "label": "lib-s3-bin", "matched_instructions": 23, "panic_prologue_equal": false, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "89e93d82efb7be98abc64e0222009e5d8c676412e23888ff12fe3046a1894954", "switch": "bit-test"}
+{"bytes": 185, "deallocate_calls": 0, "inline_release_calls": 0, "instructions": 51, "label": "lib-s3-fat", "matched_instructions": 22, "panic_prologue_equal": false, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "2b0b4914b20f1b61b870205843276562ef247f2261b1ed7a91d6fd44d479d02c", "switch": "bit-test"}
+{"bytes": 203, "deallocate_calls": 0, "inline_release_calls": 2, "instructions": 60, "label": "lib-s3-noshare", "matched_instructions": 22, "panic_prologue_equal": false, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "7960282a2ab7fb35fb30418ccc84f2f1ca24183a62d1b2974a411ba5f08173b3", "switch": "jump-table"}
+{"bytes": 181, "deallocate_calls": 2, "inline_release_calls": 0, "instructions": 50, "label": "lib-ss", "matched_instructions": 23, "panic_prologue_equal": false, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "89e93d82efb7be98abc64e0222009e5d8c676412e23888ff12fe3046a1894954", "switch": "bit-test"}
+{"bytes": 203, "deallocate_calls": 0, "inline_release_calls": 2, "instructions": 60, "label": "lib-ss-noshare", "matched_instructions": 22, "panic_prologue_equal": false, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "7960282a2ab7fb35fb30418ccc84f2f1ca24183a62d1b2974a411ba5f08173b3", "switch": "jump-table"}
+{"bytes": 155, "deallocate_calls": 0, "inline_release_calls": 0, "instructions": 49, "label": "lib-z3", "matched_instructions": 23, "panic_prologue_equal": false, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "c4205295afdcc2e012a639de5d53ae61ce0435c01e8cbc3fac000a196bcdfc26", "switch": "bit-test"}
+{"bytes": 155, "deallocate_calls": 0, "inline_release_calls": 0, "instructions": 49, "label": "lib-zz", "matched_instructions": 23, "panic_prologue_equal": false, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "c4205295afdcc2e012a639de5d53ae61ce0435c01e8cbc3fac000a196bcdfc26", "switch": "bit-test"}
+{"bytes": 187, "deallocate_calls": 0, "inline_release_calls": 2, "instructions": 52, "label": "o3-cdylib", "matched_instructions": 29, "panic_prologue_equal": true, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "4b9d9b8cb8f1fffe28340ccd73350895d6b2e25f58908d7e0d271e1d4ba03201", "switch": "jump-table"}
+{"bytes": 181, "deallocate_calls": 2, "inline_release_calls": 0, "instructions": 50, "label": "os-cdylib", "matched_instructions": 23, "panic_prologue_equal": false, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "89e93d82efb7be98abc64e0222009e5d8c676412e23888ff12fe3046a1894954", "switch": "bit-test"}
+{"bytes": 201, "deallocate_calls": 0, "inline_release_calls": 2, "instructions": 59, "label": "pgo-o3", "matched_instructions": 25, "panic_prologue_equal": false, "raw_equal": false, "section": ".text.unlikely.non_validator_gossip_error", "sha256": "cc83cda027206107240a988ac6945348ea3f34de5e87b64febc4d61e2a7e8fab", "switch": "jump-table"}

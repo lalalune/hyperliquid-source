@@ -1,0 +1,969 @@
+{
+  "work_item": "RE-012-i3927-node-runtime-expecting-refs",
+  "issue": 3927,
+  "component": "node-runtime",
+  "target_binary": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inputs": {
+    "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin": "fb48925f9f64b38f5ffd063791180d37fe2cbc49df7b209c1bd6a3aa7bbc33b9",
+    "research/work-items/RE-001-node115-first-party-byte-census/census.json": "0b2289270611f6c87289342be31876eed6f41578df31f5ec4cf652b8b5cbcbb8",
+    "research/work-items/RE-001-node115-first-party-debug-wave1-census/bodies.bin": "5fdccab2f998342da26134618e86639abf2a8de7d1ce5670d4dc4848b2e08cc1",
+    "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json": "5b2ded70bad896fc522caeb9026f9edebfef76731594300fabf1bd7055007907",
+    "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin": "f02fbb196456efaff48bc67de2e6410b5758ebbcfbccdff6ee74d9e3e63c06d2",
+    "research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json": "bb4c62a9dcc19b3f4e9f694f5b5e5362182fb02c92b37e002390aa91faf28f93"
+  },
+  "placed_sha256": "dac3b5b9aa56d3371d217c0c7f38cac9e7dbfcd20300f2701b694be7ba1aea7c",
+  "placed_bytes": 800,
+  "summary": {
+    "upgraded_windows": 32,
+    "newly_raw_equal_windows": 32,
+    "placed_relocations": 32,
+    "total_bytes": 800,
+    "raw_equal_before": 672,
+    "raw_equal_after": 800,
+    "raw_equal_gain": 128
+  },
+  "by_census": {
+    "research/work-items/RE-001-node115-first-party-byte-census": 5,
+    "research/work-items/RE-001-node115-first-party-debug-wave1-census": 21,
+    "research/work-items/RE-001-node115-first-party-wave4-consolidation": 6
+  },
+  "skipped_ambiguous": [
+    {
+      "id": "node115-fp-w4-2773f70",
+      "start_va": "0x2773f70",
+      "literal": "struct Hardfork",
+      "rodata_hits": 9
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-fp-w3-exp-086-struct-nodemetadata-15b8b30",
+      "start": 22776624,
+      "end": 22776649,
+      "start_va": "0x15b8b30",
+      "end_va": "0x15b8b49",
+      "length": 25,
+      "rodata_literal": "struct NodeMetadata",
+      "rodata_va": "0x46918d",
+      "source_offset": 0,
+      "prior_index": 0,
+      "unlinked_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "source_body_sha256": "4248b269671012a910c085e724e1eb597c0e7c364ce2ae46047d0c6f5ef73cd4",
+      "placed_sha256": "4248b269671012a910c085e724e1eb597c0e7c364ce2ae46047d0c6f5ef73cd4",
+      "target_body_sha256": "4248b269671012a910c085e724e1eb597c0e7c364ce2ae46047d0c6f5ef73cd4",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4624781
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-2420240",
+      "start": 37880384,
+      "end": 37880409,
+      "start_va": "0x2420240",
+      "end_va": "0x2420259",
+      "length": 25,
+      "rodata_literal": "tuple struct PriorityRate",
+      "rodata_va": "0x7c81eb",
+      "source_offset": 25,
+      "prior_index": 1,
+      "unlinked_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "145d4dc2edcfcfb00c89c33818ead28dd61e6589117227a4fb8d0e7c0f4d9365",
+      "placed_sha256": "145d4dc2edcfcfb00c89c33818ead28dd61e6589117227a4fb8d0e7c0f4d9365",
+      "target_body_sha256": "145d4dc2edcfcfb00c89c33818ead28dd61e6589117227a4fb8d0e7c0f4d9365",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8159723
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-2420320",
+      "start": 37880608,
+      "end": 37880633,
+      "start_va": "0x2420320",
+      "end_va": "0x2420339",
+      "length": 25,
+      "rodata_literal": "struct PriorityKey",
+      "rodata_va": "0x7d0cc9",
+      "source_offset": 50,
+      "prior_index": 2,
+      "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "93dbbfac76964fcaecea81d193b1c8ab51f28b8166e0017afc4c7a5a139ae20d",
+      "placed_sha256": "93dbbfac76964fcaecea81d193b1c8ab51f28b8166e0017afc4c7a5a139ae20d",
+      "target_body_sha256": "93dbbfac76964fcaecea81d193b1c8ab51f28b8166e0017afc4c7a5a139ae20d",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195273
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-2420590",
+      "start": 37881232,
+      "end": 37881257,
+      "start_va": "0x2420590",
+      "end_va": "0x24205a9",
+      "length": 25,
+      "rodata_literal": "struct PriorityDequeEntry",
+      "rodata_va": "0x7d0f17",
+      "source_offset": 75,
+      "prior_index": 3,
+      "unlinked_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "95fe55b99d165141a10e6b6f1e6f08692a6d3d61b951c28e4df85ef9e19a179d",
+      "placed_sha256": "95fe55b99d165141a10e6b6f1e6f08692a6d3d61b951c28e4df85ef9e19a179d",
+      "target_body_sha256": "95fe55b99d165141a10e6b6f1e6f08692a6d3d61b951c28e4df85ef9e19a179d",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195863
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-292c8b0",
+      "start": 43174064,
+      "end": 43174089,
+      "start_va": "0x292c8b0",
+      "end_va": "0x292c8c9",
+      "length": 25,
+      "rodata_literal": "struct NewPriorityRateDelayParams",
+      "rodata_va": "0x7da439",
+      "source_offset": 100,
+      "prior_index": 4,
+      "unlinked_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+      "source_body_sha256": "bede3a3ab3190402aa5571440177acae235e28d3846ac5cf082911ab38c39529",
+      "placed_sha256": "bede3a3ab3190402aa5571440177acae235e28d3846ac5cf082911ab38c39529",
+      "target_body_sha256": "bede3a3ab3190402aa5571440177acae235e28d3846ac5cf082911ab38c39529",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8234041
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-158-struct-validatorl1streamaction-292cb50",
+      "start": 43174736,
+      "end": 43174761,
+      "start_va": "0x292cb50",
+      "end_va": "0x292cb69",
+      "length": 25,
+      "rodata_literal": "struct ValidatorL1StreamAction",
+      "rodata_va": "0x79d0a8",
+      "source_offset": 125,
+      "prior_index": 5,
+      "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "source_body_sha256": "e1cbd16fc24a29a7ff07f45d65bd55bc3b384563df1e5a70354f76ab0968e3a6",
+      "placed_sha256": "e1cbd16fc24a29a7ff07f45d65bd55bc3b384563df1e5a70354f76ab0968e3a6",
+      "target_body_sha256": "e1cbd16fc24a29a7ff07f45d65bd55bc3b384563df1e5a70354f76ab0968e3a6",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7983272
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-159-struct-validatorl1streamtracker-292da70",
+      "start": 43178608,
+      "end": 43178633,
+      "start_va": "0x292da70",
+      "end_va": "0x292da89",
+      "length": 25,
+      "rodata_literal": "struct ValidatorL1StreamTracker",
+      "rodata_va": "0x7ba83a",
+      "source_offset": 150,
+      "prior_index": 6,
+      "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+      "source_body_sha256": "ce31da2e789483020d5f01d3759aba6f9203d155daf0754e50047429d44a24b9",
+      "placed_sha256": "ce31da2e789483020d5f01d3759aba6f9203d155daf0754e50047429d44a24b9",
+      "target_body_sha256": "ce31da2e789483020d5f01d3759aba6f9203d155daf0754e50047429d44a24b9",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8103994
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-2c7d190",
+      "start": 46649744,
+      "end": 46649769,
+      "start_va": "0x2c7d190",
+      "end_va": "0x2c7d1a9",
+      "length": 25,
+      "rodata_literal": "struct PriorityTracker",
+      "rodata_va": "0x7b9e25",
+      "source_offset": 175,
+      "prior_index": 7,
+      "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "0b980b0c4bab3e8fa5e3276c82f55080adb5ed9c52513123d5601aa4d6fcec64",
+      "placed_sha256": "0b980b0c4bab3e8fa5e3276c82f55080adb5ed9c52513123d5601aa4d6fcec64",
+      "target_body_sha256": "0b980b0c4bab3e8fa5e3276c82f55080adb5ed9c52513123d5601aa4d6fcec64",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8101413
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-2c7d270",
+      "start": 46649968,
+      "end": 46649993,
+      "start_va": "0x2c7d270",
+      "end_va": "0x2c7d289",
+      "length": 25,
+      "rodata_literal": "struct PriorityRateDelayParams",
+      "rodata_va": "0x7ba1e8",
+      "source_offset": 200,
+      "prior_index": 8,
+      "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "source_body_sha256": "c1e8bec031a31a379418744f14793cef0499f80aa8c7e4fe2337cd3ef4e57e01",
+      "placed_sha256": "c1e8bec031a31a379418744f14793cef0499f80aa8c7e4fe2337cd3ef4e57e01",
+      "target_body_sha256": "c1e8bec031a31a379418744f14793cef0499f80aa8c7e4fe2337cd3ef4e57e01",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8102376
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-2c7d390",
+      "start": 46650256,
+      "end": 46650281,
+      "start_va": "0x2c7d390",
+      "end_va": "0x2c7d3a9",
+      "length": 25,
+      "rodata_literal": "struct PriorityGasPaid",
+      "rodata_va": "0x7b9e0f",
+      "source_offset": 225,
+      "prior_index": 9,
+      "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "745f7fcb8a575e73a44d68dcdf400756471f3e15296b445603ffb2d8d9c1fb94",
+      "placed_sha256": "745f7fcb8a575e73a44d68dcdf400756471f3e15296b445603ffb2d8d9c1fb94",
+      "target_body_sha256": "745f7fcb8a575e73a44d68dcdf400756471f3e15296b445603ffb2d8d9c1fb94",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8101391
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-2c7d4d0",
+      "start": 46650576,
+      "end": 46650601,
+      "start_va": "0x2c7d4d0",
+      "end_va": "0x2c7d4e9",
+      "length": 25,
+      "rodata_literal": "struct GossipPriorityParams",
+      "rodata_va": "0x7b9f97",
+      "source_offset": 250,
+      "prior_index": 10,
+      "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+      "source_body_sha256": "556654294b315d17f1bd722450504a5db158ea71de276dd613df871d8bcedef9",
+      "placed_sha256": "556654294b315d17f1bd722450504a5db158ea71de276dd613df871d8bcedef9",
+      "target_body_sha256": "556654294b315d17f1bd722450504a5db158ea71de276dd613df871d8bcedef9",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8101783
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-2c7d530",
+      "start": 46650672,
+      "end": 46650697,
+      "start_va": "0x2c7d530",
+      "end_va": "0x2c7d549",
+      "length": 25,
+      "rodata_literal": "struct PublisherVisorVersionReport",
+      "rodata_va": "0x7ba1c6",
+      "source_offset": 275,
+      "prior_index": 11,
+      "unlinked_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+      "source_body_sha256": "d2575eb4c5a7debc15164069749b93d424291f3a8709c659b646099f00f92c4d",
+      "placed_sha256": "d2575eb4c5a7debc15164069749b93d424291f3a8709c659b646099f00f92c4d",
+      "target_body_sha256": "d2575eb4c5a7debc15164069749b93d424291f3a8709c659b646099f00f92c4d",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8102342
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-2d4a160",
+      "start": 47489376,
+      "end": 47489401,
+      "start_va": "0x2d4a160",
+      "end_va": "0x2d4a179",
+      "length": 25,
+      "rodata_literal": "struct ErrDurGuard",
+      "rodata_va": "0x468871",
+      "source_offset": 300,
+      "prior_index": 12,
+      "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "a5974aee1e107459403d4e4c8723b313317f92a1a5d14a7192cb228979a4c8e0",
+      "placed_sha256": "a5974aee1e107459403d4e4c8723b313317f92a1a5d14a7192cb228979a4c8e0",
+      "target_body_sha256": "a5974aee1e107459403d4e4c8723b313317f92a1a5d14a7192cb228979a4c8e0",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4622449
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-158-struct-validatorl1streamaction-366a020",
+      "start": 57057312,
+      "end": 57057337,
+      "start_va": "0x366a020",
+      "end_va": "0x366a039",
+      "length": 25,
+      "rodata_literal": "struct ValidatorL1StreamAction",
+      "rodata_va": "0x79d0a8",
+      "source_offset": 325,
+      "prior_index": 13,
+      "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "source_body_sha256": "a0da74d00f334c7825e1166c4340844d5a81b823189eb1e2f0ea3468786f0c83",
+      "placed_sha256": "a0da74d00f334c7825e1166c4340844d5a81b823189eb1e2f0ea3468786f0c83",
+      "target_body_sha256": "a0da74d00f334c7825e1166c4340844d5a81b823189eb1e2f0ea3468786f0c83",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7983272
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-38dbb20",
+      "start": 59620128,
+      "end": 59620153,
+      "start_va": "0x38dbb20",
+      "end_va": "0x38dbb39",
+      "length": 25,
+      "rodata_literal": "struct ErrDurGuard",
+      "rodata_va": "0x468871",
+      "source_offset": 350,
+      "prior_index": 14,
+      "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "15e4174d32bcc70cdad0982f56e10ed456855400beaeac7cd9221ff130763ca5",
+      "placed_sha256": "15e4174d32bcc70cdad0982f56e10ed456855400beaeac7cd9221ff130763ca5",
+      "target_body_sha256": "15e4174d32bcc70cdad0982f56e10ed456855400beaeac7cd9221ff130763ca5",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4622449
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-3c4d1d0",
+      "start": 63230416,
+      "end": 63230441,
+      "start_va": "0x3c4d1d0",
+      "end_va": "0x3c4d1e9",
+      "length": 25,
+      "rodata_literal": "struct PriorityRateDelayParams",
+      "rodata_va": "0x7ba1e8",
+      "source_offset": 375,
+      "prior_index": 15,
+      "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "source_body_sha256": "1c96697caeb21ed9bd964072591eeb3ec3eb51283c5937042ca24b7206f718fd",
+      "placed_sha256": "1c96697caeb21ed9bd964072591eeb3ec3eb51283c5937042ca24b7206f718fd",
+      "target_body_sha256": "1c96697caeb21ed9bd964072591eeb3ec3eb51283c5937042ca24b7206f718fd",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8102376
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-3c4d390",
+      "start": 63230864,
+      "end": 63230889,
+      "start_va": "0x3c4d390",
+      "end_va": "0x3c4d3a9",
+      "length": 25,
+      "rodata_literal": "struct PriorityTracker",
+      "rodata_va": "0x7b9e25",
+      "source_offset": 400,
+      "prior_index": 16,
+      "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "8044c0f7aa7cc31b1fe1144c49df4ab98c88b474687a2be134922b2f4c243949",
+      "placed_sha256": "8044c0f7aa7cc31b1fe1144c49df4ab98c88b474687a2be134922b2f4c243949",
+      "target_body_sha256": "8044c0f7aa7cc31b1fe1144c49df4ab98c88b474687a2be134922b2f4c243949",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8101413
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-3c4d410",
+      "start": 63230992,
+      "end": 63231017,
+      "start_va": "0x3c4d410",
+      "end_va": "0x3c4d429",
+      "length": 25,
+      "rodata_literal": "struct PriorityGasPaid",
+      "rodata_va": "0x7b9e0f",
+      "source_offset": 425,
+      "prior_index": 17,
+      "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "c49ea6a06b881c00fa9f0085e6ed333c31394cea26d3b077c050b451b4cd0d33",
+      "placed_sha256": "c49ea6a06b881c00fa9f0085e6ed333c31394cea26d3b077c050b451b4cd0d33",
+      "target_body_sha256": "c49ea6a06b881c00fa9f0085e6ed333c31394cea26d3b077c050b451b4cd0d33",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8101391
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-4229850",
+      "start": 69376080,
+      "end": 69376105,
+      "start_va": "0x4229850",
+      "end_va": "0x4229869",
+      "length": 25,
+      "rodata_literal": "tuple struct PriorityRate",
+      "rodata_va": "0x7c81eb",
+      "source_offset": 450,
+      "prior_index": 18,
+      "unlinked_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "c682fcdc0c84b19f5233dc46cf016b829ab364eec685341146571cdc1d1db59e",
+      "placed_sha256": "c682fcdc0c84b19f5233dc46cf016b829ab364eec685341146571cdc1d1db59e",
+      "target_body_sha256": "c682fcdc0c84b19f5233dc46cf016b829ab364eec685341146571cdc1d1db59e",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8159723
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-44dc7b0",
+      "start": 72206256,
+      "end": 72206281,
+      "start_va": "0x44dc7b0",
+      "end_va": "0x44dc7c9",
+      "length": 25,
+      "rodata_literal": "struct PriorityDequeEntry",
+      "rodata_va": "0x7d0f17",
+      "source_offset": 475,
+      "prior_index": 19,
+      "unlinked_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "748072671b824e90f30ca6b4d23485d9c4d5b765f1a212da96dea35aae248b2e",
+      "placed_sha256": "748072671b824e90f30ca6b4d23485d9c4d5b765f1a212da96dea35aae248b2e",
+      "target_body_sha256": "748072671b824e90f30ca6b4d23485d9c4d5b765f1a212da96dea35aae248b2e",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195863
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-44dc850",
+      "start": 72206416,
+      "end": 72206441,
+      "start_va": "0x44dc850",
+      "end_va": "0x44dc869",
+      "length": 25,
+      "rodata_literal": "struct PriorityKey",
+      "rodata_va": "0x7d0cc9",
+      "source_offset": 500,
+      "prior_index": 20,
+      "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "e06f29fdf4e252f06d314e48e118b9a0b91b89ba5f531d28abb508b4b3f3b740",
+      "placed_sha256": "e06f29fdf4e252f06d314e48e118b9a0b91b89ba5f531d28abb508b4b3f3b740",
+      "target_body_sha256": "e06f29fdf4e252f06d314e48e118b9a0b91b89ba5f531d28abb508b4b3f3b740",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195273
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-4d9c550",
+      "start": 81380688,
+      "end": 81380713,
+      "start_va": "0x4d9c550",
+      "end_va": "0x4d9c569",
+      "length": 25,
+      "rodata_literal": "struct ErrDurGuard",
+      "rodata_va": "0x468871",
+      "source_offset": 525,
+      "prior_index": 21,
+      "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "3ca5e8373b410a5b598e356fc0f929f4a65714a72265487cd0f99296e8dda6d0",
+      "placed_sha256": "3ca5e8373b410a5b598e356fc0f929f4a65714a72265487cd0f99296e8dda6d0",
+      "target_body_sha256": "3ca5e8373b410a5b598e356fc0f929f4a65714a72265487cd0f99296e8dda6d0",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4622449
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-4d9c5d0",
+      "start": 81380816,
+      "end": 81380841,
+      "start_va": "0x4d9c5d0",
+      "end_va": "0x4d9c5e9",
+      "length": 25,
+      "rodata_literal": "struct FirewallEntry",
+      "rodata_va": "0x46590f",
+      "source_offset": 550,
+      "prior_index": 22,
+      "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "source_body_sha256": "cce631b7574e6d50301babf41d932ea405b8d1726dcea6a777b0ad2ebe95fa1e",
+      "placed_sha256": "cce631b7574e6d50301babf41d932ea405b8d1726dcea6a777b0ad2ebe95fa1e",
+      "target_body_sha256": "cce631b7574e6d50301babf41d932ea405b8d1726dcea6a777b0ad2ebe95fa1e",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4610319
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-50d9560",
+      "start": 84776288,
+      "end": 84776313,
+      "start_va": "0x50d9560",
+      "end_va": "0x50d9579",
+      "length": 25,
+      "rodata_literal": "tuple struct PriorityRate",
+      "rodata_va": "0x7c81eb",
+      "source_offset": 575,
+      "prior_index": 23,
+      "unlinked_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "2ec02a0ed1128638e34f58ddacbba9322478358031e1b31c4712027069833a3d",
+      "placed_sha256": "2ec02a0ed1128638e34f58ddacbba9322478358031e1b31c4712027069833a3d",
+      "target_body_sha256": "2ec02a0ed1128638e34f58ddacbba9322478358031e1b31c4712027069833a3d",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8159723
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-51ad490",
+      "start": 85644432,
+      "end": 85644457,
+      "start_va": "0x51ad490",
+      "end_va": "0x51ad4a9",
+      "length": 25,
+      "rodata_literal": "struct VisorTimeLock",
+      "rodata_va": "0x469b7e",
+      "source_offset": 600,
+      "prior_index": 24,
+      "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "source_body_sha256": "0de697273e25c6005cccf7ad06e214cd808baaf8bf838d6a3c3a61c75dc486b7",
+      "placed_sha256": "0de697273e25c6005cccf7ad06e214cd808baaf8bf838d6a3c3a61c75dc486b7",
+      "target_body_sha256": "0de697273e25c6005cccf7ad06e214cd808baaf8bf838d6a3c3a61c75dc486b7",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4627326
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-51ad4b0",
+      "start": 85644464,
+      "end": 85644489,
+      "start_va": "0x51ad4b0",
+      "end_va": "0x51ad4c9",
+      "length": 25,
+      "rodata_literal": "struct PriorityKey",
+      "rodata_va": "0x7d0cc9",
+      "source_offset": 625,
+      "prior_index": 25,
+      "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "source_body_sha256": "78291bf902049bb33b6f36eb7543dfa39bc90d3b889cf53b52f4b2c51d64b9f5",
+      "placed_sha256": "78291bf902049bb33b6f36eb7543dfa39bc90d3b889cf53b52f4b2c51d64b9f5",
+      "target_body_sha256": "78291bf902049bb33b6f36eb7543dfa39bc90d3b889cf53b52f4b2c51d64b9f5",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195273
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-158-struct-validatorl1streamaction-51ad820",
+      "start": 85645344,
+      "end": 85645369,
+      "start_va": "0x51ad820",
+      "end_va": "0x51ad839",
+      "length": 25,
+      "rodata_literal": "struct ValidatorL1StreamAction",
+      "rodata_va": "0x79d0a8",
+      "source_offset": 650,
+      "prior_index": 26,
+      "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "source_body_sha256": "9e19ab69c90df9c10c0f1815efae8b4e6d7a72806636e71d5913c0c2d5bb37e1",
+      "placed_sha256": "9e19ab69c90df9c10c0f1815efae8b4e6d7a72806636e71d5913c0c2d5bb37e1",
+      "target_body_sha256": "9e19ab69c90df9c10c0f1815efae8b4e6d7a72806636e71d5913c0c2d5bb37e1",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7983272
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-51ad860",
+      "start": 85645408,
+      "end": 85645433,
+      "start_va": "0x51ad860",
+      "end_va": "0x51ad879",
+      "length": 25,
+      "rodata_literal": "struct PriorityDequeEntry",
+      "rodata_va": "0x7d0f17",
+      "source_offset": 675,
+      "prior_index": 27,
+      "unlinked_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "source_body_sha256": "a1c970c780087b3e5f0d7dcbfbdec63337e12bb1c06dbb8b905c4fbd33584f03",
+      "placed_sha256": "a1c970c780087b3e5f0d7dcbfbdec63337e12bb1c06dbb8b905c4fbd33584f03",
+      "target_body_sha256": "a1c970c780087b3e5f0d7dcbfbdec63337e12bb1c06dbb8b905c4fbd33584f03",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195863
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-56166d0",
+      "start": 90269392,
+      "end": 90269417,
+      "start_va": "0x56166d0",
+      "end_va": "0x56166e9",
+      "length": 25,
+      "rodata_literal": "struct PriorityTracker",
+      "rodata_va": "0x7b9e25",
+      "source_offset": 700,
+      "prior_index": 28,
+      "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "72cf659f156b6871af1c37150fee04f01a29709ad80e798dc713b40cc6cae543",
+      "placed_sha256": "72cf659f156b6871af1c37150fee04f01a29709ad80e798dc713b40cc6cae543",
+      "target_body_sha256": "72cf659f156b6871af1c37150fee04f01a29709ad80e798dc713b40cc6cae543",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8101413
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-5616730",
+      "start": 90269488,
+      "end": 90269513,
+      "start_va": "0x5616730",
+      "end_va": "0x5616749",
+      "length": 25,
+      "rodata_literal": "struct PriorityGasPaid",
+      "rodata_va": "0x7b9e0f",
+      "source_offset": 725,
+      "prior_index": 29,
+      "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "source_body_sha256": "333dccf4c139c3cc48293aab0dd2fc1141bb983514cbe48ac328db2f85e860a6",
+      "placed_sha256": "333dccf4c139c3cc48293aab0dd2fc1141bb983514cbe48ac328db2f85e860a6",
+      "target_body_sha256": "333dccf4c139c3cc48293aab0dd2fc1141bb983514cbe48ac328db2f85e860a6",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8101391
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-node-runtime-5616850",
+      "start": 90269776,
+      "end": 90269801,
+      "start_va": "0x5616850",
+      "end_va": "0x5616869",
+      "length": 25,
+      "rodata_literal": "struct PriorityRateDelayParams",
+      "rodata_va": "0x7ba1e8",
+      "source_offset": 750,
+      "prior_index": 30,
+      "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "source_body_sha256": "0c88c987673c54fd8cf732ee92bec89d89db3b685690874ae0a234186a4543a1",
+      "placed_sha256": "0c88c987673c54fd8cf732ee92bec89d89db3b685690874ae0a234186a4543a1",
+      "target_body_sha256": "0c88c987673c54fd8cf732ee92bec89d89db3b685690874ae0a234186a4543a1",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8102376
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-5616bf0",
+      "start": 90270704,
+      "end": 90270729,
+      "start_va": "0x5616bf0",
+      "end_va": "0x5616c09",
+      "length": 25,
+      "rodata_literal": "struct GossipConfigInner",
+      "rodata_va": "0x929290",
+      "source_offset": 775,
+      "prior_index": 31,
+      "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "source_body_sha256": "dd35ba9edcb24ea7bde969779e4497b1229c977f28dd35a4c9cb59be4b87222e",
+      "placed_sha256": "dd35ba9edcb24ea7bde969779e4497b1229c977f28dd35a4c9cb59be4b87222e",
+      "target_body_sha256": "dd35ba9edcb24ea7bde969779e4497b1229c977f28dd35a4c9cb59be4b87222e",
+      "raw_equal": true,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9605776
+        }
+      ],
+      "relocations": []
+    }
+  ]
+}

@@ -18,7 +18,7 @@
  "probes": [
   {
    "mode": "none",
-   "ir_sha256": "261c3118b6fd608cb96834e776cd88662fa926785415f048085c383219e18f70",
+   "ir_sha256": "2aee14ae82b93a36fc8266c37b924447b5373cee84ecebbeef6a42291720d5a6",
    "markers": {
     "timed": {
      "slot": "%_123",
@@ -282,7 +282,7 @@
   },
   {
    "mode": "start_only",
-   "ir_sha256": "aa9fff19f0929bf426d00b2fd6a6856f8ed1d1b60e7ffc64234d07fde18275a6",
+   "ir_sha256": "b22554d218c43e013e5c4feb2c8322b7efb140f9914f13d6a2008d035862fafa",
    "markers": {
     "timed": {
      "slot": "%_123",
@@ -430,7 +430,7 @@
   },
   {
    "mode": "start_end_at_join",
-   "ir_sha256": "c2053a133c66da34993f3e5ce610bfbb852db958a8784f1c104abf5d6f37a487",
+   "ir_sha256": "979104a51893bfefd3e436510771574f517d04d8226e09ad277450e01edf6654",
    "markers": {
     "timed": {
      "slot": "%_123",
@@ -492,6 +492,68 @@
       "source": [
        "104a mov byte ptr [rsp + 0x70], 0xf"
       ]
+     }
+    ]
+   }
+  },
+  {
+   "mode": "start_end_at_join_disabled_phi",
+   "ir_sha256": "2f205146d942b5582402afd59cc9be1e69e8d658d78ea5b28189b4f31a637da5",
+   "markers": {
+    "timed": {
+     "slot": "%_123",
+     "join": {
+      "withdraw_end": "bb200",
+      "disabled": "\"_ZN132_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Inner$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$4fold17hb239a5d7fbb06e70E.exit152\"",
+      "merge": "\"_ZN132_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Inner$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$4fold17hb239a5d7fbb06e70E.exit156\""
+     }
+    },
+    "direct": {
+     "slot": "%_123",
+     "join": {
+      "withdraw_end": "bb198",
+      "disabled": "\"_ZN132_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Inner$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$4fold17hf4e528440f488485E.exit152\"",
+      "merge": "\"_ZN132_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Inner$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$4fold17hf4e528440f488485E.exit156\""
+     }
+    }
+   },
+   "direct": {
+    "target_bytes": 4293,
+    "source_bytes": 4281,
+    "target_instructions": 1010,
+    "source_instructions": 1008,
+    "shape_equal_instructions": 1008,
+    "source_frame": [
+     "rsp, 0x118"
+    ],
+    "hunks": [
+     {
+      "kind": "delete",
+      "target": [
+       "2bdbdcd cmp word ptr [rsp], 0x1a2",
+       "2bdbdd3 jne 0x2bdc8ee"
+      ],
+      "source": []
+     }
+    ]
+   },
+   "timed": {
+    "target_bytes": 4297,
+    "source_bytes": 4285,
+    "target_instructions": 1013,
+    "source_instructions": 1011,
+    "shape_equal_instructions": 1011,
+    "source_frame": [
+     "rsp, 0x118"
+    ],
+    "hunks": [
+     {
+      "kind": "delete",
+      "target": [
+       "55f9cc9 cmp word ptr [rsp], 0x1a2",
+       "55f9ccf jne 0x55fa802"
+      ],
+      "source": []
      }
     ]
    }

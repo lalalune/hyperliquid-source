@@ -386,3 +386,25 @@ impl crate::ValidatorLifecycleState {
         SelectedOwners(eligible.take(limit.unwrap_or(usize::MAX)).collect())
     }
 }
+
+mod rank;
+
+impl crate::ValidatorLifecycleState {
+    /// 0x4224b30, starting at the resolved epoch's active stake map.
+    /// The caller supplies that epoch's row limit and live delegation state.
+    pub fn select_epoch_owners(
+        &self,
+        active: &BTreeMap<Address, crate::ActiveValidatorStake>,
+        limit: Option<usize>,
+        delegations: &crate::DelegationState,
+    ) -> SelectedOwners {
+        let mut ranked: Vec<_> = active
+            .iter()
+            .map(|(&owner, stake)| (owner, stake.epoch_min_stake))
+            .collect();
+        rank::rank_owners(&mut ranked, &self.protected_validators);
+        self.select_ranked_owners(delegations, ranked, limit)
+    }
+}
+
+pub mod history;

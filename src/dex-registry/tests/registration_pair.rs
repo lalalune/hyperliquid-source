@@ -239,7 +239,7 @@ fn oracle_and_perp_consume_the_same_asset_result() {
         date: Date::new(2026, 104).unwrap(),
         time: Time::new(0, 0).unwrap(),
     };
-    for i in 0..3 {
+    for i in 0..4 {
         let route = reg
             .route_asset_registration("xyz", if i == 0 { 0 } else { 1 << 63 }, &[17; 20])
             .unwrap();
@@ -248,24 +248,24 @@ fn oracle_and_perp_consume_the_same_asset_result() {
             check_asset: |s: &State, m: &State| {
                 assert_eq!(
                     (s.metadata.records.len(), m.metadata.records.len()),
-                    (i as usize, 0)
+                    (i.min(2) as usize, 0)
                 );
                 Ok([1, 71 + i])
             },
             register_metadata: |meta: &mut AssetMetadata| {
-                meta.register(
+                meta.register_text(
                     AssetRecord {
                         name: vec![b'A' + i as u8],
                         key: 50,
                         flag: 1,
                         decimals: 4,
                     },
-                    b"42",
+                    ["0.42", "4.3e-1", "-0e0", "NaN"][i as usize],
                     |key| key == 50,
-                    |_| Ok::<_, u16>([7; 16]),
-                    |ctx, mode, scale| {
-                        assert_eq!((ctx, mode, scale), ([7; 16], 2, 2));
-                        Some(if i == 2 { 0 } else { 42 + i })
+                    |text| (text == "0.42").then_some(((42u128 << 64) | (2 << 16)).to_le_bytes()),
+                    |bits| {
+                        assert_eq!(bits, 0.43f64.to_bits());
+                        Some(((43u128 << 64) | (2 << 16)).to_le_bytes())
                     },
                 )
             },
@@ -277,12 +277,14 @@ fn oracle_and_perp_consume_the_same_asset_result() {
             |p, _, _| (p, pair(ts, state(p))),
             &mut step,
         );
-        if i == 2 {
+        if i >= 2 {
             assert_eq!(
                 result,
-                Err(RegistrationError::Asset(AppendError::Rejected(
+                Err(RegistrationError::Asset(AppendError::Rejected(if i == 2 {
                     AssetFailure::RolledBack
-                )))
+                } else {
+                    AssetFailure::Parse(0xb0)
+                })))
             )
         } else {
             assert_eq!(result, Ok(Pdi(1)))

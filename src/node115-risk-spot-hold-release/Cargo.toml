@@ -1,0 +1,22 @@
+[package]
+name = "node115-risk-spot-hold-release"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "spot_release"
+path = "src/main.rs"
+
+[dependencies]
+indexmap = "=2.10.0"
+ext = { path = "ext", package = "node115-risk-spot-hold-release-ext" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+overflow-checks = true
+
+[workspace]
+members = ["ext"]

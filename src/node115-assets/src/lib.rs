@@ -10,6 +10,8 @@
 pub mod meta;
 pub mod pdi;
 pub mod perp_categories;
+pub mod perp_grid;
+pub mod perp_notional;
 pub mod qtys;
 pub mod wire_qty;
 

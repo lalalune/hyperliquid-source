@@ -1,0 +1,94 @@
+python3 -B research/work-items/RE-009-node115-abci-visitor-placement/rebuild.py --write
+rustc 1.95.0 (59807616e 2026-04-14)
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-abci-visitor-probe v0.1.0 (research/work-items/RE-009-node115-abci-visitor-placement/probe)
+    Finished `release` profile [optimized] target(s) in 13.79s
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-abci-visitor-probe v0.1.0 (research/work-items/RE-009-node115-abci-visitor-placement/probe)
+    Finished `release` profile [optimized] target(s) in 13.83s
+RE-009-node115-abci-visitor-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+36 complete FDEs, 757 raw before, 900 raw after, no masks
+python3 -B -m unittest -v tests/test_abci_{visitor_placement,restore_placement,closure}_115.py
+test_all_fdes_and_original_candidates (tests.test_abci_visitor_placement_115.VisitorPlacement.test_all_fdes_and_original_candidates) ... ok
+test_missing_extra_or_corrupt_inputs (tests.test_abci_visitor_placement_115.VisitorPlacement.test_missing_extra_or_corrupt_inputs) ... ok
+test_reject_plural_and_long_form (tests.test_abci_visitor_placement_115.VisitorPlacement.test_reject_plural_and_long_form) ... ok
+test_wrong_copy_changes_raw_match (tests.test_abci_visitor_placement_115.VisitorPlacement.test_wrong_copy_changes_raw_match) ... ok
+test_authenticated_fde_and_registry (tests.test_abci_restore_placement_115.RestorePlacement.test_authenticated_fde_and_registry) ... ok
+test_blind_prediction_and_peer_damage (tests.test_abci_restore_placement_115.RestorePlacement.test_blind_prediction_and_peer_damage) ... ok
+test_corrupt_source_or_relocations (tests.test_abci_restore_placement_115.RestorePlacement.test_corrupt_source_or_relocations) ... ok
+test_each_bad_destination_survives_mask_only (tests.test_abci_restore_placement_115.RestorePlacement.test_each_bad_destination_survives_mask_only) ... ok
+test_manifest_sha256 (tests.test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (tests.test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.123s
+
+OK
+RE-009-node115-abci-visitor-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+36 complete FDEs, 757 raw before, 900 raw after, no masks
+RE-009-node115-abci-restore-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x564a680..0x564a6e5 0x13673dc 8 RELA 76 raw before, 101 raw after
+cargo +1.95.0 test --offline --locked --target-dir work/abci-test --manifest-path src/node115-abci/Cargo.toml
+test state::expected::tests::distinguishes_nested_hash_names ... ok
+test state::expected::tests::propagates_writer_failure ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --target-dir work/abci-test --manifest-path research/work-items/RE-009-node115-abci-visitor-placement/probe/Cargo.toml
+running 2 tests
+test expected::tests::distinguishes_nested_hash_names ... ok
+test expected::tests::propagates_writer_failure ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-009-node115-abci-checkpoint-execution/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+history pair 1868 bytes each, 55 PC-relative fields each, insert / 7 + 43 steps / split verified
+ABCI windows 104 diagnostic FDEs 41 both 15
+{'anchored_bytes': 89230, 'both_aligned_bytes': 7854, 'bytes': 27109, 'extent_mismatches': 3, 'masked': 903, 'no_source_mask': 1930, 'raw_equal': 0, 'raw_equal_bytes': 23698, 'relocation_bytes': 3612, 'relocation_qualified': 101, 'unequal_target_bytes': 1545}
+restore opcode corruption rejected, masked operand corruption detected by destination readback
+ranges 130 7f6606cafc429bdd15d9368aa19b93ef1799ef11dd3ad97b5d02f1585766241d
+operands 2833 96d274aecf9f3dd08bc0ff1e087f04662573f92088087a0ed284205900d313e9
+destinations 824 ebc6f36da690b8fe81e76e5ebbedb340b2cc762435a0c81dcfbac8438b4985e4
+history 110 4e261b554bc4e0ab729d3390dd87e4deec2a7926d7a5812ec4ecc7c4b21ba533
+instructions 752 b45759850404d8d3ce926a21c3b99fecea6bfc066e5eea629f5b950a0a95745d

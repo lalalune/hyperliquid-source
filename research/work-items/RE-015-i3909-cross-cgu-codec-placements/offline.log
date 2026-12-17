@@ -1,0 +1,66 @@
+=== rustc version ===
+rustc 1.95.0 (59807616e 2026-04-14)
+=== target sha256 ===
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+=== rebuild.py --objects verification (no --write) ===
+{
+  "windows_processed": 29,
+  "total_bytes": 18810,
+  "raw_equal_bytes_before": 18229,
+  "raw_equal_bytes_after": 18810,
+  "newly_raw_equal_windows": 29,
+  "partial_windows_remaining": 0,
+  "placed_relocations": 153,
+  "residual_relocations": 0,
+  "placement_basis_counts": {
+    "jump_table": 19,
+    "nearest_helper_fde": 4,
+    "outside_fde_witness": 64,
+    "pinned_external_slot": 14,
+    "pinned_std_census_got": 7,
+    "plt_dynsym": 7,
+    "relro_aws_table_by_rodata_anchor": 3,
+    "relro_chain_table_monotonic": 14,
+    "relro_spot_mark_table_monotonic": 3,
+    "rodata_chain_block_nearest_jt": 16,
+    "rodata_literal_unique": 2
+  },
+  "negative_controls": {
+    "reversibility_windows_verified": 29,
+    "plus8_shift_controls_failed": 153,
+    "alt_helper_controls_failed": 1583,
+    "table_and_block_swap_controls_failed": 131,
+    "one_bit_corruption_controls_failed": 29
+  }
+}
+=== rebuild.py --check ===
+{
+  "windows_processed": 29,
+  "total_bytes": 18810,
+  "raw_equal_bytes_before": 18229,
+  "raw_equal_bytes_after": 18810,
+  "newly_raw_equal_windows": 29,
+  "partial_windows_remaining": 0,
+  "placed_relocations": 153,
+  "residual_relocations": 0,
+  "placement_basis_counts": {
+    "jump_table": 19,
+    "nearest_helper_fde": 4,
+    "outside_fde_witness": 64,
+    "pinned_external_slot": 14,
+    "pinned_std_census_got": 7,
+    "plt_dynsym": 7,
+    "relro_aws_table_by_rodata_anchor": 3,
+    "relro_chain_table_monotonic": 14,
+    "relro_spot_mark_table_monotonic": 3,
+    "rodata_chain_block_nearest_jt": 16,
+    "rodata_literal_unique": 2
+  },
+  "negative_controls": {
+    "reversibility_windows_verified": 29,
+    "plus8_shift_controls_failed": 153,
+    "alt_helper_controls_failed": 1583,
+    "table_and_block_swap_controls_failed": 131,
+    "one_bit_corruption_controls_failed": 29
+  }
+}

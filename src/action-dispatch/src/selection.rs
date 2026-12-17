@@ -33,6 +33,10 @@ pub enum DispatchError {
     TrialDateOverflow,
     /// Error 0xe7, including the colliding address at +2.
     DuplicateSubAccount(Address),
+    /// Schedule cancel error 0x11d carries the binary64 volume at +8.
+    ScheduleCancelVolume {
+        reported_bits: u64,
+    },
     /// Error 0xec, binary64 volume divided by 100 at +8.
     SubAccountVolume {
         reported_bits: u64,

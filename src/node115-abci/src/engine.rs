@@ -30,8 +30,8 @@ use crate::state::{AbciState, ApplyBlockPreconditionError, ClockWords};
 /// Exact retention count passed to `prune_lowest_evm_checkpoints` at `0x4d98d51` (`mov esi, 0x64`).
 pub const PRUNE_KEEP_EVM_CHECKPOINTS: usize = 100;
 
-/// Completion sentinel checked/written by `tar_evm_checkpoints` (`0x38c40f0`, rodata `0x7a1497`).
-pub const TAR_COMPLETE_MARKER: &str = "TAR_COMPLETE";
+mod archive_marker;
+pub use archive_marker::{TAR_COMPLETE_MARKER, mark_daily_evm_checkpoints};
 
 /// Per-checkpoint deletion sentinel checked by `0x3d5dca0` (`0x3d5dd85`, rodata `0x44c7fc`).
 pub const MARKED_FOR_DELETION_MARKER: &str = "MARKED_FOR_DELETION";
@@ -339,9 +339,11 @@ impl AbciEngine {
             });
         }
         self.validate_replay_inputs(block)?;
+        let scope = block_depth::BlockScope::enter(self.root_context_mode);
 
         self.state.advance_block(block.new_round);
         let votes = self.record_votes(block, support);
+        drop(scope);
         let (mut report, _, _) =
             self.finish_block(block, votes, registry, registry_context, None, &[])?;
         self.publish_fixture_root(&mut report, root_source, fallback_cpuid);
@@ -594,6 +596,7 @@ impl AbciEngine {
             .map_err(ApplyBlockPipelineError::Precondition)?;
         self.validate_replay_inputs(input.block)
             .map_err(ApplyBlockPipelineError::Admission)?;
+        let scope = block_depth::BlockScope::enter(self.root_context_mode);
         if let Some(incoming) = incoming_clock {
             self.state
                 .clocks
@@ -605,6 +608,7 @@ impl AbciEngine {
         execute(&mut self.state);
         let votes = self.record_votes(input.block, support);
         let linked_heights = finalize(&self.state);
+        drop(scope);
         let (report, evicted, linked) = self
             .finish_block(
                 input.block,
@@ -956,6 +960,8 @@ pub fn daily_evm_checkpoint_tar_path(
         .join(format!("{name}_{suffix}.tar"))
 }
 
+mod block_depth;
+pub use block_depth::block_execution_depth;
 mod evm_checkpoint;
 mod maintenance;
 pub use maintenance::{EvmMaintenance, dispatch_evm_maintenance};

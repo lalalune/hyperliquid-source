@@ -623,3 +623,85 @@ mod consume {
     }
 }
 pub use consume::{Visit, consume_order};
+
+/// Temporary position tree for the first merge pass (0x4205f75).
+/// Rebase fresh allocations in request order. The iterator has no activity
+/// field, so the enclosing image uses zero there. Requires disjoint nodes.
+pub fn merge_snapshot(image: &[u8]) -> Result<Vec<u8>, UpdateError> {
+    use UpdateError::InvalidImage;
+    if image.len() < 40 || word(image, 0) != Some(1 << 63) {
+        return Err(InvalidImage);
+    }
+    let mut out = vec![0; 40];
+    out[..8].copy_from_slice(&image[..8]);
+    if word(image, 24) == Some(0) {
+        return Ok(out);
+    }
+    let height = word(image, 16).unwrap() as usize;
+    if height >= 64 {
+        return Err(InvalidImage);
+    }
+    let (root, total) = clone_branch(image, word(image, 8).unwrap() as usize, height, &mut out)
+        .ok_or(InvalidImage)?;
+    out[8..16].copy_from_slice(&root.to_le_bytes());
+    out[16..24].copy_from_slice(&height.to_le_bytes());
+    out[24..32].copy_from_slice(&total.to_le_bytes());
+    Ok(out)
+}
+
+fn clone_branch(
+    image: &[u8],
+    source: usize,
+    height: usize,
+    out: &mut Vec<u8>,
+) -> Option<(usize, usize)> {
+    let size = if height == 0 { CHILDREN } else { INTERNAL };
+    let data = image.get(source..)?.get(..size)?;
+    let n = length(data)?;
+    if source < 40 {
+        return None;
+    }
+    let child = |i| Some(word(data, CHILDREN + 8 * i)? as usize);
+    // The left branch returns before the internal allocation at 0x39256f7.
+    let first = if height > 0 {
+        Some(clone_branch(image, child(0)?, height - 1, out)?)
+    } else {
+        None
+    };
+    let node = out.len();
+    let end = node.checked_add(size)?;
+    if end > image.len() {
+        return None;
+    }
+    out.resize(end, 0);
+    set_count(out, node, n);
+    for (offset, width) in [(0, 64), (KEYS, 8)] {
+        let live = offset..offset + n * width;
+        out[node + live.start..node + live.end].copy_from_slice(&data[live]);
+    }
+    let mut total = n;
+    if let Some((left, count)) = first {
+        link_child(out, node, 0, left);
+        total += count;
+        for edge in 1..=n {
+            let (right, count) = clone_branch(image, child(edge)?, height - 1, out)?;
+            link_child(out, node, edge, right);
+            total += count;
+        }
+    }
+    Some((node, total))
+}
+
+#[test]
+fn snapshot_recounts_live_slots_and_skips_empty_roots() {
+    let mut image =
+        bulk_from_sorted(&(0..64).map(|i| (i, [0; 64])).collect::<Vec<_>>(), 23).unwrap();
+    image[24] = 1;
+    let copy = merge_snapshot(&image).unwrap();
+    assert_eq!(word(&copy, 24), Some(64));
+    consume_order(&copy, |_| {}).unwrap();
+    image.pop();
+    assert_eq!(merge_snapshot(&image), Err(UpdateError::InvalidImage));
+    image[24] = 0;
+    assert_eq!(merge_snapshot(&image).unwrap().len(), 40);
+}

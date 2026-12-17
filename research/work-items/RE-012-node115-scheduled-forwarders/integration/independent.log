@@ -1,0 +1,11 @@
+Static read-only data comparison for Linux x86-64 #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.14 GNU readelf (GNU Binutils) 2.47.20260726 GNU objdump (GNU Binutils) 2.47.20260726
+RE-012-node115-scheduled-forwarders 10 manifest file hashes verified
+Captured 24 distinct requested FDE extents from ELF .eh_frame via GNU readelf
+Full FDE hashes 21 decoded instructions 3364 including poll, wait, conversion, launch and sender bodies
+launch 0x2e0703a worker 0x2e071c0 drop 0x2ddfd00 size 280 alignment 8
+launch 0x2e06cba worker 0x2e075f0 drop 0x2de04b0 size 264 alignment 8
+launch 0x5a7cc6c worker 0x5a71040 drop 0x5a3ede0 size 264 alignment 8
+5 label/suffix literals, 4 flag call sites, 5 metadata inputs, 5 GOT entries, 4 source locations
+Retained negative rows checked statically 19 and fresh negative controls {'wrong scheduler slot': 3, 'wrong descriptor address': 3}
+Both local Rust polling loop builds reproduced all 599 rows. No captured execution, no independent replay of machine evaluator, 512 sender tags, mutated instructions or paused Tokio trial. No bytes credited.

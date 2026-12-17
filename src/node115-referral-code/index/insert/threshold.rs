@@ -19,8 +19,9 @@ fn put(node: &mut [u8], at: usize, id: u64) {
     node[at..at + 8].copy_from_slice(&id.to_le_bytes());
 }
 
-/// IDs for paired tree writes. Existing trees ignore their node arrays. Each split consumes one extra
-/// right sibling only when the selected leaf was full.
+/// IDs for paired tree writes. A full leaf uses split[side] for its sibling.
+/// On existing trees node IDs supply right internal siblings from
+/// bottom to top, followed by a new root if needed. Zero means unavailable.
 #[derive(Clone, Copy)]
 pub struct TreeStorage {
     pub address: Nodes,
@@ -160,12 +161,12 @@ impl Pending {
                 ids.extend(nodes);
                 ids.extend(split)
             }
-            Self::Existing(write) => ids.extend(write.extra),
+            Self::Existing(write) => ids.extend_from_slice(&write.extra),
         }
     }
 }
 /// Register at the deque threshold, after a collision, or with paired
-/// height-one trees. A required root split leaves both indexes intact.
+/// trees. Missing split storage leaves both indexes intact.
 pub fn register_with_trees(
     state: &mut [u8],
     user: Address,
@@ -197,7 +198,7 @@ pub fn register_with_trees(
      -> Result<Option<Pending>, SnapshotError> {
         let extra = storage.split[i];
         if word(h, 0)? == 1 << 63 {
-            let Some(write) = layout.stage(h, &view, row, extra, |v| {
+            let Some(write) = layout.stage(h, &view, row, extra, nodes, |v| {
                 if i == 0 {
                     Ok(v[..20].cmp(&user))
                 } else {

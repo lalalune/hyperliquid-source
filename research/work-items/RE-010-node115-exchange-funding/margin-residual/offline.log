@@ -1,0 +1,227 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+94040ae4eb64e47865440bbd505e286f2ae1142c9a9f8d3be4e7144554bfcfd3  src/exchange/Cargo.lock
+15069efb42b89f63e8ab4c02e1ac3059d035d0135b2f8b55b2706e550ab69a4b  src/exchange/tests/funding.rs
+9f00b3656558fb432eea088a1e5e735457805e6c090d9f0ba352879366df5e2d  src/exchange/src/margin_acceptance.rs
+6dc258020d90ef47692c28b36dbc20ec1101833059ef392d9838480a14332ba1  src/exchange/src/funding_settlement.rs
+1f85020975891763c1a0a3767376263cbb02267a82e9736794744188a2957c11  src/exchange/src/begin_block.rs
+d91e0bcdbdf0201b26c9f92d1a1dd700b7c1d98581cbb579511ef80f6e6ef66e  research/work-items/RE-010-node115-exchange-funding/margin-residual/compare.rs
+068418917278221a4e2dc0b5e3241b04642aa0f7d398e4edb9086ab438461628  research/work-items/RE-010-node115-exchange-funding/margin-residual/probe.py
+961a8f2438c6ddf9d30b9bf5b70e4de40fa3f26aad80d9b8e141f5ce90a84f4d  research/work-items/RE-010-node115-exchange-funding/margin-residual/../settlement.py
+9f4c8cb0ceb47dedb8b16ca8caaf832a22141046d817c7fffded23a8778314bd  research/work-items/RE-010-node115-exchange-funding/margin-residual/../verify.py
+e5d76cd67769d6de037be73e66be7f013ea19da5d8b3ca5ecff86884b1aa00a7  research/work-items/RE-010-node115-exchange-funding/margin-residual/../dex-interruption/probe.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+RE-010 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x2bdf8f0 0x2beafa1
+FDE 0x44770f0 0x4477927
+FDE 0x44831a0 0x44834f3
+FDE 0x635de30 0x635ded5
+slots [('0x64e78a8', '0x44770f0'), ('0x64df4a0', '0x635de30')]
+target 0 2 2 76 124 0 1000 100 100 0 1000
+stop 0 [('call', 0, [2, 2]), ('stop', 0, {'fault': 'division by zero at 0x44833fd', 'before': 7, 'after': 0, 'aggregate': 1000, 'cross': 76, 'isolated': 124})] lengths [2, 2]
+target 1 0 2 76 124 0 1000 76 124 0 1000
+stop 1 [('call', 0, [2, 2]), ('return', [4, 25770262528, 2], '-13 0 1 0 2 0 -37 3 4533496323136832300 3000000 1 0 24 -2 4533496323136832300 -2000000 2 76 100 37 37 37 100 124 -24 -24 -24 0 1 1'), ('release', [25770262528, 288, 0], [2, 2]), ('call', 1, [0, 2]), ('stop', 1, {'fault': 'division by zero at 0x44833fd', 'before': 7, 'after': 0, 'aggregate': 1000, 'cross': 76, 'isolated': 124})] lengths [0, 2]
+target 2 0 0 76 124 0 1000 76 124 0 1000
+stop 2 [('call', 0, [2, 2]), ('return', [4, 25770262528, 2], '-13 0 1 0 2 0 -37 3 4533496323136832300 3000000 1 0 24 -2 4533496323136832300 -2000000 2 76 100 37 37 37 100 124 -24 -24 -24 0 1 1'), ('release', [25770262528, 288, 0], [2, 2]), ('call', 1, [0, 2]), ('return', [4, 25770262528, 2], '-13 0 1 0 2 0 -37 3 4533496323136832300 3000000 1 0 24 -2 4533496323136832300 -2000000 2 76 100 37 37 37 100 124 -24 -24 -24 0 1 1'), ('release', [25770262528, 288, 0], [0, 2])] lengths [0, 0]
+wrong capacity shift detected
+0 2 2 76 124 0 1000 100 100 0 1000
+1 0 2 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+0 2 2 76 124 0 1000 100 100 0 1000
+1 0 2 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+0 2 2 76 124 0 1000 100 100 0 1000
+1 0 2 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+0 2 2 76 124 0 1000 100 100 0 1000
+1 0 2 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+
+running 1 test
+test filtered_residual_revisits_asset_four_across_the_wrap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 6 tests
+test clocks_and_unsigned_bucket_boundaries ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+test only_normally_returning_rows_reset ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test residual_fault_stops_at_current_dex_before_sample_reset ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 6 tests
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+test residual_notifies_zero_leverage_after_size_writes ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 5 tests
+test margin_cross_uses_other_positions_and_accepts_zero ... ok
+test margin_incomplete_or_invalid_state_has_no_native_status ... ok
+test margin_isolated_rejection_preserves_the_first_update ... ok
+test margin_protected_leverage_and_balance_are_applied_once ... ok
+test margin_reduce_only_and_absent_accounts ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+0 2 2 76 124 0 1000 100 100 0 1000
+1 0 2 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+0 2 2 76 124 0 1000 100 100 0 1000
+1 0 2 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+0 2 2 76 124 0 1000 100 100 0 1000
+1 0 2 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+0 2 2 76 124 0 1000 100 100 0 1000
+1 0 2 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+
+running 1 test
+test filtered_residual_revisits_asset_four_across_the_wrap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 6 tests
+test clocks_and_unsigned_bucket_boundaries ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+test only_normally_returning_rows_reset ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test residual_fault_stops_at_current_dex_before_sample_reset ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 6 tests
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+test residual_notifies_zero_leverage_after_size_writes ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 5 tests
+test margin_cross_uses_other_positions_and_accepts_zero ... ok
+test margin_incomplete_or_invalid_state_has_no_native_status ... ok
+test margin_isolated_rejection_preserves_the_first_update ... ok
+test margin_protected_leverage_and_balance_are_applied_once ... ok
+test margin_reduce_only_and_absent_accounts ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+846d7b608c3bf3379190d408a40a0119daf50edc7937f3798977234361d24bce  work/margin-residual/ref
+846d7b608c3bf3379190d408a40a0119daf50edc7937f3798977234361d24bce  work/margin-residual/debug
+846d7b608c3bf3379190d408a40a0119daf50edc7937f3798977234361d24bce  work/margin-residual/release
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002bdfe9e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3168592>:
+ 2bdfe9e:	ff 15 04 7a 90 03    	call   QWORD PTR [rip+0x3907a04]        # 64e78a8 <__register_atfork@plt+0xf5d18>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004203fdc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b44454>:
+ 4203fdc:	e8 8f 2f 00 00       	call   4206f70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b414c0>
+ 4203fe1:	49 8b 7e 18          	mov    rdi,QWORD PTR [r14+0x18]
+ 4203fe5:	48 85 ff             	test   rdi,rdi
+ 4203fe8:	74 33                	je     420401d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b44413>
+ 4203fea:	41 8b 46 10          	mov    eax,DWORD PTR [r14+0x10]
+ 4203fee:	89 84 24 e0 00 00 00 	mov    DWORD PTR [rsp+0xe0],eax
+ 4203ff5:	41 0f 10 06          	movups xmm0,XMMWORD PTR [r14]
+ 4203ff9:	0f 29 84 24 d0 00 00 00 	movaps XMMWORD PTR [rsp+0xd0],xmm0
+ 4204001:	45 85 ed             	test   r13d,r13d
+ 4204004:	74 05                	je     420400b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b44425>
+ 4204006:	41 39 ed             	cmp    r13d,ebp
+ 4204009:	74 12                	je     420401d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b44413>
+ 420400b:	48 8d b4 24 d0 00 00 00 	lea    rsi,[rsp+0xd0]
+ 4204013:	48 89 da             	mov    rdx,rbx
+ 4204016:	89 e9                	mov    ecx,ebp
+ 4204018:	e8 83 f1 27 00       	call   44831a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c5290>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044832dc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c5154>:
+ 44832dc:	41 89 6c 24 30       	mov    DWORD PTR [r12+0x30],ebp
+ 44832e1:	e9 e0 00 00 00       	jmp    44833c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c506a>
+ 44832e6:	89 f8                	mov    eax,edi
+ 44832e8:	31 d2                	xor    edx,edx
+ 44832ea:	41 f7 f6             	div    r14d
+ 44832ed:	89 c6                	mov    esi,eax
+ 44832ef:	41 89 6c 24 30       	mov    DWORD PTR [r12+0x30],ebp
+ 44832f4:	e9 cd 00 00 00       	jmp    44833c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c506a>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044833fd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c5033>:
+ 44833fd:	f7 f1                	div    ecx
+ 44833ff:	41 89 c6             	mov    r14d,eax
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000447e3e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18ca050>:
+ 447e3e0:	48 8b 84 24 d0 00 00 00 	mov    rax,QWORD PTR [rsp+0xd0]
+ 447e3e8:	48 89 44 24 58       	mov    QWORD PTR [rsp+0x58],rax
+ 447e3ed:	48 8b 7c 24 08       	mov    rdi,QWORD PTR [rsp+0x8]
+ 447e3f2:	49 89 f9             	mov    r9,rdi
+ 447e3f5:	49 83 c1 48          	add    r9,0x48
+ 447e3f9:	48 8d 84 24 b0 00 00 00 	lea    rax,[rsp+0xb0]
+ 447e401:	48 89 04 24          	mov    QWORD PTR [rsp],rax
+ 447e405:	4c 8d 44 24 40       	lea    r8,[rsp+0x40]
+ 447e40a:	48 8b 74 24 18       	mov    rsi,QWORD PTR [rsp+0x18]
+ 447e40f:	4c 89 f2             	mov    rdx,r14
+ 447e412:	48 8b 8c 24 d8 00 00 00 	mov    rcx,QWORD PTR [rsp+0xd8]
+ 447e41a:	e8 91 35 d8 ff       	call   42019b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b46a80>
+RE-010 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'start': '0x44770f0', 'end': '0x4477927', 'file_offset': '0x44760f0', 'body_sha256': '32ad8c9846bafcdee53774d5ffae5a1176093f861b5f83454c60c5291160472f'}
+{'start': '0x4203d00', 'end': '0x42040ea', 'file_offset': '0x4202d00', 'body_sha256': '877e8051a56abaeaf6660e3fc96383d232ce6c4c2eda516f297e8c5dd991503b'}
+{'start': '0x4206f70', 'end': '0x4207104', 'file_offset': '0x4205f70', 'body_sha256': '9799297026888db041489e631d8fde81692c617bdd2d367f3b6b068a340596bc'}
+{'start': '0x44831a0', 'end': '0x44834f3', 'file_offset': '0x44821a0', 'body_sha256': '31a93f5f461ecf4bc4ebbaf6b3f0df33635cc12af9d36f2cb82f7b1a6cee8b91'}
+{'at': '0x44776fd', 'bytes': 'e8fec5d8ff', 'caller': '0x44770f0', 'target': '0x4203d00'}
+{'at': '0x4203fdc', 'bytes': 'e88f2f0000', 'caller': '0x4203d00', 'target': '0x4206f70'}
+{'at': '0x4204018', 'bytes': 'e883f12700', 'caller': '0x4203d00', 'target': '0x44831a0'}
+{'at': '0x44831b8', 'bytes': 'e8a3462900', 'caller': '0x44831a0', 'target': '0x4717860'}
+side 1234 VA/secondary leverage [('0x4206f70', 7), ('0x44831a0', 7), ('0x44832ef', 7), ('0x44833fd', 0)]
+side 4294967295 VA/secondary leverage [('0x4206f70', 7), ('0x44831a0', 7), ('0x44832ef', 7), ('0x44833fd', 0)]
+side 4294967296 VA/secondary leverage [('0x4206f70', 7), ('0x44831a0', 7), ('0x44832dc', 7), ('0x44833d6', 0)]
+side 9223372036854775808 VA/secondary leverage [('0x4206f70', 7), ('0x44831a0', 7), ('0x44832dc', 7), ('0x44833d6', 0)]
+{'fault': 'division by zero at 0x44833fd', 'before': 7, 'after': 0, 'aggregate': 1000, 'cross': 76, 'isolated': 124}
+side 1234 VA/secondary leverage [('0x4206f70', 7)]
+inverted zero guard detected: leverage branch

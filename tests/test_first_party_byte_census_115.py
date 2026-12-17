@@ -47,7 +47,6 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             'node115-risk-first-tier-38b4e20': (0x38b4e20, 346, 330),
             'node115-risk-oracle-notional-4485840': (0x4485840, 351, 341),
             'node115-risk-margin-resolver-3c43150': (0x3c43150, 420, 381),
-            'node115-risk-netting-margin-4486790': (0x4486790, 343, 330),
             'node115-risk-position-summary-448b800': (0x448b800, 359, 326),
         }
         self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])

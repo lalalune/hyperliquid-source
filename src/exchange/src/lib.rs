@@ -39,6 +39,7 @@ pub mod spot_orders;
 pub mod stake_requirement;
 pub mod token_scaling;
 pub mod trading;
+pub mod validator_register;
 
 pub use action_dispatch;
 pub use action_wire;

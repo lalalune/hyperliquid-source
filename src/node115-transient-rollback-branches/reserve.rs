@@ -118,3 +118,212 @@ impl<'a> Image<'a> {
         Ok(())
     }
 }
+
+/// Outer table word at +32 and the first word of initialized shared storage.
+/// The remaining shared words are unused for a 20-byte key.
+#[derive(Clone, Copy)]
+pub struct AddressSeeds {
+    pub table: u64,
+    pub shared: u64,
+}
+
+fn fold(x: u64, y: u64) -> u64 {
+    let product = u128::from(x) * u128::from(y);
+    (product ^ (product >> 64)) as u64
+}
+
+impl AddressSeeds {
+    /// Fresh writer at 0x5be195a followed by finish, also inline at 0x5be1e7e.
+    pub fn hash(self, address: &[u8; 20]) -> u64 {
+        let a = u64::from_le_bytes(address[..8].try_into().unwrap());
+        let b = u64::from_le_bytes(address[8..16].try_into().unwrap());
+        let tail = u32::from_le_bytes(address[16..].try_into().unwrap());
+        let state = fold(a ^ self.table, b ^ self.shared);
+        fold(state ^ u64::from(tail), self.shared)
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Entry {
+    Present { index: usize },
+    Reserved { hash: u64, address: [u8; 20] },
+}
+
+impl<'a> Image<'a> {
+    /// #115 0x5be1e70. Valid table with mirrored controls and at least one
+    /// empty bucket, or zero rows for the unallocated sentinel.
+    pub fn find_address(&self, address: &[u8; 20], hash: u64) -> Option<usize> {
+        self.find_key(address, hash)
+    }
+
+    fn find_key(&self, key: &[u8], hash: u64) -> Option<usize> {
+        let mask = self.rows.len().checked_sub(1)?;
+        let mut start = hash as usize & mask;
+        let mut stride = 0;
+        loop {
+            let group = &self.guard.controls[start..start + 16];
+            for (lane, &tag) in group.iter().enumerate() {
+                if tag == (hash >> 57) as u8 {
+                    let index = (start + lane) & mask;
+                    if self.rows[index].starts_with(key) {
+                        return Some(index);
+                    }
+                }
+            }
+            if group.contains(&255) {
+                return None;
+            }
+            stride += 16;
+            start = (start + stride) & mask;
+        }
+    }
+
+    /// A hit bypasses reserve even with no growth left. A miss keeps the
+    /// requested hash across migration. Expose allocation failure to the model
+    /// in place of entering the infallible caller's failure handler.
+    pub fn address_entry(
+        &mut self,
+        seeds: AddressSeeds,
+        address: [u8; 20],
+        allocate: impl FnOnce(usize, usize) -> Option<Image<'a>>,
+        release: impl FnMut(SizedRelease),
+    ) -> Result<Entry, Failure<core::convert::Infallible>> {
+        let hash = seeds.hash(&address);
+        if let Some(index) = self.find_address(&address, hash) {
+            return Ok(Entry::Present { index });
+        }
+        self.reserve(
+            1,
+            |row| Ok(seeds.hash(row[..20].try_into().unwrap())),
+            allocate,
+            release,
+        )?;
+        Ok(Entry::Reserved { hash, address })
+    }
+}
+
+/// Synthetic process values for the initialized shared-seed path.
+/// All addresses are opaque. No host TLS or stack pointer is accessed.
+pub struct RestoreState {
+    pub seeds: AddressSeeds,
+    pub table_address: u64,
+    pub stack_address: u64,
+    pub tls_word: u64,
+    pub load_bias: u64,
+}
+
+/// The three input arguments to the inner insert at 0x5be3a2c.
+pub struct SlotWrite<'image, 'journal> {
+    pub header: &'image mut [u8; 40],
+    pub key: &'journal [u8; 32],
+    pub value: &'journal [u8; 32],
+}
+
+impl<'a> Image<'a> {
+    /// From the decoded tag-10 journal to the inner insert. Zero values
+    /// belong to the separate erase branch and return None without lookup.
+    pub fn prepare_restore<'image, 'journal>(
+        &'image mut self,
+        state: &mut RestoreState,
+        record: &'journal crate::Journal,
+        allocate: impl FnOnce(usize, usize) -> Option<Image<'a>>,
+        release: impl FnMut(SizedRelease),
+    ) -> Result<Option<SlotWrite<'image, 'journal>>, Failure<core::convert::Infallible>> {
+        if record.old == [0; 32] {
+            return Ok(None);
+        }
+        let index = match self.address_entry(state.seeds, record.address, allocate, release)? {
+            Entry::Present { index } => index,
+            Entry::Reserved { hash, address } => {
+                state.tls_word = fold(state.tls_word ^ 0x13198a2e03707344, state.stack_address);
+                let inner_seed = fold(state.tls_word, 0xa4093822299f31d0);
+                let mask = self.rows.len() - 1;
+                let index = available(self.guard.controls, mask, hash as usize & mask);
+                let previous = self.guard.controls[index];
+                write_tag(self.guard.controls, mask, index, (hash >> 57) as u8);
+                self.guard.growth_left -= usize::from(previous & 1);
+                let row = &mut self.rows[index];
+                row[..20].copy_from_slice(&address);
+                // The two vector loads at 0x5be38e8 start four bytes before
+                // the empty header, retaining the low word of the result pointer.
+                row[20..24].copy_from_slice(&state.table_address.to_le_bytes()[..4]);
+                let sentinel = state.load_bias.wrapping_add(0x450150);
+                row[24..32].copy_from_slice(&sentinel.to_le_bytes());
+                row[32..56].fill(0);
+                row[56..].copy_from_slice(&inner_seed.to_le_bytes());
+                self.guard.items += 1;
+                index
+            }
+        };
+        Ok(Some(SlotWrite {
+            header: (&mut self.rows[index][24..]).try_into().unwrap(),
+            key: &record.key,
+            value: &record.old,
+        }))
+    }
+}
+
+fn slot_hash(key: &[u8; 32], seed: u64, shared: u64) -> u64 {
+    let lane = |i: usize| u64::from_le_bytes(key[i..i + 8].try_into().unwrap());
+    let first = fold(lane(0) ^ seed, lane(8) ^ shared);
+    fold(first ^ lane(16), shared ^ lane(24))
+}
+
+impl Image<'_> {
+    fn slot_header(&self) -> [u8; 32] {
+        let words = [
+            self.control,
+            self.rows.len().saturating_sub(1),
+            self.guard.growth_left,
+            self.guard.items,
+        ];
+        let mut header = [0; 32];
+        for (dst, word) in header.chunks_exact_mut(8).zip(words) {
+            dst.copy_from_slice(&word.to_le_bytes());
+        }
+        header
+    }
+}
+
+impl SlotWrite<'_, '_> {
+    /// #115 0x5be1fd0. Supply the valid inner allocation named by the
+    /// journal handoff (zero rows and the relocated sentinel on first use).
+    /// Reserve precedes even a hit. On allocation failure the outer row
+    /// already exists, but the inner allocation and header remain unchanged.
+    pub fn insert<'a>(
+        self,
+        slots: &mut Image<'a>,
+        shared: u64,
+        allocate: impl FnOnce(usize, usize) -> Option<Image<'a>>,
+        release: impl FnMut(SizedRelease),
+    ) -> Result<Option<crate::Word>, Failure<core::convert::Infallible>> {
+        assert_eq!(self.header[..32], slots.slot_header());
+        let seed = u64::from_le_bytes(self.header[32..].try_into().unwrap());
+        let hash = slot_hash(self.key, seed, shared);
+        // Same layout and probing as addresses. The infallible hash means
+        // the address-only unwind destructor cannot run on slot payloads.
+        slots.reserve(
+            1,
+            |row| Ok(slot_hash(row[..32].try_into().unwrap(), seed, shared)),
+            allocate,
+            release,
+        )?;
+        let previous = if let Some(index) = slots.find_key(self.key, hash) {
+            let value = &mut slots.rows[index][32..];
+            let displaced = (&*value).try_into().unwrap();
+            value.copy_from_slice(self.value);
+            Some(displaced)
+        } else {
+            let mask = slots.rows.len() - 1;
+            let index = available(slots.guard.controls, mask, hash as usize & mask);
+            slots.guard.growth_left -= usize::from(slots.guard.controls[index] & 1);
+            write_tag(slots.guard.controls, mask, index, (hash >> 57) as u8);
+            slots.guard.items += 1;
+            slots.rows[index][..32].copy_from_slice(self.key);
+            slots.rows[index][32..].copy_from_slice(self.value);
+            None
+        };
+        self.header[..32].copy_from_slice(&slots.slot_header());
+        Ok(previous)
+    }
+}
