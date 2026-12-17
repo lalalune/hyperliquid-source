@@ -1,0 +1,99 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-005-node115-serialization-enum3-size-encode",
+ "component": "serialization",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "flags": [
+  "--edition=2021",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Csymbol-mangling-version=v0",
+  "-Zinline-mir-hint-threshold=0",
+  "-Crelocation-model=pie",
+  "--emit=obj"
+ ],
+ "compiled_symbol": "_RINvXs_CscnbMJttvEB5_5enum3NtB5_1RNtNtCs4j20JkY2wRI_12bincode_fork3enc6Encode6encodeINtBy_11EncoderImplNtNtBy_5write10SizeWriterNtBA_13ConfigurationEEB5_",
+ "bodies_sha256": "6ea63052d2daf505a107e0c7b5be22c06fcc2cd9c85c77b2a1165f4b6c9fbda2",
+ "records": [
+  {
+   "id": "node115-fp-re005-enum3-size-encode-2e374e0",
+   "label": "<R(&E: A(u64,u64)|B|C) as Encode>::encode::<EncoderImpl<SizeWriter, Configuration>> (0x2e374e0)",
+   "start": 48461024,
+   "end": 48461216,
+   "length": 192,
+   "source_offset": 0,
+   "target_body_sha256": "6196e03027efde949022129c4e53f64d5ee7d51073c3ee9c460310c183483ad7",
+   "source_body_sha256": "6ea63052d2daf505a107e0c7b5be22c06fcc2cd9c85c77b2a1165f4b6c9fbda2",
+   "raw_equal_bytes": 176,
+   "relocation_count": 4,
+   "relocation_qualified": true,
+   "non_relocation_diffs": 0,
+   "relocations": [
+    {
+     "offset": 90,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 117,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 182,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 188,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    "_RINvNtCs4j20JkY2wRI_12bincode_fork3enc17varint_encode_u64NtNtB2_5write10SizeWriterECscnbMJttvEB5_5enum3",
+    "_RINvNtCs4j20JkY2wRI_12bincode_fork3enc17varint_encode_u64NtNtB2_5write10SizeWriterECscnbMJttvEB5_5enum3",
+    "",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+   ],
+   "target_destinations": [
+    {
+     "offset": 90,
+     "type": 4,
+     "target_destination": "0x29360e0",
+     "registry_window": "node115-w2-thinlto-29360e0"
+    },
+    {
+     "offset": 117,
+     "type": 4,
+     "target_destination": "0x29360e0",
+     "registry_window": "node115-w2-thinlto-29360e0"
+    },
+    {
+     "offset": 182,
+     "type": 2,
+     "target_destination": "0x6440bd8"
+    },
+    {
+     "offset": 188,
+     "type": 9,
+     "target_destination": "0x64df520"
+    }
+   ]
+  }
+ ],
+ "total": {
+  "windows": 1,
+  "bytes": 192,
+  "raw_equal_bytes": 176,
+  "relocations": 4
+ }
+}
