@@ -90,7 +90,7 @@ def static():
                 fde=fdes[START][1],instructions=len(ins),branches=edges,calls=refs,
                 constant_u32=constants,caller_xrefs=calls,
                 relative_slots={hex(k):hex(v) for k,v in rela.items()},
-                anchor_mutations_rejected=rejected), '\n'.join(f'{i.address:x}: {i.bytes.hex():22s} {i.mnemonic} {i.op_str}' for i in ins)+'\n'
+                anchor_mutations_rejected=rejected), '\n'.join(f'{i.address:x}: {i.bytes.hex():22s} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
 
 def compile_candidate():
     base=['rustc','+1.95.0','--edition=2021','-Copt-level=3','-Coverflow-checks=yes']

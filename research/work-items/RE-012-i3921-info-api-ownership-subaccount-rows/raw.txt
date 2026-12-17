@@ -88,7 +88,7 @@ FDE 0x297acc0..0x297ae87; sha256 f6ba2354a1c1cb21742aef0ec0664dc305fe2322adba8cc
 0x297ae39 415d                     pop r13
 0x297ae3b 415e                     pop r14
 0x297ae3d 415f                     pop r15
-0x297ae3f c3                       ret 
+0x297ae3f c3                       ret
 0x297ae40 48b80000000000000080     movabs rax, 0x8000000000000000
 0x297ae4a 48894308                 mov qword ptr [rbx + 8], rax
 0x297ae4e 0f280424                 movaps xmm0, xmmword ptr [rsp]
@@ -184,7 +184,7 @@ FDE 0x234e4a0..0x234e5ed; sha256 79193405909c2cef8fbd20afe4da1751f1ea7a7abbdd092
 0x234e5b9 415e                     pop r14
 0x234e5bb 415f                     pop r15
 0x234e5bd 5d                       pop rbp
-0x234e5be c3                       ret 
+0x234e5be c3                       ret
 0x234e5bf bf08000000               mov edi, 8
 0x234e5c4 4c89e6                   mov rsi, r12
 0x234e5c7 ff15cb0e1904             call qword ptr [rip + 0x4190ecb]
@@ -281,7 +281,7 @@ FDE 0x2cfa630..0x2cfa7f2; sha256 1d1fe274bff6a1912a65381ae3de3a8a4403f851ed76b09
 0x2cfa7b1 415e                     pop r14
 0x2cfa7b3 415f                     pop r15
 0x2cfa7b5 5d                       pop rbp
-0x2cfa7b6 c3                       ret 
+0x2cfa7b6 c3                       ret
 0x2cfa7b7 bf01000000               mov edi, 1
 0x2cfa7bc 4c89f6                   mov rsi, r14
 0x2cfa7bf ff15d34c7e03             call qword ptr [rip + 0x37e4cd3]

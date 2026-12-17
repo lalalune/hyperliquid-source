@@ -96,7 +96,7 @@ def run():
         lines.append(name)
         for i in Cs(CS_ARCH_X86,CS_MODE_64).disasm(code,base):
             if lo <= i.address-base < hi:
-                lines.append(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}')
+                lines.append(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
     assert (HERE/'cleanup.txt').read_text()=='\n'.join(lines)+'\n'
 
     # Capture actual dynamic relocation records; do not infer callee identity

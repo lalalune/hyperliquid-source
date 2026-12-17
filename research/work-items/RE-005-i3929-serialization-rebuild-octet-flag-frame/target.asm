@@ -70,7 +70,7 @@
 58236ea: 415e                   pop r14
 58236ec: 415f                   pop r15
 58236ee: 5d                     pop rbp
-58236ef: c3                     ret 
+58236ef: c3                     ret
 58236f0: ba01000000             mov edx, 1
 58236f5: b901000000             mov ecx, 1
 58236fa: 41b801000000           mov r8d, 1

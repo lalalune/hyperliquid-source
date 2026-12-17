@@ -170,7 +170,7 @@ def extract():
         # Full bounded reader/collector/constructor, selected serializer anchors only.
         for i in MD.disasm(bodies[a],a):
             if a != 0x2f135d0 or i.address in ANCHORS or i.mnemonic == 'call':
-                raw.append(f'{i.address:#x} {bytes(i.bytes).hex():24s} {i.mnemonic} {i.op_str}')
+                raw.append(f'{i.address:#x} {bytes(i.bytes).hex():24s} {i.mnemonic} {i.op_str}'.rstrip())
     return bodies,record,'\n'.join(raw)+'\n'
 
 def controls(bodies, record):
