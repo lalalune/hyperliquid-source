@@ -37,10 +37,30 @@ class AgentPruneRetain115Tests(unittest.TestCase):
         hit = [w for w in registry["windows"] if w["id"] == "node115-i3914-agent-prune-retain-mut-3d97260"]
         self.assertEqual(len(hit), 1)
         self.assertEqual((hit[0]["start"], hit[0]["end"], hit[0]["dependency"]), (0x3d97260, 0x3d973ce, "rust-alloc"))
-        for shard in (ROOT / "research/byte-windows").glob("*.json"):
-            for w in json.loads(shard.read_text())["windows"]:
-                self.assertFalse(w.get("target") == "node115" and w["start"] < 0x3da8138 and w["end"] > 0x3da7d60,
-                                 "closure 0x3da7d60 is partial and must stay unregistered")
+
+    def test_one_closure_registration_and_linked_owner_lookup(self):
+        # The original 991-byte partial above still has no registration.
+        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        docs = (json.loads((ROOT / shard).read_text()) for shard in index["shards"])
+        windows = index["windows"] + [w for doc in docs for w in doc["windows"]]
+        w, = [w for w in windows
+              if w["target"] == "node115" and w["start"] < 0x3da8138 and w["end"] > 0x3da7d60]
+        self.assertEqual((w["start"], w["end"], w["component"]), (0x3da7d60, 0x3da8138, "l1-shared"))
+        self.assertIsNone(w.get("dependency"))
+        self.assertEqual(w["evidence"], "research/work-items/RE-001-node115-l1shared-low-extra-prune/records.json")
+        linked = "research/work-items/RE-001-agent-filter-3da7d60/census.json"
+        records = json.loads((ROOT / linked).read_text())["records"]
+        record = records[1]
+        owner, = [r for r in windows if r["target"] == "node115" and r["start"] == 0x4716520]
+        self.assertEqual((owner["end"], owner["dependency"]), (0x47166c5, "vendored-crates"))
+        self.assertEqual(owner["evidence"], linked)
+        self.assertEqual(records[6]["comparison"]["equal_non_relocation_bytes"], 405)
+        self.assertEqual(records[7]["comparison"]["raw_equal_bytes"], 471)
+        self.assertEqual(record["calls"][0]["probe_va"], hex(records[6]["source_fde"]["start"]))
+        self.assertEqual(len(record["calls"]), 12)
+        self.assertEqual(record["comparison"]["equal_non_relocation_bytes"], 936)
+        self.assertTrue(record["comparison"]["relocation_qualified"])
+        self.assertEqual(record["target_fde"]["lsda_hex"], record["source_fde"]["lsda_hex"])
 
     def test_manifest_binds_packet(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
