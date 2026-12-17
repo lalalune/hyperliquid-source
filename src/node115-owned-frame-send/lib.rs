@@ -993,3 +993,65 @@ impl TimerQueue {
         }
     }
 }
+
+impl TimerRecord {
+    /// Exclusive snapshot of the wake registration interlock at 0x5ceaaa1.
+    /// A busy registrar retains the handle and observes the pending wake bit.
+    pub fn fire(&mut self) -> Option<Waker> {
+        if self.state == u64::MAX {
+            return None;
+        }
+        self.result = 0;
+        self.state = u64::MAX;
+        if self.wake_state != 0 {
+            self.wake_state |= 2;
+            return None;
+        }
+        self.waker.take()
+    }
+}
+
+pub struct TimerDriver {
+    pub queue: TimerQueue,
+    pub cached_tick: u64,
+}
+
+/// Consume the post-park tick from park_timer. Keep completed records with
+/// the caller, including handles still held by a concurrent registrar.
+/// Invoke each wake outside the lock, even when a full batch ends the queue.
+pub fn process_timers(
+    driver: &Mutex<TimerDriver>,
+    tick: u64,
+    completed: &mut Vec<TimerRecord>,
+) -> Result<(), PollError> {
+    let mut guard = driver.lock().unwrap();
+    let now = tick.max(guard.queue.elapsed());
+    loop {
+        let mut batch = [const { None }; 32];
+        let mut count = 0;
+        while count < batch.len() {
+            let Some(mut entry) = guard.queue.poll_due(now)? else {
+                guard.cached_tick = guard
+                    .queue
+                    .next_expiry()
+                    .map_err(PollError::Wheel)?
+                    .map_or(0, |e| e.tick.max(1));
+                break;
+            };
+            if let Some(waker) = entry.fire() {
+                batch[count] = Some(waker);
+                count += 1;
+            }
+            completed.push(entry);
+        }
+        drop(guard);
+        let full = count == batch.len();
+        for handle in batch.into_iter().flatten() {
+            handle.wake();
+        }
+        if !full {
+            return Ok(());
+        }
+        guard = driver.lock().unwrap();
+    }
+}
