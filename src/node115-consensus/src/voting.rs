@@ -18,8 +18,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::block_rules::{BlockJustification, BlockProposerProvider, ConsensusBlock};
 use crate::nested_certificate::Certificate;
 use crate::round_progression::{
-    Address, AdvanceRoundReport, PackedDateTime, ProposerProvider, RoundState, advance_round,
-    packed_add_subsecond, unix_duration_since,
+    Address, AdvanceRoundReport, PACKED_UNIX_EPOCH, PackedDateTime, ProposerProvider, RoundState,
+    advance_round, packed_add_subsecond, packed_duration_since,
 };
 
 /// Maximum cumulative tx-batch bytes per block enforced at `0x2e082e3` (`cmp rbp, 0x4c4b40`).
@@ -48,17 +48,17 @@ pub struct PendingBlockHeader {
     pub parent_round: u64,
     pub block_round: u64,
     pub validator_set_round: u64,
-    /// The block time (a packed `NaiveDateTime` at block `+0x110` in the target) in
-    /// nanoseconds after 1970-01-01 00:00:00. Times before 1970, inside a leap second or
-    /// after 2554 cannot be held.
-    pub timestamp_nanos: u64,
+    /// The block time, the chrono `NaiveDateTime` at block `+0x110..+0x11c` (packed date,
+    /// second of the day, nanosecond) that `0x2e07a00` compares with the parent's
+    /// (`0x2e07eeb..0x2e07f39`) and measures against the clock (`0x1567ba0`).
+    pub time: PackedDateTime,
     pub tx_hashes: Vec<[u8; 32]>,
 }
 
 impl PendingBlockHeader {
     /// Project a decoded block into the vote path. Hash and time are supplied
     /// separately because ConsensusBlock models only block validation fields.
-    pub fn from_block(block: &ConsensusBlock, block_hash: [u8; 32], timestamp_nanos: u64) -> Self {
+    pub fn from_block(block: &ConsensusBlock, block_hash: [u8; 32], time: PackedDateTime) -> Self {
         // The TC supplies the routing round even when an extra QC supplies the link.
         let (parent_round, certificate) = match &block.justification {
             BlockJustification::Qc(qc) => (qc.f30, qc),
@@ -78,7 +78,7 @@ impl PendingBlockHeader {
             parent_round,
             block_round: parent_round.saturating_add(1),
             validator_set_round,
-            timestamp_nanos,
+            time,
             tx_hashes: block.tx_hashes.clone(),
         }
     }
@@ -328,6 +328,35 @@ impl VoteMembership for BTreeSet<Address> {
 }
 
 impl HotStuffVoteState {
+    /// Vote receipt at 0x2e0b61c through the stake lookup at 0x2e0e9e3.
+    /// The caller supplies the round timestamps at state+0x6d0 and the signed
+    /// admission check (0x27865d0). Return the next stake lookup round, or
+    /// None when either stale guard discards the vote.
+    pub fn admit_vote_receipt<Q, E>(
+        &mut self,
+        rounds: &RoundState<Q>,
+        vote: &crate::VoteSigningPayload,
+        qc_times: &BTreeMap<u64, PackedDateTime>,
+        admit: impl FnOnce(&crate::VoteSigningPayload) -> Result<(), E>,
+    ) -> Result<Option<u64>, E> {
+        // BPL survives admission. A recent row bypasses both round checks.
+        let recent = qc_times
+            .get(&vote.round)
+            .is_some_and(|&time| rounds.clock < packed_add_subsecond(time, 20_000_000));
+        if !recent && vote.round < rounds.round {
+            return Ok(None);
+        }
+        admit(vote)?;
+
+        // 0x2e0e9bf stores even when the second guard discards the vote.
+        let seen = self.signer_rounds.entry(vote.voter).or_default();
+        *seen = (*seen).max(rounds.round.min(vote.round));
+        if !recent && vote.round < rounds.last_voted_round {
+            return Ok(None);
+        }
+        Ok(Some(vote.validator_set_round))
+    }
+
     /// Follow the synchronous call at 0x2e11a27 through the two exits
     /// of the ancestor query. No proposal has been written at this point.
     pub fn handle_timeout_and_proposal<P: ProposerProvider + BlockProposerProvider>(
@@ -364,6 +393,43 @@ impl HotStuffVoteState {
             },
         };
         Ok((result, step))
+    }
+
+    /// Continue a ProposalStep selection on the same state after the watermark
+    /// store. A later failure leaves the watermark in place and preserves the TC.
+    /// Projects the unsigned block fields only, assuming valid packed timestamps.
+    pub fn proposal_after_selection(
+        &self,
+        rounds: &mut RoundState<Certificate>,
+        selected: Option<Vec<[u8; 32]>>,
+    ) -> Option<ConsensusBlock> {
+        let tx_hashes = selected?;
+        let qc = self.highest_certificate()?;
+        // 0x2e14c30..0x2e14d54 needs the parent's time. Genesis uses 0x616c04.
+        if qc.hash != GENESIS_HASH && !self.pending_blocks.contains_key(&qc.hash) {
+            return None;
+        }
+
+        // 0x2e14dda prefers a direct QC even when a TC also fits. Both
+        // construction paths clear state+0x838 at 0x2e14eae.
+        let justification = if qc.f30.saturating_add(1) == rounds.round {
+            rounds.last_tc = None;
+            BlockJustification::Qc(qc.clone())
+        } else {
+            let tc = rounds
+                .last_tc
+                .take_if(|tc| tc.round.saturating_add(1) == rounds.round)?;
+            let extra_qc = (qc.f30 > tc.high_qc.f30).then(|| qc.clone());
+            BlockJustification::Tc {
+                tc: tc.into(),
+                extra_qc,
+            }
+        };
+        Some(ConsensusBlock {
+            proposer: rounds.self_address,
+            tx_hashes,
+            justification,
+        })
     }
 
     /// Proposal entry through membership (0x2e13ea0..0x2e14355).
@@ -693,8 +759,9 @@ impl HotStuffVoteState {
                 }
             }
             if child.parent_hash == GENESIS_HASH {
-                // 0x2e07e86..0x2e07f31: the time must follow 1970-01-01 00:00:00.
-                if child.timestamp_nanos == 0 {
+                // 0x2e07e86..0x2e07f31: the time must follow 1970-01-01 00:00:00 in the
+                // order below.
+                if child.time <= PACKED_UNIX_EPOCH {
                     return TryVoteOutcome::NonIncreasingTimestamp;
                 }
                 break;
@@ -708,8 +775,9 @@ impl HotStuffVoteState {
                     TryVoteOutcome::IncompleteAncestorChain(child.parent_hash)
                 };
             };
-            // Strict descent also rules out cycles.
-            if child.timestamp_nanos <= parent.timestamp_nanos {
+            // 0x2e07eeb..0x2e07f48: (signed date, second, nanosecond) must increase from the
+            // parent; strict descent also rules out cycles.
+            if child.time <= parent.time {
                 return TryVoteOutcome::NonIncreasingTimestamp;
             }
             child = parent;
@@ -756,7 +824,7 @@ impl HotStuffVoteState {
         // 0x1567ba0 converts chrono's duration from the clock to the block time
         // (0x162a290) to f64 seconds and clears the sign before the strict comparison at
         // 0x2e0849c. A drift compares above 3.5 exactly when it exceeds 3.5e9 nanoseconds.
-        let since = unix_duration_since(block.timestamp_nanos, round_state.clock);
+        let since = packed_duration_since(block.time, round_state.clock);
         let drift_nanos = u64::try_from(since.unsigned_abs()).unwrap_or(u64::MAX);
         if drift_nanos > MAX_FUTURE_BLOCK_DRIFT_NANOS {
             return if since < 0 {
@@ -798,7 +866,6 @@ impl HotStuffVoteState {
 mod tests {
     use super::*;
     use crate::proposer::ProposerScheduleHistory;
-    use crate::round_progression::PACKED_UNIX_EPOCH;
 
     fn addr(b: u8) -> Address {
         [b; 20]
@@ -878,7 +945,7 @@ mod tests {
                 parent_round: 0,
                 block_round: 1,
                 validator_set_round: 0,
-                timestamp_nanos: 10_000_000_000,
+                time: at(10, 0),
                 tx_hashes: vec![tx_h],
             },
         );

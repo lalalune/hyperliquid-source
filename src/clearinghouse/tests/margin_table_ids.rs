@@ -56,6 +56,9 @@ const BATCH: &[(&[u32], &[u32], Batch)] = &[
     (&[60, 7, 61], &[60], Previous(7)),
     (&[0, 50], &[50], Passed),
     (&[0], &[], Passed),
+    (&[0, 51], &[50], Previous(0)),
+    (&[50, 0, 51], &[50], Previous(0)),
+    (&[1, 0, 52], &[50], Previous(0)),
 ];
 // END EMULATED VECTORS
 

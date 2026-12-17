@@ -43,25 +43,11 @@ TARGETS = {
                                          ("csigner_inner", GOT, (0x64e7740, 0x3c3c260))]),
     "stream": ((0x285e110, 0x514b820), [MALLOC, MEMCPY, ("stream_inner", PLT, 0x2befe20, 0x54ccc20), ALLOC_ERROR]),
 }
+COPIES = ("direct", "timed")
 LOCATION = b"/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs", 306, 46
 
 
-def compile_sources():
-    work = d.ROOT / "work"
-    work.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=work) as tmp:
-        tmp = Path(tmp)
-        subprocess.run(["cargo", "+1.95.0", "build", "--quiet", "--locked", "--release", "--offline", "-p", "probe"],
-                       cwd=HARNESS, check=True, env=dict(os.environ, CARGO_TARGET_DIR=str(tmp / "deps")))
-        deps = tmp / "deps/release/deps"
-        lib, = deps.glob("libtikv_jemallocator-*.rlib")
-        for name in SOURCES:
-            (tmp / name).write_bytes((HERE / name).read_bytes())
-        subprocess.run(["rustc", "+1.95.0", *FLAGS, "-Awarnings", "-L", f"dependency={deps}", "--extern",
-                        f"tikv_jemallocator={lib}", "main.rs"], cwd=tmp, check=True)
-        objects = [d.Object(p.read_bytes()) for p in sorted(tmp.glob("probe.*.rcgu.o"))
-                   if p.read_bytes()[:4] == b"\x7fELF"]
-    rows = {}
+def collect(rows, copy, objects):
     for obj in objects:
         for symbol, index, value, size in obj.functions:
             match = re.match(r"_ZN5probe(\d+)(\w+)17h[0-9a-f]{16}E$", symbol)
@@ -75,8 +61,30 @@ def compile_sources():
             fields = [dict(offset=p, width=4, kind=k, symbol=re.sub(r"\.llvm\.\d+$", "", s), addend=a)
                       for p, k, s, a in obj.relocations(section)]
             data = [location(objects, s) for _, k, s, _ in obj.relocations(section) if k == 2]
-            rows.setdefault(name, []).append(dict(symbol=symbol, body=body.hex(), relocations=fields,
+            rows.setdefault(name, []).append(dict(copy=copy, symbol=symbol, body=body.hex(), relocations=fields,
                                                   cie=cie.hex(), cfi=cfi.hex(), locations=data))
+
+
+def compile_sources():
+    work = d.ROOT / "work"
+    work.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        tmp = Path(tmp)
+        subprocess.run(["cargo", "+1.95.0", "build", "--quiet", "--locked", "--release", "--offline", "-p", "probe"],
+                       cwd=HARNESS, check=True, env=dict(os.environ, CARGO_TARGET_DIR=str(tmp / "deps")))
+        deps = tmp / "deps/release/deps"
+        lib, = deps.glob("libtikv_jemallocator-*.rlib")
+        rows = {}
+        # The two routers are separate compilations in the node, so each copy has its own build.
+        for copy in COPIES:
+            out = tmp / copy
+            out.mkdir()
+            for name in SOURCES:
+                (out / name).write_bytes((HERE / name).read_bytes())
+            subprocess.run(["rustc", "+1.95.0", *FLAGS, "--cfg", copy, "-Awarnings", "-L", f"dependency={deps}",
+                            "--extern", f"tikv_jemallocator={lib}", "main.rs"], cwd=out, check=True)
+            collect(rows, copy, [d.Object(p.read_bytes()) for p in sorted(out.glob("probe.*.rcgu.o"))
+                                 if p.read_bytes()[:4] == b"\x7fELF"])
     require(rows.keys() == TARGETS.keys(), "compiled set")
     return rows
 
@@ -138,17 +146,23 @@ def place(frames, slots, start, copy, plan, body, fields):
 def check(frames, rows):
     relative = frames.image.relative()
     slots = {**relative, **imports(frames.image)}
-    records = []
+    records, bound = [], {}
     for name, (starts, plan) in TARGETS.items():
         for copy, start in enumerate(starts):
             native = frames.get(start)
             target = frames.read(start, native["size"])
             errors = []
-            for row in rows[name]:
-                body = bytes.fromhex(row["body"])
+            for row in (r for r in rows[name] if r["copy"] == COPIES[copy]):
+                body, seen = bytes.fromhex(row["body"]), dict(bound)
                 try:
+                    # One function of one build may not stand for two addresses.
+                    for field, (_, kind, *where) in zip(row["relocations"], plan, strict=True):
+                        address = where[0] if kind == GOT else where[copy]
+                        if "_ZN" in field["symbol"]:
+                            require(seen.setdefault((copy, field["symbol"]), address) == address, "two addresses")
                     require(place(frames, slots, start, copy, plan, body, row["relocations"]) == target, "placed text")
                     pad = u.compare(native, frames.read, bytes.fromhex(row["cie"]), bytes.fromhex(row["cfi"]), None)
+                    bound = seen
                     break
                 except ValueError as error:
                     errors.append(str(error))
@@ -162,7 +176,7 @@ def check(frames, rows):
                         struct.unpack("<QII", frames.read(at + 8, 16)) == (len(path), line, column), "node location")
             metrics = d.compare(body, target, row["relocations"])
             require(metrics["relocation_qualified"], "comparison")
-            records.append(dict(name=name, copy=("direct", "timed")[copy], start=start,
+            records.append(dict(name=name, copy=COPIES[copy], start=start,
                                 end=start + len(target), symbol=row["symbol"], trailing_nops=pad,
                                 target_body_sha256=d.digest(target), source_body_sha256=d.digest(body),
                                 relocations=row["relocations"], comparison=metrics, body=body))

@@ -1,0 +1,144 @@
+$ git rev-parse HEAD
+4b57a642b8a5a6c88d9ce2615250aa4c0107a62d
+$ python3 research/work-items/RE-001-node115-foundation-spawn-wrapper/replay.py
+RE-001 3906 Linux x86-64 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0070356c 0000000000000030 0036ce44 FDE cie=0039672c pc=0000000005a79380..0000000005a7949a
+target 0x5a79380 0x5a7949a 282 B sha256 c3203702592a6f0ad0b55792386dfb2617b285f634c91d4873cb0b3ce0ee750c
+research/work-items/RE-001-node115-foundation-spawn-wrapper/crate/src/main.rs 2b3c31b0b77c9dead294cb2e95274d11ef17d9302eb000e2a3e82e026f099b22
+research/work-items/RE-001-node115-foundation-spawn-wrapper/crate/Cargo.toml 334846e0ecb6557420b5b26b940189f05dec9ae1309d0e1754da7e28cd50c92d
+research/work-items/RE-001-node115-foundation-spawn-wrapper/crate/Cargo.lock 7a7d842b5fba189583e4d53c206926fc91fe6d2ac1e0e7e6c64662e904cd9717
+src/node115-base/src/scheduled.rs d4eaff06311268f20274110301e863e9875ea0c822996edfc54d23aa481629ed
+rustc 1.95.0 (59807616e 2026-04-14)
+RUSTFLAGS="-C relocation-model=pie" cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-001-node115-foundation-spawn-wrapper/crate/Cargo.toml --target-dir work/re001-spawn-wrapper-target
+ours _ZN24foundation_spawn_wrapper31spawn_override_fraction_updater17ha09b606ab45fd1d5E 0x31090 282 B
+size 282 / 282 relocation fields 17 non-relocation bytes equal 214 / 214
+  +0x04c kind 9 target 0x64df480 slot -> 0x6355830      ours slot -> _rjem_malloc
+  +0x067 kind 9 target 0x64df508 slot -> memcpy@GLIBC_2.14 ours slot -> memcpy@GLIBC_2.14
+  +0x06d kind 2 target 0x64f03d8 data 0300000000000000  ours _ZN24foundation_spawn_wrapper4INIT
+  +0x078 kind 2 target 0x93b67b bytes 'override fraction updater' ours (unnamed)
+  +0x07f kind 2 target 0x64b8e18 slot -> 0x5a3c960      ours slot -> _ZN4core3ptr107drop_in_place$LT$foundation_spawn_wrapper..spawn_override_fraction_updater..$u7b$$u7b$closure$u7d$$u7d$$GT$
+  +0x091 kind 4 target 0x15d6730 FDE start              ours _ZN24foundation_spawn_wrapper7handoff
+  +0x0ac kind 9 target 0x64df490 slot -> 0x141e251      ours slot -> _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+  +0x0c4 kind 2 target 0x64f03d8 data 0300000000000000  ours _ZN24foundation_spawn_wrapper4INIT
+  +0x0cb kind 2 target 0x6401200 data 0000000000000000  ours (unnamed)
+  +0x0d2 kind 2 target 0x6401480 Location base/src/lu.rs:215:36 ours slot -> (unnamed)
+  +0x0df kind 9 target 0x64df9f0 slot -> 0x5c87d50      ours slot -> _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+  +0x0eb kind 2 target 0x64b8e18 slot -> 0x5a3c960      ours slot -> _ZN4core3ptr107drop_in_place$LT$foundation_spawn_wrapper..spawn_override_fraction_updater..$u7b$$u7b$closure$u7d$$u7d$$GT$
+  +0x0f3 kind 4 target 0x15dacd0 FDE start              ours _ZN4core3ptr161drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$
+  +0x0fb kind 9 target 0x64df4c0 slot -> 0x1680cab      ours slot -> _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  +0x108 kind 4 target 0x5a3c960 FDE start              ours _ZN4core3ptr107drop_in_place$LT$foundation_spawn_wrapper..spawn_override_fraction_updater..$u7b$$u7b$closure$u7d$$u7d$$GT$
+  +0x110 kind 4 target 0x63f0a50 data ff2522d70f006801  ours (unnamed)
+  +0x116 kind 9 target 0x64df4c0 slot -> 0x1680cab      ours slot -> _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+all 1712 single-bit mutations of non-relocation bytes rejected
+windows.json 27cb2f110f0dc7a35b12d45bb376703ee9a0cc0d676708c47f8e0e85a860e63d
+1 FDE, 282 target bytes; all non-relocation bytes equal; 17 relocation fields
+
+$ python3 work/callers.py 0x5a79380   (RELATIVE-slot caller scan, scratch helper)
+0x5a79380 slots ['0x64e74c0'] direct [] indirect [('0x2af317e', '0x64e74c0'), ('0x2cbe7ce', '0x64e74c0')]
+
+== negative controls: scratch driver work/sp, same profile as crate/ (codegen-units 16, thin LTO, overflow checks, PIE, jemalloc). Variant sources, then bincmp output (first 6 diff lines).
+N=6
+V={'nonniche_A40_u64_bool': 'fn mk3(a: &A40, b: u64, c: bool) -> Inner<21> { black_box((a, b, c)); Inner([0; 21]) }\n#[inline(never)]\npub fn spawn_x(c: bool, a: A40, b: u64) { start("abcdefghijklmnopqrstuvwxy", true, Box::pin(async move { loop { let mut x = mk3(&a, b, c); (&mut x).await; } })) }', 'niche_bool_abc': 'pub struct B40 { pub s: std::sync::Arc<[u64; 2]>, pub t: std::sync::Arc<u32>, pub x: [u64; 3] }\nfn mk4(a: &B40, b: &std::sync::Arc<u64>, c: bool) -> Inner<21> { black_box((a, b, c)); Inner([0; 21]) }\n#[inline(never)]\npub fn spawn_x(c: bool, a: B40, b: std::sync::Arc<u64>) { start("abcdefghijklmnopqrstuvwxy", true, Box::pin(async move { loop { mk4(&a, &b, c).await; } })) }', 'niche_u8_abc': 'pub struct B40 { pub s: std::sync::Arc<[u64; 2]>, pub t: std::sync::Arc<u32>, pub x: [u64; 3] }\nfn mk4(a: &B40, b: &std::sync::Arc<u64>, c: bool) -> Inner<21> { black_box((a, b, c)); Inner([0; 21]) }\nfn mk5(a: &B40, b: &std::sync::Arc<u64>, c: u8) -> Inner<21> { black_box((a, b, c)); Inner([0; 21]) }\n#[inline(never)]\npub fn spawn_x(c: u8, a: B40, b: std::sync::Arc<u64>) { start("abcdefghijklmnopqrstuvwxy", true, Box::pin(async move { loop { mk5(&a, &b, c).await; } })) }', 'niche_u8_bca_direct': 'pub struct B40 { pub s: std::sync::Arc<[u64; 2]>, pub t: std::sync::Arc<u32>, pub x: [u64; 3] }\nfn mk5(a: &B40, b: &std::sync::Arc<u64>, c: u8) -> Inner<21> { black_box((a, b, c)); Inner([0; 21]) }\n#[inline(never)]\npub fn spawn_x(c: u8, a: B40, b: std::sync::Arc<u64>) { start("abcdefghijklmnopqrstuvwxy", true, Box::pin(async move { let _ = &b; let _ = &c; let _ = &a; loop { mk5(&a, &b, c).await; } })) }', 'niche_u8_bca_letbox': 'pub struct B40 { pub s: std::sync::Arc<[u64; 2]>, pub t: std::sync::Arc<u32>, pub x: [u64; 3] }\nfn mk5(a: &B40, b: &std::sync::Arc<u64>, c: u8) -> Inner<21> { black_box((a, b, c)); Inner([0; 21]) }\n#[inline]\npub fn spawn_named<F: Future<Output = ()> + Send + \'static>(name: &str, job: F) { start(name, true, Box::pin(job)) }\n#[inline(never)]\npub fn spawn_x(c: u8, a: B40, b: std::sync::Arc<u64>) { let t: Task = Box::pin(async move { let _ = &b; let _ = &c; let _ = &a; loop { mk5(&a, &b, c).await; } }); start("abcdefghijklmnopqrstuvwxy", true, t) }', 'niche_u8_bca_helper': 'pub struct B40 { pub s: std::sync::Arc<[u64; 2]>, pub t: std::sync::Arc<u32>, pub x: [u64; 3] }\nfn mk5(a: &B40, b: &std::sync::Arc<u64>, c: u8) -> Inner<21> { black_box((a, b, c)); Inner([0; 21]) }\n#[inline]\npub fn spawn_named<F: Future<Output = ()> + Send + \'static>(name: &str, job: F) { start(name, true, Box::pin(job)) }\n#[inline(never)]\npub fn spawn_x(c: u8, a: B40, b: std::sync::Arc<u64>) { spawn_named("abcdefghijklmnopqrstuvwxy", async move { let _ = &b; let _ = &c; let _ = &a; loop { mk5(&a, &b, c).await; } }) }', 'niche_u8_bca_letfut': 'pub struct B40 { pub s: std::sync::Arc<[u64; 2]>, pub t: std::sync::Arc<u32>, pub x: [u64; 3] }\nfn mk5(a: &B40, b: &std::sync::Arc<u64>, c: u8) -> Inner<21> { black_box((a, b, c)); Inner([0; 21]) }\n#[inline]\npub fn spawn_named<F: Future<Output = ()> + Send + \'static>(name: &str, job: F) { start(name, true, Box::pin(job)) }\n#[inline(never)]\npub fn spawn_x(c: u8, a: B40, b: std::sync::Arc<u64>) { let fut = async move { let _ = &b; let _ = &c; let _ = &a; loop { mk5(&a, &b, c).await; } }; start("abcdefghijklmnopqrstuvwxy", true, Box::pin(fut)) }'}
+== nonniche_A40_u64_bool 
+_ZN2sp7spawn_x17h0f2a571517dd3882E ours 264 tgt 282 insn-eq 43 / 60 
+--- tgt
++++ ours
+@@ -3,18 +3,18 @@
+ sub rsp, 0xf8
+-mov qword ptr [rsp + 0xe8], rdx
+
+== niche_bool_abc 
+_ZN2sp7spawn_x17h59f5d0956f1bc73aE ours 282 tgt 282 insn-eq 45 / 60 
+--- tgt
++++ ours
+@@ -2,12 +2,12 @@
+ push rbx
+-sub rsp, 0xf8
+
+== niche_u8_abc 
+_ZN2sp7spawn_x17h9700fc6f1fc5d7b6E ours 282 tgt 282 insn-eq 45 / 60 
+--- tgt
++++ ours
+@@ -2,12 +2,12 @@
+ push rbx
+-sub rsp, 0xf8
+
+== niche_u8_bca_direct 
+_ZN2sp7spawn_x17h9700fc6f1fc5d7b6E ours 282 tgt 282 insn-eq 46 / 60 
+--- tgt
++++ ours
+@@ -2,12 +2,12 @@
+ push rbx
+-sub rsp, 0xf8
+
+== niche_u8_bca_letbox 
+_ZN2sp7spawn_x17h9700fc6f1fc5d7b6E ours 282 tgt 282 insn-eq 46 / 60 
+--- tgt
++++ ours
+@@ -2,12 +2,12 @@
+ push rbx
+-sub rsp, 0xf8
+
+== niche_u8_bca_helper 
+_ZN2sp7spawn_x17h9700fc6f1fc5d7b6E ours 282 tgt 282 insn-eq 60 / 60 NORMEQ
+
+== niche_u8_bca_letfut 
+_ZN2sp7spawn_x17h9700fc6f1fc5d7b6E ours 282 tgt 282 insn-eq 60 / 60 NORMEQ
+
+
+== scratch driver template work/sp/main.tmpl (spawn_x replaced by each variant above; Cargo profile as crate/Cargo.toml)
+#![allow(dead_code)]
+use std::future::Future;
+use std::hint::black_box;
+use std::pin::Pin;
+use std::sync::Once;
+use std::task::{Context, Poll};
+
+#[global_allocator]
+static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
+#[path = "../../../src/node115-base/src/scheduled.rs"]
+mod scheduled;
+use scheduled::Task;
+
+pub struct Inner<const N: usize>([u64; N]);
+impl<const N: usize> Drop for Inner<N> {
+    #[inline(never)]
+    fn drop(&mut self) { black_box(&self.0); }
+}
+impl<const N: usize> Future for Inner<N> {
+    type Output = ();
+    fn poll(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<()> { black_box(self); Poll::Pending }
+}
+pub struct A40 { pub x: [u64; 5] }
+impl Drop for A40 { #[inline(never)] fn drop(&mut self) { black_box(&self.x); } }
+
+#[inline(never)]
+fn mk(a: A40, b: u64, c: bool) -> Inner<21> { black_box((a, b, c)); Inner([0; 21]) }
+
+#[inline(never)]
+fn handoff(name: &str, flag: bool, task: Task) { drop(black_box((name, flag, task))); }
+static INIT: Once = Once::new();
+#[inline(always)]
+fn start(name: &str, flag: bool, task: Task) {
+    scheduled::launch(&INIT, name, flag, task, tokio::time::sleep, handoff);
+}
+#[inline(never)]
+pub fn spawn_x(c: bool, a: A40, b: u64) {
+    start("abcdefghijklmnopqrstuvwxy", true, Box::pin(async move { mk(a, b, c).await }))
+}
+#[inline(never)]
+fn incoming(input: (&str, Task, bool)) { let (name, task, flag) = input; start(name, flag, task) }
+#[inline(never)]
+fn launch<F: Future<Output = ()> + Send + 'static>(name: &str, job: F) { start(name, true, Box::pin(job)) }
+#[inline(never)]
+fn optional(name: Option<&str>, task: Task) {
+    scheduled::launch_optional(&INIT, name, task, tokio::time::sleep, handoff, |job| tokio::spawn(job));
+}
+fn main() {
+    black_box(spawn_x as *const ());
+    black_box(optional as *const ());
+    black_box(incoming as *const ());
+    black_box(launch::<Inner<19>> as *const ());
+    black_box(launch::<Inner<21>> as *const ());
+}

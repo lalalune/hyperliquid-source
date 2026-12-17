@@ -829,6 +829,15 @@ impl NodeEngine {
         self.ledgers.settings.big_block_users.contains(user)
     }
 
+    /// The account that `agent` acts for since an `approveAgent`.
+    pub fn agent_owner(&self, agent: &[u8; 20]) -> Option<[u8; 20]> {
+        self.ledgers.agents.owner(agent)
+    }
+
+    pub fn named_agents(&self, owner: &[u8; 20]) -> Vec<crate::agents::NamedAgent> {
+        self.ledgers.agents.named(owner)
+    }
+
     pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
         self.ledgers.settings.names.get(user).map(String::as_str)
     }

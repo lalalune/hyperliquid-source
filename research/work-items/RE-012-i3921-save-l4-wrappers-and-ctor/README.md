@@ -38,3 +38,11 @@ in Linux x86-64 `hl-node` #115 (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39
   - Truncation by 1 byte rejected (`6/6`).
   - Bogus relocation kind rejected (`6/6`).
 - Scope note: component `info-api` `identity` gate remains `false` (18 Location-anchored `info_server` FDEs and residual relocations remain for subsequent batches).
+
+## Registry status (follow-up, 2026-12-17)
+
+- Four windows from this packet were registered in commit 79a6501406: 0x2978090 (74 B), 0x2776b70 (110 B),
+  0x2774990 (20 B) and 0x2785d10 (20 B), 224 B in total, with evidence pointing at this packet's records.json.
+- The two dispatchers 0x273bb10 and 0x273bd20 are registered by RE-015-node115-info-api-identity-batch-1, not by this packet.
+- The re-check (rebuild.py --verify --self-test, the registry lookup and the overlap scan) is appended to offline.log.
+  No counts change.

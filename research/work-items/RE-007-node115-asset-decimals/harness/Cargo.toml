@@ -1,0 +1,20 @@
+[package]
+name = "asset_decimals"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"
+overflow-checks = true
+
+[dependencies]
+books = { path = "books" }
+error = { path = "../../RE-007-node115-oracle-decimal/harness/error" }
+rust_decimal = "=1.36.0"
+tikv-jemallocator = "=0.6.0"

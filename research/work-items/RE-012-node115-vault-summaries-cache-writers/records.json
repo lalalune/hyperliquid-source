@@ -569,6 +569,11 @@
   "slot_load_sites": 21,
   "va": "0x64fdc1c"
  },
+ "handler_C": {
+  "C": "O + 0x708 (0x29695ce)",
+  "C_in_arc_inner": "0x708",
+  "load": "O = [[future + 8] + 8] (0x29695c6, 0x29695ca)"
+ },
  "lock_census": {
   "0x6a8": {
    "on +0x6a8 / exclusive_acquire": [
@@ -729,15 +734,8 @@
     "0x2b0cc50"
    ]
   },
+  "0xda0": {},
   "0xdb0": {
-   "loaded pointer / other expected=['cmpxchg', 'load [rdi]'] new=['load [rsp + 0x330]']": [
-    "0x17457f0"
-   ],
-   "loaded pointer / other expected=['const 0xcc'] new=['const 0x84']": [
-    "0x17457f0"
-   ]
-  },
-  "0xdc0": {
    "loaded pointer / other expected=['cmpxchg', 'load [rdi]'] new=['load [rsp + 0x330]']": [
     "0x17457f0"
    ],
@@ -768,8 +766,13 @@
     "forwarded_to": [
      "0x15b9948 call 0x1603ed0 (rdi): 0x1603ed0 beyond C"
     ],
+    "forwards_derived": [
+     "0x15b9951 call 0x15b95a0 (rdi): argument + 0x30: 0x15b95a0 beyond C",
+     "0x15b9991 call qword ptr [rax + 0x20] (rdi): argument + 0x28: unresolved"
+    ],
     "offsets": [
      "0x0",
+     "0x8",
      "0x10",
      "0x18",
      "0x20",
@@ -791,8 +794,13 @@
     "forwarded_to": [
      "0x172f2b8 call 0x171f2a0 (rdi): 0x171f2a0 beyond C"
     ],
+    "forwards_derived": [
+     "0x172f2c1 call 0x172ed20 (rdi): argument + 0x30: 0x172ed20 beyond C",
+     "0x172f301 call qword ptr [rax + 0x20] (rdi): argument + 0x28: unresolved"
+    ],
     "offsets": [
      "0x0",
+     "0x8",
      "0x10",
      "0x18",
      "0x20",
@@ -816,8 +824,15 @@
      "0x2a9a6c0 call 0x2cc9d60 (rdi): 0x2cc9d60 not read",
      "0x2a9a878 call qword ptr [rip->0x64e06b0] (rdi): 0x5c9f140 not read"
     ],
+    "forwards_derived": [
+     "0x2a9a727 call qword ptr [rax] (rsi): argument + 0x28: unresolved",
+     "0x2a9a7d3 call 0x2ac2e60 (rdi): argument + 0x30: 0x2ac2e60 inside C",
+     "0x2a9a813 call qword ptr [rax + 0x20] (rdi): argument + 0x28: unresolved"
+    ],
     "offsets": [
      "0x0",
+     "0x1",
+     "0x8",
      "0x10",
      "0x18",
      "0x20",
@@ -844,7 +859,12 @@
     "first_dereference": null,
     "first_site": "0x562634e",
     "forwarded_to": [],
+    "forwards_derived": [
+     "0x5628d65 call qword ptr [rip->0x64e76f8] (rdi): argument + 0x460: 0x5a8c0f0 pointer field",
+     "0x5628d79 jmp 0x56324b0 (rdi): argument + 0x8: 0x56324b0 beyond C"
+    ],
     "offsets": [
+     "0x8",
      "0x458",
      "0x460"
     ],
@@ -937,6 +957,10 @@
     "forwarded_to": [
      "0x5bb24d4 call qword ptr [rip->0x64e1558] (rdi): import sched_yield: not an argument",
      "0x5bb2850 call qword ptr [rip->0x64ec158] (rdi): 0x5bb6400 not read"
+    ],
+    "forwards_derived": [
+     "0x5bb2a50 call qword ptr [rip->0x64e1558] (rdi): argument + ?: import sched_yield: not an argument",
+     "0x5bb2b9c call qword ptr [rip->0x64ec158] (rdi): argument + ?: 0x5bb6400 not read"
     ],
     "offsets": [
      "0x0"
@@ -1843,7 +1867,51 @@
  },
  "startup_construction": [
   {
-   "C_minus_O": "0x708",
+   "arc_drop": {
+    "argument": "rsp + 0x3e0",
+    "call": "0x2aef359 call 0x2a966c0",
+    "fde": "0x2a966c0",
+    "fields": [
+     "+0x10 -> 0x2aa1fe0",
+     "+0x708 -> 0x2a9d3c0",
+     "+0xdd8 -> 0x2a9da10"
+    ]
+   },
+   "arc_inner": {
+    "allocation": "0x1498 bytes at 0x2aedc76 (slot 0x64df480 -> 0x6355830)",
+    "copy_into_allocation": "0x2aedc98",
+    "fields": [
+     {
+      "arc_offset": "0x10",
+      "copy": "0x2aedc14",
+      "from": "self + 0xcd8",
+      "object": "user-role cache",
+      "size": "0x6f8"
+     },
+     {
+      "arc_offset": "0x708",
+      "copy": "0x2aedc2b",
+      "from": "self + 0x13e0",
+      "object": "C",
+      "size": "0x6d0"
+     },
+     {
+      "arc_offset": "0xdd8",
+      "copy": "0x2aedc43",
+      "from": "rsp + 0x3e0",
+      "object": "X",
+      "size": "0x6c0"
+     }
+    ],
+    "image": "rsp + 0x3e0: strong = 1, weak = 1, data from rsp + 0x3f0",
+    "staging": "rsp + 0x3210",
+    "strong_increment": "0x2aedca6"
+   },
+   "built_in_future": {
+    "C": "self + 0x13e0",
+    "X": "rsp + 0x3e0",
+    "user-role cache": "self + 0xcd8"
+   },
    "constructor_args": {
     "r8": [
      "lea [rip->0x6446358]"
@@ -1862,11 +1930,13 @@
     ]
    },
    "constructor_call": "0x2aed998",
+   "constructor_flags": {
+    "C": "0x6c8",
+    "X": "0x6b8",
+    "user-role cache": "0x6f0"
+   },
    "future": "0x2aeaef0",
    "inner_poll": "0x2979c10",
-   "owner_constructor_rdi": [
-    "lea [rbx + 0xcd8]"
-   ],
    "poll_call": "0x2aed8cc",
    "poll_rax": [
     "lea [rip->0x6442ac0]",
@@ -1884,7 +1954,51 @@
    ]
   },
   {
-   "C_minus_O": "0x708",
+   "arc_drop": {
+    "argument": "rsp + 0x730",
+    "call": "0x2cba91d call 0x2c84910",
+    "fde": "0x2c84910",
+    "fields": [
+     "+0x10 -> 0x2c8dee0",
+     "+0x708 -> 0x2c8a8e0",
+     "+0xdd8 -> 0x2c8abe0"
+    ]
+   },
+   "arc_inner": {
+    "allocation": "0x1498 bytes at 0x2cb9260 (slot 0x64df480 -> 0x6355830)",
+    "copy_into_allocation": "0x2cb9282",
+    "fields": [
+     {
+      "arc_offset": "0x10",
+      "copy": "0x2cb91fe",
+      "from": "self + 0xcd8",
+      "object": "user-role cache",
+      "size": "0x6f8"
+     },
+     {
+      "arc_offset": "0x708",
+      "copy": "0x2cb9215",
+      "from": "self + 0x13e0",
+      "object": "C",
+      "size": "0x6d0"
+     },
+     {
+      "arc_offset": "0xdd8",
+      "copy": "0x2cb922d",
+      "from": "rsp + 0x730",
+      "object": "X",
+      "size": "0x6c0"
+     }
+    ],
+    "image": "rsp + 0x730: strong = 1, weak = 1, data from rsp + 0x740",
+    "staging": "rsp + 0x3210",
+    "strong_increment": "0x2cb9290"
+   },
+   "built_in_future": {
+    "C": "self + 0x13e0",
+    "X": "rsp + 0x730",
+    "user-role cache": "self + 0xcd8"
+   },
    "constructor_args": {
     "r8": [
      "lea [rip->0x644ca00]"
@@ -1903,11 +2017,13 @@
     ]
    },
    "constructor_call": "0x2cb8fb8",
+   "constructor_flags": {
+    "C": "0x6c8",
+    "X": "0x6b8",
+    "user-role cache": "0x6f0"
+   },
    "future": "0x2cb6500",
    "inner_poll": "0x2979c10",
-   "owner_constructor_rdi": [
-    "lea [rbx + 0xcd8]"
-   ],
    "poll_call": "0x2cb8eec",
    "poll_rax": [
     "lea [rip->0x6442ac0]",

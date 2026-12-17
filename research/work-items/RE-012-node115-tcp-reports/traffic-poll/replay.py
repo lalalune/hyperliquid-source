@@ -23,6 +23,17 @@ TARGET_BODY = '23726ff890b302f5b07025cbf9f9f4fd4353a5960e95cb5b58e9fec49486c4b3'
 PRIOR = (HERE.parent / 'rebuilt.hex', 722, 587,
          '7a40cbf2a9626d316c15766ba50d6f5812f7ea849a97e129a2954d06620cc610')
 SYMBOL = 'model7traffic28'
+EXPECT = {
+    0x64e13a0: 'GOT start', 0x64e0858: 'GOT drive', 0x64df4a0: 'GOT _rjem_sdallocx',
+    0x64e01f8: 'RawMutex9lock_slow', 0x64e0f38: 'RawMutex11unlock_slow',
+    0x64df9f0: 'once5futex', 0x64df4c0: 'panic_in_cleanup', 0x64df6b8: 'panic_fmt',
+    0x64e1360: 'async_fn_resumed_panic', 0x64e1368: 'panic_const_async_fn_resumed',
+    0x64e13a8: 'TryFromFloatSecsError', 0x476f920: 'model7consume',
+    0x4780ef0: 'model13release_timer', 0x4780d00: 'model12close_writer',
+    0x477d440: 'from_i', 0x4768f00: 'insertion_sort_shift_left',
+    0x64eb178: 'GOT _ZN4core5slice4sort6stable14driftsort_main', 0x64fdc20: 'model7TRAFFIC',
+    0x64fdc58: 'model7TRAFFIC', 0x63f0a50: 'PLT',
+}
 
 
 def sha(blob):
@@ -114,6 +125,103 @@ def rebuilt(directory):
     return text_bytes(data, addr, size), listing(exe, addr, addr + size), rows, name
 
 
+def operands(path, va, n):
+    """RIP-relative operands and calls or jumps leaving [va, va+n)."""
+    cmd = ['objdump', '-d', '-Mintel', '--start-address=%#x' % va,
+           '--stop-address=%#x' % (va + n), str(path)]
+    rows = []
+    for line in subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.splitlines():
+        m = re.match(r'^ *([0-9a-f]+):\t([0-9a-f ]+?)\s*(?:\t(.*))?$', line)
+        if not m:
+            continue
+        if m.group(3) is None:
+            rows[-1][1] += len(m.group(2).split())
+        else:
+            rows.append([int(m.group(1), 16), len(m.group(2).split()), m.group(3)])
+    out = []
+    for at, size, ins in rows:
+        r = re.search(r'\[rip\+0x[0-9a-f]+\].*# ([0-9a-f]+)', ins)
+        c = re.match(r'^(call|jmp|j[a-z]+) +([0-9a-f]+)', ins)
+        if r:
+            dest, kind = int(r.group(1), 16), 'rip'
+        elif c and not va <= int(c.group(2), 16) < va + n:
+            dest, kind = int(c.group(2), 16), 'branch'
+        else:
+            continue
+        out.append((at - va, size, dest, kind, ins.split()[0]))
+    return out
+
+
+def names(path):
+    nm = subprocess.run(['nm', path], check=True, capture_output=True, text=True).stdout
+    table = sorted((int(a, 16), n) for a, k, n in (l.split() for l in nm.splitlines() if len(l.split()) == 3))
+    rel = subprocess.run(['readelf', '-rW', path], check=True, capture_output=True, text=True).stdout
+    got = {}
+    for l in rel.splitlines():
+        p = l.split()
+        if len(p) >= 4 and p[2] == 'R_X86_64_RELATIVE':
+            got[int(p[0], 16)] = int(p[3], 16)
+        elif len(p) >= 5 and p[2] == 'R_X86_64_GLOB_DAT':
+            got[int(p[0], 16)] = p[4]
+    secs = {x['name']: (x['va'], x['va'] + x['size'])
+            for x in lsda.parse_sections(Path(path).read_bytes())}
+
+    def inside(addr, sec):
+        return sec in secs and secs[sec][0] <= addr < secs[sec][1]
+
+    def name(addr):
+        tag = ''
+        for sec in ('.plt', '.plt.got', '.plt.sec'):
+            if inside(addr, sec):
+                return 'PLT ' + hex(addr)
+        if addr in got and (inside(addr, '.got') or inside(addr, '.got.plt')):
+            addr, tag = got[addr], 'GOT '
+            if isinstance(addr, str):
+                return tag + addr
+        exact = [n for a, n in table if a == addr]
+        if exact:
+            return tag + exact[0]
+        below = [(a, n) for a, n in table if a <= addr][-1:]
+        return tag + ('%s+%#x' % (below[0][1], addr - below[0][0]) if below else hex(addr))
+    return name
+
+
+def place(body, rb, exe):
+    """Place target operand fields into the rebuilt body and bind referents."""
+    nm = subprocess.run(['nm', '-S', str(exe)], check=True, capture_output=True, text=True).stdout
+    rva = int([l for l in nm.splitlines() if SYMBOL in l and ' t ' in l][0].split()[0], 16)
+    t_ops, r_ops = operands(NODE, START, len(body)), operands(exe, rva, len(rb))
+    assert [x[:2] + x[3:] for x in t_ops] == [x[:2] + x[3:] for x in r_ops]
+    name = names(str(exe))
+    placed, records, mask, forward, back = bytearray(rb), [], set(), {}, {}
+    for (off, size, tdest, kind, op), (_, _, rdest, _, _) in zip(t_ops, r_ops):
+        pos = [p for p in range(off + 1, off + size - 3)
+               if int.from_bytes(rb[p:p + 4], 'little', signed=True) == rdest - (rva + off + size)
+               and int.from_bytes(body[p:p + 4], 'little', signed=True) == tdest - (START + off + size)]
+        assert len(pos) == 1, (hex(off), pos)
+        p = pos[0]
+        placed[p:p + 4] = body[p:p + 4]
+        mask.update(range(p, p + 4))
+        assert forward.setdefault(tdest, rdest) == rdest and back.setdefault(rdest, tdest) == tdest
+        records.append(dict(offset=off, field=p, kind=kind, op=op, target=hex(tdest), rebuilt=name(rdest)))
+    outside = [i for i in range(len(body)) if i not in mask and body[i] != rb[i]]
+    assert not outside, outside[:8]
+    assert bytes(placed) == body
+    for r in records:
+        want = EXPECT.get(int(r['target'], 16))
+        assert want is None or want in r['rebuilt'], (r['target'], r['rebuilt'])
+    assert {int(r['target'], 16) for r in records} >= set(EXPECT)
+    for r in records:
+        bad = bytearray(placed)
+        bad[r['field']] ^= 1
+        assert bytes(bad) != body
+    print('placed %d/%d fields %d distinct referents %d raw-equal %d' % (
+        len(body), len(body), len(records), len(forward), sum(x == y for x, y in zip(body, rb))))
+    for r in records:
+        print('  %#06x %-6s %-5s %s -> %s' % (r['offset'], r['kind'], r['op'], r['target'], r['rebuilt'][:110]))
+    return bytes(placed), records
+
+
 def main(dirs):
     body, tl, trows = target()
     prior = bytes.fromhex(PRIOR[0].read_text())[PRIOR[1]:PRIOR[1] + PRIOR[2]]
@@ -141,8 +249,15 @@ def main(dirs):
         results.append((res, rb))
     assert all(r[0] == results[0][0] and r[1] == results[0][1] for r in results)
     res, rb = results[0]
-    assert res['size'] != len(body)
+    assert res['call_site_rows'] == trows
+    print('LSDA call-site table equal: %d rows' % len(trows))
+    exe = Path(dirs[0]) / "release/traffic-poll"
+    placed, records = place(body, rb, exe)
     (HERE / 'rebuilt.hex').write_text(rb.hex() + '\n')
+    (HERE / 'placed.hex').write_text(placed.hex() + '\n')
+    (HERE / 'records.json').write_text(json.dumps(dict(
+        target=SHA, start=START, end=END, target_body_sha256=TARGET_BODY,
+        rebuilt_sha256=sha(rb), placed_sha256=sha(placed), fields=records), indent=1) + '\n')
     (HERE / 'results.json').write_text(json.dumps(dict(
         target=SHA, start=START, end=END, target_body_sha256=TARGET_BODY,
         target_instructions=len(tl), target_call_site_rows=trows,

@@ -41,7 +41,11 @@ fn settings_are_per_user_and_survive_a_restart() {
     let dust = NestedAction::SpotUserToggleDusting { opt_out: true }.encode(mode).unwrap();
     let bodies = [&big, &small, &name, &dust];
 
+    let users = bodies.map(|body| signer(body));
     let mut engine = open();
+    for user in users {
+        engine.credit_spot_user_balance(user, 0, 0).unwrap();
+    }
     let before = engine.abci_state_root();
     engine
         .apply_block(NodeBlock {
@@ -62,7 +66,6 @@ fn settings_are_per_user_and_survive_a_restart() {
 
     let mut engine = open();
     assert_eq!(engine.abci_state_root(), root);
-    let users = bodies.map(|body| signer(body));
     assert_eq!(users.map(|user| engine.user_has_big_blocks(&user)), [true, false, false, false]);
     assert_eq!(users.map(|user| engine.display_name(&user).is_some()), [false, false, true, false]);
     assert_eq!(engine.display_name(&users[2]), Some("somebody"));

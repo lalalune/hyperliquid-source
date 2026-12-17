@@ -1,0 +1,363 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 19144632,
+    "cie": 17028612,
+    "start": 62814624,
+    "end": 62815865,
+    "lsda": 3107708
+  },
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "status": "partial",
+  "profile": "[profile.release]\nopt-level = 3\noverflow-checks = true\nlto = \"thin\"\n\n[profile.release.package.hl_l1s_agerase_l1]\ncodegen-units = 5",
+  "builds": 2,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "relocations": [
+    {
+      "offset": 65,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x4717440"
+    },
+    {
+      "offset": 142,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x3ee6c20"
+    },
+    {
+      "offset": 278,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x3ec6620"
+    },
+    {
+      "offset": 372,
+      "width": 4,
+      "type": 42,
+      "addend": -4,
+      "target_va": "0x64df9f8"
+    },
+    {
+      "offset": 496,
+      "width": 4,
+      "type": 42,
+      "addend": -4,
+      "target_va": "0x64df568"
+    },
+    {
+      "offset": 615,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x458e08"
+    },
+    {
+      "offset": 621,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64e0f70"
+    },
+    {
+      "offset": 711,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64e0f78"
+    },
+    {
+      "offset": 825,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64e0aa0"
+    },
+    {
+      "offset": 899,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x4679d0"
+    },
+    {
+      "offset": 953,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x3900d60"
+    },
+    {
+      "offset": 1017,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x4717440"
+    },
+    {
+      "offset": 1058,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x3eca790"
+    },
+    {
+      "offset": 1094,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x392ffe0"
+    },
+    {
+      "offset": 1133,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df4a0"
+    },
+    {
+      "offset": 1148,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x6493b60"
+    },
+    {
+      "offset": 1157,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df620"
+    },
+    {
+      "offset": 1164,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x6493b60"
+    },
+    {
+      "offset": 1170,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df620"
+    },
+    {
+      "offset": 1177,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x64764e0"
+    },
+    {
+      "offset": 1186,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df6d8"
+    },
+    {
+      "offset": 1204,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x392ffe0"
+    },
+    {
+      "offset": 1223,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df4a0"
+    },
+    {
+      "offset": 1231,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x63f0a50"
+    },
+    {
+      "offset": 1237,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df4c0"
+    }
+  ],
+  "target_locations": [
+    [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs",
+      202,
+      26
+    ],
+    [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs",
+      202,
+      26
+    ],
+    [
+      "l1/src/agent_tracker.rs",
+      137,
+      48
+    ]
+  ],
+  "probe_locations": [
+    [
+      "/home/user/hl/src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/core/entry.rs",
+      202,
+      26
+    ],
+    [
+      "/home/user/hl/src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/core/entry.rs",
+      202,
+      26
+    ],
+    [
+      "l1/src/lib.rs",
+      506,
+      28
+    ]
+  ],
+  "target_body_sha256": "857f8d1b489ea3e02ca94392b0bdb2c2eeda5ad438a38409aafb228386b409ae",
+  "source_body_sha256": "f1a48ba3211ab83178cf0c8088b21745761093078a78f881925e3d83c9b198d3",
+  "comparison": {
+    "bytes": 1241,
+    "raw_equal_bytes": 1136,
+    "relocation_bytes": 100,
+    "non_relocation_bytes": 1141,
+    "equal_non_relocation_bytes": 1131,
+    "raw_equal": false,
+    "relocation_qualified": false,
+    "raw_difference_offsets": [
+      66,
+      67,
+      68,
+      142,
+      143,
+      144,
+      145,
+      278,
+      279,
+      280,
+      281,
+      372,
+      373,
+      374,
+      375,
+      496,
+      497,
+      498,
+      499,
+      615,
+      616,
+      617,
+      618,
+      621,
+      622,
+      623,
+      624,
+      711,
+      712,
+      713,
+      714,
+      825,
+      826,
+      827,
+      828,
+      899,
+      900,
+      901,
+      902,
+      903,
+      904,
+      906,
+      907,
+      908,
+      909,
+      910,
+      912,
+      913,
+      917,
+      953,
+      954,
+      955,
+      1018,
+      1019,
+      1020,
+      1058,
+      1059,
+      1060,
+      1061,
+      1094,
+      1095,
+      1096,
+      1133,
+      1134,
+      1135,
+      1136,
+      1148,
+      1149,
+      1150,
+      1151,
+      1157,
+      1158,
+      1159,
+      1160,
+      1164,
+      1165,
+      1166,
+      1167,
+      1170,
+      1171,
+      1172,
+      1173,
+      1177,
+      1178,
+      1179,
+      1180,
+      1186,
+      1187,
+      1188,
+      1189,
+      1204,
+      1205,
+      1206,
+      1223,
+      1224,
+      1225,
+      1226,
+      1231,
+      1232,
+      1233,
+      1234,
+      1237,
+      1238,
+      1239,
+      1240
+    ],
+    "non_relocation_difference_offsets": [
+      903,
+      904,
+      906,
+      907,
+      908,
+      909,
+      910,
+      912,
+      913,
+      917
+    ]
+  }
+}

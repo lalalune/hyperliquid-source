@@ -76,6 +76,10 @@ const _: [(); 0xf8] = [(); std::mem::offset_of!(BookOrder, user)];
 const _: [(); 0x10c] = [(); std::mem::offset_of!(BookOrder, bec)];
 const _: [(); 0x10d] = [(); std::mem::offset_of!(BookOrder, bed)];
 const _: [(); 0x110] = [(); std::mem::size_of::<BookOrder>()];
+impl BookOrder {
+    #[inline]
+    pub fn is_of(&self, user: User) -> bool { self.user.0 == user.0 }
+}
 pub enum Entry<T> {
     Occupied(T),
     Vacant(usize),

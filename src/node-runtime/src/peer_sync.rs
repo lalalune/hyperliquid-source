@@ -136,7 +136,7 @@ pub struct PeerTable {
 impl PeerTable {
     pub fn from_config(cfg: &GossipConfigInner) -> Self {
         let mut discovered_peers = BTreeMap::new();
-        for &ip in &cfg.root_node_ips {
+        for ip in cfg.root_ips() {
             discovered_peers.insert(
                 ip,
                 PeerEntry {
@@ -147,10 +147,13 @@ impl PeerTable {
             );
         }
         Self {
-            root_peers: cfg.root_node_ips.iter().copied().collect(),
+            root_peers: cfg.root_ips().collect(),
             reserved_peers: cfg.reserved_peer_ips.iter().copied().collect(),
             discovered_peers,
-            max_gossip_peers: cfg.n_gossip_peers,
+            // Loopback-table policy, not a #115 site: an absent count uses 8.
+            max_gossip_peers: cfg
+                .n_gossip_peers
+                .unwrap_or(GossipConfigInner::DEFAULT_GOSSIP_PEERS),
             try_new_peers: cfg.try_new_peers,
         }
     }

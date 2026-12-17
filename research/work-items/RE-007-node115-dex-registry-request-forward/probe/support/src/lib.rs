@@ -1,0 +1,40 @@
+//! Stand-ins for definitions the #115 dex_registry code imports from another crate (MIT).
+//! Only their signatures and attributes matter; both functions are reached through the GOT in the target.
+#![forbid(unsafe_code)]
+use chrono::NaiveDateTime;
+
+/// Membership set at state +0x3f08 / +0x4a78. The Cell gives it interior mutability, so the state pointer
+/// escapes through the call (cfg neg_plain_set drops it: the time copy then sinks below the lookup).
+pub struct Set {
+    pub v: Vec<[u8; 20]>,
+    #[cfg(not(neg_plain_set))]
+    pub hits: std::cell::Cell<u64>,
+}
+#[inline(never)]
+pub fn contains(s: &Set, a: &[u8; 20]) -> bool {
+    std::hint::black_box(s.v.contains(a))
+}
+
+pub struct Engine { pub x: Vec<u64> }
+pub struct Out { pub a: [u64; 9] }
+/// 32-byte moved argument with an owned String at +0 (freed with sdallocx on unwind).
+pub struct Sx { pub name: String, pub x: u64 }
+/// Clearinghouse (0x510 B); only its address is used here.
+pub struct Ch { _p: [u8; 0x510] }
+/// 0x71-byte request: rustc places s@0, ch@0x20, v@0x28, r9@0x38, a7@0x40, r8@0x48, now@0x50, who@0x5c (tag) / 0x5d.
+pub struct Req<'a> {
+    pub now: NaiveDateTime,
+    pub who: Option<[u8; 20]>,
+    pub v: (u64, u64),
+    pub s: Sx,
+    pub ch: &'a Ch,
+    pub r9: u64,
+    pub a7: u64,
+    pub r8: u64,
+}
+#[inline(never)]
+pub fn submit(e: &Engine, r: Req<'_>) -> Out {
+    std::hint::black_box((e as *const Engine, &r));
+    drop(r);
+    Out { a: [0; 9] }
+}

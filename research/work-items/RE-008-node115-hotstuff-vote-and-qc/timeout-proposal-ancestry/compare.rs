@@ -1,3 +1,4 @@
+use node115_consensus::round_progression::PACKED_UNIX_EPOCH;
 use node115_consensus::{AncestorChainOutcome, HotStuffVoteState, PendingBlockHeader};
 
 fn main() {
@@ -18,7 +19,7 @@ fn main() {
                     parent_round: u64::MAX - 1,
                     block_round: u64::MAX,
                     validator_set_round: 0,
-                    timestamp_nanos: 0,
+                    time: PACKED_UNIX_EPOCH,
                     tx_hashes: vec![],
                 },
             );

@@ -1,0 +1,37 @@
+RE-005 #3911 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+python3 -I research/work-items/RE-012-node115-peers-response-set/verify_target.py --binary artifacts/node/115/hl-node --outdir work/ties3911/{pre,post} (separate runs)
+cargo +stable test --locked --offline --manifest-path src/node115-peers-response-set/Cargo.toml --test api --test corpus -- --nocapture
+before 3e524217547556ce7af57041aced2ccacf1b20d1
+ranges 20 facts 146 relocations 4
+failures 0
+test empty_stream_is_no_frame ... ok
+test key_order_is_byte_order_not_little_endian_number_order ... ok
+test byte_at_a_time_stream_gives_the_same_result ... ok
+test scout_frame_gives_two_rows_in_byte_order_and_charge_51 ... ok
+test replacement_and_storage_follow_the_thresholds ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test every_corpus_case_matches_the_oracle ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+after 9e7c1d35aaa2625d810055d365f79b1e3e655c1b + long-sort/
+ranges 20 facts 146 relocations 4
+failures 0
+test empty_stream_is_no_frame ... ok
+test key_order_is_byte_order_not_little_endian_number_order ... ok
+test byte_at_a_time_stream_gives_the_same_result ... ok
+test scout_frame_gives_two_rows_in_byte_order_and_charge_51 ... ok
+test replacement_and_storage_follow_the_thresholds ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test every_corpus_case_matches_the_oracle ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+python3 -I research/work-items/RE-012-node115-peers-response-set/long-sort/controls.py
+four-row ranks: 256 stable, non-strict middle failures: 100
+small merge: stable half pairs 3414
+back copy: 0..416 lengths stable, including singleton and odd tails
+pivot positions checked 1970 omitting back reversal failures 1970
+n65-one-dup-kept64 small 01959fcc first=(0,0) last=(1,777) winner 64
+n66-one-dup-kept65 tree 015b1ee6 first=(0,0) last=(1,777) winner 65

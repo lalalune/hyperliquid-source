@@ -58,6 +58,7 @@ fn place(
         reduce_only: false,
         timestamp: oid,
         cloid,
+        builder: None,
     };
     let mut risk = UnboundedRiskOracle::default();
     engine.books_mut().insert_order(ASSET, request, &mut risk, &mut NoopOverflowSink).unwrap()

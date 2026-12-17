@@ -1,0 +1,28 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+run 0x5486610 263 223/223 10 bound apply_block only
+run 0x54864a0 366 318/318 12 bound apply_block only
+batch_collect 0x5961480 328 292/292 9 bound apply_block only
+batch_collect 0x59618e0 328 292/292 9 bound apply_block only
+reply_collect 0x5961310 356 328/328 7 bound apply_block only
+row_collect 0x5b31fc0 262 234/234 7 bound apply_block only
+row_collect 0x5b324b0 262 234/234 7 bound apply_block only
+checked_slice_drop 0x5951050 421 389/389 8 bound apply_block only
+checked_batch_drop 0x5950f40 261 237/237 6 bound apply_block only
+checked_iterator_drop 0x5953400 101 85/85 4 bound apply_block only
+batch_collect_guard 0x59515a0 92 76/76 4 bound apply_block only
+reply_slice_drop 0x59598a0 298 266/266 8 bound apply_block only
+checked_rows_drop 0x59d2e10 260 236/236 6 bound apply_block only
+indexed_reply_vec_drop 0x5b0a2d0 99 91/91 2 bound apply_block only
+reply_collect_guard 0x594dc60 96 88/88 2 bound apply_block only
+indexed_reply_iterator_drop 0x5947f00 104 96/96 2 bound apply_block only
+vec_drain_drop 0x5820a90 474 434/434 10 bound apply_block only
+rayon_drain_drop 0x5b17360 223 191/191 8 bound apply_block only
+18 bodies 4594 bytes
+rejected {'control': 'no histogram call in the second copy', 'start': '0x54864a0', 'native_bytes': 366, 'body_bytes': [263, 263]}
+rejected {'control': 'histogram after the refused set exists', 'start': '0x54864a0', 'native_bytes': 366, 'body_bytes': [336, 392]}
+rejected {'control': 'no start time', 'start': '0x5486610', 'native_bytes': 263, 'body_bytes': [236, 347]}
+rejected {'control': 'refused users in a vector', 'start': '0x5486610', 'native_bytes': 263, 'body_bytes': [314, 417]}
+rejected {'control': 'success tag one lower', 'start': '0x59d2e10', 'native_bytes': 260, 'body_bytes': [208, 208, 260]}
+rejected {'control': 'sixteen-byte index', 'start': '0x5b31fc0', 'native_bytes': 262, 'body_bytes': [5, 5, 5, 5, 320, 320]}
+bodies.bin a8a68bb772083054441294d0e686bfa7f085842f8a43da270811b4ebf048a062
+compiled.json 2066f9358d4a6ea6756f559305701634e67b2b0b68679aed26035ab2edbeed63

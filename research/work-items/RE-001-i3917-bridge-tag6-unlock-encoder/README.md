@@ -37,10 +37,15 @@ token after the other token stores, the target before them.
 
 ## Unknowns and limits
 
-- This build gives one symbol for both Token drops. The split between the local drop 0x44e1830
-  (outer) and the imported drop 0x3d8fae0 (recursive) at offsets 0x5de/0x66d vs 0x6e8/0x713/0x744/0x751
-  is taken from the batch 6 probe records. verify.py checks that every field offset and symbol agrees
-  with that assignment, and that the merged assignment fails.
+- This build gives one symbol for both Token drops. In the target, the call fields at +0x5de and
+  +0x66d go to 0x3d8fae0 (binding `recursive`), and the fields at +0x6e8, +0x713, +0x744 and +0x751
+  go to 0x44e1830 (binding `outer`); objdump of 0x44ea040 shows the calls at 0x44ea61d, 0x44ea6ac
+  (0x3d8fae0) and 0x44ea727, 0x44ea752, 0x44ea783, 0x44ea790 (0x44e1830). This split is copied from
+  the batch 6 probe records, which derived it from the target. It is not derived from this build.
+  So 24 of the bytes in unlock.placed.bin (six 4-byte call fields) rest on that target analysis, not
+  on the harness output. verify.py checks that every field offset and symbol agrees with the
+  assignment, and that the merged (single-drop) assignment fails. The window credit for these
+  24 bytes is under the coordinator placed-operand policy review.
 - The harness does not reproduce the real CGU partition of the node. It shows that a partition exists
   in which this exact body is produced. The upstream crate layout, the linker order and the exception
   table bytes are not established.

@@ -1,0 +1,32 @@
+[package]
+name = "hl_i3929_hcw1_a"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+hyper = { version = "=0.14.29", features = ["client", "server", "http1", "http2", "tcp", "runtime", "stream"] }
+h2 = "=0.3.26"
+http = "=0.2.12"
+http-body = "=0.4.6"
+hyper-tls = "=0.5.0"
+tokio-native-tls = "=0.3.1"
+native-tls = "=0.2.18"
+openssl = "=0.10.82"
+bytes = "=1.11.1"
+futures-util = "=0.3.31"
+want = "=0.3.2"
+httparse = "=1.10.1"
+axum = { version = "=0.6.20", default-features = false, features = ["json", "query", "matched-path", "original-uri", "tokio", "http1", "http2", "form"] }
+axum-core = "=0.3.4"
+tower = { version = "=0.4.13", features = ["util", "timeout", "limit", "buffer", "load-shed"] }
+jsonrpsee-core = { version = "=0.26.1", features = ["server", "client"] }
+jsonrpsee-types = "=0.26.1"
+matchit = "=0.7.3"
+tokio = { version = "=1.53.1", default-features = false, features = ["rt-multi-thread", "rt", "net", "time", "sync", "io-util", "macros", "fs"] }
+tokio-util = { version = "=0.7.20", features = ["codec", "io", "compat"] }
+tracing = { version = "=0.1.41", features = ["log"] }
+tracing-core = "=0.1.34"
+log = { version = "=0.4.35", features = ["max_level_off"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+tikv-jemallocator = "=0.6.0"

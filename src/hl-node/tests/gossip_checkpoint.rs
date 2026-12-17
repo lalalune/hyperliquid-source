@@ -724,6 +724,7 @@ fn a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty() {
 fn mode_two_keeps_the_selected_connection_through_restore() {
     use hl_node::cli::CheckpointHandoff;
     use node_runtime::GossipConfigInner;
+    use node_runtime::gossip_config::RootNodeIp;
     // Independent BLAKE3 fixture in RE-012 catchup-restore/fixture.py.
     const ROOT: [u8; 32] = [
         117, 172, 94, 62, 201, 171, 247, 234, 222, 16, 109, 82, 155, 228, 124, 19, 193, 23, 175,
@@ -734,11 +735,11 @@ fn mode_two_keeps_the_selected_connection_through_restore() {
         36, 162, 137, 4, 14, 13, 161, 54, 158, 65, 99, 184,
     ];
     let handoff = CheckpointHandoff::Missing(GossipConfigInner {
-        root_node_ips: vec![Ipv4Addr::new(192, 0, 2, 9)],
+        root_node_ips: vec![RootNodeIp::Ip(Ipv4Addr::new(192, 0, 2, 9))],
         try_new_peers: false,
         chain: Chain::Testnet,
         reserved_peer_ips: Default::default(),
-        n_gossip_peers: 8,
+        n_gossip_peers: None,
         split_client_blocks: true,
     });
     let mut peers = handoff.catch_up_peers().unwrap();

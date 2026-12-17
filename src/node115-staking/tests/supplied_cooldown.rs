@@ -43,7 +43,7 @@ fn repeated_full_input_consumes_both_cooldowns_without_retirement() {
         .get_mut(&owner)
         .unwrap()
         .last_signer_or_ip_change = now;
-    expected.last_global_signer_or_ip_change = Some(now);
+    expected.last_global_signer_or_ip_change = now;
     state.change_profile(now, owner, profile()).unwrap();
     assert_eq!(state, expected);
     assert_eq!(
@@ -74,7 +74,7 @@ fn registration_does_not_spend_the_first_change() {
         initial.validators[&owner].last_signer_or_ip_change,
         JailingTime::new(719_163, 0, 0)
     );
-    assert_eq!(initial.last_global_signer_or_ip_change, None);
+    assert_eq!(initial.last_global_signer_or_ip_change, JailingTime::EPOCH);
     assert_eq!(state.validators[&owner].last_signer_or_ip_change, now);
     assert_eq!(state.validators[&owner].registered_at, now);
     let before = state.clone();
@@ -105,7 +105,7 @@ fn check_deadline(start: JailingTime, seconds: u64, deadline: JailingTime) {
             .get_mut(&owner)
             .unwrap()
             .last_signer_or_ip_change = start;
-        state.last_global_signer_or_ip_change = Some(start);
+        state.last_global_signer_or_ip_change = start;
         let before = state.clone();
         let early = JailingTime {
             nanos: deadline.nanos - 1,
@@ -121,7 +121,7 @@ fn check_deadline(start: JailingTime, seconds: u64, deadline: JailingTime) {
         assert_eq!(state, before);
         state.change_profile(deadline, owner, profile()).unwrap();
         assert_eq!(state.validators[&owner].last_signer_or_ip_change, deadline);
-        assert_eq!(state.last_global_signer_or_ip_change, Some(deadline));
+        assert_eq!(state.last_global_signer_or_ip_change, deadline);
         assert_eq!(state.validators[&owner].registered_at, start);
     }
 }
@@ -171,7 +171,7 @@ fn missing_time_row_rejects_only_clocked_edits() {
     for blocked in [false, true] {
         if blocked {
             state.global_change_cooldown_secs = 60;
-            state.last_global_signer_or_ip_change = Some(now);
+            state.last_global_signer_or_ip_change = now;
         }
         for patch in [
             ValidatorProfilePatch {
@@ -347,4 +347,35 @@ fn leap_second_manual_unjail_boundary() {
         state.last_manual_unjail[&signer],
         JailingTime::new(739_001, 299, 500_000_000)
     );
+}
+
+// RE-008-node115-profile-clock-global-default: #115 deserializes an absent `lsc` (state +0x350) as
+// 1970-01-01T00:00:00, and 0x3c3d480 reads it without a presence test. A global cooldown that ends
+// after `now` when counted from 1970 therefore refuses the first signer or IP change with 0x136.
+#[test]
+fn global_clock_starts_at_the_epoch() {
+    let owner = [1; 20];
+    let now = JailingTime::new(739_000, 12, 34);
+    let since_epoch = (739_000 - 719_163) as u64 * 86_400 + 12;
+    for (cooldown, refused) in [(since_epoch, false), (since_epoch + 1, true)] {
+        let mut state = ValidatorLifecycleState {
+            permissionless: true,
+            global_change_cooldown_secs: cooldown,
+            ..Default::default()
+        };
+        assert_eq!(state.last_global_signer_or_ip_change, JailingTime::EPOCH);
+        assert_eq!(JailingTime::default(), JailingTime::new(719_163, 0, 0));
+        state
+            .register_validator(StakingChain::Mainnet, now, owner, profile(), 0, 0)
+            .unwrap();
+        let before = state.clone();
+        let result = state.change_profile(now, owner, profile());
+        if refused {
+            assert_eq!(result.unwrap_err().native_tag(), 0x136);
+            assert_eq!(state, before);
+        } else {
+            result.unwrap();
+            assert_eq!(state.last_global_signer_or_ip_change, now);
+        }
+    }
 }

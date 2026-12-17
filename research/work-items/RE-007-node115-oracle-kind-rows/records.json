@@ -1,0 +1,268 @@
+{
+  "work_item": "RE-007-node115-oracle-kind-rows",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "flags": "-C save-temps",
+  "locations": {
+    "0x647a6b0": [
+      "l1/src/clearinghouse/oracle/oracle_kind.rs",
+      3,
+      105
+    ],
+    "0x6479ac8": [
+      "l1/src/clearinghouse/oracle/oracle_kind.rs",
+      3,
+      105
+    ]
+  },
+  "sources": {
+    "research/work-items/RE-007-node115-oracle-kind-rows/harness/Cargo.toml": "3d35ba8bb820e0b0053c72281776b38a20c358e50306397b849aa12c69b675aa",
+    "research/work-items/RE-007-node115-oracle-kind-rows/harness/Cargo.lock": "b0668139fa9bbadf909f812dd8b61feb4805015a8e8a933eb2b1b8c3c2335bc7",
+    "research/work-items/RE-007-node115-oracle-kind-rows/harness/src/main.rs": "c5ad64ee7c5e73d996a7e47c8ceaca48c8b320bd27356f9899fed76d31ec34a9",
+    "research/work-items/RE-007-node115-oracle-kind-rows/harness/src/kinds.rs": "24967ac17467a42b2c606c18927a1cd9b0f28775dc01023d9bb56761524bb068"
+  },
+  "records": [
+    {
+      "function": "Vec::from_iter",
+      "start": 64704064,
+      "end": 64704749,
+      "fde": {
+        "fde": 19314844,
+        "cie": 17028612,
+        "start": 64704064,
+        "end": 64704749,
+        "lsda": 3196796
+      },
+      "file_offset": 64699968,
+      "callers": [
+        62699235
+      ],
+      "source_offset": 0,
+      "source_body_sha256": "2867ed4d14a11d16cf1e0034b8e5b802a8fda7e2dc2fcb78720ca6e22016adb8",
+      "target_body_sha256": "c343da26e99796dbac808468e9fa77d9658c56209ea0b9a20571106817ba43b8",
+      "relocations": [
+        {
+          "offset": 171,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 506,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 512,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 567,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 582,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 591,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 597,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 604,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 610,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 623,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 639,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 673,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 681,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x64df480",
+        "0x43bd910",
+        "0x647a6b0",
+        "0x64df848",
+        "0x6479ac8",
+        "0x64df520",
+        "0x647a6b0",
+        "0x64df520",
+        "0x6479ac8",
+        "0x64df520",
+        "0x647a6b0",
+        "0x64df520",
+        "0x647a6b0",
+        "0x64df848",
+        "0x64df498",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "missing relocation",
+        "operand at 171",
+        "operand at 311",
+        "operand at 506",
+        "operand at 512",
+        "operand at 561",
+        "operand at 567",
+        "operand at 576",
+        "operand at 582",
+        "operand at 591",
+        "operand at 597",
+        "operand at 604",
+        "operand at 610",
+        "operand at 617",
+        "operand at 623",
+        "operand at 639",
+        "operand at 673",
+        "operand at 681"
+      ],
+      "bytes": 685,
+      "raw_equal_bytes": 618,
+      "relocation_bytes": 68,
+      "non_relocation_bytes": 617,
+      "equal_non_relocation_bytes": 617,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        171,
+        172,
+        173,
+        174,
+        311,
+        312,
+        313,
+        506,
+        507,
+        508,
+        509,
+        512,
+        513,
+        514,
+        515,
+        561,
+        562,
+        563,
+        564,
+        567,
+        568,
+        569,
+        570,
+        576,
+        577,
+        578,
+        579,
+        582,
+        583,
+        584,
+        585,
+        591,
+        592,
+        593,
+        594,
+        597,
+        598,
+        599,
+        600,
+        604,
+        605,
+        606,
+        607,
+        610,
+        611,
+        612,
+        613,
+        617,
+        618,
+        619,
+        620,
+        623,
+        624,
+        625,
+        626,
+        639,
+        640,
+        641,
+        642,
+        673,
+        674,
+        675,
+        676,
+        681,
+        682,
+        683,
+        684
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+AssertionError: records.json does not match live node #115 binary
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.145s
+
+FAILED (failures=1)
+stored/live Capstone 5.0.7 4.0.2
+all other fields equal 6 facts 6 controls
+validate_profile: 0x469b540..0x469b725 485 bytes, 477 raw equal, 477/477 outside 2 relocations
+saturating_stake_sum: 0x4351de0..0x4351f56 374 bytes, 370 raw equal, 370/370 outside 1 relocations
+drain_withdrawals: 0x3c3b790..0x3c3b8d5 325 bytes, 316 raw equal, 313/313 outside 3 relocations
+controls rejected: 1160 byte changes, 6 destinations
+validate_profile: 0x3c3a700..0x3c3adf5 1781 bytes, 1744 raw equal, 1741/1741 outside 10 relocations
+enqueue: 0x36cb770..0x36cba51 737 bytes, 689 raw equal, 685/685 outside 13 relocations
+lock_account: 0x3c3f420..0x3c3f599 377 bytes, 351 raw equal, 349/349 outside 7 relocations
+controls rejected: 2775 byte changes, 30 destinations
+38 anchors match, and each rejects a changed byte

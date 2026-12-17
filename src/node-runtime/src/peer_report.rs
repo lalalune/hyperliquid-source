@@ -49,14 +49,57 @@ pub fn child_peers_status_line(
     formatted_time: &str,
     peers: &[ChildPeerStatus],
 ) -> Result<String, DuplicateChildPeerAddress> {
+    validate_addresses(peers)?;
+    Ok(render(formatted_time, peers))
+}
+
+fn validate_addresses(peers: &[ChildPeerStatus]) -> Result<(), DuplicateChildPeerAddress> {
     let mut addresses = HashSet::with_capacity(peers.len());
     for peer in peers {
         if !addresses.insert(peer.address) {
             return Err(DuplicateChildPeerAddress(peer.address));
         }
     }
+    Ok(())
+}
+
+fn render(formatted_time: &str, peers: &[ChildPeerStatus]) -> String {
     let mut line = serde_json::to_string(&(formatted_time, ("child_peers status", peers)))
         .expect("strings, IPv4 addresses, booleans and unsigned counts serialize to JSON");
     line.push('\n');
-    Ok(line)
+    line
+}
+
+/// The last accepted traversal for the offline child-peer line encoder.
+#[derive(Default)]
+pub struct ChildPeerReportCache(Option<Vec<ChildPeerStatus>>);
+
+impl ChildPeerReportCache {
+    /// An absent snapshot differs from an empty one. Compare the complete
+    /// flag byte (0x4e56e47) before reducing it to a JSON boolean.
+    pub fn line_if_changed(
+        &mut self,
+        formatted_time: &str,
+        peers: Vec<ChildPeerStatus>,
+    ) -> Result<Option<String>, DuplicateChildPeerAddress> {
+        validate_addresses(&peers)?;
+        Ok(report_if_changed(&mut self.0, peers, |rows| {
+            render(formatted_time, rows)
+        }))
+    }
+}
+
+/// 0x5a61f23 compares before locking the writer. A normal return from
+/// 0x5a6200a commits the snapshot even if the writer dropped the line.
+pub(crate) fn report_if_changed<T: Eq, R>(
+    cached: &mut Option<T>,
+    next: T,
+    report: impl FnOnce(&T) -> R,
+) -> Option<R> {
+    if cached.as_ref() == Some(&next) {
+        return None;
+    }
+    let result = report(&next);
+    *cached = Some(next);
+    Some(result)
 }

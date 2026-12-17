@@ -12,3 +12,15 @@ node115-evm-rpc-base-log-stub = { path = "base-log-stub" }
 tokio = { version = "=1.44.2", default-features = false, features = ["sync", "parking_lot"] }
 
 [workspace]
+exclude = ["vendor/tokio-1.44.2"]
+
+[patch.crates-io]
+cfg-if = { path = "../net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../net-utils/vendor/pin-project-lite-0.2.19" }
+scopeguard = { path = "../net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../net-utils/vendor/smallvec-1.16.6" }
+tokio = { path = "vendor/tokio-1.44.2" }

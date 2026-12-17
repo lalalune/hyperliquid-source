@@ -1,4 +1,17 @@
-//! Resolve the manifest named by the contents of a RocksDB CURRENT file.
+//! Read and write the manifest pointer in a RocksDB checkpoint.
+use std::{fs, io, path::Path};
+
+/// Materialize the captured manifest number in an existing private checkpoint
+/// directory. This models the file contents only, without RocksDB durability
+/// or publication. The descriptor itself is a separate checkpoint entry.
+pub fn write_checkpoint_current(directory: &Path, manifest_number: u64) -> io::Result<()> {
+    // #115 0x5dd1b29 builds the name before the CURRENT row. CreateFile's
+    // Append runs on a fresh, truncating POSIX writer (0x6000481).
+    fs::write(
+        directory.join("CURRENT"),
+        format!("MANIFEST-{manifest_number:06}\n"),
+    )
+}
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum CurrentError {

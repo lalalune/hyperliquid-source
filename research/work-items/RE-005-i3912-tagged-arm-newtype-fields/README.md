@@ -12,7 +12,7 @@
 | `0x46d57a0..0x46d593e` | 414 | 13 | `authorizeAqav2Role` payload, same serializer shape, no LSDA |
 | `0x36ab460..0x36ab64b` | 491 | 16 | `startFeeTrial` payload (in the `Action::serialize` codegen unit), no LSDA |
 
-All three extents were checked against the full registry before registration (no overlap). 1,305 B newly registered; every non-relocation byte is equal (1149/1149) and 39 relocations are verified (`offline.log`).
+The overlap check at registration read only the top-level windows list, not the shards, and missed that 0x44b91b0 (400 B) was already registered as node115-alt-action-serialize-44b91b0 by RE-010-alt-action-serializers with the same built body. This packet credits 2 FDEs (0x46d57a0, 0x36ab460; 905 B) as newly registered; all three bodies were compared (1,305 B); every non-relocation byte is equal (1149/1149) and 39 relocations are verified (`offline.log`).
 
 Already registered elsewhere and only re-matched here as controls (not credited): the five `RE-010-alt-action-serializers` arms `0x44b4eb0` setReferrer, `0x46cb440` setDisplayName, `0x46cd3a0` registerReferrer, `0x46d3830` createSubAccount, `0x46ab490` cDeposit2, and the seven earlier #3912 functions in `CROSS_CHECK` of `verify.py`.
 
@@ -32,7 +32,7 @@ Already registered elsewhere and only re-matched here as controls (not credited)
 
 ## Limitations
 
-- Three FDEs registered (1,305 B). `rebuilt.bin` holds unlinked compiler section bytes; relocation fields are masked and their destinations verified separately (direct calls to FDE starts, `.rodata` literals). No linked raw identity is claimed. `0x44bd0a0` (the operation serializer) is not reproduced. No captured binary was executed. No gate changes.
+- Two FDEs credited (905 B); three compared (1,305 B), the 0x44b91b0 extent being already registered by RE-010. `rebuilt.bin` holds unlinked compiler section bytes; relocation fields are masked and their destinations verified separately (direct calls to FDE starts, `.rodata` literals). No linked raw identity is claimed. `0x44bd0a0` (the operation serializer) is not reproduced. No captured binary was executed. No gate changes.
 
 ## Offline reproduction
 

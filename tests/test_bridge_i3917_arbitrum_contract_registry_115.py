@@ -1,0 +1,74 @@
+import hashlib
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry"
+sys.path.insert(0, str(ROOT / "tools"))
+
+from byte_progress import compare, load_registry
+from elf_index import sections
+from verify_packets import parse_manifest, resolved
+
+FUNCS = dict(
+    contract_addresses=(0x154d390, 0x154e96a, 90, "node115-i3917-bridge-arbitrum-contract-registry-154d390"),
+    outer_fold=(0x155c8d0, 0x155ca52, 6, "node115-i3917-bridge-cid-registry-chain-fold-155c8d0"),
+    inner_fold=(0x155cd10, 0x155cec7, 12, "node115-i3917-bridge-cid-registry-row-fold-155cd10"),
+)
+
+
+def target_body(start, end):
+    image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
+    sec = [s for s in sections(image) if s["name"] == ".text"][0]
+    off = sec["offset"] + start - sec["address"]
+    return image[off:off + end - start]
+
+
+class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
+    def setUp(self):
+        self.records = json.loads((PACKET / "records.json").read_text())
+
+    def test_manifest_sha256(self):
+        rows = parse_manifest(PACKET / "MANIFEST.sha256")
+        self.assertGreaterEqual(len(rows), 12)
+        for digest, rel in rows:
+            path = resolved(ROOT, PACKET, rel)
+            self.assertIsNotNone(path, rel)
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, rel)
+
+    def test_objects_equal_outside_relocations(self):
+        for name, (start, end, nrel, _wid) in FUNCS.items():
+            body = (PACKET / (name + ".o.bin")).read_bytes()
+            rows = self.records["probe"][name]["relocations"]
+            self.assertEqual(len(rows), nrel, name)
+            result = compare(body, target_body(start, end), rows)
+            self.assertTrue(result["relocation_qualified"], name)
+            self.assertEqual(result["non_relocation_bytes"], end - start - 4 * nrel, name)
+
+    def test_every_field_has_a_check(self):
+        rows = self.records["probe"]["contract_addresses"]["relocations"]
+        kinds = sorted(set(r["check"].split(":")[0] for r in rows))
+        self.assertEqual(kinds, ["fde-start", "fde-start-fnptr", "got-import", "got-relative-data",
+                                 "got-relative-fde", "location-cid", "location-equal", "plt",
+                                 "rodata-literal-equal", "static-data", "vtable-shape-equal"])
+        inner = dict((r["symbol"], r["destination"]) for r in self.records["probe"]["inner_fold"]["relocations"])
+        self.assertEqual(inner["ext::short_key"], "0x64dff40")
+        self.assertEqual(inner["ext::parse_h160"], "0x64e0b88")
+
+    def test_negative_control_differs(self):
+        control = self.records["control"]["contract_addresses"]
+        self.assertGreater(control["non_relocation_differences"], 0)
+        self.assertNotEqual(control["bytes"], 0x154e96a - 0x154d390)
+
+    def test_registry_windows(self):
+        windows = load_registry(ROOT)["windows"]
+        for name, (start, end, _n, wid) in FUNCS.items():
+            hits = [w for w in windows if w["start"] < end and start < w["end"]]
+            self.assertEqual([w["id"] for w in hits], [wid])
+            self.assertEqual(hits[0]["component"], "bridge")
+
+
+if __name__ == "__main__":
+    unittest.main()

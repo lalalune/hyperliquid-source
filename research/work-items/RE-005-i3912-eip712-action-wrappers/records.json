@@ -1,0 +1,1951 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "lock_sha256": "96e816e7114a7b693aa570896fdd72edcf5f09924e0a4b8b16064d1b8ceb6557",
+  "types_sha256": "aea8ec57bf89b29ba696fe13bcf0fa5e86e5e7f29f540e84e8fff64c9e17b3b4",
+  "driver_sha256": "34045d5943b3b3c48417e0ab9f438154be17df3b8e2bd87465118fe0ca87a535",
+  "object_sha256": "3d84addd4a8b69626d31b2bc0d31c2fe82062b412353929a9538bb880d45fe4b",
+  "chain_ids": [
+    0,
+    1,
+    42161,
+    18446744073709551615,
+    18446744073709551616,
+    57896044618658097711785492504343953926634992332820282019728792003956564819968,
+    115792089237316195423570985008687907853269984665640564039457584007913129639935,
+    14528991250861404666834535435384615765856667510756806797353855100662256435713
+  ],
+  "replay_sha256": "92cb024d84406372cc58eb25ac66025d2ace94cecff32c6f45d32e7108fb108c",
+  "helpers": {
+    "72244656": "62d3dfefa278702edcc4e61e204fe0503ac445e946f539147d80119c932f8f71",
+    "72237024": "32f8798a749b455c90f9ea1d6868349f8c34b3f5f7846967a60b22089524aee0",
+    "104159280": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af",
+    "23718224": "bbba5a7cda8a2037b49b3614a781fc0821dac23743b5801b4c2013be7a7b65e9",
+    "104193584": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61",
+    "97364240": "e24dbc47639c217bb45897e746eb069fe9e323e4098cd53fda92d4b95afb390f",
+    "97365312": "94b1e9200106a1fc11ecd749e7eb693d22687fe87059406140f79c6bfdd53596",
+    "21095012": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0"
+  },
+  "records": [
+    {
+      "start": 71492256,
+      "action": "ConvertToMultiSigUser",
+      "multi": false,
+      "cid": 24,
+      "builder": 71552192,
+      "builder_slot": 105818768,
+      "struct_hash": 71550848,
+      "slot": 105818584,
+      "struct_sha256": "a113cb27b6a2a0fe697c8bdff692f4752d7687bab2e96aaa6adc48c2dea700b2",
+      "builder_sha256": "625f0438d4f3049347bbd7d514c76b8007026240c7ba4c818453938b1db2313b",
+      "end": 71493131,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71552192,
+          "lsda": 3381712,
+          "lsda_hex": "ff9b3d0139008d0100008d01199c0400c401198f0400e2021efd0300bb0305d30400c0032b0000eb0310ab0400800429cd0401a9043c0000e5040cf604017f0000000000",
+          "source_sha256": "787ed1a525463f8a88100a3a5ca84c7659066113716790a09ec70ccd98e3cfd6",
+          "target_sha256": "625f0438d4f3049347bbd7d514c76b8007026240c7ba4c818453938b1db2313b",
+          "bytes": 636,
+          "raw_equal": 554,
+          "relocations": 22
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71550848,
+          "lsda": 3381596,
+          "lsda_hex": "ff9b6d01672b11ce0900ce020efc09008603139609009903590000f203139b0900b00416870900da0513820900820711aa090093071e0000b10713aa0900b10805d30900b608150000cb0825fc0900f2080e9b09008a0942b80a01e5090cf60901960a0ab80a01a00a1e00007f00000000000000",
+          "source_sha256": "59db5010099d253ac512dcff4b7f140bcb53d3a53c5069c1b1203eb0b60d1878",
+          "target_sha256": "a113cb27b6a2a0fe697c8bdff692f4752d7687bab2e96aaa6adc48c2dea700b2",
+          "bytes": 1342,
+          "raw_equal": 1207,
+          "relocations": 35
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71492256,
+          "lsda": 3377756,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "0c6bb3a966eb59ad703acb2f3afe4215f94c0e07bb00258f528146df416d97f7",
+          "target_sha256": "993e30ccc38bfd7771c9d176f8ab393cdce2e624be2bcf9efa91f19d3aa705f6",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71493136,
+      "action": "ApproveAgent",
+      "multi": false,
+      "cid": 24,
+      "builder": 71481248,
+      "builder_slot": 105818544,
+      "struct_hash": 71479872,
+      "slot": 105818536,
+      "struct_sha256": "724554deba8dc47595379835ca41d1403ec4fbc3c0140a3e32c29ee153cae56e",
+      "builder_sha256": "5493b541a9dca63ae367cfbb606b6fda1d92b6c2bfa86093e1e0471060a3fa21",
+      "end": 71494011,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71481248,
+          "lsda": 3377056,
+          "lsda_hex": "ff9b45013f008d0100008d01199e0500d201198c0500890219ff0400d7031eed0400ab0405d50500b0042b0000db0410ad0500f0043bcf0501ab053a0000e5050cf605017f00000000000000",
+          "source_sha256": "bfedbbb8937678b7b0bb30e8b1b5edd6e14f79e8fffa01366840c68564f8f415",
+          "target_sha256": "5493b541a9dca63ae367cfbb606b6fda1d92b6c2bfa86093e1e0471060a3fa21",
+          "bytes": 764,
+          "raw_equal": 672,
+          "relocations": 25
+        },
+        "struct_hash": {
+          "packet": "struct-hash-fields",
+          "start": 71479872,
+          "lsda": 3376944,
+          "lsda_hex": "ff9b6901622a11f60900cf020e9c0a00870316ab0900bd0313a60900d00324da09009f0416970900ff0513920900a70711b30900b8071e0000d60713b30900d10805fb0900d608150000eb08259c0a009a095ad80a01850a0c960a01b60a0ad80a01c00a1e00007f0000000000000000",
+          "source_sha256": "29e6022f27b4e09cee67a8dda6b02342717f3c776321a307d641ef8f16289385",
+          "target_sha256": "724554deba8dc47595379835ca41d1403ec4fbc3c0140a3e32c29ee153cae56e",
+          "bytes": 1374,
+          "raw_equal": 1239,
+          "relocations": 35
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71493136,
+          "lsda": 3377808,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "0c6bb3a966eb59ad703acb2f3afe4215f94c0e07bb00258f528146df416d97f7",
+          "target_sha256": "7b4abf5378347cc251ae182ec82eb10ef1131db2244a7bce1648acc59bc1dd60",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71494016,
+      "action": "CDeposit",
+      "multi": false,
+      "cid": 0,
+      "builder": 71129152,
+      "builder_slot": 105818320,
+      "struct_hash": 71127872,
+      "slot": 105818312,
+      "struct_sha256": "864326ab765dccbad45df2fdda96731a188d46f3d146d3676098e53ba3847cf7",
+      "builder_sha256": "2c142227715cfb02d5978b513842129b7f8129fccea0c12a68f57289af8908b6",
+      "end": 71494886,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71129152,
+          "lsda": 3372036,
+          "lsda_hex": "ff9b3d013900910100009101199c0400d101198f0400eb021efd0300bb0305d30400c0032b0000eb0310ab0400800429cd0401a9043c0000e5040cf604017f0000000000",
+          "source_sha256": "30177f731ed65da6a6c8c6ca8df5e51e182edd5634049c4bc3b9e9a6ef6d7ada",
+          "target_sha256": "2c142227715cfb02d5978b513842129b7f8129fccea0c12a68f57289af8908b6",
+          "bytes": 636,
+          "raw_equal": 554,
+          "relocations": 22
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71127872,
+          "lsda": 3371932,
+          "lsda_hex": "ff9b61015c2a118e0900cc020ebc0900840313e50800c20313d60800800416c70800aa0513c20800d20611ea0800e3061e0000810713ea080081080593090086081500009b0825bc0900ca0842f80901a5090cb60901d6090af80901e0091e00007f000000000000",
+          "source_sha256": "66cbc88804d85bafd47cea3d0746566bc38a8840c8026f2d8f18137dd7a462f1",
+          "target_sha256": "864326ab765dccbad45df2fdda96731a188d46f3d146d3676098e53ba3847cf7",
+          "bytes": 1278,
+          "raw_equal": 1154,
+          "relocations": 32
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71494016,
+          "lsda": 3377860,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "e2d6080cddea7626a844dc867965c641d6c66a9bd2e24b3dd9d91920f2bd5cae",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71494896,
+      "action": "Withdraw",
+      "multi": true,
+      "cid": 48,
+      "builder": 72367728,
+      "builder_slot": 105818912,
+      "struct_hash": 72365936,
+      "slot": 105818592,
+      "struct_sha256": "a878999532dcef2fa98b279718d122b62d8b41eb47bc47ab03f379a90b5d1f9c",
+      "builder_sha256": "d9713c1da43a8212380f87d6aee00f79a4d106ab03eb51c84ec2fbc09ac79ca3",
+      "end": 71495771,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 72367728,
+          "lsda": 3397456,
+          "lsda_hex": "ff9b51014b008d0100008d0119a20700d20119900700930219fe0600d40219ec06008b0319df0600b9051ecd06008b0605d9070090062b0000bb0610b10700d0065fd30701af07360000e5070cf607017f00000000000000",
+          "source_sha256": "9bfdec4e75cbecf99540944ab66db73c98209f07e1746db7c8d25cf5e4ffb635",
+          "target_sha256": "d9713c1da43a8212380f87d6aee00f79a4d106ab03eb51c84ec2fbc09ac79ca3",
+          "bytes": 1020,
+          "raw_equal": 897,
+          "relocations": 31
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 72365936,
+          "lsda": 3397308,
+          "lsda_hex": "ff9b8c010184012b118a0d00d4020ebc0d008c0316a00c00c203169b0c00f80316960c008e04590000e70413b70c00fa04590000d30513a80c00910616870c00cb0813820c00f30911e30c00840a1e0000a20a13e30c00a10b058f0d00a60b150000bb0b25bc0d00e20b0eb70c00f20b0ea80c008a0c7ef80d01a50d0cb60d01d60d0af80d01e00d1e00007f0000000000000000",
+          "source_sha256": "6faf7b996f2343ab39e17d0b234bf2a7a88092d186517f6590ce589ee65823af",
+          "target_sha256": "a878999532dcef2fa98b279718d122b62d8b41eb47bc47ab03f379a90b5d1f9c",
+          "bytes": 1790,
+          "raw_equal": 1614,
+          "relocations": 44
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71494896,
+          "lsda": 3377912,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "832f0470fa862074b5ee98465a42ae5bdd24b864e8cb6a6bfc957398aac1908d",
+          "target_sha256": "27410670aa94d2347c826a1adbb7edcd3082d62e1deac1a959dd5f5c5be9acfd",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71495776,
+      "action": "ApproveAgent",
+      "multi": true,
+      "cid": 24,
+      "builder": 71122032,
+      "builder_slot": 105818280,
+      "struct_hash": 71120400,
+      "slot": 105818272,
+      "struct_sha256": "8ad55acdf27812363c861dd99fcec215b1a252d953d0addddac365f86b93ff00",
+      "builder_sha256": "ee759c16cd34c17bdb543ad660c889670be7d01842e85e1834eb0c7a038008c3",
+      "end": 71496651,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71122032,
+          "lsda": 3371564,
+          "lsda_hex": "ff9b51014b0091010000910119a20700d20119900700930219fe0600d40219ec06008f0319df0600bd051ecd06008b0605d9070090062b0000bb0610b10700d0065fd30701af07360000e5070cf607017f00000000000000",
+          "source_sha256": "faa6b1de7b7ecf647e2362f0dbaaeb843737c3efa9f1cc60961b10f6148d6395",
+          "target_sha256": "ee759c16cd34c17bdb543ad660c889670be7d01842e85e1834eb0c7a038008c3",
+          "bytes": 1020,
+          "raw_equal": 905,
+          "relocations": 31
+        },
+        "struct_hash": {
+          "packet": "struct-hash-fields",
+          "start": 71120400,
+          "lsda": 3371440,
+          "lsda_hex": "ff9b75016f2a11ed0b00cf020e9c0c00870316850b00bd0316800b00f30316fb0a00a90413f60a00bc0424b70b008b0516e70a00c50713e20a00ed08118d0b00fe081e00009c09138d0b00a10a05f20b00a60a150000bb0a259c0c00ea0a8101d80c01850c0c960c01b60c0ad80c01c00c1e00007f00000000000000",
+          "source_sha256": "8bce0120f4e638b3dda2d241b28b1cbc2e059f3ef2f482d60baa01d124c523d6",
+          "target_sha256": "8ad55acdf27812363c861dd99fcec215b1a252d953d0addddac365f86b93ff00",
+          "bytes": 1630,
+          "raw_equal": 1481,
+          "relocations": 39
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71495776,
+          "lsda": 3377964,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "0c6bb3a966eb59ad703acb2f3afe4215f94c0e07bb00258f528146df416d97f7",
+          "target_sha256": "379fab6da7cfc001f74d2317cbe1120e16df0acd651a4f503ae2d7bf944cd9ea",
+          "bytes": 875,
+          "raw_equal": 794,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71496656,
+      "action": "GovPropose",
+      "multi": true,
+      "cid": 48,
+      "builder": 71108416,
+      "builder_slot": 105818216,
+      "struct_hash": 71106240,
+      "slot": 105818208,
+      "struct_sha256": "e2d95309d27696fc8013ea7992b0d65bc130d34f3ff36c4629b6f76415a779d9",
+      "builder_sha256": "ca805b5d7660fcc7c0469a830d6d3e723b7f54ccc30f490a4a83420a371e09c8",
+      "end": 71497531,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71108416,
+          "lsda": 3370640,
+          "lsda_hex": "ff9b550151008d0100008d0119a40800d20119920800930219800800d40219ee0700950319dc0700cc0319cf0700aa061ebd0700fb0605db080080072b0000ab0710b30800c00771d50801b108340000e5080cf608017f0000000000",
+          "source_sha256": "9a236f9fd46a901b1d291abe55ae9dbbf9183a97551bd8c62586b2ea82906026",
+          "target_sha256": "ca805b5d7660fcc7c0469a830d6d3e723b7f54ccc30f490a4a83420a371e09c8",
+          "bytes": 1148,
+          "raw_equal": 1022,
+          "relocations": 34
+        },
+        "struct_hash": {
+          "packet": "struct-hash-fields",
+          "start": 71106240,
+          "lsda": 3370476,
+          "lsda_hex": "ff9b9c010196012b119a0f00d4020eb010008c0316d80e00c20316d00e00f80316c80e008e04590000e70416e80e00fd04590000d60513e00e00d40624d00f00a80713c00e00e60716ae0e00cd0a13a90e00f50b11f00e00860c1e0000a40c13f00e00a10d05a20f00a60d150000bb0d25b01000e20d25d00f00890e0ee80e00990e0ee00e00b10e64ec1001b90f0cca0f01f00f64ec1001d4101e00007f000000000000",
+          "source_sha256": "5af6fe8d4423a4b87c32f2128bec8155713f075dc00036289dc7ea8bc204fe64",
+          "target_sha256": "e2d95309d27696fc8013ea7992b0d65bc130d34f3ff36c4629b6f76415a779d9",
+          "bytes": 2162,
+          "raw_equal": 1947,
+          "relocations": 57
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71496656,
+          "lsda": 3378016,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "832f0470fa862074b5ee98465a42ae5bdd24b864e8cb6a6bfc957398aac1908d",
+          "target_sha256": "9c3667eb769fc7a44749b6e7c94c458238911b8cd8ce4215bd5613185a978413",
+          "bytes": 875,
+          "raw_equal": 795,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71497536,
+      "action": "CWithdraw",
+      "multi": true,
+      "cid": 0,
+      "builder": 71100944,
+      "builder_slot": 105818184,
+      "struct_hash": 71099424,
+      "slot": 105818176,
+      "struct_sha256": "850fe916ba43118d8c09cb569b8a681efed2618e23ad8ed4b230583f161e1582",
+      "builder_sha256": "f11435dd811bba7e5c37275732c21bbf4f2c185ce60cbc2b85e57bcf63cf4670",
+      "end": 71498406,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71100944,
+          "lsda": 3370068,
+          "lsda_hex": "ff9b4901450091010000910119b00600d201199e06009302198c0600d70219ff0500d1041eed0500ab0505e70600b0052b0000db0510bf0600f0054de10601bd06380000f5060c8607017f0000000000",
+          "source_sha256": "aa72d6052d46b0b714e03a928385decb6c8e54211270d87497b41e285708ad0d",
+          "target_sha256": "f11435dd811bba7e5c37275732c21bbf4f2c185ce60cbc2b85e57bcf63cf4670",
+          "bytes": 908,
+          "raw_equal": 805,
+          "relocations": 28
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71099424,
+          "lsda": 3369952,
+          "lsda_hex": "ff9b6d01682a11850b00cf020eac0b00870316d90a00bd0316c70a00f30313b50a00b10413a60a00ef0416970a00fc0613920a00a40811de0a00b5081e0000d30813de0a00d109058a0b00d609150000eb0925ac0b009a0a69e80b01950b0ca60b01c60b0ae80b01d00b1e00007f000000000000",
+          "source_sha256": "c8298f9eed49b540c5f2d03f9a2c1a1ced0da2ee7a2a4bcf827a5f87262c1603",
+          "target_sha256": "850fe916ba43118d8c09cb569b8a681efed2618e23ad8ed4b230583f161e1582",
+          "bytes": 1518,
+          "raw_equal": 1381,
+          "relocations": 36
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71497536,
+          "lsda": 3378068,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "f847e8531ba355e1165101d25c69699ed7059576af7bfdb040a78e94e4959c02",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71498416,
+      "action": "StakingLinkDisableTradingUser",
+      "multi": false,
+      "cid": 0,
+      "builder": 71555904,
+      "builder_slot": 105818776,
+      "struct_hash": 71554640,
+      "slot": 105818600,
+      "struct_sha256": "227a763bd564ee4080719158231f2b0307e708265468c287e81da20d0319be5f",
+      "builder_sha256": "0122704d02a9bb9a94899927c62976c44ff5731645a8e9cc9e30fa6370eecd45",
+      "end": 71499286,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71555904,
+          "lsda": 3381936,
+          "lsda_hex": "ff9b3d013900910100009101199c0400c801198f0400e6021efd0300bb0305d30400c0032b0000eb0310ab0400800429cd0401a9043c0000e5040cf604017f0000000000",
+          "source_sha256": "078b11e483fb4c8b1e3965e364e7ade04f85f61594ed0bcf059afc5bb804635d",
+          "target_sha256": "0122704d02a9bb9a94899927c62976c44ff5731645a8e9cc9e30fa6370eecd45",
+          "bytes": 636,
+          "raw_equal": 555,
+          "relocations": 22
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71554640,
+          "lsda": 3381832,
+          "lsda_hex": "ff9b61015c2a11fe0800cc020eac0900840313d50800b70313c60800f50316b708009f0513b20800c70611da0800d8061e0000f60613da0800f10705830900f6071500008b0825ac0900ba0842e8090195090ca60901c6090ae80901d0091e00007f000000000000",
+          "source_sha256": "e9554c7ac1bca13ffd1a0d2ac560e3f834a37b472be7805298459629fa7cab8a",
+          "target_sha256": "227a763bd564ee4080719158231f2b0307e708265468c287e81da20d0319be5f",
+          "bytes": 1262,
+          "raw_equal": 1138,
+          "relocations": 32
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71498416,
+          "lsda": 3378120,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "0f5ee83c3fa8a656393eb41ae813c42b6d4c671c324aac17dbe3d1d719c5dbb4",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71499296,
+      "action": "GovVote",
+      "multi": true,
+      "cid": 0,
+      "builder": 72352208,
+      "builder_slot": 105818880,
+      "struct_hash": 72350256,
+      "slot": 105818608,
+      "struct_sha256": "b35d5682eeffac733f6eb846cf0dd17186ba43248d0e2d39c4cb5fccd34b068c",
+      "builder_sha256": "89d6ee24e28fd46bbae65659db264da6befe33150e0813a6982eae7ce0aa2849",
+      "end": 71500166,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 72352208,
+          "lsda": 3396464,
+          "lsda_hex": "ff9b51014b009d0100009d0119af0700de01199d07009f02198b0700e40219fc06009f0319ef0600cd051edd06009b0605e90700a0062b0000cb0610c10700e0065fe30701bf07360000f5070c8608017f00000000000000",
+          "source_sha256": "5c54f8af927cae878084a377bb706aead0bbba634a27d43c34a3287b72985c71",
+          "target_sha256": "89d6ee24e28fd46bbae65659db264da6befe33150e0813a6982eae7ce0aa2849",
+          "bytes": 1036,
+          "raw_equal": 913,
+          "relocations": 31
+        },
+        "struct_hash": {
+          "packet": "struct-hash-fields",
+          "start": 72350256,
+          "lsda": 3396320,
+          "lsda_hex": "ff9b88010180012a11d10d00cf020ed30e008703169a0d00bd0316920d00f303168a0d00d60413cc0d00cc0524800e00a00613820d00de0616f00c00980913eb0c00c00a11a20d00d10a1e0000ef0a13a20d00f10b05d90d00f60b1500008b0c25d30e00b20c25800e00d90c10cc0d00f30c548f0f01e90d0cfa0d01a00e578f0f01f70e1e00007f0000000000000000",
+          "source_sha256": "8d1347dab245ca2e0842b4d3cceaa839645ceab72ff58542651e67224016966d",
+          "target_sha256": "b35d5682eeffac733f6eb846cf0dd17186ba43248d0e2d39c4cb5fccd34b068c",
+          "bytes": 1941,
+          "raw_equal": 1738,
+          "relocations": 51
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71499296,
+          "lsda": 3378172,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "ffa176225c402daff12f5720e5ea1efee230462766f8bc2e8ed5bb9ec5a50d64",
+          "bytes": 870,
+          "raw_equal": 790,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71500176,
+      "action": "UsdClassTransfer",
+      "multi": false,
+      "cid": 24,
+      "builder": 71531856,
+      "builder_slot": 105818712,
+      "struct_hash": 71530400,
+      "slot": 105818616,
+      "struct_sha256": "691ec5cd3a238ae3765c769c4c4d20ced1ac71c4eea8e5ea56033da8f8f07db3",
+      "builder_sha256": "d0ded7e1d8868c3e30d8b090d4027ab4decd791eb62b835bfa3b09de331e37e4",
+      "end": 71501051,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71531856,
+          "lsda": 3380164,
+          "lsda_hex": "ff9b45013f008d0100008d01199e0500ce01198c0500890219ff0400d7031eed0400ab0405d50500b0042b0000db0410ad0500f0043bcf0501ab053a0000e5050cf605017f00000000000000",
+          "source_sha256": "c1af46de295104dd5b47ab7215d3ce21b403e93f6ec21a77c1338f0deccfef01",
+          "target_sha256": "d0ded7e1d8868c3e30d8b090d4027ab4decd791eb62b835bfa3b09de331e37e4",
+          "bytes": 764,
+          "raw_equal": 671,
+          "relocations": 25
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71530400,
+          "lsda": 3380044,
+          "lsda_hex": "ff9b71016d2b11c60a00d1020eec0a00890316850a009f03590000f803138d0a009f0413f60900dd0416e70900bd0613e20900e507119f0a00f6071e00009408139f0a00910905cb0a009609150000ab0925ec0a00d2090e8d0a00ea095aa80b01d50a0ce60a01860b0aa80b01900b1e00007f0000000000",
+          "source_sha256": "6b71aceb40533b92ea683677d3c8461e3e051adb2608f7ea3d4f1ab59a22922a",
+          "target_sha256": "691ec5cd3a238ae3765c769c4c4d20ced1ac71c4eea8e5ea56033da8f8f07db3",
+          "bytes": 1454,
+          "raw_equal": 1312,
+          "relocations": 37
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71500176,
+          "lsda": 3378224,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "0c6bb3a966eb59ad703acb2f3afe4215f94c0e07bb00258f528146df416d97f7",
+          "target_sha256": "0fcfcabbb324989a9cf2f5f49a77e7082fdac68f7f1cba0558b520f503a42803",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71501056,
+      "action": "CUserModify",
+      "multi": true,
+      "cid": 0,
+      "builder": 71113808,
+      "builder_slot": 105818232,
+      "struct_hash": 71112304,
+      "slot": 105818224,
+      "struct_sha256": "43c0ae31af9d277965ab9697f9ba9edb1e1c2a0c3e21d0f40b974da2badec3d0",
+      "builder_sha256": "73bac0ac58b30ed3bc9ee50d6bc0b5b4958ea83a6606362455ee1f82d813cb81",
+      "end": 71501926,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71113808,
+          "lsda": 3370928,
+          "lsda_hex": "ff9b4901450091010000910119a00600d201198e0600930219fc0500ce0219ef0500cc041edd05009b0505d70600a0052b0000cb0510af0600e0054dd10601ad06380000e5060cf606017f0000000000",
+          "source_sha256": "bd275dabf4fc0ef251b02e03509b0cc7fe7660a497180ed3cc13e7cc64ab8b91",
+          "target_sha256": "73bac0ac58b30ed3bc9ee50d6bc0b5b4958ea83a6606362455ee1f82d813cb81",
+          "bytes": 892,
+          "raw_equal": 789,
+          "relocations": 28
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71112304,
+          "lsda": 3370812,
+          "lsda_hex": "ff9b6d01682a11f50a00cf020e9c0b00870316c90a00bd0316b70a00f30313a50a009a0413960a00d80416870a00e50613820a008d0811ce0a009e081e0000bc0813ce0a00c10905fa0a00c609150000db09259c0b008a0a69d80b01850b0c960b01b60b0ad80b01c00b1e00007f000000000000",
+          "source_sha256": "2713d8a4259cf9eedc20fa4b8e444ef1a856cddfec565f93c6cea75e18b62c4d",
+          "target_sha256": "43c0ae31af9d277965ab9697f9ba9edb1e1c2a0c3e21d0f40b974da2badec3d0",
+          "bytes": 1502,
+          "raw_equal": 1365,
+          "relocations": 36
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71501056,
+          "lsda": 3378276,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "28b34381c7bc77ff543f0f951d08aebbd84e2cc118b47a6525b2f692188d7b14",
+          "bytes": 870,
+          "raw_equal": 789,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71501936,
+      "action": "Withdraw",
+      "multi": false,
+      "cid": 48,
+      "builder": 71135600,
+      "builder_slot": 105818352,
+      "struct_hash": 71134048,
+      "slot": 105818344,
+      "struct_sha256": "a12ac17c811590ac49951eea55ad2697d367b60c809e714e50cfede1625f80ab",
+      "builder_sha256": "a0ee7989543029f89eadd20f1cf9d474ea42352863eef3e42c42dfd30f87067b",
+      "end": 71502811,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71135600,
+          "lsda": 3372504,
+          "lsda_hex": "ff9b45013f008d0100008d01199e0500ce01198c0500850219ff0400d3031eed0400ab0405d50500b0042b0000db0410ad0500f0043bcf0501ab053a0000e5050cf605017f00000000000000",
+          "source_sha256": "4faff534bfc07885996e85d993c3709d125fa8bbaa7b4ad34a9e1945852fe367",
+          "target_sha256": "a0ee7989543029f89eadd20f1cf9d474ea42352863eef3e42c42dfd30f87067b",
+          "bytes": 764,
+          "raw_equal": 671,
+          "relocations": 25
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71134048,
+          "lsda": 3372372,
+          "lsda_hex": "ff9b7d01782b11a60b00d1020ecc0b00890316d60a009f03590000f80313ed0a008b04590000e40413de0a00a20516c70a00820713c20a00aa0811ff0a00bb081e0000d90813ff0a00e10905ab0b00e609150000fb0925cc0b00a20a0eed0a00b20a0ede0a00ca0a5a880c01b50b0cc60b01e60b0a880c01f00b1e00007f000000000000",
+          "source_sha256": "fd7e17d1c879eae13c0f7819a4d629a3192beac06ceab5065d0ddc3536c20a67",
+          "target_sha256": "a12ac17c811590ac49951eea55ad2697d367b60c809e714e50cfede1625f80ab",
+          "bytes": 1550,
+          "raw_equal": 1395,
+          "relocations": 40
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71501936,
+          "lsda": 3378328,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "832f0470fa862074b5ee98465a42ae5bdd24b864e8cb6a6bfc957398aac1908d",
+          "target_sha256": "99d94d9f5a9217caf2f1cd81e0513cb07913f00c381c3ece0561b6022ef51690",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71502816,
+      "action": "LinkStakingUser",
+      "multi": false,
+      "cid": 0,
+      "builder": 71529184,
+      "builder_slot": 105818704,
+      "struct_hash": 71527792,
+      "slot": 105818624,
+      "struct_sha256": "44ad13e392c0aefadae55d169ece361e7f2447587c430dfd763e25f7cdad153b",
+      "builder_sha256": "8e958c8918b076ce82f73b3f3f4ee54f6544c19df783293fa17776786b70a28e",
+      "end": 71503686,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71529184,
+          "lsda": 3379968,
+          "lsda_hex": "ff9b45013f00910100009101199e0500d201198c05008d0219ff0400db031eed0400ab0405d50500b0042b0000db0410ad0500f0043bcf0501ab053a0000e5050cf605017f00000000000000",
+          "source_sha256": "005fe3232628cf55f6b61948b7955b9d8f86bc3576bb304b6c2962a03cadffc3",
+          "target_sha256": "8e958c8918b076ce82f73b3f3f4ee54f6544c19df783293fa17776786b70a28e",
+          "bytes": 764,
+          "raw_equal": 672,
+          "relocations": 25
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71527792,
+          "lsda": 3379856,
+          "lsda_hex": "ff9b6901622a11830a00cf020eac0a00870316d70900bd0313c50900e40313b60900a20416a70900820613a20900aa0711dc0900bb071e0000d90713dc0900e10805880a00e608150000fb0825ac0a00aa0957e80a01950a0ca60a01c60a0ae80a01d00a1e00007f0000000000000000",
+          "source_sha256": "2d7adb9e562e4dbfc814aac82f23b6be821f3f8cbb0632ea92249dba7d66ef37",
+          "target_sha256": "44ad13e392c0aefadae55d169ece361e7f2447587c430dfd763e25f7cdad153b",
+          "bytes": 1390,
+          "raw_equal": 1259,
+          "relocations": 34
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71502816,
+          "lsda": 3378380,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "b076d65d7f452ed95be271afa096def39535d091a41637496fdbbde8fd9f117c",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71503696,
+      "action": "SendAsset",
+      "multi": true,
+      "cid": 144,
+      "builder": 71104592,
+      "builder_slot": 105818200,
+      "struct_hash": 71102144,
+      "slot": 105818192,
+      "struct_sha256": "70d65960ce3515ee42d719949d96cd8aa2d2748bd3a2f4bc11093a25a501b296",
+      "builder_sha256": "0cba1bc9af651137db89e7ba54088d659db5d87afacccd3b52b291ff15302fd4",
+      "end": 71504577,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71104592,
+          "lsda": 3370364,
+          "lsda_hex": "ff9b690164008d0100008d0119ad0b00d201199b0b00930219890b00d40219f70a00950319e50a00d60319d30a00970419c10a00d80419af0a008f0519a20a00fd081e8d0a00cb0905e40b00d0092b0000fb0910bc0b00900aaa01de0b01ba0b3b0000f50b0c860c017f000000000000",
+          "source_sha256": "139489dbc3ee4eb137f158f4b658f023499e30c9106cbb2427385a0191708352",
+          "target_sha256": "0cba1bc9af651137db89e7ba54088d659db5d87afacccd3b52b291ff15302fd4",
+          "bytes": 1548,
+          "raw_equal": 1389,
+          "relocations": 43
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71102144,
+          "lsda": 3370148,
+          "lsda_hex": "ff9bd00101c9012b0e8b1200c2020ebc1200f10213d31000a10313ce1000d10313c91000e4034d0000b10413b51100c4044d0000910513a31100a4054d0000f1051391110084064d0000d10613ff1000e4064d0000b10713ed1000c407530000970810db1000c90813ba1000c30c16b21000f40d11e11100850e1b0000a00e13e11100910f05901200960f150000ab0f25bc1200d20f0eb51100e20f0ea31100f20f0e91110082100eff100092100eed1000a2100edb1000bd10cc01fb1201a5120cb61201d6120dfb1201e3121e00007f00000000000000",
+          "source_sha256": "91c197fe8b85b63ed444dafbe7132646bf70fdbd608fc7834deca9ce1e03fee0",
+          "target_sha256": "70d65960ce3515ee42d719949d96cd8aa2d2748bd3a2f4bc11093a25a501b296",
+          "bytes": 2433,
+          "raw_equal": 2189,
+          "relocations": 64
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71503696,
+          "lsda": 3378432,
+          "lsda_hex": "ffff012de80113c10600fb0184030000ff0411a1060090051b0000ab0513a10600be055100008f0610d606009f06520000000000",
+          "source_sha256": "0fcb416fe7635c21e8944331ea7c23ca4d43834685dd387ae7ecdcf471a908ea",
+          "target_sha256": "f283d0cbaff81d9523e0f97130a8edb77ab735fc18949d902bd6c3f8fadbdf20",
+          "bytes": 881,
+          "raw_equal": 799,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71504592,
+      "action": "TokenDelegate",
+      "multi": true,
+      "cid": 0,
+      "builder": 71125568,
+      "builder_slot": 105818304,
+      "struct_hash": 71123808,
+      "slot": 105818296,
+      "struct_sha256": "941d29aff727c4597fac6da2a52920b0683233dd5af127b4fb70094c0d241fba",
+      "builder_sha256": "b03d2458b3b460f61eeed3df81cd3f66ab42dcbea49ed20e6a7e24e60927044a",
+      "end": 71505462,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71125568,
+          "lsda": 3371780,
+          "lsda_hex": "ff9b550151009d0100009d0119b10800de01199f08009f02198d0800e00219fb0700a50319ec0700e00319df0700ba061ecd07008b0705eb080090072b0000bb0710c30800d00771e50801c108340000f5080c8609017f0000000000",
+          "source_sha256": "97566330e0b8f7dba9c3d4d49cefc81be1aa98b39b8b9c37f18f47d319f9e25f",
+          "target_sha256": "b03d2458b3b460f61eeed3df81cd3f66ab42dcbea49ed20e6a7e24e60927044a",
+          "bytes": 1164,
+          "raw_equal": 1039,
+          "relocations": 34
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71123808,
+          "lsda": 3371652,
+          "lsda_hex": "ff9b7901752a11ec0c00cf020e9c0d00870316c00c00bd0316ae0c00f303169c0c00a904168a0c00ea0413f80b00910513e90b00cf0516da0b00b60813d20b00de0911c50c00ef091e00008d0a13c50c00910b05f10c00960b150000ab0b259c0d00dd0b8d01d80d01850d0c960d01b60d0ad80d01c00d1e00007f0000000000",
+          "source_sha256": "a2299efeef7277baff001f89bc2523680dd7709bcc43243f4c6e30c14a57de34",
+          "target_sha256": "941d29aff727c4597fac6da2a52920b0683233dd5af127b4fb70094c0d241fba",
+          "bytes": 1758,
+          "raw_equal": 1607,
+          "relocations": 40
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71504592,
+          "lsda": 3378484,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "1423bfa29c1f2eab92bc539d70fd59e3502584a39a67d175c7b6ba75bc8f5a52",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71505472,
+      "action": "GovVote",
+      "multi": false,
+      "cid": 0,
+      "builder": 71116416,
+      "builder_slot": 105818248,
+      "struct_hash": 71114704,
+      "slot": 105818240,
+      "struct_sha256": "42677fe2825f3b529abe1eb6b0db6c5c0a42f5087f371d3762317c3ff684468d",
+      "builder_sha256": "089acb9faaf4be0c717e7ccabd2f959df4c16c0426aaddc592f5cec9a0112afb",
+      "end": 71506342,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71116416,
+          "lsda": 3371136,
+          "lsda_hex": "ff9b45013f0099010000990119ab0500de01199c05009502198f0500e3031efd0400bb0405e50500c0042b0000eb0410bd050080053bdf0501bb053a0000f5050c8606017f00000000000000",
+          "source_sha256": "045dab0607d775a0c5bd30300c25af2eadc2b96cef89d5187454d6edbfddc258",
+          "target_sha256": "089acb9faaf4be0c717e7ccabd2f959df4c16c0426aaddc592f5cec9a0112afb",
+          "bytes": 780,
+          "raw_equal": 687,
+          "relocations": 25
+        },
+        "struct_hash": {
+          "packet": "struct-hash-fields",
+          "start": 71114704,
+          "lsda": 3371008,
+          "lsda_hex": "ff9b7901742a11810c00cf020ee50c00870316ca0b00ea0313fc0b00e00424ac0c00b40513c20b00f20516b00b00d20713ab0b00fa0811d20b008b091e0000a90913d20b00b10a05890c00b60a150000cb0a25e50c00f20a25ac0c00990b10fc0b00b30b44a10d01950c0ca60c01cc0c3da10d01890d1e00007f000000000000",
+          "source_sha256": "914ebdc55b677449ff21ad3230a6a954c1e2eba24a08650f33de494a80e4bdf8",
+          "target_sha256": "42677fe2825f3b529abe1eb6b0db6c5c0a42f5087f371d3762317c3ff684468d",
+          "bytes": 1703,
+          "raw_equal": 1521,
+          "relocations": 47
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71505472,
+          "lsda": 3378536,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "3036ce73c1bab420d79a305f53ac02cf6734474224a89cc160725f741ef7c787",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71506352,
+      "action": "ApproveBuilderFee",
+      "multi": true,
+      "cid": 24,
+      "builder": 71152656,
+      "builder_slot": 105818432,
+      "struct_hash": 71150944,
+      "slot": 105818424,
+      "struct_sha256": "abf952fe5d01f95ed64c1e2627f08b1cbc0b6c443675bfd1aaed87740bfb5492",
+      "builder_sha256": "a8f9d57a7b895de6a9b74e0ffca9222d37a1badb9cbebd49e656c4dba5239853",
+      "end": 71507227,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71152656,
+          "lsda": 3373740,
+          "lsda_hex": "ff9b51014b0091010000910119a20700d20119900700930219fe0600d80219ec06008f0319df0600bd051ecd06008b0605d9070090062b0000bb0610b10700d0065fd30701af07360000e5070cf607017f00000000000000",
+          "source_sha256": "753de0f99798f23b683587136d845774677d542e5380aff8f080aba6ca6cbb38",
+          "target_sha256": "a8f9d57a7b895de6a9b74e0ffca9222d37a1badb9cbebd49e656c4dba5239853",
+          "bytes": 1020,
+          "raw_equal": 905,
+          "relocations": 31
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71150944,
+          "lsda": 3373608,
+          "lsda_hex": "ff9b7d01792b11ba0c00d1020eec0c00890316df0b00bf0316da0b00f50316d50b008b04590000e40413e70b00970513c60b00d50516b70b008f0813b20b00b70911930c00c8091e0000e60913930c00e10a05bf0c00e60a150000fb0a25ec0c00a20b0ee70b00ba0b7ea80d01d50c0ce60c01860d0aa80d01900d1e00007f0000000000",
+          "source_sha256": "d549e81759766c28951a0f9a7ec7218c9d8ff434978aad188a154f541a792ef7",
+          "target_sha256": "abf952fe5d01f95ed64c1e2627f08b1cbc0b6c443675bfd1aaed87740bfb5492",
+          "bytes": 1710,
+          "raw_equal": 1553,
+          "relocations": 41
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71506352,
+          "lsda": 3378588,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "0c6bb3a966eb59ad703acb2f3afe4215f94c0e07bb00258f528146df416d97f7",
+          "target_sha256": "9b4ab965a4e945fab7bc6f54634c9efed21bc741846e65b6ff94f24a91ae307c",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71507232,
+      "action": "ConvertToMultiSigUser",
+      "multi": true,
+      "cid": 24,
+      "builder": 71483600,
+      "builder_slot": 105818560,
+      "struct_hash": 71482016,
+      "slot": 105818552,
+      "struct_sha256": "9b51284f3b385eda8dcaf7c185dc59fcc6aa6b612e765581fc32416743c27eea",
+      "builder_sha256": "cbb1ecd9011ccb0b2e95ecce0c4804de7730f1f7c38ab1339df37d4787fc6f67",
+      "end": 71508107,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71483600,
+          "lsda": 3377260,
+          "lsda_hex": "ff9b4901450091010000910119a00600d201198e0600930219fc0500ce0219ef0500cc041edd05009b0505d70600a0052b0000cb0510af0600e0054dd10601ad06380000e5060cf606017f0000000000",
+          "source_sha256": "18628a4954cca5f335ab05708ffd6a91b492badaad1e080b9ee677455d9228b3",
+          "target_sha256": "cbb1ecd9011ccb0b2e95ecce0c4804de7730f1f7c38ab1339df37d4787fc6f67",
+          "bytes": 892,
+          "raw_equal": 789,
+          "relocations": 28
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71482016,
+          "lsda": 3377132,
+          "lsda_hex": "ff9b7901732b11c80b00d1020eec0b00890316f00a00bf0316eb0a00f50313e60a008804590000e10413f80a009f0516d70a00ac0713d20a00d40811a10b00e5081e0000830913a10b00810a05cd0b00860a1500009b0a25ec0b00c20a0ef80a00da0a6ca80c01d50b0ce60b01860c0aa80c01900c1e00007f00000000000000",
+          "source_sha256": "3310d69aa4372cefdcd703a0239988b345f134c8414d44c9d53d54715a82ef1c",
+          "target_sha256": "9b51284f3b385eda8dcaf7c185dc59fcc6aa6b612e765581fc32416743c27eea",
+          "bytes": 1582,
+          "raw_equal": 1432,
+          "relocations": 39
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71507232,
+          "lsda": 3378640,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "0c6bb3a966eb59ad703acb2f3afe4215f94c0e07bb00258f528146df416d97f7",
+          "target_sha256": "4d57ee5c6e857f96f5d867b57673b678f2833a4f0c0e56cf41e1eb1557dec092",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71508112,
+      "action": "UserDexAbstraction",
+      "multi": false,
+      "cid": 0,
+      "builder": 71544064,
+      "builder_slot": 105818744,
+      "struct_hash": 71542672,
+      "slot": 105818632,
+      "struct_sha256": "1ed0abb809430471a0e340b9bf0aa0466d7dac43f2778c4d2c154d6aba1a68e3",
+      "builder_sha256": "716dcf2c0968ce351afc9b5a3617a4ea032142da4d6c08ca1ba143a5f0e282c2",
+      "end": 71508982,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71544064,
+          "lsda": 3381144,
+          "lsda_hex": "ff9b45013f00910100009101199e0500d201198c05008d0219ff0400db031eed0400ab0405d50500b0042b0000db0410ad0500f0043bcf0501ab053a0000e5050cf605017f00000000000000",
+          "source_sha256": "f4304bd56d0e9e38aa5d2c762d76a626f5c866ef1a1984d172999c0344535e2e",
+          "target_sha256": "716dcf2c0968ce351afc9b5a3617a4ea032142da4d6c08ca1ba143a5f0e282c2",
+          "bytes": 764,
+          "raw_equal": 672,
+          "relocations": 25
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71542672,
+          "lsda": 3381032,
+          "lsda_hex": "ff9b6901622a11830a00cf020eac0a00870316d70900bd0313c50900e40313b60900a20416a70900820613a20900aa0711dc0900bb071e0000d90713dc0900e10805880a00e608150000fb0825ac0a00aa0957e80a01950a0ca60a01c60a0ae80a01d00a1e00007f0000000000000000",
+          "source_sha256": "2d7adb9e562e4dbfc814aac82f23b6be821f3f8cbb0632ea92249dba7d66ef37",
+          "target_sha256": "1ed0abb809430471a0e340b9bf0aa0466d7dac43f2778c4d2c154d6aba1a68e3",
+          "bytes": 1390,
+          "raw_equal": 1260,
+          "relocations": 34
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71508112,
+          "lsda": 3378692,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "1253b331ccefb1694e6bc2903535ef445cc00ad09b0aa3d74fda3a564eb20614",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71508992,
+      "action": "SpotSend",
+      "multi": false,
+      "cid": 72,
+      "builder": 71131680,
+      "builder_slot": 105818336,
+      "struct_hash": 71129952,
+      "slot": 105818328,
+      "struct_sha256": "5d122aa5481ef7c6d8362e7efc93ee32a02141b1b1c855f83c30fa71f8cc751e",
+      "builder_sha256": "9d67c5052b32e8a71d40c90b4ff43b252ff03694eb18dece3547f44a9738a464",
+      "end": 71509867,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71131680,
+          "lsda": 3372256,
+          "lsda_hex": "ff9b490145008d0100008d0119a00600ce01198e06008f0219fc0500c60219ef0500c4041edd05009b0505d70600a0052b0000cb0510af0600e0054dd10601ad06380000e5060cf606017f0000000000",
+          "source_sha256": "55ce3230a6ec03e63bf3fbbcc67d8f286f03cb3524734f2bdc62baf570960d49",
+          "target_sha256": "9d67c5052b32e8a71d40c90b4ff43b252ff03694eb18dece3547f44a9738a464",
+          "bytes": 892,
+          "raw_equal": 789,
+          "relocations": 28
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71129952,
+          "lsda": 3372104,
+          "lsda_hex": "ff9b90010189012b11d80c00d1020efc0c00890316f60b009f03590000f803169f0c008e04590000e704138d0c00fa04590000d30513fe0b00910616e70b009e0813e20b00c60911b10c00d7091e0000f50913b10c00f10a05dd0c00f60a1500008b0b25fc0c00b20b0e9f0c00c20b0e8d0c00d20b0efe0b00ea0b6cb80d01e50c0cf60c01960d0ab80d01a00d1e00007f00000000000000",
+          "source_sha256": "e7b5793eba59de99877d9b3324b2a6f45dbec69c28fdb5277453d15e21e18064",
+          "target_sha256": "5d122aa5481ef7c6d8362e7efc93ee32a02141b1b1c855f83c30fa71f8cc751e",
+          "bytes": 1726,
+          "raw_equal": 1552,
+          "relocations": 45
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71508992,
+          "lsda": 3378744,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "f75d197e80e9fc95f2c0879b20abf2baafd1d34af75b0729ff057031f96ff59d",
+          "target_sha256": "53aa603cd9a71e975b5c312b7baf081a004b167c3ba7f7e5db616739181274fb",
+          "bytes": 875,
+          "raw_equal": 794,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71509872,
+      "action": "UserSetAbstraction",
+      "multi": true,
+      "cid": 0,
+      "builder": 71466816,
+      "builder_slot": 105818480,
+      "struct_hash": 71465184,
+      "slot": 105818472,
+      "struct_sha256": "2c704ede6f74a250e9c9e251b15310996e9d73f0e67257558418a957eb8ef856",
+      "builder_sha256": "323c23f871177992a6f0ac50a9a797609cccef559f1069064d204793bfc234d4",
+      "end": 71510742,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71466816,
+          "lsda": 3375972,
+          "lsda_hex": "ff9b51014b0091010000910119a20700d20119900700930219fe0600d40219ec06008f0319df0600bd051ecd06008b0605d9070090062b0000bb0610b10700d0065fd30701af07360000e5070cf607017f00000000000000",
+          "source_sha256": "c81ef833641a5a9d20f5a32de417144e6486a93b1dd1c956a9ad251ff7d014f2",
+          "target_sha256": "323c23f871177992a6f0ac50a9a797609cccef559f1069064d204793bfc234d4",
+          "bytes": 1020,
+          "raw_equal": 907,
+          "relocations": 31
+        },
+        "struct_hash": {
+          "packet": "struct-hash-fields",
+          "start": 71465184,
+          "lsda": 3375848,
+          "lsda_hex": "ff9b75016f2a11ed0b00cf020e9c0c00870316850b00bd0316800b00f30316fb0a00a90413f60a00c00421b70b008c0516e70a00c60713e20a00ee08118d0b00ff081e00009d09138d0b00a10a05f20b00a60a150000bb0a259c0c00ea0a8101d80c01850c0c960c01b60c0ad80c01c00c1e00007f00000000000000",
+          "source_sha256": "a99658905b3e94cc60b67022a55b4ad95163960524f5501458b1e9047f3f5a69",
+          "target_sha256": "2c704ede6f74a250e9c9e251b15310996e9d73f0e67257558418a957eb8ef856",
+          "bytes": 1630,
+          "raw_equal": 1481,
+          "relocations": 39
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71509872,
+          "lsda": 3378796,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "0d8e6328b59355423d5cf6c64e96712952e3c5b81e9490c07416bd6e664268ab",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71510752,
+      "action": "UserPortfolioMargin",
+      "multi": false,
+      "cid": 0,
+      "builder": 71548608,
+      "builder_slot": 105818760,
+      "struct_hash": 71547216,
+      "slot": 105818640,
+      "struct_sha256": "a92aa7d1b147186393cdf4c9ff76e91497ca1d6ce27ea3a8595a2703bedc82fd",
+      "builder_sha256": "33803b1b93b8cbc6ad42f099ee0906b0c4ca5bda87e24a24efcab9567d7a40ff",
+      "end": 71511622,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71548608,
+          "lsda": 3381520,
+          "lsda_hex": "ff9b45013f00910100009101199e0500d201198c05008d0219ff0400db031eed0400ab0405d50500b0042b0000db0410ad0500f0043bcf0501ab053a0000e5050cf605017f00000000000000",
+          "source_sha256": "f4304bd56d0e9e38aa5d2c762d76a626f5c866ef1a1984d172999c0344535e2e",
+          "target_sha256": "33803b1b93b8cbc6ad42f099ee0906b0c4ca5bda87e24a24efcab9567d7a40ff",
+          "bytes": 764,
+          "raw_equal": 671,
+          "relocations": 25
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71547216,
+          "lsda": 3381408,
+          "lsda_hex": "ff9b6901622a11830a00cf020eac0a00870316d70900bd0313c50900e40313b60900a20416a70900820613a20900aa0711dc0900bb071e0000d90713dc0900e10805880a00e608150000fb0825ac0a00aa0957e80a01950a0ca60a01c60a0ae80a01d00a1e00007f0000000000000000",
+          "source_sha256": "2d7adb9e562e4dbfc814aac82f23b6be821f3f8cbb0632ea92249dba7d66ef37",
+          "target_sha256": "a92aa7d1b147186393cdf4c9ff76e91497ca1d6ce27ea3a8595a2703bedc82fd",
+          "bytes": 1390,
+          "raw_equal": 1260,
+          "relocations": 34
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71510752,
+          "lsda": 3378848,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "0b258f57df8249c7991aa475abf82ca4eb705b83f0d5bcb0c747ba0ede488908",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71511632,
+      "action": "UsdSend",
+      "multi": true,
+      "cid": 48,
+      "builder": 72355184,
+      "builder_slot": 105818888,
+      "struct_hash": 72353392,
+      "slot": 105818648,
+      "struct_sha256": "f99a6441ac49320627cb14024037805e1239ba0c061b9ce4ce8d51d9ef97fe10",
+      "builder_sha256": "2056797031a59e6cafd0f17c4975e3eff07961fdf6ca07e933cf45a443f734ba",
+      "end": 71512507,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 72355184,
+          "lsda": 3396700,
+          "lsda_hex": "ff9b51014b008d0100008d0119a20700d20119900700930219fe0600d40219ec06008b0319df0600b9051ecd06008b0605d9070090062b0000bb0610b10700d0065fd30701af07360000e5070cf607017f00000000000000",
+          "source_sha256": "9bfdec4e75cbecf99540944ab66db73c98209f07e1746db7c8d25cf5e4ffb635",
+          "target_sha256": "2056797031a59e6cafd0f17c4975e3eff07961fdf6ca07e933cf45a443f734ba",
+          "bytes": 1020,
+          "raw_equal": 897,
+          "relocations": 31
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 72353392,
+          "lsda": 3396552,
+          "lsda_hex": "ff9b8c010184012b118a0d00d4020ebc0d008c0316a00c00c203169b0c00f80316960c008e04590000e70413b70c00fa04590000d30513a80c00910616870c00cb0813820c00f30911e30c00840a1e0000a20a13e30c00a10b058f0d00a60b150000bb0b25bc0d00e20b0eb70c00f20b0ea80c008a0c7ef80d01a50d0cb60d01d60d0af80d01e00d1e00007f0000000000000000",
+          "source_sha256": "6faf7b996f2343ab39e17d0b234bf2a7a88092d186517f6590ce589ee65823af",
+          "target_sha256": "f99a6441ac49320627cb14024037805e1239ba0c061b9ce4ce8d51d9ef97fe10",
+          "bytes": 1790,
+          "raw_equal": 1614,
+          "relocations": 44
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71511632,
+          "lsda": 3378900,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "832f0470fa862074b5ee98465a42ae5bdd24b864e8cb6a6bfc957398aac1908d",
+          "target_sha256": "46fc54a60396420f6f3368132d3589a1670683747c7e754015c2a47c992bbc21",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71512512,
+      "action": "SendAsset",
+      "multi": false,
+      "cid": 144,
+      "builder": 71145632,
+      "builder_slot": 105818400,
+      "struct_hash": 71143424,
+      "slot": 105818392,
+      "struct_sha256": "64a8d59c4a3183f7c61fb65bc2db690ddf04fcdfd327a474e80d6aa749059cfa",
+      "builder_sha256": "a08760dff78cd9f461aefb05b31c8e0ecdad16d7ff58b238d771de1d1cdcb620",
+      "end": 71513393,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71145632,
+          "lsda": 3373252,
+          "lsda_hex": "ff9b5d0158008d0100008d0119a90900ce01199709008f0219850900d00219f30800910319e10800d20319cf0800890419c2080097071ead0800eb0705e00900f0072b00009b0810b80900b0088601da0901b6093f0000f5090c860a017f000000000000",
+          "source_sha256": "89feb4f5a4eb500c748d0e2430fc6a3e613e7ce5c952675f60cf10645e475a0b",
+          "target_sha256": "a08760dff78cd9f461aefb05b31c8e0ecdad16d7ff58b238d771de1d1cdcb620",
+          "bytes": 1292,
+          "raw_equal": 1155,
+          "relocations": 37
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71143424,
+          "lsda": 3373048,
+          "lsda_hex": "ff9bc40101bd012b0ea11000c2020ecc1000f10213890f0084034d0000d10313e80f00e4034d0000b10413d60f00c4044d0000910513c40f00a4054d0000f10513b20f0084064d0000d10610a00f00e106530000b40710910f00e90713fa0e00800b13f20e00a80c11fa0f00b90c1b0000d40c13fa0f00d10d05a61000d60d150000eb0d25cc1000920e0ee80f00a20e0ed60f00b20e0ec40f00c20e0eb20f00d20e0ea00f00e20e0e910f00fd0ea2018b1101b5100cc61001e6100d8b1101f3101e00007f00000000000000",
+          "source_sha256": "2d81034f86802359d5fd5b49f7c61063eedb91a3256d1c874271ecf419ff068d",
+          "target_sha256": "64a8d59c4a3183f7c61fb65bc2db690ddf04fcdfd327a474e80d6aa749059cfa",
+          "bytes": 2193,
+          "raw_equal": 1962,
+          "relocations": 60
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71512512,
+          "lsda": 3378952,
+          "lsda_hex": "ffff012de80113c10600fb0184030000ff0411a1060090051b0000ab0513a10600be055100008f0610d606009f06520000000000",
+          "source_sha256": "0fcb416fe7635c21e8944331ea7c23ca4d43834685dd387ae7ecdcf471a908ea",
+          "target_sha256": "ed5bef06e936a663486834ff9d609fe54dc14b19e76b3df9bb97125428a2f5e2",
+          "bytes": 881,
+          "raw_equal": 799,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71513408,
+      "action": "UserPortfolioMargin",
+      "multi": true,
+      "cid": 0,
+      "builder": 71474752,
+      "builder_slot": 105818512,
+      "struct_hash": 71473136,
+      "slot": 105818504,
+      "struct_sha256": "e96999ebd55688fd953c6f39a22db12ca1e471bfe89af7de68ddee2121a6974a",
+      "builder_sha256": "ac220533474ff8b66f7efc3de0a79c24eec9c0ed84de8b93294759cbd2518c3f",
+      "end": 71514278,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71474752,
+          "lsda": 3376564,
+          "lsda_hex": "ff9b51014b0091010000910119a20700d20119900700930219fe0600d40219ec06008f0319df0600bd051ecd06008b0605d9070090062b0000bb0610b10700d0065fd30701af07360000e5070cf607017f00000000000000",
+          "source_sha256": "454291e39391a638e0d71da2aba4cb25ac17477205daf59268eaca6e941ac793",
+          "target_sha256": "ac220533474ff8b66f7efc3de0a79c24eec9c0ed84de8b93294759cbd2518c3f",
+          "bytes": 1020,
+          "raw_equal": 907,
+          "relocations": 31
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71473136,
+          "lsda": 3376440,
+          "lsda_hex": "ff9b75016e2a11e70b00cf020e8c0c00870316bb0b00bd0316a90b00f30316970b00a90413850b00d00413f60a008e0516e70a00c80713e20a00f00811c00b0081091e00009f0913c00b00a10a05ec0b00a60a150000bb0a258c0c00ea0a7bc80c01f50b0c860c01a60c0ac80c01b00c1e00007f0000000000000000",
+          "source_sha256": "f133723f480a48b3cacc18f69df663a6d01ea3bd3a992b0cb6d842ec7a4ea6cd",
+          "target_sha256": "e96999ebd55688fd953c6f39a22db12ca1e471bfe89af7de68ddee2121a6974a",
+          "bytes": 1614,
+          "raw_equal": 1469,
+          "relocations": 38
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71513408,
+          "lsda": 3379004,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "6d1220649bf59e43b124b546492ebc3e6e3d167e8e9781dfe00e20d88ea80cce",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71514288,
+      "action": "UsdSend",
+      "multi": false,
+      "cid": 48,
+      "builder": 71119152,
+      "builder_slot": 105818264,
+      "struct_hash": 71117600,
+      "slot": 105818256,
+      "struct_sha256": "ab9339ac88f9230dd466cd7ac908549a2f03a36f11fc1e98443292db1d08a4df",
+      "builder_sha256": "b7b1586666c36ea9382705d5d5a54b0e9d70f0e2139312870103f8d4c7033661",
+      "end": 71515163,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71119152,
+          "lsda": 3371364,
+          "lsda_hex": "ff9b45013f008d0100008d01199e0500ce01198c0500850219ff0400d3031eed0400ab0405d50500b0042b0000db0410ad0500f0043bcf0501ab053a0000e5050cf605017f00000000000000",
+          "source_sha256": "4faff534bfc07885996e85d993c3709d125fa8bbaa7b4ad34a9e1945852fe367",
+          "target_sha256": "b7b1586666c36ea9382705d5d5a54b0e9d70f0e2139312870103f8d4c7033661",
+          "bytes": 764,
+          "raw_equal": 671,
+          "relocations": 25
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71117600,
+          "lsda": 3371232,
+          "lsda_hex": "ff9b7d01782b11a60b00d1020ecc0b00890316d60a009f03590000f80313ed0a008b04590000e40413de0a00a20516c70a00820713c20a00aa0811ff0a00bb081e0000d90813ff0a00e10905ab0b00e609150000fb0925cc0b00a20a0eed0a00b20a0ede0a00ca0a5a880c01b50b0cc60b01e60b0a880c01f00b1e00007f000000000000",
+          "source_sha256": "fd7e17d1c879eae13c0f7819a4d629a3192beac06ceab5065d0ddc3536c20a67",
+          "target_sha256": "ab9339ac88f9230dd466cd7ac908549a2f03a36f11fc1e98443292db1d08a4df",
+          "bytes": 1550,
+          "raw_equal": 1395,
+          "relocations": 40
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71514288,
+          "lsda": 3379056,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "832f0470fa862074b5ee98465a42ae5bdd24b864e8cb6a6bfc957398aac1908d",
+          "target_sha256": "81d77c4cdc829caa5cc3e5c044cebac3e21d8db49a31c0529ca539d9ae301a16",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71515168,
+      "action": "StakingLinkDisableTradingUser",
+      "multi": true,
+      "cid": 0,
+      "builder": 71534144,
+      "builder_slot": 105818720,
+      "struct_hash": 71532624,
+      "slot": 105818656,
+      "struct_sha256": "93e255cb466f43b4ded813d833ef10d3f6b9c16ac1bdb726e7c956e2c09b4b46",
+      "builder_sha256": "bb0c1de3a174fe425fabdd908777a545f1d49644652c384556300ed400a6f661",
+      "end": 71516038,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71534144,
+          "lsda": 3380356,
+          "lsda_hex": "ff9b4901450091010000910119a00600d201198e0600930219fc0500ca0219ef0500c8041edd05009b0505d70600a0052b0000cb0510af0600e0054dd10601ad06380000e5060cf606017f0000000000",
+          "source_sha256": "0e7ab58cf37e421999f0916f606d7279d21ee26ad0ed6c0063b3acacd553d289",
+          "target_sha256": "bb0c1de3a174fe425fabdd908777a545f1d49644652c384556300ed400a6f661",
+          "bytes": 892,
+          "raw_equal": 788,
+          "relocations": 28
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71532624,
+          "lsda": 3380240,
+          "lsda_hex": "ff9b6d01682a11850b00cf020eac0b00870316d90a00bd0316c70a00f30313b50a00a60413a60a00e40416970a00f10613920a00990811de0a00aa081e0000c80813de0a00d109058a0b00d609150000eb0925ac0b009a0a69e80b01950b0ca60b01c60b0ae80b01d00b1e00007f000000000000",
+          "source_sha256": "08db78b18b3946d3f54ca4b4b7b26d2e1eef21697f81979651dd89e496baf4ac",
+          "target_sha256": "93e255cb466f43b4ded813d833ef10d3f6b9c16ac1bdb726e7c956e2c09b4b46",
+          "bytes": 1518,
+          "raw_equal": 1380,
+          "relocations": 36
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71515168,
+          "lsda": 3379108,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "ada58c72ba05bd11ec8b794441043b515133c355b8307fa88f7515f4ae371aa1",
+          "bytes": 870,
+          "raw_equal": 789,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71516048,
+      "action": "SendToEvmWithData",
+      "multi": true,
+      "cid": 128,
+      "builder": 71471296,
+      "builder_slot": 105818496,
+      "struct_hash": 71468320,
+      "slot": 105818488,
+      "struct_sha256": "034167c65a09d6171b6ff6621812a3897afb3fceca79fa69dd43246e4d5f4d4b",
+      "builder_sha256": "c6b20cf78b4b70dc1f9ec54ff73b289d10440e3a3e31a26bbd10aea17ad63427",
+      "end": 71516959,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71471296,
+          "lsda": 3376316,
+          "lsda_hex": "ff9b750170009c0100009c0119cb0d00e10119b90d00a20219a70d00e30219950d00a40319830d00e50319f10c00a60419df0c00e70419cd0c00ac0519be0c00f00519af0c00ab0619a20c00ef0a218d0c00cb0b058b0e00d00b2b0000fb0b10dd0d00900ccb01850e01db0d3a0000950e0ca60e017f000000000000",
+          "source_sha256": "c587dcc5f4c6dc03e57897bbaa226b29352d6338fe22f1583e5ffc45630a8e9f",
+          "target_sha256": "c6b20cf78b4b70dc1f9ec54ff73b289d10440e3a3e31a26bbd10aea17ad63427",
+          "bytes": 1836,
+          "raw_equal": 1655,
+          "relocations": 49
+        },
+        "struct_hash": {
+          "packet": "struct-hash-bytes",
+          "start": 71468320,
+          "lsda": 3376076,
+          "lsda_hex": "ff9be80101e2012b0ecf1400c2020ea21500f102139f1400a10313971400d103138f1400e4034d0000b10413bf1400c4044d0000910513b71400a4054d0000f10513af140084064d0000d10613a71400cd0721801500950813871400ca0813ff1300ff0813f71300a2090ac71400c30909c51500cc09560000a20a19c71400dd0a13b81300b10f16b31300e21011ca1300f3101b00008e1113ca1300811205d7140086121500009b1225a21500c21225801500e9120ebf1400f9120eb7140089130eaf140099130ea71400bb13378e1701e9140cfa1401d81509881701e1158f018e1701f0162400007f000000000000",
+          "source_sha256": "d43ca1565eebe2b518affac828a322f28fdbbbc1804d879616b957311be27516",
+          "target_sha256": "034167c65a09d6171b6ff6621812a3897afb3fceca79fa69dd43246e4d5f4d4b",
+          "bytes": 2964,
+          "raw_equal": 2672,
+          "relocations": 77
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71516048,
+          "lsda": 3379160,
+          "lsda_hex": "ffff012d860213df06009902840300009d0511bf0600ae051b0000c90513bf0600dc05510000ad0610f40600bd06520000000000",
+          "source_sha256": "da05ffde70a6f1174baaa9f594cb052fd0d642854011ac63e7481e24914fcf40",
+          "target_sha256": "7501330ff2d5f3fbc8b2cf3fdbfc70a071b16f1a41a641551bed643e045e8229",
+          "bytes": 911,
+          "raw_equal": 829,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71516960,
+      "action": "CDeposit",
+      "multi": true,
+      "cid": 0,
+      "builder": 72359968,
+      "builder_slot": 105818896,
+      "struct_hash": 72358448,
+      "slot": 105818664,
+      "struct_sha256": "30790e2f6759ffcf0a41d5b26d079bdf4b640a5b155bcc7c8b5dd89b4e891f90",
+      "builder_sha256": "28c17c223774c6cacdaaf49ad17ef071653f45e52fcaac9d1b3f876b60405929",
+      "end": 71517830,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 72359968,
+          "lsda": 3396904,
+          "lsda_hex": "ff9b4901450091010000910119b00600d201199e06009302198c0600d70219ff0500d1041eed0500ab0505e70600b0052b0000db0510bf0600f0054de10601bd06380000f5060c8607017f0000000000",
+          "source_sha256": "aa72d6052d46b0b714e03a928385decb6c8e54211270d87497b41e285708ad0d",
+          "target_sha256": "28c17c223774c6cacdaaf49ad17ef071653f45e52fcaac9d1b3f876b60405929",
+          "bytes": 908,
+          "raw_equal": 800,
+          "relocations": 28
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 72358448,
+          "lsda": 3396788,
+          "lsda_hex": "ff9b6d01682a11850b00cf020eac0b00870316d90a00bd0316c70a00f30313b50a00b10413a60a00ef0416970a00fc0613920a00a40811de0a00b5081e0000d30813de0a00d109058a0b00d609150000eb0925ac0b009a0a69e80b01950b0ca60b01c60b0ae80b01d00b1e00007f000000000000",
+          "source_sha256": "c8298f9eed49b540c5f2d03f9a2c1a1ced0da2ee7a2a4bcf827a5f87262c1603",
+          "target_sha256": "30790e2f6759ffcf0a41d5b26d079bdf4b640a5b155bcc7c8b5dd89b4e891f90",
+          "bytes": 1518,
+          "raw_equal": 1374,
+          "relocations": 36
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71516960,
+          "lsda": 3379212,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "c56099d12e1cb8aa314a35d9b7826d0bfc8a186ad54707f65d7c1760efe063bc",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71517840,
+      "action": "UserSetAbstraction",
+      "multi": false,
+      "cid": 0,
+      "builder": 71546208,
+      "builder_slot": 105818752,
+      "struct_hash": 71544832,
+      "slot": 105818672,
+      "struct_sha256": "7f25fd102a1950125c815daf383baaa316792a5a94b5b1f283b8c9175b5727c2",
+      "builder_sha256": "9bdb20905cd726880cc745f220458a5779e04ec9e139a6df1a95ecef4da87aaa",
+      "end": 71518710,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71546208,
+          "lsda": 3381332,
+          "lsda_hex": "ff9b45013f008d0100008d01199e0500d201198c0500890219ff0400d7031eed0400ab0405d50500b0042b0000db0410ad0500f0043bcf0501ab053a0000e5050cf605017f00000000000000",
+          "source_sha256": "737ef7b13df5ba597eed107061c90a1513bae00093c6133bc2bf69378257fe4a",
+          "target_sha256": "9bdb20905cd726880cc745f220458a5779e04ec9e139a6df1a95ecef4da87aaa",
+          "bytes": 764,
+          "raw_equal": 671,
+          "relocations": 25
+        },
+        "struct_hash": {
+          "packet": "struct-hash-fields",
+          "start": 71544832,
+          "lsda": 3381220,
+          "lsda_hex": "ff9b6901622a11f60900cf020e9c0a00870316ab0900bd0313a60900d40321da0900a00416970900800613920900a80711b30900b9071e0000d70713b30900d10805fb0900d608150000eb08259c0a009a095ad80a01850a0c960a01b60a0ad80a01c00a1e00007f0000000000000000",
+          "source_sha256": "50bf19fc9c49d0849ff68c4854b26fc3469e3a536d5ac3f206dcf560cdbc0d58",
+          "target_sha256": "7f25fd102a1950125c815daf383baaa316792a5a94b5b1f283b8c9175b5727c2",
+          "bytes": 1374,
+          "raw_equal": 1239,
+          "relocations": 35
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71517840,
+          "lsda": 3379264,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "fe3900879475dbd39eea9fedf24b797783bf0545c8e79b2b339e5fd671bdfa94",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71518720,
+      "action": "TokenDelegate",
+      "multi": false,
+      "cid": 0,
+      "builder": 71486000,
+      "builder_slot": 105818576,
+      "struct_hash": 71484496,
+      "slot": 105818568,
+      "struct_sha256": "1545e714731f0667997f5358817d0b5467fb4a32ec69e38ceece249b2e1babef",
+      "builder_sha256": "c77123d7c7eb213926cbb8bba58f536e0a29abf45352a7fdbde3e7b7a4bd1297",
+      "end": 71519590,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71486000,
+          "lsda": 3377456,
+          "lsda_hex": "ff9b490145009d0100009d0119ad0600e201199b0600a302198c0600de0219ff0500d8041eed0500ab0505e70600b0052b0000db0510bf0600f0054de10601bd06380000f5060c8607017f0000000000",
+          "source_sha256": "27b29bfdd39a540d18f5a9296b2be995f5fef996fbbb8e008cf5bdb39c76239f",
+          "target_sha256": "c77123d7c7eb213926cbb8bba58f536e0a29abf45352a7fdbde3e7b7a4bd1297",
+          "bytes": 908,
+          "raw_equal": 804,
+          "relocations": 28
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71484496,
+          "lsda": 3377340,
+          "lsda_hex": "ff9b6d01682a11f50a00cf020e9c0b00870316c90a00bd0316b70a00fe0313a50a00a50413960a00e30416870a00f00613820a00980811ce0a00a9081e0000c70813ce0a00c10905fa0a00c609150000db09259c0b008a0a69d80b01850b0c960b01b60b0ad80b01c00b1e00007f000000000000",
+          "source_sha256": "0dc0b15a0ec2a94697d9dd8811a988c3642e05125553b7c910a908b647c6b215",
+          "target_sha256": "1545e714731f0667997f5358817d0b5467fb4a32ec69e38ceece249b2e1babef",
+          "bytes": 1502,
+          "raw_equal": 1364,
+          "relocations": 36
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71518720,
+          "lsda": 3379316,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "6612dc5b5413af43ee1d77c04aea7df96321c7449f99f414b67ab5da785a5f0c",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71519600,
+      "action": "SendToEvmWithData",
+      "multi": false,
+      "cid": 128,
+      "builder": 71541104,
+      "builder_slot": 105818736,
+      "struct_hash": 71538352,
+      "slot": 105818680,
+      "struct_sha256": "6734ad340689218cf9eeb1283b0624100807f0238a2d60f98557f5cc61a523d7",
+      "builder_sha256": "7e04b424f9d10a7b3b9181079661ab06488f2bfc335b5e3ab4e02823f6efd23e",
+      "end": 71520511,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71541104,
+          "lsda": 3380920,
+          "lsda_hex": "ff9b690164009c0100009c0119b70b00dd0119a50b009e0219930b00df0219810b00a00319ef0a00e10319dd0a00a60419ce0a00ea0419bf0a00a50519b20a008909219d0a00db0905f70b00e0092b00008b0a10c90b00a00aa701f10b01c70b3e0000850c0c960c017f000000000000",
+          "source_sha256": "76def894d6dcc9278df4b6819da51582da17a8f219d4257fec23eecfe690ddaf",
+          "target_sha256": "7e04b424f9d10a7b3b9181079661ab06488f2bfc335b5e3ab4e02823f6efd23e",
+          "bytes": 1564,
+          "raw_equal": 1406,
+          "relocations": 43
+        },
+        "struct_hash": {
+          "packet": "struct-hash-bytes",
+          "start": 71538352,
+          "lsda": 3380692,
+          "lsda_hex": "ff9bdc0101d5012b0e8f1300c2020ee21300f10213df120084034d0000d10313ff1200e4034d0000b10413f71200c4044d0000910513ef1200a4054d0000f10513e71200ed0621c01300b50713d71200ea0713cf12009f0813c71200c2080a871300e30809851400ec08560000c20919871300fd0913881200f70d16831200a80f119a1200b90f1b0000d40f139a1200d11005971300d610150000eb1025e21300921125c01300b9110eff1200c9110ef71200d9110eef1200e9110ee712008b1237b41501a9130cba1301981409ae1501a11475b4150196152400007f00000000000000",
+          "source_sha256": "62fa01b7b974149097df3e9bbda649ce2399f816ca45da1cab93eba6033a0f35",
+          "target_sha256": "6734ad340689218cf9eeb1283b0624100807f0238a2d60f98557f5cc61a523d7",
+          "bytes": 2746,
+          "raw_equal": 2467,
+          "relocations": 73
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71519600,
+          "lsda": 3379368,
+          "lsda_hex": "ffff012d860213df06009902840300009d0511bf0600ae051b0000c90513bf0600dc05510000ad0610f40600bd06520000000000",
+          "source_sha256": "da05ffde70a6f1174baaa9f594cb052fd0d642854011ac63e7481e24914fcf40",
+          "target_sha256": "39a51aebae5c5baf214faf40271782ab090abde93196106aa07e822946027f6b",
+          "bytes": 911,
+          "raw_equal": 829,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71520512,
+      "action": "SpotSend",
+      "multi": true,
+      "cid": 72,
+      "builder": 72364240,
+      "builder_slot": 105818904,
+      "struct_hash": 72362256,
+      "slot": 105818688,
+      "struct_sha256": "72c2b1d4ce90d6d490b92de31d85e1b7dc518bd0aaa3bdc9535d1ac5e2f54ed3",
+      "builder_sha256": "6f491be94738a07e64d8c0544ff0dde47e12c4a2c28eb179f7cab891c1bba31d",
+      "end": 71521387,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 72364240,
+          "lsda": 3397216,
+          "lsda_hex": "ff9b550151008d0100008d0119a40800d20119920800930219800800d40219ee0700950319dc0700cc0319cf0700aa061ebd0700fb0605db080080072b0000ab0710b30800c00771d50801b108340000e5080cf608017f0000000000",
+          "source_sha256": "1b6311ad8c5bba0151af2ae9a64e771737475a54f94eec59884832934c4bdd6f",
+          "target_sha256": "6f491be94738a07e64d8c0544ff0dde47e12c4a2c28eb179f7cab891c1bba31d",
+          "bytes": 1148,
+          "raw_equal": 1014,
+          "relocations": 34
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 72362256,
+          "lsda": 3397052,
+          "lsda_hex": "ff9b9c010196012b11cf0e00d4020efc0e008c0316d30d00c50316ce0d00810416c90d009704590000f00416fc0d008605590000df0513ea0d00f205590000cb0613db0d00890716ba0d00f00913b20d00980b11a80e00a90b1e0000c70b13a80e00c10c05d40e00c60c150000db0c25fc0e00820d0efc0d00920d0eea0d00a20d0edb0d00bd0d9001b80f01e50e0cf60e01960f0ab80f01a00f1e00007f000000000000",
+          "source_sha256": "656437816203107585cd23bd40a2c52c5573fa6f0b9a2ca1b42391fa0543c14d",
+          "target_sha256": "72c2b1d4ce90d6d490b92de31d85e1b7dc518bd0aaa3bdc9535d1ac5e2f54ed3",
+          "bytes": 1982,
+          "raw_equal": 1786,
+          "relocations": 49
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71520512,
+          "lsda": 3379420,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "f75d197e80e9fc95f2c0879b20abf2baafd1d34af75b0729ff057031f96ff59d",
+          "target_sha256": "b1e7457c868863f9309c8e3bfebdf6411daa5ba4274ebe2d59affe7a35ed3e02",
+          "bytes": 875,
+          "raw_equal": 794,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71521392,
+      "action": "UserDexAbstraction",
+      "multi": true,
+      "cid": 0,
+      "builder": 71464160,
+      "builder_slot": 105818464,
+      "struct_hash": 71462544,
+      "slot": 105818456,
+      "struct_sha256": "d9afcf167379f9c28f5adf836eb91226e2a3b0b387fbf99d7594991e0a4166bf",
+      "builder_sha256": "e3ebf92304beacee1ab6ff13123fe4f1194b6fce5702872249bc88f4a515cbe2",
+      "end": 71522262,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71464160,
+          "lsda": 3375760,
+          "lsda_hex": "ff9b51014b0091010000910119a20700d20119900700930219fe0600d40219ec06008f0319df0600bd051ecd06008b0605d9070090062b0000bb0610b10700d0065fd30701af07360000e5070cf607017f00000000000000",
+          "source_sha256": "454291e39391a638e0d71da2aba4cb25ac17477205daf59268eaca6e941ac793",
+          "target_sha256": "e3ebf92304beacee1ab6ff13123fe4f1194b6fce5702872249bc88f4a515cbe2",
+          "bytes": 1020,
+          "raw_equal": 905,
+          "relocations": 31
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71462544,
+          "lsda": 3375636,
+          "lsda_hex": "ff9b75016e2a11e70b00cf020e8c0c00870316bb0b00bd0316a90b00f30316970b00a90413850b00d00413f60a008e0516e70a00c80713e20a00f00811c00b0081091e00009f0913c00b00a10a05ec0b00a60a150000bb0a258c0c00ea0a7bc80c01f50b0c860c01a60c0ac80c01b00c1e00007f0000000000000000",
+          "source_sha256": "f133723f480a48b3cacc18f69df663a6d01ea3bd3a992b0cb6d842ec7a4ea6cd",
+          "target_sha256": "d9afcf167379f9c28f5adf836eb91226e2a3b0b387fbf99d7594991e0a4166bf",
+          "bytes": 1614,
+          "raw_equal": 1470,
+          "relocations": 38
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71521392,
+          "lsda": 3379472,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "c72570820230d3f4a8eb76d0f7c7e8d5aa782fffa775c75b6ec5c30365f1d799",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71522272,
+      "action": "GovPropose",
+      "multi": false,
+      "cid": 48,
+      "builder": 71155616,
+      "builder_slot": 105818448,
+      "struct_hash": 71153680,
+      "slot": 105818440,
+      "struct_sha256": "6ffeda95939aed7922d258748471ee0b48c4620fcdffd14b601a3e5252c3924d",
+      "builder_sha256": "4da60fdca819e42b794fa8a8d5aeb8f4db598edd83a40e5731d6a4186893ed29",
+      "end": 71523147,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71155616,
+          "lsda": 3373980,
+          "lsda_hex": "ff9b490145008d0100008d0119a00600ce01198e06008f0219fc0500c60219ef0500c4041edd05009b0505d70600a0052b0000cb0510af0600e0054dd10601ad06380000e5060cf606017f0000000000",
+          "source_sha256": "c91a8f80052a3c6b8d770082937a728c194d15b8c4aac58aba2e8fd57e976865",
+          "target_sha256": "4da60fdca819e42b794fa8a8d5aeb8f4db598edd83a40e5731d6a4186893ed29",
+          "bytes": 892,
+          "raw_equal": 788,
+          "relocations": 28
+        },
+        "struct_hash": {
+          "packet": "struct-hash-fields",
+          "start": 71153680,
+          "lsda": 3373828,
+          "lsda_hex": "ff9b9001018a012b11ca0d00d1020ec60e00890316880d009f03590000f80316980d008e04590000e70413900d00e20524800e00b60613800d00f40616ee0c00810913e90c00a90a11a00d00ba0a1e0000d80a13a00d00e10b05d20d00e60b150000fb0b25c60e00a20c25800e00c90c0e980d00d90c0e900d00f10c54820f01e90d0cfa0d01a00e4a820f01ea0e1e00007f000000000000",
+          "source_sha256": "7d24efefb920e3e4aad4ed72b2aba82740c3bf5865bed603b8187585758cbfad",
+          "target_sha256": "6ffeda95939aed7922d258748471ee0b48c4620fcdffd14b601a3e5252c3924d",
+          "bytes": 1928,
+          "raw_equal": 1724,
+          "relocations": 53
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71522272,
+          "lsda": 3379524,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "832f0470fa862074b5ee98465a42ae5bdd24b864e8cb6a6bfc957398aac1908d",
+          "target_sha256": "61c0e0ac75a05dc5f976469e842582e51ea30d28d380a862b422224867aab75d",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71523152,
+      "action": "CWithdraw",
+      "multi": false,
+      "cid": 0,
+      "builder": 71139648,
+      "builder_slot": 105818368,
+      "struct_hash": 71138368,
+      "slot": 105818360,
+      "struct_sha256": "c81ba2e3fa151a6ca3ee6919e546586af049515286b26a9540abc9451fd9e8de",
+      "builder_sha256": "3d4a565ffd66cda3969cadfcf4f834beff35b9a9a33df500b0e0d0101b02820f",
+      "end": 71524022,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71139648,
+          "lsda": 3372768,
+          "lsda_hex": "ff9b3d013900910100009101199c0400d101198f0400eb021efd0300bb0305d30400c0032b0000eb0310ab0400800429cd0401a9043c0000e5040cf604017f0000000000",
+          "source_sha256": "30177f731ed65da6a6c8c6ca8df5e51e182edd5634049c4bc3b9e9a6ef6d7ada",
+          "target_sha256": "3d4a565ffd66cda3969cadfcf4f834beff35b9a9a33df500b0e0d0101b02820f",
+          "bytes": 636,
+          "raw_equal": 554,
+          "relocations": 22
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71138368,
+          "lsda": 3372664,
+          "lsda_hex": "ff9b61015c2a118e0900cc020ebc0900840313e50800c20313d60800800416c70800aa0513c20800d20611ea0800e3061e0000810713ea080081080593090086081500009b0825bc0900ca0842f80901a5090cb60901d6090af80901e0091e00007f000000000000",
+          "source_sha256": "66cbc88804d85bafd47cea3d0746566bc38a8840c8026f2d8f18137dd7a462f1",
+          "target_sha256": "c81ba2e3fa151a6ca3ee6919e546586af049515286b26a9540abc9451fd9e8de",
+          "bytes": 1278,
+          "raw_equal": 1154,
+          "relocations": 32
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71523152,
+          "lsda": 3379576,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "cddaa06af8aa0190416cd262ff28e3d3bca69155366f8d5f941a3d033f229106",
+          "bytes": 870,
+          "raw_equal": 789,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71524032,
+      "action": "LinkStakingUser",
+      "multi": true,
+      "cid": 0,
+      "builder": 71141904,
+      "builder_slot": 105818384,
+      "struct_hash": 71140288,
+      "slot": 105818376,
+      "struct_sha256": "9bed3ee40883f5f9b77e8d192ed2dc6da037a469927014189bc3b6f829a40d2d",
+      "builder_sha256": "6b67a0fabb8fa49e28110f00a94f480b3243302c62e680e618366595f8003131",
+      "end": 71524902,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71141904,
+          "lsda": 3372960,
+          "lsda_hex": "ff9b51014b0091010000910119a20700d20119900700930219fe0600d40219ec06008f0319df0600bd051ecd06008b0605d9070090062b0000bb0610b10700d0065fd30701af07360000e5070cf607017f00000000000000",
+          "source_sha256": "10e0900828b8fc532d292b29e521273643b14dfbe0f8937973967db0d38722e3",
+          "target_sha256": "6b67a0fabb8fa49e28110f00a94f480b3243302c62e680e618366595f8003131",
+          "bytes": 1020,
+          "raw_equal": 905,
+          "relocations": 31
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71140288,
+          "lsda": 3372836,
+          "lsda_hex": "ff9b75016e2a11e70b00cf020e8c0c00870316bb0b00bd0316a90b00f30316970b00a90413850b00d00413f60a008e0516e70a00c80713e20a00f00811c00b0081091e00009f0913c00b00a10a05ec0b00a60a150000bb0a258c0c00ea0a7bc80c01f50b0c860c01a60c0ac80c01b00c1e00007f0000000000000000",
+          "source_sha256": "f133723f480a48b3cacc18f69df663a6d01ea3bd3a992b0cb6d842ec7a4ea6cd",
+          "target_sha256": "9bed3ee40883f5f9b77e8d192ed2dc6da037a469927014189bc3b6f829a40d2d",
+          "bytes": 1614,
+          "raw_equal": 1469,
+          "relocations": 38
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71524032,
+          "lsda": 3379628,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "3ffe3b651bca1ca48cf0a215379892b3beaf030cd1a7bb3192a6bf9ebf32e69a",
+          "bytes": 870,
+          "raw_equal": 788,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71524912,
+      "action": "UsdClassTransfer",
+      "multi": true,
+      "cid": 24,
+      "builder": 71149904,
+      "builder_slot": 105818416,
+      "struct_hash": 71148192,
+      "slot": 105818408,
+      "struct_sha256": "bb62b453bc8d2dcafa78b7b4cd15260d123a1d35ae16cd1ce1526aa506f3509d",
+      "builder_sha256": "dc3d126a309b528a601a32c0fdbae630d0bfc0f5a34772f03b6bc5eb4901fedc",
+      "end": 71525787,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71149904,
+          "lsda": 3373520,
+          "lsda_hex": "ff9b51014b0091010000910119b20700d20119a007009302198e0700d80219fc0600930319ef0600c1051edd06009b0605e90700a0062b0000cb0610c10700e0065fe30701bf07360000f5070c8608017f00000000000000",
+          "source_sha256": "0c2e6c82ae28c2c0d3004501d6e99886c3ff296ecf4312b1fa0d568431b90eea",
+          "target_sha256": "dc3d126a309b528a601a32c0fdbae630d0bfc0f5a34772f03b6bc5eb4901fedc",
+          "bytes": 1036,
+          "raw_equal": 921,
+          "relocations": 31
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71148192,
+          "lsda": 3373388,
+          "lsda_hex": "ff9b7d01792b11ba0c00d1020eec0c00890316df0b00bf0316da0b00f50316d50b008b04590000e40413e70b008b0513c60b00c90516b70b00830813b20b00ab0911930c00bc091e0000da0913930c00e10a05bf0c00e60a150000fb0a25ec0c00a20b0ee70b00ba0b7ea80d01d50c0ce60c01860d0aa80d01900d1e00007f0000000000",
+          "source_sha256": "351f112fac4c0e3d532500208b077a4a68fa83a30ec1c1025afcbd745ba3faba",
+          "target_sha256": "bb62b453bc8d2dcafa78b7b4cd15260d123a1d35ae16cd1ce1526aa506f3509d",
+          "bytes": 1710,
+          "raw_equal": 1554,
+          "relocations": 41
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71524912,
+          "lsda": 3379680,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "0c6bb3a966eb59ad703acb2f3afe4215f94c0e07bb00258f528146df416d97f7",
+          "target_sha256": "8c4e17ce8deaff1ce09d67299c5b17b5371731e05b7c8d0bec1b6d4ceb526b1e",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71525792,
+      "action": "ApproveBuilderFee",
+      "multi": false,
+      "cid": 24,
+      "builder": 71536512,
+      "builder_slot": 105818728,
+      "struct_hash": 71535040,
+      "slot": 105818696,
+      "struct_sha256": "43566704ef361abbf56ad186912f19d7a3887930899d5d5fad91b3b918e12365",
+      "builder_sha256": "3cb6df2054f132b42145ea1b4f6ab1f053af200379b50f3ee4708f96a5fbc70f",
+      "end": 71526667,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71536512,
+          "lsda": 3380556,
+          "lsda_hex": "ff9b45013f008d0100008d01199e0500ce01198c0500890219ff0400d7031eed0400ab0405d50500b0042b0000db0410ad0500f0043bcf0501ab053a0000e5050cf605017f00000000000000",
+          "source_sha256": "e94fd691032e8c4502798f170f53eb3bfffb14e3866935532ed97c9ba51d11e5",
+          "target_sha256": "3cb6df2054f132b42145ea1b4f6ab1f053af200379b50f3ee4708f96a5fbc70f",
+          "bytes": 764,
+          "raw_equal": 671,
+          "relocations": 25
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71535040,
+          "lsda": 3380436,
+          "lsda_hex": "ff9b71016d2b11d60a00d1020efc0a00890316950a009f03590000f803139d0a00ab0413860a00e90416f70900c90613f20900f10711af0a0082081e0000a00813af0a00a10905db0a00a609150000bb0925fc0a00e2090e9d0a00fa095ab80b01e50a0cf60a01960b0ab80b01a00b1e00007f0000000000",
+          "source_sha256": "03a00398b6aa98d250dc15bed8094f1da3d0d4a63c5ef8d389dd766f1ca837e0",
+          "target_sha256": "43566704ef361abbf56ad186912f19d7a3887930899d5d5fad91b3b918e12365",
+          "bytes": 1470,
+          "raw_equal": 1328,
+          "relocations": 37
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71525792,
+          "lsda": 3379732,
+          "lsda_hex": "ffff012de20113bb0600f50184030000f904119b06008a051b0000a505139b0600b805510000890610d006009906520000000000",
+          "source_sha256": "0c6bb3a966eb59ad703acb2f3afe4215f94c0e07bb00258f528146df416d97f7",
+          "target_sha256": "686e33b2cee46f20fcc380d517f75c9f17255edb53205358f0772fb8e92de30b",
+          "bytes": 875,
+          "raw_equal": 793,
+          "relocations": 21
+        }
+      }
+    },
+    {
+      "start": 71526672,
+      "action": "CUserModify",
+      "multi": false,
+      "cid": 0,
+      "builder": 71477040,
+      "builder_slot": 105818528,
+      "struct_hash": 71475776,
+      "slot": 105818520,
+      "struct_sha256": "f3e89062919a235defd6cf23f5a03a5961179ce98877bbdc7c829f50213e807f",
+      "builder_sha256": "8c3fd952cd24eafbf67f203db45bf3b4d7a527ecdcca3bdf0e9881b2135ab209",
+      "end": 71527542,
+      "checks": {
+        "type_hash": {
+          "packet": "type-builders",
+          "start": 71477040,
+          "lsda": 3376756,
+          "lsda_hex": "ff9b3d013900910100009101199c0400cc01198f0400e6021efd0300bb0305d30400c0032b0000eb0310ab0400800429cd0401a9043c0000e5040cf604017f0000000000",
+          "source_sha256": "0f35437fae20ae5b668f336448cf108d80229df37711831a02246b54edb80f2a",
+          "target_sha256": "8c3fd952cd24eafbf67f203db45bf3b4d7a527ecdcca3bdf0e9881b2135ab209",
+          "bytes": 636,
+          "raw_equal": 554,
+          "relocations": 22
+        },
+        "struct_hash": {
+          "packet": "struct-hashes",
+          "start": 71475776,
+          "lsda": 3376652,
+          "lsda_hex": "ff9b61015c2a11fe0800cc020eac0900840313d50800ab0313c60800e90316b70800930513b20800bb0611da0800cc061e0000ea0613da0800f10705830900f6071500008b0825ac0900ba0842e8090195090ca60901c6090ae80901d0091e00007f000000000000",
+          "source_sha256": "f629a3561a7746699386ef40790688e8ef79fc130482adf2c19e048ebe5093d2",
+          "target_sha256": "f3e89062919a235defd6cf23f5a03a5961179ce98877bbdc7c829f50213e807f",
+          "bytes": 1262,
+          "raw_equal": 1138,
+          "relocations": 32
+        },
+        "encode_eip712": {
+          "packet": "encode-digests",
+          "start": 71526672,
+          "lsda": 3379784,
+          "lsda_hex": "ffff012ddd0113b60600f00184030000f4041196060085051b0000a00513960600b305510000840610cb06009406520000000000",
+          "source_sha256": "0f3a02ae84e1c1fb8124f9fa118b920b97b13de925505476372fd9f072bd8771",
+          "target_sha256": "5559b42ae08008b1f6afe790b14402cebcee68e9bd941a6f4499d7b3de44819a",
+          "bytes": 870,
+          "raw_equal": 789,
+          "relocations": 21
+        }
+      }
+    }
+  ]
+}

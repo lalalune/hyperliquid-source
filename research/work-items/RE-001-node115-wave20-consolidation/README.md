@@ -137,3 +137,24 @@ temporary registry, then run the original comparisons including failures.
 The consolidation also checks the 23 selected #3929 records, eight of
 which refined earlier placements. Only the previously unresolved
 four-byte fields can differ when a linked body supersedes a peer result.
+
+The three hashbrown Wave 20 packets replace 82 unattributed-A candidates
+covering 20,970 bytes of node #115. They recover 2,174 previously differing
+positions after placement. A match does not distinguish request types
+whose generated code and layouts agree. The original rows remain available
+as prior candidates.
+
+Replaying the full set on 01575904e0 would also have discarded six #3906
+foundation placements. The replay now validates those candidates against
+the pinned inputs and checks that only the 12 placed operands changed.
+All six rows (1,787 bytes, 37 unresolved operands) remain partial and
+receive no additional credit here.
+
+### Retained #3908 asset placements
+
+At `bd9a4d7970`, replaying the 8,489 Wave 20 windows with `consolidate.py --verify`
+lost three [asset placements](../RE-004-i3908-assets-relocations/README.md).
+For each 270-byte FDE at `0x2c579f0`, `0x55ccf60` and `0x55cd070`, the operand
+at offset 266 reaches the unwind PLT entry at `0x63f0a50`. Restoring this
+operand retains the three existing comparisons and their original compiler
+candidates. Four relocations per body remain open. No window or gate is added.

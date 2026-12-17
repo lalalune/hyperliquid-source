@@ -3,8 +3,11 @@
 Issue #3906. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
 **Result.** One probe crate with 88 row layouts emits 114 functions that equal 222 complete `.eh_frame` FDEs
-(134,593 bytes) with no registered window at discovery. Every byte outside a relocation field and every exception
-table is equal. The bodies are relocation-qualified: the 2,012 operand fields are resolved, not placed.
+(134,593 bytes). This packet registers 221 of them (133,840 bytes). The 222nd, `0x3db0ea0` (753 bytes), was
+registered first by [RE-008-node115-l1map-entry-global-layouts](../RE-008-node115-l1map-entry-global-layouts/README.md)
+and stays in `records.json` only as corroboration; the family table below counts all 222. Every byte outside a
+relocation field and every exception table is equal. The bodies are relocation-qualified: the 2,012 operand fields are
+resolved, not placed.
 
 | Family | Windows | Bytes | Role for `L1Map` |
 | --- | ---: | ---: | --- |
@@ -38,7 +41,8 @@ reproduces all four (`insert_in_place` in `src/l1_map.rs`). The node's name for 
 ## Unknowns
 
 - Types are layout stand-ins. One body can fit several key/value types; the records name one that compiles to it.
-- A library function equal to a window does not prove that its caller is an `L1Map`. Only functions whose name carries
+- A library function equal to a window does not prove that its caller is an `L1Map`. The 215 standard-library
+  windows are therefore labelled `for a probe row layout [stand-in types; caller not shown to be L1Map]`. Only functions whose name carries
   an `L1Map` type or closure are tied to it by name, and that name comes from the probe, not from the node.
 
 This packet closes no gate.
@@ -51,5 +55,9 @@ python3 -B research/work-items/RE-001-node115-alt-l1map-rows/rebuild.py
 python3 -B -m unittest tests.test_node115_alt_l1map_rows
 ```
 
-The first command compiles the probe with Rust 1.95.0 and fails if a stored body changes. `--build DIR --write
+The first command compiles the probe with Rust 1.95.0 for `x86_64-unknown-linux-gnu` and fails if a stored body
+changes. It needs a Linux x86-64 host (or a cross linker for that target); on other hosts cargo cannot link the probe.
+The script imports `Object`, `resolve` and `Target` from the insert packet's `rebuild.py`, which this manifest pins.
+[offline.log](offline.log) holds two builds (rustc -vV, `--build` output, sha256 of the probe objects, equal in
+both builds) and the stored replay. `--build DIR --write
 --discover` repeats the search over FDEs that other packets do not register. Nothing is executed.

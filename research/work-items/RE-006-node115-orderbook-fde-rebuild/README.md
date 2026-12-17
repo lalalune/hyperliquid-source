@@ -273,13 +273,46 @@ by its `_t<address>` suffix.
   through (no sret), by-value argument record {Option<u64>, &order, &exchange, 16 B, u64, f64,
   [u8; 20]}, px = opt.unwrap_or(c), bounds-checked `spot_books[order.asset]`, a 0xc8-byte entry
   record for callee `0x23da5f0`, an eight-reference record for `0x23171a0` and an
-  unwinding drop of the 0xa8-byte result (`0x2437740`). The `ordnew` module builds 627 B
-  with 152 changed normalized lines (`census.py --diff 0x2415580`). Observed: the order record
+  unwinding drop of the 0xa8-byte result (`0x2437740`). The `ordnew` module builds 623 B
+  with 65 changed normalized lines (previous revision 627 B / 152) (`census.py --diff 0x2415580`). Observed: the order record
   is copied per variant (payload copied only for tag 2, the Option<[u8; 16]> payload only for
   flag 1). Measured on this toolchain: a derived `clone` of a concrete enum is folded to a
-  plain copy in MIR (`--emit=mir`), so the rebuild uses a conversion into a second type;
-  still different: a/b scalar loads, entry store order, the tag copy in the non-payload arm and
-  the frame size. No window is claimed; tried spellings are in `offline.log`.
+  plain copy in MIR (`--emit=mir`), so the rebuild uses a conversion into a second type
+  (full identity match on the kind, which forwards the tag byte as the target does). The target
+  loads the first two order words as two scalars; two adjacent u64 fields are paired into one
+  16-byte load, so field `b` is pointer-typed in the rebuild (a device). Still different: c/d
+  loads inside both arms in the target, entry store order, out-pointer spill and register choice. No window is claimed; tried spellings are in `offline.log`.
+- Unmatched, localized only: `0x469f430` (991 B, two direct callers `0x3c0933b`/`0x3c09355`
+  and `0x3c4ab2c`/`0x3c4ab46` pass a four-reference record, flag 0/1 and the two halves of
+  one element) reads the best bid and ask of a book: `assets.get(x.asset).unwrap()`, a
+  one-book slice check (else Err 0), `books[b]`, first key of each side (SmallMap at Book+0xa8 /
+  +0xc8: VecDeque of 0x88-B entries, or BTreeMap with `Iter::next` `0x37c5dd0` out of line)
+  as `unsigned_abs`, then optionally both prices through a GOT call returning a 24-byte record
+  (code byte at +0, price at +8, 0 = failure). The `bbo` module builds 975 B with 248 changed
+  normalized lines (`census.py --diff 0x469f430`). Observed: the target has no rax return of
+  its result pointer; a private function called directly reproduces this (LLVM
+  ArgumentPromotion drops sret on internal functions). Still different: the target merges the
+  two conversion failures as flags (or, then cmov of the code) with the result pointer spilled at
+  rsp+0x60 (frame 0x68); the model branches (frame 0x58). No window is claimed; tried spellings
+  are in `offline.log`.
+- Unmatched, localized only: `0x46a6370` (1260 B, `l1/src/book/book/mod.rs`) computes an
+  average fill price of one book side for a notional budget. Observed: it walks the side's
+  SmallMap levels in key order (VecDeque of 0x88-B entries or BTreeMap, `Iter::next`
+  `0x37c5dd0` out of line), key as `unsigned_abs`; for each level it follows the level's head
+  index through the order slab at Book+0x80 (0x110-B slots, dword tag 2 = vacant, next index
+  Option at +0x10, size at +0xe0) and sums sizes. Additions and the budget subtraction call
+  the alert sink (GOT `0x64e4ea8` -> `0x4524e40`, kind 0) and saturate on overflow; their
+  Locations are `l1/src/qtys/mod.rs` 831:1 (size sums), 833:1 (notional sum) and
+  `l1/src/qtys/impl_ntl.rs` 26:1 (budget add/sub), all column 1. An empty level forces the lazy
+  static at `0x64f01c0` (Once at `0x64f01d8`, slot `0x64df9f0`) and returns 0;
+  `px * size` that overflows or is at least `i64::MAX` returns 0. Once notional + level reaches the
+  budget it returns `(ntl + px * q) / (filled + q)` with `q = (budget - ntl) / px`, 0 when the
+  quotient is 0. The ptr/len of the slab and the budget are reloaded per level, so the
+  model gives both structs a `Cell` field (modelling device). The `vwap` module builds 1290 B
+  with 337 changed normalized lines (`census.py --diff 0x46a6370`). Still different:
+  register allocation and the stack frame. The model keeps the return value in a stack slot
+  zeroed at entry, and it splits the in-loop multiply-overflow test into two branches where
+  the target keeps `seto/seta/or`. No window is claimed; tried spellings are in `offline.log`.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.

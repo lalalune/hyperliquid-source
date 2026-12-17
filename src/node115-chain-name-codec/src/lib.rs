@@ -149,6 +149,21 @@ impl From<&str> for TaggedChain {
     }
 }
 
+/// Compare the original bytes first. Only the unknown-variant diagnostic
+/// uses replacement characters for malformed UTF-8.
+fn visit_bytes(input: &[u8]) -> Result<ChainName, alloc::string::String> {
+    ChainName::from_bytes(input).ok_or_else(|| {
+        let spelling = alloc::string::String::from_utf8_lossy(input);
+        alloc::string::ToString::to_string(&UnknownChainName(&spelling))
+    })
+}
+
+impl From<&[u8]> for TaggedChain {
+    fn from(input: &[u8]) -> Self {
+        visit_bytes(input).map_or_else(Self::Message, Self::Name)
+    }
+}
+
 /// JSON string visitor result before the enclosing decoder supplies a position.
 #[repr(u8)]
 #[derive(Debug, Eq, PartialEq)]
@@ -171,20 +186,29 @@ impl From<&str> for JsonChain {
     fn from(input: &str) -> Self {
         match ChainName::try_from(input) {
             Ok(name) => Self::Name(name),
-            // The expected-name list always ends in a backtick. Even if
-            // input contains a location, the whole message cannot end in
-            // the decimal column required by the JSON error constructor.
-            Err(error) => Self::Error(alloc::boxed::Box::new(JsonChainError {
-                code: 0,
-                message: alloc::string::ToString::to_string(&error).into_boxed_str(),
-                line: 0,
-                column: 0,
-            })),
+            Err(error) => Self::unknown(alloc::string::ToString::to_string(&error)),
         }
     }
 }
 
+impl From<&[u8]> for JsonChain {
+    fn from(input: &[u8]) -> Self {
+        visit_bytes(input).map_or_else(Self::unknown, Self::Name)
+    }
+}
+
 impl JsonChain {
+    fn unknown(message: alloc::string::String) -> Self {
+        // The expected-name list ends in a backtick, so even an embedded
+        // location cannot supply a trailing decimal column.
+        Self::Error(alloc::boxed::Box::new(JsonChainError {
+            code: 0,
+            message: message.into_boxed_str(),
+            line: 0,
+            column: 0,
+        }))
+    }
+
     /// Finish a slice-reader visit using the raw input through the closing
     /// quote. Columns count bytes since the last LF, including escape bytes.
     #[must_use]

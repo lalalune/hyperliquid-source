@@ -117,6 +117,51 @@
    "start": "0x2fac6e0",
    "end": "0x2fad286",
    "sha256": "b50eea99ba21afc1d5fc751447ec0f093df2a97954e13cd4bb6ffa7a143a6eb7"
+  },
+  "size_modify_2b8_insert_order": {
+   "start": "0x5192060",
+   "end": "0x519223f",
+   "sha256": "0368814766cc5984f7e9ddb5d13f127f64cb111c08c930068654477172b8af98"
+  },
+  "size_modify_2c8_insert_order": {
+   "start": "0x5192240",
+   "end": "0x519241f",
+   "sha256": "ded50bec2b1204126d55af86a43ee37b0106802c4238fcc4a0d7927af70ce47d"
+  },
+  "size_modify_2c8_cgu_a": {
+   "start": "0x25da200",
+   "end": "0x25da3d7",
+   "sha256": "4c2be665877c482d80297efa9ed8d24b4b5f29e22ef332ddc032ab8c37b739e8"
+  },
+  "size_modify_2b8_cgu_a": {
+   "start": "0x25da3e0",
+   "end": "0x25da5b7",
+   "sha256": "639df0f094c10ed39d26ec7e86237feed48d700ff470e16e39a67f052a8038d2"
+  },
+  "insert_order_2b8_twin": {
+   "start": "0x5909b30",
+   "end": "0x590da49",
+   "sha256": "368701b152fa985ad4852bfa862db2edefb73b7c15f5c425be49a1e259f6ecc4"
+  },
+  "insert_order_2c8": {
+   "start": "0x5905cf0",
+   "end": "0x5909b21",
+   "sha256": "41b6ea3b11ca2a035f22bfa7703cb11ca5a623eb0a3970740b0193580a649e84"
+  },
+  "insert_order_2c8_twin": {
+   "start": "0x590da50",
+   "end": "0x5911881",
+   "sha256": "17d3fe719c2fc2a12be204c26a182231920e632f81aabf26844f48acf6374bd2"
+  },
+  "insert_order_2b8_cgu_a": {
+   "start": "0x23ebea0",
+   "end": "0x23f0a75",
+   "sha256": "b30cb747f2d0c666463e9bd1526e45307180f1448623ef95ad096e7ef8f6a243"
+  },
+  "insert_order_2c8_cgu_a": {
+   "start": "0x23f0a80",
+   "end": "0x23f5453",
+   "sha256": "245abb3ed083a95251a6054667655562698704301354618bb7fda6204149f9d6"
   }
  },
  "calls": [
@@ -275,6 +320,42 @@
    "site": "0x2facc86",
    "target": "0x38d28a0",
    "label": "Book visit_seq: element 4"
+  },
+  {
+   "fde": "0x5901dd0",
+   "site": "0x59031fd",
+   "target": "0x5192060",
+   "label": "insert_order size modify (fill struct asset)"
+  },
+  {
+   "fde": "0x5901dd0",
+   "site": "0x5904d05",
+   "target": "0x5192060",
+   "label": "insert_order size modify ([rsp+0x60])"
+  },
+  {
+   "fde": "0x5901dd0",
+   "site": "0x5905009",
+   "target": "0x5192060",
+   "label": "insert_order size modify (r14)"
+  },
+  {
+   "fde": "0x5905cf0",
+   "site": "0x59073fe",
+   "target": "0x5192240",
+   "label": "0x2c8 insert_order size modify"
+  },
+  {
+   "fde": "0x590da50",
+   "site": "0x590f15e",
+   "target": "0x5192240",
+   "label": "0x2c8 insert_order twin size modify"
+  },
+  {
+   "fde": "0x23f0a80",
+   "site": "0x23f20f0",
+   "target": "0x25da200",
+   "label": "CGU-A 0x2c8 insert_order size modify"
   }
  ],
  "slot_calls": [],
@@ -1268,6 +1349,510 @@
    "address": "0x58df6f1",
    "text": "mov qword ptr [rsp + 0x48], rax",
    "label": "slab.rs:78 panic path: message argument over record +0x8"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920dc",
+   "text": "mov qword ptr [rsp + 0x38], rsi",
+   "label": "size modify 0x5192060: RSI to record +0x28"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920ea",
+   "text": "mov qword ptr [rsp + 0x10], 2",
+   "label": "size modify 0x5192060: record +0x0 = 2"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920bf",
+   "text": "mov qword ptr [rsp + 0x18], 2",
+   "label": "size modify 0x5192060: record +0x8 = 2 (modify variant)"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x5192107",
+   "text": "imul rdi, rbp, 0x2b8",
+   "label": "size modify 0x5192060: element stride 0x2b8"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x5192113",
+   "text": "lea rsi, [rsp + 0x10]",
+   "label": "size modify 0x5192060: record source rsp+0x10"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x5192118",
+   "text": "mov edx, 0x2b8",
+   "label": "size modify 0x5192060: record copy size 0x2b8"
+  },
+  {
+   "fde": "0x25da3e0",
+   "address": "0x25da45c",
+   "text": "mov qword ptr [rsp + 0x38], rsi",
+   "label": "size modify 0x25da3e0: RSI to record +0x28"
+  },
+  {
+   "fde": "0x25da3e0",
+   "address": "0x25da46a",
+   "text": "mov qword ptr [rsp + 0x10], 2",
+   "label": "size modify 0x25da3e0: record +0x0 = 2"
+  },
+  {
+   "fde": "0x25da3e0",
+   "address": "0x25da43f",
+   "text": "mov qword ptr [rsp + 0x18], 2",
+   "label": "size modify 0x25da3e0: record +0x8 = 2 (modify variant)"
+  },
+  {
+   "fde": "0x25da3e0",
+   "address": "0x25da487",
+   "text": "imul rdi, rbp, 0x2b8",
+   "label": "size modify 0x25da3e0: element stride 0x2b8"
+  },
+  {
+   "fde": "0x25da3e0",
+   "address": "0x25da493",
+   "text": "lea rsi, [rsp + 0x10]",
+   "label": "size modify 0x25da3e0: record source rsp+0x10"
+  },
+  {
+   "fde": "0x25da3e0",
+   "address": "0x25da498",
+   "text": "mov edx, 0x2b8",
+   "label": "size modify 0x25da3e0: record copy size 0x2b8"
+  },
+  {
+   "fde": "0x5192240",
+   "address": "0x51922bc",
+   "text": "mov qword ptr [rsp + 0x38], rsi",
+   "label": "size modify 0x5192240: RSI to record +0x28"
+  },
+  {
+   "fde": "0x5192240",
+   "address": "0x51922ca",
+   "text": "mov qword ptr [rsp + 0x10], 2",
+   "label": "size modify 0x5192240: record +0x0 = 2"
+  },
+  {
+   "fde": "0x5192240",
+   "address": "0x519229f",
+   "text": "mov qword ptr [rsp + 0x18], 2",
+   "label": "size modify 0x5192240: record +0x8 = 2 (modify variant)"
+  },
+  {
+   "fde": "0x5192240",
+   "address": "0x51922e7",
+   "text": "imul rdi, rbp, 0x2c8",
+   "label": "size modify 0x5192240: element stride 0x2c8"
+  },
+  {
+   "fde": "0x5192240",
+   "address": "0x51922f3",
+   "text": "lea rsi, [rsp + 0x10]",
+   "label": "size modify 0x5192240: record source rsp+0x10"
+  },
+  {
+   "fde": "0x5192240",
+   "address": "0x51922f8",
+   "text": "mov edx, 0x2c8",
+   "label": "size modify 0x5192240: record copy size 0x2c8"
+  },
+  {
+   "fde": "0x25da200",
+   "address": "0x25da27c",
+   "text": "mov qword ptr [rsp + 0x38], rsi",
+   "label": "size modify 0x25da200: RSI to record +0x28"
+  },
+  {
+   "fde": "0x25da200",
+   "address": "0x25da28a",
+   "text": "mov qword ptr [rsp + 0x10], 2",
+   "label": "size modify 0x25da200: record +0x0 = 2"
+  },
+  {
+   "fde": "0x25da200",
+   "address": "0x25da25f",
+   "text": "mov qword ptr [rsp + 0x18], 2",
+   "label": "size modify 0x25da200: record +0x8 = 2 (modify variant)"
+  },
+  {
+   "fde": "0x25da200",
+   "address": "0x25da2a7",
+   "text": "imul rdi, rbp, 0x2c8",
+   "label": "size modify 0x25da200: element stride 0x2c8"
+  },
+  {
+   "fde": "0x25da200",
+   "address": "0x25da2b3",
+   "text": "lea rsi, [rsp + 0x10]",
+   "label": "size modify 0x25da200: record source rsp+0x10"
+  },
+  {
+   "fde": "0x25da200",
+   "address": "0x25da2b8",
+   "text": "mov edx, 0x2c8",
+   "label": "size modify 0x25da200: record copy size 0x2c8"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59031e5",
+   "text": "mov rcx, qword ptr [rsp + 0xed0]",
+   "label": "insert_order journal (incoming slot) for size modify 0x59031fd"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5904cf5",
+   "text": "mov rcx, qword ptr [rsp + 0xed0]",
+   "label": "insert_order journal (incoming slot) for size modify 0x5904d05"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5904ff6",
+   "text": "mov rcx, qword ptr [rsp + 0xed0]",
+   "label": "insert_order journal (incoming slot) for size modify 0x5905009"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59031d8",
+   "text": "mov rsi, qword ptr [rsp + 0xe68]",
+   "label": "insert_order RSI = fill struct +0x248 copy"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5904ceb",
+   "text": "mov rsi, qword ptr [rsp + 0x60]",
+   "label": "insert_order RSI = [rsp+0x60]"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5904ff0",
+   "text": "mov rsi, r14",
+   "label": "insert_order RSI = r14"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5904bcb",
+   "text": "mov qword ptr [rsp + 0x60], rax",
+   "label": "insert_order [rsp+0x60] = asset copy"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5904bc3",
+   "text": "mov rax, qword ptr [rsp + 0x6f0]",
+   "label": "insert_order asset reload for [rsp+0x60]"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5904fa8",
+   "text": "mov r14, qword ptr [rsp + 0x6f0]",
+   "label": "insert_order asset reload into r14"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5904867",
+   "text": "mov qword ptr [rsp + 0x6f0], rdx",
+   "label": "insert_order asset spill"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5904860",
+   "text": "mov rdx, qword ptr [rbp + 0x110]",
+   "label": "insert_order [book+0x110] load"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5903b48",
+   "text": "mov rbp, qword ptr [rsp + 8]",
+   "label": "insert_order book reload 1"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5904022",
+   "text": "mov rbp, qword ptr [rsp + 8]",
+   "label": "insert_order book reload 2"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x590431e",
+   "text": "mov rbp, qword ptr [rsp + 8]",
+   "label": "insert_order book reload 3"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x590461b",
+   "text": "mov rbp, qword ptr [rsp + 8]",
+   "label": "insert_order book reload 4"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59046bb",
+   "text": "mov rbp, qword ptr [rsp + 8]",
+   "label": "insert_order book reload 5"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59048cd",
+   "text": "movabs rax, 0x346dc5d63886594b",
+   "label": "insert_order book asset / 10000: reciprocal"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59048d7",
+   "text": "mul qword ptr [rbp + 0x110]",
+   "label": "insert_order book asset / 10000: multiply [book+0x110]"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59048de",
+   "text": "shr rdx, 0xb",
+   "label": "insert_order book asset / 10000: shift"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59048e2",
+   "text": "mov rax, qword ptr [rsp + 0x20]",
+   "label": "insert_order table context reload (book asset)"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59048e7",
+   "text": "cmp rdx, qword ptr [rax + 0x7d0]",
+   "label": "insert_order book dex bound"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59048f4",
+   "text": "imul rcx, rdx, 0x510",
+   "label": "insert_order book dex stride 0x510"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59048fb",
+   "text": "add rcx, qword ptr [rax + 0x7c8]",
+   "label": "insert_order book dex table base"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5902f39",
+   "text": "lea r12, [rsp + 0x7b0]",
+   "label": "insert_order fill struct source"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x590310b",
+   "text": "mov edx, 0x278",
+   "label": "insert_order fill struct copy size"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5903110",
+   "text": "lea rdi, [rsp + 0x300]",
+   "label": "insert_order fill struct copy destination"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5903118",
+   "text": "mov rsi, r12",
+   "label": "insert_order fill struct copy source"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x590311b",
+   "text": "call rip->0x64df508 size=6",
+   "label": "insert_order fill struct copy (memcpy)"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5903121",
+   "text": "movabs rax, 0x346dc5d63886594b",
+   "label": "insert_order fill asset / 10000: reciprocal"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x590312b",
+   "text": "mul qword ptr [rsp + 0x548]",
+   "label": "insert_order fill asset / 10000: multiply fill +0x248"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5903133",
+   "text": "mov r13, rdx",
+   "label": "insert_order fill asset / 10000: quotient"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5903136",
+   "text": "shr r13, 0xb",
+   "label": "insert_order fill asset / 10000: shift"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x590313a",
+   "text": "mov r14, qword ptr [rsp + 0x20]",
+   "label": "insert_order table context reload (fill asset)"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x590313f",
+   "text": "cmp r13, qword ptr [r14 + 0x7d0]",
+   "label": "insert_order fill dex bound"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x590314c",
+   "text": "mov r15, qword ptr [r14 + 0x7c8]",
+   "label": "insert_order fill dex table base"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5903172",
+   "text": "imul rax, r13, 0x510",
+   "label": "insert_order fill dex stride 0x510"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x590316a",
+   "text": "lea r12, [rsp + 0x300]",
+   "label": "insert_order fill struct address"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5903198",
+   "text": "mov edx, 0x278",
+   "label": "insert_order fill struct second copy size"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x590319d",
+   "text": "lea rdi, [rsp + 0xc20]",
+   "label": "insert_order fill struct second copy destination"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59031a5",
+   "text": "mov rsi, r12",
+   "label": "insert_order fill struct second copy source"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x59031a8",
+   "text": "call rip->0x64df508 size=6",
+   "label": "insert_order fill struct second copy (memcpy)"
+  },
+  {
+   "fde": "0x5901dd0",
+   "address": "0x5901e2e",
+   "text": "mov qword ptr [rsp + 0x20], r9",
+   "label": "insert_order R9 (table context) spill"
+  },
+  {
+   "fde": "0x5905cf0",
+   "address": "0x59073db",
+   "text": "mov rsi, qword ptr [rsp + 0x1468]",
+   "label": "0x2c8 insert_order RSI = fill struct +0x258 copy"
+  },
+  {
+   "fde": "0x590da50",
+   "address": "0x590f13b",
+   "text": "mov rsi, qword ptr [rsp + 0x1468]",
+   "label": "0x2c8 insert_order twin RSI = fill struct +0x258 copy"
+  },
+  {
+   "fde": "0x23f0a80",
+   "address": "0x23f20d0",
+   "text": "mov rsi, qword ptr [rsp + 0x14c8]",
+   "label": "CGU-A 0x2c8 insert_order RSI = fill struct copy"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x519211d",
+   "text": "call rip->0x64df508 size=6",
+   "label": "size modify 0x5192060 record copy (memcpy)"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920a1",
+   "text": "mov dword ptr [rsp + 0x58], ecx",
+   "label": "size modify 0x5192060: user bytes 16..20 to record +0x48"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920ac",
+   "text": "movups xmmword ptr [rsp + 0x48], xmm0",
+   "label": "size modify 0x5192060: user bytes 0..16 to record +0x38"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920c8",
+   "text": "mov qword ptr [rsp + 0x20], r13",
+   "label": "size modify 0x5192060: old size to record +0x10"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920cd",
+   "text": "mov qword ptr [rsp + 0x28], r14",
+   "label": "size modify 0x5192060: new size to record +0x18"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920d7",
+   "text": "mov qword ptr [rsp + 0x30], rdx",
+   "label": "size modify 0x5192060: px to record +0x20"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920e1",
+   "text": "mov qword ptr [rsp + 0x40], rcx",
+   "label": "size modify 0x5192060: oid to record +0x30"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920e6",
+   "text": "mov byte ptr [rsp + 0x5c], al",
+   "label": "size modify 0x5192060: side to record +0x4c"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x5192071",
+   "text": "mov r13, qword ptr [rdi + 0xe0]",
+   "label": "size modify 0x5192060: old size from element +0xe0"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x519208a",
+   "text": "mov r14, rdx",
+   "label": "size modify 0x5192060: new size from RDX"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920b1",
+   "text": "mov rdx, qword ptr [rdi + 0xb0]",
+   "label": "size modify 0x5192060: px from element +0xb0"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920b8",
+   "text": "mov rcx, qword ptr [rdi + 0xf0]",
+   "label": "size modify 0x5192060: oid from element +0xf0"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x519208d",
+   "text": "movzx eax, byte ptr [rdi + 0xd2]",
+   "label": "size modify 0x5192060: side from element +0xd2"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x51920a5",
+   "text": "movups xmm0, xmmword ptr [rdi + 0xf8]",
+   "label": "size modify 0x5192060: user from element +0xf8"
+  },
+  {
+   "fde": "0x5192060",
+   "address": "0x519209b",
+   "text": "mov ecx, dword ptr [rdi + 0x108]",
+   "label": "size modify 0x5192060: user tail from element +0x108"
   }
  ],
  "census": [
@@ -1313,6 +1898,42 @@
     "call@0x5911a3f"
    ],
    "label": "direct callers of 0x58df360"
+  },
+  {
+   "target": "0x5192060",
+   "sites": [
+    "call@0x59031fd",
+    "call@0x5904d05",
+    "call@0x5905009",
+    "call@0x590af5d",
+    "call@0x590ca65",
+    "call@0x590cd69"
+   ],
+   "label": "direct callers of size modify 0x5192060"
+  },
+  {
+   "target": "0x5192240",
+   "sites": [
+    "call@0x59073fe",
+    "call@0x590f15e"
+   ],
+   "label": "direct callers of size modify 0x5192240"
+  },
+  {
+   "target": "0x25da200",
+   "sites": [
+    "call@0x23f20f0"
+   ],
+   "label": "direct callers of size modify 0x25da200"
+  },
+  {
+   "target": "0x25da3e0",
+   "sites": [
+    "call@0x23ed233",
+    "call@0x23ef6d6",
+    "call@0x23ef9af"
+   ],
+   "label": "direct callers of size modify 0x25da3e0"
   }
  ],
  "paths": [
@@ -1555,6 +2176,86 @@
     "0x2faccab:fallthrough"
    ],
    "frame_pointers": []
+  },
+  {
+   "name": "insert_order: fill +0x248 copy unchanged to the divide",
+   "fde": "0x5901dd0",
+   "hops": [
+    [
+     "0x5903121",
+     "0x590312b"
+    ]
+   ],
+   "preserve_registers": [],
+   "preserve_stack": [
+    [
+     "0x548",
+     8
+    ]
+   ],
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [],
+   "decisions": [],
+   "frame_pointers": []
+  },
+  {
+   "name": "insert_order: second fill copy +0x248 unchanged to the RSI load (no overflow)",
+   "fde": "0x5901dd0",
+   "hops": [
+    [
+     "0x59031ae",
+     "0x59031c5"
+    ],
+    [
+     "0x59031d8",
+     "0x59031d8"
+    ]
+   ],
+   "preserve_registers": [],
+   "preserve_stack": [
+    [
+     "0xe68",
+     8
+    ]
+   ],
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [],
+   "decisions": [
+    "0x59031c5:taken"
+   ],
+   "frame_pointers": []
+  },
+  {
+   "name": "insert_order: second fill copy +0x248 unchanged to the RSI load (overflow sink)",
+   "fde": "0x5901dd0",
+   "hops": [
+    [
+     "0x59031ae",
+     "0x59031c5"
+    ],
+    [
+     "0x59031c7",
+     "0x59031d8"
+    ]
+   ],
+   "preserve_registers": [],
+   "preserve_stack": [
+    [
+     "0xe68",
+     8
+    ]
+   ],
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x59031d0->indirect"
+   ],
+   "decisions": [
+    "0x59031c5:fallthrough"
+   ],
+   "frame_pointers": []
   }
  ],
  "frame_slots": [
@@ -1742,6 +2443,85 @@
    "rsp_writes": [
     "0x58df36a",
     "0x58df6c6"
+   ]
+  },
+  {
+   "label": "size modify 0x5192060 record +0x28",
+   "fde": "0x5192060",
+   "lo": "0x38",
+   "hi": "0x40",
+   "writes": [
+    "0x51920dc"
+   ],
+   "low_pointers": [
+    "0x5192113:rsp+0x10",
+    "0x5192214:rsp+0x7",
+    "0x5192227:rsp+0x10"
+   ],
+   "rsp_writes": [
+    "0x519206a",
+    "0x51921ce"
+   ]
+  },
+  {
+   "label": "insert_order [rsp+0x60] (asset copy)",
+   "fde": "0x5901dd0",
+   "lo": "0x60",
+   "hi": "0x68",
+   "writes": [
+    "0x5901e4a",
+    "0x5902d6a",
+    "0x5904b1e",
+    "0x5904bcb"
+   ],
+   "low_pointers": [
+    "0x59057c8:rsp+0x53",
+    "0x590585f:rsp+0x53"
+   ],
+   "rsp_writes": [
+    "0x5901dda",
+    "0x59023ed"
+   ]
+  },
+  {
+   "label": "insert_order table context slot",
+   "fde": "0x5901dd0",
+   "lo": "0x20",
+   "hi": "0x28",
+   "writes": [
+    "0x5901e2e"
+   ],
+   "low_pointers": [],
+   "rsp_writes": [
+    "0x5901dda",
+    "0x59023ed"
+   ]
+  },
+  {
+   "label": "size modify 0x5192060 0x2b8 record frame [rsp+0x10, rsp+0x2c8)",
+   "fde": "0x5192060",
+   "lo": "0x10",
+   "hi": "0x2c8",
+   "writes": [
+    "0x51920a1",
+    "0x51920ac",
+    "0x51920bf",
+    "0x51920c8",
+    "0x51920cd",
+    "0x51920d7",
+    "0x51920dc",
+    "0x51920e1",
+    "0x51920e6",
+    "0x51920ea"
+   ],
+   "low_pointers": [
+    "0x5192113:rsp+0x10",
+    "0x5192214:rsp+0x7",
+    "0x5192227:rsp+0x10"
+   ],
+   "rsp_writes": [
+    "0x519206a",
+    "0x51921ce"
    ]
   }
  ],
@@ -2633,6 +3413,309 @@
    "definitions": [
     "0x2fad002"
    ]
+  },
+  {
+   "label": "size modify 0x5192060: RSI from entry at the record store",
+   "fde": "0x5192060",
+   "use": "0x51920dc",
+   "register": "rsi",
+   "definitions": [
+    "entry"
+   ]
+  },
+  {
+   "label": "insert_order: journal at size modify 0x59031fd",
+   "fde": "0x5901dd0",
+   "use": "0x59031fd",
+   "register": "rcx",
+   "definitions": [
+    "0x59031e5"
+   ]
+  },
+  {
+   "label": "insert_order: journal at size modify 0x5904d05",
+   "fde": "0x5901dd0",
+   "use": "0x5904d05",
+   "register": "rcx",
+   "definitions": [
+    "0x5904cf5"
+   ]
+  },
+  {
+   "label": "insert_order: journal at size modify 0x5905009",
+   "fde": "0x5901dd0",
+   "use": "0x5905009",
+   "register": "rcx",
+   "definitions": [
+    "0x5904ff6"
+   ]
+  },
+  {
+   "label": "insert_order: RSI at size modify 0x59031fd",
+   "fde": "0x5901dd0",
+   "use": "0x59031fd",
+   "register": "rsi",
+   "definitions": [
+    "0x59031d8"
+   ]
+  },
+  {
+   "label": "insert_order: RSI at size modify 0x5904d05",
+   "fde": "0x5901dd0",
+   "use": "0x5904d05",
+   "register": "rsi",
+   "definitions": [
+    "0x5904ceb"
+   ]
+  },
+  {
+   "label": "insert_order: RSI at size modify 0x5905009",
+   "fde": "0x5901dd0",
+   "use": "0x5905009",
+   "register": "rsi",
+   "definitions": [
+    "0x5904ff0"
+   ]
+  },
+  {
+   "label": "insert_order: RAX at the [rsp+0x60] store",
+   "fde": "0x5901dd0",
+   "use": "0x5904bcb",
+   "register": "rax",
+   "definitions": [
+    "0x5904bc3"
+   ]
+  },
+  {
+   "label": "insert_order: R14 at the RSI move",
+   "fde": "0x5901dd0",
+   "use": "0x5904ff0",
+   "register": "r14",
+   "definitions": [
+    "0x5904fa8"
+   ]
+  },
+  {
+   "label": "insert_order: RDX at the asset spill",
+   "fde": "0x5901dd0",
+   "use": "0x5904867",
+   "register": "rdx",
+   "definitions": [
+    "0x5904860"
+   ]
+  },
+  {
+   "label": "insert_order: RBP (book) at the [book+0x110] load",
+   "fde": "0x5901dd0",
+   "use": "0x5904860",
+   "register": "rbp",
+   "definitions": [
+    "0x5903b48",
+    "0x5904022",
+    "0x590431e",
+    "0x590461b",
+    "0x59046bb"
+   ]
+  },
+  {
+   "label": "insert_order: RBP (book) at the book asset divide",
+   "fde": "0x5901dd0",
+   "use": "0x59048d7",
+   "register": "rbp",
+   "definitions": [
+    "0x5903b48",
+    "0x5904022",
+    "0x590431e",
+    "0x590461b",
+    "0x59046bb"
+   ]
+  },
+  {
+   "label": "insert_order: RAX (table context) at the book dex bound",
+   "fde": "0x5901dd0",
+   "use": "0x59048e7",
+   "register": "rax",
+   "definitions": [
+    "0x59048e2"
+   ]
+  },
+  {
+   "label": "insert_order: R14 (table context) at the fill dex bound",
+   "fde": "0x5901dd0",
+   "use": "0x590313f",
+   "register": "r14",
+   "definitions": [
+    "0x590313a"
+   ]
+  },
+  {
+   "label": "insert_order: R12 at the fill struct copy",
+   "fde": "0x5901dd0",
+   "use": "0x5903118",
+   "register": "r12",
+   "definitions": [
+    "0x5902f39"
+   ]
+  },
+  {
+   "label": "insert_order: R12 at the fill struct second copy",
+   "fde": "0x5901dd0",
+   "use": "0x59031a5",
+   "register": "r12",
+   "definitions": [
+    "0x590316a"
+   ]
+  },
+  {
+   "label": "0x2c8 insert_order: RSI at size modify 0x59073fe",
+   "fde": "0x5905cf0",
+   "use": "0x59073fe",
+   "register": "rsi",
+   "definitions": [
+    "0x59073db"
+   ]
+  },
+  {
+   "label": "0x2c8 insert_order twin: RSI at size modify 0x590f15e",
+   "fde": "0x590da50",
+   "use": "0x590f15e",
+   "register": "rsi",
+   "definitions": [
+    "0x590f13b"
+   ]
+  },
+  {
+   "label": "CGU-A 0x2c8 insert_order: RSI at size modify 0x23f20f0",
+   "fde": "0x23f0a80",
+   "use": "0x23f20f0",
+   "register": "rsi",
+   "definitions": [
+    "0x23f20d0"
+   ]
+  },
+  {
+   "label": "insert_order: book slot [rsp+8] at the reload 0x5903b48",
+   "fde": "0x5901dd0",
+   "use": "0x5903b48",
+   "slot": [
+    "0x8",
+    8
+   ],
+   "reviewed_low_pointers": {},
+   "definitions": [
+    "0x5901e33"
+   ]
+  },
+  {
+   "label": "insert_order: book slot [rsp+8] at the reload 0x5904022",
+   "fde": "0x5901dd0",
+   "use": "0x5904022",
+   "slot": [
+    "0x8",
+    8
+   ],
+   "reviewed_low_pointers": {},
+   "definitions": [
+    "0x5901e33"
+   ]
+  },
+  {
+   "label": "insert_order: book slot [rsp+8] at the reload 0x590431e",
+   "fde": "0x5901dd0",
+   "use": "0x590431e",
+   "slot": [
+    "0x8",
+    8
+   ],
+   "reviewed_low_pointers": {},
+   "definitions": [
+    "0x5901e33"
+   ]
+  },
+  {
+   "label": "insert_order: book slot [rsp+8] at the reload 0x590461b",
+   "fde": "0x5901dd0",
+   "use": "0x590461b",
+   "slot": [
+    "0x8",
+    8
+   ],
+   "reviewed_low_pointers": {},
+   "definitions": [
+    "0x5901e33"
+   ]
+  },
+  {
+   "label": "insert_order: book slot [rsp+8] at the reload 0x59046bb",
+   "fde": "0x5901dd0",
+   "use": "0x59046bb",
+   "slot": [
+    "0x8",
+    8
+   ],
+   "reviewed_low_pointers": {},
+   "definitions": [
+    "0x5901e33"
+   ]
+  },
+  {
+   "label": "insert_order: [rsp+0x60] at the RSI load",
+   "fde": "0x5901dd0",
+   "use": "0x5904ceb",
+   "slot": [
+    "0x60",
+    8
+   ],
+   "reviewed_low_pointers": {
+    "0x59057c8:rsp+0x53": "Result::unwrap panic (call 0x64df6a0, esi 0x2b) whose fallthrough jumps to ud2 at 0x590592b; an unreachable row shows the use is not reachable from it",
+    "0x590585f:rsp+0x53": "Result::unwrap panic (call 0x64df6a0, esi 0x2b) whose fallthrough jumps to ud2 at 0x590592b; an unreachable row shows the use is not reachable from it"
+   },
+   "definitions": [
+    "0x5904bcb"
+   ]
+  },
+  {
+   "label": "insert_order: table context [rsp+0x20] at the book reload",
+   "fde": "0x5901dd0",
+   "use": "0x59048e2",
+   "slot": [
+    "0x20",
+    8
+   ],
+   "reviewed_low_pointers": {},
+   "definitions": [
+    "0x5901e2e"
+   ]
+  },
+  {
+   "label": "insert_order: table context [rsp+0x20] at the fill reload",
+   "fde": "0x5901dd0",
+   "use": "0x590313a",
+   "slot": [
+    "0x20",
+    8
+   ],
+   "reviewed_low_pointers": {},
+   "definitions": [
+    "0x5901e2e"
+   ]
+  },
+  {
+   "label": "size modify 0x5192060: record +0x28 at the record copy",
+   "fde": "0x5192060",
+   "use": "0x519211d",
+   "slot": [
+    "0x38",
+    8
+   ],
+   "reviewed_low_pointers": {
+    "0x5192113:rsp+0x10": "the record source of this very memcpy call (read-only source argument)",
+    "0x5192214:rsp+0x7": "Result::unwrap panic (call 0x64df6a0, esi 0x2b) of the no-level sign check after the copy; an unreachable row shows the use is not reachable from it",
+    "0x5192227:rsp+0x10": "landing pad (record drop 0x51b0ea0, then _Unwind_Resume); an unreachable row shows the use is not reachable from it"
+   },
+   "definitions": [
+    "0x51920dc"
+   ]
   }
  ],
  "import_calls": [
@@ -2712,6 +3795,12 @@
    "fde": "0x58df360",
    "through": "0x58df4fb",
    "target": "0x58df53b"
+  },
+  {
+   "label": "insert_order: the second fill copy precedes the RSI load",
+   "fde": "0x5901dd0",
+   "through": "0x59031ae",
+   "target": "0x59031d8"
   }
  ],
  "regions": [
@@ -3927,6 +5016,66 @@
      "4889442450"
     ]
    ]
+  },
+  {
+   "label": "section (d): SSE store over the asset spill inside its region (0x59049a6 movups [rsp+0x6f0], xmm0)",
+   "expect": "scoped_slots",
+   "patches": [
+    [
+     "0x59049a6",
+     "0f118424f0060000"
+    ]
+   ]
+  },
+  {
+   "label": "section (d): an unreviewed frame pointer below the asset spill inside its region (0x59049c3 lea rax, [rsp+0x6e8])",
+   "expect": "scoped_slots",
+   "patches": [
+    [
+     "0x59049c3",
+     "488d8424e8060000"
+    ]
+   ]
+  },
+  {
+   "label": "section (d): RSI clobbered before size modify 0x5904d05 (0x5904cf0 mov rsi, [rsp+0x10])",
+   "expect": "reaching",
+   "patches": [
+    [
+     "0x5904cf0",
+     "488b742410"
+    ]
+   ]
+  },
+  {
+   "label": "section (d): a second record +0x28 store in size modify 0x5192060 (0x51920e1 mov [rsp+0x38], rcx)",
+   "expect": "reaching",
+   "patches": [
+    [
+     "0x51920e1",
+     "48894c2438"
+    ]
+   ]
+  },
+  {
+   "label": "section (d): the second fill copy overwritten before the RSI load (0x59031ba mov [rsp+0xe68], r14)",
+   "expect": "paths",
+   "patches": [
+    [
+     "0x59031ba",
+     "4c89b424680e0000"
+    ]
+   ]
+  },
+  {
+   "label": "section (d): the CGU-A 0x2c8 copy storing RDX at record +0x28 (0x25da27c mov [rsp+0x38], rdx)",
+   "expect": "insns",
+   "patches": [
+    [
+     "0x25da27c",
+     "4889542438"
+    ]
+   ]
   }
  ],
  "literals": [
@@ -4147,6 +5296,71 @@
    "fde": "0x58df360",
    "from": "0x58df6f1",
    "to": "0x58df4fb"
+  },
+  {
+   "label": "insert_order unwrap panic pointer 0x59057c8 cannot reach the [rsp+0x60] load",
+   "fde": "0x5901dd0",
+   "from": "0x59057c8",
+   "to": "0x5904ceb"
+  },
+  {
+   "label": "insert_order unwrap panic pointer 0x590585f cannot reach the [rsp+0x60] load",
+   "fde": "0x5901dd0",
+   "from": "0x590585f",
+   "to": "0x5904ceb"
+  },
+  {
+   "label": "size modify 0x5192060 panic pointer cannot reach the record copy",
+   "fde": "0x5192060",
+   "from": "0x5192214",
+   "to": "0x519211d"
+  },
+  {
+   "label": "size modify 0x5192060 landing-pad pointer cannot reach the record copy",
+   "fde": "0x5192060",
+   "from": "0x5192227",
+   "to": "0x519211d"
+  }
+ ],
+ "scoped_slots": [
+  {
+   "label": "insert_order: asset spill [rsp+0x6f0] at the reload for [rsp+0x60]",
+   "fde": "0x5901dd0",
+   "use": "0x5904bc3",
+   "slot": [
+    "0x6f0",
+    8
+   ],
+   "definitions": [
+    "0x5904867"
+   ],
+   "region_insns": 171,
+   "reviewed_region_pointers": {
+    "0x5904920:rsp+0x300": "the filter-closure state [rsp+0x300, rsp+0x350), stored at 0x590496e..0x59049db and passed as RSI to 0x5b7f350; it ends below the slot",
+    "0x59049a6:rsp+0x6f0": "the slot address itself, stored at [rsp+0x330] in that closure state (a captured reference to the asset) for 0x5b7f350; assumed read only, not verified inside 0x5b7f350",
+    "0x59049c3:rsp+0x670": "the 20-byte user copy [rsp+0x670, rsp+0x684) (0x590484c, 0x5904858), stored at [rsp+0x340] in the closure state; it ends below the slot",
+    "0x59049d3:rsp+0xc0": "the Vec header [rsp+0xc0, rsp+0xd8) set at 0x59048a9..0x59048c1, stored at [rsp+0x348] in the closure state; it ends below the slot"
+   }
+  },
+  {
+   "label": "insert_order: asset spill [rsp+0x6f0] at the reload into r14",
+   "fde": "0x5901dd0",
+   "use": "0x5904fa8",
+   "slot": [
+    "0x6f0",
+    8
+   ],
+   "definitions": [
+    "0x5904867"
+   ],
+   "region_insns": 363,
+   "reviewed_region_pointers": {
+    "0x5904920:rsp+0x300": "the filter-closure state [rsp+0x300, rsp+0x350), stored at 0x590496e..0x59049db and passed as RSI to 0x5b7f350; it ends below the slot",
+    "0x59049a6:rsp+0x6f0": "the slot address itself, stored at [rsp+0x330] in that closure state (a captured reference to the asset) for 0x5b7f350; assumed read only, not verified inside 0x5b7f350",
+    "0x59049c3:rsp+0x670": "the 20-byte user copy [rsp+0x670, rsp+0x684) (0x590484c, 0x5904858), stored at [rsp+0x340] in the closure state; it ends below the slot",
+    "0x59049d3:rsp+0xc0": "the Vec header [rsp+0xc0, rsp+0xd8) set at 0x59048a9..0x59048c1, stored at [rsp+0x348] in the closure state; it ends below the slot",
+    "0x5904f84:rsp+0xc0": "the same Vec header, passed as RDI to the call 0x5904f8c; it ends below the slot"
+   }
   }
  ]
 }

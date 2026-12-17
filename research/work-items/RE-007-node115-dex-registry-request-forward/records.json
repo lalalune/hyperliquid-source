@@ -1,0 +1,342 @@
+{
+  "work_item": "RE-007-node115-dex-registry-request-forward",
+  "issue": 3920,
+  "component": "dex-registry",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "bodies_sha256": "fae0a7b8eed6943e51afba04081d6556a3ef0ee0bfae778313ae2225dacd2169",
+  "bodies_bytes": 1806,
+  "records": [
+    {
+      "id": "node115-fp-dexreg-request-forward-st-2c54de0",
+      "label": "l1/dex_registry generic request forward: optional pair or (0, state +0x80 value), membership check (GOT) and zero-address test give Option<address>, state time +0x60, clearinghouse 0 (Err 0x156 panics), 0x71-byte request passed with &state+0x90 to a GOT callee (state +0x7c0) (0x2c54de0)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 46484960,
+      "end": 46485562,
+      "start_hex": "0x2c54de0",
+      "end_hex": "0x2c5503a",
+      "bytes": 602,
+      "unit": "main",
+      "instance": "St",
+      "compiled_symbol": "_ZN22dexreg_request_forward10dexreg_fwd",
+      "source_offset": 0,
+      "source_body_sha256": "20ee71ab4492db5b41a43395f6e164e728f1bdc8d9882727c9a92d9f9cbcc4c0",
+      "target_body_sha256": "978d5f5c0c414f2dba13b70a6d6856f3e6de164d65a9c30415f104c05b1fcfcb",
+      "raw_equal": false,
+      "raw_equal_bytes": 554,
+      "relocation_bytes": 52,
+      "non_relocation_bytes": 550,
+      "equal_non_relocation_bytes": 550,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 87,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 491,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 498,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 521,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 567,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 598,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (generic monomorph)"
+    },
+    {
+      "id": "node115-fp-dexreg-request-forward-st2-55c7640",
+      "label": "l1/dex_registry generic request forward: optional pair or (0, state +0x80 value), membership check (GOT) and zero-address test give Option<address>, state time +0x60, clearinghouse 0 (Err 0x156 panics), 0x71-byte request passed with &state+0x90 to a GOT callee (state +0x1330) (0x55c7640)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 89945664,
+      "end": 89946266,
+      "start_hex": "0x55c7640",
+      "end_hex": "0x55c789a",
+      "bytes": 602,
+      "unit": "main",
+      "instance": "St2",
+      "compiled_symbol": "_ZN22dexreg_request_forward10dexreg_fwd",
+      "source_offset": 602,
+      "source_body_sha256": "e0b908d02b19966e27a4a79549e53b731d8779970ed1fc98f7d1f7593f548291",
+      "target_body_sha256": "7da2ba5b8f14176174ee750eb400b739da43cee4cc5225b9ebb60ff325a3a10c",
+      "raw_equal": false,
+      "raw_equal_bytes": 560,
+      "relocation_bytes": 52,
+      "non_relocation_bytes": 550,
+      "equal_non_relocation_bytes": 550,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 87,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 491,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 498,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 521,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 567,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 598,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (generic monomorph)"
+    },
+    {
+      "id": "node115-fp-dexreg-request-forward-st-55c78a0",
+      "label": "l1/dex_registry generic request forward: optional pair or (0, state +0x80 value), membership check (GOT) and zero-address test give Option<address>, state time +0x60, clearinghouse 0 (Err 0x156 panics), 0x71-byte request passed with &state+0x90 to a GOT callee (state +0x7c0, second CGU copy) (0x55c78a0)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 89946272,
+      "end": 89946874,
+      "start_hex": "0x55c78a0",
+      "end_hex": "0x55c7afa",
+      "bytes": 602,
+      "unit": "main",
+      "instance": "St",
+      "compiled_symbol": "_ZN22dexreg_request_forward10dexreg_fwd",
+      "source_offset": 1204,
+      "source_body_sha256": "20ee71ab4492db5b41a43395f6e164e728f1bdc8d9882727c9a92d9f9cbcc4c0",
+      "target_body_sha256": "6f9c4779f69481e2097a237b799fc472522e16578e31664b8f828fc4aa177abb",
+      "raw_equal": false,
+      "raw_equal_bytes": 560,
+      "relocation_bytes": 52,
+      "non_relocation_bytes": 550,
+      "equal_non_relocation_bytes": 550,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 87,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 491,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 498,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 521,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 567,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 598,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (generic monomorph)"
+    }
+  ],
+  "summary": {
+    "window_count": 3,
+    "first_party_windows": 3,
+    "first_party_bytes": 1806,
+    "dependency_windows": 0,
+    "dependency_bytes": 0,
+    "raw_equal_windows": 0,
+    "total_bytes": 1806,
+    "raw_equal_bytes": 1674,
+    "relocation_bytes": 156,
+    "non_relocation_bytes": 1650
+  }
+}

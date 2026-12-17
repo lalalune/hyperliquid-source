@@ -19,7 +19,7 @@ Total: 738 B; 694 / 694 non-relocation bytes equal; 11 relocation fields.
 
 - `0x2423f70` calls the B-tree vacant insertion at `0x26d7bc0` and the `VecDeque` insertion at
   `0x24be490`. It panics through the `expect_failed` GOT slot `0x64df770`, which holds `0x1680bd0`.
-- `0x3f189f0` calls `0x36738e0` (the default constructor), the `VecDeque` insertion at `0x454bf20`
+- `0x3f189f0` calls `0x36738e0` (the default constructor, `bucket_guard::window::BucketWindow::new`), the `VecDeque` insertion at `0x454bf20`
   and the B-tree vacant insertion at `0x3709690`. It uses the same GOT slot.
 - Each call destination is the start of a target FDE.
 - Changing any single bit of any non-relocation source byte breaks equality (2,392 and 3,160 mutations).
@@ -37,7 +37,10 @@ Total: 738 B; 694 / 694 non-relocation bytes equal; 11 relocation fields.
 
 ## Unknowns
 
-- The real key and value types and the identity of `0x36738e0`: `mk` is a stand-in and is not claimed.
+- The real key and value types. `0x36738e0` is already identified as `bucket_guard::window::BucketWindow::new` by
+  [RE-001-node115-bucket-window-identity](../RE-001-node115-bucket-window-identity/README.md): its offline.log gives
+  the only direct call site as `0x3f18a4e`, inside `0x3f189f0`, after `mov esi, 3`, matching the constant 3 here.
+  `mk` remains a layout stand-in for that call; the probe does not link the real constructor.
 - The callers of both functions and the callee bodies. Their registration status is not changed here.
 
 ## Verification

@@ -463,6 +463,13 @@
         "insns: instruction linked cancel x1 second Vec capacity",
         "emulation: emulation events linked cancel x1"
       ]
+    },
+    {
+      "label": "tree cancel x1: SSE store over the reason byte before its reloads (0x58e02dc movups [rsp+0x10], xmm0); passed every family before the movups fix",
+      "rejected_by": [
+        "reaching: reaching tree cancel x1: reason slot at reload a",
+        "frame_slots: frame slot writes tree cancel x1 reason slot"
+      ]
     }
   ],
   "scope": "selected static facts and call edges; not runtime or whole-component equivalence"

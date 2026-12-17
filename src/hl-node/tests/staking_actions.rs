@@ -101,6 +101,10 @@ fn run(engine: &mut NodeEngine, time: u64, body: &[u8], nonce: u64) -> Result<Ac
 
 /// A block that only moves the clock.
 fn tick(engine: &mut NodeEngine, time: u64) {
+    let curve = &verification_primitives().curve;
+    let user = signed(NOOP, time).recover_named_signer(ChainSelector::Testnet, curve).unwrap();
+    // Only an account may sign it. An empty balance makes one.
+    engine.credit_spot_user_balance(user, 0, 0).unwrap();
     assert_eq!(run(engine, time, NOOP, time).unwrap(), ActionResult::Noop);
 }
 

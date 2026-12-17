@@ -78,7 +78,7 @@ fn wall_clock_check_precedes_independent_file_time_comparison() {
         assert_eq!(loader.current(), &initial);
     }
     assert!(loader.poll_override_at(utc("06.000000001")));
-    assert_eq!(loader.current().n_gossip_peers, 9);
+    assert_eq!(loader.current().n_gossip_peers, Some(9));
     assert_eq!(loader.cached_stamp()[1..], [101, 0]);
     f.write(INITIAL, 102, 0);
     assert!(!loader.poll_override_at(utc("11.000000001")));

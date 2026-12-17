@@ -9,8 +9,10 @@ Stage 1 (masked): same FDE length and the same bytes outside two operand kinds,
   RIP-relative disp32 and direct call/jump rel32 that leaves the function.
 Stage 2 (consistent): every masked operand must also agree on what it names:
   a function -> the two callees are themselves a surviving pair; an import ->
-  the same symbol; data -> the same section. Pairs that fail are removed until
-  nothing changes. Data contents, vtables and jump tables are not compared.
+  the same symbol; data -> the same section. A .rodata operand must also start
+  with the same four bytes or, for a jump table, lead to the same offsets in the
+  function. Pairs that fail are removed until nothing changes. The rest of the
+  constants, vtables and writable data are not compared.
 
 Neither executable is run.
 """
@@ -135,6 +137,10 @@ class Elf:
         begin = off + start - addr
         return self.data[begin:begin + self.fdes[start]]
 
+    def bytes_at(self, va, size):
+        addr, off, _ = self.sections[self.section_of(va)]
+        return self.data[off + va - addr:off + va - addr + size]
+
     def text_like(self, va):
         return self.sections[self.section_of(va)]
 
@@ -193,6 +199,26 @@ def masked(code, fields):
     return bytes(buf)
 
 
+def jump_table(elf, start, va):
+    """Offsets in the function reached by a relative jump table at va, or []."""
+    out = []
+    while elf.section_of(va + 4 * len(out)) == '.rodata':
+        step, = struct.unpack('<i', elf.bytes_at(va + 4 * len(out), 4))
+        if not 0 <= va + step - start < elf.fdes[start]:
+            break
+        out.append(va + step - start)
+    return out
+
+
+def same_constant(ours, a, va, target, b, vb):
+    if ours.section_of(va) != '.rodata':
+        return True
+    table = jump_table(ours, a, va)
+    if table:
+        return jump_table(target, b, vb)[:len(table)] == table
+    return ours.bytes_at(va, 4) == target.bytes_at(vb, 4)
+
+
 def same_reference(a, b, pairs):
     if a[0] != b[0] or a[0] == 'unresolved':
         return False
@@ -222,13 +248,18 @@ def match(ours, target):
             pairs[start] = hits
     first = {k: set(v) for k, v in pairs.items()}
 
-    def reference(elf, start, at, end):
-        disp, = struct.unpack_from('<i', elf.body(start), at)
-        return elf.names(start + end + disp)
+    def address(elf, start, at, end):
+        return start + end + struct.unpack_from('<i', elf.body(start), at)[0]
     refs = {}
-    for a, hits in pairs.items():
-        for b in hits:
-            refs[a, b] = [(reference(ours, a, *f), reference(target, b, *f)) for f in fields[a]]
+    for a in list(pairs):
+        for b in list(pairs[a]):
+            places = [(address(ours, a, *f), address(target, b, *f)) for f in fields[a]]
+            refs[a, b] = [(ours.names(x), target.names(y)) for x, y in places]
+            if not all(x[0] != 'data' or y[0] != 'data' or x[1] != y[1] or same_constant(ours, a, va, target, b, vb)
+                       for (x, y), (va, vb) in zip(refs[a, b], places)):
+                pairs[a].discard(b)
+        if not pairs[a]:
+            del pairs[a]
     changed = True
     while changed:
         changed = False
@@ -276,13 +307,20 @@ def local_crates():
     return names
 
 
+def windows():
+    """#115 rows of the byte registry: its index file and every shard the index lists."""
+    index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    for doc in [index] + [json.loads((ROOT / shard).read_text()) for shard in index['shards']]:
+        for row in doc['windows']:
+            if row['target'] == 'node115' and row.get('comparison_mode') != 'extent-mismatch':
+                yield row
+
+
 def registered():
     """Window starts in the byte registry, first-party and dependency."""
     first, dependency = set(), set()
-    for path in sorted((ROOT / 'research/byte-windows').glob('*.json')):
-        for row in json.loads(path.read_text())['windows']:
-            if row['target'] == 'node115' and row.get('comparison_mode') != 'extent-mismatch':
-                (dependency if row.get('dependency') else first).add(row['start'])
+    for row in windows():
+        (dependency if row.get('dependency') else first).add(row['start'])
     return first, dependency
 
 

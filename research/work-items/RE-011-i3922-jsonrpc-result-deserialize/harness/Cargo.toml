@@ -1,0 +1,21 @@
+[package]
+name = "h1751380"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth", "preserve_order"] }
+indexmap = { version = "=2.10.0", features = ["serde"] }
+hashbrown = { version = "=0.15.2", default-features = false, features = ["inline-more", "allocator-api2"] }
+alloy-primitives = { version = "=1.6.1", features = ["serde"] }
+
+[profile.release]
+opt-level = 3
+codegen-units = 256
+lto = "thin"
+overflow-checks = true
+debug = false

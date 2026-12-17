@@ -306,6 +306,7 @@ mod tests {
             (89, 59_000_000, 2),
         ] {
             let maker = InsertOrderRequest {
+                builder: None,
                 oid,
                 user: if oid == 92 { user } else { [2; 20] },
                 side: Side::Bid,

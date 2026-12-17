@@ -189,6 +189,246 @@
    "stores_through_unknown_bases": 0
   }
  },
+ "box_a1": {
+  "error_byte_branches": {
+   "0x4bad51f": "cmp r13b, 9",
+   "0x4bad873": "cmp al, 9"
+  },
+  "exits_without_a1": {
+   "bad": [
+    "tag 9 with +8 = None"
+   ],
+   "err": [
+    0,
+    1,
+    2,
+    4,
+    6,
+    7,
+    8,
+    "not 9"
+   ],
+   "ok": [
+    "0x4bad0ca",
+    "0x4bada9e"
+   ]
+  },
+  "exits_without_a1_error_byte_branches_not_9": {
+   "err": [
+    0,
+    1,
+    2,
+    4,
+    6,
+    7,
+    8,
+    "not 9"
+   ],
+   "ok": [
+    "0x4bad0ca",
+    "0x4bada9e"
+   ]
+  }
+ },
+ "box_engine_mutants": {
+  "argument": [
+   "M13"
+  ],
+  "escape": [
+   "M14"
+  ],
+  "store": [
+   "M15"
+  ]
+ },
+ "box_return": {
+  "a1_edges": [
+   "0x4bad4cf",
+   "0x4bad838"
+  ],
+  "abci_state_de_exits": {
+   "err": [
+    0,
+    1,
+    2,
+    4,
+    6,
+    7,
+    8,
+    "not 9"
+   ],
+   "ok": [
+    "0x4bad0ca",
+    "0x4bada9e"
+   ]
+  },
+  "closure_exits": {
+   "0x38": [
+    "-"
+   ],
+   "0x44": [
+    "0x4bad0ca",
+    "0x4bada9e"
+   ]
+  },
+  "joined_instructions": 71,
+  "no_alias_assumption_sites": {
+   "stores_through_unknown_bases": 2,
+   "unsummarised_calls_with_unknown_argument_registers": 8
+  },
+  "refused": {
+   "0x1680500": "0x1680500: unresolved indirect jumps [23594665]",
+   "0x48722a0": "0x48722a0: ('a', 'rdi') address used in a way not followed at 0x48722a8 (mov eax, edi)"
+  },
+  "stack_argument_calls": [
+   "0x141e4be",
+   "0x4df4861"
+  ],
+  "summaries": {
+   "0x141e251": [],
+   "0x141e264": [],
+   "0x141e280": [],
+   "0x141e3a0": [
+    "-"
+   ],
+   "0x1680500": null,
+   "0x1680c30": [],
+   "0x1680e80": [],
+   "0x16815e0": [
+    0,
+    1
+   ],
+   "0x1681da0": [],
+   "0x1681e40": [],
+   "0x3046740": [
+    6
+   ],
+   "0x33e4c40": [
+    1,
+    2,
+    6,
+    9
+   ],
+   "0x341ff00": [
+    1,
+    2,
+    6
+   ],
+   "0x3b94270": [
+    6
+   ],
+   "0x3b95870": [
+    6
+   ],
+   "0x3b96b20": [
+    6
+   ],
+   "0x3b9a120": [
+    6
+   ],
+   "0x3ba19a0": [
+    6
+   ],
+   "0x3ba5700": [
+    6
+   ],
+   "0x3ba6b40": [
+    6
+   ],
+   "0x3ba9e30": [
+    6
+   ],
+   "0x3bac280": [
+    6
+   ],
+   "0x3badf80": [
+    6
+   ],
+   "0x3baf150": [
+    6
+   ],
+   "0x3bb1210": [
+    6
+   ],
+   "0x3bb1620": [
+    6
+   ],
+   "0x3bb5be0": [
+    6
+   ],
+   "0x3bb8fb0": [
+    6
+   ],
+   "0x3bb9d00": [
+    6
+   ],
+   "0x3bbaf50": [
+    6
+   ],
+   "0x3bc3d20": [
+    6
+   ],
+   "0x3bc5ea0": [
+    6
+   ],
+   "0x3bc91d0": [
+    6
+   ],
+   "0x47d2d20": [
+    6
+   ],
+   "0x47e33c0": [
+    6
+   ],
+   "0x4854da0": null,
+   "0x48722a0": null,
+   "0x48736b0": [
+    "-"
+   ],
+   "0x4875640": [
+    "-"
+   ],
+   "0x4892290": [
+    6
+   ],
+   "0x49da420": null,
+   "0x4a47c50": null,
+   "0x4df4820": [
+    "-"
+   ],
+   "0x4e17fd0": [
+    6,
+    9
+   ],
+   "0x5453c10": [
+    6
+   ],
+   "0x5455fc0": [
+    6
+   ],
+   "0x5458570": [
+    6
+   ],
+   "0x5459730": [
+    6
+   ],
+   "0x545c4b0": [
+    6
+   ],
+   "0x545d030": [
+    6
+   ],
+   "0x55fd890": [
+    2
+   ],
+   "0x5c78380": [],
+   "0x5c826c0": [],
+   "0x635c6d0": null,
+   "0x635de30": [
+    "-"
+   ]
+  }
+ },
  "census": {
   "0x2f35c20": [
    "call 0x332d195 in 0x332c430",
@@ -404,6 +644,34 @@
   ],
   [
    "K3 callee clobbers the chn byte",
+   "caught"
+  ],
+  [
+   "M9 map-arm exit reads another slot",
+   "caught"
+  ],
+  [
+   "M10 seq-arm exit stores another register",
+   "caught"
+  ],
+  [
+   "M11 visit_bytes returns tag 9",
+   "caught"
+  ],
+  [
+   "M12 bin-arm Exchange decode succeeds",
+   "caught"
+  ],
+  [
+   "M13 callee writes the filled box",
+   "caught"
+  ],
+  [
+   "M14 filled box escapes before a call",
+   "caught"
+  ],
+  [
+   "M15 store into the filled box",
    "caught"
   ]
  ],
@@ -983,8 +1251,17 @@
  "noreturn_callees": [
   "0x141e251",
   "0x141e264",
+  "0x141e280",
+  "0x1680c30",
   "0x1680cab",
+  "0x1680e80",
   "0x1681da0",
-  "0x1681e40"
+  "0x1681e40",
+  "0x5c78380",
+  "0x5c812d0",
+  "0x5c826c0",
+  "0x5c827a0",
+  "0x5c9af00",
+  "0x5c9b316"
  ]
 }

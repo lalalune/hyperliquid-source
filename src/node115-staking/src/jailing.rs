@@ -31,6 +31,10 @@ pub struct JailingTime {
 }
 
 impl JailingTime {
+    /// 1970-01-01T00:00:00 (day 719,163). #115's state deserializers store chrono's packed
+    /// `0xf6401a` for an absent time key (RE-008-node115-profile-clock-global-default).
+    pub const EPOCH: Self = Self::new(719_163, 0, 0);
+
     pub const fn new(major: i32, seconds: u32, nanos: u32) -> Self {
         Self {
             major,
@@ -69,6 +73,13 @@ impl JailingTime {
         }
         end.nanos = (nanos % BILLION) as u32;
         end
+    }
+}
+
+impl Default for JailingTime {
+    /// chrono's `NaiveDateTime::default()`, the value #115 deserializes for an absent time key.
+    fn default() -> Self {
+        Self::EPOCH
     }
 }
 

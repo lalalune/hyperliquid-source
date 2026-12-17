@@ -1,0 +1,35 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+class_transfer 0x239d920..0x239da11 raw 235/241, 2 operands placed
+usd_send 0x2457b20..0x2457cad raw 375/397, 6 operands placed
+deploy 0x52562e0..0x52563d8 raw 221/248, 7 operands placed
+deploy 0x52563e0..0x52564d8 raw 221/248, 7 operands placed
+sub_transfer 0x5344a10..0x5344bf7 raw 444/487, 11 operands placed
+sub_transfer 0x5344c00..0x5344de7 raw 444/487, 11 operands placed
+sub_spot_transfer 0x534acf0..0x534aeea raw 463/506, 11 operands placed
+sub_spot_transfer 0x534aef0..0x534b0ea raw 463/506, 11 operands placed
+class_transfer 0x534b0f0..0x534b273 raw 364/387, 6 operands placed
+class_transfer 0x534b280..0x534b403 raw 364/387, 6 operands placed
+usd_send 0x59d7b80..0x59d7d71 raw 465/497, 10 operands placed
+usd_send 0x59d7d80..0x59d7f71 raw 465/497, 10 operands placed
+send_asset 0x59d97f0..0x59d99c8 raw 449/472, 7 operands placed
+send_asset 0x59d99d0..0x59d9ba8 raw 449/472, 7 operands placed
+14 FDEs 5832 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_class_gated_wrappers_115
+test_all_functions (tests.test_action_dispatch_class_gated_wrappers_115.ClassGatedWrappers.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_class_gated_wrappers_115.ClassGatedWrappers.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_class_gated_wrappers_115.ClassGatedWrappers.test_every_body_byte_matters) ... ok
+test_layouts_differ (tests.test_action_dispatch_class_gated_wrappers_115.ClassGatedWrappers.test_layouts_differ) ... ok
+test_registered_windows (tests.test_action_dispatch_class_gated_wrappers_115.ClassGatedWrappers.test_registered_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.115s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

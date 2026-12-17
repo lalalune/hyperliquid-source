@@ -1,91 +1,538 @@
 {
- "apply_body": "0x5a04e40",
- "apply_call_sites": {
-  "rayon_0x5443930": "0x54439ad",
-  "serial_0x59ec200": "0x59ec2a8"
- },
- "apply_site_order": [
-  "0x5a055b0",
-  "0x5a05fc9",
-  "0x5a06028",
-  "0x5a06064"
- ],
- "apply_site_roles": {
-  "0x5a055b0": "call 0x54897e0 (action dispatch -> staking writer)",
-  "0x5a05fc9": "call 0x5a07ec0 (layout-A step)",
-  "0x5a06028": "store NEW height to output buffer [rax+0x28], rax=[rsp+0x1b0]=out ptr",
-  "0x5a06064": "store NEW consensus_time to output buffer [rax+0x60] (+0x60/+0x68)"
- },
- "controls": {
-  "apply_staking_call_retargeted_at_0x5a055b0": "rejected: 0x5a055b0: call 0x5a04e40 != call 0x54897e0",
-  "digest_flip": "rejected: artifact SHA-256 mismatch",
-  "height_store_disp_0x28_to_0x20_at_0x5a06028": "rejected: 0x5a06028: mov qword ptr [rax + 0x20], rcx != mov qword ptr [rax + 0x28], rcx",
-  "layout_a_call_nopped_at_0x5a05fc9": "rejected: 0x5a05fc9: nop  != call 0x5a07ec0",
-  "out_ptr_load_slot_changed_at_0x5a06001": "rejected: 0x5a06001: mov rax, qword ptr [rax + rdi*4 + 1] != mov rax, qword ptr [rsp + 0x1b0]",
-  "rbp_redefined_in_staging_loop_at_0x59ecd1e": "rejected: serial staging reaching definitions {'rbp': ['94293278'], 'r12': ['94293091'], 'r13': ['94293069'], ",
-  "staging_base_nopped_at_0x59ecc67": "rejected: 0x59ecc67: nop  != lea rbp, [rsp + 0x48]",
-  "staking_first_edge_retargeted_at_0x5489ea6": "rejected: 0x5489ea6: call 0x5a04e40 != call 0x5605ee0"
- },
- "dispatch_call_rows_not_catch": {
-  "0x5a055b0": [
+ "begin_before_dispatch": {
+  "apply_calls_before_dispatch_with_tracked_args": [
+   [
+    "0x5a04e64",
+    "0x5c842e0",
+    {
+     "rsi": "ENG+0x0"
+    }
+   ],
+   [
+    "0x5a04fe9",
+    "0x5483850",
+    {
+     "rsi": "ENG+0x450"
+    }
+   ],
+   [
+    "0x5a052ed",
+    "0x5486610",
+    {
+     "rsi": "ENG+0x450"
+    }
+   ]
+  ],
+  "apply_tracked_stores": [
+   "ENG+0x0",
+   "ENG+0x10",
+   "ENG+0x18",
+   "ENG+0x3e0",
+   "ENG+0x3f0",
+   "ENG+0x400",
+   "ENG+0x410",
+   "ENG+0x8",
+   "OUT+0x0",
+   "OUT+0x10",
+   "OUT+0x18",
+   "OUT+0x28",
+   "OUT+0x30",
+   "OUT+0x40",
+   "OUT+0x50",
+   "OUT+0x60",
+   "OUT+0x70",
+   "OUT+0x78",
+   "OUT+0x88",
+   "OUT+0x98",
+   "OUT+0xa8",
+   "OUT+0xb8",
+   "OUT+0xc8",
+   "OUT+0xd8",
+   "OUT+0xe8",
+   "OUT+0xf8"
+  ],
+  "apply_unresolved_base_stores": 15,
+  "begin_call_dominates_dispatch": true,
+  "begin_calls_with_tracked_args": [
+   [
+    "0x5483e4a",
+    "slot",
+    {
+     "rsi": "REC+0x40c0"
+    }
+   ]
+  ],
+  "begin_other_record_fields": [
+   "0x0",
+   "0x41a0",
+   "0x8",
+   "0xe08",
+   "0xf28"
+  ],
+  "begin_record_stores_0x28_0x78": [
+   [
+    "0x54838b7",
+    "0x74",
+    4
+   ],
+   [
+    "0x54838bf",
+    "0x6c",
+    8
+   ],
+   [
+    "0x54838c6",
+    "0x60",
+    8
+   ],
+   [
+    "0x54838ce",
+    "0x68",
+    4
+   ],
+   [
+    "0x54838e5",
+    "0x28",
+    8
+   ],
+   [
+    "0x54838f1",
+    "0x30",
+    8
+   ]
+  ],
+  "begin_unresolved_base_stores": 4,
+  "dispatch_record_store_sites": [
+   "0x5489e44",
+   "0x548a354",
+   "0x548a7b2",
+   "0x548a7be",
+   "0x548a7ce",
+   "0x548a7f8",
+   "0x548a804",
+   "0x548a810",
+   "0x548b039",
+   "0x548bed2"
+  ],
+  "dispatch_record_words_written": [
+   [
+    "0x0",
+    8
+   ],
+   [
+    "0x0",
+    16
+   ],
+   [
+    "0x610",
+    8
+   ],
+   [
+    "0x618",
+    8
+   ],
+   [
+    "0x620",
+    16
+   ],
+   [
+    "0x9f8",
+    8
+   ],
+   [
+    "0xa00",
+    8
+   ],
+   [
+    "0xa08",
+    16
+   ],
+   [
+    "0x3378",
+    8
+   ],
+   [
+    "0x3728",
+    8
+   ]
+  ],
+  "dispatch_row": [
    "cleanup",
    "0x5a063db"
   ],
-  "0x5a05fc9": [
-   "cleanup",
-   "0x5a0658b"
-  ]
- },
- "edges": {
-  "apply->staking@0x5a055b0": "0x54897e0",
-  "bridge->apply@0x5618630": "0x5a04e40",
-  "rayon->bridge@0x54439ad": "0x56185e0",
-  "serial->bridge@0x59ec2a8": "0x56185e0",
-  "staking->0x5605ee0@0x5489ea6": "0x5605ee0"
- },
- "layout_a_consensus_time_stores": [
-  [
-   "0x5a083ee",
-   "0x60",
-   "rbx"
+  "dispatch_tracked_stores": [
+   "DOUT+0x0",
+   "DOUT+0x10",
+   "DOUT+0x20",
+   "DOUT+0x28",
+   "DOUT+0x30",
+   "DOUT+0x40",
+   "REC+0x0",
+   "REC+0x3378",
+   "REC+0x3728",
+   "REC+0x610",
+   "REC+0x618",
+   "REC+0x620",
+   "REC+0x9f8",
+   "REC+0xa00",
+   "REC+0xa08"
   ],
-  [
-   "0x5a08506",
-   "0x60",
-   "rbx"
-  ]
- ],
- "live_record_reads_readonly": [
-  "0x5a04ebb",
-  "0x5a04ed7",
-  "0x5a07ed7",
-  "0x5a07ede"
- ],
- "record_offset_stores_in_apply": [
-  [
-   "0x5a06028",
-   "0x28",
-   "rax"
+  "dispatch_unresolved_base_stores": 16,
+  "record_slot_in_rsi": [
+   "0x5a04fe9",
+   "0x5a055b0"
   ],
-  [
-   "0x5a06064",
-   "0x60",
-   "rax"
-  ]
- ],
+  "slot_callee_0x5486610_passes_slot_in_struct": {
+   "0x548666b": [
+    "0x564b5f0",
+    "rdx = rsp+0x20, +0x18 = ENG+0x450"
+   ],
+   "0x54866be": [
+    "0x5961480",
+    "rsi = rsp+0x40, +0x20 = ENG+0x450"
+   ]
+  },
+  "slot_displacement_stores": []
+ },
+ "begin_vectors": {
+  "date_signed_new_negative": {
+   "changed_words": [
+    "0x0",
+    "0x28",
+    "0x30",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "42",
+   "time_after": [
+    16,
+    0,
+    0
+   ],
+   "time_moved": false
+  },
+  "date_signed_old_negative": {
+   "changed_words": [
+    "0x0",
+    "0x28",
+    "0x30",
+    "0x60",
+    "0x68",
+    "0x70",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "42",
+   "time_after": [
+    16,
+    0,
+    0
+   ],
+   "time_moved": true
+  },
+  "earlier_frac": {
+   "changed_words": [
+    "0x0",
+    "0x28",
+    "0x30",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "42",
+   "time_after": [
+    16580640,
+    3600,
+    500
+   ],
+   "time_moved": false
+  },
+  "earlier_secs": {
+   "changed_words": [
+    "0x0",
+    "0x28",
+    "0x30",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "42",
+   "time_after": [
+    16580640,
+    3600,
+    500
+   ],
+   "time_moved": false
+  },
+  "equal": {
+   "changed_words": [
+    "0x0",
+    "0x28",
+    "0x30",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "42",
+   "time_after": [
+    16580640,
+    3600,
+    500
+   ],
+   "time_moved": false
+  },
+  "frac_unsigned": {
+   "changed_words": [
+    "0x0",
+    "0x28",
+    "0x30",
+    "0x68",
+    "0x70",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "42",
+   "time_after": [
+    16580640,
+    7,
+    2147483648
+   ],
+   "time_moved": true
+  },
+  "height_max_minus_1": {
+   "changed_words": [
+    "0x0",
+    "0x28",
+    "0x30",
+    "0x60",
+    "0x68",
+    "0x70",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "18446744073709551615",
+   "time_after": [
+    16580640,
+    3601,
+    0
+   ],
+   "time_moved": true
+  },
+  "height_saturates": {
+   "changed_words": [
+    "0x0",
+    "0x30",
+    "0x60",
+    "0x68",
+    "0x70",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "18446744073709551615",
+   "time_after": [
+    16580640,
+    3601,
+    0
+   ],
+   "time_moved": true
+  },
+  "later_date": {
+   "changed_words": [
+    "0x0",
+    "0x28",
+    "0x30",
+    "0x60",
+    "0x68",
+    "0x70",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "42",
+   "time_after": [
+    16580656,
+    0,
+    0
+   ],
+   "time_moved": true
+  },
+  "later_frac": {
+   "changed_words": [
+    "0x0",
+    "0x28",
+    "0x30",
+    "0x68",
+    "0x70",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "42",
+   "time_after": [
+    16580640,
+    3600,
+    501
+   ],
+   "time_moved": true
+  },
+  "later_secs": {
+   "changed_words": [
+    "0x0",
+    "0x28",
+    "0x30",
+    "0x60",
+    "0x68",
+    "0x70",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "42",
+   "time_after": [
+    16580640,
+    3601,
+    0
+   ],
+   "time_moved": true
+  },
+  "secs_unsigned": {
+   "changed_words": [
+    "0x0",
+    "0x28",
+    "0x30",
+    "0x60",
+    "0x68",
+    "0x70",
+    "0xe08",
+    "0xf28"
+   ],
+   "height_after": "42",
+   "time_after": [
+    16580640,
+    2147483648,
+    0
+   ],
+   "time_moved": true
+  }
+ },
+ "controls": {
+  "aliased_record_store_in_apply_0x5a04ed7": {
+   "expected": "apply_record_stores",
+   "rejected_by": "apply_record_stores"
+  },
+  "branch_around_height_store_0x54838d3": {
+   "expected": "begin_height_every_return",
+   "rejected_by": "begin_height_every_return"
+  },
+  "branch_over_begin_call_at_0x5a04fca": {
+   "expected": "begin_dominates_dispatch",
+   "rejected_by": "begin_dominates_dispatch"
+  },
+  "catch_row_for_dispatch_call": {
+   "expected": "dispatch_row_not_catch",
+   "rejected_by": "dispatch_row_not_catch"
+  },
+  "digest_flip": {
+   "expected": "sha256",
+   "rejected_by": "sha256"
+  },
+  "dispatch_gets_slot_not_record_0x54897fb": {
+   "expected": "record_slot_args",
+   "rejected_by": "record_slot_args"
+  },
+  "height_wraps_instead_of_saturating_0x54838e1": {
+   "expected": "begin_emulation",
+   "rejected_by": "begin_emulation"
+  },
+  "nop_begin_call_0x5a04fe9": {
+   "expected": "begin_dominates_dispatch",
+   "rejected_by": "begin_dominates_dispatch"
+  },
+  "nop_height_store_0x54838e5": {
+   "expected": "begin_record_stores",
+   "rejected_by": "begin_record_stores"
+  },
+  "nop_staging_base_0x59ecc67": {
+   "expected": "serial_staging_defs",
+   "rejected_by": "serial_staging_defs"
+  },
+  "nop_time_store_0x54838c6": {
+   "expected": "begin_record_stores",
+   "rejected_by": "begin_record_stores"
+  },
+  "output_pointer_from_other_slot_0x5a06001": {
+   "expected": "output_pointer_flow",
+   "rejected_by": "output_pointer_flow"
+  },
+  "output_pointer_overwritten_0x5a06009": {
+   "expected": "output_pointer_defs",
+   "rejected_by": "output_pointer_defs"
+  },
+  "rbp_redefined_in_staging_loop_0x59ecd1e": {
+   "expected": "serial_staging_defs",
+   "rejected_by": "serial_staging_defs"
+  },
+  "record_store_in_dispatch_callee_0x54897fe": {
+   "expected": "dispatch_record_stores",
+   "rejected_by": "dispatch_record_stores"
+  },
+  "save_thread_height_offset_0x4fc48bd": {
+   "expected": "witness",
+   "rejected_by": "witness"
+  },
+  "second_output_pointer_load_0x5a06009": {
+   "expected": "output_pointer_defs",
+   "rejected_by": "output_pointer_defs"
+  },
+  "second_stack_rbp_def_at_loop_head_0x59ecc90": {
+   "expected": "serial_staging_defs",
+   "rejected_by": "serial_staging_defs"
+  },
+  "serial_drop_element_0x38_to_0x30_0x59ed08c": {
+   "expected": "witness",
+   "rejected_by": "witness"
+  },
+  "slot_not_passed_in_struct_0x5486659": {
+   "expected": "slot_callee_0x5486610",
+   "rejected_by": "slot_callee_0x5486610"
+  },
+  "slot_store_in_0x5486610_at_0x5486630": {
+   "expected": "slot_callee_0x5486610",
+   "rejected_by": "slot_callee_0x5486610"
+  },
+  "slot_store_in_serial_wrapper_0x59ec2b4": {
+   "expected": "slot_never_stored",
+   "rejected_by": "slot_never_stored"
+  },
+  "staging_base_from_r13_0x59ecc67": {
+   "expected": "serial_staging_base",
+   "rejected_by": "serial_staging_base"
+  },
+  "vec_empty_ptr_8_to_0x10_0x5b786d2": {
+   "expected": "output_words",
+   "rejected_by": "output_words"
+  }
+ },
+ "output_words": {
+  "layout_a_out+0x60": "16-byte copy of [rsp+0x108] at 0x5a083ee and 0x5a08506 (rbx = first argument)",
+  "out+0x18..0x30": {
+   "empty_form": [
+    0,
+    8,
+    0
+   ],
+   "out+0x28": "third word (len)",
+   "serial_drop": "cap out+0x18 x 0x38, ptr out+0x20",
+   "source": "24-byte value 0x5b785d0 builds at its rdi = [rsp+0x260]"
+  },
+  "out+0x60..0x78": {
+   "apply_loop": "ptr +0x38, len +0x40, stride 0x68",
+   "serial_drop": "cap out+0x60 x 0x68, ptr out+0x68, len out+0x70",
+   "source": "dispatch result [rsp+0x160] +0x30..+0x48"
+  }
+ },
  "serial_staging": {
   "after_copy": "0x59ecd83 stores 0x8000000000000000 through rcx = the old r13 = [env+0x30]",
-  "copy_destination": "rbp = rsp+0x48 (0x59ecc67, dominates the block): a stack buffer, 0x78 bytes",
+  "copy_destination": "stack, entry rsp -0x3c0 (rsp+0x48), bytes +0x0..+0x78",
   "copy_source": "r12 = [rsp+0xc0]+8, [rsp+0xc0] = [env+0x30] (0x59ec24f, 0x59ec253, 0x59ecc4d, 0x59ecc63)",
   "rbp_reaching_definitions_at_0x59ecd2d": [
    "0x59ecc67"
   ]
  },
- "staking_dispatch_arg_record_slot": {
-  "lea_&record_slot": "0x5a04f5f",
-  "passed_rsi_at": "0x5a055a8",
-  "staking_loads_record": "0x54897fb"
- },
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "witness_instructions": 47
+ "witness_instructions": 78
 }

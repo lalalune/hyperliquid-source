@@ -1,0 +1,20 @@
+$ date -u
+Thu Dec 17 10:08:52 AM UTC 2026
+$ uname -m
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-bridge-deposit-struct/build.sh work/i3912/bridge-deposit-struct-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.19s
+ok
+ok
+Both offline builds and behavioral checks passed under work/i3912/bridge-deposit-struct-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-bridge-deposit-struct/verify.py --generate work/i3912/bridge-deposit-struct-build --self-test
+BridgeDeposit::serialize 0x46ccda0: rebuilt 405 B vs target 405 B, relocation_qualified=True
+L1ValidatorVoteBridgeDeposit arm 0x421cde0 calls it at ['0x421cea1']; bound literals ['ethId', 'usd', 'user']
+generated 1 record (405 B)
+PASS: BridgeDeposit::serialize 0x46ccda0 relocation-qualified (405 B, 357/357 non-reloc B, 12 relocations, literals ['ethId', 'usd', 'user']); 357/357 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-bridge-deposit-struct/controls.py
+control usd-bare-u64: BridgeDeposit::serialize 0x46ccda0: rebuilt 412 B vs target 405 B, relocation_qualified=False

@@ -1,0 +1,39 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+sub_transfer 0x23994a0..0x23995a8 raw 255/264, 3 operands placed
+insert 0x243d590..0x243d6d1 raw 314/321, 2 operands placed
+collect 0x2784740..0x27848aa raw 342/362, 5 operands placed
+collect 0x27848b0..0x2784a1a raw 342/362, 5 operands placed
+collect 0x27852b0..0x278541a raw 342/362, 5 operands placed
+collect 0x2785a10..0x2785b7a raw 342/362, 5 operands placed
+liquidator-direct 0x285e370..0x285e47b raw 252/267, 4 operands placed
+collect 0x50f9480..0x50f95ea raw 344/362, 5 operands placed
+collect 0x50f9e10..0x50f9f7a raw 344/362, 5 operands placed
+collect 0x50fa0d0..0x50fa23a raw 344/362, 5 operands placed
+collect 0x50fa240..0x50fa3aa raw 344/362, 5 operands placed
+collect 0x50fa3b0..0x50fa51a raw 344/362, 5 operands placed
+collect 0x50fae20..0x50faf8a raw 344/362, 5 operands placed
+collect 0x50fb250..0x50fb3ba raw 344/362, 5 operands placed
+collect 0x50fb610..0x50fb77a raw 344/362, 5 operands placed
+liquidator-timed 0x5349b70..0x5349c7b raw 252/267, 4 operands placed
+16 FDEs 5463 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_selection_collectors_115
+test_all_functions (tests.test_action_dispatch_selection_collectors_115.SelectionCollectors.test_all_functions) ... ok
+test_changed_jump_table (tests.test_action_dispatch_selection_collectors_115.SelectionCollectors.test_changed_jump_table) ... ok
+test_changed_records (tests.test_action_dispatch_selection_collectors_115.SelectionCollectors.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_selection_collectors_115.SelectionCollectors.test_every_body_byte_matters) ... ok
+test_registered_windows (tests.test_action_dispatch_selection_collectors_115.SelectionCollectors.test_registered_windows) ... ok
+test_shared_body_is_rejected (tests.test_action_dispatch_selection_collectors_115.SelectionCollectors.test_shared_body_is_rejected) ... ok
+test_wrong_callee (tests.test_action_dispatch_selection_collectors_115.SelectionCollectors.test_wrong_callee) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.313s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

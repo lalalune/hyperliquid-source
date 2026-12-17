@@ -96,6 +96,7 @@ impl PerpOrderStatus {
             reduce_only: row.reduce_only,
             timestamp: row.timestamp,
             cloid: row.cloid,
+            builder: row.builder.clone(),
         };
         Self::describe(
             meta,

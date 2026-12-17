@@ -1,0 +1,31 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+token_keys 0x245b670..0x245b74c raw 196/220, 6 operands placed
+spot_send 0x245b750..0x245b8b2 raw 344/354, 3 operands placed
+oracle-direct 0x273fdb0..0x273fe80 raw 205/208, 1 operands placed
+collect 0x2785b80..0x2785cea raw 342/362, 5 operands placed
+token_keys-inlined 0x2a1eb80..0x2a1ec81 raw 233/257, 6 operands placed
+collect 0x50f9720..0x50f988a raw 344/362, 5 operands placed
+collect 0x50fba80..0x50fbbea raw 344/362, 5 operands placed
+oracle-timed 0x534bc90..0x534bd60 raw 205/208, 1 operands placed
+token_keys 0x5434c30..0x5434d0c raw 197/220, 6 operands placed
+token_keys 0x59d9710..0x59d97ec raw 198/220, 6 operands placed
+10 FDEs 2773 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_token_selectors_115
+test_all_functions (tests.test_action_dispatch_token_selectors_115.TokenSelectors.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_token_selectors_115.TokenSelectors.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_token_selectors_115.TokenSelectors.test_every_body_byte_matters) ... ok
+test_registered_windows (tests.test_action_dispatch_token_selectors_115.TokenSelectors.test_registered_windows) ... ok
+test_selector_copies_differ (tests.test_action_dispatch_token_selectors_115.TokenSelectors.test_selector_copies_differ) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.100s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

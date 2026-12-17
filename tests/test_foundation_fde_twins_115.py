@@ -155,11 +155,21 @@ class ComponentFdeTwins(FoundationFdeTwins):
             c = self.reg[r['canonical']]
             self.assertLess(r['start'], 0x3c04e80, r['id'])
             self.assertNotEqual(c['component'], 'foundation')
-            self.assertNotIn('dependency', c)
+            # serde_core Expected::fmt by symbol (RE-015-node115-constants-cgu-order); the
+            # canonical was tagged after these records were written, and its twin follows it.
+            upstream = {'node115-fp-w4-17785b0': 'vendored-crates'}.get(r['canonical'])
+            self.assertEqual(c.get('dependency'), upstream)
             self.assertNotIn('twin', c['id'])
-            self.assertNotIn('dependency', self.reg[r['id']])
+            self.assertEqual(self.reg[r['id']].get('dependency'), upstream)
             self.assertEqual(self.reg[r['id']]['component'], c['component'])
             self.assertIn('relocation destinations unverified', self.reg[r['id']]['label'])
+
+    def test_strict_components_keep_canonical_destinations(self):
+        for r in self.doc['records']:
+            if self.reg[r['canonical']]['component'] == 'action-wire':
+                self.assertTrue(all(d['same_destination'] for d in r['relocation_destinations']), r['id'])
+        self.assertNotIn('node115-fde-comptwin-36b1600', self.reg)
+        self.assertNotIn('node115-fde-comptwin-2bcbbf0', self.reg)
 
 
 if __name__ == '__main__':

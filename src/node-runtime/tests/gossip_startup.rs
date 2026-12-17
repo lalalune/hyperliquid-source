@@ -56,9 +56,10 @@ fn chain_table_selects_missing_or_little_endian_root_words() {
         };
         assert_eq!(inner.chain, chain);
         assert_eq!(
-            inner.root_node_ips,
+            inner.root_ips().collect::<Vec<_>>(),
             octets.into_iter().map(Ipv4Addr::from).collect::<Vec<_>>()
         );
+        assert_eq!(inner.n_gossip_peers, None);
         assert!(inner.try_new_peers);
         assert!(inner.reserved_peer_ips.is_empty());
         assert!(!inner.split_client_blocks);
@@ -77,7 +78,7 @@ fn explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_abse
     else {
         panic!()
     };
-    assert_eq!(inner.root_node_ips, roots);
+    assert_eq!(inner.root_ips().collect::<Vec<_>>(), roots);
     let err = GossipStartup::resolve(&dir, Chain::Testnet, Some(vec![])).unwrap_err();
     assert!(matches!(err, NodeError::Config(s) if s.contains("root_node_ips.is_empty()")));
     let err = GossipStartup::resolve(&dir, Chain::Testnet, None).unwrap_err();
@@ -113,7 +114,10 @@ fn explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_abse
     else {
         panic!()
     };
-    assert_eq!(file.current().root_node_ips, [Ipv4Addr::LOCALHOST]);
+    assert_eq!(
+        file.current().root_ips().collect::<Vec<_>>(),
+        [Ipv4Addr::LOCALHOST]
+    );
     assert!(!file.current().try_new_peers);
     assert_ne!(file.cached_stamp(), [0; 3]);
     fs::remove_dir_all(dir).unwrap();
@@ -206,7 +210,7 @@ fn join_preserves_stale_peers_and_collects_only_for_local_state() {
         let Some(GossipStartup::Fixed(cfg)) = run(height, fork, 419, None).unwrap() else {
             panic!()
         };
-        assert_eq!(cfg.root_node_ips, peers);
+        assert_eq!(cfg.root_ips().collect::<Vec<_>>(), peers);
         assert_eq!(cfg.chain, Chain::Testnet);
     }
     // At remote hardfork round + 399 the upgrade returns H. Equality returns H+1.
@@ -216,7 +220,7 @@ fn join_preserves_stale_peers_and_collects_only_for_local_state() {
     else {
         panic!()
     };
-    assert_eq!(cfg.root_node_ips, fresh);
+    assert_eq!(cfg.root_ips().collect::<Vec<_>>(), fresh);
     // An empty collection must not select Testnet's built-in addresses.
     assert!(
         matches!(run(20_099, 100, 420, Some(vec![])), Err(NodeError::Config(s)) if s.contains("root_node_ips.is_empty()"))
@@ -237,5 +241,5 @@ fn join_collects_checkpoint_validators_without_a_status_query() {
     let Some(GossipStartup::Fixed(cfg)) = result else {
         panic!("no-query local state also returns H+1")
     };
-    assert_eq!(cfg.root_node_ips, [validator]);
+    assert_eq!(cfg.root_ips().collect::<Vec<_>>(), [validator]);
 }

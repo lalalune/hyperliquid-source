@@ -33,7 +33,8 @@ pub struct FeeHistoryRange {
 
 /// Validate optional reward percentiles matching `0x2a20053..0x2a200b2`.
 ///
-/// Only the left member of each pair is bounded. Both UCOMISD branches
+/// Only the left member of each pair is bounded: 0x2a20090 leaves the loop with
+/// one value remaining, so the final percentile has no upper bound. Both UCOMISD branches
 /// allow unordered comparisons for decoded doubles (NaN is outside JSON).
 pub fn validate_reward_percentiles(percentiles: &[f64]) -> Result<(), FeeHistoryError> {
     if percentiles.len() > MAX_REWARD_PERCENTILES {
@@ -43,13 +44,6 @@ pub fn validate_reward_percentiles(percentiles: &[f64]) -> Result<(), FeeHistory
         let prev = win[0];
         let next = win[1];
         if prev > 100.0 || prev > next {
-            return Err(FeeHistoryError::InvalidRewardPercentiles);
-        }
-    }
-    // The adjacent-pair check never bounds the final element (or a lone
-    // percentile), so reject a trailing value above 100.0 or NaN here.
-    if let Some(&last) = percentiles.last() {
-        if !(last <= 100.0) {
             return Err(FeeHistoryError::InvalidRewardPercentiles);
         }
     }

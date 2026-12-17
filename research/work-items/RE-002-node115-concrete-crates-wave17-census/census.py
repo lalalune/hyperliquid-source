@@ -74,7 +74,20 @@ from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
 from census_evidence import is_target_disassembly, own_placements  # noqa: E402
-from peer_comparisons import owned_bodies, repeats_body, same_source  # noqa: E402
+from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
+
+# RE-010-alt-action-serializers lists these FDEs as its own Address and
+# EthTxHash serializers, rebuilt from hex.rs stand-ins of impl-serde. The
+# registry names those records under the Wave 17 windows (see
+# named_placements); verify() re-derives from #115 that each FDE is an
+# impl_fixed_hash_serde! body for a hash of this many bytes.
+FIXED_HASH_SERIALIZERS = {
+    0x24A57D0: 20, 0x24A5850: 20, 0x41FA0B0: 32, 0x41FA130: 32, 0x4200500: 20,
+    0x4200580: 20, 0x537F700: 20, 0x537F780: 20, 0x57C10B0: 32,
+}
+IMPL_SERDE_TO_HEX_RAW = 0x2EABB50  # impl_serde::serialize::to_hex_raw (node115-vendor-2eabb50)
+IMPL_SERDE_SOURCE = '/home/ubuntu/hl/code_Mainnet/z_vendor/impl-serde/src/serialize.rs'
+IMPL_SERDE_TO_HEX_RAW_LINES = [41, 47, 52, 56, 57, 62]
 
 
 def sha(data: bytes) -> str:
@@ -194,11 +207,55 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
     return sorted(set(locs))
 
 
-def load_occupied_intervals():
+def named_placements(registry):
+    """Peer records that the registry names as other candidates for a Wave 17 FDE.
+
+    A registered window of this census can name another packet's placement for
+    the same FDE in its prior_candidate chain. Only that record is exempt from
+    the occupancy scan: the same pinned evidence file, the same FDE and target
+    digest, the same source offset and body digest, and archived bytes in a
+    pinned source file that hash to that digest. An equal body that the
+    registry does not name stays occupied. This packet's own placements are
+    not peer records. Keys are (file, start, end, source offset, source body
+    digest).
+    """
+    pins = registry['evidence_sha256']
+    files = {}
+
+    def pinned(path):
+        if path not in files:
+            file = ROOT / path
+            data = file.read_bytes() if file.is_file() else None
+            files[path] = data if data is not None and sha(data) == pins.get(path) else None
+        return files[path]
+
+    result = set()
+    for w in registry['windows']:
+        if w.get('target') != 'node115' or not w['id'].startswith(WINDOW_PREFIX):
+            continue
+        prior = w.get('prior_candidate')
+        while isinstance(prior, dict):
+            source = prior.get('source') or {}
+            off, digest, size = source.get('offset'), source.get('body_sha256'), w['end'] - w['start']
+            if (all(prior.get(key) == w[key] for key in ('start', 'end', 'target_body_sha256'))
+                    and isinstance(prior.get('evidence'), str) and Path(prior['evidence']).parent.name != HERE.name
+                    and isinstance(source.get('path'), str)
+                    and source.get('encoding') == 'binary' and type(off) is int and off >= 0
+                    and pinned(prior['evidence']) is not None):
+                data = pinned(source['path'])
+                if data is not None and len(data) >= off + size and sha(data[off:off + size]) == digest:
+                    result.add((ROOT / prior['evidence'], w['start'], w['end'], off, digest))
+            prior = prior.get('prior_candidate')
+    return result
+
+
+def load_occupied_intervals(registry=None, exempted=None):
+    """Merged intervals other packets hold; `exempted` collects the named peer FDEs skipped."""
     intervals = []
-    bw = load_registry(ROOT)
+    bw = load_registry(ROOT) if registry is None else registry
     owned = owned_bodies(ROOT, WINDOW_PREFIX, bw)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    named = named_placements(bw)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
@@ -222,21 +279,8 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
-        # The alternate serializer exports every comparison but only
-        # registers unoccupied ranges. Verify its archived input before
-        # treating a byte-identical Wave 17 body as a repeat.
-        is_serializer = p == wi_root / 'RE-010-alt-action-serializers/comparison.json'
-        serializer = None
-        if (is_serializer
-                and isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256):
-            bodies = p.with_name('bodies.bin')
-            pins = bw['evidence_sha256']
-            if sha(p.read_bytes()) == pins.get(str(p.relative_to(ROOT))) and bodies.is_file():
-                data = bodies.read_bytes()
-                if sha(data) == pins.get(str(bodies.relative_to(ROOT))):
-                    serializer = data
         for w in rows:
-            if not is_serializer and (is_target_disassembly(w) or repeats_body(owned, d, w)):
+            if is_target_disassembly(w) or repeats_body(owned, d, w):
                 continue
             s = w.get('start', w.get('start_va'))
             e = w.get('end', w.get('end_va'))
@@ -252,18 +296,13 @@ def load_occupied_intervals():
                 if (isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
                         and (p, w.get('id'), s, e, w.get('sha256')) in placements):
                     continue
-                # A sibling packet can list, without registering it, a rebuild
-                # that compiled to this census's own body for the same FDE.
-                owner = owned.get((s, e))
-                if (owner and isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
-                        and w.get('id') in (None, owner['id'])
-                        and same_source(owner, w.get('source_body_sha256'))):
-                    if not is_serializer:
-                        continue
-                    off = w.get('source_offset')
-                    if (serializer is not None and type(off) is int and 0 <= off <= len(serializer) - (e-s)
-                            and sha(serializer[off:off+e-s]) == w['source_body_sha256']):
-                        continue
+                # Equal bodies do not settle ownership. Skip only a peer record
+                # the registry names under the Wave 17 window for this FDE.
+                if (isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256 and w.get('id') is None
+                        and (p, s, e, w.get('source_offset'), w.get('source_body_sha256')) in named):
+                    if exempted is not None:
+                        exempted.add((s, e))
+                    continue
                 intervals.append((s, e))
     intervals.sort()
     merged = []
@@ -273,6 +312,59 @@ def load_occupied_intervals():
         else:
             merged.append((s, e))
     return merged
+
+
+def rip_locations(data: bytes, text: dict, loc_by_va: dict, start: int, end: int):
+    """Locations that rip-relative `lea` operands in a target FDE point at."""
+    t_va, t_off = text['address'], text['offset']
+    body = data[t_off + start - t_va:t_off + end - t_va]
+    found = []
+    for i in range(3, len(body) - 3):
+        if body[i - 3] in (0x48, 0x4C) and body[i - 2] == 0x8D and body[i - 1] & 0xC7 == 0x05:
+            va = start + i + 4 + struct.unpack_from('<i', body, i)[0]
+            if va in loc_by_va:
+                found.append(loc_by_va[va])
+    return found
+
+
+def verify_fixed_hash_identity(data: bytes, text: dict, loc_by_va: dict, fde_by_start: dict,
+                               rows: dict, exempted: set) -> int:
+    """Re-derive from #115 that the exempted peer records are impl-serde code.
+
+    Each exempted FDE passes a 2 + 2N byte buffer, its N hash bytes and
+    skip_leading_zero = false to impl-serde's to_hex_raw through the GOT, as
+    impl_fixed_hash_serde! does, and cites no Location. to_hex_raw cites only
+    impl-serde's serialize.rs. The stand-in records name their own hex.rs
+    to_hex_raw for that GOT operand.
+    """
+    starts = sorted(start for start, _ in exempted)
+    if starts != sorted(FIXED_HASH_SERIALIZERS):
+        raise SystemExit(f'Exempted peer records are not the verified set: {[hex(s) for s in starts]}')
+    rela = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    relative = {}
+    for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
+        r_off, r_info, r_add = struct.unpack_from('<QQq', data, pos)
+        if (r_info & 0xFFFFFFFF) == 8:
+            relative[r_off] = r_add
+    t_va, t_off = text['address'], text['offset']
+    for start, size in sorted(FIXED_HASH_SERIALIZERS.items()):
+        row = rows[start]
+        body = data[t_off + start - t_va:t_off + row['end'] - t_va]
+        calls = [r['offset'] for r in row['relocations'] if body[r['offset'] - 2:r['offset']] == b'\xff\x15']
+        if len(calls) != 1:
+            raise SystemExit(f'{start:#x}: expected one GOT call, found {len(calls)}')
+        off = calls[0]
+        slot = start + off + 4 + struct.unpack_from('<i', body, off)[0]
+        args = b'\xbe' + (2 + 2 * size).to_bytes(4, 'little') + b'\xb9' + size.to_bytes(4, 'little') + b'\x45\x31\xc0'
+        if relative.get(slot) != IMPL_SERDE_TO_HEX_RAW or body[off - 2 - len(args):off - 2] != args:
+            raise SystemExit(f'{start:#x}: GOT call is not to_hex_raw(buffer of {2 + 2 * size}, {size} bytes, false)')
+        if row['locations'] or rip_locations(data, text, loc_by_va, start, row['end']):
+            raise SystemExit(f'{start:#x}: cites a Location')
+    end = fde_by_start[IMPL_SERDE_TO_HEX_RAW]
+    locations = rip_locations(data, text, loc_by_va, IMPL_SERDE_TO_HEX_RAW, end)
+    if sorted(locations) != [f'{IMPL_SERDE_SOURCE}:{line}' for line in IMPL_SERDE_TO_HEX_RAW_LINES]:
+        raise SystemExit(f'to_hex_raw {IMPL_SERDE_TO_HEX_RAW:#x} Locations differ: {locations}')
+    return len(starts)
 
 
 def overlaps_any(merged, s: int, e: int) -> bool:
@@ -484,7 +576,8 @@ def verify(rebuild: bool = False):
         raise SystemExit('Target binary SHA-256 mismatch')
     text, _, _, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text['address'], text['offset']
-    occupied = load_occupied_intervals()
+    exempted = set()
+    occupied = load_occupied_intervals(load_registry(ROOT), exempted)
 
     doc = json.loads((HERE / 'census.json').read_text())
     bodies = (HERE / 'bodies.bin').read_bytes()
@@ -545,10 +638,16 @@ def verify(rebuild: bool = False):
 
     if tot_b != doc['total_bytes'] or raw_b != doc['raw_equal_bytes']:
         raise SystemExit('Aggregate byte totals mismatch')
+    named = verify_fixed_hash_identity(data, text, loc_by_va, fde_by_start,
+                                       {w['start']: w for w in windows}, exempted)
     print(
         f'PASS: {len(windows):,}/{len(windows):,} relocation-qualified & Location-audited, '
         f'{tot_b:,} B ({raw_b:,}/{tot_b:,} = {100 * raw_b / max(tot_b, 1):.2f}% raw-equal), '
         f'0 first-party leakage, 0 overlaps, rebuild={rebuild}'
+    )
+    print(
+        f'PASS: {named} registry-named peer records are impl_fixed_hash_serde! bodies calling impl-serde '
+        f'to_hex_raw {IMPL_SERDE_TO_HEX_RAW:#x} through the GOT; 0 Locations'
     )
 
 

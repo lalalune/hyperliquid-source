@@ -172,4 +172,6 @@ Limits:
 
 Next question: drive the future from the unresumed state through the per-block body, reward
 window and tail on rows produced by this scan, with growth calls served. That would compare the
-complete `FeeHistory` value with `handle_fee_history` on the same stored blocks.
+complete `FeeHistory` value with `handle_fee_history` on the same stored blocks. (Done in
+[whole future](../RE-011-node115-fee-history-whole-future/README.md): 20 returned values equal the
+`eth_feeHistory` response byte for byte.)

@@ -1,0 +1,16 @@
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+d3474ae1782141737ad288b3b214a2abef396a9d6bb6e08c965ecb6075358ee7  src/node115-consensus/src/voting.rs
+1b99820b4a6fa776ffd931e0117c72920162181b8fbe7297e103c88a1d6cce79  src/node115-consensus/tests/vote_receipt.rs
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+     Running tests/vote_receipt.rs (work/receipt/verified/debug/deps/vote_receipt-122a6a9c9ac306b7)
+
+running 2 tests
+test admission_precedes_signer_update_then_last_vote_guard ... ok
+test stale_vote_skips_admission_except_before_the_same_round_cutoff ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+full crate: 26 suites, 131 passed, 0 failed, 0 ignored

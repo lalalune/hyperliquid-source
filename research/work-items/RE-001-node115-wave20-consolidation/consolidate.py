@@ -207,10 +207,78 @@ def serde_references(merged, evidence):
     return {w['id']: w for w in rows if w['evidence'] in reports}, reports
 
 
+def foundation_references(merged, evidence):
+    """Retain the six Wave-20 partial placements from #3906."""
+    path = 'research/work-items/RE-001-i3906-foundation-relocations/'
+    report, previous, source = (path + f for f in ('comparison.json', 'inputs.json', 'placed.bin'))
+    for rel, expected in ((report, 'a02647b72221f0d9e2d8706d7b1e96d70959795df9f6c75e047fd94603810703'),
+                          (previous, 'c4dafd278dcb616dd085410ad210b602fad106532f4a0316c65d08a4df600053'),
+                          (source, '757b66e7db6ca60959a2d3e440d7ed4a886f1023bf1c115f9131070df05991ee')):
+        assert sha((ROOT / rel).read_bytes()) == expected
+        evidence[rel] = expected
+    originals = json.loads((ROOT / previous).read_bytes())['eligible_windows']
+    placed = (ROOT / source).read_bytes()
+    by_id = {w['id']: w for w in merged}
+    seen = 0
+    for i, r in enumerate(json.loads((ROOT / report).read_bytes())['records']):
+        if not r['id'].startswith(W20_PREFIX):
+            continue
+        w = by_id[r['id']]
+        assert w == originals[i] and w['component'] == 'foundation' and 'dependency' not in w
+        assert all(w[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))
+        assert w['source']['body_sha256'] == r['prior_body_sha256']
+        off, n = r['placed_offset'], w['end']-w['start']
+        body = placed[off:off+n]
+        assert sha(body) == r['source_body_sha256'] != w['target_body_sha256'] and r['relocations']
+        check_retained(body, [dict(offset=f['offset'], width=4) for f in r['placed']], w['source']['body_sha256'])
+        w.update(source=dict(path=source, encoding='binary', offset=off, length=n, body_sha256=sha(body)),
+                 evidence=report, prior_candidate=dict(path=previous, pointer=['eligible_windows', i]),
+                 relocations=dict(path=report, pointer=['records', i, 'relocations']),
+                 boundary_basis=w['boundary_basis'] +
+                 f". {len(r['placed'])} operands predicted before comparison, {len(r['relocations'])} open.")
+        seen += 1
+    assert seen == 6
+
+
+def asset_references(merged, evidence):
+    """Keep the three #3908 unwind calls when replaying Wave 20."""
+    prefix = 'research/work-items/RE-004-i3908-assets-relocations/'
+    report, source = prefix + 'comparison.json', prefix + 'placed.bin'
+    data, placed = (ROOT / report).read_bytes(), (ROOT / source).read_bytes()
+    assert sha(data) == '91c96f79648db8f4320df29054eb1c7045b4493e6538299ac84d7dbd0278061b'
+    assert sha(placed) == '705d3a6792306740469913a40eaddfb6358a3c96c759a68ad973fb0dad3611f4'
+    evidence.update({report: sha(data), source: sha(placed)})
+    doc = json.loads(data)
+    assert doc['target']['sha256'] == TARGET_SHA256
+    by_id = {w['id']: w for w in merged}
+    seen = set()
+    for i, r in enumerate(doc['records']):
+        if not r['id'].startswith(W20_PREFIX):
+            continue
+        w = by_id[r['id']]
+        assert w['component'] == 'assets' and 'dependency' not in w
+        assert all(w[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))
+        assert w['source']['body_sha256'] == r['prior_source_body_sha256']
+        off, n = r['source_offset'], w['end'] - w['start']
+        body = placed[off:off+n]
+        assert n == 270 and sha(body) == r['source_body_sha256']
+        call, = r['placed_relocations']
+        assert (call['offset'], call['kind'], call['addend'], call['destination_va']) == (266, 4, -4, 0x63f0a50)
+        assert w['end'] + int.from_bytes(body[266:], 'little', signed=True) == call['destination_va']
+        check_retained(body, [dict(offset=266, width=4)], w['source']['body_sha256'])
+        w.update(source=dict(path=source, encoding='binary', offset=off, length=n, body_sha256=sha(body)),
+                 evidence=report, prior_candidate=w.copy(),
+                 relocations=dict(path=report, pointer=['records', i, 'relocations']))
+        seen.add(r['start'])
+    assert seen == {0x2c579f0, 0x55ccf60, 0x55cd070}
+
+
 def apply_placements(merged, evidence):
     peers, reports = serde_references(merged, evidence)
     originals = {w['id']: dict(w) for w in merged if w['id'] in peers}
     apply_linked(merged, evidence)
+    foundation_references(merged, evidence)
+    asset_references(merged, evidence)
     archives = {}
     for i, w in enumerate(merged):
         uid = w['id']
@@ -303,6 +371,9 @@ def apply_linked(merged, evidence):
     place_packet(merged, evidence, 'sysroot-maps', 28, 12221)
     place_packet(merged, evidence, 'sysroot-owned', 112, 31507)
     place_packet(merged, evidence, 'sysroot-teardown', 80, 19032)
+    place_packet(merged, evidence, 'sysroot-neighbors', 54, 12962)
+    place_packet(merged, evidence, 'sysroot-descriptors', 4, 1591)
+    place_packet(merged, evidence, 'sysroot-transport', 24, 6417)
     place_packet(merged, evidence, 'tokio-peer', 53, 17495)
     place_packet(merged, evidence, 'tokio-cell', 25, 20701)
     place_packet(merged, evidence, 'tokio-runtime-cores', 12, 2048)
@@ -644,6 +715,15 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         'sysroot-teardown': ('Rust 1.95.0 Wave 20 teardown callers', 'unattributed-a',
             '1bf8b268615f20c600d32f18e8057914a64e5debb41b3c2bf52abc2580dc4ab8',
             '3215be6b3fad11110aa936612f1dbc075276a87457b9cdda0244fe0a21c19bc0'),
+        'sysroot-neighbors': ('Rust 1.95.0 Wave 20 neighboring cleanup helpers', 'unattributed-a',
+            'fcef38dfd0bf079f2690939e47f0717b63726dc1f789c4b9517a0795101a6d76',
+            '093ee01d4c1f44b0d8104e8cef6b91cbb4d5f5b631e6cb3a585511d0016bb653'),
+        'sysroot-descriptors': ('Rust 1.95.0 Wave 20 visitors and Debug references', 'unattributed-a',
+            'c4f2f6dd3724fa22069bdd582cc86dfcd2a0fd67c4025c608bda4816ea6eab4f',
+            '0af06f9a905a99d5b30ba626f9091d0df7b845d79b7e1c5b536daef0c5c4f9c8'),
+        'sysroot-transport': ('Rust 1.95.0 Wave 20 transport cleanup callers', 'unattributed-a',
+            '525918fc5ae13f4e198c8e1923970a24dd7a7a7281b35c58e8ccec2a42f3b888',
+            '018025d887cc17ae5f194d94fd9a106706c914cd4349a11edc46cfe1cc366552'),
         'sysroot-format': ('Rust 1.95.0 Wave 20 Debug methods', 'unattributed-b',
             'e7004791af26773de5e2cedcbdb1ffeeb231b62abced6ee50f35fc44c0449d85',
             '9d541b230b05de8b72ba4a7dacf69dfb2053b580d091acc65174e97089815f2b'),
@@ -1041,6 +1121,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             if w['dependency'] == 'vendored-crates':
                 if name == 'sysroot-maps':
                     assert w['label'].startswith(('hashbrown (', 'const-hex ('))
+                elif name == 'sysroot-descriptors':
+                    assert uid.endswith(('-1511ba0', '-26f9ef0')) and w['label'].startswith('impl-serde (0.4.0) ')
+                elif name == 'sysroot-neighbors':
+                    assert uid.endswith('-2cd83b0') and w['label'].startswith('openssl (0.10.82) ')
                 else:
                     assert name == 'sysroot-teardown' and uid.endswith('-15c86f0') and w['label'].startswith('hyper (0.14.29) ')
             else:

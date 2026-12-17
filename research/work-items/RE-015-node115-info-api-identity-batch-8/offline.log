@@ -1,0 +1,23 @@
+# work item: RE-015-node115-info-api-identity-batch-8
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-015-node115-info-api-identity-batch-8/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest
+rejected: flipped body
+rejected: rehashed instruction change
+rejected: dropped relocation
+rejected: moved relocation
+rejected: shortened extent
+rejected: changed source
+rejected: missing record
+rejected: separate timer destructor
+rejected: separate deallocator
+rejected: shared driver destructor
+rejected: shared owner destructor
+12 negative controls rejected
+PASS: 1 FDEs, 820 B compared, 726 raw-equal, 100 relocation bytes, 0 other differences
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml outcome_refresh
+test outcome_refresh::tests::readers_keep_the_value_they_already_hold ... ok
+test outcome_refresh::tests::waits_before_the_first_value_and_between_values ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 0.00s
