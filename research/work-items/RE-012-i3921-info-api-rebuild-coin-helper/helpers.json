@@ -1,0 +1,44 @@
+[
+  {
+    "id": "node115-conc-w17-2ecabd0",
+    "label": "serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 49064912,
+    "end": 49065464,
+    "target_body_sha256": "b9e29c6471d7bb34bdff5e1c22ecac5d305a062dda38689887e2d0553de73205",
+    "source": {
+      "path": "research/work-items/RE-002-node115-json-string-writers-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 1404,
+      "length": 552,
+      "body_sha256": "b9e29c6471d7bb34bdff5e1c22ecac5d305a062dda38689887e2d0553de73205"
+    },
+    "source_kind": "Rust JSON string writers",
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Compiler escape and hex tables and separate formatting references constrain the writers.",
+    "evidence": "research/work-items/RE-002-node115-json-string-writers-link/linked-comparison.json",
+    "relocations": null
+  },
+  {
+    "id": "node115-coll-w12-2ef3770",
+    "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "target": "node115",
+    "start": 49231728,
+    "end": 49231870,
+    "target_body_sha256": "dbc61b1f59bf605bac63eec3617c72eaba77554d7090010172125c3093e187c6",
+    "source": {
+      "path": "research/work-items/RE-002-node115-sort-reverse-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 5997,
+      "length": 142,
+      "body_sha256": "dbc61b1f59bf605bac63eec3617c72eaba77554d7090010172125c3093e187c6"
+    },
+    "source_kind": "placed Rust sort and alloc",
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Separate recursive callers, source locations and allocator witnesses identify all destinations.",
+    "evidence": "research/work-items/RE-002-node115-sort-reverse-link/linked-comparison.json",
+    "relocations": null
+  }
+]

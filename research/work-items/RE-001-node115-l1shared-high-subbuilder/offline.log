@@ -1,0 +1,28 @@
++ python3 -B research/work-items/RE-001-node115-l1shared-high-subbuilder/verify.py
+RE-001-node115-l1shared-high-subbuilder a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Csave-temps --crate-type=rlib address.rs
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Csave-temps -Clink-arg=-Wl,--emit-relocs --extern address=libaddress.rlib probe.rs
+two builds agree 719df56c71a4b9e91af4e05fb6fa45cd7d4a996d11da9bf4d0f8d0463f352624 rejected 151
+0x5941770 {'bytes': 221, 'raw_equal_bytes': 192, 'relocation_bytes': 32, 'non_relocation_bytes': 189, 'equal_non_relocation_bytes': 189, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [34, 35, 36, 37, 63, 64, 65, 66, 70, 71, 72, 77, 78, 79, 103, 104, 105, 106, 110, 111, 112, 176, 177, 178, 179, 197, 198, 199, 200], 'non_relocation_difference_offsets': []}
+user 0x4301aa0 56
+address 0x150d0c0 39
+bytes 0x5bb78a0 46
+borrow 0x5bb77d0 5
+hex 0x5bb7fe0 920
+digit 0x5bb92e0 84
+write 0x1680500 448
+share 0x53d4ce0 264
+number 0x5615db0 397
+field 0x167d950 354
+write_str 0x1686bd0 626
+write_char 0x1686b70 91
+write_fmt 0x168aa10 11
++ python3 -B -O -m unittest -v tests/test_l1_shared_high_subbuilder_115.py
+test_endpoints (tests.test_l1_shared_high_subbuilder_115.SubBuilderFormatter.test_endpoints) ... ok
+test_outer (tests.test_l1_shared_high_subbuilder_115.SubBuilderFormatter.test_outer) ... ok
+test_outer_match_is_insufficient (tests.test_l1_shared_high_subbuilder_115.SubBuilderFormatter.test_outer_match_is_insufficient) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.555s
+
+OK

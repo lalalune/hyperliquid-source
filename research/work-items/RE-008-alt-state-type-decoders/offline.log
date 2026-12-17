@@ -1,0 +1,84 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+$ build.sh artifacts work/b/artifacts
+    Finished `release` profile [optimized] target(s) in 42.75s
+$ build.sh evm work/b/evm
+    Finished `release` profile [optimized] target(s) in 1m 27s
+$ census.py --write artifacts=... evm=... ; census.py --verify artifacts=... evm=...
+rebuilt artifacts 12 windows
+rebuilt evm 9 windows
+verified 21 windows 68938 bytes 65197 raw-equal
+$ census.py --add      # three EvmState sequence decoders were registered by another packet meanwhile and are left to it
+windows 18 bytes 67942 raw-equal 64316 bodies 11 {'already registered': 3}
+$ census.py --verify
+verified 18 windows 67942 bytes 64316 raw-equal
+
+# Unit 2: state and misc harnesses; the evm build is repeated because the harness gained feature-gated code.
+# Each block builds one label from the final sources, adds its windows (--add) and rechecks every saved window.
+# Builds of the same labels made before the last source edits are not kept here; they gave the same windows,
+# except that a first misc-snapshot build registered nothing: types.tsv required the string `struct FileSnapshotRequest`,
+# while #115 names the type as `struct variant FileSnapshotRequest::L4Snapshots`. Blocks are in the order run.
+# After the misc-rpc and misc-alerts builds the component of JsonRpcError (evm-rpc), BugAlertAck and Ignore (node-runtime)
+# was corrected in types.tsv and census.json; bytes are unaffected.
+$ build.sh misc work/b/misc-rpc --features rpc (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 20.49s
+$ census.py --add misc-rpc=... ; census.py --verify misc-rpc=...
+windows 48 bytes 207341 raw-equal 194459 bodies 33 {}
+rebuilt misc-rpc 1 windows
+verified 48 windows 207341 bytes 194459 raw-equal
+$ build.sh misc work/b/misc-alerts --features alerts (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 16.53s
+$ census.py --add misc-alerts=... ; census.py --verify misc-alerts=...
+windows 50 bytes 218973 raw-equal 205394 bodies 35 {}
+rebuilt misc-alerts 2 windows
+verified 50 windows 218973 bytes 205394 raw-equal
+$ build.sh misc work/b/misc-alerts-4 --features alerts (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4)
+    Finished `release` profile [optimized] target(s) in 16.17s
+$ census.py --add misc-alerts-4=... ; census.py --verify misc-alerts-4=...
+windows 52 bytes 220010 raw-equal 206311 bodies 37 {}
+rebuilt misc-alerts-4 2 windows
+verified 52 windows 220010 bytes 206311 raw-equal
+$ build.sh misc work/b/misc-alerts-json --features alerts-json,io-drop-value (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 16.03s
+$ census.py --add misc-alerts-json=... ; census.py --verify misc-alerts-json=...
+windows 53 bytes 223198 raw-equal 209228 bodies 38 {}
+rebuilt misc-alerts-json 1 windows
+verified 53 windows 223198 bytes 209228 raw-equal
+$ build.sh misc work/b/misc-snapshot --features snapshot (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 18.63s
+$ census.py --add misc-snapshot=... ; census.py --verify misc-snapshot=...
+windows 54 bytes 227774 raw-equal 213481 bodies 39 {}
+rebuilt misc-snapshot 1 windows
+verified 54 windows 227774 bytes 213481 raw-equal
+$ build.sh evm work/b/evm --features  (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 1m 01s
+$ census.py --add evm=... ; census.py --verify evm=...
+windows 54 bytes 227774 raw-equal 213481 bodies 39 {'already registered': 3}
+rebuilt evm 6 windows
+verified 54 windows 227774 bytes 213481 raw-equal
+$ build.sh state work/b/json --features json (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 50.91s
+$ census.py --add json=... ; census.py --verify json=...
+windows 54 bytes 227774 raw-equal 213481 bodies 39 {}
+rebuilt json 5 windows
+verified 54 windows 227774 bytes 213481 raw-equal
+$ build.sh state work/b/rmp-full --features full (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 2m 46s
+$ census.py --add rmp-full=... ; census.py --verify rmp-full=...
+windows 54 bytes 227774 raw-equal 213481 bodies 39 {}
+rebuilt rmp-full 21 windows
+verified 54 windows 227774 bytes 213481 raw-equal
+$ build.sh state work/b/json-value --features json,io-drop-value (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 1m 04s
+$ census.py --add json-value=... ; census.py --verify json-value=...
+windows 54 bytes 227774 raw-equal 213481 bodies 39 {}
+rebuilt json-value 3 windows
+verified 54 windows 227774 bytes 213481 raw-equal
+$ census.py --verify
+verified 54 windows 227774 bytes 213481 raw-equal

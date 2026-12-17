@@ -74,6 +74,20 @@ def main():
     check("deep nesting with deepest sibling",
           destroy_list(base, nodes),
           [(0x9000, 0x30), (0x9100, 0x30)] + tail)
+    # A child chain far deeper than the interpreter recursion
+    # limit: the routine recurses on the native stack, so the
+    # model must destroy it (innermost first) instead of dying
+    # with RecursionError.
+    depth = 5000
+    nodes = {}
+    for i in range(depth):
+        nodes[base + i * 0x100] = {
+            "next": 0,
+            "child": base + (i + 1) * 0x100 if i < depth - 1 else 0,
+        }
+    check("deep child chain past recursion limit",
+          destroy_list(base, nodes),
+          [(base + i * 0x100, 0x30) for i in range(depth - 1, -1, -1)])
     expect_raise("missing node",
                  lambda: destroy_list(0x1000, {0x1000: {"next": 0x2000, "child": 0}}))
     expect_raise("dangling child",

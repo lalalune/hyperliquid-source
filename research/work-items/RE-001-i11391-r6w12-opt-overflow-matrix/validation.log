@@ -1,0 +1,20 @@
+RE-001 #11391 #3929; node #115 static-only validation
+make doctor verify: PASS (work/r6w12/doctor-verify.log)
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-i11391-r6w12-opt-overflow-matrix/replay.py: PASS
+0 yes default False [(2857, []), (2837, [])]
+0 no default False [(1710, []), (1690, [])]
+1 yes default False [(634, []), (624, [])]
+1 no default False []
+2 yes default False [(631, []), (606, [])]
+2 no default False []
+3 yes default False [(628, ['0x5d0eae0']), (603, ['0x5d0e880'])]
+3 no default False []
+s yes default False [(634, []), (606, [])]
+s no default False []
+z yes default False [(561, []), (568, [])]
+z no default False [(395, []), (388, [])]
+3 yes off False [(728, []), (697, [])]
+s yes default True [(959, []), (924, [])]
+z yes default True [(565, []), (569, [])]
+Measurement invariants: 15 builds; 0 raw matches; 2 relocation-mask matches; 8696 unmasked bit mutations rejected; both extent controls rejected per match.
+Initial staged diff check detected disassembly trailing spaces; generator corrected, full replay rerun PASS.

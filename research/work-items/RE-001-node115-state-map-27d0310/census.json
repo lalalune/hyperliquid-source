@@ -1,0 +1,1410 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate": "state_rows",
+  "windows_total": 6,
+  "bytes_total": 5856,
+  "raw_equal_bytes": 5426,
+  "unique_bodies": 6,
+  "windows": [
+    {
+      "start": 41730864,
+      "end": 41731690,
+      "caller": "0x2d95a40",
+      "call_site": "0x2d95c75",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<state_rows::User, state_rows::DeployerState> as serde_core::de::Visitor>::visit_map::<serde_json::de::MapAccess<serde_json::read::SliceRead>>",
+      "symbol": "SmallMap::visit_map DeployerState layout probe (object)",
+      "body_sha256": "bab74db3f0693021925a9389b3cf3e5ccdd6e298df04111d29bb7fb66a7144ad",
+      "target_body_sha256": "7c26eb29a2c18b9c7297fde8cdbfb0c8ac8418265a4f61dd70751e774d111116",
+      "offset": 0,
+      "raw_equal_bytes": 758,
+      "comparison": {
+        "bytes": 826,
+        "raw_equal_bytes": 758,
+        "relocation_bytes": 72,
+        "non_relocation_bytes": 754,
+        "equal_non_relocation_bytes": 754,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          226,
+          227,
+          228,
+          229,
+          261,
+          262,
+          263,
+          316,
+          318,
+          319,
+          471,
+          472,
+          473,
+          474,
+          542,
+          543,
+          544,
+          545,
+          574,
+          575,
+          576,
+          577,
+          611,
+          612,
+          613,
+          677,
+          678,
+          679,
+          680,
+          687,
+          688,
+          689,
+          716,
+          717,
+          718,
+          719,
+          724,
+          725,
+          726,
+          727,
+          749,
+          750,
+          751,
+          752,
+          781,
+          782,
+          783,
+          784,
+          789,
+          790,
+          791,
+          792,
+          795,
+          796,
+          797,
+          798,
+          808,
+          809,
+          810,
+          811,
+          816,
+          817,
+          818,
+          819,
+          822,
+          823,
+          824,
+          825
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "function": 9,
+        "got-function": 6,
+        "constant": 1,
+        "plt-or-data": 2
+      },
+      "relocations": [
+        {
+          "offset": 226,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x1db9350"
+        },
+        {
+          "offset": 261,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x285f6c0"
+        },
+        {
+          "offset": 316,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x1dbc510"
+        },
+        {
+          "offset": 471,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x43bc210",
+          "destination": "0x64e68a8"
+        },
+        {
+          "offset": 542,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2301850"
+        },
+        {
+          "offset": 574,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 611,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2da5720"
+        },
+        {
+          "offset": 677,
+          "type": 2,
+          "addend": -4,
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 687,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2e322d0"
+        },
+        {
+          "offset": 716,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2779110"
+        },
+        {
+          "offset": 724,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 749,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2301850"
+        },
+        {
+          "offset": 781,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 789,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 795,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 808,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x277aa50"
+        },
+        {
+          "offset": 816,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 822,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "unwind": {
+        "fde": 18099408,
+        "cie": 17028612,
+        "start": 41730864,
+        "end": 41731690,
+        "lsda": 2327924,
+        "lsda_hex": "ff9b390134db01659f0600d0030bc005009d0405d80500a204a1010000c3050dd20501e5050c990601f105310000a2060ab40601ac060e00007f000000000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f0386020386020e38410e30420e28420e20420e18420e10410e08410ec0020000",
+        "extra_source_nops": 0
+      }
+    },
+    {
+      "start": 41747216,
+      "end": 41748266,
+      "caller": "0x1976130",
+      "call_site": "0x1976313",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<state_rows::User, state_rows::DeployerState> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>",
+      "symbol": "SmallMap::visit_seq DeployerState layout probe (array)",
+      "body_sha256": "8411c5427292be263cbd69cf08a9d4fc4f171afa093a68539024205d4a8804f6",
+      "target_body_sha256": "51e352cf076145394cee5fa827b968be5bfe92f4c19ea36125ea7d8b1aeb3cc3",
+      "offset": 826,
+      "raw_equal_bytes": 979,
+      "comparison": {
+        "bytes": 1050,
+        "raw_equal_bytes": 979,
+        "relocation_bytes": 72,
+        "non_relocation_bytes": 978,
+        "equal_non_relocation_bytes": 978,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          61,
+          62,
+          63,
+          64,
+          80,
+          81,
+          82,
+          83,
+          314,
+          315,
+          316,
+          317,
+          667,
+          668,
+          669,
+          670,
+          710,
+          711,
+          712,
+          846,
+          847,
+          848,
+          849,
+          878,
+          879,
+          880,
+          881,
+          906,
+          907,
+          908,
+          909,
+          916,
+          917,
+          918,
+          919,
+          942,
+          943,
+          944,
+          945,
+          950,
+          951,
+          952,
+          953,
+          973,
+          974,
+          975,
+          976,
+          1005,
+          1006,
+          1007,
+          1008,
+          1013,
+          1014,
+          1015,
+          1016,
+          1019,
+          1020,
+          1021,
+          1022,
+          1032,
+          1033,
+          1034,
+          1035,
+          1040,
+          1041,
+          1042,
+          1043,
+          1046,
+          1047,
+          1048,
+          1049
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "got-function": 8,
+        "function": 7,
+        "constant": 1,
+        "plt-or-data": 2
+      },
+      "relocations": [
+        {
+          "offset": 61,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x6355830",
+          "destination": "0x64df480"
+        },
+        {
+          "offset": 80,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x141e264",
+          "destination": "0x64df498"
+        },
+        {
+          "offset": 314,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x1b73e30"
+        },
+        {
+          "offset": 667,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x43bc210",
+          "destination": "0x64e68a8"
+        },
+        {
+          "offset": 710,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2da5720"
+        },
+        {
+          "offset": 846,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2301850"
+        },
+        {
+          "offset": 878,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 906,
+          "type": 2,
+          "addend": -4,
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 916,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x18bdb30"
+        },
+        {
+          "offset": 942,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2779110"
+        },
+        {
+          "offset": 950,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 973,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2301850"
+        },
+        {
+          "offset": 1005,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 1013,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1019,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 1032,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x277aa50"
+        },
+        {
+          "offset": 1040,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1046,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "unwind": {
+        "fde": 18101172,
+        "cie": 17028612,
+        "start": 41747216,
+        "end": 41748266,
+        "lsda": 2329004,
+        "lsda_hex": "ff9b45013e00ac020000ac0212ff070094050ba207009f05ae010000cd0605ba0700d206530000a5070db40701c5070cf90701d10731000082080a9408018c080e00007f0000000000000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ec00483078c068d058e048f038602036b030e38410e30420e28420e20420e18420e10410e08410ec0040000",
+        "extra_source_nops": 0
+      }
+    },
+    {
+      "start": 41789808,
+      "end": 41790884,
+      "caller": "0x1ba3070",
+      "call_site": "0x1ba3568",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<state_rows::User, state_rows::BookUser> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>",
+      "symbol": "SmallMap::visit_seq BookUser layout probe (bytes)",
+      "body_sha256": "8e82a0509322474e6609b6e9cb81e1fc1e1514fdd1d6b7ebb2dba32251091836",
+      "target_body_sha256": "de2a1d556b87e3260eec1ab64786525d3761c56e9010603dd8dbb7523170c650",
+      "offset": 1876,
+      "raw_equal_bytes": 997,
+      "comparison": {
+        "bytes": 1076,
+        "raw_equal_bytes": 997,
+        "relocation_bytes": 80,
+        "non_relocation_bytes": 996,
+        "equal_non_relocation_bytes": 996,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          79,
+          80,
+          81,
+          82,
+          98,
+          99,
+          100,
+          101,
+          311,
+          312,
+          313,
+          314,
+          665,
+          666,
+          667,
+          668,
+          708,
+          709,
+          710,
+          862,
+          863,
+          864,
+          865,
+          894,
+          895,
+          896,
+          897,
+          906,
+          907,
+          908,
+          909,
+          916,
+          917,
+          918,
+          919,
+          933,
+          934,
+          935,
+          936,
+          939,
+          940,
+          941,
+          942,
+          973,
+          974,
+          975,
+          976,
+          1005,
+          1006,
+          1007,
+          1008,
+          1013,
+          1014,
+          1015,
+          1016,
+          1019,
+          1020,
+          1021,
+          1022,
+          1042,
+          1043,
+          1044,
+          1045,
+          1052,
+          1053,
+          1054,
+          1055,
+          1060,
+          1061,
+          1062,
+          1063,
+          1066,
+          1067,
+          1068,
+          1069,
+          1072,
+          1073,
+          1074,
+          1075
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "got-function": 9,
+        "function": 7,
+        "constant": 1,
+        "plt-or-data": 3
+      },
+      "relocations": [
+        {
+          "offset": 79,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x6355830",
+          "destination": "0x64df480"
+        },
+        {
+          "offset": 98,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x141e264",
+          "destination": "0x64df498"
+        },
+        {
+          "offset": 311,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2647be0"
+        },
+        {
+          "offset": 665,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x43bc360",
+          "destination": "0x64e6728"
+        },
+        {
+          "offset": 708,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2da4720"
+        },
+        {
+          "offset": 862,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x22fae90"
+        },
+        {
+          "offset": 894,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 906,
+          "type": 2,
+          "addend": -4,
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 916,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x18bdb30"
+        },
+        {
+          "offset": 933,
+          "type": 2,
+          "addend": -4,
+          "destination": "0x642e2b8"
+        },
+        {
+          "offset": 939,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1681da0",
+          "destination": "0x64df520"
+        },
+        {
+          "offset": 973,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x22fae90"
+        },
+        {
+          "offset": 1005,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 1013,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1019,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 1042,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x27758d0"
+        },
+        {
+          "offset": 1052,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2777da0"
+        },
+        {
+          "offset": 1060,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1066,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 1072,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "unwind": {
+        "fde": 18106464,
+        "cie": 17028612,
+        "start": 41789808,
+        "end": 41790884,
+        "lsda": 2331624,
+        "lsda_hex": "ff9b49014400ae020000ae020d81080092050b8608009d05c0010000dd0605b10700e206400000a2070dff0700c5070cf90701d10738000089080da8080196080aae0801a0081400007f000000000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470eb00483078c068d058e048f03860203f7020e38410e30420e28420e20420e18420e10410e08410eb0040000",
+        "extra_source_nops": 0
+      }
+    },
+    {
+      "start": 41853296,
+      "end": 41854372,
+      "caller": "0x1976130",
+      "call_site": "0x1976628",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<state_rows::User, state_rows::DeployerState> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>",
+      "symbol": "SmallMap::visit_seq DeployerState layout probe (bytes)",
+      "body_sha256": "18035df8441a0760d1252cb6e7ef801623fc0c1a7dab11463a61f5715e572293",
+      "target_body_sha256": "60dbe5b781552e4e2ec015cd9d251076becd0bedf827d422cd5aca94c38dd733",
+      "offset": 2952,
+      "raw_equal_bytes": 997,
+      "comparison": {
+        "bytes": 1076,
+        "raw_equal_bytes": 997,
+        "relocation_bytes": 80,
+        "non_relocation_bytes": 996,
+        "equal_non_relocation_bytes": 996,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          79,
+          80,
+          81,
+          82,
+          98,
+          99,
+          100,
+          101,
+          311,
+          312,
+          313,
+          314,
+          664,
+          665,
+          666,
+          667,
+          707,
+          708,
+          709,
+          862,
+          863,
+          864,
+          865,
+          894,
+          895,
+          896,
+          897,
+          906,
+          907,
+          908,
+          909,
+          916,
+          917,
+          918,
+          919,
+          933,
+          934,
+          935,
+          936,
+          939,
+          940,
+          941,
+          942,
+          973,
+          974,
+          975,
+          976,
+          1005,
+          1006,
+          1007,
+          1008,
+          1013,
+          1014,
+          1015,
+          1016,
+          1019,
+          1020,
+          1021,
+          1022,
+          1042,
+          1043,
+          1044,
+          1045,
+          1052,
+          1053,
+          1054,
+          1055,
+          1060,
+          1061,
+          1062,
+          1063,
+          1066,
+          1067,
+          1068,
+          1069,
+          1072,
+          1073,
+          1074,
+          1075
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "got-function": 9,
+        "function": 7,
+        "constant": 1,
+        "plt-or-data": 3
+      },
+      "relocations": [
+        {
+          "offset": 79,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x6355830",
+          "destination": "0x64df480"
+        },
+        {
+          "offset": 98,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x141e264",
+          "destination": "0x64df498"
+        },
+        {
+          "offset": 311,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x26512e0"
+        },
+        {
+          "offset": 664,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x43bc210",
+          "destination": "0x64e68a8"
+        },
+        {
+          "offset": 707,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2da5720"
+        },
+        {
+          "offset": 862,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2301850"
+        },
+        {
+          "offset": 894,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 906,
+          "type": 2,
+          "addend": -4,
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 916,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x18bdb30"
+        },
+        {
+          "offset": 933,
+          "type": 2,
+          "addend": -4,
+          "destination": "0x642e2b8"
+        },
+        {
+          "offset": 939,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1681da0",
+          "destination": "0x64df520"
+        },
+        {
+          "offset": 973,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2301850"
+        },
+        {
+          "offset": 1005,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 1013,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1019,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 1042,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2779110"
+        },
+        {
+          "offset": 1052,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x277aa50"
+        },
+        {
+          "offset": 1060,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1066,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 1072,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "unwind": {
+        "fde": 18113936,
+        "cie": 17028612,
+        "start": 41853296,
+        "end": 41854372,
+        "lsda": 2335144,
+        "lsda_hex": "ff9b49014400ae020000ae020d81080091050b8608009c05c1010000dd0605b10700e206400000a2070dff0700c5070cf90701d10738000089080da8080196080aae0801a0081400007f000000000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ea00483078c068d058e048f03860203f6020e38410e30420e28420e20420e18420e10410e08410ea0040000",
+        "extra_source_nops": 0
+      }
+    },
+    {
+      "start": 41929664,
+      "end": 41930714,
+      "caller": "0x1ba3070",
+      "call_site": "0x1ba3253",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<state_rows::User, state_rows::BookUser> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>",
+      "symbol": "SmallMap::visit_seq BookUser layout probe (array)",
+      "body_sha256": "70a0170f15acf9b50b8cee738177c42ce1dc2117c892e658b255d6ea2c0ed1ac",
+      "target_body_sha256": "aff5f5bdf97bf3b9713d2c20dbf6c0330437de61eefaa87de2ed314a669a707b",
+      "offset": 4028,
+      "raw_equal_bytes": 979,
+      "comparison": {
+        "bytes": 1050,
+        "raw_equal_bytes": 979,
+        "relocation_bytes": 72,
+        "non_relocation_bytes": 978,
+        "equal_non_relocation_bytes": 978,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          61,
+          62,
+          63,
+          64,
+          80,
+          81,
+          82,
+          83,
+          314,
+          315,
+          316,
+          317,
+          668,
+          669,
+          670,
+          671,
+          711,
+          712,
+          713,
+          846,
+          847,
+          848,
+          849,
+          878,
+          879,
+          880,
+          881,
+          906,
+          907,
+          908,
+          909,
+          916,
+          917,
+          918,
+          919,
+          942,
+          943,
+          944,
+          945,
+          950,
+          951,
+          952,
+          953,
+          973,
+          974,
+          975,
+          976,
+          1005,
+          1006,
+          1007,
+          1008,
+          1013,
+          1014,
+          1015,
+          1016,
+          1019,
+          1020,
+          1021,
+          1022,
+          1032,
+          1033,
+          1034,
+          1035,
+          1040,
+          1041,
+          1042,
+          1043,
+          1046,
+          1047,
+          1048,
+          1049
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "got-function": 8,
+        "function": 7,
+        "constant": 1,
+        "plt-or-data": 2
+      },
+      "relocations": [
+        {
+          "offset": 61,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x6355830",
+          "destination": "0x64df480"
+        },
+        {
+          "offset": 80,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x141e264",
+          "destination": "0x64df498"
+        },
+        {
+          "offset": 314,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x1925700"
+        },
+        {
+          "offset": 668,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x43bc360",
+          "destination": "0x64e6728"
+        },
+        {
+          "offset": 711,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2da4720"
+        },
+        {
+          "offset": 846,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x22fae90"
+        },
+        {
+          "offset": 878,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 906,
+          "type": 2,
+          "addend": -4,
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 916,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x18bdb30"
+        },
+        {
+          "offset": 942,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x27758d0"
+        },
+        {
+          "offset": 950,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 973,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x22fae90"
+        },
+        {
+          "offset": 1005,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 1013,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1019,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 1032,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2777da0"
+        },
+        {
+          "offset": 1040,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1046,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "unwind": {
+        "fde": 18123760,
+        "cie": 17028612,
+        "start": 41929664,
+        "end": 41930714,
+        "lsda": 2339376,
+        "lsda_hex": "ff9b45013e00ac020000ac0212ff070095050ba20700a005ad010000cd0605ba0700d206530000a5070db40701c5070cf90701d10731000082080a9408018c080e00007f0000000000000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ed00483078c068d058e048f038602036b030e38410e30420e28420e20420e18420e10410e08410ed0040000",
+        "extra_source_nops": 0
+      }
+    },
+    {
+      "start": 41991968,
+      "end": 41992746,
+      "caller": "0x2d63b70",
+      "call_site": "0x2d63c61",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<state_rows::User, state_rows::BookUser> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::SliceRead>>",
+      "symbol": "SmallMap::visit_seq BookUser layout probe (json)",
+      "body_sha256": "27eca8f82ad758b38ea7192e45c22a49e894f720880e0d5004232d16364ef4fb",
+      "target_body_sha256": "d3399c89fbb346db21dcdb545ad76874a18ead2822075f184ca988fd88619823",
+      "offset": 5078,
+      "raw_equal_bytes": 716,
+      "comparison": {
+        "bytes": 778,
+        "raw_equal_bytes": 716,
+        "relocation_bytes": 64,
+        "non_relocation_bytes": 714,
+        "equal_non_relocation_bytes": 714,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          226,
+          227,
+          228,
+          229,
+          424,
+          425,
+          426,
+          427,
+          478,
+          479,
+          480,
+          481,
+          510,
+          511,
+          512,
+          513,
+          559,
+          560,
+          561,
+          625,
+          626,
+          627,
+          628,
+          635,
+          636,
+          637,
+          665,
+          666,
+          667,
+          668,
+          673,
+          674,
+          675,
+          676,
+          701,
+          702,
+          703,
+          704,
+          733,
+          734,
+          735,
+          736,
+          741,
+          742,
+          743,
+          744,
+          747,
+          748,
+          749,
+          750,
+          760,
+          761,
+          762,
+          763,
+          768,
+          769,
+          770,
+          771,
+          774,
+          775,
+          776,
+          777
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "function": 7,
+        "got-function": 6,
+        "constant": 1,
+        "plt-or-data": 2
+      },
+      "relocations": [
+        {
+          "offset": 226,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x1dd3330"
+        },
+        {
+          "offset": 424,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x43bc360",
+          "destination": "0x64e6728"
+        },
+        {
+          "offset": 478,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x22fae90"
+        },
+        {
+          "offset": 510,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 559,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2da4720"
+        },
+        {
+          "offset": 625,
+          "type": 2,
+          "addend": -4,
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 635,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2e322d0"
+        },
+        {
+          "offset": 665,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x27758d0"
+        },
+        {
+          "offset": 673,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 701,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x22fae90"
+        },
+        {
+          "offset": 733,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 741,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 747,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 760,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x2777da0"
+        },
+        {
+          "offset": 768,
+          "type": 4,
+          "addend": -4,
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 774,
+          "type": 9,
+          "addend": -4,
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "unwind": {
+        "fde": 18131152,
+        "cie": 17028612,
+        "start": 41991968,
+        "end": 41992746,
+        "lsda": 2343124,
+        "lsda_hex": "ff9b390134db010bef0500a1030b8d0500dd0305a50500e203ae01000090050d9f0501b5050ce90501c105310000f2050a840601fc050e00007f000000000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ed00383078c068d058e048f0386020352020e38410e30420e28420e20420e18420e10410e08410ed0030000",
+        "extra_source_nops": 0
+      }
+    }
+  ]
+}

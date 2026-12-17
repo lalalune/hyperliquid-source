@@ -1,0 +1,123 @@
+$ python3 research/work-items/RE-007-i3916-risk-rebuild-owned-tiers/replay.py
+{
+  "owner": {
+    "target_length": 353,
+    "source_length": 353,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "comparison": "aligned"
+  },
+  "tree": {
+    "target_length": 1037,
+    "source_length": 982,
+    "raw_equal": false,
+    "relocation_qualified": false,
+    "comparison": "extent-mismatch"
+  },
+  "flat": {
+    "target_length": 920,
+    "source_length": 1375,
+    "raw_equal": false,
+    "relocation_qualified": false,
+    "comparison": "extent-mismatch"
+  }
+}
+PASS: digest, three full target FDEs, two fresh compiler builds, caller/callee bindings, controls, 10 reconstruction tests
+
+$ focused reconstructed Rust tests
+
+running 10 tests
+test margin_resolver::tests::custom_resolution_borrows_the_exact_record ... ok
+test margin_resolver::tests::layout ... ok
+test margin_resolver::tests::zero_resolves_before_the_nonempty_check ... ok
+test margin_tiers::tests::native_offsets ... ok
+test margin_tiers::tests::empty_variants_fail_at_lookup ... ok
+test margin_tiers::tests::wrapped_front_is_borrowed_in_place ... ok
+test margin_tiers::tests::leftmost_value_in_leaf_and_internal_trees ... ok
+test ownership_tests::precise_native_offsets_and_nonzero_boundary ... ok
+test ownership_tests::all_wrapped_splits_and_independent_lifetimes ... ok
+test ownership_tests::empty_leaf_and_multilevel_tree_preserve_every_field ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+$ integrated cargo +1.95.0 test --offline --locked --manifest-path src/clearinghouse/Cargo.toml --lib (CARGO_BUILD_JOBS=2)
+
+running 41 tests
+test asset_mark::tests::quotient_selects_the_dex_and_remainder_the_row ... ok
+test asset_mark::tests::the_first_asset_past_the_last_dex_panics - should panic ... ok
+test asset_mark::tests::a_missing_row_does_not_spill_into_the_next_dex - should panic ... ok
+test margin_comparison::tests::uncovered_peer_bound_panics ... ok
+test margin_resolver::tests::layout ... ok
+test margin_comparison::tests::union_of_bounds_in_every_storage_pair ... ok
+test margin_table_registration::tests::check_order_inside_the_loop ... ok
+test margin_resolver::tests::custom_resolution_borrows_the_exact_record ... ok
+test margin_resolver::tests::zero_resolves_before_the_nonempty_check ... ok
+test margin_table_registration::tests::deduction_saturates_like_the_carry_and_borrow_branches ... ok
+test margin_table_registration::tests::deductions_and_upper_bounds ... ok
+test margin_table_registration::tests::description_and_count_limits ... ok
+test margin_table_registration::tests::invalid_ids ... ok
+test margin_table_registration::tests::first_tier_rules ... ok
+test margin_table_registration::tests::later_bound_rules ... ok
+test margin_table_registration::tests::resolver_reads_the_registered_tiers ... ok
+test margin_table_registration::tests::nonzero_wire_decoder ... ok
+test margin_table_registration::tests::ids_cap_and_representation ... ok
+test margin_table_registration::tests::short_trees_are_flattened_before_insert ... ok
+test margin_table_registration::tests::tags_and_display ... ok
+test margin_tiers::tests::native_offsets ... ok
+test oracle_notional::tests::missing_key_does_not_skip_oracle_bounds_check - should panic ... ok
+test margin_tiers::tests::leftmost_value_in_leaf_and_internal_trees ... ok
+test netting_margin::tests::mark_times_change_at_negative_floor ... ok
+test oracle_notional::tests::address_calculations ... ok
+test position_summary::tests::custom_inclusive_tiers_and_saturated_deduction ... ok
+test position_summary::tests::native_offsets_and_five_requirements ... ok
+test position_summary::tests::invalid_product_precedes_zero_arm ... ok
+test row_requests::tests::a_refused_row_is_reported_and_later_rows_still_run ... ok
+test position_summary::tests::backstop_rounds_once_and_clamps_doubling ... ok
+test netting_margin::tests::absent_price_stops_before_projection ... ok
+test oracle_notional::tests::full_keys_share_price_only ... ok
+test margin_tiers::tests::empty_variants_fail_at_lookup ... ok
+test netting_margin::tests::native_offsets ... ok
+test netting_margin::tests::rejection_does_not_skip_second_side ... ok
+test position_summary::tests::signed_endpoints_and_wide_division ... ok
+test margin_tiers::tests::wrapped_front_is_borrowed_in_place ... ok
+test position_summary::tests::predecessor_across_wrap_and_tree_separators ... ok
+test margin_table_registration::tests::wire_tier_layout ... ok
+test row_requests::tests::rows_keep_their_order_and_select_their_own_dex ... ok
+test margin_table_registration::tests::exhaustive_boundary_domain ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+$ make doctor verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10041 evidence-packet manifests and 72826 entries (2651 grandfathered rows reference no committed file).
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Latest-main overlap check: fetched fe3cb2e3e; no new commits change margin_resolver.rs, margin_owned.rs or margin_tiers.rs.
+No push, merge, rebase, gate or shared registry mutation.

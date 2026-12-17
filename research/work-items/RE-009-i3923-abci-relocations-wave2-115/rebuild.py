@@ -33,6 +33,12 @@ BINARY_PATH = ROOT / "artifacts" / "node" / "115" / "hl-node"
 PLACED_PATH = PACKET_DIR / "placed.bin"
 COMPARISON_PATH = PACKET_DIR / "comparison.json"
 PREVIOUS_PATH = PACKET_DIR / "previous.json"
+# FeeTracker serializers, moved to the fees component by RE-004-node115-fee-field-owners.
+REATTRIBUTED_TO_FEES = {
+    "node115-fp-i3923-abci-exloc-w6-28b7cf0",
+    "node115-fp-i3923-abci-struct-prim-w3-293d7c0",
+    "node115-fp-i3923-abci-l1map-w2-293f620",
+}
 SPECS_PATH = PACKET_DIR / "specs.json"
 MANIFEST_PATH = PACKET_DIR / "MANIFEST.sha256"
 
@@ -44,6 +50,8 @@ if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
+sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+from moved import restore  # noqa: E402  (windows moved to other components since this packet was built)
 
 
 def _load_window_specs() -> dict[str, dict[int, tuple[str, str]]]:
@@ -256,6 +264,7 @@ def discover_prior_entries(
         if windows_override is not None
         else byte_progress.load_registry(ROOT, registry_path)["windows"]
     )
+    windows = restore(windows)
     ev_cache: dict[str, object] = {}
     foundation_by_id: dict[str, int] = {}
     prior_entries: list[dict] = []
@@ -266,9 +275,11 @@ def discover_prior_entries(
             foundation_by_id[str(w["id"])] = s
 
     for w in windows:
-        if w.get("component") != COMPONENT or w.get("dependency"):
-            continue
         wid = str(w["id"])
+        if w.get("dependency") or (
+            w.get("component") != COMPONENT and wid not in REATTRIBUTED_TO_FEES
+        ):
+            continue
         if wid not in WINDOW_SPECS:
             continue
         if allowed_ids is not None and wid not in allowed_ids:

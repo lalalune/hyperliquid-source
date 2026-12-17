@@ -1,0 +1,57 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "body_sha256": "0f7ad46aba50388d5db422a641c9b12dde1857eb780a946323626a41f19b070d",
+  "case_count": 1518,
+  "instruction_coverage": 94,
+  "unvisited_instructions": [
+    [
+      "0x63a560f",
+      "nop"
+    ],
+    [
+      "0x63a5669",
+      "nop"
+    ],
+    [
+      "0x63a5688",
+      "nop"
+    ]
+  ],
+  "uncovered_conditional_edges": [],
+  "controls": [
+    [
+      "count increment changed to two",
+      189,
+      0
+    ],
+    [
+      "count equality inverted",
+      624,
+      0
+    ],
+    [
+      "constructor failure inverted",
+      1065,
+      0
+    ],
+    [
+      "ordinary slot offset changed",
+      51,
+      852
+    ],
+    [
+      "inline pointer offset changed",
+      506,
+      0
+    ],
+    [
+      "list unlink omitted",
+      846,
+      0
+    ]
+  ],
+  "malformed_memory_controls": 3,
+  "model_result_sha256": "0ba18ae7c98b3ed7a54af877ad56fb373c0765ce904b287eb0809237d171c9bf"
+}
+PASS: full 341-byte body decoded; synthetic-state static evaluation = independently authored Rust model; two build outputs agree
+Rust executable hashes (not target byte comparison): 91c5b8072c51379fb2f9ac41424c6a62dab705c8cb2beaf9d9a4ea499a07e02a 91c5b8072c51379fb2f9ac41424c6a62dab705c8cb2beaf9d9a4ea499a07e02a

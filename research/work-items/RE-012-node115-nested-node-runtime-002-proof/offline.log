@@ -1,0 +1,59 @@
+RE-012 #3927 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+fde=13a9e84 [5a6a640,5a6bfaa) sha256=24b644822cfac0aad7bea4dfb9f819f70101780c0e9bd563122908f6e13d894a
+fde=1383f60 [58606f0,586082d) sha256=fb4d2da25247c044ca16c3e1a631120ae3955d878327ecd1ef80a87015494700
+fde=1303ae8 [4e465a0,4e46b47) sha256=875ebfbb9c3ce53df0bc6082737fbb05f2e90a87aadb7ed3114435708251620e
+fde=fc60bc [5aac7c0,5aacc22) sha256=3e0159ca16b60928de905e585f823776c42d39b592da8d78895ba5644a335668
+fde=137efc8 [5824f20,5825192) sha256=b5062c7e55d91bdee8d2b908894ac96e19d88748a7ad01db3fbe908fd2c7187f
+fde=fc72f0 [5ab7f10,5ab7f5a) sha256=43ac297470e8c9994d5f10a8798a2a168dd9dc0ca3c31ac274001979515c5f0a
+5a6b8b5 e8364edfff call 0x58606f0
+5860742 e8595e5eff call 0x4e465a0
+5860747 0f10442468 movups xmm0, xmmword ptr [rsp + 0x68]
+586074c 0f104c2478 movups xmm1, xmmword ptr [rsp + 0x78]
+5860751 0f10942488000000 movups xmm2, xmmword ptr [rsp + 0x88]
+58607ba 0f115320 movups xmmword ptr [rbx + 0x20], xmm2
+58607be 0f114b10 movups xmmword ptr [rbx + 0x10], xmm1
+58607c2 0f1103 movups xmmword ptr [rbx], xmm0
+5aac7d5 e87649d7ff call 0x5821150
+5aac941 e80a48d7ff call 0x5821150
+5aac979 e8a285d7ff call 0x5824f20
+5825046 41ffd6 call r14
+5ab7f1b e8702e50ff call 0x4fbad90
+4e46683 e83861c600 call 0x5aac7c0
+4e46690 0f10842488000000 movups xmm0, xmmword ptr [rsp + 0x88]
+4e4669d 0f10842498000000 movups xmm0, xmmword ptr [rsp + 0x98]
+4e466f9 0f1002 movups xmm0, xmmword ptr [rdx]
+4e466fc 0f104a10 movups xmm1, xmmword ptr [rdx + 0x10]
+4e46717 0f114308 movups xmmword ptr [rbx + 8], xmm0
+4e4671b 0f114b18 movups xmmword ptr [rbx + 0x18], xmm1
+4e466c6 0f118424c0000000 movups xmmword ptr [rsp + 0xc0], xmm0
+4e466ce 0f118c24d0000000 movups xmmword ptr [rsp + 0xd0], xmm1
+4e466e6 4c2b742470 sub r14, qword ptr [rsp + 0x70]
+4e466eb 0f82a3030000 jb 0x4e46a94
+4e4675e e85d60c600 call 0x5aac7c0
+4e4676b 0f10842488000000 movups xmm0, xmmword ptr [rsp + 0x88]
+4e46778 0f10842498000000 movups xmm0, xmmword ptr [rsp + 0x98]
+4e467f7 0f1002 movups xmm0, xmmword ptr [rdx]
+4e467fa 0f104a10 movups xmm1, xmmword ptr [rdx + 0x10]
+4e46815 0f114308 movups xmmword ptr [rbx + 8], xmm0
+4e46819 0f114b18 movups xmmword ptr [rbx + 0x18], xmm1
+4e467c4 0f118424c0000000 movups xmmword ptr [rsp + 0xc0], xmm0
+4e467cc 0f118c24d0000000 movups xmmword ptr [rsp + 0xd0], xmm1
+4e467e4 4c2b7c2470 sub r15, qword ptr [rsp + 0x70]
+4e467e9 0f82b4020000 jb 0x4e46aa3
+4e46909 e8b25ec600 call 0x5aac7c0
+4e46916 0f10842488000000 movups xmm0, xmmword ptr [rsp + 0x88]
+4e46923 0f10842498000000 movups xmm0, xmmword ptr [rsp + 0x98]
+4e469ab 0f1002 movups xmm0, xmmword ptr [rdx]
+4e469ae 0f104a10 movups xmm1, xmmword ptr [rdx + 0x10]
+4e469d5 0f114308 movups xmmword ptr [rbx + 8], xmm0
+4e469d9 0f114b18 movups xmmword ptr [rbx + 0x18], xmm1
+4e46978 0f118424c0000000 movups xmmword ptr [rsp + 0xc0], xmm0
+4e46980 0f118c24d0000000 movups xmmword ptr [rsp + 0xd0], xmm1
+4e46998 4c2b7c2470 sub r15, qword ptr [rsp + 0x70]
+4e4699d 0f821b010000 jb 0x4e46abe
+4e46acb 0f0b ud2
+rejected 4c2b7c2478 4e467e4: sub r15, qword ptr [rsp + 0x78] != sub r15, qword ptr [rsp + 0x70]
+rejected 0f10942498000000 5860751: movups xmm2, xmmword ptr [rsp + 0x98] != movups xmm2, xmmword ptr [rsp + 0x88]
+rustc 1.95.0 (59807616e 2026-04-14)
+rows=0 frame_prefix=3 suffix=3 charge=16 truncated=U64(UnexpectedEnd { additional: 1 }) low=U64(Limit)
+rows=1 frame_prefix=76 suffix=3 charge=214 truncated=U64(UnexpectedEnd { additional: 1 }) low=U64(Limit)

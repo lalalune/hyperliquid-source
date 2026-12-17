@@ -1027,7 +1027,7 @@ fn order_id_saturates_and_keeps_the_rejected_input() {
             },
         )
     };
-    let PerpInsertion::Rejected { error, event } = allocate(&mut ex, &context, order).unwrap()
+    let PerpInsertion::Rejected { error, event, .. } = allocate(&mut ex, &context, order).unwrap()
     else {
         panic!("reduce without position")
     };
@@ -1126,7 +1126,7 @@ fn match_entry_checks_count_before_rest_and_uses_two_ids_for_late_errors() {
         },
     )]
     .into()];
-    let PerpInsertion::Rejected { event, error } = enter(&mut ex).unwrap() else {
+    let PerpInsertion::Rejected { event, error, .. } = enter(&mut ex).unwrap() else {
         panic!("count")
     };
     assert_eq!(
@@ -1141,7 +1141,7 @@ fn match_entry_checks_count_before_rest_and_uses_two_ids_for_late_errors() {
         .volumes
         .spot
         .insert(user, Volume { scaled: 1, raw: 0 });
-    let PerpInsertion::Rejected { event, error } = enter(&mut ex).unwrap() else {
+    let PerpInsertion::Rejected { event, error, .. } = enter(&mut ex).unwrap() else {
         panic!("price")
     };
     assert_eq!(
@@ -1310,7 +1310,7 @@ fn rest_risk_keeps_two_failure_reasons_and_reserves_only_once() {
         .unwrap()
     };
     for (second, reason, oid, status) in [(999, 3, 778, 19), (1000, 4, 780, 20)] {
-        let PerpInsertion::Rejected { error, event } = stage(&mut ex, 999, second) else {
+        let PerpInsertion::Rejected { error, event, .. } = stage(&mut ex, 999, second) else {
             panic!("capacity")
         };
         assert_eq!(
@@ -3493,7 +3493,7 @@ fn run_partial_ioc_batch(retry: bool, wrapped: bool, terms: Option<[Builder; 2]>
     assert_eq!((first.oid, first.client_id), (102, Some([7; 16])));
     let summary = first.fill.unwrap();
     assert_eq!((summary.total_size, summary.average_price), (2., 5.));
-    let PerpInsertion::Rejected { error, event } = &result.orders[&1] else {
+    let PerpInsertion::Rejected { error, event, .. } = &result.orders[&1] else {
         panic!("expected empty IOC")
     };
     assert_eq!(result.batch.replies[1], Err(*error));

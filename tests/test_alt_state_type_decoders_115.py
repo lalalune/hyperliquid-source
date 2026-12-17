@@ -1,0 +1,36 @@
+"""Recheck the RE-008 state type decoder windows against node #115."""
+import json
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PACKET = ROOT / "research/work-items/RE-008-alt-state-type-decoders"
+SHARD = ROOT / "research/byte-windows/alt-state-type-decoders.json"
+
+
+class StateTypeDecoders(unittest.TestCase):
+    def test_saved_bodies_and_corruption_controls(self):
+        doc = json.loads((PACKET / "census.json").read_text(encoding="utf-8"))
+        run = subprocess.run([sys.executable, str(PACKET / "census.py"), "--verify"],
+                             cwd=ROOT, capture_output=True, text=True, check=False)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn(f"verified {doc['windows_total']} windows {doc['bytes_total']} bytes", run.stdout)
+
+    def test_shard_is_the_census(self):
+        doc = json.loads((PACKET / "census.json").read_text(encoding="utf-8"))
+        shard = json.loads(SHARD.read_text(encoding="utf-8"))
+        self.assertEqual([(w["start"], w["end"], w["component"]) for w in shard["windows"]],
+                         [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
+
+    def test_no_registry_dependency(self):
+        locks = list((PACKET / "harness").glob("*/Cargo.lock"))
+        self.assertTrue(locks)
+        for lock in locks:
+            self.assertIsNone(re.search(r'^source = "registry', lock.read_text(encoding="utf-8"), re.M), lock)
+
+
+if __name__ == "__main__":
+    unittest.main()

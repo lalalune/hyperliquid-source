@@ -4,6 +4,10 @@
 mod fee_history;
 #[cfg(test)]
 mod fee_history_rpc_tests;
+#[cfg(test)]
+mod perp_dex_limits_tests;
+#[cfg(test)]
+mod perp_dexs_tests;
 mod rpc_params;
 
 use std::io::{self, Read, Write};
@@ -13,6 +17,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+use clearinghouse::margin_user_state::BUILTIN_MARGIN_TABLE_ID_LIMIT;
 use evm_rpc::{
     EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_MAX_BODY_BYTES,
     EVM_RPC_WRITE_FORWARD_METHOD, ExpensiveCallLimiter, FeeHistoryResult, JSONRPC_INVALID_PARAMS,
@@ -22,7 +27,9 @@ use evm_rpc::{
 use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
-use info_api::response::extended::delegations_json;
+use info_api::response::extended::{
+    MarginTableSnapshot, MarginTierEntry, delegations_json, perp_dex_limits_json,
+};
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::router::{
     HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
@@ -465,6 +472,16 @@ fn handle_info_request(
     }
 
     let eng = engine.read().expect("engine read lock");
+    // This engine has no role cache. The fresh lookup at 0x2b7cdb0
+    // checks the reverse agent map first. A miss still needs the other
+    // role checks, so it stays on the unsupported path.
+    if let InfoRequest::UserRole { user: User(user) } = request
+        && let Some(owner) = eng.agent_owner(user)
+    {
+        let owner = format_hex_20(&owner);
+        return (200, "OK", format!(r#"{{"role":"agent","data":{{"user":"{owner}"}}}}"#));
+    }
+
     let wire_name = kind.as_wire_name();
     let payload = match request {
         // `0x2b7c760`. A status needs a post-only deadline, which this engine does not have.
@@ -498,6 +515,23 @@ fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, &reason),
             }
         }
+        // The local ledger can establish a configured main DEX only. Custom
+        // tables lack the description consumed by 0x2f138f0.
+        InfoRequest::MarginTable { dex, id }
+            if dex.is_empty() && !eng.perps().markets.is_empty() && *id < BUILTIN_MARGIN_TABLE_ID_LIMIT =>
+        {
+            // 0x3c43150 returns an empty description. The initializer at
+            // 0x38dfb50 leaves slot zero empty and gives every other built-in
+            // one tier at zero with the ID as leverage.
+            let mut table = MarginTableSnapshot::default();
+            if *id != 0 {
+                table.margin_tiers.push(MarginTierEntry {
+                    lower_bound: crate::spot_state::decimal(0.0),
+                    max_leverage: *id,
+                });
+            }
+            table.to_json()
+        }
         InfoRequest::ApprovedBuilders { user: User(user) } => {
             let builders = eng.approved_builders_for_user(user);
             let rows: Vec<_> = builders.iter().map(format_hex_20).collect();
@@ -512,6 +546,16 @@ fn handle_info_request(
             String::from_utf8(out).expect("the writer emits UTF-8")
         }
         InfoRequest::Delegations { user: User(user) } => delegations_json(&eng.delegation_rows(user)),
+        // An explicit empty name selects Main (0x446afee). Its successful
+        // lookup returns absent limits (0x297b919), serialized as null at
+        // 0x2ef6494. Unknown names take a separate error path.
+        InfoRequest::PerpDexLimits { dex } if dex.is_empty() && !eng.perps().markets.is_empty() => {
+            perp_dex_limits_json(None)
+        }
+        // PerpLedger::with_exchange registers a single Main clearinghouse
+        // for all loaded markets. Its row at 0x294b988 has the Main sentinel,
+        // written as JSON null by 0x2eb4e63. See RE-012-i11361-main-perp-dexs.
+        InfoRequest::PerpDexs if !eng.perps().markets.is_empty() => "[null]".to_owned(),
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()

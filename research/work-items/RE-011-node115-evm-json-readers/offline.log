@@ -1,0 +1,42 @@
+host: Linux x86-64; target hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+registry+ entries in harness/Cargo.lock: 0
+$ python3 research/work-items/RE-011-node115-evm-json-readers/replay.py --build BUILD/b1
+built wire-only features ['wire-only']
+built full features []
+$ python3 research/work-items/RE-011-node115-evm-json-readers/replay.py --write BUILD/b1
+('evm', '') 6 33744
+('foundation', 'rust-core') 2 349
+windows 8 bytes 34093 {}
+$ python3 research/work-items/RE-011-node115-evm-json-readers/replay.py --build BUILD/b2
+built wire-only features ['wire-only']
+built full features []
+$ python3 research/work-items/RE-011-node115-evm-json-readers/replay.py --verify --rebuild BUILD/b2
+verified 8 windows 34093 bytes 31333 raw-equal
+$ python3 -c import json; [print(hex(w['start']), w['end']-w['start'], 'raw-equal', w['raw_equal_bytes'], w['dependency'] or w['component'], w['symbol'][:260]) for w in json.load(open('research/work-items/RE-011-node115-evm-json-readers/census.json'))['windows']]
+0x1d9d150 249 raw-equal 230 rust-core core::ptr::drop_in_place::<core::result::Result<alloc::vec::Vec<alt_evm_decode::Header>, serde_json::error::Error>>
+0x1db8a70 100 raw-equal 84 rust-core core::ptr::drop_in_place::<core::result::Result<alt_evm_decode::TxLegacyWire, serde_json::error::Error>>
+0x1e6cb10 6306 raw-equal 5820 evm <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_evm_decode::node::L1ToEvmErc20Transfer as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1e856b0 9295 raw-equal 8501 evm <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_evm_decode::TxEip7702Wire as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1e8b2f0 4036 raw-equal 3701 evm <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_evm_decode::SealedBlockWire as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1e90570 6317 raw-equal 5921 evm <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_evm_decode::BlockBodyWire as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1e9d640 3017 raw-equal 2718 evm <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_evm_decode::SealedHeaderWire as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1ee3ee0 4773 raw-equal 4358 evm <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_evm_decode::node::BuildBlockContext as serde_core::de::Deserialize>::deserialize::__Visitor>
+
+Negative results: scratch builds of the same harness, not committed. Columns: instruction similarity, compiled bytes, #115 bytes.
+stand-in integer reader, full: TxEip7702Wire 0.9949 9317 9295
+stand-in integer reader, full: BlockBodyWire 0.9331 6141 6317
+stand-in integer reader, wire-only: TxEip7702Wire 0.9977 9301 9295
+stand-in integer reader, wire-only: BlockBodyWire 1.0000 6317 6317
+ruint reader with a two-limb 128-bit conversion (cgu4:wire-only): TxEip7702Wire 0.9977 9301 9295
+ruint reader with a two-limb 128-bit conversion (qinline-full:full): TxEip7702Wire 0.8814 9198 9295
+committed sources, full configuration: BlockBodyWire 0.9331 6141 6317

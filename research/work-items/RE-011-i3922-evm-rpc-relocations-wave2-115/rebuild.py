@@ -936,8 +936,7 @@ def discover_prior_entries(
             foundation_by_id[str(w["id"])] = s
 
     for w in windows:
-        if w.get("component") != COMPONENT or w.get("dependency"):
-            continue
+        # WINDOW_SPECS fixes the membership; a later owner correction does not change the bytes.
         wid = str(w["id"])
         if wid not in WINDOW_SPECS:
             continue

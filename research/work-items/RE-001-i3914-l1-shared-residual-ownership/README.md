@@ -1,0 +1,108 @@
+# RE-001 #3914: who owns the uncompared functions around l1-shared?
+
+- Component: l1-shared. Issue: #3914.
+- Target: Linux x86-64 node #115, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
+- Claim status: the anchors are observations; every owner is an inference from them. No gate, window or
+  `total_function_windows` change.
+
+## Question
+
+The [mapped inventory](../RE-010-node115-l1-shared-mapped-inventory/README.md) and the work allocation for this
+module together hold 153 functions without a comparison window (327,978 bytes). The allocation follows address
+proximity, and the inventory includes cited and bracketed functions, so neither says who owns them.
+
+## Result
+
+[verdicts.tsv](verdicts.tsv) gives each function an owner, the grade of evidence and the anchors that
+[verify.py](verify.py) recomputes from the binary.
+
+| Owner | Functions | Bytes | Grades |
+| --- | ---: | ---: | --- |
+| l1-shared | 53 | 104,275 | field-names 1, file-bracket 15, named-string 1, own-location 10, prior-packet 10, same-code-copy 5, sole-caller-in-file 1, tracker-run 9, value-constants 1 |
+| exchange | 4 | 82,986 | inlined-callees 1, own-location 3 |
+| assets | 6 | 5,197 | named-string 5, own-location 1 |
+| staking | 4 | 1,871 | field-names 4 |
+| foundation | 2 | 1,411 | own-location 2 |
+| risk | 1 | 1,276 | own-location 1 |
+| abci | 1 | 2,239 | own-location 1 |
+| dependency | 9 | 8,086 | library-callees 1, library-location 4, library-strings 1, library-thunk 3 |
+| unresolved | 73 | 120,637 | caller-only 1, field-names 5, inlined-location 8, none 59 |
+
+`none` means this packet found nothing to go on. It does not mean the function belongs elsewhere.
+
+### Sixteen functions belong here, not to EVM
+
+Issue #3914 asks to move `0x38d3490` to `0x38d7ba0` to EVM because their only caller, `0x38bf120`, decodes EVM
+events. Callers are weak evidence, and here they mislead:
+
+- `0x38d3310` is called by `0x4345480` with the 17-byte string `utils::abi_decode` as its last argument.
+- All sixteen make the same three calls on their panic path: `__rust_panic_cleanup`, `0x1560a40` and
+  `0x452a890`, which turns a panic payload into a string (`&str`, then `String`, then `Box<dyn Any>`).
+- They fill the gap between `0x38d3100` (`utils.rs:19`) and `0x38d7f20` (`utils.rs:121`).
+
+Read as source, this is one generic in `l1/src/utils.rs`: run the Solidity decoder for type `T` under
+`catch_unwind` and return `None` on a decode error or a panic. The sixteen are its instances. `0x38d3310` never
+reads the string; what it is for is not established.
+
+### The tracker pruning bodies belong here, not to ABCI
+
+The issue also asks to move `0x5373e40`, `0x5374b70`, `0x5376540` and `0x5376f80` to ABCI. They sit in one run with
+`0x53758a0` (called from `bridge2.rs`) and `0x5375fa0` (called from exchange), between a vote quorum test used by
+the tracker and the tracker's `add` at `raw_signature_tracker.rs:231`. Three client modules using neighbouring
+bodies fits a shared generic better than three owners. Five functions near `0x28aa370` are the same code in
+another unit. This is the weakest accepted grade (`tracker-run`, `same-code-copy`): none has its own Location.
+
+### Functions that belong to others
+
+- Five `PerpMeta` and `SpotInfo` sequence visitors go to assets: the calling decoder carries the struct's
+  expectation text.
+- `0x2bdf8f0` (46,769 bytes) is the exchange work of block start, as the issue says.
+- `0x46e7fe0`, `0x46e8790` and `0x46e87a0` are thunks to revm-precompile bn254 functions. They are next to the
+  `chain_ext.rs` address sets, and only forward their arguments.
+- `user_state.rs:239` is a single line inlined into eight bodies of 2,132 to 9,978 bytes. The inventory counts them
+  as l1-shared; that Location does not support it.
+
+### Two new readings
+
+`0x421a680` (178 bytes) tests for a system address: true for twenty `0x22` bytes, or for any address from
+`0x2000000000000000000000000000000000000000` through `0x200000000000000000000000000000000001869f` inclusive
+(99,999 in the low bytes). Its file is not known; the grade rests on the constants and the component's scope.
+
+`0x3d97650`, listed in the issue as an agent maintenance pass, is reached only through `0x44da740` from
+`0x2c22790`, which has `books.rs` and `spot_meta.rs` Locations. Its owner stays unresolved.
+
+## How far the file bracket can be trusted
+
+Grade `file-bracket` assumes that a function between two functions of one file comes from that file. Hold-out
+test: among functions whose Locations name one file, take each one enclosed by two others of the same file at
+most 20 unwind ranges apart, and see whether it names that file too.
+
+| Locations counted if used by at most | Same file | Other file |
+| ---: | ---: | ---: |
+| 2 functions | 54 | 4 |
+| 5 | 75 | 6 |
+| 12 | 101 | 10 |
+| 50 | 195 | 19 |
+| no limit | 797 | 57 |
+
+That is 91 to 93% for functions that have a Location; those without one may differ. It is stricter than the
+component-level neighbour rule, which [was right far less often](../RE-001-node115-neighbour-attribution-test/README.md).
+Line numbers do not rise along a run, so position says nothing about order within a file.
+
+## Limits
+
+- 73 functions are unresolved (59 without any anchor), so this does not close the denominator. The table is a
+  snapshot: functions may gain windows later, and `0x3d97a90` already has.
+- `prior-packet` rows rest on the packets cited in #3914. Their anchors only check position, a call chain or a
+  callee.
+- The callers checked are direct calls, jumps and address uses. Virtual calls are not resolved.
+
+## Reproduce
+
+```sh
+python3 research/work-items/RE-001-i3914-l1-shared-residual-ownership/verify.py --order
+python3 -m unittest tests.test_l1_shared_residual_ownership_115
+```
+
+Needs Capstone 5.0.7. Nine negative controls change one anchor or extent each. Output is in [offline.log](offline.log).

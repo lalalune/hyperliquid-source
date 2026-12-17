@@ -18,3 +18,7 @@ the captured node binary was never executed.
 python3 research/work-items/RE-010-i3912-direct-action-serializers/rebuild.py --self-test
 python3 -m unittest tests.test_action_wire_i3912_direct_serializers_115
 ```
+
+**Ownership correction (#3906):** the windows compiled from `L1Map<K, V>`'s own serde code are now registered under
+`foundation`, because `L1Map` is a `base` type. Counts above that call them action-wire predate this. The byte
+comparisons did not change.

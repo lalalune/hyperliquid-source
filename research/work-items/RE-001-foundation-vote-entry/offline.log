@@ -1,0 +1,57 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+research/work-items/RE-001-foundation-vote-entry/vote.rs ff641c57f18396ae2634c38fe082751b63a000b014b32996dd35a45dc448d554
+src/node115-base/src/l1_map.rs f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e
+research/work-items/RE-001-foundation-vote-entry/../RE-001-node115-foundation-l1map-insert-inlined/src/l1_map/entry.rs 9cbaf349426732ddef27bf509ea0e2e6d8d40179c84490e41f1c54f24631bc23
+target FDE {'fde': 13681048, 'cie': 13266648, 'start': 37887392, 'end': 37887807, 'lsda': None}
+call 0x28b146a -> 0x2dbb700
+call 0x28b1477 -> 0x2421da0
+RELATIVE 0x64df770 -> 0x1680bd0
+RELATIVE 0x642faf0 -> 0x4402cd
+callee 0x1680bd0..0x1680c04 6dc901ad3d8318c0ad4ea63c6cbcfbc96ed76f5d1a86ff705ecf54d6cf04c7b2
+callee 0x24ba4d0..0x24ba5ea 3a6ac3a4d7268984fc094d1e5a1d063733a9334fee9068724eb626ba1ef1dd05
+callee 0x26d93a0..0x26d95b0 21943a31b87caa25ea38d894fd9434dc64a80cc41efbfe3f46bf1065d94a6fd5
+rustc +1.95.0 --crate-type=lib --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 -Crelocation-model=pie --emit=obj research/work-items/RE-001-foundation-vote-entry/vote.rs --remap-path-prefix=research/work-items/RE-001-foundation-vote-entry/../RE-001-node115-foundation-l1map-insert-inlined/src=base/src --out-dir <fresh work directory>
+source 390 2cb4b35b79d468684d83533ba413661cf82f5eac6ca71b06eab18f6054bc2fb7
+rustc +1.95.0 --crate-type=lib --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Crelocation-model=pie --emit=obj research/work-items/RE-001-foundation-vote-entry/vote.rs --remap-path-prefix=research/work-items/RE-001-foundation-vote-entry/../RE-001-node115-foundation-l1map-insert-inlined/src=base/src --out-dir <fresh work directory>
+source 415 e42b833c85c402c169ea23626194b978faa64c8f0f9946223b77a52782de269c
++0x8f kind=9 addend=-4 memcpy -> 0x64df508
++0xd0 kind=4 addend=-4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h75bf6ae5a5491ee1E -> 0x24ba4d0
++0xf1 kind=9 addend=-4 memcpy -> 0x64df508
++0x101 kind=4 addend=-4 _ZN4vote6bridge9tree_vote17h33f07ac21f114007E -> 0x26d93a0
++0x189 kind=2 addend=-4 .rodata..Lanon.75461c119db70062625d3d1d25989617.0 -> 0x5ee15f
++0x190 kind=2 addend=-4 .data.rel.ro..Lanon.75461c119db70062625d3d1d25989617.2 -> 0x642faf0
++0x19b kind=9 addend=-4 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770
+CIE equal, FDE range and CFA program equal 9f01000000420e10420e18410e20470ea00583048e038f020374010e20410e18420e10420e08410ea0050000
+rustc +1.95.0 --crate-type=lib --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Crelocation-model=pie --emit=obj research/work-items/RE-001-foundation-vote-entry/vote.rs --remap-path-prefix=research/work-items/RE-001-foundation-vote-entry/../RE-001-node115-foundation-l1map-insert-inlined/src=base/src --out-dir <fresh work directory>
+source 415 e42b833c85c402c169ea23626194b978faa64c8f0f9946223b77a52782de269c
++0x8f kind=9 addend=-4 memcpy -> 0x64df508
++0xd0 kind=4 addend=-4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h75bf6ae5a5491ee1E -> 0x24ba4d0
++0xf1 kind=9 addend=-4 memcpy -> 0x64df508
++0x101 kind=4 addend=-4 _ZN4vote6bridge9tree_vote17h33f07ac21f114007E -> 0x26d93a0
++0x189 kind=2 addend=-4 .rodata..Lanon.75461c119db70062625d3d1d25989617.0 -> 0x5ee15f
++0x190 kind=2 addend=-4 .data.rel.ro..Lanon.75461c119db70062625d3d1d25989617.2 -> 0x642faf0
++0x19b kind=9 addend=-4 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770
+CIE equal, FDE range and CFA program equal 9f01000000420e10420e18410e20470ea00583048e038f020374010e20410e18420e10420e08410ea0050000
+{'bytes': 415, 'raw_equal_bytes': 390, 'relocation_bytes': 28, 'non_relocation_bytes': 387, 'equal_non_relocation_bytes': 387, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [143, 144, 145, 146, 208, 209, 210, 241, 242, 243, 244, 257, 258, 259, 393, 394, 395, 396, 400, 401, 403, 411, 412, 413, 414], 'non_relocation_difference_offsets': []}
+Rejected truncation, extension and one low-bit flip at each byte including all operands
+target e153d74a00517529b4e2cfe0bc225867fd52be677142b2816201e23c5fea369d verified research/work-items/RE-001-foundation-vote-entry/census.json d8ac174982d5e414ef115888bf9a922bd95d4de3c3126c77346e294f398ec497
+rustc +1.95.0 --edition 2024 --test research/work-items/RE-001-foundation-vote-entry/vote.rs -o work/votetests
+work/votetests --test-threads=1
+
+running 5 tests
+test base::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test base::tests::small_and_large_entry_operations_match ... ok
+test tests::layout_and_wrapped_slot ... ok
+test tests::rejects_index_at_len - should panic ... ok
+test tests::tree_keeps_support ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

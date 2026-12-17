@@ -1,0 +1,106 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_file_offset": "0x169d5a0",
+  "fdes": [
+    {
+      "fde": 13391768,
+      "cie": 13266648,
+      "start": 23717280,
+      "end": 23717449,
+      "lsda": null
+    },
+    {
+      "fde": 13391512,
+      "cie": 13266648,
+      "start": 23715424,
+      "end": 23715703,
+      "lsda": null
+    },
+    {
+      "fde": 13391692,
+      "cie": 13266648,
+      "start": 23716304,
+      "end": 23716674,
+      "lsda": null
+    },
+    {
+      "fde": 13391588,
+      "cie": 13266648,
+      "start": 23715712,
+      "end": 23716292,
+      "lsda": null
+    },
+    {
+      "fde": 13390936,
+      "cie": 13266648,
+      "start": 23709840,
+      "end": 23709940,
+      "lsda": null
+    }
+  ],
+  "body_hashes": {
+    "0x169e5a0": "ba7129adf669b7ab83e3606f2fa326eeccdc0ec318fb53ce5f5ea1ff07aa076f",
+    "0x169de60": "183bcbb575c638d3101dad812ea73b34591f579a27eefb710659484e7b31c175",
+    "0x169e1d0": "635aec4280187d5946c35732d6b09ca9cd1dfe10da55648f599cbf4025d0fb22",
+    "0x169df80": "2acb49b0d64014571ced9d3198dfba61a4acf3f965cb8c08970e4b5c4b0c313e",
+    "0x169c890": "018140f6ecd5e7ef8436c81ba8b01eb9c70b99c37700a250ed47538cb3a72cb2"
+  },
+  "source_sha256": "4805908c4a0f8e7f941e4020ed341545459054a6eb3ae1b1b5e4da84c7fd86e9",
+  "source_provenance": "research/work-items/RE-002-node115-vendor-census/census.json records[62]",
+  "dispatch_table": "202b2201202b22013b2b2201ac2b22014a2b2201",
+  "dispatch_targets": [
+    "0x169e290",
+    "0x169e290",
+    "0x169e2ab",
+    "0x169e31c",
+    "0x169e2ba"
+  ],
+  "independent_edges": [
+    [
+      "0x169de8a",
+      "ff15d042e404",
+      "call",
+      "qword ptr [rip + 0x4e442d0]"
+    ],
+    [
+      "0x169e2b3",
+      "e8c8fcffff",
+      "call",
+      "0x169df80"
+    ]
+  ],
+  "writer_growth_xrefs": [
+    "0x169dffc",
+    "0x169e059",
+    "0x169e131",
+    "0x169e149"
+  ],
+  "growth_got": "0x64e2160",
+  "growth_addend": "0x169c890",
+  "relocations": [
+    {
+      "offset": 38,
+      "kind": 9,
+      "width": 4,
+      "addend": -4,
+      "destination": "0x64e2160"
+    },
+    {
+      "offset": 111,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "destination": "0x169df80"
+    }
+  ],
+  "raw_equal_bytes": 161,
+  "placed_equal_bytes": 169,
+  "denominator_bytes": 169,
+  "masks": [],
+  "negative_controls": 166,
+  "placed_sha256": "ba7129adf669b7ab83e3606f2fa326eeccdc0ec318fb53ce5f5ea1ff07aa076f",
+  "self_call": [
+    "0x169e638",
+    "0x169e5a0"
+  ]
+}

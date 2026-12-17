@@ -1,0 +1,88 @@
++ p=research/work-items/RE-005-node115-part-serialization-24-proof
++ s=src/node115-u64-reader-state
++ mkdir -p work/s24
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 test --release --locked --offline -j2 --manifest-path src/node115-u64-reader-state/Cargo.toml --target-dir work/s24/target
+    Finished `release` profile [optimized] target(s) in 0.06s
+     Running unittests lib.rs (work/s24/target/release/deps/node115_u64_reader_state-5e40e48703322804)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests probe.rs (work/s24/target/release/deps/reader_probe-880334f48ebda05b)
+
+running 1 test
+test tests::frozen_target_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/adversarial_115.rs (work/s24/target/release/deps/adversarial_115-47bbb8bbde986dee)
+
+running 3 tests
+test fast_vs_slow_invalid_markers_and_truncation_preserve_exact_native_state ... ok
+test decodes_all_width_classes_and_nonminimal_forms ... ok
+test limit_commits_nonoverflow_charge_and_rejects_u64_max_overflow_without_wrapping ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/prefix_115.rs (work/s24/target/release/deps/prefix_115-05ca0b6b02c12bb7)
+
+running 2 tests
+test scalar_errors_precede_second_charge_and_charge_precedes_short_tail ... ok
+test wire_width_changes_consumption_at_fixed_limit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_u64_reader_state
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ rustc +1.95.0 --edition=2024 -O --crate-type=rlib --crate-name=node115_u64_reader_state src/node115-u64-reader-state/lib.rs -o work/s24/libreader.rlib
++ rustc +1.95.0 --edition=2024 -O research/work-items/RE-005-node115-part-serialization-24-proof/compare.rs --extern node115_u64_reader_state=work/s24/libreader.rlib -o work/s24/compare
++ python3 research/work-items/RE-005-node115-part-serialization-24-proof/verify.py
+RE-005 #3907 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 python 3.12.3
+0x5821760 e8ebfaffff call 0x5821250
+0x582178f 4883c720 add rdi, 0x20
+0x5821793 483b7c2478 cmp rdi, qword ptr [rsp + 0x78]
+0x5821798 0f8703010000 ja 0x58218a1
+0x58217a6 4883fa1f cmp rdx, 0x1f
+0x58217aa 7753 ja 0x58217ff
+0x58217b1 4829d6 sub rsi, rdx
+0x5821850 4929d6 sub r14, rdx
+0x5821890 48894328 mov qword ptr [rbx + 0x28], rax
+0x5821894 4c897330 mov qword ptr [rbx + 0x30], r14
+slot 0x64df848 -> 0x1681e40
+0x582192d ff1515dfcb00 call qword ptr [rip + 0xcbdf15]
+0x582127d 4883f808 cmp rax, 8
+0x5821281 766e jbe 0x58212f1
+0x58212b4 table 0x935bdc 0x58212b6 0x58212ce 0x58212c2 0x5821305
+slot 0x64e6c38 -> 0x58225c0
+0x58212fa ff153859cc00 call qword ptr [rip + 0xcc5938]
+slot 0x64e7f78 -> 0x5822700
+0x5821312 ff15606ccc00 call qword ptr [rip + 0xcc6c60]
+slot 0x64e7f78 -> 0x5822700
+0x582132a ff15486ccc00 call qword ptr [rip + 0xcc6c48]
+0x5822624 table 0x935c24 0x5822627 0x5822641 0x5822634 0x58226cc
+slot 0x64e7f78 -> 0x5822700
+0x58226d9 ff159958cc00 call qword ptr [rip + 0xcc5899]
+slot 0x64e7f78 -> 0x5822700
+0x58226f1 ff158158cc00 call qword ptr [rip + 0xcc5881]
+7302 equal {'end': 2861, 'limit': 3591, 'ok': 810, 'invalid': 40} output sha256 93328590df7c79c293813ee1ce481be8aca06a949d7751b47edd063be6946c2f
+0x5821720..0x5821933 117/119 instructions unseen ['0x5821926', '0x582192d']
+0x5821250..0x5821335 69/69 instructions unseen []
+0x58225c0..0x58226fc 85/95 instructions unseen ['0x582265b', '0x582265f', '0x5822663', '0x5822667', '0x582266a', '0x582266e', '0x5822671', '0x5822674', '0x5822676', '0x582267a']
+0x5822700..0x582270e 5/5 instructions unseen []
+limit=40 01 end 32 ja->jae limit
+limit=40 01000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f ok 1 33 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f ja->jae limit
+corrupt ff00010203040506 limit=8 invalid 3 12
+corrupt ff0001020304050607 limit=8 invalid 2 12

@@ -1,0 +1,8 @@
+Original negative observations (compact excerpts; full transient logs in work/worker31):
+Initial rustc 1.95.0 / rmp 0.8.15 deserialize_enum: 545 bytes.
+Explicit rmp 0.8.14 resolution: error: no matching package found; searched package name: paste.
+After selecting existing vendored paste 1.0.15: deserialize_enum 548 bytes.
+No-LTO: deserialize_enum 548 bytes. Codegen-units=1: no retained deserialize_enum symbol.
+Exploratory pyelftools scan: ELFError: Magic number does not match (LLVM bitcode .o).
+First full replay: ValueError: one complete source wrapper (mixed test/production object directories).
+Target middle wrapper remains 602 bytes; no truncation or padding applied.

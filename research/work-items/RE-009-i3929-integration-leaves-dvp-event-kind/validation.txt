@@ -1,0 +1,17 @@
+Baseline: fab571960 (clean checkout; earlier authored commits retained).
+Initial fetched main: 42a0081a4.
+Precommit fetched main: 432bf79d6.
+git fetch origin main: exit 0; server ref moved non-fast-forward; no force flag,
+reset, rebase, merge or checkout performed.
+git grep on origin/main for 44e7a70|dvp-event-kind|dvp-fold-order in packet
+README files: no matches. Initial broader focused address search also empty.
+make doctor verify > work/worker48-doctor-verify.log 2>&1: exit 0.
+make reproduce > work/worker48-reproduce.log 2>&1: exit 0.
+python3 -B research/work-items/RE-009-i3929-integration-leaves-dvp-event-kind/replay.py:
+exit 0, final output retained in offline-log.txt. Rust emits two dead-code
+warnings for variants exercised only by tests. No captured execution.
+Full suite/catalogue: coordinator-owned, not run or claimed here.
+Final make verify: exit 0 (work/worker48-final-verify.log).
+First staged whitespace check rejected four disassembly ret lines with trailing
+spaces; capture formatting corrected, capture regenerated and replay rerun
+successfully before commit. No semantic check was skipped.

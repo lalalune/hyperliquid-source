@@ -1,0 +1,16 @@
+[package]
+name = "misc_state_decode_bin"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+io-drop-value = ["misc_state_decode/io-drop-value"]
+io-drop-ref = ["misc_state_decode/io-drop-ref"]
+alerts = ["misc_state_decode/alerts"]
+alerts-json = ["misc_state_decode/alerts-json"]
+snapshot = ["misc_state_decode/snapshot"]
+rpc = ["misc_state_decode/rpc"]
+invalid = ["misc_state_decode/invalid"]
+
+[dependencies]
+misc_state_decode = { path = "../l" }

@@ -1,0 +1,24 @@
+   Compiling node115-notional-collector v0.1.0 (/var/tmp/hl115/part-risk-13/tree/src/node115-notional-collector)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
+     Running unittests lib.rs (work/r13/target/debug/deps/node115_notional_collector-b1cc3820a1ece117)
+
+running 1 test
+test consumer::tests::flat_storage_tracks_survivors_only ... FAILED
+
+failures:
+
+---- consumer::tests::flat_storage_tracks_survivors_only stdout ----
+
+thread 'consumer::tests::flat_storage_tracks_survivors_only' (258368) panicked at consumer.rs:59:21:
+assertion `left == right` failed
+  left: 130
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    consumer::tests::flat_storage_tracks_survivors_only
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

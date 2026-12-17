@@ -1,0 +1,16 @@
+RE-010 #3917 bridge event/state pair static verification
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make -j2 doctor verify: PASS (final output ends with packet verification)
+make -j2 reproduce: PASS
+Focused replay: PASS (see offline.log)
+git diff --check: PASS
+Full suite/catalogue: coordinator-owned, not run by this worker.
+work/worker31-nine/doctor-verify-final.log SHA-256 0d18db5d0b818ab345006afa95cc519daaf09492d099e611f8814c4eb8c02f58
+Verified 10446 evidence-packet manifests and 75500 entries (1 grandfathered rows reference no committed file).
+work/worker31-nine/reproduce.log SHA-256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+Reproduced hl-visor inventory.
+Base: 7f8e5f20fa256fb0ef21f289b5d1e559870ab5ac
+Observed origin/main: b2ebe0cd1d76501f989f9c9251794657670d54b6
+Replay from packet directory (different cwd): PASS
+git diff --check after final checker edit: PASS
+Final git fetch origin main: TIMEOUT after 20 seconds (no diagnostics); initial fetch succeeded.

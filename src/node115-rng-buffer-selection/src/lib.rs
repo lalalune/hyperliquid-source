@@ -1,4 +1,4 @@
-//! Recovered buffered-u32 draw/reseed scheduling, not an RNG implementation.
+//! Recovered buffered-u32/u64 draw/reseed scheduling, not an RNG implementation.
 //!
 //! Node #115 evidence: RE-012-rng-buffer-selection-115. The API only runs the
 //! established policy state. Entropy acquisition and the block refill remain
@@ -81,13 +81,55 @@ pub fn begin(state: &mut State, epoch: u64) -> Step<'_> {
         state.cursor += 1;
         return Step::Word(word);
     }
+    match select_refill(state, epoch) {
+        Ok(request) => Step::Refill(request),
+        Err(request) => Step::Entropy(request),
+    }
+}
+
+/// Draw the little-endian pair consumed by #115 at 0x1562120, before
+/// the caller's remainder test. Only request entropy when reseeding.
+/// Uses the four-block fallback on every refill, without CPU dispatch.
+pub fn draw_u64(
+    state: &mut State,
+    epoch: u64,
+    entropy: impl FnOnce() -> EntropyOutcome,
+) -> Result<u64, BudgetOverflow> {
+    let cursor = state.cursor;
+    if cursor < 63 {
+        let i = cursor as usize;
+        state.cursor += 2;
+        return Ok(pair(state.buffer[i], state.buffer[i + 1]));
+    }
+
+    // At 0x1562192 the low half is saved without committing cursor 64.
+    // Even if reseeding overflows, the last buffered word is still pending.
+    let low = (cursor == 63).then(|| state.buffer[63]);
+    let refill = match select_refill(state, epoch) {
+        Ok(request) => request,
+        Err(request) => request.resume(entropy())?,
+    };
+    let first = refill.complete_four_block_fallback();
+    if let Some(last) = low {
+        Ok(pair(last, first))
+    } else {
+        state.cursor = 2;
+        Ok(pair(first, state.buffer[1]))
+    }
+}
+
+fn pair(low: u32, high: u32) -> u64 {
+    u64::from(low) | (u64::from(high) << 32)
+}
+
+fn select_refill(state: &mut State, epoch: u64) -> Result<RefillRequest<'_>, EntropyRequest<'_>> {
     // Native `js` observes the subtraction sign bit, not signed-order overflow.
     let difference = state.observed_epoch.wrapping_sub(epoch);
     if state.remaining > 0 && difference & (1_u64 << 63) == 0 {
         state.remaining -= 256;
-        Step::Refill(RefillRequest { state })
+        Ok(RefillRequest { state })
     } else {
-        Step::Entropy(EntropyRequest { state, epoch })
+        Err(EntropyRequest { state, epoch })
     }
 }
 

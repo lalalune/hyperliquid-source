@@ -1,0 +1,39 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+hashbrown 841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100 raw/mod.rs c24d6b9c8a9456505fa7a5b7c42b85468e6dd76bd49af54d17696c16dec4d2e8
+lru-0.16.3 a1dc47f592c06f33f8e3aea9591776ec7c9f9e4124778ff8a3c3b87159f7e593
+file 0x449d98 descriptors 35 coordinates 24
+2676 9 self.bucket_mask + 1
+2692 9 self.bucket_mask + 1 + Group::WIDTH
+225 43 let len = ctrl_offset.checked_add(buckets + Group::WIDTH)?;
+FDE 0x1114d98 0x24ae7b0 168 branches 4 lsda 0x2208ac 4e6c72ef3f2807c67ced314c6bced4d2048e09356e96c30258602ae5710ef95f
+FDE 0xd1b068 0x24e7690 362 branches 11 lsda 0x0 7b614988f339e172eee2a23c9b3bb834c87726ba673d75edce5691442f9d2390
+FDE 0xd79b18 0x2a349b0 156 branches 6 lsda 0x0 4a1ab7513f32ea1d6cdb53e397d6b15765fb8a27c9e5f814a29bfae139360825
+FDE 0x13aad3c 0x5a8bec0 552 branches 21 lsda 0x3eaf70 f5ff2c10973a543d5aa96ba27eeb3f1ad10865cc61ac12ab1437266038d62b4d
+FDE 0xf33b50 0x4ecece0 362 branches 11 lsda 0x0 19f4243c31a657a5356b66a799339340931ca72bcdafc5d48f77673d7f46e75d
+FDE 0xf355ac 0x4ef9360 156 branches 6 lsda 0x0 bc90fd0e61d34267de4a05d2201412beba4736d37a9dabab22378c14399558b6
+call 0x24ae7bf 0x24e7690
+call 0x24ae845 0x2a349b0
+call 0x5a8bed2 0x4ecece0
+call 0x5a8c04c 0x4ef9360
+slot _rjem_sdallocx 0x64df4a0 0x635de30
+slot panic_in_cleanup 0x64df4c0 0x1680cab
+slot panic_const_add_overflow 0x64df520 0x1681da0
+slot panic_const_sub_overflow 0x64df848 0x1681e40
+slot memset 0x64df750 dynamic
+empty candidates 62
+table 0x2a349b0 object 94cfaef6d42ee99bb3a360358fbe4c8523c1c4c05ef285f51c992daa6c918c3f raw equal 120 placed equal 156 diff []
+98/9/-4/64df4a0 107/2/-4/64459c8 113/9/-4/64df520 120/2/-4/6445968 126/9/-4/64df848 133/2/-4/6445980 139/9/-4/64df520 146/2/-4/6445998 152/9/-4/64df848
+table 0x4ef9360 object 94cfaef6d42ee99bb3a360358fbe4c8523c1c4c05ef285f51c992daa6c918c3f raw equal 120 placed equal 156 diff []
+98/9/-4/64df4a0 107/2/-4/649eb50 113/9/-4/64df520 120/2/-4/649ea90 126/9/-4/64df848 133/2/-4/649eaa8 139/9/-4/64df520 146/2/-4/649eac0 152/9/-4/64df848
+drop 0x24e7690 object fcf569211832792dc8c51de066ee008368c384fa32b640fe449f064a59e4216b raw equal 326 placed equal 362 diff []
+55/2/-4/6431848 65/2/12/6431848 96/9/-4/64df4a0 226/9/-4/64df750 292/9/-4/64df4a0 339/2/-4/6431a50 345/9/-4/64df520 352/2/-4/64319c0 358/9/-4/64df520
+drop 0x4ecece0 object fcf569211832792dc8c51de066ee008368c384fa32b640fe449f064a59e4216b raw equal 311 placed equal 347 diff [78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92]
+55/2/-4/649d610 65/2/12/649d610 96/9/-4/64df4a0 226/9/-4/64df750 292/9/-4/64df4a0 339/2/-4/649eb50 345/9/-4/64df520 352/2/-4/649ebc8 358/9/-4/64df520
+4c8b7424084d8d6e10660fd7c0f7d0 [('mov', 'r14, qword ptr [rsp + 8]'), ('lea', 'r13, [r14 + 0x10]'), ('pmovmskb', 'eax, xmm0'), ('not', 'eax')]
+660fd7c0f7d04c8b7424084d8d6e10 [('pmovmskb', 'eax, xmm0'), ('not', 'eax'), ('mov', 'r14, qword ptr [rsp + 8]'), ('lea', 'r13, [r14 + 0x10]')]
+wrapper 0x24ae7b0 object cc450481192303f20a44a02d58b07208eaf4416b785ee8e5bba207e64bf4d838 raw equal 134 placed equal 168 diff []
+16/4/-4/24e7690 90/9/-4/64df4a0 103/2/-4/64459c8 109/9/-4/64df520 116/2/-4/6445980 122/9/-4/64df520 150/4/-4/2a349b0 158/4/-4/63f0a50 164/9/-4/64df4c0
+wrapper single-bit corruptions rejected 168
+wrong 156-byte cleanup rejected unexpected differences at 0x24ae7b0: [150, 151, 152, 153]
+LSDA 0x2208ac call 0x24ae7bf pad 0x24ae82e cleanup 0x24ae845
+LSDA 0x3eaf70 call 0x5a8bed2 pad 0x5a8c035 cleanup 0x5a8c04c

@@ -1,0 +1,30 @@
+RE-012 #11361 · Linux x86-64 node #115, offline validation
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+Before on 432db8c9373b55616a0158da5f6b7e5af638032c with the new test only
+test http_server::perp_dexs_tests::perp_dexs_matches_the_configured_exchange_and_never_counts_markets ... FAILED
+  left: (500, "Internal Server Error", "{\"error\":\"perpDexs requires state that is not loaded\"}")
+ right: (200, "OK", "[null]")
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 112 filtered out; finished in 0.00s
+
+After with the built-in marginTable branch also applied
+cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test info_state --test info_request --test margin_table
+running 113 tests
+test http_server::perp_dexs_tests::perp_dexs_matches_the_configured_exchange_and_never_counts_markets ... ok
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.65s
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+running 4 tests
+test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+running 1 test
+test main_dex_builtin_tables_and_unsupported_scopes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+Test and ledger source snapshots
+1aadb0ef097c448fe2e8190a5f11e0f035b47a59167c6135e8b097030acd09c7  src/hl-node/src/http_server/perp_dexs_tests.rs
+4ec03841be2950a6fb867ce4511da0c3d9a042ca417e23dbb5f6c50e04ec2754  src/hl-node/src/perp_ledger.rs

@@ -1,0 +1,122 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler_sha256": "0aacffbdbdba36a8661de7bf024cdd945a48a9a2cbfea58ad03d42818d8c0aee",
+  "relocations": [
+    {
+      "offset": 32,
+      "type": 9,
+      "addend": -4,
+      "symbol": "funding_release"
+    },
+    {
+      "offset": 114,
+      "type": 9,
+      "addend": -4,
+      "symbol": "funding_release"
+    }
+  ],
+  "functions": [
+    {
+      "start": "0x36da130",
+      "end": "0x36da1b0",
+      "fde_length": 128,
+      "target_sha256": "bbcd018e4fcb7cc17a40c9e5419acd9ad2c5bd09c68d09f3ebcaa52ef8eb85f5",
+      "raw_equal_bytes": 120,
+      "nonrelocation_equal_bytes": 120,
+      "raw_difference_offsets": [
+        32,
+        33,
+        34,
+        35,
+        114,
+        115,
+        116,
+        117
+      ],
+      "cfg_edges": [
+        [
+          "0x36da147",
+          "0x36da186"
+        ],
+        [
+          "0x36da154",
+          "0x36da169"
+        ],
+        [
+          "0x36da167",
+          "0x36da186"
+        ],
+        [
+          "0x36da171",
+          "0x36da160"
+        ],
+        [
+          "0x36da184",
+          "0x36da160"
+        ],
+        [
+          "0x36da18c",
+          "0x36da1a6"
+        ]
+      ]
+    },
+    {
+      "start": "0x38f4f10",
+      "end": "0x38f4f90",
+      "fde_length": 128,
+      "target_sha256": "a1643089d818192b9dbd99f4fff240c7e19a8a991b0a86eb4f6f6079ee80b44d",
+      "raw_equal_bytes": 120,
+      "nonrelocation_equal_bytes": 120,
+      "raw_difference_offsets": [
+        32,
+        33,
+        34,
+        35,
+        114,
+        115,
+        116,
+        117
+      ],
+      "cfg_edges": [
+        [
+          "0x38f4f27",
+          "0x38f4f66"
+        ],
+        [
+          "0x38f4f34",
+          "0x38f4f49"
+        ],
+        [
+          "0x38f4f47",
+          "0x38f4f66"
+        ],
+        [
+          "0x38f4f51",
+          "0x38f4f40"
+        ],
+        [
+          "0x38f4f64",
+          "0x38f4f40"
+        ],
+        [
+          "0x38f4f6c",
+          "0x38f4f86"
+        ]
+      ]
+    }
+  ],
+  "allocation_boundary": "funding_release -> target GOT 0x64df4a0; allocator implementation excluded",
+  "allocator_slot_file_bytes": "0000000000000000",
+  "allocator_relocation": {
+    "slot": "0x64df4a0",
+    "type": "R_X86_64_RELATIVE",
+    "addend": "0x635de30"
+  },
+  "controls": {
+    "nonrelocation_byte_mutations_rejected": 240,
+    "extent_mutations_rejected": 4,
+    "wrong_call_slot_rejected": 2,
+    "source_mutations_rejected": 3
+  },
+  "rust_checks": "126 allocation shapes + 2 ownership-move drops, at opt-level 0 and 3"
+}

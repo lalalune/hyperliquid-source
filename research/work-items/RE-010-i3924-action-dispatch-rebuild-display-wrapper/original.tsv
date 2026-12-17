@@ -1,0 +1,72 @@
+address	bytes	instruction
+0x2392200	55	push rbp
+0x2392201	4157	push r15
+0x2392203	4156	push r14
+0x2392205	4155	push r13
+0x2392207	4154	push r12
+0x2392209	53	push rbx
+0x239220a	4881ec98000000	sub rsp, 0x98
+0x2392211	4889fb	mov rbx, rdi
+0x2392214	4c8b7610	mov r14, qword ptr [rsi + 0x10]
+0x2392218	4983fe65	cmp r14, 0x65
+0x239221c	720f	jb 0x239222d
+0x239221e	66c743105801	mov word ptr [rbx + 0x10], 0x158
+0x2392224	48897318	mov qword ptr [rbx + 0x18], rsi
+0x2392228	e9b5000000	jmp 0x23922e2
+0x239222d	4d85f6	test r14, r14
+0x2392230	7436	je 0x2392268
+0x2392232	4989cd	mov r13, rcx
+0x2392235	4889d5	mov rbp, rdx
+0x2392238	4c8b6608	mov r12, qword ptr [rsi + 8]
+0x239223c	4c89f7	mov rdi, r14
+0x239223f	ff153bd21404	call qword ptr [rip + 0x414d23b]
+0x2392245	4885c0	test rax, rax
+0x2392248	0f84ac000000	je 0x23922fa
+0x239224e	4989c7	mov r15, rax
+0x2392251	4889c7	mov rdi, rax
+0x2392254	4c89e6	mov rsi, r12
+0x2392257	4c89f2	mov rdx, r14
+0x239225a	ff15a8d21404	call qword ptr [rip + 0x414d2a8]
+0x2392260	4889ea	mov rdx, rbp
+0x2392263	4c89e9	mov rcx, r13
+0x2392266	eb06	jmp 0x239226e
+0x2392268	41bf01000000	mov r15d, 1
+0x239226e	4c89742408	mov qword ptr [rsp + 8], r14
+0x2392273	4c897c2410	mov qword ptr [rsp + 0x10], r15
+0x2392278	4c89742418	mov qword ptr [rsp + 0x18], r14
+0x239227d	488d7c2420	lea rdi, [rsp + 0x20]
+0x2392282	488d442408	lea rax, [rsp + 8]
+0x2392287	4889ce	mov rsi, rcx
+0x239228a	4889c1	mov rcx, rax
+0x239228d	e8ee408e00	call 0x2c76380
+0x2392292	66817c2420a201	cmp word ptr [rsp + 0x20], 0x1a2
+0x2392299	7505	jne 0x23922a0
+0x239229b	c6030e	mov byte ptr [rbx], 0xe
+0x239229e	eb45	jmp 0x23922e5
+0x23922a0	0f28842480000000	movaps xmm0, xmmword ptr [rsp + 0x80]
+0x23922a8	0f294370	movaps xmmword ptr [rbx + 0x70], xmm0
+0x23922ac	0f28442470	movaps xmm0, xmmword ptr [rsp + 0x70]
+0x23922b1	0f294360	movaps xmmword ptr [rbx + 0x60], xmm0
+0x23922b5	0f28442460	movaps xmm0, xmmword ptr [rsp + 0x60]
+0x23922ba	0f294350	movaps xmmword ptr [rbx + 0x50], xmm0
+0x23922be	0f28442420	movaps xmm0, xmmword ptr [rsp + 0x20]
+0x23922c3	0f284c2430	movaps xmm1, xmmword ptr [rsp + 0x30]
+0x23922c8	0f28542440	movaps xmm2, xmmword ptr [rsp + 0x40]
+0x23922cd	0f285c2450	movaps xmm3, xmmword ptr [rsp + 0x50]
+0x23922d2	0f295b40	movaps xmmword ptr [rbx + 0x40], xmm3
+0x23922d6	0f295330	movaps xmmword ptr [rbx + 0x30], xmm2
+0x23922da	0f294b20	movaps xmmword ptr [rbx + 0x20], xmm1
+0x23922de	0f294310	movaps xmmword ptr [rbx + 0x10], xmm0
+0x23922e2	c6030f	mov byte ptr [rbx], 0xf
+0x23922e5	4889d8	mov rax, rbx
+0x23922e8	4881c498000000	add rsp, 0x98
+0x23922ef	5b	pop rbx
+0x23922f0	415c	pop r12
+0x23922f2	415d	pop r13
+0x23922f4	415e	pop r14
+0x23922f6	415f	pop r15
+0x23922f8	5d	pop rbp
+0x23922f9	c3	ret
+0x23922fa	bf01000000	mov edi, 1
+0x23922ff	4c89f6	mov rsi, r14
+0x2392302	ff1590d11404	call qword ptr [rip + 0x414d190]

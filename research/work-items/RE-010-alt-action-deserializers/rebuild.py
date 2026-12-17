@@ -195,6 +195,11 @@ def own(symbol):
     return CRATE in symbol
 
 
+def l1map(symbol):
+    """The codec of the base L1Map type itself, which foundation owns; drop glue that only mentions L1Map is not."""
+    return own(symbol) and 'types..L1Map$LT$' in symbol and 'drop_in_place' not in symbol
+
+
 def type_names(fields):
     """Rust type names that the checked expectation strings of a body spell out."""
     texts = [bytes.fromhex(t) for _, w in fields if w[0] in ('bytes', 'strings') for t in ([w[1]] if w[0] == 'bytes' else w[1])]
@@ -406,13 +411,14 @@ def window(record, image, called=frozenset(), reuse=frozenset()):
     mine, named = own(record['symbol']), types(record)
     parent = re.findall(r'\.\.(\w+?)(?:\$GT\$|\$u20\$as)', record['symbol']) if mine else []
     attributed = mine or bool(named) or start in called
-    what = (f'Deserialize for {parent[0]}' if parent else
+    what = (f'base L1Map<K, V> Deserialize rows visitor ({start:#x}; compiled in the action-wire harness)' if l1map(record['symbol']) else
+            f'Deserialize for {parent[0]}' if parent else
             f'Decoder of {", ".join(named[:4])} ({record["symbol"]})' if named else
             f'Decoder generic reached from an Action payload ({record["symbol"]})' if attributed else
             f'serde/rmp-serde/serde_json generic instance, caller not established ({record["symbol"]})')
     extra = {} if mine else {'dependency': 'vendored-crates'}
     return dict(id=f'node115-alt-action-deserialize-{start:x}', label=what,
-                component='action-wire' if attributed else 'foundation', **extra, target='node115',
+                component='action-wire' if attributed and not l1map(record['symbol']) else 'foundation', **extra, target='node115',
                 start=start, end=record['end'], target_body_sha256=digest(image.body(start)),
                 source=dict(path=f'{REL}/bodies.bin', encoding='binary', offset=record['source_offset'],
                             body_sha256=record['source_body_sha256']),

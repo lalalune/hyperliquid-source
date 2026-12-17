@@ -1,0 +1,39 @@
+{
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "static_functions": 2,
+  "cfg_edges": 3,
+  "instruction_controls": 63,
+  "model": "cases=304193 paths=[156753, 74872, 72568] ties=2304 capacity_boundaries=14",
+  "negative_controls": {
+    "minimum": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: capacity 0"
+    },
+    "wrap": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: header c=0 h=0 len=0"
+    },
+    "tie": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: header c=2 h=1 len=2"
+    },
+    "stride": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: physical c=2 h=1 len=2"
+    },
+    "head": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: header c=2 h=1 len=2"
+    },
+    "truncate": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: physical c=2 h=1 len=2"
+    },
+    "destination": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: physical c=2 h=1 len=2"
+    }
+  },
+  "model_two_build_sha256": "57bad6b129d9d27e960beeedbe29917aaa4fc8a8a403d72f9c25f0689d107b18"
+}

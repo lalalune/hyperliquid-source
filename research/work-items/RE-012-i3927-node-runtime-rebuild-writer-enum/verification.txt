@@ -1,0 +1,9 @@
+Base: b659f4b9efc79b7f76fd80ae79360d08b696bdea
+make doctor verify >work/re012-doctor-verify.log 2>&1: FAILED before edits, make exit 2; verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs. Target signature/hash and 39 imported-file checks passed first. No bypass or shared edits.
+python3 -B research/work-items/RE-012-i3927-node-runtime-rebuild-writer-enum/replay.py --record: PASS; 13,734 cases; 254-byte body, 226/226 outside seven bound relocation fields; two deterministic builds, native layout test, corruption controls.
+rustfmt --edition 2024 --check research/work-items/RE-012-i3927-node-runtime-rebuild-writer-enum/native.rs research/work-items/RE-012-i3927-node-runtime-rebuild-writer-enum/model/src/main.rs: PASS.
+Former results.json and instructions.txt compared byte-for-byte with preserved commit e8ad6225: PASS.
+During development, --record failed when an overbroad symbol-selector edit also changed the standalone control. The standalone selector was corrected to pending_native; the complete subsequent --record succeeded. The opt-level-2 negative result is separately preserved in opt2-negative.txt.
+Environment: Python 3.12.3, pyelftools 0.33, Linux x86_64.
+python3 -B research/work-items/RE-012-i3927-node-runtime-rebuild-writer-enum/replay.py (no args): PASS; saved report and packet manifest verified.
+git diff --check and git diff --cached --check: PASS before commit.

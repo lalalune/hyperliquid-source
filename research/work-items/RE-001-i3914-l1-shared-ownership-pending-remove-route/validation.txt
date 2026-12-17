@@ -1,0 +1,25 @@
+RE-001 #3914 pending-remove-route; static target inspection only
+Baseline: b659f4b9efc79b7f76fd80ae79360d08b696bdea
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Capstone 5.0.7; pyelftools 0.33
+make doctor verify >work/w39/doctor-verify.log 2>&1: exit 2; doctor completed.
+make verify failed: verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make reproduce >work/w39/reproduce.log 2>&1: exit 0; node115 and visor inventories reproduced.
+CAPTURE_REMOVE_ROUTE=1 python3 -B research/work-items/RE-001-i3914-l1-shared-ownership-pending-remove-route/replay.py: PASS (observation capture after controls).
+python3 -B research/work-items/RE-001-i3914-l1-shared-ownership-pending-remove-route/replay.py: PASS (ordinary no-argument replay).
+Two fresh offline locked Rust release builds, <=2 jobs; .text and extracted records identical.
+cargo +1.95.0 test --offline --locked --release --jobs 2: 4 passed; exact invocation in work/w39-pending-remove-route/build.log.
+Comparator: 661/661 non-relocation bytes, two verified call fields; 1371 rejected controls.
+Leaf diagnostic only: 1870/1870 non-relocation bytes; 23 fields remain unclosed.
+Initial replay failed on incorrectly assumed -4 PLT32 addend; original output retained in initial-replay-failure.log.
+Corrected replay uses actual STT_SECTION symbol_va + addend = leaf_va - 4.
+Final make verify >work/w39/final-verify.log 2>&1: exit 2, same pre-existing mismatch.
+git diff --check: PASS; packet manifest and staged diff checks run before commit.
+Full suite and catalogue not run; coordinator responsibility. No gate or new byte credit.
+Raw ignored log work/w39/doctor-verify.log: sha256 8097a0b28ad4bdb57f261836f2d09d19c9a41c7703c5b49dfe456a7c697d6737
+Raw ignored log work/w39/reproduce.log: sha256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+Raw ignored log work/w39/final-verify.log: sha256 3762acecc2494e5bd27de3910e257fdabfd92a63cc6c18d5ee21d45b6467fec6
+Raw ignored log work/w39/replay-final.log: sha256 203b08de4b31ecb687f4e2220042238d68c771eab26b5ac56db4358aa1b578a4

@@ -1,0 +1,240 @@
+{
+  "body_sha256": "43ac297470e8c9994d5f10a8798a2a168dd9dc0ca3c31ac274001979515c5f0a",
+  "callee_fde": {
+    "cie": 17028612,
+    "end": 83603464,
+    "fde": 20003028,
+    "lsda": 3696932,
+    "start": 83602832
+  },
+  "caller_body_sha256": "3e0159ca16b60928de905e585f823776c42d39b592da8d78895ba5644a335668",
+  "caller_fde": {
+    "cie": 13266648,
+    "end": 95079458,
+    "fde": 16539836,
+    "lsda": null,
+    "start": 95078336
+  },
+  "candidate_bytes": 74,
+  "capstone": "5.0.7",
+  "controls_rejected": [
+    "byte_0",
+    "byte_1",
+    "byte_2",
+    "byte_3",
+    "byte_4",
+    "byte_5",
+    "byte_6",
+    "byte_7",
+    "byte_8",
+    "byte_9",
+    "byte_10",
+    "byte_11",
+    "byte_12",
+    "byte_13",
+    "byte_14",
+    "byte_15",
+    "byte_16",
+    "byte_17",
+    "byte_18",
+    "byte_19",
+    "byte_20",
+    "byte_21",
+    "byte_22",
+    "byte_23",
+    "byte_24",
+    "byte_25",
+    "byte_26",
+    "byte_27",
+    "byte_28",
+    "byte_29",
+    "byte_30",
+    "byte_31",
+    "byte_32",
+    "byte_33",
+    "byte_34",
+    "byte_35",
+    "byte_36",
+    "byte_37",
+    "byte_38",
+    "byte_39",
+    "byte_40",
+    "byte_41",
+    "byte_42",
+    "byte_43",
+    "byte_44",
+    "byte_45",
+    "byte_46",
+    "byte_47",
+    "byte_48",
+    "byte_49",
+    "byte_50",
+    "byte_51",
+    "byte_52",
+    "byte_53",
+    "byte_54",
+    "byte_55",
+    "byte_56",
+    "byte_57",
+    "byte_58",
+    "byte_59",
+    "byte_60",
+    "byte_61",
+    "byte_62",
+    "byte_63",
+    "byte_64",
+    "byte_65",
+    "byte_66",
+    "byte_67",
+    "byte_68",
+    "byte_69",
+    "byte_70",
+    "byte_71",
+    "byte_72",
+    "byte_73",
+    "truncated",
+    "extended",
+    "changed_tag_Rust_behavior"
+  ],
+  "fde": {
+    "cie": 13266648,
+    "end": 95125338,
+    "fde": 16544496,
+    "lsda": null,
+    "start": 95125264
+  },
+  "file_offset": 95121168,
+  "independent_builds": 2,
+  "instruction_count": 23,
+  "ld": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+  "limits": [
+    "decoder callee not reconstructed here",
+    "no original target execution",
+    "no whole-ELF identity",
+    "selected incoming binding is not a caller census"
+  ],
+  "masks": [],
+  "normal_cfg_edges": [
+    [
+      "0x5ab7f10",
+      "0x5ab7f11"
+    ],
+    [
+      "0x5ab7f11",
+      "0x5ab7f15"
+    ],
+    [
+      "0x5ab7f15",
+      "0x5ab7f18"
+    ],
+    [
+      "0x5ab7f18",
+      "0x5ab7f1b"
+    ],
+    [
+      "0x5ab7f1b",
+      "0x5ab7f20"
+    ],
+    [
+      "0x5ab7f20",
+      "0x5ab7f24"
+    ],
+    [
+      "0x5ab7f24",
+      "0x5ab7f26"
+    ],
+    [
+      "0x5ab7f26",
+      "0x5ab7f2f"
+    ],
+    [
+      "0x5ab7f26",
+      "0x5ab7f28"
+    ],
+    [
+      "0x5ab7f28",
+      "0x5ab7f2d"
+    ],
+    [
+      "0x5ab7f2d",
+      "0x5ab7f4b"
+    ],
+    [
+      "0x5ab7f2f",
+      "0x5ab7f33"
+    ],
+    [
+      "0x5ab7f33",
+      "0x5ab7f37"
+    ],
+    [
+      "0x5ab7f37",
+      "0x5ab7f3a"
+    ],
+    [
+      "0x5ab7f3a",
+      "0x5ab7f3d"
+    ],
+    [
+      "0x5ab7f3d",
+      "0x5ab7f42"
+    ],
+    [
+      "0x5ab7f42",
+      "0x5ab7f47"
+    ],
+    [
+      "0x5ab7f47",
+      "0x5ab7f4b"
+    ],
+    [
+      "0x5ab7f4b",
+      "0x5ab7f4f"
+    ],
+    [
+      "0x5ab7f4f",
+      "0x5ab7f51"
+    ],
+    [
+      "0x5ab7f51",
+      "0x5ab7f54"
+    ],
+    [
+      "0x5ab7f54",
+      "0x5ab7f58"
+    ],
+    [
+      "0x5ab7f58",
+      "0x5ab7f59"
+    ]
+  ],
+  "object_sha256": "7611134d9b3cc1c15055b6b1e81d6635dfc4dbda3278cd7c7f69888d667d0f0e",
+  "objects_equal": true,
+  "outbound_call": "0x5ab7f1b",
+  "raw_equal_bytes": 74,
+  "relocation": {
+    "addend": -4,
+    "offset": 12,
+    "resolved_va": "0x4fbad90",
+    "symbol": "decode_client",
+    "type": "R_X86_64_PLT32"
+  },
+  "rust_behavior_cases": 16384,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "rustc_flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "panic=abort",
+    "-C",
+    "relocation-model=static"
+  ],
+  "selected_callback_load": "0x5aac96c",
+  "source_sha256": "eeec17a9cfb90a5d3cdabddc4f03c2af46d68a5ef8b6abd6b790e424a11046b0",
+  "target_bytes": 74,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "vector_call": "0x5aac979"
+}

@@ -820,11 +820,8 @@ impl Book {
         if self.oid_to_slot.contains_key(&req.oid) {
             return Err(InsertError::DuplicateOid(req.oid));
         }
-        if let Some(cloid) = req.cloid
-            && self.cloid_tracker.contains_key(&(req.user, cloid))
-        {
-            return Err(InsertError::DuplicateCloid(cloid));
-        }
+        // A repeated client ID rests: 0x58fc770 keeps both orders and the
+        // tracker names the newer one (RE-006-node115-whole-match-call).
         let key = req.side.signed_price_key(req.limit_px.raw());
         let record = OrderRecord {
             oid: req.oid,
@@ -924,13 +921,14 @@ impl Book {
             self.half_mut(side).remove(&key);
         }
         self.oid_to_slot.remove(&resting.oid);
-        if resting.reduce_only && let Some(ids) = self.reduce_only_orders.get_mut(&resting.user) {
-            ids.retain(|&(id, _)| id != resting.oid);
-            if ids.is_empty() {
-                self.reduce_only_orders.remove(&resting.user);
-            }
-        }
-        if let Some(cloid) = resting.cloid {
+        // The owner's reduce-only queue keeps the ID. Unlinking leaves it in
+        // place on node #115, and the next reconciliation drops missing
+        // orders (RE-006-node115-whole-match-call). An order displaced from
+        // the tracker by a newer one with the same client ID leaves the
+        // newer entry in place.
+        if let Some(cloid) = resting.cloid
+            && self.cloid_tracker.get(&(resting.user, cloid)) == Some(&resting.oid)
+        {
             self.cloid_tracker.remove(&(resting.user, cloid));
         }
         if let Some(slots) = self.user_slots.get_mut(&resting.user) {

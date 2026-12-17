@@ -1,0 +1,79 @@
+target
+command: readelf --debug-dump=frames artifacts/node/115/hl-node
+001e5440 0000000000000048 001e5444 FDE cie=00000000 pc=0000000004228080..0000000004228309
+  DW_CFA_advance_loc: 1 to 0000000004228081
+  DW_CFA_def_cfa_offset: 16
+  DW_CFA_advance_loc: 2 to 0000000004228083
+  DW_CFA_def_cfa_offset: 24
+  DW_CFA_advance_loc: 2 to 0000000004228085
+  DW_CFA_def_cfa_offset: 32
+  DW_CFA_advance_loc: 2 to 0000000004228087
+  DW_CFA_def_cfa_offset: 40
+  DW_CFA_advance_loc: 2 to 0000000004228089
+  DW_CFA_def_cfa_offset: 48
+  DW_CFA_advance_loc: 1 to 000000000422808a
+  DW_CFA_def_cfa_offset: 56
+  DW_CFA_advance_loc: 4 to 000000000422808e
+  DW_CFA_def_cfa_offset: 112
+  DW_CFA_offset: r3 (rbx) at cfa-56
+  DW_CFA_offset: r12 (r12) at cfa-48
+  DW_CFA_offset: r13 (r13) at cfa-40
+  DW_CFA_offset: r14 (r14) at cfa-32
+  DW_CFA_offset: r15 (r15) at cfa-24
+  DW_CFA_offset: r6 (rbp) at cfa-16
+  DW_CFA_advance_loc2: 617 to 00000000042282f7
+  DW_CFA_def_cfa_offset: 56
+  DW_CFA_advance_loc: 1 to 00000000042282f8
+  DW_CFA_def_cfa_offset: 48
+  DW_CFA_advance_loc: 2 to 00000000042282fa
+  DW_CFA_def_cfa_offset: 40
+  DW_CFA_advance_loc: 2 to 00000000042282fc
+  DW_CFA_def_cfa_offset: 32
+  DW_CFA_advance_loc: 2 to 00000000042282fe
+  DW_CFA_def_cfa_offset: 24
+  DW_CFA_advance_loc: 2 to 0000000004228300
+  DW_CFA_def_cfa_offset: 16
+  DW_CFA_advance_loc: 1 to 0000000004228301
+  DW_CFA_def_cfa_offset: 8
+  DW_CFA_advance_loc: 1 to 0000000004228302
+  DW_CFA_def_cfa_offset: 112
+
+fresh compiled
+command: readelf --debug-dump=frames research/work-items/RE-001-i11364-w40-l1-shared-nonce-unwind/.build/release/nonce_probe
+00000e90 0000000000000048 00000e94 FDE cie=00000000 pc=000000000001b1f0..000000000001b479
+  DW_CFA_advance_loc: 1 to 000000000001b1f1
+  DW_CFA_def_cfa_offset: 16
+  DW_CFA_advance_loc: 2 to 000000000001b1f3
+  DW_CFA_def_cfa_offset: 24
+  DW_CFA_advance_loc: 2 to 000000000001b1f5
+  DW_CFA_def_cfa_offset: 32
+  DW_CFA_advance_loc: 2 to 000000000001b1f7
+  DW_CFA_def_cfa_offset: 40
+  DW_CFA_advance_loc: 2 to 000000000001b1f9
+  DW_CFA_def_cfa_offset: 48
+  DW_CFA_advance_loc: 1 to 000000000001b1fa
+  DW_CFA_def_cfa_offset: 56
+  DW_CFA_advance_loc: 4 to 000000000001b1fe
+  DW_CFA_def_cfa_offset: 112
+  DW_CFA_offset: r3 (rbx) at cfa-56
+  DW_CFA_offset: r12 (r12) at cfa-48
+  DW_CFA_offset: r13 (r13) at cfa-40
+  DW_CFA_offset: r14 (r14) at cfa-32
+  DW_CFA_offset: r15 (r15) at cfa-24
+  DW_CFA_offset: r6 (rbp) at cfa-16
+  DW_CFA_advance_loc2: 617 to 000000000001b467
+  DW_CFA_def_cfa_offset: 56
+  DW_CFA_advance_loc: 1 to 000000000001b468
+  DW_CFA_def_cfa_offset: 48
+  DW_CFA_advance_loc: 2 to 000000000001b46a
+  DW_CFA_def_cfa_offset: 40
+  DW_CFA_advance_loc: 2 to 000000000001b46c
+  DW_CFA_def_cfa_offset: 32
+  DW_CFA_advance_loc: 2 to 000000000001b46e
+  DW_CFA_def_cfa_offset: 24
+  DW_CFA_advance_loc: 2 to 000000000001b470
+  DW_CFA_def_cfa_offset: 16
+  DW_CFA_advance_loc: 1 to 000000000001b471
+  DW_CFA_def_cfa_offset: 8
+  DW_CFA_advance_loc: 1 to 000000000001b472
+  DW_CFA_def_cfa_offset: 112

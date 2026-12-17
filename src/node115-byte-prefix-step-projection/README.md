@@ -15,7 +15,7 @@ It does not infer the descriptor's meaning, the prefix values' semantic names,
 caller behavior, a wire format, or an original ABI. It is not a complete codec,
 binary-equivalence result, or component gate.
 
-The caller supplies the next byte and descriptor runtime address as inputs;
+The caller supplies the state address (RSI), next byte and descriptor runtime address as inputs;
 the empty-input path ignores the byte. Inputs are assumed valid and readable
 as specified by the packet. No captured executable was run or emulated.
 
@@ -26,3 +26,8 @@ cargo fmt --all --check
 cargo clippy --offline --locked --all-targets -- -D warnings
 cargo build --offline --locked --release --lib --target x86_64-unknown-linux-gnu
 ```
+
+The separate [caller projection](../../research/work-items/RE-001-node115-part-foundation-32-proof/README.md)
+covers four observed tag-9 dispatch entries. Pass the state address immediately
+after the cursor state to `step`. Empty input uses its low byte even when
+the data pointer has a different low byte.

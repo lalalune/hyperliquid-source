@@ -1,0 +1,56 @@
+$ python3 verify.py --double-build
+double build: identical bodies
+2abd600   62 node-runtime -          2/3 destinations are registered windows  drop_in_place of an async fn state machine (0x2abd600)
+2ca14a0   62 node-runtime -          2/3 destinations are registered windows  drop_in_place of an async fn state machine (0x2ca14a0)
+2aa8300  193 node-runtime -          9/10 destinations are registered windows  drop_in_place of a struct with a BTreeMap and an unwinding field (0x2aa8300)
+2c91630  193 node-runtime -          9/10 destinations are registered windows  drop_in_place of a struct with a BTreeMap and an unwinding field (0x2c91630)
+2c87360   33 exchange     -          2/2 destinations are registered windows  drop_in_place::<Result<418-variant value, heap error>> (0x2c87360)
+5624550   33 exchange     -          2/2 destinations are registered windows  drop_in_place::<Result<418-variant value, heap error>> (0x5624550)
+2ca2e20   31 exchange     -          1/1 destinations are registered windows  drop_in_place of a three-state optional heap value (0x2ca2e20)
+563d790   31 exchange     -          1/1 destinations are registered windows  drop_in_place of a three-state optional heap value (0x563d790)
+2c8e100   36 exchange     -          1/1 destinations are registered windows  drop_in_place::<Option<heap value>> (0x2c8e100)
+5629bb0   36 exchange     -          1/1 destinations are registered windows  drop_in_place::<Option<heap value>> (0x5629bb0)
+2ca29a0   42 exchange     -          1/1 destinations are registered windows  drop_in_place of a flat heap-owning value (0x2ca29a0)
+563d340   42 exchange     -          1/1 destinations are registered windows  drop_in_place of a flat heap-owning value (0x563d340)
+2ca29d0  109 exchange     -          3/3 destinations are registered windows  drop_in_place of a flat heap-owning value (0x2ca29d0)
+563d370  109 exchange     -          3/3 destinations are registered windows  drop_in_place of a flat heap-owning value (0x563d370)
+2cac8c0  187 exchange     -          3/9 destinations are registered windows  move of a 0x70-byte tagged value, forcing a LazyLock for tag 0x152 (0x2cac8c0)
+5644b80  187 exchange     -          3/9 destinations are registered windows  move of a 0x70-byte tagged value, forcing a LazyLock for tag 0x152 (0x5644b80)
+2301fb0  102 info-api     -          2/2 destinations are registered windows  drop_in_place::<Vec<T>>, T with six Strings (0x2301fb0)
+2c8ce70  102 info-api     -          2/2 destinations are registered windows  drop_in_place::<Vec<T>>, T with six Strings (0x2c8ce70)
+2aac2e0  291 foundation   rust-core  4/5 destinations are registered windows  core drop_in_place::<Result<Result<Vec<_>, _>, JoinError>> (0x2aac2e0)
+2ab1c00  106 foundation   rust-core  2/3 destinations are registered windows  core drop_in_place of a tokio blocking-task stage (0x2ab1c00)
+2ab55e0  274 foundation   rust-core  9/12 destinations are registered windows  core drop_in_place of a tokio task cell (0x2ab55e0)
+2aaf100  188 foundation   rust-core  2/5 destinations are registered windows  core drop_in_place of a tokio task stage (0x2aaf100)
+{"window_count": 22, "total_bytes": 2449, "bytes_by_owner": {"node-runtime": 510, "exchange": 876, "info-api": 204, "foundation/rust-core": 859}, "relocation_bytes": 356, "non_relocation_diffs": 0} {"accepts_true_window": true, "rejects_bitflip": true, "rejects_moved_relocation": true, "rejects_shifted_start": true, "rejects_bad_kind": true, "rejects_truncation": true}
+exit 0
+$ python3 verify.py --self-test
+{
+ "work_item": "RE-012-node115-node-runtime-drop-glue-p01",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "1133fcf962a70cb5cf9fcec4e1678c8ad3956436ef06d2e77f33ff80e911b102",
+ "placed_sha256": "09c3b89e0552c6a5932fd85c6ef4049a3bdc03637b7d30470bca22b55cf97ed1",
+ "destination_source": "read from node #115 operands",
+ "summary": {
+  "window_count": 22,
+  "total_bytes": 2449,
+  "bytes_by_owner": {
+   "node-runtime": 510,
+   "exchange": 876,
+   "info-api": 204,
+   "foundation/rust-core": 859
+  },
+  "relocation_bytes": 356,
+  "non_relocation_diffs": 0
+ },
+ "negative_controls": {
+  "accepts_true_window": true,
+  "rejects_bitflip": true,
+  "rejects_moved_relocation": true,
+  "rejects_shifted_start": true,
+  "rejects_bad_kind": true,
+  "rejects_truncation": true
+ }
+}
+exit 0

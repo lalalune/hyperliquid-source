@@ -1,0 +1,65 @@
+PASS: 34 wrapper bytes; 4 independently resolved relocation fields; 40 negative controls; retained object hashes agree
+LIMIT: original public objects unavailable in repository; no fresh extraction/link, no new byte credit
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000063f09c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a8590>:
+ 63f09c0:	7f c3                	jg     63f0985 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a8555>
+ 63f09c2:	cc                   	int3
+ 63f09c3:	cc                   	int3
+ 63f09c4:	cc                   	int3
+ 63f09c5:	cc                   	int3
+ 63f09c6:	cc                   	int3
+ 63f09c7:	cc                   	int3
+ 63f09c8:	cc                   	int3
+ 63f09c9:	cc                   	int3
+ 63f09ca:	cc                   	int3
+ 63f09cb:	cc                   	int3
+ 63f09cc:	cc                   	int3
+ 63f09cd:	cc                   	int3
+ 63f09ce:	cc                   	int3
+ 63f09cf:	cc                   	int3
+ 63f09d0:	f3 0f 1e fa          	endbr64
+ 63f09d4:	48 8b 15 45 f0 0f 00 	mov    rdx,QWORD PTR [rip+0xff045]        # 64efa20 <__register_atfork@plt+0xfde90>
+ 63f09db:	31 f6                	xor    esi,esi
+ 63f09dd:	e9 9e 05 00 00       	jmp    63f0f80 <__cxa_atexit@plt>
+ 63f09e2:	cc                   	int3
+ 63f09e3:	cc                   	int3
+ 63f09e4:	cc                   	int3
+ 63f09e5:	cc                   	int3
+ 63f09e6:	cc                   	int3
+ 63f09e7:	cc                   	int3
+ 63f09e8:	cc                   	int3
+ 63f09e9:	cc                   	int3
+ 63f09ea:	cc                   	int3
+ 63f09eb:	cc                   	int3
+ 63f09ec:	cc                   	int3
+ 63f09ed:	cc                   	int3
+ 63f09ee:	cc                   	int3
+ 63f09ef:	cc                   	int3
+ 63f09f0:	f3 0f 1e fa          	endbr64
+ 63f09f4:	48 8b 0d 25 f0 0f 00 	mov    rcx,QWORD PTR [rip+0xff025]        # 64efa20 <__register_atfork@plt+0xfde90>
+ 63f09fb:	e9 90 11 00 00       	jmp    63f1b90 <__register_atfork@plt>
+
+Disassembly of section .init:
+
+00000000063f0a00 <.init>:
+ 63f0a00:	f3 0f 1e fa          	endbr64
+ 63f0a04:	48 83 ec 08          	sub    rsp,0x8
+ 63f0a08:	48 8b 05 51 ea 0e 00 	mov    rax,QWORD PTR [rip+0xeea51]        # 64df460 <__register_atfork@plt+0xed8d0>
+ 63f0a0f:	48 85 c0             	test   rax,rax
+ 63f0a12:	74 02                	je     63f0a16 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a85e6>
+ 63f0a14:	ff d0                	call   rax
+ 63f0a16:	48 83 c4 08          	add    rsp,0x8
+ 63f0a1a:	c3                   	ret
+
+Disassembly of section .fini:
+
+00000000063f0a1c <.fini>:
+ 63f0a1c:	f3 0f 1e fa          	endbr64
+ 63f0a20:	48 83 ec 08          	sub    rsp,0x8
+ 63f0a24:	48 83 c4 08          	add    rsp,0x8
+ 63f0a28:	c3                   	ret

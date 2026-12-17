@@ -15,9 +15,9 @@ class P11JsonNewtypeSets(unittest.TestCase):
     def test_replay(self):
         out = subprocess.run([sys.executable, str(HERE / 'rebuild.py')], capture_output=True, text=True, check=True).stdout
         total = json.loads(out.strip().splitlines()[-1])
-        self.assertEqual(total['functions'], 10)
-        self.assertEqual(total['bytes'], 13130)
-        self.assertEqual(total['negative_controls_failed_as_expected'], 20)
+        self.assertEqual(total['functions'], 8)
+        self.assertEqual(total['bytes'], 10504)
+        self.assertEqual(total['negative_controls_failed_as_expected'], 16)
 
     def test_registered_windows_point_here(self):
         rel = str(HERE.relative_to(ROOT))

@@ -21,3 +21,6 @@ pub use node115_owned_db_open as owned_db_open;
 pub use node115_replica_end_height as replica_end_height;
 pub use node115_restore_copy as restore_copy;
 pub use node115_storage_value_decode as storage_value_decode;
+
+#[path = "block_reader/hash_index.rs"]
+pub mod data_block_hash_index;

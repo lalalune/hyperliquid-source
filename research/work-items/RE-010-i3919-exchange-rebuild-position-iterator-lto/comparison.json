@@ -1,0 +1,292 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "2ebe42b76ea43acc7dd56d6a3d19884947d922d212f2b816d907bc63c5e7f25e",
+  "target_fde": {
+    "fde": 19567672,
+    "cie": 17028612,
+    "start": 72372448,
+    "end": 72373036,
+    "lsda": 3397652
+  },
+  "caller_fde": {
+    "fde": 19493224,
+    "cie": 17028612,
+    "start": 69227376,
+    "end": 69230046,
+    "lsda": 3351840
+  },
+  "caller_site": "0x42054ff",
+  "target_length": 588,
+  "target_body_sha256": "260744aab6de67b0a237a754641a031e62bf649004a9796cf479096d24f3cbe8",
+  "baseline_length": 604,
+  "thinlto_length": 588,
+  "raw_equal": false,
+  "equal_unmasked_bytes": 572,
+  "masks": [
+    [
+      561,
+      565
+    ],
+    [
+      567,
+      571
+    ],
+    [
+      576,
+      580
+    ],
+    [
+      582,
+      586
+    ]
+  ],
+  "object_relocations": [
+    {
+      "offset": 561,
+      "type": 2,
+      "addend": -4,
+      "symbol": "",
+      "section": ".data.rel.ro..Lanon.ffe1c3ddb4898a3e16249b8ea4370c02.1"
+    },
+    {
+      "offset": 567,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "section": "SHN_UNDEF"
+    },
+    {
+      "offset": 576,
+      "type": 2,
+      "addend": -4,
+      "symbol": "",
+      "section": ".data.rel.ro..Lanon.ffe1c3ddb4898a3e16249b8ea4370c02.2"
+    },
+    {
+      "offset": 582,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "section": "SHN_UNDEF"
+    }
+  ],
+  "target_dynamic_body_relocations": [],
+  "target_bindings": [
+    {
+      "location": "0x648f338",
+      "got": "0x64df830",
+      "callee": "0x1680c10",
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "location_words": "5f00000000000000300200002f000000",
+      "helper_invariants": "554889e54889fa488d3d00000000be2b000000ff1500000000",
+      "message": "called `Option::unwrap()` on a `None` value",
+      "panic": "0x1680e60"
+    },
+    {
+      "location": "0x648f350",
+      "got": "0x64df830",
+      "callee": "0x1680c10",
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "location_words": "5f00000000000000ad00000024000000",
+      "helper_invariants": "554889e54889fa488d3d00000000be2b000000ff1500000000",
+      "message": "called `Option::unwrap()` on a `None` value",
+      "panic": "0x1680e60"
+    }
+  ],
+  "builds": [
+    {
+      "linked_sha256": "cfebdddb3b18733784783c4600a5f14410a7f51a88981e9319d02ac6e2664808",
+      "object_body_sha256": "88e43bb9bd6897144a145ac4587467f7cea48184a475497e374735d909a21a02",
+      "raw_equal": false,
+      "bindings": [
+        {
+          "location": "0x4f6d0",
+          "got": "0x510c0",
+          "callee": "0x13a10",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "location_words": "5f00000000000000300200002f000000",
+          "helper_invariants": "554889e54889fa488d3d00000000be2b000000ff1500000000",
+          "message": "called `Option::unwrap()` on a `None` value",
+          "panic": "0x13c60"
+        },
+        {
+          "location": "0x4f6e8",
+          "got": "0x510c0",
+          "callee": "0x13a10",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "location_words": "5f00000000000000ad00000024000000",
+          "helper_invariants": "554889e54889fa488d3d00000000be2b000000ff1500000000",
+          "message": "called `Option::unwrap()` on a `None` value",
+          "panic": "0x13c60"
+        }
+      ]
+    },
+    {
+      "linked_sha256": "cfebdddb3b18733784783c4600a5f14410a7f51a88981e9319d02ac6e2664808",
+      "object_body_sha256": "88e43bb9bd6897144a145ac4587467f7cea48184a475497e374735d909a21a02",
+      "raw_equal": false,
+      "bindings": [
+        {
+          "location": "0x4f6d0",
+          "got": "0x510c0",
+          "callee": "0x13a10",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "location_words": "5f00000000000000300200002f000000",
+          "helper_invariants": "554889e54889fa488d3d00000000be2b000000ff1500000000",
+          "message": "called `Option::unwrap()` on a `None` value",
+          "panic": "0x13c60"
+        },
+        {
+          "location": "0x4f6e8",
+          "got": "0x510c0",
+          "callee": "0x13a10",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "location_words": "5f00000000000000ad00000024000000",
+          "helper_invariants": "554889e54889fa488d3d00000000be2b000000ff1500000000",
+          "message": "called `Option::unwrap()` on a `None` value",
+          "panic": "0x13c60"
+        }
+      ]
+    }
+  ],
+  "cfg": [
+    [
+      8,
+      "jne",
+      69
+    ],
+    [
+      25,
+      "jne",
+      56
+    ],
+    [
+      50,
+      "je",
+      532
+    ],
+    [
+      76,
+      "je",
+      402
+    ],
+    [
+      92,
+      "jne",
+      573
+    ],
+    [
+      105,
+      "jne",
+      255
+    ],
+    [
+      126,
+      "je",
+      238
+    ],
+    [
+      135,
+      "je",
+      540
+    ],
+    [
+      157,
+      "jne",
+      144
+    ],
+    [
+      169,
+      "jb",
+      238
+    ],
+    [
+      236,
+      "jne",
+      176
+    ],
+    [
+      273,
+      "jae",
+      288
+    ],
+    [
+      278,
+      "jmp",
+      326
+    ],
+    [
+      298,
+      "je",
+      558
+    ],
+    [
+      324,
+      "jae",
+      288
+    ],
+    [
+      329,
+      "je",
+      406
+    ],
+    [
+      348,
+      "je",
+      415
+    ],
+    [
+      384,
+      "jne",
+      368
+    ],
+    [
+      396,
+      "jae",
+      424
+    ],
+    [
+      400,
+      "jmp",
+      497
+    ],
+    [
+      413,
+      "jmp",
+      497
+    ],
+    [
+      422,
+      "jb",
+      398
+    ],
+    [
+      495,
+      "jne",
+      432
+    ],
+    [
+      547,
+      "jae",
+      176
+    ],
+    [
+      553,
+      "jmp",
+      238
+    ]
+  ],
+  "negative_controls": [
+    "row-stride changed with digest bypassed",
+    "initialization branch changed with digest bypassed",
+    "relocated Location path shifted",
+    "relocated unwrap callee shifted",
+    "settlement caller redirected"
+  ],
+  "owned_tests": [
+    "owned controls: 8320 deque shapes (2016 wrapped), 36 trees; unsigned extremes, mutation and repeated exhaustion passed",
+    "owned controls: 8320 deque shapes (2016 wrapped), 36 trees; unsigned extremes, mutation and repeated exhaustion passed"
+  ],
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "capstone": "5.0.7"
+}

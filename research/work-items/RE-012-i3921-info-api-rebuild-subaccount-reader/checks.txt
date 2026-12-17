@@ -1,0 +1,41 @@
+REJECT length bound
+REJECT unsigned branch
+REJECT missing niche
+REJECT input stride
+REJECT output stride
+REJECT empty pointer
+REJECT name pointer offset
+REJECT empty name pointer
+REJECT serializer address offset
+PASS unsigned length boundaries 0,99,100,101,u64::MAX; collection allocation bound
+PASS 9 semantic corruption controls
+PASS 7 FDEs; prior 59 anchors and 9 controls; 18 added anchors and 4 controls
+PASS prefix cleanup length/stride, constructor arguments and shared deallocation relocation
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+PASS two fresh optimized Rust builds, identical test executable SHA-256 da4cd248facce4838f6da7af446a00e57f5fc1e93f7a889718f4463c1f15a1b8
+PASS 5 target-grounded contract tests in each build (not target execution)
+REJECT compiled source mutation off-by-one
+REJECT compiled source mutation characters-not-bytes
+REJECT compiled source mutation wrong-row-address
+REJECT compiled source mutation spot-mode
+REJECT compiled source mutation drop-last-row
+REJECT compiled source mutation master-copy
+REJECT compiled source mutation reverse-order
+cargo test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+cargo test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+cargo test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS offline replay; logs: work/worker42-round7/replay-62xne0ns

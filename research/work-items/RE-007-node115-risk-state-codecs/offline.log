@@ -1,0 +1,548 @@
+$ python3 research/work-items/RE-007-node115-risk-state-codecs/verify.py
+RE-007-node115-risk-state-codecs: 44/44 complete FDEs relocation-qualified (0 raw-equal), 19004 target bytes, 17336 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 77 data fields equal, 132 negative controls rejected
+
+$ python3 research/work-items/RE-007-node115-risk-state-codecs/verify.py --report
+node115-risk-codecs-221d1f0 0x221d1f0..0x221d58a status=relocation-qualified built=922 target=922
+  reloc +0x0083 kind=4  addend=-4  built=00000000 target=c9a63c00 -> 0x25e7940 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00c2 kind=2  addend=-4  built=00000000 target=6cda3cfe -> 0x5ead22 anon.fa837856c952a3fb5d96152f89037a0c.9.llvm.16453348105077654504
+  reloc +0x00d4 kind=4  addend=-4  built=00000000 target=f8110500 -> 0x226e4c0 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x00f5 kind=2  addend=-4  built=00000000 target=39da3cfe -> 0x5ead22 anon.fa837856c952a3fb5d96152f89037a0c.9.llvm.16453348105077654504
+  reloc +0x0122 kind=4  addend=-4  built=00000000 target=aa110500 -> 0x226e4c0 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x016f kind=4  addend=-4  built=00000000 target=7d0f0600 -> 0x227e2e0 .text._RNvXsg_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_
+  reloc +0x019e kind=9  addend=-4  built=00000000 target=ee202c04 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0206 kind=2  addend=-4  built=00000000 target=28d93cfe -> 0x5ead22 anon.fa837856c952a3fb5d96152f89037a0c.9.llvm.16453348105077654504
+  reloc +0x0236 kind=4  addend=-4  built=00000000 target=96100500 -> 0x226e4c0 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x0276 kind=4  addend=-4  built=00000000 target=76510500 -> 0x22725e0 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serial
+  reloc +0x0318 kind=9  addend=-4  built=00000000 target=941f2c04 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0358 kind=2  addend=-4  built=00000000 target=94ec2004 -> 0x642c1e0 anon.7ab9248fa8abaa847f45d6f3c3625b34.1.llvm.14735816592683201076 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs:525:17
+  reloc +0x035e kind=9  addend=-4  built=00000000 target=ce1f2c04 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+  reloc +0x0370 kind=9  addend=-4  built=00000000 target=341f2c04 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x038e kind=9  addend=-4  built=00000000 target=1e1f2c04 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0396 kind=4  addend=-4  built=00000000 target=c6341d04 -> 0x63f0a50 _Unwind_Resume
+  bytes=922 raw_equal=864 relocation_field=64 non_relocation_differences=[]
+node115-risk-codecs-226ad90 0x226ad90..0x226b56b status=relocation-qualified built=2011 target=2011
+  reloc +0x006d kind=4  addend=-4  built=00000000 target=3fcb3700 -> 0x25e7940 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0095 kind=9  addend=-4  built=00000000 target=77462704 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x00ac kind=4  addend=-4  built=00000000 target=00cb3700 -> 0x25e7940 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0138 kind=4  addend=-4  built=00000000 target=74ca3700 -> 0x25e7940 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0197 kind=4  addend=-4  built=00000000 target=75820200 -> 0x22931a0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x0209 kind=9  addend=-4  built=00000000 target=03452704 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x023b kind=2  addend=-4  built=00000000 target=eae037fe -> 0x5e90b9 anon.7ab9248fa8abaa847f45d6f3c3625b34.4.llvm.14735816592683201076 = 'expected i8 and bytes'
+  reloc +0x0276 kind=9  addend=-4  built=00000000 target=76442704 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x031f kind=4  addend=-4  built=00000000 target=ed800200 -> 0x22931a0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x0363 kind=4  addend=-4  built=00000000 target=e9310100 -> 0x227e2e0 .text._RNvXsg_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_
+  reloc +0x03e6 kind=4  addend=-4  built=00000000 target=c6c73700 -> 0x25e7940 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0445 kind=4  addend=-4  built=00000000 target=c77f0200 -> 0x22931a0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x0462 kind=9  addend=-4  built=00000000 target=8a422704 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x04ee kind=4  addend=-4  built=00000000 target=1e7f0200 -> 0x22931a0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x0534 kind=4  addend=-4  built=00000000 target=18300100 -> 0x227e2e0 .text._RNvXsg_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_
+  reloc +0x05a7 kind=4  addend=-4  built=00000000 target=05c63700 -> 0x25e7940 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0602 kind=4  addend=-4  built=00000000 target=0a7e0200 -> 0x22931a0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x0680 kind=9  addend=-4  built=00000000 target=6c402704 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0707 kind=4  addend=-4  built=00000000 target=057d0200 -> 0x22931a0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x074d kind=4  addend=-4  built=00000000 target=ff2d0100 -> 0x227e2e0 .text._RNvXsg_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_
+  reloc +0x079a kind=4  addend=-4  built=00000000 target=c2e20200 -> 0x22997f0 _RNvXs8_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_10serde_core3ser14SerializeT
+  reloc +0x07af kind=9  addend=-4  built=00000000 target=553f2704 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x07cf kind=9  addend=-4  built=00000000 target=3d3f2704 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x07d7 kind=4  addend=-4  built=00000000 target=e5541804 -> 0x63f0a50 _Unwind_Resume
+  bytes=2011 raw_equal=1931 relocation_field=96 non_relocation_differences=[]
+node115-risk-codecs-226e4c0 0x226e4c0..0x226e64c status=relocation-qualified built=396 target=396
+  reloc +0x005c kind=4  addend=-4  built=00000000 target=20943700 -> 0x25e7940 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00a7 kind=4  addend=-4  built=00000000 target=d5933700 -> 0x25e7940 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00c6 kind=4  addend=-4  built=00000000 target=5698aa00 -> 0x2d17de0 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x00e3 kind=4  addend=-4  built=00000000 target=3998aa00 -> 0x2d17de0 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x00fe kind=4  addend=-4  built=00000000 target=1e98aa00 -> 0x2d17de0 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x0136 kind=4  addend=-4  built=00000000 target=f6b10200 -> 0x22997f0 _RNvXs8_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_10serde_core3ser14SerializeT
+  reloc +0x0164 kind=2  addend=-4  built=00000000 target=43813afe -> 0x61676b anon.fa837856c952a3fb5d96152f89037a0c.44.llvm.16453348105077654504
+  bytes=396 raw_equal=374 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-22725e0 0x22725e0..0x2272766 status=relocation-qualified built=390 target=390
+  reloc +0x005a kind=4  addend=-4  built=00000000 target=d2553700 -> 0x25e7c10 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00bf kind=4  addend=-4  built=00000000 target=6d51aa00 -> 0x2d17810 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x00d4 kind=4  addend=-4  built=00000000 target=5851aa00 -> 0x2d17810 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x00ec kind=4  addend=-4  built=00000000 target=4051aa00 -> 0x2d17810 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x0124 kind=4  addend=-4  built=00000000 target=d8720200 -> 0x22999e0 _RNvXs8_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_5TupleINtNtCslNYArtu3iFV_5alloc3vec3VechENtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_10serde_core3se
+  reloc +0x013f kind=2  addend=-4  built=00000000 target=48403afe -> 0x61676b anon.fa837856c952a3fb5d96152f89037a0c.44.llvm.16453348105077654504
+  reloc +0x0179 kind=4  addend=-4  built=00000000 target=f3b80a00 -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  bytes=390 raw_equal=368 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-22931a0 0x22931a0..0x22933a6 status=relocation-qualified built=518 target=518
+  reloc +0x0047 kind=4  addend=-4  built=00000000 target=55473500 -> 0x25e7940 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0063 kind=4  addend=-4  built=00000000 target=696a3500 -> 0x25e9c70 _RINvNtNtCs6ELzfJCB5uG_3rmp6encode4uint10write_uintQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x007b kind=4  addend=-4  built=00000000 target=516a3500 -> 0x25e9c70 _RINvNtNtCs6ELzfJCB5uG_3rmp6encode4uint10write_uintQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00b3 kind=4  addend=-4  built=00000000 target=99650000 -> 0x22997f0 _RNvXs8_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_10serde_core3ser14SerializeT
+  reloc +0x00d2 kind=4  addend=-4  built=00000000 target=9a493500 -> 0x25e7c10 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0121 kind=4  addend=-4  built=00000000 target=4b6c3500 -> 0x25e9f10 _RINvNtNtCs6ELzfJCB5uG_3rmp6encode4uint10write_uintINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0139 kind=4  addend=-4  built=00000000 target=336c3500 -> 0x25e9f10 _RINvNtNtCs6ELzfJCB5uG_3rmp6encode4uint10write_uintINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0173 kind=4  addend=-4  built=00000000 target=c9660000 -> 0x22999e0 _RNvXs8_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_5TupleINtNtCslNYArtu3iFV_5alloc3vec3VechENtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_10serde_core3se
+  reloc +0x01e9 kind=4  addend=-4  built=00000000 target=c3ac0800 -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01fc kind=2  addend=-4  built=00000000 target=408e1904 -> 0x642c1e0 anon.7ab9248fa8abaa847f45d6f3c3625b34.1.llvm.14735816592683201076 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs:525:17
+  reloc +0x0202 kind=9  addend=-4  built=00000000 target=7ac12404 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+  bytes=518 raw_equal=485 relocation_field=44 non_relocation_differences=[]
+node115-risk-codecs-2420340 0x2420340..0x24203cd status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=4f3703fe -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=f3780800 -> 0x24a7c50 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=fe9902fe -> 0x449d67 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.41 = '\x03i64À\r for NtliPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=71f30b04 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=fcf00b04 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=dbf00b04 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=8306fd03 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-2420690 0x2420690..0x242071d status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=ff3303fe -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=a3750800 -> 0x24a7c50 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=0cc801fe -> 0x43cec5 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.49 = '\nNonZeroU64À\x0b for PxPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=21f00b04 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=aced0b04 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=8bed0b04 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=3303fd03 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-25eb5f0 0x25eb5f0..0x25eb67d status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=9f84e6fd -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=43c6ebff -> 0x24a7c50 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=79d9e5fd -> 0x448f92 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.50 = '\x03u64À\x0f for BigNtlPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=c140ef03 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=4c3eef03 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=2b3eef03 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=d353e003 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=113 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-25eba20 0x25eba20..0x25ebaad status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=6f80e6fd -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=13c2ebff -> 0x24a7c50 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=ef24e5fd -> 0x43df38 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.51 = '\x03u64À\x0c for WeiPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=913cef03 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=1c3aef03 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=fb39ef03 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=a34fe003 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=113 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-25ebbb0 0x25ebbb0..0x25ebc3d status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=df7ee6fd -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=83c0ebff -> 0x24a7c50 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=5ff1e4fd -> 0x43ad38 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.54 = '\x03i64À\x0c for SziPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=013bef03 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=8c38ef03 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=6b38ef03 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=134ee003 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=113 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-28983a0 0x28983a0..0x2898522 status=relocation-qualified built=386 target=386
+  reloc +0x0018 kind=9  addend=-4  built=00000000 target=c470c403 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0031 kind=2  addend=-4  built=00000000 target=1c73d6fd -> 0x5ff6f1 anon.28f133568283daa616d7adb20507fd0c.4.llvm.8157126298669645753 = 'RawMarginTable'
+  reloc +0x0053 kind=2  addend=-4  built=00000000 target=9663d6fd -> 0x5fe78d anon.28f133568283daa616d7adb20507fd0c.5.llvm.8157126298669645753 = 'description'
+  reloc +0x0063 kind=4  addend=-4  built=00000000 target=b983c7ff -> 0x25107c0 _RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCsgxAKma07WBe_10serde_json5error5ErrorENtNtCs3RhTuUXlPMy_10serde_cor
+  reloc +0x0073 kind=2  addend=-4  built=00000000 target=e872d6fd -> 0x5ff6ff anon.28f133568283daa616d7adb20507fd0c.6.llvm.8157126298669645753 = 'marginTiers'
+  reloc +0x0083 kind=4  addend=-4  built=00000000 target=f9b8c7ff -> 0x2513d20 _RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCsgxAKma07WBe_10serde_json5error5ErrorENtNtCs3RhTuUXlPMy_10serde_cor
+  reloc +0x00be kind=4  addend=-4  built=00000000 target=de45a7ff -> 0x230ca40 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.381981527
+  reloc +0x00e1 kind=9  addend=-4  built=00000000 target=1b70c403 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x011f kind=9  addend=-4  built=00000000 target=d56fc403 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x012a kind=4  addend=-4  built=00000000 target=82b70900 -> 0x2933c50 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content15SerializeStructNtNtCsgxAKma07WBe_10serde_json5error5Er
+  reloc +0x0132 kind=9  addend=-4  built=00000000 target=ea6fc403 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  reloc +0x014d kind=4  addend=-4  built=00000000 target=4f45a7ff -> 0x230ca40 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.381981527
+  reloc +0x0170 kind=9  addend=-4  built=00000000 target=8c6fc403 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0178 kind=4  addend=-4  built=00000000 target=3485b503 -> 0x63f0a50 _Unwind_Resume
+  reloc +0x017e kind=9  addend=-4  built=00000000 target=9e6fc403 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  bytes=386 raw_equal=327 relocation_field=60 non_relocation_differences=[]
+node115-risk-codecs-2898900 0x2898900..0x2898aa3 status=relocation-qualified built=419 target=419
+  reloc +0x0018 kind=9  addend=-4  built=00000000 target=646bc403 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0036 kind=2  addend=-4  built=00000000 target=b76dd6fd -> 0x5ff6f1 anon.28f133568283daa616d7adb20507fd0c.4.llvm.8157126298669645753 = 'RawMarginTable'
+  reloc +0x0054 kind=2  addend=-4  built=00000000 target=355ed6fd -> 0x5fe78d anon.28f133568283daa616d7adb20507fd0c.5.llvm.8157126298669645753 = 'description'
+  reloc +0x006b kind=4  addend=-4  built=00000000 target=0175c7ff -> 0x250fe70 _RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCshEyb4saXVS_9rmp_serde6encode5ErrorENtNtCs3RhTuUXlPMy_10serde_core3
+  reloc +0x0087 kind=2  addend=-4  built=00000000 target=746dd6fd -> 0x5ff6ff anon.28f133568283daa616d7adb20507fd0c.6.llvm.8157126298669645753 = 'marginTiers'
+  reloc +0x009e kind=4  addend=-4  built=00000000 target=1eb5c7ff -> 0x2513ec0 _RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCshEyb4saXVS_9rmp_serde6encode5ErrorENtNtCs3RhTuUXlPMy_10serde_core3
+  reloc +0x00fe kind=4  addend=-4  built=00000000 target=3e40a7ff -> 0x230ca40 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.381981527
+  reloc +0x0122 kind=9  addend=-4  built=00000000 target=7a6ac403 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0141 kind=9  addend=-4  built=00000000 target=536ac403 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x014e kind=4  addend=-4  built=00000000 target=feb10900 -> 0x2933c50 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content15SerializeStructNtNtCsgxAKma07WBe_10serde_json5error5Er
+  reloc +0x0156 kind=9  addend=-4  built=00000000 target=666ac403 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  reloc +0x016d kind=4  addend=-4  built=00000000 target=cf3fa7ff -> 0x230ca40 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.381981527
+  reloc +0x0191 kind=9  addend=-4  built=00000000 target=0b6ac403 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0199 kind=4  addend=-4  built=00000000 target=b37fb503 -> 0x63f0a50 _Unwind_Resume
+  reloc +0x019f kind=9  addend=-4  built=00000000 target=1d6ac403 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  bytes=419 raw_equal=360 relocation_field=60 non_relocation_differences=[]
+node115-risk-codecs-2c7cd80 0x2c7cd80..0x2c7ce0d status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=0f6d7dfd -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=b3ae82ff -> 0x24a7c50 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=816d7bfd -> 0x433b2a .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.52 = '\x03u64À\x0b for SzPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=31298603 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=bc268603 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=9b268603 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=433c7703 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=113 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-2d18300 0x2d18300..0x2d18506 status=relocation-qualified built=518 target=518
+  reloc +0x0057 kind=2  addend=-4  built=00000000 target=5d1c74fd -> 0x459fb8 anon.fa837856c952a3fb5d96152f89037a0c.11.llvm.16453348105077654504 = 'pxs2'
+  reloc +0x0067 kind=4  addend=-4  built=00000000 target=05fa87ff -> 0x2597d70 _RINvYINtNtCsgxAKma07WBe_10serde_json3ser8CompoundQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs3RhTuUXlPMy_10serde_core3ser12Seria
+  reloc +0x00f1 kind=9  addend=-4  built=00000000 target=13717c03 -> 0x64df508 memcpy -> import
+  reloc +0x013d kind=4  addend=-4  built=00000000 target=0f5c60ff -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0194 kind=4  addend=-4  built=00000000 target=b85b60ff -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01b8 kind=4  addend=-4  built=00000000 target=945b60ff -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01df kind=4  addend=-4  built=00000000 target=6d5b60ff -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01ef kind=2  addend=-4  built=00000000 target=85a87303 -> 0x6452d78 anon.fa837856c952a3fb5d96152f89037a0c.20.llvm.16453348105077654504 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9
+  reloc +0x01f5 kind=9  addend=-4  built=00000000 target=27707c03 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+  reloc +0x01fc kind=2  addend=-4  built=00000000 target=60a87303 -> 0x6452d60 anon.fa837856c952a3fb5d96152f89037a0c.15.llvm.16453348105077654504 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9
+  reloc +0x0202 kind=9  addend=-4  built=00000000 target=42737c03 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> 0x1681e40
+  bytes=518 raw_equal=474 relocation_field=44 non_relocation_differences=[]
+node115-risk-codecs-2d4a440 0x2d4a440..0x2d4a4cd status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=4f9670fd -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=f3d775ff -> 0x24a7c50 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=fef86efd -> 0x439d67 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.53 = '\x03u64À\x0c for NtlPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=71527903 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=fc4f7903 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=db4f7903 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=83656a03 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=113 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-38b8990 0x38b8990..0x38b8b96 status=relocation-qualified built=518 target=518
+  reloc +0x0057 kind=2  addend=-4  built=00000000 target=cd15bafc -> 0x459fb8 anon.fa837856c952a3fb5d96152f89037a0c.11.llvm.16453348105077654504 = 'pxs2'
+  reloc +0x0067 kind=4  addend=-4  built=00000000 target=f547d900 -> 0x464d1f0 _RINvYINtNtCsgxAKma07WBe_10serde_json3ser8CompoundQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs3RhTuUXlPMy_10serde_core3ser12Seria
+  reloc +0x00f1 kind=9  addend=-4  built=00000000 target=836ac202 -> 0x64df508 memcpy -> import
+  reloc +0x013d kind=4  addend=-4  built=00000000 target=3f4eb000 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0194 kind=4  addend=-4  built=00000000 target=e84db000 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01b8 kind=4  addend=-4  built=00000000 target=c44db000 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01df kind=4  addend=-4  built=00000000 target=9d4db000 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01ef kind=2  addend=-4  built=00000000 target=0d62bb02 -> 0x646ed90 anon.fa837856c952a3fb5d96152f89037a0c.20.llvm.16453348105077654504 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9
+  reloc +0x01f5 kind=9  addend=-4  built=00000000 target=9769c202 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+  reloc +0x01fc kind=2  addend=-4  built=00000000 target=e861bb02 -> 0x646ed78 anon.fa837856c952a3fb5d96152f89037a0c.15.llvm.16453348105077654504 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9
+  reloc +0x0202 kind=9  addend=-4  built=00000000 target=b26cc202 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> 0x1681e40
+  bytes=518 raw_equal=479 relocation_field=44 non_relocation_differences=[]
+node115-risk-codecs-3c4cea0 0x3c4cea0..0x3c4cf2d status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=ef6b80fc -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=3309a900 -> 0x46dd7f0 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=fcff7efc -> 0x43cec5 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.49 = '\nNonZeroU64À\x0b for PxPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=11288902 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=9c258902 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=7b258902 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=233b7a02 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-3d4df00 0x3d4df00..0x3d4e33e status=relocation-qualified built=1086 target=1086
+  reloc +0x0074 kind=9  addend=-4  built=00000000 target=90157902 -> 0x64df508 memcpy -> import
+  reloc +0x008f kind=4  addend=-4  built=00000000 target=7df96600 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00de kind=4  addend=-4  built=00000000 target=eed08d00 -> 0x462b0d0 _RINvYQINtNtCsgxAKma07WBe_10serde_json3ser10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB7_15PrettyFormatterENtNtCs3RhTuUXlPMy_10serde_core3ser10S
+  reloc +0x014e kind=4  addend=-4  built=00000000 target=bef86600 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x019b kind=4  addend=-4  built=00000000 target=31d08d00 -> 0x462b0d0 _RINvYQINtNtCsgxAKma07WBe_10serde_json3ser10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB7_15PrettyFormatterENtNtCs3RhTuUXlPMy_10serde_core3ser10S
+  reloc +0x0210 kind=4  addend=-4  built=00000000 target=fcf76600 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x025b kind=4  addend=-4  built=00000000 target=71cf8d00 -> 0x462b0d0 _RINvYQINtNtCsgxAKma07WBe_10serde_json3ser10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB7_15PrettyFormatterENtNtCs3RhTuUXlPMy_10serde_core3ser10S
+  reloc +0x02c9 kind=4  addend=-4  built=00000000 target=43f76600 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0357 kind=4  addend=-4  built=00000000 target=b5f66600 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0384 kind=4  addend=-4  built=00000000 target=88f66600 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x03ab kind=4  addend=-4  built=00000000 target=61f66600 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x03cf kind=4  addend=-4  built=00000000 target=3df66600 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x03f3 kind=4  addend=-4  built=00000000 target=19f66600 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0417 kind=4  addend=-4  built=00000000 target=f5f56600 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0427 kind=2  addend=-4  built=00000000 target=1dba7202 -> 0x6479d48 anon.fa837856c952a3fb5d96152f89037a0c.18.llvm.16453348105077654504 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:1979:9
+  reloc +0x042d kind=9  addend=-4  built=00000000 target=ef117902 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+  reloc +0x0434 kind=2  addend=-4  built=00000000 target=28ba7202 -> 0x6479d60 anon.fa837856c952a3fb5d96152f89037a0c.23.llvm.16453348105077654504 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:1989:9
+  reloc +0x043a kind=9  addend=-4  built=00000000 target=0a157902 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> 0x1681e40
+  bytes=1086 raw_equal=1027 relocation_field=72 non_relocation_differences=[]
+node115-risk-codecs-4162220 0x4162220..0x41625ba status=relocation-qualified built=922 target=922
+  reloc +0x0083 kind=4  addend=-4  built=00000000 target=c9dfbeff -> 0x3d50270 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00c2 kind=2  addend=-4  built=00000000 target=41b265fc -> 0x7bd527 anon.fa837856c952a3fb5d96152f89037a0c.9.llvm.16453348105077654504
+  reloc +0x00d4 kind=4  addend=-4  built=00000000 target=68ca0300 -> 0x419ed60 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x00f5 kind=2  addend=-4  built=00000000 target=0eb265fc -> 0x7bd527 anon.fa837856c952a3fb5d96152f89037a0c.9.llvm.16453348105077654504
+  reloc +0x0122 kind=4  addend=-4  built=00000000 target=1aca0300 -> 0x419ed60 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x016f kind=4  addend=-4  built=00000000 target=0dab0400 -> 0x41acea0 .text._RNvXsg_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_
+  reloc +0x019e kind=9  addend=-4  built=00000000 target=bed03702 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0206 kind=2  addend=-4  built=00000000 target=fdb065fc -> 0x7bd527 anon.fa837856c952a3fb5d96152f89037a0c.9.llvm.16453348105077654504
+  reloc +0x0236 kind=4  addend=-4  built=00000000 target=06c90300 -> 0x419ed60 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x0276 kind=4  addend=-4  built=00000000 target=f6a60300 -> 0x419cb90 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serial
+  reloc +0x0318 kind=9  addend=-4  built=00000000 target=64cf3702 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0358 kind=2  addend=-4  built=00000000 target=7cfa3102 -> 0x6481ff8 anon.7ab9248fa8abaa847f45d6f3c3625b34.1.llvm.14735816592683201076 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs:525:17
+  reloc +0x035e kind=9  addend=-4  built=00000000 target=9ecf3702 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+  reloc +0x0370 kind=9  addend=-4  built=00000000 target=04cf3702 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x038e kind=9  addend=-4  built=00000000 target=eece3702 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0396 kind=4  addend=-4  built=00000000 target=96e42802 -> 0x63f0a50 _Unwind_Resume
+  bytes=922 raw_equal=863 relocation_field=64 non_relocation_differences=[]
+node115-risk-codecs-419b780 0x419b780..0x419bf5b status=relocation-qualified built=2011 target=2011
+  reloc +0x006d kind=4  addend=-4  built=00000000 target=7f4abbff -> 0x3d50270 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0095 kind=9  addend=-4  built=00000000 target=873c3402 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x00ac kind=4  addend=-4  built=00000000 target=404abbff -> 0x3d50270 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0138 kind=4  addend=-4  built=00000000 target=b449bbff -> 0x3d50270 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0197 kind=4  addend=-4  built=00000000 target=a5c30200 -> 0x41c7cc0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x0209 kind=9  addend=-4  built=00000000 target=133b3402 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x023b kind=2  addend=-4  built=00000000 target=38ac62fc -> 0x7c65f7 anon.7ab9248fa8abaa847f45d6f3c3625b34.4.llvm.14735816592683201076 = 'expected i8 and bytes'
+  reloc +0x0276 kind=9  addend=-4  built=00000000 target=863a3402 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x031f kind=4  addend=-4  built=00000000 target=1dc20200 -> 0x41c7cc0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x0363 kind=4  addend=-4  built=00000000 target=b9130100 -> 0x41acea0 .text._RNvXsg_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_
+  reloc +0x03e6 kind=4  addend=-4  built=00000000 target=0647bbff -> 0x3d50270 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0445 kind=4  addend=-4  built=00000000 target=f7c00200 -> 0x41c7cc0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x0462 kind=9  addend=-4  built=00000000 target=9a383402 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x04ee kind=4  addend=-4  built=00000000 target=4ec00200 -> 0x41c7cc0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x0534 kind=4  addend=-4  built=00000000 target=e8110100 -> 0x41acea0 .text._RNvXsg_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_
+  reloc +0x05a7 kind=4  addend=-4  built=00000000 target=4545bbff -> 0x3d50270 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0602 kind=4  addend=-4  built=00000000 target=3abf0200 -> 0x41c7cc0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x0680 kind=9  addend=-4  built=00000000 target=7c363402 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0707 kind=4  addend=-4  built=00000000 target=35be0200 -> 0x41c7cc0 .text._RNCINvNvNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCsjk0NtDB9z4q_17risk_state_codecs6oracle4PerpNtNtB1q_
+  reloc +0x074d kind=4  addend=-4  built=00000000 target=cf0f0100 -> 0x41acea0 .text._RNvXsg_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_
+  reloc +0x079a kind=4  addend=-4  built=00000000 target=42800300 -> 0x41d3f60 _RNvXs8_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_10serde_core3ser14SerializeT
+  reloc +0x07af kind=9  addend=-4  built=00000000 target=65353402 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x07cf kind=9  addend=-4  built=00000000 target=4d353402 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x07d7 kind=4  addend=-4  built=00000000 target=f54a2502 -> 0x63f0a50 _Unwind_Resume
+  bytes=2011 raw_equal=1925 relocation_field=96 non_relocation_differences=[]
+node115-risk-codecs-419cb90 0x419cb90..0x419cd16 status=relocation-qualified built=390 target=390
+  reloc +0x005a kind=4  addend=-4  built=00000000 target=5239bbff -> 0x3d50540 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00bf kind=4  addend=-4  built=00000000 target=6db571ff -> 0x38b81c0 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x00d4 kind=4  addend=-4  built=00000000 target=58b571ff -> 0x38b81c0 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x00ec kind=4  addend=-4  built=00000000 target=40b571ff -> 0x38b81c0 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x0124 kind=4  addend=-4  built=00000000 target=98740300 -> 0x41d4150 _RNvXs8_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_5TupleINtNtCslNYArtu3iFV_5alloc3vec3VechENtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_10serde_core3se
+  reloc +0x013f kind=2  addend=-4  built=00000000 target=9d1e60fc -> 0x79eb70 anon.fa837856c952a3fb5d96152f89037a0c.44.llvm.16453348105077654504
+  reloc +0x0179 kind=4  addend=-4  built=00000000 target=030c2200 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  bytes=390 raw_equal=364 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-419ed60 0x419ed60..0x419eeec status=relocation-qualified built=396 target=396
+  reloc +0x005c kind=4  addend=-4  built=00000000 target=b014bbff -> 0x3d50270 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00a7 kind=4  addend=-4  built=00000000 target=6514bbff -> 0x3d50270 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00c6 kind=4  addend=-4  built=00000000 target=469671ff -> 0x38b8470 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x00e3 kind=4  addend=-4  built=00000000 target=299671ff -> 0x38b8470 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x00fe kind=4  addend=-4  built=00000000 target=0e9671ff -> 0x38b8470 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x0136 kind=4  addend=-4  built=00000000 target=c6500300 -> 0x41d3f60 _RNvXs8_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_10serde_core3ser14SerializeT
+  reloc +0x0164 kind=2  addend=-4  built=00000000 target=a8fc5ffc -> 0x79eb70 anon.fa837856c952a3fb5d96152f89037a0c.44.llvm.16453348105077654504
+  bytes=396 raw_equal=369 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-41c7cc0 0x41c7cc0..0x41c7ec6 status=relocation-qualified built=518 target=518
+  reloc +0x0047 kind=4  addend=-4  built=00000000 target=6585b8ff -> 0x3d50270 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0063 kind=4  addend=-4  built=00000000 target=b99ab8ff -> 0x3d517e0 _RINvNtNtCs6ELzfJCB5uG_3rmp6encode4uint10write_uintQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x007b kind=4  addend=-4  built=00000000 target=a19ab8ff -> 0x3d517e0 _RINvNtNtCs6ELzfJCB5uG_3rmp6encode4uint10write_uintQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00b3 kind=4  addend=-4  built=00000000 target=e9c10000 -> 0x41d3f60 _RNvXs8_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_10serde_core3ser14SerializeT
+  reloc +0x00d2 kind=4  addend=-4  built=00000000 target=aa87b8ff -> 0x3d50540 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0121 kind=4  addend=-4  built=00000000 target=6b96b8ff -> 0x3d51450 _RINvNtNtCs6ELzfJCB5uG_3rmp6encode4uint10write_uintINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0139 kind=4  addend=-4  built=00000000 target=5396b8ff -> 0x3d51450 _RINvNtNtCs6ELzfJCB5uG_3rmp6encode4uint10write_uintINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0173 kind=4  addend=-4  built=00000000 target=19c30000 -> 0x41d4150 _RNvXs8_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_5TupleINtNtCslNYArtu3iFV_5alloc3vec3VechENtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_10serde_core3se
+  reloc +0x01e9 kind=4  addend=-4  built=00000000 target=635a1f00 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01fc kind=2  addend=-4  built=00000000 target=38a12b02 -> 0x6481ff8 anon.7ab9248fa8abaa847f45d6f3c3625b34.1.llvm.14735816592683201076 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs:525:17
+  reloc +0x0202 kind=9  addend=-4  built=00000000 target=5a763102 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+  bytes=518 raw_equal=479 relocation_field=44 non_relocation_differences=[]
+node115-risk-codecs-4228e40 0x4228e40..0x4228ecd status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=4fac22fc -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=93494b00 -> 0x46dd7f0 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=cf5021fc -> 0x43df38 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.51 = '\x03u64À\x0c for WeiPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=71682b02 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=fc652b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=db652b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=837b1c02 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-4228fd0 0x4228fd0..0x422905d status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=bfaa22fc -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=03484b00 -> 0x46dd7f0 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=99ff21fc -> 0x448f92 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.50 = '\x03u64À\x0f for BigNtlPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=e1662b02 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=6c642b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=4b642b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=f3791c02 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-4229280 0x4229280..0x422930d status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=0fa822fc -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=53454b00 -> 0x46dd7f0 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=be0a22fc -> 0x449d67 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.41 = '\x03i64À\r for NtliPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=31642b02 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=bc612b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=9b612b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=43771c02 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-4229370 0x4229370..0x42293fd status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=1fa722fc -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=63444b00 -> 0x46dd7f0 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=91a720fc -> 0x433b2a .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.52 = '\x03u64À\x0b for SzPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=41632b02 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=cc602b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=ab602b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=53761c02 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-4229540 0x4229540..0x42295cd status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=4fa522fc -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=93424b00 -> 0x46dd7f0 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=fe0721fc -> 0x439d67 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.53 = '\x03u64À\x0c for NtlPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=71612b02 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=fc5e2b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=db5e2b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=83741c02 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-4229970 0x4229970..0x42299fd status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=1fa122fc -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=633e4b00 -> 0x46dd7f0 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=9f1321fc -> 0x43ad38 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.54 = '\x03i64À\x0c for SziPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=415d2b02 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=cc5a2b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=ab5a2b02 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=53701c02 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-469c500 0x469c500..0x469c6f6 status=relocation-qualified built=502 target=502
+  reloc +0x009d kind=4  addend=-4  built=00000000 target=af4e6bff -> 0x3d51450 _RINvNtNtCs6ELzfJCB5uG_3rmp6encode4uint10write_uintINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0108 kind=4  addend=-4  built=00000000 target=444e6bff -> 0x3d51450 _RINvNtNtCs6ELzfJCB5uG_3rmp6encode4uint10write_uintINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0153 kind=4  addend=-4  built=00000000 target=b912d2ff -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0174 kind=4  addend=-4  built=00000000 target=9812d2ff -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x019c kind=4  addend=-4  built=00000000 target=7012d2ff -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01c1 kind=4  addend=-4  built=00000000 target=4b12d2ff -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01e5 kind=4  addend=-4  built=00000000 target=2712d2ff -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  bytes=502 raw_equal=474 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-4d9c0a0 0x4d9c0a0..0x4d9c12d status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=ef796bfb -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=63a28700 -> 0x5616320 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=9edc69fb -> 0x439d67 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.53 = '\x03u64À\x0c for NtlPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=11367401 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=9c337401 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=7b337401 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=23496501 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-4d9c730 0x4d9c730..0x4d9c7bd status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=5f736bfb -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=d39b8700 -> 0x5616320 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=df176afb -> 0x43df38 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.51 = '\x03u64À\x0c for WeiPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=812f7401 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=0c2d7401 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=eb2c7401 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=93426501 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-50d8f90 0x50d8f90..0x50d901d status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=ffaa37fb -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=73d35300 -> 0x5616320 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=d9ff36fb -> 0x448f92 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.50 = '\x03u64À\x0f for BigNtlPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=21674001 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=ac644001 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=8b644001 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=337a3101 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-50d9120 0x50d9120..0x50d91ad status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=6fa937fb -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=e3d15300 -> 0x5616320 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=7c3d36fb -> 0x43cec5 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.49 = '\nNonZeroU64À\x0b for PxPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=91654001 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=1c634001 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=fb624001 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=a3783101 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-50d9290 0x50d9290..0x50d931d status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=ffa737fb -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=73d05300 -> 0x5616320 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=71a835fb -> 0x433b2a .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.52 = '\x03u64À\x0b for SzPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=21644001 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=ac614001 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=8b614001 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=33773101 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-5180000 0x5180000..0x5180206 status=relocation-qualified built=518 target=518
+  reloc +0x0057 kind=2  addend=-4  built=00000000 target=5d9f2dfb -> 0x459fb8 anon.fa837856c952a3fb5d96152f89037a0c.11.llvm.16453348105077654504 = 'pxs2'
+  reloc +0x0067 kind=4  addend=-4  built=00000000 target=b5fef0ff -> 0x508ff20 _RINvYINtNtCsgxAKma07WBe_10serde_json3ser8CompoundQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs3RhTuUXlPMy_10serde_core3ser12Seria
+  reloc +0x00f1 kind=9  addend=-4  built=00000000 target=13f43501 -> 0x64df508 memcpy -> import
+  reloc +0x013d kind=4  addend=-4  built=00000000 target=cf387e00 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0194 kind=4  addend=-4  built=00000000 target=78387e00 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01b8 kind=4  addend=-4  built=00000000 target=54387e00 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01df kind=4  addend=-4  built=00000000 target=2d387e00 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x01ef kind=2  addend=-4  built=00000000 target=9d393201 -> 0x64a3b90 anon.fa837856c952a3fb5d96152f89037a0c.20.llvm.16453348105077654504 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9
+  reloc +0x01f5 kind=9  addend=-4  built=00000000 target=27f33501 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+  reloc +0x01fc kind=2  addend=-4  built=00000000 target=78393201 -> 0x64a3b78 anon.fa837856c952a3fb5d96152f89037a0c.15.llvm.16453348105077654504 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9
+  reloc +0x0202 kind=9  addend=-4  built=00000000 target=42f63501 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> 0x1681e40
+  bytes=518 raw_equal=478 relocation_field=44 non_relocation_differences=[]
+node115-risk-codecs-51ad530 0x51ad530..0x51ad5bd status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=5f652afb -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=d38d4600 -> 0x5616320 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=dfd728fb -> 0x43ad38 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.54 = '\x03i64À\x0c for SziPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=81213301 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=0c1f3301 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=eb1e3301 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=93342401 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-51ada40 0x51ada40..0x51adacd status=relocation-qualified built=141 target=141
+  reloc +0x000d kind=2  addend=-4  built=00000000 target=4f602afb -> 0x453aa0 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.40 = '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  reloc +0x0019 kind=2  addend=-4  built=00000000 target=c3884600 -> 0x5616320 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0025 kind=2  addend=-4  built=00000000 target=fec229fb -> 0x449d67 .Lanon.28ee9c66295ef6b6384367bf9a00bfcb.41 = '\x03i64À\r for NtliPriv\x00'
+  reloc +0x0033 kind=9  addend=-4  built=00000000 target=711c3301 -> 0x64df6e8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0
+  reloc +0x0060 kind=9  addend=-4  built=00000000 target=fc193301 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0081 kind=9  addend=-4  built=00000000 target=db193301 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=832f2401 -> 0x63f0a50 _Unwind_Resume
+  bytes=141 raw_equal=114 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-52998b0 0x52998b0..0x5299c4a status=relocation-qualified built=922 target=922
+  reloc +0x0083 kind=4  addend=-4  built=00000000 target=69525300 -> 0x57ceba0 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenQNtNtCshEyb4saXVS_9rmp_serde6encode14FallibleWriterECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00c2 kind=2  addend=-4  built=00000000 target=c5b468fb -> 0x924e3b anon.fa837856c952a3fb5d96152f89037a0c.9.llvm.16453348105077654504
+  reloc +0x00d4 kind=4  addend=-4  built=00000000 target=48420600 -> 0x52fdbd0 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x00f5 kind=2  addend=-4  built=00000000 target=92b468fb -> 0x924e3b anon.fa837856c952a3fb5d96152f89037a0c.9.llvm.16453348105077654504
+  reloc +0x0122 kind=4  addend=-4  built=00000000 target=fa410600 -> 0x52fdbd0 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x016f kind=4  addend=-4  built=00000000 target=6dd40600 -> 0x5306e90 .text._RNvXsg_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_
+  reloc +0x019e kind=9  addend=-4  built=00000000 target=2e5a2401 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0206 kind=2  addend=-4  built=00000000 target=81b368fb -> 0x924e3b anon.fa837856c952a3fb5d96152f89037a0c.9.llvm.16453348105077654504
+  reloc +0x0236 kind=4  addend=-4  built=00000000 target=e6400600 -> 0x52fdbd0 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x0276 kind=4  addend=-4  built=00000000 target=a6030600 -> 0x52f9ed0 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer24serial
+  reloc +0x0318 kind=9  addend=-4  built=00000000 target=d4582401 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0358 kind=2  addend=-4  built=00000000 target=bcaa2001 -> 0x64a46c8 anon.7ab9248fa8abaa847f45d6f3c3625b34.1.llvm.14735816592683201076 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs:525:17
+  reloc +0x035e kind=9  addend=-4  built=00000000 target=0e592401 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+  reloc +0x0370 kind=9  addend=-4  built=00000000 target=74582401 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x038e kind=9  addend=-4  built=00000000 target=5e582401 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0396 kind=4  addend=-4  built=00000000 target=066e1501 -> 0x63f0a50 _Unwind_Resume
+  bytes=922 raw_equal=864 relocation_field=64 non_relocation_differences=[]
+node115-risk-codecs-52f9ed0 0x52f9ed0..0x52fa056 status=relocation-qualified built=390 target=390
+  reloc +0x005a kind=4  addend=-4  built=00000000 target=524f4d00 -> 0x57cee80 _RINvNtCs6ELzfJCB5uG_3rmp6encode15write_array_lenINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00bf kind=4  addend=-4  built=00000000 target=8d54e8ff -> 0x517f420 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x00d4 kind=4  addend=-4  built=00000000 target=7854e8ff -> 0x517f420 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x00ec kind=4  addend=-4  built=00000000 target=6054e8ff -> 0x517f420 _RINvXNvNtCsjk0NtDB9z4q_17risk_state_codecs6oracles2_1__NtB5_8OraclePxNtNtCs3RhTuUXlPMy_10serde_core3ser9Serialize9serializeQINtNtCshEyb4saXVS_9rmp_se
+  reloc +0x0124 kind=4  addend=-4  built=00000000 target=48b10200 -> 0x5325140 _RNvXs8_NtCshEyb4saXVS_9rmp_serde6encodeINtB5_5TupleINtNtCslNYArtu3iFV_5alloc3vec3VechENtNtB7_6config13DefaultConfigENtNtCs3RhTuUXlPMy_10serde_core3se
+  reloc +0x013f kind=2  addend=-4  built=00000000 target=b44362fb -> 0x91e3c7 anon.fa837856c952a3fb5d96152f89037a0c.44.llvm.16453348105077654504
+  reloc +0x0179 kind=4  addend=-4  built=00000000 target=c3996600 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  bytes=390 raw_equal=365 relocation_field=28 non_relocation_differences=[]
+node115-risk-codecs-535f760 0x535f760..0x535f903 status=relocation-qualified built=419 target=419
+  reloc +0x0018 kind=9  addend=-4  built=00000000 target=04fd1701 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0036 kind=2  addend=-4  built=00000000 target=57565cfb -> 0x924df1 anon.28f133568283daa616d7adb20507fd0c.1.llvm.8157126298669645753 = 'RawMarginTier'
+  reloc +0x0054 kind=2  addend=-4  built=00000000 target=46565cfb -> 0x924dfe anon.28f133568283daa616d7adb20507fd0c.2.llvm.8157126298669645753 = 'lowerBound'
+  reloc +0x006b kind=4  addend=-4  built=00000000 target=1108c9ff -> 0x4feffe0 _RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCshEyb4saXVS_9rmp_serde6encode5ErrorENtNtCs3RhTuUXlPMy_10serde_core3
+  reloc +0x0087 kind=2  addend=-4  built=00000000 target=1d565cfb -> 0x924e08 anon.28f133568283daa616d7adb20507fd0c.3.llvm.8157126298669645753 = 'maxLeverage'
+  reloc +0x009e kind=4  addend=-4  built=00000000 target=1e1bc9ff -> 0x4ff1320 _RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCshEyb4saXVS_9rmp_serde6encode5ErrorENtNtCs3RhTuUXlPMy_10serde_core3
+  reloc +0x00fe kind=4  addend=-4  built=00000000 target=2e0a7c00 -> 0x5b20290 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.381981527
+  reloc +0x0122 kind=9  addend=-4  built=00000000 target=1afc1701 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0141 kind=9  addend=-4  built=00000000 target=f3fb1701 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x014e kind=4  addend=-4  built=00000000 target=fed80700 -> 0x53dd1b0 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content15SerializeStructNtNtCsgxAKma07WBe_10serde_json5error5Er
+  reloc +0x0156 kind=9  addend=-4  built=00000000 target=06fc1701 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  reloc +0x016d kind=4  addend=-4  built=00000000 target=bf097c00 -> 0x5b20290 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.381981527
+  reloc +0x0191 kind=9  addend=-4  built=00000000 target=abfb1701 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0199 kind=4  addend=-4  built=00000000 target=53110901 -> 0x63f0a50 _Unwind_Resume
+  reloc +0x019f kind=9  addend=-4  built=00000000 target=bdfb1701 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  bytes=419 raw_equal=362 relocation_field=60 non_relocation_differences=[]
+node115-risk-codecs-53601d0 0x53601d0..0x5360373 status=relocation-qualified built=419 target=419
+  reloc +0x0018 kind=9  addend=-4  built=00000000 target=94f21701 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0036 kind=2  addend=-4  built=00000000 target=094c5cfb -> 0x924e13 anon.28f133568283daa616d7adb20507fd0c.4.llvm.8157126298669645753 = 'RawMarginTable'
+  reloc +0x0054 kind=2  addend=-4  built=00000000 target=dd445cfb -> 0x924705 anon.28f133568283daa616d7adb20507fd0c.5.llvm.8157126298669645753 = 'description'
+  reloc +0x006b kind=4  addend=-4  built=00000000 target=51c1c8ff -> 0x4fec390 _RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCshEyb4saXVS_9rmp_serde6encode5ErrorENtNtCs3RhTuUXlPMy_10serde_core3
+  reloc +0x0087 kind=2  addend=-4  built=00000000 target=c64b5cfb -> 0x924e21 anon.28f133568283daa616d7adb20507fd0c.6.llvm.8157126298669645753 = 'marginTiers'
+  reloc +0x009e kind=4  addend=-4  built=00000000 target=4ef4c8ff -> 0x4fef6c0 _RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCshEyb4saXVS_9rmp_serde6encode5ErrorENtNtCs3RhTuUXlPMy_10serde_core3
+  reloc +0x00fe kind=4  addend=-4  built=00000000 target=beff7b00 -> 0x5b20290 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.381981527
+  reloc +0x0122 kind=9  addend=-4  built=00000000 target=aaf11701 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0141 kind=9  addend=-4  built=00000000 target=83f11701 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x014e kind=4  addend=-4  built=00000000 target=8ece0700 -> 0x53dd1b0 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content15SerializeStructNtNtCsgxAKma07WBe_10serde_json5error5Er
+  reloc +0x0156 kind=9  addend=-4  built=00000000 target=96f11701 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  reloc +0x016d kind=4  addend=-4  built=00000000 target=4fff7b00 -> 0x5b20290 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.381981527
+  reloc +0x0191 kind=9  addend=-4  built=00000000 target=3bf11701 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0199 kind=4  addend=-4  built=00000000 target=e3060901 -> 0x63f0a50 _Unwind_Resume
+  reloc +0x019f kind=9  addend=-4  built=00000000 target=4df11701 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  bytes=419 raw_equal=362 relocation_field=60 non_relocation_differences=[]
+node115-risk-codecs-53604c0 0x53604c0..0x5360642 status=relocation-qualified built=386 target=386
+  reloc +0x0018 kind=9  addend=-4  built=00000000 target=a4ef1701 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x0031 kind=2  addend=-4  built=00000000 target=1e495cfb -> 0x924e13 anon.28f133568283daa616d7adb20507fd0c.4.llvm.8157126298669645753 = 'RawMarginTable'
+  reloc +0x0053 kind=2  addend=-4  built=00000000 target=ee415cfb -> 0x924705 anon.28f133568283daa616d7adb20507fd0c.5.llvm.8157126298669645753 = 'description'
+  reloc +0x0063 kind=4  addend=-4  built=00000000 target=c9bac8ff -> 0x4febff0 _RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCsgxAKma07WBe_10serde_json5error5ErrorENtNtCs3RhTuUXlPMy_10serde_cor
+  reloc +0x0073 kind=2  addend=-4  built=00000000 target=ea485cfb -> 0x924e21 anon.28f133568283daa616d7adb20507fd0c.6.llvm.8157126298669645753 = 'marginTiers'
+  reloc +0x0083 kind=4  addend=-4  built=00000000 target=09b9c8ff -> 0x4febe50 _RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCsgxAKma07WBe_10serde_json5error5ErrorENtNtCs3RhTuUXlPMy_10serde_cor
+  reloc +0x00be kind=4  addend=-4  built=00000000 target=0efd7b00 -> 0x5b20290 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.381981527
+  reloc +0x00e1 kind=9  addend=-4  built=00000000 target=fbee1701 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x011f kind=9  addend=-4  built=00000000 target=b5ee1701 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x012a kind=4  addend=-4  built=00000000 target=c2cb0700 -> 0x53dd1b0 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content15SerializeStructNtNtCsgxAKma07WBe_10serde_json5error5Er
+  reloc +0x0132 kind=9  addend=-4  built=00000000 target=caee1701 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  reloc +0x014d kind=4  addend=-4  built=00000000 target=7ffc7b00 -> 0x5b20290 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.381981527
+  reloc +0x0170 kind=9  addend=-4  built=00000000 target=6cee1701 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0178 kind=4  addend=-4  built=00000000 target=14040901 -> 0x63f0a50 _Unwind_Resume
+  reloc +0x017e kind=9  addend=-4  built=00000000 target=7eee1701 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  bytes=386 raw_equal=329 relocation_field=60 non_relocation_differences=[]
+node115-risk-codecs-5361320 0x5361320..0x536175e status=relocation-qualified built=1086 target=1086
+  reloc +0x0074 kind=9  addend=-4  built=00000000 target=70e11701 -> 0x64df508 memcpy -> import
+  reloc +0x008f kind=4  addend=-4  built=00000000 target=5d266000 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x00de kind=4  addend=-4  built=00000000 target=7e2acdff -> 0x5033e80 _RINvYQINtNtCsgxAKma07WBe_10serde_json3ser10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB7_15PrettyFormatterENtNtCs3RhTuUXlPMy_10serde_core3ser10S
+  reloc +0x014e kind=4  addend=-4  built=00000000 target=9e256000 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x019b kind=4  addend=-4  built=00000000 target=c129cdff -> 0x5033e80 _RINvYQINtNtCsgxAKma07WBe_10serde_json3ser10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB7_15PrettyFormatterENtNtCs3RhTuUXlPMy_10serde_core3ser10S
+  reloc +0x0210 kind=4  addend=-4  built=00000000 target=dc246000 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x025b kind=4  addend=-4  built=00000000 target=0129cdff -> 0x5033e80 _RINvYQINtNtCsgxAKma07WBe_10serde_json3ser10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB7_15PrettyFormatterENtNtCs3RhTuUXlPMy_10serde_core3ser10S
+  reloc +0x02c9 kind=4  addend=-4  built=00000000 target=23246000 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0357 kind=4  addend=-4  built=00000000 target=95236000 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0384 kind=4  addend=-4  built=00000000 target=68236000 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x03ab kind=4  addend=-4  built=00000000 target=41236000 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x03cf kind=4  addend=-4  built=00000000 target=1d236000 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x03f3 kind=4  addend=-4  built=00000000 target=f9226000 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0417 kind=4  addend=-4  built=00000000 target=d5226000 -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjk0NtDB9z4q_17risk_state_codecs
+  reloc +0x0427 kind=2  addend=-4  built=00000000 target=15691401 -> 0x64a8060 anon.fa837856c952a3fb5d96152f89037a0c.18.llvm.16453348105077654504 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:1979:9
+  reloc +0x042d kind=9  addend=-4  built=00000000 target=cfdd1701 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+  reloc +0x0434 kind=2  addend=-4  built=00000000 target=38691401 -> 0x64a8090 anon.fa837856c952a3fb5d96152f89037a0c.23.llvm.16453348105077654504 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:1989:9
+  reloc +0x043a kind=9  addend=-4  built=00000000 target=eae01701 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> 0x1681e40
+  bytes=1086 raw_equal=1024 relocation_field=72 non_relocation_differences=[]
+RE-007-node115-risk-state-codecs: 44/44 complete FDEs relocation-qualified (0 raw-equal), 19004 target bytes, 17336 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 77 data fields equal, 132 negative controls rejected
+
+$ python3 research/work-items/RE-007-node115-risk-state-codecs/verify.py --rebuild
+RE-007-node115-risk-state-codecs: 44/44 complete FDEs relocation-qualified (0 raw-equal), 19004 target bytes, 17336 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 77 data fields equal, 132 negative controls rejected, rebuild identical
+

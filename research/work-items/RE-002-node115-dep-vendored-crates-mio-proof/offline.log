@@ -1,0 +1,59 @@
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE 0x5ceed20 0x5ceeff9 db225d79160a4dbfd379cb0f603e5a8c3afe77a41c50f154900c87d39349e240
+epoll_wait 0x64eb060 events.rs:212:9 0x64c64e0 add overflow 0x1681da0
+0x5ceee24 49ffc7 inc r15
+0x5ceee27 4939c7 cmp r15, rax
+0x5ceee2a 0f83c0000000 jae 0x5ceeef0
+0x5ceee34 4b8d147f lea rdx, [r15 + r15*2]
+0x5ceee38 488b7c9104 mov rdi, qword ptr [rcx + rdx*4 + 4]
+0x5ceee40 74e2 je 0x5ceee24
+0x5ceee46 74d8 je 0x5ceee20
+0x5ceeef0 4983ffff cmp r15, -1
+0x5ceeef4 7533 jne 0x5ceef29
+0x5ceeef6 488d3de3757d00 lea rdi, [rip + 0x7d75e3]
+0x5ceeefd ff151d067f00 call qword ptr [rip + 0x7f061d]
+0x5ceee4e 31c9 xor ecx, ecx
+0x5ceee50 a803 test al, 3
+0x5ceee52 0f95c1 setne cl
+0x5ceee55 488d5102 lea rdx, [rcx + 2]
+0x5ceee59 a804 test al, 4
+0x5ceee5b 480f44d1 cmove rdx, rcx
+0x5ceee5f a810 test al, 0x10
+0x5ceee61 751d jne 0x5ceee80
+0x5ceee63 89c6 mov esi, eax
+0x5ceee65 f7d6 not esi
+0x5ceee67 488d4a04 lea rcx, [rdx + 4]
+0x5ceee6b f7c601200000 test esi, 0x2001
+0x5ceee71 480f45ca cmovne rcx, rdx
+0x5ceee75 a804 test al, 4
+0x5ceee77 7571 jne 0x5ceeeea
+0x5ceee79 83f808 cmp eax, 8
+0x5ceee7c 7409 je 0x5ceee87
+0x5ceee7e eb0b jmp 0x5ceee8b
+0x5ceee80 4883ca04 or rdx, 4
+0x5ceee84 4889d1 mov rcx, rdx
+0x5ceee87 4883c908 or rcx, 8
+0x5ceee8b 8d148500000000 lea edx, [rax*4]
+0x5ceee92 83e220 and edx, 0x20
+0x5ceee95 83e002 and eax, 2
+0x5ceee98 8d34c2 lea esi, [rdx + rax*8]
+0x5ceee9b 4809ce or rsi, rcx
+0x5ceeeea a808 test al, 8
+0x5ceeeec 7599 jne 0x5ceee87
+0x5ceeeee eb9b jmp 0x5ceee8b
+target table d404ff61e74072ead3d9a5d8ccb8d618bd37203a9b3a0217373dcf5f212aadcf first 64 0001111102031313282131312a2b3b3b0c0d1d1d0e0f1f1f2c2d3d3d2e2f3f3f0005111502071317202531352a2f3b3f0c0d1d1d0e0f1f1f2c2d3d3d2e2f3f3f
+corrupt cmp rejected at [8, 9] original 2821 damaged 2029
+libc-0.2.191 65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a
+tokio-1.45.1 75ef51a33ef1da925cea3e4eb122833cb377c61439ca401b770f54902b806779
+mio-1.0.2 80e04d1dcff3aae0704555fe5fee3bcfaf3d1fdf8a7e521d5b9d2b42acb52cec
+256/256 d404ff61e74072ead3d9a5d8ccb8d618bd37203a9b3a0217373dcf5f212aadcf
+mio-1.0.4 78bed444cc8a2160f01cbcf811ef18cac863ad68ae8ca62092e8db51d51c761c
+256/256 d404ff61e74072ead3d9a5d8ccb8d618bd37203a9b3a0217373dcf5f212aadcf
+mio-1.2.0 50b7e5b27aa02a74bac8c3f23f448f8d87ff11f92d3aac1a6ed369ee08cc56c1
+256/256 d404ff61e74072ead3d9a5d8ccb8d618bd37203a9b3a0217373dcf5f212aadcf
+mio-1.2.4 1788edb87fdc09c7e26304471e2f5be8cdefb1b6930d6e3985fc02ff53bf86ee
+256/256 d404ff61e74072ead3d9a5d8ccb8d618bd37203a9b3a0217373dcf5f212aadcf
+mio-1.2.5 20521a903f02b0a573cd6840e9d0a5a0cc043d361fe924092cd70f8556cc9c4a
+256/256 d404ff61e74072ead3d9a5d8ccb8d618bd37203a9b3a0217373dcf5f212aadcf
+mio-1.2.6 2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b
+256/256 d404ff61e74072ead3d9a5d8ccb8d618bd37203a9b3a0217373dcf5f212aadcf

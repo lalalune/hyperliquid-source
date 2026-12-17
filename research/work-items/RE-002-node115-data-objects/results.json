@@ -1,0 +1,829 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "registry_commit": "b4586c2bbdbcb9f983409a894832dc6eedcf2204",
+ "registry_windows": 112957,
+ "builds": [
+  "alt-action-deserializers-harness",
+  "alt-action-serializers-harness",
+  "alt-evm-decoders-harness",
+  "alt-exchange-book-records-harness",
+  "alt-exchange-book-rmp-harness",
+  "alt-global-votes-harness",
+  "alt-oracle-hip3-template-harness",
+  "alt-spot-evm-outcome-harness",
+  "alt-staking-decoders-harness",
+  "alt-top-state-trackers-harness",
+  "alt-trading-state-json-decoders-harness",
+  "alt-vault-oracle-meta-harness",
+  "alt-vote-trackers-harness",
+  "i3929-h2-tracing-log-census-harness",
+  "node115-constants-cgu-order-harness",
+  "node115-deps-wave-content",
+  "node115-deps-wave-operations",
+  "node115-deps-wave-requests",
+  "node115-dex-registry-identity-batch-9-harness",
+  "node115-elf-json-small-map",
+  "node115-elf-rmp-action-readers",
+  "node115-elf-rmp-message-readers",
+  "node115-elf-rmp-struct-readers",
+  "node115-rmp-serde-any-num-census-harness",
+  "node115-thinlto-std-vendor-census-sv2",
+  "node115-vendor-census-build1",
+  "node115-vendor-census-build2",
+  "sysroot"
+ ],
+ "sections": {
+  ".rodata": {
+   "bytes": 7792192,
+   "equal": 5982997,
+   "callee": 0,
+   "open": 3100,
+   "kinds": {
+    "jump table": {
+     "objects": 19974,
+     "bytes": 4420868,
+     "equal": 3332892,
+     "callee": 0,
+     "open": 0
+    },
+    "binary data, referenced": {
+     "objects": 1623,
+     "bytes": 2562571,
+     "equal": 2378570,
+     "callee": 0,
+     "open": 0
+    },
+    "text, referenced": {
+     "objects": 20823,
+     "bytes": 483039,
+     "equal": 119310,
+     "callee": 0,
+     "open": 0
+    },
+    "text, length from a slice": {
+     "objects": 7015,
+     "bytes": 220825,
+     "equal": 134151,
+     "callee": 0,
+     "open": 0
+    },
+    "constant loaded by code": {
+     "objects": 2395,
+     "bytes": 35698,
+     "equal": 9995,
+     "callee": 0,
+     "open": 0
+    },
+    "alignment zeros": {
+     "objects": 5614,
+     "bytes": 22342,
+     "equal": 466,
+     "callee": 0,
+     "open": 0
+    },
+    "binary data, not referenced": {
+     "objects": 163,
+     "bytes": 19178,
+     "equal": 56,
+     "callee": 0,
+     "open": 0
+    },
+    "binary data behind text": {
+     "objects": 398,
+     "bytes": 12753,
+     "equal": 1324,
+     "callee": 0,
+     "open": 0
+    },
+    "powers of ten, f64": {
+     "objects": 12,
+     "bytes": 4656,
+     "equal": 2656,
+     "callee": 0,
+     "open": 0
+    },
+    "relative string table": {
+     "objects": 73,
+     "bytes": 4192,
+     "equal": 8,
+     "callee": 0,
+     "open": 3100
+    },
+    "text, not referenced": {
+     "objects": 107,
+     "bytes": 3985,
+     "equal": 3200,
+     "callee": 0,
+     "open": 0
+    },
+    "zero bytes, referenced": {
+     "objects": 48,
+     "bytes": 879,
+     "equal": 89,
+     "callee": 0,
+     "open": 0
+    },
+    "NUL-separated text": {
+     "objects": 18,
+     "bytes": 614,
+     "equal": 0,
+     "callee": 0,
+     "open": 0
+    },
+    "powers of ten, u64": {
+     "objects": 2,
+     "bytes": 280,
+     "equal": 128,
+     "callee": 0,
+     "open": 0
+    },
+    "powers of ten, u32": {
+     "objects": 6,
+     "bytes": 240,
+     "equal": 80,
+     "callee": 0,
+     "open": 0
+    },
+    "zero bytes, not referenced": {
+     "objects": 1,
+     "bytes": 72,
+     "equal": 72,
+     "callee": 0,
+     "open": 0
+    }
+   },
+   "no_rule_bytes": 0
+  },
+  ".data.rel.ro": {
+   "bytes": 964136,
+   "equal": 414832,
+   "callee": 33704,
+   "open": 0,
+   "kinds": {
+    "Rust vtable": {
+     "objects": 12581,
+     "bytes": 438720,
+     "equal": 233192,
+     "callee": 31792,
+     "open": 0
+    },
+    "panic location": {
+     "objects": 8475,
+     "bytes": 203400,
+     "equal": 65040,
+     "callee": 0,
+     "open": 0
+    },
+    "string slices": {
+     "objects": 3523,
+     "bytes": 114272,
+     "equal": 77184,
+     "callee": 0,
+     "open": 0
+    },
+    "tracing metadata": {
+     "objects": 571,
+     "bytes": 68520,
+     "equal": 29040,
+     "callee": 0,
+     "open": 0
+    },
+    "C++ vtable": {
+     "objects": 378,
+     "bytes": 48032,
+     "equal": 0,
+     "callee": 0,
+     "open": 0
+    },
+    "function pointer table": {
+     "objects": 225,
+     "bytes": 25376,
+     "equal": 2632,
+     "callee": 40,
+     "open": 0
+    },
+    "struct with pointers, type undecided": {
+     "objects": 167,
+     "bytes": 22808,
+     "equal": 552,
+     "callee": 112,
+     "open": 0
+    },
+    "C++ type info": {
+     "objects": 720,
+     "bytes": 15208,
+     "equal": 0,
+     "callee": 0,
+     "open": 0
+    },
+    "tokio task table": {
+     "objects": 153,
+     "bytes": 12240,
+     "equal": 320,
+     "callee": 1760,
+     "open": 0
+    },
+    "string pointer table": {
+     "objects": 200,
+     "bytes": 10328,
+     "equal": 6136,
+     "callee": 0,
+     "open": 0
+    },
+    "zero words after a record": {
+     "objects": 197,
+     "bytes": 2344,
+     "equal": 160,
+     "callee": 0,
+     "open": 0
+    },
+    "zero words, referenced": {
+     "objects": 109,
+     "bytes": 1736,
+     "equal": 256,
+     "callee": 0,
+     "open": 0
+    },
+    "plain words, type undecided": {
+     "objects": 140,
+     "bytes": 1152,
+     "equal": 320,
+     "callee": 0,
+     "open": 0
+    }
+   },
+   "no_rule_bytes": 0
+  },
+  ".data": {
+   "bytes": 66536,
+   "equal": 40331,
+   "callee": 0,
+   "open": 8,
+   "kinds": {
+    "struct with pointers, type undecided": {
+     "objects": 585,
+     "bytes": 41696,
+     "equal": 34824,
+     "callee": 0,
+     "open": 8
+    },
+    "zero words, referenced": {
+     "objects": 128,
+     "bytes": 10536,
+     "equal": 2520,
+     "callee": 0,
+     "open": 0
+    },
+    "plain words, type undecided": {
+     "objects": 357,
+     "bytes": 8624,
+     "equal": 1529,
+     "callee": 0,
+     "open": 0
+    },
+    "zero words after a record": {
+     "objects": 264,
+     "bytes": 4616,
+     "equal": 1344,
+     "callee": 0,
+     "open": 0
+    },
+    "function pointer table": {
+     "objects": 57,
+     "bytes": 504,
+     "equal": 48,
+     "callee": 0,
+     "open": 0
+    },
+    "string pointer table": {
+     "objects": 14,
+     "bytes": 392,
+     "equal": 16,
+     "callee": 0,
+     "open": 0
+    },
+    "bytes smaller than a word": {
+     "objects": 40,
+     "bytes": 152,
+     "equal": 50,
+     "callee": 0,
+     "open": 0
+    },
+    "string slices": {
+     "objects": 1,
+     "bytes": 16,
+     "equal": 0,
+     "callee": 0,
+     "open": 0
+    }
+   },
+   "no_rule_bytes": 0
+  }
+ },
+ "jump_tables": {
+  "not registered bytes": 882240,
+  "not registered equal": 23908,
+  "registered bytes": 3538628,
+  "registered equal": 3308984
+ },
+ "functions_with_data_paired": {
+  "not registered callee": 79,
+  "not registered different": 165,
+  "not registered equal": 703,
+  "not registered open": 15,
+  "registered callee": 5352,
+  "registered different": 2363,
+  "registered equal": 46258,
+  "registered open": 24
+ },
+ "rela_bytes_by_slot": {
+  ".data.rel.ro: in an equal object": 434280,
+  ".data.rel.ro: not compared": 774816,
+  ".data.rel.ro: object equal, a callee differs": 45312,
+  ".data: in an equal object": 6024,
+  ".data: not compared": 10824,
+  ".data: object equal, a pointer open": 24,
+  ".fini_array: slot accounted by earlier packets": 24,
+  ".got.plt: slot accounted by earlier packets": 6672,
+  ".got: slot accounted by earlier packets": 182016,
+  ".init_array: slot accounted by earlier packets": 4032
+ },
+ "prior": [
+  {
+   "start": "0x481928",
+   "end": "0x482150",
+   "packet": "RE-015-node115-constants-cgu-data-identity",
+   "equal_here": 2070,
+   "bytes": 2088
+  },
+  {
+   "start": "0x64111d8",
+   "end": "0x6411450",
+   "packet": "RE-015-node115-constants-cgu-data-identity",
+   "equal_here": 544,
+   "bytes": 632
+  },
+  {
+   "start": "0x6410ce8",
+   "end": "0x64111d8",
+   "packet": "RE-015-node115-constants-cgu-data-identity",
+   "equal_here": 1264,
+   "bytes": 1264
+  },
+  {
+   "start": "0x4671d0",
+   "end": "0x467448",
+   "packet": "RE-015-i3909-static-config-factor-and-predicates",
+   "equal_here": 0,
+   "bytes": 632
+  },
+  {
+   "start": "0x63f8788",
+   "end": "0x63f8c78",
+   "packet": "constants-static-name-flow-115 (names read, not compared with a build)",
+   "equal_here": 1264,
+   "bytes": 1264
+  },
+  {
+   "start": "0x940c50",
+   "end": "0x940d18",
+   "packet": "RE-001-i11363-w47-fork-hardfork-name-tables",
+   "equal_here": 0,
+   "bytes": 200
+  },
+  {
+   "start": "0x64be9c8",
+   "end": "0x64bea90",
+   "packet": "RE-001-i11363-w47-fork-hardfork-name-tables",
+   "equal_here": 0,
+   "bytes": 200
+  },
+  {
+   "start": "0x64da4c0",
+   "end": "0x64df190",
+   "packet": "RE-001-i11363-w17-jemalloc-descriptor-bytes (81 objects, 18,736 bytes of this range)",
+   "equal_here": 0,
+   "bytes": 19664
+  },
+  {
+   "start": "0x64f06c0",
+   "end": "0x64f0718",
+   "packet": "RE-001-i11363-w45-static-config-object",
+   "equal_here": 0,
+   "bytes": 88
+  },
+  {
+   "start": "0x94480c",
+   "end": "0x94486c",
+   "packet": "RE-001-i11363-w27-decimal-scale-thresholds",
+   "equal_here": 0,
+   "bytes": 96
+  },
+  {
+   "start": "0x944898",
+   "end": "0x944930",
+   "packet": "RE-001-i11363-w27-decimal-scale-thresholds",
+   "equal_here": 0,
+   "bytes": 152
+  },
+  {
+   "start": "0x9447a4",
+   "end": "0x9447cc",
+   "packet": "RE-001-i11363-w27-decimal-scale-thresholds",
+   "equal_here": 0,
+   "bytes": 40
+  },
+  {
+   "start": "0x9447e4",
+   "end": "0x94480c",
+   "packet": "RE-001-i11363-w27-decimal-scale-thresholds",
+   "equal_here": 0,
+   "bytes": 40
+  },
+  {
+   "start": "0x94486c",
+   "end": "0x944894",
+   "packet": "RE-001-i11363-w27-decimal-scale-thresholds",
+   "equal_here": 0,
+   "bytes": 40
+  },
+  {
+   "start": "0x9449cc",
+   "end": "0x9449f4",
+   "packet": "RE-001-i11363-w27-decimal-scale-thresholds",
+   "equal_here": 40,
+   "bytes": 40
+  },
+  {
+   "start": "0x9449f4",
+   "end": "0x944a1c",
+   "packet": "RE-001-i11363-w27-decimal-scale-thresholds",
+   "equal_here": 0,
+   "bytes": 40
+  }
+ ],
+ "owners": {
+  "vendored-crates": {
+   "shared_bytes": 163976,
+   "shared_equal": 104070,
+   "shared_objects": 5961,
+   "exclusive_bytes": 2954167,
+   "exclusive_equal": 2576517,
+   "exclusive_objects": 27770,
+   "shared_closed_bytes": 46053
+  },
+  "native-libraries": {
+   "exclusive_bytes": 2521588,
+   "exclusive_equal": 2216655,
+   "exclusive_objects": 7036,
+   "shared_bytes": 1021,
+   "shared_equal": 653,
+   "shared_objects": 55,
+   "shared_closed_bytes": 140
+  },
+  "(uncompared function)": {
+   "shared_bytes": 205514,
+   "shared_equal": 119847,
+   "shared_objects": 8126,
+   "exclusive_bytes": 1263067,
+   "exclusive_equal": 36584,
+   "exclusive_objects": 18270
+  },
+  "foundation": {
+   "shared_bytes": 30450,
+   "shared_equal": 20588,
+   "shared_objects": 1378,
+   "exclusive_bytes": 691041,
+   "exclusive_equal": 642712,
+   "exclusive_objects": 3337,
+   "shared_closed_bytes": 17665
+  },
+  "action-wire": {
+   "shared_bytes": 56782,
+   "shared_equal": 52177,
+   "shared_objects": 2696,
+   "exclusive_bytes": 208762,
+   "exclusive_equal": 156352,
+   "exclusive_objects": 2270,
+   "shared_closed_bytes": 20577
+  },
+  "staking": {
+   "shared_bytes": 11827,
+   "shared_equal": 9334,
+   "shared_objects": 524,
+   "exclusive_bytes": 115870,
+   "exclusive_equal": 114781,
+   "exclusive_objects": 576,
+   "shared_closed_bytes": 2800
+  },
+  "rust-core": {
+   "shared_bytes": 17670,
+   "shared_equal": 14006,
+   "shared_objects": 695,
+   "exclusive_bytes": 104973,
+   "exclusive_equal": 83578,
+   "exclusive_objects": 2055,
+   "shared_closed_bytes": 9109
+  },
+  "evm": {
+   "shared_bytes": 7048,
+   "shared_equal": 4170,
+   "shared_objects": 352,
+   "exclusive_bytes": 95200,
+   "exclusive_equal": 73500,
+   "exclusive_objects": 451,
+   "shared_closed_bytes": 1417
+  },
+  "assets": {
+   "shared_bytes": 12353,
+   "shared_equal": 6184,
+   "shared_objects": 594,
+   "exclusive_bytes": 75465,
+   "exclusive_equal": 72934,
+   "exclusive_objects": 395,
+   "shared_closed_bytes": 1342
+  },
+  "exchange": {
+   "shared_bytes": 8560,
+   "shared_equal": 5435,
+   "shared_objects": 543,
+   "shared_closed_bytes": 2429,
+   "exclusive_bytes": 69809,
+   "exclusive_equal": 63911,
+   "exclusive_objects": 440
+  },
+  "abci": {
+   "shared_bytes": 14890,
+   "shared_equal": 3210,
+   "shared_objects": 922,
+   "exclusive_bytes": 67602,
+   "exclusive_equal": 16564,
+   "exclusive_objects": 1406,
+   "shared_closed_bytes": 4650
+  },
+  "dex-registry": {
+   "shared_bytes": 11693,
+   "shared_equal": 10120,
+   "shared_objects": 560,
+   "exclusive_bytes": 66634,
+   "exclusive_equal": 37411,
+   "exclusive_objects": 590,
+   "shared_closed_bytes": 1833
+  },
+  "rust-std": {
+   "shared_bytes": 15244,
+   "shared_equal": 12323,
+   "shared_objects": 493,
+   "exclusive_bytes": 53059,
+   "exclusive_equal": 39467,
+   "exclusive_objects": 1419,
+   "shared_closed_bytes": 4980
+  },
+  "(no reference found)": {
+   "exclusive_bytes": 36166,
+   "exclusive_equal": 4652,
+   "exclusive_objects": 675
+  },
+  "orderbook": {
+   "shared_bytes": 9521,
+   "shared_equal": 7024,
+   "shared_objects": 589,
+   "exclusive_bytes": 36017,
+   "exclusive_equal": 26537,
+   "exclusive_objects": 699,
+   "shared_closed_bytes": 2885
+  },
+  "fees": {
+   "exclusive_bytes": 28216,
+   "exclusive_equal": 26391,
+   "exclusive_objects": 193,
+   "shared_bytes": 6062,
+   "shared_equal": 3918,
+   "shared_objects": 338,
+   "shared_closed_bytes": 1160
+  },
+  "risk": {
+   "shared_bytes": 14749,
+   "shared_equal": 9263,
+   "shared_objects": 709,
+   "exclusive_bytes": 25909,
+   "exclusive_equal": 23322,
+   "exclusive_objects": 311,
+   "shared_closed_bytes": 3954
+  },
+  "(padding)": {
+   "exclusive_bytes": 22342,
+   "exclusive_equal": 466,
+   "exclusive_objects": 5614
+  },
+  "consensus": {
+   "exclusive_bytes": 16178,
+   "exclusive_equal": 11673,
+   "exclusive_objects": 268,
+   "shared_bytes": 4162,
+   "shared_equal": 3336,
+   "shared_objects": 206,
+   "shared_closed_bytes": 931
+  },
+  "info-api": {
+   "exclusive_bytes": 15206,
+   "exclusive_equal": 4036,
+   "exclusive_objects": 468,
+   "shared_bytes": 4169,
+   "shared_equal": 2743,
+   "shared_objects": 194,
+   "shared_closed_bytes": 1526
+  },
+  "rust-alloc": {
+   "shared_bytes": 13389,
+   "shared_equal": 7555,
+   "shared_objects": 394,
+   "exclusive_bytes": 13355,
+   "exclusive_equal": 4024,
+   "exclusive_objects": 461,
+   "shared_closed_bytes": 3156
+  },
+  "vaults": {
+   "shared_bytes": 5667,
+   "shared_equal": 4334,
+   "shared_objects": 305,
+   "exclusive_bytes": 12974,
+   "exclusive_equal": 12047,
+   "exclusive_objects": 127,
+   "shared_closed_bytes": 373
+  },
+  "bridge": {
+   "shared_bytes": 6150,
+   "shared_equal": 4239,
+   "shared_objects": 238,
+   "exclusive_bytes": 10289,
+   "exclusive_equal": 4883,
+   "exclusive_objects": 197,
+   "shared_closed_bytes": 872
+  },
+  "l1-shared": {
+   "shared_bytes": 3782,
+   "shared_equal": 2316,
+   "shared_objects": 212,
+   "exclusive_bytes": 8317,
+   "exclusive_equal": 6371,
+   "exclusive_objects": 154,
+   "shared_closed_bytes": 373
+  },
+  "action-dispatch": {
+   "shared_bytes": 17957,
+   "shared_equal": 16083,
+   "shared_objects": 737,
+   "shared_closed_bytes": 8748,
+   "exclusive_bytes": 7630,
+   "exclusive_equal": 2876,
+   "exclusive_objects": 134
+  },
+  "constants": {
+   "shared_bytes": 1222,
+   "shared_equal": 518,
+   "shared_objects": 37,
+   "exclusive_bytes": 7465,
+   "exclusive_equal": 5657,
+   "exclusive_objects": 201,
+   "shared_closed_bytes": 180
+  },
+  "node-runtime": {
+   "exclusive_bytes": 5829,
+   "exclusive_equal": 370,
+   "exclusive_objects": 244,
+   "shared_bytes": 4946,
+   "shared_equal": 2128,
+   "shared_objects": 208,
+   "shared_closed_bytes": 668
+  },
+  "storage": {
+   "shared_bytes": 3011,
+   "shared_equal": 684,
+   "shared_objects": 115,
+   "exclusive_bytes": 4786,
+   "exclusive_equal": 1264,
+   "exclusive_objects": 179,
+   "shared_closed_bytes": 385
+  },
+  "transport": {
+   "exclusive_bytes": 4173,
+   "exclusive_equal": 193,
+   "exclusive_objects": 191,
+   "shared_bytes": 3523,
+   "shared_equal": 1559,
+   "shared_objects": 156,
+   "shared_closed_bytes": 629
+  },
+  "evm-rpc": {
+   "shared_bytes": 2214,
+   "shared_equal": 707,
+   "shared_objects": 74,
+   "exclusive_bytes": 3430,
+   "exclusive_equal": 38,
+   "exclusive_objects": 145,
+   "shared_closed_bytes": 255
+  },
+  "serialization": {
+   "shared_bytes": 832,
+   "shared_equal": 505,
+   "shared_objects": 65,
+   "shared_closed_bytes": 262,
+   "exclusive_bytes": 2703,
+   "exclusive_equal": 474,
+   "exclusive_objects": 124
+  },
+  "(code without unwind entry)": {
+   "exclusive_bytes": 908,
+   "exclusive_equal": 0,
+   "exclusive_objects": 46,
+   "shared_bytes": 16,
+   "shared_equal": 0,
+   "shared_objects": 1
+  },
+  "compiler-builtins": {
+   "exclusive_bytes": 56,
+   "exclusive_equal": 56,
+   "exclusive_objects": 5,
+   "shared_bytes": 56,
+   "shared_equal": 56,
+   "shared_objects": 6
+  }
+ },
+ "named_by_earlier_packets": {
+  "objects": 5849,
+  "bytes": 2585266,
+  "packets": 4260
+ },
+ "got_bytes": {
+  ".bss; every user registered": 120,
+  ".bss; some user uncompared": 64,
+  ".data.rel.ro; every user registered": 24,
+  ".data.rel.ro; some user uncompared": 32,
+  ".data; every user registered": 904,
+  ".data; some user uncompared": 1928,
+  ".rodata; every user registered": 120,
+  ".rodata; some user uncompared": 96,
+  "import; every user registered": 1592,
+  "import; no direct user": 8,
+  "import; some user uncompared": 520,
+  "registered function; every user registered": 32608,
+  "registered function; some user uncompared": 16176,
+  "uncompared function; every user registered": 976,
+  "uncompared function; some user uncompared": 5504
+ },
+ "unregistered_with_equal_data": {
+  "functions": 570,
+  "bytes": 247448
+ },
+ "boundary_check": {
+  ".data other: both ends on a boundary": 276,
+  ".data other: compiled objects": 281,
+  ".data.rel.ro other: both ends on a boundary": 12573,
+  ".data.rel.ro other: compiled objects": 12573,
+  ".rodata jump table: both ends on a boundary": 7884,
+  ".rodata jump table: bytes": 3332892,
+  ".rodata jump table: bytes found by the target-only rule": 3332892,
+  ".rodata jump table: compiled objects": 7884,
+  ".rodata jump table: found past the compiled end": 0,
+  ".rodata other: both ends on a boundary": 11325,
+  ".rodata other: compiled objects": 12033
+ },
+ "equal_ranges": 33002,
+ "equal_ranges_sha256": "d4b2b3d236f368dce8975597dbc893d45b25b76ee09d25b2fb5fcee824daf878",
+ "range_sources": [
+  "alt-action-deserializers-harness",
+  "alt-action-serializers-harness",
+  "alt-evm-decoders-harness",
+  "alt-exchange-book-records-harness",
+  "alt-oracle-hip3-template-harness",
+  "alt-spot-evm-outcome-harness",
+  "alt-staking-decoders-harness",
+  "alt-top-state-trackers-harness",
+  "alt-trading-state-json-decoders-harness",
+  "alt-vote-trackers-harness",
+  "i3929-h2-tracing-log-census-harness",
+  "native:blst-0.3.17",
+  "native:bzip2-sys-0.1.13+1.0.8",
+  "native:libz-sys-1.1.22",
+  "native:lz4-sys-1.9.4",
+  "native:secp256k1-sys-0.10.0",
+  "native:secp256k1-sys-0.11.0",
+  "native:zstd-sys-2.0.13+zstd.1.5.6",
+  "node115-constants-cgu-order-harness",
+  "node115-deps-wave-content",
+  "node115-deps-wave-operations",
+  "node115-deps-wave-requests",
+  "node115-dex-registry-identity-batch-9-harness",
+  "node115-elf-json-small-map",
+  "node115-elf-rmp-action-readers",
+  "node115-elf-rmp-message-readers",
+  "node115-rmp-serde-any-num-census-harness",
+  "node115-thinlto-std-vendor-census-sv2",
+  "node115-vendor-census-build1",
+  "node115-vendor-census-build2"
+ ],
+ "windows_with_other_names_or_data": 362,
+ "windows_with_other_source_positions_only": 1338,
+ "contradicting_windows": 1700
+}

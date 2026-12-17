@@ -1,0 +1,306 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "start": "0x35c6260",
+      "end": "0x35c63ed",
+      "sha256": "2ddee188a185d002592a29091980b03b1eb2d8b6d9f3adbe2a4d7d4230a25e74",
+      "instructions": 110
+    },
+    {
+      "start": "0x36d3150",
+      "end": "0x36d3211",
+      "sha256": "23e5ac0b94258ee0f2620db96ac52614c98a9378a6c318437ffc4163361a3461",
+      "instructions": 64
+    }
+  ],
+  "callers": [
+    {
+      "site": "0x3b88e10",
+      "bytes": "e84bd4a3ff",
+      "target": "0x35c6260"
+    },
+    {
+      "site": "0x35cafc3",
+      "bytes": "e898b2ffff",
+      "target": "0x35c6260"
+    }
+  ],
+  "edges": [
+    {
+      "site": "0x35c627a",
+      "op": "je",
+      "operand": "0x35c6381",
+      "target": "0x35c6381"
+    },
+    {
+      "site": "0x35c628e",
+      "op": "jb",
+      "operand": "0x35c6390",
+      "target": "0x35c6390"
+    },
+    {
+      "site": "0x35c62f8",
+      "op": "call",
+      "operand": "0x3ebfdb0",
+      "target": "0x3ebfdb0"
+    },
+    {
+      "site": "0x35c6317",
+      "op": "je",
+      "operand": "0x35c6374",
+      "target": "0x35c6374"
+    },
+    {
+      "site": "0x35c631d",
+      "op": "jne",
+      "operand": "0x35c6335",
+      "target": "0x35c6335"
+    },
+    {
+      "site": "0x35c6322",
+      "op": "je",
+      "operand": "0x35c6374",
+      "target": "0x35c6374"
+    },
+    {
+      "site": "0x35c632b",
+      "op": "je",
+      "operand": "0x35c6374",
+      "target": "0x35c6374"
+    },
+    {
+      "site": "0x35c6333",
+      "op": "jmp",
+      "operand": "0x35c636e",
+      "target": "0x35c636e"
+    },
+    {
+      "site": "0x35c6343",
+      "op": "je",
+      "operand": "0x35c634a",
+      "target": "0x35c634a"
+    },
+    {
+      "site": "0x35c6348",
+      "op": "call",
+      "operand": "rax"
+    },
+    {
+      "site": "0x35c6351",
+      "op": "je",
+      "operand": "0x35c6374",
+      "target": "0x35c6374"
+    },
+    {
+      "site": "0x35c636e",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2f1912c]",
+      "slot": "0x64df4a0",
+      "target": "0x635de30"
+    },
+    {
+      "site": "0x35c6388",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2f194a2]",
+      "slot": "0x64df830",
+      "target": "0x1680c10"
+    },
+    {
+      "site": "0x35c638e",
+      "op": "jmp",
+      "operand": "0x35c639d",
+      "target": "0x35c639d"
+    },
+    {
+      "site": "0x35c6397",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2f194ab]",
+      "slot": "0x64df848",
+      "target": "0x1681e40"
+    },
+    {
+      "site": "0x35c63a9",
+      "op": "je",
+      "operand": "0x35c63df",
+      "target": "0x35c63df"
+    },
+    {
+      "site": "0x35c63c6",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2f190d4]",
+      "slot": "0x64df4a0",
+      "target": "0x635de30"
+    },
+    {
+      "site": "0x35c63cf",
+      "op": "call",
+      "operand": "0x63f0a50",
+      "target": "0x63f0a50"
+    },
+    {
+      "site": "0x35c63da",
+      "op": "call",
+      "operand": "0x36d3150",
+      "target": "0x36d3150"
+    },
+    {
+      "site": "0x35c63e2",
+      "op": "call",
+      "operand": "0x63f0a50",
+      "target": "0x63f0a50"
+    },
+    {
+      "site": "0x35c63e7",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2f190d3]",
+      "slot": "0x64df4c0",
+      "target": "0x1680cab"
+    },
+    {
+      "site": "0x36d316b",
+      "op": "je",
+      "operand": "0x36d31d6",
+      "target": "0x36d31d6"
+    },
+    {
+      "site": "0x36d3171",
+      "op": "jne",
+      "operand": "0x36d3192",
+      "target": "0x36d3192"
+    },
+    {
+      "site": "0x36d3176",
+      "op": "je",
+      "operand": "0x36d31d6",
+      "target": "0x36d31d6"
+    },
+    {
+      "site": "0x36d317f",
+      "op": "je",
+      "operand": "0x36d31d6",
+      "target": "0x36d31d6"
+    },
+    {
+      "site": "0x36d318c",
+      "op": "jmp",
+      "operand": "qword ptr [rip + 0x2e0c30e]",
+      "slot": "0x64df4a0",
+      "target": "0x635de30"
+    },
+    {
+      "site": "0x36d31a0",
+      "op": "je",
+      "operand": "0x36d31a7",
+      "target": "0x36d31a7"
+    },
+    {
+      "site": "0x36d31a5",
+      "op": "call",
+      "operand": "rax"
+    },
+    {
+      "site": "0x36d31ae",
+      "op": "je",
+      "operand": "0x36d31d6",
+      "target": "0x36d31d6"
+    },
+    {
+      "site": "0x36d31d0",
+      "op": "jmp",
+      "operand": "qword ptr [rip + 0x2e0c2ca]",
+      "slot": "0x64df4a0",
+      "target": "0x635de30"
+    },
+    {
+      "site": "0x36d31e6",
+      "op": "je",
+      "operand": "0x36d3209",
+      "target": "0x36d3209"
+    },
+    {
+      "site": "0x36d3203",
+      "op": "call",
+      "operand": "qword ptr [rip + 0x2e0c297]",
+      "slot": "0x64df4a0",
+      "target": "0x635de30"
+    },
+    {
+      "site": "0x36d320c",
+      "op": "call",
+      "operand": "0x63f0a50",
+      "target": "0x63f0a50"
+    }
+  ],
+  "relocations": {
+    "0x64df4a0": "0x635de30",
+    "0x64df830": "0x1680c10",
+    "0x64df848": "0x1681e40",
+    "0x64df4c0": "0x1680cab"
+  },
+  "lsda": {
+    "0x35c6260": {
+      "va": "0x2b7c88",
+      "raw": "ff9b2901228c0115f40200e50105bf0200a1021cf40200bd023a0000f70208870301ff020e0000",
+      "rows": [
+        {
+          "start": "0x35c62ec",
+          "end": "0x35c6301",
+          "landing": "0x35c63d4",
+          "action": 0
+        },
+        {
+          "start": "0x35c6345",
+          "end": "0x35c634a",
+          "landing": "0x35c639f",
+          "action": 0
+        },
+        {
+          "start": "0x35c6381",
+          "end": "0x35c639d",
+          "landing": "0x35c63d4",
+          "action": 0
+        },
+        {
+          "start": "0x35c639d",
+          "end": "0x35c63d7",
+          "landing": null,
+          "action": 0
+        },
+        {
+          "start": "0x35c63d7",
+          "end": "0x35c63df",
+          "landing": "0x35c63e7",
+          "action": 1
+        },
+        {
+          "start": "0x35c63df",
+          "end": "0x35c63ed",
+          "landing": null,
+          "action": 0
+        }
+      ]
+    },
+    "0x36d3150": {
+      "va": "0x2bb8a8",
+      "raw": "ffff010952058c0100576a0000",
+      "rows": [
+        {
+          "start": "0x36d31a2",
+          "end": "0x36d31a7",
+          "landing": "0x36d31dc",
+          "action": 0
+        },
+        {
+          "start": "0x36d31a7",
+          "end": "0x36d3211",
+          "landing": null,
+          "action": 0
+        }
+      ]
+    }
+  },
+  "facts": 67,
+  "byte_corruptions_rejected": 67,
+  "normalization_masks": []
+}

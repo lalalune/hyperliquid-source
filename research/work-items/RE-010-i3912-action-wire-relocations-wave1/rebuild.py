@@ -248,7 +248,8 @@ def run_once(elf: bytes, tables: ElfTables, specs: dict) -> tuple[dict, bytes]:
         # Subsequent dispatcher links place both PC32 and PLT32 fields.
         # Replay the exact Wave 1 candidate, checking each retained identity.
         prefix = "research/work-items/RE-005-i3912-action-"
-        chain = [prefix+"enum-calls", prefix+"dispatch-calls", prefix+"dispatch-data", PACKET_REL]
+        chain = [prefix+"rmp-fields", prefix+"rmp-calls", prefix+"enum-calls", prefix+"dispatch-calls",
+                 prefix+"dispatch-data", PACKET_REL]
         for step, earlier in zip(chain, chain[1:]):
             if win.get("evidence") == f"{step}/comparison.json":
                 prior = win["prior_candidate"]

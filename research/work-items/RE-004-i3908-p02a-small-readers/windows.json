@@ -1,0 +1,672 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-p02a-small-readers",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "bf14b95beebe868978acca28015211ec300c2edaf7468f91f3f085b21a221773",
+ "windows": [
+  {
+   "id": "node115-fp-i3908-p02a-4525870",
+   "label": "small map of at most 100 entries, else error 0x158 (outcome template deploy) (0x4525870)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 72505456,
+   "end": 72505981,
+   "target_body_sha256": "e851b79066173449977701678da3dd817a195383816a59c4d63e5493a3f18de9",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "2d625a886183a99ef5a1f107cdff45521031df5f20e19a3f30f62f0fdaa926bb"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02a-4525a80",
+   "label": "list of at most 10 templates, else error 0x158 (outcome template deploy) (0x4525a80)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 72505984,
+   "end": 72506210,
+   "target_body_sha256": "968a881469b9af551963730f25e18bc0d194315c272c8730d12c0117bae04cdc",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+    "encoding": "binary",
+    "offset": 525,
+    "body_sha256": "839a1e02c15739631103778e5e2bde0748e2bc5f1296c309dbf461a4924399cf"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02a-4545a30",
+   "label": "LinkedList<Vec<48-byte row>>::push_back (rayon collect caller) (0x4545a30)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 72636976,
+   "end": 72637128,
+   "target_body_sha256": "02cedb6c18409f67623da162ba4776c1ab7d5fbf06f8378822778f8366528546",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+    "encoding": "binary",
+    "offset": 751,
+    "body_sha256": "6546c3fa2f74103a975e38a65ee554bb8844b31f27238e5d8ac6a81c3d0d2720"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "pointer": [
+     "relocations",
+     2
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-fp-i3908-p02a-46a69d0",
+   "label": "Debug text of a signed perp notional: Ntli(value, Perp) (0x46a69d0)",
+   "component": "assets",
+   "target": "node115",
+   "start": 74082768,
+   "end": 74082964,
+   "target_body_sha256": "5cdc2200454fc613a17d99dd573595ba7a75a5db288a2b99d120f53cda4b377d",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+    "encoding": "binary",
+    "offset": 903,
+    "body_sha256": "a9e79a13303f74cddd49fdac04f3bd46aa63eda94a6910d43149524dd7d669d4"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "pointer": [
+     "relocations",
+     3
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02a-46aa470",
+   "label": "spot pair name: PURR/USDC, @index or hash-sign index (0x46aa470)",
+   "component": "assets",
+   "target": "node115",
+   "start": 74097776,
+   "end": 74098022,
+   "target_body_sha256": "144af5f61a1c0c6dfcde1bcddf1dcc497c3100db29c92e185ad4a5a87b84117b",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+    "encoding": "binary",
+    "offset": 1099,
+    "body_sha256": "198417b5222707ea538a072556f297fdbdf93a8798e0c27f397d056c851d9a82"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "pointer": [
+     "relocations",
+     4
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02a-483c4a0",
+   "label": "field name reader: dry_run, latency_ema_jail_threshold (0x483c4a0)",
+   "component": "consensus",
+   "target": "node115",
+   "start": 75744416,
+   "end": 75744695,
+   "target_body_sha256": "8c71a4c0cd72d0a39c063a1405de2676740880475de01b763179771c41a2a9e6",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+    "encoding": "binary",
+    "offset": 1345,
+    "body_sha256": "8c71a4c0cd72d0a39c063a1405de2676740880475de01b763179771c41a2a9e6"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "pointer": [
+     "relocations",
+     5
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02a-54a8780",
+   "label": "parallel scan of a state into a sorted small map (state with rows at +0x14e0) (0x54a8780)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 88770432,
+   "end": 88770549,
+   "target_body_sha256": "7184a06cc89502ae337af59ecf3f72c79dfe64060fe62415bedce370c92961d8",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+    "encoding": "binary",
+    "offset": 1624,
+    "body_sha256": "8af986ba6461757fea700c164b227b1c824a369c1cdba5de0b9226fc7f53d60d"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "pointer": [
+     "relocations",
+     6
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02a-54a8800",
+   "label": "parallel scan of a state into a sorted small map (state with rows at +0x970) (0x54a8800)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 88770560,
+   "end": 88770677,
+   "target_body_sha256": "4c1981e751d0553d4f707f70bfd8d1e16f1101f5103b3da3e99842dc86903134",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+    "encoding": "binary",
+    "offset": 1741,
+    "body_sha256": "9ab601a814358082aad57ab6cdd5c9b88b86677f05a6114cefcbeb833483aa38"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "pointer": [
+     "relocations",
+     7
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02a-55cf460",
+   "label": "true when more than 183 days have passed since a time (stake requirement caller) (0x55cf460)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89977952,
+   "end": 89978306,
+   "target_body_sha256": "bc8ab4e2d2f268b2477ef98b0ab765885fd200eea106f51e00bed30c60ade9e5",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+    "encoding": "binary",
+    "offset": 1858,
+    "body_sha256": "822b7f6f297fc67b3359e586a62a14f9289bf74c67e6a13b41d2bea84f19a6f2"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "pointer": [
+     "relocations",
+     8
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02a-59442e0",
+   "label": "collect resting orders that no longer reduce the position (0x59442e0)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93602528,
+   "end": 93602753,
+   "target_body_sha256": "b78e8f482a1a77ab9d7968bbd9805afbec6f3470f4e2c1c46fb0572ecf66e505",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+    "encoding": "binary",
+    "offset": 2212,
+    "body_sha256": "8b4a0f8b65b0de3342d074642c635e957301912d0978977daa8d9093ca30d774"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "pointer": [
+     "relocations",
+     9
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02a-59450b0",
+   "label": "drop glue of a key with a deque-or-tree small map of 32-byte rows (0x59450b0)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 93606064,
+   "end": 93606235,
+   "target_body_sha256": "93fc44c378133b78fa6a2845b69e10a7dafd045c8b8aee7064ff5033a5ef82b5",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+    "encoding": "binary",
+    "offset": 2437,
+    "body_sha256": "a321693f46315dc5bd0a13f1f103ccdd3354b431b247be2aac06ae6110354e8f"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "pointer": [
+     "relocations",
+     10
+    ]
+   },
+   "dependency": "rust-core"
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 220,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 296,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 331,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 415,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ab69978c5b0ece8E"
+   },
+   {
+    "offset": 442,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 455,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ab69978c5b0ece8E"
+   }
+  ],
+  [
+   {
+    "offset": 65,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr48drop_in_place$LT$hl_i3908_p02a_one..Template$GT$17h65d8e222052cf546E"
+   },
+   {
+    "offset": 121,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 177,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr48drop_in_place$LT$hl_i3908_p02a_one..Template$GT$17h65d8e222052cf546E"
+   },
+   {
+    "offset": 208,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 216,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   },
+   {
+    "offset": 222,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   }
+  ],
+  [
+   {
+    "offset": 29,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_malloc"
+   },
+   {
+    "offset": 111,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+   },
+   {
+    "offset": 140,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 148,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   }
+  ],
+  [
+   {
+    "offset": 13,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".Lanon.3e46f5a0111f9687fe9227730ca136aa.6"
+   },
+   {
+    "offset": 51,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hf512d0a93a95b7d2E"
+   },
+   {
+    "offset": 71,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvXse_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impxNtB9_7Display3fmt"
+   },
+   {
+    "offset": 90,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".Lanon.3e46f5a0111f9687fe9227730ca136aa.7"
+   },
+   {
+    "offset": 107,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write"
+   },
+   {
+    "offset": 121,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro._ZN16hl_i3908_p02a_l15names4KIND17ha37f67ac30cf8489E"
+   },
+   {
+    "offset": 138,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".Lanon.3e46f5a0111f9687fe9227730ca136aa.8"
+   },
+   {
+    "offset": 155,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write"
+   },
+   {
+    "offset": 166,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata..Lanon.3e46f5a0111f9687fe9227730ca136aa.9"
+   }
+  ],
+  [
+   {
+    "offset": 30,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".Lanon.3c75caf0984fdbdfacea3253bb706936.3"
+   },
+   {
+    "offset": 42,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvXsk_NtCsgEmfK2I1SDS_4core3fmtcNtB5_7Display3fmt"
+   },
+   {
+    "offset": 65,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_malloc"
+   },
+   {
+    "offset": 138,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".Lanon.3c75caf0984fdbdfacea3253bb706936.1"
+   },
+   {
+    "offset": 150,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvXsk_NtCsgEmfK2I1SDS_4core3fmtcNtB5_7Display3fmt"
+   },
+   {
+    "offset": 172,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvXsi_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impjNtB9_7Display3fmt"
+   },
+   {
+    "offset": 184,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".Lanon.3c75caf0984fdbdfacea3253bb706936.2"
+   },
+   {
+    "offset": 200,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner"
+   },
+   {
+    "offset": 242,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+   }
+  ],
+  [],
+  [
+   {
+    "offset": 91,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN16hl_i3908_p02a_l16orders6gather17h8ebae108cf42a5f5E"
+   },
+   {
+    "offset": 102,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN16hl_i3908_p02a_l16orders6settle17he344ba80c293df5aE"
+   }
+  ],
+  [
+   {
+    "offset": 91,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN16hl_i3908_p02a_l16orders6gather17h8ebae108cf42a5f5E"
+   },
+   {
+    "offset": 102,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN16hl_i3908_p02a_l16orders6settle17he344ba80c293df5aE"
+   }
+  ],
+  [
+   {
+    "offset": 44,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI0_0"
+   },
+   {
+    "offset": 50,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN17hl_i3908_p02a_one4time22duration_from_secs_f6417h8d40cb8698a870acE"
+   },
+   {
+    "offset": 143,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h4f7f2b6533c94f71E"
+   },
+   {
+    "offset": 250,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN6chrono5naive4date9NaiveDate8add_days17h5e630800b988ff5fE"
+   },
+   {
+    "offset": 292,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.6200e613c7462dfcb9a8b76c8f15cebd.6.llvm.3138015664985990252"
+   },
+   {
+    "offset": 299,
+    "kind": 2,
+    "addend": 4,
+    "width": 4,
+    "symbol": "anon.6200e613c7462dfcb9a8b76c8f15cebd.6.llvm.3138015664985990252"
+   },
+   {
+    "offset": 306,
+    "kind": 2,
+    "addend": 0,
+    "width": 4,
+    "symbol": "anon.6200e613c7462dfcb9a8b76c8f15cebd.6.llvm.3138015664985990252"
+   }
+  ],
+  [
+   {
+    "offset": 26,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$12get_index_of17ha4b84bf6e039d129E.llvm.14055034469412047392"
+   },
+   {
+    "offset": 137,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN16hl_i3908_p02a_l16orders8position17hbc276515684435adE"
+   },
+   {
+    "offset": 174,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h0f6e240db7a3f9b1E"
+   },
+   {
+    "offset": 209,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.17df575ad8d47bf2a363a86a7b66519b.8.llvm.14055034469412047392"
+   },
+   {
+    "offset": 221,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   }
+  ],
+  [
+   {
+    "offset": 30,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 151,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ab69978c5b0ece8E"
+   }
+  ]
+ ]
+}

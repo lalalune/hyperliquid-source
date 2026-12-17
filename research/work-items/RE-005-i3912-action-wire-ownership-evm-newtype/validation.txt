@@ -1,0 +1,195 @@
+Base commit: 2d65fbbc2e27abef5b81df19bac953bd982b7eb6
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+capstone 5.0.7
+pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Development failures preserved: initial offline lock resolution rejected yanked serde 1.0.229; seeded the existing repository Cargo.lock, then offline resolution/build succeeded. Initial explicit PayloadVisitor candidate had 504 bytes; it lacked the derive visitor sequence method and was replaced with the schema-backed derive. Initial inspection mistakenly parsed LLVM bitcode as ELF; scanner now requires ELF magic. A later inspection tried to read an undefined symbol section; final scanner requires defined nonzero-size symbols.
+Commands: make doctor verify > work/worker15-round7/doctor-verify.log 2>&1 (exit 0); make -j2 reproduce > work/worker15-round7/reproduce.log 2>&1 (exit 0).
+python3 -B research/work-items/RE-005-i3912-action-wire-ownership-evm-newtype/replay.py --record (exit 0; output below).
+=== doctor-verify log tail ===
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10041 evidence-packet manifests and 72826 entries (2651 grandfathered rows reference no committed file).
+=== reproduce log tail ===
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+1ce103076fc47b9ec250f3c2ba2ce2356603a83a1c13beba08ef214690b10a44  research/work-items/RE-005-i3912-action-wire-ownership-evm-newtype/probe/Cargo.lock
+a91dcfa2e9158fa9d71588913956f814d8cc798f62b37b506fc9f47ad30f5e44  research/work-items/RE-005-i3912-action-wire-ownership-evm-newtype/probe/Cargo.toml
+bf55f4a8196d4d2cbd5fd087b78ad37adf03cd61ec4278c34436358fb67d4895  research/work-items/RE-005-i3912-action-wire-ownership-evm-newtype/probe/src/lib.rs
+19a669a6dcd9de4be8dcb849fa76527ff5e35fca725ee599865907b63bd29854  research/work-items/RE-005-i3912-action-wire-ownership-evm-newtype/probe/src/main.rs
+19e7e3d7080ccbef551c763e6bf130f48a8ea59c6545bb37f730d96c053880c6  research/work-items/RE-011-alt-evm-decoders/harness/p/src/lib.rs
+940e852bf0ba13e732ecda4599af34ffd6ae3feeb144aed4e37ec333439a970d  research/work-items/RE-011-alt-evm-decoders/harness/p/Cargo.toml
+e09eff4487825feacd3668b227d62ad21bf9047de6d2522b24e404bcc2cd6e68  src/node-runtime/vendor/rmp-serde-1.3.0/src/decode.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling num-traits v0.2.19
+   Compiling serde v1.0.229
+   Compiling paste v1.0.15
+   Compiling serde_derive v1.0.229
+   Compiling byteorder v1.5.0
+   Compiling rmp v0.8.14
+   Compiling rmp-serde v1.3.0
+   Compiling alt_evm_primitives v0.0.0 (/home/user/jobs/3/research/work-items/RE-011-alt-evm-decoders/harness/p)
+   Compiling action_wire_evm_newtype_115 v0.1.0 (/home/user/jobs/3/research/work-items/RE-005-i3912-action-wire-ownership-evm-newtype/probe)
+    Finished `release` profile [optimized] target(s) in 5.96s
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling num-traits v0.2.19
+   Compiling serde v1.0.229
+   Compiling paste v1.0.15
+   Compiling serde_derive v1.0.229
+   Compiling byteorder v1.5.0
+   Compiling rmp v0.8.14
+   Compiling rmp-serde v1.3.0
+   Compiling alt_evm_primitives v0.0.0 (/home/user/jobs/3/research/work-items/RE-011-alt-evm-decoders/harness/p)
+   Compiling action_wire_evm_newtype_115 v0.1.0 (/home/user/jobs/3/research/work-items/RE-005-i3912-action-wire-ownership-evm-newtype/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.92s
+     Running unittests src/lib.rs (work/action-wire-evm-newtype-ifybttjp/0/debug/deps/action_wire_evm_newtype_115-8a08c1eb6a48f297)
+
+running 3 tests
+test tests::all_single_byte_markers_are_incomplete_or_wrong_type ... ok
+test tests::array_and_hex_forms ... ok
+test tests::byte_widths_and_truncations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (work/action-wire-evm-newtype-ifybttjp/0/debug/deps/action_wire_evm_newtype_115-fa152a82dd7484a1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests action_wire_evm_newtype_115
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling num-traits v0.2.19
+   Compiling serde v1.0.229
+   Compiling paste v1.0.15
+   Compiling serde_derive v1.0.229
+   Compiling byteorder v1.5.0
+   Compiling rmp v0.8.14
+   Compiling alt_evm_primitives v0.0.0 (/home/user/jobs/3/research/work-items/RE-011-alt-evm-decoders/harness/p)
+   Compiling rmp-serde v1.3.0
+   Compiling action_wire_evm_newtype_115 v0.1.0 (/home/user/jobs/3/research/work-items/RE-005-i3912-action-wire-ownership-evm-newtype/probe)
+    Finished `release` profile [optimized] target(s) in 6.20s
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "comparison": {
+    "source_body_sha256": "87b8e02bc542a8ff27641003b99bb6b7f7e901d211327c42197edae98509aa40",
+    "source_bytes": 608,
+    "target_bytes": 608,
+    "raw_equal_bytes": 590,
+    "relocation_bytes": 20,
+    "nonrelocation_equal_bytes": 588,
+    "relocations": [
+      {
+        "offset": 54,
+        "type": 4,
+        "addend": -4,
+        "target": "0x4a683a0",
+        "source_symbol": "_RINvMsi_NtCs4twdogIc8L2_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerINtNvXCs73qHZwxynRK_18alt_evm_primitivesINtB1C_10FixedBytesKpENtNtCs2rtloNJl9XV_10serde_core2de11Deserialize11deserialize12FixedVisitorKj20_EECs8e0HfbQtSlA_27action_wire_evm_newtype_115"
+      },
+      {
+        "offset": 176,
+        "type": 2,
+        "addend": -4,
+        "target": "0x6497718",
+        "source_symbol": "anon.578a18912f4064600ede0f4c892079e2.13.llvm.10002585856329826108"
+      },
+      {
+        "offset": 236,
+        "type": 2,
+        "addend": -4,
+        "target": "0x6497718",
+        "source_symbol": "anon.578a18912f4064600ede0f4c892079e2.13.llvm.10002585856329826108"
+      },
+      {
+        "offset": 289,
+        "type": 2,
+        "addend": -4,
+        "target": "0x7e7b6c",
+        "source_symbol": ".rodata._RINvXsj_NtCs4twdogIc8L2_9rmp_serde6decodeQINtB6_12DeserializerINtB6_13ReadRefReaderShEENtNtCs2rtloNJl9XV_10serde_core2de12Deserializer26deserialize_newtype_structNtNvXNvCs8e0HfbQtSlA_27action_wire_evm_newtype_1151__NtB2H_9EvmTxHashNtB1p_11Deserialize11deserialize9___VisitorEB2H_"
+      },
+      {
+        "offset": 528,
+        "type": 4,
+        "addend": -4,
+        "target": "0x4e2f7a0",
+        "source_symbol": "_RINvXCs73qHZwxynRK_18alt_evm_primitivesINtB3_10FixedBytesKj20_ENtNtCs2rtloNJl9XV_10serde_core2de11Deserialize11deserializeINtNtCs4twdogIc8L2_9rmp_serde6decode15ExtDeserializerINtB1Z_13ReadRefReaderShENtNtB21_6config13DefaultConfigEECs8e0HfbQtSlA_27action_wire_evm_newtype_115"
+      }
+    ],
+    "data_objects": {
+      "switch": 72,
+      "error_descriptor": 24,
+      "error_text": 27
+    },
+    "helper_gaps": {
+      "0x4a683a0": {
+        "source_bytes": 1984,
+        "target_bytes": 2058,
+        "status": "extent mismatch; not matched here"
+      },
+      "0x4e2f7a0": {
+        "source_bytes": 829,
+        "target_bytes": 419,
+        "status": "extent mismatch; not matched here"
+      }
+    }
+  },
+  "two_builds_equal": true,
+  "corruption_controls_rejected": [
+    "0x47aaa88",
+    "0x47aaaa9",
+    "0x47aaab6",
+    "0x47aac90",
+    "0x47aab9b",
+    "0x47aaca0",
+    "0x7e7b6c",
+    "0x7e7bb0",
+    "0x6497720",
+    "0x90e37c",
+    "0x93ea98",
+    "descriptor relocation",
+    "shortened FDE"
+  ]
+}
+
+
+Precommit git fetch origin main succeeded: ee38fbde8dec62a8a014d28f7267553dfddc16a7; changed evidence README/comparison/binding/spec records scanned; target overlap: []
+
+python3 -O -B research/work-items/RE-005-i3912-action-wire-ownership-evm-newtype/replay.py (no arguments): exit 0. Two fresh builds, 3 Rust tests, all 13 mutation controls and data comparisons passed.
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

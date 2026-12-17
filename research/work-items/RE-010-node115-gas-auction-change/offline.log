@@ -1,0 +1,19 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-010-node115-gas-auction-change/replay.sh work/gas-auction
+Finished `release` profile [optimized] target(s) in 1m 23s
+    Finished `release` profile [optimized] target(s) in 1m 29s
+u1-gas_auction_change_bin.gas_auction_change.gas_auction_change.a66bb5bf7af83de5-cgu.0.rcgu.o.rcgu.o
+u2-gas_auction_change_bin.gas_auction_change.gas_auction_change.f027209448f1bccd-cgu.0.rcgu.o.rcgu.o
+u2-gas_auction_change_bin.gas_auction_change.gas_auction_change.f027209448f1bccd-cgu.1.rcgu.o.rcgu.o
+$ python3 research/work-items/RE-010-node115-gas-auction-change/match.py --write work/gas-auction/merged
+0x25bdfd0 251 raw-equal 213 {'constant': 1, 'function': 2, 'got-function': 6, 'plt-or-data': 1} serde_core::ser::impls::<impl serde_core::ser::Serialize for core::option::Option<T>>::serialize::had40d516b6435a17
+0x28e7230 267 raw-equal 227 {'constant': 4, 'function': 2, 'got-function': 3, 'plt-or-data': 1} gas_auction_change::_::<impl serde_core::ser::Serialize for gas_auction_change::GasAuctionChange>::serialize::h46b501bdc881ba24
+0x28e7340 267 raw-equal 227 {'constant': 4, 'function': 2, 'got-function': 3, 'plt-or-data': 1} gas_auction_change::_::<impl serde_core::ser::Serialize for gas_auction_change::GasAuctionChange>::serialize::h46b501bdc881ba24
+0x466fd10 251 raw-equal 213 {'constant': 1, 'function': 2, 'got-function': 6, 'plt-or-data': 1} serde_core::ser::impls::<impl serde_core::ser::Serialize for core::option::Option<T>>::serialize::had40d516b6435a17
+0x50a3140 251 raw-equal 213 {'constant': 1, 'function': 2, 'got-function': 6, 'plt-or-data': 1} serde_core::ser::impls::<impl serde_core::ser::Serialize for core::option::Option<T>>::serialize::had40d516b6435a17
+0x53afd90 267 raw-equal 227 {'constant': 4, 'function': 2, 'got-function': 3, 'plt-or-data': 1} gas_auction_change::_::<impl serde_core::ser::Serialize for gas_auction_change::GasAuctionChange>::serialize::h46b501bdc881ba24
+0x53afea0 267 raw-equal 228 {'constant': 4, 'function': 2, 'got-function': 3, 'plt-or-data': 1} gas_auction_change::_::<impl serde_core::ser::Serialize for gas_auction_change::GasAuctionChange>::serialize::h46b501bdc881ba24
+windows 7 bytes 1821 not selected {'no selected symbol': 218, 'already registered': 3}
+$ python3 research/work-items/RE-010-node115-gas-auction-change/match.py --verify --rebuild work/gas-auction/merged
+verified 7 windows 1821 bytes 1548 raw-equal

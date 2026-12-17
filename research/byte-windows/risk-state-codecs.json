@@ -1,0 +1,1178 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-risk-codecs-221d1f0",
+   "component": "risk",
+   "target": "node115",
+   "start": 35770864,
+   "end": 35771786,
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>> (0x221d1f0)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "391c9667f700e180d90a6deb9a84e31333850a1eb40e8d1953b13b7fe2b48018",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 922,
+    "body_sha256": "13761b90267fa9dcf9db4af99e14eccbc20643a0773799005e050b3588268f7a"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-226ad90",
+   "component": "risk",
+   "target": "node115",
+   "start": 36089232,
+   "end": 36091243,
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[alloc::vec::Vec<(oracle::Perp, qty::Px)>; 3: usize]> (0x226ad90)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "97b596a115eb5b17434d3852c196b240507fe0e0d6a066e9dbde0ba6afb303ea",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[alloc::vec::Vec<(oracle::Perp, qty::Px)>; 3: usize]>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 922,
+    "length": 2011,
+    "body_sha256": "e9c4bab44376aecaf779a6688282c13800e28f57505dc6153e3a513263a10f43"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-226e4c0",
+   "component": "risk",
+   "target": "node115",
+   "start": 36103360,
+   "end": 36103756,
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]> (0x226e4c0)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "ad329d330be0c7ac4203ce39398968ddc199f16073128e941e7a3f8eb811c6be",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 2933,
+    "length": 396,
+    "body_sha256": "d43c8d44974eac4e82818c535e870f9ae2253c2aee7d6df9d6b843012a20da96"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-22725e0",
+   "component": "risk",
+   "target": "node115",
+   "start": 36120032,
+   "end": 36120422,
+   "label": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]> (0x22725e0)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "93058523dda133d2513a45608f632dafc9f5f7d86f285450b2b2f57b31c936f8",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 3329,
+    "length": 390,
+    "body_sha256": "6c9235844278dc015a2acd340cff42f8be9aaad328194fc6edba553ab0f2b567"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-22931a0",
+   "component": "risk",
+   "target": "node115",
+   "start": 36254112,
+   "end": 36254630,
+   "label": "core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core:: (0x22931a0)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "40dbce6dfd0feade7938c81e9d284ea303982880ffce6aefffe3824be1bc012c",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq<&alloc::vec::Vec<(oracle::Perp, qty::Px)>>::{closure#2}>::{closure#0}",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 3719,
+    "length": 518,
+    "body_sha256": "58fcc7b4f7a3d35f879cf3f7f96a9e7ec361df84347234581c74829c2cc0520a"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     4,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-risk-codecs-2420340",
+   "component": "assets",
+   "target": "node115",
+   "start": 37880640,
+   "end": 37880781,
+   "label": "serde Visitor::expecting of the private quantity NtliPriv: writes format!(\"i64<suffix> for NtliPriv\") with an empty suffix (0x2420340)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "efc2568ce16dc313e6715aec0abe647f8026f5944aafe27afc3abdb8e9c034b9",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 4237,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     5,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-2420690",
+   "component": "assets",
+   "target": "node115",
+   "start": 37881488,
+   "end": 37881629,
+   "label": "serde Visitor::expecting of the private quantity PxPriv: writes format!(\"NonZeroU64<suffix> for PxPriv\") with an empty suffix (0x2420690)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "21011a4d1cba2b8fad66db6d5e03983c28fc17ce11b1b930de869c7acffddf3a",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 4378,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     6,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-25eb5f0",
+   "component": "assets",
+   "target": "node115",
+   "start": 39761392,
+   "end": 39761533,
+   "label": "serde Visitor::expecting of the private quantity BigNtlPriv: writes format!(\"u64<suffix> for BigNtlPriv\") with an empty suffix (0x25eb5f0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "9cf53948a668427d68c414da0f295a778060f2ecc876e6f09c73228ce9f50075",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 4519,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     7,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-25eba20",
+   "component": "assets",
+   "target": "node115",
+   "start": 39762464,
+   "end": 39762605,
+   "label": "serde Visitor::expecting of the private quantity WeiPriv: writes format!(\"u64<suffix> for WeiPriv\") with an empty suffix (0x25eba20)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "71afbc65ad429569ac59d2ddff1af3e9dde23069d288163b8fe2c8e5fc02c095",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 4660,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     8,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-25ebbb0",
+   "component": "assets",
+   "target": "node115",
+   "start": 39762864,
+   "end": 39763005,
+   "label": "serde Visitor::expecting of the private quantity SziPriv: writes format!(\"i64<suffix> for SziPriv\") with an empty suffix (0x25ebbb0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "0df84e0c86087a04ccbd5643bc7c8fda6813705c34c1cc130a19dfbf6b495dad",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 4801,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     9,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-28983a0",
+   "component": "risk",
+   "target": "node115",
+   "start": 42566560,
+   "end": 42566946,
+   "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the serde_json error type (0x28983a0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "b45f15b703bf394794a34cf975dec4b22c014ce0c8fd7a2b00714b679e000b46",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 4942,
+    "length": 386,
+    "body_sha256": "313cafd40ccaf23e151b07ab50f73916afb4eaf0f12a037473bbb7dd61ceae3f"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     10,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-2898900",
+   "component": "risk",
+   "target": "node115",
+   "start": 42567936,
+   "end": 42568355,
+   "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type (0x2898900)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "3281b025d9b0055d7b7149e8cb3f338bcf6fb88a04073c6fc010b371f2234e01",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 5328,
+    "length": 419,
+    "body_sha256": "7866c6ab42e90a753be25dfbcba1e6ae3cff51559547719e63164319beddd840"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     11,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-2c7cd80",
+   "component": "assets",
+   "target": "node115",
+   "start": 46648704,
+   "end": 46648845,
+   "label": "serde Visitor::expecting of the private quantity SzPriv: writes format!(\"u64<suffix> for SzPriv\") with an empty suffix (0x2c7cd80)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "d76917830454c61c76b2b96e0d9b42dd6c329926fee672311c83f611af0a280e",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 5747,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     12,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-2d18300",
+   "component": "risk",
+   "target": "node115",
+   "start": 47284992,
+   "end": 47285510,
+   "label": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x2d18300)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "47b132d16d000439f0ec9442279e037c0c885c1d8e2c85ec210e42f9d7f830e4",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 5888,
+    "length": 518,
+    "body_sha256": "e4121b5a36e677f66f7c01ed67daec14c19393b89f6e998dfc40176485d3a18c"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     13,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-2d4a440",
+   "component": "assets",
+   "target": "node115",
+   "start": 47490112,
+   "end": 47490253,
+   "label": "serde Visitor::expecting of the private quantity NtlPriv: writes format!(\"u64<suffix> for NtlPriv\") with an empty suffix (0x2d4a440)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "0ec8fd14893ee093459d9acaf0f7b09e33f0b7da27250930de257a4eb1415ebc",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 6406,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     14,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-38b8990",
+   "component": "risk",
+   "target": "node115",
+   "start": 59476368,
+   "end": 59476886,
+   "label": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x38b8990)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "38988cb395d0bfa4225623d01ecfefb8ef3ce4893020e2daa8388bc6ee57783c",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 6547,
+    "length": 518,
+    "body_sha256": "e4121b5a36e677f66f7c01ed67daec14c19393b89f6e998dfc40176485d3a18c"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     15,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-3c4cea0",
+   "component": "assets",
+   "target": "node115",
+   "start": 63229600,
+   "end": 63229741,
+   "label": "serde Visitor::expecting of the private quantity PxPriv: writes format!(\"NonZeroU64<suffix> for PxPriv\") with an empty suffix (0x3c4cea0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "36033e3726c18bfa65395da7415be68f9e37d2a8323d41c0f16b5afd84b30d4f",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 7065,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     16,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-3d4df00",
+   "component": "risk",
+   "target": "node115",
+   "start": 64282368,
+   "end": 64283454,
+   "label": "<oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x3d4df00)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "83d8282c6f872d39babb23f90664846c8f0f7733df5d569d225e4ca04cdb6c50",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 7206,
+    "length": 1086,
+    "body_sha256": "5a2bde64db6c43299387bb6d589d52a3a48cfa8ece84749cdc050461ac2ae325"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     17,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-4162220",
+   "component": "risk",
+   "target": "node115",
+   "start": 68559392,
+   "end": 68560314,
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>> (0x4162220)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "003ecbe75e4a272759adcfa5576fb59efaa20ed6aa5e298b96dadc4d308872c6",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 8292,
+    "length": 922,
+    "body_sha256": "13761b90267fa9dcf9db4af99e14eccbc20643a0773799005e050b3588268f7a"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     18,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-419b780",
+   "component": "risk",
+   "target": "node115",
+   "start": 68794240,
+   "end": 68796251,
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[alloc::vec::Vec<(oracle::Perp, qty::Px)>; 3: usize]> (0x419b780)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "0ab5be877995fa60fa0454cd698bb4761a33062c0ea76691efb59421814d883e",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[alloc::vec::Vec<(oracle::Perp, qty::Px)>; 3: usize]>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 9214,
+    "length": 2011,
+    "body_sha256": "e9c4bab44376aecaf779a6688282c13800e28f57505dc6153e3a513263a10f43"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     19,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-419cb90",
+   "component": "risk",
+   "target": "node115",
+   "start": 68799376,
+   "end": 68799766,
+   "label": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]> (0x419cb90)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "31920639578549688b24c61118dba25238e36256f235af8537edccfa1dec43a7",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 11225,
+    "length": 390,
+    "body_sha256": "6c9235844278dc015a2acd340cff42f8be9aaad328194fc6edba553ab0f2b567"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     20,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-419ed60",
+   "component": "risk",
+   "target": "node115",
+   "start": 68808032,
+   "end": 68808428,
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]> (0x419ed60)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "d6f28a5ba6cd515fa0613f4f22a1a3b1d5785fa615eb08a6a77f57bc6cf90645",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 11615,
+    "length": 396,
+    "body_sha256": "d43c8d44974eac4e82818c535e870f9ae2253c2aee7d6df9d6b843012a20da96"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     21,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-41c7cc0",
+   "component": "risk",
+   "target": "node115",
+   "start": 68975808,
+   "end": 68976326,
+   "label": "core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core:: (0x41c7cc0)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "9329dfd273989b1c4d6c50b9e1c19572d396a29dd3cc6da1ee79940b0bf1c41b",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq<&alloc::vec::Vec<(oracle::Perp, qty::Px)>>::{closure#2}>::{closure#0}",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 12011,
+    "length": 518,
+    "body_sha256": "58fcc7b4f7a3d35f879cf3f7f96a9e7ec361df84347234581c74829c2cc0520a"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     22,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-risk-codecs-4228e40",
+   "component": "assets",
+   "target": "node115",
+   "start": 69373504,
+   "end": 69373645,
+   "label": "serde Visitor::expecting of the private quantity WeiPriv: writes format!(\"u64<suffix> for WeiPriv\") with an empty suffix (0x4228e40)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "194f2efb91ef91f9ccb885c8976725d6da6c18187a9e4a18e1b6e505930ac4ec",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 12529,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     23,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-4228fd0",
+   "component": "assets",
+   "target": "node115",
+   "start": 69373904,
+   "end": 69374045,
+   "label": "serde Visitor::expecting of the private quantity BigNtlPriv: writes format!(\"u64<suffix> for BigNtlPriv\") with an empty suffix (0x4228fd0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "2ac44e85971e585ec9b99f8fb281741a0fa72f786f86287731d6bbe582f28d4e",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 12670,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     24,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-4229280",
+   "component": "assets",
+   "target": "node115",
+   "start": 69374592,
+   "end": 69374733,
+   "label": "serde Visitor::expecting of the private quantity NtliPriv: writes format!(\"i64<suffix> for NtliPriv\") with an empty suffix (0x4229280)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "d1bd5ccb4cf9275ffd4ac62ff62f63b3282cd4ee79260fd1dc96cbff0143401f",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 12811,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     25,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-4229370",
+   "component": "assets",
+   "target": "node115",
+   "start": 69374832,
+   "end": 69374973,
+   "label": "serde Visitor::expecting of the private quantity SzPriv: writes format!(\"u64<suffix> for SzPriv\") with an empty suffix (0x4229370)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "89f1374e663d588a5c8dac8579eb826d0784821450448a63c847aec59fe40490",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 12952,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     26,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-4229540",
+   "component": "assets",
+   "target": "node115",
+   "start": 69375296,
+   "end": 69375437,
+   "label": "serde Visitor::expecting of the private quantity NtlPriv: writes format!(\"u64<suffix> for NtlPriv\") with an empty suffix (0x4229540)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "10fecee1e8bff5e89b6121960f03407c5f61c6e7da2f4383d94d3b241e6a64d8",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 13093,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     27,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-4229970",
+   "component": "assets",
+   "target": "node115",
+   "start": 69376368,
+   "end": 69376509,
+   "label": "serde Visitor::expecting of the private quantity SziPriv: writes format!(\"i64<suffix> for SziPriv\") with an empty suffix (0x4229970)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "6fe40b477b3989ebc5dbc2cc8813c1e6d210efbe3031529ea838beb8fd9d4c6f",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 13234,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     28,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-469c500",
+   "component": "risk",
+   "target": "node115",
+   "start": 74040576,
+   "end": 74041078,
+   "label": "<margin::RawMarginTier as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> (0x469c500)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "cb4503fcc9f411015f9a17d5f1435602aa59237ea269e415e5d8d1a953aff936",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <margin::RawMarginTier as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 13375,
+    "length": 502,
+    "body_sha256": "bc15501aead5ebc93c838810b546e8182208f4b98e463e517508688d3cbdb3e4"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     29,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-4d9c0a0",
+   "component": "assets",
+   "target": "node115",
+   "start": 81379488,
+   "end": 81379629,
+   "label": "serde Visitor::expecting of the private quantity NtlPriv: writes format!(\"u64<suffix> for NtlPriv\") with an empty suffix (0x4d9c0a0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "0888973ae72e4f4a17e8a77177ab060efc6241e21c32f181380d6f773af50793",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 13877,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     30,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-4d9c730",
+   "component": "assets",
+   "target": "node115",
+   "start": 81381168,
+   "end": 81381309,
+   "label": "serde Visitor::expecting of the private quantity WeiPriv: writes format!(\"u64<suffix> for WeiPriv\") with an empty suffix (0x4d9c730)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "e46450bb7caf0a5a57416d0000849cbf57c3bb4351e747168a8d0d87c26882fb",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 14018,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     31,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-50d8f90",
+   "component": "assets",
+   "target": "node115",
+   "start": 84774800,
+   "end": 84774941,
+   "label": "serde Visitor::expecting of the private quantity BigNtlPriv: writes format!(\"u64<suffix> for BigNtlPriv\") with an empty suffix (0x50d8f90)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "756b579fc4e8a5a2257e8bfb9921f13e70deec9b4278a288093728154212319f",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 14159,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     32,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-50d9120",
+   "component": "assets",
+   "target": "node115",
+   "start": 84775200,
+   "end": 84775341,
+   "label": "serde Visitor::expecting of the private quantity PxPriv: writes format!(\"NonZeroU64<suffix> for PxPriv\") with an empty suffix (0x50d9120)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "b91cf3494f77fa24c8282b32d6dbaddb4392cb3a84b75b42a856eb71dc3713d8",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 14300,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     33,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-50d9290",
+   "component": "assets",
+   "target": "node115",
+   "start": 84775568,
+   "end": 84775709,
+   "label": "serde Visitor::expecting of the private quantity SzPriv: writes format!(\"u64<suffix> for SzPriv\") with an empty suffix (0x50d9290)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "5774e16ff939d524061bd1b59ff412e58ca0b00fe7b79ee74ab3bdd758633b7d",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 14441,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     34,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-5180000",
+   "component": "risk",
+   "target": "node115",
+   "start": 85458944,
+   "end": 85459462,
+   "label": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x5180000)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "cdca186fc73b00a2494473b36e1c5b6843b5f965d98776f75d8b8600f33baa6a",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 14582,
+    "length": 518,
+    "body_sha256": "e4121b5a36e677f66f7c01ed67daec14c19393b89f6e998dfc40176485d3a18c"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     35,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-51ad530",
+   "component": "assets",
+   "target": "node115",
+   "start": 85644592,
+   "end": 85644733,
+   "label": "serde Visitor::expecting of the private quantity SziPriv: writes format!(\"i64<suffix> for SziPriv\") with an empty suffix (0x51ad530)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "4c3543631cd80c5869bed4800f20fcc34c7e3a6dc2650c80e859a17d13617811",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 15100,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     36,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-51ada40",
+   "component": "assets",
+   "target": "node115",
+   "start": 85645888,
+   "end": 85646029,
+   "label": "serde Visitor::expecting of the private quantity NtliPriv: writes format!(\"i64<suffix> for NtliPriv\") with an empty suffix (0x51ada40)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "da756b290b228385ef227f8936d88f237d80803ea7aa303ce6a90e7a2b5e57ad",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Visitor::expecting",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 15241,
+    "length": 141,
+    "body_sha256": "de72a352ccde8c1ca67e798ba2407751b9c4a41563fa9d6979246db98468c7b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     37,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-52998b0",
+   "component": "risk",
+   "target": "node115",
+   "start": 86612144,
+   "end": 86613066,
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>> (0x52998b0)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "ba8444abdc9027404e56d4896773d49fd830e17403d48441f6cf094c6cad2d72",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 15382,
+    "length": 922,
+    "body_sha256": "13761b90267fa9dcf9db4af99e14eccbc20643a0773799005e050b3588268f7a"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     38,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-52f9ed0",
+   "component": "risk",
+   "target": "node115",
+   "start": 87006928,
+   "end": 87007318,
+   "label": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]> (0x52f9ed0)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "4d518d6ca5b27be99df2a5695fb73903475d9a4f0650205709260e6f05b33bef",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 16304,
+    "length": 390,
+    "body_sha256": "6c9235844278dc015a2acd340cff42f8be9aaad328194fc6edba553ab0f2b567"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     39,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-53601d0",
+   "component": "risk",
+   "target": "node115",
+   "start": 87425488,
+   "end": 87425907,
+   "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type (0x53601d0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "21e649b969341969e670949b39d11a3edfbaf742cec09d90cdbfb7344f9b2c27",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 17113,
+    "length": 419,
+    "body_sha256": "7866c6ab42e90a753be25dfbcba1e6ae3cff51559547719e63164319beddd840"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     41,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-53604c0",
+   "component": "risk",
+   "target": "node115",
+   "start": 87426240,
+   "end": 87426626,
+   "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the serde_json error type (0x53604c0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "f47f857a676bdb2079f94a5ada104b35f74ae136f3b4718bdfef36bd418cd3aa",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 17532,
+    "length": 386,
+    "body_sha256": "313cafd40ccaf23e151b07ab50f73916afb4eaf0f12a037473bbb7dd61ceae3f"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     42,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-codecs-5361320",
+   "component": "risk",
+   "target": "node115",
+   "start": 87429920,
+   "end": 87431006,
+   "label": "<oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x5361320)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "477830ac2aa548579d8d14318781ce40d3cebe7b69fc395afdc630563a2e2d68",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+    "encoding": "binary",
+    "offset": 17918,
+    "length": 1086,
+    "body_sha256": "5a2bde64db6c43299387bb6d589d52a3a48cfa8ece84749cdc050461ac2ae325"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+    "pointer": [
+     "records",
+     43,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

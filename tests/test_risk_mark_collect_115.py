@@ -61,6 +61,15 @@ class MarkCollect115Test(unittest.TestCase):
             if ours:
                 self.assertEqual(ours[0]["comparison_mode"], "extent-mismatch")
 
+    def test_stack_jobs_are_registered_as_rayon_core(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from byte_progress import load_registry
+        at = {w["start"]: w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"}
+        for start, end in ((0x2A15D80, 0x2A15FAA), (0x2A17750, 0x2A17900)):
+            window = at[start]
+            self.assertEqual((window["end"], window.get("dependency")), (end, "vendored-crates"))
+            self.assertNotEqual(window.get("comparison_mode"), "extent-mismatch")
+
     def test_corrupted_body_is_rejected(self):
         bodies = PACKET / "bodies.bin"
         original = bodies.read_bytes()

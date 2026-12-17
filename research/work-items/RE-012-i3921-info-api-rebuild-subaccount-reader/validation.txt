@@ -1,0 +1,16 @@
+RE-012 #3921 worker 42; static target inspection only
+Base: 2d65fbbc2e27abef5b81df19bac953bd982b7eb6
+Fetched main: e4a078f0bd422f115df4fd7b61a39d9c4eeefadc
+No overlapping changes in src/info-api/src/{lib,subaccounts}.rs on fetched main.
+make doctor: PASS; analysis_ready=true, exact_rebuild_ready=false
+make verify: PASS baseline (10041 manifests, 72826 entries)
+make reproduce: PASS node115 and visor inventory reproduction, no target execution
+python3 -B research/work-items/RE-012-i3921-info-api-rebuild-subaccount-reader/replay.py: PASS (twice)
+Two fresh Rust test executables equal; five tests pass each; seven compiled mutations rejected.
+Cargo offline locked -j2: 96 tests pass; no failed tests.
+git diff --check: PASS
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33
+Full suite/catalogue: coordinator-owned, not run here.
+Final make verify: PASS
+Verified 10042 evidence-packet manifests and 72834 entries (2651 grandfathered rows reference no committed file).
+Pre-commit fetch origin/main: ee38fbde8dec62a8a014d28f7267553dfddc16a7

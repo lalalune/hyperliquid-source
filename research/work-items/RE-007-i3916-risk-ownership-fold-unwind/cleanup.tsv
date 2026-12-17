@@ -1,0 +1,34 @@
+va	bytes	mnemonic	operands
+0x24e5d69	498b2e	mov	rbp, qword ptr [r14]
+0x24e5d6c	4d8b5608	mov	r10, qword ptr [r14 + 8]
+0x24e5e0c	4c89542408	mov	qword ptr [rsp + 8], r10
+0x24e5e85	410f1006	movups	xmm0, xmmword ptr [r14]
+0x24e5e89	0f29442410	movaps	xmmword ptr [rsp + 0x10], xmm0
+0x24e5e9e	488d7c2410	lea	rdi, [rsp + 0x10]
+0x24e5f1d	488d150416f503	lea	rdx, [rip + 0x3f51604]
+0x24e5f24	ff15f696ff03	call	qword ptr [rip + 0x3ff96f6]
+0x24e5f2a	eb0d	jmp	0x24e5f39
+0x24e5f2c	488d15cdb4f403	lea	rdx, [rip + 0x3f4b4cd]
+0x24e5f33	ff15e796ff03	call	qword ptr [rip + 0x3ff96e7]
+0x24e5f39	0f0b	ud2
+0x24e5f3b	4889c3	mov	rbx, rax
+0x24e5f3e	488b442410	mov	rax, qword ptr [rsp + 0x10]
+0x24e5f43	4885c0	test	rax, rax
+0x24e5f46	7437	je	0x24e5f7f
+0x24e5f48	4889c5	mov	rbp, rax
+0x24e5f4b	488b442418	mov	rax, qword ptr [rsp + 0x18]
+0x24e5f50	4889442408	mov	qword ptr [rsp + 8], rax
+0x24e5f55	eb0c	jmp	0x24e5f63
+0x24e5f57	eb02	jmp	0x24e5f5b
+0x24e5f59	eb00	jmp	0x24e5f5b
+0x24e5f5b	4889c3	mov	rbx, rax
+0x24e5f5e	4885ed	test	rbp, rbp
+0x24e5f61	741c	je	0x24e5f7f
+0x24e5f63	48c1e503	shl	rbp, 3
+0x24e5f67	488d346d00000000	lea	rsi, [rbp*2]
+0x24e5f6f	4801ee	add	rsi, rbp
+0x24e5f72	488b7c2408	mov	rdi, qword ptr [rsp + 8]
+0x24e5f77	31d2	xor	edx, edx
+0x24e5f79	ff152195ff03	call	qword ptr [rip + 0x3ff9521]
+0x24e5f7f	4889df	mov	rdi, rbx
+0x24e5f82	e8c9aaf003	call	0x63f0a50

@@ -1,0 +1,31 @@
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: d448906aa (coordinator/w11)
+All commands through assigned ./run controller, inside /home/user/jobs/8.
+No network requests and no linked executable or captured image executed.
+
+make doctor verify: PASS, exit 0.
+  analysis_ready true; exact_rebuild_ready false; Ghidra unavailable.
+  SHA-256 and signatures valid; imported files/pins verified.
+  10599 pre-existing evidence manifests and 76997 entries verified.
+  One grandfathered historical missing entry reported by repository verifier.
+
+python3 research/work-items/RE-002-node115-crt-init-fini/verify.py: PASS.
+  DT_INIT 0x63f0a00; DT_FINI 0x63f0a1c.
+  Weak undefined __gmon_start__ GLOB_DAT at GOT 0x64df460.
+  Existing branch displacement negative control rejected.
+
+make catalogue-check: FAIL, exit 2, unrelated tracked evidence digest drift.
+  research/work-items/RE-007-i3916-risk-tier-by-leverage/records.json
+  Registered: c6af461c62e78be2ebbbeac677ca8aa68e8ec0361d1b4fe049c78584400a4b2d
+  Actual:     1982278376477aab94efffe35b7c7f2bca4bf9faa5d8a03201c473ca01a07019
+  git diff for that path was empty. No shared evidence was changed.
+
+Development replay: initial build, repeat build, changed-settings build and all
+  corruption controls passed. A later snapshot-equality assertion failed because
+  in-memory tuples differ from JSON arrays. Comparator fixed by JSON roundtrip
+  canonicalization before comparing; no recorded evidence or builds changed.
+
+Final replay and manifest verification are recorded in offline.log and the
+commit-time command results. Replay compares against observations.json and
+fails on any changed recorded value. No global tests or inventory regeneration
+were needed: only this evidence packet changes.

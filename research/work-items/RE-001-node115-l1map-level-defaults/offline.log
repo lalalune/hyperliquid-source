@@ -1,0 +1,98 @@
++ p=research/work-items/RE-001-node115-l1map-level-defaults
++ python3 research/work-items/RE-001-node115-l1map-level-defaults/census.py
+research/work-items/RE-001-node115-l1map-level-defaults Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+research/work-items/RE-001-node115-l1map-level-defaults/roots.rs 4f939799774f5061794ef6e07ba71f3045b8c316e6683d946c4c267cd0a75622
+src/node115-base/src/l1_map.rs f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e
+research/work-items/RE-001-node115-l1map-level-defaults/vote.rs da0140028069879192ebe7ab7c9828f9e4ffa109380ce7d28e7468e66c218884
+research/work-items/RE-001-node115-alt-vote-ordering/src/action.rs a5525529b415c4182ff24a71353b2f5edeaf72fe79087fc6489f5f08e811624a
+research/work-items/RE-001-node115-alt-vote-ordering/src/l1_map.rs 30784f71e976bcd4bd0adc0ab0c6e5845029cbc5582c8a5326cb0df2347c3f5e
+research/work-items/RE-001-node115-alt-vote-ordering/base-types/src/lib.rs 8a541c9dc5571f3b70100623dd7f6f94319e914b5225b792e1a878cf23a316e0
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu --crate-type=lib -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --emit=obj research/work-items/RE-001-node115-l1map-level-defaults/roots.rs -o work/level-defaults/roots0.o
+object 220b2dd4c8ce64e1ceb8847227c166b76703b7b2c7d1f0ee628a2b5072ad3cb7
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu --crate-type=lib -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --emit=obj research/work-items/RE-001-node115-l1map-level-defaults/roots.rs -o work/level-defaults/roots1.o
+object 220b2dd4c8ce64e1ceb8847227c166b76703b7b2c7d1f0ee628a2b5072ad3cb7
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu --crate-type=rlib --crate-name=base_types -O research/work-items/RE-001-node115-alt-vote-ordering/base-types/src/lib.rs -o work/level-defaults/libbase_types.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu --crate-type=lib -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --emit=obj research/work-items/RE-001-node115-l1map-level-defaults/vote.rs --extern base_types=work/level-defaults/libbase_types.rlib -o work/level-defaults/vote0.o
+object 3a06b2b1067124f131891ee46bb957917a84841b60018a618a5540aa95846af7
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu --crate-type=lib -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --emit=obj research/work-items/RE-001-node115-l1map-level-defaults/vote.rs --extern base_types=work/level-defaults/libbase_types.rlib -o work/level-defaults/vote1.o
+object 3a06b2b1067124f131891ee46bb957917a84841b60018a618a5540aa95846af7
+0x3f15740 0x3f1595f or_insert_with FDE 0xe72f48 LSDA absent
+helper .text._ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hf9df653e3fcf5b3dE source length 5589
+helper .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h48a78aa5ec622c7cE source length 352
+raw 525 / 543 outside fields equal 523 CIE + FDE program equal, rejected short, long and 543 single-byte mutations
+caller 0x4473d10 site 0x447563f e8fc00aaff
+caller 0x4473d10 site 0x4475918 e823fea9ff
++0xf6 kind 4 -> 0x370cfd0 target length 455
++0x1c1 kind 4 -> 0x454c5e0 target length 354
++0x209 kind 2 -> 0x7c624d -
++0x210 kind 2 -> 0x647dc88 -
++0x21b kind 9 -> 0x64df770 -
+0x4da5f90 0x4da61e7 or_default FDE 0xf219dc LSDA absent
+helper .text._ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h39cfa212fa6e2118E source length 5917
+helper .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h29931b6ce6c6c171E source length 306
+raw 581 / 599 outside fields equal 579 CIE + FDE program equal, rejected short, long and 599 single-byte mutations
+caller 0x5911890 site 0x591190b e8804649ff
++0xd2 kind 4 -> 0x51ec330 target length 499
++0x1f2 kind 4 -> 0x57eaa70 target length 286
++0x241 kind 2 -> 0x9171a2 -
++0x248 kind 2 -> 0x649cc08 -
++0x253 kind 9 -> 0x64df770 -
+0x4da7010 0x4da7267 or_default FDE 0xf21c58 LSDA absent
+helper .text._ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h39cfa212fa6e2118E source length 5917
+helper .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h29931b6ce6c6c171E source length 306
+raw 581 / 599 outside fields equal 579 CIE + FDE program equal, rejected short, long and 599 single-byte mutations
+caller 0x5911b30 site 0x5911bab e8605449ff
++0xd2 kind 4 -> 0x51f1b30 target length 499
++0x1f2 kind 4 -> 0x57ec5f0 target length 286
++0x241 kind 2 -> 0x9171a2 -
++0x248 kind 2 -> 0x649cc08 -
++0x253 kind 9 -> 0x64df770 -
+0x4da6910 0x4da6aaf or_default FDE 0xf21b70 LSDA absent
+helper .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h5f92232b4a92a2ecE source length 294
+helper .text._ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h12e6f459cba90835E source length 4674
+previous call 0x5378a45 -> 0x4dcc0a0, GLOB_DAT 0x64df508 memcpy
+raw 389 / 415 outside fields equal 387 CIE + FDE program equal, rejected short, long and 415 single-byte mutations
+caller 0x5378220 site 0x5378a52 e8b9dea2ff
++0x8f kind 9 -> 0x64df508 -
++0xd0 kind 4 -> 0x57ea950 target length 282
++0xf1 kind 9 -> 0x64df508 -
++0x101 kind 4 -> 0x51f4c80 target length 528
++0x189 kind 2 -> 0x9171a2 -
++0x190 kind 2 -> 0x649cc08 -
++0x19b kind 9 -> 0x64df770 -
+census.json bab0f971c9107cd35be230898b59a79fcf7e160e2e9a240f77477ead48a43469
+bodies.bin af35d764109375c2996c948ddf14263459238916716b5abe7966e9569965bcf4
++ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu --test -O -Coverflow-checks=on research/work-items/RE-001-node115-l1map-level-defaults/roots.rs -o work/level-defaults/tests
++ work/level-defaults/tests --test-threads=1
+
+running 6 tests
+test base::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test base::tests::small_and_large_entry_operations_match ... ok
+test tests::default_in_both_stores ... ok
+test tests::occupied_at_len - should panic ... ok
+test tests::offsets ... ok
+test tests::vacant_saturates_and_occupied_skips ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu --extern base_types=work/level-defaults/libbase_types.rlib --test -O -Coverflow-checks=on research/work-items/RE-001-node115-l1map-level-defaults/vote.rs -o work/level-defaults/test-vote
++ work/level-defaults/test-vote --test-threads=1
+
+running 3 tests
+test base::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test base::tests::small_and_large_entry_operations_match ... ok
+test tests::vote_value ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 research/work-items/RE-001-node115-l1map-level-defaults/register.py
+Four L1Map FDEs and both evidence hashes verified in foundation registry
++ python3 tools/byte_window_overlaps.py

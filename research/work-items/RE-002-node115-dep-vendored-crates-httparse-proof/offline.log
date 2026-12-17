@@ -1,0 +1,52 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+FDE 0xcc3294 0x1681da0 25
+FDE 0xcc3320 0x1681e40 25
+FDE 0xd9aac4 0x2e564b0 136
+FDE 0xd9aad8 0x2e56540 294
+FDE 0x11b3b60 0x2e567b0 2607
+FDE 0xd9ac40 0x2e57c60 1199
+FDE 0x11b67e4 0x2e77b10 11572
+caller (b'z_forks/hyper-fork/src/proto/h1/role.rs', 1127, 17) Response.parse
+0x2e77d95 mov qword ptr [rsp], 0x64
+0x2e77d9d lea rdi, [rsp + 0x170]
+0x2e77da5 lea rsi, [rsp + 0x1a0]
+0x2e77dad mov rdx, rbx
+0x2e77db0 mov r8, qword ptr [rsp + 0x288]
+0x2e77db8 lea r9, [rsp + 0x2f0]
+0x2e77dc0 call 0x2e57c60
+0x2e77dc5 mov rax, qword ptr [rsp + 0x170]
+0x2e77dcd test rax, rax
+0x2e77dd0 je 0x2e77e30
+0x2e77dd2 cmp eax, 2
+0x2e77dd5 jne 0x2e79963
+0x1681da0 attempt to add with overflow shared call 0x1680e80
+0x1681e40 attempt to subtract with overflow shared call 0x1680e80
+httparse-1.9.4 0fcc0b4a115bf80b728eb8ea024ad5bd707b615bfed49e0665b6e0f86fd082d9
+0x2e57e92 parse_code 0x2e564b0
+0x2e57f81 0x6453d88 src/iter.rs (88, 9) reference (88, 9)
+control rejected modified Location line, code unchanged
+0x2e57f88 sub 0x64df848 0x1681e40
+0x2e57fe9 parse_headers_iter_uninit 0x2e567b0
+0x2e5808c parse_reason 0x2e56540
+0x2e580e8 0x6453d10 src/iter.rs (172, 40) reference (172, 40)
+0x2e580ef sub 0x64df848 0x1681e40
+0x2e580f5 0x6453dd0 src/lib.rs (747, 19) reference (747, 19)
+0x2e580fc sub 0x64df848 0x1681e40
+0x2e58102 0x6453de8 src/lib.rs (760, 29) reference (760, 29)
+0x2e58109 add 0x64df520 0x1681da0
+1.9.4 raw differences 43 outside 44 relocation bytes 0 exact locations 4 / 4
+httparse-1.10.1 6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87
+0x2e57e92 parse_code 0x2e564b0
+0x2e57f81 0x6453d88 src/iter.rs (88, 9) reference (96, 9)
+0x2e57f88 sub 0x64df848 0x1681e40
+0x2e57fe9 parse_headers_iter_uninit 0x2e567b0
+0x2e5808c parse_reason 0x2e56540
+0x2e580e8 0x6453d10 src/iter.rs (172, 40) reference (180, 40)
+0x2e580ef sub 0x64df848 0x1681e40
+0x2e580f5 0x6453dd0 src/lib.rs (747, 19) reference (700, 19)
+0x2e580fc sub 0x64df848 0x1681e40
+0x2e58102 0x6453de8 src/lib.rs (760, 29) reference (713, 29)
+0x2e58109 add 0x64df520 0x1681da0
+1.10.1 raw differences 43 outside 44 relocation bytes 0 exact locations 0 / 4
+identical unlinked response code 05a169ed6db4a4deb917d9c168299e09df3719a5b00d4e767d7f10af09381b2d

@@ -1,0 +1,34 @@
+Remote /home/user/jobs/1 on bx_eyvyr57n; static #115 analysis.
+Command: make doctor verify > work/worker2-doctor-verify.log 2>&1
+Doctor analysis_ready=true; exact_rebuild_ready=false. Verify exit 2:
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+
+Command: make reproduce > work/worker2-reproduce.log 2>&1
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Command: bash research/work-items/RE-001-i3906-foundation-rebuild-peer-remove/replay.sh > work/worker2-peer-remove-final.log 2>&1
+Rust 1.95.0 (59807616e), LLVM 22.1.2; Python 3.12.3; Capstone 5.0.7.
+PASS: parent/tree/search/wrap placed bytes 1837
+{"extents": 8, "interior_entries": 4, "nonfield_bytes": 1749, "operand_bytes": 88, "unwind_corruptions": 3, "wrong_destinations": 22}
+PASS: same-build direct children, parent FDE/CIE/LSDA and prior callers
+PASS: parent/tree/search/wrap placed bytes 1837
+{"extents": 8, "interior_entries": 4, "nonfield_bytes": 1749, "operand_bytes": 88, "unwind_corruptions": 3, "wrong_destinations": 22}
+PASS: same-build direct children, parent FDE/CIE/LSDA and prior callers
+
+running 6 tests
+test just_above_and_below_the_tree_cutoff ... ok
+test peer_preserves_all_value_bits ... ok
+test preserve_unsigned_order_and_distinguish_zero_from_absent ... ok
+test round_trip_through_both_representations ... ok
+test tree_miss_still_rechecks_the_count ... ok
+test wrapped_hits_on_either_side_and_miss ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+Final git diff --cached --check and packet sha256sum verification passed before commit.

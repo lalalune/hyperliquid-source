@@ -1,0 +1,33 @@
+RE-009 #3923, node #115 only; authorized Boat checkout /home/user/jobs/3.
+Base: b659f4b9efc79b7f76fd80ae79360d08b696bdea.
+All target work static. Only independently authored Rust tests executed.
+
+make -j2 doctor verify >work/w13-doctor-verify.log 2>&1
+Exit 2. Doctor emitted its report; verify failed with the existing digest mismatch:
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+No existing source/packet modified to bypass this failure. Full suite and
+catalogue checks remain coordinator responsibility. No inventory/literal change.
+
+python3 -B research/work-items/RE-009-i3923-abci-ownership-erased-owner/replay.py
+{"status": "PASS", "full_function_comparisons": "2 extent mismatches: 104 vs 135 bytes", "diagnostic_prefix": "78/78 non-relocation bytes, NOT full identity", "rust_tests": 3, "allocation_cases": 135, "caller_pair_verified": true}
+python3 -O -B research/work-items/RE-009-i3923-abci-ownership-erased-owner/replay.py
+{"status": "PASS", "full_function_comparisons": "2 extent mismatches: 104 vs 135 bytes", "diagnostic_prefix": "78/78 non-relocation bytes, NOT full identity", "rust_tests": 3, "allocation_cases": 135, "caller_pair_verified": true}
+Both exit 0. Each replay builds both Rust candidates twice sequentially,
+runs 3 Rust tests (including 135 allocation cases and synthetic unwind),
+and independently replays the preceding caller ownership packet.
+Observed full-body mismatch is retained: 104 bytes versus 135 bytes.
+Development: the first explicit raw-alignment candidate emitted 109 bytes;
+NonZeroUsize and the observed condition ordering recovered the normal path,
+but the unwind helper remained outlined. opt-level=2 and an 8-CGU rlib also
+failed full identity. An attempted 8-CGU --emit=obj -o invocation warned and
+reset to one CGU; it supplies no 8-CGU result. An added release-slice assertion
+initially counted 12 instructions instead of the actual 11; corrected against
+the complete disassembly before final successful replay. Zero GOT file content
+was resolved through the actual R_X86_64_RELATIVE relocation before final record.
+
+Manifest: sha256sum -c MANIFEST.sha256 (all authored files covered).
+git diff --check (also run on staged packet): passed before commit.
+
+Initial staged diff check caught a trailing space after ret in the raw listing;
+formatting corrected, raw replay and staged diff check rerun before commit.

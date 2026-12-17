@@ -1,0 +1,20 @@
+All commands ran in /home/user/jobs/8 on the assigned Boat box.
+make doctor verify: PASS (initial clean baseline)
+make -j2 doctor verify: PASS (final packet present)
+make -j2 reproduce: PASS
+python3 research/work-items/RE-002-i3929-elf-ownership-root-config-opt/replay.py: PASS
+Two fresh sequential Rust object builds; 91 nodes; 182 relocation fields; 11 rejected controls.
+Full test suite and catalogue-check: coordinator-owned, not run by this worker.
+worker46-round7-doctor-verify.log SHA-256 a67c1ed9a7fb952849e12ea218b0abf730e0a1ba2cc65175ae324f7f8fd8f145
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10042 evidence-packet manifests and 72845 entries (2651 grandfathered rows reference no committed file).
+worker46-round7-final-doctor-verify.log SHA-256 ad2161f0b7540b2f27a8eafe9316bf1b73de3472511af4d1dcf95321d542f69e
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10043 evidence-packet manifests and 72852 entries (2651 grandfathered rows reference no committed file).
+worker46-round7-reproduce.log SHA-256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Final git fetch origin main: PASS; ee38fbde8dec62a8a014d28f7267553dfddc16a7. No newer elf-ownership/jemalloc/root-config paths.

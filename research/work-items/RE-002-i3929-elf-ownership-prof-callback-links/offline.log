@@ -1,0 +1,37 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "object_sha256": "35ea5057e2d17f92fce26f65c45c792aa780e1d18791aa1dd37b1520ecede587",
+  "cases": 21360,
+  "output_sha256": "cc9c78777a918a8f909790c8b7422cd98cafa2c5c920c072042542dee22ad64a",
+  "visited_instructions": [
+    13,
+    13
+  ],
+  "branch_edges": [
+    6,
+    6
+  ],
+  "data_bytes": 272,
+  "data_relocations": 14,
+  "controls": [
+    "node tag",
+    "child count",
+    "last leaf field",
+    "missing relocation",
+    "callback FDE+1",
+    "crossed descriptor callbacks",
+    "wrong leaf name relocation",
+    "truncated final record",
+    "bins_callback je mutation (2 mismatches)",
+    "bins_callback jne mutation (3 mismatches)",
+    "bins_callback ja mutation (1 mismatches)",
+    "lextents_callback je mutation (2 mismatches)",
+    "lextents_callback jne mutation (3 mismatches)",
+    "lextents_callback ja mutation (1 mismatches)",
+    "four required-read deletions rejected; two skipped-read controls passed",
+    "compiled Rust lextent equality rejected",
+    "compiled Rust child count rejected"
+  ]
+}
+driver hashes (separate output paths): 9e69c0bf0e804ae38350b3745b1b39a17a03e5ed36286d48f47d07f1bfcf4a86 9e69c0bf0e804ae38350b3745b1b39a17a03e5ed36286d48f47d07f1bfcf4a86
+PASS: two object builds identical; two driver outputs agree; target never executed

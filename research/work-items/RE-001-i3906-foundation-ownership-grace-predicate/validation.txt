@@ -1,0 +1,22 @@
+running 1 test
+test complete_boundary_contract ... PASS: 584 contracted predicate cases; captured code not executed
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Rust mutation controls rejected: force_before_clock, skip_force, guard2_endpoint, fallback_fraction, inclusive_equal, no_saturation, wrong_nanosecond_input
+Expected redundant mutation NOT detected: guard1_endpoint
+PASS: full target FDE 433 bytes; Rust 338 bytes; extent-mismatch; no identity credit
+Versions: 3.12.3 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+
+Command: make doctor verify > work/i3906-next/doctor-verify.log 2>&1
+Outcome: exit 0
+Command: make reproduce > work/i3906-next/reproduce.log 2>&1
+Outcome: exit 0
+doctor-verify.log: SHA-256 34123cd635f8e7c4e0eb12cdf51475d103009980d36ff4b8bd946b51305a9951
+reproduce.log: SHA-256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Read-only parser inputs (no captured-instruction evaluation invoked):
+tools/bole_rate115.py da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36
+tools/elf_index.py 3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03
+tools/fde_extents.py d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2

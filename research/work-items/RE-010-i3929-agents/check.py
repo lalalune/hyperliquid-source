@@ -14,6 +14,8 @@ CALLS = {
     0x5A052ED: (0x5486610, "then the signers of the whole block"),
     0x5921F1F: (0x4D907C0, "the class of the action"),
     0x4D90857: (0x55FEDB0, "the lookup of a known user"),
+    0x2C75F2F: (0x29DFEA0, "the volume of the owner"),
+    0x2C75F4F: (0x294BCD0, "then of its sub-accounts"),
     0x55FEDE4: (0x4716B00, "the key in agent_to_user"),
     0x5867742: (0x54848E0, "one action"),
 }
@@ -44,6 +46,9 @@ CODE = {
     0x3BE8679: ("4881c720010000", "user_to_pending_agent_removals at +0x120"),
     0x3BE8809: ("498db690000000", "agent_to_user"),
     0x3BE88B6: ("498db6d8000000", "and the nonces, unless the key has usage"),
+    0x2C75F54: ("483d80969800", "less than 100,000 USD of volume"),
+    0x2C75FE7: ("4883fa46", "one for each 100,000,000 USD, up to 70"),
+    0x2C75FF5: ("4983c10a", "and 10 more"),
 }
 # Data before .text has no difference between address and file offset.
 DATA = {

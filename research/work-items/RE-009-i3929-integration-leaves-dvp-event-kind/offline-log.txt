@@ -1,0 +1,32 @@
+warning: variant `Branch` is never constructed
+ --> /home/user/jobs/8/research/work-items/RE-009-i3929-integration-leaves-dvp-event-kind/project.rs:4:37
+  |
+4 | enum Child { Absent, Leaf(Vec<u8>), Branch }
+  |      ----- variant in this enum     ^^^^^^
+  |
+  = note: `Child` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Leaf` is never constructed
+ --> /home/user/jobs/8/research/work-items/RE-009-i3929-integration-leaves-dvp-event-kind/project.rs:6:20
+  |
+6 | enum Destination { Leaf, Branch(Vec<Child>) }
+  |      -----------   ^^^^
+  |      |
+  |      variant in this enum
+  |
+  = note: `Destination` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: 2 warnings emitted
+
+
+running 2 tests
+test tests::guards_and_reuse ... ok
+test tests::names_are_exact ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS 12 FDE-contained windows; 36 byte corruption controls; 6 relocation controls; checkpoint/root/helper joins
+PASS 7 FDE-contained windows, complete enum CFG, 6 root/name joins, 30 evidence corruption controls
+PASS Rust/Python 1885 sequence comparisons (330 wrapped cases), 2 Rust tests, endian/width/order/name controls
+sample_path=[8,2,0,1,2,0] sample_tags=(5, 0, 1, 4, 2, 3) preimage=050000000000000000000000000000000100000000000000040000000000000002000000000000000300000000000000

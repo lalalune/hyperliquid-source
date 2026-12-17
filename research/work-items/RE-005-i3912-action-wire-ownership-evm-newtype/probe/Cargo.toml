@@ -1,0 +1,14 @@
+[package]
+name = "action_wire_evm_newtype_115"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+[workspace]
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp-serde = "=1.3.0"
+alt_evm_primitives = { path = "../../RE-011-alt-evm-decoders/harness/p" }
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

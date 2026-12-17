@@ -1,0 +1,219 @@
+{
+  "task": "RE-010 #3919",
+  "component": "exchange",
+  "dependency_for_search": "rust-alloc/core (MIT OR Apache-2.0)",
+  "input_hashes": {
+    "research/work-items/RE-010-i3919-exchange-rebuild-compact-rates/recovery.rs": "181e1865de301fa7b64ad9cbbf2055eb47df73f41b8c966bb42b7494aad9d927",
+    "research/work-items/RE-010-i3919-exchange-rebuild-compact-rates/Cargo.toml": "7c6b1571042b9b218d6660a55422ab318d2d4f02513f327b4c362410aa2da715",
+    "research/work-items/RE-010-i3919-exchange-rebuild-compact-rates/Cargo.lock": "14149f7ed702a73cf41ff412f582bf98a6fdfa53b91df74f675f86d16fc91f5e",
+    "research/work-items/RE-010-i3919-exchange-rebuild-compact-rates/probe.rs": "6a36bd80d4238e196564a83cd389249586224faa0178df1b0340253af2e58703",
+    "research/work-items/RE-010-i3919-exchange-rebuild-compact-rates/check.rs": "9b2a41c6076975053b220372fd230e6fa2789f13db91f89449867d13975beaeb"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_commit_base": "1adeb7f9141e8f00ffc700769619bc631a1c700f",
+  "target": {
+    "start": "0x4551d60",
+    "end": "0x4551e81",
+    "file_offset": "0x4550d60",
+    "length": 289,
+    "sha256": "efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541",
+    "instructions": 92
+  },
+  "source": {
+    "symbol": "funding_rate_search",
+    "length": 291,
+    "sha256": "5545f53401e97a8d2ec89a0f528519be75ac26d9431b58e558f3bbdbdc56e612",
+    "instructions": 93,
+    "object_sha256": "53b997a6328da7824b34108b3da08c11c8e5560b7e42213d5c7ab5699028cde6",
+    "second_object_sha256": "53b997a6328da7824b34108b3da08c11c8e5560b7e42213d5c7ab5699028cde6"
+  },
+  "fdes": [
+    {
+      "fde": 15531096,
+      "cie": 13266648,
+      "start": 72686944,
+      "end": 72687233,
+      "lsda": null
+    },
+    {
+      "fde": 19493224,
+      "cie": 17028612,
+      "start": 69227376,
+      "end": 69230046,
+      "lsda": 3351840
+    }
+  ],
+  "call_sites_within_settlement_fde": [
+    "0x42055bd",
+    "0x4205cf2"
+  ],
+  "body_relocations": {
+    "target": [],
+    "source": []
+  },
+  "calls_from_leaf": [],
+  "rip_data_references": [],
+  "comparison": "extent-mismatch",
+  "raw_equal": false,
+  "normalization_masks": [],
+  "placed_or_transplanted_bytes": false,
+  "first_differing_offset": "0x43",
+  "two_build_body_equal": true,
+  "static_semantic_controls_rejected": [
+    "signed instead of unsigned comparison",
+    "wrong 8-byte row stride",
+    "omit second-slice index adjustment",
+    "wrong caller callee",
+    "wrong rate payload offset"
+  ],
+  "target_cfg_edges": [
+    [
+      "0x4551d67",
+      "je",
+      "0x4551e04"
+    ],
+    [
+      "0x4551d8a",
+      "jbe",
+      "0x4551e0a"
+    ],
+    [
+      "0x4551da3",
+      "je",
+      "0x4551e6c"
+    ],
+    [
+      "0x4551dae",
+      "jne",
+      "0x4551e6d"
+    ],
+    [
+      "0x4551dba",
+      "je",
+      "0x4551def"
+    ],
+    [
+      "0x4551de2",
+      "ja",
+      "0x4551dc0"
+    ],
+    [
+      "0x4551df2",
+      "je",
+      "0x4551df8"
+    ],
+    [
+      "0x4551e08",
+      "jmp",
+      "0x4551e10"
+    ],
+    [
+      "0x4551e23",
+      "je",
+      "0x4551e7e"
+    ],
+    [
+      "0x4551e2e",
+      "je",
+      "0x4551e54"
+    ],
+    [
+      "0x4551e52",
+      "ja",
+      "0x4551e30"
+    ],
+    [
+      "0x4551e5f",
+      "jne",
+      "0x4551e65"
+    ],
+    [
+      "0x4551e63",
+      "jmp",
+      "0x4551e69"
+    ],
+    [
+      "0x4551e7c",
+      "jne",
+      "0x4551e25"
+    ]
+  ],
+  "source_cfg_edges": [
+    [
+      "0x7",
+      "je",
+      "0xa4"
+    ],
+    [
+      "0x2a",
+      "jbe",
+      "0xaa"
+    ],
+    [
+      "0x43",
+      "je",
+      "0xa3"
+    ],
+    [
+      "0x4a",
+      "jne",
+      "0x10f"
+    ],
+    [
+      "0x56",
+      "je",
+      "0x8f"
+    ],
+    [
+      "0x82",
+      "ja",
+      "0x60"
+    ],
+    [
+      "0x92",
+      "je",
+      "0x98"
+    ],
+    [
+      "0xa8",
+      "jmp",
+      "0xb0"
+    ],
+    [
+      "0xc3",
+      "je",
+      "0x120"
+    ],
+    [
+      "0xce",
+      "je",
+      "0xf4"
+    ],
+    [
+      "0xf2",
+      "ja",
+      "0xd0"
+    ],
+    [
+      "0xff",
+      "jne",
+      "0x107"
+    ],
+    [
+      "0x11e",
+      "jne",
+      "0xc5"
+    ]
+  ],
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "capstone": "5.0.7"
+  },
+  "limitations": [
+    "Rust owned compact stores; native hybrid tag dispatch excluded",
+    "Valid unique-key sorted rates required",
+    "Caller cold diagnostics/allocators/unwinding not compared",
+    "Unequal complete bodies: no identity or aligned-window credit",
+    "No captured execution or emulation; no full-ELF xref claim"
+  ]
+}

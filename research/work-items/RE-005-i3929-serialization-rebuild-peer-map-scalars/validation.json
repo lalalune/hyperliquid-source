@@ -1,0 +1,13 @@
+{
+  "base": "b659f4b9efc79b7f76fd80ae79360d08b696bdea",
+  "former_commit": "b7b787cece456299a4f4d721b78ea9c7b31b1391",
+  "former_files_unchanged": true,
+  "scope": "new packet only",
+  "doctor": "passed; analysis_ready true, exact_rebuild_ready false",
+  "baseline_verify": "failed pre-existing packet digest mismatch src/clearinghouse/src/margin_tiers.rs",
+  "reproduce": "passed",
+  "full_suite": "coordinator-owned; not run",
+  "final_verify": "failed same pre-existing clearinghouse packet digest mismatch",
+  "replay": "passed no arguments; two fresh builds; 206 integrated fixtures per profile; 4 integrated mutations plus preserved former controls",
+  "diff_check": "passed"
+}

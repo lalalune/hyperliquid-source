@@ -11,7 +11,9 @@ Clean-room offline Rust 1.95.0 reconstruction of additional `#115` `serde_json` 
 
 ## Verified Summary
 
-- Registered `#115` `.eh_frame` FDE windows: **198** (`research/byte-windows/alt-trading-state-json-w2.json`)
+- Matched `#115` `.eh_frame` FDE windows in this packet: **198** (`census.json`)
+- Registered from this packet: **173** (`research/byte-windows/alt-trading-state-json-w2.json`). The other **25** are registered by
+  `RE-001-node115-foundation-smallmap-content-wave5` with identical compiled bodies, so `census.py --register` leaves them out.
 - Total bytes: **155,181 B**
 - Raw-equal bytes: **139,911 B** (90.16%)
 - Extent mismatches: **0**

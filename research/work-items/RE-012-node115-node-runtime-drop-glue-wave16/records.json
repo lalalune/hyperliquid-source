@@ -1,0 +1,1367 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 81762192,
+   "end": 81762535,
+   "source_offset": 0,
+   "target_body_sha256": "77aa8dbcf766b0d3027e073f210f8fa9b88cc81828b74d18904be2c775a4bf9f",
+   "source_body_sha256": "98aab7374907a95fcc293ff8bf7e689306cf77631991ec21ea6005a2e9ccb432",
+   "bytes": 343,
+   "relocation_bytes": 52,
+   "non_relocation_bytes": 291,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 28,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 49,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 130,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 141,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 172,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 212,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 242,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 271,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 302,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 310,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 325,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 333,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 339,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64df4a0",
+    "0x524c170",
+    "0x57dc550",
+    "0x57dc550",
+    "0x64df4a0",
+    "0x5246190",
+    "0x64df4a0",
+    "0x57dc550",
+    "0x64df4a0",
+    "0x64df4c0",
+    "0x4df9680",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "foundation",
+   "dependency": "rust-core",
+   "owner_evidence": "called from 0x4d59960, registered to foundation as the iterator step of a map with a vote action key",
+   "role": "owned map value with two small-or-large maps",
+   "rust_type": "VoteValue",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x524c170": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x57dc550": "_ZN4core3ptr64drop_in_place$LT$$u5b$$LP$$LP$$RP$$C$m..d4..VoteRow$RP$$u5d$$GT$",
+    "0x5246190": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (instance 2)",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "0x4df9680": "_ZN4core3ptr67drop_in_place$LT$m..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 7,
+   "lsda_equal": true
+  },
+  {
+   "start": 94701696,
+   "end": 94702038,
+   "source_offset": 343,
+   "target_body_sha256": "219922838a4ac0d56a1a7af0c8f90006d349349eba9da58c54584558d1127b19",
+   "source_body_sha256": "5de073a79c02508fd4987627fe56ff516e9c2da1b14a99203ed94c6b8dba58b5",
+   "bytes": 342,
+   "relocation_bytes": 44,
+   "non_relocation_bytes": 298,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 52,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 122,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 155,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 193,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 221,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 230,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 266,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 278,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 287,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 332,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 338,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64e4fd0",
+    "0x64df4a0",
+    "0x5b4dae0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x64df4a0",
+    "0x5a5a240",
+    "0x63f0a50",
+    "0x64df4c0",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "callers 0x5a6e1e0 and 0x5a8b130 carry node/src/node.rs panic locations",
+   "role": "message with a row vector and a result of groups",
+   "rust_type": "NodeMessage",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x64e4fd0": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x5b4dae0": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x5a5a240": "_ZN4core3ptr124drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$m..d2..Group$GT$$C$$LP$u8$C$$u5b$u64$u3b$$u20$3$u5d$$RP$$GT$$GT$",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 6,
+   "lsda_equal": true
+  },
+  {
+   "start": 83052080,
+   "end": 83052412,
+   "source_offset": 685,
+   "target_body_sha256": "15d58a3907033b77e25fdbb9c3f321dff15dfeee33fb7f2ebb91c2caa895f3c5",
+   "source_body_sha256": "c81ad79c3bde564dc9cc33d1d499026f9d55b79009417df4a2d752ded266149e",
+   "bytes": 332,
+   "relocation_bytes": 24,
+   "non_relocation_bytes": 308,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 94,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 196,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 314,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 322,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 328,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5b0c670",
+    "0x64df4a0",
+    "0x5b0c670",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "dropped by rayon-core job code (rayon-core/src/job.rs locations in 0x59e9610)",
+   "role": "rayon job result holding a vector",
+   "rust_type": "rayon_core::job::JobResult<Vec<JobItem>>",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x5b0c670": "_ZN55_$LT$m..r..JobItem$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 4,
+   "lsda_equal": true
+  },
+  {
+   "start": 90311824,
+   "end": 90312156,
+   "source_offset": 685,
+   "target_body_sha256": "e0ac5424839b4f65197c25b733612646155c953cfb932b946f712d5d0c2df348",
+   "source_body_sha256": "c81ad79c3bde564dc9cc33d1d499026f9d55b79009417df4a2d752ded266149e",
+   "bytes": 332,
+   "relocation_bytes": 24,
+   "non_relocation_bytes": 308,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 94,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 196,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 314,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 322,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 328,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5b0c670",
+    "0x64df4a0",
+    "0x5b0c670",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "dropped by rayon-core job code (rayon-core/src/job.rs locations in 0x59e9610)",
+   "role": "rayon job result holding a vector",
+   "rust_type": "rayon_core::job::JobResult<Vec<JobItem>>",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x5b0c670": "_ZN55_$LT$m..r..JobItem$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 4,
+   "lsda_equal": true
+  },
+  {
+   "start": 94703232,
+   "end": 94703564,
+   "source_offset": 685,
+   "target_body_sha256": "71891659515899d25a3a609c4fd6e137b102e34001735494b06a53a9b621d0c1",
+   "source_body_sha256": "c81ad79c3bde564dc9cc33d1d499026f9d55b79009417df4a2d752ded266149e",
+   "bytes": 332,
+   "relocation_bytes": 24,
+   "non_relocation_bytes": 308,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 94,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 196,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 314,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 322,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 328,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5b0c670",
+    "0x64df4a0",
+    "0x5b0c670",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "dropped by rayon-core job code (rayon-core/src/job.rs locations in 0x59e9610)",
+   "role": "rayon job result holding a vector",
+   "rust_type": "rayon_core::job::JobResult<Vec<JobItem>>",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x5b0c670": "_ZN55_$LT$m..r..JobItem$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 4,
+   "lsda_equal": true
+  },
+  {
+   "start": 94683616,
+   "end": 94683890,
+   "source_offset": 1017,
+   "target_body_sha256": "5cf4b2f8852d881c6fec466c9d27e5d813e1d4496f4771304995120a89f3119b",
+   "source_body_sha256": "1c27c204e6d5ec798acae762c37fd7216470efd01457fb8994a1f88ece24c9f7",
+   "bytes": 274,
+   "relocation_bytes": 52,
+   "non_relocation_bytes": 222,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 15,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 23,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 47,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 73,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 90,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 126,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 184,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 210,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 227,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 256,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 264,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 270,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5a3a1e0",
+    "0x5b4c550",
+    "0x64df4a0",
+    "0x64e74e0",
+    "0x5a4d200",
+    "0x64e7250",
+    "0x64df4a0",
+    "0x5a41650",
+    "0x64e74e0",
+    "0x5a4d200",
+    "0x64e7250",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "caller 0x5a82670 carries node/src/gossip_config.rs and is reached from the stream task 0x5a81ed0",
+   "role": "stream peer state",
+   "rust_type": "StreamPeer",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x5a3a1e0": "_ZN61_$LT$m..g..CountedSender$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x5b4c550": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x64e74e0": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+    "0x5a4d200": "_ZN61_$LT$m..g..RollingWriter$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64e7250": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow (instance 2)",
+    "0x5a41650": "_ZN4core3ptr60drop_in_place$LT$alloc..vec..Vec$LT$m..g..SplitBlock$GT$$GT$",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 7,
+   "lsda_equal": true
+  },
+  {
+   "start": 90347856,
+   "end": 90348120,
+   "source_offset": 1291,
+   "target_body_sha256": "f7df03d7e6c7b40c966c9b8012a514dabc014f5b4005088ca8f0c99e14662d3c",
+   "source_body_sha256": "15890687c50a9b1ee7ef4b624b672b40c0f5e922dceb67c862c57a919d35842b",
+   "bytes": 264,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 244,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 139,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 201,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 252,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 260,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "three-state job result layout of rayon_core::job::JobResult; the model uses a local enum of the same shape",
+   "role": "job result holding a unit result",
+   "rust_type": "JobResult<Result<(), StreamError>>",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  },
+  {
+   "start": 94706304,
+   "end": 94706564,
+   "source_offset": 1555,
+   "target_body_sha256": "bb65fc951ab7130be97d36d5350f8b00ab3ba2ffdaf2e36dfcbb6a130d78f21b",
+   "source_body_sha256": "1615d0dbc108782c6fa6cb60a2e6d0a014a1134700ae348a188b35eb85568c13",
+   "bytes": 260,
+   "relocation_bytes": 52,
+   "non_relocation_bytes": 208,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 45,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 63,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 108,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 131,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 151,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 167,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 195,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 203,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 224,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 236,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 244,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 250,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 256,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5ce5310",
+    "0x64e21f8",
+    "0x5ce5310",
+    "0x64e21f8",
+    "0x64e01f8",
+    "0x64e01f8",
+    "0x64e21f8",
+    "0x64df4c0",
+    "0x64e21f8",
+    "0x5a51560",
+    "0x63f0a50",
+    "0x64df4c0",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "callers 0x5a60a50 (gossip_rpc.rs) and 0x5a77350 (consensus/server.rs)",
+   "role": "pair of semaphore permits",
+   "rust_type": "(tokio OwnedSemaphorePermit, OwnedSemaphorePermit)",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x5ce5310": "_ZN5tokio4sync15batch_semaphore9Semaphore18add_permits_locked",
+    "0x64e21f8": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+    "0x64e01f8": "slot _ZN11parking_lot9raw_mutex8RawMutex9lock_slow",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "0x5a51560": "_ZN4core3ptr65drop_in_place$LT$tokio..sync..semaphore..OwnedSemaphorePermit$GT$",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 10,
+   "lsda_equal": true
+  },
+  {
+   "start": 94632640,
+   "end": 94632893,
+   "source_offset": 1815,
+   "target_body_sha256": "edc87e064ccf42ffe58e0b39044860568bc8effb3bf9d0d044cb93acf110b40d",
+   "source_body_sha256": "745e09757d67c76b397e9b34223ec008509c460dd3c95a019ad7833c37f8991b",
+   "bytes": 253,
+   "relocation_bytes": 24,
+   "non_relocation_bytes": 229,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 29,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 55,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 123,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 137,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 243,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 249,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64e4cb8",
+    "0x5819960",
+    "0x64e4cb8",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "reached from 0x5a7c7d0 and the Arc drop_slow 0x5a8ee80",
+   "role": "bounded channel state",
+   "rust_type": "tokio::sync::mpsc::chan::Chan<Msg, bounded::Semaphore>",
+   "codegen_units": 2,
+   "operand_pairs": {
+    "0x64e4cb8": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+    "0x5819960": "_ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 4,
+   "lsda_equal": true
+  },
+  {
+   "start": 85651696,
+   "end": 85651910,
+   "source_offset": 2068,
+   "target_body_sha256": "fad0539827d72fbcc6be02c3a4b907f27484fc57ecea0e84744be82699cda711",
+   "source_body_sha256": "736dfccdb95ff9e2802354c03a2f2e36a7578920ae13badf9585cf140da79b06",
+   "bytes": 214,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 194,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 69,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 172,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 202,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 210,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x51c3960",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x51c73c0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "callers carry node/src/aux.rs and node/src/node.rs locations",
+   "role": "optional log line with nested line vectors",
+   "rust_type": "Option<LogB<Tri<Vec<Line168<Tri<String>>>>>>",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x51c3960": "_ZN55_$LT$m..d..WriterA$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x51c73c0": "_ZN4core3ptr114drop_in_place$LT$m..Tri$LT$alloc..vec..Vec$LT$m..d..Line168$LT$m..Tri$LT$alloc..string..String$GT$$GT$$GT$$GT$$GT$",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  },
+  {
+   "start": 90312944,
+   "end": 90313158,
+   "source_offset": 2068,
+   "target_body_sha256": "c59885d3c564c1ed4c675efab783e3743b23377afb861002dde21ef6ac26f3e6",
+   "source_body_sha256": "736dfccdb95ff9e2802354c03a2f2e36a7578920ae13badf9585cf140da79b06",
+   "bytes": 214,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 194,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 69,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 172,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 202,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 210,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5635ef0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x563d820",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "callers carry node/src/aux.rs and node/src/node.rs locations",
+   "role": "optional log line with nested line vectors",
+   "rust_type": "Option<LogB<Tri<Vec<Line168<Tri<String>>>>>>",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x5635ef0": "_ZN55_$LT$m..d..WriterA$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x563d820": "_ZN4core3ptr114drop_in_place$LT$m..Tri$LT$alloc..vec..Vec$LT$m..d..Line168$LT$m..Tri$LT$alloc..string..String$GT$$GT$$GT$$GT$$GT$",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  },
+  {
+   "start": 94611440,
+   "end": 94611654,
+   "source_offset": 2068,
+   "target_body_sha256": "8f19a5086beb9431d53219af5210d0207fc34dd21f496f83bb99b738d36ef3b5",
+   "source_body_sha256": "736dfccdb95ff9e2802354c03a2f2e36a7578920ae13badf9585cf140da79b06",
+   "bytes": 214,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 194,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 69,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 172,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 202,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 210,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5a4d200",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x5a54b40",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "callers carry node/src/aux.rs and node/src/node.rs locations",
+   "role": "optional log line with nested line vectors",
+   "rust_type": "Option<LogB<Tri<Vec<Line168<Tri<String>>>>>>",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x5a4d200": "_ZN55_$LT$m..d..WriterA$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x5a54b40": "_ZN4core3ptr114drop_in_place$LT$m..Tri$LT$alloc..vec..Vec$LT$m..d..Line168$LT$m..Tri$LT$alloc..string..String$GT$$GT$$GT$$GT$$GT$",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  },
+  {
+   "start": 90314288,
+   "end": 90314476,
+   "source_offset": 2282,
+   "target_body_sha256": "e7317c771b99ed82e36a179aab6e9429046d2fc75e11816ceaf926b2c5c9f613",
+   "source_body_sha256": "13d60e33be6b59ad9785af43e5d352b0e618bdfa696eec1a829e60f2e65458cd",
+   "bytes": 188,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 168,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 65,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 146,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 176,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 184,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5635ef0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x563e060",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "dropped by 0x563e6b0, called from 0x5a6bfb0 (node/src/node.rs)",
+   "role": "optional log line with a line vector",
+   "rust_type": "Option<LogA<Tri<Vec<Line88>>>>",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x5635ef0": "_ZN55_$LT$m..d..WriterA$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x563e060": "_ZN4core3ptr70drop_in_place$LT$m..Tri$LT$alloc..vec..Vec$LT$m..d..Line88$GT$$GT$$GT$",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  },
+  {
+   "start": 83042672,
+   "end": 83042853,
+   "source_offset": 2470,
+   "target_body_sha256": "27cdfab355ab293f28c9d1cdb29b86c3813e88d80f25845624293ec2f46bb1b9",
+   "source_body_sha256": "3382c26d6620a7124873e7b7e015f2d52febd6c7f928634f027205775f64526b",
+   "bytes": 181,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 161,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 33,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 134,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 163,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 171,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 177,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x581b8c0",
+    "0x64e5b80",
+    "0x64e5b80",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "called from the registered profiled write closure 0x4fca1c0",
+   "role": "two numbers and a bounded sender",
+   "rust_type": "(u64, u64, tokio bounded Sender<Msg>)",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x581b8c0": "_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close",
+    "0x64e5b80": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 4,
+   "lsda_equal": true
+  },
+  {
+   "start": 94647824,
+   "end": 94647988,
+   "source_offset": 2651,
+   "target_body_sha256": "e7a728c79b8ba71dcea7a3ce9c20188b0ade4f2f20e707c37173929c3a5758e9",
+   "source_body_sha256": "ee97fa4bb2c767851423f797328df40f40fa04b4f3aba212d35567e2baf457a2",
+   "bytes": 164,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 144,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 24,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 92,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 119,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 152,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 160,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5b4f800",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "caller 0x5a81650 carries node/src/nv_stream.rs",
+   "role": "result of split block pairs",
+   "rust_type": "Result<Vec<SplitBlock>, StreamError>",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x5b4f800": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  },
+  {
+   "start": 90408752,
+   "end": 90408875,
+   "source_offset": 2815,
+   "target_body_sha256": "40002d0eb95840f15fac979e62ebf173b487846e31212d6989994840d395f4a6",
+   "source_body_sha256": "fde9fcd8fc34eab1a62274646436ea1c1a5a73eb040b82e74bd9971870279aea",
+   "bytes": 123,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 103,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 29,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 65,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 105,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 113,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 119,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64e6cd8",
+    "0x64e6e78",
+    "0x64e6e78",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "exchange",
+   "dependency": "rust-core",
+   "owner_evidence": "called only from 0x5601e50 and 0x5605ee0, whose locations are l1/src/exchange/end_block.rs",
+   "role": "large state holding two shared handles",
+   "rust_type": "TwoHandles",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x64e6cd8": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+    "0x64e6e78": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow (instance 2)",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 4,
+   "lsda_equal": true
+  },
+  {
+   "start": 94741056,
+   "end": 94741151,
+   "source_offset": 2938,
+   "target_body_sha256": "ae747274798ba0f5fe3f174d20b827c620462e87972392f5dfca82d9bf0aa010",
+   "source_body_sha256": "c6935063dddb22cc7fef3bfece507bcb6862e1e65050eaa88f001758beaff51d",
+   "bytes": 95,
+   "relocation_bytes": 16,
+   "non_relocation_bytes": 79,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 27,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 56,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 83,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 91,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5b4dae0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "caller 0x5a6e1e0 carries node/src/node.rs",
+   "role": "result of groups",
+   "rust_type": "Result<Vec<Group>, (u8, [u64; 3])>",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x5b4dae0": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  },
+  {
+   "start": 94646656,
+   "end": 94646689,
+   "source_offset": 3033,
+   "target_body_sha256": "0fb886ab808a08fa2c2c626923a2b45a0b69f859abcf7a2fd497a09ad755c058",
+   "source_body_sha256": "6813451339003615be25f414b26a13fa1881686107fb66cd91bafc6319374990",
+   "bytes": 33,
+   "relocation_bytes": 4,
+   "non_relocation_bytes": 29,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 28,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64e4cb8"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "used by tokio channel code reached from 0x5a7f6f0 (node/src/consensus/network.rs)",
+   "role": "optional channel item with a shared handle",
+   "rust_type": "Option<Option<(Arc<_>, Instant)>>",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x64e4cb8": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   },
+   "lsda_call_sites": null,
+   "lsda_equal": true
+  }
+ ]
+}

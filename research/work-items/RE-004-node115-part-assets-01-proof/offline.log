@@ -1,0 +1,91 @@
+RE-004 #3908 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+python3 research/work-items/RE-004-node115-part-assets-01-proof/verify.py
+FDE 22b3160..22b3298 312 9d5a5e84ae58cbf70584e42af0321270acd95aca7af1edf7e69a8cfb8707ce19 instructions 93 local direct jumps 11
+FDE 2913750..2914169 2585 827bd25e4149df28194078ff2dcae48637aaac538ec080d16a6acf36d70d7669 instructions 500 local direct jumps 56
+FDE 2bee760..2beecce 1390 e959b323f2b16943031867d38e42871d30bc6b85cafa648af2514ded3d39febb instructions 289 local direct jumps 31
+22b31f0 b810270000 mov eax, 0x2710
+22b31f5 48f76650 mul qword ptr [rsi + 0x50]
+22b31f9 704c jo 0x22b3247
+22b31fb 498d1404 lea rdx, [r12 + rax]
+22b31ff 4801ca add rdx, rcx
+22b3202 4839c2 cmp rdx, rax
+22b3205 724f jb 0x22b3256
+22b3207 498914ce mov qword ptr [r14 + rcx*8], rdx
+22b320b 48ffc1 inc rcx
+22b320e 4c89c0 mov rax, r8
+22b3211 4801c8 add rax, rcx
+22b3214 75da jne 0x22b31f0
+2913eb4 488b4810 mov rcx, qword ptr [rax + 0x10]
+2913eb8 48c78424f001000000000000 mov qword ptr [rsp + 0x1f0], 0
+2913ec4 48898c24f8010000 mov qword ptr [rsp + 0x1f8], rcx
+2913ecc 48898424e8010000 mov qword ptr [rsp + 0x1e8], rax
+2913ed4 488dbc2480000000 lea rdi, [rsp + 0x80]
+2913edc 488db424e8010000 lea rsi, [rsp + 0x1e8]
+2913ee4 e877f299ff call 0x22b3160
+2913ee9 4c893c24 mov qword ptr [rsp], r15
+2913eed 488b842480000000 mov rax, qword ptr [rsp + 0x80]
+2913ef5 4889442408 mov qword ptr [rsp + 8], rax
+2913efa 488bac2488000000 mov rbp, qword ptr [rsp + 0x88]
+2913f02 4c8bac2490000000 mov r13, qword ptr [rsp + 0x90]
+2913f0a 49c1e503 shl r13, 3
+2913f0e 4531ff xor r15d, r15d
+2913f11 6666666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+2913f20 4d39fd cmp r13, r15
+2913f23 0f84c0000000 je 0x2913fe9
+2913f29 4a8b743d00 mov rsi, qword ptr [rbp + r15]
+2913f2e 4983c708 add r15, 8
+2913f32 4c89f7 mov rdi, r14
+2913f35 e826a82d00 call 0x2bee760
+2913f3a ebe4 jmp 0x2913f20
+2bee771 48b94b598638d6c56d34 movabs rcx, 0x346dc5d63886594b
+2bee77b 4889f0 mov rax, rsi
+2bee77e 48f7e1 mul rcx
+2bee781 4989d6 mov r14, rdx
+2bee784 49c1ee0b shr r14, 0xb
+2bee788 4c3bb7d0070000 cmp r14, qword ptr [rdi + 0x7d0]
+2bee78f 0f8340040000 jae 0x2beebd5
+2bee795 4989f4 mov r12, rsi
+2bee798 4889fb mov rbx, rdi
+2bee79b 4c8bafc8070000 mov r13, qword ptr [rdi + 0x7c8]
+2bee7a2 4d69fe10050000 imul r15, r14, 0x510
+2bee7a9 66c74424505601 mov word ptr [rsp + 0x50], 0x156
+2bee7b0 488d7c2450 lea rdi, [rsp + 0x50]
+2bee7b5 e856208f01 call 0x44e0810
+2bee7ba 4b8b843dc8040000 mov rax, qword ptr [r13 + r15 + 0x4c8]
+2bee7c2 4885c0 test rax, rax
+2bee7c5 746d je 0x2bee834
+2bee7c7 4b8d0c2f lea rcx, [r15 + r13]
+2bee7cb 488b89d0040000 mov rcx, qword ptr [rcx + 0x4d0]
+2bee7d2 4889ca mov rdx, rcx
+2bee7d5 4889c6 mov rsi, rax
+2bee7d8 440fb74662 movzx r8d, word ptr [rsi + 0x62]
+2bee7dd 4589c1 mov r9d, r8d
+2bee7e0 41c1e103 shl r9d, 3
+2bee7e4 48c7c7ffffffff mov rdi, 0xffffffffffffffff
+2bee7eb 0f1f440000 nop dword ptr [rax + rax]
+2bee7f0 4d85c9 test r9, r9
+2bee7f3 742b je 0x2bee820
+2bee7f5 4c3b64fe10 cmp r12, qword ptr [rsi + rdi*8 + 0x10]
+2bee7fa 410f97c2 seta r10b
+2bee7fe 4180da00 sbb r10b, 0
+2bee802 48ffc7 inc rdi
+2bee805 4983c1f8 add r9, -8
+2bee809 4180fa01 cmp r10b, 1
+2bee80d 74e1 je 0x2bee7f0
+2bee80f 450fb6c2 movzx r8d, r10b
+2bee813 4585c0 test r8d, r8d
+2bee816 0f8477020000 je 0x2beea93
+2bee81c eb05 jmp 0x2bee823
+2bee81e 6690 nop
+2bee820 4c89c7 mov rdi, r8
+2bee823 4883ea01 sub rdx, 1
+2bee827 0f8294020000 jb 0x2beeac1
+2bee82d 488b74fe68 mov rsi, qword ptr [rsi + rdi*8 + 0x68]
+2bee832 eba4 jmp 0x2bee7d8
+2beebd5 66c74424505601 mov word ptr [rsp + 0x50], 0x156
+rustc 1.95.0 (59807616e 2026-04-14)
+test tests::crossing_a_row_rechecks_bounds_and_keeps_the_full_key ... ok
+test tests::unsigned_root_edges ... ok
+matched 1012 {'Reject': 506, 'Absent': 23, 'LeafMiss': 119, 'Hit': 126, 'Descend': 238}
+corrupt 2bee790 83->87 (1, 10000, 2, 0, 0) 20000 Reject => 20000 2 2592 Absent
+corrupt 2bee7fc 97->92 (1, 10000, 3, 1, 1, 0, 20000) 20000 2 2592 Hit(1) => 20000 2 2592 Hit(0)

@@ -1,0 +1,25 @@
+
+running 2 tests
+test reset_routes ... route 62 1 1 0 63 63
+route 63 1 2 0 63 63
+
+thread 'reset_routes' (402031) panicked at tests/reset.rs:39:9:
+assertion `left == right` failed
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test shorten_after_extension_and_pending_reset ...
+thread 'shorten_after_extension_and_pending_reset' (402032) panicked at tests/reset.rs:57:48:
+explicit panic
+FAILED
+
+failures:
+
+failures:
+    reset_routes
+    shorten_after_extension_and_pending_reset
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test reset`

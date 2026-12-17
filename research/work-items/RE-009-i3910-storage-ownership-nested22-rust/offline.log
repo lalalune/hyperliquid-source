@@ -1,0 +1,52 @@
+target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 static controls: {"byte_tags": 256, "layout_cases": 832, "niche_boundary_values": 68, "rejected_table_and_lsda_controls": 85}
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+first opt=0 running 6 tests
+test dynamic ... ok
+test inactive ... ok
+test layout ... ok
+test metadata_after_callback ... ok
+test signed_buffer ... ok
+test tag22_callback_abi ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+first opt=3 running 6 tests
+test dynamic ... ok
+test inactive ... ok
+test layout ... ok
+test metadata_after_callback ... ok
+test signed_buffer ... ok
+test tag22_callback_abi ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+second opt=0 running 6 tests
+test dynamic ... ok
+test inactive ... ok
+test layout ... ok
+test metadata_after_callback ... ok
+test signed_buffer ... ok
+test tag22_callback_abi ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+second opt=3 running 6 tests
+test dynamic ... ok
+test inactive ... ok
+test layout ... ok
+test metadata_after_callback ... ok
+test signed_buffer ... ok
+test tag22_callback_abi ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+{"normalization": "none", "object_sha256": "3512732509c2854959d68450e9289fcb335db8862594837f1ece318214cd42c5", "raw_equal": false, "relocations": [[".rela.text._ZN4core3ptr36drop_in_place$LT$helper..Release$GT$17h2c45a7714f272bfaE", 43, 9, "storage_release", -4], [".rela.text.nested_drop", 73, 9, "storage_release", -4], [".rela.text.nested_drop", 173, 9, "storage_release", -4], [".rela.text.nested_drop", 187, 4, ".text._ZN4core3ptr36drop_in_place$LT$helper..Release$GT$17h2c45a7714f272bfaE", -4], [".rela.text.nested_drop", 195, 4, "_Unwind_Resume", -4]], "source_bodies": [{"length": 48, "section": ".text._ZN4core3ptr36drop_in_place$LT$helper..Release$GT$17h2c45a7714f272bfaE", "sha256": "62829fa30298c473aa368a03bc203b6e63838fcede24a87f7861eb24776d4b7c"}, {"length": 199, "section": ".text.nested_drop", "sha256": "d83a8b152fdabd38a3bab01b25a4420c3f552f92ab78b7aff2c2310fc1779915"}], "target_length": 224, "target_sha256": "4bfe594a5fd7b2fa7d5e5abd9adbb70c206079b6d9d1fa7d0c121a98a34b53fe"}
+rejected compiled mutant: signed-size exit 101
+rejected compiled mutant: callback-arguments exit 101
+rejected compiled mutant: flags exit 101
+rejected compiled mutant: unwind-release exit 101
+rejected compiled mutant: dynamic-boundary exit 101
+PASS: 2 identical object builds, 4 runs of 6 tests; 6336 dynamic fixtures/run; 5 compiled mutants rejected
+LIMIT: no target execution, no identity credit; callbacks, allocator and production constructors unresolved

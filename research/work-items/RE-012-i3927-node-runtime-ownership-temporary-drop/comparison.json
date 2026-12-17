@@ -1,0 +1,139 @@
+{
+  "target_bytes": 139,
+  "source_bytes": 157,
+  "comparison": "extent-mismatch",
+  "identity_credit": 0,
+  "source_lsda_rows": [
+    [
+      0,
+      104,
+      0,
+      0
+    ],
+    [
+      104,
+      125,
+      127,
+      0
+    ],
+    [
+      137,
+      143,
+      151,
+      1
+    ],
+    [
+      143,
+      157,
+      0,
+      0
+    ]
+  ],
+  "source_mutations_rejected": [
+    "capacity_reload",
+    "element_size",
+    "zero_capacity",
+    "outer_tag",
+    "missing_unwind_drop"
+  ],
+  "source_sha256": "dec3734ecef34c76ec269c243bc6d97acdd607aaf0967bf8d014239ddfcc3eeb",
+  "object_sha256": "33dda75d3a09afeb4232ae878f462a4733c672dfe007f7bc11dbd07b4bdae0bd",
+  "source_body_sha256": "ecbcce2728bdab33a3030fa87d6c77a4996bb1ca5b6e09eb5b8e468bc1f428cd",
+  "two_build_objects_equal": true,
+  "relocations": [
+    {
+      "offset": 39,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "drop_frames"
+    },
+    {
+      "offset": 58,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "DEALLOC"
+    },
+    {
+      "offset": 90,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "drop_io"
+    },
+    {
+      "offset": 100,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "DIAGNOSTIC"
+    },
+    {
+      "offset": 107,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "MESSAGE"
+    },
+    {
+      "offset": 114,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "LOCATION"
+    },
+    {
+      "offset": 139,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "drop_io"
+    },
+    {
+      "offset": 147,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_Unwind_Resume"
+    },
+    {
+      "offset": 153,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+  ],
+  "target_trace_cases": 1305,
+  "controls": 144,
+  "double_unwind_returncode": -6,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "commands": [
+    [
+      "rustc",
+      "--edition=2024",
+      "--crate-type=lib",
+      "--crate-name=temporary_drop",
+      "--emit=obj",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "panic=unwind",
+      "-C",
+      "relocation-model=pic",
+      "<fresh-dir>/temporary_drop.rs",
+      "-o",
+      "<fresh-dir>/model.o"
+    ],
+    [
+      "rustc",
+      "--edition=2024",
+      "--crate-type=lib",
+      "--crate-name=temporary_drop",
+      "--emit=obj",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "panic=unwind",
+      "-C",
+      "relocation-model=pic",
+      "<fresh-dir>/temporary_drop.rs",
+      "-o",
+      "<fresh-dir>/model.o"
+    ]
+  ],
+  "independent_trace_test_passed": true
+}

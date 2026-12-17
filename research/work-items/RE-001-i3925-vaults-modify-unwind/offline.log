@@ -1,0 +1,104 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B research/work-items/RE-001-i3925-vaults-modify-unwind/verify.py
+RE-001-i3925-vaults-modify-unwind a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x12a6420 LSDA 0x33ba38 ffff0130dd025dd61200e70305a91200e00a1ed61200850d08d412008d0e21d61200c31008d21200e6113ed61200a41280010000
+0x44ad198 e8439a2600 0x4716be0 -> 0x44ad986
+0x44ad1e4 ff15369b0302 qword ptr [rip + 0x2039b36] -> 0x44ad986
+0x44ad217 e8348d48ff 0x3935f50 -> 0x44ad959
+0x44ad598 ff155aa20302 qword ptr [rip + 0x203a25a] -> 0x44ad986
+0x44ad5a9 e802fc7bff 0x3c6d1b0 -> 0x44ad986
+0x44ad6b8 e8c37131ff 0x37c4880 -> 0x44ad984
+0x44ad748 ff154a8d0302 qword ptr [rip + 0x2038d4a] -> 0x44ad986
+0x44ad759 e8e2f87bff 0x3c6d040 -> 0x44ad986
+0x44ad876 e8b5b731ff 0x37c9030 -> 0x44ad982
+0x44ad946 ff15a4200302 qword ptr [rip + 0x20320a4] -> 0x44ad986
+normal conversion skips 0x44ad217
+clean build cargo +1.95.0 build --offline --locked --release
+clean build cargo +1.95.0 build --offline --locked --release
+two equal probes 8010d98f12fdadc51a7d84a0a8e0766bd8326dcd37349d2ed4c2628425e6d88d
+0x44ad198 None None 0:
+0x44ad198 None 0 0:
+0x44ad198 None 64 0:D
+0x44ad198 0 None 0:
+0x44ad198 0 0 0:
+0x44ad198 0 64 0:D
+0x44ad198 32 None 0:N
+0x44ad198 32 0 0:N
+0x44ad198 32 64 0:DN
+0x44ad1e4 None None 0:
+0x44ad1e4 None 0 0:
+0x44ad1e4 None 64 0:D
+0x44ad1e4 0 None 0:
+0x44ad1e4 0 0 0:
+0x44ad1e4 0 64 0:D
+0x44ad1e4 32 None 0:N
+0x44ad1e4 32 0 0:N
+0x44ad1e4 32 64 0:DN
+0x44ad217 None None 1:
+0x44ad217 None 0 1:
+0x44ad217 None 64 1:D
+0x44ad217 0 None 1:
+0x44ad217 0 0 1:
+0x44ad217 0 64 1:D
+0x44ad217 32 None 1:N
+0x44ad217 32 0 1:N
+0x44ad217 32 64 1:DN
+0x44ad598 None None 0:
+0x44ad598 None 64 0:
+0x44ad598 32 None 0:
+0x44ad598 32 64 0:
+0x44ad5a9 None None 0:
+0x44ad5a9 None 64 0:
+0x44ad5a9 32 None 0:
+0x44ad5a9 32 64 0:
+0x44ad6b8 None None 0:
+0x44ad6b8 None 64 0:
+0x44ad6b8 32 None 0:
+0x44ad6b8 32 64 0:
+0x44ad748 None None 0:
+0x44ad748 None 64 0:
+0x44ad748 32 None 0:
+0x44ad748 32 64 0:
+0x44ad759 None None 0:
+0x44ad759 None 64 0:
+0x44ad759 32 None 0:
+0x44ad759 32 64 0:
+0x44ad876 None None 0:
+0x44ad876 None 64 0:
+0x44ad876 32 None 0:
+0x44ad876 32 64 0:
+0x44ad946 None None 0:
+0x44ad946 None 0 0:
+0x44ad946 None 64 0:D
+0x44ad946 0 None 0:
+0x44ad946 0 0 0:
+0x44ad946 0 64 0:D
+0x44ad946 32 None 0:N
+0x44ad946 32 0 0:N
+0x44ad946 32 64 0:DN
+60 outcomes matched, 31 cleanup instructions including forced assignment
+reversed branch 0x44ad998 changed 60
+reversed branch 0x44ad9b8 changed 60
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3925-vaults-modify-unwind/Cargo.toml
+
+running 1 test
+test unwind_preserves_assigned_values ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test vault_modify_115
+
+running 1 test
+test vault_modify_replays_node115_tsv_bit_for_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B tools/vaults_registry_i3925.py --overlaps
+node115 window overlaps: 0

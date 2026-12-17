@@ -1,0 +1,68 @@
+COMMAND LOG: doctor-verify (tail)
+}
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+
+COMMAND LOG: reproduce (tail)
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+COMMAND LOG: verify-final (tail)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+
+COMMAND LOG: replay-initial (tail)
+test rejects_nonboundary_restarts_and_an_impossible_shared_prefix ... ok
+test decodes_native_builder_rows_at_three_restart_intervals_and_empty ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: debug + optimized reference/boundary tests, 9 compiled mutation controls, focused storage integration tests
++ python3 /home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-hash-annex-restore/compare.py
+python3: can't open file '/home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-hash-annex-restore/compare.py': [Errno 2] No such file or directory
+Traceback (most recent call last):
+  File "/home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-hash-annex-restore/replay.py", line 53, in <module>
+    run(['python3',P/'compare.py'])
+  File "/home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-hash-annex-restore/replay.py", line 12, in run
+    subprocess.run(list(map(str,args)),check=True,env=env,**kw)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['python3', '/home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-hash-annex-restore/compare.py']' returned non-zero exit status 2.
+
+Staged whitespace check initially rejected disassembly trailing spaces. Formatter corrected; compare.py rerun passed. No instruction bytes changed.

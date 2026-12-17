@@ -1,0 +1,58 @@
+Baseline make doctor: exit 0.
+Baseline make verify: exit 2.
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+
+Initial author static check (failed, corrected):
+Traceback (most recent call last):
+  File "/home/user/jobs/2/research/work-items/RE-008-i3926-consensus-rebuild-full-members/replay.py", line 102, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-008-i3926-consensus-rebuild-full-members/replay.py", line 46, in main
+    check(im.get(0x36fe890,5)==bytes.fromhex('e83b580700'),'scratch to drift direct edge')
+  File "/home/user/jobs/2/research/work-items/RE-008-i3926-consensus-rebuild-full-members/replay.py", line 12, in check
+    if not condition: raise RuntimeError(message)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: scratch to drift direct edge
+
+Initial empty-snapshot bootstrap (failed, retained output created explicitly):
+Traceback (most recent call last):
+  File "/home/user/jobs/2/research/work-items/RE-008-i3926-consensus-rebuild-full-members/replay.py", line 103, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-008-i3926-consensus-rebuild-full-members/replay.py", line 101, in main
+    check(retained.read_text()==output,'observations drift')
+  File "/home/user/jobs/2/research/work-items/RE-008-i3926-consensus-rebuild-full-members/replay.py", line 12, in check
+    if not condition: raise RuntimeError(message)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: observations drift
+
+Final make verify: exit 2, same pre-existing failure:
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1

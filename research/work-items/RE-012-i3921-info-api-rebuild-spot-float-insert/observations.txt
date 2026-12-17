@@ -1,0 +1,60 @@
+Target SHA256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Coordinates: unrebased ELF virtual addresses; PT_LOAD maps file offsets.
+FDE {"cie": 17028612, "end": 47968146, "fde": 18500932, "lsda": 2629112, "start": 47967056}
+body_sha256 98c3b8aa81a39c43b89c697784f1038d9c7c4aa8011c765b314d8f83b160cab3
+0x2dbeb8e 0f8527010000 jne 0x2dbecbb
+0x2dbebaf 743f je 0x2dbebf0
+0x2dbebee eb04 jmp 0x2dbebf4
+0x2dbec19 e8a2905aff call 0x2367cc0
+0x2dbec34 7435 je 0x2dbec6b
+0x2dbec69 eb04 jmp 0x2dbec6f
+0x2dbec96 e8257968ff call 0x24465c0
+0x2dbeca1 75ed jne 0x2dbec90
+0x2dbecc8 0f846e010000 je 0x2dbee3c
+0x2dbecd6 e8858670ff call 0x24c7360
+0x2dbecf0 0f8484000000 je 0x2dbed7a
+0x2dbed2b e8f0955fff call 0x23b8320
+0x2dbed36 7571 jne 0x2dbeda9
+0x2dbed3f 0f84ab000000 je 0x2dbedf0
+0x2dbed78 eb7a jmp 0x2dbedf4
+0x2dbed80 0f84b6000000 je 0x2dbee3c
+0x2dbed88 7436 je 0x2dbedc0
+0x2dbed9c e84fb86fff call 0x24ba5f0
+0x2dbeda4 e978010000 jmp 0x2dbef21
+0x2dbedac 7478 je 0x2dbee26
+0x2dbedb8 ff15e2067203 call qword ptr [rip + 0x37206e2]
+0x2dbedbe eb66 jmp 0x2dbee26
+0x2dbedc3 0f8372010000 jae 0x2dbef3b
+0x2dbedeb e9c6000000 jmp 0x2dbeeb6
+0x2dbee16 e8a57768ff call 0x24465c0
+0x2dbee24 75ea jne 0x2dbee10
+0x2dbee43 0f8482000000 je 0x2dbeecb
+0x2dbee78 7426 je 0x2dbeea0
+0x2dbee92 74dc je 0x2dbee70
+0x2dbee9a 7417 je 0x2dbeeb3
+0x2dbee9c eb05 jmp 0x2dbeea3
+0x2dbeea7 7224 jb 0x2dbeecd
+0x2dbeeb1 eb9a jmp 0x2dbee4d
+0x2dbeec9 eb5e jmp 0x2dbef29
+0x2dbef01 e8daae91ff call 0x26d9de0
+0x2dbef0f 7516 jne 0x2dbef27
+0x2dbef25 7314 jae 0x2dbef3b
+0x2dbef3a c3 ret
+0x2dbef3b 488d3d1df282fd lea rdi, [rip - 0x27d0de3]
+0x2dbef42 488d15a70b6703 lea rdx, [rip + 0x3670ba7]
+0x2dbef4e ff151c087203 call qword ptr [rip + 0x372081c]
+0x2dbef6d e8de1a6303 call 0x63f0a50
+0x2dbef8d e8be1a6303 call 0x63f0a50
+Caller FDE {"cie": 17028612, "end": 43437974, "fde": 18207572, "lsda": 2383360, "start": 43426704}
+0x296c1c5 66490f6ecd movq xmm1, r13
+0x296c1ca 660f62ca punpckldq xmm1, xmm2
+0x296c1ce 660f5ccb subpd xmm1, xmm3
+0x296c1d2 660f28d1 movapd xmm2, xmm1
+0x296c1d6 660f15d1 unpckhpd xmm2, xmm1
+0x296c1da f20f58d1 addsd xmm2, xmm1
+0x296c1de f20f5ec2 divsd xmm0, xmm2
+0x296c1e2 4983c618 add r14, 0x18
+0x296c1e6 4983c7e8 add r15, -0x18
+0x296c1ea 488bb42420010000 mov rsi, qword ptr [rsp + 0x120]
+0x296c1f2 e859294500 call 0x2dbeb50
+0x296c1f7 4d85ff test r15, r15

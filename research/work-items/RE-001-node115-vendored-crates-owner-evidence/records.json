@@ -1,0 +1,115 @@
+{
+ "schema_version": 1,
+ "issue": 3929,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "functions": 7085,
+ "bytes": 8671888,
+ "kinds": {
+  "base-location": [
+   16,
+   36246
+  ],
+  "library-location": [
+   3768,
+   5569347
+  ],
+  "map-reader": [
+   3,
+   1984
+  ],
+  "named-type": [
+   286,
+   1418842
+  ],
+  "open": [
+   2942,
+   1446811
+  ],
+  "other-location": [
+   70,
+   198658
+  ]
+ },
+ "rule_and_side": {
+  "crate / dependency": [
+   175,
+   428226
+  ],
+  "fp-location / first-party": [
+   86,
+   234904
+  ],
+  "location-set / dependency": [
+   1912,
+   2438717
+  ],
+  "location-set / first-party": [
+   256,
+   307677
+  ],
+  "map-reader / first-party": [
+   3,
+   1984
+  ],
+  "neighbour / dependency": [
+   204,
+   128784
+  ],
+  "registered / dependency": [
+   670,
+   576046
+  ],
+  "registered / first-party": [
+   303,
+   119489
+  ],
+  "shape / dependency": [
+   264,
+   174925
+  ],
+  "shape / first-party": [
+   108,
+   65924
+  ],
+  "undecided / ?": [
+   3104,
+   4195212
+  ]
+ },
+ "registry_snapshot": {
+  "whole_function_windows": 115801,
+  "holdout": {
+   "fp-location": {
+    "dependency called first-party": 22,
+    "first-party called first-party": 1249
+   },
+   "map-reader": {
+    "first-party called first-party": 1368
+   },
+   "shape": {
+    "dependency called dependency": 44080,
+    "dependency called first-party": 216,
+    "first-party called dependency": 335,
+    "first-party called first-party": 3544
+   },
+   "location-set": {
+    "dependency called dependency": 6577,
+    "dependency called first-party": 31,
+    "first-party called dependency": 36,
+    "first-party called first-party": 430
+   },
+   "crate": {
+    "dependency called dependency": 1064,
+    "first-party called dependency": 4
+   },
+   "neighbour": {
+    "dependency called dependency": 7671,
+    "first-party called dependency": 92
+   },
+   "undecided": {
+    "dependency called ?": 37043,
+    "first-party called ?": 12039
+   }
+  }
+ }
+}

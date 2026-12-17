@@ -1,0 +1,141 @@
+0294cc60 55                       push rbp
+0294cc61 4157                     push r15
+0294cc63 4156                     push r14
+0294cc65 4155                     push r13
+0294cc67 4154                     push r12
+0294cc69 53                       push rbx
+0294cc6a 4883ec68                 sub rsp, 0x68
+0294cc6e 4989f6                   mov r14, rsi
+0294cc71 48897c2408               mov qword ptr [rsp + 8], rdi
+0294cc76 662e0f1f840000000000     nop word ptr cs:[rax + rax]
+0294cc80 41833e02                 cmp dword ptr [r14], 2
+0294cc84 0f85b6000000             jne 0x294cd40
+0294cc8a 498b4620                 mov rax, qword ptr [r14 + 0x20]
+0294cc8e 4885c0                   test rax, rax
+0294cc91 0f84aa010000             je 0x294ce41
+0294cc97 498b4e18                 mov rcx, qword ptr [r14 + 0x18]
+0294cc9b 488d5101                 lea rdx, [rcx + 1]
+0294cc9f 498b7608                 mov rsi, qword ptr [r14 + 8]
+0294cca3 4839f2                   cmp rdx, rsi
+0294cca6 ba00000000               mov edx, 0
+0294ccab 480f42f2                 cmovb rsi, rdx
+0294ccaf 498b7e10                 mov rdi, qword ptr [r14 + 0x10]
+0294ccb3 48f7de                   neg rsi
+0294ccb6 488d1431                 lea rdx, [rcx + rsi]
+0294ccba 48ffc2                   inc rdx
+0294ccbd 49895618                 mov qword ptr [r14 + 0x18], rdx
+0294ccc1 48ffc8                   dec rax
+0294ccc4 49894620                 mov qword ptr [r14 + 0x20], rax
+0294ccc8 4889c8                   mov rax, rcx
+0294cccb 48c1e007                 shl rax, 7
+0294cccf 4c8d04c8                 lea r8, [rax + rcx*8]
+0294ccd3 4e8b4c0708               mov r9, qword ptr [rdi + r8 + 8]
+0294ccd8 4e8b6c0710               mov r13, qword ptr [rdi + r8 + 0x10]
+0294ccdd 4a8b4c0718               mov rcx, qword ptr [rdi + r8 + 0x18]
+0294cce2 4a8b540730               mov rdx, qword ptr [rdi + r8 + 0x30]
+0294cce7 4889542440               mov qword ptr [rsp + 0x40], rdx
+0294ccec 420f10440720             movups xmm0, xmmword ptr [rdi + r8 + 0x20]
+0294ccf2 0f29442430               movaps xmmword ptr [rsp + 0x30], xmm0
+0294ccf7 4a8b540738               mov rdx, qword ptr [rdi + r8 + 0x38]
+0294ccfc 4e8b7c0740               mov r15, qword ptr [rdi + r8 + 0x40]
+0294cd01 4a8b740748               mov rsi, qword ptr [rdi + r8 + 0x48]
+0294cd06 66420f10440750           movupd xmm0, xmmword ptr [rdi + r8 + 0x50]
+0294cd0d 660f29442410             movapd xmmword ptr [rsp + 0x10], xmm0
+0294cd13 4e8b640760               mov r12, qword ptr [rdi + r8 + 0x60]
+0294cd18 4a8b6c0768               mov rbp, qword ptr [rdi + r8 + 0x68]
+0294cd1d 66420f10540770           movupd xmm2, xmmword ptr [rdi + r8 + 0x70]
+0294cd24 4a8b9c0780000000         mov rbx, qword ptr [rdi + r8 + 0x80]
+0294cd2c 4983f902                 cmp r9, 2
+0294cd30 0f85aa000000             jne 0x294cde0
+0294cd36 e906010000               jmp 0x294ce41
+0294cd3b 0f1f440000               nop dword ptr [rax + rax]
+0294cd40 0f29542420               movaps xmmword ptr [rsp + 0x20], xmm2
+0294cd45 488d7c2450               lea rdi, [rsp + 0x50]
+0294cd4a 4c89f6                   mov rsi, r14
+0294cd4d e8cedaafff               call 0x244a820
+0294cd52 488b7c2450               mov rdi, qword ptr [rsp + 0x50]
+0294cd57 4885ff                   test rdi, rdi
+0294cd5a 7466                     je 0x294cdc2
+0294cd5c 4c8b442460               mov r8, qword ptr [rsp + 0x60]
+0294cd61 49c1e007                 shl r8, 7
+0294cd65 4e8b0c07                 mov r9, qword ptr [rdi + r8]
+0294cd69 4e8b6c0708               mov r13, qword ptr [rdi + r8 + 8]
+0294cd6e 4a8b4c0710               mov rcx, qword ptr [rdi + r8 + 0x10]
+0294cd73 4a8b540728               mov rdx, qword ptr [rdi + r8 + 0x28]
+0294cd78 4889542440               mov qword ptr [rsp + 0x40], rdx
+0294cd7d 420f10440718             movups xmm0, xmmword ptr [rdi + r8 + 0x18]
+0294cd83 0f29442430               movaps xmmword ptr [rsp + 0x30], xmm0
+0294cd88 4a8b540730               mov rdx, qword ptr [rdi + r8 + 0x30]
+0294cd8d 4e8b7c0738               mov r15, qword ptr [rdi + r8 + 0x38]
+0294cd92 4a8b740740               mov rsi, qword ptr [rdi + r8 + 0x40]
+0294cd97 66420f10440748           movupd xmm0, xmmword ptr [rdi + r8 + 0x48]
+0294cd9e 660f29442410             movapd xmmword ptr [rsp + 0x10], xmm0
+0294cda4 4e8b640758               mov r12, qword ptr [rdi + r8 + 0x58]
+0294cda9 4a8b6c0760               mov rbp, qword ptr [rdi + r8 + 0x60]
+0294cdae 66420f10540768           movupd xmm2, xmmword ptr [rdi + r8 + 0x68]
+0294cdb5 4a8b5c0778               mov rbx, qword ptr [rdi + r8 + 0x78]
+0294cdba 4983f902                 cmp r9, 2
+0294cdbe 7520                     jne 0x294cde0
+0294cdc0 eb7f                     jmp 0x294ce41
+0294cdc2 41b902000000             mov r9d, 2
+0294cdc8 31c9                     xor ecx, ecx
+0294cdca 31d2                     xor edx, edx
+0294cdcc 31f6                     xor esi, esi
+0294cdce 660f28542420             movapd xmm2, xmmword ptr [rsp + 0x20]
+0294cdd4 4983f902                 cmp r9, 2
+0294cdd8 7467                     je 0x294ce41
+0294cdda 660f1f440000             nop word ptr [rax + rax]
+0294cde0 660f57c0                 xorpd xmm0, xmm0
+0294cde4 660f2ed0                 ucomisd xmm2, xmm0
+0294cde8 7565                     jne 0x294ce4f
+0294cdea 7a63                     jp 0x294ce4f
+0294cdec 660f28c2                 movapd xmm0, xmm2
+0294cdf0 660f15c2                 unpckhpd xmm0, xmm2
+0294cdf4 660f57c9                 xorpd xmm1, xmm1
+0294cdf8 660f2ec1                 ucomisd xmm0, xmm1
+0294cdfc 7551                     jne 0x294ce4f
+0294cdfe 7a4f                     jp 0x294ce4f
+0294ce00 4885c9                   test rcx, rcx
+0294ce03 754a                     jne 0x294ce4f
+0294ce05 4885d2                   test rdx, rdx
+0294ce08 7545                     jne 0x294ce4f
+0294ce0a 40f6c601                 test sil, 1
+0294ce0e 753f                     jne 0x294ce4f
+0294ce10 660f70442410ee           pshufd xmm0, xmmword ptr [rsp + 0x10], 0xee
+0294ce17 66480f7ec6               movq rsi, xmm0
+0294ce1c 4885f6                   test rsi, rsi
+0294ce1f 0f845bfeffff             je 0x294cc80
+0294ce25 4c89e7                   mov rdi, r12
+0294ce28 31d2                     xor edx, edx
+0294ce2a 660f29542420             movapd xmmword ptr [rsp + 0x20], xmm2
+0294ce30 ff156a26b903             call qword ptr [rip + 0x3b9266a]
+0294ce36 660f28542420             movapd xmm2, xmmword ptr [rsp + 0x20]
+0294ce3c e93ffeffff               jmp 0x294cc80
+0294ce41 488b442408               mov rax, qword ptr [rsp + 8]
+0294ce46 48c70002000000           mov qword ptr [rax], 2
+0294ce4d eb4a                     jmp 0x294ce99
+0294ce4f 488b442408               mov rax, qword ptr [rsp + 8]
+0294ce54 4c896808                 mov qword ptr [rax + 8], r13
+0294ce58 48894810                 mov qword ptr [rax + 0x10], rcx
+0294ce5c 0f28442430               movaps xmm0, xmmword ptr [rsp + 0x30]
+0294ce61 0f114018                 movups xmmword ptr [rax + 0x18], xmm0
+0294ce65 488b4c2440               mov rcx, qword ptr [rsp + 0x40]
+0294ce6a 48894828                 mov qword ptr [rax + 0x28], rcx
+0294ce6e 48895030                 mov qword ptr [rax + 0x30], rdx
+0294ce72 4c897838                 mov qword ptr [rax + 0x38], r15
+0294ce76 48897040                 mov qword ptr [rax + 0x40], rsi
+0294ce7a 660f6f442410             movdqa xmm0, xmmword ptr [rsp + 0x10]
+0294ce80 f30f7f4048               movdqu xmmword ptr [rax + 0x48], xmm0
+0294ce85 4c896058                 mov qword ptr [rax + 0x58], r12
+0294ce89 48896860                 mov qword ptr [rax + 0x60], rbp
+0294ce8d 660f115068               movupd xmmword ptr [rax + 0x68], xmm2
+0294ce92 48895878                 mov qword ptr [rax + 0x78], rbx
+0294ce96 4c8908                   mov qword ptr [rax], r9
+0294ce99 4883c468                 add rsp, 0x68
+0294ce9d 5b                       pop rbx
+0294ce9e 415c                     pop r12
+0294cea0 415d                     pop r13
+0294cea2 415e                     pop r14
+0294cea4 415f                     pop r15
+0294cea6 5d                       pop rbp
+0294cea7 c3                       ret

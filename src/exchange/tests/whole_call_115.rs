@@ -1,0 +1,728 @@
+//! Order sequences replayed through the whole perpetual engine.
+//!
+//! The vectors hold the replies, book records and state that the node #115
+//! machine code left after each call of 0x58fc770 (insertion with matching)
+//! or 0x58e0280 (cancellation), starting from an empty book. They come from
+//! `research/work-items/RE-006-node115-whole-match-call/verify.py`. Here the
+//! Rust engine runs the same operations and has to print the same lines.
+use exchange::{
+    action_dispatch::{accounts::AccountState, vault::FeeRoutes},
+    assets::{NoopOverflowSink, Pdi, PerpAsset, PerpAssetMeta, PerpMeta, Px, Side, Sz},
+    clearinghouse::margin_user_state::MarginTier,
+    clock::ExchangeTime,
+    dex_registry::{registry, schema::DexMetadata},
+    fees::PRIVILEGED_OPEN_ORDER_ADDRESSES,
+    orchestrator::{Exchange, PerpDexClearinghouse},
+    orderbook::{
+        level_change_record::Record, tif_name_codec::Tif, CancelError, InsertOrderRequest,
+        OrderDescription,
+    },
+    perp_match_entry::MatchBands,
+    perp_order_ids::PerpInsertion,
+    perp_pretrade::PerpPretrade,
+    perp_remainder::{PerpDisposition, PerpExecutionContext},
+    perp_removal::PerpRemoval,
+    perp_rest_risk::RestCancelError,
+    perp_status::PerpOrderStatus,
+    perp_trade_limits::TradeTier,
+    placement::PlacementRequest,
+    trading::{OrderContext, OrderError, OrderRisk, PreparedOrder, PreparedType},
+    Address,
+};
+use std::fmt::Write;
+
+const VECTORS: &str = include_str!("data/whole_call_115.tsv");
+const ASSET: PerpAsset = PerpAsset(0);
+const EPOCH_DAY: u32 = 0xf6401a;
+
+fn user(name: &str) -> Address {
+    match name {
+        "P" => PRIVILEGED_OPEN_ORDER_ADDRESSES[0],
+        "Q" => PRIVILEGED_OPEN_ORDER_ADDRESSES[1],
+        _ => {
+            let at = "ABCDEF".find(name).expect("user");
+            [[0x91, 0x23, 0x57, 0x42, 0x05, 0xe7][at]; 20]
+        }
+    }
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().fold(String::new(), |mut out, b| {
+        write!(out, "{b:02x}").unwrap();
+        out
+    })
+}
+
+fn name(who: &Address) -> String {
+    ["A", "B", "C", "D", "E", "F", "P", "Q"]
+        .into_iter()
+        .find(|n| user(n) == *who)
+        .map_or_else(|| hex(who), str::to_owned)
+}
+
+fn clock(time: ExchangeTime) -> String {
+    time.words().map(|w| w.to_string()).join("/")
+}
+
+fn client(id: Option<[u8; 16]>) -> String {
+    id.map_or("-".into(), |v| hex(&v))
+}
+
+fn change(record: &Record) -> String {
+    let bytes = record.prefix[8..77].iter();
+    let text: String = bytes
+        .map(|b| b.map_or("..".into(), |v| format!("{v:02x}")))
+        .collect();
+    format!("change {text}")
+}
+
+/// A closed order's code, or the outcome of an incoming order: 0 and the
+/// rejection status, or 1 for an accepted order.
+fn status(kind: &str, s: &PerpOrderStatus) -> String {
+    let code = match (kind, s.status) {
+        ("order", 1) => "1".into(),
+        ("order", code) => format!("0 {code}"),
+        (_, code) => code.to_string(),
+    };
+    let description = match s.description {
+        OrderDescription::Limit => "Limit",
+        OrderDescription::Market => "Market",
+        _ => "other",
+    };
+    format!(
+        "{kind} {} {} {description} {} {} {} {:016x} {:016x} {:016x} {} {} {} {} {} {code}",
+        name(&s.user),
+        s.symbol,
+        s.oid,
+        s.timestamp,
+        clock(s.time),
+        s.price.to_bits(),
+        s.size.to_bits(),
+        s.original_size.to_bits(),
+        s.side.as_u8(),
+        u8::from(s.unspecified),
+        u8::from(s.reduce_only),
+        client(s.client_id),
+        s.tif as u8,
+    )
+}
+
+struct Replay {
+    ex: Exchange,
+    context: OrderContext,
+    accounts: AccountState,
+    priority_alo: bool,
+    cash: i64,
+    users: Vec<Address>,
+}
+
+impl Replay {
+    /// `scenario name users cash priority_alo`
+    fn new(users: &str, cash: i64, priority_alo: bool) -> Self {
+        let mut ex = Exchange::new();
+        let mut house = PerpDexClearinghouse {
+            perp_meta: PerpMeta::new(
+                Pdi(0),
+                vec![PerpAssetMeta {
+                    name: "ABC".into(),
+                    sz_decimals: 2,
+                    max_leverage: 25,
+                }],
+            ),
+            oracle_prices: vec![50_000],
+            ..Default::default()
+        };
+        house.margin.table_ids = vec![50];
+        let tier = MarginTier {
+            lower_bound: 0,
+            max_leverage: 25,
+            maintenance_deduction: 0,
+        };
+        house.margin.trade_tiers.insert(
+            50,
+            vec![TradeTier {
+                margin: tier,
+                cap: None,
+            }],
+        );
+        house.order_caps.reference_prices.insert(ASSET, 50_000);
+        house.order_caps.reset_interval_ms = std::num::NonZeroU64::new(1000);
+        house.funding.active_users = Some(Default::default());
+        let seen = ExchangeTime::from_words([EPOCH_DAY, 20, 0]).unwrap();
+        house.match_bands.insert(
+            ASSET,
+            MatchBands {
+                timed_price: Some((Px(50_000), seen)),
+                ..Default::default()
+            },
+        );
+        for c in users.chars() {
+            let account = house.funding.accounts.entry(user(&c.to_string()));
+            account.or_default().cross_balance = cash;
+        }
+        ex.dex_registry
+            .register_main(
+                DexMetadata::Main {
+                    asset_to_recent_oi: vec![],
+                    override_max_oi_per_second: vec![],
+                    reset_recent_oi_bucket_guard: Default::default(),
+                    assets_at_open_interest_cap: Default::default(),
+                },
+                house,
+            )
+            .unwrap();
+        ex.next_order_id = 100;
+        ex.priority_window_seconds = Some(120.);
+        let mut accounts = AccountState::default();
+        accounts.vaults.price = Some(1.);
+        accounts.vaults.fee_routes = Some(FeeRoutes {
+            rates: vec![],
+            remainder: [254; 20],
+        });
+        accounts.sub_accounts.default_rates = [0.00045, 0.00015, 0., 0.];
+        let risk = OrderRisk {
+            first_tier_leverage: Some(25),
+            account_gate: None,
+        };
+        let now = ExchangeTime::from_words([EPOCH_DAY, 25, 0]).unwrap();
+        let mut replay = Self {
+            ex,
+            context: OrderContext {
+                user: [0; 20],
+                markets: [(ASSET, risk)].into(),
+                band: 0.25,
+                account_mode: 0,
+                now,
+                activation_time: now,
+                counter: 5001,
+                activation_counter: 5001,
+                base_counter: 1,
+            },
+            accounts,
+            priority_alo,
+            cash,
+            users: users.chars().map(|c| user(&c.to_string())).collect(),
+        };
+        replay.set_clock(now);
+        replay
+    }
+
+    fn set_cash(&mut self, who: Address, cash: i64) {
+        let house = &mut self
+            .ex
+            .dex_registry
+            .get_mut(registry::Pdi(0))
+            .unwrap()
+            .clearinghouse;
+        house.funding.accounts.get_mut(&who).unwrap().cross_balance = cash;
+    }
+
+    fn set_clock(&mut self, now: ExchangeTime) {
+        self.context.now = now;
+        self.ex.block_time_ms = now.unix_millis();
+    }
+
+    fn transact(&mut self, op: &str) -> Vec<String> {
+        let f: Vec<&str> = op.split_whitespace().collect();
+        let int = |i: usize| f[i].parse::<u64>().unwrap();
+        let mut out = match f[0] {
+            "clock" => {
+                let words = [EPOCH_DAY, int(1) as u32, int(2) as u32];
+                self.set_clock(ExchangeTime::from_words(words).unwrap());
+                return vec![];
+            }
+            "cancel" => self.cancel(user(f[1]), int(2)),
+            "place" => {
+                let order = PreparedOrder {
+                    asset: ASSET,
+                    side: Side::from_raw_byte(int(2) as u8),
+                    price: int(3),
+                    lots: int(4),
+                    reduce_only: int(6) != 0,
+                    order_type: PreparedType::Limit(int(5) as u8),
+                    client_id: (f[7] != "-").then(|| {
+                        std::array::from_fn(|i| {
+                            u8::from_str_radix(&f[7][2 * i..2 * i + 2], 16).unwrap()
+                        })
+                    }),
+                };
+                self.place(user(f[1]), &order, int(8) as u32)
+            }
+            other => panic!("operation {other}"),
+        };
+        out.extend(self.state());
+        out
+    }
+
+    fn cancel(&mut self, who: Address, oid: u64) -> Vec<String> {
+        let terms = self
+            .ex
+            .perp_books
+            .get_mut(&ASSET)
+            .and_then(|b| b.order_terms(oid));
+        let result = self
+            .ex
+            .cancel_perp_rest(ASSET, &who, oid, &mut NoopOverflowSink, |e| panic!("{e:?}"));
+        match result {
+            Ok(order) => {
+                let removal = PerpRemoval {
+                    asset: ASSET,
+                    order,
+                    code: 2,
+                };
+                let row = &removal.order;
+                let (tif, unspecified) = terms.unwrap();
+                let request = InsertOrderRequest {
+                    user: row.user,
+                    oid: row.oid,
+                    side: row.side,
+                    limit_px: row.limit_px,
+                    sz: row.orig_sz,
+                    tif,
+                    reduce_only: row.reduce_only,
+                    timestamp: row.timestamp,
+                    cloid: row.cloid,
+                    builder: None,
+                };
+                let closed = self.describe(&request, row.sz, unspecified, 2);
+                vec![
+                    "reply cancel 2".into(),
+                    change(&removal.level_change()),
+                    status("status", &closed),
+                ]
+            }
+            // 0x58e034d joins the missing-order exit at 0x58e055e when the
+            // owner differs. Both return zero.
+            Err(RestCancelError::Book(CancelError::NotFound | CancelError::WrongOwner)) => {
+                vec!["reply cancel 0".into()]
+            }
+            Err(e) => vec![format!("rust error {e:?}")],
+        }
+    }
+
+    fn describe(
+        &self,
+        request: &InsertOrderRequest,
+        size: Sz,
+        unspecified: bool,
+        code: u8,
+    ) -> PerpOrderStatus {
+        let house = &self
+            .ex
+            .dex_registry
+            .get(registry::Pdi(0))
+            .unwrap()
+            .clearinghouse;
+        let now = self.context.now;
+        PerpOrderStatus::describe(
+            &house.perp_meta,
+            ASSET,
+            request,
+            size,
+            unspecified,
+            now,
+            code,
+        )
+        .unwrap()
+    }
+
+    fn place(&mut self, who: Address, order: &PreparedOrder<PerpAsset>, bid: u32) -> Vec<String> {
+        self.context.user = who;
+        let request = PlacementRequest {
+            index: 0,
+            user: who,
+            order,
+            bid,
+            builder: None,
+        };
+        let inputs = PerpPretrade {
+            context: &self.context,
+            priority_alo: self.priority_alo,
+            risk_flag: false,
+        };
+        let result = match self.ex.execute_perp_limit(
+            &request,
+            inputs,
+            PerpExecutionContext {
+                accounts: &mut self.accounts,
+                mode: 0,
+                maker_builders: &Default::default(),
+            },
+            &mut NoopOverflowSink,
+            |e| panic!("{e:?}"),
+        ) {
+            Ok(result) => result,
+            Err(e) => return vec![format!("rust error {e:?}")],
+        };
+        let done = match result {
+            PerpInsertion::Rejected {
+                error,
+                event,
+                removals,
+                statuses,
+            } => {
+                let code = match error {
+                    OrderError::Market { reason, .. } => (reason ^ (1 << 63)).to_string(),
+                    OrderError::PerpMinimum { limit_bits, .. } => format!("1 {limit_bits:016x}"),
+                    OrderError::PostOnlyCross {
+                        bid_bits, ask_bits, ..
+                    } => format!("6 {bid_bits:016x} {ask_bits:016x}"),
+                    e => format!("rust {e:?}"),
+                };
+                let e = PerpOrderStatus {
+                    user: event.user,
+                    asset: event.asset,
+                    symbol: event.symbol,
+                    oid: event.oid,
+                    timestamp: event.time.unix_millis(),
+                    time: event.time,
+                    description: event.description,
+                    tif: event.tif,
+                    side: event.side,
+                    price: event.price,
+                    size: event.size,
+                    original_size: event.size,
+                    unspecified: event.unspecified,
+                    reduce_only: event.reduce_only,
+                    client_id: event.client_id,
+                    status: event.status,
+                };
+                let mut out = vec![format!("reply error {code}")];
+                for (removal, closed) in removals.iter().zip(&statuses) {
+                    out.push(change(&removal.level_change()));
+                    out.push(status("status", closed));
+                }
+                assert_eq!(removals.len(), statuses.len());
+                out.push(status("order", &e));
+                return out;
+            }
+            PerpInsertion::Ready(done) => done,
+        };
+        let pending = &done.entry.pending;
+        let resting = matches!(done.disposition, PerpDisposition::Resting(_));
+        let mut out = vec![format!("reply ok {} {}", pending.oid, u8::from(resting))];
+        for (fill, settled) in &done.sweep.fills {
+            let side = |i: usize| {
+                let s = &fill.sides[i];
+                let fee = settled.applied.fees.charges[i].map_or("-".into(), |c| c.net.to_string());
+                format!("{} {} {} {fee}", name(&s.user), s.oid, s.before)
+            };
+            out.push(format!(
+                "fill {} {} {} {} {} {} {}",
+                side(0),
+                side(1),
+                fill.price,
+                fill.lots,
+                fill.notional,
+                clock(fill.time),
+                fill.taker_side.as_u8(),
+            ));
+        }
+        // The sweep's resizes and removals, the closed taker or the resting
+        // order, then the reconciliation of reduce-only orders. These orders
+        // have no linked peers, so the sweep removes exactly the scheduled rows.
+        let progress = &done.sweep.progress;
+        let swept =
+            progress.statuses.iter().filter(|r| r.code != 1).count() + progress.cancellations.len();
+        out.extend(progress.changes.iter().map(change));
+        let mut statuses = done.statuses.iter();
+        let mut removals = done.removals.iter();
+        for removal in removals.by_ref().take(swept) {
+            out.push(change(&removal.level_change()));
+            out.push(status("status", statuses.next().unwrap()));
+        }
+        match &done.disposition {
+            PerpDisposition::Resting(record) => out.push(change(record)),
+            PerpDisposition::Closed { .. } => out.push(status("status", statuses.next().unwrap())),
+        }
+        out.extend(done.reduce_changes.iter().map(change));
+        for removal in removals {
+            out.push(change(&removal.level_change()));
+            out.push(status("status", statuses.next().unwrap()));
+        }
+        assert!(statuses.next().is_none());
+        let mut original = pending.as_book_request();
+        original.sz = Sz(order.lots);
+        // The crate has no builder for this record. A liquidation-market
+        // order keeps the Limit description here, as in a rejection.
+        let mut opened = self.describe(&original, original.sz, order.lots == 0, 1);
+        if original.tif != Tif::FrontendMarket {
+            opened.description = OrderDescription::Limit;
+        }
+        out.push(status("order", &opened));
+        out
+    }
+
+    fn state(&mut self) -> Vec<String> {
+        let mut out = vec![];
+        let next = self.ex.next_order_id;
+        let mut owners = std::collections::BTreeSet::new();
+        match self.ex.perp_books.get_mut(&ASSET) {
+            None => out.push(format!("book {next} 0 0")),
+            Some(book) => {
+                let last = book.last_trade_px().map_or(0, |p| p.0);
+                out.push(format!("book {next} {last} {}", book.total_sz().0));
+                let rows: Vec<_> = book.open_orders().into_iter().cloned().collect();
+                owners.extend(rows.iter().map(|r| r.user));
+                // A reduce-only order's cap sits in its owner's queue.
+                owners.extend(self.users.iter().copied());
+                let queues: std::collections::BTreeMap<_, _> = owners
+                    .iter()
+                    .map(|who| {
+                        let queue = book.take_reduce_only_orders(who);
+                        book.restore_reduce_only_orders(*who, queue.clone());
+                        (*who, queue)
+                    })
+                    .collect();
+                for side in [Side::Bid, Side::Ask] {
+                    for level in book.l2_levels(side, usize::MAX) {
+                        let mut line = format!(
+                            "level {} {} {} {}",
+                            side.as_u8(),
+                            level.px.0,
+                            level.sz.0,
+                            level.n_orders
+                        );
+                        let here = |r: &&_| {
+                            let r: &exchange::orderbook::OrderRecord = r;
+                            (r.side, r.limit_px) == (side, level.px)
+                        };
+                        for r in rows.iter().filter(here) {
+                            let (tif, unspecified) = book.order_terms(r.oid).unwrap();
+                            let cap = queues[&r.user]
+                                .iter()
+                                .find(|(oid, _)| *oid == r.oid)
+                                .and_then(|(_, cap)| *cap)
+                                .map_or("-".into(), |cap| cap.0.to_string());
+                            write!(
+                                line,
+                                " {},{},{},{},{},{cap},{},{},{},{},{}",
+                                r.oid,
+                                name(&r.user),
+                                r.sz.0,
+                                r.orig_sz.0,
+                                u8::from(r.reduce_only),
+                                tif as u8,
+                                u8::from(unspecified),
+                                r.timestamp,
+                                client(r.cloid),
+                                book.order_priority(r.oid).unwrap_or(0),
+                            )
+                            .unwrap();
+                        }
+                        out.push(line);
+                    }
+                }
+                let mut clients: Vec<_> = rows
+                    .iter()
+                    .filter_map(|r| r.cloid.map(|c| (r.user, c)))
+                    .filter_map(|(who, c)| {
+                        book.get_order_by_cloid(&who, c).map(|o| (who, c, o.oid))
+                    })
+                    .collect();
+                clients.sort();
+                clients.dedup();
+                for (who, c, oid) in clients {
+                    out.push(format!("client {} {} {oid}", name(&who), hex(&c)));
+                }
+                for (who, queue) in &queues {
+                    if !queue.is_empty() {
+                        let oids: Vec<_> = queue.iter().map(|(oid, _)| oid.to_string()).collect();
+                        out.push(format!("reduce {} {}", name(who), oids.join(",")));
+                    }
+                }
+            }
+        }
+        let house = &self
+            .ex
+            .dex_registry
+            .get(registry::Pdi(0))
+            .unwrap()
+            .clearinghouse;
+        for (who, account) in &house.funding.accounts {
+            let active = house.funding.active_users.as_ref().unwrap().contains(who);
+            let touched = house.funding.touched.contains(who);
+            let open = self.ex.open_orders.counts.get(who).copied().unwrap_or(0);
+            let position = account.positions.get(&ASSET.0).map(|p| {
+                let terms = house.margin.terms[&(*who, ASSET)];
+                let raw = if p.margin_mode == 0 {
+                    "-".into()
+                } else {
+                    p.isolated_balance.to_string()
+                };
+                format!(
+                    "{} {} {} {raw} {}",
+                    p.size, p.margin_mode, terms.leverage, terms.table_id
+                )
+            });
+            if account.cross_balance == self.cash
+                && !active
+                && !touched
+                && open == 0
+                && position.is_none()
+            {
+                continue;
+            }
+            out.push(format!(
+                "user {} {} {} {} {open} {}",
+                name(who),
+                account.cross_balance,
+                u8::from(active),
+                u8::from(touched),
+                position.unwrap_or("-".into())
+            ));
+        }
+        let mut index = house.funding.leverage_users.clone();
+        index.extend(house.margin.leverage_index.clone());
+        for (who, entry) in &index {
+            for r in entry.assets.values() {
+                let [value_bid, value_ask] = r.side_values;
+                let [lots_bid, lots_ask] = r.side_quantities;
+                out.push(format!(
+                    "index {} {} {} {value_bid} {value_ask} {lots_bid} {lots_ask} {} {}",
+                    name(who),
+                    entry.aggregate,
+                    r.price,
+                    r.size,
+                    r.leverage
+                ));
+            }
+        }
+        out.push(format!(
+            "house {} {} {} {} {}",
+            house
+                .funding
+                .absolute_sizes
+                .get(&ASSET.0)
+                .copied()
+                .unwrap_or(0),
+            house.order_caps.recent_oi.get(&ASSET).copied().unwrap_or(0),
+            house.fill_fee_counters.aggregate,
+            house.fill_fee_counters.zero_fee_volume,
+            self.accounts.vaults.fee_value
+        ));
+        out
+    }
+}
+
+/// Run every scenario and return the operations whose lines differ.
+fn differences(vectors: &str) -> (usize, Vec<String>) {
+    let mut replay: Option<Replay> = None;
+    let mut scenario = "";
+    let mut operations = 0;
+    let mut failed = vec![];
+    let mut lines = vectors.lines().peekable();
+    while let Some(line) = lines.next() {
+        let f: Vec<&str> = line.split_whitespace().collect();
+        match f[0] {
+            "scenario" => {
+                let mut next = Replay::new(f[2], f[3].parse().unwrap(), f[4] == "1");
+                for extra in &f[5..] {
+                    let (who, cash) = extra.split_once('=').unwrap();
+                    next.set_cash(user(who), cash.parse().unwrap());
+                }
+                replay = Some(next);
+                scenario = f[1];
+                continue;
+            }
+            ">" => {}
+            other => panic!("unexpected line {other}"),
+        }
+        let mut target = vec![];
+        while let Some(row) = lines.next_if(|l| !l.starts_with('>') && !l.starts_with("scenario")) {
+            target.push(row);
+        }
+        let rust = replay.as_mut().unwrap().transact(&line[2..]);
+        operations += 1;
+        if rust != target {
+            let mut text = format!("{scenario}: {}", &line[2..]);
+            for row in target.iter().filter(|r| !rust.iter().any(|v| v == *r)) {
+                write!(text, "\n  target {row}").unwrap();
+            }
+            for row in rust.iter().filter(|r| !target.contains(&r.as_str())) {
+                write!(text, "\n  rust   {row}").unwrap();
+            }
+            if !text.contains('\n') {
+                write!(text, "\n  order of lines\n  {target:#?}\n  {rust:#?}").unwrap();
+            }
+            failed.push(text);
+        }
+    }
+    (operations, failed)
+}
+
+#[test]
+fn rust_engine_matches_target_call_for_call() {
+    let (operations, failed) = differences(VECTORS);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+/// Each edit of a committed target line must make its operation differ.
+#[test]
+fn edited_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 8] = [
+        // Fill quantity, maker fee and FIFO order on one level.
+        (
+            "fill C 103 700 6750 B 101",
+            " 300 15000000",
+            " 301 15000000",
+        ),
+        ("fill C 103 700 6750 B 101", "2250", "2251"),
+        (
+            "level 1 50000 1000 2 100,A,500",
+            "100,A,500,500",
+            "100,A,499,500",
+        ),
+        // A maker removal and its code, and a reduce-only queue entry.
+        (
+            "status A ABC Limit 100 25000 16138266/25/0 4014000000000000 4014000000000000",
+            " 2 9",
+            " 2 1",
+        ),
+        ("change 0300000000000000", "0300", "0200"),
+        ("reduce B 102,103", "102,103", "103"),
+        // Client-ID tracker and the cancellation reply.
+        (
+            "client A 07070707070707070707070707070701 101",
+            " 101",
+            " 100",
+        ),
+        ("reply cancel 0", "cancel 0", "cancel 1"),
+    ];
+    for (line, from, to) in edits {
+        let row = VECTORS
+            .lines()
+            .position(|l| l.starts_with(line))
+            .expect(line);
+        let edited: Vec<String> = VECTORS
+            .lines()
+            .enumerate()
+            .map(|(i, l)| {
+                if i == row {
+                    l.replacen(from, to, 1)
+                } else {
+                    l.to_owned()
+                }
+            })
+            .collect();
+        assert_ne!(edited[row], VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = differences(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
+    // Two events of one operation in the opposite order.
+    let lines: Vec<&str> = VECTORS.lines().collect();
+    let at = lines
+        .windows(2)
+        .position(|w| w[0].starts_with("fill ") && w[1].starts_with("fill "))
+        .unwrap();
+    let mut swapped = lines.clone();
+    swapped.swap(at, at + 1);
+    let (_, failed) = differences(&(swapped.join("\n") + "\n"));
+    assert_eq!(failed.len(), 1);
+}

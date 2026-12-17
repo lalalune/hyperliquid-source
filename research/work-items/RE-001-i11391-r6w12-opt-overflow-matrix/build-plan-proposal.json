@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task": "RE-001",
+  "issues": [
+    11391,
+    3929
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base_commit": "9228a69fadf2d3badc918016d2f1c26ffce01662",
+  "checked_origin_main": "9c21f0823fa90faa4e4fbad45ffc54163eabf59c",
+  "relevant_inputs_unchanged_on_checked_origin_main": true,
+  "apply_automatically": false,
+  "destination": "research/work-items/RE-002-node115-build-plan/build-plan.json",
+  "evidence": "measurements.json",
+  "recommendations": [
+    {
+      "field": "profile.opt_level",
+      "retain_status": "unresolved",
+      "retain_value": null,
+      "add_scoped_inference": {
+        "scope": "two zmij 1.0.23 to_decimal FDE windows",
+        "status": "inferred",
+        "value": "3",
+        "tested_alternatives": [
+          "0",
+          "1",
+          "2",
+          "s",
+          "z"
+        ],
+        "condition": "Same source/cfg, rustc 1.95.0, overflow-checks=yes, 16 CGUs, no explicit LTO flag; target-cpu=x86-64, panic=unwind, debug-assertions=no. Only opt-level=3 reproduces both masked bodies."
+      },
+      "reason_global_remains_unresolved": "The original root profile and per-package overrides are not recoverable from two dependency windows."
+    },
+    {
+      "field": "profile.overflow_checks",
+      "retain_status": "unresolved",
+      "retain_value": null,
+      "add_scoped_inference": {
+        "scope": "same two zmij to_decimal windows under this candidate source/build",
+        "status": "inferred",
+        "value": true,
+        "tested_alternatives": [
+          false
+        ],
+        "condition": "At opt-level=3 the checked build emits both matching bodies; changing only overflow-checks=no removes both out-of-line to_decimal symbols. No unchecked matching body is emitted in any tested setting."
+      },
+      "reason_global_remains_unresolved": "Explicit source checking, dependency-local compiler settings and root/package profile overrides remain possible. Symbol disappearance is a codegen observation, not a behavioral test."
+    }
+  ],
+  "lto_control": {
+    "claim": "With other settings fixed at O3/checked, explicit -C lto=off produces unequal 728/697-byte extents. Omitted LTO permits the compiler default intra-crate optimization. This does not decide whole-program off/thin/fat LTO."
+  },
+  "not_claimed": [
+    "whole-ELF equivalence",
+    "resolved call/data/relocation closure",
+    "exact flags for all crates",
+    "new coverage credit",
+    "full-scope completion gate"
+  ]
+}

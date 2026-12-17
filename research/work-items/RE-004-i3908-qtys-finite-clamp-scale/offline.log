@@ -1,0 +1,31 @@
+$ python3 research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py --rebuild --negative
+two clean builds agree with the committed files; every data operand has equal content in #115
+  0x46a6aa0+0x37 data 0x459808 000000000000e0c3
+  0x46a6aa0+0x45 data 0x459360 000000000000e043
+  0x46a6aa0+0x59 data 0x459360 000000000000e043
+  0x46a6aa0+0x6a data 0x458e50 ffffffffffffdf43
+  0x46a6aa0+0x88 data 0x7db94c 63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565
+  0x46a6aa0+0x8f data 0x6493768 000000000000000000000000000000000100000000000000, fn 
+  0x46a6aa0+0x96 data 0x6493638 6c312f7372632f717479732f6d6f642e727300, 12000000000000004f03000001000000
+  0x46a6aa0+0xa6 got 0x64df6a0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed 0x1680c30
+  0x46dc0b0+0x58 data 0x459808 000000000000e0c3
+  0x46dc0b0+0x66 data 0x459360 000000000000e043
+  0x46dc0b0+0x7a data 0x459360 000000000000e043
+  0x46dc0b0+0xa6 data 0x459808 000000000000e0c3
+  0x46dc0b0+0xb4 data 0x459360 000000000000e043
+  0x46dc0b0+0xc8 data 0x459360 000000000000e043
+  0x46dc0b0+0xf5 data 0x459808 000000000000e0c3
+  0x46dc0b0+0x103 data 0x459360 000000000000e043
+  0x46dc0b0+0x117 data 0x459360 000000000000e043
+  0x46dc0b0+0x128 data 0x458e50 ffffffffffffdf43
+  0x46dc0b0+0x1c9 data 0x7db94c 63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565
+  0x46dc0b0+0x1d0 data 0x6493768 000000000000000000000000000000000100000000000000, fn 
+  0x46dc0b0+0x1d7 data 0x6493638 6c312f7372632f717479732f6d6f642e727300, 12000000000000004f03000001000000
+  0x46dc0b0+0x1e7 got 0x64df6a0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed 0x1680c30
+  0x46dc0b0+0x20b got 0x64df4a0 sdallocx 0x635de30
+  0x46dc0b0+0x213 call 0x63f0a50 _Unwind_Resume 
+0x46a6aa0..0x46a6b4a 170 B: 0 non-relocation differences, 138 raw-equal bytes, 8 relocations
+0x46dc0b0..0x46dc2c7 535 B: 0 non-relocation differences, 471 raw-equal bytes, 16 relocations
+total 2 windows, 705 B, 609 raw-equal bytes
+negative control, upper bound next_down(2^63) as in the superseded source: rejected: data differs at 0x459360: source ffffffffffffdf43 target 000000000000e043
+negative control, totals read after the record is moved: rejected: 0x46dc0b0: 8 non-relocation bytes differ

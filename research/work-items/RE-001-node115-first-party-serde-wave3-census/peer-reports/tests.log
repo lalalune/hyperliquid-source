@@ -1,0 +1,21 @@
+Python 3.12.3
+Before f523530dd3508d077527c61a6bca4e9389341ac4
+PYTHONPATH="$PWD:$PWD/tools:$PWD/tests" python3 -B -m unittest -v test_first_party_serde_wave3_census_115 test_first_party_serde_wave4_census_115
+AssertionError: True is not false : overlap at 0x28691a0
+AssertionError: True is not false : overlap at 0x2878330
+Ran 6 tests in 30.501s
+FAILED (failures=2)
+After visitor report verification
+test_disjoint_from_registry_and_peers (test_first_party_serde_wave3_census_115.FirstPartySerdeWave3Census115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_mutation_and_wrong_slice_table (test_first_party_serde_wave3_census_115.FirstPartySerdeWave3Census115Tests.test_negative_controls_reject_mutation_and_wrong_slice_table) ... ok
+test_packet_verifies_and_manifest (test_first_party_serde_wave3_census_115.FirstPartySerdeWave3Census115Tests.test_packet_verifies_and_manifest) ... ok
+test_disjoint_from_registry_and_peers (test_first_party_serde_wave4_census_115.FirstPartySerdeWave4Census115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_mutation_and_wrong_slice_table (test_first_party_serde_wave4_census_115.FirstPartySerdeWave4Census115Tests.test_negative_controls_reject_mutation_and_wrong_slice_table) ... ok
+test_packet_verifies_and_manifest (test_first_party_serde_wave4_census_115.FirstPartySerdeWave4Census115Tests.test_packet_verifies_and_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 19.821s
+
+OK
+VERIFIED RE-001-node115-first-party-serde-wave3-census: 269 windows, 172,294 bytes across 14 components (115 families, 0 relaxed)
+VERIFIED RE-001-node115-first-party-serde-wave4-census: 222 windows, 48,150 bytes across 4 components (33 families, 0 relaxed)

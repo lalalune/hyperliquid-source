@@ -1,0 +1,27 @@
+graph: 135313 FDEs, 28242 cut points, 804832 edges
+evm_rpc/src functions: 48, 145280 B
+reachable only through them: 3908 functions, 1811446 B
+  evm_rpc-referrers-only     143     41959 B
+  evm_rpc-source              48    145280 B
+  method-registration          1       190 B
+  names-other-source         765    868654 B
+  params-object-visitor       21     52640 B
+  unattributed              2930    702723 B
+Option<(Content, Content)> drops:
+  0x14a81e0 calls Content drop 0x14a9090, also reachable from outside evm_rpc
+  0x1537720 calls Content drop 0x1539070, also reachable from outside evm_rpc
+  0x15895e0 calls Content drop 0x158b640, also reachable from outside evm_rpc
+  0x17040a0 calls Content drop 0x1704700, reachable only through evm_rpc
+  0x1718b10 calls Content drop 0x171a970, reachable only through evm_rpc
+  0x1883da0 calls Content drop 0x18a33d0, reachable only through evm_rpc
+  0x1d9c750 calls Content drop 0x1db14a0, reachable only through evm_rpc
+  0x22ffec0 calls Content drop 0x230ce30, reachable only through evm_rpc
+ParamsObject readers:
+  0x1e6e3c0 <- 0x1d75000 <- request poll 0x2d0dfd0 eth_getSystemTxsByBlockHash
+  0x1e74760 <- 0x1d733a0 <- request poll 0x2d0b590 eth_getTransactionByHash
+  0x1ec4460 <- 0x1d75110 <- request poll 0x2d03c50 eth_getBlockTransactionCountByHash
+  0x1f16510 <- 0x1d73da0 <- request poll 0x2d09990 eth_getTransactionReceipt
+  0x1f1ee60 <- 0x1d74c50 <- request poll 0x2d0ab90 eth_getTransactionByBlockHashAndIndex
+  0x1f4cb80 <- 0x1d73290 <- request poll 0x2d04540 eth_getBlockByHash
+controls rejected: 4/4
+inventory.tsv sha256 f0cb12f4d5495ffcd26ecc3d50e8d0b56f548e3256bfe03f4376282267fff6e6

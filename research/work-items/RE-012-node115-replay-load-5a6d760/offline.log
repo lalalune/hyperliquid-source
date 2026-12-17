@@ -1,0 +1,20 @@
++ d=research/work-items/RE-012-node115-replay-load-5a6d760
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ python3 -B research/work-items/RE-012-node115-replay-load-5a6d760/census.py --build work/proof1
+{"bytes": 970, "raw_equal_bytes": 872, "relocation_bytes": 120, "non_relocation_bytes": 850, "equal_non_relocation_bytes": 850, "raw_equal": false, "relocation_qualified": true}
+184 instructions, 30 bound operands, FDE CFI and 76 LSDA bytes checked, 970 mutations and 2 length changes rejected
++ python3 -B research/work-items/RE-012-node115-replay-load-5a6d760/census.py --build work/proof2
+{"bytes": 970, "raw_equal_bytes": 872, "relocation_bytes": 120, "non_relocation_bytes": 850, "equal_non_relocation_bytes": 850, "raw_equal": false, "relocation_qualified": true}
+184 instructions, 30 bound operands, FDE CFI and 76 LSDA bytes checked, 970 mutations and 2 length changes rejected
++ python3 -B research/work-items/RE-012-node115-replay-load-5a6d760/census.py
+{"bytes": 970, "raw_equal_bytes": 872, "relocation_bytes": 120, "non_relocation_bytes": 850, "equal_non_relocation_bytes": 850, "raw_equal": false, "relocation_qualified": true}
+184 instructions, 30 bound operands, FDE CFI and 76 LSDA bytes checked, 970 mutations and 2 length changes rejected
++ python3 -B -m unittest tests.test_node_runtime_replay_cold_quorum_load_115
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.177s
+
+OK

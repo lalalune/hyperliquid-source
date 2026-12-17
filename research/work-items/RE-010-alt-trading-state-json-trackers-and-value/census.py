@@ -363,8 +363,12 @@ def register():
     def dump(path, value):
         path.write_text(json.dumps(value, separators=(',', ':')) + '\n', encoding='utf-8')
 
+    held = {(w['start'], w['end']) for w in byte_progress.load_registry(ROOT)['windows']
+            if not w['id'].startswith(plan['prefix'])}
     rows = []
     for i, w in enumerate(doc['windows']):
+        if (w['start'], w['end']) in held:   # another packet's shard already holds this function
+            continue
         row = {
             'id': f"{plan['prefix']}{w['start']:x}",
             'label': f"{w['symbol'][:180]} (0x{w['start']:x})",
@@ -391,6 +395,7 @@ def register():
         )
         rows.append(row)
     dump(ROOT / shard_rel, {'schema_version': 1, 'windows': rows})
+    index['windows'] = [w for w in index['windows'] if not w['id'].startswith(plan['prefix'])]
     if shard_rel not in index['shards']:
         index['shards'].append(shard_rel)
         index['shards'].sort()

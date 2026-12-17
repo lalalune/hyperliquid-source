@@ -1,0 +1,69 @@
+diff --git a/src/node115-risk-spot-keyed-refresh/main.rs b/src/node115-risk-spot-keyed-refresh/main.rs
+index f96fc2fbdb..0d4ec356bb 100644
+--- a/src/node115-risk-spot-keyed-refresh/main.rs
++++ b/src/node115-risk-spot-keyed-refresh/main.rs
+@@ -37 +37,3 @@ pub struct Entry16(pub [u64; 2]);
+-/// Placeholder user state; only the `IndexMap` bucket stride matters here.
++/// Inferred layout. In this build the value starts at bucket offset zero.
++/// #115 0x3ddbc3b advances 32 bytes before calling the map replacement.
++/// The surrounding bytes and the meaning of the entries remain unknown.
+@@ -40 +42,3 @@ pub struct SpotUserState {
+-    pub words: [u64; 10],
++    pub prefix: [u64; 4],
++    pub keyed: SmallMap<u32, Entry16>,
++    pub suffix: [u64; 2],
+@@ -61,2 +65,8 @@ fn rebuild_keyed(map: &SmallMap<u32, Entry16>, key: &u32) -> SmallMap<u32, Entry
+-/// Call boundary: per-user work, reached inside the rayon bridge
+-/// (`Callback::callback` `0x3ddbb40`). Placeholder body; not a reconstruction.
++/// Separate unresolved builder at #115 0x3cebeb0. Empty stand-in only.
++#[inline(never)]
++fn rebuild_user(map: &SmallMap<u32, Entry16>, key: &u32) -> SmallMap<u32, Entry16> {
++    black_box((key, map));
++    black_box(SmallMap::Small(VecDeque::new()))
++}
++
++/// #115 0x3674a40 receives the map address directly from the Rayon loop.
+@@ -64,2 +74,2 @@ fn rebuild_keyed(map: &SmallMap<u32, Entry16>, key: &u32) -> SmallMap<u32, Entry
+-fn refresh_user(user: &mut SpotUserState, key: u32) {
+-    black_box((user, key));
++fn refresh_user(map: &mut SmallMap<u32, Entry16>, key: u32) {
++    *map = rebuild_user(map, &key);
+@@ -74 +84 @@ pub fn spot_keyed_refresh(sc: &mut SpotClearinghouse, key: u32) {
+-    sc.user_states.par_values_mut().for_each(|user| refresh_user(user, key));
++    sc.user_states.par_values_mut().for_each(|user| refresh_user(&mut user.keyed, key));
+@@ -113,0 +124,35 @@ fn main() {
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn refresh_visits_each_map_without_changing_neighboring_words() {
++        let pool = rayon::ThreadPoolBuilder::new().num_threads(2).build().unwrap();
++        for count in [0u8, 1, 2, 17] {
++            let mut sc = make();
++            for id in 0..count {
++                let entries = (0..13).map(|k| (k, Entry16([id.into(), 1])));
++                let keyed = if id % 2 == 0 {
++                    SmallMap::Small(entries.collect())
++                } else {
++                    SmallMap::Large(entries.collect())
++                };
++                sc.user_states.insert([id; 20], SpotUserState {
++                    prefix: [id.into(); 4],
++                    keyed,
++                    suffix: [u64::MAX; 2],
++                });
++            }
++            pool.install(|| spot_keyed_refresh(&mut sc, u32::MAX));
++            assert_eq!(sc.user_states.len(), count.into());
++            for id in 0..count {
++                let user = &sc.user_states[&[id; 20]];
++                assert_eq!(user.prefix, [u64::from(id); 4]);
++                assert_eq!(user.suffix, [u64::MAX; 2]);
++                // Empty is the stand-in's output, not a claim about #115.
++                assert!(matches!(&user.keyed, SmallMap::Small(q) if q.is_empty()));
++            }
++        }
++    }
++}

@@ -4,7 +4,7 @@ RE-002 · serde_json pretty map entries for B-tree sets of u64 newtypes
 - Component: dependency `vendored-crates` (serde 1.0.229, serde_json 1.0.154), registered under `foundation`; no first-party credit.
 - Target: Linux x86-64 hl-node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The captured binary was only read.
 - Work list: vendored-crates part p11, issue #3929. Shape `06c9a05e1a` (10 FDEs of 1,313 bytes).
-- Claim: 10 complete `.text` FDEs equal one compiled body outside relocation fields (observation). Registry: 10 new windows, 13,130 bytes, 12,241 raw-equal, shard `research/byte-windows/dep-vendored-crates-p11.json`. None was registered before.
+- Claim: the 8 unregistered FDEs of this 10-member shape equal one compiled body outside relocation fields (observation). Registry: 8 new windows, 10,504 bytes, 9,803 raw-equal, shard `research/byte-windows/dep-vendored-crates-p11.json`. The other two (0x4644880, 0x4666160) were registered first by [RE-007-risk-question-sets](../RE-007-risk-question-sets/) as `Question` pretty JSON set entries and are not counted here.
 
 Question
 --------
@@ -43,14 +43,14 @@ Results
 
 | Metric | Value |
 | --- | ---: |
-| Windows (complete FDEs) | 10 |
-| Bytes compared | 13,130 |
-| Raw-equal bytes | 12,241 |
-| Distinct compiled bodies | 1 (nine windows reuse it for other target copies) |
-| Literal operands checked | 10 |
-| Direct calls whose callee FDE has the length of the compiled callee | 50 (key writer, `next` x3 and itoa per window) |
-| Direct calls whose callee FDE length differs | 100 (`RawVecInner::reserve::do_reserve_and_handle`: 127 bytes compiled, 142 at 0x231e050) |
-| Negative controls failing as expected | 20 (one flipped byte outside relocations; target start shifted by one) |
+| Windows (complete FDEs) | 8 (2 more equal the body but were already registered) |
+| Bytes compared | 10,504 |
+| Raw-equal bytes | 9,803 |
+| Distinct compiled bodies | 1 (seven windows reuse it for other target copies) |
+| Literal operands checked | 8 |
+| Direct calls whose callee FDE has the length of the compiled callee | 40 (key writer, `next` x3 and itoa per window) |
+| Direct calls whose callee FDE length differs | 80 (`RawVecInner::reserve::do_reserve_and_handle`: 127 bytes compiled, 142 at 0x231e050) |
+| Negative controls failing as expected | 16 (one flipped byte outside relocations; target start shifted by one) |
 
 Two clean builds give the same record (`offline.log`).
 
@@ -59,7 +59,7 @@ Unknowns and limitations
 
 - The element type and the struct field that owns each entry are not established. The windows carry the `vendored-crates` dependency tag, not component credit.
 - The callee `do_reserve_and_handle` at 0x231e050 differs in length from the harness copy, so that call is checked only as a call to an FDE start.
-- Ownership of the copies (address bands 0x25b..., 0x464... and 0x506...-0x50a...) is not traced to callers.
+- Ownership of the 8 registered copies (address bands 0x25b... and 0x506...-0x50a...) is not traced to callers. RE-007 attributes the two copies at 0x464... to risk `Question` sets, so some of these may also belong to first-party types.
 - No gate changes.
 
 Reproduce

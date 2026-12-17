@@ -1,0 +1,70 @@
+$ python3 research/work-items/RE-005-node115-serialization-encode-to-vec/rebuild.py --check
+OK 0x232baa0 365 B, 333/333 non-relocation bytes equal, 336 raw-equal, 8 relocations
+    offset=75 destination=0x232d8b0 registered=node115-fp-gossip-evm-size-232d8b0
+    offset=123 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=176 destination=0x2787e80 registered=node115-fp-gossip-evm-message-2787e80
+    offset=249 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=316 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=327 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=353 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=361 destination=0x63f0a50 registered=None
+OK 0x5823210 621 B, 581/581 non-relocation bytes equal, 587 raw-equal, 10 relocations
+    offset=69 destination=0x5822b90 registered=node115-fp-w6-serialization-5822b90
+    offset=154 destination=0x581dc30 registered=node115-re005-body9-size-581dc30
+    offset=206 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=225 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=391 destination=0x5822910 registered=node115-fp-w6-serialization-5822910
+    offset=442 destination=0x581d360 registered=None
+    offset=565 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=581 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=609 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=617 destination=0x63f0a50 registered=None
+OK 0x5823bc0 484 B, 448/448 non-relocation bytes equal, 457 raw-equal, 9 relocations
+    offset=87 destination=0x5b57470 registered=node115-fp-i3907-ser-size-vec-block-arcs400-5b57470
+    offset=141 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=221 destination=0x5b571f0 registered=node115-re005-block-record-5b571f0
+    offset=328 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=406 destination=0x5963a10 registered=node115-coll-w12-5963a10
+    offset=435 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=446 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=472 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=480 destination=0x63f0a50 registered=None
+CHECK OK: {"windows": 3, "bytes": 1470, "relocations": 27}
+$ python3 research/work-items/RE-005-node115-serialization-encode-to-vec/rebuild.py --rebuild
+OK 0x232baa0 365 B, 333/333 non-relocation bytes equal, 336 raw-equal, 8 relocations
+    offset=75 destination=0x232d8b0 registered=node115-fp-gossip-evm-size-232d8b0
+    offset=123 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=176 destination=0x2787e80 registered=node115-fp-gossip-evm-message-2787e80
+    offset=249 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=316 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=327 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=353 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=361 destination=0x63f0a50 registered=None
+OK 0x5823210 621 B, 581/581 non-relocation bytes equal, 587 raw-equal, 10 relocations
+    offset=69 destination=0x5822b90 registered=node115-fp-w6-serialization-5822b90
+    offset=154 destination=0x581dc30 registered=node115-re005-body9-size-581dc30
+    offset=206 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=225 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=391 destination=0x5822910 registered=node115-fp-w6-serialization-5822910
+    offset=442 destination=0x581d360 registered=None
+    offset=565 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=581 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=609 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=617 destination=0x63f0a50 registered=None
+OK 0x5823bc0 484 B, 448/448 non-relocation bytes equal, 457 raw-equal, 9 relocations
+    offset=87 destination=0x5b57470 registered=node115-fp-i3907-ser-size-vec-block-arcs400-5b57470
+    offset=141 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=221 destination=0x5b571f0 registered=node115-re005-block-record-5b571f0
+    offset=328 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=406 destination=0x5963a10 registered=node115-coll-w12-5963a10
+    offset=435 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=446 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=472 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=480 destination=0x63f0a50 registered=None
+REBUILD OK: {"windows": 3, "bytes": 1470, "relocations": 27}
+$ python3 research/work-items/RE-005-node115-serialization-encode-to-vec/rebuild.py --negatives
+NEGATIVE sequence walked through &Vec instead of a slice vs 0x5823210: 621 B (target 621 B), 309 non-relocation bytes differ
+NEGATIVE last field result forwarded instead of rewrapped vs 0x5823bc0: 470 B (target 484 B)
+NEGATIVE batch wrapper built with 16 codegen units vs 0x232baa0: 364 B (target 365 B)
+NEGATIVE option wrapper against the sequence wrapper vs 0x5823210: 484 B (target 621 B)
+NEGATIVE corrupted body rejected: FAIL: 0x232baa0: non-relocation differences at [0]

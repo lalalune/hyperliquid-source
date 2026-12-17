@@ -1,0 +1,91 @@
+$ python3 compare.py --header --check
+{
+ "derived_bytes": 1082516,
+ "section_bytes": 1082516,
+ "equal": true,
+ "unequal_positions": 0,
+ "sha256": "f5b75e576a2eb73c5f41dec52ace27c4a1f12ea57ed6468ab315140ba14c4bc9",
+ "entries": 135313,
+ "eh_frame_cie_runs": 3,
+ "fdes_padded_as_last_of_an_object": 457
+}
+75771 windows rechecked, 0 no longer registered as compared
+{
+ "groups": {
+  "all": {
+   "functions": 135313,
+   "fde_bytes": 7803680,
+   "lsda_bytes": 2667338,
+   "lsdas": 52682
+  },
+  "compared": {
+   "functions": 112264,
+   "fde_bytes": 6099744,
+   "lsda_bytes": 1676346,
+   "lsdas": 38910
+  },
+  "raw_equal_code": {
+   "functions": 68638,
+   "fde_bytes": 3216172,
+   "lsda_bytes": 423485,
+   "lsdas": 14151
+  },
+  "rebuilt": {
+   "functions": 75771,
+   "fde_bytes": 3860836,
+   "lsda_bytes": 950806,
+   "lsdas": 21095
+  },
+  "equal": {
+   "functions": 75662,
+   "fde_bytes": 3852780,
+   "lsda_bytes": 948006,
+   "lsdas": 21013
+  },
+  "equal_raw_equal_code": {
+   "functions": 49112,
+   "fde_bytes": 2161284,
+   "lsda_bytes": 168700,
+   "lsdas": 6294
+  },
+  "equal_among_several_records": {
+   "functions": 3872,
+   "fde_bytes": 184564,
+   "lsda_bytes": 36566,
+   "lsdas": 1405
+  },
+  "equal_under_8_literal_bytes": {
+   "functions": 468,
+   "fde_bytes": 9420,
+   "lsda_bytes": 0,
+   "lsdas": 0
+  }
+ },
+ "results": {
+  "call-site-ranges": {
+   "windows": 8,
+   "fde_bytes": 592,
+   "lsda_bytes": 206
+  },
+  "equal": {
+   "windows": 75662,
+   "fde_bytes": 3852780,
+   "lsda_bytes": 948006
+  },
+  "padding": {
+   "windows": 101,
+   "fde_bytes": 7464,
+   "lsda_bytes": 2594
+  }
+ }
+}
+$ python3 -m unittest tests.test_unwind_comparison_115 -v
+test_committed_results (tests.test_unwind_comparison_115.UnwindComparison.test_committed_results) ... ok
+test_every_record_decodes (tests.test_unwind_comparison_115.UnwindComparison.test_every_record_decodes) ... ok
+test_header_is_derived_from_the_records (tests.test_unwind_comparison_115.UnwindComparison.test_header_is_derived_from_the_records) ... ok
+test_object_reader_round_trip_and_controls (tests.test_unwind_comparison_115.UnwindComparison.test_object_reader_round_trip_and_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK

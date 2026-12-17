@@ -1,0 +1,134 @@
+//! Slot 32. Only variants with a complete descriptor projection in
+//! RE-009-node115-vtg-p-variants are accepted. A failed map, field or
+//! candidate invalidates the entire capture.
+use super::signature_trackers::Reader;
+use node115_abci::abci_hash::{
+    ReductionRow,
+    vtg_tracker::{
+        P_VARIANTS, PField, PFieldKind, VtgEntryValue, VtgP, VtgRecord, VtgTrackerRootInput,
+        reduce_vtg_tracker,
+    },
+};
+use std::collections::{BTreeMap, BTreeSet};
+
+fn qword(b: &[u8]) -> u64 {
+    u64::from_le_bytes(b[..8].try_into().unwrap())
+}
+
+fn text_value(reader: &mut Reader<'_>, b: &[u8], optional: bool) -> Option<PField> {
+    if optional && qword(b) == 1 << 63 {
+        return Some(PField::Optional(None));
+    }
+    let raw = reader.vector(b, 1)?.to_vec();
+    Some(if optional {
+        PField::Optional(Some(raw))
+    } else {
+        PField::Value(raw)
+    })
+}
+
+fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> {
+    use PFieldKind::*;
+    Some(match kind {
+        Bytes | OptionBytes => text_value(reader, b, kind == OptionBytes)?,
+        OptionU8 => PField::Optional((b[0] != 2).then(|| b.to_vec())),
+        OptionRaw8 => PField::Optional((qword(b) != 0).then(|| b.to_vec())),
+        OptionU64 | OptionRaw4 => {
+            let start = if kind == OptionRaw4 { 4 } else { 8 };
+            PField::Optional((b[..4] == 1u32.to_le_bytes()).then(|| b[start..].to_vec()))
+        }
+        MapBytes | MapBytesOptionBytes => {
+            let mut values = Vec::new();
+            let mut seen = BTreeSet::new();
+            for entry in reader.records(b, 48)? {
+                let key = reader.vector(entry, 1)?;
+                if !seen.insert(key) {
+                    return None;
+                }
+                let value = text_value(reader, &entry[24..], kind == MapBytesOptionBytes)?;
+                values.push((PField::Value(key.to_vec()), value));
+            }
+            PField::Map(values)
+        }
+        Unmapped => return None,
+        _ => PField::Value(b[..kind.width()?].to_vec()),
+    })
+}
+
+// Jump table at 0x7d972c. Descriptor order, not physical field order,
+// determines the nested children. The below-0x14 arm is itself unmapped.
+fn p_value(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgP> {
+    let variant = u8::try_from(qword(b).checked_sub(0x14)?).ok()?;
+    let (_, kinds) = P_VARIANTS.get(usize::from(variant))?;
+    let offsets: &[usize] = match variant {
+        0x19 | 0x1b | 0x1c | 0x25 | 0x30 | 0x31 | 0x38 => &[9, 8],
+        0x1a | 0x37 => &[16, 8],
+        0x21 => &[8, 12],
+        0x23 => &[24, 8, 48],
+        0x26 | 0x3d | 0x69 => &[8, 16],
+        0x2a => &[56, 8, 32],
+        0x34 => &[24, 8],
+        0x40 => &[8, 32, 40],
+        0x41..=0x44 | 0x60 => &[8, 32],
+        0x5a => &[8, 24, 40, 56, 72, 88, 104, 120],
+        _ if kinds.is_empty() => &[],
+        _ if kinds.len() == 1 => &[8],
+        _ => return None,
+    };
+    if offsets.len() != kinds.len() {
+        return None;
+    }
+    let mut fields = Vec::new();
+    for (&kind, &at) in kinds.iter().zip(offsets) {
+        fields.push(field(reader, kind, b.get(at..at + kind.size()?)?)?);
+    }
+    VtgP::new(variant, fields).ok()
+}
+
+fn set<const N: usize>(reader: &mut Reader<'_>, b: &[u8]) -> Option<Vec<[u8; N]>> {
+    let mut result = Vec::new();
+    let mut seen = BTreeSet::new();
+    for r in reader.records(b, N)? {
+        let key: [u8; N] = r.try_into().ok()?;
+        if !seen.insert(key) {
+            return None;
+        }
+        result.push(key);
+    }
+    Some(result)
+}
+
+fn read(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgTrackerRootInput> {
+    let name = reader.vector(b, 1)?;
+    std::str::from_utf8(name).ok()?;
+    let mut records = Vec::new();
+    for r in reader.records(&b[24..], 0x110)? {
+        // The option check at 0x532e645 is only a dword. The
+        // subsequent P dispatch reads the entire first qword.
+        let candidate = if r[..4] == 0x86u32.to_le_bytes() {
+            None
+        } else {
+            Some(p_value(reader, &r[..0xf0])?)
+        };
+        let mut entries = Vec::new();
+        for entry in reader.records(&r[0xf0..], 0x130)? {
+            let key = p_value(reader, &entry[..0xf0])?;
+            let first = set(reader, &entry[0xf0..])?;
+            let second = set(reader, &entry[0x110..])?;
+            entries.push((key, VtgEntryValue { first, second }));
+        }
+        records.push(VtgRecord { candidate, entries });
+    }
+    Some(VtgTrackerRootInput {
+        name: name.to_vec(),
+        records,
+    })
+}
+
+pub(super) fn rows(image: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<ReductionRow> {
+    let input = read(&mut Reader::new(inputs), &image[0x3d40..0x3d78])?;
+    Some(ReductionRow {
+        index: 32,
+        value: reduce_vtg_tracker(&input),
+    })
+}

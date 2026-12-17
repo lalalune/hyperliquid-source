@@ -1,0 +1,146 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+0x63f6038 0x447a1a /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-primitives/src/log/mod.rs 195 13
+0x63f6050 0x447a1a /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-primitives/src/log/mod.rs 205 13
+0x63f6068 0x447a1a /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-primitives/src/log/mod.rs 206 9
+FDE 0xcaa28c [0x14505e0,0x1450870) 656B 190 insns sha256=3ebf1a8ce0f83bde9204f222a6cf36463912c6ccabb28a558e27c67b13342b91
+FDE 0x12995b4 [0x43144e0,0x431527a) 3482B 736 insns sha256=d686cedefb26c073904039187a73af782b19b26d28e41b028cac0316330050e5
+FDE 0xcc3294 [0x1681da0,0x1681db9) 25B 6 insns sha256=e1cd56206ba06a2e8b10aee1d66a6e7e8b17d1ab1226d2710a72e512ba163b54
+FDE 0xea5cac [0x43c6790,0x43c67fa) 106B 36 insns sha256=e286790cd5eead41585eee6a674441faf56966c62747f044f6671ba8f96d9fb9
+FDE 0xea53bc [0x43bdc90,0x43bdcda) 74B 25 insns sha256=48b963585b5e21a500a538a64f6694b09029c07b7b900ee438f5437ea39bbce6
+encoder +392/+398 -> 0x63f6038 / 0x64df520 -> 0x1681da0 attempt to add with overflow
+0x14505f4 mov rcx, qword ptr [rdi + 0x28]
+0x14505fe mov rsi, qword ptr [r15 + 0x20]
+0x145063c mov rcx, qword ptr [r15 + 0x10]
+0x145069d mov rbp, qword ptr [rdx + 0x38]
+0x14506a1 mov r13, qword ptr [rdx + 0x48]
+0x64851b8 0x38 rbp 0x43c6790 0x14506fe 0x1450716 0x14507bb 0x14507da 0x1450854 0x145085f
+0x64851b8 0x48 r13 0x43bdc90 0x14506b4 0x14506ea 0x1450708 0x1450752 0x145077a 0x14507ad 0x14507cc 0x1450811 0x1450846
+0x4314de0 mov rdi, r15
+0x4314de3 mov rsi, rbx
+0x4314de6 lea rdx, [rip + 0x21703cb]
+0x4314ded call qword ptr [rip + 0x21cadad]
+0x4314df3 add r15, 0x50
+0x4314dfb jne 0x4314de0
+0x43bdca0 mov byte ptr [rcx + rax], sil
+0x43bdca4 inc rax
+0x43bdca7 mov qword ptr [rdi + 0x10], rax
+0x43c67bc call qword ptr [rip + 0x2118d46]
+0x43c67c2 add r15, rbx
+0x43c67c5 mov qword ptr [r14 + 0x10], r15
+bulk import memcpy
+0x43c67ec call 0x43bd910
+0x43bdcca call 0x43bd910
+0x431461b mov r13d, 1
+0x4314621 lea rcx, [rip + 0x21737a0]
+0x4314628 mov qword ptr [rsp + 0x30], rcx
+0x4315215 mov rdi, qword ptr [rsp + 0x30]
+sum /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-rlp/src/encode.rs 409 9
+0x43151b9 -> 0x63f6050
+0x43151c2 -> 0x63f6050
+0x43151cb -> 0x63f6068
+0x43151da -> 0x63f6068
+0x43151c0 jmp 0x43151d2
+0x43151c9 jmp 0x43151e1
+0x43148b0 mov rdi, qword ptr [r15 + rdx + 0x28]
+0x43148b5 cmp rdi, 1
+0x43148bb mov r8, qword ptr [r15 + rdx + 0x20]
+0x43148c0 mov esi, 0x16
+0x43148c5 cmp byte ptr [r8], 0
+0x43148c9 jns 0x43148f8
+0x43148cb bsr rsi, rdi
+0x43148d5 mov r8d, 9
+0x43148de cmp rdi, 0x38
+0x43148ea add rsi, 0x15
+0x43148ee cmp rsi, 0x15
+0x43148f8 mov rdi, qword ptr [r15 + rdx + 0x10]
+0x4314902 movabs r9, 0x7ffffffffffffff
+0x4314913 mov r9, r8
+0x4314916 shl r9, 5
+0x431491e add r8, r9
+0x4314921 add r8, 0x21
+0x4314925 bsr r8, r8
+0x4314931 mov r9d, 9
+0x431493a cmp rdi, 1
+0x431493e cmove r9, rdi
+0x4314946 add rdi, 0x21
+0x431494a add rdi, rsi
+0x4314960 mov edi, 1
+0x4314965 add rdi, rsi
+0x431496e bsr r8, rdi
+0x431497a mov esi, 9
+0x4314982 cmp rdi, 0x38
+0x431498a add rsi, rdi
+0x4314993 add rcx, rsi
+0x431499c add rdx, 0x50
+0x43149a0 cmp rbp, rdx
+0x43148f2 jb 0x43151b9
+0x431494f jmp 0x43151b9
+0x4314968 jb 0x43151b9
+0x431498d jb 0x43151cb
+0x4314996 jb 0x4315215
+0x43149a3 jne 0x43148b0
+0x4314c20 mov rdx, qword ptr [r15 + rax + 0x28]
+0x4314c25 cmp rdx, 1
+0x4314c2b mov rsi, qword ptr [r15 + rax + 0x20]
+0x4314c30 mov ecx, 0x16
+0x4314c35 cmp byte ptr [rsi], 0
+0x4314c38 jns 0x4314c66
+0x4314c3a bsr rcx, rdx
+0x4314c44 mov esi, 9
+0x4314c4c cmp rdx, 0x38
+0x4314c58 add rcx, 0x15
+0x4314c5c cmp rcx, 0x15
+0x4314c66 mov rdx, qword ptr [r15 + rax + 0x10]
+0x4314c70 movabs rdi, 0x7ffffffffffffff
+0x4314c81 mov rdi, rsi
+0x4314c84 shl rdi, 5
+0x4314c8c add rsi, rdi
+0x4314c8f add rsi, 0x21
+0x4314c93 bsr rsi, rsi
+0x4314c9d mov edi, 9
+0x4314ca5 cmp rdx, 1
+0x4314ca9 cmove rdi, rdx
+0x4314cb1 add rdx, 0x21
+0x4314cb5 add rdx, rcx
+0x4314cc0 mov edx, 1
+0x4314cc5 add rdx, rcx
+0x4314cce bsr rsi, rdx
+0x4314cd8 mov ecx, 9
+0x4314ce0 cmp rdx, 0x38
+0x4314ce8 add rcx, rdx
+0x4314cf1 add r12, rcx
+0x4314cfa add rax, 0x50
+0x4314cfe cmp rbp, rax
+0x4314c60 jb 0x43151c2
+0x4314cba jmp 0x43151c2
+0x4314cc8 jb 0x43151c2
+0x4314ceb jb 0x43151da
+0x4314cf4 jb 0x4315215
+0x4314d01 jne 0x4314c20
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+alloy_primitives src/log/mod.rs 3d971e0abcf5c3cc04a3917fac117341d698355a7a457d0fd245f3247a54c31a
+195 13 self.address.length()
+205 13 self.address.length()
+206 9 payload_length +
+alloy_rlp src/encode.rs 1ade220a03c8790b2be16336eca882c0ae7202bd2d902d0a299ebf06862eec04
+377 9 h.payload_length +=
+409 9 assert_eq!
+_ZN75_$LT$alloy_primitives..log..Log$u20$as$u20$alloy_rlp..encode..Encodable$GT$6encode17hde4d2a73e3a5335cE object 7ea0ac1e84381c3e0225a3362d8922ea22b061686afe1b5fe0999221b4f59fc2 relocations [(392, 2, -4), (398, 9, -4)]
+linked raw differences [392, 393, 394, 395, 398, 399, 400, 401] unmasked equal 648
+CONTROL masked LEA redirected to 205:13 passes byte mask, rejected: wrong encoder location
+length/encode/model 420 cases total 2702350
+(0, 0, 0) 24
+(0, 1, 127) 24
+(0, 1, 128) 25
+(0, 32, 0) 56
+(0, 33, 0) 58
+(1, 55, 0) 113
+(2, 56, 0) 149
+(4, 65536, 255) 65699
+PASS

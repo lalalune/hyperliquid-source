@@ -1,0 +1,12 @@
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=2 -Clto=thin --emit=obj --out-dir <repo>/work/<temporary-build>/a <repo>/research/work-items/RE-009-i3923-abci-rebuild-tree-split-closure/probe.rs
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=2 -Clto=thin --emit=obj --out-dir <repo>/work/<temporary-build>/b <repo>/research/work-items/RE-009-i3923-abci-rebuild-tree-split-closure/probe.rs
++ rustc +1.95.0 --edition=2024 --test -Copt-level=2 <repo>/research/work-items/RE-009-i3923-abci-rebuild-tree-split-closure/probe.rs -o <repo>/work/<temporary-build>/cases
++ <repo>/work/<temporary-build>/cases --nocapture
+
+running 1 test
+test tests::split_boundaries_and_rejoin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: three complete compiler bodies, all relocation destinations and Location contents checked; no captured execution.
+OUTPUT <repo>/work/<temporary-build>
