@@ -1,0 +1,22 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_TARGET_DIR=<fresh tmp> cargo +1.95.0 rustc -p mybin --release --bin mybin -- -C save-temps  (from harness/)
+$ extract mybin::get_block_at::{{closure}}; slice hl-node .text 0x2a0bf50..0x2a0c2ce; compare (raw_equal, relocation_qualified, first 20 non-relocation diff offsets)
+_ZN5mybin12get_block_at28_$u7b$$u7b$closure$u7d$$u7d$17hd33c42553caf164fE 894 894
+756 False [363, 375, 524, 525, 526, 527, 528, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542]
+$ sha256sum candidate target
+c5e5d1e009da65669408975127d55ea36f08c5fde2c81695598ffa1d56c9ec2f  cand.bin
+8793ce0518235a330734793ed51be8f2bee9b2b1209dc8cd289238d5e72c8341  tgt.bin
+$ python3 verify.py
+length 894 raw_equal 756 differing 138
+PARTIAL: same length, not relocation-qualified; no byte window claimed
+
+$ source variants of the final conversion, run 2026-12-17 with the same build (count = differing objdump lines excluding rip-relative lines)
+.await.map(Some).map_err(StoreErr::E39)   [committed]                              44   (756 B raw-equal)
+match .await { Ok(b) => Ok(Some(b)), Err(e) => Err(StoreErr::E39(e)) }              210
+match .await { Err(e) => Err(StoreErr::E39(e)), Ok(b) => Ok(Some(b)) }              210
+.await.map_err(StoreErr::E39).map(Some)                                            128
+.await.and_then(|b| Ok(Some(b))).map_err(StoreErr::E39)                            44   (756 B raw-equal)
+Ok(Some(.await?)) with impl From<E32> for StoreErr                                 44   (756 B raw-equal)
+let r = .await; Ok(Some(r.map_err(StoreErr::E39)?))                                219
+let r = .await; let r = r.map_err(StoreErr::E39); r.map(Some)                      108
