@@ -1,14 +1,19 @@
 //! Operations that deploy and settle outcome markets.
 use crate::types::{Address, Index, L1Map, Text};
+use crate::unvalidated::UnvalidatedCollection;
 use serde::Serialize;
 use std::collections::BTreeSet;
+
+/// One value for each side: names of an outcome, or the tokens of a spot pair.
+#[derive(PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub struct SideMap<T = Text>(pub (T, T));
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OutcomeArgs {
     pub quote_token: Index,
     pub name_and_description: (Text, Text),
-    pub side_names: (Text, Text),
+    pub side_names: SideMap,
 }
 
 #[derive(PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -18,7 +23,7 @@ pub struct OutcomeSettlement {
     pub settle_fraction: Text,
     pub details: Text,
     pub name_and_description: (Text, Text),
-    pub side_names: (Text, Text),
+    pub side_names: SideMap,
 }
 
 #[derive(Serialize)]
@@ -35,8 +40,8 @@ pub enum HintKind {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")]
-pub enum TemplateRole {
-    StandaloneOutcome { side_names: (Text, Text) },
+pub enum UnvalidatedTemplateRole {
+    StandaloneOutcome { side_names: SideMap },
     Question,
     QuestionOutcome { parent: Text },
 }
@@ -45,23 +50,23 @@ pub enum TemplateRole {
 #[serde(rename_all = "camelCase")]
 pub struct Template {
     pub id: Text,
-    pub role: TemplateRole,
+    pub role: UnvalidatedTemplateRole,
     pub name_and_description: (Text, Text),
-    pub keyword_to_hint: L1Map<Text, HintKind>,
+    pub keyword_to_hint: UnvalidatedCollection<L1Map<Text, HintKind>>,
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TemplateInstance {
     pub id: Text,
-    pub keyword_to_value: L1Map<Text, Text>,
+    pub keyword_to_value: UnvalidatedCollection<L1Map<Text, Text>>,
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PricedTemplateInstance {
     pub id: Text,
-    pub keyword_to_value: L1Map<Text, Text>,
+    pub keyword_to_value: UnvalidatedCollection<L1Map<Text, Text>>,
     pub deployer_fee_scale: Text,
 }
 
@@ -83,21 +88,36 @@ pub struct SetSubDeployerInput {
 }
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RegisterTokensAndQuestion {
+    pub quote_token: Index,
+    pub question_name_and_description: (Text, Text),
+    pub fallback_name_and_description: (Text, Text),
+    pub named_outcomes: UnvalidatedCollection<Vec<(Text, Text)>>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SettleQuestion2 {
+    pub question: Index,
+    pub outcome_settlements: UnvalidatedCollection<BTreeSet<OutcomeSettlement>>,
+    pub name_and_description: (Text, Text),
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RegisterTemplateGroup {
+    pub question_template: Template,
+    pub named_outcome_templates: UnvalidatedCollection<Vec<Template>>,
+}
+
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum OutcomeDeployOperation {
     RegisterTokensAndStandaloneOutcome(OutcomeArgs),
-    RegisterTokensAndQuestion {
-        quote_token: Index,
-        question_name_and_description: (Text, Text),
-        fallback_name_and_description: (Text, Text),
-        named_outcomes: Vec<(Text, Text)>,
-    },
+    RegisterTokensAndQuestion(RegisterTokensAndQuestion),
     SettleOutcome(OutcomeSettlement),
-    SettleQuestion2 {
-        question: Index,
-        outcome_settlements: BTreeSet<OutcomeSettlement>,
-        name_and_description: (Text, Text),
-    },
+    SettleQuestion2(SettleQuestion2),
     ChangeOutcomeDescription {
         outcome: Index,
         description: Text,
@@ -111,18 +131,15 @@ pub enum OutcomeDeployOperation {
         description: Text,
     },
     RegisterTemplate(Template),
-    RegisterTemplateGroup {
-        question_template: Template,
-        named_outcome_templates: Vec<Template>,
-    },
+    RegisterTemplateGroup(RegisterTemplateGroup),
     RegisterStandaloneOutcomeFromTemplate(PricedTemplateInstance),
     RegisterQuestionFromTemplate {
         question_template_instance: PricedTemplateInstance,
-        named_outcome_template_instances: Vec<TemplateInstance>,
+        named_outcome_template_instances: UnvalidatedCollection<Vec<TemplateInstance>>,
     },
     RegisterAndAssociateNamedOutcomeFromTemplate {
         question: Index,
         named_outcome_template_instance: TemplateInstance,
     },
-    SetSubDeployers(Vec<SetSubDeployerInput>),
+    SetSubDeployers(UnvalidatedCollection<Vec<SetSubDeployerInput>>),
 }

@@ -274,7 +274,17 @@ Writes into `[R + 0x6a8, R + 0x6c9)` that are not lock instructions occur in 16 
   - `0x2cad9b0` stores a byte at `+0x6a8` and `+0x6a9` and a word at `+0x6aa`.
 - Six store a register qword at `+0x6a8`:
   - in `0x15c5390`, `0x1737fc0` and `0x2b0cc50` (hyper-fork client, futures-util select), the same functions pass `+0x6a8` addresses to the beyond-C callees above;
-  - `0x2ad7140`, `0x5a64aa0` and `0x5a806f0` are the residue. Their panic Locations are chrono, rocksdb and tokio `poll_evented`, `base/src/lu.rs` and `net_utils/src/tcp/read.rs`. Inference: an ordinary field of another type, not a `C`.
+  - `0x2ad7140`, `0x5a64aa0` and `0x5a806f0` are the residue: they pass no `+0x6a8` address on. Their panic Locations are chrono, rocksdb and tokio `poll_evented`, `base/src/lu.rs` and `net_utils/src/tcp/read.rs`.
+
+`verify.py` types each residue store (records `pointer_census.residue`). Each stores a copy of another field of the same object (loaded through the same base) or the constant 9, never the constant 0 that initialises a lock word. The base is the FDE's own argument, and a load or store through it reaches past `C`'s end (`+0x6d0`). Only accesses count whose base definitions are a subset of those at the store and include that argument; a `lea` does not count.
+
+| FDE (object) | Store at `+0x6a8` | Value | Stores at `+0x6b0..0x6d0`, same base | Farthest access |
+| --- | --- | --- | --- | --- |
+| `0x2ad7140` (`rsi`) | `0x2ad936d` | `[rbx + 0x5e0]` | `0x5c842e0(edi = 1)` result: `rax` at `+0x6b0`, `edx` as a dword at `+0x6b8`; `0x605c55` (`"EvmKvsMsg"`) or `[rbx + 0x6d0]` at `+0x6c0`; 9 or `[rbx + 0x6d8]` at `+0x6c8` | `[rbx + 0xff8]` (`0x2ad726e`) |
+| `0x5a64aa0` (`rsi`) | `0x5a68f1d` | 9 or `[r8 + 0x678]` | `0x3d0900` or `[r8 + 0x680]` at `+0x6b0` | `[r8 + 0x8da]` (`0x5a65601`) |
+| `0x5a806f0` (`rdi`) | `0x5a80c8d` | `[rbx + 0x678]` | `[rbx + 0x680]` at `+0x6b0` | `[rbx + 0x918]` (`0x5a808c9`) |
+
+`0x5c842e0` calls `clock_gettime(edi, &ts)` through GLOB_DAT `0x64e1248` and returns `tv_sec` in `rax` and `tv_nsec` (checked `< 1e9`) in `rdx`; `edi = 1` is `CLOCK_MONOTONIC`. In `0x2ad7140`'s object, `+0x6b8` receives a dword and `+0x6c0` a pointer to the 9 bytes `"EvmKvsMsg"` (or a copy of `+0x6d0`). In `C`, `+0x6b8` is the vector pointer, `+0x6c0` the vector length and `+0x6c8` the flag byte. `0x5a64aa0` and `0x5a806f0` copy the qwords at `+0x678` and `+0x680` into `+0x6a8` and `+0x6b0`; `0x5a64aa0` may store the constants 9 and `0x3d0900` (4,000,000) there instead. Inferences: `0x2ad7140` stores a monotonic timestamp (`tv_sec`, `tv_nsec`) and a `&'static str` name with its length; all three objects are other types, not a `C`. For `0x5a64aa0` and `0x5a806f0` this rests on the copies and the reach.
 
 `verify.py` fails unless `0x2504af0` is the only FDE that both stores a whole qword or wider word at `+0x6a8` and a byte at `+0x6c8` without a lock instruction (a `C`-like initialiser). `0x2ad7140` stores a qword at `+0x6c8` (`0x2ad9408`), not a byte.
 
@@ -308,8 +318,8 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
 
 - Coordinates are linked ELF virtual addresses. FDE extents come from `.eh_frame_hdr` and are half-open. Capstone decodes each FDE linearly, and the decode must end exactly at the FDE end.
 - `verify.py` checks the following against the target:
-  - 25 FDEs with 214 instruction obligations;
-  - 11 strings;
+  - 27 FDEs with 227 instruction obligations (new: the residue stores of `0x2ad7140` and the clock call `0x5c842e0`);
+  - 12 strings;
   - 14 RELATIVE relocation slots (GLOB_DAT imports are named from `.dynsym`);
   - 2 panic Locations;
   - the `.data` flag byte and every reference to it.
@@ -349,7 +359,7 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
   - > **Correction** (review of `756ef9dafb`): the first version tested `VaultSummaryCache` directly. No test sent a request through the handler, so handler mutants that rebuild on every request passed every suite.
 - Compiled-byte comparison is not yet measured.
 - Negative controls in `--controls`:
-  - 32 static controls and 9 emulation controls. Each names the check it must trip (`CONTROL_EXPECT`, `EMULATION_EXPECT`): text of the first line of the `AssertionError` it raises, or for an emulation control a vector claim that `check_emulation` names as broken (it lists every claim a vector breaks). A control fails if no check rejects it, if another check rejects it, or if it only changes the derived records.
+  - 33 static controls and 9 emulation controls. Each names the check it must trip (`CONTROL_EXPECT`, `EMULATION_EXPECT`): text of the first line of the `AssertionError` it raises, or for an emulation control a vector claim that `check_emulation` names as broken (it lists every claim a vector breaks). A control fails if no check rejects it, if another check rejects it, or if it only changes the derived records.
   - > **Correction** (review of `c27d39314b`): the first version counted a control as rejected whenever the derived records differed from the unmutated run, without checking which assertion fired, and compared emulation vectors instead of checking their claims. Its `C`-like initialiser check could not fire: the constructor-flag check rejects any second `+0x6c8` constructor first. Each of the 38 earlier controls trips its intended check.
   - Three of the static controls touch bytes that carry no instruction obligation, so the all-paths and census logic must catch them: the two resume-path `lea` of `C` (`0x2aee48f`, `0x2cb99bf`), and writer `0x2a5d6a0`'s flag read moved to `+0x6c8`. Three more test the pointer census:
     - constructor `0x2505040`'s flag moved to `+0x6c8`;
@@ -370,6 +380,7 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
   - Two controls reach checks that no other control trips (review of `c27d39314b`):
     - shared reader `0x2a35640`'s slow-path call at `0x2a356c4` is moved from slot `0x64e0fd8` to the exclusive slot `0x64e0ff0`: an exclusive slow path outside the writers;
     - `0x2ad7140`'s `mov qword ptr [rbx + 0x6c8], rsi` (`0x2ad9408`) becomes a byte store from `sil`: a second `C`-like initialiser.
+  - Residue typing: `0x5a806f0`'s `mov rdi, qword ptr [rbx + 0x678]` (`0x5a80c64`) becomes `xor edi, edi` and a 5-byte `nop`, so `0x5a80c8d` stores 0 at `+0x6a8`. The residue check rejects it.
 
 ## Results and limitations
 
@@ -380,7 +391,7 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
   - 40 slow-path sites classified;
   - 290 argument passes of a `+0x6a8` address to 15 callee and register pairs, from 151 + 5 scanned FDEs, all classified;
   - 120 pointer spills, all to the stack;
-  - 16 FDEs with plain writes of the word, and 9 with writes through derived pointers, all classified, with three qword stores left as residue.
+  - 16 FDEs with plain writes of the word, and 9 with writes through derived pointers, all classified. The three residue qword stores are typed by value, neighbouring stores and reach.
 - Within this method, the vector at `C + 0x6b0` is written at three places:
   - at startup by `0x2504af0`, with a complete build;
   - at run time only by `0x2a5c2e0`, reached only from the request handler's update stage;
@@ -391,7 +402,7 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
     - Not covered: addresses rebuilt from a stack spill and then passed on, which the census only counts as spills.
     - A derived address passed to an unresolved (vtable) callee counts as an access at its offset.
     - Not covered: pointers to the vector (`lea [R + 0x6b0]`) passed to callees. `0x2a5c2e0` passes one to the element drop `0x23297e0`.
-  - Callee use is followed two levels deep. The `btree node` class and the three residue stores rest on panic Locations (inference).
+  - Callee use is followed two levels deep. The `btree node` class rests on panic Locations (inference). That the residue objects are not a `C` is a type inference from their values, `0x2ad7140`'s layout and their reach.
   - Inside a callee, an address stored to memory (a spill or a field) and loaded back is not followed; only register copies are.
   - `beyond C` and `pointer field` are type inferences: a load or store past `C`'s end, or the word used as a pointer, shows that the pointee is not a `C`. Such a callee's other accesses near the word are not classified.
   - Plain writes are found by displacement from the object base. A move of a whole `O` or `C` through `memcpy` is not seen; it preserves the contents.

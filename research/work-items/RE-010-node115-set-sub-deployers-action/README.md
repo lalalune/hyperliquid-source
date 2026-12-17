@@ -154,4 +154,11 @@ is not modelled, since it cannot fire after check 1.
   `0x446af70` panics. This was not emulated.
 - **Next question:** which source error is status 0x158, and what is its word at +0x28? The raw
   11 body stores the item count there, but the payload arm's shared join `0x2c48472` stores R12,
-  the raw tag.
+  the raw tag. Answered in
+  [`RE-010-node115-set-sub-deployers-status-text`](../RE-010-node115-set-sub-deployers-status-text/README.md):
+  0x158 is action-error tag 344, `Invalid input length`, and neither the message wrapper `0x25f77a0`
+  nor the drop `0x2df6730` that the consumer `0x2c70fe0` runs reads the word. The adapter
+  `0x29467e0`, which builds this packet's action image from `Hip3DeployAction` variant 11, is
+  covered by
+  [`RE-010-node115-set-sub-deployers-adapter`](../RE-010-node115-set-sub-deployers-adapter/README.md);
+  entered there, the dispatcher gives the same `oracle.tsv`.

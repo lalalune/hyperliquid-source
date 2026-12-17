@@ -1,4 +1,4 @@
-"""Node 115 UserState::available_margin 0x3beb700: offset-aligned partial comparison is recorded honestly."""
+"""Node 115 UserState::available_margin 0x3beb700 (offset-aligned partial) and its fold 0x3beb980 and 0x3beb390 (extent mismatches)."""
 import hashlib
 import json
 import shutil
@@ -48,6 +48,34 @@ class AvailableMargin115Test(unittest.TestCase):
         ours = [w for w in windows if w["id"] == rec["id"]]
         self.assertEqual(len(ours), 1)
         self.assertNotIn("comparison_mode", ours[0])
+
+    def test_fold_is_extent_mismatch_not_credited(self):
+        doc = json.loads((PACKET / "records.json").read_text())
+        rec = doc["records"][1]
+        self.assertEqual((rec["start"], rec["end"], rec["target_fde_bytes"]), (0x3BEB980, 0x3BEBD62, 994))
+        self.assertNotEqual(rec["built_bytes"], rec["target_fde_bytes"])
+        self.assertIsNone(rec["relocations"])
+        self.assertEqual(rec["target_btree_next_calls"], ["0x3bebb05"])
+        windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
+        ours = [w for w in windows if w["id"] == rec["id"]]
+        self.assertEqual(len(ours), 1)
+        self.assertEqual(ours[0]["comparison_mode"], "extent-mismatch")
+        proc = run()
+        self.assertIn("0x3beb980..0x3bebd62: extent mismatch, target FDE 994 B, built cross_summary 1479 B", proc.stdout)
+
+    def test_deficit_list_is_extent_mismatch_not_credited(self):
+        doc = json.loads((PACKET / "records.json").read_text())
+        rec = doc["records"][2]
+        self.assertEqual((rec["start"], rec["end"], rec["target_fde_bytes"]), (0x3BEB390, 0x3BEB700, 880))
+        self.assertNotEqual(rec["built_bytes"], rec["target_fde_bytes"])
+        self.assertIsNone(rec["relocations"])
+        self.assertEqual(rec["target_btree_next_calls"], ["0x3beb615"])
+        windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
+        ours = [w for w in windows if w["id"] == rec["id"]]
+        self.assertEqual(len(ours), 1)
+        self.assertEqual(ours[0]["comparison_mode"], "extent-mismatch")
+        self.assertIn("0x3beb390..0x3beb700: extent mismatch, target FDE 880 B, built margin_deficits 1384 B",
+                      run().stdout)
 
     def test_corrupted_body_is_rejected(self):
         bodies = PACKET / "bodies.bin"

@@ -37,3 +37,94 @@ running 17 tests
 test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== 2026-12-17 run 12: window 2 (0x3beb980 cross fold, extent mismatch) ===
+$ python3 research/work-items/RE-007-node115-risk-available-margin/verify.py --write
+RE-007-node115-risk-available-margin a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal (differing offsets [45, 294]), relocation_qualified=False, 14 relocation fields resolved, rebuilt twice identical, rejected ['short source', 'missing relocation', 'flipped opcode']
+RE-007-node115-risk-available-margin 0x3beb980..0x3bebd62: extent mismatch, target FDE 994 B, built cross_summary 1479 B; target calls btree Iter::next at ['0x3bebb05'], build inlines it; no byte comparison
+
+$ python3 research/work-items/RE-007-node115-risk-available-margin/verify.py --rebuild
+RE-007-node115-risk-available-margin a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal (differing offsets [45, 294]), relocation_qualified=False, 14 relocation fields resolved, rebuilt twice identical, rejected ['short source', 'missing relocation', 'flipped opcode']
+RE-007-node115-risk-available-margin 0x3beb980..0x3bebd62: extent mismatch, target FDE 994 B, built cross_summary 1479 B; target calls btree Iter::next at ['0x3bebb05'], build inlines it; no byte comparison
+
+$ python3 research/work-items/RE-007-node115-risk-available-margin/verify.py
+RE-007-node115-risk-available-margin a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal (differing offsets [45, 294]), relocation_qualified=False, 14 relocation fields resolved
+RE-007-node115-risk-available-margin 0x3beb980..0x3bebd62: extent mismatch, target FDE 994 B, built cross_summary 1479 B; target calls btree Iter::next at ['0x3bebb05'], build inlines it; no byte comparison
+
+$ python3 research/work-items/RE-007-node115-risk-available-margin/experiments.py
+committed (cgu=16): cross_summary 1479 B, available_margin 626 B, fold calls btree Iter::next: False, available_externally Iter::next in fold CGU before optimisation: True
+cgu=256: cross_summary 1479 B, available_margin 626 B, fold calls btree Iter::next: False
+-C lto=off: cross_summary 937 B, available_margin 522 B, fold calls btree Iter::next: True
+filter loop: cross_summary 1588 B, available_margin 626 B, fold calls btree Iter::next: False
+for_each loop: cross_summary 1542 B, available_margin 626 B, fold calls btree Iter::next: False
+target: 0x37c5ba0 FDE 548 B, 16 e8 call sites, inside fold 0x3beb980: ['0x3bebb05']
+
+$ python3 research/work-items/RE-007-node115-risk-available-margin/register.py
+registered 2 windows from research/work-items/RE-007-node115-risk-available-margin
+
+$ overlaps.py (repo-wide node115 window overlap scan; prints nothing when clean)
+
+$ cd src/node115-risk-available-margin && cargo +1.95.0 test --offline -q
+running 19 tests
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -m unittest tests.test_risk_available_margin_115 -v
+test_committed_body_is_checked (tests.test_risk_available_margin_115.AvailableMargin115Test.test_committed_body_is_checked) ... ok
+test_corrupted_body_is_rejected (tests.test_risk_available_margin_115.AvailableMargin115Test.test_corrupted_body_is_rejected) ... ok
+test_fold_is_extent_mismatch_not_credited (tests.test_risk_available_margin_115.AvailableMargin115Test.test_fold_is_extent_mismatch_not_credited) ... ok
+test_manifest_matches_files (tests.test_risk_available_margin_115.AvailableMargin115Test.test_manifest_matches_files) ... ok
+test_rebuild_is_identical (tests.test_risk_available_margin_115.AvailableMargin115Test.test_rebuild_is_identical) ... ok
+test_record_is_partial_not_credited (tests.test_risk_available_margin_115.AvailableMargin115Test.test_record_is_partial_not_credited) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.512s
+
+OK
+
+=== 2026-12-17 run 12: window 3 (0x3beb390 deficit list, extent mismatch) ===
+$ python3 research/work-items/RE-007-node115-risk-available-margin/verify.py --rebuild
+RE-007-node115-risk-available-margin a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal (differing offsets [45, 294]), relocation_qualified=False, 14 relocation fields resolved, rebuilt twice identical, rejected ['short source', 'missing relocation', 'flipped opcode']
+RE-007-node115-risk-available-margin 0x3beb980..0x3bebd62: extent mismatch, target FDE 994 B, built cross_summary 1479 B; target calls btree Iter::next at ['0x3bebb05'], build inlines it; no byte comparison
+RE-007-node115-risk-available-margin 0x3beb390..0x3beb700: extent mismatch, target FDE 880 B, built margin_deficits 1384 B; target calls btree Iter::next at ['0x3beb615'], build inlines it; no byte comparison
+
+$ python3 research/work-items/RE-007-node115-risk-available-margin/verify.py
+RE-007-node115-risk-available-margin a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal (differing offsets [45, 294]), relocation_qualified=False, 14 relocation fields resolved
+RE-007-node115-risk-available-margin 0x3beb980..0x3bebd62: extent mismatch, target FDE 994 B, built cross_summary 1479 B; target calls btree Iter::next at ['0x3bebb05'], build inlines it; no byte comparison
+RE-007-node115-risk-available-margin 0x3beb390..0x3beb700: extent mismatch, target FDE 880 B, built margin_deficits 1384 B; target calls btree Iter::next at ['0x3beb615'], build inlines it; no byte comparison
+
+$ python3 research/work-items/RE-007-node115-risk-available-margin/experiments.py
+committed (cgu=16): cross_summary 1479 B, available_margin 626 B, margin_deficits 1384 B, fold calls btree Iter::next: False, available_externally Iter::next in fold CGU before optimisation: True
+cgu=256: cross_summary 1479 B, available_margin 626 B, margin_deficits 1384 B, fold calls btree Iter::next: False
+-C lto=off: cross_summary 937 B, available_margin 522 B, margin_deficits 804 B, fold calls btree Iter::next: True
+filter loop: cross_summary 1588 B, available_margin 626 B, margin_deficits 1384 B, fold calls btree Iter::next: False
+for_each loop: cross_summary 1542 B, available_margin 626 B, margin_deficits 1384 B, fold calls btree Iter::next: False
+target: 0x37c5ba0 FDE 548 B, 16 e8 call sites, inside fold 0x3beb980: ['0x3bebb05']
+target: e8 call sites to 0x37c5ba0 inside 0x3beb390..0x3beb700: ['0x3beb615']
+
+$ python3 research/work-items/RE-007-node115-risk-available-margin/register.py
+registered 3 windows from research/work-items/RE-007-node115-risk-available-margin
+
+$ overlaps.py (repo-wide node115 window overlap scan; prints nothing when clean)
+
+$ cd src/node115-risk-available-margin && cargo +1.95.0 test --offline -q
+running 20 tests
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -m unittest tests.test_risk_available_margin_115 -v
+test_committed_body_is_checked (tests.test_risk_available_margin_115.AvailableMargin115Test.test_committed_body_is_checked) ... ok
+test_corrupted_body_is_rejected (tests.test_risk_available_margin_115.AvailableMargin115Test.test_corrupted_body_is_rejected) ... ok
+test_deficit_list_is_extent_mismatch_not_credited (tests.test_risk_available_margin_115.AvailableMargin115Test.test_deficit_list_is_extent_mismatch_not_credited) ... ok
+test_fold_is_extent_mismatch_not_credited (tests.test_risk_available_margin_115.AvailableMargin115Test.test_fold_is_extent_mismatch_not_credited) ... ok
+test_manifest_matches_files (tests.test_risk_available_margin_115.AvailableMargin115Test.test_manifest_matches_files) ... ok
+test_rebuild_is_identical (tests.test_risk_available_margin_115.AvailableMargin115Test.test_rebuild_is_identical) ... ok
+test_record_is_partial_not_credited (tests.test_risk_available_margin_115.AvailableMargin115Test.test_record_is_partial_not_credited) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.410s
+
+OK
