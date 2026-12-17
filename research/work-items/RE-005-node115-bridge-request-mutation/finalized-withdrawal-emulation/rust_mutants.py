@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Corruption controls for the executed-byte oracle test.
 
-Each mutant flips one native decision of 0x2c02dd0 in src/bridge/src/finalized_withdrawal.rs (the same 13
-mutants as finalized-withdrawal-ledger-event/rust_mutants.py). Only the oracle test
+Each mutant flips one native decision of 0x2c02dd0 in src/bridge/src/finalized_withdrawal.rs: the 13
+mutants of finalized-withdrawal-ledger-event/rust_mutants.py, then two that change the order of the word and
+flag tests. Only the oracle test
 src/bridge/tests/finalized_withdrawal_emulated.rs is run, so every kill comes from the interpreted target
 rows. The source file is restored afterwards. Run from the repository root.
 """
@@ -29,6 +30,24 @@ MUTANTS = [
      "nonce: u64::from_le_bytes(input[40..48]"),
     ("user from destination (0x2c02f33)", "try_from(&input[48..68])", "try_from(&input[68..88])"),
     ("hash from the input (0x2c02f86)", "let hash: [u8; 32] = result[3..35]", "let hash: [u8; 32] = input[..32]"),
+    # Review findings: the word test (0x2c02e5c) precedes the flag test (0x2c02e68). Both mutants agree with
+    # the native code whenever byte 2 is 1, so only rows pairing an error word with another flag kill them.
+    ("flag test before word test (0x2c02e5c/0x2c02e68)",
+     "    if result[..2] != BRIDGE2_OK_DISCRIMINANT.to_le_bytes() {\n"
+     "        return Err(WithdrawalEntryError::Forwarded(result));\n"
+     "    }\n"
+     "    if result[2] != 1 {\n"
+     "        return Ok(());\n"
+     "    }\n",
+     "    if result[2] != 1 {\n"
+     "        return Ok(());\n"
+     "    }\n"
+     "    if result[..2] != BRIDGE2_OK_DISCRIMINANT.to_le_bytes() {\n"
+     "        return Err(WithdrawalEntryError::Forwarded(result));\n"
+     "    }\n"),
+    ("errors forwarded only with flag 1 (0x2c02e62)",
+     "if result[..2] != BRIDGE2_OK_DISCRIMINANT.to_le_bytes() {",
+     "if result[..2] != BRIDGE2_OK_DISCRIMINANT.to_le_bytes() && result[2] == 1 {"),
 ]
 
 

@@ -8,6 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import load_registry
 from elf_index import sections
 
 
@@ -21,7 +22,7 @@ class TcpCompressionCollectorTests(unittest.TestCase):
         self.assertEqual(digest(node), 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
         text, = [s for s in sections(node) if s['name'] == '.text']
         bias = text['offset'] - text['address']
-        registry = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        registry = load_registry(ROOT)
         caller, callee = 0x477D970, 0x4782260
         rows = {w['start']: w for w in registry['windows'] if w['target'] == 'node115'
                 and w['start'] in (caller, callee)}

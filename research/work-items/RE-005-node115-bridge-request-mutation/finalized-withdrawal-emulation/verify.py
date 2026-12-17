@@ -120,6 +120,12 @@ SCENARIOS = (
     ("word_0x0a2", 10, (), 0x0A2, 1, True),
     ("word_0x2a2", 10, (), 0x2A2, 1, True),
     ("word_0xffff", 10, (), 0xFFFF, 1, True),
+    # Error words with a flag other than 1: the word test (0x2c02e5c, jne 0x2c02fa9) runs before the flag
+    # test (0x2c02e68), so these must still forward all 112 bytes (review finding on 88cc91ec3).
+    ("word_0x94_flag_0", 10, (), 0x94, 0, True),
+    ("word_0x156_flag_2", 10, (), 0x156, 2, True),
+    ("word_0x1a3_flag_0", 10, (), 0x1A3, 0, True),
+    ("word_0x94_flag_0_house", 10, (2_000_000,), 0x94, 0, True),
     ("no_house_decide", 10, (), OK_WORD, 1, True),
     ("alloc_failure", 10, (2_000_000,), OK_WORD, 1, False),
 )
@@ -345,6 +351,11 @@ def main():
         by_fn.setdefault(row["fn"], []).append(tuple(row[c] for c in ("out", "sink", "panic", "step")))
     if not by_fn["0x2c02dd0"] == by_fn["0x54f2b10"] == by_fn["0x54f2840"]:
         raise Failure("the three instantiations disagree")
+    # The word test precedes the flag test: every non-0x1a2 word is forwarded whole whatever byte 2 holds.
+    order = [row for row in rows if int(row["image"][2:4] + row["image"][0:2], 16) != OK_WORD
+             and row["image"][4:6] != "01"]
+    if len(order) != 12 or any(row["out"] != row["image"] or row["sink"] != "-" for row in order):
+        raise Failure("error words with flag != 1 are not forwarded whole")
     controls = []
     for name, va, original, patched in CONTROLS:
         mutated, _ = derive(image_, relative, {va: patched}, real=False)
@@ -359,6 +370,7 @@ def main():
     record = dict(
         target=SHA256, instructions=counts, scenarios=len(SCENARIOS), rows=len(rows),
         decisions=sum(1 for row in rows if row["sink"] != "-"),
+        error_words_with_other_flags_forwarded=len(order),
         panics=sorted({row["panic"] for row in rows if row["panic"] != "-"}),
         released=sorted({row["real_tail"] for row in rows}),
         events=sorted({row["events"] for row in rows if row["fn"] == "0x2c02dd0"}),
@@ -378,6 +390,7 @@ def main():
     print("rows %d (%d scenarios x %d instantiations), decisions recorded %d, controls detected %d/%d" % (
         len(rows), len(SCENARIOS), len(VARIANTS), record["decisions"], len(controls), len(CONTROLS)))
     print("0x2c02dd0 == 0x54f2b10 == 0x54f2840 on out, sink, panic and step")
+    print("word test before flag test: %d error-word rows with byte 2 != 1 forward all 112 bytes" % len(order))
     print("oracle.tsv %s" % ("written" if args.write else "matches"))
     print("PASS")
 

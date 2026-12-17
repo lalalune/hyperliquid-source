@@ -1,0 +1,27 @@
+RE-008 consensus QcError drop glue second copy (codegen-units=16) compiled-byte packet, raw log
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-008-node115-consensus-qc-error-drop-cgu16-bytes/rebuild.py --build
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+{"bytes": 101, "equal_non_relocation_bytes": 93, "non_relocation_bytes": 93, "raw_equal_bytes": 95, "relocation_bytes": 8, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-qc-error-drop-cgu16-bytes/rebuild.py
+{"bytes": 101, "equal_non_relocation_bytes": 93, "non_relocation_bytes": 93, "raw_equal_bytes": 95, "relocation_bytes": 8, "relocation_qualified": true}
+$ python3 -B (records.json control, callers, relocation destinations)
+source _ZN4core3ptr43drop_in_place$LT$qc_error_drop..QcError$GT$17h6817437cf43d0e89E 101
+control {"codegen_units": 1, "same_length": false, "source_body_sha256": "97ac28096bdbced721a710d978d6dad0fe4764be0d313ecb9383450ba14e4260", "source_length": 92}
+fde [{"start": 94689840, "end": 94689941, "lsda": null, "section": ".text"}]
+callers ['0x59df531', '0x59df563', '0x59e5287', '0x59e52b7', '0x59e6fc7', '0x59e6ff7', '0x59f979b', '0x5a7acef', '0x5a7aed5', '0x5a81e63', '0x5a89118']
+reloc +57 source _rjem_sdallocx target slot 0x64df4a0 ['RELATIVE addend 0x635de30']
+reloc +89 source _rjem_sdallocx target slot 0x64df4a0 ['RELATIVE addend 0x635de30']
+$ python3 -B (first copy packet: control sha256 vs this packet source sha256)
+first-copy cgu16 control 673ecceee36c3d0a3185eede96faf6c2471c76f72843c71a7b16e561ed920c62 this source 673ecceee36c3d0a3185eede96faf6c2471c76f72843c71a7b16e561ed920c62 equal True
+first-copy source 97ac28096bdbced721a710d978d6dad0fe4764be0d313ecb9383450ba14e4260 this cgu1 control 97ac28096bdbced721a710d978d6dad0fe4764be0d313ecb9383450ba14e4260 equal True
+$ python3 -B -m unittest tests.test_node115_consensus_qc_error_drop_cgu16_bytes
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.325s
+
+OK

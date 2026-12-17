@@ -1,0 +1,95 @@
+RE-007 #3916 node115 question outcome settle, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-settle/verify.py --write
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+RE-007-node115-risk-question-settle: 1/1 complete FDEs relocation-qualified (0 raw-equal), 650 target bytes, 607 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-settle/verify.py --rebuild --report
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+node115-risk-question-settle-3c08e50 0x3c08e50..0x3c090da status=relocation-qualified built=650 target=650
+  reloc +0x005e kind=4  addend=-4  built=00000000 target=0ee4b000 -> 0x47172c0 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17he8608c0f9dadbc15E.llvm.2124765162046880187
+  reloc +0x006e kind=4  addend=-4  built=00000000 target=be922c00 -> 0x3ed2180 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hfb64785e818e24acE
+  reloc +0x00d2 kind=2  addend=-4  built=00000000 target=f323bbfc -> 0x7bb319 .rodata..Lanon.5448501b026ca31555c2fda831a15ad4.2
+  reloc +0x0102 kind=4  addend=-4  built=00000000 target=6ae3b000 -> 0x47172c0 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h9b67c7667fd8105bE.llvm.2124765162046880187
+  reloc +0x0112 kind=4  addend=-4  built=00000000 target=aa9b2c00 -> 0x3ed2b10 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h2ef98d64377270b1E
+  reloc +0x0180 kind=2  addend=-4  built=00000000 target=dc0285fc -> 0x4592b0 .LCPI8_0
+  reloc +0x01f8 kind=4  addend=-4  built=00000000 target=14501600 -> 0x3d6e060 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hc663a9f15a9d038dE
+  reloc +0x0223 kind=2  addend=-4  built=00000000 target=3322bbfc -> 0x7bb2aa .rodata..Lanon.5448501b026ca31555c2fda831a15ad4.0
+  reloc +0x0240 kind=2  addend=-4  built=00000000 target=4922bbfc -> 0x7bb2dd .rodata..Lanon.5448501b026ca31555c2fda831a15ad4.1
+  reloc +0x026b kind=9  addend=-4  built=00000000 target=e1638d02 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x0277 kind=2  addend=-4  built=00000000 target=65aa8802 -> 0x6493b30 anon.ea305065044ebd502583da5ee28c2640.1.llvm.2124765162046880187
+  reloc +0x0286 kind=9  addend=-4  built=00000000 target=46658d02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  bytes=650 raw_equal=607 relocation_field=48 non_relocation_differences=[]
+RE-007-node115-risk-question-settle: 1/1 complete FDEs relocation-qualified (0 raw-equal), 650 target bytes, 607 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-question-settle/cfi.sh
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+built FDE rows (pc ranges are section-relative)
+readelf: Error: 'work/risk-question-settle-cfi/release/deps/risk_question_settle-954d36db802582b7.risk_question_settle.42538368bdfd7f6d-cgu.06.rcgu.o
+work/risk-question-settle-cfi/release/deps/risk_question_settle-f594bf3b6154805f.risk_question_settle.82513ed321b9f1cd-cgu.05.rcgu.o': No such file
+target FDE rows
+001a97a0 0000000000000044 001a97a4 FDE cie=00000000 pc=0000000003c08e50..0000000003c090da
+   LOC           CFA      rbx   r12   r13   r14   r15   ra    
+0000000003c08e50 rsp+8    u     u     u     u     u     c-8   
+0000000003c08e52 rsp+16   u     u     u     u     u     c-8   
+0000000003c08e54 rsp+24   u     u     u     u     u     c-8   
+0000000003c08e56 rsp+32   u     u     u     u     u     c-8   
+0000000003c08e58 rsp+40   u     u     u     u     u     c-8   
+0000000003c08e59 rsp+48   u     u     u     u     u     c-8   
+0000000003c08e60 rsp+176  c-48  c-40  c-32  c-24  c-16  c-8   
+0000000003c08fc2 rsp+48   c-48  c-40  c-32  c-24  c-16  c-8   
+0000000003c08fc3 rsp+40   c-48  c-40  c-32  c-24  c-16  c-8   
+0000000003c08fc5 rsp+32   c-48  c-40  c-32  c-24  c-16  c-8   
+0000000003c08fc7 rsp+24   c-48  c-40  c-32  c-24  c-16  c-8   
+0000000003c08fc9 rsp+16   c-48  c-40  c-32  c-24  c-16  c-8   
+0000000003c08fcb rsp+8    c-48  c-40  c-32  c-24  c-16  c-8   
+0000000003c08fcc rsp+176  c-48  c-40  c-32  c-24  c-16  c-8   
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-settle/callers.py 0x3c08e50
+0x3c08e50 call/jmp rel32 sites 0 []
+0x3c08e50 R_X86_64_RELATIVE pointers 1 ['00000000064e7de8']
+0x3c08e50 indirect call/jmp [rip] via 0x64e7de8 3 [('0x2c5bb76', '0x2c5bac0', 974), ('0x55d4205', '0x55d4150', 706), ('0x55d44d5', '0x55d4420', 706)]
+exit 0
+
+$ cargo +1.95.0 test --manifest-path src/node115-risk-question-settle/Cargo.toml --offline --locked -q
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-settle/negatives.py
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+a) Freeze Question (no Cell<()> marker): built 646 B, target 650 B: extent mismatch (not qualified)
+b) iterator inline in settle: built 638 B, target 650 B: extent mismatch (not qualified)
+c) ids_of with #[inline]: built 638 B, target 650 B: extent mismatch (not qualified)
+negative variants rejected: 3/3
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-question-settle/cfi.sh | python3 research/work-items/RE-007-node115-risk-question-settle/cfi_compare.py
+exit 0

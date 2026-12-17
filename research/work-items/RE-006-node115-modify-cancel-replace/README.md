@@ -44,9 +44,9 @@ Coordinates are ELF virtual addresses. `records.json` holds:
 
 - 77 FDE identities (305,785 bytes);
 - 98 direct calls, 8 relocated-slot calls and 4 import (`memcpy`) calls;
-- 247 instruction facts, 15 location records and 1 literal;
+- 264 instruction facts, 15 location records and 1 literal;
 - 35 whole-`.text` caller censuses and 3 codegen twin pairs;
-- 38 CFG walks and 6 reciprocal-division checks;
+- 38 CFG walks, 18 all-path reaching-definition rows and 6 reciprocal-division checks;
 - 4 mode-gated bodies with their whole-`.text` reference censuses, and 1 panic-template reference
   census;
 - 4 frame-slot write censuses and 6 interpreter runs.
@@ -114,8 +114,9 @@ At entry, R12 = order, R14 = identity (user) and R15 = exchange. Slot `0x64e5b38
    - out = `[rsp+0x190]`, exchange, `&user`, 0, R8 = `key/10000` and `&[rsp+0x270]=2`;
    - a stack argument pointing to the order at `[rsp+0x30]`, whose key field `[rsp+0x58]` and the
      R8 dividend are both RCX reloaded from `[rsp+0x538]` (walk with RCX protected). R8 is
-     `mov rax, rcx`, `mul r12`, `mov r8, rdx`, `shr r8, 0xb` (`0x555debd..0x555dec6`); R12 still holds
-     the constant from `0x555dcfa` (walk `0x555dd04 → 0x555dec0` with R12 protected).
+     `mov rax, rcx`, `mul r12`, `mov r8, rdx`, `shr r8, 0xb` (`0x555debd..0x555dec6`). On every path
+     into the MUL, the only definition of R12 is the constant load at `0x555dcfa` (reaching row; twin
+     `0x555fb50` ← `0x555f98a`). This includes the tag-2 and empty-result arm through `0x555dd46`.
 
    The placement routine contains `clearinghouses.rs:11:29`. The chain continues
    `0x5593810 → 0x559c760 → 0x58fc770 → 0x5901dd0` (insert_order) `→ 0x5911890` (ring append a)
@@ -190,6 +191,18 @@ X / Y.
 Walks protect each argument register from its pinned definition to the call. They also protect
 RBP, R12 and R13 from the cancel or refetch through the failure branch. The tag re-tests agree
 with the skip-removal tests (`0x555dcc2`/`0x555dd3a` and `0x555e637`/`0x555e6a0`).
+
+The walks follow one path. Reaching-definition rows cover every path: for each register argument
+of the failed-placement calls, they list every definition that reaches the use on any path from
+the FDE start. In both copies, each set has exactly one member, the pinned definition named above:
+
+| Use (copy / twin) | Register | Only definition (copy / twin) |
+| --- | --- | --- |
+| first consumer `0x555dd20` / `0x555f9b0`, failure consumer `0x555e220` / `0x555feb0` | RBP | quotient `shr rbp, 0xb` `0x555dd14` / `0x555f9a4` |
+| X linked cancel `0x555e1ed` / `0x555fe7d`, X consumer `0x555e223` / `0x555feb3` | R12 | refetched exchange `0x555e006` / `0x555fc96` |
+| X linked cancel book `0x555e1da` / `0x555fe6a` | R13 | `0x555e001` / `0x555fc91` |
+| Y linked cancel book `0x555ea14` / `0x55606a4` | RBP | `0x555e839` / `0x55604c9` |
+| Y linked cancel `0x555ea24` / `0x55606b4`, Y consumer `0x555ea57` / `0x55606e7` | R12 | `0x555e83e` / `0x55604ce` |
 
 **Linked-cancel wrappers.** The wrappers loop over the copy's `Vec<u64>` (capacity `+0x30`, pointer
 `+0x38`, length `+0x40`). For each oid they call a tree cancel with `(book, user, oid, exchange,
@@ -310,10 +323,11 @@ instruction start. The results include:
 - The removals have four or five callers each; for example, `0x58e2a80` adds `0x58e0694`,
   `0x58f45f8` and `0x591b14f`.
 
-The 25 walks cover entry to spill, the key slots, the book, exchange and oid registers, the user
-slot, and the reciprocal register. They also include both complete cancel → consume → place →
-refetch → crossed-check sequences, both fetch success paths, the key register from each perp
-fetch entry to its dividend move, and the two post-match reason walks. Each walk:
+Besides the 13 failed-placement walks, 25 walks cover entry to spill, the key slots, the book,
+exchange and oid registers, the user slot, and the reciprocal register. They also include both
+complete cancel → consume → place → refetch → crossed-check sequences, both fetch success paths,
+the key register from each perp fetch entry to its dividend move, and the two post-match reason
+walks. Each walk:
 
 - names every hop, jcc/jmp decision and call;
 - protects the named registers (any of the 16 general-purpose families) and stack slots against
@@ -321,6 +335,16 @@ fetch entry to its dividend move, and the two post-match reason walks. Each walk
 - allows callee-saved registers, but not caller-saved ones, across calls;
 - requires re-tests of the spilled tag to agree. Arm X: `0x555dcc2`, `0x555dd3a` and `0x555e094`
   all take "not 2". Arm Y: `0x555e637`, `0x555e6a0` and `0x555e8c9` likewise.
+
+A reaching-definition row searches backwards from a pinned use over every predecessor in the
+FDE's graph. The graph has fallthrough edges, including after calls, and direct jump targets
+inside the body. A body with an indirect jump is rejected. Each path stops at the first write to
+any width of the register. A call defines the caller-saved registers, while callee-saved ones
+cross it. A path that reaches the FDE start contributes `entry`. The resulting set must equal the
+recorded definitions, and each definition must be an instruction fact. Slot rows treat writes
+overlapping an RSP-relative slot the same way. They require that RSP does not move on any searched
+path and that a frame-slot census of the same body shows no pointer below the slot. Each walk
+definition (`allowed_writes`) must also be an instruction fact.
 
 Two walks have frame pointers below a protected slot, and each pointer is listed with a reason as
 an explicit assumption:
@@ -352,7 +376,7 @@ These are recorded for a later Rust unit, not changed here.
 
 ## Results and limitations
 
-`verification.json` records the result. All facts pass, and each of the 41 in-memory corruption
+`verification.json` records the result. All facts pass, and each of the 43 in-memory corruption
 controls is rejected by its expected fact family. A control may patch both codegen twins at
 once, so the twin comparison cannot be what rejects it. For example:
 
@@ -374,6 +398,7 @@ The whole-file digest and body hashes are bypassed only for these synthetic over
 
 Assumptions:
 
+- Control enters each FDE body only at its start, so the reaching-definition graph is complete.
 - Called routines return normally.
 - SysV callee-saved registers are preserved.
 - Callees write only through pointers passed on the walk, and not past the reviewed frame
@@ -427,6 +452,19 @@ No gate change is requested.
   constant register, the dividend move and its source, the MUL operand, the quotient move and a
   branch-free window. The twin fetch and twin consumer/placement quotients are added as rows. The
   four overlays from the review are now controls.
+
+- **Single-path register proofs (bytes review, finding 1 of round 2).** The walks for the
+  placement dex register and for the failed-placement consumer took only the
+  `0x555dd3a` fallthrough → `0x555dd44` taken → `0x555ddaa` route. Block `0x555dd46`
+  (`mov [rsp+0x380], rax; jmp 0x555ddef`) is also entered when the tag is 2 (`je` at `0x555dd3a`)
+  and when `[rsp+0x4a0]` equals `0x8000000000000000` (fallthrough at `0x555dd44`). That arm still
+  reaches the MUL at `0x555dec0` and the consumer at `0x555e226`. Overlays at `0x555dd46` and
+  `0x555f9d6`, `mov r12, [rsp+0x380]` and `mov rbp, [rsp+0x380]`, survived every semantic family.
+  The binary claims were true on every path. The verifier now has the reaching-definition family
+  described above, with 18 rows over both copies, and requires each walk definition to be an
+  instruction fact. Seventeen instruction facts were added; two of them pin walk definitions
+  `0x555dcfa` and `0x555dd14` that were checked only by the reciprocal rows. Both overlays, each
+  applied to both twins, are now controls rejected by `reaching`.
 
 Next question: on the arm X walk, between `0x5901dd0` entry and its ring-append call at
 `0x5903fab`, which journal pointer reaches the shared insert `0x58df360`'s Vec argument? And does

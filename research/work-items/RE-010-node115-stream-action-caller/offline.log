@@ -1,0 +1,28 @@
+$ python3 -B research/work-items/RE-010-node115-stream-action-caller/verify.py --rebuild
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --crate-type bin --edition 2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin --crate-name probe main.rs
+Two independent rustc builds agree
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x27048a0..0x2704e4f 1387/1455 raw, 1379 equal outside 19 relocations
+All placed text, 4 GOT slots, CFI and 64 LSDA bytes checked
+
+$ python3 -B -m unittest -v tests.test_action_dispatch_stream_caller_115
+test_complete_comparison (tests.test_action_dispatch_stream_caller_115.StreamCaller.test_complete_comparison) ... ok
+test_every_other_byte (tests.test_action_dispatch_stream_caller_115.StreamCaller.test_every_other_byte) ... ok
+test_fields_and_bindings (tests.test_action_dispatch_stream_caller_115.StreamCaller.test_fields_and_bindings) ... ok
+test_repeated_operands (tests.test_action_dispatch_stream_caller_115.StreamCaller.test_repeated_operands) ... ok
+test_unwind_and_slots (tests.test_action_dispatch_stream_caller_115.StreamCaller.test_unwind_and_slots) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.225s
+
+OK
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x27048a0..0x2704e4f 1387/1455 raw, 1379 equal outside 19 relocations
+All placed text, 4 GOT slots, CFI and 64 LSDA bytes checked
