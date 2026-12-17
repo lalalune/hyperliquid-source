@@ -6,7 +6,7 @@
 //! - `0x3c17590..0x3c17fb9` (2,601 B): `set_referrer` (`0xa2`/`0xa3`/`0xa5`/`0xa6`, bucket refresh `max(custom, 1000)`)
 //! - `0x3c17fc0..0x3c18252` (658 B): `claim_rewards` (`$1.00` / `100_000_000` wei threshold, `0xaa`/`0xab`)
 //! - `0x3c18390..0x3c18a7e` (1,774 B): `start_fee_trial` (`0x149..0x14d`, 90d cooldown `0x5a`, 14d duration `0x0e`)
-//! - `0x3c1a510..0x3c1ae41` (2,353 B): `approve_builder_fee` (10-builder cap `0xa`, `0x13c`)
+//! - `0x3c1a510..0x3c1ae41` (2,353 B): `approve_builder_fee` (pre-write count > 10 `0xa`, `0x13c`)
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -68,8 +68,9 @@ pub const FEE_TRIAL_COOLDOWN_DAYS: u32 = 90;
 /// Duration of a newly started fee trial in `0x3c186d4` (`mov esi, 0xe` = 14 days).
 pub const FEE_TRIAL_DURATION_DAYS: u32 = 14;
 
-/// Maximum approved builders per user in `0x3c1a60b` (`cmp rax, 0xa` = 10).
-pub const MAX_APPROVED_BUILDERS: usize = 10;
+/// Largest reachable count from empty. The writer accepts a pre-write count
+/// of ten (unsigned JA at 0x3c1a60f), so a new key can become entry eleven.
+pub const MAX_APPROVED_BUILDERS: usize = 11;
 
 /// Exact `UserError` / `Result` `u16` discriminants from master jump table `0x7d8c1c` (`0x46ef710`).
 pub const ERR_SELF_REFER: u16 = 0x00a2;
@@ -631,8 +632,8 @@ impl FeeLifecycleTracker {
     }
 }
 
-/// Enforces node #115's 10-builder per-user approval cap (`0x3c1a510..0x3c1ae41`,
-/// `cmp rax, 0xa` -> `0x13c`) on top of `BuilderFeeRegistry::approve`.
+/// At 0x3c1a5f4 zero bypasses the count check. All nonzero writes,
+/// including replacements, pass the same guard before builder lookup.
 pub fn approve_builder_fee_capped(
     registry: &mut BuilderFeeRegistry,
     user: UserAddress,
@@ -640,13 +641,11 @@ pub fn approve_builder_fee_capped(
     max_fee_rate: f64,
 ) -> Result<(), FeeLifecycleError> {
     if max_fee_rate != 0.0
-        && !registry.approvals.contains_key(&(user, builder))
         && registry
             .approvals
-            .keys()
-            .filter(|(u, _)| *u == user)
-            .count()
-            >= MAX_APPROVED_BUILDERS
+            .range((user, [0; 20])..=(user, [u8::MAX; 20]))
+            .nth(MAX_APPROVED_BUILDERS - 1)
+            .is_some()
     {
         return Err(FeeLifecycleError::TooManyBuildersApproved);
     }
