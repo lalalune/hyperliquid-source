@@ -563,3 +563,59 @@ fn completed_proposal_allows_vote_retry_at_next_year_boundary() {
     assert_eq!((actions[1].hash, actions[1].word), (hash, 97));
     assert_eq!(book[&hash].requested_at, (0xfd0016, 0, 7));
 }
+
+#[test]
+fn parent_miss_requests_exact_nonzero_key_at_each_uncommitted_depth() {
+    use node115_consensus::voting::{
+        batch_lookup::{BatchMap, BatchStore, BatchValue},
+        request::{RequestAction, state::RequestBook, timed_requests},
+    };
+    let store = BatchStore {
+        prefix: [0; 57],
+        primary: BatchMap::Ring(Default::default()),
+        fallback: BatchMap::Tree([(BATCH, BatchValue::default())].into()),
+    };
+    for child in 2..=4 {
+        for bit in 0..256 {
+            let mut state = chain();
+            let mut key = [0; 32];
+            key[bit / 8] = 1 << (bit % 8);
+            state
+                .pending_blocks
+                .get_mut(&[child; 32])
+                .unwrap()
+                .parent_hash = key;
+            let mut actions = Vec::new();
+            let mut book = RequestBook::new();
+            for word in [17, 18] {
+                let result = state.try_vote_with_requests(
+                    &RoundState::new([1; 20], 4),
+                    4,
+                    &BTreeSet::from([[1; 20]]),
+                    &Leader,
+                    &store,
+                    |_| unreachable!(),
+                    timed_requests(&mut book, &mut actions, (0xfd0016, 0, 0), word),
+                );
+                assert_eq!(
+                    result,
+                    if child == 4 {
+                        TryVoteOutcome::MissingParentBlock(key)
+                    } else {
+                        TryVoteOutcome::IncompleteAncestorChain(key)
+                    }
+                );
+                assert_eq!(
+                    actions,
+                    [RequestAction {
+                        tag: (1 << 63) + 7,
+                        hash: key,
+                        word: 17
+                    }]
+                );
+                assert_eq!(book[&key].reasons, BTreeSet::from([4]));
+                assert_eq!((state.last_voted_round, state.min_vote_time_nanos), (2, 3));
+            }
+        }
+    }
+}
