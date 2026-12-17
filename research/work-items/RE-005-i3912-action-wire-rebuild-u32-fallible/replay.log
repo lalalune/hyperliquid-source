@@ -1,0 +1,22 @@
+
+running 2 tests
+test tests::layout_boundary_without_large_allocations ... ok
+test tests::retry_retains_committed_marker_and_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+warning: variant `DataFailure` is never constructed
+  --> /home/user/jobs/3/work/w16-u32/u32-fallible-z2aug9av/candidate.rs:10:5
+   |
+ 8 | pub enum WriteStatus {
+   |          ----------- variant in this enum
+ 9 |     MarkerFailure = 0,
+10 |     DataFailure = 1,
+   |     ^^^^^^^^^^^
+   |
+   = note: `WriteStatus` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+{"body_sha256": "06f4f222f1e0ca0304df5a331587e2eb875ed422f3cfd3538dd5225ecae54822", "capstone": "5.0.7", "cfg_controls_rejected": 2, "compiler_comparison": {"compiler_sha256": "1f57f560498534984d8074b84717adfc4f67607996a9dab33402d2130190f69f", "compiler_size": 208, "masks": [], "placed_relocations": 0, "raw_equal": false, "relocations": [{"addend": -4, "offset": 45, "section": ".text._ZN18u32_fallible_probe8recovery6Buffer4grow17h9e27edf9869d7ccdE", "section_function_referents": ["_ZN18u32_fallible_probe8recovery6Buffer4grow17h9e27edf9869d7ccdE"], "symbol": "", "type": 4}, {"addend": -4, "offset": 67, "section": null, "section_function_referents": [], "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_", "type": 9}, {"addend": -4, "offset": 112, "section": ".text._ZN18u32_fallible_probe8recovery6Buffer4grow17h9e27edf9869d7ccdE", "section_function_referents": ["_ZN18u32_fallible_probe8recovery6Buffer4grow17h9e27edf9869d7ccdE"], "symbol": "", "type": 4}, {"addend": -4, "offset": 198, "section": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9082cfa23fb50162E", "section_function_referents": ["_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9082cfa23fb50162E"], "symbol": "", "type": 4}], "symbol": "_ZN18u32_fallible_probe8recovery6Buffer9write_u3217h90678f823b2295f1E", "target_size": 395}, "direct_calls": {"64298956": 71030096, "64299083": 71030096, "64299153": 71031056, "64299194": 71031056}, "fde": ["0x3d51f40", "0x3d520cb"], "output_sha256": "55cadb71dd41acf143125e6fa7abeafa72bcd1dfb3cb1563ee8c710bc04c64f6", "reachable_instructions": 108, "rust_cases_per_build": 204530, "rust_source_mutations_rejected": 5, "rustc": "rustc 1.95.0 (59807616e 2026-04-14)", "static_mutations_rejected": 21, "status_counts": [2226, 7950, 194354], "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "xrefs": {"64297065": 64298816, "74104740": 64296928, "74104798": 64296928}}

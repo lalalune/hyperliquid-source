@@ -1,0 +1,53 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "seed": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "windows": [
+    {
+      "shard": "research/byte-windows/dep-vendored-crates-05.json",
+      "record": {
+        "id": "node115-w20-rmp-serde-a-3d51f40",
+        "label": "rmp (0.8.14) _ZN3rmp6encode4uint9write_u3217hed0ca4b8b2f427d4E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 64298816,
+        "end": 64299211,
+        "target_body_sha256": "06f4f222f1e0ca0304df5a331587e2eb875ed422f3cfd3538dd5225ecae54822",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rmp-encode-link/linked-code.bin",
+          "encoding": "binary",
+          "offset": 21227,
+          "length": 395,
+          "body_sha256": "06f4f222f1e0ca0304df5a331587e2eb875ed422f3cfd3538dd5225ecae54822"
+        },
+        "source_kind": "Rust rmp 0.8.14 encoding",
+        "boundary_basis": "Complete source function and authenticated ELF FDE. Compiler field roles and separate helper references place the encoder calls.",
+        "evidence": "research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json",
+        "relocations": null,
+        "prior_candidate": {
+          "source": {
+            "path": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 79812,
+            "body_sha256": "c1e791938e3f14919dd6dc8355cf98be4538883580166f09c0dacbbf51ab97e5"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json",
+            "pointer": [
+              "records",
+              378,
+              "relocations"
+            ]
+          },
+          "evidence": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json",
+          "source_kind": "published-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO rebuild of unmodified crates.io rmp-serde 1.3.0/serde_core 1.0.229 generic code monomorphized over harness-local layout stand-ins (Wave-20 rmp-serde-a), PIE .data.rel.ro Location gate"
+        }
+      }
+    }
+  ]
+}
