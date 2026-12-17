@@ -24,7 +24,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 172,681 | 243 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 133,285 | 225 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 195,167 | 285 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 472,208 | 276 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 490,161 | 290 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 639,920 | 550 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 485,349 | 478 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 79,763 | 148 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 8860 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8861 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 55,254,292/83,719,936 | 65.99897% |
-| Target .text bytes raw-equal | 53,224,822/83,719,936 | 63.57485% |
-| Target .text bytes relocation-qualified | 55,045,848/83,719,936 | 65.74999% |
-| Whole-ELF bytes compared | 55,254,292/105,896,032 | 52.17787% |
-| Whole-ELF bytes raw-equal | 53,224,822/105,896,032 | 50.26139% |
-| First-party .text bytes compared | 13,026,444/83,719,936 | 15.55955% |
-| Indexed unwind starts with a comparison window at the same address | 111,912/135,313 | 82.70602% |
+| Target .text bytes compared | 55,272,695/83,719,936 | 66.02095% |
+| Target .text bytes raw-equal | 53,242,305/83,719,936 | 63.59573% |
+| Target .text bytes relocation-qualified | 55,064,251/83,719,936 | 65.77197% |
+| Whole-ELF bytes compared | 55,272,695/105,896,032 | 52.19525% |
+| Whole-ELF bytes raw-equal | 53,242,305/105,896,032 | 50.27790% |
+| First-party .text bytes compared | 13,044,397/83,719,936 | 15.58099% |
+| Indexed unwind starts with a comparison window at the same address | 111,927/135,313 | 82.71711% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,745/8,860 | 98.70% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,746/8,861 | 98.70% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,990,958/6,121,615 (97.87%) | 9,574/16,448 (58.21%) | 16,230/16,448 (98.67%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 21,548,092/22,621,414 (95.26%) | 36,365/55,413 (65.63%) | 55,035/55,413 (99.32%) |
+| node115 | vendored-crates | 21,548,518/22,621,864 (95.26%) | 36,365/55,414 (65.62%) | 55,036/55,414 (99.32%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -109,9 +109,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,254,292/83,719,936 bytes (65.99897%). Raw-equal positions: 53,224,822/83,719,936 (63.57485%). Whole ELF reproduced: no.
+Compared .text: 55,272,695/83,719,936 bytes (66.02095%). Raw-equal positions: 53,242,305/83,719,936 (63.59573%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,912 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,927 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -81159,6 +81159,7 @@ Of 135,313 node #115 unwind-index entries, 111,912 start at the address of a com
 | [<<alt_state_decode::spot_evm::SpotClearinghouse as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> (0x5aeab70)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x5aeab70..0x5aeadda` | sysroot and published-crate rebuild | 563/618 (91.10%) |
 | [HTTP 405 fallback service boxed clone (0x2e332d0)](../research/work-items/RE-006-i3915-service-bracket/README.md) | `0x2e332d0..0x2e332dd` | independent Rust dependency reconstruction | 9/13 (69.23%) |
 | [HTTP 404 fallback service boxed clone (0x2e33350)](../research/work-items/RE-006-i3915-service-bracket/README.md) | `0x2e33350..0x2e3335d` | independent Rust dependency reconstruction | 9/13 (69.23%) |
+| [alloy-sol-types three-word TokenSeq::decode_sequence (0x3916b00)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x3916b00..0x3916cc2` | first-party clean-room rebuild | 426/450 (94.67%) |
 | [Rust dependency template from 0x5ad95f0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x22c5af0..0x22c5c5f` | Rust 1.95.0 dependency with peer relocations | 355/367 (96.73%) |
 | [Rust dependency template from 0x38822a0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239e6e0..0x239e86f` | Rust 1.95.0 dependency with peer relocations | 384/399 (96.24%) |
 | [Rust dependency template from 0x23a0500](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239f1d0..0x239f34c` | Rust 1.95.0 dependency with peer relocations | 372/380 (97.89%) |
@@ -99021,6 +99022,20 @@ Of 135,313 node #115 unwind-index entries, 111,912 start at the address of a com
 | [HyperEVM EvmDb::basic_ref account lookup (0x43c8f80)](../research/work-items/RE-011-node115-evm-identity-batch-8/records.json) | `0x43c8f80..0x43c90c5` | first-party clean-room rebuild | 317/325 (97.54%) |
 | [revm CacheState::storage foldhash lookup (0x5be3340)](../research/work-items/RE-011-node115-evm-identity-batch-8/records.json) | `0x5be3340..0x5be33fd` | first-party clean-room rebuild | 174/189 (92.06%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::spot_evm::LogData as serde_core::de::Deserialize>::deserialize::__Visitor> (0x1af8db0)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x1af8db0..0x1afa953` | first-party clean-room rebuild | 6,739/7,075 (95.25%) |
+| [CoreWriter argument decoder (uint64) with panic guard (0x38d3880)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d3880..0x38d3987` | first-party clean-room rebuild | 218/263 (82.89%) |
+| [CoreWriter argument decoder (uint8,uint32,uint32,uint64) with panic guard (0x38d3990)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d3990..0x38d3ea6` | first-party clean-room rebuild | 1,213/1,302 (93.16%) |
+| [CoreWriter argument decoder (uint32,bool,uint64,uint64,bool,uint8,uint128) with panic guard (0x38d3eb0)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d3eb0..0x38d47a1` | first-party clean-room rebuild | 2,173/2,289 (94.93%) |
+| [CoreWriter argument decoder (address,uint64,bool) with panic guard (0x38d47b0)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d47b0..0x38d4f08` | first-party clean-room rebuild | 1,816/1,880 (96.60%) |
+| [CoreWriter argument decoder (uint64,uint8,uint64) with panic guard (0x38d4f10)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d4f10..0x38d548f` | first-party clean-room rebuild | 1,359/1,407 (96.59%) |
+| [CoreWriter argument decoder (uint64,bool) with panic guard (0x38d5490)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d5490..0x38d5853` | first-party clean-room rebuild | 902/963 (93.67%) |
+| [CoreWriter argument decoder (address,address,uint32,uint32,uint64,uint64) with panic guard (0x38d5860)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d5860..0x38d5f55` | first-party clean-room rebuild | 1,696/1,781 (95.23%) |
+| [CoreWriter argument decoder (address,bool,uint64) with panic guard (0x38d5f60)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d5f60..0x38d6541` | first-party clean-room rebuild | 1,457/1,505 (96.81%) |
+| [CoreWriter argument decoder (address,uint64,uint64) with panic guard (0x38d6550)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d6550..0x38d6b2b` | first-party clean-room rebuild | 1,451/1,499 (96.80%) |
+| [CoreWriter argument decoder (address,uint8) with panic guard (0x38d6b30)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d6b30..0x38d6ed0` | first-party clean-room rebuild | 867/928 (93.43%) |
+| [CoreWriter argument decoder (uint64,address) with panic guard (0x38d6ed0)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d6ed0..0x38d7271` | first-party clean-room rebuild | 868/929 (93.43%) |
+| [CoreWriter argument decoder (uint8,uint64,uint64) with panic guard (0x38d7280)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d7280..0x38d782b` | first-party clean-room rebuild | 1,403/1,451 (96.69%) |
+| [CoreWriter argument decoder (uint32,uint128) with panic guard (0x38d7830)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d7830..0x38d7b9b` | first-party clean-room rebuild | 814/875 (93.03%) |
+| [CoreWriter argument decoder (uint32,uint64) with panic guard (0x38d7ba0)](../research/work-items/RE-011-node115-evm-core-writer-decoders/records.json) | `0x38d7ba0..0x38d7f11` | first-party clean-room rebuild | 820/881 (93.08%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x23c65f0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x23c65f0..0x23c6716` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x3bdd720)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x3bdd720..0x3bdd846` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x4d6b5d0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x4d6b5d0..0x4d6b6f6` | first-party clean-room rebuild | 294/294 (100.00%) |
