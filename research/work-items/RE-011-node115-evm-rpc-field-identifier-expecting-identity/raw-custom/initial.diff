@@ -1,0 +1,74 @@
+--- raw_custom.rs
++++ initial.rs
+@@ -16,16 +16,14 @@
+ };
+
+ /// Preserve all bytes unless both coordinates parse and exhaust the input.
+-#[inline(always)]
++#[inline(never)]
+ pub fn recover(input: &str) -> Message<'_> {
+-    #[inline(always)]
+     fn number(s: &str) -> Option<usize> {
+         if !s.as_bytes().first()?.is_ascii_digit() {
+             return None;
+         }
+         s.parse().ok()
+     }
+-    #[inline(always)]
+     fn split(input: &str) -> Option<Message<'_>> {
+         let (text, tail) = input.rsplit_once(" at line ")?;
+         let (line, column) = tail.split_once(" column ")?;
+@@ -43,31 +41,27 @@
+ }
+
+ #[derive(Debug, PartialEq)]
+-#[repr(C)]
+ pub struct Custom {
+-    tag: usize,
+-    pub text: Box<str>,
++    pub text: String,
+     pub line: usize,
+     pub column: usize,
+ }
+
+ impl Custom {
+-    #[inline(never)]
+-    pub fn from_rendered(mut rendered: String) -> Box<Self> {
++    pub fn from_rendered(mut rendered: String) -> Self {
+         let Message { text, line, column } = recover(&rendered);
+         rendered.truncate(text.len());
+-        Box::new(Self {
+-            tag: 0,
+-            text: rendered.into_boxed_str(),
++        Self {
++            text: rendered,
+             line,
+             column,
+-        })
++        }
+     }
+ }
+
+ #[derive(Debug, PartialEq)]
+ pub enum Rejection {
+-    Syntax(Box<Custom>),
++    Syntax(Custom),
+     Other(Diagnostic),
+ }
+
+@@ -76,12 +70,11 @@
+         let Some(message) = error.syntax_message() else {
+             return Rejection::Other(error);
+         };
+-        let mut current = Box::new(Custom {
+-            tag: 0,
+-            text: message.text.into(),
++        let mut current = Custom {
++            text: message.text.to_owned(),
+             line: message.line,
+             column: message.column,
+-        });
++        };
+         // Each decoded marker crosses a custom error conversion. The leaf
+         // syntax parser always supplies a nonzero line, even at byte zero.
+         let mut cause = &error.fault;
