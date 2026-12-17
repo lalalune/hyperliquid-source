@@ -51,11 +51,10 @@ using `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256`. Only `save_l4` is compared; the
 ## Reproduce
 
 ```sh
-cp -r research/work-items/RE-015-node115-stream-f-logic-wave3-byte-matches/harness work/ia/h
-cp research/work-items/RE-012-i3921-save-l4-snapshot-dispatch-twins/reproducer_main.rs work/ia/h/mybin/src/main.rs
-(cd work/ia/h && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256 CARGO_TARGET_DIR=$PWD/../tgt cargo +1.95.0 build --release --locked)
-python3 research/work-items/RE-012-i3921-save-l4-snapshot-dispatch-twins/cmp.py 0x273bb10 0x273bd19 work/ia/tgt/release/mybin save_l4
+bash research/work-items/RE-012-i3921-save-l4-snapshot-dispatch-twins/reproduce.sh
 ```
+
+`reproduce.sh` copies the RE-015 wave-3 harness into `work/`, uses `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256`, builds with rustc 1.95.0, runs `cmp.py` against `artifacts/node/115/hl-node` and checks that the regenerated diff is byte-identical to the committed one. `offline.log` is the raw output of that script; every count stated above comes from it.
 
 ## Results and limitations
 

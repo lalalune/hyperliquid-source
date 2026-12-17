@@ -166,13 +166,13 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
-| Target .text bytes compared | 31,874,563/83,719,936 | 38.07285% |
-| Target .text bytes raw-equal | 31,306,798/83,719,936 | 37.39468% |
-| Target .text bytes relocation-qualified | 31,872,144/83,719,936 | 38.06996% |
-| Whole-ELF bytes compared | 31,874,563/105,896,032 | 30.09987% |
-| Whole-ELF bytes raw-equal | 31,306,798/105,896,032 | 29.56371% |
-| First-party .text bytes compared | 2,445,690/83,719,936 | 2.92128% |
-| Indexed unwind starts with a comparison window at the same address | 82,411/135,313 | 60.90398% |
+| Target .text bytes compared | 31,875,942/83,719,936 | 38.07449% |
+| Target .text bytes raw-equal | 31,308,081/83,719,936 | 37.39621% |
+| Target .text bytes relocation-qualified | 31,873,523/83,719,936 | 38.07160% |
+| Whole-ELF bytes compared | 31,875,942/105,896,032 | 30.10117% |
+| Whole-ELF bytes raw-equal | 31,308,081/105,896,032 | 29.56492% |
+| First-party .text bytes compared | 2,446,370/83,719,936 | 2.92209% |
+| Indexed unwind starts with a comparison window at the same address | 82,415/135,313 | 60.90693% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 329/329 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 7,066/7,183 | 98.37% |
@@ -204,7 +204,7 @@ Each fragment keeps its own #115 contract; an integrated node executable remains
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | Node #115 | 3/4 | 75% | 295,255 | 686 |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | Node #115 | 3/4 | 75% | 194,677 | 216 |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | Node #115 | 3/4 | 75% | 58,069 | 291 |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | Node #115 | 3/4 | 75% | 123,237 | 452 |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | Node #115 | 3/4 | 75% | 123,917 | 453 |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | Node #115 | 3/4 | 75% | 120,336 | 550 |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | Node #115 | 3/4 | 75% | 59,658 | 273 |
 | [Fees and volume](docs/COMPONENTS.md#fees) | Node #115 | 3/4 | 75% | 41,532 | 161 |
@@ -231,17 +231,17 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 38.07285% | 31,306,798/31,874,563 (98.22%) | 62,189/82,424 (75.45%) | 82,421/82,424 (100.00%) |
+| **Node #115 total** | 38.07449% | 31,308,081/31,875,942 (98.22%) | 62,189/82,428 (75.45%) | 82,425/82,428 (100.00%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | rust-alloc | 5.91526% | 4,885,573/4,952,250 (98.65%) | 4,160/7,365 (56.48%) | 7,365/7,365 (100.00%) |
-| rust-core | 6.00702% | 4,969,953/5,029,070 (98.82%) | 7,702/11,705 (65.80%) | 11,705/11,705 (100.00%) |
+| rust-core | 6.00785% | 4,970,618/5,029,769 (98.82%) | 7,702/11,708 (65.78%) | 11,708/11,708 (100.00%) |
 | rust-std | 0.54414% | 442,644/455,550 (97.17%) | 559/1,050 (53.24%) | 1,050/1,050 (100.00%) |
 | socket2 | 0.00054% | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | vendored-crates | 14.15860% | 11,549,975/11,853,574 (97.44%) | 34,675/43,202 (80.26%) | 43,202/43,202 (100.00%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-Compared code: **31,874,563/83,719,936 .text bytes (38.07285%)**.
+Compared code: **31,875,942/83,719,936 .text bytes (38.07449%)**.
 
 All active findings bind to node #115. See [detailed progress](docs/PROGRESS.md)
 and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).
