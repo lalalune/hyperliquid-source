@@ -260,6 +260,47 @@ def test_find_sites():
        "matcher neither flag -> other branch")
 
 
+def test_null_qword_pointers():
+    # Null pointer qwords (None / 0 / 2**64) take the same arm at
+    # every consumer site: SsoString _M_p, name pointers, the twin
+    # lookup record and base entry, and presence words.
+    check(m.SsoString(None, 0, b"") == m.SsoString(0, 0, b""),
+          "null-qword _M_p spellings are equal")
+    check(m.SsoString(0, 0, b"") == m.SsoString(2 ** 64, 0, b""),
+          "wrapped null _M_p is equal")
+    check(not m.is_default_name(None, 7), "null name ptr is not default")
+    check(not m.is_default_name(2 ** 64, 7),
+          "wrapped null name ptr is not default")
+    check(m.string_equal((None, 0), (2 ** 64, 0)),
+          "null-qword empty names are equal")
+    eq(m.create_host_decision(None, 15), "find",
+       "null name ptr does not alias BasicStatistics")
+    eq(m.release_host_decision(0, 26), "find",
+       "null name ptr does not alias canonical name")
+    eq(m.find_entry_default_check(7, None), "continue",
+       "null name ptr is not the default name")
+    check(not m.matcher_wrapper_decision(0, 3, (None, 7), DEFAULT),
+          "null candidate ptr does not match default")
+    check(m.map_find_name([m.MapEntry(b"a", (b"a", 1))], (None, 0), 7)
+          is None, "null key ptr misses the map")
+    eq(m.resolver_host_decision(2 ** 64, False, b"r"),
+       ("assign_default", None), "wrapped null delegate assigns default")
+    kw = dict(kind_ac=1, kind_a8=0x15, holder_present=True,
+              wrapper_result=True, lookup_record=(b"custom", 6),
+              flag_ah=0x08, base_entry=None,
+              candidate_name=(b"custom", 6), arg5_present=True)
+    eq(m.twin_decision(True, **{**kw, "lookup_record": 0}),
+       (1, None, False), "null-qword lookup record returns 1")
+    eq(m.twin_decision(False, **{**kw, "lookup_record": 2 ** 64}),
+       (1, None, True), "wrapped null lookup record returns 1 cleared")
+    eq(m.twin_decision(True, **{**kw, "base_entry": 0}),
+       (0, (b"custom", 6), False), "null-qword base entry is absent")
+    eq(m.twin_decision(True, **{**kw, "base_entry": 2 ** 64}),
+       (0, (b"custom", 6), False), "wrapped null base entry is absent")
+    eq(m.twin_decision(True, **{**kw, "holder_present": 2 ** 64}),
+       (1, None, False), "wrapped null holder returns 1")
+
+
 def main():
     test_initializer()
     test_is_default_name()
@@ -271,6 +312,7 @@ def main():
     test_matcher_wrapper()
     test_release_host()
     test_find_sites()
+    test_null_qword_pointers()
     print("all %d tests passed" % CHECKS[0])
     return 0
 
