@@ -48,14 +48,21 @@ class VecDropVariants(unittest.TestCase):
 
     def test_recompare_destinations_and_negative_control(self):
         self.assertEqual(len(self.doc["records"]), self.doc["summary"]["windows"])
-        by_size = {b["element_size"]: b for b in self.bodies}
+        by_layout = {(b["field_offset"], b["element_size"]): b for b in self.bodies}
+        self.assertEqual(len(by_layout), len(self.bodies))
         canon = self.reg[self.doc["canonical"]]
+        ref = next(b for b in self.bodies if b["field_offset"] == 0)
+        binding = {}
+        for rel in ref["relocations"]:
+            if "hl_vecdrop_bin..D" not in rel["symbol"]:
+                binding.setdefault(rel["symbol"], set()).add(self.dest(canon["start"], rel))
+        self.assertTrue(all(len(v) == 1 for v in binding.values()))
         total = 0
         for i, r in enumerate(self.doc["records"]):
             w = self.reg[r["id"]]
             self.assertEqual((w["start"], w["end"], w["component"], w["dependency"]), (r["start"], r["end"], "foundation", "rust-core"))
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
-            b = by_size[r["element_size"]]
+            b = by_layout[(r["field_offset"], r["element_size"])]
             src = self.blob[b["offset"]:b["offset"] + b["length"]]
             target = self.rd(r["start"], r["end"] - r["start"])
             self.assertEqual(sha256(target).hexdigest(), w["target_body_sha256"])
@@ -74,7 +81,7 @@ class VecDropVariants(unittest.TestCase):
                     drops.add(got)
                 else:
                     self.assertTrue(d["same_as_canonical"])
-                    self.assertEqual(got, self.dest(canon["start"], rel))
+                    self.assertEqual({got}, binding[d["symbol"]])
             self.assertEqual(len(drops), 1, r["id"])
             total += len(target)
         self.assertEqual(total, self.doc["summary"]["bytes"])
