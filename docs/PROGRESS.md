@@ -26,7 +26,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 189,202 | 273 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 465,133 | 275 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 636,509 | 541 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 482,158 | 472 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 484,274 | 476 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 74,003 | 140 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 172,526 | 417 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 61,576 | 72 |
@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,693,637/5,795,574 (98.24%) | 5,515/9,112 (60.52%) | 8,959/9,112 (98.32%) |
-| node115 | rust-core | 5,893,429/6,011,575 (98.03%) | 9,554/15,830 (60.35%) | 15,565/15,830 (98.33%) |
+| node115 | rust-core | 5,893,633/6,011,779 (98.03%) | 9,555/15,831 (60.36%) | 15,566/15,831 (98.33%) |
 | node115 | rust-std | 478,209/495,272 (96.55%) | 595/1,173 (50.72%) | 1,164/1,173 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 20,321,065/21,280,282 (95.49%) | 36,273/54,024 (67.14%) | 53,565/54,024 (99.15%) |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 52,660,062/83,719,936 bytes (62.90027%). Raw-equal positions: 50,812,078/83,719,936 (60.69293%). Whole ELF reproduced: no.
+Compared .text: 52,662,382/83,719,936 bytes (62.90304%). Raw-equal positions: 50,814,201/83,719,936 (60.69546%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 108,411 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 108,416 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -9287,6 +9287,10 @@ Of 135,313 node #115 unwind-index entries, 108,411 start at the address of a com
 | [l1/dex_registry clearinghouse slot register_asset: LazyLock force, main_ch get(0) + slot ch lookup (Err 0x156 unwraps), validate + register + push_asset + optional config patch & set build, error/unwind slot drop (0x38b3f90)](../research/work-items/RE-007-node115-dex-registry-slot-lifecycle/records.json) | `0x38b3f90..0x38b4546` | first-party clean-room rebuild | 1,271/1,462 (86.94%) |
 | [l1/dex_registry clearinghouse slot commit: Existing returns pdi, New unboxes (pd, ch), checks ch.pdi == chs.len() (Err 0x194 on mismatch), pushes ch & pd and frees 0x710 box (0x38b4550)](../research/work-items/RE-007-node115-dex-registry-slot-lifecycle/records.json) | `0x38b4550..0x38b46fd` | first-party clean-room rebuild | 362/429 (84.38%) |
 | [l1/dex_registry clearinghouse slot new: boxes (pd, ch) into 0x710 allocation and constructs Slot { reg, inner: New(box) } (0x38b4bf0)](../research/work-items/RE-007-node115-dex-registry-slot-lifecycle/records.json) | `0x38b4bf0..0x38b4ca8` | first-party clean-room rebuild | 157/184 (85.33%) |
+| [l1/dex_registry Clearinghouse::register_asset: inner register call, HIP-3 assets_at_oi_cap BTreeSet::insert, Oracles::push_checked (asset % 10000 with DEFAULT_TIME), optional HIP-3 star asset_map insert (0x446bf60)](../research/work-items/RE-007-node115-dex-registry-register-asset/records.json) | `0x446bf60..0x446c1fa` | first-party clean-room rebuild | 635/666 (95.35%) |
+| [l1/dex_registry Clearinghouse::validate_register_asset: Main <= 9999 cap (Err 0x155), HIP-3 MAX_PERPS[chain] ([15,100,100,150]), cross-margin policy gate, prefix format + UnvalidatedString::validate_ref (<=100, Err 0x158), strip_prefix (Err 0x156), 1..=9 suffix length + ASCII uppercase/digit check, optional HIP-3 star lookup (0x447d760)](../research/work-items/RE-007-node115-dex-registry-register-asset/records.json) | `0x447d760..0x447db37` | first-party clean-room rebuild | 877/983 (89.22%) |
+| [l1/dex_registry CloneSrc -> CloneOut: String::from(&str) + L1Map<usize, u64>::clone + tail copy (0x38b4cb0)](../research/work-items/RE-007-node115-dex-registry-register-asset/records.json) | `0x38b4cb0..0x38b4e11` | first-party clean-room rebuild | 315/353 (89.24%) |
+| [l1/dex_registry PerpDex::push_book: constructs 0x120-byte Book via make_book and appends to books Vec (0x3f10940)](../research/work-items/RE-007-node115-dex-registry-register-asset/records.json) | `0x3f10940..0x3f109b2` | first-party clean-room rebuild | 92/114 (80.70%) |
 | [l1/evm EvmTxType RMP visit_str (0x22dc290)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x22dc290..0x22dc345` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x44458a0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x44458a0..0x4445955` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x5ae3fc0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5ae3fc0..0x5ae4075` | first-party clean-room rebuild | 181/181 (100.00%) |
@@ -50727,6 +50731,7 @@ Of 135,313 node #115 unwind-index entries, 108,411 start at the address of a com
 | [core::ptr::drop_in_place::<alt_state_decode::trackers::PerpDex> (0x5953c20)](../research/work-items/RE-008-alt-top-state-trackers/census.json) | `0x5953c20..0x5953d9d` | sysroot and published-crate rebuild | 323/381 (84.78%) |
 | [core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::User, alt_state_decode::exch::ReferrerState)>> (0x5b0a420)](../research/work-items/RE-008-alt-top-state-trackers/census.json) | `0x5b0a420..0x5b0a50b` | sysroot and published-crate rebuild | 213/235 (90.64%) |
 | [core::ptr::drop_in_place::<alt_state_decode::trackers::PerpDex> (0x5b1fa30)](../research/work-items/RE-008-alt-top-state-trackers/census.json) | `0x5b1fa30..0x5b1fbad` | sysroot and published-crate rebuild | 325/381 (85.30%) |
+| [core::iter::traits::iterator::Iterator::try_fold::<core::str::Chars> (!is_ascii_uppercase && !is_ascii_digit) directly called by 0x447d760 at 0x447d9a6 (0x44e59d0)](../research/work-items/RE-007-node115-dex-registry-register-asset/records.json) | `0x44e59d0..0x44e5a9c` | upstream dependency rebuild | 204/204 (100.00%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
