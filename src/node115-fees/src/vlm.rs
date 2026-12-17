@@ -399,3 +399,39 @@ impl VolumeIndex<'_> {
         panic!("volume probe exhausted all groups")
     }
 }
+
+/// Table at state +0x3c58 in the #115 tag-four path.
+pub struct VolumeBatches<'a> {
+    pub rows: &'a [[u8; 56]],
+    pub index: VolumeIndex<'a>,
+}
+
+impl VolumeBatches<'_> {
+    /// Resolve the middle input to check_tag_four_volume_gate. Hash only
+    /// for multiple rows. Missing and zero-length batches leave the leading
+    /// sum intact without consulting batch storage (0x543e111..0x543e12c).
+    ///
+    /// The storage resolver maps a native address token to a valid backing
+    /// slice. Truncated fixtures or corrupt candidate indices panic.
+    pub fn middle<'a>(
+        &self,
+        key: &UserAddress,
+        hash: impl FnOnce(&UserAddress) -> u64,
+        storage: impl FnOnce(u64) -> &'a [[u8; 64]],
+    ) -> &'a [[u8; 64]] {
+        let row = match self.rows {
+            [] => None,
+            [only] => (&only[32..52] == key).then_some(only),
+            rows => self.index.probe(hash(key), key, rows).map(|i| &rows[i]),
+        };
+        let Some(row) = row else {
+            return &[];
+        };
+        let count = u64::from_le_bytes(row[16..24].try_into().unwrap());
+        if count == 0 {
+            return &[];
+        }
+        let address = u64::from_le_bytes(row[8..16].try_into().unwrap());
+        &storage(address)[..count as usize]
+    }
+}
