@@ -20,7 +20,7 @@ The clock option 0x4513370 tests only the first dword. A missing clock
 omits the payload and still writes a zero tag. The named vector's 56-byte
 elements stage a length-prefixed string, option and address at +0,+24,+36.
 The queue's two slices wrap at the recorded capacity. The last set uses
-the [32-byte tree layout](../RE-009-i11359-compact-staking/README.md)
+the [32-byte tree layout](../RE-009-i11359-compact-staking-root/README.md)
 with a different member visitor 0x41d6740, splitting +0 and +20.
 
 The focused test constructs all five populated tables with both clock
