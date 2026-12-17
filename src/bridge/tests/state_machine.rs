@@ -402,3 +402,65 @@ fn validator_set_signing_finalization_and_pruning_match_node115() {
         })
     );
 }
+
+#[test]
+fn validator_epoch_crossing_after_reweight() {
+    // One vote for epoch 2 survives activation of epoch 1. At 400/600
+    // it still needs another voter. At 401/601 it already has quorum.
+    for power in [400, 401] {
+        let mut state = Bridge2State::new(ChainName::Mainnet, BRIDGE2_MAINNET_ADDRESS);
+        let initial = sample_valset(0);
+        let mut next = sample_valset(1);
+        next.validators[0].power = power;
+        let target = sample_valset(2);
+        state.validator_set_signatures.entry(2).or_default();
+        state
+            .vote_validator_set_finalized([0x11; 20], &target, &target, &initial)
+            .unwrap();
+        for hot in [0x11, 0x22, 0x33] {
+            state
+                .vote_validator_set_finalized([hot; 20], &next, &next, &initial)
+                .unwrap();
+        }
+        assert_eq!(state.current_validator_epoch, 1);
+        let before = state.clone();
+        assert_eq!(
+            state.vote_validator_set_finalized([0x11; 20], &target, &target, &next),
+            Ok(BridgeVoteOutcome::Pending {
+                votes: 1,
+                ok_discriminant: 0x1a2,
+            })
+        );
+        assert_eq!(state, before);
+
+        let result = state
+            .vote_validator_set_finalized([0x22; 20], &target, &target, &next)
+            .unwrap();
+        if power == 400 {
+            assert_eq!(
+                result,
+                BridgeVoteOutcome::QuorumReached {
+                    votes: 2,
+                    ok_discriminant: 0x1a2,
+                }
+            );
+            assert_eq!(state.current_validator_epoch, 2);
+            assert!(!state.validator_set_signatures.contains_key(&2));
+        } else {
+            assert_eq!(
+                result,
+                BridgeVoteOutcome::Pending {
+                    votes: 2,
+                    ok_discriminant: 0x1a2,
+                }
+            );
+            let mut expected = before;
+            expected
+                .validator_set_finalized_votes
+                .get_mut(&2)
+                .unwrap()
+                .insert([0x22; 20]);
+            assert_eq!(state, expected);
+        }
+    }
+}
