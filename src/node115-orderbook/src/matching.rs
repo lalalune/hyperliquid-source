@@ -910,10 +910,29 @@ impl Book {
         oid: u64,
         sink: &mut impl OverflowSink,
     ) -> Result<OrderRecord, CancelError> {
+        self.cancel_order_at(user, oid, None, sink)
+    }
+
+    /// Refresh a live level at (current milliseconds, window seconds).
+    /// None preserves the caller's already-refreshed snapshot.
+    pub fn cancel_order_at(
+        &mut self,
+        user: &UserAddress,
+        oid: u64,
+        priority_window: Option<(u64, f64)>,
+        sink: &mut impl OverflowSink,
+    ) -> Result<OrderRecord, CancelError> {
         let slot = self.oid_to_slot.get(&oid).ok_or(CancelError::NotFound)?.index;
         let resting = self.slab.get(slot).ok_or(CancelError::NotFound)?.clone();
         if &resting.user != user {
             return Err(CancelError::WrongOwner);
+        }
+        // #115 0x23cf954 needs the live key and cursor before 0x23cf9ed.
+        if let Some((now_ms, seconds)) = priority_window {
+            if (resting.limit_px.raw() as i64) < 0 {
+                return Err(CancelError::Slab(SlabError::NegativePriceKey));
+            }
+            self.expire_level_priority(resting.side, resting.limit_px, now_ms, seconds);
         }
         let key = resting.side.signed_price_key(resting.limit_px.raw());
         self.unlink_resting_slot(resting.side, key, slot, &resting, sink)

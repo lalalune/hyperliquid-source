@@ -316,8 +316,12 @@ impl Exchange {
             .get_mut(&asset)
             .ok_or(RestCancelError::Book(CancelError::NotFound))?;
         let before = book.open_order_count(user);
+        // 0x2c68b28 forwards the exchange to 0x23cf921 (+0x60, +0xa58).
+        let window = self
+            .priority_window_seconds
+            .map(|seconds| (self.block_time_ms, seconds));
         let removed = book
-            .cancel_order(user, oid, sink)
+            .cancel_order_at(user, oid, window, sink)
             .map_err(RestCancelError::Book)?;
         let after = book.open_order_count(user);
         let delta = RestDelta::reservation(asset, &removed);
