@@ -69,5 +69,5 @@ pub use vlm::{
     BASE_OPEN_ORDER_CAP, MAX_BONUS_OPEN_ORDERS, OpenOrderDecision, OpenOrderDescriptor,
     PRIVILEGED_OPEN_ORDER_ADDRESSES, PRIVILEGED_OPEN_ORDER_CAP, RawVlm, ScaledVlm,
     UserVolumeTotals, VOLUME_PER_EXTRA_ORDER, check_open_order_cap, fold_user_volumes,
-    fold_users_raw_volume, is_privileged_open_order_address, open_order_limit,
+    fold_users_scaled_volume, is_privileged_open_order_address, open_order_limit,
 };

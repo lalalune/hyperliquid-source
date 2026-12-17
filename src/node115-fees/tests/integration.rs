@@ -7,7 +7,7 @@ use node115_fees::schedule::{is_monotonically_non_increasing, matches_node115_0x
 use node115_fees::vlm::{
     OPEN_ORDER_PASS_HEAD, OPEN_ORDER_REJECT_HEAD, OpenOrderDecision, OpenOrderDescriptor,
     PRIVILEGED_OPEN_ORDER_ADDRESSES, RawVlm, ScaledVlm, UserVolumeTotals, check_open_order_cap,
-    fold_user_volumes, fold_users_raw_volume, open_order_limit,
+    fold_user_volumes, fold_users_scaled_volume, open_order_limit,
 };
 use node115_fees::{fee_rate_map_codec, fee_schedule_compose};
 
@@ -178,21 +178,21 @@ fn volume_fold_and_open_order_cap_match_node115() {
         vec![OverflowKind::UnsignedAdd, OverflowKind::UnsignedAdd]
     );
 
-    let batch = fold_users_raw_volume(
-        RawVlm(100),
+    let batch = fold_users_scaled_volume(
+        ScaledVlm(100),
         [(
             &[UserVolumeTotals {
                 raw: RawVlm(250),
-                scaled: ScaledVlm(0),
+                scaled: ScaledVlm(20),
             }][..],
             UserVolumeTotals {
                 raw: RawVlm(50),
-                scaled: ScaledVlm(0),
+                scaled: ScaledVlm(20),
             },
         )],
         &mut sink,
     );
-    assert_eq!(batch, RawVlm(400));
+    assert_eq!(batch, ScaledVlm(140));
 
     // Open-order limit math (0x5495210)
     assert_eq!(open_order_limit(&addr(1), ScaledVlm(0)), 1_000);
