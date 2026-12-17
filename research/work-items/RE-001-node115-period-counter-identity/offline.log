@@ -1,0 +1,16 @@
+RE-001 #3906 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) | cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+bucket_guard::period_counter::PeriodCounter::record 001e2a5c 000000000000002c 001e2a60 FDE cie=00000000 pc=000000000420bdc0..000000000420bfab
+  GOT 00000000064e5130 -> 0x420bdc0
+  call [GOT] sites 23 0x2c74f10 0x2c74f38 0x3bfac83 0x558bc83 0x558bc9e 0x558c610 0x558c62d 0x558e7a0 0x558e7bd 0x558fac1 0x558fae0 0x55912e1 0x5591300 0x5591722 0x559173f 0x5591de3 0x5591dfe 0x5593902 0x559391f 0x560a69f 0x560a6ca 0x560aeef 0x560af1a
+  direct call sites 0
+  exact body occurrences in image ['0x420bdc0']
+src/node115-base/src/time.rs 50951d7c8648c0531e9be550810218bd2382579ebefa0feefed82ff0a40f992c
+src/node115-base/src/bucket_guard.rs a1dd55b1289f2738f6728a115535b2df210bb95489a8b071f9891400dc8bd778
+src/node115-base/src/bucket_guard/period_counter.rs bd467702f06d7ab94f7e1cb501761dc47b925d87303ddcc26e72d645843fd3a1
+cargo rustc --release --offline --lib (overflow-checks=true, codegen-units=1) -- --emit=obj
+bucket_guard::period_counter::PeriodCounter::record _ZN12node115_base12bucket_guard14period_counter13PeriodCounter6record17h6588a90a91ca692dE source 491 target 491 raw equal 491 relocations 0
+  all 3928 single-bit source mutations rejected
+  sha256 b6ff1ccc09ddb941a1b3bd88600c4aca7f4c0a87ebe72168fd98e904aa148990
+bodies.bin b6ff1ccc09ddb941a1b3bd88600c4aca7f4c0a87ebe72168fd98e904aa148990 windows.json b5e61e1b04a6b887abdf752a1b00611f7b99d987229a0d7327af44463c00d181
+1 FDE, 491 target bytes, 491 raw equal, 0 relocations, 0 masks
