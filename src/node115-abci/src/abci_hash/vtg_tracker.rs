@@ -12,8 +12,8 @@
 //! P is an enum of 114 variants visited by `0x4719570` into a branch of 156
 //! children (`0x47194f0`): the fields of all variants take children 0..=154
 //! in variant order, and child 155 receives LE64 of the variant index. Only
-//! variants whose fields have fixed-width, byte-string or option writers can
-//! be built here. Evidence:
+//! variants whose fields have fixed-width, byte-string, option or
+//! byte-string map writers can be built here. Evidence:
 //! `research/work-items/RE-009-node115-vtg-p-variants`.
 use super::ReductionNode;
 use super::signature_tracker::{Node, count};
@@ -63,6 +63,14 @@ pub enum PFieldKind {
     /// `0x4514570`, `0x4513670`, `0x4514670`: an option of a byte string; the
     /// capacity `1 << 63` is `None`.
     OptionBytes,
+    /// `0x451d0a0` -> `0x3c67a00`: a map of byte strings to byte strings, 0x20
+    /// bytes in P (a ring of 0x30-byte entries, or a tree walked by
+    /// `0x37c3fe0`). The visitor hands every key, every value and LE64 of the
+    /// entry count to the three-list runner `0x41adc70`, which fills a branch
+    /// of three children: the keys into child 0 and the values into child 1,
+    /// each written as [`Self::Bytes`], and the count into child 2. An empty
+    /// map leaves children 0 and 1 absent.
+    MapBytes,
     /// A descriptor whose visitor is not mapped.
     Unmapped,
 }
@@ -83,6 +91,7 @@ impl PFieldKind {
             | Self::OptionRaw8
             | Self::OptionRaw4
             | Self::OptionBytes
+            | Self::MapBytes
             | Self::Unmapped => None,
         }
     }
@@ -96,6 +105,7 @@ impl PFieldKind {
             Self::Address => Some(20),
             Self::OptionU64 => Some(0x10),
             Self::Bytes | Self::OptionBytes => Some(0x18),
+            Self::MapBytes => Some(0x20),
             Self::Unmapped => None,
         }
     }
@@ -125,12 +135,17 @@ impl PFieldKind {
     pub const fn is_mapped(self) -> bool {
         !matches!(self, Self::Unmapped)
     }
+
+    /// Whether the field is a map, given as [`PField::Map`].
+    pub const fn is_map(self) -> bool {
+        matches!(self, Self::MapBytes)
+    }
 }
 
 use PFieldKind::{
-    Address as A, Bytes as S, OptionBytes as OS, OptionRaw4 as OR4, OptionRaw8 as OR8,
-    OptionU8 as OU8, OptionU64 as OU64, Raw4 as R4, Raw8 as R8, Tagged4 as T4, U8, U64,
-    Unmapped as X,
+    Address as A, Bytes as S, MapBytes as M, OptionBytes as OS, OptionRaw4 as OR4,
+    OptionRaw8 as OR8, OptionU8 as OU8, OptionU64 as OU64, Raw4 as R4, Raw8 as R8, Tagged4 as T4,
+    U8, U64, Unmapped as X,
 };
 
 /// First child and field kinds of each variant, in the order the variant's
@@ -156,9 +171,9 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x10, &[X]),
     (0x11, &[X]),
     (0x12, &[]),
-    (0x12, &[X]),
-    (0x13, &[X]),
-    (0x14, &[X]),
+    (0x12, &[M]),
+    (0x13, &[M]),
+    (0x14, &[M]),
     (0x15, &[X]),
     (0x16, &[U8]),
     (0x17, &[S]),
@@ -274,7 +289,9 @@ pub enum VtgPError {
         expected: usize,
         got: usize,
     },
-    /// An option kind given a plain value, or another kind given an option.
+    /// A field given another shape than its kind's: an option kind needs
+    /// [`PField::Optional`], a map kind [`PField::Map`] and the other kinds
+    /// [`PField::Value`].
     FieldShape { variant: u8, field: usize },
     /// A `Some` payload equal to the bytes that encode `None`.
     NoneNiche { variant: u8, field: usize },
@@ -288,6 +305,9 @@ pub enum PField {
     Value(Vec<u8>),
     /// A field of an option kind: `None`, or `Some` with its payload's bytes.
     Optional(Option<Vec<u8>>),
+    /// A field of a map kind: its (key, value) entries in the order the map
+    /// visitor hands them over (a ring from its head, a tree in order).
+    Map(Vec<(Vec<u8>, Vec<u8>)>),
 }
 
 impl From<Vec<u8>> for PField {
@@ -337,7 +357,8 @@ impl VtgP {
         }
         for (field, (kind, value)) in kinds.iter().zip(&fields).enumerate() {
             let (width_kind, bytes) = match (kind.payload(), value) {
-                (None, PField::Value(bytes)) => (*kind, bytes),
+                (None, PField::Map(_)) if kind.is_map() => continue,
+                (None, PField::Value(bytes)) if !kind.is_map() => (*kind, bytes),
                 (Some(payload), PField::Optional(Some(bytes))) => {
                     if kind.none_payload() == Some(bytes.as_slice()) {
                         return Err(VtgPError::NoneNiche { variant, field });
@@ -385,6 +406,18 @@ impl VtgP {
                         put_value(branch, 0, payload, bytes);
                     }
                     branch.put(1, &u64::from(option.is_some()).to_le_bytes());
+                }
+                (None, PField::Map(entries)) => {
+                    // 0x3c67a00 -> 0x41adc70: every key into child 0, every
+                    // value into child 1, then LE64(count) into child 2.
+                    let branch = node.sub(child, 3);
+                    for (key, _) in entries {
+                        put_value(branch, 0, PFieldKind::Bytes, key);
+                    }
+                    for (_, value) in entries {
+                        put_value(branch, 1, PFieldKind::Bytes, value);
+                    }
+                    branch.put(2, &count(entries.len()));
                 }
                 (None, PField::Value(bytes)) => put_value(node, child, *kind, bytes),
                 _ => unreachable!("field shapes are checked by VtgP::new"),
