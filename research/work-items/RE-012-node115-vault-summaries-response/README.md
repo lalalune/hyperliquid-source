@@ -137,7 +137,26 @@ python3 research/work-items/RE-012-node115-vault-summaries-response/export_disas
 
 ## Implementation and comparison
 
-No implementation is in this packet. These observations are enough to specify a writer: field order, value encodings, relationship encoding and the empty-array form. No byte-window registration and no Rust build are claimed.
+`src/info-api/src/response/vault_summaries.rs` is an independently written writer for this body. It reuses the crate's existing `{:.10}` amount helper and the serde_json-compatible string escaper.
+
+`src/info-api/tests/vault_summaries.rs` reads this packet's `records.json` and checks the writer against it:
+- request tag `vaultSummaries`, index 14 and payload field `leader`;
+- the seven-key order;
+- the three relationship variant names;
+- the B-tree key size and capacity;
+- the emitted order of 30 children inserted in reverse.
+
+Unit tests fix the exact bytes for:
+- the empty array;
+- one complete record;
+- record separators;
+- `-0.0`, `0.1 + 0.2` and `100.0` amounts;
+- `u64::MAX`;
+- every relationship form, including a parent with no children;
+- quote, backslash, control, DEL and non-ASCII names;
+- all-zero addresses.
+
+The writer takes records as supplied. It does not reconstruct the cache read, so no end-to-end equivalence and no byte-window match are claimed. The crate's documented clippy gate currently fails on three lints that predate this change (`src/position/caller.rs:36`, `:75` and `src/position/store.rs:73`). With exactly those two lints allowed, clippy passes with `-D warnings` for this change.
 
 ## Results and limitations
 

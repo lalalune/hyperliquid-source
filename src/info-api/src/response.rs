@@ -3,6 +3,7 @@
 
 pub mod spot;
 pub mod spot_meta;
+pub mod vault_summaries;
 
 use std::io::{self, Write};
 
