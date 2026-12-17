@@ -1,0 +1,76 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0xf9c4a4 [0x5821430,0x58214a3) reachable=37 14f7a11f50bba370abd61ae08c76346b828217584ce9a296bcce3df0040cd7a5
+5821430 mov rax, rdi
+5821433 cmp dword ptr [rsi], 1
+5821436 jne 0x582145c
+5821438 mov rcx, qword ptr [rsi + 0x20]
+582143c cmp rcx, -0x21
+5821440 ja 0x5821453
+5821442 mov rdx, qword ptr [rsi + 8]
+5821446 add rcx, 0x20
+582144a mov qword ptr [rsi + 0x20], rcx
+582144e cmp rcx, rdx
+5821451 jbe 0x582145c
+5821453 mov byte ptr [rax + 8], 2
+5821457 mov cl, 1
+5821459 mov byte ptr [rax], cl
+582145b ret
+582145c mov rcx, qword ptr [rsi + 0x18]
+5821460 cmp rcx, 0x1f
+5821464 ja 0x582147b
+5821466 mov edx, 0x20
+582146b sub rdx, rcx
+582146e mov byte ptr [rax + 8], 0
+5821472 mov qword ptr [rax + 0x10], rdx
+5821476 mov cl, 1
+5821478 mov byte ptr [rax], cl
+582147a ret
+582147b mov rdx, qword ptr [rsi + 0x10]
+582147f lea rdi, [rdx + 0x20]
+5821483 add rcx, -0x20
+5821487 mov qword ptr [rsi + 0x10], rdi
+582148b mov qword ptr [rsi + 0x18], rcx
+582148f movups xmm0, xmmword ptr [rdx]
+5821492 movups xmm1, xmmword ptr [rdx + 0x10]
+5821496 movups xmmword ptr [rax + 0x11], xmm1
+582149a movups xmmword ptr [rax + 1], xmm0
+582149e xor ecx, ecx
+58214a0 mov byte ptr [rax], cl
+58214a2 ret
+FDE 0xf28de4 [0x4e182e0,0x4e18353) reachable=31 3042e3d11c3ff987168d6e546d330459bab2be50cc7a228218844c8a92388e2c
+4e182e0 push rbx
+4e182e1 sub rsp, 0x50
+4e182e5 mov rbx, rdi
+4e182e8 lea rdi, [rsp + 0x28]
+4e182ed call 0x5821430
+4e182f2 cmp byte ptr [rsp + 0x28], 1
+4e182f7 jne 0x4e1831b
+4e182f9 lea rax, [rsp + 7]
+4e182fe movups xmm0, xmmword ptr [rsp + 0x30]
+4e18303 movups xmm1, xmmword ptr [rsp + 0x40]
+4e18308 movups xmmword ptr [rsp + 0x17], xmm1
+4e1830d movups xmmword ptr [rsp + 7], xmm0
+4e18312 mov cl, 1
+4e18314 mov edx, 8
+4e18319 jmp 0x4e18338
+4e1831b movups xmm0, xmmword ptr [rsp + 0x29]
+4e18320 movups xmm1, xmmword ptr [rsp + 0x39]
+4e18325 movaps xmmword ptr [rsp + 0x10], xmm1
+4e1832a movaps xmmword ptr [rsp], xmm0
+4e1832e mov rax, rsp
+4e18331 mov edx, 1
+4e18336 xor ecx, ecx
+4e18338 movups xmm0, xmmword ptr [rax]
+4e1833b movups xmm1, xmmword ptr [rax + 0x10]
+4e1833f movups xmmword ptr [rbx + rdx + 0x10], xmm1
+4e18344 movups xmmword ptr [rbx + rdx], xmm0
+4e18348 mov byte ptr [rbx], cl
+4e1834a mov rax, rbx
+4e1834d add rsp, 0x50
+4e18351 pop rbx
+4e18352 ret
+REJECT 0x4e18302 30->2f caller byte origins differ
+rustc 1.95.0 (59807616e 2026-04-14)
+limit 1 0 31 31 0 31 32 01--------------02??????????????????????????????????????????????????????????????
+short 1 0 32 31 0 31 32 01--------------00??????????????0100000000000000????????????????????????????????
+PASS 1056 {'short': 448, 'success': 476, 'limit': 66, 'overflow': 66}

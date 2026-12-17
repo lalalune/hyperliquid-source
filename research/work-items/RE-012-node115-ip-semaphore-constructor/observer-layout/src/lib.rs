@@ -79,3 +79,15 @@ impl Observer {
 pub fn sample_one_in(divisor: std::num::NonZeroUsize) -> bool {
     rand::random::<usize>() % divisor.get() == 0
 }
+
+impl Observer {
+    pub fn with_secondary(mut self, secondary: f64) -> Self {
+        self.secondary = Some(secondary);
+        self
+    }
+
+    pub fn alerting_on(mut self) -> Self {
+        self.alert = true;
+        self
+    }
+}

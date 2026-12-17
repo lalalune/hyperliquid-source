@@ -51,21 +51,6 @@ LATER_PACKET_RELS = (
     "research/work-items/RE-001-i3925-sub-account-lookup-relocations/",
     "research/work-items/RE-001-i3925-vaults-debug-literals/",
 )
-# Packets that register NEW vaults windows after this placement; their windows are outside its population.
-NEW_WINDOW_PACKET_RELS = (
-    "research/work-items/RE-008-i3925-vaults-field-visitors/",
-    "research/work-items/RE-008-i3925-alt-vaults-field-placement/",
-    "research/work-items/RE-007-node115-vaults-identity-batch-",
-    "research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/",
-    "research/work-items/RE-001-i3925-vaults-perp-dex-state-json/",
-    "research/work-items/RE-001-i3925-vaults-vault-rmp-serialize/",
-    "research/work-items/RE-001-i3925-vaults-vault-field-serializers/",
-    "research/work-items/RE-001-i3925-vaults-mode-enum-json/",
-    "research/work-items/RE-001-i3925-vaults-vault-drop-glue/",
-    "research/work-items/RE-001-i3925-vaults-deposit-output-drop/",
-    "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/",
-)
-
 # Schema field/variant lists for the 13 `RE-001-node115-first-party-byte-census` vaults
 # FieldVisitor/VariantVisitor windows (which share the same structs as serde-thinlto/wave2/wave3).
 KNOWN_VAULT_VISITOR_STRINGS: dict[str, list[str]] = {
@@ -258,6 +243,9 @@ def load_original_vaults_window(w: dict) -> dict:
     cur = w
     while "prior_candidate" in cur and cur["evidence"].startswith((PACKET_REL + "/",) + LATER_PACKET_RELS):
         cur = cur["prior_candidate"]
+    # The later ser5 placement keeps only the three replaced fields.
+    if cur["evidence"].startswith("research/work-items/RE-001-i3925-vaults-ser5-relocations/"):
+        cur = {**cur, **cur["prior_candidate"]}
     return cur
 
 
@@ -268,6 +256,41 @@ WITNESS_CENSUS_PACKETS = (
     "RE-001-node115-first-party-serde-wave2-census",
     "RE-001-node115-first-party-serde-wave3-census",
 )
+
+
+# Wave 1 serialized five census groups in source-record order. The remaining
+# six groups contributed 16 scanned but unplaced rows. See census-order/.
+WAVE1_CENSUSES = WITNESS_CENSUS_PACKETS + (
+    "RE-001-node115-first-party-debug-wave1-census",
+    "RE-001-node115-first-party-serialize-wave2-census",
+    "RE-001-node115-first-party-serialize-wave3-census",
+    "RE-001-node115-first-party-serialize-wave4-census",
+    "RE-001-node115-first-party-serialize-wave5-census",
+    "RE-001-node115-first-party-wave5-consolidation",
+    "RE-001-node115-first-party-wave7-consolidation",
+)
+
+
+def wave1_windows(windows: list[dict]) -> list[dict]:
+    """Reconstruct the original inputs independently of registry shard order."""
+    rows = []
+    for window in windows:
+        if window["component"] != "vaults":
+            continue
+        w = load_original_vaults_window(window)
+        if w["evidence"].split("/")[-2] in WAVE1_CENSUSES:
+            rows.append(w)
+
+    def key(w):
+        return WAVE1_CENSUSES.index(w["evidence"].split("/")[-2]), w["relocations"]["pointer"][1]
+
+    rows.sort(key=key)
+    inputs = [[w["id"], w["start"], w["end"], w["target_body_sha256"], w["source"],
+               w["evidence"], w["relocations"]] for w in rows]
+    raw = json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode()
+    if sha256_bytes(raw) != "5e2bd44c59c450417f84cff678bb16017f6e70022a6dfb25fa555c7aeb2416f1":
+        raise ValueError("Wave 1 vaults census inputs or order changed")
+    return rows
 
 
 def load_census_witness(w: dict) -> dict:
@@ -420,8 +443,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
                 serde_err_map[(u_fmt, kind, reg)] = next(iter(vas))
 
     # Phase 2: Freeze ALL predictions for `vaults` windows BEFORE reading target `.text` displacements
-    raw_vault_windows = [load_original_vaults_window(w) for w in wins if w["component"] == "vaults"
-                         and not w["evidence"].startswith(NEW_WINDOW_PACKET_RELS)]
+    raw_vault_windows = wave1_windows(wins)
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}
 
     for w in raw_vault_windows:

@@ -1,0 +1,121 @@
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+
+window 0x17e4520 reference 0x17d03d0 verdict fde-size-differs
+objdump -d -M intel --insn-width=16 --start-address=0x17d0409 --stop-address=0x17d040e artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000017d0409 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x4578027>:
+ 17d0409:	e8 72 3e 3b 00                                  	call   1b84280 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x41c41b0>
+objdump -d -M intel --insn-width=16 --start-address=0x17e4559 --stop-address=0x17e455e artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000017e4559 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x4563ed7>:
+ 17e4559:	e8 b2 8b 1e 00                                  	call   19cd110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x437b320>
+
+window 0x230d620 reference 0x18a3bd0 verdict code-differs
+objdump -d -M intel --insn-width=16 --start-address=0x18a3c5a --stop-address=0x18a3c5f artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000018a3c5a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x44a47d6>:
+ 18a3c5a:	e9 e1 ac fd ff                                  	jmp    187e940 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x44c9af0>
+objdump -d -M intel --insn-width=16 --start-address=0x230d6aa --stop-address=0x230d6af artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000230d6aa <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a3ad86>:
+ 230d6aa:	e9 61 00 ff ff                                  	jmp    22fd710 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a4ad20>
+
+window 0x17e4520 reference 0x17d03d0 verdict displacement-only
+objdump -d -M intel --insn-width=16 --start-address=0x17d06bb --stop-address=0x17d06c0 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000017d06bb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x4577d75>:
+ 17d06bb:	e8 20 6e e7 00                                  	call   26474e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3700f50>
+objdump -d -M intel --insn-width=16 --start-address=0x17e480b --stop-address=0x17e4810 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000017e480b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x4563c25>:
+ 17e480b:	e8 d0 31 e6 00                                  	call   26479e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3700a50>
+
+window 0x3aae710 reference 0x212b4f0 verdict same-dynamic-symbol
+objdump -d -M intel --insn-width=16 --start-address=0x212b6a1 --stop-address=0x212b6a7 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000212b6a1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3c1cd8f>:
+ 212b6a1:	ff 15 61 3e 3b 04                               	call   QWORD PTR [rip+0x43b3e61]        # 64df508 <__register_atfork@plt+0xed978>
+objdump -d -M intel --insn-width=16 --start-address=0x3aae8c1 --stop-address=0x3aae8c7 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003aae8c1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2299b6f>:
+ 3aae8c1:	ff 15 41 0c a3 02                               	call   QWORD PTR [rip+0x2a30c41]        # 64df508 <__register_atfork@plt+0xed978>
+
+window 0x2277150 reference 0x226c600 verdict literal-verified
+objdump -d -M intel --insn-width=16 --start-address=0x226c64a --stop-address=0x226c651 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000226c64a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3adbde6>:
+ 226c64a:	48 8d 05 22 0b 38 fe                            	lea    rax,[rip+0xfffffffffe380b22]        # 5ed173 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575b2bd>
+objdump -d -M intel --insn-width=16 --start-address=0x227719a --stop-address=0x22771a1 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000227719a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3ad1296>:
+ 227719a:	48 8d 05 d2 5f 37 fe                            	lea    rax,[rip+0xfffffffffe375fd2]        # 5ed173 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575b2bd>
+
+window 0x2751780 reference 0x241ddb0 verdict unresolved-data-object
+objdump -d -M intel --insn-width=16 --start-address=0x241e039 --stop-address=0x241e040 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000241e039 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x392a3f7>:
+ 241e039:	48 8d 3d e0 1c 01 04                            	lea    rdi,[rip+0x4011ce0]        # 642fd20 <__register_atfork@plt+0x3e190>
+objdump -d -M intel --insn-width=16 --start-address=0x2751a09 --stop-address=0x2751a10 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002751a09 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35f6a27>:
+ 2751a09:	48 8d 3d e0 9b ce 03                            	lea    rdi,[rip+0x3ce9be0]        # 643b5f0 <__register_atfork@plt+0x49a60>

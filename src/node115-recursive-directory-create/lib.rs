@@ -34,24 +34,19 @@ pub fn create_directory(path: &[u8], mode: u32, recursive: u8) -> io::Result<()>
         return create_one(path, mode);
     }
 
-    if path.as_os_str().is_empty() || path.as_os_str().as_bytes().iter().all(|byte| *byte == b'/') {
-        return Ok(());
-    }
-
     let mut missing = Vec::new();
-    let mut current = path.as_os_str().as_bytes().to_vec();
+    let mut current = path;
 
-    loop {
-        match create_one(Path::new(std::ffi::OsStr::from_bytes(&current)), mode) {
+    // #115 skips trailing dot and empty components when finding a parent,
+    // but mkdir and replay still receive the original, untrimmed view.
+    while let Some(parent) = current.parent() {
+        match create_one(current, mode) {
             Ok(()) => break,
             Err(error) if error.raw_os_error() == Some(ERRNO_ENOENT) => {
-                missing.push(current.to_vec());
-                match parent_path(&current) {
-                    Some(parent) => current = parent,
-                    None => break,
-                }
+                missing.push(current);
+                current = parent;
             }
-            Err(error) if error.raw_os_error() == Some(ERRNO_EEXIST) && is_directory(&current) => {
+            Err(error) if error.raw_os_error() == Some(ERRNO_EEXIST) && is_directory(current) => {
                 break
             }
             Err(error) => return Err(error),
@@ -59,10 +54,10 @@ pub fn create_directory(path: &[u8], mode: u32, recursive: u8) -> io::Result<()>
     }
 
     while let Some(candidate) = missing.pop() {
-        match create_one(Path::new(std::ffi::OsStr::from_bytes(&candidate)), mode) {
+        match create_one(candidate, mode) {
             Ok(()) => {}
-            Err(error)
-                if error.raw_os_error() == Some(ERRNO_EEXIST) && is_directory(&candidate) => {}
+            Err(error) if error.raw_os_error() == Some(ERRNO_EEXIST) && is_directory(candidate) => {
+            }
             Err(error) => return Err(error),
         }
     }
@@ -76,23 +71,10 @@ fn create_one(path: &Path, mode: u32) -> io::Result<()> {
     builder.create(path)
 }
 
-fn is_directory(path: &[u8]) -> bool {
-    fs::metadata(Path::new(std::ffi::OsStr::from_bytes(path)))
+fn is_directory(path: &Path) -> bool {
+    fs::metadata(path)
         .map(|metadata| metadata.is_dir())
         .unwrap_or(false)
-}
-
-fn parent_path(path: &[u8]) -> Option<Vec<u8>> {
-    let mut end = path.len();
-    while end > 0 && path[end - 1] == b'/' {
-        end -= 1;
-    }
-    let slash = path[..end].iter().rposition(|byte| *byte == b'/')?;
-    if slash == 0 {
-        Some(vec![b'/'])
-    } else {
-        Some(path[..slash].to_vec())
-    }
 }
 
 #[cfg(test)]
@@ -126,6 +108,28 @@ mod tests {
     fn bytes(path: &std::path::Path) -> &[u8] {
         use std::os::unix::ffi::OsStrExt;
         path.as_os_str().as_bytes()
+    }
+
+    #[test]
+    fn trailing_dot_does_not_add_a_missing_directory_to_replay() {
+        let root = TempDir::new();
+        let leaf = root.0.join("parent/leaf/.");
+
+        let error = create_directory(bytes(&leaf), 0o700, 1).unwrap_err();
+
+        assert_eq!(error.raw_os_error(), Some(2));
+        assert!(root.0.join("parent").is_dir());
+        assert!(!root.0.join("parent/leaf").exists());
+    }
+
+    #[test]
+    fn interior_dot_and_repeated_separators_trim_from_parent_view() {
+        let root = TempDir::new();
+        let leaf = root.0.join("parent//.//leaf///");
+
+        create_directory(bytes(&leaf), 0o700, 1).unwrap();
+
+        assert!(root.0.join("parent/leaf").is_dir());
     }
 
     #[test]

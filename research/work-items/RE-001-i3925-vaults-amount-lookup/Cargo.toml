@@ -1,0 +1,10 @@
+[package]
+name = "vault-amount-lookup"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+[lib]
+path = "lookup.rs"
+[dependencies]
+node115-vault-weight-update = { path = "../../../src/node115-vault-weight-update" }
+[workspace]

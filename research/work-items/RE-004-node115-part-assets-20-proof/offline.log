@@ -1,0 +1,84 @@
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0xe89238 [0x4206f70,0x4207104) 404 bytes
+FDE 0xebc8f8 [0x4483500,0x4483860) 864 bytes
+0x648ba68 -> 0x43df4b l1/src/qtys/impl_ntl.rs:26:1
+0x648bb70 -> 0x446e52 l1/src/qtys/impl_sz.rs:9:1
+FDE 0x12aa518 [0x4524e40,0x4524fb1) 369 bytes
+0x64e4ea8 -> 0x4524e40; notification instructions 248
+4207061 e89ac42700       call 0x4483500
+4483692 4c897528         mov qword ptr [rbp + 0x28], r14
+4483758 49f7f1           div r9
+448375b 4c8b7b48         mov r15, qword ptr [rbx + 0x48]
+448375f 4d89fe           mov r14, r15
+4483762 4901c6           add r14, rax
+4483765 723e             jb 0x44837a5
+4483767 4d29c6           sub r14, r8
+448376a 7312             jae 0x448377e
+448376c 488d35f5820002   lea rsi, [rip + 0x20082f5]
+4483773 4531f6           xor r14d, r14d
+4483776 31ff             xor edi, edi
+4483778 ff152a170602     call qword ptr [rip + 0x206172a]
+448377e 4c897348         mov qword ptr [rbx + 0x48], r14
+4483791 4489e0           mov eax, r12d
+4483794 31d2             xor edx, edx
+4483796 41f7f1           div r9d
+4483799 4c8b7b48         mov r15, qword ptr [rbx + 0x48]
+448379d 4d89fe           mov r14, r15
+44837a0 4901c6           add r14, rax
+44837a3 73c2             jae 0x4483767
+44837a5 488d35bc820002   lea rsi, [rip + 0x20082bc]
+44837ac 31ff             xor edi, edi
+44837ae 4989c6           mov r14, rax
+44837b1 4d89c4           mov r12, r8
+44837b4 ff15ee160602     call qword ptr [rip + 0x20616ee]
+44837ba 4d89e0           mov r8, r12
+44837bd 4d01f7           add r15, r14
+44837c0 49c7c6ffffffff   mov r14, 0xffffffffffffffff
+44837c7 4d0f43f7         cmovae r14, r15
+44837cb 4d29c6           sub r14, r8
+44837ce 729c             jb 0x448376c
+44837d0 ebac             jmp 0x448377e
+44837e5 ff15bd160602     call qword ptr [rip + 0x20616bd]
+4483806 e930feffff       jmp 0x448363b
+4483821 ff1581160602     call qword ptr [rip + 0x2061681]
+4483845 e9cffeffff       jmp 0x4483719
+4524ec4 c3               ret
+rejected 0x44837c7 expected cmovae r14, r15, got cmovb r14, r15
+rejected 0x44837a3 expected jae 0x4483767, got jb 0x4483767
+cargo +1.95.0 test --locked --offline -j2 --manifest-path src/node115-quantity-notification/Cargo.toml --lib -- --test-threads=1
+
+running 13 tests
+test prior::tests::no_assumed_diagnostic_return_or_atomic_store ... ok
+test prior::tests::sealed_original_stores_and_frontiers ... ok
+test tests::aggregate_uses_stored_old_quantity_and_preserves_neighbors ... ok
+test tests::decode_offsets_and_invalid_divisor ... ok
+test tests::diagnostic_stops_preserve_native_write_order ... ok
+test tests::exact_identity_and_unchanged_row_are_noops ... ok
+test tests::full_width_product_and_zero_budget_fallback ... ok
+test tests::narrow_add_exact_limit_and_one_past ... ok
+test tests::real_prior_prefix_and_pointer_binding ... ok
+test tests::returning_size_diagnostic_uses_the_nonpositive_base ... ok
+test tests::side_selection_and_clipped_candidate ... ok
+test tests::size_return_can_reach_a_second_diagnostic ... ok
+test tests::widened_formula_oracle ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --locked --offline -j2 --release --manifest-path src/node115-quantity-notification/Cargo.toml --lib -- --test-threads=1
+
+running 13 tests
+test prior::tests::no_assumed_diagnostic_return_or_atomic_store ... ok
+test prior::tests::sealed_original_stores_and_frontiers ... ok
+test tests::aggregate_uses_stored_old_quantity_and_preserves_neighbors ... ok
+test tests::decode_offsets_and_invalid_divisor ... ok
+test tests::diagnostic_stops_preserve_native_write_order ... ok
+test tests::exact_identity_and_unchanged_row_are_noops ... ok
+test tests::full_width_product_and_zero_budget_fallback ... ok
+test tests::narrow_add_exact_limit_and_one_past ... ok
+test tests::real_prior_prefix_and_pointer_binding ... ok
+test tests::returning_size_diagnostic_uses_the_nonpositive_base ... ok
+test tests::side_selection_and_clipped_candidate ... ok
+test tests::size_return_can_reach_a_second_diagnostic ... ok
+test tests::widened_formula_oracle ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

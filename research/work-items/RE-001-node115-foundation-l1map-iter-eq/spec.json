@@ -1,0 +1,213 @@
+{
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "crates": [
+  {
+   "name": "base",
+   "source": "base.rs",
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=rlib",
+    "-Ccodegen-units=16"
+   ]
+  },
+  {
+   "name": "node",
+   "source": "node.rs",
+   "extern": [
+    "base"
+   ],
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=rlib",
+    "-Ccodegen-units=3"
+   ]
+  },
+  {
+   "name": "hl",
+   "source": "hl.rs",
+   "extern": [
+    "node"
+   ],
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=bin",
+    "-Clto=thin",
+    "-Csave-temps"
+   ]
+  }
+ ],
+ "functions": [
+  {
+   "name": "Iterator::eq_by over L1Map<String, bool>",
+   "user": "^_ZN4node14eq_string_bool17h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26b7e30",
+    "0x45373e0",
+    "0x4e53450"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<[u8; 20], u8>",
+   "user": "^_ZN4node14eq_hash20_byte17h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26b8510",
+    "0x453bab0",
+    "0x4e57b20"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<String, Option<String>>",
+   "user": "^_ZN4node16eq_string_option17h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26b8be0",
+    "0x4536c70",
+    "0x4e54970"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<u64, u64>",
+   "user": "^_ZN4node10eq_u64_u6417h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26b9350",
+    "0x453b410",
+    "0x4e58ee0"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<[u8; 32], u8>",
+   "user": "^_ZN4node14eq_hash32_byte17h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26b99f0",
+    "0x453c180",
+    "0x4e54250"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<String, String>",
+   "user": "^_ZN4node16eq_string_string17h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26ba110",
+    "0x453a620",
+    "0x4e53b30"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<u32, two u64>",
+   "user": "^_ZN4node10eq_u32_two17h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26ba830",
+    "0x45382b0",
+    "0x4e5b850"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<u32, u64>",
+   "user": "^_ZN4node10eq_u32_u6417h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26bc380"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<u64, six u64>",
+   "user": "^_ZN4node10eq_u64_six17h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26bd130",
+    "0x4539f00",
+    "0x4e566a0"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<String, u64>",
+   "user": "^_ZN4node13eq_string_u6417h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26bd850",
+    "0x4539820",
+    "0x4e57440"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<String, 48-byte options>",
+   "user": "^_ZN4node17eq_string_options17h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26be500",
+    "0x4539050",
+    "0x4e55820"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<u64, 64-byte tagged row>",
+   "user": "^_ZN4node13eq_u64_tagged17h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26becd0",
+    "0x4538930",
+    "0x4e581f0"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<String, u32>",
+   "user": "^_ZN4node13eq_string_u3217h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26bf3f0",
+    "0x453ad40",
+    "0x4e59580"
+   ]
+  },
+  {
+   "name": "Iterator::eq_by over L1Map<one byte, 48-byte options>",
+   "user": "^_ZN4node15eq_side_options17h",
+   "callee": [
+    "5eq_by17h"
+   ],
+   "targets": [
+    "0x26c01b0",
+    "0x4537ac0",
+    "0x4e52c60"
+   ]
+  }
+ ]
+}

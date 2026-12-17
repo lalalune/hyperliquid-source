@@ -1,0 +1,76 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE ca73b0 141e960..141eada 106 instructions 18 branches 9fc8e9eb78fd3e81b493bf16e3acf8e62a2af18c6d5af2c9242973d1ef0893d0
+FDE 13cd710 5ca5760..5ca58c3 98 instructions 17 branches dbb953f930491a31d1471558dac0105e2a94fb3484fe281ae620a0d5086213ef
+FDE 103de60 141e170..141e251 73 instructions 10 branches 39df9f9890cd1c01b98ca932d10a14404f1818d5fe040c8c8d05cf928a328a44
+FDE ca71c4 141e0e0..141e162 43 instructions 8 branches 60fdcd463a8bf08751d885ddb6c150caeb569ba71178058a6f51e5e6df55fa8f
+141ea80 ff150a0c0c05 call 64df690 => 141e170
+5ca584e ff153c9e8300 call 64df690 => 141e170
+5ca589b ff15ff9d8300 call 64df6a0 => 1680c30
+141e1f0 e8ebfeffff call 141e0e0 => 141e0e0
+141e106 ff157c140c05 call 64df588 => 635a7a0
+141e125 ff1555130c05 call 64df480 => 6355830
+141e1a9 ff15d9130c05 call 64df588 => 635a7a0
+0x94a1ad thread name may not contain interior null bytes
+5ca5769 488b0f mov rcx, qword ptr [rdi]
+5ca576c 488b4708 mov rax, qword ptr [rdi + 8]
+5ca5770 488b5710 mov rdx, qword ptr [rdi + 0x10]
+5ca5774 4883fa0f cmp rdx, 0xf
+5ca5778 772d ja 0x5ca57a7
+5ca5790 803c3800 cmp byte ptr [rax + rdi], 0
+5ca5794 0f84c4000000 je 0x5ca585e
+5ca583e 48894dd8 mov qword ptr [rbp - 0x28], rcx
+5ca5842 488945e0 mov qword ptr [rbp - 0x20], rax
+5ca5846 488955e8 mov qword ptr [rbp - 0x18], rdx
+5ca584a 488d7dd8 lea rdi, [rbp - 0x28]
+5ca585b 4889f7 mov rdi, rsi
+5ca585e 4889ce mov rsi, rcx
+5ca5861 48f7de neg rsi
+5ca5864 7107 jno 0x5ca586d
+5ca5866 4883c428 add rsp, 0x28
+5ca586a 5b pop rbx
+5ca586b 5d pop rbp
+5ca586c c3 ret
+5ca586d 48894dd8 mov qword ptr [rbp - 0x28], rcx
+5ca5871 488945e0 mov qword ptr [rbp - 0x20], rax
+5ca5875 488955e8 mov qword ptr [rbp - 0x18], rdx
+5ca5879 48897df0 mov qword ptr [rbp - 0x10], rdi
+141e17f 4c8b37 mov r14, qword ptr [rdi]
+141e182 488b5f10 mov rbx, qword ptr [rdi + 0x10]
+141e186 4939de cmp r14, rbx
+141e189 7450 je 0x141e1db
+141e18b 488b4708 mov rax, qword ptr [rdi + 8]
+141e18f c6041800 mov byte ptr [rax + rbx], 0
+141e193 48ffc3 inc rbx
+141e196 4939de cmp r14, rbx
+141e199 7619 jbe 0x141e1b4
+141e1db 488d4b01 lea rcx, [rbx + 1]
+141e1df 4c8b7708 mov r14, qword ptr [rdi + 8]
+141e1e3 488d7dc8 lea rdi, [rbp - 0x38]
+141e1e7 4889de mov rsi, rbx
+141e1ea 4c89f2 mov rdx, r14
+141e1ed 4989cf mov r15, rcx
+141e1f0 e8ebfeffff call 0x141e0e0
+141e1f5 837dc801 cmp dword ptr [rbp - 0x38], 1
+141e1f9 741d je 0x141e218
+141e1fb 488b45d0 mov rax, qword ptr [rbp - 0x30]
+141e1ff c6041800 mov byte ptr [rax + rbx], 0
+141e203 4c89fa mov rdx, r15
+141e0fb 4885f6 test rsi, rsi
+141e0fe 741d je 0x141e11d
+141e100 4889d7 mov rdi, rdx
+141e103 4c89f6 mov rsi, r14
+rejected 7219 wrong shrink split
+rustc 1.95.0 (59807616e 2026-04-14)
+['debug']
+test first_zero_survives_scan_boundaries_with_unmodified_tail ... ok
+test appends_nul_for_empty_and_clean_slices ... ok
+test rejects_first_interior_nul_returning_exact_unmodified_bytes ... ok
+test owned_capacity_and_rejection ... ok
+['--release']
+test first_zero_survives_scan_boundaries_with_unmodified_tail ... ok
+test appends_nul_for_empty_and_clean_slices ... ok
+test rejects_first_interior_nul_returning_exact_unmodified_bytes ... ok
+test owned_capacity_and_rejection ... ok
+rejected amortized growth at len=0 spare=0
+  left: Trace { calls: 2, old: 8, new: 1, refuse: false }
+ right: Trace { calls: 1, old: 0, new: 1, refuse: false }

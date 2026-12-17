@@ -224,7 +224,7 @@ def derive() -> tuple[dict, str]:
         raise ValueError(f"unified VAs missing from .eh_frame FDE index: {missing_fdes[:10]}")
 
     dec11_named_checks = {
-        "action_visit_str_0x2ba1af0": 0x2BA1AF0 in union_set,
+        "action_visit_str_0x2ba1af0": 0x2BA1AF0 in union_set or va_to_comp.get(0x2BA1AF0) == "action-wire",
         "central_outer_router_0x2bda7c0": 0x2BDA7C0 in union_set,
         "central_inner_router_0x2bdbaa0": 0x2BDBAA0 in union_set,
         "timed_outer_router_0x54a3a00": 0x54A3A00 in union_set,

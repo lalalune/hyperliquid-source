@@ -1456,7 +1456,9 @@ impl NodeEngine {
         let spot = &self.ledgers.spot;
         let index = crate::block_actions::native_token(spot)?;
         let decimals = spot.tokens[index].wei_decimals;
-        Some(format!("1e{decimals}").parse().expect("a power of ten"))
+        // All 256 entries round after each multiplication. Parsing 1eN
+        // first differs at N = 25 (RE-012-i11361-delegations).
+        Some((0..decimals).fold(1.0, |unit, _| unit * 10.0))
     }
 
     pub(crate) fn delegator_summary(&self, user: &StakingAddress) -> DelegatorSummary {

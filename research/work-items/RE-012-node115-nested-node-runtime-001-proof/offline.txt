@@ -1,0 +1,77 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 5a82670..5a89535 4774 993bd9a168f2e37e4cdc80092c5ea5e68a3bc0225098621c57e89fccb7bf57fc
+FDE 1680e80..1680eac 11 28fc3434a04bb9e49d5a0164306a5c31abf6bce26425d99d27031ac1c9beb2e3
+FDE 5c826c0..5c826dd 8 ae57c1f06e3254ce7cd3518d42154be71831103b748b6f19f74cacc64c5fb766
+FDE 5c78380..5c78389 3 08fb6e72c15ea7e57ddd63674548e9d7d506e423939aececc347a07fc9e0330b
+FDE 5c812d0..5c8136a 39 3fca2663c162e38720359e497da92bdbfa107de21895d95c5ccd4bc1805b963e
+FDE 5c9b316..5c9b4f2 120 fadeb8e6d96fbfb6a5feaa7ffd0ade2bc367d2ad0847be1dc7e91ebe9668ba7b
+FDE 5ca61f0..5ca61f8 3 feceff02beec9ed3ae78c1c94a32f2ff68b6271589369ab4ea7ca937ea699cfd
+5a88391 498b07 mov rax, qword ptr [r15]
+5a88394 498b0e mov rcx, qword ptr [r14]
+5a88397 4889c2 mov rdx, rax
+5a8839a 4829ca sub rdx, rcx
+5a8839d 400f93c6 setae sil
+5a883a1 4881fa31750000 cmp rdx, 0x7531
+5a883a8 0f93c2 setae dl
+5a883ab 4084d6 test sil, dl
+5a883ae 0f8563090000 jne 0x5a88d17
+5a88d17 48896c2408 mov qword ptr [rsp + 8], rbp
+5a88d1c 488d3deb2debfa lea rdi, [rip - 0x514d215]
+5a88d23 488d15be05a300 lea rdx, [rip + 0xa305be]
+5a88d2a be35000000 mov esi, 0x35
+5a88d2f ff158369a500 call qword ptr [rip + 0xa56983]
+1680e80 55 push rbp
+1680e81 4889e5 mov rbp, rsp
+1680e84 4883ec30 sub rsp, 0x30
+1680e88 48897df0 mov qword ptr [rbp - 0x10], rdi
+1680e8c 488975f8 mov qword ptr [rbp - 8], rsi
+1680e90 488d45f0 lea rax, [rbp - 0x10]
+1680e94 488945d8 mov qword ptr [rbp - 0x28], rax
+1680e98 488955e0 mov qword ptr [rbp - 0x20], rdx
+1680e9c 66c745e80100 mov word ptr [rbp - 0x18], 1
+1680ea2 488d7dd8 lea rdi, [rbp - 0x28]
+1680ea6 ff158410e604 call qword ptr [rip + 0x4e61084]
+5c826c0 55 push rbp
+5c826c1 4889e5 mov rbp, rsp
+5c826c4 4883ec20 sub rsp, 0x20
+5c826c8 0f1007 movups xmm0, xmmword ptr [rdi]
+5c826cb 0f1145e8 movups xmmword ptr [rbp - 0x18], xmm0
+5c826cf 48897df8 mov qword ptr [rbp - 8], rdi
+5c826d3 488d7de8 lea rdi, [rbp - 0x18]
+5c826d7 ff15fb9e8600 call qword ptr [rip + 0x869efb]
+5c78380 55 push rbp
+5c78381 4889e5 mov rbp, rsp
+5c78384 e8478f0000 call 0x5c812d0
+5c812d0 55 push rbp
+5c812d1 4889e5 mov rbp, rsp
+5c812d4 53 push rbx
+5c812d5 4883ec28 sub rsp, 0x28
+5c812d9 488b0f mov rcx, qword ptr [rdi]
+5c812dc 488b4108 mov rax, qword ptr [rcx + 8]
+5c812e0 a801 test al, 1
+5c812e2 7536 jne 0x5c8131a
+5c8131a 488b09 mov rcx, qword ptr [rcx]
+5c8131d 48d1e8 shr rax, 1
+5c81320 48894dd8 mov qword ptr [rbp - 0x28], rcx
+5c81324 488945e0 mov qword ptr [rbp - 0x20], rax
+5c81328 488b5708 mov rdx, qword ptr [rdi + 8]
+5c8132c 488b4710 mov rax, qword ptr [rdi + 0x10]
+5c81330 0fb64810 movzx ecx, byte ptr [rax + 0x10]
+5c81334 440fb64011 movzx r8d, byte ptr [rax + 0x11]
+5c81339 488d35481e8400 lea rsi, [rip + 0x841e48]
+5c81340 488d7dd8 lea rdi, [rbp - 0x28]
+5c81344 ff15f6b28600 call qword ptr [rip + 0x86b2f6]
+hook 0x5c9b316 b'node/src/nv_stream.rs' 412 17 flags 1 0
+vtable 0x64c3188 (0, 16, 8) 0x5ca75c0 0x5ca6200 0x5ca61e0 0x5ca61f0
+5ca61f0 488b07 mov rax, qword ptr [rdi]
+5ca61f3 488b5708 mov rdx, qword ptr [rdi + 8]
+5ca61f7 c3 ret
+as_str 0x93bb0e 26 b'too many blocks to request'
+first 121 target 30122 span_exit True
+first 121 target 30121 span_exit False
+first 121 target 120 span_exit False
+first 18446744073709551615 target 18446744073709551615 span_exit False
+first 18446744073709521614 target 18446744073709551615 span_exit True
+first 1 target 18446744073709551615 span_exit True
+rejected 0x5a88d2a be35000000 be37000000 payload length/content
+rejected 0x5c8131d 48d1e8 48d1e0 payload length/content

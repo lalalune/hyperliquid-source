@@ -1,0 +1,51 @@
+../eq.crate: OK
+../hb.crate: OK
+../im.crate: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+test result: ok. 1 passed; 0 failed
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+3 paths 52 descriptors 14 coordinates
+incoming 0x2c41710 0x2c41bd3 ff151f608a03 0x64e7bf8 0x433d850
+incoming 0x5594110 0x55945ba ff153836f500 0x64e7bf8 0x433d850
+incoming 0x559d4c0 0x559d96a ff1588a2f400 0x64e7bf8 0x433d850
+CFG 0x433d850 [('je', 186), ('jae', 201), ('jb', 186), ('jne', 171), ('jmp', 186)] sub rcx, rbx
+target 554157415641554154534883ec584889d34989f74989fe488b7f38498b76404c89fae8c99b3d004989c4418b471089442450410f10070f29442440498b6e084d8b7e10488d442440488944242048896c24284c897c24304d8d6e18488d5424204c89ef4c89e6e8058bbaff4885c0744a4c89342448894424084c896c24104c89642418488b78f84c39ff733d488d04bf488b4cc5084829d97220750f488d7c24204889e6e817ab3d00eb0f488d04c5000000004801e8488948084883c4585b415c415d415e415f5dc3488d15289314024c89feff15f71c1a02
+rejected jb -> jbe at 0x433d8e8
+probe 554157415641554154534883ec684889d34989f74989fe488b7f38498b76404c89fae8000000004989c4418b471089442430410f10070f29442420498b6e084d8b7e10488d4424204889042448896c24084c897c24104d8d6e184889e24c89ef4c89e6e8000000004885c074544c896c24504c8964245848c7442438000000004c897424404889442448488b78f84c39ff733d488d04bf488b4cc5084829d97220750f488d7424404889e7e800000000eb0f488d04c5000000004801e8488948084883c4685b415c415d415e415f5dc3488d15000000004c89feff1500000000
+CFG 0x0 [('je', 193), ('jae', 208), ('jb', 193), ('jne', 178), ('jmp', 193)] sub rcx, rbx
+probe relocation _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h7a4ee60b6891f3baE.llvm.18224102105778818446
+probe relocation _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hbcb8a40386af466dE.llvm.11049771413715190805
+probe relocation _ZN8indexmap3map4core5entry26OccupiedEntry$LT$K$C$V$GT$17swap_remove_entry17h9d09463d7323ec09E
+probe relocation .data.rel.ro..Lanon.90bb3a8a51f039f4354c0c6cfd759670.2
+probe relocation _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+lookup extent 159 vs 188
+0x4718410 _ZN8indexmap3map4core5entry26OccupiedEntry$LT$K$C$V$GT$17swap_remove_entry17h9d09463d7323ec09E equal 207 / 235 object c9b8f5224c6d310a3b40034e486b661af850f6e1797f0761feab2b81be56ec73
+183 4 0x3ec9410 _ZN8indexmap3map4core19RefMut$LT$K$C$V$GT$18swap_remove_finish17h30e1065de31d9463E
+199 2 0x64943e0 ('hashbrown-0.15.2/src/raw/mod.rs', 2444, 22)
+205 9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+212 2 0x64943f8 ('hashbrown-0.15.2/src/raw/mod.rs', 3118, 9)
+218 9 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+225 2 0x64943c8 ('hashbrown-0.15.2/src/raw/mod.rs', 3113, 13)
+231 9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+0x3ec9410 _ZN8indexmap3map4core19RefMut$LT$K$C$V$GT$18swap_remove_finish17h30e1065de31d9463E equal 340 / 380 object a73f473ffb2fb45a338859b0a04dfec857bf2f302bd5958c939221a4211cd969
+272 2 0x647a958 ('hashbrown-0.15.2/src/raw/mod.rs', 89, 9)
+278 9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+325 9 0x64df6d0 _RNvNvMs_NtCslNYArtu3iFV_5alloc3vecINtB6_3VecppE11swap_remove13assert_failed
+332 2 0x647a970 ('hashbrown-0.15.2/src/raw/mod.rs', 1886, 29)
+338 9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+345 2 0x7be695 anon.cf33427d4ac93c6779970816c36ac03a.2.llvm.11049771413715190805
+352 2 0x647a868 ('indexmap/src/map/core.rs', 75, 10)
+363 9 0x64df770 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
+370 2 0x647a940 ('hashbrown-0.15.2/src/raw/mod.rs', 88, 9)
+376 9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+0x4717440 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h7a4ee60b6891f3baE.llvm.18224102105778818446 equal 359 / 363 object 3de7ccf363f402f2ffe7cbc52c41b6d154e97ce0dcd9b9f897f36cc310895aae
+117 4 0x45927a0 _RNvXs2_NtNtCsjrHSEGnQ3l9_3std4hash6randomNtB5_13DefaultHasherNtNtCsgEmfK2I1SDS_4core4hash6Hasher5write.llvm.13759470655071292224
+0x3ee63c0 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hbcb8a40386af466dE.llvm.11049771413715190805 equal 268 / 300 object 877381f059f7a1a504b333ac89a55f0318f6fbcfa245d596c795d4d59d9140f9
+226 2 0x647a958 ('hashbrown-0.15.2/src/raw/mod.rs', 89, 9)
+232 9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+261 2 0x647a970 ('hashbrown-0.15.2/src/raw/mod.rs', 1886, 29)
+267 9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+274 2 0x647a850 ('indexmap/src/map/core.rs', 59, 35)
+283 9 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+290 2 0x647a940 ('hashbrown-0.15.2/src/raw/mod.rs', 88, 9)
+296 9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow

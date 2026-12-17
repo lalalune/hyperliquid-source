@@ -576,8 +576,12 @@ def verify(rebuild: bool = False):
         raise SystemExit('Target binary SHA-256 mismatch')
     text, _, _, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text['address'], text['offset']
+    registry = load_registry(ROOT)
     exempted = set()
-    occupied = load_occupied_intervals(load_registry(ROOT), exempted)
+    load_occupied_intervals(registry, exempted)   # names the peer records the identity check below re-derives
+    # The registry is the only place where coverage is claimed. Later packets may list or re-place the same
+    # functions in their own JSON, so only registered windows count here, whatever id they now carry.
+    registered = [w for w in registry['windows'] if w['target'] == 'node115']
 
     doc = json.loads((HERE / 'census.json').read_text())
     bodies = (HERE / 'bodies.bin').read_bytes()
@@ -613,8 +617,11 @@ def verify(rebuild: bool = False):
         prev_end = e
         if fde_by_start.get(s) != e:
             raise SystemExit(f'Window {wid} is not a complete .eh_frame FDE')
-        if overlaps_any(occupied, s, e):
-            raise SystemExit(f'Window {wid} ({s:#x}..{e:#x}) overlaps occupied windows')
+        held = [x for x in registered if x['start'] < e and s < x['end']]
+        if (len(held) != 1 or (held[0]['start'], held[0]['end'], held[0]['component']) != (s, e, 'foundation')
+                or 'dependency' not in held[0]):   # RE-001-node115-foundation-hour moved 0x155c410 to rust-core
+            raise SystemExit(f'Window {wid} ({s:#x}..{e:#x}) is not held by one dependency window: '
+                             f'{[(x["id"], x.get("dependency")) for x in held]}')
         body = bodies[w['source_body_offset']:w['source_body_offset'] + w['source_body_len']]
         if len(body) != e - s or sha(body) != w['source_body_sha256']:
             raise SystemExit(f'Body hash/len mismatch on {wid}')

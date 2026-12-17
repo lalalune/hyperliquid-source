@@ -1,0 +1,696 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bodies_sha256": "3ecf194bc62b037bb8d873f4ed5269546369046da3331a222bac09add956bef8",
+  "records": [
+    {
+      "id": "node115-io-dispatch-qualified-4738250",
+      "start": 74678864,
+      "end": 74678988,
+      "fde": 15714388,
+      "lsda": null,
+      "source_offset": 0,
+      "bytes": 124,
+      "source_body_sha256": "fc7121280708935fd8c72e814ac00b8e607a9fab28751ffc33d65fa985a840d0",
+      "target_body_sha256": "6001b8601a9e196a906f5d14f6c52b63933162c77da0926801c3cf350596ee5f",
+      "family": "RightAlignWriter",
+      "role": "drop_in_place",
+      "dependency": "rust-core",
+      "slot": 0,
+      "table": 105465528,
+      "member": "w6_log4rs_chrono_hyper16-c5090a4bbd1a67c3.log4rs-d2c461cb92a274fb.log4rs.8d90fdbbf0991168-cgu.00.rcgu.o.rcgu.o",
+      "compiler_table": ".data.rel.ro..Lanon.c3228f041ba63e6bc6be163c5c6d46b3.49",
+      "symbol": "_ZN4core3ptr111drop_in_place$LT$log4rs..encode..pattern..RightAlignWriter$LT$$RF$mut$u20$dyn$u20$log4rs..encode..Write$GT$$GT$17haa21f635d48346beE",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 124,
+        "raw_equal_bytes": 116,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 116,
+        "equal_non_relocation_bytes": 116,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          32,
+          33,
+          34,
+          35,
+          110,
+          111,
+          112,
+          113
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "native_references": [
+        {
+          "site": 74678896,
+          "destination": 105772192,
+          "relative": 104193584
+        },
+        {
+          "site": 74678974,
+          "destination": 105772192,
+          "relative": 104193584
+        }
+      ],
+      "rejected": {
+        "member": "thinlto_sv1-eefa8ce319e0a58e.log4rs-da0b74a4471f71a1.log4rs.47a507694295924e-cgu.03.rcgu.o.rcgu.o",
+        "symbol": {
+          "symbol": "_ZN4core3ptr111drop_in_place$LT$log4rs..encode..pattern..RightAlignWriter$LT$$RF$mut$u20$dyn$u20$log4rs..encode..Write$GT$$GT$17h95ef3c8a7a585700E",
+          "bytes": 129,
+          "sha256": "15d89beea74a1806bab420602494d8541ee9e9d992da6dca1ce64fee421e0b7c",
+          "relocations": [
+            {
+              "offset": 32,
+              "width": 4,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 115,
+              "width": 4,
+              "kind": 9,
+              "addend": -4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-io-dispatch-qualified-4736a00",
+      "start": 74672640,
+      "end": 74672703,
+      "fde": 15713360,
+      "lsda": null,
+      "source_offset": 124,
+      "bytes": 63,
+      "source_body_sha256": "0d3540cfddbb38a90b3f163d6bcfefeda278942b4de667125da61c722b2b53b0",
+      "target_body_sha256": "252c7e60bf68bc4cafeb391636759658191c3a3c6d926edc4a48fbe3c117243b",
+      "family": "RightAlignWriter",
+      "role": "write_vectored",
+      "dependency": "rust-std",
+      "slot": 32,
+      "table": 105465528,
+      "member": "thinlto_sv1-eefa8ce319e0a58e.log4rs-da0b74a4471f71a1.log4rs.47a507694295924e-cgu.03.rcgu.o.rcgu.o",
+      "compiler_table": ".data.rel.ro..Lanon.91807ff7bfef4fb16fbeec18a2ee146a.59",
+      "symbol": "_ZN3std2io5Write14write_vectored17h86bb085c2e51018cE",
+      "relocations": [
+        {
+          "offset": 44,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 63,
+        "raw_equal_bytes": 59,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 55,
+        "equal_non_relocation_bytes": 55,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          44,
+          45,
+          59,
+          60
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "native_references": [
+        {
+          "site": 74672684,
+          "destination": 74687136,
+          "relative": null
+        },
+        {
+          "site": 74672699,
+          "destination": 74687136,
+          "relative": null
+        }
+      ],
+      "rejected": null
+    },
+    {
+      "id": "node115-io-dispatch-qualified-4737990",
+      "start": 74676624,
+      "end": 74676728,
+      "fde": 15713916,
+      "lsda": null,
+      "source_offset": 187,
+      "bytes": 104,
+      "source_body_sha256": "c831103c7f1ae70445244439da1a1550f4dba69e2a525a7e64e6d30a3d004860",
+      "target_body_sha256": "879ad340e8ab0bbb9609624d79b1d3461b1965f64e749bf02d0d623f572f7304",
+      "family": "RightAlignWriter",
+      "role": "write_all",
+      "dependency": "rust-std",
+      "slot": 56,
+      "table": 105465528,
+      "member": "thinlto_sv1-eefa8ce319e0a58e.log4rs-da0b74a4471f71a1.log4rs.47a507694295924e-cgu.03.rcgu.o.rcgu.o",
+      "compiler_table": ".data.rel.ro..Lanon.91807ff7bfef4fb16fbeec18a2ee146a.59",
+      "symbol": "_ZN3std2io5Write9write_all17h8ac13e3c423cc6b1E",
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 104,
+        "raw_equal_bytes": 90,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 88,
+        "equal_non_relocation_bytes": 88,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          25,
+          26,
+          27,
+          28,
+          42,
+          43,
+          85,
+          86,
+          87,
+          88,
+          100,
+          101,
+          102,
+          103
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "native_references": [
+        {
+          "site": 74676649,
+          "destination": 105465264,
+          "relative": 8253629
+        },
+        {
+          "site": 74676666,
+          "destination": 74687136,
+          "relative": null
+        },
+        {
+          "site": 74676709,
+          "destination": 105465288,
+          "relative": 4425484
+        },
+        {
+          "site": 74676724,
+          "destination": 105772400,
+          "relative": 23599072
+        }
+      ],
+      "rejected": null
+    },
+    {
+      "id": "node115-io-dispatch-qualified-47381d0",
+      "start": 74678736,
+      "end": 74678860,
+      "fde": 15714312,
+      "lsda": null,
+      "source_offset": 291,
+      "bytes": 124,
+      "source_body_sha256": "fc7121280708935fd8c72e814ac00b8e607a9fab28751ffc33d65fa985a840d0",
+      "target_body_sha256": "1bbc51cd3935fec0896c58aa404f294e800f55172dc777bf18368dcd20a75e13",
+      "family": "RightAlignWriter",
+      "role": "drop_in_place",
+      "dependency": "rust-core",
+      "slot": 0,
+      "table": 105465704,
+      "member": "w6_log4rs_chrono_hyper16-c5090a4bbd1a67c3.log4rs-d2c461cb92a274fb.log4rs.8d90fdbbf0991168-cgu.00.rcgu.o.rcgu.o",
+      "compiler_table": ".data.rel.ro..Lanon.c3228f041ba63e6bc6be163c5c6d46b3.51",
+      "symbol": "_ZN4core3ptr109drop_in_place$LT$log4rs..encode..pattern..RightAlignWriter$LT$log4rs..encode..pattern..MaxWidthWriter$GT$$GT$17h05d756e602f4bf32E",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 124,
+        "raw_equal_bytes": 116,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 116,
+        "equal_non_relocation_bytes": 116,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          32,
+          33,
+          34,
+          35,
+          110,
+          111,
+          112,
+          113
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "native_references": [
+        {
+          "site": 74678768,
+          "destination": 105772192,
+          "relative": 104193584
+        },
+        {
+          "site": 74678846,
+          "destination": 105772192,
+          "relative": 104193584
+        }
+      ],
+      "rejected": {
+        "member": "thinlto_sv1-eefa8ce319e0a58e.log4rs-da0b74a4471f71a1.log4rs.47a507694295924e-cgu.03.rcgu.o.rcgu.o",
+        "symbol": {
+          "symbol": "_ZN4core3ptr109drop_in_place$LT$log4rs..encode..pattern..RightAlignWriter$LT$log4rs..encode..pattern..MaxWidthWriter$GT$$GT$17h4c7d7dfd83b425d7E",
+          "bytes": 129,
+          "sha256": "15d89beea74a1806bab420602494d8541ee9e9d992da6dca1ce64fee421e0b7c",
+          "relocations": [
+            {
+              "offset": 32,
+              "width": 4,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 115,
+              "width": 4,
+              "kind": 9,
+              "addend": -4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-io-dispatch-qualified-4736b40",
+      "start": 74672960,
+      "end": 74673023,
+      "fde": 15713448,
+      "lsda": null,
+      "source_offset": 415,
+      "bytes": 63,
+      "source_body_sha256": "0d3540cfddbb38a90b3f163d6bcfefeda278942b4de667125da61c722b2b53b0",
+      "target_body_sha256": "5bc1c07c4bdc59e759a7bafdb794cfcbab9c30dacd7c4ea66fe7a3243d88db80",
+      "family": "RightAlignWriter",
+      "role": "write_vectored",
+      "dependency": "rust-std",
+      "slot": 32,
+      "table": 105465704,
+      "member": "thinlto_sv1-eefa8ce319e0a58e.log4rs-da0b74a4471f71a1.log4rs.47a507694295924e-cgu.03.rcgu.o.rcgu.o",
+      "compiler_table": ".data.rel.ro..Lanon.91807ff7bfef4fb16fbeec18a2ee146a.61",
+      "symbol": "_ZN3std2io5Write14write_vectored17hc80faa08dfabb998E",
+      "relocations": [
+        {
+          "offset": 44,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 63,
+        "raw_equal_bytes": 59,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 55,
+        "equal_non_relocation_bytes": 55,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          44,
+          45,
+          59,
+          60
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "native_references": [
+        {
+          "site": 74673004,
+          "destination": 74687520,
+          "relative": null
+        },
+        {
+          "site": 74673019,
+          "destination": 74687520,
+          "relative": null
+        }
+      ],
+      "rejected": null
+    },
+    {
+      "id": "node115-io-dispatch-qualified-4737b70",
+      "start": 74677104,
+      "end": 74677208,
+      "fde": 15714052,
+      "lsda": null,
+      "source_offset": 478,
+      "bytes": 104,
+      "source_body_sha256": "c831103c7f1ae70445244439da1a1550f4dba69e2a525a7e64e6d30a3d004860",
+      "target_body_sha256": "4adba824e56d35f4350eb135bb3e46aeb8d484eef0b587044bcdc34edfc68591",
+      "family": "RightAlignWriter",
+      "role": "write_all",
+      "dependency": "rust-std",
+      "slot": 56,
+      "table": 105465704,
+      "member": "thinlto_sv1-eefa8ce319e0a58e.log4rs-da0b74a4471f71a1.log4rs.47a507694295924e-cgu.03.rcgu.o.rcgu.o",
+      "compiler_table": ".data.rel.ro..Lanon.91807ff7bfef4fb16fbeec18a2ee146a.61",
+      "symbol": "_ZN3std2io5Write9write_all17hc26681fc15b474caE",
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 104,
+        "raw_equal_bytes": 90,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 88,
+        "equal_non_relocation_bytes": 88,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          25,
+          26,
+          27,
+          28,
+          42,
+          43,
+          85,
+          86,
+          87,
+          88,
+          100,
+          101,
+          102,
+          103
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "native_references": [
+        {
+          "site": 74677129,
+          "destination": 105465264,
+          "relative": 8253629
+        },
+        {
+          "site": 74677146,
+          "destination": 74687520,
+          "relative": null
+        },
+        {
+          "site": 74677189,
+          "destination": 105465288,
+          "relative": 4425484
+        },
+        {
+          "site": 74677204,
+          "destination": 105772400,
+          "relative": 23599072
+        }
+      ],
+      "rejected": null
+    },
+    {
+      "id": "node115-io-dispatch-qualified-4747670",
+      "start": 74741360,
+      "end": 74741370,
+      "fde": 15717540,
+      "lsda": null,
+      "source_offset": 582,
+      "bytes": 10,
+      "source_body_sha256": "c7f936a334ade9a77f482a1a4a75fdd0add5519835f89a458e90189774afeca6",
+      "target_body_sha256": "7e8c7abe9a61d01b9a967cb1090571b2d5cf20f29ad716e2dc02a92dd0b14033",
+      "family": "WriterLock",
+      "role": "write",
+      "dependency": "vendored-crates",
+      "slot": 24,
+      "table": 105468064,
+      "member": "thinlto_sv1-eefa8ce319e0a58e.log4rs-da0b74a4471f71a1.log4rs.47a507694295924e-cgu.14.rcgu.o.rcgu.o",
+      "compiler_table": ".data.rel.ro..Lanon.b20146ff51e35e384c61d5327671a5a2.68",
+      "symbol": "_ZN70_$LT$log4rs..append..console..WriterLock$u20$as$u20$std..io..Write$GT$5write17h56765fdb55ad5852E",
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 10,
+        "raw_equal_bytes": 6,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 6,
+        "equal_non_relocation_bytes": 6,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "native_references": [
+        {
+          "site": 74741366,
+          "destination": 105820056,
+          "relative": 74753520
+        }
+      ],
+      "rejected": null
+    },
+    {
+      "id": "node115-io-dispatch-qualified-4747710",
+      "start": 74741520,
+      "end": 74741530,
+      "fde": 15717560,
+      "lsda": null,
+      "source_offset": 592,
+      "bytes": 10,
+      "source_body_sha256": "c7f936a334ade9a77f482a1a4a75fdd0add5519835f89a458e90189774afeca6",
+      "target_body_sha256": "3197c609b78e40291ad013e81f71923559b4b324cd050e85015b699088569232",
+      "family": "WriterLock",
+      "role": "write_fmt",
+      "dependency": "vendored-crates",
+      "slot": 72,
+      "table": 105468064,
+      "member": "thinlto_sv1-eefa8ce319e0a58e.log4rs-da0b74a4471f71a1.log4rs.47a507694295924e-cgu.14.rcgu.o.rcgu.o",
+      "compiler_table": ".data.rel.ro..Lanon.b20146ff51e35e384c61d5327671a5a2.68",
+      "symbol": "_ZN70_$LT$log4rs..append..console..WriterLock$u20$as$u20$std..io..Write$GT$9write_fmt17hbffda562a256dc0aE",
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 10,
+        "raw_equal_bytes": 6,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 6,
+        "equal_non_relocation_bytes": 6,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "native_references": [
+        {
+          "site": 74741526,
+          "destination": 105820072,
+          "relative": 74753696
+        }
+      ],
+      "rejected": null
+    },
+    {
+      "id": "node115-io-dispatch-qualified-4747850",
+      "start": 74741840,
+      "end": 74741857,
+      "fde": 15717668,
+      "lsda": null,
+      "source_offset": 602,
+      "bytes": 17,
+      "source_body_sha256": "d9395eee82f707c38119c14e831ecafd16ed15171e7ad82ceea1a85c917d3fd3",
+      "target_body_sha256": "b377569e096d02820d07e894b96aca22d53b82d28b4af6a319a0cf1785eb76e9",
+      "family": "WriterLock",
+      "role": "set_style",
+      "dependency": "vendored-crates",
+      "slot": 80,
+      "table": 105468064,
+      "member": "thinlto_sv1-eefa8ce319e0a58e.log4rs-da0b74a4471f71a1.log4rs.47a507694295924e-cgu.14.rcgu.o.rcgu.o",
+      "compiler_table": ".data.rel.ro..Lanon.b20146ff51e35e384c61d5327671a5a2.68",
+      "symbol": "_ZN77_$LT$log4rs..append..console..WriterLock$u20$as$u20$log4rs..encode..Write$GT$9set_style17hc17a6c29b3aa1d14E",
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 17,
+        "raw_equal_bytes": 15,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 13,
+        "equal_non_relocation_bytes": 13,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          13,
+          14
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "native_references": [
+        {
+          "site": 74741853,
+          "destination": 74765216,
+          "relative": null
+        }
+      ],
+      "rejected": null
+    },
+    {
+      "id": "node115-io-dispatch-qualified-474d180",
+      "start": 74764672,
+      "end": 74764677,
+      "fde": 15719088,
+      "lsda": null,
+      "source_offset": 619,
+      "bytes": 5,
+      "source_body_sha256": "e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449",
+      "target_body_sha256": "cef4a4b527c0165c908e7346369423d956d31e948c8c9f2f317fcfae06259d9b",
+      "family": "LogWriter",
+      "role": "flush",
+      "dependency": "vendored-crates",
+      "slot": 48,
+      "table": 105468768,
+      "member": "thinlto_sv1-eefa8ce319e0a58e.log4rs-da0b74a4471f71a1.log4rs.47a507694295924e-cgu.14.rcgu.o.rcgu.o",
+      "compiler_table": ".data.rel.ro..Lanon.b20146ff51e35e384c61d5327671a5a2.71",
+      "symbol": "_ZN74_$LT$log4rs..append..rolling_file..LogWriter$u20$as$u20$std..io..Write$GT$5flush17h8fe5c5f23241c492E",
+      "relocations": [
+        {
+          "offset": 1,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 5,
+        "raw_equal_bytes": 1,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 1,
+        "equal_non_relocation_bytes": 1,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "native_references": [
+        {
+          "site": 74764673,
+          "destination": 74736896,
+          "relative": null
+        }
+      ],
+      "rejected": null
+    }
+  ],
+  "sibling_records_sha256": "6c4946dc75f8811cef6e134df71494a37bfd93229a32923d9c185ddf8ad278a9",
+  "wave6_object": "c2872308872486f5cded10cd465659f4e9e5df0cc27069c5348702d65459a2a6"
+}

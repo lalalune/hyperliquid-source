@@ -94,7 +94,10 @@ impl<'a> Reader<'a> {
             let reservation = count.checked_mul(40).ok_or(Error::Limit)?;
             self.charge(reservation)?;
         }
-        let mut rows = Vec::new();
+        // #115 0x58248c7 caps the initial row count, independently of the
+        // full budget reservation. The native stride is 40, even though our
+        // Arc<[u8]> representation has a different size. Grow on push only.
+        let mut rows = Vec::with_capacity(count.min(0x6666) as usize);
         for _ in 0..count {
             if self.limit.is_some() {
                 // The accepted reservation includes 40 for each unvisited row.

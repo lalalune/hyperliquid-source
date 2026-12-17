@@ -1,0 +1,1963 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "reference_commit": "8d937f7e7fdb51b859b17a612e625be1f04f3457",
+  "inputs": {
+    "src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7/jemalloc/src/ctl.c": "feae29fc9452f3f40b1774d8e123621a407bb164dcc314f5378196918d9a0d31",
+    "src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7/jemalloc/include/jemalloc/internal/ctl.h": "a9dfedc60e1d6d0952ec293d91857764d31788f71681f185aa4e13abda131ee9",
+    "src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7/jemalloc/include/jemalloc/internal/mutex_prof.h": "7e5b95d034db83dee2550ec939c06e743c9dd39a5af4984b64bd73260180b730",
+    "src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7/jemalloc/COPYING": "94aa2caa98c25d942f58b956c71dba6a99ff98fc3a31cbc669fe2a4cd0268b53",
+    "8d937f7e7fdb51b859b17a612e625be1f04f3457:research/work-items/RE-002-i3929-elf-ownership-jemalloc-ctl/observations.json": "49d772b054a68f445ebb2cde13bcb2f48719c44201ec578b3e20881c124e3ab1",
+    "research/work-items/RE-002-node115-jemalloc-source-link/linked-comparison.json": "9ddce9dd765b12be5022ce8f018349e0a49fc6a9a907956143dac467c640fbf0"
+  },
+  "translation_unit_sha256": "9aa431d090f734c37f79585e3e86a03abd873eb45d0ac12619de884ab4128d4f",
+  "object_sha256": "f4ea401f1f875676acbad527f7b8f7f0fa39e8f44733c215674862d20beed5a3",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "compile_options": [
+    "-std=c11",
+    "-O0",
+    "-fPIC",
+    "-fdata-sections",
+    "-fno-merge-constants",
+    "-c"
+  ],
+  "python": "3.12.3",
+  "pyelftools": "0.33",
+  "negative_controls": [
+    "raw-byte:thread_tcache_node",
+    "raw-byte:thread_peak_node",
+    "raw-byte:thread_prof_node",
+    "raw-byte:thread_node",
+    "raw-byte:config_node",
+    "raw-byte:opt_node",
+    "raw-byte:tcache_node",
+    "raw-byte:arena_i_node",
+    "raw-byte:super_arena_i_node",
+    "raw-byte:arena_node",
+    "raw-byte:arenas_bin_i_node",
+    "raw-byte:super_arenas_bin_i_node",
+    "raw-byte:arenas_bin_node",
+    "raw-byte:arenas_lextent_i_node",
+    "raw-byte:super_arenas_lextent_i_node",
+    "raw-byte:arenas_lextent_node",
+    "raw-byte:arenas_node",
+    "raw-byte:prof_stats_bins_i_node",
+    "raw-byte:super_prof_stats_bins_i_node",
+    "raw-byte:prof_stats_bins_node",
+    "raw-byte:prof_stats_lextents_i_node",
+    "raw-byte:super_prof_stats_lextents_i_node",
+    "raw-byte:prof_stats_lextents_node",
+    "raw-byte:prof_stats_node",
+    "raw-byte:prof_node",
+    "raw-byte:stats_background_thread_node",
+    "raw-byte:stats_mutexes_background_thread_node",
+    "raw-byte:stats_mutexes_max_per_bg_thd_node",
+    "raw-byte:stats_mutexes_ctl_node",
+    "raw-byte:stats_mutexes_prof_node",
+    "raw-byte:stats_mutexes_prof_thds_data_node",
+    "raw-byte:stats_mutexes_prof_dump_node",
+    "raw-byte:stats_mutexes_prof_recent_alloc_node",
+    "raw-byte:stats_mutexes_prof_recent_dump_node",
+    "raw-byte:stats_mutexes_prof_stats_node",
+    "raw-byte:stats_mutexes_node",
+    "raw-byte:stats_arenas_i_small_node",
+    "raw-byte:stats_arenas_i_large_node",
+    "raw-byte:stats_arenas_i_bins_j_mutex_node",
+    "raw-byte:stats_arenas_i_bins_j_node",
+    "raw-byte:super_stats_arenas_i_bins_j_node",
+    "raw-byte:stats_arenas_i_bins_node",
+    "raw-byte:stats_arenas_i_lextents_j_node",
+    "raw-byte:super_stats_arenas_i_lextents_j_node",
+    "raw-byte:stats_arenas_i_lextents_node",
+    "raw-byte:stats_arenas_i_extents_j_node",
+    "raw-byte:super_stats_arenas_i_extents_j_node",
+    "raw-byte:stats_arenas_i_extents_node",
+    "raw-byte:stats_arenas_i_mutexes_large_node",
+    "raw-byte:stats_arenas_i_mutexes_extent_avail_node",
+    "raw-byte:stats_arenas_i_mutexes_extents_dirty_node",
+    "raw-byte:stats_arenas_i_mutexes_extents_muzzy_node",
+    "raw-byte:stats_arenas_i_mutexes_extents_retained_node",
+    "raw-byte:stats_arenas_i_mutexes_decay_dirty_node",
+    "raw-byte:stats_arenas_i_mutexes_decay_muzzy_node",
+    "raw-byte:stats_arenas_i_mutexes_base_node",
+    "raw-byte:stats_arenas_i_mutexes_tcache_list_node",
+    "raw-byte:stats_arenas_i_mutexes_hpa_shard_node",
+    "raw-byte:stats_arenas_i_mutexes_hpa_shard_grow_node",
+    "raw-byte:stats_arenas_i_mutexes_hpa_sec_node",
+    "raw-byte:stats_arenas_i_mutexes_node",
+    "raw-byte:stats_arenas_i_hpa_shard_full_slabs_node",
+    "raw-byte:stats_arenas_i_hpa_shard_empty_slabs_node",
+    "raw-byte:stats_arenas_i_hpa_shard_nonfull_slabs_j_node",
+    "raw-byte:super_stats_arenas_i_hpa_shard_nonfull_slabs_j_node",
+    "raw-byte:stats_arenas_i_hpa_shard_nonfull_slabs_node",
+    "raw-byte:stats_arenas_i_hpa_shard_node",
+    "raw-byte:stats_arenas_i_node",
+    "raw-byte:super_stats_arenas_i_node",
+    "raw-byte:stats_arenas_node",
+    "raw-byte:stats_node",
+    "raw-byte:experimental_hooks_node",
+    "raw-byte:experimental_utilization_node",
+    "raw-byte:experimental_arenas_i_node",
+    "raw-byte:super_experimental_arenas_i_node",
+    "raw-byte:experimental_arenas_node",
+    "raw-byte:experimental_prof_recent_node",
+    "raw-byte:experimental_thread_node",
+    "raw-byte:experimental_node",
+    "raw-byte:root_node",
+    "raw-byte:super_root_node",
+    "child-relocation:0x64da4d8",
+    "child-relocation:0x64da5b8",
+    "child-relocation:0x64defe0",
+    "child-relocation:0x64df008",
+    "child-relocation:0x64df030",
+    "child-relocation:0x64da5e0",
+    "child-relocation:0x64da608",
+    "child-relocation:0x64da630",
+    "child-relocation:0x64da658",
+    "child-relocation:0x64de078",
+    "child-relocation:0x64da680",
+    "child-relocation:0x64dde18",
+    "child-relocation:0x64ddf78",
+    "child-relocation:0x64dde68",
+    "child-relocation:0x64ddef8",
+    "child-relocation:0x64da6a8",
+    "child-relocation:0x64ddb08",
+    "child-relocation:0x64ddb38",
+    "child-relocation:0x64ddc38",
+    "child-relocation:0x64ddb60",
+    "child-relocation:0x64ddb98",
+    "child-relocation:0x64da6d0",
+    "child-relocation:0x64dabd0",
+    "child-relocation:0x64dabf8",
+    "child-relocation:0x64dac78",
+    "child-relocation:0x64daca0",
+    "child-relocation:0x64dacc8",
+    "child-relocation:0x64dacf0",
+    "child-relocation:0x64dad18",
+    "child-relocation:0x64dad40",
+    "child-relocation:0x64dad68",
+    "child-relocation:0x64dad90",
+    "child-relocation:0x64dadb8",
+    "child-relocation:0x64dac20",
+    "child-relocation:0x64db8d8",
+    "child-relocation:0x64dbd00",
+    "child-relocation:0x64dbd28",
+    "child-relocation:0x64dbd50",
+    "child-relocation:0x64dd458",
+    "child-relocation:0x64dd628",
+    "child-relocation:0x64dbd78",
+    "child-relocation:0x64dd358",
+    "child-relocation:0x64dbda0",
+    "child-relocation:0x64dd218",
+    "child-relocation:0x64dbdc8",
+    "child-relocation:0x64dc298",
+    "child-relocation:0x64dc2c0",
+    "child-relocation:0x64dc2e8",
+    "child-relocation:0x64dc310",
+    "child-relocation:0x64dc338",
+    "child-relocation:0x64dc360",
+    "child-relocation:0x64dc388",
+    "child-relocation:0x64dc3b0",
+    "child-relocation:0x64dc3d8",
+    "child-relocation:0x64dc400",
+    "child-relocation:0x64dc428",
+    "child-relocation:0x64dc450",
+    "child-relocation:0x64dbdf0",
+    "child-relocation:0x64dbe18",
+    "child-relocation:0x64dbe40",
+    "child-relocation:0x64dbe68",
+    "child-relocation:0x64dbf58",
+    "child-relocation:0x64da6f8",
+    "child-relocation:0x64da738",
+    "child-relocation:0x64da760",
+    "child-relocation:0x64da788",
+    "child-relocation:0x64da8b8",
+    "child-relocation:0x64da7d8",
+    "child-relocation:0x64da828",
+    "indexed-callback-interior"
+  ],
+  "compiler_diagnostics": {
+    "sha256": "586ceaff69ed95ed172d9ff232aca791a5971364389b60246f8b93c1a272faae",
+    "warning_count": 406,
+    "reason": "static callback declarations deliberately have no function bodies in this data-only translation unit"
+  },
+  "metrics": {
+    "rr04_slots": 69,
+    "unowned_rr04_slots": 0,
+    "objects": 81,
+    "raw_equal_bytes": 18736,
+    "callback_bindings": 406,
+    "callbacks_with_prior_text_witness": 406,
+    "missing_callback_witnesses": [],
+    "relocation_slots": 939,
+    "zero_pointer_storage_bytes": 7512,
+    "nonpointer_raw_equal_bytes": 11224
+  },
+  "objects": [
+    {
+      "owner": "super_root_node",
+      "source_section": ".data.rel.ro.local.super_root_node",
+      "va": "0x64da4c0",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "cac26eaae269b12082b90552792b925b151db3d8ba9289c684d7e515d5e9f373",
+      "source_relocations": 2
+    },
+    {
+      "owner": "root_node",
+      "source_section": ".data.rel.ro.local.root_node",
+      "va": "0x64da500",
+      "size": 520,
+      "raw_equal_bytes": 520,
+      "sha256": "e6749aba3acff0b3d638be4bf6e9bd3a67300e8936530467959a02f588d5a191",
+      "source_relocations": 26
+    },
+    {
+      "owner": "experimental_node",
+      "source_section": ".data.rel.ro.local.experimental_node",
+      "va": "0x64da720",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "534fca4326729bf60b5cc03aff52327e1ca3effc4262899a1cfad9b04e250e50",
+      "source_relocations": 14
+    },
+    {
+      "owner": "experimental_prof_recent_node",
+      "source_section": ".data.rel.ro.local.experimental_prof_recent_node",
+      "va": "0x64da840",
+      "size": 80,
+      "raw_equal_bytes": 80,
+      "sha256": "5c9b3faad952485037f33220621096693a1a6e9695b17d4fb2db174b4b51d1b3",
+      "source_relocations": 4
+    },
+    {
+      "owner": "experimental_arenas_node",
+      "source_section": ".data.rel.ro.local.experimental_arenas_node",
+      "va": "0x64da890",
+      "size": 16,
+      "raw_equal_bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "source_relocations": 1
+    },
+    {
+      "owner": "super_experimental_arenas_i_node",
+      "source_section": ".data.rel.ro.local.super_experimental_arenas_i_node",
+      "va": "0x64da8a0",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "657b4a11e7eac820748375062585ddc320aab63b33e17a5da3df50be83433b8f",
+      "source_relocations": 2
+    },
+    {
+      "owner": "experimental_arenas_i_node",
+      "source_section": ".data.rel.ro.local.experimental_arenas_i_node",
+      "va": "0x64da8e0",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "b68f593141969cfeddf2011667ccdca92d2d22b414194bdf4ccbaa2833c85be2",
+      "source_relocations": 2
+    },
+    {
+      "owner": "experimental_utilization_node",
+      "source_section": ".data.rel.ro.local.experimental_utilization_node",
+      "va": "0x64da920",
+      "size": 80,
+      "raw_equal_bytes": 80,
+      "sha256": "5c9b3faad952485037f33220621096693a1a6e9695b17d4fb2db174b4b51d1b3",
+      "source_relocations": 4
+    },
+    {
+      "owner": "experimental_thread_node",
+      "source_section": ".data.rel.ro.local.experimental_thread_node",
+      "va": "0x64da980",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "b68f593141969cfeddf2011667ccdca92d2d22b414194bdf4ccbaa2833c85be2",
+      "source_relocations": 2
+    },
+    {
+      "owner": "experimental_hooks_node",
+      "source_section": ".data.rel.ro.local.experimental_hooks_node",
+      "va": "0x64da9c0",
+      "size": 200,
+      "raw_equal_bytes": 200,
+      "sha256": "d49778adce18ec61daf84a38c2e9a744f6176b0f00c4aa1c2f1fff41f7c662d2",
+      "source_relocations": 10
+    },
+    {
+      "owner": "stats_node",
+      "source_section": ".data.rel.ro.local.stats_node",
+      "va": "0x64daaa0",
+      "size": 440,
+      "raw_equal_bytes": 440,
+      "sha256": "4666770faf2c7243c072e548d8cc3571b2c11317817c4b8776d434e5dab7f7da",
+      "source_relocations": 22
+    },
+    {
+      "owner": "stats_mutexes_node",
+      "source_section": ".data.rel.ro.local.stats_mutexes_node",
+      "va": "0x64dac60",
+      "size": 400,
+      "raw_equal_bytes": 400,
+      "sha256": "3b594a8f6f2cb5584d3d81798a99cbd5877978912fbf085c30264d6efb6260b7",
+      "source_relocations": 20
+    },
+    {
+      "owner": "stats_mutexes_prof_stats_node",
+      "source_section": ".data.rel.ro.local.stats_mutexes_prof_stats_node",
+      "va": "0x64dae00",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_mutexes_prof_recent_dump_node",
+      "source_section": ".data.rel.ro.local.stats_mutexes_prof_recent_dump_node",
+      "va": "0x64daf20",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_mutexes_prof_recent_alloc_node",
+      "source_section": ".data.rel.ro.local.stats_mutexes_prof_recent_alloc_node",
+      "va": "0x64db040",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_mutexes_prof_dump_node",
+      "source_section": ".data.rel.ro.local.stats_mutexes_prof_dump_node",
+      "va": "0x64db160",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_mutexes_prof_thds_data_node",
+      "source_section": ".data.rel.ro.local.stats_mutexes_prof_thds_data_node",
+      "va": "0x64db280",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_mutexes_prof_node",
+      "source_section": ".data.rel.ro.local.stats_mutexes_prof_node",
+      "va": "0x64db3a0",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_mutexes_ctl_node",
+      "source_section": ".data.rel.ro.local.stats_mutexes_ctl_node",
+      "va": "0x64db4c0",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_mutexes_max_per_bg_thd_node",
+      "source_section": ".data.rel.ro.local.stats_mutexes_max_per_bg_thd_node",
+      "va": "0x64db5e0",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_mutexes_background_thread_node",
+      "source_section": ".data.rel.ro.local.stats_mutexes_background_thread_node",
+      "va": "0x64db700",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_background_thread_node",
+      "source_section": ".data.rel.ro.local.stats_background_thread_node",
+      "va": "0x64db820",
+      "size": 120,
+      "raw_equal_bytes": 120,
+      "sha256": "0d9dbb9e64c30d74aa5ff5fe310320e70be0b9bc9866792b487cb7e58849be6b",
+      "source_relocations": 6
+    },
+    {
+      "owner": "stats_arenas_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_node",
+      "va": "0x64db8a0",
+      "size": 16,
+      "raw_equal_bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "source_relocations": 1
+    },
+    {
+      "owner": "super_stats_arenas_i_node",
+      "source_section": ".data.rel.ro.local.super_stats_arenas_i_node",
+      "va": "0x64db8c0",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "1b7030c48cfb7ca4be44a2e9d28e7d95735b8fd3494b7205361887744e189f71",
+      "source_relocations": 2
+    },
+    {
+      "owner": "stats_arenas_i_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_node",
+      "va": "0x64db900",
+      "size": 1280,
+      "raw_equal_bytes": 1280,
+      "sha256": "3cbaa3716f21289993ad41a0d4aa36ffdc03c365f381d099d5bfb09cbdcc14f1",
+      "source_relocations": 64
+    },
+    {
+      "owner": "stats_arenas_i_hpa_shard_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_hpa_shard_node",
+      "va": "0x64dbe00",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "b1e31c1d59914390c4e363b3aeea861c8b7e1e9b5cae7fcaa7b19dcba1950b8c",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_hpa_shard_nonfull_slabs_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_hpa_shard_nonfull_slabs_node",
+      "va": "0x64dbf20",
+      "size": 16,
+      "raw_equal_bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "source_relocations": 1
+    },
+    {
+      "owner": "super_stats_arenas_i_hpa_shard_nonfull_slabs_j_node",
+      "source_section": ".data.rel.ro.local.super_stats_arenas_i_hpa_shard_nonfull_slabs_j_node",
+      "va": "0x64dbf40",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "56f81924446fd1b246f7b14a059c44228f46d5d63e82bff8f29b6a9e9577d56e",
+      "source_relocations": 2
+    },
+    {
+      "owner": "stats_arenas_i_hpa_shard_nonfull_slabs_j_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_hpa_shard_nonfull_slabs_j_node",
+      "va": "0x64dbf80",
+      "size": 240,
+      "raw_equal_bytes": 240,
+      "sha256": "25dae015dda7c23bfdaac7abf70746d7fb29b3f6fd79fa1f39da987e82cc3f4b",
+      "source_relocations": 12
+    },
+    {
+      "owner": "stats_arenas_i_hpa_shard_empty_slabs_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_hpa_shard_empty_slabs_node",
+      "va": "0x64dc080",
+      "size": 240,
+      "raw_equal_bytes": 240,
+      "sha256": "25dae015dda7c23bfdaac7abf70746d7fb29b3f6fd79fa1f39da987e82cc3f4b",
+      "source_relocations": 12
+    },
+    {
+      "owner": "stats_arenas_i_hpa_shard_full_slabs_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_hpa_shard_full_slabs_node",
+      "va": "0x64dc180",
+      "size": 240,
+      "raw_equal_bytes": 240,
+      "sha256": "25dae015dda7c23bfdaac7abf70746d7fb29b3f6fd79fa1f39da987e82cc3f4b",
+      "source_relocations": 12
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_node",
+      "va": "0x64dc280",
+      "size": 480,
+      "raw_equal_bytes": 480,
+      "sha256": "55027ebfce91a988ecc71935948d0cbf7b68cf0e7fa36b769b4d91be2cea0443",
+      "source_relocations": 24
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_hpa_sec_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_hpa_sec_node",
+      "va": "0x64dc460",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_hpa_shard_grow_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_hpa_shard_grow_node",
+      "va": "0x64dc580",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_hpa_shard_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_hpa_shard_node",
+      "va": "0x64dc6a0",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_tcache_list_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_tcache_list_node",
+      "va": "0x64dc7c0",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_base_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_base_node",
+      "va": "0x64dc8e0",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_decay_muzzy_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_decay_muzzy_node",
+      "va": "0x64dca00",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_decay_dirty_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_decay_dirty_node",
+      "va": "0x64dcb20",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_extents_retained_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_extents_retained_node",
+      "va": "0x64dcc40",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_extents_muzzy_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_extents_muzzy_node",
+      "va": "0x64dcd60",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_extents_dirty_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_extents_dirty_node",
+      "va": "0x64dce80",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_extent_avail_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_extent_avail_node",
+      "va": "0x64dcfa0",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_mutexes_large_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_mutexes_large_node",
+      "va": "0x64dd0c0",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_extents_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_extents_node",
+      "va": "0x64dd1e0",
+      "size": 16,
+      "raw_equal_bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "source_relocations": 1
+    },
+    {
+      "owner": "super_stats_arenas_i_extents_j_node",
+      "source_section": ".data.rel.ro.local.super_stats_arenas_i_extents_j_node",
+      "va": "0x64dd200",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "56f81924446fd1b246f7b14a059c44228f46d5d63e82bff8f29b6a9e9577d56e",
+      "source_relocations": 2
+    },
+    {
+      "owner": "stats_arenas_i_extents_j_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_extents_j_node",
+      "va": "0x64dd240",
+      "size": 240,
+      "raw_equal_bytes": 240,
+      "sha256": "25dae015dda7c23bfdaac7abf70746d7fb29b3f6fd79fa1f39da987e82cc3f4b",
+      "source_relocations": 12
+    },
+    {
+      "owner": "stats_arenas_i_lextents_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_lextents_node",
+      "va": "0x64dd330",
+      "size": 16,
+      "raw_equal_bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "source_relocations": 1
+    },
+    {
+      "owner": "super_stats_arenas_i_lextents_j_node",
+      "source_section": ".data.rel.ro.local.super_stats_arenas_i_lextents_j_node",
+      "va": "0x64dd340",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "5176eea90f7ff7509a3314fcc9d052829e93178f305d6c07aa4d250bfe1b7c5e",
+      "source_relocations": 2
+    },
+    {
+      "owner": "stats_arenas_i_lextents_j_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_lextents_j_node",
+      "va": "0x64dd380",
+      "size": 160,
+      "raw_equal_bytes": 160,
+      "sha256": "a475b649ad7236a8c60c50e8f38ef80c010f48744af3b903de22023b172e7e81",
+      "source_relocations": 8
+    },
+    {
+      "owner": "stats_arenas_i_bins_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_bins_node",
+      "va": "0x64dd420",
+      "size": 16,
+      "raw_equal_bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "source_relocations": 1
+    },
+    {
+      "owner": "super_stats_arenas_i_bins_j_node",
+      "source_section": ".data.rel.ro.local.super_stats_arenas_i_bins_j_node",
+      "va": "0x64dd440",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "efd35278005430a96696e898a13ec3a23f3e35f84d0a41fe588f8fd8bbee753e",
+      "source_relocations": 2
+    },
+    {
+      "owner": "stats_arenas_i_bins_j_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_bins_j_node",
+      "va": "0x64dd480",
+      "size": 440,
+      "raw_equal_bytes": 440,
+      "sha256": "a47cee96b76a93c762ced17cb4491aef0984b68aec0ec09f6da109903d35a3a5",
+      "source_relocations": 22
+    },
+    {
+      "owner": "stats_arenas_i_bins_j_mutex_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_bins_j_mutex_node",
+      "va": "0x64dd640",
+      "size": 280,
+      "raw_equal_bytes": 280,
+      "sha256": "fb19c7e718da5a2f6c276af31c2e5bf6ca0e1acd84ee9c032d74a6afa9094362",
+      "source_relocations": 14
+    },
+    {
+      "owner": "stats_arenas_i_large_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_large_node",
+      "va": "0x64dd760",
+      "size": 240,
+      "raw_equal_bytes": 240,
+      "sha256": "25dae015dda7c23bfdaac7abf70746d7fb29b3f6fd79fa1f39da987e82cc3f4b",
+      "source_relocations": 12
+    },
+    {
+      "owner": "stats_arenas_i_small_node",
+      "source_section": ".data.rel.ro.local.stats_arenas_i_small_node",
+      "va": "0x64dd860",
+      "size": 240,
+      "raw_equal_bytes": 240,
+      "sha256": "25dae015dda7c23bfdaac7abf70746d7fb29b3f6fd79fa1f39da987e82cc3f4b",
+      "source_relocations": 12
+    },
+    {
+      "owner": "prof_node",
+      "source_section": ".data.rel.ro.local.prof_node",
+      "va": "0x64dd960",
+      "size": 440,
+      "raw_equal_bytes": 440,
+      "sha256": "3235f85f6baf8cb9ff2779a4c47168d737eb6a1f328fac364c0d0759f1b1d375",
+      "source_relocations": 22
+    },
+    {
+      "owner": "prof_stats_node",
+      "source_section": ".data.rel.ro.local.prof_stats_node",
+      "va": "0x64ddb20",
+      "size": 80,
+      "raw_equal_bytes": 80,
+      "sha256": "33ae2e4faebf5bcdd08cbb8fafc1ee2dc3d2150ae18db5d80bfdbc65d8fa1b7f",
+      "source_relocations": 4
+    },
+    {
+      "owner": "prof_stats_lextents_node",
+      "source_section": ".data.rel.ro.local.prof_stats_lextents_node",
+      "va": "0x64ddb70",
+      "size": 16,
+      "raw_equal_bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "source_relocations": 1
+    },
+    {
+      "owner": "super_prof_stats_lextents_i_node",
+      "source_section": ".data.rel.ro.local.super_prof_stats_lextents_i_node",
+      "va": "0x64ddb80",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "5da123eb25e5006baf7bdd09a8a0f7eddbf76152e76a7ab50ed8dab153f006f1",
+      "source_relocations": 2
+    },
+    {
+      "owner": "prof_stats_lextents_i_node",
+      "source_section": ".data.rel.ro.local.prof_stats_lextents_i_node",
+      "va": "0x64ddbc0",
+      "size": 80,
+      "raw_equal_bytes": 80,
+      "sha256": "5c9b3faad952485037f33220621096693a1a6e9695b17d4fb2db174b4b51d1b3",
+      "source_relocations": 4
+    },
+    {
+      "owner": "prof_stats_bins_node",
+      "source_section": ".data.rel.ro.local.prof_stats_bins_node",
+      "va": "0x64ddc10",
+      "size": 16,
+      "raw_equal_bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "source_relocations": 1
+    },
+    {
+      "owner": "super_prof_stats_bins_i_node",
+      "source_section": ".data.rel.ro.local.super_prof_stats_bins_i_node",
+      "va": "0x64ddc20",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "5da123eb25e5006baf7bdd09a8a0f7eddbf76152e76a7ab50ed8dab153f006f1",
+      "source_relocations": 2
+    },
+    {
+      "owner": "prof_stats_bins_i_node",
+      "source_section": ".data.rel.ro.local.prof_stats_bins_i_node",
+      "va": "0x64ddc60",
+      "size": 80,
+      "raw_equal_bytes": 80,
+      "sha256": "5c9b3faad952485037f33220621096693a1a6e9695b17d4fb2db174b4b51d1b3",
+      "source_relocations": 4
+    },
+    {
+      "owner": "arenas_node",
+      "source_section": ".data.rel.ro.local.arenas_node",
+      "va": "0x64ddcc0",
+      "size": 520,
+      "raw_equal_bytes": 520,
+      "sha256": "71f239ba363b53a9687a8fe16faf7719773e92eec1479d574d70a534b053910a",
+      "source_relocations": 26
+    },
+    {
+      "owner": "arenas_lextent_node",
+      "source_section": ".data.rel.ro.local.arenas_lextent_node",
+      "va": "0x64dded0",
+      "size": 16,
+      "raw_equal_bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "source_relocations": 1
+    },
+    {
+      "owner": "super_arenas_lextent_i_node",
+      "source_section": ".data.rel.ro.local.super_arenas_lextent_i_node",
+      "va": "0x64ddee0",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "657b4a11e7eac820748375062585ddc320aab63b33e17a5da3df50be83433b8f",
+      "source_relocations": 2
+    },
+    {
+      "owner": "arenas_lextent_i_node",
+      "source_section": ".data.rel.ro.local.arenas_lextent_i_node",
+      "va": "0x64ddf20",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "b68f593141969cfeddf2011667ccdca92d2d22b414194bdf4ccbaa2833c85be2",
+      "source_relocations": 2
+    },
+    {
+      "owner": "arenas_bin_node",
+      "source_section": ".data.rel.ro.local.arenas_bin_node",
+      "va": "0x64ddf50",
+      "size": 16,
+      "raw_equal_bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "source_relocations": 1
+    },
+    {
+      "owner": "super_arenas_bin_i_node",
+      "source_section": ".data.rel.ro.local.super_arenas_bin_i_node",
+      "va": "0x64ddf60",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "5176eea90f7ff7509a3314fcc9d052829e93178f305d6c07aa4d250bfe1b7c5e",
+      "source_relocations": 2
+    },
+    {
+      "owner": "arenas_bin_i_node",
+      "source_section": ".data.rel.ro.local.arenas_bin_i_node",
+      "va": "0x64ddfa0",
+      "size": 160,
+      "raw_equal_bytes": 160,
+      "sha256": "a475b649ad7236a8c60c50e8f38ef80c010f48744af3b903de22023b172e7e81",
+      "source_relocations": 8
+    },
+    {
+      "owner": "arena_node",
+      "source_section": ".data.rel.ro.local.arena_node",
+      "va": "0x64de040",
+      "size": 16,
+      "raw_equal_bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "source_relocations": 1
+    },
+    {
+      "owner": "super_arena_i_node",
+      "source_section": ".data.rel.ro.local.super_arena_i_node",
+      "va": "0x64de060",
+      "size": 40,
+      "raw_equal_bytes": 40,
+      "sha256": "efd35278005430a96696e898a13ec3a23f3e35f84d0a41fe588f8fd8bbee753e",
+      "source_relocations": 2
+    },
+    {
+      "owner": "arena_i_node",
+      "source_section": ".data.rel.ro.local.arena_i_node",
+      "va": "0x64de0a0",
+      "size": 440,
+      "raw_equal_bytes": 440,
+      "sha256": "1e32ee515d664359b965381e7915ae79606053fcda53a380161f178b8a779737",
+      "source_relocations": 22
+    },
+    {
+      "owner": "tcache_node",
+      "source_section": ".data.rel.ro.local.tcache_node",
+      "va": "0x64de260",
+      "size": 120,
+      "raw_equal_bytes": 120,
+      "sha256": "0d9dbb9e64c30d74aa5ff5fe310320e70be0b9bc9866792b487cb7e58849be6b",
+      "source_relocations": 6
+    },
+    {
+      "owner": "opt_node",
+      "source_section": ".data.rel.ro.local.opt_node",
+      "va": "0x64de2e0",
+      "size": 2600,
+      "raw_equal_bytes": 2600,
+      "sha256": "def354c5c0a7696357ed486d1e3eaefaf8e7f9f38c1af44a67c66a3dfca8d4b2",
+      "source_relocations": 130
+    },
+    {
+      "owner": "config_node",
+      "source_section": ".data.rel.ro.local.config_node",
+      "va": "0x64ded20",
+      "size": 480,
+      "raw_equal_bytes": 480,
+      "sha256": "dde47163769a6a2407b763ef96a66bdbebf5a81b66ed1cd6bb1e0fa5d1fd6d47",
+      "source_relocations": 24
+    },
+    {
+      "owner": "thread_node",
+      "source_section": ".data.rel.ro.local.thread_node",
+      "va": "0x64def00",
+      "size": 360,
+      "raw_equal_bytes": 360,
+      "sha256": "92fe62a99724c19da24a1938d5a9b7c256a5a61a398fcc6c080899c0c94f0d2c",
+      "source_relocations": 18
+    },
+    {
+      "owner": "thread_prof_node",
+      "source_section": ".data.rel.ro.local.thread_prof_node",
+      "va": "0x64df080",
+      "size": 80,
+      "raw_equal_bytes": 80,
+      "sha256": "5c9b3faad952485037f33220621096693a1a6e9695b17d4fb2db174b4b51d1b3",
+      "source_relocations": 4
+    },
+    {
+      "owner": "thread_peak_node",
+      "source_section": ".data.rel.ro.local.thread_peak_node",
+      "va": "0x64df0e0",
+      "size": 80,
+      "raw_equal_bytes": 80,
+      "sha256": "5c9b3faad952485037f33220621096693a1a6e9695b17d4fb2db174b4b51d1b3",
+      "source_relocations": 4
+    },
+    {
+      "owner": "thread_tcache_node",
+      "source_section": ".data.rel.ro.local.thread_tcache_node",
+      "va": "0x64df140",
+      "size": 80,
+      "raw_equal_bytes": 80,
+      "sha256": "5c9b3faad952485037f33220621096693a1a6e9695b17d4fb2db174b4b51d1b3",
+      "source_relocations": 4
+    }
+  ],
+  "edges": [
+    {
+      "slot": "0x64da4d8",
+      "target": "0x64da500",
+      "owner": "super_root_node",
+      "owner_offset": 24,
+      "child_owner": "root_node",
+      "count": 13,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.root_node",
+        "destination_offset": 0
+      },
+      "path": "root"
+    },
+    {
+      "slot": "0x64da5b8",
+      "target": "0x64def00",
+      "owner": "root_node",
+      "owner_offset": 184,
+      "child_owner": "thread_node",
+      "count": 9,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 184,
+        "destination_section": ".data.rel.ro.local.thread_node",
+        "destination_offset": 0
+      },
+      "path": "root.thread"
+    },
+    {
+      "slot": "0x64da5e0",
+      "target": "0x64ded20",
+      "owner": "root_node",
+      "owner_offset": 224,
+      "child_owner": "config_node",
+      "count": 12,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 224,
+        "destination_section": ".data.rel.ro.local.config_node",
+        "destination_offset": 0
+      },
+      "path": "root.config"
+    },
+    {
+      "slot": "0x64da608",
+      "target": "0x64de2e0",
+      "owner": "root_node",
+      "owner_offset": 264,
+      "child_owner": "opt_node",
+      "count": 65,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 264,
+        "destination_section": ".data.rel.ro.local.opt_node",
+        "destination_offset": 0
+      },
+      "path": "root.opt"
+    },
+    {
+      "slot": "0x64da630",
+      "target": "0x64de260",
+      "owner": "root_node",
+      "owner_offset": 304,
+      "child_owner": "tcache_node",
+      "count": 3,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 304,
+        "destination_section": ".data.rel.ro.local.tcache_node",
+        "destination_offset": 0
+      },
+      "path": "root.tcache"
+    },
+    {
+      "slot": "0x64da658",
+      "target": "0x64de040",
+      "owner": "root_node",
+      "owner_offset": 344,
+      "child_owner": "arena_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 344,
+        "destination_section": ".data.rel.ro.local.arena_node",
+        "destination_offset": 0
+      },
+      "path": "root.arena"
+    },
+    {
+      "slot": "0x64da680",
+      "target": "0x64ddcc0",
+      "owner": "root_node",
+      "owner_offset": 384,
+      "child_owner": "arenas_node",
+      "count": 13,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 384,
+        "destination_section": ".data.rel.ro.local.arenas_node",
+        "destination_offset": 0
+      },
+      "path": "root.arenas"
+    },
+    {
+      "slot": "0x64da6a8",
+      "target": "0x64dd960",
+      "owner": "root_node",
+      "owner_offset": 424,
+      "child_owner": "prof_node",
+      "count": 11,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 424,
+        "destination_section": ".data.rel.ro.local.prof_node",
+        "destination_offset": 0
+      },
+      "path": "root.prof"
+    },
+    {
+      "slot": "0x64da6d0",
+      "target": "0x64daaa0",
+      "owner": "root_node",
+      "owner_offset": 464,
+      "child_owner": "stats_node",
+      "count": 11,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 464,
+        "destination_section": ".data.rel.ro.local.stats_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats"
+    },
+    {
+      "slot": "0x64da6f8",
+      "target": "0x64da720",
+      "owner": "root_node",
+      "owner_offset": 504,
+      "child_owner": "experimental_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 504,
+        "destination_section": ".data.rel.ro.local.experimental_node",
+        "destination_offset": 0
+      },
+      "path": "root.experimental"
+    },
+    {
+      "slot": "0x64da738",
+      "target": "0x64da9c0",
+      "owner": "experimental_node",
+      "owner_offset": 24,
+      "child_owner": "experimental_hooks_node",
+      "count": 5,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.experimental_hooks_node",
+        "destination_offset": 0
+      },
+      "path": "root.experimental.hooks"
+    },
+    {
+      "slot": "0x64da760",
+      "target": "0x64da920",
+      "owner": "experimental_node",
+      "owner_offset": 64,
+      "child_owner": "experimental_utilization_node",
+      "count": 2,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 64,
+        "destination_section": ".data.rel.ro.local.experimental_utilization_node",
+        "destination_offset": 0
+      },
+      "path": "root.experimental.utilization"
+    },
+    {
+      "slot": "0x64da788",
+      "target": "0x64da890",
+      "owner": "experimental_node",
+      "owner_offset": 104,
+      "child_owner": "experimental_arenas_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 104,
+        "destination_section": ".data.rel.ro.local.experimental_arenas_node",
+        "destination_offset": 0
+      },
+      "path": "root.experimental.arenas"
+    },
+    {
+      "slot": "0x64da7d8",
+      "target": "0x64da840",
+      "owner": "experimental_node",
+      "owner_offset": 184,
+      "child_owner": "experimental_prof_recent_node",
+      "count": 2,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 184,
+        "destination_section": ".data.rel.ro.local.experimental_prof_recent_node",
+        "destination_offset": 0
+      },
+      "path": "root.experimental.prof_recent"
+    },
+    {
+      "slot": "0x64da828",
+      "target": "0x64da980",
+      "owner": "experimental_node",
+      "owner_offset": 264,
+      "child_owner": "experimental_thread_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 264,
+        "destination_section": ".data.rel.ro.local.experimental_thread_node",
+        "destination_offset": 0
+      },
+      "path": "root.experimental.thread"
+    },
+    {
+      "slot": "0x64da8b8",
+      "target": "0x64da8e0",
+      "owner": "super_experimental_arenas_i_node",
+      "owner_offset": 24,
+      "child_owner": "experimental_arenas_i_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.experimental_arenas_i_node",
+        "destination_offset": 0
+      },
+      "path": "root.experimental.arenas.<index>"
+    },
+    {
+      "slot": "0x64dabd0",
+      "target": "0x64db820",
+      "owner": "stats_node",
+      "owner_offset": 304,
+      "child_owner": "stats_background_thread_node",
+      "count": 3,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 304,
+        "destination_section": ".data.rel.ro.local.stats_background_thread_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.background_thread"
+    },
+    {
+      "slot": "0x64dabf8",
+      "target": "0x64dac60",
+      "owner": "stats_node",
+      "owner_offset": 344,
+      "child_owner": "stats_mutexes_node",
+      "count": 10,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 344,
+        "destination_section": ".data.rel.ro.local.stats_mutexes_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.mutexes"
+    },
+    {
+      "slot": "0x64dac20",
+      "target": "0x64db8a0",
+      "owner": "stats_node",
+      "owner_offset": 384,
+      "child_owner": "stats_arenas_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 384,
+        "destination_section": ".data.rel.ro.local.stats_arenas_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas"
+    },
+    {
+      "slot": "0x64dac78",
+      "target": "0x64db700",
+      "owner": "stats_mutexes_node",
+      "owner_offset": 24,
+      "child_owner": "stats_mutexes_background_thread_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.stats_mutexes_background_thread_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.mutexes.background_thread"
+    },
+    {
+      "slot": "0x64daca0",
+      "target": "0x64db5e0",
+      "owner": "stats_mutexes_node",
+      "owner_offset": 64,
+      "child_owner": "stats_mutexes_max_per_bg_thd_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 64,
+        "destination_section": ".data.rel.ro.local.stats_mutexes_max_per_bg_thd_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.mutexes.max_per_bg_thd"
+    },
+    {
+      "slot": "0x64dacc8",
+      "target": "0x64db4c0",
+      "owner": "stats_mutexes_node",
+      "owner_offset": 104,
+      "child_owner": "stats_mutexes_ctl_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 104,
+        "destination_section": ".data.rel.ro.local.stats_mutexes_ctl_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.mutexes.ctl"
+    },
+    {
+      "slot": "0x64dacf0",
+      "target": "0x64db3a0",
+      "owner": "stats_mutexes_node",
+      "owner_offset": 144,
+      "child_owner": "stats_mutexes_prof_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 144,
+        "destination_section": ".data.rel.ro.local.stats_mutexes_prof_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.mutexes.prof"
+    },
+    {
+      "slot": "0x64dad18",
+      "target": "0x64db280",
+      "owner": "stats_mutexes_node",
+      "owner_offset": 184,
+      "child_owner": "stats_mutexes_prof_thds_data_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 184,
+        "destination_section": ".data.rel.ro.local.stats_mutexes_prof_thds_data_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.mutexes.prof_thds_data"
+    },
+    {
+      "slot": "0x64dad40",
+      "target": "0x64db160",
+      "owner": "stats_mutexes_node",
+      "owner_offset": 224,
+      "child_owner": "stats_mutexes_prof_dump_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 224,
+        "destination_section": ".data.rel.ro.local.stats_mutexes_prof_dump_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.mutexes.prof_dump"
+    },
+    {
+      "slot": "0x64dad68",
+      "target": "0x64db040",
+      "owner": "stats_mutexes_node",
+      "owner_offset": 264,
+      "child_owner": "stats_mutexes_prof_recent_alloc_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 264,
+        "destination_section": ".data.rel.ro.local.stats_mutexes_prof_recent_alloc_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.mutexes.prof_recent_alloc"
+    },
+    {
+      "slot": "0x64dad90",
+      "target": "0x64daf20",
+      "owner": "stats_mutexes_node",
+      "owner_offset": 304,
+      "child_owner": "stats_mutexes_prof_recent_dump_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 304,
+        "destination_section": ".data.rel.ro.local.stats_mutexes_prof_recent_dump_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.mutexes.prof_recent_dump"
+    },
+    {
+      "slot": "0x64dadb8",
+      "target": "0x64dae00",
+      "owner": "stats_mutexes_node",
+      "owner_offset": 344,
+      "child_owner": "stats_mutexes_prof_stats_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 344,
+        "destination_section": ".data.rel.ro.local.stats_mutexes_prof_stats_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.mutexes.prof_stats"
+    },
+    {
+      "slot": "0x64db8d8",
+      "target": "0x64db900",
+      "owner": "super_stats_arenas_i_node",
+      "owner_offset": 24,
+      "child_owner": "stats_arenas_i_node",
+      "count": 32,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>"
+    },
+    {
+      "slot": "0x64dbd00",
+      "target": "0x64dd860",
+      "owner": "stats_arenas_i_node",
+      "owner_offset": 1024,
+      "child_owner": "stats_arenas_i_small_node",
+      "count": 6,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 1024,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_small_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.small"
+    },
+    {
+      "slot": "0x64dbd28",
+      "target": "0x64dd760",
+      "owner": "stats_arenas_i_node",
+      "owner_offset": 1064,
+      "child_owner": "stats_arenas_i_large_node",
+      "count": 6,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 1064,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_large_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.large"
+    },
+    {
+      "slot": "0x64dbd50",
+      "target": "0x64dd420",
+      "owner": "stats_arenas_i_node",
+      "owner_offset": 1104,
+      "child_owner": "stats_arenas_i_bins_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 1104,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_bins_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.bins"
+    },
+    {
+      "slot": "0x64dbd78",
+      "target": "0x64dd330",
+      "owner": "stats_arenas_i_node",
+      "owner_offset": 1144,
+      "child_owner": "stats_arenas_i_lextents_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 1144,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_lextents_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.lextents"
+    },
+    {
+      "slot": "0x64dbda0",
+      "target": "0x64dd1e0",
+      "owner": "stats_arenas_i_node",
+      "owner_offset": 1184,
+      "child_owner": "stats_arenas_i_extents_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 1184,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_extents_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.extents"
+    },
+    {
+      "slot": "0x64dbdc8",
+      "target": "0x64dc280",
+      "owner": "stats_arenas_i_node",
+      "owner_offset": 1224,
+      "child_owner": "stats_arenas_i_mutexes_node",
+      "count": 12,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 1224,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes"
+    },
+    {
+      "slot": "0x64dbdf0",
+      "target": "0x64dbe00",
+      "owner": "stats_arenas_i_node",
+      "owner_offset": 1264,
+      "child_owner": "stats_arenas_i_hpa_shard_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 1264,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_hpa_shard_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.hpa_shard"
+    },
+    {
+      "slot": "0x64dbe18",
+      "target": "0x64dc180",
+      "owner": "stats_arenas_i_hpa_shard_node",
+      "owner_offset": 24,
+      "child_owner": "stats_arenas_i_hpa_shard_full_slabs_node",
+      "count": 6,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_hpa_shard_full_slabs_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.hpa_shard.full_slabs"
+    },
+    {
+      "slot": "0x64dbe40",
+      "target": "0x64dc080",
+      "owner": "stats_arenas_i_hpa_shard_node",
+      "owner_offset": 64,
+      "child_owner": "stats_arenas_i_hpa_shard_empty_slabs_node",
+      "count": 6,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 64,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_hpa_shard_empty_slabs_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.hpa_shard.empty_slabs"
+    },
+    {
+      "slot": "0x64dbe68",
+      "target": "0x64dbf20",
+      "owner": "stats_arenas_i_hpa_shard_node",
+      "owner_offset": 104,
+      "child_owner": "stats_arenas_i_hpa_shard_nonfull_slabs_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 104,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_hpa_shard_nonfull_slabs_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.hpa_shard.nonfull_slabs"
+    },
+    {
+      "slot": "0x64dbf58",
+      "target": "0x64dbf80",
+      "owner": "super_stats_arenas_i_hpa_shard_nonfull_slabs_j_node",
+      "owner_offset": 24,
+      "child_owner": "stats_arenas_i_hpa_shard_nonfull_slabs_j_node",
+      "count": 6,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_hpa_shard_nonfull_slabs_j_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.hpa_shard.nonfull_slabs.<index>"
+    },
+    {
+      "slot": "0x64dc298",
+      "target": "0x64dd0c0",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 24,
+      "child_owner": "stats_arenas_i_mutexes_large_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_large_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.large"
+    },
+    {
+      "slot": "0x64dc2c0",
+      "target": "0x64dcfa0",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 64,
+      "child_owner": "stats_arenas_i_mutexes_extent_avail_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 64,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_extent_avail_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.extent_avail"
+    },
+    {
+      "slot": "0x64dc2e8",
+      "target": "0x64dce80",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 104,
+      "child_owner": "stats_arenas_i_mutexes_extents_dirty_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 104,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_extents_dirty_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.extents_dirty"
+    },
+    {
+      "slot": "0x64dc310",
+      "target": "0x64dcd60",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 144,
+      "child_owner": "stats_arenas_i_mutexes_extents_muzzy_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 144,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_extents_muzzy_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.extents_muzzy"
+    },
+    {
+      "slot": "0x64dc338",
+      "target": "0x64dcc40",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 184,
+      "child_owner": "stats_arenas_i_mutexes_extents_retained_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 184,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_extents_retained_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.extents_retained"
+    },
+    {
+      "slot": "0x64dc360",
+      "target": "0x64dcb20",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 224,
+      "child_owner": "stats_arenas_i_mutexes_decay_dirty_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 224,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_decay_dirty_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.decay_dirty"
+    },
+    {
+      "slot": "0x64dc388",
+      "target": "0x64dca00",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 264,
+      "child_owner": "stats_arenas_i_mutexes_decay_muzzy_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 264,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_decay_muzzy_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.decay_muzzy"
+    },
+    {
+      "slot": "0x64dc3b0",
+      "target": "0x64dc8e0",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 304,
+      "child_owner": "stats_arenas_i_mutexes_base_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 304,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_base_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.base"
+    },
+    {
+      "slot": "0x64dc3d8",
+      "target": "0x64dc7c0",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 344,
+      "child_owner": "stats_arenas_i_mutexes_tcache_list_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 344,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_tcache_list_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.tcache_list"
+    },
+    {
+      "slot": "0x64dc400",
+      "target": "0x64dc6a0",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 384,
+      "child_owner": "stats_arenas_i_mutexes_hpa_shard_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 384,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_hpa_shard_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.hpa_shard"
+    },
+    {
+      "slot": "0x64dc428",
+      "target": "0x64dc580",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 424,
+      "child_owner": "stats_arenas_i_mutexes_hpa_shard_grow_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 424,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_hpa_shard_grow_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.hpa_shard_grow"
+    },
+    {
+      "slot": "0x64dc450",
+      "target": "0x64dc460",
+      "owner": "stats_arenas_i_mutexes_node",
+      "owner_offset": 464,
+      "child_owner": "stats_arenas_i_mutexes_hpa_sec_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 464,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_mutexes_hpa_sec_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.mutexes.hpa_sec"
+    },
+    {
+      "slot": "0x64dd218",
+      "target": "0x64dd240",
+      "owner": "super_stats_arenas_i_extents_j_node",
+      "owner_offset": 24,
+      "child_owner": "stats_arenas_i_extents_j_node",
+      "count": 6,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_extents_j_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.extents.<index>"
+    },
+    {
+      "slot": "0x64dd358",
+      "target": "0x64dd380",
+      "owner": "super_stats_arenas_i_lextents_j_node",
+      "owner_offset": 24,
+      "child_owner": "stats_arenas_i_lextents_j_node",
+      "count": 4,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_lextents_j_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.lextents.<index>"
+    },
+    {
+      "slot": "0x64dd458",
+      "target": "0x64dd480",
+      "owner": "super_stats_arenas_i_bins_j_node",
+      "owner_offset": 24,
+      "child_owner": "stats_arenas_i_bins_j_node",
+      "count": 11,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_bins_j_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.bins.<index>"
+    },
+    {
+      "slot": "0x64dd628",
+      "target": "0x64dd640",
+      "owner": "stats_arenas_i_bins_j_node",
+      "owner_offset": 424,
+      "child_owner": "stats_arenas_i_bins_j_mutex_node",
+      "count": 7,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 424,
+        "destination_section": ".data.rel.ro.local.stats_arenas_i_bins_j_mutex_node",
+        "destination_offset": 0
+      },
+      "path": "root.stats.arenas.<index>.bins.<index>.mutex"
+    },
+    {
+      "slot": "0x64ddb08",
+      "target": "0x64ddb20",
+      "owner": "prof_node",
+      "owner_offset": 424,
+      "child_owner": "prof_stats_node",
+      "count": 2,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 424,
+        "destination_section": ".data.rel.ro.local.prof_stats_node",
+        "destination_offset": 0
+      },
+      "path": "root.prof.stats"
+    },
+    {
+      "slot": "0x64ddb38",
+      "target": "0x64ddc10",
+      "owner": "prof_stats_node",
+      "owner_offset": 24,
+      "child_owner": "prof_stats_bins_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.prof_stats_bins_node",
+        "destination_offset": 0
+      },
+      "path": "root.prof.stats.bins"
+    },
+    {
+      "slot": "0x64ddb60",
+      "target": "0x64ddb70",
+      "owner": "prof_stats_node",
+      "owner_offset": 64,
+      "child_owner": "prof_stats_lextents_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 64,
+        "destination_section": ".data.rel.ro.local.prof_stats_lextents_node",
+        "destination_offset": 0
+      },
+      "path": "root.prof.stats.lextents"
+    },
+    {
+      "slot": "0x64ddb98",
+      "target": "0x64ddbc0",
+      "owner": "super_prof_stats_lextents_i_node",
+      "owner_offset": 24,
+      "child_owner": "prof_stats_lextents_i_node",
+      "count": 2,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.prof_stats_lextents_i_node",
+        "destination_offset": 0
+      },
+      "path": "root.prof.stats.lextents.<index>"
+    },
+    {
+      "slot": "0x64ddc38",
+      "target": "0x64ddc60",
+      "owner": "super_prof_stats_bins_i_node",
+      "owner_offset": 24,
+      "child_owner": "prof_stats_bins_i_node",
+      "count": 2,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.prof_stats_bins_i_node",
+        "destination_offset": 0
+      },
+      "path": "root.prof.stats.bins.<index>"
+    },
+    {
+      "slot": "0x64dde18",
+      "target": "0x64ddf50",
+      "owner": "arenas_node",
+      "owner_offset": 344,
+      "child_owner": "arenas_bin_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 344,
+        "destination_section": ".data.rel.ro.local.arenas_bin_node",
+        "destination_offset": 0
+      },
+      "path": "root.arenas.bin"
+    },
+    {
+      "slot": "0x64dde68",
+      "target": "0x64dded0",
+      "owner": "arenas_node",
+      "owner_offset": 424,
+      "child_owner": "arenas_lextent_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 424,
+        "destination_section": ".data.rel.ro.local.arenas_lextent_node",
+        "destination_offset": 0
+      },
+      "path": "root.arenas.lextent"
+    },
+    {
+      "slot": "0x64ddef8",
+      "target": "0x64ddf20",
+      "owner": "super_arenas_lextent_i_node",
+      "owner_offset": 24,
+      "child_owner": "arenas_lextent_i_node",
+      "count": 1,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.arenas_lextent_i_node",
+        "destination_offset": 0
+      },
+      "path": "root.arenas.lextent.<index>"
+    },
+    {
+      "slot": "0x64ddf78",
+      "target": "0x64ddfa0",
+      "owner": "super_arenas_bin_i_node",
+      "owner_offset": 24,
+      "child_owner": "arenas_bin_i_node",
+      "count": 4,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.arenas_bin_i_node",
+        "destination_offset": 0
+      },
+      "path": "root.arenas.bin.<index>"
+    },
+    {
+      "slot": "0x64de078",
+      "target": "0x64de0a0",
+      "owner": "super_arena_i_node",
+      "owner_offset": 24,
+      "child_owner": "arena_i_node",
+      "count": 11,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 24,
+        "destination_section": ".data.rel.ro.local.arena_i_node",
+        "destination_offset": 0
+      },
+      "path": "root.arena.<index>"
+    },
+    {
+      "slot": "0x64defe0",
+      "target": "0x64df140",
+      "owner": "thread_node",
+      "owner_offset": 224,
+      "child_owner": "thread_tcache_node",
+      "count": 2,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 224,
+        "destination_section": ".data.rel.ro.local.thread_tcache_node",
+        "destination_offset": 0
+      },
+      "path": "root.thread.tcache"
+    },
+    {
+      "slot": "0x64df008",
+      "target": "0x64df0e0",
+      "owner": "thread_node",
+      "owner_offset": 264,
+      "child_owner": "thread_peak_node",
+      "count": 2,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 264,
+        "destination_section": ".data.rel.ro.local.thread_peak_node",
+        "destination_offset": 0
+      },
+      "path": "root.thread.peak"
+    },
+    {
+      "slot": "0x64df030",
+      "target": "0x64df080",
+      "owner": "thread_node",
+      "owner_offset": 304,
+      "child_owner": "thread_prof_node",
+      "count": 2,
+      "source_relocation": {
+        "type": "R_X86_64_64",
+        "section_offset": 304,
+        "destination_section": ".data.rel.ro.local.thread_prof_node",
+        "destination_offset": 0
+      },
+      "path": "root.thread.prof"
+    }
+  ]
+}

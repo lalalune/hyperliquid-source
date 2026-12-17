@@ -1,0 +1,37 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x109f6bc 0x1b27f60..0x1b28c7b
+FDE 0x109a224 0x1a03ff0..0x1a0480e
+FDE 0x11596c8 0x2923c30..0x2923d91
+FDE 0x10854f8 0x17ca720..0x17cb54b
+NonceSetDe @0x5ffd73 provider=0x17ca720 path=223
+1b2814b 48c78424e000000014000000 mov qword ptr [rsp + 0xe0], 0x14
+1b28174 e877beedff call 0x1a03ff0
+1b2845a 488dbc24a0000000 lea rdi, [rsp + 0xa0]
+1b28465 e8c6b7df00 call 0x2923c30
+1b2849a 0f8448020000 je 0x1b286e8
+1b28708 0f80ee030000 jo 0x1b28afc
+1b2883c 0f8504010000 jne 0x1b28946
+1b288a2 4889b42410010000 mov qword ptr [rsp + 0x110], rsi
+1b28be3 0f115f30 movups xmmword ptr [rdi + 0x30], xmm3
+1b28be7 0f115720 movups xmmword ptr [rdi + 0x20], xmm2
+out[0:8]=0 [8:28]=first[0:20] [32:64]=nonce[8:40]
+rejected 0x1b28465 callee
+rejected 0x1b288a2 nonce field
+FDE 0x12e7308 0x4bbfaa0..0x4bc07bb
+FDE 0x12dd150 0x4981a70..0x498228e
+FDE 0x13b2eac 0x5b07c50..0x5b07db1
+FDE 0x12ca78c 0x47c1ba0..0x47c29cb
+NonceSetDe @0x93eba4 provider=0x47c1ba0 path=223
+4bbfc8b 48c78424e000000014000000 mov qword ptr [rsp + 0xe0], 0x14
+4bbfcb4 e8b71ddcff call 0x4981a70
+4bbff9a 488dbc24a0000000 lea rdi, [rsp + 0xa0]
+4bbffa5 e8a67cf400 call 0x5b07c50
+4bbffda 0f8448020000 je 0x4bc0228
+4bc0248 0f80ee030000 jo 0x4bc063c
+4bc037c 0f8504010000 jne 0x4bc0486
+4bc03e2 4889b42410010000 mov qword ptr [rsp + 0x110], rsi
+4bc0723 0f115f30 movups xmmword ptr [rdi + 0x30], xmm3
+4bc0727 0f115720 movups xmmword ptr [rdi + 0x20], xmm2
+out[0:8]=0 [8:28]=first[0:20] [32:64]=nonce[8:40]
+rejected 0x4bbffa5 callee
+rejected 0x4bc03e2 nonce field

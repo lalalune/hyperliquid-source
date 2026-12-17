@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import importlib.util
 import json
@@ -22,6 +23,8 @@ class AwsNameVisitEnumTests(unittest.TestCase):
         cls.rec = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
         cls.ours = (PACKET / "ours.bin").read_bytes()
         cls.computed = verify.analyze()
+        cls.registry = verify.byte_progress.load_registry(ROOT)["windows"]
+        cls.node = verify.Elf((ROOT / verify.TARGET_REL).read_bytes())
 
     def test_manifest(self) -> None:
         lines = [x for x in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if x.strip()]
@@ -49,6 +52,69 @@ class AwsNameVisitEnumTests(unittest.TestCase):
             self.assertEqual(ai[0]["instructions_matched"], ai[0]["node_instructions"])
             self.assertEqual(ai[0]["window"], dict(component="foundation", id="node115-rmp-anyinner-14b3080"))
             self.assertEqual(sum(o["role"].startswith("jump table") and o["distinct_targets"] == 79 for o in f["operands"]), 1)
+
+    def test_live_callee_registration(self) -> None:
+        # Preserve the original packet byte-for-byte; only this historical
+        # annotation has advanced. All target-derived observations still match.
+        expected = copy.deepcopy(self.rec)
+        unit = [o for o in expected["functions"][1]["operands"] if o["role"] == "unit_variant"]
+        self.assertEqual(unit[0]["window"], None)
+        unit[0]["window"] = dict(id="node115-alt-decode7-14ceae0", component="foundation")
+        self.assertEqual(verify.analyze(self.registry), expected)
+
+    def check_unit_registration(self, window, source, relocations) -> None:
+        self.assertEqual((window["id"], window["component"], window["target"],
+                          window["start"], window["end"]),
+                         ("node115-alt-decode7-14ceae0", "foundation", "node115", 0x14CEAE0, 0x14CEB5F))
+        self.assertEqual(len(source), 127)
+        self.assertEqual(verify.sha(source), window["source"]["body_sha256"])
+        target = self.node.read(window["start"], 127)
+        self.assertEqual(verify.sha(target), window["target_body_sha256"])
+        self.assertEqual(relocations, [dict(offset=118, type=2, addend=-4)])
+        external = [o for o in verify.operands(target, window["start"])
+                    if not window["start"] <= o["target"] < window["end"]]
+        self.assertEqual([o["field"] for o in external], [118])
+        comparison = verify.byte_progress.compare(source, target, relocations)
+        self.assertTrue(comparison["relocation_qualified"])
+        self.assertEqual(comparison["raw_equal_bytes"], 123)
+        self.assertEqual(verify.norm(source), verify.norm(target))
+
+    def unit_registration(self):
+        hits = [w for w in self.registry if w.get("target") == "node115" and w["start"] == 0x14CEAE0]
+        self.assertEqual(len(hits), 1)
+        window = hits[0]
+        src = window["source"]
+        self.assertEqual(src["length"], 127)
+        source = (ROOT / src["path"]).read_bytes()[src["offset"]:src["offset"] + src["length"]]
+        ref = window["relocations"]
+        relocations = json.loads((ROOT / ref["path"]).read_text())
+        for key in ref["pointer"]:
+            relocations = relocations[key]
+        return window, source, relocations
+
+    def test_registered_unit_variant_bytes(self) -> None:
+        self.check_unit_registration(*self.unit_registration())
+
+    def test_registered_unit_variant_corruptions(self) -> None:
+        window, source, relocations = self.unit_registration()
+        for offset in (0, 118):
+            with self.subTest(corrupt_byte=offset):
+                corrupt = bytearray(source)
+                corrupt[offset] ^= 1
+                with self.assertRaises(AssertionError):
+                    self.check_unit_registration(window, bytes(corrupt), relocations)
+        corrupt = bytes([source[0] ^ 1]) + source[1:]
+        rehashed = copy.deepcopy(window)
+        rehashed["source"]["body_sha256"] = verify.sha(corrupt)
+        with self.assertRaises(AssertionError):
+            self.check_unit_registration(rehashed, corrupt, relocations)
+        for changed in ([], [dict(offset=117, type=2, addend=-4)]):
+            with self.subTest(relocations=changed), self.assertRaises(AssertionError):
+                self.check_unit_registration(window, source, changed)
+        wrong = copy.deepcopy(window)
+        wrong["end"] += 1
+        with self.assertRaises(AssertionError):
+            self.check_unit_registration(wrong, source, relocations)
 
     def test_registry_entry(self) -> None:
         shard = json.loads((ROOT / "research/byte-windows/fp-constants.json").read_text(encoding="utf-8"))

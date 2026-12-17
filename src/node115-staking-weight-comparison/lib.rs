@@ -5,6 +5,7 @@
 extern crate alloc;
 use alloc::collections::BTreeMap;
 pub type Key = [u8; 32];
+pub mod selected;
 
 /// Values are materialized native 40-byte row+32 words. Physical tree traversal,
 /// materialization and authentication are separate prerequisites. This accepts

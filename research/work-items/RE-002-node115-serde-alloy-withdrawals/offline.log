@@ -1,0 +1,122 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU c++filt (GNU Binutils) 2.47
+capstone 5.0.7
+Two separate locked offline release builds, first resumed after sibling shim restored
+Build 1
+warning: patch `bindgen v0.65.1 (./src/node115-db/vendor/bindgen-0.65.1)` was not used in the crate graph
+   Compiling jem_abi v0.0.0 (./research/work-items/RE-002-node115-deps-wave-alloy-serde/jem)
+   Compiling deps_alloy_serde v0.0.0 (./research/work-items/RE-002-node115-deps-wave-alloy-serde)
+    Finished `release` profile [optimized] target(s) in 29.25s
+Object count and SHA256 of sorted object manifest
+349
+ae5ae314c3cc8a0cdb36070bab48fd7a0c1a6a60db546f5ba5241a6f679172be  -
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two Alloy Withdrawal Vec visitors among 57 equal-length FDEs
+2 HSE1 rows, 780 to 784 of 846 raw, 782/782 literals, 16 unresolved fields
+Two callers, two four-key tables, 20 diagnostics, unequal 3058-byte reader retained
+Rejected 782 corruptions, 16 missing operands, 16 reference changes and 4 shifted starts
+8744a1b79193aa10c997b3fed47766acac9518fb1bee8fbe0c57ed44eccf8936 comparison.json
+2bf49ac59fded178520431abeb95074bb6b9b292129eb7589f8654ac436849f8 bodies.bin
+Build 2
+warning: patch `bindgen v0.65.1 (./src/node115-db/vendor/bindgen-0.65.1)` was not used in the crate graph
+   Compiling proc-macro2 v1.0.107 (./src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (./src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (./src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (./src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling syn v3.0.10 (./src/node-runtime/vendor/syn-3.0.10)
+   Compiling syn v2.0.119 (./src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling typenum v1.20.1 (./src/node115-l1-block-number-precompile/vendor/typenum-1.20.1)
+   Compiling serde v1.0.229 (./src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_derive v1.0.229 (./src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling cfg-if v1.0.5 (./src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling hybrid-array v0.4.15 (./src/node115-db/vendor/hybrid-array-0.4.15)
+   Compiling paste v1.0.15 (./src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling bytes v1.12.2 (./src/net-utils/vendor/bytes-1.12.2)
+   Compiling alloy-rlp-derive v0.3.17 (./src/node115-db/vendor/alloy-rlp-derive-0.3.17)
+   Compiling arrayvec v0.7.9 (./src/hl-node/vendor/arrayvec-0.7.9)
+   Compiling unicode-segmentation v1.13.3 (./src/node115-db/vendor/unicode-segmentation-1.13.3)
+   Compiling ruint v1.21.1 (./src/node115-db/vendor/ruint-1.21.1)
+   Compiling convert_case v0.10.0 (./src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0)
+   Compiling alloy-rlp v0.3.17 (./src/node115-db/vendor/alloy-rlp-0.3.17)
+   Compiling strsim v0.11.1 (./src/node115-db/vendor/strsim-0.11.1)
+   Compiling crypto-common v0.2.2 (./src/node115-l1-block-number-precompile/vendor/crypto-common-0.2.2)
+   Compiling block-buffer v0.12.1 (./src/node115-db/vendor/block-buffer-0.12.1)
+   Compiling ruint-macro v1.2.1 (./src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1)
+   Compiling ident_case v1.0.1 (./src/node115-db/vendor/ident_case-1.0.1)
+   Compiling unicode-xid v0.2.6 (./src/node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6)
+   Compiling derive_more-impl v2.1.1 (./src/node115-l1-block-number-precompile/vendor/derive_more-impl-2.1.1)
+   Compiling digest v0.11.3 (./src/node115-l1-block-number-precompile/vendor/digest-0.11.3)
+   Compiling keccak v0.2.2 (./src/node115-db/vendor/keccak-0.2.2)
+   Compiling foldhash v0.2.0 (./src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0)
+   Compiling cpufeatures v0.3.1 (./src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling itoa v1.0.19 (./src/node-runtime/vendor/itoa-1.0.19)
+   Compiling const-hex v1.20.0 (./src/node115-db/vendor/const-hex-1.20.0)
+   Compiling hashbrown v0.17.2 (./src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2)
+   Compiling sha3 v0.11.0 (./src/node115-l1-block-number-precompile/vendor/sha3-0.11.0)
+   Compiling version_check v0.9.5 (./src/node115-db/vendor/version_check-0.9.5)
+   Compiling generic-array v0.14.9 (./src/node115-db/vendor/generic-array-0.14.9)
+   Compiling thiserror v2.0.21 (./src/node115-db/vendor/thiserror-2.0.21)
+   Compiling thiserror-impl v2.0.21 (./src/node115-db/vendor/thiserror-impl-2.0.21)
+   Compiling derive_more v2.1.1 (./src/node115-l1-block-number-precompile/vendor/derive_more-2.1.1)
+   Compiling alloy-primitives v1.7.3 (./src/node115-db/vendor/alloy-primitives-1.7.3)
+   Compiling darling_core v0.24.1 (./src/node115-db/vendor/darling_core-0.24.1)
+   Compiling once_cell v1.21.4 (./src/node115-db/vendor/once_cell-1.21.4)
+   Compiling zmij v1.0.23 (./src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde_json v1.0.157 (./src/node115-db/vendor/serde_json-1.0.157)
+   Compiling darling_macro v0.24.1 (./src/node115-db/vendor/darling_macro-0.24.1)
+   Compiling autocfg v1.5.1 (./src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (./src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling darling_core v0.23.0 (./src/node115-db/vendor/darling_core-0.23.0)
+   Compiling darling v0.24.1 (./src/node115-db/vendor/darling-0.24.1)
+   Compiling crypto-common v0.1.6 (./src/node115-db/vendor/crypto-common-0.1.6)
+   Compiling block-buffer v0.10.4 (./src/node115-db/vendor/block-buffer-0.10.4)
+   Compiling memchr v2.8.4 (./src/node115-db/vendor/memchr-2.8.4)
+   Compiling crc-catalog v2.5.0 (./src/node115-db/vendor/crc-catalog-2.5.0)
+   Compiling crc v3.4.0 (./src/node115-db/vendor/crc-3.4.0)
+   Compiling digest v0.10.7 (./src/node115-db/vendor/digest-0.10.7)
+   Compiling serde_with_macros v3.25.0 (./src/node115-db/vendor/serde_with_macros-3.25.0)
+   Compiling darling_macro v0.23.0 (./src/node115-db/vendor/darling_macro-0.23.0)
+   Compiling tracing-core v0.1.36 (./src/node115-db/vendor/tracing-core-0.1.36)
+   Compiling smallvec v1.16.6 (./src/net-utils/vendor/smallvec-1.16.6)
+   Compiling pin-project-lite v0.2.19 (./src/net-utils/vendor/pin-project-lite-0.2.19)
+   Compiling cpufeatures v0.2.17 (./src/node115-db/vendor/cpufeatures-0.2.17)
+   Compiling sha2 v0.10.9 (./src/node115-db/vendor/sha2-0.10.9)
+   Compiling tracing v0.1.44 (./src/node115-db/vendor/tracing-0.1.44)
+   Compiling nybbles v0.4.9 (./src/node115-db/vendor/nybbles-0.4.9)
+   Compiling darling v0.23.0 (./src/node115-db/vendor/darling-0.23.0)
+   Compiling serde_with v3.25.0 (./src/node115-db/vendor/serde_with-3.25.0)
+   Compiling alloy-serde v2.6.1 (./src/node115-db/vendor/alloy-serde-2.6.1)
+   Compiling alloy-eip2124 v0.2.0 (./src/node115-db/vendor/alloy-eip2124-0.2.0)
+   Compiling alloy-eip7928 v0.4.13 (./src/node115-db/vendor/alloy-eip7928-0.4.13)
+   Compiling alloy-eip2930 v0.2.4 (./src/node115-db/vendor/alloy-eip2930-0.2.4)
+   Compiling alloy-eip7702 v0.6.4 (./src/node115-db/vendor/alloy-eip7702-0.6.4)
+   Compiling either v1.19.0 (./src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling auto_impl v1.4.0 (./src/node115-db/vendor/auto_impl-1.4.0)
+   Compiling byteorder v1.5.1 (./src/node115-db/vendor/byteorder-1.5.1)
+   Compiling alloy-eips v2.1.1 (./src/node115-db/vendor/alloy-eips-2.1.1)
+   Compiling rmp v0.8.14 (./src/node115-db/vendor/rmp-0.8.14)
+   Compiling alloy-tx-macros v2.6.1 (./src/node115-db/vendor/alloy-tx-macros-2.6.1)
+   Compiling alloy-trie v0.9.9 (./src/node115-db/vendor/alloy-trie-0.9.9)
+   Compiling rmp-serde v1.3.0 (./src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling alloy-consensus v2.1.1 (./src/node115-db/vendor/alloy-consensus-2.1.1)
+   Compiling jem_abi v0.0.0 (./research/work-items/RE-002-node115-deps-wave-alloy-serde/jem)
+   Compiling deps_alloy_serde v0.0.0 (./research/work-items/RE-002-node115-deps-wave-alloy-serde)
+    Finished `release` profile [optimized] target(s) in 4m 05s
+Object count and SHA256 of sorted object manifest
+349
+ae5ae314c3cc8a0cdb36070bab48fd7a0c1a6a60db546f5ba5241a6f679172be  -
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two Alloy Withdrawal Vec visitors among 57 equal-length FDEs
+2 HSE1 rows, 780 to 784 of 846 raw, 782/782 literals, 16 unresolved fields
+Two callers, two four-key tables, 20 diagnostics, unequal 3058-byte reader retained
+Rejected 782 corruptions, 16 missing operands, 16 reference changes and 4 shifted starts
+8744a1b79193aa10c997b3fed47766acac9518fb1bee8fbe0c57ed44eccf8936 comparison.json
+2bf49ac59fded178520431abeb95074bb6b9b292129eb7589f8654ac436849f8 bodies.bin
+Control with retained JSON error drop
+ peer 0x3f4cb30 303 291 True 0
+ peer 0x40d2900 2976 1031 False 1702

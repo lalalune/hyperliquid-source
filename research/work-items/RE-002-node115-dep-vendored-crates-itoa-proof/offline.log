@@ -1,0 +1,21 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 capstone 5.0.7 pyelftools 0.32 rustc 1.95.0 (59807616e 2026-04-14)
+1.0.11 49f1f14873335454500d59611f1cf4a4b0f786f9ac11f4312a78e4cf2566695b .text._ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17hb8dc18f69e1e7f6eE 322 85ae055a696f313cf79bf7dacba7f7dd1a9620dc37733b51e1ef2a4f740ed553
+1.0.19 3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4 .text._ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h584d235d1d5d8f2dE 23 b1d5c95531f27841b5a4a11d7a900f83d6ee23a3e87f08b2c30e1746af22abc6
+PC32 data / GOTPCREL helpers, A=-4 [(37, 'table'), (232, 'table'), (262, 'table'), (299, 'loc'), (305, 'sub'), (312, 'loc'), (318, 'add')]
+tables, locations 34 28 0x43eb44 224 1
+add 0x64df520 RELATIVE 0x1681da0 literal 0x46eadd
+sub 0x64df848 RELATIVE 0x1681e40 literal 0x46eb80
+outside peer 0x4671060 0x7d9d8e 0x64937a0
+adjacent u32 0x46ef430 same table 0x7d9d8e
+outside peer 0x25fb780 0x5f1383 0x6433598
+outside LEA elimination trial 0x91721d 0x649cc78
+rejected line 215 substituted for 224
+0x22f8440 0x22f8517 -> 0x25fba40 next rsi, rax internal jumps 13 322/322 a3f2aa624b8cecfbcad2cb06d77906b37b2ff0e7dcba564334dac670d4bebe16
+rejected 7 damaged fields; wrong identical table mismatch bytes 12
+rejected line 215 substituted for 224
+0x4593ee0 0x4594040 -> 0x46ef580 next rsi, rax internal jumps 13 322/322 b4b4f8ba790b18a6867329e26b343a5d93962e5f03afbfdd041558f0d055218a
+rejected 7 damaged fields; wrong identical table mismatch bytes 12
+rejected line 215 substituted for 224
+0x4d94790 0x4d94af7 -> 0x4dfe400 next rbp, rdx internal jumps 13 322/322 9f935181ac4c939b27278dd0417996785a712336d9a316c41b0f7fd074f68ad0
+rejected 7 damaged fields; wrong identical table mismatch bytes 9

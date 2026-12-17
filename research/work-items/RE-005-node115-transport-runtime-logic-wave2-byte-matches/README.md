@@ -3,7 +3,7 @@
 - **Target binary**: `artifacts/node/115/hl-node` (`105,896,032` bytes, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`)
 - **Compiler**: `rustc +1.95.0` (`--edition=2021`, `-C opt-level=3`, `-C overflow-checks=true`, `-C lto=thin`, `-C codegen-units=16`, `#![forbid(unsafe_code)]`, 0 external dependencies)
 - **Source kind**: `first-party clean-room rebuild` (zero `core::`/`alloc::`/`std::` or third-party dependency attribution)
-- **Matched coverage**: **9 strictly disjoint exact `.eh_frame` FDEs = `3,222 B`** (`2,779 / 3,222 = 86.25%` raw-equal bytes; 100.00% strict `tools/byte_progress.py::compare` relocation-qualified identity, 0 non-relocation byte differences, 0 overlaps against `research/byte-windows.json` and all sibling packets)
+- **Matched coverage**: **9 strictly disjoint exact `.eh_frame` FDEs = `3,222 B`** (`2,779 / 3,222 = 86.25%` raw-equal bytes; 100.00% strict `tools/byte_progress.py::compare` relocation-qualified identity, 0 non-relocation byte differences, each held by exactly one first-party window of the sharded registry)
   - **`transport`**: **5 FDEs = `1,265 B`** (all 5 ThinLTO CGUs of `net_utils` `TcpGreeting` / `&TcpGreeting` `Debug::fmt`)
   - **`node-runtime`**: **4 FDEs = `1,957 B`** (22-variant niche-tagged `<NodeError as Display>::fmt` = `1,177 B`, `node/src/hl_node.rs:102:9` decimal `u64` CLI parser = `263 B`, `95.1%` raw-equal, plus `node` gossip `<&ChildPeerStatuses as Debug>::fmt` = `296 B` and `<&ChildPeerStatus as Debug>::fmt` = `221 B`)
 

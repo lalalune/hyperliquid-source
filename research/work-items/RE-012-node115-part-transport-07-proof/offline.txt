@@ -1,0 +1,50 @@
+RE-012-node115-part-transport-07-proof #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32
+FDE 0xf00c94 [0x477e950,0x477f036) 401 instructions
+FDE 0xf00ce4 [0x477f040,0x477f746) 408 instructions
+477ed41 e87af8ffff call 0x477e5c0
+477f451 e86af1ffff call 0x477e5c0
+477ec65 498d73f1 lea rsi, [r11 - 0xf]
+477ec70 0f829e000000 jb 0x477ed14
+477ec9f 724f jb 0x477ecf0
+477ecd0 c70439ffffffff mov dword ptr [rcx + rdi], 0xffffffff
+477ecdf 75ef jne 0x477ecd0
+477ece1 49897a10 mov qword ptr [r10 + 0x10], rdi
+477ed8c 488d70f1 lea rsi, [rax - 0xf]
+477ed97 0f82a8000000 jb 0x477ee45
+477edc9 7255 jb 0x477ee20
+477ee00 42c70429ffffffff mov dword ptr [rcx + r13], 0xffffffff
+477ee10 75ee jne 0x477ee00
+477ee12 4d896b10 mov qword ptr [r11 + 0x10], r13
+477f373 498d73f1 lea rsi, [r11 - 0xf]
+477f37e 0f82a0000000 jb 0x477f424
+477f3ad 7251 jb 0x477f400
+477f3e0 c70439ffffffff mov dword ptr [rcx + rdi], 0xffffffff
+477f3ef 75ef jne 0x477f3e0
+477f3f1 49897a10 mov qword ptr [r10 + 0x10], rdi
+477f49c 488d70f1 lea rsi, [rax - 0xf]
+477f4a7 0f82a8000000 jb 0x477f555
+477f4d9 7255 jb 0x477f530
+477f510 42c70429ffffffff mov dword ptr [rcx + r13], 0xffffffff
+477f520 75ee jne 0x477f510
+477f522 4d896b10 mov qword ptr [r11 + 0x10], r13
+rejected corrupted threshold
+477ec9b 4983fd05 cmp r13, 5
+rustc 1.95.0 (59807616e 2026-04-14)
+debug
+test domain_and_each_stage_failure_preserve_partial_prefix_commits ... ok
+test emits_literal_and_match_extensions_at_15_and_255_boundaries ... ok
+test emits_short_sequence_with_le16_offset_and_no_extensions ... ok
+test compare_both_extensions_at_capacity_cuts ... ok
+test tests::before_scalar_tail ... ok
+test offset_never_half_commits_but_match_excess_can ... ok
+38856 full sink/status/used matches 110cf43f5117ea941555abc94d477cb23e02dbb7f66c8c43afcfa04bf0ca6c4c
+release
+test domain_and_each_stage_failure_preserve_partial_prefix_commits ... ok
+test emits_literal_and_match_extensions_at_15_and_255_boundaries ... ok
+test emits_short_sequence_with_le16_offset_and_no_extensions ... ok
+test compare_both_extensions_at_capacity_cuts ... ok
+test tests::before_scalar_tail ... ok
+test offset_never_half_commits_but_match_excess_can ... ok
+38856 full sink/status/used matches 110cf43f5117ea941555abc94d477cb23e02dbb7f66c8c43afcfa04bf0ca6c4c
+rejected Rust mutant grouping all FF bytes at excess=1020 free=4

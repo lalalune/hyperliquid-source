@@ -517,3 +517,23 @@ pub fn decode_vec_with<T, R: Reader>(
     }
     Ok(vec)
 }
+
+/// First two fields consumed by #115 at ELF VA 0x2cdc130. The next field
+/// starts at the call at 0x2cdc1ff. Field names and domain types are unknown.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Prefix2cdc130 {
+    pub first: [u8; 20],
+    pub words: Vec<[u8; 32]>,
+}
+
+/// Decode only the prefix, preserving the reader for the remaining fields.
+/// The caller charges the first field before checking the slice length.
+pub fn decode_prefix_2cdc130(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<Prefix2cdc130, DecodeError> {
+    decoder.claim_bytes_read(20)?;
+    let mut first = [0; 20];
+    decoder.reader.read(&mut first)?;
+    let words = decode_vec_with(decoder, decode_u8_array::<32, _>)?;
+    Ok(Prefix2cdc130 { first, words })
+}
