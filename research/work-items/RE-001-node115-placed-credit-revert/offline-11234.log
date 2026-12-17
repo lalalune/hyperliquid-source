@@ -1,0 +1,21 @@
+$ python3 -B research/work-items/RE-002-node115-hashbrown-hyper-upgrades/unplaced.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 bffc8f00df78c42a96ace227efb46e4cdc5f1f7f22b4397fb6dc1e435389935a
+19 Hyper object bodies, 437 unresolved relocations, 0 complete matches
+Literal bytes 11438 raw equal 11575 of 13186
+$ python3 -B research/work-items/RE-001-node115-placed-credit-revert/check.py
+{
+ "restored": 416,
+ "readded": 12,
+ "dropped": 19,
+ "unchanged": 428,
+ "changed_since": 0,
+ "restored_raw_equal": 0,
+ "withdrawn_packets": 53,
+ "errors": []
+}
+Direct comparison of ledger sources with node #115 at f2a310460f after the withdrawal
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+dependency {'bodies': 387, 'bytes': 106880, 'unequal': 13308}
+restored IDs 387 distinct source archives 15 fully equal 0
+Previous harness failure after restoring the earlier candidates
+E   AssertionError: occupied overlap at 0x1470ef0

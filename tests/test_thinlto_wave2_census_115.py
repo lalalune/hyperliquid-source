@@ -37,7 +37,7 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
         cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in cov['windows'] if r['id'].startswith('node115-w2-thinlto-')]
         self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (869, 583475))
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 444)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 441)
         bound = {}
         for stem, expected in (('hashbrown-thinlto-capacity', 7), ('hashbrown-thinlto-foldhash', 1),
                                ('hashbrown-thinlto-inserts', 6), ('hashbrown-rate-hashes', 1),
@@ -64,8 +64,6 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
             'json-error-path-link',
             'json-result-thinlto-link',
             'json-unplaced-thinlto-link',
-            'json-error-thinlto-link',
-            'tokio-hyper-result-drops-link',
             'tokio-semaphore-link',
             'json-error-adapters-link',
             'tokio-driver-link',
@@ -146,7 +144,7 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
         withdrawn = {r['id'] for r in withdrawn['restored'] + withdrawn['dropped']}
         placed = [r for r in rows if r['id'] in bound and r['id'] not in withdrawn]
         self.assertEqual(len([r for r in rows if r['id'] in bound and r['id'] in withdrawn]), 32)
-        self.assertEqual(len(placed), 413)
+        self.assertEqual(len(placed), 410)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])

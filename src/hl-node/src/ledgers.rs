@@ -40,7 +40,11 @@ use crate::agents::Agents;
 use crate::bridge_ledger;
 use crate::delegation;
 use crate::epochs::EpochTracker;
+use crate::l1_validators::L1Validators;
 use crate::perp_ledger::PerpLedger;
+use crate::funding::Funding;
+use crate::schedule_cancel::{self, Tracker};
+use crate::trades::Trading;
 use crate::spot_send::TokenIds;
 use crate::validators;
 
@@ -90,6 +94,8 @@ pub(crate) struct Ledgers {
     pub evm: EvmStateAdapter,
     pub replay: ReplayLedger,
     pub perps: PerpLedger,
+    /// What `scheduleCancel` set, and how often it ran today.
+    pub scheduled_cancels: Tracker,
     /// `begin_block_logic_guard`. #115 reads its period from the state. Without
     /// one, blocks do no begin-block work.
     pub begin_block: BucketGuard,
@@ -104,6 +110,8 @@ pub(crate) struct Ledgers {
     pub validators: ValidatorLifecycleState,
     /// The stakes of earlier rounds, which give the epoch.
     pub epochs: EpochTracker,
+    /// Who signs for the L1, and who votes on bridge deposits.
+    pub l1_validators: L1Validators,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -350,6 +358,7 @@ impl Ledgers {
             evm: new_evm(),
             replay: ReplayLedger::default(),
             perps: PerpLedger::default(),
+            scheduled_cancels: Tracker::default(),
             begin_block: BucketGuard::new(0),
             usd_sends: BTreeMap::new(),
             token_ids: TokenIds::new(),
@@ -358,6 +367,7 @@ impl Ledgers {
             delegations: DelegationState::default(),
             validators: ValidatorLifecycleState::default(),
             epochs: EpochTracker::default(),
+            l1_validators: L1Validators::default(),
         }
     }
 
@@ -464,6 +474,10 @@ impl Ledgers {
             delegation::encode(&self.delegations),
             validators::encode(&self.validators),
             self.epochs.encode(),
+            Trading::encode(self.perps.trading.as_ref()),
+            schedule_cancel::encode(&self.scheduled_cancels),
+            Funding::encode(self.perps.trading.as_ref().and_then(|trading| trading.funding.as_ref())),
+            self.l1_validators.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -586,6 +600,20 @@ impl Ledgers {
         if !input.is_empty() {
             out.epochs = EpochTracker::decode(input)?;
         }
+        if !input.is_empty() {
+            out.perps.trading = Trading::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.scheduled_cancels = schedule_cancel::decode(input)?;
+        }
+        if !input.is_empty()
+            && let Some(funding) = Funding::decode(input)?
+        {
+            out.perps.trading.as_mut().ok_or("funding without trades")?.funding = Some(funding);
+        }
+        if !input.is_empty() {
+            out.l1_validators = L1Validators::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -598,8 +626,8 @@ impl Ledgers {
 mod tests {
     use super::*;
     use bridge::{
-        BridgeRequestKey, BridgeTime, DepositVotePayload, EthEventId, Node115BridgeEvent,
-        ValidatorSetSnapshot, ValidatorStake,
+        BridgeRequestKey, BridgeTime, DepositElectorate, DepositVotePayload, DepositVoter, EthEventId,
+        Node115BridgeEvent, ValidatorSetSnapshot, ValidatorStake,
     };
 
     const CHAIN: ChainName = ChainName::Testnet;
@@ -722,15 +750,17 @@ mod tests {
         l.delegations = delegation::sample();
         l.validators = validators::sample();
         l.epochs = EpochTracker::sample();
+        l.scheduled_cancels = schedule_cancel::sample();
+        l.l1_validators = L1Validators::sample();
         l
     }
 
     fn full_bridge() -> Bridge2State {
         let mut b = bridge_ledger::empty(CHAIN);
-        let event = |block_number, event_type| EthEventId {
+        let event = |block_number| EthEventId {
             block_number,
             t: 49,
-            event_type,
+            event_type: Node115BridgeEvent::Deposit,
             log_index: 50,
             tx_hash: [51; 32],
         };
@@ -740,12 +770,16 @@ mod tests {
         two.validators.push(ValidatorStake { hot_address: [54; 20], ..vote(1) });
         let at = BridgeTime::new(-55, 56, 57);
         let pay = |usd| DepositVotePayload { user: [58; 20], usd };
-        // Out of block order, because the queue is in order of completion.
-        b.vote_eth_deposit([52; 20], event(60, Node115BridgeEvent::Deposit), pay(900), at, &one).unwrap();
-        b.vote_eth_deposit([52; 20], event(59, Node115BridgeEvent::Deposit), pay(90), at, &one).unwrap();
-        let open = event(61, Node115BridgeEvent::RequestedValidatorSetUpdateEvent);
-        b.vote_eth_deposit([52; 20], open, pay(1), at, &two).unwrap();
-        b.vote_eth_deposit([54; 20], open, pay(2), at, &two).unwrap();
+        let members = BTreeSet::from([[55; 20]]);
+        let electorate = |validators| DepositElectorate { validators, members: &members };
+        let (by, member) = (DepositVoter::Validator, DepositVoter::Member([55; 20]));
+        for (block, usd) in [(60, 5_000_900), (59, 90)] {
+            b.vote_eth_deposit(by([52; 20]), &event(block), &pay(usd), at, electorate(&one)).unwrap();
+        }
+        b.eth_id_to_deposit_votes.member_fraction = 0.5;
+        for (voter, usd) in [(by([52; 20]), 1), (by([54; 20]), 2), (member, 2)] {
+            b.vote_eth_deposit(voter, &event(61), &pay(usd), at, electorate(&two)).unwrap();
+        }
         for nonce in [1, 2, 3] {
             b.request_withdrawal([58; 20], [62; 20], 10 + nonce, nonce).unwrap();
         }
@@ -773,7 +807,31 @@ mod tests {
 
     /// The state before epochs were stored.
     fn without_epochs() -> Ledgers {
-        Ledgers { epochs: EpochTracker::default(), ..full() }
+        Ledgers { epochs: EpochTracker::default(), ..without_trading() }
+    }
+
+    /// The state before trades were stored.
+    fn without_trading() -> Ledgers {
+        let mut ledgers = without_schedules();
+        ledgers.perps.trading = None;
+        ledgers
+    }
+
+    /// The state before scheduled cancels were stored.
+    fn without_schedules() -> Ledgers {
+        Ledgers { scheduled_cancels: Tracker::default(), ..without_funding() }
+    }
+
+    /// The state before samples of funding were stored.
+    fn without_funding() -> Ledgers {
+        let mut ledgers = without_l1_validators();
+        ledgers.perps.trading.as_mut().unwrap().funding = None;
+        ledgers
+    }
+
+    /// The state before the validators of the L1 were stored.
+    fn without_l1_validators() -> Ledgers {
+        Ledgers { l1_validators: L1Validators::default(), ..full() }
     }
 
     /// The state before the leverage of accounts was stored.
@@ -869,6 +927,8 @@ mod tests {
         assert_eq!(after.begin_block, before.begin_block);
         assert_eq!((&after.delegations, &after.validators), (&before.delegations, &before.validators));
         assert_eq!(after.epochs.encode(), before.epochs.encode());
+        assert_eq!(after.scheduled_cancels, before.scheduled_cancels);
+        assert_eq!(after.l1_validators, before.l1_validators);
         assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
@@ -876,9 +936,11 @@ mod tests {
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
-        assert!(!b.eth_id_to_deposit_votes.is_empty() && b.finished_deposits_data.len() == 2);
+        let votes = &b.eth_id_to_deposit_votes;
+        assert!(votes.entries.len() == 3 && votes.member_fraction == 0.5);
+        assert_eq!(b.finished_deposits_data.len(), 2);
         assert!(b.pending_withdrawals.len() == 2 && b.withdrawal_signatures.len() == 2);
-        assert!(!b.withdrawal_finalized_votes.is_empty() && b.bal == 990 - 36);
+        assert!(!b.withdrawal_finalized_votes.is_empty() && b.bal == 5_000_900 - 36);
         assert!(!b.finished_withdrawal_to_time.is_empty());
         assert!(!b.validator_set_signatures.is_empty());
         assert!(!b.validator_set_finalized_votes.is_empty());
@@ -905,6 +967,10 @@ mod tests {
             without_delegations(),
             without_validators(),
             without_epochs(),
+            without_trading(),
+            without_schedules(),
+            without_funding(),
+            without_l1_validators(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

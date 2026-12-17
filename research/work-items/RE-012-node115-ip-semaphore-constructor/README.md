@@ -118,6 +118,14 @@ the per-IP try_acquire call. All three checkers rewrite their records.json
 and rebuilt.hex byte-identically from this build (validation.txt).
 Reconciling the snapshot with the current src/net-utils module is open.
 
+The snapshot has since changed in one place: LockSite::run takes registry,
+address and call site, binds the lock identity first and builds the Request
+itself, and its closure holds a reference to the request. This closes the
+lock-site wrapper 0x4774c50 (see that packet). A fresh build rewrites this
+packet's records.json and rebuilt.hex, and the timed attempt's records,
+byte-identically (lock-site wrapper offline.log). PerIp is pub(crate) so the
+crate-visible run can name it.
+
 ## Reproduce
 
 Rust 1.95.0 (59807616e, LLVM 22.1.2), cached crates, GNU objdump for review.

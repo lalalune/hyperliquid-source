@@ -1,0 +1,250 @@
+$ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --rebuild
+blocknode rebuilt body equals committed: True
+txnode rebuilt body equals committed: True
+blockdrop rebuilt body equals committed: True
+{
+ "blocknode": {
+  "target": {
+   "start": "0x176cc20",
+   "size": 605,
+   "sha256": "b0bed298fc61ad89131983eceb0279ca20ad1d2279eb14bcc5a4eefe2b12801b"
+  },
+  "built_size": 605,
+  "byte_match": false,
+  "instructions": {
+   "target": 115,
+   "built": 115
+  },
+  "direct_calls": {
+   "target": 5,
+   "built": 5
+  },
+  "target_call_destinations": [
+   "0x176ef00",
+   "0x176eca0",
+   "0x176bde0",
+   "0x176c350",
+   "0x63f0a50"
+  ],
+  "callers": [],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
+ },
+ "txnode": {
+  "target": {
+   "start": "0x176ef00",
+   "size": 427,
+   "sha256": "fd29484915ef52473fb19d09cdff8a99a8bd95448548b9379db130001bd76ca0"
+  },
+  "built_size": 427,
+  "byte_match": false,
+  "instructions": {
+   "target": 105,
+   "built": 105
+  },
+  "direct_calls": {
+   "target": 5,
+   "built": 5
+  },
+  "target_call_destinations": [
+   "0x1769c30",
+   "0x1769c30",
+   "0x176feb0",
+   "0x1769c30",
+   "0x63f0a50"
+  ],
+  "callers": [
+   "0x176cc98"
+  ],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
+ },
+ "blockdrop": {
+  "target": {
+   "start": "0x176bf90",
+   "size": 80,
+   "sha256": "1b202c61b4a5a5bc6423951825e1a83f380778b93799cb2946f6db689f85f74c"
+  },
+  "built_size": 80,
+  "byte_match": false,
+  "instructions": {
+   "target": 22,
+   "built": 22
+  },
+  "direct_calls": {
+   "target": 2,
+   "built": 2
+  },
+  "target_call_destinations": [
+   "0x176bde0",
+   "0x63f0a50"
+  ],
+  "callers": [
+   "0x176b9fc"
+  ],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
+ }
+}
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/qualify.py --rebuild
+{
+ "blocknode": {
+  "target": {
+   "start": "0x176cc20",
+   "size": 605,
+   "sha256": "b0bed298fc61ad89131983eceb0279ca20ad1d2279eb14bcc5a4eefe2b12801b"
+  },
+  "built_sha256": "573035bbbabc07f22a9ead317dd37e9ee4ccf1c66806cbf72febf9d83c0108e3",
+  "raw_equal_bytes": 561,
+  "masked_bytes": 48,
+  "unmasked_unequal_offsets": [],
+  "relocations": 12,
+  "data_literals_checked": 0,
+  "data_literals_unequal": 0,
+  "data_literals": [],
+  "symbol_to_target": {
+   "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup": [
+    "0x64df4c0"
+   ],
+   "_Unwind_Resume": [
+    "0x63f0a50"
+   ],
+   "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hbb2c740f63985a47E": [
+    "0x176ef00"
+   ],
+   "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.2194620797394504858": [
+    "0x176bde0"
+   ],
+   "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$rethp..Header$GT$$GT$17he23c1ba04ad84c7cE.llvm.2194620797394504858": [
+    "0x176c350"
+   ],
+   "_ZN9once_cell3imp17OnceCell$LT$T$GT$10initialize17h4a7a63e7a30bf084E": [
+    "0x176eca0"
+   ],
+   "_rjem_sdallocx": [
+    "0x64df4a0"
+   ],
+   "memcpy": [
+    "0x64df508"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
+ },
+ "txnode": {
+  "target": {
+   "start": "0x176ef00",
+   "size": 427,
+   "sha256": "fd29484915ef52473fb19d09cdff8a99a8bd95448548b9379db130001bd76ca0"
+  },
+  "built_sha256": "91a18c241a0978dcb9f98877f7c9cd1ab73a0eb7a159d3308f6801443c8797c6",
+  "raw_equal_bytes": 385,
+  "masked_bytes": 44,
+  "unmasked_unequal_offsets": [],
+  "relocations": 11,
+  "data_literals_checked": 0,
+  "data_literals_unequal": 0,
+  "data_literals": [],
+  "symbol_to_target": {
+   "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup": [
+    "0x64df4c0"
+   ],
+   "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error": [
+    "0x64df498"
+   ],
+   "_Unwind_Resume": [
+    "0x63f0a50"
+   ],
+   "_ZN100_$LT$rethp..TransactionSigned$u20$as$u20$core..convert..From$LT$rethp..TransactionSignedWire$GT$$GT$4from17h4e8d0d83b1a8db2fE": [
+    "0x64e22b8"
+   ],
+   "_ZN4core3ptr68drop_in_place$LT$alloc..vec..Vec$LT$rethp..TransactionSigned$GT$$GT$17h378123b691228ccfE.llvm.701239163259997983": [
+    "0x176feb0"
+   ],
+   "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4af2c561105326beE": [
+    "0x1769c30"
+   ],
+   "_rjem_malloc": [
+    "0x64df480"
+   ],
+   "memcpy": [
+    "0x64df508"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
+ },
+ "blockdrop": {
+  "target": {
+   "start": "0x176bf90",
+   "size": 80,
+   "sha256": "1b202c61b4a5a5bc6423951825e1a83f380778b93799cb2946f6db689f85f74c"
+  },
+  "built_sha256": "8b07777f51a06b49bdce1d900a27483d843e29e9cf8b723bd77ea5c6977cd867",
+  "raw_equal_bytes": 64,
+  "masked_bytes": 16,
+  "unmasked_unequal_offsets": [],
+  "relocations": 4,
+  "data_literals_checked": 0,
+  "data_literals_unequal": 0,
+  "data_literals": [],
+  "symbol_to_target": {
+   "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup": [
+    "0x64df4c0"
+   ],
+   "_Unwind_Resume": [
+    "0x63f0a50"
+   ],
+   "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.2194620797394504858": [
+    "0x176bde0"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
+ }
+}
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control inline-reseal
+control=inline-reseal blocknode built_size=599 shape_diff_lines=5
+control=inline-reseal txnode built_size=427 shape_diff_lines=0
+control=inline-reseal blockdrop built_size=80 shape_diff_lines=0
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control no-from-sealed-parts
+control=no-from-sealed-parts blocknode built_size=599 shape_diff_lines=11
+control=no-from-sealed-parts txnode built_size=427 shape_diff_lines=0
+control=no-from-sealed-parts blockdrop built_size=80 shape_diff_lines=0
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control nounwind-bytes-drop
+control=nounwind-bytes-drop blocknode built_size=539 shape_diff_lines=101
+control=nounwind-bytes-drop txnode built_size=433 shape_diff_lines=3
+control=nounwind-bytes-drop blockdrop not emitted as a separate function
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control no-repr-c-block
+control=no-repr-c-block blocknode built_size=590 shape_diff_lines=20
+control=no-repr-c-block txnode built_size=427 shape_diff_lines=0
+control=no-repr-c-block blockdrop built_size=78 shape_diff_lines=10
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control system-alloc
+control=system-alloc blocknode built_size=583 shape_diff_lines=8
+control=system-alloc txnode built_size=253 shape_diff_lines=108
+control=system-alloc blockdrop built_size=80 shape_diff_lines=0
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --cgu 1
+cgu=1 blocknode built_size=1075 shape_diff_lines=247
+cgu=1 txnode not emitted as a separate function (inlined into its caller)
+cgu=1 blockdrop built_size=80 shape_diff_lines=0
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --cgu 2
+cgu=2 blocknode built_size=1061 shape_diff_lines=240
+cgu=2 txnode not emitted as a separate function (inlined into its caller)
+cgu=2 blockdrop built_size=80 shape_diff_lines=0
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --cgu 8
+cgu=8 blocknode built_size=605 shape_diff_lines=0
+cgu=8 txnode built_size=427 shape_diff_lines=0
+cgu=8 blockdrop built_size=80 shape_diff_lines=0
+exit=0

@@ -14,3 +14,6 @@ pub fn kw2(a: std::sync::Arc<W2>) -> usize { let n = a.f.is::<u64>() as usize + 
 pub struct Wv { pub v: Vec<u8>, pub x: [u64; 3] }
 impl Drop for Wv { #[inline(never)] fn drop(&mut self) { if std::hint::black_box(self.x[0]) == 7 { panic!("wv") } } }
 pub fn kwv(w: Wv) -> usize { let n = w.v.len(); drop(w); n }
+
+#[global_allocator]
+static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;

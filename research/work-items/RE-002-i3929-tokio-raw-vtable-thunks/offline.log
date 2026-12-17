@@ -1,0 +1,24 @@
++ cd research/work-items/RE-002-i3929-tokio-raw-vtable-thunks
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ sha256sum ../../../artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
++ python3 census.py --build hh /tmp/hb-http-h2-hyper-tls-census/x86_64-unknown-linux-gnu/release/deps research/work-items/RE-002-i3929-http-h2-hyper-tls-census/harness
+harness poll: 22 thunk(s) -> ['_ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$4pollE']
+harness try_read_output: 22 thunk(s) -> ['_ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$15try_read_outputE']
+harness drop_join_handle_slow: 22 thunk(s) -> ['_ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$21drop_join_handle_slowE']
+harness shutdown: 22 thunk(s) -> ['_ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$8shutdownE']
+{"schema_version": 1, "target": "artifacts/node/115/hl-node", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)", "build": {"label": "hh", "harness": "research/work-items/RE-002-i3929-http-h2-hyper-tls-census/harness", "tokio_versions": ["1.53.1"]}, "window_prefix": "node115-i3929-trt-", "window_count": 180, "relocation_qualified_windows": 180, "total_bytes": 900, "raw_equal_bytes": 180, "stats": {"lower_unregistered_5b_jmp": 230, "rejected_no_unique_raw_thunk_for_destination": 39, "accepted_try_read_output": 48, "rejected_destination_unregistered": 11, "accepted_drop_join_handle_slow": 50, "accepted_poll": 48, "accepted_shutdown": 34}, "bodies_sha256": "e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449"}
++ sha256sum census.json bodies.bin
+6784cf83fc354975c9b8508a1a8372edb712195ca7459edce284ee4cec22f185  census.json
+e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449  bodies.bin
++ xxd bodies.bin
+00000000: e900 0000 00                             .....
++ python3 census.py --verify
+VERIFIED: 180 tokio raw vtable thunk windows, 900 B, 180 relocation-qualified, 180 raw-equal B
++ cd ../../..
++ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-tokio-raw-vtable-thunks
+registered 180 windows from research/work-items/RE-002-i3929-tokio-raw-vtable-thunks
++ overlaps.py
++ echo overlaps_rc=0
+overlaps_rc=0

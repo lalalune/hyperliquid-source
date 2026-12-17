@@ -21,7 +21,7 @@ class AbciRmpL1mapAddressTimeSerializeField115(unittest.TestCase):
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
         data = json.loads((PACKET / "compiled.json").read_text())
         body = (PACKET / "bodies.bin").read_bytes()
-        self.assertEqual([r["start"] for r in data["records"]], [START])
+        self.assertEqual([r["start"] for r in data["records"]], [0x3D32190, START])
         windows = byte_progress.load_registry(REPO)["windows"]
         for rec in data["records"]:
             body = (PACKET / "bodies.bin").read_bytes()[rec["source_offset"]:rec["source_offset"] + rec["source_length"]]
@@ -41,7 +41,10 @@ class AbciRmpL1mapAddressTimeSerializeField115(unittest.TestCase):
             self.assertEqual(data["census"]["rmp_l1map_address_time_serialize_field_%x" % rec["start"]],
                              ["0x2ce9040", "0x3d32190", "0x5678d30", "0x5678ea0"])
             dests = sorted(set(l["destination"] for l in rec["links"]))
-            self.assertEqual(dests, ["0x52861a0", "0x57cf860"])
+            self.assertEqual(dests, {0x3D32190: ["0x4155df0", "0x41c6110"], START: ["0x52861a0", "0x57cf860"]}[rec["start"]])
+            if rec["start"] == 0x3D32190:
+                self.assertTrue(all(c == "abci" for p in rec["caller_chain"] for _, c in p["windows"]))
+                self.assertEqual(rec["collect_seq_row_binding"], {"time_row": [["0x37c6000"], ["0x41d1bd0"]], "u64_row": [[], []]})
             hits = [w["id"] for w in windows if w["start"] < rec["end"] and w["end"] > rec["start"]]
             self.assertEqual(hits, ["node115-fp-abci-rmp-l1map-address-time-serialize-field-%x" % rec["start"]])
         self.assertEqual(len(data["controls"]), 3)

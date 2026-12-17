@@ -29,14 +29,14 @@ class StakingRelocationsWave2Test(unittest.TestCase):
         res = self.mod.verify_all()
         s = res["summary"]
         self.assertEqual(s["windows_total"], 99)
-        self.assertEqual(s["relocations_placed"], 3431)
-        self.assertEqual(s["raw_equal_gain_bytes"], 13079)
+        self.assertEqual(s["relocations_placed"], 3424)
+        self.assertEqual(s["raw_equal_gain_bytes"], 13051)
         self.assertEqual(s["newly_raw_equal_windows"], 8)
         neg = res["negative_controls"]
         self.assertTrue(neg["wrong_digest_rejected"])
         self.assertEqual(neg["shift_4b_failed"], 99)
         self.assertEqual(neg["bitflip_1b_failed"], 99)
-        self.assertEqual(neg["reloc_shift_8b_failed"], 3431)
+        self.assertEqual(neg["reloc_shift_8b_failed"], 3424)
 
     def test_post_promotion_inline_and_indirect_prior_candidate(self) -> None:
         comp = json.loads((PKT / "comparison.json").read_text(encoding="utf-8"))

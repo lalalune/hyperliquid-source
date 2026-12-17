@@ -51,8 +51,6 @@ IMPORTED = {"malloc", "syscall"}
 COUNTER, PANIC_COUNT = 0x6500050, -1120
 VTABLES = {0x6451280: (0x2DEFF30, 0x2DD4F10), 0x64AA788: (0x562DE30, 0x561F970), 0x64AA7C8: (0x562DE30, 0x5620120)}
 NUL_NAME = 0x64C2FB8
-# Windows of another packet. They are compared here to bind the calls, and are listed apart from this packet's records.
-REGISTERED = {0x2DEFF30, 0x2DF41C0}
 
 
 def rustc(out, sources=PROBE):
@@ -238,8 +236,7 @@ def audit(out, write):
             print(role, hex(start), len(native), "%d/%d" % (result["equal_non_relocation_bytes"], result["non_relocation_bytes"]),
                   len(links), "bound", "callers", records[-1]["direct_callers"])
     print(len(records), "bodies", sum(r["end"] - r["start"] for r in records), "bytes")
-    result = dict(target_sha256=sha(target.data), records=[r for r in records if r["start"] not in REGISTERED],
-                  already_registered=[r for r in records if r["start"] in REGISTERED], controls=controls(out, target))
+    result = dict(target_sha256=sha(target.data), records=records, controls=controls(out, target))
     for name, content in (("bodies.bin", bytes(blob)), ("compiled.json", (json.dumps(result, indent=1) + "\n").encode())):
         if write:
             (HERE / name).write_bytes(content)

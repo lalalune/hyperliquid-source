@@ -1,0 +1,40 @@
+
+running 4 tests
+taker_bound_after_maker_clip_keeps_prior_fill_and_maker_tag --- FAILED
+taker_bound_equal_candidate_allows_uncrossed_residual --- FAILED
+. 3/4
+taker_bound_stops_at_equal_price_after_better_fill_and_self_cross --- FAILED
+
+failures:
+
+---- taker_bound_after_maker_clip_keeps_prior_fill_and_maker_tag stdout ----
+
+thread 'taker_bound_after_maker_clip_keeps_prior_fill_and_maker_tag' (77253) panicked at tests/integration.rs:1229:9:
+assertion `left == right` failed
+  left: []
+ right: [(2, InsufficientMargin)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- taker_bound_equal_candidate_allows_uncrossed_residual stdout ----
+
+thread 'taker_bound_equal_candidate_allows_uncrossed_residual' (77254) panicked at tests/integration.rs:1213:5:
+assertion `left == right` failed
+  left: TakerLimit { filled: Sz(3), cancelled: Sz(2) }
+ right: Resting { oid: 3, remaining: Sz(2) }
+
+---- taker_bound_stops_at_equal_price_after_better_fill_and_self_cross stdout ----
+
+thread 'taker_bound_stops_at_equal_price_after_better_fill_and_self_cross' (77256) panicked at tests/integration.rs:1166:13:
+assertion `left == right` failed
+  left: []
+ right: [(1, SelfTrade)]
+
+
+failures:
+    taker_bound_after_maker_clip_keeps_prior_fill_and_maker_tag
+    taker_bound_equal_candidate_allows_uncrossed_residual
+    taker_bound_stops_at_equal_price_after_better_fill_and_self_cross
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`

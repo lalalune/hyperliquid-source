@@ -2,7 +2,8 @@
 //!
 //! Field names name/hsc/i, qst/vts, the QuorumStatus Q/N variants and the L1Map container come
 //! from the target; hsc is a unit struct (rmp writes an empty array). The validator-set trackers
-//! vote on V = () (the Q payload is written as nil). K, A, B, S and the withdrawal V are stand-ins
+//! vote on V = () (the Q payload is written as nil); one withdrawal tracker votes on an impl-serde
+//! H256 (written as a 0x-hex string by to_hex_raw), the other on WithdrawalVote. K, A, B and S are stand-ins
 //! chosen only for their size: tracker rows are 104 bytes (withdrawal) and 48 bytes (validator
 //! set); ValueState rows are 104 bytes (signature) and 32 bytes (unit). Their real types are not
 //! identified here.
@@ -35,8 +36,21 @@ pub struct VoteTrackerInner<P, K, V, A, B, S> { pub name: String, pub hsc: P, pu
 pub use bridge::*;
 use serde::Serialize;
 /// Two 104-byte-row and two 48-byte-row instances: four distinct collect_seq callees.
-pub type Ws = VoteTrackerInner<NoopHardQuorumPolicy, [u8; 32], ([u8; 20], u64), [u8; 32], [u8; 20], ()>;
-pub type Wf = VoteTrackerInner<NoopHardQuorumPolicy, [u8; 32], (u64, [u8; 20]), [u8; 32], [u8; 20], ()>;
+/// Vote value of the other withdrawal tracker: field names destination and usd come from the target.
+#[derive(Serialize)]
+pub struct WithdrawalVote { pub destination: primitive_types::H160, pub usd: u64 }
+
+/// Vote value of the tracker 0x3685970: field names user and usd come from the target.
+#[derive(Serialize)]
+pub struct DepositVote { pub user: primitive_types::H160, pub usd: u64 }
+
+/// Two-float hsc of the tracker 0x3685970: field names q and i come from the target; the Rust name is ours.
+#[derive(Serialize)]
+pub struct HardQuorumPolicy { pub q: f64, pub i: f64 }
+
+pub type Ds = VoteTrackerInner<HardQuorumPolicy, ([u8; 32], [u8; 32]), DepositVote, [u8; 32], [u8; 20], ()>;
+pub type Ws = VoteTrackerInner<NoopHardQuorumPolicy, [u8; 32], WithdrawalVote, [u8; 32], [u8; 20], ()>;
+pub type Wf = VoteTrackerInner<NoopHardQuorumPolicy, [u8; 32], primitive_types::H256, [u8; 32], [u8; 20], ()>;
 pub type Vs = VoteTrackerInner<NoopHardQuorumPolicy, u64, (), [u8; 32], [u8; 20], Sig>;
 pub type Vf = VoteTrackerInner<NoopHardQuorumPolicy, u64, (), [u8; 32], [u8; 20], ()>;
 

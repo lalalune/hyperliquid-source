@@ -1,0 +1,163 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--offline",
+    "--locked",
+    "-q"
+  ],
+  "profile": "release, lto=thin, codegen-units=16, opt-level 3, overflow-checks; cdylib",
+  "upstream": "bincode 2.0.1 (crates.io, checksum in harness/fetch/Cargo.lock) + PATCHES in verify.py",
+  "patches": [
+    {
+      "file": "src/enc/encoder.rs",
+      "why": "16 bytes precede the writer (#115 uses enc+0x10); never read here; Option<usize> is a layout stand-in"
+    },
+    {
+      "file": "src/enc/encoder.rs",
+      "why": "constructor for the stand-in field"
+    },
+    {
+      "file": "src/varint/encode_unsigned.rs",
+      "why": "#115 calls per-CGU varint copies without the endian argument (0x5822b90, 0x5822910); an inline hint gives local copies"
+    },
+    {
+      "file": "src/enc/impls.rs",
+      "why": "#115 keeps <u32 as Encode>::encode out of line (0x58220e0, called from this window and many others); inferred, not observed source"
+    }
+  ],
+  "patched_sha256": {
+    "Cargo.toml": "bf10669fcac60200b38d38520c79f92e57f368703c4bd3b5b0022b92e04e072f",
+    "src/enc/encoder.rs": "a1bf02586fc6090183833ca2b6138b478bc0175e4bf3f5f132cc77de3c373648",
+    "src/enc/impls.rs": "57ecf7f1c67e30f87b6963ca1eaccab5b2434464178c50d988195b2034fc79b1",
+    "src/varint/encode_unsigned.rs": "6ec25234d9dab57a14307ef3cf144a9278d1e6a2b2485f3d4ccf825b26a3697f"
+  },
+  "harness_sha256": {
+    "harness/Cargo.lock": "f69585ce13c19536822eb7cfc728dfa0e1d7dc4f15c3110eb3fe77d3ef902c33",
+    "harness/Cargo.toml": "7828c18825d18760c322dd82830b990bfb35e3e57258cfba2217b86b150c4701",
+    "harness/app/Cargo.toml": "a5580251a5180de0515d5c5e2cf04a19f3141948c8eda5375b36f4aa02d6c23d",
+    "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+    "harness/app/src/lib.rs": "79ad5b52884156c0a4d25f3d45f82092e13009c3f20cd06bd5906115f2588308",
+    "harness/fetch/Cargo.lock": "29dd0f5ec5c6538751865c04d9b87572b10db66368b4dee68ff0960434ffb2dc",
+    "harness/fetch/Cargo.toml": "ca92a734e750763631458dcce639506f29febcf3360753e0feb442f586fb47be",
+    "harness/fetch/src/lib.rs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "records": [
+    {
+      "name": "bincode-fork <VecDeque<(NodeIp, PeerInfo)> as Encode>::encode, SizeWriter (5826f50)",
+      "start": 92434256,
+      "end": 92434704,
+      "source_symbol": "_ZN7bincode8features10impl_alloc99_$LT$impl$u20$bincode..enc..Encode$u20$for$u20$alloc..collections..vec_deque..VecDeque$LT$T$GT$$GT$6encode17h650215b0722bb002E",
+      "source_offset": 0,
+      "source_length": 448,
+      "source_body_sha256": "01183119d7d4911f0ed70cd6359c84c0bb06c035b0f9b2995065638f87d53f8f",
+      "target_body_sha256": "79a340f6b5b949f0655a40ac17512d79a2be69f441ff33f3f7ecbf37dfa055f7",
+      "direct_callers": [
+        "0x5aaad87"
+      ],
+      "destinations": [
+        "+45 _ZN7bincode6varint15encode_unsigned17var type 4: call 5822b90 varint_encode_u64 (already registered as node115-fp-w6-serialization-5822b90)",
+        "+232 anon.94e8dd93593d0fd0da312340c43f0a9a.0. type 2: rodata 459e6c: 4 zero bytes, the u32 variant index 0 (equal in build and #115)",
+        "+242 _ZN7bincode3enc5impls54_$LT$impl$u20$bin type 4: call 58220e0 <u32 as Encode>::encode (already registered as node115-fp-w6-serialization-58220e0)",
+        "+305 _ZN7bincode6varint15encode_unsigned17var type 4: call 5822b90 varint_encode_u64 (already registered as node115-fp-w6-serialization-5822b90)",
+        "+425 anon.4f9670839f3624846403ff1efc4fedbe.1. type 2: Location 64b0ef0 = z_forks/bincode-fork/src/enc/write.rs:78:9 (equal in build and #115)",
+        "+431 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11p type 9: GOT 64df520 RELATIVE -> 1681da0, registered node115-std-1681da0 (label ends _4core3num14overflow_panic3add); the build calls panic_const_add_overflow; which name the #115 helper carries is not established",
+        "+438 anon.feab36d74aa2904eaf402364c13cf1fc.1. type 2: Location 64a1e28 = z_forks/bincode-fork/src/enc/write.rs:78:9 (equal in build and #115)",
+        "+444 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11p type 9: GOT 64df520 RELATIVE -> 1681da0, registered node115-std-1681da0 (label ends _4core3num14overflow_panic3add); the build calls panic_const_add_overflow; which name the #115 helper carries is not established"
+      ],
+      "comparison": {
+        "bytes": 448,
+        "raw_equal_bytes": 420,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 416,
+        "equal_non_relocation_bytes": 416,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          45,
+          46,
+          47,
+          48,
+          232,
+          233,
+          234,
+          235,
+          242,
+          243,
+          244,
+          245,
+          305,
+          306,
+          307,
+          308,
+          425,
+          426,
+          427,
+          431,
+          432,
+          433,
+          438,
+          439,
+          440,
+          444,
+          445,
+          446
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 45,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 242,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 425,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 431,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 438,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 444,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

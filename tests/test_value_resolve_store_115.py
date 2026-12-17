@@ -174,6 +174,39 @@ def test_packet_checks():
     assert records["hash_fold"]["calls"][1]["seed"] == "0xd28aad72f49bd50b"
 
 
+def test_packet_extent_controls():
+    # Reassemble the saved objdump bytes including continuations. The packet
+    # verifier independently decodes the actual .eh_frame and .text sections.
+    from pathlib import Path
+    import runpy
+
+    packet = (Path(__file__).resolve().parents[1] / "research" / "work-items"
+              / "RE-001-value-resolve-store-115")
+    window = json.loads((packet / "records.json").read_text())["window"]
+    check = runpy.run_path(str(packet / "verify.py"))["check_body"]
+    frame = (packet / "frames.txt").read_text().splitlines()[0]
+    start, end = (int(pc, 16) for pc in frame.split("pc=")[1].split(".."))
+    body = bytearray()
+    for row in (packet / "window-5f09e90.objdump.txt").read_text().splitlines():
+        if ":\t" in row:
+            address, octets, *_ = row.split("\t")
+            assert int(address.rstrip(":"), 16) == start + len(body)
+            body.extend(bytes.fromhex(octets))
+    assert len(body) == end - start == 287
+    check(window, start, end, body)
+    flipped = bytearray(body)
+    flipped[-1] ^= 1
+    for record, data in ((dict(window, size_bytes=351), body),
+                         (dict(window, end=hex(end + 64), size_bytes=351), body),
+                         (window, body[:-1]), (window, flipped),
+                         (dict(window, target_body_sha256="0" * 64), body)):
+        try:
+            check(record, start, end, data)
+        except ValueError:
+            continue
+        raise AssertionError("accepted incorrect extent or body digest")
+
+
 def test_native_width_exactness():
     # Bool width/value must not alias 1; out stays untouched.
     for kwargs in ({"host_width": True, "value": 7},

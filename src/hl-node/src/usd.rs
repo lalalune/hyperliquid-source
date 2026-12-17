@@ -20,7 +20,8 @@ use exchange::action_dispatch::selection::{
 use exchange::action_dispatch::transfers::{Transfer, parse_address};
 use exchange::orchestrator::PerpDexClearinghouse;
 use l1_shared::decimal_scaler::scale_usdc_w1;
-use node115_quantity_source::{Account, Context, quantity};
+use node115_assets::PerpAsset;
+use node115_quantity_source::{Account, Context, Position, quantity};
 
 /// The tag words of router arms 40 and 51.
 const USD_SEND: u64 = 0x86 + 40;
@@ -42,8 +43,7 @@ const ACTIVATION_FEE: u64 = 1_000_000;
 pub(crate) const NATIVE_SYSTEM: Address = [0x22; 20];
 
 /// Move between the spot and the perpetual balance of one account. The outer
-/// error refuses the block, and the inner one is a #115 tag. The account must
-/// have no position.
+/// error refuses the block, and the inner one is a #115 tag.
 pub(crate) fn class_transfer(
     house: &mut PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
@@ -58,7 +58,7 @@ pub(crate) fn class_transfer(
     let strings = [(8, amount.as_bytes())];
     let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
 
-    let mut accounts = AccountState { weight_ledger: Some(perp_side(house, user)), ..Default::default() };
+    let mut accounts = AccountState { weight_ledger: Some(perp_side(house, user)?), ..Default::default() };
     // The price only scales a per-user counter that is not stored here.
     accounts.vaults.price = Some(0.0);
     accounts.rewards.spot = std::mem::take(spot);
@@ -78,19 +78,27 @@ pub(crate) fn class_transfer(
     tagged(result.map(drop))
 }
 
-/// The perpetual balance of `user`, and what `0x446bdd0` takes off it: the
-/// margin of resting orders, at +0x48 of the user in the table at +0xa8.
-fn perp_side(house: &PerpDexClearinghouse, user: Address) -> Context {
-    let account = house.funding.accounts.get(&user);
-    let base = account.map(|a| Account { base: a.cross_balance, positions: vec![] });
+/// The perpetual balance and the positions of `user`, and what `0x446bdd0`
+/// takes off them: the margin of resting orders, at +0x48 of the user in the
+/// table at +0xa8.
+fn perp_side(house: &PerpDexClearinghouse, user: Address) -> Result<Context, String> {
+    let mut base = None;
+    if let Some(account) = house.funding.accounts.get(&user) {
+        let mut positions = Vec::new();
+        for (&key, position) in account.positions.iter().filter(|(_, p)| p.size != 0) {
+            let terms = house.margin.terms.get(&(user, PerpAsset(key)));
+            let divisor = terms.ok_or("a position without a leverage")?.leverage;
+            positions.push(Position { key, tag: position.margin_mode.into(), divisor, size: position.size });
+        }
+        base = Some(Account { base: account.cross_balance, positions });
+    }
     let reserve = house.margin.leverage_index.get(&user).map(|state| state.aggregate);
-    Context {
+    Ok(Context {
         accounts: base.map(|account| (user, account)).into_iter().collect(),
         reserves: reserve.map(|held| (user, held)).into_iter().collect(),
-        // Only positions read these two.
-        oracles: Vec::new(),
-        cap: 1,
-    }
+        oracles: house.oracle_prices.clone(),
+        cap: house.margin.max_cross_leverage,
+    })
 }
 
 pub(crate) fn tagged<T>(result: Result<T, DispatchError>) -> Result<Result<T, u16>, String> {
@@ -152,13 +160,13 @@ pub(crate) struct Send {
 }
 
 /// Send from one perpetual balance to another (`0x2457b20`, `0x2bfb080`). The
-/// errors are as above.
+/// errors are as above. `unpaid` is the mark in `activation_fee`.
 pub(crate) fn send(
     house: &mut PerpDexClearinghouse,
     spot: &SpotClearinghouse,
     last_sends: &mut BTreeMap<Address, u64>,
     native_token: Option<usize>,
-    user: Address,
+    (user, unpaid): (Address, bool),
     request: &Send,
 ) -> Result<Result<(), u16>, String> {
     let mut bytes = [0; 0x78];
@@ -199,12 +207,12 @@ pub(crate) fn send(
         Err(tag) => return Ok(Err(tag)),
     };
 
-    let fee = activation_fee(house, spot, user, to);
+    let fee = activation_fee(house, spot, (user, unpaid), to);
     // `0x4482740`, with both comparisons before any change.
     if units <= fee {
         return Ok(Err(TAG_LESS_THAN_FEE));
     }
-    let available = quantity(&perp_side(house, user), user).map_err(|e| format!("{e:?}"))?;
+    let available = quantity(&perp_side(house, user)?, user).map_err(|e| format!("{e:?}"))?;
     if available < units {
         return Ok(Err(TAG_NOT_WITHDRAWABLE));
     }
@@ -223,17 +231,17 @@ pub(crate) fn send(
 }
 
 /// `0x2bfad60`. An account is new if it has no row in the perpetual or the spot
-/// table. Two inputs of #115 are not stored here: the contract linked to the
-/// first token, whose sends are free, and the mark of accounts it has funded,
-/// which pay for their first send to anyone.
+/// table. A sender with the mark of `L1Validators::unpaid` pays for a send to
+/// anyone. One input of #115 is not stored here: the contract linked to the
+/// first token, whose sends are free and mark the accounts they make.
 pub(crate) fn activation_fee(
     house: &PerpDexClearinghouse,
     spot: &SpotClearinghouse,
-    from: Address,
+    (from, unpaid): (Address, bool),
     to: Address,
 ) -> u64 {
     let known = house.funding.accounts.contains_key(&to) || spot.user_states.contains_key(&to);
-    let free = exempt(&to) || known || is_token_system(&to) || exempt(&from);
+    let free = exempt(&to) || !unpaid && (known || is_token_system(&to)) || exempt(&from);
     if free { 0 } else { ACTIVATION_FEE }
 }
 
@@ -293,7 +301,7 @@ mod tests {
 
         fn send_text(&mut self, from: Address, to: &str, amount: &str, time: u64) -> Result<Result<(), u16>, String> {
             let request = Send { destination: to.into(), amount: amount.into(), time };
-            send(&mut self.house, &self.spot, &mut self.last, self.native, from, &request)
+            send(&mut self.house, &self.spot, &mut self.last, self.native, (from, false), &request)
         }
 
         fn balance(&self, user: Address) -> Option<i64> {
@@ -340,7 +348,8 @@ mod tests {
 
     #[test]
     fn only_new_accounts_have_a_fee() {
-        let fee = |from, to| activation_fee(&State::new().house, &SpotClearinghouse::default(), from, to);
+        let fee_of = |from, to| activation_fee(&State::new().house, &SpotClearinghouse::default(), from, to);
+        let fee = |from, to| fee_of((from, false), to);
         assert_eq!((fee(USER, NEW), fee(USER, KNOWN)), (1_000_000, 0));
         let ends = [(0x20, 99_999), (0x30, 1_000_000), (0x31, 1_000_000), (0x32, 99_999)];
         for (prefix, end) in ends {
@@ -351,6 +360,11 @@ mod tests {
             let want = if prefix == 0x20 { 1_000_000 } else { 0 };
             assert_eq!(fee(prefixed(prefix, 0), NEW), want);
         }
+
+        // An account made by a deposit pays for its first send to anyone.
+        let first = |from, to| fee_of((from, true), to);
+        assert_eq!((first(USER, KNOWN), first(USER, prefixed(0x20, 0))), (1_000_000, 1_000_000));
+        assert_eq!((first(USER, prefixed(0x30, 0)), first(prefixed(0x30, 0), KNOWN)), (0, 0));
 
         let mut s = State::new();
         assert_eq!(s.send(USER, NEW, "1", 1), Ok(Err(0x5e)));

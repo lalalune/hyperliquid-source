@@ -41,10 +41,15 @@ pub async fn verify_peer<S, E: Display, Timer: Future<Output = ()>>(
         // 0x2b69f80 initializes the loop bound to usize::MAX. Only connect
         // failures retry. The same outer deadline covers all of the sleeps.
         let mut stream = loop {
-            if let Ok(stream) = connect(address).await {
-                break stream;
+            match connect(address).await {
+                Ok(stream) => break stream,
+                Err(error) => {
+                    // #115 releases the dial error after timer cleanup on
+                    // both resume (0x2b6a33e) and cancellation (0x2aaed72).
+                    sleep(Duration::from_secs(2)).await;
+                    drop(error);
+                }
             }
-            sleep(Duration::from_secs(2)).await;
         };
         let request = GossipRpcRequest::Peers;
         let limit = request.response_limit();

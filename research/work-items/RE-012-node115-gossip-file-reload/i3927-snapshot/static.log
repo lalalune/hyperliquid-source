@@ -1,0 +1,35 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6ff9060ff076e5194343f4081b7c462a28a6772dde448fe7ec0a22ffcc300100  src/node-runtime/Cargo.lock
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+Linux x86_64
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+4 indexed FDEs decoded, 75 instruction spans, 13 targets, 5 relocations and 4 corruption controls: OK
+5 indexed FDEs, 93 exact spans, 6 call targets, 3 relocations, reciprocal proof and 4 corruptions: OK
+17 FDEs, 93 instructions, 10 relocations, 9 decoded corruption controls
+retained: capstone	5.0.7	x86-64 Intel local: capstone	4.0.2	x86-64 Intel
+16 vendored packages, 600 upstream files verified
+('node/src/gossip_config.rs', 103, 32) {'end': '0x57d329b', 'offset': 92086144, 'sha256': '2d0888c35ad76496ae435dfe159b7053f3ffe7edd091746e8109a1ca79808f58'}
+272 instructions, 29 edges, 5 slots, 76 rejected mutations
+ 57d3009:	3b 83 80 00 00 00    	cmp    eax,DWORD PTR [rbx+0x80]
+ 57d300f:	0f 9f c0             	setg   al
+ 57d3018:	3b 83 84 00 00 00    	cmp    eax,DWORD PTR [rbx+0x84]
+ 57d301e:	0f 97 c0             	seta   al
+ 57d3026:	3b 83 88 00 00 00    	cmp    eax,DWORD PTR [rbx+0x88]
+ 57d302c:	0f 86 d6 00 00 00    	jbe    57d3108
+ 57d304d:	e8 5e 8c 90 ff       	call   50dbcb0
+ 57d3052:	83 bc 24 80 00 00 00 02 	cmp    DWORD PTR [rsp+0x80],0x2
+ 57d305a:	0f 85 be 00 00 00    	jne    57d311e
+ 57d3104:	4c 89 7b 78          	mov    QWORD PTR [rbx+0x78],r15
+ 57d3108:	31 ed                	xor    ebp,ebp
+ 57d3148:	48 89 43 40          	mov    QWORD PTR [rbx+0x40],rax
+ 57d316c:	0f 11 5b 30          	movups XMMWORD PTR [rbx+0x30],xmm3
+ 57d3170:	0f 11 53 20          	movups XMMWORD PTR [rbx+0x20],xmm2
+ 57d3174:	0f 11 4b 10          	movups XMMWORD PTR [rbx+0x10],xmm1
+ 57d3178:	0f 11 03             	movups XMMWORD PTR [rbx],xmm0
+ 57d317f:	89 83 80 00 00 00    	mov    DWORD PTR [rbx+0x80],eax
+ 57d3189:	89 83 84 00 00 00    	mov    DWORD PTR [rbx+0x84],eax
+ 57d3192:	89 83 88 00 00 00    	mov    DWORD PTR [rbx+0x88],eax
+ 57d31a6:	48 c7 43 78 00 00 00 00 	mov    QWORD PTR [rbx+0x78],0x0
+ 57d31c3:	40 b5 01             	mov    bpl,0x1

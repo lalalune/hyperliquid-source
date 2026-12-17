@@ -3,7 +3,7 @@
 //!
 //! The dispatcher checks are those of `action_dispatch`. The gate (`0x447c7d0`)
 //! and its writer (`0x4203000`) are in `update`. #115 checks the margin of the
-//! account only for a position with a size, and there is none here.
+//! account only for a position with a size, which is not implemented.
 
 use std::collections::BTreeMap;
 
@@ -36,7 +36,7 @@ pub(crate) struct Request {
     pub leverage: u32,
 }
 
-/// What an account chose for a market in which it has no position.
+/// What an account chose for a market, or got there with its first trade.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Choice {
     pub is_cross: bool,
@@ -91,13 +91,17 @@ pub(crate) fn update(ex: &mut Exchange, user: Address, request: Request) -> Resu
         return Ok(Err(TAG_INVALID_LEVERAGE));
     }
     let Request { is_cross, leverage, .. } = request;
-    let (position, terms) = Choice { is_cross, leverage, margin_table }.position();
+    let (mut position, terms) = Choice { is_cross, leverage, margin_table }.position();
     let asset = PerpAsset(market as u64);
     // An account without a row gets one.
     let positions = &mut house.funding.accounts.entry(user).or_default().positions;
-    if positions.insert(asset.0, position).is_some_and(|old| old.size != 0) {
-        return Err("positions are not implemented".into());
+    if let Some(old) = positions.get(&asset.0) {
+        if old.size != 0 {
+            return Err("the leverage of an open position is not implemented".into());
+        }
+        position.funding_accumulators = old.funding_accumulators;
     }
+    positions.insert(asset.0, position);
     house.margin.terms.insert((user, asset), terms);
     // Resting orders now hold the margin of the new leverage.
     leverage_aggregate::update(&mut house.margin.leverage_index, &user, asset.0, leverage)
@@ -109,6 +113,7 @@ pub(crate) fn update(ex: &mut Exchange, user: Address, request: Request) -> Resu
 mod tests {
     use super::*;
     use crate::perp_ledger::{self, PerpLedger, PerpMarket};
+    use crate::trades::Venue;
     use action_wire::user::orders::{Grouping, Order, OrderId, OrderType, Quantity, TimeInForce};
     use clearinghouse::margin_user_state::MarginTier;
     use clearinghouse::spot_clearinghouse::SpotClearinghouse;
@@ -152,7 +157,7 @@ mod tests {
             Self { perps, books: Books::new() }
         }
 
-        fn run<R>(&mut self, operation: impl FnOnce(&mut Exchange, &PerpLedger) -> Result<R, String>) -> R {
+        fn run<R>(&mut self, operation: impl FnOnce(&mut Venue, &PerpLedger) -> Result<R, String>) -> R {
             self.perps.with_exchange(&mut self.books, |ex, perps, _| operation(ex, perps)).unwrap()
         }
 

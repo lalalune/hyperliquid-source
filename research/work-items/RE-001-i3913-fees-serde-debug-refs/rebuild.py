@@ -45,6 +45,7 @@ COMPONENTS_JSON = REPO_ROOT / "research" / "components.json"
 # relocation records); they stay outside this batch of 73 windows.
 LATER_PACKET_PREFIXES = (
     "research/work-items/RE-004-node115-",
+    "research/work-items/RE-004-i3913-",
     "research/work-items/RE-001-i3913-fees-relocations-wave2/",
 )
 

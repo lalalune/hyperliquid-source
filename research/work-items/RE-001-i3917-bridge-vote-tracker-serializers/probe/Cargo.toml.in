@@ -12,6 +12,7 @@ crate-type = ["rlib"]
 [dependencies]
 serde = { version = "=1.0.229", features = ["derive"] }
 rmp-serde = "=1.3.0"
+primitive-types = { version = "=0.12.2", default-features = false, features = ["serde"] }
 base = { path = "base" }
 
 [profile.release]

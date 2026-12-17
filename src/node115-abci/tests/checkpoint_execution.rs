@@ -954,3 +954,107 @@ fn compact_begin_bucket_precedes_duplicate_rows_and_respects_count_guard() {
         .unwrap();
     }
 }
+
+#[test]
+fn compact_begin_resets_action_counts_before_the_first_group() {
+    use node115_abci::actions::{ActionMembership, PreparedAction};
+    use node115_abci::state::{ACTION_SUCCESS_CODE, ClockWords};
+
+    let mut e = compact_begin_engine(1_000, 86_399);
+    e.state.actions.checks = u64::MAX;
+    e.state.actions.successful_checks = 9;
+    e.state.clocks.as_mut().unwrap().current = ClockWords {
+        date_word: 0xf6401a, // 1970-01-01
+        seconds: 86_399,
+        nanos: 999_999_999,
+    };
+    let b = block(500);
+    let i = CheckpointBlockInput {
+        block: &b,
+        rows: &[PreparedAction {
+            tag: ACTION_SUCCESS_CODE,
+            inline: [1; 20],
+            descriptor: [2; 20],
+            payload: (),
+        }],
+        header_actions: 1,
+        chain: REQUIRED_REPLAY_CHAIN,
+        incoming_clock: Some(ClockWords {
+            date_word: 0xf6402a, // 1970-01-02
+            seconds: 0,
+            nanos: 0,
+        }),
+    };
+    e.apply_checkpoint_block(
+        &i,
+        &support(),
+        &BTreeMap::new(),
+        0,
+        |s, rows| {
+            assert_eq!((s.actions.index_tag, s.actions.index), (1, 0));
+            assert_eq!((s.actions.checks, s.actions.successful_checks), (0, 0));
+            s.actions.execute_group(
+                true,
+                rows,
+                &ActionMembership::default(),
+                |_| 1,
+                |_, _| ACTION_SUCCESS_CODE,
+                |_, _| (),
+            );
+        },
+        |_| vec![],
+        leaf,
+        |_, _| unreachable!(),
+        |_, _| 1,
+    )
+    .unwrap();
+    let a = e.state.actions;
+    assert_eq!((a.index, a.checks, a.successful_checks), (1, 2, 2));
+}
+
+#[test]
+fn compact_begin_action_counts_use_the_stored_dates_only_on_a_new_bucket() {
+    use node115_abci::state::{CheckpointClocks, ClockWords};
+
+    let day1 = 0xf6401a;
+    let day2 = 0xf6402a;
+    let clock = |date_word, seconds| ClockWords {
+        date_word,
+        seconds,
+        nanos: 0,
+    };
+    let initial = compact_begin_engine(1_000, 0).state;
+    // The incoming quotient is always 86,401. When the context clock is
+    // ahead, #115 0x54bcc64 compares the unchanged pair at +0x6c/+0x60.
+    for (previous, current, seconds, last, expected) in [
+        (day1, day1, 0, 86_401, (13, 9)),       // equal bucket
+        (day1, day1, 0, 86_402, (13, 9)),       // earlier bucket
+        (day1, day2, 0, 86_400, (13, 9)),       // rotation within a date
+        (day2, day2, 9, 86_400, (13, 9)),       // no rotation, same date
+        (0xf6403a, day2, 9, 86_400, (13, 9)),   // reversed stored dates
+        (day1, day2, 9, 86_400, (0, 0)),        // no rotation, distinct dates
+        (day1, 0xffff_e01a, 0, 86_400, (0, 0)), // signed date ordering
+    ] {
+        let mut state = initial.clone();
+        state.clocks = Some(CheckpointClocks {
+            previous: clock(previous, 0),
+            current: clock(current, seconds),
+        });
+        state.begin_block_logic_guard.as_mut().unwrap().last_bucket = last;
+        state.actions.checks = 13;
+        state.actions.successful_checks = 9;
+        let mut e = AbciEngine::new(state);
+        let b = block(500);
+        let mut i = input(&b);
+        i.rows = &[];
+        i.header_actions = 0;
+        i.incoming_clock = Some(clock(day2, 1));
+        no_capture(&mut e, &i, vec![]).unwrap();
+        let a = e.state.actions;
+        assert_eq!(
+            (a.checks, a.successful_checks),
+            expected,
+            "{current:x} {seconds} {last}"
+        );
+    }
+}

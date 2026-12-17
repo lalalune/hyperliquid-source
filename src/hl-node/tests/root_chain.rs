@@ -110,3 +110,56 @@ fn attached_display_text_is_still_a_chain_value() {
         Err(CliError::MissingSubcommand)
     );
 }
+
+#[test]
+fn pending_chain_counts_the_next_chain_as_an_option() {
+    for command in ["run-validator", "run-non-validator"] {
+        for args in [
+            &["--chain", "--chain", "Testnet", command][..],
+            &["--chain", "--chain=Local", command][..],
+            &["--chain", "--chain", "--chain=Mainnet", command][..],
+        ] {
+            assert_eq!(
+                parse_args(args.iter().copied()),
+                Err(CliError::RepeatedOption("chain".into())),
+                "{args:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn repeated_pending_chain_validates_only_supplied_values() {
+    for (args, bad) in [
+        (&["--chain", "--chain=bad", "run-validator"][..], "bad"),
+        (
+            &["--chain", "--chain", "local", "run-validator"][..],
+            "local",
+        ),
+        (&["--chain", "--chain=", "run-validator"][..], ""),
+        (&["--chain=--chain", "run-validator"][..], "--chain"),
+    ] {
+        assert_eq!(
+            parse_args(args.iter().copied()),
+            Err(CliError::InvalidChain(bad.into())),
+            "{args:?}"
+        );
+    }
+}
+
+#[test]
+fn repeated_pending_chain_defers_to_child_and_display_actions() {
+    use hl_node::cli::Subcommand::RunValidator;
+    assert_eq!(
+        parse_args(["--chain", "--chain"]),
+        Err(CliError::MissingSubcommand)
+    );
+    assert_eq!(
+        parse_args(["--chain", "--chain", "--help"]),
+        Ok(CliAction::Help)
+    );
+    assert_eq!(
+        parse_args(["--chain", "--chain", "Sandbox", "run-validator", "-V"]),
+        Ok(CliAction::CommandVersion(RunValidator))
+    );
+}

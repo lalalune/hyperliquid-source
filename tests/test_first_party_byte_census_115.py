@@ -86,9 +86,12 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         rebuilt_ids.update(constants)
         collector, = [r for r in fp_rows if r['id'] == 'node115-fp-action-wire-recovery-3713300']
         self.assertEqual((collector['start'], collector['bytes'], collector['raw_equal_bytes'],
-                          collector['non_relocation_bytes']), (0x3713300, 547, 519, 519))
-        self.assertEqual(collector['prior_candidate']['source']['length'], 529)
-        self.assertEqual(collector['prior_candidate']['comparison_mode'], 'extent-mismatch')
+                          collector['non_relocation_bytes']), (0x3713300, 547, 539, 539))
+        # The unplaced rebuild and, before it, the first extent-mismatched candidate.
+        unplaced = collector['prior_candidate']
+        self.assertEqual(unplaced['source']['length'], 547)
+        self.assertEqual(unplaced['prior_candidate']['source']['length'], 529)
+        self.assertEqual(unplaced['prior_candidate']['comparison_mode'], 'extent-mismatch')
         # Issue #3920, RE-007 identity batches 1–3. Pin the DEX IDs,
         # complete FDE lengths and raw agreement separately from dependency rows.
         dex = {

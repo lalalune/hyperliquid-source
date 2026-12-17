@@ -66,6 +66,8 @@ pub enum L1Err {
     /// payload is undefined for this variant and LLVM merges the two return blocks).
     QuoteZero = 0x101,
     Oid(act::E, u32) = 0xc9,
+    /// Asset neither in the listed map nor with a quote token (timed placement).
+    NotListed(usize) = 0x66,
     SpotOff = 0x108,
     UnknownPdi = 0x156,
     Last = 0x1a1,
@@ -78,7 +80,10 @@ const _: [(); 0x70] = [(); core::mem::size_of::<Result<(), L1Err>>()];
 pub struct Book {
     _p0: [u64; 7],
     pub users: act::UMap,
-    _p1: [u64; 0x120 / 8 - 11],
+    _p1: [u64; 10],
+    /// Quote state read by the timed placement (+0xa8).
+    pub quotes: plc::Quotes,
+    _p2: [u64; 0x120 / 8 - 25],
 }
 
 /// Element of the 0x158-byte vector at exchange +0xa8; role unknown. Its Vec<usize> at +0x50
@@ -137,11 +142,17 @@ macro_rules! exchange {
             pub assets: act::Assets,
             _p2c: [u8; 0x3318 - 0x2f80 - 0x20],
             pub count: core::cell::Cell<u64>,
-            _p2d: [u8; 0x2f80 - 8],
+            /// Saturating placed / accepted counters of the timed placement (0x2c6b3b0 family).
+            pub placed: core::cell::Cell<u64>,
+            pub accepted: core::cell::Cell<u64>,
+            _p2d: [u8; 0x2f80 - 24],
             pub spot_books: Vec<Book>,
             _p3: [u8; 0x210 - 24],
             pub side: Side,
-            _p4: [u8; 0x560 - 0x210 - 0x20],
+            _p4: [u8; 0x4f0 - 0x210 - 0x20],
+            /// Listed-asset map read by the timed placement (ExM +0x3fc8).
+            pub listed: plc::AssetSet,
+            _p4b: [u8; 0x560 - 0x4f0 - 0x20],
             pub book_map: SmallMap<usize, [u64; 9]>,
             _p5: [u8; 0x7a0 - 0x580],
             pub observer: Option<Box<dyn act::Obs>>,
@@ -1170,9 +1181,9 @@ pub mod topord {
     #[inline(never)]
     fn ob_first_opposite_t22eef90(book: &Book<B>, side: Side) -> BookOrder<B> { first_opposite(book, side) }
     #[inline(never)]
-    pub fn ob_top_orders_a(book: &Book<A>) -> Pair<BookOrder<A>> { top_orders(book, ob_first_opposite_t22eea60) }
+    pub fn ob_top_orders_t22f5f50(book: &Book<A>) -> Pair<BookOrder<A>> { top_orders(book, ob_first_opposite_t22eea60) }
     #[inline(never)]
-    pub fn ob_top_orders_b(book: &Book<B>) -> Pair<BookOrder<B>> { top_orders(book, ob_first_opposite_t22eef90) }
+    pub fn ob_top_orders_t22f5ff0(book: &Book<B>) -> Pair<BookOrder<B>> { top_orders(book, ob_first_opposite_t22eef90) }
 }
 
 /// Timed order-cancel step (0x2c6ad70; same shape in ExL 0x55f77c0 and ExM 0x55f8530, not built
@@ -1192,8 +1203,8 @@ pub mod act {
     pub trait Obs {
         fn m0(&self);
         fn m1(&self);
-        fn m2(&self);
-        fn m3(&self);
+        fn m2(&self, user: [u8; 20], flag: bool, ntl: f64, slip: Option<f64>, at: Instant);
+        fn m3(&self, user: [u8; 20], r: &Result<(), L1Err>, at: Instant);
         fn on_action(&self, user: &[u8; 20], failed: bool, at: Instant);
     }
 
@@ -1378,6 +1389,143 @@ pub mod act {
     }
 }
 
+/// Timed order placement (0x2c6b3b0; ExL/ExM copies 0x55f8b70 / 0x55f9290 not built here).
+/// Unmatched near miss, see README. Sampled timing start (GOT helper, always called here), field
+/// reads from the closure environment, clock read, saturating placed counter (+0xb60), listed-asset
+/// check (map at books+0x4f0; when absent, the pair at meta[asset] must have a non-zero quote, else
+/// L1Err 0x66 with the asset), placement call (0x22e7ad0); on success a saturating accepted counter
+/// (+0xb68) and observer slot +0x28 with the notional / 1e8 (unwrap at impl_trading.rs:401:86) and
+/// the slippage of the book midpoint against the order price; on error observer slot +0x30.
+/// Field names are inferences from use, not recovered names.
+pub mod plc {
+    use super::*;
+    use core::hint::black_box;
+    use core::num::NonZeroU64;
+    use std::time::Instant;
+
+    /// Book quote state at spot Book +0xa8 (argument of 0x22f6860).
+    #[repr(C)]
+    pub struct Quotes(pub [u64; 4]);
+
+    /// Order part of the closure environment (0x48 B, moved whole into the placement call).
+    #[repr(C)]
+    pub struct Order { pub qty: Option<u64>, pub _a: [u64; 2], pub px: u64, pub asset: usize, pub flag: bool, pub _b: [u8; 0x17] }
+
+    /// 0x48-byte element of the first vector moved into the placement source.
+    pub struct Fill(pub [u64; 9]);
+    /// 0x38-byte value moved into the placement source; its first field is an optional vector of
+    /// 32-byte elements (dropped when the capacity word is neither 0 nor the None niche).
+    #[repr(C)]
+    pub struct X { pub v: Option<Vec<[u64; 4]>>, pub z: [u64; 4] }
+
+    /// Placement source (0x60 B); the drop tests the vector capacity sign, so it has at least two
+    /// niche variants besides Place.
+    pub enum Src { Place { v: Vec<Fill>, x: X, a: u64, b: u64 }, Other, Other2 }
+
+    /// Result of 0x22f6860 (sret; best bid and ask words read).
+    pub struct Bbo { pub bid: Option<NonZeroU64>, pub ask: Option<NonZeroU64>, pub _n: u64 }
+
+    /// Placeholder for the placement call (target 0x22e7ad0).
+    #[inline(never)]
+    pub fn place(o: Order, mut user: [u8; 20], s: Src, ex: &ExM) -> Result<(), L1Err> {
+        black_box((&o, &mut user, &s, ex));
+        black_box(Ok(()))
+    }
+
+    /// Placeholder for the book quote read (target 0x22f6860).
+    #[inline(never)]
+    pub fn bbo(q: &Quotes) -> Bbo {
+        black_box(q);
+        black_box(Bbo { bid: None, ask: None, _n: 0 })
+    }
+
+    /// Placeholder for the out-of-line VecDeque binary search (target 0x455be80).
+    #[inline(never)]
+    pub fn dq_search(d: &std::collections::VecDeque<(u64, [u64; 4])>, k: &u64) -> Result<usize, usize> {
+        black_box((d, k));
+        black_box(Ok(0))
+    }
+
+    /// BTreeMap internals as seen by the inlined contains_key (root, height, length).
+    pub struct BTree { pub root: Option<core::ptr::NonNull<u8>>, pub height: usize, pub len: usize }
+
+    /// search_tree result: Found(handle) = 0, GoDown(handle) = 1.
+    pub enum Search { Found(usize, usize, usize), GoDown(usize, usize, usize) }
+
+    /// Placeholder for the out-of-line alloc btree search_tree instance (target 0x35bd800).
+    #[inline(never)]
+    pub fn search(node: core::ptr::NonNull<u8>, height: usize, k: &u64) -> Search {
+        black_box((node, height, k));
+        black_box(Search::GoDown(0, 0, 0))
+    }
+
+    /// Listed-asset map at exchange books+0x4f0: sorted VecDeque while small, BTreeMap when large.
+    pub enum AssetSet { Small(std::collections::VecDeque<(u64, [u64; 4])>), Large(BTree) }
+
+    impl AssetSet {
+        #[inline]
+        pub fn contains_key(&self, k: &u64) -> bool {
+            match self {
+                AssetSet::Small(d) => dq_search(d, k).is_ok(),
+                AssetSet::Large(m) => match m.root {
+                    None => false,
+                    Some(r) => matches!(search(r, m.height, k), Search::Found(..)),
+                },
+            }
+        }
+    }
+
+    unsafe extern "Rust" {
+        #[link_name = "ob_jem_sample"]
+        fn sample(n: u32) -> bool;
+    }
+
+    impl ExM {
+        /// Timing wrapper of this instance: the node copy takes no mode or kind arguments and always
+        /// samples (modelled as its own function; the 0x2c6ad70 wrapper takes both).
+        #[inline(never)]
+        pub fn ob_timed_t2c6b3b0<F: FnOnce(&Self) -> Result<(), L1Err>>(&self, f: F) -> Result<(), L1Err> {
+            let timed = unsafe { sample(50) };
+            let start = if timed { Some(Instant::now()) } else { None };
+            let r = f(self);
+            if let Some(s) = start {
+                let _ = s.elapsed();
+            }
+            r
+        }
+    }
+
+    pub fn place_drive(ex: &ExM, order: Order, v: Vec<Fill>, x: X, pb: &u64, pa: &u64, user: &[u8; 20]) -> Result<(), L1Err> {
+        ex.ob_timed_t2c6b3b0(move |ex| {
+            let (order, v, x, pb, pa, user) = (order, v, x, pb, pa, user);
+            let qty = order.qty;
+            let px = order.px;
+            let asset = order.asset;
+            let flag = order.flag;
+            let now = Instant::now();
+            ex.placed.set(ex.placed.get().saturating_add(1));
+            let src = Src::Place { b: *pb, v, x, a: *pa };
+            if !ex.listed.contains_key(&(asset as u64)) && ex.meta[asset].quote == 0 {
+                return Err(L1Err::NotListed(asset));
+            }
+            let r = place(order, *user, src, ex);
+            if r.is_ok() {
+                ex.accepted.set(ex.accepted.get().saturating_add(1));
+                if let Some(o) = &ex.observer {
+                    let ntl = qty.unwrap_or(0).checked_mul(px).and_then(|n| if n >= i64::MAX as u64 { None } else { Some(n) }).unwrap();
+                    let q = bbo(&ex.spot_books[asset].quotes);
+                    let mid = q.bid.zip(q.ask).and_then(|(b, a)| NonZeroU64::new((b.get() & a.get()).wrapping_add((b.get() ^ a.get()) >> 1)));
+                    let slip = mid.map(|m| m.get() as f64 / px as f64 - 1.0);
+                    o.m2(*user, flag, ntl as i64 as f64 / 1e8, slip, now);
+                }
+            } else if let Some(o) = &ex.observer {
+                o.m3(*user, &r, now);
+            }
+            r
+        })
+    }
+}
+
 pub static KEEP: (
     fn(&ExL, usize, &[u8; 20], bool) -> Result<(), L1Err>,
     fn(&ExM, usize, &[u8; 20], bool) -> Result<(), L1Err>,
@@ -1397,6 +1545,7 @@ pub static KEEP: (
     fn(&topord::Book<topord::B>) -> topord::Pair<topord::BookOrder<topord::B>>,
     fn(&ExM, act::Mode, act::Kind, &[u8; 20], &u32, &act::Sel, &bool) -> Result<(), L1Err>,
     fn(L1Err),
+    fn(&ExM, plc::Order, Vec<plc::Fill>, plc::X, &u64, &u64, &[u8; 20]) -> Result<(), L1Err>,
 ) = (
     ExL::ob_cancel_user_books_t55c7b00,
     ExM::ob_cancel_user_books_t55c7e10,
@@ -1412,8 +1561,9 @@ pub static KEEP: (
     ordnew::ob_ordnew_t2415580,
     bbo::drive,
     vwap::ob_vwap_t46a6370,
-    topord::ob_top_orders_a,
-    topord::ob_top_orders_b,
+    topord::ob_top_orders_t22f5f50,
+    topord::ob_top_orders_t22f5ff0,
     act::cancel_drive,
     act::drop_err,
+    plc::place_drive,
 );

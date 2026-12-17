@@ -3,7 +3,7 @@
 
 Upgrades 99 registered first-party `staking` windows (strictly disjoint from all
 prior `staking` relocation packets):
-- Places 3431 relocations strictly zero-peeking from
+- Places 3424 relocations strictly zero-peeking from
   `.dynsym`/`.dynstr`/`.rela.plt`/`.plt`, `.rela.dyn` `R_X86_64_GLOB_DAT` / unique `.got`
   `R_X86_64_RELATIVE` slots targeting disjoint `foundation` windows, and disjoint `foundation`
   registered direct callees.

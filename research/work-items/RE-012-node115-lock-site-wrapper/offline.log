@@ -1,0 +1,50 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ sh research/work-items/RE-012-node115-ip-semaphore-constructor/build.sh work/transport115/ctor4  (fresh target directory)
+   Compiling ip-semaphore-constructor v0.1.0 (research/work-items/RE-012-node115-ip-semaphore-constructor)
+    Finished `release` profile [optimized] target(s) in 16.83s
+$ python3 research/work-items/RE-012-node115-lock-site-wrapper/check.py work/transport115/ctor4
+0x4774c50 lock-site wrapper (LockId::track instance): 603/603 relocation-qualified; raw equal 520, relocation bytes 91
+caller 0x4770f40 binds the instance at [168]
+$ python3 research/work-items/RE-012-node115-ip-semaphore-constructor/check.py work/transport115/ctor4
+0x47710e0 Pool constructor: 1402/1402 unmatched
+0x4771660 compute closure call body: 239/239 relocation-qualified
+0x476fee0 compute closure call_once shim: 99/99 relocation-qualified
+0x4770550 compute closure capture drop: 21/21 relocation-qualified
+0x4770730 Registry drop: 109/109 relocation-qualified
+0x47702e0 Mutex<Registry> drop: 112/112 relocation-qualified
+0x4770f40 global then per-IP acquisition (regression): 409/409 relocation-qualified
+0x4770650 observer drop through the comparison layout: 144/144 relocation-qualified
+$ python3 research/work-items/RE-012-node115-timed-attempt/check.py work/transport115/ctor4
+target 0x47849c0..0x4784cf9: 825 bytes, 197 instructions
+rebuild _ZN24ip_semaphore_constructor12ip_semaphore7Profile13timed_acquire17h42273ab6570055e7E: 825 bytes, 197 instructions
+rebuild body sha256 (unrelocated) 086e483394e24c5dd6a6d8af91da0310fa54352aee736c8dec2ee65703193b19
+normalized lines only in target: 0, only in rebuild: 0
+same extent: yes
+relocations masked: 30
+comparison: {"bytes": 825, "equal_non_relocation_bytes": 705, "non_relocation_bytes": 705, "raw_equal": false, "raw_equal_bytes": 705, "relocation_bytes": 120, "relocation_qualified": true}
+$ python3 research/work-items/RE-012-node115-compute-closure-twin/check.py work/transport115/ctor4
+{"start": "0x5ab2500", "canonical": "0x4771660", "bytes": 239, "raw_equal_bytes": 206, "relocation_bytes": 40, "relocation_qualified": true, "referents_consistent": true, "call_sites_equal_canonical": true}
+{"start": "0x5a35410", "canonical": "0x476fee0", "bytes": 99, "raw_equal_bytes": 87, "relocation_bytes": 16, "relocation_qualified": true, "referents_consistent": true, "call_sites_equal_canonical": true}
+$ git diff --stat of --write outputs (ctor and timed-attempt records/rebuilt.hex unchanged)
+(no output = unchanged)
+
+$ sha256sum BASE  (constructor packet ip_semaphore.rs before this change; the variants edit it)
+d72c6608c72585d868c2de89d6a91395fe2e2e9ede609263747fad81decc75ec  BASE
+$ python3 research/work-items/RE-012-node115-lock-site-wrapper/variants.py BASE research/work-items/RE-012-node115-lock-site-wrapper/variants.json
+base | wrapper: ValueError: wrapper is not relocation-qualified | caller: 0x4770f40 global then per-IP acquisition (regression): 409/409 relocation-qualified
+req7 | wrapper: 0x4774c50 lock-site wrapper (LockId::track instance): 603/603 relocation-qualified; raw equal 520, relocation bytes 91 | caller: 0x4770f40 global then per-IP acquisition (regression): 409/409 unmatched
+req7_locklet | wrapper: 0x4774c50 lock-site wrapper (LockId::track instance): 603/603 relocation-qualified; raw equal 520, relocation bytes 91 | caller: 0x4770f40 global then per-IP acquisition (regression): 409/409 unmatched
+mover | wrapper: ValueError: wrapper is not relocation-qualified | caller: 0x4770f40 global then per-IP acquisition (regression): 409/409 relocation-qualified
+runlet_move | wrapper: 0x4774c50 lock-site wrapper (LockId::track instance): 603/603 relocation-qualified; raw equal 520, relocation bytes 91 | caller: 0x4770f40 global then per-IP acquisition (regression): 409/409 unmatched
+profLet | wrapper: ValueError: wrapper is not relocation-qualified | caller: 0x4770f40 global then per-IP acquisition (regression): 409/409 relocation-qualified
+regLet_mv | wrapper: ValueError: wrapper is not relocation-qualified | caller: 0x4770f40 global then per-IP acquisition (regression): 409/409 relocation-qualified
+inrun_req7 | wrapper: 0x4774c50 lock-site wrapper (LockId::track instance): 603/603 relocation-qualified; raw equal 520, relocation bytes 91 | caller: 0x4770f40 global then per-IP acquisition (regression): 409/409 unmatched
+inrun_orig | wrapper: ValueError: wrapper is not relocation-qualified | caller: 0x4770f40 global then per-IP acquisition (regression): 409/409 relocation-qualified
+inrun_lockfirst | wrapper: 0x4774c50 lock-site wrapper (LockId::track instance): 603/603 relocation-qualified; raw equal 520, relocation bytes 91 | caller: 0x4770f40 global then per-IP acquisition (regression): 409/409 relocation-qualified
