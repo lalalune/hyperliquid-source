@@ -1,7 +1,9 @@
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{Px, RecordingOverflowSink, Sz};
 use node115_orderbook::mid_market_order_builder::PackedTime;
-use node115_orderbook::{OrderRecord, OrderSlab, PriorityLevelQueue};
+use node115_orderbook::{
+    LevelDiffEvent, OrderRecord, OrderSlab, PriorityLevelQueue, SlabError, UnlinkResult,
+};
 
 /// Book `asset`; only carried into the diff records.
 const ASSET: u64 = 0;
@@ -200,5 +202,139 @@ fn rejected_price_does_not_expire_the_level() {
     );
     assert_eq!(result, Err(node115_orderbook::SlabError::NegativePriceKey));
     assert_eq!(book.queue, before);
+    assert!(diffs.is_empty());
+}
+
+fn clock(nanos: u32) -> PackedTime {
+    PackedTime {
+        year_ordinal: (1970 << 13) | 0x1a,
+        seconds: 1,
+        nanos,
+    }
+}
+
+impl Orders {
+    fn cancel(
+        &mut self,
+        slot: usize,
+        priority: Option<u32>,
+        nanos: u32,
+        diffs: &mut Vec<LevelDiffEvent>,
+    ) -> Result<Option<UnlinkResult>, SlabError> {
+        self.queue.remove_order_at(
+            &mut self.slab,
+            slot,
+            priority,
+            clock(nanos),
+            0.4,
+            ASSET,
+            &mut self.total,
+            diffs,
+            &mut RecordingOverflowSink::default(),
+        )
+    }
+}
+
+#[test]
+fn cancel_at_deadline_protects_fresh_predecessor_across_ordinary_replacement() {
+    for (nanos, due) in [(399_999_999, false), (400_000_000, true)] {
+        let mut book = Orders::default();
+        let old = book.add(1, Some(1), 1000);
+        book.add(2, Some(5), 1200);
+        let mut diffs = vec![];
+        book.cancel(old, Some(1), nanos, &mut diffs)
+            .unwrap()
+            .unwrap();
+
+        // The modify arm at 0x2c277b1 clears the replacement priority tag.
+        // At 1400 ms an early cancellation leaves a stale key, whereas
+        // cancellation at the deadline already drained the live prefix.
+        for (oid, priority) in [(3, None), (4, Some(9))] {
+            book.queue
+                .insert_resting_at(
+                    &mut book.slab,
+                    Orders::order(oid, 1400),
+                    priority,
+                    clock(400_000_000),
+                    0.4,
+                    ASSET,
+                    &mut book.total,
+                    &mut diffs,
+                    &mut RecordingOverflowSink::default(),
+                )
+                .unwrap();
+        }
+        let order: Vec<_> = book
+            .slab
+            .level_slots(&book.queue.level)
+            .into_iter()
+            .map(|slot| book.slab.get(slot).unwrap().oid)
+            .collect();
+        assert_eq!(order, if due { [2, 4, 3] } else { [4, 2, 3] });
+        assert_eq!(book.queue.level.cursor, Some(old));
+        assert_eq!(book.total, Sz(3));
+        assert!(matches!(diffs.as_slice(), [
+            LevelDiffEvent::OrderRemoved { oid: 1, .. },
+            LevelDiffEvent::OrderInserted { oid: 3, insert_before_oid: None, .. },
+            LevelDiffEvent::OrderInserted { oid: 4, insert_before_oid: Some(before), .. },
+        ] if *before == if due { 3 } else { 2 }));
+    }
+}
+
+#[test]
+fn cancel_ages_ordinary_cursor_before_unlink_but_size_change_does_not() {
+    let mut book = Orders::default();
+    let old = book.add(1, None, 1000);
+    let next = book.add(2, None, 1100);
+    book.add(3, Some(5), 1200);
+    let mut diffs = vec![];
+    assert!(
+        book.queue
+            .modify_order_sz(
+                &mut book.slab,
+                old,
+                Sz(2),
+                1400,
+                &mut book.total,
+                &mut diffs,
+                &mut RecordingOverflowSink::default(),
+            )
+            .unwrap()
+    );
+    assert_eq!(book.queue.level.cursor, Some(old));
+    assert_eq!(book.queue.priority_orders.len(), 1);
+    assert_eq!(book.queue.priority_ring.len(), 1);
+    assert_eq!(book.slab.get(old).unwrap().timestamp, 1000);
+    book.cancel(old, None, 400_000_000, &mut diffs)
+        .unwrap()
+        .unwrap();
+    assert_eq!(book.queue.level.cursor, Some(next));
+    assert!(book.queue.priority_orders.is_empty());
+    assert!(book.queue.priority_ring.is_empty());
+    assert_eq!((book.total, book.queue.level.total_sz), (Sz(2), Sz(2)));
+}
+
+#[test]
+fn cancel_checks_slot_and_price_before_aging() {
+    let mut book = Orders::default();
+    let vacant = book.add(1, None, 1000);
+    let bad = book.add(2, Some(1), 1000);
+    let mut diffs = vec![];
+    book.cancel(vacant, None, 0, &mut diffs).unwrap().unwrap();
+    diffs.clear();
+    book.slab.get_mut(bad).unwrap().limit_px = Px(1 << 63);
+    let before = book.queue.clone();
+    for slot in [vacant, usize::MAX] {
+        assert_eq!(book.cancel(slot, None, 400_000_000, &mut diffs), Ok(None));
+        assert_eq!(book.queue, before);
+    }
+    assert_eq!(
+        book.cancel(bad, Some(1), 400_000_000, &mut diffs),
+        Err(SlabError::NegativePriceKey)
+    );
+    assert_eq!(book.queue, before);
+    assert_eq!(book.slab.len(), 1);
+    assert_eq!(book.slab.get(bad).unwrap().oid, 2);
+    assert_eq!(book.total, Sz(1));
     assert!(diffs.is_empty());
 }
