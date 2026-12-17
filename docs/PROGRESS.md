@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 114,396 | 306 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,935 | 126 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 279,746 | 1,029 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 681,744 | 1,445 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 682,812 | 1,447 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 194,677 | 216 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 59,481 | 293 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 123,917 | 453 |
@@ -26,7 +26,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 53,426 | 150 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 151,546 | 428 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 186,479 | 363 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 191,596 | 369 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 21,623 | 95 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 57,514 | 179 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,779 | 25 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,975,814/5,036,035 (98.80%) | 7,702/11,793 (65.31%) | 11,793/11,793 (100.00%) |
 | node115 | rust-std | 443,015/455,942 (97.16%) | 559/1,056 (52.94%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 11,574,210/11,879,790 (97.43%) | 34,675/43,246 (80.18%) | 43,246/43,246 (100.00%) |
+| node115 | vendored-crates | 11,579,406/11,885,574 (97.42%) | 34,675/43,273 (80.13%) | 43,273/43,273 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -59,7 +59,7 @@ Both complete source and target extents are authenticated. These candidates have
 | --- | --- | ---: | ---: | --- |
 | node115: Listener bind poll (0x2a64130) | node-runtime | 2,727 | 2,550 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2b905a0) | node-runtime | 2,722 | 2,550 | Unmatched; no aligned-byte comparison |
-| node115: Per-IP lock and acquisition (0x47849c0) | transport | 825 | 1,289 | Unmatched; no aligned-byte comparison |
+| node115: Per-IP lock and acquisition (0x47849c0) | transport | 825 | 818 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient connect poll (0x5ab2680) | transport | 2,009 | 1,602 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient write poll (0x5ab2e60) | transport | 3,053 | 2,968 | Unmatched; no aligned-byte comparison |
 | node115: TCP traffic reporter poll (0x4781880) | transport | 1,673 | 587 | Unmatched; no aligned-byte comparison |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,579,882/83,719,936 bytes (38.91532%). Raw-equal positions: 31,951,107/83,719,936 (38.16428%). Whole ELF reproduced: no.
+Compared .text: 32,591,851/83,719,936 bytes (38.92962%). Raw-equal positions: 31,961,848/83,719,936 (38.17711%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,760 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,795 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -3836,6 +3836,39 @@ Of 135,313 node #115 unwind-index entries, 83,760 start at the address of a comp
 | [HIP-3 DeployerFeeState serde encoder (0x549f4f0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-4/records.json) | `0x549f4f0..0x549f73e` | Independent Rust serde derive projection | 520/590 (88.14%) |
 | [HIP-3 DexMetadata serde encoder (0x2bc22a0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-4/records.json) | `0x2bc22a0..0x2bc26f6` | Independent Rust serde derive projection | 969/1,110 (87.30%) |
 | [HIP-3 DexMetadata serde encoder (0x549cea0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-4/records.json) | `0x549cea0..0x549d300` | Independent Rust serde derive projection | 986/1,120 (88.04%) |
+| [HIP-3 deploy-action encoder (0x2bc8a50)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x2bc8a50..0x2bc8d61` | Independent Rust serde derive projection | 657/785 (83.69%) |
+| [HIP-3 deploy-action encoder (0x2edf260)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x2edf260..0x2edf977` | Independent Rust serde derive projection | 1,632/1,815 (89.92%) |
+| [HIP-3 deploy-action encoder (0x44a5080)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x44a5080..0x44a5968` | Independent Rust serde derive projection | 2,047/2,280 (89.78%) |
+| [dex-registry serde helper (0x44f7850)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x44f7850..0x44f78e1` | Independent Rust serde derive projection | 133/145 (91.72%) |
+| [dex-registry serde helper (0x26aab90)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x26aab90..0x26aabbe` | Independent Rust serde derive projection | 38/46 (82.61%) |
+| [dex-registry serde helper (0x4e4f3b0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x4e4f3b0..0x4e4f3de` | Independent Rust serde derive projection | 40/46 (86.96%) |
+| [serde library helper called by dex-registry encoders (0x21f4640)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x21f4640..0x21f4697` | Published serde crates instantiated by an independent Rust harness | 81/87 (93.10%) |
+| [serde library helper called by dex-registry encoders (0x21f50a0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x21f50a0..0x21f50f7` | Published serde crates instantiated by an independent Rust harness | 81/87 (93.10%) |
+| [serde library helper called by dex-registry encoders (0x52706f0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x52706f0..0x5270747` | Published serde crates instantiated by an independent Rust harness | 81/87 (93.10%) |
+| [serde library helper called by dex-registry encoders (0x5271670)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x5271670..0x52716c7` | Published serde crates instantiated by an independent Rust harness | 81/87 (93.10%) |
+| [serde library helper called by dex-registry encoders (0x226a510)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x226a510..0x226a57f` | Published serde crates instantiated by an independent Rust harness | 104/111 (93.69%) |
+| [serde library helper called by dex-registry encoders (0x226a660)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x226a660..0x226a6cf` | Published serde crates instantiated by an independent Rust harness | 104/111 (93.69%) |
+| [serde library helper called by dex-registry encoders (0x4199d50)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x4199d50..0x4199dbf` | Published serde crates instantiated by an independent Rust harness | 104/111 (93.69%) |
+| [serde library helper called by dex-registry encoders (0x4199dc0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x4199dc0..0x4199e2f` | Published serde crates instantiated by an independent Rust harness | 104/111 (93.69%) |
+| [serde library helper called by dex-registry encoders (0x226cf70)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x226cf70..0x226d01c` | Published serde crates instantiated by an independent Rust harness | 162/172 (94.19%) |
+| [serde library helper called by dex-registry encoders (0x226f130)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x226f130..0x226f1dc` | Published serde crates instantiated by an independent Rust harness | 164/172 (95.35%) |
+| [serde library helper called by dex-registry encoders (0x52f9680)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x52f9680..0x52f972c` | Published serde crates instantiated by an independent Rust harness | 164/172 (95.35%) |
+| [serde library helper called by dex-registry encoders (0x52fd6d0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x52fd6d0..0x52fd77c` | Published serde crates instantiated by an independent Rust harness | 164/172 (95.35%) |
+| [serde library helper called by dex-registry encoders (0x227e5c0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x227e5c0..0x227e711` | Published serde crates instantiated by an independent Rust harness | 294/337 (87.24%) |
+| [serde library helper called by dex-registry encoders (0x227e720)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x227e720..0x227e833` | Published serde crates instantiated by an independent Rust harness | 231/275 (84.00%) |
+| [serde library helper called by dex-registry encoders (0x227e960)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x227e960..0x227eab1` | Published serde crates instantiated by an independent Rust harness | 294/337 (87.24%) |
+| [serde library helper called by dex-registry encoders (0x41b0a80)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x41b0a80..0x41b0bd1` | Published serde crates instantiated by an independent Rust harness | 294/337 (87.24%) |
+| [serde library helper called by dex-registry encoders (0x41b0e20)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x41b0e20..0x41b0f71` | Published serde crates instantiated by an independent Rust harness | 294/337 (87.24%) |
+| [serde library helper called by dex-registry encoders (0x5307050)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x5307050..0x5307163` | Published serde crates instantiated by an independent Rust harness | 232/275 (84.36%) |
+| [serde library helper called by dex-registry encoders (0x5307170)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x5307170..0x53072c1` | Published serde crates instantiated by an independent Rust harness | 294/337 (87.24%) |
+| [serde library helper called by dex-registry encoders (0x5307510)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x5307510..0x5307661` | Published serde crates instantiated by an independent Rust harness | 294/337 (87.24%) |
+| [serde library helper called by dex-registry encoders (0x25b0940)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x25b0940..0x25b0a3e` | Published serde crates instantiated by an independent Rust harness | 227/254 (89.37%) |
+| [serde library helper called by dex-registry encoders (0x46576f0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x46576f0..0x46577ee` | Published serde crates instantiated by an independent Rust harness | 227/254 (89.37%) |
+| [serde library helper called by dex-registry encoders (0x5069810)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x5069810..0x506990e` | Published serde crates instantiated by an independent Rust harness | 229/254 (90.16%) |
+| [serde library helper called by dex-registry encoders (0x2b7bf40)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x2b7bf40..0x2b7c1f6` | Published serde crates instantiated by an independent Rust harness | 650/694 (93.66%) |
+| [serde library helper called by dex-registry encoders (0x2cea800)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x2cea800..0x2cea85c` | Published serde crates instantiated by an independent Rust harness | 81/92 (88.04%) |
+| [serde library helper called by dex-registry encoders (0x44f9180)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x44f9180..0x44f91dc` | Published serde crates instantiated by an independent Rust harness | 80/92 (86.96%) |
+| [serde library helper called by dex-registry encoders (0x5678cd0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x5678cd0..0x5678d2c` | Published serde crates instantiated by an independent Rust harness | 81/92 (88.04%) |
 | [l1/evm EvmTxType RMP visit_str (0x22dc290)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x22dc290..0x22dc345` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x44458a0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x44458a0..0x4445955` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x5ae3fc0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5ae3fc0..0x5ae4075` | first-party clean-room rebuild | 181/181 (100.00%) |
@@ -83861,5 +83894,7 @@ Of 135,313 node #115 unwind-index entries, 83,760 start at the address of a comp
 | [alloy-trie (0.9.5) _ZN10alloy_trie12hash_builder20HashBuilder$LT$K$GT$13log_key_value17heb6de5db441b96c8E](../research/work-items/RE-002-i3929-alloy-trie-census/census.json) | `0x5bc6930..0x5bc6b91` | published-crate rebuild | 567/609 (93.10%) |
 | [alloy-trie (0.9.5) _ZN10alloy_trie5proof8retainer22ProofRetainer$LT$K$GT$19retain_branch_proof17he0a8aa942bf8bcc5E](../research/work-items/RE-002-i3929-alloy-trie-census/census.json) | `0x5bd5b50..0x5bd62ab` | published-crate rebuild | 1,781/1,883 (94.58%) |
 | [alloy-trie (0.9.5) _ZN10alloy_trie5proof8retainer22ProofRetainer$LT$K$GT$22retain_extension_proof17hec036d0cbe0ac18](../research/work-items/RE-002-i3929-alloy-trie-census/census.json) | `0x5bd63a0..0x5bd6a2b` | published-crate rebuild | 1,577/1,675 (94.15%) |
+| [drop_in_place of the 418-variant signer recovery error (0x36dae30)](../research/work-items/RE-005-node115-error-drop-glue/records.json) | `0x36dae30..0x36db17a` | first-party layout model of the error enum (placeholder names), rustc 1.95.0 drop glue, ThinLTO, opt-level 3, tikv-jemallocator 0.6.0 | 788/842 (93.59%) |
+| [drop_in_place of the nested 38-variant error enum inside error tag 352 (0x36dfe60)](../research/work-items/RE-005-node115-error-drop-glue/records.json) | `0x36dfe60..0x36dff42` | first-party layout model of the error enum (placeholder names), rustc 1.95.0 drop glue, ThinLTO, opt-level 3, tikv-jemallocator 0.6.0 | 210/226 (92.92%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
