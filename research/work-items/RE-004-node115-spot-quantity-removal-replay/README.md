@@ -10,8 +10,9 @@
   relocations and every interpreted result. Role names (owner, account map,
   quantity store, first store) are inferences.
 - Scope included:
-  - `0x2d2d020` from its entry, with every map helper it reaches running from its
-    own bytes (table below);
+  - `0x2d2d020` from its entry with the first store `0x2d2f510` stubbed. Every
+    second-store map helper it reaches runs from its own bytes (table below), but
+    nine of the helpers listed in `records.json` are not reached;
   - the signal route: `0x2d32af0` from its entry, as `0x2d30eb0` calls it at
     `0x2d31455`, with `0x2d2d020` and the error drop `0x2df6730` real, up to the
     converter call after an Ok removal or to its return after an error;
@@ -99,9 +100,14 @@ Observed control flow of `0x2d2d020(out, owner, account, key)`:
 
 1. `0x2d2f510` (first store) is called first. Unless its result tag at `+8` is 2,
    the result is copied to `out+0x10` with `out[0] = out[8] = 0` (`0x2d2d149`).
+   Here it is a stub that only writes a result. The native first store can change
+   side one (owner `+0x38`) before step 2, whatever the final result:
+   `RE-004-node115-spot-quantity-first-store-replay` interprets it from its entry.
+   Steps 2 to 5 describe side two only.
 2. The account is looked up in the account map (tree search `0x2d2d097`, ring
-   search `0x24c55a0`). A miss returns error 212 (`0x2d2d616`).
-3. Ring store: a key miss returns 212 with nothing changed. A hit is removed by
+   search `0x24c55a0`). A miss returns error 212 (`0x2d2d616`) and leaves side two
+   unchanged.
+3. Ring store: a key miss returns 212 and leaves side two unchanged. A hit is removed by
    shifting the shorter side (`0x2d2d2cc`). Tree store: `0x243f3e0` removes the
    key, then a tree with fewer than 32 entries (`0x2d2d417`), hit or miss, becomes a
    ring through `0x237a500`, which stops at the first value whose byte `+34` is 2
@@ -213,6 +219,16 @@ Controls, each of which must change at least one result:
   and `0x23060e0` (account-tree rebalancing and drop variants), `0x2471630`
   (dropping an erased tree store), and `0x2df7230` and `0x2dfd080` (other error
   variants).
+- Correction after the review of `7afb68d0e6`. Its commit message said that every map
+  helper `0x2d2d020` reaches runs from its own bytes, and that an account or ring-key
+  miss gives error 212 with nothing changed. Both statements hold for the second store
+  only:
+  - `0x2d2f510` (1,387 B) and its subtree were stubbed;
+  - 9 of the 33 helpers in `helpers_interpreted_bytes` were not reached;
+  - the native first store changes side one before the second-store lookup. With the
+    first store real, `RE-004-node115-spot-quantity-first-store-replay` finds side one
+    changed in 196 of 472 error results.
+  The vectors, the side-two results and the signal-route results here are unaffected.
 - No compiled-code comparison and no gate requested.
-- Next: interpret the first-store removal `0x2d2f510` from its entry (the side-one
-  result path), then run `0x2d301b0`'s converted route with `0x2d2d020` real.
+- Next: the first store is replayed in `RE-004-node115-spot-quantity-first-store-replay`.
+  Run `0x2d301b0`'s converted route with `0x2d2d020` real.
