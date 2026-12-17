@@ -79,7 +79,7 @@ use node115_orderbook::matching::L2Level;
 use node115_orderbook::slab::OrderRecord;
 use node115_orderbook::trigger::{TriggerBook, TriggerOrder};
 use node115_orderbook::twap::TwapEngine;
-use node115_staking::delegation::StakingChain;
+use node115_staking::delegation::{DelegationState, StakingChain};
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
 use node115_staking::stake_requirement::{
     StakeRequirementCategory, StakeRequirementError, category_required_stake,
@@ -1354,6 +1354,16 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.begin_block, get_mut: |l| &mut l.begin_block }
     }
 
+    /// The validators and what is delegated to them. The free stake of users is
+    /// not in it.
+    pub fn delegations_mut(&mut self) -> LedgerMut<'_, DelegationState> {
+        LedgerMut { engine: self, get: |l| &l.delegations, get_mut: |l| &mut l.delegations }
+    }
+
+    pub fn delegations(&self) -> &DelegationState {
+        &self.ledgers.delegations
+    }
+
     pub fn perps_mut(&mut self) -> LedgerMut<'_, PerpLedger> {
         LedgerMut { engine: self, get: |l| &l.perps, get_mut: |l| &mut l.perps }
     }
@@ -1651,7 +1661,7 @@ impl NodeEngine {
             snap.delegator_summaries.insert(
                 user,
                 DelegatorSummary {
-                    delegated: 0.0,
+                    delegated: self.ledgers.delegations.user_total_delegated(&user) as f64,
                     undelegated: undelegated as f64,
                     total_pending_withdrawal: 0.0,
                     n_pending_withdrawals: n_pending,

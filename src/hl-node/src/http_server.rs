@@ -514,9 +514,10 @@ fn handle_info_request(
         InfoRequest::DelegatorSummary { user: User(user) }
         | InfoRequest::Delegations { user: User(user) } => {
             format!(
-                "{{\"type\":\"{wire_name}\",\"height\":{},\"user\":\"{}\",\"undelegated\":{},\"userPendingWithdrawals\":{},\"pendingWithdrawalUsers\":{}}}",
+                "{{\"type\":\"{wire_name}\",\"height\":{},\"user\":\"{}\",\"delegated\":{},\"undelegated\":{},\"userPendingWithdrawals\":{},\"pendingWithdrawalUsers\":{}}}",
                 eng.latest_height(),
                 format_hex_20(user),
+                eng.delegations().user_total_delegated(user),
                 eng.staking_user_balance(user),
                 eng.staking_pending_for_user(user),
                 eng.pending_staking_withdrawals_count(),

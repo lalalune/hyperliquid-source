@@ -6,6 +6,7 @@ pub mod block_actions;
 mod bridge_ledger;
 mod checkpoint_dir;
 pub mod cli;
+mod delegation;
 pub mod engine;
 pub mod gossip;
 pub mod http_server;
