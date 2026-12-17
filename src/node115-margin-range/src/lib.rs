@@ -6,6 +6,8 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+use core::ops::Bound::{self, Excluded, Included, Unbounded};
+
 /// A complete physical row, preserving its opaque bytes.
 pub type Row = [u8; 40];
 
@@ -35,7 +37,7 @@ pub struct SelectedRow<'a> {
     pub divisor: u8,
 }
 
-/// The complete included prefix, in its original two physical slices.
+/// The complete included interval, in its original two physical slices.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct MarginRange<'a> {
     pub included_count: usize,
@@ -87,17 +89,49 @@ impl<'a> Ring<'a> {
     /// is a chosen host observation, not the downstream native diagnostic.
     /// Divisor zero is accepted: this operation performs no margin arithmetic.
     pub fn through(&self, exposure: u64) -> MarginRange<'a> {
+        self.interval(0, self.partition(exposure, true))
+    }
+
+    /// Select a flat interval. Reversed endpoints and equal excluded
+    /// endpoints give None (native tag 0). Valid empty intervals give
+    /// Some with both slices at backing index zero (tag 1).
+    /// Selected indices remain relative to the original ring.
+    pub fn range(&self, lower: Bound<u64>, upper: Bound<u64>) -> Option<MarginRange<'a>> {
+        match (lower, upper) {
+            (Excluded(a), Excluded(b)) if a == b => return None,
+            (Included(a) | Excluded(a), Included(b) | Excluded(b)) if a > b => return None,
+            _ => {}
+        }
+        let start = match lower {
+            Unbounded => 0,
+            Included(key) => self.partition(key, false),
+            Excluded(key) => self.partition(key, true),
+        };
+        let end = match upper {
+            Unbounded => self.live,
+            Included(key) => self.partition(key, true),
+            Excluded(key) => self.partition(key, false),
+        };
+        Some(self.interval(start, end))
+    }
+
+    fn partition(&self, key: u64, include_equal: bool) -> usize {
         let mut low = 0;
         let mut high = self.live;
         while low < high {
             let middle = low + (high - low) / 2;
-            if word(&self.rows[self.physical(middle)], 0) <= exposure {
+            let value = word(&self.rows[self.physical(middle)], 0);
+            if value < key || (include_equal && value == key) {
                 low = middle + 1;
             } else {
                 high = middle;
             }
         }
-        let included_count = low;
+        low
+    }
+
+    fn interval(&self, start: usize, end: usize) -> MarginRange<'a> {
+        let included_count = end - start;
         if included_count == 0 {
             return MarginRange {
                 included_count: 0,
@@ -107,10 +141,11 @@ impl<'a> Ring<'a> {
             };
         }
 
-        let first_len = included_count.min(self.rows.len() - self.head);
-        let first = &self.rows[self.head..self.head + first_len];
+        let begin = self.physical(start);
+        let first_len = included_count.min(self.rows.len() - begin);
+        let first = &self.rows[begin..begin + first_len];
         let second = &self.rows[..included_count - first_len];
-        let logical_index = included_count - 1;
+        let logical_index = end - 1;
         let physical_index = self.physical(logical_index);
         let row = &self.rows[physical_index];
         MarginRange {

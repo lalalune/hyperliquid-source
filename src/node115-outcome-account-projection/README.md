@@ -16,8 +16,11 @@ are descriptive logical types, not the original native layouts or error ABI.
 The target-bound instruction walk and limitations are in
 [`research/work-items/RE-001-node115-outcome-account-settlement-projection/README.md`](../../research/work-items/RE-001-node115-outcome-account-settlement-projection/README.md).
 The caller's coarse input is constrained to 0 through 1000; the previous
-conversion packet establishes its production. This crate accepts explicit map
-lookup results and does not recover map internals, lookup execution, native
+conversion packet establishes its production. The original `project` accepts explicit map
+results. `project_with_lookup` resolves keys on demand and can use
+`tree::lookup` with an offline node resolver for the sentinel tree branch.
+See the [tree proof](../../research/work-items/RE-010-node115-part-exchange-11-proof/README.md).
+The other map representation remains open, along with native
 allocation, parallel collection, diagnostic callbacks that fail to return,
 token units or later payout application.
 

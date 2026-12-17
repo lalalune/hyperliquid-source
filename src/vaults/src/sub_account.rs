@@ -118,6 +118,19 @@ pub fn admit_sub_account(
     existing_for_master: &[ExistingSubAccount],
     address_already_registered: bool,
 ) -> Result<ExistingSubAccount, SubAccountReject> {
+    check_creation_capacity(volume_raw, existing_for_master)?;
+    finish_admission(
+        derived_address,
+        label,
+        existing_for_master,
+        address_already_registered,
+    )
+}
+
+fn check_creation_capacity(
+    volume_raw: u64,
+    existing_for_master: &[ExistingSubAccount],
+) -> Result<(), SubAccountReject> {
     if volume_raw < MIN_VOLUME_RAW {
         return Err(SubAccountReject::VolumeTooLow {
             volume_scaled: (volume_raw as f64) / VOLUME_DISPLAY_DIVISOR,
@@ -134,6 +147,15 @@ pub fn admit_sub_account(
         }
     }
 
+    Ok(())
+}
+
+fn finish_admission(
+    derived_address: Address,
+    label: &str,
+    existing_for_master: &[ExistingSubAccount],
+    address_already_registered: bool,
+) -> Result<ExistingSubAccount, SubAccountReject> {
     if address_already_registered {
         return Err(SubAccountReject::DuplicateAddress);
     }
@@ -221,6 +243,35 @@ pub struct SubAccountTracker {
 impl SubAccountTracker {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Creation through the normal return of the derivation helper at 0x366a6e6.
+    /// Supply this master's rows (empty if absent) and a valid chrono timestamp.
+    /// The reverse index covers all masters. Admission does not append the row.
+    pub fn admit_new_sub_account(
+        &self,
+        volume_raw: u64,
+        master: Address,
+        existing_for_master: &[ExistingSubAccount],
+        timestamp: (i32, u32, u32, u32),
+        label: &str,
+    ) -> Result<ExistingSubAccount, SubAccountReject> {
+        check_creation_capacity(volume_raw, existing_for_master)?;
+        let (year, ordinal, secs, nanos) = timestamp;
+        let (_, address) = derive_sub_account_address(
+            master,
+            existing_for_master.len() as u64,
+            year,
+            ordinal,
+            secs,
+            nanos,
+        );
+        finish_admission(
+            address,
+            label,
+            existing_for_master,
+            self.is_sub_account(&address),
+        )
     }
 
     pub fn from_entries(entries: impl IntoIterator<Item = (Address, Address)>) -> Self {

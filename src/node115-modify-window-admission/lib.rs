@@ -1,6 +1,8 @@
 //! Native 0x420bdc0 window updates composed in 0x5591630's selected admission arm.
 //! Does not implement order placement, rollback, account lookup or persistence.
 
+pub mod admission;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PackedTime {
     /// Signed year in bits31..13, ordinal in bits12..4; low four bits ignored.

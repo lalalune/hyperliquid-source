@@ -1,0 +1,11 @@
+error[E0599]: no method named `normalize_maps` found for enum `GreetingHash` in the current scope
+  --> tests/abci_map_normalization.rs:30:14
+   |
+30 |         hash.normalize_maps();
+   |              ^^^^^^^^^^^^^^ method not found in `GreetingHash`
+--
+error[E0599]: no method named `normalize_maps` found for enum `GreetingHash` in the current scope
+  --> tests/abci_map_normalization.rs:51:10
+   |
+51 |     hash.normalize_maps();
+   |          ^^^^^^^^^^^^^^ method not found in `GreetingHash`
