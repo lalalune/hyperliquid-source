@@ -1,4 +1,4 @@
-# RE-001 · #3917 · Arbitrum contract-address registry 0x154d390, its two conversion folds and both collects (relocation-qualified)
+# RE-001 · #3917 · Arbitrum contract-address registry 0x154d390, its two conversion folds, both collects and the EvmChain Display (relocation-qualified)
 
 Linux x86-64 hl-node #115 SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -39,6 +39,12 @@ This packet rebuilds that function body and the two conversion folds it reaches 
 - Key enum: `Display` 0x1603620 jumps through a table at 0x46a0bc to 11 names: Localhost, Mainnet,
   Arbitrum, ArbitrumTestnet, Optimism, Base, HlUnitTest, HlLocal, HlSandbox, HlTestnet, HlMainnet.
   The registry inserts keys 2 and 3 and the overlay loop runs `0..=10`.
+- That `Display` (0x1603620..0x160371d, 253 B, one FDE) is rebuilt too: in [probe/ext/lib.rs](probe/ext/lib.rs)
+  `EvmChain` derives `strum::Display`, which writes `f.pad("Name")` per variant. The build gives 253 B
+  with 23 RELA fields and 0 non-relocation differences. The jump-table field resolves all 11 target
+  entries to the same arm offsets as the probe (`jump-table-equal:11`). The 11 name literals are
+  equal, and the 11 tail calls go through GOT slot 0x64df720, whose RELATIVE entry is 0x167fa70
+  (`Formatter::pad`).
 - Negative control [control/probe.rs](control/probe.rs) differs from the probe only in writing
   `if let Some(old) = res.insert(..)` without first binding `old`. It compiles to 5,612 B with 91
   fields and 118 non-relocation differences starting at 0x154e88c (one more landing pad that drops
