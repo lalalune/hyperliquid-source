@@ -79,3 +79,17 @@ fn missing_data_tracks_only_the_outer_request_in_a_batch() {
     assert!(out.contains(r#""id":4,"error":{"code":-32000,"message":"peer"}"#));
     assert_eq!(rpc.backend.forwarded_raw_txs, [Vec::<u8>::new()]);
 }
+
+#[test]
+fn named_missing_position_is_relative_to_params_and_includes_brace() {
+    let mut rpc = server();
+    for (params, line, column) in [
+        ("   {} ", 1, 2),
+        ("{\r\n\"é\":0}", 2, 7),
+        ("{\"params\":{\"bytes\":[]},\"extra\":1\n\t}", 2, 2),
+    ] {
+        let expected = format!("missing field `bytes` at line {line} column {column}");
+        assert!(send(&mut rpc, params).contains(&expected));
+    }
+    assert!(rpc.backend.forwarded_raw_txs.is_empty());
+}
