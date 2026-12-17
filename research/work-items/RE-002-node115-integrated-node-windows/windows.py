@@ -66,9 +66,9 @@ def check(doc, blob, target):
     for row in doc['records']:
         size = row['end'] - row['start']
         code = blob[row['source_offset']:row['source_offset'] + size]
-        body = target.body(row['start'])
-        if target.fdes.get(row['start']) != size or sha(body) != row['target_body_sha256']:
+        if target.fdes.get(row['start']) != size or sha(target.body(row['start'])) != row['target_body_sha256']:
             raise ValueError(f"{row['start']:#x}: not this #115 function")
+        body = target.body(row['start'])
         if sha(code) != row['source_body_sha256']:
             raise ValueError(f"{row['start']:#x}: rebuilt body changed")
         mask = {r['offset'] + i for r in row['relocations'] for i in range(r['width'])}
