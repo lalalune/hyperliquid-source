@@ -1,0 +1,48 @@
+RE-012 i3911 listener frame-read poll offline validation
+Base: 4301661a4886f776a2dbc28e1b244fdb780f167c
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Sandbox: Linux x86-64, rustc/cargo 1.95.0, Python 3.12.3, Capstone 5.0.7
+
+Environment and input checks:
+- make doctor: analysis_ready=true, exact_rebuild_ready=false, captured_binaries_executed=false.
+- Initial make verify before the base refresh authenticated target and visor hashes/signatures;
+  39 imports and all pins passed, including 10818 pre-existing packet manifests and 79221 entries.
+- make index on the final base: PASS; 135313 unique unwind entries for the authenticated target.
+
+Build evidence on the final base:
+- Full net-utils codegen-unit sweep 1..24 regenerated; every result is retained in sweep.json.
+- Selected seven-unit body: SHA-256 4baf3ebaa2385d8d9b625ef188706ee7fcc2ef5297ec9f8c3d7339a5dda5fb24,
+  6036 bytes, 1121 instructions, 607 exact and 957 loose matches.
+- Counts 7 and 9..14 produce that same body and scores. No profile produces the native extent.
+- Native listener: SHA-256 12032589fd51ffa1d567160e0c38d98f6fbf8ea7be26eb1291c86ec7b4d2b0dc,
+  5454 bytes and 1001 instructions. Raw equality is false and extents differ.
+- Legacy 5130-byte candidate scored 360 exact and 532 loose with the same checker.
+- One-unit RPC control: 6078 bytes, 1061 exact and 1087 loose matches; body SHA-256
+  2fff5ee3e7469fa9803eb4f15bdaa9440ecd1de2828913282b0e76420d08abef.
+- Selected-boundary RPC control: 6036 bytes, 770 exact and 913 loose matches.
+- inline(never) transfer control: 5959 bytes, 482 exact and 806 loose; rejected.
+- inline(never) measure control: 6180 bytes, 491 exact and 836 loose; rejected.
+
+Final-packet reproduction on the final base:
+- sh build.sh work/i3911-final-a: PASS, offline and locked.
+- check.py work/i3911-final-a and --frame: PASS; identical records and body hashes.
+- sh build.sh work/i3911-final-b: PASS, offline and locked.
+- check.py work/i3911-final-b and --frame: PASS; identical records and body hashes.
+- sweep.py work/i3911-final-sweep 1 7 24: PASS; all three complete JSON results and
+  body hashes equal the corresponding sweep.json entries.
+- Lockfile comparison: no package added or upgraded; duplicate/unused entries only were pruned.
+- signal-hook-registry 1.4.9 Cargo.toml SHA-256:
+  56d8bea42cc39f78775f7611bdc9eefbd1e1a24c685ca0b87d978474bc984ed9.
+
+Repository catalogue checks:
+- make catalogue and make catalogue-check both stop before packet processing with
+  ValueError: Duplicate key in byte evidence. The duplicate paths are pre-existing RE-008
+  staking and RE-012-i3921 info-api records, not this packet. No generated catalogue edit retained.
+
+No captured executable, public network, chain action, signing, private key,
+provider probe, or hosted CI was used. No registry window or acceptance gate changed.
+Instruction scores normalize call/branch targets and RIP references; loose scores also
+normalize registers and stack slots. Relocations, referents, LSDA and linked data remain open.
+- Final make verify authenticated the target and visor and verified 39 imports, then stopped
+  on pre-existing RE-002-node115-alloc-ring-row-units l1_map.rs digest f6a1e024...;
+  current base content is 078e5d6b.... This listener packet does not contain that entry.

@@ -1,0 +1,209 @@
+N 2b788ea sub R, 0x2d8
+N 2b788f1 mov qword ptr [sp], R
+R a sub R, 0x2c8
+R 11 mov R, R
+R 40 mov qword ptr [sp], R
+N 2b78988 mov qword ptr [sp], R
+N 2b789aa mov qword ptr [sp], R
+N 2b78a45 mov qword ptr [sp], R
+R 171 mov R, 1
+N 2b78a62 mov R, 1
+R 17b mov qword ptr [sp], R
+R 180 mov qword ptr [sp], R
+R 185 mov qword ptr [R + 8], R
+N 2b78ada mov word ptr [sp], R
+N 2b78b00 mov qword ptr [R + 8], R
+R 226 mov word ptr [sp], R
+R 22c mov byte ptr [sp], R
+R 30b mov qword ptr [sp], R
+N 2b78c3d mov R, qword ptr [sp]
+R 363 mov R, R
+N 2b78c8a mov qword ptr [sp], R
+N 2b78ca0 mov qword ptr [sp], R
+N 2b78cd7 mov qword ptr [R + 8], R
+R 3fe mov qword ptr [sp], R
+R 56d movzx R, byte ptr [sp]
+N 2b78e67 mov R, 0xffffffffffffeed0
+R 58b mov R, qword ptr [R]
+N 2b78ebf mov R, qword ptr [sp]
+R 5ea mov R, R
+N 2b78ee7 mov R, qword ptr [sp]
+R 613 mov R, R
+R 840 lea R, [R]
+R 8ab lea R, [R]
+R 958 mov qword ptr [sp], R
+R 960 mov qword ptr [sp], R
+R 965 mov qword ptr [sp], R
+N 2b79203 mov qword ptr [sp], R
+N 2b79208 mov qword ptr [sp], R
+R 974 mov qword ptr [R + 8], R
+R a2c mov qword ptr [sp], R
+R a31 mov qword ptr [sp], R
+R a5f mov qword ptr [sp], R
+R a64 mov qword ptr [sp], R
+N 2b79315 jmp inside
+R a95 mov byte ptr [R + 0x49], 0
+R a99 mov byte ptr [R + 0x48], 2
+R a9d mov R, R
+R aa0 call outside
+N 2b7934a lea R, [R + 0x88]
+N 2b79416 mov qword ptr [R + 8], R
+R c19 mov qword ptr [sp], R
+N 2b7952a mov qword ptr [sp], R
+N 2b7952f mov qword ptr [sp], R
+R cae mov R, R
+R cb1 mov qword ptr [R + 8], R
+R e60 lea R, [sp]
+R e68 lea R, [sp]
+R e70 mov R, qword ptr [R]
+R e77 mov R, 0xb8
+R e7c mov R, R
+R e7f call R
+N 2b796fb lea R, [sp]
+R e8e mov R, R
+R e91 call R
+R e94 mov R, R
+R e97 mov R, qword ptr [sp]
+R e9f mov R, qword ptr [R]
+R ea6 movzx R, byte ptr fs:[R + 0x48]
+R eac cmp R, 1
+R eaf mov qword ptr [sp], R
+R eb4 je inside
+R eb6 cmp R, 2
+R eb9 je inside
+R ebb mov R, qword ptr fs:[0]
+R ec4 add R, R
+R ec7 lea R, [R]
+R ed4 mov byte ptr fs:[R + 0x48], 1
+R eda cmp byte ptr fs:[R + 0x45], 0
+R ee0 movzx R, byte ptr fs:[R + 0x44]
+R ee6 setne R
+R ee9 xor R, 1
+R eeb or R, R
+R eed cmp R, 2
+R eef sete R
+R ef3 or R, R
+R ef6 movzx R, byte ptr [R + 0x220]
+R efd lea R, [R]
+R f04 movsxd R, dword ptr [R + R*4]
+R f08 add R, R
+R f0b jmp R
+R f0d mov R, qword ptr [R + 0x1e0]
+R f14 mov R, qword ptr [R + 0x1f0]
+R f1b movupd R, xmmword ptr [R + 0x1e0]
+R f23 mov R, qword ptr [R + 0x60]
+R f27 lock add qword ptr [R + 0x10], R
+R f2c movupd xmmword ptr [R + 0x1f8], R
+R f34 mov qword ptr [R + 0x208], R
+R f3b mov qword ptr [R + 0x210], 0
+R f46 mov qword ptr [R + 0x218], R
+R f4d xor R, R
+R f4f jmp inside
+R f51 mov R, qword ptr [R + 0x208]
+R f58 mov R, qword ptr [R + 0x210]
+R f5f lea R, [R + 0x200]
+R f66 nop word ptr cs:[R + R]
+R f70 mov R, R
+R f73 sub R, R
+R f76 jb inside
+R f7c je inside
+R f7e mov R, qword ptr [R + 0x1f8]
+R f85 mov R, R
+R f88 mov R, R
+R f8b call outside
+R f90 test R, 1
+R f92 jne inside
+R f94 test R, R
+R f97 jne inside
+R f99 mov R, qword ptr [R + 0x208]
+R fa0 mov R, qword ptr [R + 0x210]
+R fa7 mov R, R
+R faa sub R, R
+R fad jb inside
+R fb3 cmp R, R
+R fb6 jne inside
+R fb8 lea R, [R]
+R fbf mov R, 9
+R fc4 mov R, 0x25
+R fc9 call qword ptr [R]
+R fcf mov R, R
+R fd2 mov R, 1
+R fd8 mov R, R
+R fdb call outside
+R fe0 mov R, R
+R fe3 mov byte ptr [R + 0x220], 1
+R fea cmp R, 2
+R fee je inside
+R ff0 jmp inside
+R ff2 xor R, R
+R ff5 mov byte ptr [R + 0x220], 1
+R ffc cmp R, 2
+R 1000 je inside
+R 1002 jmp inside
+R 1004 mov byte ptr [R + 0x220], 3
+R 100b mov R, 2
+R 1011 cmp R, 2
+R 1015 jne inside
+R 1017 movzx R, R
+R 101b and R, 1
+N 2b79715 mov R, qword ptr [sp]
+N 2b7971a call outside
+N 2b7971f mov R, R
+R 1028 call qword ptr [R]
+R 102e movzx R, R
+R 1032 or R, 2
+N 2b7972c mov R, R
+R 1398 mov qword ptr [sp], R
+R 1428 mov R, qword ptr [sp]
+N 2b79b6b add R, 0x2d8
+R 148a add R, 0x2c8
+R 1541 mov R, qword ptr [sp]
+R 1546 add R, 0x20
+N 2b79c2a mov R, qword ptr [sp]
+N 2b79c2f add R, 0x20
+N 2b79c91 ud2
+R 15b9 jmp inside
+R 1601 lea R, [R]
+R 1608 call qword ptr [R]
+R 1610 lea R, [R]
+R 1617 call qword ptr [R]
+R 161d jmp inside
+R 161f lea R, [R]
+R 1626 call qword ptr [R]
+R 162c ud2
+R 1644 jmp inside
+R 1679 jmp inside
+R 167e jmp inside
+N 2b79d41 mov R, qword ptr [sp]
+R 16a7 jmp inside
+R 16a9 mov R, R
+N 2b79d53 je inside
+R 16af jne inside
+R 16b1 mov R, qword ptr [R + 8]
+R 16b6 mov R, qword ptr [sp]
+R 16bb jmp inside
+N 2b79d68 mov R, qword ptr [sp]
+R 16d2 jmp inside
+R 16d4 mov R, R
+R 16d7 jmp inside
+R 16d9 mov R, R
+N 2b79d83 mov R, R
+R 16ed mov byte ptr [R + 0x220], 2
+R 16f4 lea R, [R + 0x170]
+N 2b79d90 mov R, qword ptr [sp]
+N 2b79da5 mov R, qword ptr [R + 8]
+N 2b79daa mov R, qword ptr [sp]
+N 2b79daf mov R, qword ptr [sp]
+N 2b79db4 jmp inside
+N 2b79db6 mov R, R
+N 2b79dcb mov R, qword ptr [sp]
+N 2b79dd0 mov R, qword ptr [sp]
+R 1724 mov R, R
+R 1738 mov R, qword ptr [sp]
+N 2b79e10 je inside
+R 1766 jne inside
+R 1768 mov byte ptr [R + 0x49], 0
+R 176c mov byte ptr [R + 0x48], 2
+R 1770 mov R, R
+R 1773 call outside
+{"native_bytes": 5454, "rebuilt_bytes": 6036, "raw_equal": false, "target_body_sha256": "12032589fd51ffa1d567160e0c38d98f6fbf8ea7be26eb1291c86ec7b4d2b0dc", "rebuilt_sha256": "4baf3ebaa2385d8d9b625ef188706ee7fcc2ef5297ec9f8c3d7339a5dda5fb24", "native_instructions": 1001, "rebuilt_instructions": 1121, "equal_instructions": 607, "equal_ignoring_registers_and_stack_slots": 957}
