@@ -73,6 +73,24 @@ pub fn encode_string_record(
         }
         return Some(out);
     }
+    if action == 0xda {
+        // 0x29acd36 reads a single role byte after the token.
+        let role = match record.get(16)? {
+            0 => "technical",
+            1 => "treasury",
+            _ => return None,
+        };
+        let mut out = prefix.to_vec();
+        out.push(if mode == ContainerMode::Map {
+            0x83
+        } else {
+            0x93
+        });
+        field_str(&mut out, mode, "type", b"authorizeAqav2Role");
+        field_u64(&mut out, mode, "token", word(8)?);
+        field_str(&mut out, mode, "role", role.as_bytes());
+        return Some(out);
+    }
     if matches!(action, 0xdc | 0xdd) {
         // 0x28ff2d0 and 0x29aba80 put height first on the wire.
         // Only the digest preserves storage order and leading zeroes.
@@ -670,6 +688,26 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn aqav2_role_follows_the_full_token() {
+        let mut r = [0; 17];
+        r[0] = 0xda;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x93\xb2authorizeAqav2Role\0\xa9technical"
+        );
+        r[15] = 1;
+        r[16] = 1;
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x93\xb2authorizeAqav2Role\xcf\x01\0\0\0\0\0\0\0\xa8treasury"
+        );
+        assert!(encode(&r[..16]).is_none());
+        r[16] = 2;
+        assert!(encode(&r).is_none());
+    }
 
     #[test]
     fn priority_bid_retains_absent_gas_position() {
