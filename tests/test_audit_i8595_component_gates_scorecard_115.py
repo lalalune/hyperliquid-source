@@ -52,11 +52,15 @@ class TestAuditI8595ComponentGatesScorecard115(unittest.TestCase):
         self.assertEqual(
             live['component_gates']['invalid_identity_gates_without_denominator'], []
         )
+        requirements = {row['id']: row['status'] for row in live['release_requirements']}
+        self.assertEqual(requirements['RR-08'], 'open')
+        self.assertEqual(requirements['RR-09'], 'partial')
+        self.assertEqual(requirements['RR-10'], 'partial')
 
     def test_negative_corruption_controls_fail_closed(self):
         live = audit.build_scorecard(REPO_ROOT)
         controls = audit.run_negative_controls(live)
-        self.assertEqual(len(controls), 7)
+        self.assertEqual(len(controls), 8)
 
 
 if __name__ == '__main__':
