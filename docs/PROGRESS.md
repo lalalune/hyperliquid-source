@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 61,504 | 126 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,037 | 176 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 287,783 | 718 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 132,148 | 466 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 141,686 | 477 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 647,172 | 1,787 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,329,256 | 3,093 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,062 | 546 |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 54,568,213/83,719,936 bytes (65.17947%). Raw-equal positions: 52,576,005/83,719,936 (62.79986%). Whole ELF reproduced: no.
+Compared .text: 54,577,751/83,719,936 bytes (65.19087%). Raw-equal positions: 52,584,812/83,719,936 (62.81038%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 110,874 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 110,885 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -103544,6 +103544,17 @@ Of 135,313 node #115 unwind-index entries, 110,874 start at the address of a com
 | [node-runtime node/src/gossip_rpc.rs <&GossipRpcResponse as bincode_fork::Encode>::encode (SizeWriter, 0x5aaac40) (RE-005-node115-transport-runtime-logic-wave3-byte-matches)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x5aaac40..0x5aaaf54` | first-party clean-room rebuild | 681/788 (86.42%) |
 | [<VisorKind as Display>::fmt (.text._ZN69_$LT$fp_debug_w2_harness..VisorKind$u20$as$u20$core..fmt..Display$GT$3fmt17ha5bb6b9cc8d2f869E)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x5aab090..0x5aab0c2` | first-party rebuild | 42/50 (84.00%) |
 | [<NodeKind as Display>::fmt (.text._ZN68_$LT$fp_debug_w2_harness..NodeKind$u20$as$u20$core..fmt..Display$GT$3fmt17h6542a151ab73e0d3E)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x5b56320..0x5b56352` | first-party rebuild | 42/50 (84.00%) |
+| [anyhow_wrap::wrap_error (0x15a2030)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x15a2030..0x15a2092` | clean-room-rust-1.95.0 | 94/98 (95.92%) |
+| [drop_in_place::<Vec<Item304>> (0x5a54a40)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x5a54a40..0x5a54b31` | clean-room-rust-1.95.0 | 238/241 (98.76%) |
+| [<Box<[Item48]> as FromIterator>::from_iter (0x4e00a30)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x4e00a30..0x4e00be6` | clean-room-rust-1.95.0 | 438/438 (100.00%) |
+| [connections::Connections::new (0x2ad4dc0)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x2ad4dc0..0x2ad501f` | clean-room-rust-1.95.0 | 567/607 (93.41%) |
+| [connections::Connections::new (0x2ad5020)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x2ad5020..0x2ad527f` | clean-room-rust-1.95.0 | 568/607 (93.57%) |
+| [profiled_rw_lock::ProfiledRwLock::compute_write (0x4fcb120)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x4fcb120..0x4fcb584` | clean-room-rust-1.95.0 | 1,017/1,124 (90.48%) |
+| [profiled_rw_lock::ProfiledRwLock::compute_write (0x4fcc3a0)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x4fcc3a0..0x4fcc804` | clean-room-rust-1.95.0 | 1,017/1,124 (90.48%) |
+| [profiled_rw_lock::compute_write::{{closure}} (0x4fca1c0)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x4fca1c0..0x4fca671` | clean-room-rust-1.95.0 | 1,094/1,201 (91.09%) |
+| [profiled_rw_lock::compute_write::{{closure}} (0x4fcbe60)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x4fcbe60..0x4fcc3a0` | clean-room-rust-1.95.0 | 1,232/1,344 (91.67%) |
+| [profiled_rw_lock::compute_write::{{closure}} (0x4fcc810)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x4fcc810..0x4fccd50` | clean-room-rust-1.95.0 | 1,240/1,344 (92.26%) |
+| [profiled_rw_lock::compute_write::{{closure}} (0x4fca680)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x4fca680..0x4fcac02` | clean-room-rust-1.95.0 | 1,302/1,410 (92.34%) |
 | [l1/book Tif RMP visit_str (0x25cee60)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25cee60..0x25cef45` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x4447430)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4447430..0x4447515` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x5171260)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5171260..0x5171345` | first-party clean-room rebuild | 229/229 (100.00%) |
