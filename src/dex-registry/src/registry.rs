@@ -48,6 +48,31 @@ pub struct AssetRegistration {
     pub deployer: Address,
 }
 
+impl AssetRegistration {
+    /// Check the shared unsigned bound and the new-row branch of 0x2c46270.
+    /// Inputs are raw action words and the discriminant at exchange +0x3a40.
+    /// Success stops before existing-row relookup or new-row owner validation.
+    pub fn check_helper_prefix(
+        &self,
+        word_90: u64,
+        word_98: u64,
+        exchange_tag: u32,
+    ) -> Result<(), RegistryError> {
+        if word_90 & 1 != 0 && word_98 > 0x0ccc_cccc_cccc_cccb {
+            return Err(RegistryError::RegistrationValueTooLarge);
+        }
+        // Existing rows enter a second name lookup at 0x2c46338.
+        // New rows reach 0x2c4e2c0 with the byte at +0x2d set.
+        if self.route == AssetRegistrationRoute::PrepareNew
+            && self.caller != [0; 20]
+            && exchange_tag == 2
+        {
+            return Err(RegistryError::RegistrationContextAbsent);
+        }
+        Ok(())
+    }
+}
+
 /// Errors returned by checked DEX registry lookups and registration.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RegistryError {
@@ -61,6 +86,10 @@ pub enum RegistryError {
     DexNameTooLong,
     /// RegisterAsset lookup and the payload word at +8 disagree (0x156).
     DexRegistrationMismatch,
+    /// RegisterAsset +0x98 exceeds its conditional bound (0x154).
+    RegistrationValueTooLarge,
+    /// A nonzero caller needs a context pointer at 0x2c4e310 (0x190).
+    RegistrationContextAbsent,
     /// Caller lacks deployer or sub-deployer authority for the action.
     UnauthorizedDeployer,
     /// DEX is disabled by the user, validators or quote-token migration.

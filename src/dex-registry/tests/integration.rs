@@ -248,6 +248,31 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
         DexRegistry::<()>::new().route_asset_registration("", 0, &stranger),
         Err(RegistryError::InvalidMainDexOrder)
     );
+    let fresh = route("missing", 0, &stranger).unwrap();
+    let existing = route("abc", sentinel, &deployer).unwrap();
+    let zero = route("missing", 0, &[0; 20]).unwrap();
+    let bound = 0x0ccc_cccc_cccc_cccb;
+    for registration in [fresh, existing, zero] {
+        for odd in [1, 3, u64::MAX] {
+            assert_eq!(registration.check_helper_prefix(odd, bound, 1), Ok(()));
+            assert_eq!(
+                registration.check_helper_prefix(odd, bound + 1, 2),
+                Err(RegistryError::RegistrationValueTooLarge)
+            );
+        }
+        assert_eq!(registration.check_helper_prefix(2, u64::MAX, 3), Ok(()));
+    }
+    assert_eq!(zero.check_helper_prefix(1, 0, 2), Ok(()));
+    for index in 0..20 {
+        let mut caller = [0; 20];
+        caller[index] = 1;
+        let new_row = route("missing", 0, &caller).unwrap();
+        assert_eq!(
+            new_row.check_helper_prefix(0, u64::MAX, 2),
+            Err(RegistryError::RegistrationContextAbsent)
+        );
+        assert_eq!(new_row.check_helper_prefix(1, 0, 0x102), Ok(()));
+    }
     // The two #115 name lookups return the first matching current row.
     let mut edited = reg.clone();
     let rename = |metadata: &mut DexMetadata, name: &str| {
