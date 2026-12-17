@@ -59,3 +59,62 @@ fn search(
     }
     Ok(Entry::Vacant(low))
 }
+
+/// Search sorted String keys at registration state +0x118.
+pub fn code(
+    header: &[u8],
+    memory: &Allocations<'_>,
+    requested: &str,
+) -> Result<Entry, SnapshotError> {
+    search(header, memory, 48, |slot| {
+        let len = word(slot, 16)?;
+        if len > word(slot, 0)? {
+            return Err(InvalidLayout);
+        }
+        let key = if len == 0 {
+            &[][..]
+        } else {
+            memory
+                .get(&word(slot, 8)?)
+                .ok_or(MissingAllocation)?
+                .get(..len as usize)
+                .ok_or(Truncated)?
+        };
+        Ok(key.cmp(requested.as_bytes()))
+    })
+}
+
+/// Predict the normal RegisterReferrer reply without writing either index.
+/// Supply a user reward value from the same snapshot (None for no user).
+/// Both visited indexes must be deques. Representation changes on a miss
+/// preserve membership and are not materialized here.
+pub fn registration_reply(
+    state: &[u8],
+    user: &Address,
+    requested: &str,
+    reward: Option<&[u8]>,
+    memory: &Allocations<'_>,
+) -> Result<crate::RegistrationReply, SnapshotError> {
+    use crate::Status;
+    crate::registration(requested, || {
+        let total = reward
+            .map(|r| crate::volume::total(r, memory))
+            .transpose()?
+            .unwrap_or(0);
+        if total < 1_000_000 {
+            return Ok(Status::InsufficientVolume);
+        }
+        if matches!(
+            referrer(state.get(0xf8..).ok_or(Truncated)?, memory, user)?,
+            Entry::Occupied(_)
+        ) {
+            return Ok(Status::AlreadyRegistered);
+        }
+        Ok(
+            match code(state.get(0x118..).ok_or(Truncated)?, memory, requested)? {
+                Entry::Occupied(_) => Status::CodeTaken,
+                Entry::Vacant(_) => Status::Accepted,
+            },
+        )
+    })
+}
