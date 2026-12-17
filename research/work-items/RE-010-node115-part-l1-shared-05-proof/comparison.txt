@@ -1,0 +1,84 @@
+RE-010 #3914 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0xe5959c [0x3d2a6b0,0x3d2a72a) 122B 7 direct jumps sha256=368495582062109a90053d99bbcc9f1bdf8d92e463f75ef934adce28dd7a21db
+FDE 0x1244670 [0x3c48b40,0x3c49212) 1746B 61 direct jumps sha256=84d1f30971a26651e016176591a20c9d4964b05280d28204ad04f738e74163b8
+0x7bc106 43 duplicate token names not currently allowed
+R_X86_64_GLOB_DAT 0x64df9f8 bcmp
+3c48c8f 48894308 mov qword ptr [rbx + 8], rax
+3c48c93 48c743102b000000 mov qword ptr [rbx + 0x10], 0x2b
+3c48c9b e9a4020000 jmp 0x3c48f44
+3c48ec1 498b5628 mov rdx, qword ptr [r14 + 0x28]
+3c48ec5 4180be5803000000 cmp byte ptr [r14 + 0x358], 0
+3c48ecd 7554 jne 0x3c48f23
+3c48ecf 498b4620 mov rax, qword ptr [r14 + 0x20]
+3c48ed3 4869ca58010000 imul rcx, rdx, 0x158
+3c48eda 4801c1 add rcx, rax
+3c48edd 48898424a0000000 mov qword ptr [rsp + 0xa0], rax
+3c48ee5 48898c24a8000000 mov qword ptr [rsp + 0xa8], rcx
+3c48eed 488b742418 mov rsi, qword ptr [rsp + 0x18]
+3c48ef2 4889542408 mov qword ptr [rsp + 8], rdx
+3c48ef7 488b542420 mov rdx, qword ptr [rsp + 0x20]
+3c48efc 488dbc24a0000000 lea rdi, [rsp + 0xa0]
+3c48f04 e8a7170e00 call 0x3d2a6b0
+3c48f09 488b542408 mov rdx, qword ptr [rsp + 8]
+3c48f0e 84c0 test al, al
+3c48f10 7411 je 0x3c48f23
+3c48f12 66c703ee00 mov word ptr [rbx], 0xee
+3c48f17 488d05e831b7fc lea rax, [rip - 0x348ce18]
+3c48f1e e96cfdffff jmp 0x3c48c8f
+3c48f23 4881fa9e860100 cmp rdx, 0x1869e
+3c48f2a 7644 jbe 0x3c48f70
+3d2a6b0 55 push rbp
+3d2a6b1 4157 push r15
+3d2a6b3 4156 push r14
+3d2a6b5 4155 push r13
+3d2a6b7 4154 push r12
+3d2a6b9 53 push rbx
+3d2a6ba 50 push rax
+3d2a6bb 488b07 mov rax, qword ptr [rdi]
+3d2a6be 4c8b6f08 mov r13, qword ptr [rdi + 8]
+3d2a6c2 4c39e8 cmp rax, r13
+3d2a6c5 7452 je 0x3d2a719
+3d2a6c7 4989d6 mov r14, rdx
+3d2a6ca 4989f7 mov r15, rsi
+3d2a6cd 4889fb mov rbx, rdi
+3d2a6d0 488b2d21537b02 mov rbp, qword ptr [rip + 0x27b5321]
+3d2a6d7 eb14 jmp 0x3d2a6ed
+3d2a6d9 0f1f8000000000 nop dword ptr [rax]
+3d2a6e0 498d842458010000 lea rax, [r12 + 0x158]
+3d2a6e8 4c39e8 cmp rax, r13
+3d2a6eb 741e je 0x3d2a70b
+3d2a6ed 4989c4 mov r12, rax
+3d2a6f0 4c397040 cmp qword ptr [rax + 0x40], r14
+3d2a6f4 75ea jne 0x3d2a6e0
+3d2a6f6 498b7c2438 mov rdi, qword ptr [r12 + 0x38]
+3d2a6fb 4c89fe mov rsi, r15
+3d2a6fe 4c89f2 mov rdx, r14
+3d2a701 ffd5 call rbp
+3d2a703 85c0 test eax, eax
+3d2a705 75d9 jne 0x3d2a6e0
+3d2a707 b001 mov al, 1
+3d2a709 eb02 jmp 0x3d2a70d
+3d2a70b 31c0 xor eax, eax
+3d2a70d 4981c458010000 add r12, 0x158
+3d2a714 4c8923 mov qword ptr [rbx], r12
+3d2a717 eb02 jmp 0x3d2a71b
+3d2a719 31c0 xor eax, eax
+3d2a71b 4883c408 add rsp, 8
+3d2a71f 5b pop rbx
+3d2a720 415c pop r12
+3d2a722 415d pop r13
+3d2a724 415e pop r14
+3d2a726 415f pop r15
+3d2a728 5d pop rbp
+3d2a729 c3 ret
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+object de8cd60147cc57fecb81735c687c2f5bb4f3660072f8252231bfd4fad001744c raw differences [35, 36, 37, 38]
+bcmp GOTPCREL +0x23 resolved, 122/122 equal, no masked bytes
+REJECT stride +0x34: lea rax, [r12 + 0x159]
+REJECT GOT displacement +0x23: mov rbp, qword ptr [rip + 0x27b5320]
