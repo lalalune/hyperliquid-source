@@ -45,7 +45,7 @@ is in `.bss`. The path strings are `/dev/random` at `0x44d736` and
 
 ## Observations
 
-47 cases cover the probe, the getrandom loop, the cached-descriptor read loop
+53 cases cover the probe, the getrandom loop, the cached-descriptor read loop
 and descriptor initialization. 196 of 202 instructions execute. The other six
 (`0x1771938`, `0x177196e`, `0x1771a3d`, `0x1771a64`, `0x1771aab`,
 `0x1771b15`) are alignment NOPs after unconditional jumps.
@@ -62,6 +62,15 @@ and descriptor initialization. 196 of 202 instructions execute. The other six
   Errno 4 retries. Errno 0 or below yields `0x80000001`. Any other errno is
   returned unchanged: for example 11, 14 and 38 from getrandom (38 is not
   retried once availability is cached), and 11 and 5 from read.
+- **64-bit results.** The loops' `test rax,rax; jle`, `sub rbx,rax; jb`
+  and `cmp rax,-1`, and the probe's `test rax,rax; jns`, all use the whole
+  register. A return of `2^32 + 32` for a 32-byte request writes 32 bytes
+  and still yields `0x80000002` (`g-above-u32`, `f-above-u32`). A return of
+  `-2^32 - 1` yields `0x80000002` without reading errno (`g-below-i32`,
+  `f-below-i32`). A probe result of `2^31` caches 1 without reading errno
+  (`p-above-i32`), and `-2^32` with errno 38 caches 0 and takes the device
+  path (`p-below-i32-enosys`). These six rows were added after review
+  finding 1 of the Rust packet; the original 47 rows are unchanged.
 - **Descriptor initialization.** A cached descriptor other than UNINIT is used
   without the mutex. Only its low 32 bits reach `read`: cache `0x100000007`
   reads fd 7. Otherwise the provider locks `0x64ffec8` and checks the cache
@@ -101,16 +110,16 @@ an inference and is not used as evidence here.
 
 ## Controls
 
-`verify.py` reruns all 47 cases on single-byte patches of the target body:
+`verify.py` reruns all 53 cases on single-byte patches of the target body:
 
 | Patch | Byte | Rows changed |
 | --- | --- | ---: |
-| UNINIT sentinel compare `-1 -> -2` at `0x177190e` | `ff->fe` | 8 |
+| UNINIT sentinel compare `-1 -> -2` at `0x177190e` | `ff->fe` | 10 |
 | getrandom EINTR compare `4 -> 5` at `0x1771986` | `04->05` | 2 |
 | read EINTR compare `4 -> 5` at `0x1771a82` | `04->05` | 2 |
-| probe ENOSYS compare `38 -> 39` at `0x17719bd` | `26->27` | 2 |
+| probe ENOSYS compare `38 -> 39` at `0x17719bd` | `26->27` | 3 |
 | probe EPERM compare `1 -> 2` at `0x17719c3` | `01->02` | 1 |
-| unexpected status `0x80000002 -> 0x80000003` at `0x1771a8b` | `02->03` | 6 |
+| unexpected status `0x80000002 -> 0x80000003` at `0x1771a8b` | `02->03` | 10 |
 | getrandom errno floor `0x80000001 -> 0x80000009` at `0x1771932` | `01->09` | 2 |
 | poll EAGAIN compare `11 -> 12` at `0x1771bac` | `0b->0c` | 2 |
 | `/dev/random` open flags `0x80000 -> 0x90000` at `0x1771abf` | `08->09` | 15 |

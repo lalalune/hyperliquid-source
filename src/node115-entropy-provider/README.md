@@ -42,13 +42,13 @@ Behaviour, with each branch cited to its instruction in `src/lib.rs`:
   bits reach `read`. Every path that locks also unlocks.
 - An empty request makes no fill call but still probes and initializes.
 
-`tests/target_vectors.rs` replays all 47 rows of
+`tests/target_vectors.rs` replays all 53 rows of
 `research/work-items/RE-001-node115-entropy-provider-emulation/vectors.tsv`.
 Those rows come from interpreting the target bytes with hooked imports. The
 test compares status, both caches, the buffer and the whole call and store
 trace. It also checks that a corrupted target field is detected and that
 five errno-policy deviations (for example, retrying errno 5) fail exactly
-their rows. The 43 32-byte rows also drive `entropy_outcome`. Status 0 must
+their rows. The 49 32-byte rows also drive `entropy_outcome`. Status 0 must
 yield the target buffer as the seed, and every other status must yield
 `Unavailable`.
 
@@ -62,7 +62,7 @@ the provider's range, so they keep their premise. Truncated, shifted and
 failure-ignoring imports each fail exactly the affected rows.
 
 `research/work-items/RE-001-node115-entropy-provider-rust/verify.py`
-re-derives both row sets from the ELF, runs these tests and checks thirteen
+re-derives both row sets from the ELF, runs these tests and checks fifteen
 compiled source mutants.
 
 ```sh

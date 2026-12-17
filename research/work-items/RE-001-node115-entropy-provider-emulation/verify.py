@@ -200,6 +200,9 @@ def cases():
     add('g-split-overcount', 1, u, {'syscall': [31, 2]})
     add('g-cache-2', 2, u, {'syscall': [32]})
     add('g-len0', 1, u, {}, length=0)
+    # Results outside the i32 range: both loops test all 64 bits of RAX.
+    add('g-above-u32', 1, u, {'syscall': [(1 << 32) + 32]})
+    add('g-below-i32', 1, u, {'syscall': [-(1 << 32) - 1]})
     # First call from the load-time state: probe syscall(318, 1, 0, 0), then cache.
     add('p-ok', u, u, {'syscall': [0, 32]})
     add('p-enosys', u, u, {'syscall': [[-1, 38]], 'open': [3, 4], 'poll': [1], 'read': [32]})
@@ -209,6 +212,9 @@ def cases():
     add('p-positive', u, u, {'syscall': [5, 32]})
     add('p-len0', u, u, {'syscall': [0]}, length=0)
     add('p-len0-enosys', u, u, {'syscall': [[-1, 38]], 'open': [3, 4], 'poll': [1]}, length=0)
+    # The probe's `test rax,rax; jns` also reads all 64 bits.
+    add('p-below-i32-enosys', u, 7, {'syscall': [[-(1 << 32), 38]], 'read': [32]})
+    add('p-above-i32', u, u, {'syscall': [1 << 31, 32]})
     # Device path with a cached descriptor.
     add('f-cached', 0, 7, {'read': [32]})
     add('f-split', 0, 7, {'read': [8, 24]})
@@ -219,6 +225,8 @@ def cases():
     add('f-errno0', 0, 7, {'read': [[-1, 0]]})
     add('f-fd-upper-bits', 0, (1 << 32) | 7, {'read': [32]})
     add('f-len0', 0, 7, {}, length=0)
+    add('f-above-u32', 0, 7, {'read': [(1 << 32) + 32]})
+    add('f-below-i32', 0, 7, {'read': [-(1 << 32) - 1]})
     # Device initialization under the mutex.
     add('i-ok', 0, u, {'open': [3, 4], 'poll': [1], 'read': [32]})
     add('i-race', 0, u, {'read': [32]}, race=9)
