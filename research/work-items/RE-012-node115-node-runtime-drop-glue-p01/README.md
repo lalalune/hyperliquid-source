@@ -1,6 +1,6 @@
-# Drop glue and one lazy-static accessor from the node-runtime code ranges (node #115)
+# Drop glue, a thread entry and a lazy-static accessor from the node-runtime code ranges (node #115)
 
-22 windows, 2,449 bytes, from 13 compiled functions. Issue #3927.
+23 windows, 2,586 bytes, from 14 compiled functions. Issue #3927.
 
 Target: Linux x86-64 `hl-node` #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -8,6 +8,7 @@ Target: Linux x86-64 `hl-node` #115, SHA-256
 | Owner | Bytes | Functions |
 |---|---:|---|
 | node-runtime | 510 | `f62`, `q193` drop glue |
+| node-runtime, dependency `rust-std` | 137 | `c137`: `std::sys::backtrace::__rust_begin_short_backtrace` with the inlined body of a spawned closure |
 | exchange | 876 | `c33`, `b31`, `d36`, `e42`, `k109` drop glue; `o187` lazy-static accessor |
 | info-api | 204 | `i102`: drop of a `Vec` whose 0xa0-byte elements hold six `String`s |
 | foundation, dependency `rust-core` | 859 | `r291`, `r291-stage`, `r291-cell`, `p188`: core drop glue for tokio task types |
@@ -21,11 +22,11 @@ each function is taken from the crate whose output matches.
 
 `verify.py` builds the harness, takes each function from the symbol table, zeroes its
 relocation fields and compares it with #115 through `tools/byte_progress.py`. All bytes
-outside relocation fields are equal in all 22 windows. Each extent is one `.eh_frame` FDE.
+outside relocation fields are equal in all 23 windows. Each extent is one `.eh_frame` FDE.
 
 ## What is not shown
 
-- The 356 relocation-field bytes in `placed.bin` are filled with destinations decoded from
+- The 376 relocation-field bytes in `placed.bin` are filled with destinations decoded from
   #115 itself. They are not independent evidence. The verifier checks that within a copy
   one compiled referent always has one destination and that two referents never share one;
   `records.json` lists each destination and the registered window that starts there, if any.
@@ -34,6 +35,11 @@ outside relocation fields are equal in all 22 windows. Each extent is one `.eh_f
   order of drops that its own code touches, not the full type.
 - `r291-cell` (0x2ab55e0) calls the stage glue at 0x2ab1fe0. That body performs the same
   steps as `r291-stage` (0x2ab1c00) in a different block order and is not matched here.
+- `c137` (0x2a92960) has no direct caller; it is the entry of a thread spawned with a `move`
+  closure that owns a 0x6c0-byte, 16-byte-aligned value. The closure passes that value by
+  reference to a 9,334-byte function at 0x5a6e1e0 (called through the GOT; its strings name a
+  node fastrun apply step), together with a 32-byte value, a 40-byte value, a u64 and a u32,
+  and then drops the value with the glue registered at 0x2aaea40. The callee is not reconstructed.
 - `o187` reads a `LazyLock` at 0x64f01c0 whose payload is 24 bytes. The initializer at
   0x1568de0 is not reconstructed.
 
