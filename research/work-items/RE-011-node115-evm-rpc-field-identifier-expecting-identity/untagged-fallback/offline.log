@@ -1,0 +1,102 @@
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+untagged.rs 391fc723ef600d42193a8778722eacecac74737d15d4c5fe9fa8164409ae5284
+trace.rs 46ff930c84e438aa59deb81441db57fb826107468f0079f5f51929e39229022b
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+003d89e0 0000000000000030 000422b8 FDE cie=0039672c pc=0000000001751380..00000000017514d6
+003d157c 0000000000000050 0003ae54 FDE cie=0039672c pc=0000000001705d50..0000000001706066
+00021aa0 000000000000004c 00021aa4 FDE cie=00000000 pc=00000000016fdba0..00000000016fdf82
+003d0a00 0000000000000050 0003a2d8 FDE cie=0039672c pc=00000000016fdf90..00000000016fe4d2
+003d7c2c 0000000000000044 00041504 FDE cie=0039672c pc=000000000174d1d0..000000000174d294
+00024a28 0000000000000030 00024a2c FDE cie=00000000 pc=00000000017421f0..000000000174226b
+003d8320 0000000000000064 00041bf8 FDE cie=0039672c pc=000000000174e8c0..000000000174ea7d
+FDE bytes 342 88db64695fb557ae826e8b211efa8a0ba9f94151c643db8d9db13c508f6e61ce
+0x1751380 4156 push r14
+0x1751382 53 push rbx
+0x1751383 4881ec88000000 sub rsp, 0x88
+0x175138a 4889fb mov rbx, rdi
+0x175138d 488b4608 mov rax, qword ptr [rsi + 8]
+0x1751391 488b4e10 mov rcx, qword ptr [rsi + 0x10]
+0x1751395 48c1e106 shl rcx, 6
+0x1751399 4801c1 add rcx, rax
+0x175139c 48890424 mov qword ptr [rsp], rax
+0x17513a0 48894c2408 mov qword ptr [rsp + 8], rcx
+0x17513a5 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+0x17513ae 488d7c2420 lea rdi, [rsp + 0x20]
+0x17513b3 4889e6 mov rsi, rsp
+0x17513b6 e89549fbff call 0x1705d50
+0x17513bb 0fb6442420 movzx eax, byte ptr [rsp + 0x20]
+0x17513c0 3c16 cmp al, 0x16
+0x17513c2 751b jne 0x17513df
+0x17513c4 488b442428 mov rax, qword ptr [rsp + 0x28]
+0x17513c9 48894308 mov qword ptr [rbx + 8], rax
+0x17513cd 48b80100000000000080 movabs rax, 0x8000000000000001
+0x17513d7 488903 mov qword ptr [rbx], rax
+0x17513da e9d0000000 jmp 0x17514af
+0x17513df 8b4c2421 mov ecx, dword ptr [rsp + 0x21]
+0x17513e3 8b542424 mov edx, dword ptr [rsp + 0x24]
+0x17513e7 89542404 mov dword ptr [rsp + 4], edx
+0x17513eb 894c2401 mov dword ptr [rsp + 1], ecx
+0x17513ef 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0x17513f4 0f10442430 movups xmm0, xmmword ptr [rsp + 0x30]
+0x17513f9 0f11442410 movups xmmword ptr [rsp + 0x10], xmm0
+0x17513fe 880424 mov byte ptr [rsp], al
+0x1751401 48894c2408 mov qword ptr [rsp + 8], rcx
+0x1751406 488d7c2420 lea rdi, [rsp + 0x20]
+0x175140b 4889e6 mov rsi, rsp
+0x175140e e88dc7faff call 0x16fdba0
+0x1751413 49be0100000000000080 movabs r14, 0x8000000000000001
+0x175141d 4c39742420 cmp qword ptr [rsp + 0x20], r14
+0x1751422 7542 jne 0x1751466
+0x1751424 488d7c2420 lea rdi, [rsp + 0x20]
+0x1751429 e8a2bdffff call 0x174d1d0
+0x175142e 488d7c2420 lea rdi, [rsp + 0x20]
+0x1751433 4889e6 mov rsi, rsp
+0x1751436 e855cbfaff call 0x16fdf90
+0x175143b 4c39742420 cmp qword ptr [rsp + 0x20], r14
+0x1751440 7524 jne 0x1751466
+0x1751442 488d7c2420 lea rdi, [rsp + 0x20]
+0x1751447 e884bdffff call 0x174d1d0
+0x175144c 488d3deef7d2fe lea rdi, [rip - 0x12d0812]
+0x1751453 be3d000000 mov esi, 0x3d
+0x1751458 e8930dffff call 0x17421f0
+0x175145d 48894308 mov qword ptr [rbx + 8], rax
+0x1751461 4c8933 mov qword ptr [rbx], r14
+0x1751464 eb41 jmp 0x17514a7
+0x1751466 488b842480000000 mov rax, qword ptr [rsp + 0x80]
+0x175146e 48894360 mov qword ptr [rbx + 0x60], rax
+0x1751472 0f10442470 movups xmm0, xmmword ptr [rsp + 0x70]
+0x1751477 0f114350 movups xmmword ptr [rbx + 0x50], xmm0
+0x175147b 0f10442460 movups xmm0, xmmword ptr [rsp + 0x60]
+0x1751480 0f114340 movups xmmword ptr [rbx + 0x40], xmm0
+0x1751484 0f10442420 movups xmm0, xmmword ptr [rsp + 0x20]
+0x1751489 0f104c2430 movups xmm1, xmmword ptr [rsp + 0x30]
+0x175148e 0f10542440 movups xmm2, xmmword ptr [rsp + 0x40]
+0x1751493 0f105c2450 movups xmm3, xmmword ptr [rsp + 0x50]
+0x1751498 0f115b30 movups xmmword ptr [rbx + 0x30], xmm3
+0x175149c 0f115320 movups xmmword ptr [rbx + 0x20], xmm2
+0x17514a0 0f114b10 movups xmmword ptr [rbx + 0x10], xmm1
+0x17514a4 0f1103 movups xmmword ptr [rbx], xmm0
+0x17514a7 4889e7 mov rdi, rsp
+0x17514aa e811d4ffff call 0x174e8c0
+0x17514af 4889d8 mov rax, rbx
+0x17514b2 4881c488000000 add rsp, 0x88
+0x17514b9 5b pop rbx
+0x17514ba 415e pop r14
+0x17514bc c3 ret
+0x17514bd 4889c3 mov rbx, rax
+0x17514c0 4889e7 mov rdi, rsp
+0x17514c3 e8f8d3ffff call 0x174e8c0
+0x17514c8 4889df mov rdi, rbx
+0x17514cb e880f5c904 call 0x63f0a50
+0x17514d0 ff15eadfd804 call qword ptr [rip + 0x4d8dfea]
+0x480c41 61 data did not match any variant of untagged enum JsonRpcResult
+Rust ['0 SC => S', '1  => P', '2 SDEC => E', '3  => P', '4 SC => S', '5  => P', '6 SDEDdata did not match any variant of untagged enum JsonRpcResultC => M', '7  => P']
+Rust ['0 SC => S', '1  => P', '2 SDEC => E', '3  => P', '4 SC => S', '5  => P', '6 SDEDdata did not match any variant of untagged enum JsonRpcResultC => M', '7  => P']
+target CFG ['0 SC => S', '1  => P', '2 SDEC => E', '3  => P', '4 SC => S', '5  => P', '6 SDEDdata did not match any variant of untagged enum JsonRpcResultC => M', '7  => P']
+reversed branch 1 mismatches 8
+reversed branch 2 mismatches 4
+reversed branch 4 mismatches 2
+mutated diagnostic rejected, 8/8 traces x 2 builds
