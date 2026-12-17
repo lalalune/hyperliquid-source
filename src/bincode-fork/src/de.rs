@@ -1490,10 +1490,8 @@ impl Decode for BlockParentWire {
             0 => Ok(Self::Quorum(QuorumWire::decode(decoder)?)),
             1 => {
                 let certificate = TimeoutWire::decode(decoder)?;
-                let extra = decode_option(
-                    decoder,
-                    "core::option::Option<node::consensus::types::Qc>",
-                )?;
+                let extra =
+                    decode_option(decoder, "core::option::Option<node::consensus::types::Qc>")?;
                 Ok(Self::Timeout { certificate, extra })
             }
             found => Err(DecodeError::UnexpectedVariant {
@@ -1502,5 +1500,50 @@ impl Decode for BlockParentWire {
                 found,
             }),
         }
+    }
+}
+
+/// Logical fields returned by #115 0x59d5ea0, before native allocation.
+#[derive(Debug, PartialEq, Eq)]
+pub struct BlockHeaderWire {
+    pub address: [u8; 20],
+    pub hashes: Vec<[u8; 32]>,
+    pub packed_date: u32,
+    pub second_of_day: u32,
+    pub nanoseconds: u32,
+    pub parent: BlockParentWire,
+}
+
+impl BlockHeaderWire {
+    /// Supply the #115 0x1628f50 calendar constructor (zero means invalid).
+    /// The caller owns the date implementation, e.g. node115_date_from_ce_days.
+    pub fn decode_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        date_from_ce_days: impl FnOnce(i32) -> u32,
+    ) -> Result<Self, DecodeError> {
+        let address = <[u8; 20]>::decode(decoder)?;
+        let hashes = Vec::<[u8; 32]>::decode(decoder)?;
+        let seconds = decoder.read_i64()?;
+        let nanoseconds = decoder.read_u32()?;
+        let invalid =
+            || DecodeError::OtherString(format!("invalid time secs={seconds} nsecs={nanoseconds}"));
+        let day = seconds.div_euclid(86_400) + 719_163;
+        let day = i32::try_from(day).map_err(|_| invalid())?;
+        let packed_date = date_from_ce_days(day);
+        let second_of_day = seconds.rem_euclid(86_400) as u32;
+        if packed_date == 0
+            || nanoseconds >= 2_000_000_000
+            || (nanoseconds >= 1_000_000_000 && second_of_day % 60 != 59)
+        {
+            return Err(invalid());
+        }
+        Ok(Self {
+            address,
+            hashes,
+            packed_date,
+            second_of_day,
+            nanoseconds,
+            parent: BlockParentWire::decode(decoder)?,
+        })
     }
 }
