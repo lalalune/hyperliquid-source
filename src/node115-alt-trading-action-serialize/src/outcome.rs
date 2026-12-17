@@ -36,8 +36,8 @@ pub enum HintKind {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum TemplateRole {
-    Question,
     StandaloneOutcome { side_names: (Text, Text) },
+    Question,
     QuestionOutcome { parent: Text },
 }
 
