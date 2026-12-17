@@ -13,7 +13,8 @@ use clearinghouse::leverage_aggregate::{Row, User};
 use dex_registry::registry::Pdi;
 use node115_assets::{OverflowSink, PerpAsset, Px, Side, Sz};
 use node115_orderbook::{
-    would_cross, CancelError, InsertError, OrderRecord, OrderRelations, UnboundedRiskOracle,
+    tif_name_codec::Tif, would_cross, CancelError, FillEvent, InsertError, InsertOrderRequest,
+    OrderRecord, OrderRelations, UnboundedRiskOracle,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,6 +28,14 @@ pub enum RestCancelError {
     Book(CancelError),
     /// The order was unlinked before a missing or invalid risk snapshot
     /// prevented release. Retrying the book cancellation cannot repair it.
+    AfterUnlink(OrderError),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PerpFillError {
+    InvalidFill,
+    Book(InsertError),
+    /// The trade already changed the book. Do not retry the fill.
     AfterUnlink(OrderError),
 }
 
@@ -209,6 +218,76 @@ impl Exchange {
         Ok(())
     }
 
+    /// Apply one already risk-approved ordinary fill to the book and
+    /// resting ledger. The caller owns taker remainder, position settlement
+    /// and fees. A replayed partial fill is a new fill, not idempotent.
+    pub fn apply_perp_fill(
+        &mut self,
+        asset: PerpAsset,
+        fill: FillEvent,
+        sink: &mut impl OverflowSink,
+        report: impl FnMut(RestOverflow),
+    ) -> Result<(), PerpFillError> {
+        use node115_fees::vlm::is_privileged_open_order_address;
+        let book = self
+            .perp_books
+            .get_mut(&asset)
+            .ok_or(PerpFillError::InvalidFill)?;
+        let maker = book
+            .get_order(fill.maker_oid)
+            .ok_or(PerpFillError::InvalidFill)?;
+        if maker.user != fill.maker
+            || maker.side == fill.taker_side
+            || maker.limit_px != fill.px
+            || maker.prev.is_some()
+            || book.best_px(maker.side) != Some(fill.px)
+            || maker.reduce_only
+            || maker.parent_oid.is_some()
+            || maker.peer_oid.is_some()
+            || !maker.child_oids.is_empty()
+            || fill.sz.0 == 0
+            || fill.sz > maker.sz
+            || fill.taker == maker.user
+            || (is_privileged_open_order_address(&fill.taker)
+                && is_privileged_open_order_address(&maker.user))
+        {
+            return Err(PerpFillError::InvalidFill);
+        }
+
+        // A slice bounded by the FIFO head cannot rest or sweep a second
+        // maker. Keep its original reservation across the book unlink.
+        let complete = fill.sz == maker.sz;
+        let original = maker.orig_sz;
+        let slice = InsertOrderRequest {
+            oid: fill.taker_oid,
+            user: fill.taker,
+            side: fill.taker_side,
+            limit_px: fill.px,
+            sz: fill.sz,
+            tif: Tif::Ioc,
+            reduce_only: false,
+            timestamp: 0,
+            cloid: None,
+        };
+        let outcome = book
+            .insert_order(slice, &mut UnboundedRiskOracle::default(), sink)
+            .map_err(PerpFillError::Book)?;
+        debug_assert_eq!(outcome.fills, [fill]);
+        // 0x23ed5d3 queues only zero remainders for 0x23edc8e.
+        if complete {
+            self.finish_perp_removal(
+                asset,
+                fill.maker,
+                fill.taker_side.opposite(),
+                fill.px,
+                original,
+                report,
+            )
+            .map_err(PerpFillError::AfterUnlink)?;
+        }
+        Ok(())
+    }
+
     /// Book and ledger effects of an ordinary perpetual cancellation.
     /// Linked-order traversal, secondary indexes and event delivery
     /// belong to the enclosing handler.
@@ -224,14 +303,7 @@ impl Exchange {
             .perp_books
             .cancel_order(&asset, user, oid, sink)
             .map_err(RestCancelError::Book)?;
-        // 0x23d025e updates the owner before the margin release. A
-        // missing or zero count stays zero (0x23f673f..0x23f674f).
-        let count = self.open_orders.counts.entry(removed.user).or_default();
-        *count = count.saturating_sub(1);
-
-        // 0x23cfae0 debits the live size (+0xe0) from book totals.
-        // 0x23cfea8 saves +0xe8 for R9 at 0x23d029c even after partial fills.
-        self.release_perp_rest(
+        self.finish_perp_removal(
             asset,
             removed.user,
             removed.side,
@@ -241,6 +313,22 @@ impl Exchange {
         )
         .map_err(RestCancelError::AfterUnlink)?;
         Ok(removed)
+    }
+
+    fn finish_perp_removal(
+        &mut self,
+        asset: PerpAsset,
+        user: crate::Address,
+        side: Side,
+        price: Px,
+        original: Sz,
+        report: impl FnMut(RestOverflow),
+    ) -> Result<(), OrderError> {
+        // 0x23d025e precedes the release, even with zero live lots.
+        let count = self.open_orders.counts.entry(user).or_default();
+        *count = count.saturating_sub(1);
+        // 0x23cfea8 saves +0xe8 for R9 at 0x23d029c.
+        self.release_perp_rest(asset, user, side, price, original, report)
     }
 
     /// Release the specified resting quantity (0x4487db0). The caller
