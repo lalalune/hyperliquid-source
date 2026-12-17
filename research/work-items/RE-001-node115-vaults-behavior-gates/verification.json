@@ -214,6 +214,233 @@
      ]
     }
    ]
+  },
+  "deposit_move_core": {
+   "start": "0x44ae810",
+   "end": "0x44af2e1",
+   "instructions": 606,
+   "reachable_instructions": 606,
+   "executed_reachable": 554,
+   "not_executed": [
+    "0x44ae97a",
+    "0x44ae9bb",
+    "0x44ae9c0",
+    "0x44ae9c7",
+    "0x44ae9ce",
+    "0x44ae9d5",
+    "0x44ae9dc",
+    "0x44ae9e3",
+    "0x44ae9ea",
+    "0x44ae9f1",
+    "0x44ae9f8",
+    "0x44ae9fc",
+    "0x44aea14",
+    "0x44aea2f",
+    "0x44aea9e",
+    "0x44aeaa0",
+    "0x44aeaa3",
+    "0x44aeaaa",
+    "0x44aeab1",
+    "0x44aeab8",
+    "0x44aeabf",
+    "0x44aeac6",
+    "0x44aeacd",
+    "0x44aead4",
+    "0x44aeadb",
+    "0x44aeadf",
+    "0x44aeae6",
+    "0x44aeb3e",
+    "0x44aeb40",
+    "0x44aeb43",
+    "0x44aeb47",
+    "0x44aeb49",
+    "0x44aeb4e",
+    "0x44aeb51",
+    "0x44aeb55",
+    "0x44aeb5b",
+    "0x44af16d",
+    "0x44af171",
+    "0x44af17b",
+    "0x44af17e",
+    "0x44af181",
+    "0x44af188",
+    "0x44af18c",
+    "0x44af18e",
+    "0x44af194",
+    "0x44af197",
+    "0x44af1f7",
+    "0x44af1fe",
+    "0x44af204",
+    "0x44af2a0",
+    "0x44af2a7",
+    "0x44af2df"
+   ],
+   "unwind_landing_pad_instructions": [],
+   "body_sha256": "825d129dd2bcec8e4845ed24ee3c4564d1ca8d38b2e012100f34da6c4b1fa11f",
+   "controls": [
+    {
+     "va": "0x44ae830",
+     "from": 1,
+     "to": 3,
+     "rows_changed": 19,
+     "stopped": false
+    },
+    {
+     "va": "0x44ae831",
+     "from": 117,
+     "to": 116,
+     "rows_changed": 165,
+     "stopped": false
+    },
+    {
+     "va": "0x44ae874",
+     "from": 0,
+     "to": 1,
+     "rows_changed": 146,
+     "stopped": false
+    },
+    {
+     "va": "0x44ae875",
+     "from": 117,
+     "to": 116,
+     "rows_changed": 146,
+     "stopped": false
+    },
+    {
+     "va": "0x44ae914",
+     "from": 2,
+     "to": 3,
+     "rows_changed": 17,
+     "stopped": false
+    },
+    {
+     "va": "0x44aeb9a",
+     "from": 121,
+     "to": 120,
+     "rows_changed": 138,
+     "stopped": false
+    },
+    {
+     "va": "0x44aebac",
+     "from": 132,
+     "to": 133,
+     "rows_changed": 12,
+     "stopped": false
+    },
+    {
+     "va": "0x44aebbe",
+     "from": 0,
+     "to": 1,
+     "rows_changed": 58,
+     "stopped": false
+    },
+    {
+     "va": "0x44aec7c",
+     "from": 1,
+     "to": 3,
+     "rows_changed": 6,
+     "stopped": false
+    },
+    {
+     "va": "0x44aec9d",
+     "from": 133,
+     "to": 132,
+     "rows_changed": 51,
+     "stopped": false
+    },
+    {
+     "va": "0x44af124",
+     "from": 134,
+     "to": 135,
+     "rows_changed": 25,
+     "stopped": false
+    },
+    {
+     "va": "0x44af282",
+     "from": 1,
+     "to": 2,
+     "rows_changed": 25,
+     "stopped": false
+    },
+    {
+     "va": "0x44af296",
+     "from": 134,
+     "to": 130,
+     "rows_changed": 1,
+     "stopped": false
+    },
+    {
+     "va": "0x44aec0a",
+     "from": 136,
+     "to": 137,
+     "rows_changed": 111,
+     "stopped": false
+    },
+    {
+     "va": "0x44aec13",
+     "from": 131,
+     "to": 135,
+     "rows_changed": 1,
+     "stopped": false
+    },
+    {
+     "va": "0x44af054",
+     "from": 2,
+     "to": 3,
+     "rows_changed": 0,
+     "stopped": true
+    }
+   ],
+   "rows": {
+    "path": "src/vaults/tests/deposit_move_core_115.tsv",
+    "count": 200,
+    "sha256": "04dbd356568337008d62c0179f5b5b36e8a3ceddb69f5341da318b1d08de25d2"
+   },
+   "real_callees": [
+    {
+     "start": "0x45578e0",
+     "end": "0x4557acc",
+     "instructions": 136,
+     "executed": 132,
+     "not_executed": [
+      "0x4557960",
+      "0x4557963",
+      "0x4557965",
+      "0x4557a3f"
+     ]
+    },
+    {
+     "start": "0x421a3c0",
+     "end": "0x421a51b",
+     "instructions": 66,
+     "executed": 66,
+     "not_executed": []
+    },
+    {
+     "start": "0x421a520",
+     "end": "0x421a67b",
+     "instructions": 66,
+     "executed": 66,
+     "not_executed": []
+    },
+    {
+     "start": "0x14ca350",
+     "end": "0x14ca3e4",
+     "instructions": 38,
+     "executed": 29,
+     "not_executed": [
+      "0x14ca384",
+      "0x14ca386",
+      "0x14ca391",
+      "0x14ca399",
+      "0x14ca39b",
+      "0x14ca39f",
+      "0x14ca3a7",
+      "0x14ca3ab",
+      "0x14ca3ad"
+     ]
+    }
+   ]
   }
  }
 }
