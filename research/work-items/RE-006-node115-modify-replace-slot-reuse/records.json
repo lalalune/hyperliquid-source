@@ -156,6 +156,12 @@
    "label": "ring append shared insert"
   },
   {
+   "fde": "0x5911890",
+   "site": "0x5911a3f",
+   "target": "0x58df360",
+   "label": "ring append shared insert, [order+0xd8] == 1 arm"
+  },
+  {
    "fde": "0x5901dd0",
    "site": "0x5903a91",
    "target": "0x58e2a80",
@@ -262,6 +268,12 @@
   },
   {
    "fde": "0x5911890",
+   "address": "0x591192e",
+   "text": "cmp dword ptr [r12 + 0xd8], 1",
+   "label": "arm test [order+0xd8] == 1"
+  },
+  {
+   "fde": "0x5911890",
    "address": "0x59119b5",
    "text": "sub rsp, 8",
    "label": "outgoing area"
@@ -277,6 +289,12 @@
    "address": "0x59119cf",
    "text": "push 0",
    "label": "stack argument push"
+  },
+  {
+   "fde": "0x5911890",
+   "address": "0x5911a2e",
+   "text": "mov rcx, qword ptr [rsp + 0x20]",
+   "label": "journal reload rcx, == 1 arm (no outgoing-area sub on this arm)"
   },
   {
    "fde": "0x58df360",
@@ -631,6 +649,32 @@
    ],
    "decisions": [],
    "frame_pointers": []
+  },
+  {
+   "name": "ring append == 1 arm: journal reload to shared insert",
+   "fde": "0x5911890",
+   "hops": [
+    [
+     "0x5911a2e",
+     "0x5911a3f"
+    ]
+   ],
+   "preserve_registers": [
+    "rcx"
+   ],
+   "preserve_stack": [],
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "allowed_writes": {
+    "0x5911a2e": [
+     "rcx"
+    ]
+   },
+   "calls": [
+    "0x5911a3f->0x58df360"
+   ],
+   "decisions": [],
+   "frame_pointers": []
   }
  ],
  "frame_slots": [
@@ -669,6 +713,39 @@
    "reviewed_low_pointers": {
     "0x5911afe:rsp+0x7": "lea rdx, [rsp+7]: a 1-byte value passed to the panic call 0x5911b08 (slot 0x64df6a0), which is followed by ud2"
    }
+  },
+  {
+   "label": "ring append == 1 arm: journal spill at the reload",
+   "fde": "0x5911890",
+   "use": "0x5911a2e",
+   "slot": [
+    "0x20",
+    8
+   ],
+   "definitions": [
+    "0x59118c0"
+   ],
+   "reviewed_low_pointers": {
+    "0x5911afe:rsp+0x7": "lea rdx, [rsp+7]: a 1-byte value passed to the panic call 0x5911b08 (slot 0x64df6a0), which is followed by ud2"
+   }
+  },
+  {
+   "label": "ring append != 1 arm: journal register at the shared-insert call",
+   "fde": "0x5911890",
+   "use": "0x59119d1",
+   "register": "rcx",
+   "definitions": [
+    "0x59119c4"
+   ]
+  },
+  {
+   "label": "ring append == 1 arm: journal register at the shared-insert call",
+   "fde": "0x5911890",
+   "use": "0x5911a3f",
+   "register": "rcx",
+   "definitions": [
+    "0x5911a2e"
+   ]
   },
   {
    "label": "prepare: journal load to the stack-argument store",
@@ -1661,6 +1738,28 @@
    "sites": [
     "0x5903b8c"
    ]
+  },
+  {
+   "label": "ring append == 1 arm",
+   "fde": "0x5911890",
+   "branch": "0x5911937",
+   "text": "jne 0x5911998",
+   "cut_to": "0x5911939",
+   "other": "0x5911998",
+   "sites": [
+    "0x5911a3f"
+   ]
+  },
+  {
+   "label": "ring append != 1 arm",
+   "fde": "0x5911890",
+   "branch": "0x5911937",
+   "text": "jne 0x5911998",
+   "cut_to": "0x5911998",
+   "other": "0x5911939",
+   "sites": [
+    "0x59119d1"
+   ]
   }
  ],
  "controls": [
@@ -1791,6 +1890,46 @@
     [
      "0x58dffba",
      "18"
+    ]
+   ]
+  },
+  {
+   "label": "ring append == 1 arm reloads [rsp+0x18] ([book+0x110]) as the journal (0x5911a2e mov rcx,[rsp+0x18]; review finding 1 overlay)",
+   "expect": "insns",
+   "patches": [
+    [
+     "0x5911a32",
+     "18"
+    ]
+   ]
+  },
+  {
+   "label": "ring append == 1 arm clobbers the journal register before the call (0x5911a33 mov r8,rbp -> mov rcx,rbp)",
+   "expect": "paths",
+   "patches": [
+    [
+     "0x5911a33",
+     "4889e9"
+    ]
+   ]
+  },
+  {
+   "label": "ring append == 1 arm journal spill written again before the reload (0x5911985 mov [rsp+0x28],r15 -> mov [rsp+0x20],r15)",
+   "expect": "reaching",
+   "patches": [
+    [
+     "0x5911989",
+     "20"
+    ]
+   ]
+  },
+  {
+   "label": "ring append arm test falls through to the == 1 arm unconditionally (0x5911937 jne -> 2-byte nop)",
+   "expect": "guards",
+   "patches": [
+    [
+     "0x5911937",
+     "6690"
     ]
    ]
   }

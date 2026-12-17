@@ -1,0 +1,18 @@
+"""RE-010 #3919: archived exchange body comparisons, one line per packet."""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_exchange_three_bodies_115 as shared
+
+
+class ExchangeBodies(unittest.TestCase):
+    check = shared.ExchangeThreeBodies.check
+
+    def test_hash_notice(self):
+        self.check("RE-010-node115-exchange-hash-notice", [0x5a6c8f0], 715)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -120,8 +120,13 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     # Validate both before the key copy or allocation so a refused
     # spelling leaves the slot untouched.
     x = _bytes_like(x, "X")
-    if len(x) < KEY_SIZE:
-        raise ValueError("X shorter than the 25-byte key")
+    # The builder copies X[0..31] into the record, so an X of
+    # 25..31 bytes satisfies the key copy but is refused by the
+    # builder -- after the key copy and allocation have already
+    # mutated the slot. Refuse it here, before either, like every
+    # other refused fresh-path spelling.
+    if len(x) < 32:
+        raise ValueError("X shorter than the 32-byte record blob")
     if len(y) != 1:
         raise ValueError("Y must hold exactly one qword")
     _qword(y[0], "[Y]")

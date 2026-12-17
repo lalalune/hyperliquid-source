@@ -1,5 +1,6 @@
 //! RE-010 #3924. `quantity_text` against the #115 quantity helper `0x44a61d0`
-//! for values whose Dragon scale needs nine or more 32-bit digits.
+//! for values whose Dragon bignums need nine or more 32-bit digits: values
+//! from 2^259 + 1 ulp up, and values below 5.05e-88 whose Grisu attempt gives up.
 //!
 //! `quantity-text.tsv` holds the texts of `0x44a61d0` interpreted from the ELF
 //! by `research/work-items/RE-010-node115-quantity-text-bignum/verify.py`,
@@ -38,8 +39,8 @@ fn rows() -> Vec<Row> {
 #[test]
 fn quantity_text_matches_the_helper_through_the_vector_shift_loop() {
     let rows = rows();
-    assert_eq!(rows.len(), 315);
-    assert_eq!(rows.iter().filter(|row| row.rounds > 0).count(), 312);
+    assert_eq!(rows.len(), 335);
+    assert_eq!(rows.iter().filter(|row| row.rounds > 0).count(), 326);
     for row in &rows {
         assert_eq!(
             quantity_text(f64::from_bits(row.bits)),
@@ -53,6 +54,29 @@ fn quantity_text_matches_the_helper_through_the_vector_shift_loop() {
     let max = rows.iter().find(|row| row.name == "max").unwrap();
     assert_eq!(max.bits, f64::MAX.to_bits());
     assert_eq!(quantity_text(-f64::MAX), format!("-{}", max.text));
+}
+
+#[test]
+fn values_below_one_that_reach_the_vector_loop_print_zero() {
+    // These rows reach the loop through 0x1685dbd with a negative exponent.
+    // Their digits fall below the 10^-10 limit, so the text is 0.0 whatever the
+    // loop computes; for negative values that needs the helper's -0.0 rule.
+    let rows = rows();
+    let tiny: Vec<&Row> = rows
+        .iter()
+        .filter(|row| f64::from_bits(row.bits).abs() < 1.0)
+        .collect();
+    assert_eq!(tiny.len(), 20);
+    assert_eq!(tiny.iter().filter(|row| row.rounds > 0).count(), 14);
+    for row in &tiny {
+        let value = f64::from_bits(row.bits);
+        assert_eq!(row.text, "0.0", "{}", row.name);
+        assert_eq!(quantity_text(value), row.text, "{}", row.name);
+        if value.is_sign_negative() {
+            assert_eq!(format!("{value:.10}"), "-0.0000000000", "{}", row.name);
+        }
+    }
+    assert_eq!(tiny.iter().filter(|row| row.bits >> 63 == 1).count(), 3);
 }
 
 #[test]

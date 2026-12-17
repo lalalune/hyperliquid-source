@@ -1,0 +1,38 @@
+## environment
+Ubuntu 24.04.4 LTS
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+## python3 research/work-items/RE-010-node115-delegate-balance-frontier/verify.py
+control balance_test_inverted          0x4221f95 0x82 -> 0x83: 24 rows changed
+control demotion_bound_0x1f            0x3cd7670 0x20 -> 0x1f: 4 rows changed
+control promotion_bound_0x40           0x3cd77d3 0x3f -> 0x40: 1 rows changed
+control pending_floor_inverted         0x3c35890 0x42 -> 0x43: 5 rows changed
+control balance_ring_missing_inverted  0x3c3565f 0x75 -> 0x74: 15 rows changed
+control pending_ring_missing_inverted  0x3c357a9 0x85 -> 0x84: 14 rows changed
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE extents 12, instruction witnesses 38, control bytes 6
+owner 0x3c34fd0..0x3c35a0e 547 instructions, window 0x3c355e1..0x3c35955 185
+store census 0x4556850..0x4556a4d: 147 instructions, no store outside the frame
+store census 0x3900830..0x390090a: 63 instructions, no store outside the frame
+scenarios 24: 0x10b 14, balance-passed 10
++0x228 header writes before the 0x10b test: ring_64_missing, tree_31_hit_enough, tree_31_hit_short, tree_31_missing, tree_null_root, tree_31_pending_short
+0x10b after a +0x228 header write: ring_64_missing, tree_31_hit_short, tree_31_missing, tree_null_root, tree_31_pending_short
+controls detected 6/6
+balance.tsv matches
+rc=0
+## cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test delegate_balance_frontier
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/delegate_balance_frontier.rs (src/node115-staking/target/debug/deps/delegate_balance_frontier-737aa0587d68ff8b)
+running 1 test
+test balance_test_refuses_with_0x10b_exactly_below_the_amount ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+rc=0
+## bash research/work-items/RE-010-node115-delegate-balance-frontier/mutants.sh
+mutant strict_to_inclusive: killed (tests/delegate_balance_frontier.rs:97; assertion `left != right` failed: ring_hit_equal)
+mutant wrapping_pending: killed (tests/delegate_balance_frontier.rs:71; assertion `left == right` failed: pending_over_balance)
+mutant ignore_pending: killed (tests/delegate_balance_frontier.rs:71; assertion `left == right` failed: pending_ring_short)
+delegation.rs restored
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rc=0

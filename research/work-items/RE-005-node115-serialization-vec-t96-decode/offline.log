@@ -1,0 +1,40 @@
+$ python3 research/work-items/RE-005-node115-serialization-vec-t96-decode/rebuild.py --rebuild
+compiled _ZN12bincode_fork15decode_vec_with17h89933fd6605dfb94E 687 B
+same-shape FDEs (equal outside the relocation fields): ['0x232be90', '0x232c5f0', '0x232d270', '0x5825bb0', '0x5825e60', '0x5826110']
+  reloc +35 kind 4 (local) -> ['0x2cd7ac0', '0x5821250']
+  reloc +195 kind 9 _rjem_malloc -> ['0x64df480']
+  reloc +469 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hbd50a14cbcb89c8dE -> ['0x64e4fd8', '0x64e4ff0', '0x64e5010']
+  reloc +589 kind 9 _rjem_sdallocx -> ['0x64df4a0']
+  reloc +617 kind 2 (local) -> ['0x642e2a0', '0x64b0ff0']
+  reloc +623 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> ['0x64df848']
+  reloc +639 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> ['0x64df498']
+  reloc +675 kind 9 _rjem_sdallocx -> ['0x64df4a0']
+  reloc +683 kind 4 _Unwind_Resume -> ['0x63f0a50']
+  0x232be90: 651/651 non-relocation bytes equal, 652 raw-equal; +35 -> 0x2cd7ac0 ['node115-fp-w6-serialization-2cd7ac0']
+  0x232c5f0: 651/651 non-relocation bytes equal, 652 raw-equal; +35 -> 0x2cd7ac0 ['node115-fp-w6-serialization-2cd7ac0']
+  0x232d270: 651/651 non-relocation bytes equal, 652 raw-equal; +35 -> 0x2cd7ac0 ['node115-fp-w6-serialization-2cd7ac0']
+  0x5825bb0: 651/651 non-relocation bytes equal, 659 raw-equal; +35 -> 0x5821250 ['node115-fp-w6-serialization-5821250']
+  0x5825e60: 651/651 non-relocation bytes equal, 659 raw-equal; +35 -> 0x5821250 ['node115-fp-w6-serialization-5821250']
+  0x5826110: 651/651 non-relocation bytes equal, 659 raw-equal; +35 -> 0x5821250 ['node115-fp-w6-serialization-5821250']
+REBUILD OK: 6 windows, 4122 B, 3906/3906 non-relocation bytes equal
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-vec-t96-decode/rebuild.py --check
+compiled _ZN12bincode_fork15decode_vec_with17h89933fd6605dfb94E 687 B
+same-shape FDEs (equal outside the relocation fields): ['0x232be90', '0x232c5f0', '0x232d270', '0x5825bb0', '0x5825e60', '0x5826110']
+  reloc +35 kind 4 (local) -> ['0x2cd7ac0', '0x5821250']
+  reloc +195 kind 9 _rjem_malloc -> ['0x64df480']
+  reloc +469 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hbd50a14cbcb89c8dE -> ['0x64e4fd8', '0x64e4ff0', '0x64e5010']
+  reloc +589 kind 9 _rjem_sdallocx -> ['0x64df4a0']
+  reloc +617 kind 2 (local) -> ['0x642e2a0', '0x64b0ff0']
+  reloc +623 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> ['0x64df848']
+  reloc +639 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> ['0x64df498']
+  reloc +675 kind 9 _rjem_sdallocx -> ['0x64df4a0']
+  reloc +683 kind 4 _Unwind_Resume -> ['0x63f0a50']
+  0x232be90: 651/651 non-relocation bytes equal, 652 raw-equal; +35 -> 0x2cd7ac0 ['node115-fp-w6-serialization-2cd7ac0']
+  0x232c5f0: 651/651 non-relocation bytes equal, 652 raw-equal; +35 -> 0x2cd7ac0 ['node115-fp-w6-serialization-2cd7ac0']
+  0x232d270: 651/651 non-relocation bytes equal, 652 raw-equal; +35 -> 0x2cd7ac0 ['node115-fp-w6-serialization-2cd7ac0']
+  0x5825bb0: 651/651 non-relocation bytes equal, 659 raw-equal; +35 -> 0x5821250 ['node115-fp-w6-serialization-5821250']
+  0x5825e60: 651/651 non-relocation bytes equal, 659 raw-equal; +35 -> 0x5821250 ['node115-fp-w6-serialization-5821250']
+  0x5826110: 651/651 non-relocation bytes equal, 659 raw-equal; +35 -> 0x5821250 ['node115-fp-w6-serialization-5821250']
+CHECK OK: 6 windows, 4122 B, 3906/3906 non-relocation bytes equal
+exit 0

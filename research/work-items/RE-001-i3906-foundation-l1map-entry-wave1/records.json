@@ -1,0 +1,802 @@
+{
+  "work_item": "RE-001-i3906-foundation-l1map-entry-wave1",
+  "component": "foundation",
+  "issue": 3906,
+  "target": {
+    "id": "node115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "attribution_file": "base/src/l1_map/entry.rs",
+  "rustc_toolchain": "1.95.0",
+  "bodies_path": "research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/bodies.bin",
+  "bodies_sha256": "2efd4fa2298db083e5124f884fe251a3b82c77e36336b025f33b83c576d7807f",
+  "summary": {
+    "window_count": 13,
+    "total_bytes": 4987,
+    "relocation_count": 74,
+    "relocation_bytes": 296,
+    "non_relocation_bytes": 4691,
+    "equal_non_relocation_bytes": 4691,
+    "non_relocation_diffs": 0,
+    "raw_equal_bytes": 4713
+  },
+  "negative_controls": {
+    "bit_flip_rejected": 13,
+    "reloc_shift_rejected": 13,
+    "bad_kind_rejected": 13,
+    "truncation_rejected": 13
+  },
+  "records": [
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x2422a40",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<(), V272> (CGU 1)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 37890624,
+      "end": 37890918,
+      "size": 294,
+      "lane": "two_crate",
+      "symbol": "_ZN17l1map_entry_two_b7od_v27217h0803291baec0fc40E",
+      "location_refs": [
+        "0x642faf0"
+      ],
+      "source_offset": 0,
+      "source_body_sha256": "2a04fccb212cbf782c9cff31137de4697e54ad983953df03c42d205fc5ab8163",
+      "target_body_sha256": "4c425800746a29c9bf2c3a096b352bb29ae63ba8881050c4987fcb159b1bd01c",
+      "relocations": [
+        {
+          "offset": 128,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 188,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 279,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 290,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 6,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 270,
+      "equal_non_relocation_bytes": 270,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 273
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x2424a20",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_insert<[u64; 4], V72UnwindDrop>",
+      "component": "foundation",
+      "target": "node115",
+      "start": 37898784,
+      "end": 37899311,
+      "size": 527,
+      "lane": "one_crate",
+      "symbol": "_ZN25foundation_l1map_entry_w118Entry$LT$K$C$V$GT$9or_insert17h85c52bd1fb3cb357E",
+      "location_refs": [
+        "0x642faf0"
+      ],
+      "source_offset": 294,
+      "source_body_sha256": "8db04a5662fc256a6a47eb9c2273274469909fc20bdce5ea66e7f2c0071a2b0b",
+      "target_body_sha256": "dfeb98cfdb9dfb43cb682c91ce57423941636357fad08dbf57ac027a79dc9728",
+      "relocations": [
+        {
+          "offset": 207,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 453,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 478,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 485,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 496,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 523,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 12,
+      "relocation_bytes": 48,
+      "non_relocation_bytes": 479,
+      "equal_non_relocation_bytes": 479,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 486
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x3f14dc0",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<(), (VecDeque<u64>, VecDeque<u64>)>",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66145728,
+      "end": 66146074,
+      "size": 346,
+      "lane": "two_crate",
+      "symbol": "_ZN17l1map_entry_two_b8od_vd2_817h6ceee78b781a6522E",
+      "location_refs": [
+        "0x647dc88"
+      ],
+      "source_offset": 821,
+      "source_body_sha256": "5984586c4e4e1983618654391c4dead4b3862054c826979845d66309bd72093b",
+      "target_body_sha256": "0e35ca73ce8d947634b3dce5c2cf4ab1207299d565db59364c040bd799012262",
+      "relocations": [
+        {
+          "offset": 147,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 259,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 342,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 326,
+      "equal_non_relocation_bytes": 326,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 327
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x3f15c10",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<K16E2, V32Exact>",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66149392,
+      "end": 66149808,
+      "size": 416,
+      "lane": "one_crate",
+      "symbol": "_ZN25foundation_l1map_entry_w118Entry$LT$K$C$V$GT$10or_default17he742563631615bbbE",
+      "location_refs": [
+        "0x647dc88"
+      ],
+      "source_offset": 1167,
+      "source_body_sha256": "666de0cff9b3aab110593efba5ca46d2e54a6ff00a8da9e9c7596f67c25cd0ff",
+      "target_body_sha256": "c4075feb075bc5d91562a3512d84e0d5189fc797dfa4f8dfcd08223a39eff5aa",
+      "relocations": [
+        {
+          "offset": 170,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 235,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 394,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 401,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 396,
+      "equal_non_relocation_bytes": 396,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 397
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x3f164a0",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<K64E6, V72>",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66151584,
+      "end": 66152144,
+      "size": 560,
+      "lane": "one_crate",
+      "symbol": "_ZN25foundation_l1map_entry_w118Entry$LT$K$C$V$GT$10or_default17h3e311e17c3c42555E",
+      "location_refs": [
+        "0x647dc88"
+      ],
+      "source_offset": 1583,
+      "source_body_sha256": "46086b7555b0fddafa148e95ec24ee5f291fe4a7069e6e73c9a98a1f82a7b14c",
+      "target_body_sha256": "462c33aee9b797c230dae204c564fcae643a073fa7a839d231f13ac9265a114c",
+      "relocations": [
+        {
+          "offset": 242,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 538,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 545,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 556,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 540,
+      "equal_non_relocation_bytes": 540,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 541
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x3f16f70",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<(), (VecDeque<u32>, VecDeque<u32>)>",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66154352,
+      "end": 66154698,
+      "size": 346,
+      "lane": "two_crate",
+      "symbol": "_ZN17l1map_entry_two_b8od_vd2_417h8012074b6613e7deE",
+      "location_refs": [
+        "0x647dc88"
+      ],
+      "source_offset": 2143,
+      "source_body_sha256": "884d53b67fd81812a4d1f25a8014a77bf6ccbcefd161cdae4535cf76fee0b679",
+      "target_body_sha256": "f9f5c6c06f89e36d54c13617092e79b6d45cad3ff16aebea7539a761fba2a0a9",
+      "relocations": [
+        {
+          "offset": 147,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 259,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 342,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 326,
+      "equal_non_relocation_bytes": 326,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 327
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x3f17750",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<(), (VecDeque<u8>, VecDeque<u8>)> (CGU 1)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66156368,
+      "end": 66156714,
+      "size": 346,
+      "lane": "two_crate",
+      "symbol": "_ZN17l1map_entry_two_b8od_vd2_117h68b3b14c732d6a14E",
+      "location_refs": [
+        "0x647dc88"
+      ],
+      "source_offset": 2489,
+      "source_body_sha256": "f3140295c871d190728fbfec2d85eb3bab9e2f5a735f925b0a945fc17f462719",
+      "target_body_sha256": "0a2365ae32953afec5cff67d58f4c7dad398ad445491036c709e77b8e1ef3529",
+      "relocations": [
+        {
+          "offset": 147,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 259,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 342,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 326,
+      "equal_non_relocation_bytes": 326,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 327
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x3f17f20",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<(), (VecDeque<u8>, VecDeque<u8>)> (CGU 2)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66158368,
+      "end": 66158714,
+      "size": 346,
+      "lane": "two_crate",
+      "symbol": "_ZN17l1map_entry_two_b8od_vd2_117h68b3b14c732d6a14E",
+      "location_refs": [
+        "0x647dc88"
+      ],
+      "source_offset": 2835,
+      "source_body_sha256": "f3140295c871d190728fbfec2d85eb3bab9e2f5a735f925b0a945fc17f462719",
+      "target_body_sha256": "5ac9621032403a5dd988483b7704c6f8d148743e19d6c4adac1689f47e05c34d",
+      "relocations": [
+        {
+          "offset": 147,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 259,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 342,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 326,
+      "equal_non_relocation_bytes": 326,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 327
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x3f18320",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<K16ReprU8, Vec<u64>> (CGU 1)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66159392,
+      "end": 66159796,
+      "size": 404,
+      "lane": "one_crate",
+      "symbol": "_ZN25foundation_l1map_entry_w118Entry$LT$K$C$V$GT$13or_default_vi17h04cb9a819f986badE",
+      "location_refs": [
+        "0x647dc88"
+      ],
+      "source_offset": 3181,
+      "source_body_sha256": "36eb90a342ab7b43a017baf41d56ca0a70e4519e0feff4f862e0b145097497a0",
+      "target_body_sha256": "da9ed448fb59ac4c33d0da20fac04604ed5a67c128a4f2e620ddb1dd3accc65e",
+      "relocations": [
+        {
+          "offset": 137,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 382,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 389,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 384,
+      "equal_non_relocation_bytes": 384,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 385
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x3f184c0",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<(), V40FlagFirst>",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66159808,
+      "end": 66160088,
+      "size": 280,
+      "lane": "two_crate",
+      "symbol": "_ZN17l1map_entry_two_b6od_v4017h5e327512362c1189E",
+      "location_refs": [
+        "0x647dc88"
+      ],
+      "source_offset": 3585,
+      "source_body_sha256": "8fea00394bb9d9721ffd97ef4915b774b569a3f4c314e991b740c81fc42886cd",
+      "target_body_sha256": "322a740c897994a474471b968012ec103609ad7ed88c1d4e08e3a9e2819e022f",
+      "relocations": [
+        {
+          "offset": 108,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 260,
+      "equal_non_relocation_bytes": 260,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 261
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x3f18ca0",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<u64, V88>",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66161824,
+      "end": 66162248,
+      "size": 424,
+      "lane": "one_crate",
+      "symbol": "_ZN25foundation_l1map_entry_w118Entry$LT$K$C$V$GT$10or_default17hb6079d63c2fcc230E",
+      "location_refs": [
+        "0x647dc88"
+      ],
+      "source_offset": 3865,
+      "source_body_sha256": "a8f666e0a3198b7cf652ed78b7de317c8827a945b9a84fcdba17312467935d18",
+      "target_body_sha256": "11fefefa313b6fe1cd5fce70ee57289ad76fd94d4c65481fd2c15be7b45b8a8c",
+      "relocations": [
+        {
+          "offset": 172,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 329,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 402,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 409,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 420,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 404,
+      "equal_non_relocation_bytes": 404,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 405
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x3f18f90",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<K16ReprU8, Vec<u64>> (CGU 2)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66162576,
+      "end": 66162980,
+      "size": 404,
+      "lane": "one_crate",
+      "symbol": "_ZN25foundation_l1map_entry_w118Entry$LT$K$C$V$GT$13or_default_vi17h04cb9a819f986badE",
+      "location_refs": [
+        "0x647dc88"
+      ],
+      "source_offset": 4289,
+      "source_body_sha256": "36eb90a342ab7b43a017baf41d56ca0a70e4519e0feff4f862e0b145097497a0",
+      "target_body_sha256": "6a770d22ee4a8b441941d19c0e466994158c955205bcc566e9337845e2c5236a",
+      "relocations": [
+        {
+          "offset": 137,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 382,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 389,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 384,
+      "equal_non_relocation_bytes": 384,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 385
+    },
+    {
+      "id": "node115-foundation-i3906-l1map-w1-0x4da5820",
+      "label": "foundation base/src/l1_map/entry.rs Entry::or_default<(), V272> (CGU 2)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 81418272,
+      "end": 81418566,
+      "size": 294,
+      "lane": "two_crate",
+      "symbol": "_ZN17l1map_entry_two_b7od_v27217h0803291baec0fc40E",
+      "location_refs": [
+        "0x649cc08"
+      ],
+      "source_offset": 4693,
+      "source_body_sha256": "2a04fccb212cbf782c9cff31137de4697e54ad983953df03c42d205fc5ab8163",
+      "target_body_sha256": "2f8143896d04dbcaca5c21d141a01f8855678ec0cb6e27f582f11f5a7795b3e7",
+      "relocations": [
+        {
+          "offset": 128,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 188,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 279,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 290,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 6,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 270,
+      "equal_non_relocation_bytes": 270,
+      "non_relocation_diffs": 0,
+      "raw_equal_bytes": 272
+    }
+  ]
+}

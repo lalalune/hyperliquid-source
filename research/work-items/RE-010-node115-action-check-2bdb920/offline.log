@@ -1,0 +1,35 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-010-node115-action-check-2bdb920/probe.py --rebuild
+rustc +1.95.0 -Copt-level=3 -Coverflow-checks=yes --edition 2021 -Ccodegen-units=1 main.rs; two builds agree
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2bdb920..0x2bdba96 table 0x60a1f0 19 distinct arm blocks
+probe {"byte_identical": false, "bytes": 377, "instructions": 115, "only_rebuilt": {"jae L": 1}, "only_target": {"jb L": 1}, "sequence_unmatched": 54, "source_body_sha256": "103af463ef951e95fb7dd287614dceb217c2bdb2afee35222d162a7c0850ffcf", "target_bytes": 374, "target_instructions": 115}
+partial: same instruction multiset except branch sense, block layout differs
+
+$ python3 -B research/work-items/RE-010-node115-action-check-2bdb920/probe.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2bdb920..0x2bdba96 table 0x60a1f0 19 distinct arm blocks
+probe {"byte_identical": false, "bytes": 377, "instructions": 115, "only_rebuilt": {"jae L": 1}, "only_target": {"jb L": 1}, "sequence_unmatched": 54, "source_body_sha256": "103af463ef951e95fb7dd287614dceb217c2bdb2afee35222d162a7c0850ffcf", "target_bytes": 374, "target_instructions": 115}
+partial: same instruction multiset except branch sense, block layout differs
+
+$ python3 -B research/work-items/RE-010-node115-action-check-2bdb920/callers.py
+direct E8 call sites to 0x2bdb920 ['0x2d3d06e', '0x2d3d630']
+0x2d3d06e in uncompared ledger extent 0x2d3cc30 0x2d3dd46 4374 first-party:action-wire
+0x2d3d630 in uncompared ledger extent 0x2d3cc30 0x2d3dd46 4374 first-party:action-wire
+0x2bdb920 in uncompared ledger extent 0x2bdb920 0x2bdba96 374 first-party:action-dispatch
+
+$ python3 -B -m unittest tests.test_action_dispatch_check_2bdb920_probe_115
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.095s
+
+OK
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2bdb920..0x2bdba96 table 0x60a1f0 19 distinct arm blocks
+probe {"byte_identical": false, "bytes": 377, "instructions": 115, "only_rebuilt": {"jae L": 1}, "only_target": {"jb L": 1}, "sequence_unmatched": 54, "source_body_sha256": "103af463ef951e95fb7dd287614dceb217c2bdb2afee35222d162a7c0850ffcf", "target_bytes": 374, "target_instructions": 115}
+partial: same instruction multiset except branch sense, block layout differs

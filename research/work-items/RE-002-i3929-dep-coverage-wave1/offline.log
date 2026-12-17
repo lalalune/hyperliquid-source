@@ -9,3 +9,22 @@ Generated 122 pure-vendor FDEs (207,802 B, 195,279 raw-equal, 0 raw-equal FDEs, 
 
 === census.py --verify ===
 VERIFIED: 122 FDEs, 207,802 B (195,279 raw-equal), 0 overlaps, 0 first-party leaks.
+
+== 2026-12-17T07:43:18Z verify after registry supersession (registry at 5ff687c20) ==
+Some census windows left the registry: another packet now holds the same exact extent. verify() now accepts a record only if its id is registered with the same extent, or if its extent is held by another registered node115 window.
+$ python3 -B research/work-items/RE-002-i3929-dep-coverage-wave1/census.py --verify
+VERIFIED: 122 FDEs, 207,802 B (195,279 raw-equal), 0 overlaps, 0 first-party leaks; 14 superseded by same-extent windows.
+superseded node115-i3929-dw1-18c10c0 -> node115-alt-decode2-18c10c0
+superseded node115-i3929-dw1-1a510e0 -> node115-alt-decode2-1a510e0
+superseded node115-i3929-dw1-1bf1b50 -> node115-alt-decode2-1bf1b50
+superseded node115-i3929-dw1-211e130 -> node115-deps-wave-newtypes-211e130
+superseded node115-i3929-dw1-211e4c0 -> node115-deps-wave-newtypes-211e4c0
+superseded node115-i3929-dw1-30fe090 -> node115-alt-decode2-30fe090
+superseded node115-i3929-dw1-31f9b70 -> node115-alt-decode2-31f9b70
+superseded node115-i3929-dw1-3214b90 -> node115-alt-decode2-3214b90
+superseded node115-i3929-dw1-3a9b6c0 -> node115-deps-wave-newtypes-3a9b6c0
+superseded node115-i3929-dw1-3a9b9a0 -> node115-deps-wave-newtypes-3a9b9a0
+superseded node115-i3929-dw1-48e8750 -> node115-alt-decode2-48e8750
+superseded node115-i3929-dw1-4b673c0 -> node115-alt-decode2-4b673c0
+superseded node115-i3929-dw1-4b67a90 -> node115-alt-decode2-4b67a90
+superseded node115-i3929-dw1-573e1b0 -> node115-deps-wave-newtypes-573e1b0

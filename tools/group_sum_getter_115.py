@@ -62,6 +62,19 @@ def _signed64(value):
     return value - (1 << 64) if value >> 63 else value
 
 
+def _exact_shape(value, kind, name):
+    """Reject containers aliasing a documented plain shape.
+
+    ``out`` is the documented one-element list mirroring the rsi
+    store pointer.  Without this gate a dict ``out`` silently takes
+    the store at key 0 and the getter still returns 1, exactly the
+    aliasing the sibling getters at 0x5eeb610 and 0x5eeb650 refuse.
+    """
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def group_sum(obj, callee):
     """Group sum 0x5f6abb0: sum of callee returns over all groups.
 
@@ -108,6 +121,13 @@ def getter(outer, out, obj, callee):
 
     The outer argument is ignored entirely. Returns 1 always.
     """
+    # Validate the store target before anything else: ``out`` is
+    # the documented one-element list, not any object accepting
+    # [0] = x (a dict would silently take the store at key 0, and
+    # an empty list would only fail after the callee had run).
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
     if obj is None or (type(obj) is int
                        and obj & MASK64 == 0):
         out[0] = 0
