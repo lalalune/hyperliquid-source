@@ -1,0 +1,36 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+calls {'0x2754daf': ['0x2754c70', 'e89c986600', '0x2dbe650'], '0x2dbe7ac': ['0x2dbe650', 'e8dff75eff', '0x23adf90'], '0x2dbe6fe': ['0x2dbe650', 'e8fd495bff', '0x2373100'], '0x2dd0277': ['0x2dd0070', 'e8842e5aff', '0x2373100'], '0x23adfbc': ['0x23adf90', 'e80fcbfcff', '0x237aad0'], '0x1ce6365': ['0x1ce5a90', 'e8863bf7ff', '0x1c59ef0'], '0x1ce61a4': ['0x1ce5a90', 'e8c7d8b300', '0x2823a70'], '0x1ce61ba': ['0x1ce5a90', 'e8118ff7ff', '0x1c5f0d0']}
+0x23adf90 425 raw 380 outside RELA 377 / 377 offsets [45, 110, 230, 295, 334, 355, 368, 386, 394, 407, 415, 421]
+CFI and 48-byte LSDA agree
+rejected changes to empty, singleton, 20/21 split and sort branch
+0x26c7ff0 272 raw 272 outside RELA 272 / 272 offsets []
+0x242c5e0 192 raw 168 outside RELA 168 / 168 offsets [46, 92, 142, 174, 182, 188]
+open [('0x237aad0', 621, 1108), ('0x1ce5a90', 4442, 2282)]
+rejected default 477
+rejected 72-byte pair 432
+0x2373100 819 raw 738 outside RELA 727 / 727 offsets [53, 75, 279, 468, 514, 525, 592, 623, 631, 651, 659, 677, 685, 693, 709, 754, 765, 783, 789, 797, 803, 809, 815]
+0x2373100 CFI and LSDA agree 96
+0x237aad0 1108 raw 1054 outside RELA 1052 / 1052 offsets [50, 72, 902, 928, 991, 1001, 1009, 1020, 1036, 1056, 1064, 1078, 1098, 1104]
+0x237aad0 CFI and LSDA agree 40
+0x1c59ef0 84 raw 69 outside RELA 64 / 64 offsets [12, 37, 66, 74, 80]
+0x1c59ef0 CFI and LSDA agree 28
+0x2443690 helper source / target 938 938 qualified False
+0x24398e0 helper source / target 6 216 qualified unequal extents
+0x231e050 helper source / target 117 142 qualified unequal extents
+0x24817d0 helper source / target 123 123 qualified True
+0x24344c0 helper source / target 98 98 qualified True
+0x22ffd20 helper source / target 192 192 qualified False
+0x24fed70 helper source / target 294 262 qualified unequal extents
+0x2823a70 helper source / target 192 192 qualified True
+0x1c5f0d0 helper source / target 6 216 qualified unequal extents
+narrow 0x2373100 814 qualified False
+narrow 0x237aad0 1071 qualified False
+plain 0x2373100 835 qualified False
+plain 0x237aad0 1108 qualified True
+two builds agree, capacity, opcode and displacement controls passed
+0x2373100 819 raw 738 outside RELA 727 / 727 offsets [53, 75, 279, 468, 514, 525, 592, 623, 631, 651, 659, 677, 685, 693, 709, 754, 765, 783, 789, 797, 803, 809, 815]
+0x231e050 142 raw 130 outside RELA 130 / 130 offsets [19, 96, 138]
+0x231dc90 233 raw 217 outside RELA 217 / 217 offsets [111, 125, 168, 179]
+no_wide 0x231dc90 extent mismatch 206 233
+no_zero 0x231e050 extent mismatch 129 142
+no_large 0x231e050 extent mismatch 129 142

@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**373 active Rust implementation areas · 371 top-level Cargo manifests · 10164 #115 research work items.**
+**373 active Rust implementation areas · 371 top-level Cargo manifests · 10170 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 63,524,716/83,719,936 | 75.87765% |
-| Target .text bytes raw-equal | 60,980,076/83,719,936 | 72.83818% |
-| Target .text bytes relocation-qualified | 63,376,035/83,719,936 | 75.70005% |
-| Whole-ELF bytes compared | 63,524,716/105,896,032 | 59.98782% |
-| Whole-ELF bytes raw-equal | 60,980,076/105,896,032 | 57.58485% |
+| Target .text bytes compared | 63,529,598/83,719,936 | 75.88348% |
+| Target .text bytes raw-equal | 60,984,634/83,719,936 | 72.84362% |
+| Target .text bytes relocation-qualified | 63,380,917/83,719,936 | 75.70588% |
+| Whole-ELF bytes compared | 63,529,598/105,896,032 | 59.99243% |
+| Whole-ELF bytes raw-equal | 60,984,634/105,896,032 | 57.58916% |
 | First-party .text bytes compared | 17,132,298/83,719,936 | 20.46382% |
-| Indexed unwind starts with a comparison window at the same address | 121,609/135,313 | 89.87237% |
+| Indexed unwind starts with a comparison window at the same address | 121,614/135,313 | 89.87607% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 373/373 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,037/10,164 | 98.75% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,043/10,170 | 98.75% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -79,8 +79,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,174,046/6,300,322 (98.00%) | 5,553/9,677 (57.38%) | 9,636/9,677 (99.58%) |
-| node115 | rust-core | 6,731,786/6,911,615 (97.40%) | 9,806/19,026 (51.54%) | 18,879/19,026 (99.23%) |
+| node115 | rust-alloc | 6,178,380/6,304,956 (97.99%) | 5,553/9,681 (57.36%) | 9,640/9,681 (99.58%) |
+| node115 | rust-core | 6,732,010/6,911,863 (97.40%) | 9,806/19,027 (51.54%) | 18,880/19,027 (99.23%) |
 | node115 | rust-std | 503,386/523,201 (96.21%) | 609/1,270 (47.95%) | 1,267/1,270 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 24,271,324/25,518,517 (95.11%) | 36,510/58,423 (62.49%) | 58,224/58,423 (99.66%) |
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 63,524,716/83,719,936 bytes (75.87765%). Raw-equal positions: 60,980,076/83,719,936 (72.83818%). Whole ELF reproduced: no.
+Compared .text: 63,529,598/83,719,936 bytes (75.88348%). Raw-equal positions: 60,984,634/83,719,936 (72.84362%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 121,614 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -93254,6 +93254,27 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [Two Rust buffer drops at 0x594f2a0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x594f2a0..0x594f2d0` | rustc 1.95.0 ThinLTO unplaced compiler section | 42/48 (87.50%) |
 | [Two Rust buffer drops at 0x5954580 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x5954580..0x59545b1` | rustc 1.95.0 ThinLTO unplaced compiler section | 43/49 (87.76%) |
 | [Two Rust buffer drops at 0x5957340 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x5957340..0x5957374` | rustc 1.95.0 ThinLTO unplaced compiler section | 46/52 (88.46%) |
+| [ABCI state root 1-byte leaf writer (0x1419620)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419620..0x14196cb` | clean-room rust reconstruction | 146/171 (85.38%) |
+| [ABCI state root f64 bit writer (0x1419900)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419900..0x14199ac` | clean-room rust reconstruction | 146/172 (84.88%) |
+| [ABCI state root 8-byte leaf writer (0x14199b0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x14199b0..0x1419a59` | clean-room rust reconstruction | 142/169 (84.02%) |
+| [ABCI state root 4-byte leaf writer (0x1419c90)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419c90..0x1419d36` | clean-room rust reconstruction | 139/166 (83.73%) |
+| [ABCI state root 1-byte leaf writer (0x1419d40)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419d40..0x1419deb` | clean-room rust reconstruction | 144/171 (84.21%) |
+| [ABCI state root LE64 length and payload writer (0x141a8c0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141a8c0..0x141a9f7` | clean-room rust reconstruction | 257/311 (82.64%) |
+| [ABCI state root 8-byte leaf writer (0x141b3c0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b3c0..0x141b469` | clean-room rust reconstruction | 138/169 (81.66%) |
+| [ABCI state root 4-byte leaf writer (0x141b470)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b470..0x141b516` | clean-room rust reconstruction | 137/166 (82.53%) |
+| [ABCI state root 32-byte leaf writer (0x141b530)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b530..0x141b5f6` | clean-room rust reconstruction | 167/198 (84.34%) |
+| [ABCI state root length-prefixed byte visitor (0x141b610)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b610..0x141b633` | clean-room rust reconstruction | 33/35 (94.29%) |
+| [ABCI state root 1-byte leaf writer (0x141b650)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b650..0x141b6fb` | clean-room rust reconstruction | 141/171 (82.46%) |
+| [ABCI state root 1-byte leaf writer (0x141b700)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b700..0x141b7ab` | clean-room rust reconstruction | 140/171 (81.87%) |
+| [ABCI state root 32-byte leaf writer (0x141b7c0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b7c0..0x141b886` | clean-room rust reconstruction | 167/198 (84.34%) |
+| [ABCI state root 64-byte leaf writer (0x141b8a0)](../research/work-items/RE-009-node115-abci-low-root-pair/records.json) | `0x141b8a0..0x141b99c` | clean-room rust reconstruction | 225/252 (89.29%) |
+| [ABCI state root 20-byte leaf writer (0x141b9b0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b9b0..0x141ba72` | clean-room rust reconstruction | 163/194 (84.02%) |
+| [ABCI state root 16-byte leaf writer (0x141ba80)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141ba80..0x141bb34` | clean-room rust reconstruction | 149/180 (82.78%) |
+| [ABCI state root 32-byte leaf writer (0x141bb50)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bb50..0x141bc16` | clean-room rust reconstruction | 167/198 (84.34%) |
+| [ABCI state root 32-byte leaf writer (0x141bc20)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bc20..0x141bce6` | clean-room rust reconstruction | 167/198 (84.34%) |
+| [ABCI state root 4-byte leaf writer (0x141bd00)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bd00..0x141bda6` | clean-room rust reconstruction | 137/166 (82.53%) |
+| [ABCI state root calendar date in CE days (0x141bdb0)](../research/work-items/RE-009-node115-abci-low-root-date/records.json) | `0x141bdb0..0x141beb9` | clean-room rust reconstruction | 238/265 (89.81%) |
+| [ABCI state root length-prefixed byte visitor (0x141bed0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bed0..0x141bef3` | clean-room rust reconstruction | 33/35 (94.29%) |
 | [Root child-list helper (0x14bbf10)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x14bbf10..0x14bc0da` | Independent Rust 1.95.0 layout model | 458/458 (100.00%) |
 | [Root descriptor constructor for 1 child slots (0x150d560)](../research/work-items/RE-002-node115-elf-root-constructors/records.json) | `0x150d560..0x150d5a9` | Independent Rust 1.95.0 ThinLTO model with two allocator GOT placements | 73/73 (100.00%) |
 | [Root enum visitor, slot helper or constructor (0x150d5b0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x150d5b0..0x150d63d` | Independent Rust 1.95.0 layout model | 133/141 (94.33%) |
@@ -93276,6 +93297,7 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [pair drop (outcome map conversions, 0x1c55900)](../research/work-items/RE-009-node115-abci-outcome-map-conversions/compiled.json) | `0x1c55900..0x1c55960` | Rust sysroot generic over a clean-room layout | 89/96 (92.71%) |
 | [dedup iter drop (outcome map conversions, 0x1c5b790)](../research/work-items/RE-009-node115-abci-outcome-map-conversions/compiled.json) | `0x1c5b790..0x1c5b895` | Rust sysroot generic over a clean-room layout | 243/261 (93.10%) |
 | [insert recursing (outcome map insert, 0x1ca1b90)](../research/work-items/RE-009-node115-abci-outcome-map-insert/compiled.json) | `0x1ca1b90..0x1ca2ad3` | Rust sysroot generic over a clean-room layout | 3,691/3,907 (94.47%) |
+| [ABCI history B-tree bulk insertion (0x1ce5a90)](../research/work-items/RE-009-node115-abci-history-bulk/compiled.json) | `0x1ce5a90..0x1ce637a` | Rust 1.95.0 alloc bulk_push over history pairs | 2,162/2,282 (94.74%) |
 | [tree bulk push (round-outcome map, 0x1d09a40)](../research/work-items/RE-009-node115-abci-round-outcome-map/compiled.json) | `0x1d09a40..0x1d0a536` | Rust sysroot generic over a clean-room layout | 2,684/2,806 (95.65%) |
 | [ABCI batch iterator next (0x229b760)](../research/work-items/RE-009-node115-abci-batch-placement/records.json) | `0x229b760..0x229b88e` | Rust ABCI action group with independent RELA placement | 302/302 (100.00%) |
 | [Root descriptor constructor for 2 child slots (0x229ecc0)](../research/work-items/RE-002-node115-elf-root-constructors/records.json) | `0x229ecc0..0x229ed0d` | Independent Rust 1.95.0 ThinLTO model with two allocator GOT placements | 77/77 (100.00%) |
@@ -93317,6 +93339,7 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [serde Visitor::expecting (struct AbciStateDe) (0x22f5c60)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x22f5c60..0x22f5c79` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [row result drop inline (executed rows, 0x22f99b0)](../research/work-items/RE-009-node115-abci-executed-rows/compiled.json) | `0x22f99b0..0x22f9a90` | Rust sysroot generic over a clean-room layout | 208/224 (92.86%) |
 | [ABCI history pair drop (0x22fbda0)](../research/work-items/RE-009-node115-abci-history-pair-cleanup/compiled.json) | `0x22fbda0..0x22fbe78` | Rust 1.95.0 compiler glue for independently modelled history entry | 195/216 (90.28%) |
+| [ABCI round row map cleanup (0x22fc4b0)](../research/work-items/RE-009-node115-abci-round-map-cleanup/compiled.json) | `0x22fc4b0..0x22fc5a8` | Rust 1.95.0 drop glue for paired round maps | 224/248 (90.32%) |
 | [ABCI batch input vector drop (0x22fc7f0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x22fc7f0..0x22fc8d2` | first-party clean-room rebuild | 226/226 (100.00%) |
 | [bundle drop (round-outcome map, 0x2300ff0)](../research/work-items/RE-009-node115-abci-round-outcome-map/compiled.json) | `0x2300ff0..0x2301050` | Rust sysroot generic over a clean-room layout | 90/96 (93.75%) |
 | [pair drop (outcome map conversions, 0x2302b90)](../research/work-items/RE-009-node115-abci-outcome-map-conversions/compiled.json) | `0x2302b90..0x2302bf0` | Rust sysroot generic over a clean-room layout | 90/96 (93.75%) |
@@ -93343,6 +93366,9 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [abci rmp_serde L1Map field serializer 'token_fees_collected' (stride 16 B) (0x233b250)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x233b250..0x233b368` | first-party clean-room rebuild | 276/280 (98.57%) |
 | [tree rows (outcome map conversions, 0x2372650)](../research/work-items/RE-009-node115-abci-outcome-map-conversions/compiled.json) | `0x2372650..0x23729ee` | Rust sysroot generic over a clean-room layout | 849/926 (91.68%) |
 | [ring rows (outcome map conversions, 0x23729f0)](../research/work-items/RE-009-node115-abci-outcome-map-conversions/compiled.json) | `0x23729f0..0x2372de0` | Rust sysroot generic over a clean-room layout | 958/1,008 (95.04%) |
+| [ABCI history tree iterator to Vec (0x2373100)](../research/work-items/RE-009-node115-abci-history-promote/compiled.json) | `0x2373100..0x2373433` | Rust 1.95.0 alloc collection for history pairs | 738/819 (90.11%) |
+| [ABCI history deque iterator to Vec (0x237aad0)](../research/work-items/RE-009-node115-abci-history-promote/compiled.json) | `0x237aad0..0x237af24` | Rust 1.95.0 alloc collection for history pairs | 1,054/1,108 (95.13%) |
+| [ABCI history deque to BTreeMap (0x23adf90)](../research/work-items/RE-009-node115-abci-history-promote/compiled.json) | `0x23adf90..0x23ae139` | Rust 1.95.0 alloc collection for history pairs | 380/425 (89.41%) |
 | [tree from deque (round-outcome map, 0x23b8e90)](../research/work-items/RE-009-node115-abci-round-outcome-map/compiled.json) | `0x23b8e90..0x23b9015` | Rust sysroot generic over a clean-room layout | 355/389 (91.26%) |
 | [serde Visitor::expecting (unit struct ColdHardQuorumPolicy) (0x2420960)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x2420960..0x2420979` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [bundle drop (round-outcome map, 0x242d350)](../research/work-items/RE-009-node115-abci-round-outcome-map/compiled.json) | `0x242d350..0x242d3b0` | Rust sysroot generic over a clean-room layout | 88/96 (91.67%) |
@@ -93431,7 +93457,9 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [abci <S897 as Serialize>::serialize (prune_bucket_guard/at2/active/hc, copy 1) (0x275ce30)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave9/records.json) | `0x275ce30..0x275d1b1` | first-party clean-room rebuild | 834/897 (92.98%) |
 | [abci struct serialize ValidatorL1VoteTracker (0x275d1c0)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x275d1c0..0x275d3f1` | first-party clean-room rebuild | 491/561 (87.52%) |
 | [abci 2-field serializer (address_to_txs L1Map stride 0x30, len: u64, copy 1)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x275d6d0..0x275d8d4` | first-party clean-room rebuild | 504/516 (97.67%) |
+| [abci HashSignatureTracker serialize {tracker, qrs, highest_quorum_height, ..} (0x275ef30)](../research/work-items/RE-008-alt-serializer-abi/linked-comparison.json) | `0x275ef30..0x275f127` | first-party clean-room rebuild | 459/503 (91.25%) |
 | [abci 6-field quorum wrapper serializer (tracker/qrs/highest_quorum_height/htm/adu, copy 1)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x275f130..0x275f352` | first-party clean-room rebuild | 513/546 (93.96%) |
+| [abci HashSignatureTracker serialize {tracker, qrs, highest_quorum_height, ..} (0x275f360)](../research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.json) | `0x275f360..0x275f557` | first-party clean-room rebuild | 493/503 (98.01%) |
 | [abci 6-field quorum wrapper serializer (tracker/qrs/highest_quorum_height/htm/adu, copy 2)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x275f560..0x275f782` | first-party clean-room rebuild | 513/546 (93.96%) |
 | [abci abci_tracker_watermark_seal_prune_live1_27604d0 (RE-009-node115-storage-abci-logic-byte-matches)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x27604d0..0x27605cd` | first-party clean-room rebuild | 222/253 (87.75%) |
 | [abci abci_tracker_watermark_seal_prune_live2_27605d0 (RE-009-node115-storage-abci-logic-byte-matches)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x27605d0..0x27606cd` | first-party clean-room rebuild | 222/253 (87.75%) |
@@ -94283,6 +94311,8 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [Root option, array or field visitor (0x41f9cc0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x41f9cc0..0x41f9d45` | Independent Rust 1.95.0 layout model | 121/133 (90.98%) |
 | [ABCI history record helper (0x420b900)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x420b900..0x420b9be` | first-party clean-room rebuild | 182/190 (95.79%) |
 | [ABCI history record helper, Entry instance (0x420b9c0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x420b9c0..0x420bb9c` | first-party clean-room rebuild | 458/476 (96.22%) |
+| [abci HashSignatureTracker serialize {tracker, qrs, highest_quorum_height, ..} (0x42146b0)](../research/work-items/RE-008-alt-serializer-abi/linked-comparison.json) | `0x42146b0..0x42148a7` | first-party clean-room rebuild | 461/503 (91.65%) |
+| [abci HashSignatureTracker serialize {tracker, qrs, highest_quorum_height, ..} (0x42148b0)](../research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.json) | `0x42148b0..0x4214aa7` | first-party clean-room rebuild | 493/503 (98.01%) |
 | [serde Visitor::expecting (struct HashSignatureTracker) (0x4228f10)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x4228f10..0x4228f29` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct HardforkHashTracker) (0x4229100)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x4229100..0x4229119` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct HashHardQuorum) (0x4229120)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x4229120..0x4229139` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
@@ -94802,8 +94832,12 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [abci DelayedActions rmp_serde SerializeStruct (CGU-2, 0x4d74f40)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x4d74f40..0x4d753ad` | first-party clean-room rebuild | 1,097/1,133 (96.82%) |
 | [abci struct serialize HeightTxIndex (0x4d76070)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x4d76070..0x4d762ad` | first-party clean-room rebuild | 536/573 (93.54%) |
 | [abci struct serialize HeightTxIndex (0x4d762b0)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x4d762b0..0x4d763cc` | first-party clean-room rebuild | 264/284 (92.96%) |
+| [ABCI Exchange token genesis (0x4d77b00)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4d77b00..0x4d77df8` | clean-room rust reconstruction | 721/760 (94.87%) |
+| [ABCI Exchange buffered token genesis (0x4d77e00)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4d77e00..0x4d7823b` | clean-room rust reconstruction | 1,046/1,083 (96.58%) |
 | [abci 1-field serializer (risk_free_rate, copy 2)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x4d7d8b0..0x4d7d98e` | first-party clean-room rebuild | 215/222 (96.85%) |
 | [abci struct serialize AbciContextFull (0x4d92d00)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x4d92d00..0x4d9302c` | first-party clean-room rebuild | 700/812 (86.21%) |
+| [ABCI Exchange buffered ScheduledCancel value (0x4d933e0)](../research/work-items/RE-009-node115-abci-high-exchange-maps/README.md) | `0x4d933e0..0x4d935e6` | clean-room rust reconstruction | 493/518 (95.17%) |
+| [ABCI Exchange direct ScheduledCancel value (0x4d935f0)](../research/work-items/RE-009-node115-abci-high-exchange-maps/README.md) | `0x4d935f0..0x4d9374f` | clean-room rust reconstruction | 324/351 (92.31%) |
 | [ABCI evm maintenance dispatch (0x4d98c40)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x4d98c40..0x4d98f80` | first-party clean-room rebuild | 711/832 (85.46%) |
 | [ABCI state decoding thread body (0x4d99190)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x4d99190..0x4d99275` | Independent Rust with rmp-serde 1.3.0 | 210/229 (91.70%) |
 | [hardfork_ref_fmt_4d9ab80](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x4d9ab80..0x4d9ac5d` | first-party clean-room rebuild | 201/221 (90.95%) |
@@ -94827,6 +94861,11 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [Root map visitor, keys then values then length (0x4da2aa0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x4da2aa0..0x4da2e57` | Independent Rust 1.95.0 layout model | 932/951 (98.00%) |
 | [Root map visitor, keys then values then length (0x4da2e60)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x4da2e60..0x4da3217` | Independent Rust 1.95.0 layout model | 932/951 (98.00%) |
 | [Root map visitor, keys then values then length (0x4da35e0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x4da35e0..0x4da3997` | Independent Rust 1.95.0 layout model | 932/951 (98.00%) |
+| [ABCI quorum htm L1Map pair sequence (0x4da9220)](../research/work-items/RE-009-node115-abci-high-quorum-time/README.md) | `0x4da9220..0x4da92fe` | clean-room rust reconstruction | 218/222 (98.20%) |
+| [ABCI Exchange token_to_genesises (0x4da94e0)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4da94e0..0x4da95c9` | clean-room rust reconstruction | 229/233 (98.28%) |
+| [ABCI Exchange token_to_max_supply (0x4da9cc0)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4da9cc0..0x4da9d9a` | clean-room rust reconstruction | 214/218 (98.17%) |
+| [ABCI Exchange validator_to_profile (0x4da9f80)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4da9f80..0x4daa05b` | clean-room rust reconstruction | 215/219 (98.17%) |
+| [ABCI Exchange code_to_referrer (0x4daa060)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4daa060..0x4daa149` | clean-room rust reconstruction | 229/233 (98.28%) |
 | [second bundle drop (outcome map conversions, 0x4dec130)](../research/work-items/RE-009-node115-abci-outcome-map-conversions/compiled.json) | `0x4dec130..0x4dec1dd` | Rust sysroot generic over a clean-room layout | 151/173 (87.28%) |
 | [abci rmp_serde serialize_field field 'utd' (field_96_ser_first, 0x4e0c3a0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x4e0c3a0..0x4e0c400` | first-party clean-room rebuild | 86/96 (89.58%) |
 | [abci u64 field serializer (key 'system_nonce', len 12, copy 2)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x4e0cab0..0x4e0cb41` | first-party clean-room rebuild | 141/145 (97.24%) |
@@ -94872,6 +94911,7 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [abci <S897 as Serialize>::serialize (prune_bucket_guard/at2/active/hc, copy 2) (0x518c8d0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave9/records.json) | `0x518c8d0..0x518cc51` | first-party clean-room rebuild | 846/897 (94.31%) |
 | [abci 2-field serializer (address_to_txs L1Map stride 0x30, len: u64, copy 2)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x518cc60..0x518ce64` | first-party clean-room rebuild | 505/516 (97.87%) |
 | [abci <S767 as Serialize>::serialize (epoch_states/active_epoch/cur_epoch_state, copy 2) (0x51a77c0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave9/records.json) | `0x51a77c0..0x51a7abf` | first-party clean-room rebuild | 709/767 (92.44%) |
+| [ABCI Exchange validator profile (0x51a94e0)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x51a94e0..0x51a9756` | clean-room rust reconstruction | 559/630 (88.73%) |
 | [abci struct serialize AbciContextMeta (0x51addb0)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x51addb0..0x51adf5b` | first-party clean-room rebuild | 369/427 (86.42%) |
 | [abci struct serialize AbciContextMeta (0x51adf60)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x51adf60..0x51ae10a` | first-party clean-room rebuild | 364/426 (85.45%) |
 | [second bundle drop (outcome map conversions, 0x51b63e0)](../research/work-items/RE-009-node115-abci-outcome-map-conversions/compiled.json) | `0x51b63e0..0x51b648d` | Rust sysroot generic over a clean-room layout | 151/173 (87.28%) |
@@ -94934,6 +94974,8 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [run (apply_block batch runner, 0x5486610)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5486610..0x5486717` | first-party clean-room rebuild | 257/263 (97.72%) |
 | [ABCI hash writer bridge (0x548d8c0)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x548d8c0..0x548dac3` | first-party clean-room rebuild | 466/515 (90.49%) |
 | [ABCI hash writer bridge (0x548dad0)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x548dad0..0x548dcd3` | first-party clean-room rebuild | 467/515 (90.68%) |
+| [ABCI Exchange direct version and time (0x55e7ed0)](../research/work-items/RE-009-node115-abci-high-exchange-versions/README.md) | `0x55e7ed0..0x55e80e9` | clean-room rust reconstruction | 496/537 (92.36%) |
+| [ABCI Exchange buffered version and time (0x55e83b0)](../research/work-items/RE-009-node115-abci-high-exchange-versions/README.md) | `0x55e83b0..0x55e860b` | clean-room rust reconstruction | 572/603 (94.86%) |
 | [ABCI state diagnostic quoted text (0x5615af0)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x5615af0..0x5615b03` | Rust ABCI diagnostics with independently placed RELA fields | 19/19 (100.00%) |
 | [ABCI state diagnostic quoted duration (0x5615f60)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x5615f60..0x561619f` | first-party clean-room rebuild | 528/575 (91.83%) |
 | [serde Visitor::expecting (struct AbciStateDe) (0x5616dd0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x5616dd0..0x5616de9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
@@ -94967,15 +95009,19 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [abci rmp_serde serialize_field field 'jailed_signers' (field_92_val_first, 0x5673950)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5673950..0x56739ac` | first-party clean-room rebuild | 84/92 (91.30%) |
 | [ABCI rmp_serde SerializeStruct::serialize_field, key retired_signers, L1Map with 56-byte rows (row type inferred) through collect_seq, staking struct writer 0x56751e0](../research/work-items/RE-009-node115-abci-rmp-l1map-staking-wide-row-serialize-fields/compiled.json) | `0x56739b0..0x5673ace` | first-party clean-room rebuild | 275/286 (96.15%) |
 | [abci rmp_serde serialize_field field 'jvt' (field_92_val_first, 0x5673b30)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5673b30..0x5673b8c` | first-party clean-room rebuild | 84/92 (91.30%) |
+| [ABCI Exchange buffered abstraction field (0x5673b90)](../research/work-items/RE-009-node115-abci-high-exchange-abstraction/README.md) | `0x5673b90..0x5673c37` | clean-room rust reconstruction | 157/167 (94.01%) |
+| [ABCI Exchange user_to_scheduled_cancel field (0x5673cd0)](../research/work-items/RE-009-node115-abci-high-exchange-maps/README.md) | `0x5673cd0..0x5673dfa` | clean-room rust reconstruction | 288/298 (96.64%) |
 | [abci rmp_serde serialize_field field 'pvs' (field_92_val_first, 0x5673f30)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5673f30..0x5673f8c` | first-party clean-room rebuild | 85/92 (92.39%) |
 | [abci rmp_serde serialize_field field 'ub' (field_92_val_first, 0x5673f90)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5673f90..0x5673fec` | first-party clean-room rebuild | 88/92 (95.65%) |
 | [abci Struct15 rmp_serde SerializeStruct serialize_field wrapper (0x5673ff0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5673ff0..0x5674387` | first-party clean-room rebuild | 848/919 (92.27%) |
+| [ABCI Exchange extra_destination_fractions address/f64 field (0x5674390) [owner fees: RE-004-node115-fee-owner-corrections-4]](../research/work-items/RE-009-node115-abci-high-exchange-maps/README.md) | `0x5674390..0x56744a8` | clean-room rust reconstruction | 271/280 (96.79%) |
 | [abci rmp_serde serialize_field field 'disabled_validators' (field_96_ser_first, 0x5674660)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5674660..0x56746c0` | first-party clean-room rebuild | 84/96 (87.50%) |
 | [abci Compound::serialize_field<Option<NicheBoolAt8Col>> key='i' (copy 2) (0x5674ef0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json) | `0x5674ef0..0x567502c` | first-party clean-room rebuild | 299/316 (94.62%) |
 | [abci rmp_serde serialize_field field 'staking_link_tracker' (field_92_val_first, 0x5675030)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5675030..0x567508c` | first-party clean-room rebuild | 84/92 (91.30%) |
 | [abci Compound::serialize_field::<CStaking> (c_staking, 26 fields, copy 2) (0x56751e0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave10/README.md) | `0x56751e0..0x567578e` | clean-room rust reconstruction | 1,291/1,454 (88.79%) |
 | [abci rmp_serde serialize_field field 'validator_l1_stream_tracker' (field_92_val_first, 0x5675790)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5675790..0x56757ec` | first-party clean-room rebuild | 84/92 (91.30%) |
 | [abci rmp_serde serialize_field field 'l1_to_evm_native_token_queue' (field_96_ser_first, 0x56757f0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x56757f0..0x5675850` | first-party clean-room rebuild | 92/96 (95.83%) |
+| [ABCI Exchange direct abstraction field (0x5675cd0)](../research/work-items/RE-009-node115-abci-high-exchange-abstraction/README.md) | `0x5675cd0..0x5675d2c` | clean-room rust reconstruction | 80/92 (86.96%) |
 | [abci rmp_serde serialize_field field 'delegations' (field_92_val_first, 0x5675d30)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5675d30..0x5675d8c` | first-party clean-room rebuild | 85/92 (92.39%) |
 | [abci u64 field serializer (key 'aci', len 3, copy 2)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5675d90..0x5675e21` | first-party clean-room rebuild | 141/145 (97.24%) |
 | [abci rmp_serde serialize_field field 'disabled_node_ips' (field_96_ser_first, 0x5675e30)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5675e30..0x5675e90` | first-party clean-room rebuild | 84/96 (87.50%) |
@@ -94984,6 +95030,7 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [abci Compound::serialize_field::<L1Map> (stride 56, const key len 17, CGU2 abci caller) (0x5676020)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x5676020..0x567613e` | clean-room rust reconstruction | 275/286 (96.15%) |
 | [abci rmp_serde serialize_field field 'pending_withdrawals' (field_92_val_first, 0x5676140)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5676140..0x567619c` | first-party clean-room rebuild | 85/92 (92.39%) |
 | [ABCI rmp_serde serialize_field, key user_to_display_name, third Exchange-writer copy of 0x2ce6550 (twin source reused; key, callees and caller chain bound)](../research/work-items/RE-009-node115-abci-third-writer-field-copies/compiled.json) | `0x56761a0..0x56762ca` | first-party clean-room rebuild | 287/298 (96.31%) |
+| [ABCI Exchange vpv map field (0x56762d0)](../research/work-items/RE-009-node115-abci-high-exchange-versions/README.md) | `0x56762d0..0x56763ee` | clean-room rust reconstruction | 276/286 (96.50%) |
 | [ABCI rmp_serde SerializeStruct::serialize_field, key chn, Chain unit enum Local / Sandbox / Testnet / Mainnet via jump table 0x56763f0](../research/work-items/RE-009-node115-abci-rmp-module-enum-serialize-fields/compiled.json) | `0x56763f0..0x56764b0` | first-party clean-room rebuild | 159/192 (82.81%) |
 | [ABCI rmp_serde SerializeStruct::serialize_field, constant key hcm, three-variant camelCase unit enum (disabled / reduceOnly / enabled) 0x56764b0](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x56764b0..0x5676584` | first-party clean-room rebuild | 196/212 (92.45%) |
 | [ABCI rmp_serde SerializeStruct::serialize_field, key proposals, L1Map with 160-byte rows (row type inferred) through collect_seq, staking struct writer 0x56751e0](../research/work-items/RE-009-node115-abci-rmp-l1map-staking-wide-row-serialize-fields/compiled.json) | `0x5676c30..0x5676d5a` | first-party clean-room rebuild | 287/298 (96.31%) |
@@ -95019,6 +95066,7 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [abci Ctr rmp_serde Compound::serialize_field (AbciState writer, 0x5679120)](../research/work-items/RE-009-i3923-abci-large-structs-wave11/records.json) | `0x5679120..0x5679523` | first-party clean-room rebuild | 926/1,027 (90.17%) |
 | [abci u64 field serializer (key 'pmv', len 3)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5679530..0x56795c1` | first-party clean-room rebuild | 141/145 (97.24%) |
 | [abci rmp_serde serialize_field field 'default_hip3_limits' (field_92_val_first, 0x5679b90)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5679b90..0x5679bec` | first-party clean-room rebuild | 84/92 (91.30%) |
+| [ABCI Exchange uts address/u64 field (0x5679bf0)](../research/work-items/RE-009-node115-abci-high-exchange-maps/README.md) | `0x5679bf0..0x5679d08` | clean-room rust reconstruction | 270/280 (96.43%) |
 | [Root descriptor constructor for 2 child slots (0x57b9920)](../research/work-items/RE-002-node115-elf-root-constructors/records.json) | `0x57b9920..0x57b996d` | Independent Rust 1.95.0 ThinLTO model with two allocator GOT placements | 77/77 (100.00%) |
 | [Root ordered-set or deque visitor (0x57b9970)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x57b9970..0x57b9bf6` | Independent Rust 1.95.0 layout model | 634/646 (98.14%) |
 | [Root ordered-set or deque visitor (0x57b9c00)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x57b9c00..0x57b9e96` | Independent Rust 1.95.0 layout model | 650/662 (98.19%) |
@@ -95135,6 +95183,8 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [abci <S499 as Serialize>::serialize (initial_round/round_to_val stride 32) (0x5aeade0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave9/records.json) | `0x5aeade0..0x5aeafd3` | first-party clean-room rebuild | 467/499 (93.59%) |
 | [abci <S519 as Serialize>::serialize (initial_round/round_to_val stride 80) (0x5aeb0f0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave9/records.json) | `0x5aeb0f0..0x5aeb2f7` | first-party clean-room rebuild | 487/519 (93.83%) |
 | [abci SpotClearinghouse rmp_serde SerializeStruct (CGU-2, 0x5aefeb0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5aefeb0..0x5af02b3` | first-party clean-room rebuild | 964/1,027 (93.87%) |
+| [ABCI quorum htm buffered Time row (0x5af8590)](../research/work-items/RE-009-node115-abci-high-quorum-time/README.md) | `0x5af8590..0x5af86d0` | clean-room rust reconstruction | 304/320 (95.00%) |
+| [ABCI quorum htm direct Time row (0x5af8830)](../research/work-items/RE-009-node115-abci-high-quorum-time/README.md) | `0x5af8830..0x5af891d` | clean-room rust reconstruction | 217/237 (91.56%) |
 | [abci 6-field quorum wrapper serializer (tracker/qrs/highest_quorum_height/htm/adu, copy 3)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5af9430..0x5af9652` | first-party clean-room rebuild | 511/546 (93.59%) |
 | [abci 6-field quorum wrapper serializer (tracker/qrs/highest_quorum_height/htm/adu, copy 4)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5af9ac0..0x5af9ce2` | first-party clean-room rebuild | 511/546 (93.59%) |
 | [abci abci_hash_sig_tracker_prune_slow_5afa3b0 (RE-009-node115-storage-abci-logic-wave2-byte-matches)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x5afa3b0..0x5afa5cf` | first-party clean-room rebuild | 487/543 (89.69%) |
@@ -95168,51 +95218,6 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [abci Compound::serialize_field<Option<NewtypeU64>> key='native_token' (copy 2) (0x5b6b9f0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json) | `0x5b6b9f0..0x5b6bb3d` | first-party clean-room rebuild | 313/333 (93.99%) |
 | [abci rmp_serde serialize_field field 'pmr' (field_92_val_first, 0x5b6bc90)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x5b6bc90..0x5b6bcec` | first-party clean-room rebuild | 84/92 (91.30%) |
 | [second tree rows (outcome map conversions, 0x5b98a90)](../research/work-items/RE-009-node115-abci-outcome-map-conversions/compiled.json) | `0x5b98a90..0x5b98d98` | Rust sysroot generic over a clean-room layout | 716/776 (92.27%) |
-| [abci HashSignatureTracker serialize {tracker, qrs, highest_quorum_height, ..} (0x275ef30)](../research/work-items/RE-008-alt-serializer-abi/linked-comparison.json) | `0x275ef30..0x275f127` | first-party clean-room rebuild | 459/503 (91.25%) |
-| [abci HashSignatureTracker serialize {tracker, qrs, highest_quorum_height, ..} (0x275f360)](../research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.json) | `0x275f360..0x275f557` | first-party clean-room rebuild | 493/503 (98.01%) |
-| [abci HashSignatureTracker serialize {tracker, qrs, highest_quorum_height, ..} (0x42146b0)](../research/work-items/RE-008-alt-serializer-abi/linked-comparison.json) | `0x42146b0..0x42148a7` | first-party clean-room rebuild | 461/503 (91.65%) |
-| [abci HashSignatureTracker serialize {tracker, qrs, highest_quorum_height, ..} (0x42148b0)](../research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.json) | `0x42148b0..0x4214aa7` | first-party clean-room rebuild | 493/503 (98.01%) |
-| [ABCI state root 1-byte leaf writer (0x1419620)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419620..0x14196cb` | clean-room rust reconstruction | 146/171 (85.38%) |
-| [ABCI state root 1-byte leaf writer (0x1419d40)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419d40..0x1419deb` | clean-room rust reconstruction | 144/171 (84.21%) |
-| [ABCI state root 1-byte leaf writer (0x141b650)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b650..0x141b6fb` | clean-room rust reconstruction | 141/171 (82.46%) |
-| [ABCI state root 1-byte leaf writer (0x141b700)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b700..0x141b7ab` | clean-room rust reconstruction | 140/171 (81.87%) |
-| [ABCI state root 4-byte leaf writer (0x1419c90)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419c90..0x1419d36` | clean-room rust reconstruction | 139/166 (83.73%) |
-| [ABCI state root 4-byte leaf writer (0x141b470)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b470..0x141b516` | clean-room rust reconstruction | 137/166 (82.53%) |
-| [ABCI state root 4-byte leaf writer (0x141bd00)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bd00..0x141bda6` | clean-room rust reconstruction | 137/166 (82.53%) |
-| [ABCI state root 8-byte leaf writer (0x14199b0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x14199b0..0x1419a59` | clean-room rust reconstruction | 142/169 (84.02%) |
-| [ABCI state root 8-byte leaf writer (0x141b3c0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b3c0..0x141b469` | clean-room rust reconstruction | 138/169 (81.66%) |
-| [ABCI state root 16-byte leaf writer (0x141ba80)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141ba80..0x141bb34` | clean-room rust reconstruction | 149/180 (82.78%) |
-| [ABCI state root 20-byte leaf writer (0x141b9b0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b9b0..0x141ba72` | clean-room rust reconstruction | 163/194 (84.02%) |
-| [ABCI state root 32-byte leaf writer (0x141b530)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b530..0x141b5f6` | clean-room rust reconstruction | 167/198 (84.34%) |
-| [ABCI state root 32-byte leaf writer (0x141b7c0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b7c0..0x141b886` | clean-room rust reconstruction | 167/198 (84.34%) |
-| [ABCI state root 32-byte leaf writer (0x141bb50)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bb50..0x141bc16` | clean-room rust reconstruction | 167/198 (84.34%) |
-| [ABCI state root 32-byte leaf writer (0x141bc20)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bc20..0x141bce6` | clean-room rust reconstruction | 167/198 (84.34%) |
-| [ABCI state root f64 bit writer (0x1419900)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419900..0x14199ac` | clean-room rust reconstruction | 146/172 (84.88%) |
-| [ABCI state root LE64 length and payload writer (0x141a8c0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141a8c0..0x141a9f7` | clean-room rust reconstruction | 257/311 (82.64%) |
-| [ABCI state root length-prefixed byte visitor (0x141b610)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b610..0x141b633` | clean-room rust reconstruction | 33/35 (94.29%) |
-| [ABCI state root length-prefixed byte visitor (0x141bed0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bed0..0x141bef3` | clean-room rust reconstruction | 33/35 (94.29%) |
-| [ABCI state root calendar date in CE days (0x141bdb0)](../research/work-items/RE-009-node115-abci-low-root-date/records.json) | `0x141bdb0..0x141beb9` | clean-room rust reconstruction | 238/265 (89.81%) |
-| [ABCI state root 64-byte leaf writer (0x141b8a0)](../research/work-items/RE-009-node115-abci-low-root-pair/records.json) | `0x141b8a0..0x141b99c` | clean-room rust reconstruction | 225/252 (89.29%) |
-| [ABCI quorum htm L1Map pair sequence (0x4da9220)](../research/work-items/RE-009-node115-abci-high-quorum-time/README.md) | `0x4da9220..0x4da92fe` | clean-room rust reconstruction | 218/222 (98.20%) |
-| [ABCI quorum htm buffered Time row (0x5af8590)](../research/work-items/RE-009-node115-abci-high-quorum-time/README.md) | `0x5af8590..0x5af86d0` | clean-room rust reconstruction | 304/320 (95.00%) |
-| [ABCI quorum htm direct Time row (0x5af8830)](../research/work-items/RE-009-node115-abci-high-quorum-time/README.md) | `0x5af8830..0x5af891d` | clean-room rust reconstruction | 217/237 (91.56%) |
-| [ABCI Exchange extra_destination_fractions address/f64 field (0x5674390) [owner fees: RE-004-node115-fee-owner-corrections-4]](../research/work-items/RE-009-node115-abci-high-exchange-maps/README.md) | `0x5674390..0x56744a8` | clean-room rust reconstruction | 271/280 (96.79%) |
-| [ABCI Exchange uts address/u64 field (0x5679bf0)](../research/work-items/RE-009-node115-abci-high-exchange-maps/README.md) | `0x5679bf0..0x5679d08` | clean-room rust reconstruction | 270/280 (96.43%) |
-| [ABCI Exchange user_to_scheduled_cancel field (0x5673cd0)](../research/work-items/RE-009-node115-abci-high-exchange-maps/README.md) | `0x5673cd0..0x5673dfa` | clean-room rust reconstruction | 288/298 (96.64%) |
-| [ABCI Exchange direct ScheduledCancel value (0x4d935f0)](../research/work-items/RE-009-node115-abci-high-exchange-maps/README.md) | `0x4d935f0..0x4d9374f` | clean-room rust reconstruction | 324/351 (92.31%) |
-| [ABCI Exchange buffered ScheduledCancel value (0x4d933e0)](../research/work-items/RE-009-node115-abci-high-exchange-maps/README.md) | `0x4d933e0..0x4d935e6` | clean-room rust reconstruction | 493/518 (95.17%) |
-| [ABCI Exchange vpv map field (0x56762d0)](../research/work-items/RE-009-node115-abci-high-exchange-versions/README.md) | `0x56762d0..0x56763ee` | clean-room rust reconstruction | 276/286 (96.50%) |
-| [ABCI Exchange direct version and time (0x55e7ed0)](../research/work-items/RE-009-node115-abci-high-exchange-versions/README.md) | `0x55e7ed0..0x55e80e9` | clean-room rust reconstruction | 496/537 (92.36%) |
-| [ABCI Exchange buffered version and time (0x55e83b0)](../research/work-items/RE-009-node115-abci-high-exchange-versions/README.md) | `0x55e83b0..0x55e860b` | clean-room rust reconstruction | 572/603 (94.86%) |
-| [ABCI Exchange direct abstraction field (0x5675cd0)](../research/work-items/RE-009-node115-abci-high-exchange-abstraction/README.md) | `0x5675cd0..0x5675d2c` | clean-room rust reconstruction | 80/92 (86.96%) |
-| [ABCI Exchange buffered abstraction field (0x5673b90)](../research/work-items/RE-009-node115-abci-high-exchange-abstraction/README.md) | `0x5673b90..0x5673c37` | clean-room rust reconstruction | 157/167 (94.01%) |
-| [ABCI Exchange validator_to_profile (0x4da9f80)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4da9f80..0x4daa05b` | clean-room rust reconstruction | 215/219 (98.17%) |
-| [ABCI Exchange code_to_referrer (0x4daa060)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4daa060..0x4daa149` | clean-room rust reconstruction | 229/233 (98.28%) |
-| [ABCI Exchange token_to_genesises (0x4da94e0)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4da94e0..0x4da95c9` | clean-room rust reconstruction | 229/233 (98.28%) |
-| [ABCI Exchange token_to_max_supply (0x4da9cc0)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4da9cc0..0x4da9d9a` | clean-room rust reconstruction | 214/218 (98.17%) |
-| [ABCI Exchange validator profile (0x51a94e0)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x51a94e0..0x51a9756` | clean-room rust reconstruction | 559/630 (88.73%) |
-| [ABCI Exchange token genesis (0x4d77b00)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4d77b00..0x4d77df8` | clean-room rust reconstruction | 721/760 (94.87%) |
-| [ABCI Exchange buffered token genesis (0x4d77e00)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4d77e00..0x4d7823b` | clean-room rust reconstruction | 1,046/1,083 (96.58%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
