@@ -242,6 +242,42 @@ def test_null_pointers_fault_instead_of_reading_null_records():
             "expected KeyError for null pointer, head=%r" % (head,))
 
 
+def test_unreachable_records_stay_unread():
+    # The walk reads only the head record on a self-loop (and, in
+    # general, only reached nodes and their entry objects). Records
+    # at addresses it never touches stay unread, even when two of
+    # their spellings mask to one address or a key is malformed;
+    # eagerly masking both maps refused these walks outright.
+    head = {0x1000: {"next": 0x1000, "entries": []}}
+    nodes = dict(head)
+    nodes[0x2000] = {"next": 0x2000, "entries": []}
+    nodes[(1 << 64) + 0x2000] = {"next": 0x2000, "entries": []}
+    nodes[True] = {"next": True, "entries": []}
+    objects = {0x3000: {"key": 7, "field10": 10},
+               (1 << 64) + 0x3000: {"key": 7, "field10": 10}}
+    assert distinct_key_sum(0x1000, nodes, objects) == 0
+    # Same on a walk that does sum: unreachable collisions in both
+    # maps do not change the reached total.
+    nodes = {
+        0x1000: {"next": 0x2000, "entries": []},
+        0x2000: {"next": 0x1000, "entries": [{"obj": 0x3000}]},
+        0x4000: {"next": 0x4000, "entries": []},
+        (1 << 64) + 0x4000: {"next": 0x4000, "entries": []},
+    }
+    objects = {0x3000: {"key": 7, "field10": 10},
+               0x5000: {"key": 8, "field10": 10},
+               (1 << 64) + 0x5000: {"key": 8, "field10": 10}}
+    assert distinct_key_sum(0x1000, nodes, objects) == 72
+    # Two spellings of a reached object address still collide.
+    objects[(1 << 64) + 0x3000] = {"key": 7, "field10": 10}
+    try:
+        distinct_key_sum(0x1000, nodes, objects)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("reached object collision did not raise")
+
+
 TESTS = [
     test_self_loop_head_returns_zero,
     test_single_entry_adds_field_plus_62,
@@ -262,6 +298,7 @@ TESTS = [
     test_packet_excerpts_present,
     test_node_and_object_pointers_at_qword_width,
     test_null_pointers_fault_instead_of_reading_null_records,
+    test_unreachable_records_stay_unread,
 ]
 
 
