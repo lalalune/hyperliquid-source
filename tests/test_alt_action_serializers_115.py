@@ -104,6 +104,20 @@ class ActionSerializers(unittest.TestCase):
             self.assertTrue(packet.compare(body, self.image.body(start), record['relocations'])['relocation_qualified'])
             self.assertIn(False, [packet.refers(self.image, start, f['offset'], w) for f, w in fields])
 
+    def test_order_wire_asset_newtype_serializers(self):
+        # Buffered Content writers keep the Asset newtype around the order asset.
+        expected = {0x28926d0: 1048, 0x3be3a60: 1059, 0x51789b0: 1050}
+        for start, raw_equal in expected.items():
+            record = self.record(lambda r, start=start: r['start'] == start)
+            self.assertEqual(record['end'] - start, 1197)
+            self.assertIn("types..Order$GT$9serialize", record["symbol"])
+            measured = packet.measure(self.image, [record], self.data)
+            self.assertEqual(measured['functions'], 1)
+            self.assertEqual(measured['bytes'], 1197)
+            self.assertEqual(measured['raw_equal'], raw_equal)
+            self.assertEqual(len(record['relocations']), 38)
+            self.assertEqual(measured['checked_operands'], 8)
+
     def test_library_generic_needs_enough_code(self):
         record = self.record(lambda r: r['basis'] == 'code')
         fields = list(zip(record['relocations'], record['refers']))

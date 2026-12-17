@@ -8,17 +8,47 @@ original ELF virtual addresses. The captured node was only read, never executed.
 
 The node serializes its `Action` enum through eleven compiled copies: two compact JSON,
 three indented JSON and six MessagePack. One independent Rust description of the payload
-types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 4,114 whole
-`.text` functions (2,199,174 bytes) outside their relocation fields.
+types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 4,127 whole
+`.text` functions (2,214,440 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Serialize` of a payload type written here | 1,245 | 1,026,548 |
-| generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 2,869 | 1,172,626 |
+| `Serialize` of a payload type written here | 1,268 | 1,039,032 |
+| generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 2,859 | 1,175,408 |
 
-Raw equality is 1,990,913 of 2,199,174 bytes. Other packets already hold some of these
-functions. This packet registers 2,239 windows (1,154,757 bytes) that no other packet holds; copies whose
+Raw equality is 2,004,690 of 2,214,440 bytes. Other packets already hold some of these
+functions. This packet registers 1,918 windows (938,970 bytes) that no other packet holds; copies whose
 callees differ are left out as the reuse callee audit decides (see below).
+
+### `OrderWireSerde` buffered asset newtype (2026-12-17)
+
+`OrderWireSerde.a` is `Asset`, not a plain `u32`; `p` and `s` remain decimal `String` fields. The buffered
+`serde::private::ser::Content` forms call `SerializeStructVariantAsMapValue`. With this change, the 24-codegen-unit
+build supplies one 1,197-byte `Order` body that matches these three previously unmatched target functions:
+
+| Address | Target SHA-256 | Raw-equal bytes |
+| --- | --- | ---: |
+| 0x28926d0 | `afbd7244900c80598f3fdccb30c04c9daa62973ca5dac36ca1355d859d02f72d` | 1,048 |
+| 0x3be3a60 | `6945859c77b6e98c0be11ab4b2089f90fa2d8050bb8eb3820987dfed79c8e263` | 1,059 |
+| 0x51789b0 | `0d96d1d5ad2a2b06632b10e9bd8f1ca2630e1c8c7b16016dd1d57080de23caa6` | 1,050 |
+
+For each function, all 1,045 non-relocation bytes are equal and the remaining 152 bytes are 38 four-byte
+relocation fields. Every checked referent agrees; none is false. The comparison covers 3,591 bytes across the three
+whole FDE extents. A focused control that changed `a` to `Asset` and also changed `p` and `s` to `Text` did not match
+these targets and regressed the complete record from 4,114 to 4,096 functions (3 additions, 21 removals), so that
+combined wrapper hypothesis was rejected and its generated changes were restored.
+
+The complete 13-layout record has 14 additions (15,566 B) and one withdrawal (300 B), a net gain of 13 functions
+and 15,266 B. Besides the three functions above, it adds 994-byte `Order` serializers at 0x2893090, 0x3be3f10
+and 0x5179660 (854, 864 and 855 raw-equal bytes), `CDepositAction2` at 0x46ab040 (678 B), `TwapCancelAction`
+at 0x46ac260 (911 B), and six 1,234-byte `SerializeMap::serialize_entry` copies. Those six generics were already
+registered by other packets; the eight first-party additions are new windows here.
+
+The withdrawal is the generic `SerializeStructVariantAsMapValue::serialize_field` at 0x45a7400. Its archived body
+still passes the target comparison (266/300 raw-equal bytes), but none of the current 13 layouts emits that body,
+so it is withdrawn rather than retained as a current-source match. Ten retained records have unchanged source
+bodies and target extents; only deterministic symbol or callee tie attribution changed. Registered windows rise
+at validation base 84b6aad562 from 2,239 (1,154,757 B) to 2,246 (1,162,619 B). After rebasing onto 829953e89a, current-main ownership de-duplication had already reduced this packet to 1,919 windows (931,108 B); the eight additions and one withdrawal yield 1,918 (938,970 B). No acceptance gate changes.
 
 ### `SpotDeployAction` and the token writer (2026-12-17)
 
@@ -89,7 +119,7 @@ not identify a function. `rebuild.py` also checks what each operand refers to:
   table, or an accepted caller that calls it at that place.
 - A library generic makes no claim about a type and needs 128 or more bytes of code.
 
-13,798 operands are checked this way. The other 39,550 are only recorded: calls, panic
+14,669 operands are checked this way. The other 41,660 are only recorded: calls, panic
 locations and vtables. Some callees do not match yet, for example the address writer.
 
 This rejects 323 functions that equal one of the bodies outside relocations. 0x518f830, for
