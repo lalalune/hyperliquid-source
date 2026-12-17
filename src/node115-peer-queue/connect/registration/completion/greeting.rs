@@ -74,7 +74,7 @@ impl Greeting {
     where
         T: FnMut() -> Poll<()>,
     {
-        if self.payload.len() != 3 {
+        if self.payload.len() != 3 || self.payload[2] != 0 {
             return Err(io::ErrorKind::InvalidInput.into());
         }
         TimedSender::from_selected(
