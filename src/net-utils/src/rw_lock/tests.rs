@@ -205,3 +205,17 @@ fn check_target_field_widths() {
     #[cfg(feature = "profiled-lock")]
     assert_eq!(std::mem::size_of::<RwLock<u64>>(), 0x10);
 }
+
+#[test]
+fn delay_report_keys_format_only_caller_locations() {
+    let caller = |fln, line| ReadSite::Caller(CodeLocation { fln, line }).report_key();
+    assert_eq!(caller("", 0), ":0");
+    assert_eq!(caller("a//b.rs", 10), "a::b.rs:10");
+    assert_eq!(
+        caller("node/consensus/long/path/to/読者.rs", u32::MAX),
+        "node:consensus:long:path:to:読者.rs:4294967295"
+    );
+    assert_eq!(ReadSite::Named("").report_key(), "");
+    assert_eq!(ReadSite::Named("a//b.rs").report_key(), "a//b.rs");
+    assert_eq!(caller("a/b", 1), ReadSite::Named("a:b:1").report_key());
+}

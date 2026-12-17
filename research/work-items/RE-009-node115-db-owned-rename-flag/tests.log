@@ -1,0 +1,28 @@
+RE-009 #3910 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-db/Cargo.toml --lib owned_db_home
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-db/Cargo.toml --test owned_directory
+Before c3d6659cd
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test exact_names_are_exclusive_until_the_final_strong_reference_drops ... ok
+test two_threads_cannot_acquire_the_same_path ... ok
+test search_checks_all_offsets_and_uses_the_original_path ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+After f6f8fed12 + singleton.rs
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test exact_names_are_exclusive_until_the_final_strong_reference_drops ... ok
+test two_threads_cannot_acquire_the_same_path ... ok
+test search_checks_all_offsets_and_uses_the_original_path ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Repository-wide blocker on f6f8fed12, outside RE-009. Initial ~/doctor.log
+reported success, but the fresh check failed. Both inputs below come from Git.
+$ python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: tools/catchup_initial_state_115.py
+$ git show f6f8fed12:research/work-items/RE-008-catchup-initial-state-115/MANIFEST.sha256 | grep tools/catchup
+f806e3260bf6538bf37844063d5ef8b2e8319397ff0fcbfd8f1dbda80eabeac0  tools/catchup_initial_state_115.py
+$ git show f6f8fed12:tools/catchup_initial_state_115.py | sha256sum
+d584203e9474a43890cb1263fabd9f677de5fcddb61d885791ad432988fb5b73  -
