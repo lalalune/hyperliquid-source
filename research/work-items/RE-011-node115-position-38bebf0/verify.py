@@ -1,4 +1,6 @@
-"""PARTIAL: localize node 115 0x38bebf0 (651 B), the HyperEVM perp position read helper. Not a byte match.
+"""Shape check of node 115 0x38bebf0, 651 B, the HyperEVM perp position read helper, against the linked
+harness body built.bin. The linked body differs in call and rip displacements only. The byte-level,
+relocation-qualified comparison of the post-ThinLTO object is qualify.py.
 
 Static only: reads the authenticated 115 image and the committed build output (built.bin).
 --rebuild rebuilds harness/ with cargo +1.95.0 and re-extracts the function before comparing.

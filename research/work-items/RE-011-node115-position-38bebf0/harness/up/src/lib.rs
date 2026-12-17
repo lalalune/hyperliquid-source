@@ -1,4 +1,4 @@
-//! Upstream stand-ins for node #115 0x38bebf0 (PARTIAL harness; not a byte match).
+//! Upstream stand-ins for node #115 0x38bebf0 (layout stand-ins).
 //! E models the node error enum only by layout: u16 tag, 0x1a2 variants (Ok niche 0x1a2),
 //! size 0x70, align 16, data at +2, an unwinding drop. Tag 0x64 carries a u64 and 0x156 is unit.
 //! big stands in for GOT slot 0x64e7b48 (0x42051d0); users_get for 0x4716be0. Names are descriptive.
@@ -430,7 +430,7 @@ pub enum E {
 pub enum Kind { A(u32), B(u32, u64) }
 
 #[derive(Default, Debug)]
-pub struct UserState { pub w: [u64; 12] }
+pub struct UserState { pub w: [u64; 15] } // 0x78 bytes: target Once word at DEFAULT + 0x78
 
 #[repr(C)]
 pub struct R { pub kind: Kind, pub a: u64, pub x: [u64; 3], pub b: u64 }
