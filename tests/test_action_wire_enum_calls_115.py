@@ -43,6 +43,9 @@ class EnumCalls(unittest.TestCase):
         for i, r in enumerate(self.rows):
             start = r['start']
             win = live[start]
+            if win['evidence'] == 'research/work-items/RE-005-i3912-action-rmp-calls/comparison.json':
+                win = win['prior_candidate']
+                self.assertEqual(ROOT/win['evidence'], HERE/'comparison.json')
             old = win['prior_candidate']
             for key in ('id', 'component', 'target', 'start', 'end', 'target_body_sha256', 'source_kind'):
                 self.assertEqual(win[key], old[key])
