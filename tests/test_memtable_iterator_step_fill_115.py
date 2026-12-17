@@ -63,6 +63,16 @@ def test_varint_bound():
         pass
 
 
+def test_varint_dword_wrap():
+    # Fifth-byte bits above bit 31 wrap out of the dword result;
+    # they do not widen the length past 2**32 - 1.
+    assert decode_varint(bytes([0xFF, 0xFF, 0xFF, 0xFF, 0x7F])) == \
+        (0xFFFFFFFF, 5)
+    assert decode_varint(bytes([0x80, 0x80, 0x80, 0x80, 0x10])) == (0, 5)
+    assert parse_length_prefix(bytes([0xFF, 0xFF, 0xFF, 0xFF, 0x7F])) == \
+        (5, 0xFFFFFFFF)
+
+
 def test_dispatch_equal_runs_inline_advance_and_perf():
     events = []
 

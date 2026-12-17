@@ -17,7 +17,10 @@ in full outside their relocation fields. Each body occurs once in the target.
 | Command, chain and key from the command line, `hl_node.rs:21` | `0x564cce0` | 598 |
 | Wallet from the key argument, `hl_node.rs:493` | `0x564a410` | 614 |
 
-Both are relocation-qualified, not raw-equal. Neither was registered before.
+Both are relocation-qualified, not raw-equal. Only `0x564cce0` is credited to this
+packet. `RE-012-node115-wallet-key-loader` (commit `9ef84cfa3`) matched and
+registered `0x564a410` first, with its helper and closure. The wallet source here
+was written without knowledge of that packet and is a second reproduction.
 
 ```rust
 pub fn args(matches: &ArgMatches) -> Args {
