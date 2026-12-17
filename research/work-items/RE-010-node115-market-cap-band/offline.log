@@ -1,0 +1,74 @@
+research/work-items/RE-010-node115-market-cap-band/replay.sh: line 1: x23!/bin/bash: No such file or directory
+RE-010 #3914 Linux x86-64 #115 bash research/work-items/RE-010-node115-market-cap-band/replay.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+Ubuntu LLVM version 22.1.8
+ 38bcaa0:	mov    rcx,rdx
+ 38bcaa3:	mov    rax,rdi
+ 38bcaa6:	mov    edx,0xaae60
+ 38bcaab:	mul    rdx
+ 38bcaae:	jo     38bcb44
+ 38bcab4:	mov    edx,0x64
+ 38bcab9:	mul    rdx
+ 38bcabc:	jo     38bcb59
+ 38bcac2:	mov    rdi,rax
+ 38bcac5:	mov    edx,0x13d620
+ 38bcaca:	mov    rax,rsi
+ 38bcacd:	mul    rdx
+ 38bcad0:	jo     38bcb5c
+ 38bcad6:	mov    edx,0x64
+ 38bcadb:	mul    rdx
+ 38bcade:	jo     38bcb71
+ 38bcae4:	cmp    rcx,rdi
+ 38bcae7:	setae  dl
+ 38bcaea:	cmp    rcx,rax
+ 38bcaed:	setbe  al
+ 38bcaf0:	and    al,dl
+ 38bcaf2:	mov    ecx,DWORD PTR [rip+0x2c336e0]        # 64f01d8
+ 38bcaf8:	test   ecx,ecx
+ 38bcafa:	jne    38bcafd
+ 38bcafc:	ret
+ 38bcafd:	push   rbx
+ 38bcafe:	sub    rsp,0x10
+ 38bcb02:	lea    rcx,[rip+0x2c336b7]        # 64f01c0
+ 38bcb09:	mov    QWORD PTR [rsp],rcx
+ 38bcb0d:	mov    rcx,rsp
+ 38bcb10:	mov    QWORD PTR [rsp+0x8],rcx
+ 38bcb15:	lea    rdi,[rip+0x2c336bc]        # 64f01d8
+ 38bcb1c:	lea    rcx,[rip+0x2b4172d]        # 63fe250
+ 38bcb23:	lea    r8,[rip+0x2b4174e]        # 63fe278
+ 38bcb2a:	lea    rdx,[rsp+0x8]
+ 38bcb2f:	mov    esi,0x1
+ 38bcb34:	mov    ebx,eax
+ 38bcb36:	call   QWORD PTR [rip+0x2c22eb4]        # 64df9f0
+ 38bcb3c:	mov    eax,ebx
+ 38bcb3e:	add    rsp,0x10
+ 38bcb42:	pop    rbx
+ 38bcb43:	ret
+ 38bcb44:	mov    rax,0xffffffffffffffff
+ 38bcb4b:	mov    edx,0x64
+ 38bcb50:	mul    rdx
+ 38bcb53:	jno    38bcac2
+ 38bcb59:	xor    eax,eax
+ 38bcb5b:	ret
+ 38bcb5c:	mov    rax,0xffffffffffffffff
+ 38bcb63:	mov    edx,0x64
+ 38bcb68:	mul    rdx
+ 38bcb6b:	jno    38bcae4
+ 38bcb71:	xor    eax,eax
+ 38bcb73:	ret
+00000000063fe268  0000000000000008 R_X86_64_RELATIVE                         1568980
+00000000063fe270  0000000000000008 R_X86_64_RELATIVE                         155fd80
+00000000063fe278  0000000000000008 R_X86_64_RELATIVE                         44e31f
+00000000064df9f0  0000000000000008 R_X86_64_RELATIVE                         5c87d50
+00000000064f01c0  0000000000000008 R_X86_64_RELATIVE                         1568de0
+rustc 1.95.0 object: 188 B vs target 212 B, raw-equal prefix 14 B
+expected branch weights in fn: ['i32 1, i32 2000', 'i32 1, i32 2000', 'i32 1, i32 2000', 'i32 1, i32 2000', 'i32 2000, i32 1']
+removed weight from the Once fast-path branch: br i1 %6, label %bb4, label %bb2.i, !prof !14
+  reloc +0x54 R_X86_64_PC32      .data +20 -> 0x64f01d8
+  reloc +0x65 R_X86_64_PC32      .data -4 -> 0x64f01c0
+  reloc +0x78 R_X86_64_PC32      .data +20 -> 0x64f01d8
+  reloc +0x7f R_X86_64_PC32      .data.rel.ro -4 -> 0x63fe250
+  reloc +0x86 R_X86_64_PC32      .data.rel.ro +36 -> 0x63fe278
+  reloc +0x98 R_X86_64_GOTPCRELX Once::call -4 -> 0x64df9f0
+once-unweighted llc-22 object: 212 B, 188/212 raw-equal, 6 relocation fields, 0 differing bytes outside them
