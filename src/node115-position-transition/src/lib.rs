@@ -98,3 +98,4 @@ pub mod collection;
 pub mod merge;
 pub mod ring;
 mod ring_merge;
+pub use ring_merge::CombinedRows;
