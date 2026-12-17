@@ -1,0 +1,139 @@
+{
+  "comparison": {
+    "bytes": 534,
+    "equal_non_relocation_bytes": 494,
+    "non_relocation_bytes": 494,
+    "non_relocation_difference_offsets": [],
+    "raw_difference_offsets": [
+      41,
+      42,
+      43,
+      73,
+      74,
+      75,
+      122,
+      123,
+      124,
+      157,
+      158,
+      159,
+      185,
+      186,
+      187,
+      345,
+      346,
+      347,
+      362,
+      363,
+      364,
+      390,
+      391,
+      392,
+      487,
+      488,
+      489,
+      521,
+      522,
+      523
+    ],
+    "raw_equal": false,
+    "raw_equal_bytes": 504,
+    "relocation_bytes": 40,
+    "relocation_qualified": true
+  },
+  "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Clto=thin",
+    "-Ccodegen-units=4"
+  ],
+  "negative_call_bindings": 10,
+  "negative_nonrelocation_bytes": 494,
+  "placement": "unlinked; no operands patched",
+  "relocations": [
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 41,
+      "role": "varint_usize",
+      "symbol": "_ZN10size_model12varint_usize17h4d94ca0e5f6b69d7E",
+      "target": "0x5822910"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 73,
+      "role": "varint_usize",
+      "symbol": "_ZN10size_model12varint_usize17h4d94ca0e5f6b69d7E",
+      "target": "0x5822910"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 122,
+      "role": "Elem32",
+      "symbol": "_ZN67_$LT$state_record..m_elem..Elem32$u20$as$u20$size_model..Encode$GT$6encode17hb0861645ad2f1d7cE",
+      "target": "0x542c880"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 157,
+      "role": "Vec64",
+      "symbol": "_ZN67_$LT$state_record..m_vec64..Vec64$u20$as$u20$size_model..Encode$GT$6encode17hdfecc71e07468376E",
+      "target": "0x5b56bf0"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 185,
+      "role": "AddrSetRaw",
+      "symbol": "_ZN70_$LT$state_record..m_set..AddrSetRaw$u20$as$u20$size_model..Encode$GT$6encode17h67096a3c9bee323aE",
+      "target": "0x542d2c0"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 345,
+      "role": "enc_large",
+      "symbol": "_ZN12state_record5m_map9enc_large17hf33a9f4b713b00c0E",
+      "target": "0x5200b30"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 362,
+      "role": "enc_small",
+      "symbol": "_ZN12state_record5m_map9enc_small17hd907106e922b4854E",
+      "target": "0x5826990"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 390,
+      "role": "Tail",
+      "symbol": "_ZN64_$LT$size_model..Tail$LT$S$GT$$u20$as$u20$size_model..Encode$GT$6encode17h7791a61dd636d6efE",
+      "target": "0x582bf00"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 487,
+      "role": "do_reserve_and_handle",
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hcc3918b55aa96253E",
+      "target": "0x5963a10"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 521,
+      "role": "do_reserve_and_handle",
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hcc3918b55aa96253E",
+      "target": "0x5963a10"
+    }
+  ],
+  "source_sha256": "86f828be966d71f0a1b81327957855377414c538fb7a69bd2f1c9e4eb6e6a2a0",
+  "target_sha256": "5961e83f609f541c4e15616fce0102d9ea12d35d2f354ce1e413546a7d6fd468",
+  "two_builds_equal": true
+}
