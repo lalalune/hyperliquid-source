@@ -1,0 +1,15 @@
+Linux x86_64
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0x5483850	0x5483f43	1779	.text	0x1352cb0	0x103d604	0x3aac14	106608
+0x5a04e40	0x5a065f8	6072	.text	0x13a0a6c	0x103d604	0x3e32e0	116386
+RE-009-node115-abci-apply-block-guards-and-history-prune verified: 4 FDEs, 11 anchors, 6 literals, 4/4 negative controls rejected.
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: six named writer and shared two-qword raw visitor bindings
+7914d92b477b3893a92034ca7d8962e61a87bbd2dca47f54c1f71c887e873dd4  src/node115-abci/Cargo.lock
+79f643b06a92ab19633bdf69560b07d9dcbd72d35ba53abb43cb0ce370593043  src/node115-abci/src/engine.rs
+6ebd156567f93ae139313aecdd01cdd8993320624f3f624da416b22e41241e77  src/node115-abci/src/state.rs
+1d39aa371f7eae42671d5ce07862506847e0ac6840abc4329049166e1ef37bb0  src/node115-abci/tests/checkpoint_execution.rs

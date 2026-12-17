@@ -401,6 +401,36 @@ pub enum PostRestoreImageError {
     Checkpoint(RestoreError),
 }
 
+/// Compact Exchange slot 33, at +0x4198 and +0x41a0.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct BeginBlockGuard {
+    pub bucket_millis: u64,
+    pub last_bucket: u64,
+}
+
+impl BeginBlockGuard {
+    /// The incoming clock is used even if it did not replace the context clock.
+    /// A zero divisor cannot complete either DIV at 0x54839e1 or 0x5483b17.
+    pub(crate) fn advance(&mut self, incoming: ClockWords) -> Option<()> {
+        // 0x5483924..0x54839c8. Count Gregorian days through the preceding
+        // year, then add the one-based ordinal. The low four flags are ignored.
+        let years = i64::from((incoming.date_word as i32) >> 13) - 1;
+        let ordinal = i64::from((incoming.date_word >> 4) & 0x1ff);
+        let days = 365 * years + years.div_euclid(4) - years.div_euclid(100)
+            + years.div_euclid(400)
+            + ordinal
+            - 719_163;
+        let seconds = days * 86_400 + i64::from(incoming.seconds);
+        let millis = (seconds * 1_000 + i64::from(incoming.nanos / 1_000_000)).max(0);
+        let bucket = (millis as u64).checked_div(self.bucket_millis)?;
+        // Both unsigned comparisons converge on the store at 0x54839f0.
+        if bucket > self.last_bucket {
+            self.last_bucket = bucket;
+        }
+        Some(())
+    }
+}
+
 /// Checked wrapper around `RestoredState` supporting saturating height advance (`0x54838d3..0x54838f1`).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AbciState {
@@ -410,6 +440,7 @@ pub struct AbciState {
     pub actions: ActionState,
     /// Absent in legacy fixtures providing only a height, round and pair.
     pub clocks: Option<CheckpointClocks>,
+    pub begin_block_logic_guard: Option<BeginBlockGuard>,
     /// Raw Locus chn from compact state. Synthetic fixtures supply it at admission.
     pub(crate) restored_chain_tag: Option<u8>,
 }
@@ -426,6 +457,7 @@ impl AbciState {
             periodic_root_cadence,
             actions: ActionState::default(),
             clocks: None,
+            begin_block_logic_guard: None,
             restored_chain_tag: None,
         }
     }
@@ -474,6 +506,10 @@ impl AbciState {
             hardfork_height,
         );
         state.restored_chain_tag = Some(image[0xb9a]);
+        state.begin_block_logic_guard = Some(BeginBlockGuard {
+            bucket_millis: word(0x4198),
+            last_bucket: word(0x41a0),
+        });
         state.actions = ActionState {
             index_tag: word(0),
             index: word(8),
