@@ -301,7 +301,7 @@ def window_for(r: dict, again: set[int]) -> dict:
     return {
         "id": f"node115-i3912-direct-action-de-{s:x}",
         "label": what,
-        "component": "action-wire" if attributed else "foundation",
+        "component": "action-wire" if attributed and not (mine and "types..L1Map$LT$" in r["symbol"]) else "foundation",
         **extra,
         "target": "node115",
         "start": s,

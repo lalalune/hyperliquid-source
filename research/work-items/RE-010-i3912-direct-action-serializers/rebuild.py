@@ -52,7 +52,7 @@ def classify_sym(sym: str) -> tuple[bool, str, str | None]:
     if sym.startswith("_ZN3std") or (sym.startswith("_RNv") and "3std" in sym[:40]):
         return False, "foundation", "rust-std"
     if CRATE in sym and VENDORED not in sym and "drop_in_place" not in sym:
-        return True, "action-wire", None
+        return True, ("foundation" if "types..L1Map$LT$" in sym else "action-wire"), None  # L1Map is base code
     return False, "foundation", "vendored-crates"
 
 
