@@ -1,0 +1,340 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "builds": 2,
+  "rejected_mutations": 74,
+  "functions": {
+    "pair_add": {
+      "fde": {
+        "fde": 18804160,
+        "cie": 17028612,
+        "start": 57208496,
+        "end": 57211439,
+        "lsda": 2860024
+      },
+      "body_offset": 0,
+      "relocations": [
+        {
+          "offset": 584,
+          "width": 4,
+          "type": 41,
+          "addend": -4,
+          "target_va": "0x64dfb50"
+        },
+        {
+          "offset": 818,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x35be880"
+        },
+        {
+          "offset": 862,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x4553fd0"
+        },
+        {
+          "offset": 1521,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x6468b38"
+        },
+        {
+          "offset": 1526,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x4351a50"
+        },
+        {
+          "offset": 1556,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x3ccc050"
+        },
+        {
+          "offset": 1566,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x3f184c0"
+        },
+        {
+          "offset": 1657,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x3ccdcb0"
+        },
+        {
+          "offset": 1667,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x3f17750"
+        },
+        {
+          "offset": 1705,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x3686fc0"
+        },
+        {
+          "offset": 1813,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x3ce23d0"
+        },
+        {
+          "offset": 1851,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x3686fc0"
+        },
+        {
+          "offset": 1906,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x391c6a0"
+        },
+        {
+          "offset": 1924,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x4587ab0"
+        },
+        {
+          "offset": 2082,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x391c6a0"
+        },
+        {
+          "offset": 2101,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x4587ab0"
+        },
+        {
+          "offset": 2483,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x36d2cb0"
+        },
+        {
+          "offset": 2730,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x3dd47d0"
+        },
+        {
+          "offset": 2763,
+          "width": 4,
+          "type": 41,
+          "addend": -4,
+          "target_va": "0x64df4a0"
+        },
+        {
+          "offset": 2843,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x646f278"
+        },
+        {
+          "offset": 2849,
+          "width": 4,
+          "type": 41,
+          "addend": -4,
+          "target_va": "0x64df830"
+        },
+        {
+          "offset": 2858,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x646f278"
+        },
+        {
+          "offset": 2864,
+          "width": 4,
+          "type": 41,
+          "addend": -4,
+          "target_va": "0x64df830"
+        },
+        {
+          "offset": 2893,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x36ce010"
+        },
+        {
+          "offset": 2901,
+          "width": 4,
+          "type": 41,
+          "addend": -4,
+          "target_va": "0x64df4c0"
+        },
+        {
+          "offset": 2925,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x36d2cb0"
+        },
+        {
+          "offset": 2933,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x63f0a50"
+        },
+        {
+          "offset": 2939,
+          "width": 4,
+          "type": 41,
+          "addend": -4,
+          "target_va": "0x64df4c0"
+        }
+      ],
+      "target_body_sha256": "d882ab25827d7ae5fdd063ce2dd5de2a9aa1077528d371a78e6148c481fbf761",
+      "source_body_sha256": "c2a6d1bb434741bc3fefdb48e08115dae816d4fec9a51c620a42308210a5ad14",
+      "comparison": {
+        "bytes": 2943,
+        "raw_equal_bytes": 2842,
+        "relocation_bytes": 112,
+        "non_relocation_bytes": 2831,
+        "equal_non_relocation_bytes": 2831,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          584,
+          585,
+          586,
+          587,
+          818,
+          819,
+          820,
+          862,
+          863,
+          864,
+          865,
+          1521,
+          1522,
+          1523,
+          1524,
+          1527,
+          1528,
+          1529,
+          1556,
+          1557,
+          1558,
+          1559,
+          1566,
+          1567,
+          1568,
+          1569,
+          1657,
+          1658,
+          1659,
+          1660,
+          1667,
+          1668,
+          1669,
+          1670,
+          1705,
+          1706,
+          1813,
+          1814,
+          1815,
+          1816,
+          1851,
+          1852,
+          1906,
+          1907,
+          1908,
+          1909,
+          1924,
+          1925,
+          1926,
+          1927,
+          2082,
+          2083,
+          2084,
+          2085,
+          2101,
+          2102,
+          2103,
+          2104,
+          2484,
+          2485,
+          2730,
+          2731,
+          2732,
+          2733,
+          2763,
+          2764,
+          2765,
+          2766,
+          2843,
+          2844,
+          2845,
+          2846,
+          2849,
+          2850,
+          2851,
+          2852,
+          2858,
+          2859,
+          2860,
+          2861,
+          2864,
+          2865,
+          2866,
+          2867,
+          2893,
+          2894,
+          2895,
+          2901,
+          2902,
+          2903,
+          2904,
+          2926,
+          2927,
+          2933,
+          2934,
+          2935,
+          2936,
+          2939,
+          2940,
+          2941,
+          2942
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  },
+  "profile": "[profile.release]\nopt-level = 3\noverflow-checks = true\nlto = \"thin\"",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}
