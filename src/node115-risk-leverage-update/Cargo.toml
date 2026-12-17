@@ -6,7 +6,7 @@ resolver = "2"
 [profile.release]
 opt-level = 3
 overflow-checks = true
-lto = "thin"
+codegen-units = 1
 
 [patch.crates-io]
 indexmap = { path = "../node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
