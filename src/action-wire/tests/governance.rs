@@ -1,0 +1,119 @@
+use action_wire::eip712::{ChainSelector, ProposalCategory};
+use action_wire::user::{ContainerMode, DataMode, GovernanceValue, UserAction, UserSignedAction};
+
+fn bytes(hex: &str) -> Vec<u8> {
+    hex.as_bytes()
+        .chunks_exact(2)
+        .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
+        .collect()
+}
+
+fn compare(
+    log: &str,
+    cases: usize,
+    failures: usize,
+    fixture: impl Fn(usize) -> UserSignedAction<'static>,
+) {
+    let mut rows = log
+        .lines()
+        .map(|l| l.split_whitespace().collect::<Vec<_>>())
+        .peekable();
+    let mut counts = (0, 0);
+    while let Some(row) = rows.next() {
+        if row[0] != "wire" {
+            continue;
+        }
+        let mode = match row[1] {
+            "0" => ContainerMode::Array,
+            "1" => ContainerMode::Map,
+            _ => panic!(),
+        };
+        let signed = fixture(row[2].parse().unwrap());
+        let body = signed.governance().unwrap();
+        let expected = bytes(row[3]);
+        assert_eq!(
+            signed.encode(mode, DataMode::Binary).unwrap(),
+            expected[3..]
+        );
+        let mut stops = Vec::new();
+        while rows.peek().is_some_and(|r| r[0] == "stop") {
+            stops.push(rows.next().unwrap());
+        }
+        counts.0 += 1;
+        counts.1 += stops.len();
+        for stop in 0..=stops.len() {
+            let mut out = b"XYZ".to_vec();
+            let mut calls = 0;
+            let result = body.try_append(&mut out, mode, |buf, v| {
+                let row = &stops[calls];
+                calls += 1;
+                assert_eq!(calls, row[1].parse().unwrap());
+                assert_eq!(buf.len(), row[2].parse().unwrap());
+                match v {
+                    GovernanceValue::Text(s) => {
+                        assert_eq!(s.as_bytes(), bytes(row[3].strip_prefix('s').unwrap()))
+                    }
+                    GovernanceValue::Unsigned(n) => {
+                        assert_eq!(n, row[3].strip_prefix('u').unwrap().parse().unwrap())
+                    }
+                }
+                if calls == stop {
+                    return Err(calls);
+                }
+                v.append(buf).unwrap();
+                Ok(())
+            });
+            if stop == 0 {
+                assert_eq!(result, Ok(()));
+                assert_eq!(calls, stops.len());
+                assert_eq!(out, expected);
+            } else {
+                assert_eq!(result, Err(stop));
+                assert_eq!(calls, stop);
+                assert_eq!(
+                    out,
+                    expected[..stops[stop - 1][2].parse::<usize>().unwrap()]
+                );
+            }
+        }
+    }
+    assert_eq!(counts, (cases, failures));
+}
+
+#[test]
+fn proposal_inner_failures() {
+    let log=include_str!("../../../research/work-items/RE-005-node115-action-named-wire/gov-propose-inner/target.log");
+    compare(log, 20, 128, |k| {
+        let mut id = [0; 32];
+        id[0] = k as u8;
+        if k % 2 == 1 {
+            id[31] = k as u8;
+        }
+        UserSignedAction {
+            signature_chain_id_le: id,
+            chain: ChainSelector::from_byte((k % 4) as u8).unwrap(),
+            action: UserAction::GovPropose {
+                title: &"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"[..31 + k % 2],
+                description: &"DD"[..k % 3],
+                category: [
+                    ProposalCategory::Accelerated,
+                    ProposalCategory::Constitutional,
+                    ProposalCategory::Ecosystem,
+                    ProposalCategory::Electoral,
+                ][(k + 1) % 4],
+                nonce: [
+                    0,
+                    127,
+                    128,
+                    255,
+                    256,
+                    65535,
+                    65536,
+                    u32::MAX as u64,
+                    1 << 32,
+                    u64::MAX,
+                ][k],
+            },
+        }
+    });
+}
