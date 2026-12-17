@@ -130,6 +130,39 @@ class NodeConfigWatcherTests(unittest.TestCase):
             self.assertEqual((ins[i - 1].mnemonic, ins[i - 1].op_str), ('mov', 'rcx, r13'))
             self.assertEqual((ins[i].mnemonic, verify.rip_target(ins[i])), ('call', loader))
 
+    def test_initial_load_uses_the_stamp_saved_before_decode(self) -> None:
+        for start, stat, success, load, mode, interval, stores in (
+            (verify.FN_VA, 0x2c7ef06, 0x2c7ef33, 0x2c7ef53, 0x2c7efb5, 0x2c7eff1, {
+                0x2c7ef37: 'mov dword ptr [rsp + 4], eax',
+                0x2c7ef40: 'mov qword ptr [rsp + 0x40], rax',
+                0x2c7efff: 'mov dword ptr [rbx + 0x58], 0',
+                0x2c7f00e: 'mov eax, dword ptr [rsp + 4]',
+                0x2c7f012: 'mov dword ptr [rbx + 0x70], eax',
+                0x2c7f015: 'mov rax, qword ptr [rsp + 0x40]',
+                0x2c7f01a: 'mov qword ptr [rbx + 0x74], rax',
+            }),
+            (verify.SIB_VA, 0x2c7f199, 0x2c7f1c6, 0x2c7f1e2, 0x2c7f238, 0x2c7f26c, {
+                0x2c7f1c6: 'mov ebp, dword ptr [rsp + 0xc]',
+                0x2c7f1cf: 'mov qword ptr [rsp + 0x58], rax',
+                0x2c7f27a: 'mov dword ptr [rbx + 0x40], 0',
+                0x2c7f289: 'mov dword ptr [rbx + 0x58], ebp',
+                0x2c7f28c: 'mov rax, qword ptr [rsp + 0x58]',
+                0x2c7f291: 'mov qword ptr [rbx + 0x5c], rax',
+            }),
+        ):
+            code = {i.address: i for i in verify.MD.disasm(self.elf.fn(start), start)}
+            self.assertEqual(code[stat].mnemonic, 'call')
+            self.assertEqual(self.elf.relative[verify.rip_target(code[stat])], 0x15027d0)
+            self.assertEqual(code[stat + 6].op_str, 'dword ptr [rsp + 8], 1')
+            self.assertEqual(code[stat + 11].mnemonic, 'jne')
+            self.assertEqual(verify.rip_target(code[stat + 11]), success)
+            self.assertLess(success, load)
+            self.assertEqual(code[load].mnemonic, 'call')
+            self.assertEqual(verify.rip_target(code[mode]), verify.BUILD_MODE_STATE)
+            self.assertEqual(code[interval].op_str, 'rax, 0x4014000000000000')
+            for pc, expected in stores.items():
+                self.assertEqual(f'{code[pc].mnemonic} {code[pc].op_str}', expected)
+
     def test_error_fields(self) -> None:
         e = self.elf
 

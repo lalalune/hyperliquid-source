@@ -64,6 +64,24 @@ impl<T> TrackedFile<T> {
         })
     }
 
+    /// Load a configuration watcher from its resolved path. Both #115
+    /// constructors (0x2c7ee90 and 0x2c7f100) sample the modification time
+    /// before calling the loader and leave the five-second gate unprimed.
+    ///
+    /// # Errors
+    /// Propagates metadata and decoder failures before publishing a watcher.
+    pub fn load_config(
+        path: String,
+        load: impl FnOnce(&str) -> anyhow::Result<T>,
+    ) -> anyhow::Result<Self> {
+        let modified = modified_time(&path)?;
+        let value = load(&path)?;
+        let _ = crate::build_mode::cached_arguments();
+        let mut file = Self::new(path, value, 5.0).expect("valid config check interval");
+        file.tracker.modified = modified;
+        Ok(file)
+    }
+
     pub fn last_error(&self) -> Option<&anyhow::Error> {
         self.error.as_ref()
     }
