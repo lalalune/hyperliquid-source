@@ -25,7 +25,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 39,368 | 142 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,316 | 145 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 151,546 | 428 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 159,985 | 437 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 186,479 | 363 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 21,623 | 95 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 57,514 | 179 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,553,141/83,719,936 bytes (38.88338%). Raw-equal positions: 31,926,405/83,719,936 (38.13477%). Whole ELF reproduced: no.
+Compared .text: 32,561,580/83,719,936 bytes (38.89346%). Raw-equal positions: 31,934,562/83,719,936 (38.14451%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,735 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,744 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -7185,6 +7185,15 @@ Of 135,313 node #115 unwind-index entries, 83,735 start at the address of a comp
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::Delegations as serde_core::de::Deserialize>::deserialize::__Visitor> (0x1ad4790)](../research/work-items/RE-008-alt-state-decoders/census.json) | `0x1ad4790..0x1ad6689` | first-party clean-room rebuild | 7,508/7,929 (94.69%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::Delegations as serde_core::de::Deserialize>::deserialize::__Visitor> (0x31fa240)](../research/work-items/RE-008-alt-state-decoders/census.json) | `0x31fa240..0x31fc139` | first-party clean-room rebuild | 7,508/7,929 (94.69%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::Delegations as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4b893c0)](../research/work-items/RE-008-alt-state-decoders/census.json) | `0x4b893c0..0x4b8b2b9` | first-party clean-room rebuild | 7,514/7,929 (94.77%) |
+| [staking is_active_validator complete function (0x36c8430)](../research/work-items/RE-008-node115-staking-identity-batch-3/records.json) | `0x36c8430..0x36c8776` | first-party clean-room rebuild | 829/838 (98.93%) |
+| [staking request_withdrawal complete function (0x3c3bbd0)](../research/work-items/RE-008-node115-staking-identity-batch-4/records.json) | `0x3c3bbd0..0x3c3bf47` | first-party clean-room rebuild | 865/887 (97.52%) |
+| [staking free_balance complete function (0x3c3bf50)](../research/work-items/RE-008-node115-staking-identity-batch-4/records.json) | `0x3c3bf50..0x3c3c252` | first-party clean-room rebuild | 752/770 (97.66%) |
+| [staking delegated_wei complete function (0x4221a90)](../research/work-items/RE-008-node115-staking-identity-batch-5/records.json) | `0x4221a90..0x4221c9b` | first-party clean-room rebuild | 513/523 (98.09%) |
+| [staking checked_sum complete function (0x434f410)](../research/work-items/RE-008-node115-staking-identity-batch-5/records.json) | `0x434f410..0x434f57b` | first-party clean-room rebuild | 359/363 (98.90%) |
+| [staking has_quorum complete function (0x36c7f70)](../research/work-items/RE-008-node115-staking-identity-batch-5/records.json) | `0x36c7f70..0x36c8424` | first-party clean-room rebuild | 1,164/1,204 (96.68%) |
+| [staking epoch_profiles complete function (0x36c7b30)](../research/work-items/RE-008-node115-staking-identity-batch-5/records.json) | `0x36c7b30..0x36c7f6d` | first-party clean-room rebuild | 1,046/1,085 (96.41%) |
+| [staking stake_rows complete function (0x3dd9480)](../research/work-items/RE-008-node115-staking-identity-batch-6/records.json) | `0x3dd9480..0x3dd99d3` | first-party clean-room rebuild | 1,318/1,363 (96.70%) |
+| [staking undelegate complete function (0x4221510)](../research/work-items/RE-008-node115-staking-identity-batch-7/records.json) | `0x4221510..0x4221a8e` | first-party clean-room rebuild | 1,311/1,406 (93.24%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x1500470)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x1500470..0x1500595` | first-party clean-room rebuild | 274/293 (93.52%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x57c41a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x57c41a0..0x57c42c5` | first-party clean-room rebuild | 274/293 (93.52%) |
 | [serde Visitor::expecting (enum EvmDbSerde) (0x25eb7c0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x25eb7c0..0x25eb7d9` | first-party clean-room rebuild | 21/25 (84.00%) |
