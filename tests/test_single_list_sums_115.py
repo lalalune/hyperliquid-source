@@ -158,6 +158,16 @@ def test_bool_and_float_fields_refuse():
         except ValueError:
             pass
 
+
+def test_relinking_empty_list_clears_previous_chain():
+    header = make_list([(7, 11)])
+    assert sum_a70(header) == 7
+    link(header, [])
+    assert header.first is header
+    assert sum_a70(header) == 0
+    assert sum_a78(header) == 0
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
