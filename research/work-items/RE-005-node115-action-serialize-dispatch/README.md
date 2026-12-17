@@ -225,21 +225,47 @@ arrangement.
 In the 16-CGU build `serialize_entry` is in `cgu.07`, both `write_str`
 instances in `cgu.03` and `do_reserve_and_handle` in `cgu.04`. In the
 entry-context build `serialize_entry` and both `write_str` instances are in
-`cgu.2`, with `do_reserve_and_handle` in `cgu.1`. Unproven inference: node
-#115 groups them the same way. Registry windows from `0x41a8190` to
-`0x41c6830` carry symbol labels in mangled-name order:
+`cgu.2`, with `do_reserve_and_handle` in `cgu.1`.
 
-- `_ZN102_…rmp_serde..encode..Serializer` (`0x41a8190`);
-- `_ZN108_…MaybeUnknownLengthCompound` (`0x41aba50`);
-- then `serialize_entry` (`0x41b1ac0`, `_ZN10serde_core…`);
-- `_ZN3rmp6encode3bin13write_bin_len` (`0x41c5b90`);
-- both `_ZN3rmp6encode3str9write_str` (`0x41c6110`, `0x41c6610`);
-- `_ZN3std2io5Write9write_fmt` (`0x41c6830`).
+Node #115 does not show this grouping. An earlier version of this README
+said it did, citing six registry labels. That list left out the window that
+contradicts it (review correction):
 
-`0x41c6610` calls `do_reserve_and_handle` `0x43bd910`. That function sits
-with `finish_grow` `0x43bd550` in a separate `alloc::raw_vec` run.
-Inference: rustc emits a codegen unit's upstream generic items in
-symbol-name order, so each run is one codegen unit.
+- Observation, rebuilds: each codegen unit lays out all its functions,
+  first-party and upstream, in mangled-name order. The 16 objects of the
+  16-CGU build have 0 descending adjacent pairs out of 132; the 5 objects of
+  the entry-context build have 0 out of 143 (`records.json`
+  `cgu_name_order`, re-derived by `verify.py --build-dir`).
+- Observation, node #115: `0x41c5410..0x41c5489` (121 B) is serde's
+  default `Visitor::visit_u8`. It widens the `u8` (`movzx eax, sil`), builds
+  `Unexpected::Unsigned` (tag 1 at `rsp+0x38`, value at `rsp+0x40`), formats
+  it with the `invalid type: {}, expected {}` template at `0x44f07a` and
+  calls `<rmp_serde::decode::Error as de::Error>::custom` `0x3046740`. It
+  then stores the `Err` tag. The verifier checks this pattern and rejects it
+  on both neighbouring FDEs. Registry window `node115-rmp-json-w13-41c5410`
+  labels it `_ZN10serde_core2de7Visitor8visit_u8`.
+- In address order, the named windows are: `0x41b1ac0` and `0x41b5dd0`
+  `_ZN10serde_core3ser12SerializeMap15serialize_entry`, then
+  `_ZN10serde_core3ser5impls…` up to `0x41c3b90..0x41c3dd3`, then
+  `0x41c5410` `_ZN10serde_core2de7Visitor8visit_u8`, then
+  `_ZN3rmp6encode3bin13write_bin_len` (`0x41c5b90`), then both
+  `_ZN3rmp6encode3str9write_str` (`0x41c6110`, `0x41c6610`). `…2de…` sorts
+  before `…3ser…`, so the step from `0x41c3b90` to `0x41c5410` descends.
+  `verify.py` re-reads the seven labels (this packet's compiled symbol for
+  `0x41b1ac0`) and finds that this is the only descending step.
+
+Inference: a codegen-unit boundary lies between `0x41c3dd3` and
+`0x41c5410`, among the 10 FDEs `0x41c3de0..0x41c540a`. None of them
+carries a symbol label in the registry at `origin/main` `79f31e1d70`. So in node #115
+`0x41b1ac0` is not in the codegen unit of the two `write_str` instances,
+unlike in the 5-CGU entry-context build. This assumes that node #115 was
+built with rustc's default legacy mangling and that the linker kept each
+codegen unit's sections together, as its default script does. The 5-CGU
+grouping is therefore not evidence about node #115's layout. A build that
+reproduces `0x41b1ac0` the way node #115 is laid out would keep
+`serialize_entry` and `write_str` in different codegen units and still drop
+the reload. Every tested split of that kind (4, 6-16 and 32 units) gives
+222 B, so how node #115 drops the reload remains open.
 
 `cgu_sweep.sh` compiles the same composed source with the entry-context
 flags at 1-16 and 32 codegen units and writes the same ten-function profile

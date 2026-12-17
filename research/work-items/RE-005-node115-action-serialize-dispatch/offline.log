@@ -36,6 +36,8 @@ entry-context build placement: serialize_entry cgu.2; write_str cgu.2,cgu.2; do_
 main build reproduces 8/10 profiled functions; not: 0x41b1ac0 (222 B vs 219 B), 0x46d72c0 (198 B vs 201 B)
 entry-context build reproduces 3/10 profiled functions; not: 0x36ab7f0 (575 B vs 284 B), 0x471c040 (241 B vs 283 B), 0x41c6110 (536/1271 B vs 1270 B), 0x41c6610 (536/1271 B vs 532 B), 0x3d4f6d0 (672 B vs 713 B), 0x41aba50 (457 B vs 438 B), 0x46d72c0 (198 B vs 201 B)
 cgu_sweep.tsv: serialize_entry 0x41b1ac0 is reproduced only at [5] codegen units; no build at 1-16 or 32 units reproduces it together with its caller 0x471c040 or either write_str callee (0x41c6110, 0x41c6610); 6 mutated profiles and sweep rows claiming one rejected
+rebuild name order: main 16 codegen units, 0 of 132 adjacent function pairs descend; entry-context 5 codegen units, 0 of 143 adjacent function pairs descend
+node #115 name order: 0x41c5410..0x41c5489 is serde Visitor::visit_u8 (calls 0x3046740); among 7 named windows from 0x41b1ac0 to 0x41c6610 the only descending step is 0x41c3b90 -> 0x41c5410, so a codegen-unit boundary lies among the 11 gaps around the 10 FDEs 0x41c3de0..0x41c540a; neighbours 0x41c5140 and 0x41c5490 rejected as visit_u8
 unmatched 0x46d72c0 (201 B): the 198 B rebuild equals 2 other FDE(s) outside its call fields: 0x2917f90 (called from 0x2bcf696 in 0x2bce570), 0x53cd190 (called from 0x4d85526 in 0x4d84400); one flipped byte matches none
 noop vectors: 16 preimages from the rebuilt arm-0 encoding 81a474797065a46e6f6f70 match RE-005-node115-action-signing/noop.tsv connection ids and EIP-712 digests; 48 corrupted preimages rejected
 [exit 0]
@@ -49,6 +51,8 @@ windows.json: 3 pending rows
 main build reproduces 8/10 profiled functions; not: 0x41b1ac0 (222 B vs 219 B), 0x46d72c0 (198 B vs 201 B)
 entry-context build reproduces 3/10 profiled functions; not: 0x36ab7f0 (575 B vs 284 B), 0x471c040 (241 B vs 283 B), 0x41c6110 (536/1271 B vs 1270 B), 0x41c6610 (536/1271 B vs 532 B), 0x3d4f6d0 (672 B vs 713 B), 0x41aba50 (457 B vs 438 B), 0x46d72c0 (198 B vs 201 B)
 cgu_sweep.tsv: serialize_entry 0x41b1ac0 is reproduced only at [5] codegen units; no build at 1-16 or 32 units reproduces it together with its caller 0x471c040 or either write_str callee (0x41c6110, 0x41c6610); 6 mutated profiles and sweep rows claiming one rejected
+rebuild name order: main 16 codegen units, 0 of 132 adjacent function pairs descend; entry-context 5 codegen units, 0 of 143 adjacent function pairs descend
+node #115 name order: 0x41c5410..0x41c5489 is serde Visitor::visit_u8 (calls 0x3046740); among 7 named windows from 0x41b1ac0 to 0x41c6610 the only descending step is 0x41c3b90 -> 0x41c5410, so a codegen-unit boundary lies among the 11 gaps around the 10 FDEs 0x41c3de0..0x41c540a; neighbours 0x41c5140 and 0x41c5490 rejected as visit_u8
 unmatched 0x46d72c0 (201 B): the 198 B rebuild equals 2 other FDE(s) outside its call fields: 0x2917f90 (called from 0x2bcf696 in 0x2bce570), 0x53cd190 (called from 0x4d85526 in 0x4d84400); one flipped byte matches none
 noop vectors: 16 preimages from the rebuilt arm-0 encoding 81a474797065a46e6f6f70 match RE-005-node115-action-signing/noop.tsv connection ids and EIP-712 digests; 48 corrupted preimages rejected
 [exit 0]

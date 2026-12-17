@@ -143,6 +143,18 @@ PROFILE = [
     ('ReassessFeesAction::serialize', 0x46D72C0, UNMATCHED[0]['symbol']),
 ]
 ENTRY, ENTRY_CALLER, ENTRY_CALLEES = '0x41b1ac0', '0x471c040', ('0x41c6110', '0x41c6610')
+# Name-order evidence around 0x41b1ac0 in node #115 (README). 0x41c5410 is serde's default Visitor::visit_u8.
+VISIT_U8, VISIT_U8_END, DE_ERROR_CUSTOM = 0x41C5410, 0x41C5489, 0x3046740
+INVALID_TYPE_FMT, INVALID_TYPE_TEMPLATE = 0x44F07A, b'\x0einvalid type: \xc0\x0b, expected \xc0\x00'
+NAME_ORDER_115 = [  # (registry window id, or None for this packet's record; start; end; mangled path in its label)
+    (None, 0x41B1AC0, 0x41B1B9B, '_ZN10serde_core3ser12SerializeMap15serialize_entry'),
+    ('node115-w20-rmp-serde-a-41b5dd0', 0x41B5DD0, 0x41B5FA6, '_ZN10serde_core3ser12SerializeMap15serialize_entry'),
+    ('node115-w20-rmp-serde-a-41c3b90', 0x41C3B90, 0x41C3DD3, '_ZN10serde_core3ser5impls'),
+    ('node115-rmp-json-w13-41c5410', VISIT_U8, VISIT_U8_END, '_ZN10serde_core2de7Visitor8visit_u8'),
+    ('node115-rmp-encode-41c5b90', 0x41C5B90, 0x41C5D2A, '_ZN3rmp6encode3bin13write_bin_len'),
+    ('node115-rmp-encode-41c6110', 0x41C6110, 0x41C6606, '_ZN3rmp6encode3str9write_str'),
+    ('node115-w20-rmp-serde-a-41c6610', 0x41C6610, 0x41C6824, '_ZN3rmp6encode3str9write_str'),
+]
 SWEEP_CGUS = list(range(1, 17)) + [32]
 SWEEP_COLUMNS = ['codegen_units', 'start_va', 'function', 'target_bytes', 'compiled', 'matched']
 
@@ -423,7 +435,7 @@ def parse_object(path: Path, defs: dict) -> list[dict]:
             continue
         sec = secs[sym['shndx']]
         lo, hi = sym['value'], sym['value'] + sym['size']
-        out.append({'symbol': sym['name'], 'object': path.name, 'section': sec['name'],
+        out.append({'symbol': sym['name'], 'object': path.name, 'section': sec['name'], 'shndx': sym['shndx'],
                     'value': sym['value'], 'body': sec['data'][lo:hi], 'defs': defs, 'secs': secs, 'relas': relas,
                     'relocs': sorted(({**r, 'offset': r['offset'] - lo} for r in relas.get(sym['shndx'], [])
                                       if lo <= r['offset'] < hi), key=lambda r: r['offset'])})
@@ -638,6 +650,62 @@ def check_sweep(doc: dict, rows: list[dict]) -> list[int]:
     return entry_hits
 
 
+def cgu_name_order(build: Path) -> dict:
+    """Adjacent function pairs, in emission (section-header) order, whose mangled names descend, over the
+    comparison crate's codegen-unit objects of one build."""
+    objects = pairs = descending = 0
+    for p in sorted(glob.glob(str(build / 're005_action_serialize.re005_action_serialize.*-cgu.*.rcgu.o'))):
+        names = [f['symbol'] for f in sorted(parse_object(Path(p), {}), key=lambda f: (f['shndx'], f['value']))]
+        objects += 1
+        pairs += max(len(names) - 1, 0)
+        descending += sum(b < a for a, b in zip(names, names[1:]))
+    return {'objects': objects, 'adjacent_pairs': pairs, 'descending_pairs': descending}
+
+
+def is_visit_u8(node: Node, start: int) -> bool:
+    """serde's default Visitor::visit_u8 -> visit_u64 -> Err(invalid_type(Unexpected::Unsigned(v), &self))
+    with rmp_serde's decode::Error: widen the u8, build Unexpected::Unsigned, format the invalid-type template,
+    call Error::custom, store the Err tag."""
+    from capstone import CS_ARCH_X86, CS_MODE_64, Cs
+    end = node.frames[start]['end']
+    ins = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(node.read(start, end - start), start))
+    if not ins or ins[-1].address + ins[-1].size != end:
+        return False
+    ops = [(i.mnemonic, i.op_str) for i in ins]
+    leas = set()
+    for i in ins:
+        m = re.search(r'\[rip ([+-]) (0x[0-9a-f]+)\]', i.op_str)
+        if i.mnemonic == 'lea' and m:
+            leas.add(i.address + i.size + int(m.group(2), 16) * (1 if m.group(1) == '+' else -1))
+    return (('movzx', 'eax, sil') in ops and ('mov', 'qword ptr [rsp + 0x40], rax') in ops
+            and ('mov', 'byte ptr [rsp + 0x38], 1') in ops  # Unexpected::Unsigned (variant 1) and its u64
+            and INVALID_TYPE_FMT in leas
+            and node.read(INVALID_TYPE_FMT, len(INVALID_TYPE_TEMPLATE)) == INVALID_TYPE_TEMPLATE
+            and [int(i.op_str, 16) for i in ins if i.mnemonic == 'call'] == [DE_ERROR_CUSTOM]
+            and DE_ERROR_CUSTOM in node.frames and ('mov', 'byte ptr [rbx], 1') in ops and ops[-1] == ('ret', ''))
+
+
+def check_name_order(node: Node, doc: dict, registry: dict) -> tuple[list, list]:
+    """Mangled names of the named windows from 0x41b1ac0 to the write_str pair, in address order."""
+    require(node.frames[VISIT_U8]['end'] == VISIT_U8_END and is_visit_u8(node, VISIT_U8), '0x41c5410 is not visit_u8')
+    names = []
+    for wid, start, end, prefix in NAME_ORDER_115:
+        require(node.frames[start]['end'] == end, f'{start:#x} FDE extent')
+        if wid is None:
+            label = next(r['compiled_symbol'] for r in doc['records'] if r['start'] == start)
+        else:
+            w = registry.get(wid, {})
+            require((w.get('target'), w.get('start'), w.get('end')) == ('node115', start, end), f'{wid} extent')
+            label = w.get('label', '')
+        m = re.search(r'_ZN[0-9A-Za-z_$.]+', label)
+        require(m is not None and m.group(0).startswith(prefix), f'{start:#x} is not labelled {prefix}')
+        names.append((start, prefix))
+    steps = [(a[0], b[0]) for a, b in zip(names, names[1:]) if b[1] < a[1]]
+    require(steps == [(0x41C3B90, VISIT_U8)], f'name-order steps {steps}')
+    gap = sorted(s for s in node.frames if NAME_ORDER_115[2][2] <= s < VISIT_U8)
+    return steps, gap
+
+
 def same_shape_fdes(node: Node, body: bytes, offsets: list[int]) -> list[dict]:
     """node #115 FDEs of len(body) equal to body outside the rel32 call fields at offsets."""
     from capstone import CS_ARCH_X86, CS_MODE_64, Cs
@@ -724,10 +792,12 @@ def generate(build: Path) -> None:
             entry.update(compiled_hex=fn['body'].hex(), compiled_call_offsets=offsets,
                          same_shape_fdes=same_shape_fdes(node, fn['body'], offsets))
         unmatched.append(entry)
-    profiles = {}
+    profiles, name_order = {}, {}
     for name, (f1, f2) in funcs.items():
         profiles[name] = build_profile(node, f1)
         require(build_profile(node, f2) == profiles[name], f'{name} rebuilds profile differently')
+        name_order[name] = cgu_name_order(build / BUILDS[name][0])
+        require(cgu_name_order(build / BUILDS[name][1]) == name_order[name], f'{name} rebuilds order differently')
     (PACKET / 'rebuilt.bin').write_bytes(bytes(rebuilt))
     write_tsv(PACKET / 'vectors.tsv', VECTOR_COLUMNS, noop_vectors(tables['rows']))
     doc = {
@@ -737,7 +807,7 @@ def generate(build: Path) -> None:
         'entry_context': entry_context_header(),
         'rebuilt_sha256': sha(bytes(rebuilt)), 'rebuilt_bytes': len(rebuilt),
         'arm_kinds': tables['kinds'], 'jump_table': jump, 'records': records, 'unmatched': unmatched,
-        'build_profiles': profiles, 'summary': summary(records)}
+        'build_profiles': profiles, 'cgu_name_order': name_order, 'summary': summary(records)}
     (PACKET / 'records.json').write_text(json.dumps(doc, indent=2) + '\n', encoding='utf-8')
     (PACKET / 'windows.json').write_text(json.dumps(registry_windows(doc), indent=2) + '\n', encoding='utf-8')
     print(f'generated records.json and rebuilt.bin ({len(rebuilt)} B) from {build}')
@@ -935,6 +1005,7 @@ def verify(build: Path | None) -> None:
                 funcs = build_functions(build / rep)
                 placement.setdefault(name, cgu_placement(funcs))
                 require(build_profile(node, funcs) == doc['build_profiles'][name], f'rebuild {rep} profile differs')
+                require(cgu_name_order(build / rep) == doc['cgu_name_order'][name], f'rebuild {rep} name order differs')
                 for spec, rec in zip(SPECS, doc['records']):
                     if spec.get('build', 'main') != name:
                         continue
@@ -947,6 +1018,14 @@ def verify(build: Path | None) -> None:
                     fn = pick(funcs, next(x['symbol'] for x in UNMATCHED if hex(x['start']) == u['start_va']))
                     require(sha(fn['body']) == u['compiled_body_sha256'], f'rebuild {rep} unmatched body')
     registry = {w['id']: w for w in byte_progress.load_registry(ROOT)['windows']}
+    # Rebuilds lay out each codegen unit's functions in mangled-name order; node #115 breaks that order between
+    # 0x41b1ac0 and the write_str pair (README). Controls: the FDEs on either side of 0x41c5410 are not visit_u8.
+    order = doc['cgu_name_order']
+    require(sorted(order) == sorted(BUILDS) and all(o['adjacent_pairs'] > 0 and o['descending_pairs'] == 0
+                                                    for o in order.values()), 'rebuild name order')
+    steps, gap = check_name_order(node, doc, registry)
+    for other in (gap[-1], 0x41C5490):
+        require(not is_visit_u8(node, other), f'{other:#x} accepted as visit_u8')
     for spec, rec in zip(SPECS, doc['records']):
         if 'registered_as' in spec:
             w = registry.get(spec['registered_as'], {})
@@ -984,6 +1063,14 @@ def verify(build: Path | None) -> None:
           f'{SWEEP_CGUS[0]}-{SWEEP_CGUS[-2]} or {SWEEP_CGUS[-1]} units reproduces it together with its caller '
           f'{ENTRY_CALLER} or either write_str callee ({", ".join(ENTRY_CALLEES)}); '
           f'{counts["profiles"]} mutated profiles and sweep rows claiming one rejected')
+    print('rebuild name order: ' + '; '.join(f'{name} {o["objects"]} codegen units, {o["descending_pairs"]} of '
+                                             f'{o["adjacent_pairs"]} adjacent function pairs descend'
+                                             for name, o in order.items()))
+    print(f'node #115 name order: {VISIT_U8:#x}..{VISIT_U8_END:#x} is serde Visitor::visit_u8 (calls '
+          f'{DE_ERROR_CUSTOM:#x}); among {len(NAME_ORDER_115)} named windows from {ENTRY} to 0x41c6610 the only '
+          f'descending step is ' + ', '.join(f'{a:#x} -> {b:#x}' for a, b in steps)
+          + f', so a codegen-unit boundary lies among the {len(gap) + 1} gaps around the {len(gap)} FDEs '
+          f'{gap[0]:#x}..{node.frames[gap[-1]]["end"]:#x}; neighbours {gap[-1]:#x} and 0x41c5490 rejected as visit_u8')
     for u, found in same_shape:
         print(f'unmatched {u["start_va"]} ({u["target_bytes"]} B): the {u["compiled_bytes"]} B rebuild equals '
               f'{len(found)} other FDE(s) outside its call fields: ' + ', '.join(
