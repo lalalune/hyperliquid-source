@@ -61,23 +61,16 @@ def masked(function):
     return bytes.fromhex(function['body']), rows
 
 
-def copies(compiled, document, code=None):
-    """The other addresses with the writer and drop bodies, each with its operands resolved on its own.
+def copies(compiled, document, rules, once, code=None):
+    """The other addresses of the bodies in `rules`, each with its operands resolved on its own.
 
-    The compiler emits the writer once per record type and the drop glue once per crate that uses it.
-    Every operand must be the one of the first body, except the functions that differ by type or crate.
+    The compiler emits a generic once per type and drop glue once per crate that uses it.
+    Every operand must be the one of the first body, except those with a rule for this body.
+    An operand named by `once` must not be shared by two copies.
     """
     elf = LINK.Elf((ROOT / LINK.BASE.TARGET).read_bytes())
-    labels = {w['start']: w['label'] for w in LINK.BASE.load_registry(ROOT)['windows']}
-    extents = {f['start'] for f in elf.fdes}
-    drops = {int(a, 16) for r in document['records'] if r['function'] == 'drop' for a in r['equal_fdes']}
-    files = set(LINK.masked_matches(elf, compiled['file']))
-    expected = {'LT$base..records..Liner$GT$': lambda a: a in drops, 'records3put': lambda a: a in extents,
-                'option..Option': lambda a: a in files,
-                'BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop':
-                    lambda a: 'BufWriter' in labels.get(a, '') and 'core..ops..drop..Drop' in labels[a]}
-    dynamic, lines, found = LINK.glob_dat(elf), {}, []
-    for record in [r for r in document['records'] if r['function'] in ('write', 'drop')]:
+    dynamic, users, found = LINK.glob_dat(elf), {}, []
+    for record in [r for r in document['records'] if r['function'] in rules and 'copy_of' not in r]:
         key, (body, rows) = record['function'], masked(compiled[record['function']])
         first = {o['offset']: o for o in document['operands'] if o['function'] == key}
         for start in (int(a, 16) for a in record['equal_fdes']):
@@ -92,13 +85,13 @@ def copies(compiled, document, code=None):
                     LINK.require(destination in elf.relative or destination in dynamic, f'{at:#x}: not a GOT slot')
                     destination = elf.relative.get(destination, dynamic.get(destination))
                 text = destination if isinstance(destination, str) else hex(destination)
-                test = next((t for name, t in expected.items() if name in row['symbol']), None)
+                test = next((t for name, t in rules[key].items() if name in row['symbol']), None)
                 LINK.require(test(destination) if test else text == first[row['offset']]['destination'],
                              f'{at:#x}: unexpected operand {text}')
                 if test:
                     varied[row['symbol']] = text
-                if 'records3put' in row['symbol']:
-                    LINK.require(lines.setdefault(text, start) == start, f'{at:#x}: line writer of another type')
+                if any(name in row['symbol'] for name in once):
+                    LINK.require(users.setdefault(text, start) == start, f'{at:#x}: operand of another type')
             if start != record['start']:
                 found.append({**{k: v for k, v in record.items() if k != 'equal_fdes'}, 'start': start,
                               'end': start + len(body), 'raw_equal_bytes': result['raw_equal_bytes'],
@@ -107,9 +100,23 @@ def copies(compiled, document, code=None):
     return found
 
 
+def rules_of(compiled, document):
+    """What may differ between copies: the line writer of each type, and drop glue of each crate."""
+    elf = LINK.Elf((ROOT / LINK.BASE.TARGET).read_bytes())
+    labels = {w['start']: w['label'] for w in LINK.BASE.load_registry(ROOT)['windows']}
+    extents = {f['start'] for f in elf.fdes}
+    drops = {int(a, 16) for r in document['records'] if r['function'] == 'drop' and 'copy_of' not in r
+             for a in r['equal_fdes']}
+    files = set(LINK.masked_matches(elf, compiled['file']))
+    return {'write': {'LT$base..records..Liner$GT$': lambda a: a in drops, 'records3put': lambda a: a in extents},
+            'drop': {'option..Option': lambda a: a in files,
+                     'BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop':
+                         lambda a: 'BufWriter' in labels.get(a, '') and 'core..ops..drop..Drop' in labels[a]}}
+
+
 def build(compiled):
     bodies, document = LINK.build({key: compiled[key] for key in LINK.FUNCTIONS})
-    more = copies(compiled, document)
+    more = copies(compiled, document, rules_of(compiled, document), ['records3put'])
     document['records'] += more
     document['summary'].update(copies=len(more), copy_bytes=sum(r['bytes'] for r in more))
     return bodies, document
