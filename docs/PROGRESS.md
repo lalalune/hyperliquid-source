@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 141,686 | 477 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 647,172 | 1,787 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,338,363 | 3,120 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,320 | 548 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 547,951 | 555 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 383,549 | 431 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 276,838 | 613 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 217,144 | 652 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,221,037/83,719,936 bytes (65.95924%). Raw-equal positions: 53,194,360/83,719,936 (63.53846%). Whole ELF reproduced: no.
+Compared .text: 55,229,668/83,719,936 bytes (65.96955%). Raw-equal positions: 53,202,710/83,719,936 (63.54844%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,764 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,771 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91614,6 +91614,13 @@ Of 135,313 node #115 unwind-index entries, 111,764 start at the address of a com
 | [Action dispatch recording wrapper [35:twap_cancel] at 0x550c540](../research/work-items/RE-010-node115-timed-recording-wrappers-wave2/records.json) | `0x550c540..0x550ce0a` | first-party rebuild | 2,194/2,250 (97.51%) |
 | [CreateVault singleton group scope (arm 7 at 0x2bdb920)](../research/work-items/RE-010-node115-dispatch-low-vault-scope/records.json) | `0x283b520..0x283b5a1` | first-party rebuild | 115/129 (89.15%) |
 | [Timed SendToEvmWithData guard (arm 75) at 0x58c17e0](../research/work-items/RE-010-node115-dispatch-high-timed-evm-guard/records.json) | `0x58c17e0..0x58c1861` | first-party rebuild | 126/129 (97.67%) |
+| [Action dispatch timed stream caller at 0x5863ab0](../research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json) | `0x5863ab0..0x586405f` | first-party rebuild | 1,393/1,455 (95.74%) |
+| [Action dispatch timed wrapped caller at 0x55f4d60](../research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json) | `0x55f4d60..0x55f52d0` | first-party rebuild | 1,344/1,392 (96.55%) |
+| [Action dispatch recording wrapped caller at 0x55f4760](../research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json) | `0x55f4760..0x55f4d56` | first-party rebuild | 1,470/1,526 (96.33%) |
+| [Action dispatch timed cvalidator handler [17] at 0x560fa10](../research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json) | `0x560fa10..0x560ff75` | first-party rebuild | 1,351/1,381 (97.83%) |
+| [Action dispatch recording cvalidator handler [17] at 0x560ff80](../research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json) | `0x560ff80..0x56104fd` | first-party rebuild | 1,374/1,405 (97.79%) |
+| [Action dispatch timed usd_class_transfer handler [51] at 0x58c0ca0](../research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json) | `0x58c0ca0..0x58c0f80` | first-party rebuild | 709/736 (96.33%) |
+| [Action dispatch recording usd_class_transfer handler [51] at 0x58c0f80](../research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json) | `0x58c0f80..0x58c1260` | first-party rebuild | 709/736 (96.33%) |
 | [action-wire Agent type hash (0x14cef90)](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x14cef90..0x14cf1c1` | first-party clean-room rebuild | 545/561 (97.15%) |
 | [action-wire compact signature recovery (0x1536a90)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x1536a90..0x1536f6f` | first-party clean-room rebuild | 1,191/1,247 (95.51%) |
 | [serde/rmp-serde/serde_json direct generic instance (_ZN96_$LT$chrono..naive..datetime..serde..NaiveDateTimeVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h974dcc1acecf8f07E)](../research/work-items/RE-010-i3912-direct-action-decoders/comparison.json) | `0x1560950..0x1560969` | published-crate rebuild | 21/25 (84.00%) |
