@@ -839,6 +839,10 @@ def derive_and_build(
             continue
         if w["start"] in batch1_business_starts:
             continue
+        # Later identity packets carry their own complete relocation records and are
+        # outside this batch (nothing to place); keep the batch at its 73 windows.
+        if w.get("evidence", "").startswith("research/work-items/RE-004-node115-fee-credit-identity/"):
+            continue
         if w.get("evidence") == own_evidence and isinstance(w.get("prior_candidate"), dict):
             target_windows.append(w["prior_candidate"])
         else:

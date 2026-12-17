@@ -1,0 +1,28 @@
+RE-008 liner abbreviation compiled-byte validation, 2026-12-17, rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3
+Target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 window 0x4ec7ff0..0x4ec8167
+
+rebuild.py --build:
+    Finished `release` profile [optimized] target(s) in 0.00s
+{"bytes": 375, "raw_equal_bytes": 339, "relocation_bytes": 36, "non_relocation_bytes": 339, "equal_non_relocation_bytes": 337, "raw_equal": false, "relocation_qualified": false}
+non-relocation differences at [185, 187]
+
+cargo test:
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Source variants (explicit codegen-units=16 unless noted; ctrl = committed source):
+CTRL len src 375 tgt 375 bytediff 36 differing-instructions: 11
+A len src 349 tgt 375 bytediff 284 differing-instructions: 85
+B len src 395 tgt 375 bytediff 337 differing-instructions: 105
+C len src 375 tgt 375 bytediff 36 differing-instructions: 11
+D len src 375 tgt 375 bytediff 36 differing-instructions: 11
+E2024 len src 375 tgt 375 bytediff 36 differing-instructions: 11
+G len src 375 tgt 375 bytediff 36 differing-instructions: 11
+H len src 375 tgt 375 bytediff 36 differing-instructions: 11
+I len src 375 tgt 375 bytediff 36 differing-instructions: 11
+std ceil_char_boundary suffix: len 387 (implicit CGU, before address-taken main) / 419; manual floor loop: len 401
+implicit codegen-units default with committed source: len 409, bytediff 306
+lto=fat cgu=1/16: len 770/738; lto=false cgu=1: len 445
+Variant key: A inline floor in slice, B prefix test first, C named format args, D len>=21, E2024 edition 2024, G split_at, H rev().find floor, I &str helper
+Prefix-slice variants (2026-12-16, work/cb/v2.py, same build): &s[0..a] and &s.as_str()[..a] identical to ctrl
+(11 differing instructions incl. relocations); s.get(..a).unwrap() len 379; get_unchecked len 353; manual
+decrementing floor loop len 438. Embedded rustc commit in #115 is 59807616e (1.95.0), matching the toolchain.
