@@ -78,25 +78,35 @@ pub struct SpotUserState {
 pub struct TokenInfo {
     pub head: [u64; 6],
     pub name: String,
-    pub tail: [u8; 0x158 - 0x48],
+    pub before_markets: [u8; 8],
+    pub markets: Vec<usize>,
+    pub tail: [u8; 0x158 - 0x68],
 }
 
 #[repr(C)]
 pub struct SpotClearinghouse {
     pub head: [u8; 0x10],
-    pub meta: ext::Meta,
+    pub markets: Vec<Market>,
     pub tokens: Vec<TokenInfo>,
-    pub mid: [u8; 0x370 - 0x40],
+    pub gap: [u8; 0x18],
+    pub first: IndexMap<usize, usize>,
+    pub second: IndexMap<usize, usize>,
+    pub unknown: [u8; 0x48],
+    pub records: IndexMap<usize, Record>,
+    pub mid: [u8; 0x370 - 0x178],
     pub user_states: IndexMap<[u8; 20], SpotUserState>,
 }
 
 static EMPTY_STATE: LazyLock<SpotUserState> = LazyLock::new(SpotUserState::default);
 
+mod price;
+use price::{Market, PriceOps, Record};
+
 pub mod clearinghouse {
     use super::*;
 impl SpotClearinghouse {
     #[inline(never)]
-    pub fn spot_value(&self, user: &[u8; 20], ctx: &u64) -> u64 {
+    pub fn spot_value(&self, user: &[u8; 20], ctx: &mut dyn PriceOps) -> u64 {
         let state = self.user_states.get(user).unwrap_or(&EMPTY_STATE);
         let mut total = Wei(0);
         for (&token, bal) in state.balances.iter() {
@@ -104,10 +114,10 @@ impl SpotClearinghouse {
             let v = if token == 0 {
                 amount / 100
             } else {
-                match ext::token_px(self as *const Self as *const u8, token, ctx) {
+                match self.token_px(token, ctx) {
                     None => 0,
                     Some(px) => {
-                        let x = ext::token_value(amount, token, px, false, &self.meta).unwrap_or(0);
+                        let x = ctx.value(self, amount, token, px.get(), false).unwrap_or(0);
                         if token == 1 || self.tokens[token].name == "HYPE" {
                             x
                         } else {
@@ -149,5 +159,5 @@ fn main() {
     black_box(other_sum_b as fn(&BTreeMap<usize, TokenBalance>) -> u64);
     black_box(other_sum_c as fn(&BTreeMap<usize, TokenBalance>) -> usize);
     black_box(other_get as fn(&SpotClearinghouse, &[u8; 20]) -> u64);
-    black_box(SpotClearinghouse::spot_value as fn(&SpotClearinghouse, &[u8; 20], &u64) -> u64);
+    black_box(SpotClearinghouse::spot_value as fn(&SpotClearinghouse, &[u8; 20], &mut dyn PriceOps) -> u64);
 }
