@@ -1,0 +1,125 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "caller": {
+  "fde": [
+   "0x333c8c0",
+   "0x333d08d"
+  ],
+  "source": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<serde_bytes::bytebuf::ByteBufVisitor>"
+ },
+ "windows": [
+  {
+   "start": 66352512,
+   "end": 66352619,
+   "symbol": "<serde_bytes::bytebuf::ByteBufVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error>",
+   "offset": 0,
+   "length": 107,
+   "body_sha256": "c7bfcee2425295a8798b8bcd37e6263b90719e8d43b24763e8fb6780a0f04106",
+   "target_body_sha256": "e64035a60f78677f8b9bd5fcacce0b1d664d4474d026a0cf691c552c306103f1",
+   "raw_equal_bytes": 95,
+   "outside_relocation_bytes": 95,
+   "outside_relocation_equal": 95,
+   "differing_offsets": [
+    27,
+    28,
+    29,
+    30,
+    50,
+    51,
+    52,
+    53,
+    103,
+    104,
+    105,
+    106
+   ],
+   "calls_from": [
+    "0x333c8c0",
+    2
+   ],
+   "relocations": [
+    {
+     "offset": 27,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "_rjem_malloc",
+     "target": "GOT 0x64df480 -> 0x6355830"
+    },
+    {
+     "offset": 50,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "memcpy",
+     "target": "GOT 0x64df508 -> import memcpy"
+    },
+    {
+     "offset": 103,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "alloc::raw_vec::handle_error",
+     "target": "GOT 0x64df498 -> 0x141e264"
+    }
+   ]
+  },
+  {
+   "start": 66353536,
+   "end": 66353648,
+   "symbol": "<serde_bytes::bytebuf::ByteBufVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error>",
+   "offset": 107,
+   "length": 112,
+   "body_sha256": "ea11ee1dcc7f0a09fd5ab6cfaf2e51c10b8759d81b8411d3cc329dc56fe80a79",
+   "target_body_sha256": "07cf309051b8534345480398da768db58ead34fe1448ed330397ce4840a6244e",
+   "raw_equal_bytes": 100,
+   "outside_relocation_bytes": 100,
+   "outside_relocation_equal": 100,
+   "differing_offsets": [
+    24,
+    25,
+    26,
+    27,
+    52,
+    53,
+    54,
+    55,
+    108,
+    109,
+    110,
+    111
+   ],
+   "calls_from": [
+    "0x333c8c0",
+    1
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "_rjem_malloc",
+     "target": "GOT 0x64df480 -> 0x6355830"
+    },
+    {
+     "offset": 52,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "memcpy",
+     "target": "GOT 0x64df508 -> import memcpy"
+    },
+    {
+     "offset": 108,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "alloc::raw_vec::handle_error",
+     "target": "GOT 0x64df498 -> 0x141e264"
+    }
+   ]
+  }
+ ]
+}
