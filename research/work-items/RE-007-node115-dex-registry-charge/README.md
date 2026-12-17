@@ -69,3 +69,24 @@ The closure list at the base had 51 of 148 lower starts in the registry
 across allocations. This adds one. These counts measure presence alone.
 Whole-component ownership, data, helper and identity gates remain open.
 Next check the lookup's multi-entry path against its single-entry key layout.
+
+## Arm 66 reachability follow-up
+
+At base `2f595b75da`, the body verifier started at two direct calls.
+The follow-up checks both lower-half switch paths independently against
+the target, using [RE-010 arm names](../RE-010-node115-dispatch-switches/arms.tsv)
+as a lead. The switch subtracts 0x86 and selects index 20 on borrow.
+Index 66 therefore corresponds to the in-memory word 0xc8. The verifier
+decodes the RIP-relative table address and signed i32 entry. Capstone 5.0.7
+checks the straight-line arm up to the direct call inside each router FDE.
+
+| Table and index | Arm start | Router call | Handler | Call to 0x2c69b70 |
+| --- | --- | --- | --- | --- |
+| 0x609f00[66] | 0x2bda949 | 0x2bda959 | 0x2c0b5a0 | 0x2c0b8dd |
+| 0x60a360[66] | 0x2bdbc89 | 0x2bdbcac | 0x285e2d0 | 0x285e2fa |
+
+Both handlers have a call site for this body. The central handler has
+additional preconditions, so selection alone does not guarantee a charge.
+The second run in [offline.log](offline.log) rejects independent one-bit
+changes to both table references, both entries and both call destinations.
+No additional windows or component gate credit.

@@ -1,0 +1,18 @@
+PASS: 21 provenance chains; handle return domain [0, 1]; 22 rejected mutations; 14 scalar controls
+Assumptions: SysV call preservation, valid persistent future state, no aliasing mutation of saved socket tag. No runtime or full identity claim.
+PASS: 21 provenance chains; handle return domain [0, 1]; 22 rejected mutations; 14 scalar controls
+Assumptions: SysV call preservation, valid persistent future state, no aliasing mutation of saved socket tag. No runtime or full identity claim.
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+make doctor verify: exit 0; logs work/worker08/doctor-verify.log
+No inventory/literal interpretation; make reproduce not applicable.
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=work/worker08/build cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-connect-poll/Cargo.toml --offline --locked --release -- -Ccodegen-units=1
+exit 101:
+error: no matching package named `tokio` found
+location searched: crates.io index
+required by package `connect-poll v0.1.0 (/home/user/jobs/2/research/work-items/RE-012-node115-connect-poll)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+python3 tools/verify_packets.py: exit 0, 9660 manifests / 70594 entries; one existing grandfathered row.
+Initial git fetch origin main: success, origin/main 42a0081a4.
+Final timeout 45 git fetch origin main: exit 124, no output.
+git diff --name-only HEAD origin/main -- src/net-utils: empty.

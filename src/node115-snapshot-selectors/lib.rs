@@ -658,3 +658,59 @@ pub fn discard_snapshot_field(
         discard_snapshot_payload(va, address, effects)
     }
 }
+
+/// Stop at the special builder's first reservation or overflow call,
+/// or at the merge point when no reservation is needed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum SpecialCapacity {
+    Skip,
+    Reserve {
+        helper_va: u64,
+        additional: u64,
+        alignment: u64,
+        stride: u64,
+    },
+    Overflow {
+        location_va: u64,
+        call_slot_va: u64,
+    },
+}
+
+impl Dispatch {
+    /// Resume after the selected builder's producer returned three words.
+    /// The middle word is unused here. Supply valid, bounded opaque addresses
+    /// and a reader for little-endian qwords. No other route reads memory.
+    pub fn special_capacity(
+        &self,
+        [mut node, _, mut remaining]: [u64; 3],
+        mut read: impl FnMut(u64) -> u64,
+    ) -> Option<SpecialCapacity> {
+        if !matches!(self.next, NextStage::SpecialBuilder { .. }) {
+            return None;
+        }
+        let mut total = 0u64;
+        while remaining != 0 && node != 0 {
+            let Some(sum) = total.checked_add(read(node.wrapping_add(16))) else {
+                return Some(SpecialCapacity::Overflow {
+                    location_va: 0x642d728,
+                    call_slot_va: 0x64df520,
+                });
+            };
+            total = sum;
+            remaining -= 1;
+            if remaining != 0 {
+                node = read(node.wrapping_add(24));
+            }
+        }
+        Some(if total == 0 {
+            SpecialCapacity::Skip
+        } else {
+            SpecialCapacity::Reserve {
+                helper_va: 0x231e050,
+                additional: total,
+                alignment: 8,
+                stride: 80,
+            }
+        })
+    }
+}

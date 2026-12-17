@@ -1,0 +1,61 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "coordinate": "ELF VA; exclusive ends",
+  "fdes": [
+    {
+      "start": "0x1547310",
+      "end": "0x15474c1",
+      "offset": "0x1546310",
+      "sha256": "9c5a460da74724e1f765e7b26af3c9984827d58cbe7c925d93a7d3000b63093b",
+      "instructions": 101
+    },
+    {
+      "start": "0x15ed960",
+      "end": "0x15edb81",
+      "offset": "0x15ec960",
+      "sha256": "5df08bc22d9dc4ca7ada201a6f3772b6c2df78611093e2527f575ae01485c42e",
+      "instructions": 140
+    },
+    {
+      "start": "0x162a9a0",
+      "end": "0x162ab02",
+      "offset": "0x16299a0",
+      "sha256": "ade932303d2cb70bf81c37659061e07cc9a312321e7a3fb1b2a3ffdeba5c348b",
+      "instructions": 87
+    },
+    {
+      "start": "0x16290d0",
+      "end": "0x16292fc",
+      "offset": "0x16280d0",
+      "sha256": "ca0c4f9ba83eb79ccf579c5ea99f4ccf66611d02eff500cd4ea84ef0697db72b",
+      "instructions": 145
+    }
+  ],
+  "corruption_controls": 1888,
+  "first_guard_accepted": [
+    [
+      -9223372036854775,
+      9223372036854775
+    ]
+  ],
+  "second_guard_accepted": [
+    [
+      -185542587273599,
+      185542587187199
+    ]
+  ],
+  "fixed_duration": [
+    180,
+    0
+  ],
+  "fallback": [
+    2147473118,
+    86399,
+    999999999
+  ],
+  "tools": {
+    "python": "3.12.3",
+    "capstone": "5.0.7",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+  }
+}

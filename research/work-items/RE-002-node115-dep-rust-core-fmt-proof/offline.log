@@ -1,0 +1,37 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+num.rs 0beb56ce116b6dcee9c25677aca707ec28aa5ff0ec5fd7d5255f212c392022cb
+rustc version 1.95.0 (59807616e 2026-04-14) libcore-120cbae4e86ec454.rlib ab33e4effb345047ed8302d2d278518b04ab70d53f21cc9924066394bfc8d4e2
+0x5ca9340 0xfe31f4 406 _RNvXsZ_NtNtCsgEmfK2I1SDS_4core3fmt3numjNtB7_5Debug3fmt
+0x1688d50 0xcc3ab0 404 _RNvXsW_NtNtCsgEmfK2I1SDS_4core3fmt3nummNtB7_5Debug3fmt
+0x167e9d0 0xcc2d44 1265 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral
+fixed bytes checked 1237
+fixed bytes checked 384
+literal 0x46ea12 200 b'00010203040506070809'
+literal 0x455d40 16 b'0123456789abcdef'
+literal 0x450b60 16 b'0123456789ABCDEF'
+literal 0x4790cd 2 b'0x'
+GOT 0x64dfa00 -> 0x167e9d0
+field 0x2d (844, 2, -4) 0x46ea12 a1567cfa
+field 0x118 (74, 2, -4) 0x455d40 e4c87afa
+field 0x145 (375, 2, -4) 0x450b60 d7767afa
+field 0x178 (1016, 2, -4) 0x4790cd 11fc7cfa
+field 0x18b (1185, 9, -4) 0x64dfa00 31658300
+unlinked differences [45, 46, 47, 48, 280, 281, 282, 283, 325, 326, 327, 328, 376, 377, 378, 379, 395, 396, 397]
+raw 387 linked 406 9c811ccf1d83d42e1b94f579b1607977e668edc5ab4ab4c323c1a63d2d54b23e
+rejected bit flip at 0x18b
+rejected bit flip at 0xc
+method 0x64c3f08 -> 0x5ca9340 0000000000000000080000000000000008000000000000000000000000000000
+0x5ca9351 jne 0x5ca944f
+0x5ca935c jne 0x5ca947c
+0x5ca937b jb 0x5ca93e3
+0x5ca93e1 ja 0x5ca9390
+0x5ca93e7 jbe 0x5ca9414
+0x5ca9417 je 0x5ca941e
+0x5ca941c je 0x5ca942d
+0x5ca944d jmp 0x5ca94c9
+0x5ca94a8 jne 0x5ca9490
+0x5ca9478 jne 0x5ca9460
+0x5ca947a jmp 0x5ca94aa
+reachable instructions 106 calls ['0x5ca94c9']
+word probe 35 8b4610a900000002750da900000004750cff2500000000ff2500000000ff2500000000 target 406 different ['_RNvXsi_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impjNtB9_7Display3fmt', '_RNvXs6_NtNtCsgEmfK2I1SDS_4core3fmt3numjNtB7_8LowerHex3fmt', '_RNvXs8_NtNtCsgEmfK2I1SDS_4core3fmt3numjNtB7_8UpperHex3fmt']
+narrow probe 35 8b4610a900000002750da900000004750cff2500000000ff2500000000ff2500000000 target 404 different ['_RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt', '_RNvXsu_NtNtCsgEmfK2I1SDS_4core3fmt3nummNtB7_8LowerHex3fmt', '_RNvXsw_NtNtCsgEmfK2I1SDS_4core3fmt3nummNtB7_8UpperHex3fmt']

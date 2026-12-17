@@ -1,0 +1,53 @@
+$ python3 -B research/work-items/RE-008-node115-consensus-high-proposer-order/verify.py --write
+RE-008-node115-consensus-high-proposer-order a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) GNU readelf (GNU Binutils for Ubuntu) 2.42
+two fresh offline builds 821 82981da6616f79d65c0fc09030433b2366cf817f923d52262b982bb0a43031e0
+_ZN4core5slice4sort6shared9smallsort11insert_tail17h9457e55592e84bb6E.llvm.11198682996690705435 0x31890 memcmp@GLIBC_2.2.5 GOT 0xbb0c8 -> 0x64dfb50 [{'offset': 110, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 223, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}]
+_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h726394eb0ee8b3fdE 0x31f80 memcmp@GLIBC_2.2.5 GOT 0xbb0c8 -> 0x64dfb50 [{'offset': 171, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 304, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}]
+0x53ddc30 {'raw_difference_offsets': [110, 111, 112, 113, 223, 224, 225, 226], 'equal_non_relocation_bytes': 432, 'raw_equal_bytes': 432} mutations rejected 880
+0x53eaec0 {'raw_difference_offsets': [171, 172, 173, 174, 304, 305, 306, 307], 'equal_non_relocation_bytes': 373, 'raw_equal_bytes': 373} mutations rejected 762
+$ python3 -B -m unittest -v tests/test_consensus_high_proposer_order_115.py tests/test_proposer_selection115.py
+test_complete_comparison (tests.test_consensus_high_proposer_order_115.ProposerOrder.test_complete_comparison) ... ok
+test_wrong_got_and_truncated_body (tests.test_consensus_high_proposer_order_115.ProposerOrder.test_wrong_got_and_truncated_body) ... ok
+test_wrong_kind_symbol_and_addend (tests.test_consensus_high_proposer_order_115.ProposerOrder.test_wrong_kind_symbol_and_addend) ... ok
+test_actual_slot_incoming_closure (tests.test_proposer_selection115.ProposerBindings.test_actual_slot_incoming_closure) ... ok
+test_complete_binding (tests.test_proposer_selection115.ProposerBindings.test_complete_binding) ... ok
+test_constant_and_jump_table_corruptions (tests.test_proposer_selection115.ProposerBindings.test_constant_and_jump_table_corruptions) ... ok
+test_each_complete_body_corruption (tests.test_proposer_selection115.ProposerBindings.test_each_complete_body_corruption) ... ok
+test_fde_range_corruption (tests.test_proposer_selection115.ProposerBindings.test_fde_range_corruption) ... ok
+test_full_gnu_agreement_archive (tests.test_proposer_selection115.ProposerBindings.test_full_gnu_agreement_archive) ... ok
+test_full_main_and_call_boundaries (tests.test_proposer_selection115.ProposerBindings.test_full_main_and_call_boundaries) ... ok
+test_history_table_destinations (tests.test_proposer_selection115.ProposerBindings.test_history_table_destinations) ... ok
+test_relocation_writer_corruption (tests.test_proposer_selection115.ProposerBindings.test_relocation_writer_corruption) ... ok
+test_separate_rounds_and_actual_history_targets (tests.test_proposer_selection115.ProposerBindings.test_separate_rounds_and_actual_history_targets) ... ok
+test_wrong_target_rejected (tests.test_proposer_selection115.ProposerBindings.test_wrong_target_rejected) ... ok
+test_closed_manifest_accepts_exact_inventory (tests.test_proposer_selection115.ProposerManifest.test_closed_manifest_accepts_exact_inventory) ... ok
+test_duplicate_missing_and_escape_rows_rejected (tests.test_proposer_selection115.ProposerManifest.test_duplicate_missing_and_escape_rows_rejected) ... ok
+test_hash_mismatch_rejected (tests.test_proposer_selection115.ProposerManifest.test_hash_mismatch_rejected) ... ok
+test_parent_directory_symlinks_rejected (tests.test_proposer_selection115.ProposerManifest.test_parent_directory_symlinks_rejected) ... ok
+test_same_content_file_symlinks_rejected (tests.test_proposer_selection115.ProposerManifest.test_same_content_file_symlinks_rejected) ... ok
+test_unlisted_file_and_empty_directory_rejected (tests.test_proposer_selection115.ProposerManifest.test_unlisted_file_and_empty_directory_rejected) ... ok
+test_all_frozen_mathematical_results (tests.test_proposer_selection115.ProposerOracle.test_all_frozen_mathematical_results) ... ok
+test_archive_corruption_and_duplicate_rejected (tests.test_proposer_selection115.ProposerOracle.test_archive_corruption_and_duplicate_rejected) ... ok
+test_comparator_rejects_truncation_and_extra_records (tests.test_proposer_selection115.ProposerOracle.test_comparator_rejects_truncation_and_extra_records) ... ok
+test_diagnostic_max_inclusive_and_wrapping_counter (tests.test_proposer_selection115.ProposerOracle.test_diagnostic_max_inclusive_and_wrapping_counter) ... ok
+test_history_exact_switch_and_inclusive (tests.test_proposer_selection115.ProposerOracle.test_history_exact_switch_and_inclusive) ... ok
+test_integer_rounding_ties (tests.test_proposer_selection115.ProposerOracle.test_integer_rounding_ties) ... ok
+test_native_mutation_anchors (tests.test_proposer_selection115.ProposerOracle.test_native_mutation_anchors) ... ok
+test_original_freeze_hashes (tests.test_proposer_selection115.ProposerOracle.test_original_freeze_hashes) ... ok
+test_ring_wrap_predecessor (tests.test_proposer_selection115.ProposerOracle.test_ring_wrap_predecessor) ... ok
+test_saturated_total_and_union (tests.test_proposer_selection115.ProposerOracle.test_saturated_total_and_union) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 18.577s
+
+OK
+0x53ddc30 {'raw_difference_offsets': [110, 111, 112, 113, 223, 224, 225, 226], 'equal_non_relocation_bytes': 432, 'raw_equal_bytes': 432} mutations rejected 880
+0x53eaec0 {'raw_difference_offsets': [171, 172, 173, 174, 304, 305, 306, 307], 'equal_non_relocation_bytes': 373, 'raw_equal_bytes': 373} mutations rejected 762
+$ cd research/work-items/RE-008-node115-consensus-high-proposer-order/harness
+$ TMPH=$(mktemp -d) && CARGO_HOME="$TMPH" cargo test --offline --locked && rm -rf "$TMPH"
+running 3 tests
+test tests::event_ties_and_binary64_boundaries ... ok
+test tests::fallback_descends_through_last_key_byte ... ok
+test tests::short_sort_cutoff_and_empty_slices ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

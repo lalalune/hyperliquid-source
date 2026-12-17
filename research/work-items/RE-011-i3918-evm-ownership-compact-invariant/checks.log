@@ -1,0 +1,10 @@
+PASS: FDE 0x3ee1680..0x3ee1cb6; 392 instructions; 3 transfers / 416 byte labels; 40 rejected displacement controls; 8 layout boundaries
+PASS: 3 symbolic key/seed identities; 25 semantic corruption controls; 6140 probe starts; 2399652 same-group cases; 2 arithmetic counterexamples
+PASS static: complete reserve FDE, 30 pinned facts, 256 control conversion/selector cases, memmove relocation
+PASS 4470 tables; Counts { keep: 13805, swap: 3504, moved: 38841, steps: 56150 }; four semantic corruptions rejected
+mutant 4: pending rank; B=32; rows=[(17, 0, 4482360281730292224)]
+mutant 1: lookup hidden by earlier empty; B=32; rows=[(5, 0, 12120572226072792367), (22, 1, 14782404620898916367)]
+mutant 2: row ownership; B=32; rows=[(20, 2, 12135719225813611034), (26, 0, 17028744094454088872), (30, 1, 15320534280451467991)]
+mutant 3: pending rank; B=32; rows=[(20, 2, 12135719225813611034), (26, 0, 17028744094454088872), (30, 1, 15320534280451467991)]
+rustc 1.95.0 (59807616e 2026-04-14) Capstone 5.0.7
+make -j2 doctor verify: exit 0; Verified 9656 evidence-packet manifests and 70570 entries (1 grandfathered rows reference no committed file).

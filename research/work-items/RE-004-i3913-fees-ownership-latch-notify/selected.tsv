@@ -1,0 +1,65 @@
+va	bytes	mnemonic	operands
+0x371678d	b901000000	mov	ecx, 1
+0x3716792	31c0	xor	eax, eax
+0x3716794	f00fb10f	lock cmpxchg	dword ptr [rdi], ecx
+0x3716798	7571	jne	0x371680b
+0x37167a4	48d1e0	shl	rax, 1
+0x37167aa	756a	jne	0x3716816
+0x37167ac	31ed	xor	ebp, ebp
+0x37167ae	0fb64304	movzx	eax, byte ptr [rbx + 4]
+0x37167b4	7574	jne	0x371682a
+0x37167b6	c6430501	mov	byte ptr [rbx + 5], 1
+0x37167ba	488d7308	lea	rsi, [rbx + 8]
+0x37167be	f0ff4308	lock inc	dword ptr [rbx + 8]
+0x37167c2	4531ff	xor	r15d, r15d
+0x37167c5	bfca000000	mov	edi, 0xca
+0x37167ca	ba81000000	mov	edx, 0x81
+0x37167cf	b9ffffff7f	mov	ecx, 0x7fffffff
+0x37167dc	4084ed	test	bpl, bpl
+0x37167df	7516	jne	0x37167f7
+0x37167e1	48b8ffffffffffffff7f	movabs	rax, 0x7fffffffffffffff
+0x37167ee	4885c1	test	rcx, rax
+0x37167f1	0f8588000000	jne	0x371687f
+0x37167f7	44873b	xchg	dword ptr [rbx], r15d
+0x37167fa	4183ff02	cmp	r15d, 2
+0x37167fe	745b	je	0x371685b
+0x371680b	4889df	mov	rdi, rbx
+0x3716814	eb84	jmp	0x371679a
+0x371681c	89c5	mov	ebp, eax
+0x371681e	4080f501	xor	bpl, 1
+0x3716828	748c	je	0x37167b6
+0x371682a	48895c2408	mov	qword ptr [rsp + 8], rbx
+0x371682f	40886c2410	mov	byte ptr [rsp + 0x10], bpl
+0x371684e	be2b000000	mov	esi, 0x2b
+0x3716859	0f0b	ud2
+0x371685b	bfca000000	mov	edi, 0xca
+0x3716860	4889de	mov	rsi, rbx
+0x3716863	ba81000000	mov	edx, 0x81
+0x3716868	b901000000	mov	ecx, 1
+0x3716887	0f856affffff	jne	0x37167f7
+0x371688d	c6430401	mov	byte ptr [rbx + 4], 1
+0x3716891	e961ffffff	jmp	0x37167f7
+0x3716899	488d7c2408	lea	rdi, [rsp + 8]
+0x371689e	e8fd7efbff	call	0x36ce7a0
+0x37168a6	e8a5a1cd02	call	0x63f0a50
+0x36ce7a1	488b1f	mov	rbx, qword ptr [rdi]
+0x36ce7a4	807f0800	cmp	byte ptr [rdi + 8], 0
+0x36ce7a8	7512	jne	0x36ce7bc
+0x36ce7b4	48d1e0	shl	rax, 1
+0x36ce7ba	7526	jne	0x36ce7e2
+0x36ce7bc	31c0	xor	eax, eax
+0x36ce7be	8703	xchg	dword ptr [rbx], eax
+0x36ce7c0	83f802	cmp	eax, 2
+0x36ce7c3	7402	je	0x36ce7c7
+0x36ce7c7	bfca000000	mov	edi, 0xca
+0x36ce7cc	4889de	mov	rsi, rbx
+0x36ce7cf	ba81000000	mov	edx, 0x81
+0x36ce7d4	b901000000	mov	ecx, 1
+0x36ce7ea	75d0	jne	0x36ce7bc
+0x36ce7ec	c6430401	mov	byte ptr [rbx + 4], 1
+0x5c9f140	6448833c25a0fbffff00	cmp	qword ptr fs:[0xfffffffffffffba0], 0
+0x5c9f14a	0f94c0	sete	al
+0x371c482	e8b9a8fbff	call	0x36d6d40
+0x371c4aa	48894338	mov	qword ptr [rbx + 0x38], rax
+0x371c4ae	488b7b40	mov	rdi, qword ptr [rbx + 0x40]
+0x371c4b2	e8c9a2ffff	call	0x3716780
