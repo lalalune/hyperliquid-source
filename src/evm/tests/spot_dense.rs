@@ -349,3 +349,65 @@ fn encoded_tree_hit_requires_identity_but_only_local_book() {
         Some(ReadPrecompileOutput::Error("Invalid spot".into()))
     );
 }
+
+#[test]
+fn paired_price_needs_only_selected_rows_and_complement_inputs() {
+    let books = [
+        SpotBook {
+            first_levels: [-10, 90],
+            last_price: 50,
+        },
+        SpotBook {
+            first_levels: [-99_999_970, 99_999_980],
+            last_price: 99_999_975,
+        },
+    ];
+    let mut image = context_image(&books);
+    let expected = native(&image, 0, 3112);
+    assert!(matches!(&expected, Some(ReadPrecompileOutput::Ok { bytes, .. }) if bytes[31] == 27));
+    put(&mut image, 0x460, 1);
+    for id in [0, 100_000_030] {
+        assert_eq!(native(&image, id, 3112), expected);
+        assert_eq!(run(&image, &books, id), expected);
+        assert_eq!(run(&image, &books[..1], id), None);
+        let mut incomplete = image.clone();
+        put(&mut incomplete, 0x708, 0);
+        assert_eq!(native(&incomplete, id, 3112), None);
+        put(&mut incomplete, 0x710, 2);
+        assert!(matches!(native(&incomplete, id, 3112),
+            Some(ReadPrecompileOutput::Ok { bytes, .. }) if bytes[31] == 50));
+        // Complement conversion reads the second spot's token.
+        put(&mut incomplete, 0x710, 1);
+        put(&mut incomplete, 0x708, BASE + 0x888);
+        put(&mut incomplete, 0x18, BASE + 0x23e0);
+        put(&mut incomplete, 0x23e0, 1);
+        assert_eq!(native(&incomplete, id, 3112), None);
+    }
+    put(&mut image, 0x5b8, 0);
+    put(&mut image, 0x708, 0);
+    // Both members are visited before the first status is tested.
+    assert_eq!(native(&image, 0, 3112), None);
+}
+
+#[test]
+fn pricing_accepts_partial_arrays_at_the_capture_boundary() {
+    let books = [SpotBook {
+        first_levels: [-10, 90],
+        last_price: 50,
+    }; 2];
+    let original = context_image(&books);
+    let expected = native(&original, 100_000_030, 3112);
+    assert!(matches!(expected, Some(ReadPrecompileOutput::Ok { .. })));
+    // Relocate one array at a time. Only through the final selected
+    // qword is captured, but the native array has many more entries.
+    for (header, start, stop) in [(0x18, 0x300, 0x328), (0x30, 0x400, 0x718)] {
+        let mut image = original.clone();
+        put(&mut image, header, BASE + original.len() as u64);
+        put(&mut image, header + 8, 4096);
+        image.extend_from_slice(&original[start..stop]);
+        for id in [0, 100_000_030] {
+            assert_eq!(native(&image, id, 3112), expected);
+            assert_eq!(native(&image[..image.len() - 1], id, 3112), None);
+        }
+    }
+}
