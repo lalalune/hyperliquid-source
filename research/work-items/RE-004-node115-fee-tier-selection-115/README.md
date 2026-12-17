@@ -34,8 +34,10 @@ FDEs with `tools/elf_index.py` and `tools/fde_extents.py`, decodes 55 windows fr
 starts (1,379 instructions, 6,598 bytes), checks 231 facts, rescans all of `.text` for direct
 `E8`/`E9` references to seven functions, compares `0x54c4510` with `0x54c2af0` operand by
 operand, recomputes the boundary values used by the Rust tests from constants read out of the
-binary, and requires 33 corruption controls to be rejected. Runtime is about two seconds. No
-target code is executed or emulated. Rust checks used toolchain 1.95.0 from
+binary, and requires 33 corruption controls to be rejected. It then runs `reader.py`, which
+interprets all 71 instructions of `0x3c18260` with the shared offline interpreter
+`tools/x86_115.py` on nine cases and requires ten code mutations to change an output. Runtime is
+about two seconds. The binary is never executed. Rust checks used toolchain 1.95.0 from
 `rust-toolchain.toml`.
 
 ## Evidence
@@ -110,9 +112,21 @@ Today for every window is read again from dword `exchange+0x60` (`0x54c2c3c`).
   references to table `0x926a30` instead of `0x926a1c`, and the callee `0x5b9c890` in place of
   `0x5b7a610`.
 
-**Current state `0x3c18260..0x3c18389`.** Users `[0xff; 20]` and `[0xfe; 20]` get zero rates,
-level, trial date and factor. An absent or inactive entry gives the tracker `+0x68..+0x88`
-rates, level 0, trial date 0 and factor bits `0x3ff0000000000000`.
+**Current state `0x3c18260..0x3c18389`** (called through slot `0x64e6a50` from `0x54c2c2b` and
+`0x54c3f94`). Users `[0xff; 20]` and `[0xfe; 20]` (16-byte operands `0x453b70`, `0x4543c0`,
+`0x455bb0`) get zero rates, level, trial date and factor without a lookup. Otherwise
+`0x4716f00(tracker+0xb0, user)` returns the entry. An absent or inactive entry
+(`cmp byte [rax], 0`) gives the tracker `+0x68..+0x88` rates, level 0, trial date 0 and factor
+bits `0x3ff0000000000000`. An active entry is copied: rates `+0x08..+0x28`, level `+0x28`, trial
+date `+0x70`, the trial values `+0x30..+0x70` only when that date is nonzero, and factor
+`+0x78` (`0x3c182d3..0x3c1837e`). `reader.py` interprets these bytes on nine cases. They cover
+both special users with a stored record, a near-special address, absent, inactive, active
+(active byte 1 and 2), a trial date, and stored NaN, infinity and signed zero. Every output
+word matches `selection::current_state` bit for bit. Ten one-byte code mutations are each
+detected: both special branches, the active compare, three load offsets, the date offset, the
+trial branch, the base offset and the 1.0 immediate. RE-010-node115-sub-account-handlers
+reports the same reader result independently (zero settings for the two keys, otherwise a
+stored override or the four defaults with level zero and factor 1).
 
 **Quote `0x3c15ba0..0x3c16675`** (callers `0x4485d69`, `0x4488080`). The special users use rate
 0 (`0x3c15c13`). An active entry (`byte [entry] != 0`) supplies `+0x08`/`+0x10`. With trial
@@ -140,7 +154,8 @@ It stops at `0x44866df` when either value has bit 63 set, and computes `debit - 
   deserializers were not traced.
 - Rate lane 0 is cross (taker) and lane 1 is add (maker). This follows from the names, from
   RE-010's cross flag set when the side index equals fill `+0x274`, and from MM rows changing
-  only lanes 1 and 3.
+  only lanes 1 and 3. Lanes 2 and 3 are taken as spot cross and spot add from the base-rate
+  field order used by `BaseFeeRates`.
 
 ### Point classification is not enough
 
@@ -158,16 +173,26 @@ notional, the user receives a 12,345 rebate (charge `-12,345`) instead of a 185,
 `lib.rs`. It contains `rolling_window`, `account_volume`, `aggregate_accounts`,
 `exchange_volume`, `vip_index`, `mm_threshold`, `mm_index`, `stake_discount`, `stake_level_bps`,
 `native_min`, `select_state` (which refuses an old active trial), `FeeState::differs_from`,
-`FeeStateMap::{current, update, apply_user, perp_rate}` with the special users,
-`quote_standard_perp` and `PerpQuote::net_charge`. Dates are abstracted as i32 day numbers.
-The native key is a packed chrono date, and window underflow returns `DateOverflow` instead of
-panicking. Cargo manifests and lockfiles are unchanged.
+`current_state` (the one model of `0x3c18260` in the crate), `FeeStateMap::{current, update,
+apply_user, perp_rate}`, `quote_standard_perp` and `PerpQuote::net_charge`. Dates are
+abstracted as i32 day numbers. The native key is a packed chrono date, and window underflow
+returns `DateOverflow` instead of panicking. Cargo manifests and lockfiles are unchanged.
 
-`src/node115-fees/tests/tier_selection.rs` has nine tests. They cover the window edges and
+Correction to `src/node115-fees/src/lifecycle.rs`: `FeeLifecycleTracker::user_fee_state` used
+to return the schedule base rates and `fee_scale = 1.0` for every user without a modeled
+trial. `0x3c18260` instead returns an active entry's stored rates and factor. The tracker's
+per-user state now has `fee_state: Option<FeeState>`, which `record_fee_state` sets as the
+apply at `0x54c8213..0x54c827f` does. The reader goes through `current_state`. Special
+users, absent users and users without a record keep their earlier results. The trial branch
+is unchanged and not re-derived.
+
+`src/node115-fees/tests/tier_selection.rs` has ten tests. They cover the window edges and
 carries, spot doubling and DEX/sub-account sums, the exchange lane, the VIP floor boundary
 through the taker/maker debit, the MM truncation and conversion boundaries through rebate and
 charge, stake scan order and NaN rows, positive-only discount, min-blend NaN and signed zero,
-special users, trial refusal, NaN change detection, and quote clamp, sign and panic edges.
+special users, trial refusal, NaN change detection, and quote clamp, sign and panic edges. The
+tenth runs the `reader.py` cases through the corrected lifecycle reader and carries the floored
+VIP state from selection through that reader to the 493,827 taker debit.
 `verify.py` recomputes the 28 boundary values used there (4 VIP, 9 MM, 13 quote, 2 level). It
 uses the 1.0, 0.5, 10000.0, `±2^63`, `2^63-1024`, `2^64-2048`, `2^64` and u64-conversion
 constants and the divisor read from the target. This is not a binary-equivalence claim.
@@ -177,8 +202,9 @@ constants and the divisor read from the target. This is not a binary-equivalence
 - verify.py: 55 windows, 1,379 instructions, 6,598 bytes; 231 facts; complete direct-call
   sets (`0x3674670` 6, `0x3c15ba0` 2, `0x54c2af0` 1, `0x54c4510` 1, `0x54c7b10` 5,
   `0x5b33d50` 1, `0x5b359e0` 5); twin counts 1,127 identical, 163/42/6/1 explained;
-  33/33 controls rejected. Rust: 9/9 new tests in debug and release; the crate's other 28
-  tests, strict Clippy and rustfmt also pass.
+  33/33 controls rejected. `reader.py`: 9 cases, 71 of 71 instructions interpreted, 10/10
+  mutations detected. Rust: 10/10 tests in `tier_selection`; all other crate tests, strict
+  Clippy and rustfmt also pass.
 - No progress gate is requested. The packet covers the no-trial standard perp path only.
 - Unresolved: the meaning of volume lanes 0 and 1 (maker or taker); the trial branch
   `0x54c3d64..0x54c3ee5` and settlement `0x3cd7aa0`/`0x3f14bc0`; the staked amount
@@ -189,7 +215,9 @@ constants and the divisor read from the target. This is not a binary-equivalence
   `src/node115-fees/src/tiers.rs::FeeSchedule::user_fee_rates` (labelled inference in
   RE-004-node115-fee-tiers-discounts) uses forward replacement, `weighted >= ntl_cutoff`, an
   f64 maker-fraction compare, a keep-last stake scan and referral discount folded into stored
-  rates. All five differ from the observations above. The role labels
+  rates. For increasing tables both scan orders pick the same rows. The unscaled cutoff, the
+  replacement instead of the NaN-aware minimum, the maker-fraction compare and the folded
+  referral discount differ from the observations above. The role labels
   `rate_limit_budget_scaled_vlm_fold_cgu_b/c` for `0x54c2af0`/`0x54c4510` in
   RE-004-node115-fees-closure are contradicted by the same evidence.
 - Next question: which lane does the fill path's volume writer credit to the maker? Trace the

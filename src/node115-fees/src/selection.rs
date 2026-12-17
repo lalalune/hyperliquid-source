@@ -311,22 +311,28 @@ pub struct FeeStateMap {
     pub states: BTreeMap<UserAddress, FeeState>,
 }
 
+/// `0x3c18260..0x3c18389`, the state returned to the change test and to fee readers. The two
+/// special users read as zero rates, level and factor before any lookup. Otherwise `stored` is
+/// the record of an active entry (`byte [entry] != 0`), returned word for word, including its
+/// factor (`+0x78`) and trial part. An absent or inactive entry reads as the base default.
+pub fn current_state(base: [f64; 4], user: &UserAddress, stored: Option<&FeeState>) -> FeeState {
+    if SPECIAL_USERS.contains(user) {
+        return FeeState {
+            rates: [0.0; 4],
+            level: 0.0,
+            trial: None,
+            factor: 0.0,
+        };
+    }
+    stored
+        .copied()
+        .unwrap_or_else(|| FeeState::default_for(base))
+}
+
 impl FeeStateMap {
-    /// Existing state passed to the change test (`0x3c18260`): zero rates, level and factor
-    /// for the two special users, otherwise the active record or the base default.
+    /// Existing state passed to the change test, read through [`current_state`].
     pub fn current(&self, user: &UserAddress) -> FeeState {
-        if SPECIAL_USERS.contains(user) {
-            return FeeState {
-                rates: [0.0; 4],
-                level: 0.0,
-                trial: None,
-                factor: 0.0,
-            };
-        }
-        self.states
-            .get(user)
-            .copied()
-            .unwrap_or_else(|| FeeState::default_for(self.base))
+        current_state(self.base, user, self.states.get(user))
     }
 
     /// Writes `new` only when it differs; returns whether a record was emitted and applied.

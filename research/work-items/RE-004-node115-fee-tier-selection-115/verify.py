@@ -396,6 +396,10 @@ def main():
     twin = check_twin(image, fdes, packet, decoder)
     xrefs = check_xrefs(image, fdes, packet, decoder)
     model = check_model(image, packet)
+    sys.path.insert(0, str(HERE))
+    import reader  # noqa: E402  (interprets 0x3c18260 with tools/x86_115.py)
+
+    state_reader = reader.check(args.target)
     rejected = []
     for control in packet["controls"]:
         address = int(control["address"], 16)
@@ -420,8 +424,10 @@ def main():
         "issue": packet["issue"], "target_sha256": PIN,
         "windows": len(packet["windows"]), "window_instructions": instructions, "window_bytes": size,
         "facts": len(packet["facts"]), "direct_xrefs": xrefs, "twin": twin, "model": model,
+        "state_reader": state_reader,
         "controls_rejected": len(rejected), "controls": rejected,
-        "scope": "selected static windows and derived arithmetic; not runtime or whole-component equivalence",
+        "scope": "selected static windows, derived arithmetic and interpreted 0x3c18260 cases; "
+                 "not runtime or whole-component equivalence",
     }, indent=2))
 
 

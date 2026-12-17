@@ -7,12 +7,14 @@ use std::collections::BTreeMap;
 use std::num::NonZeroU32;
 
 use node115_assets::qtys::{OverflowKind, RecordingOverflowSink};
+use node115_fees::lifecycle::FeeLifecycleTracker;
 use node115_fees::selection::{
     AccountWindows, FeeState, FeeStateMap, MmRow, SPECIAL_USERS, SelectionRefusal, StakeRow,
-    TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, exchange_volume,
-    mm_threshold, native_min, quote_standard_perp, rolling_window, select_state, stake_discount,
-    stake_level_bps, vip_index,
+    TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, current_state,
+    exchange_volume, mm_threshold, native_min, quote_standard_perp, rolling_window, select_state,
+    stake_discount, stake_level_bps, vip_index,
 };
+use node115_fees::tiers::{BaseFeeRates, FeeSchedule};
 
 const BASE: [f64; 4] = [0.00045, 0.00015, 0.0007, 0.0004];
 const NTL: u64 = 1_234_567_891;
@@ -323,4 +325,103 @@ fn standard_quote_edges() {
     assert_eq!((min.fee, min.rebate), (i64::MIN, 1 << 63));
     assert_eq!(min.net_charge(), None);
     assert_eq!(quote_standard_perp(0.0004, 0.0, 1 << 63), None);
+}
+
+/// The cases `reader.py` runs through the interpreted bytes of `0x3c18260`.
+#[test]
+fn lifecycle_reader_returns_the_active_record_as_stored() {
+    let schedule = FeeSchedule {
+        rates: BaseFeeRates {
+            perp_cross: BASE[0],
+            perp_add: BASE[1],
+            spot_cross: BASE[2],
+            spot_add: BASE[3],
+        },
+        vip_tiers: Vec::new(),
+        mm_tiers: Vec::new(),
+        referral_discount: 0.04,
+        referrer_keep: 0.1,
+        destination: [0; 20],
+        extra_destination_fractions: Vec::new(),
+        stake_discount_tiers: Vec::new(),
+        weigh_spot_volume_double: false,
+    };
+    let mut tracker = FeeLifecycleTracker::new(schedule, 3_600_000);
+    let read = |tracker: &FeeLifecycleTracker, user: &[u8; 20]| {
+        let state = tracker.user_fee_state(user);
+        let r = state.rates;
+        (
+            [r.perp_cross, r.perp_add, r.spot_cross, r.spot_add].map(f64::to_bits),
+            state.fee_scale.to_bits(),
+        )
+    };
+    let base = (BASE.map(f64::to_bits), 1.0_f64.to_bits());
+    let stored = FeeState {
+        rates: [0.0004, -0.00001, 0.0007, -0.00001],
+        level: 10_000.0 / 3.0,
+        trial: None,
+        factor: 0.75,
+    };
+
+    // Absent, and present but inactive (referral data only): the base default.
+    assert_eq!(read(&tracker, &USER), base);
+    tracker.user_states.entry(USER).or_default().referrer = Some(SUB);
+    assert_eq!(read(&tracker, &USER), base);
+    // Active: rates and factor as stored (the previous model returned base rates and 1.0).
+    tracker.record_fee_state(USER, stored);
+    assert_eq!(
+        read(&tracker, &USER),
+        (stored.rates.map(f64::to_bits), 0.75_f64.to_bits())
+    );
+    // The special users read as zero before any lookup, even with a stored record.
+    for user in SPECIAL_USERS {
+        tracker.record_fee_state(user, stored);
+        assert_eq!(read(&tracker, &user), ([0; 4], 0));
+    }
+    let mut near = [0xff; 20];
+    near[19] = 0xfe;
+    assert_eq!(read(&tracker, &near), base);
+    // Stored NaN, infinity and signed zero are copied bit for bit.
+    let odd = FeeState {
+        rates: [f64::NAN, -0.0, f64::INFINITY, -1e-300],
+        level: f64::NAN,
+        trial: None,
+        factor: -0.0,
+    };
+    tracker.record_fee_state([0x33; 20], odd);
+    assert_eq!(
+        read(&tracker, &[0x33; 20]),
+        (odd.rates.map(f64::to_bits), (-0.0_f64).to_bits())
+    );
+    // A stored trial part is returned with the record.
+    let trial = FeeState {
+        trial: Some((
+            NonZeroU32::new(20_250).unwrap(),
+            [1, 2, 3, 4, 5, 6, 7, 8].map(|i| 0.0001 * f64::from(i)),
+        )),
+        ..stored
+    };
+    assert_eq!(current_state(BASE, &USER, Some(&trial)), trial);
+    let map = FeeStateMap {
+        base: BASE,
+        states: BTreeMap::from([(USER, stored)]),
+    };
+    assert_eq!(map.current(&USER), stored);
+
+    // Selection to reader to quote: the floored VIP cutoff now reaches the taker debit.
+    let vip = vip();
+    let selected = select_state(
+        &tables(&vip, &[], &[]),
+        (300_000_000, 200_000_000),
+        0,
+        0.0,
+        &FeeState::default_for(BASE),
+        &mut RecordingOverflowSink::default(),
+    )
+    .unwrap();
+    tracker.record_fee_state(USER, selected);
+    let state = tracker.user_fee_state(&USER);
+    assert_eq!(state.fee_scale, 0.25);
+    let taker = quote_standard_perp(state.rates.perp_cross, 0.0, NTL).unwrap();
+    assert_eq!((taker.debit, taker.rebate), (493_827, 0));
 }
