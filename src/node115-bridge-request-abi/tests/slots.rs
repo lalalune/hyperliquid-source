@@ -120,3 +120,22 @@ fn full_ring_growth_preserves_target_split() {
         assert!(rows.iter().enumerate().all(|(i, row)| row.0[0] == i as u8));
     }
 }
+
+#[test]
+fn update_return_preserves_unwritten_bytes() {
+    use node115_bridge_request_abi::RingUpdate;
+    let mut out = [0xa5; 80];
+    assert!(!RingUpdate::NeedsConversion.write_return(&mut out));
+    assert_eq!(out, [0xa5; 80]);
+    assert!(RingUpdate::Inserted(17).write_return(&mut out));
+    assert_eq!(out[..8], [0; 8]);
+    assert_eq!(out[8..], [0xa5; 72]);
+    let previous = core::array::from_fn(|i| i as u8);
+    assert!(RingUpdate::Replaced {
+        index: 17,
+        previous
+    }
+    .write_return(&mut out));
+    assert_eq!(out[..8], 1u64.to_le_bytes());
+    assert_eq!(out[8..], previous);
+}

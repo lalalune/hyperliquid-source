@@ -105,3 +105,26 @@ impl WithdrawalInputs {
         })
     }
 }
+
+/// Model the initialized stores to the hidden return buffer at 0x3cde288.
+/// The vacant arm leaves the payload uninitialized in the native ABI.
+fn write_previous(out: &mut [u8; 80], previous: Option<&[u8; 72]>) {
+    if let Some(value) = previous {
+        out[8..].copy_from_slice(value);
+    }
+    out[..8].copy_from_slice(&u64::from(previous.is_some()).to_le_bytes());
+}
+
+impl RingUpdate {
+    /// Write a completed update's native result. A pending conversion
+    /// has no result yet and leaves the entire buffer alone.
+    pub fn write_return(&self, out: &mut [u8; 80]) -> bool {
+        let previous = match self {
+            Self::Replaced { previous, .. } => Some(previous),
+            Self::Inserted(_) => None,
+            Self::NeedsConversion => return false,
+        };
+        write_previous(out, previous);
+        true
+    }
+}
