@@ -29,14 +29,25 @@ def own_placements(root, registry, prefix):
         if not prior or not w['id'].startswith(prefix):
             continue
         sources = [(w['evidence'], w['source']['body_sha256'])]
+
+        def same_window(candidate):
+            # Some records store only the fields changed during linking, so
+            # an absent identity field inherits the registered window's
+            # value (the rule peer_comparisons.same_source applies); an
+            # explicit field that differs names another FDE.
+            return all(candidate.get(key, w[key]) == w[key]
+                       for key in ('id', 'start', 'end', 'target_body_sha256'))
+
         # A linked body can replace an earlier partial placement with its
-        # own archived input. Only follow the same registered FDE.
-        while prior.get('prior_candidate') and all(
-            prior.get(key) == w[key] for key in ('id', 'start', 'end', 'target_body_sha256')
-        ):
+        # own archived input. Only follow the same registered FDE, at
+        # every link of the chain including the final archived input: a
+        # prior candidate for a different window must not register its
+        # path as this window's own placement.
+        while prior.get('prior_candidate') and same_window(prior):
             sources.append((prior['evidence'], prior['source']['body_sha256']))
             prior = prior['prior_candidate']
-        sources.append((prior.get('path'), w['target_body_sha256']))
+        if same_window(prior):
+            sources.append((prior.get('path'), w['target_body_sha256']))
         for path, digest in sources:
             if not path:
                 continue
