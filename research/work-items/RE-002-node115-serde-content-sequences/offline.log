@@ -1,0 +1,33 @@
+Offline compiler and comparison excerpts
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+Initial build without explicit rustdoc
+error: doctest failed, to rerun pass `--doc`
+
+Build 1 with rustdoc 1.95.0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 30.51s
+    Finished `release` profile [optimized] target(s) in 29.23s
+550f9aa2db5237117fb916e60891affb5b0948d9f936de56d97da0550aa5e40b bodies.bin
+2c0e030a8948bced119da552a02e60cde0cc9dbe9d63db9e85bfc4827bcf1cbe comparison.json
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 8 partial functions, 2 withheld
+2108 -> 2216 of 2490 raw bytes, 2186 literal controls, 76 unplaced fields
+
+Build 2 with rustdoc 1.95.0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 31.25s
+    Finished `release` profile [optimized] target(s) in 28.26s
+550f9aa2db5237117fb916e60891affb5b0948d9f936de56d97da0550aa5e40b bodies.bin
+2c0e030a8948bced119da552a02e60cde0cc9dbe9d63db9e85bfc4827bcf1cbe comparison.json
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 8 partial functions, 2 withheld
+2108 -> 2216 of 2490 raw bytes, 2186 literal controls, 76 unplaced fields

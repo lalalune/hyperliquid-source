@@ -15,7 +15,7 @@ use action_dispatch::{
     vault::netting::position::{Change, Position, Report},
 };
 use clearinghouse::{
-    leverage_aggregate::Row,
+    leverage_aggregate::{Row, User},
     margin_user_state::{MarginRequirement, MarginTableStore},
 };
 use dex_registry::{registry::Pdi, schema::DexMetadata};
@@ -41,6 +41,15 @@ struct AccountWrite {
 }
 
 impl PerpDexClearinghouse {
+    // Both snapshots represent the clearinghouse +0xa8 index. Select the
+    // user before looking up the asset, as in the order reserve calculation.
+    pub(crate) fn exposure_user(&self, user: &Address) -> Option<&User> {
+        self.margin
+            .leverage_index
+            .get(user)
+            .or_else(|| self.funding.leverage_users.get(user))
+    }
+
     // 0x4206f70 -> 0x4483500 and 0x44831a0. The open-order index can
     // carry a different quantity and leverage than the position record.
     fn updated_exposure(
@@ -52,7 +61,7 @@ impl PerpDexClearinghouse {
         charged: bool,
         changed: bool,
     ) -> Result<Option<(Row, u64)>, OrderError> {
-        let Some(index) = self.margin.leverage_index.get(&user) else {
+        let Some(index) = self.exposure_user(&user) else {
             return Ok(None);
         };
         let Some(mut row) = index.assets.get(&asset.0).cloned() else {
@@ -215,6 +224,7 @@ impl PerpDexClearinghouse {
                 .margin
                 .leverage_index
                 .get_mut(&user)
+                .or_else(|| self.funding.leverage_users.get_mut(&user))
                 .expect("planned on this index");
             index.assets.insert(asset.0, row);
             index.aggregate = aggregate;
