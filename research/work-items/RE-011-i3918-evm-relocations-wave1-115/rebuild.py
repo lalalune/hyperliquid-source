@@ -1768,6 +1768,20 @@ def load_source_body(src: dict, size: int, file_cache: dict[str, bytes]) -> byte
     return body
 
 
+# Call targets that later moved from foundation to evm (RE-011-node115-evm-function-ownership).
+# They stay disjoint call targets of this packet, so the relocation proof is unchanged.
+MOVED_TO_EVM = {
+    "node115-deps-wave-alloy-serde-2f82070",
+    "node115-deps-wave-alloy-serde-2f82960",
+    "node115-deps-wave-alloy-serde-2f82f90",
+    "node115-deps-wave-alloy-serde-2f834e0",
+    "node115-deps-wave-alloy-serde-47d4f60",
+    "node115-deps-wave-alloy-serde-47d5850",
+    "node115-deps-wave-alloy-serde-47d5e80",
+    "node115-deps-wave-alloy-serde-47d63d0",
+}
+
+
 def resolve_slot_target(
     spec: tuple[str, str],
     elf: ElfSymbolTables,
@@ -1845,7 +1859,7 @@ def discover_prior_entries(
     prior_entries: list[dict] = []
 
     for w in windows:
-        if w.get("component") == "foundation":
+        if w.get("component") == "foundation" or str(w.get("id")) in MOVED_TO_EVM:
             s = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
             foundation_by_id[str(w["id"])] = s
 

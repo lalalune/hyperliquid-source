@@ -1,0 +1,26 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ census.py --generate <target>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 87, 'total_bytes': 169396, 'raw_equal_bytes': 160791, 'unique_bodies': 38, 'callee_rows': {'different length': 92, 'equal outside relocations': 96, 'not compared': 146}}
+$ census.py --verify --rebuild
+   Compiling hl_i3929_psj_a v0.1.0 (/home/user/w/vendored-crates-p18/research/work-items/RE-002-i3929-pair-store-json-seq/harness/hl_i3929_psj_a)
+   Compiling hl_i3929_psj_h v0.1.0 (/home/user/w/vendored-crates-p18/research/work-items/RE-002-i3929-pair-store-json-seq/harness/hl_i3929_psj_h)
+   Compiling hl_i3929_psj_b v0.1.0 (/home/user/w/vendored-crates-p18/research/work-items/RE-002-i3929-pair-store-json-seq/harness/hl_i3929_psj_b)
+   Compiling hl_i3929_psj_c v0.1.0 (/home/user/w/vendored-crates-p18/research/work-items/RE-002-i3929-pair-store-json-seq/harness/hl_i3929_psj_c)
+   Compiling hl_i3929_psj_d v0.1.0 (/home/user/w/vendored-crates-p18/research/work-items/RE-002-i3929-pair-store-json-seq/harness/hl_i3929_psj_d)
+   Compiling hl_i3929_psj_g v0.1.0 (/home/user/w/vendored-crates-p18/research/work-items/RE-002-i3929-pair-store-json-seq/harness/hl_i3929_psj_g)
+    Finished `release` profile [optimized] target(s) in 1m 07s
+VERIFIED: 87 FDEs, 169,396 B (160,791 raw-equal), every body rebuilt
+$ sha256sum of the harness objects holding collect_seq
+05d1a2d92ef7063ceaef35975aee9bd905f7521314bb1c751412e11c2b3d476a  hl_i3929_psj_a-37d3ddb20e0a30ee.hl_i3929_psj_a.9ce774d26416856d-cgu.1.rcgu.o
+e92fe9ca9b30cfb10404e7ddb3040f4acb0138f4bf79b7462147515f04685844  hl_i3929_psj_b-49fa0172407dedc7.hl_i3929_psj_b.29e11d8374648c04-cgu.1.rcgu.o
+84e3db16cb1f3dbeae24ba72df89bae56fcc3655da8b77bcb628135601d25f94  hl_i3929_psj_c-32172b0ee3ae5128.hl_i3929_psj_c.b3893230511239a9-cgu.1.rcgu.o
+0afd6fb9f9a0c431cd7613a01ebea2023f1c3740cfeb43edfaa978ad58229871  hl_i3929_psj_d-e9229de04f38d8b0.hl_i3929_psj_d.91f2eef65f7fdde0-cgu.1.rcgu.o
+2e3d7ff6603bd003eca722ebe5c37b0b19ea0b61425baf58625ff9e55d8d41de  hl_i3929_psj_g-3f0874848b39b36c.hl_i3929_psj_g.a748fc4a29cc826c-cgu.1.rcgu.o
+90c185087c3729c053476e73f37f980998d2c15a7d24c6bc4e65b27449e0628c  hl_i3929_psj_h-4936847cef917e67.hl_i3929_psj_h.fc57a9210d62797c-cgu.1.rcgu.o

@@ -1,3 +1,6 @@
+#[cfg(feature = "separate-unit")]
+#[path = "separate.rs"]
+mod separate;
 use node115_alt_trading_action_serialize::{keyed_to_json, nonces, Action, Keyed};
 use rmp_serde::{encode::Error, Serializer};
 use serde::Serialize;
@@ -43,6 +46,8 @@ fn keyed(maps: &Keyed, files: [File; 2]) -> serde_json::Result<[Vec<u8>; 2]> {
 pub fn main() {
     black_box(nonces as fn(&_) -> _);
     black_box(keyed as fn(&_, _) -> _);
+    #[cfg(feature = "separate-unit")]
+    black_box((separate::held as fn(&_) -> _, separate::BULK));
     black_box(displayed as fn(&_) -> _);
     black_box(compact as fn(&_) -> _);
     black_box(pretty as fn(&_) -> _);

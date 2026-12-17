@@ -63,7 +63,7 @@ start	end	status	owner	claim	anchors	note
 0x22dc350	0x22dc41b	evm	evm	intrinsic	ty:Reth115	EVM block variant identifier visitor
 0x22ddef0	0x22de14d	dependency	alloy-primitives	inferred	str:yParity	signature object, pretty JSON
 0x22dee70	0x22def7f	evm	evm	intrinsic	str:EvmTxHash	transaction hash newtype reader
-0x22def80	0x22e040d	open	-	unknown	str:unexpected tx type	signed transaction conversion; crate not established
+0x22def80	0x22e040d	evm	evm	inferred	str:unexpected tx type | sole:0x2a1dd50	converts a signed wire transaction; called only by the evm_raw_tx handler
 0x22eb000	0x22eb0fd	evm	evm	intrinsic	str:Reth115 | gotcallee:0x176b890	MessagePack block variant
 0x22eb590	0x22eb998	evm	evm	intrinsic	str:SealedBlockWireheader	JSON block variant reader
 0x22eb9a0	0x22ebaaa	evm	evm	intrinsic	str:EvmBlockWire | ty:Reth115	block wire writer
@@ -76,6 +76,7 @@ start	end	status	owner	claim	anchors	note
 0x2692ad0	0x2692dbc	dependency	serde	inferred	loc:z_vendor/serde/src/private/de.rs	sequence visitor over buffered content; element type not named
 0x275dbc0	0x275ddf4	evm	evm	intrinsic	str:NoEvmDb | str:evm_dbblock_hashes	EvmState writer, MessagePack
 0x29a6b90	0x29a9e57	evm	evm	intrinsic	loc:l1/src/evm/	block builder
+0x2a1dd50	0x2a1eb71	evm	evm	inferred	caller:0x2c1c240 | callee:0x22def80	handler of action arm 8 (evm_raw_tx)
 0x2c71eb0	0x2c74a69	evm	evm	intrinsic	loc:l1/src/evm/	block builder
 0x2f82500	0x2f82956	evm	evm	intrinsic	ty:struct BlockBodyWire with 3 elements	
 0x2f83e10	0x2f8468f	evm	evm	intrinsic	ty:struct TxEip7702Wire with 10 elements	
@@ -162,7 +163,7 @@ start	end	status	owner	claim	anchors	note
 0x4210800	0x4210a04	evm	evm	intrinsic	str:address_to_txs	Mempool writer
 0x4210ce0	0x4210dfe	evm	evm	inferred	got:0x64e6e30@0x29a6b90 | got:0x64e6e30@0x5601e50 | got:0x64e6e30@0x5605ee0	loaded only by block builders
 0x4210e00	0x4210f91	evm	evm	inferred	sole:0x434daa0	mempool step
-0x4210fa0	0x42114d1	open	-	unknown	caller:0x2a1dd50	called by 0x2a1dd50 and two copies below action dispatch
+0x4210fa0	0x42114d1	evm	evm	inferred	caller:0x2a1dd50 | caller:0x4fb7b60 | caller:0x4fb8990	called only by the evm_raw_tx handler and its two copies
 0x42114e0	0x42119cd	evm	evm	inferred	got:0x64e6e68@0x29a6b90 | got:0x64e6e68@0x5601e50 | got:0x64e6e68@0x5605ee0	loaded only by block builders
 0x42119d0	0x4212262	evm	evm	inferred	sole:0x434daa0	mempool step
 0x4212270	0x42124bd	evm	evm	inferred	caller:0x42119d0 | caller:0x434daa0 | gotcallee:0x43bd240	mempool insert; grows a Vec of (time, signed transaction)
@@ -229,16 +230,22 @@ start	end	status	owner	claim	anchors	note
 0x4f07460	0x4f07ada	dependency	revm-interpreter	intrinsic	slot:0x649f648 | loc:z_vendor/revm-interpreter/src/interpreter/shared_memory.rs	opcode table entry
 0x4f07ae0	0x4f08082	dependency	revm-interpreter	intrinsic	slot:0x649f620 | loc:z_vendor/revm-interpreter/src/interpreter/shared_memory.rs	opcode table entry
 0x4f08150	0x4f082f9	dependency	revm-context-interface	intrinsic	loc:z_vendor/revm-context-interface/src/transaction.rs	
+0x4fb7b60	0x4fb8981	evm	evm	inferred	caller:0x54fa100 | callee:0x5ae6250	copy of 0x2a1dd50 under the recording wrapper of evm_raw_tx
+0x4fb8990	0x4fb97b1	evm	evm	inferred	caller:0x554fa40 | callee:0x5ae6250	copy of 0x2a1dd50 under the timed wrapper of evm_raw_tx
 0x50978d0	0x50979b7	evm	evm	intrinsic	str:NoEvmDb	database form name
 0x518d140	0x518d271	open	-	unknown	sole:0x55ea030 | gotcallee:0x3915d30	EVM height reopen called from node.rs code; storage or node-runtime
 0x518d280	0x518d4e2	evm	evm	intrinsic	str:NoEvmDb | str:evm_dbblock_hashes	EvmState writer, MessagePack
 0x5472380	0x547248f	evm	evm	intrinsic	str:EvmTxHash	transaction hash newtype reader
-0x547e630	0x547f9da	open	-	unknown	loc:z_vendor/revm-context/src/tx.rs	inlines revm-context; the wrapping function is not established
-0x5480200	0x5480641	open	-	unknown	callee:0x547e630	no anchor of its own
+0x547e630	0x547f9da	evm	evm	inferred	str:transaction id overflow | str:utils::abi_decode | callee:0x563bd10 | loc:z_vendor/revm-context/src/tx.rs	runs revm with first-party strings and drops Vec<AlloyLog>; inlines revm-context TxEnvBuilder
+0x5480200	0x5480641	evm	evm	inferred	caller:0x55ffc90 | caller:0x5600b00 | callee:0x547e630	reached only from the two EVM transaction runners below
+0x5480650	0x548094c	evm	evm	inferred	caller:0x55ffc90 | caller:0x5600b00 | callee:0x547e630	reached only from the two EVM transaction runners below
 0x5486720	0x54897e0	evm	evm	intrinsic	loc:l1/src/evm/	block builder
 0x54897e0	0x548c8e0	evm	evm	intrinsic	loc:l1/src/evm/	block builder
+0x55ffc90	0x5600af9	evm	evm	inferred	caller:0x5605ee0 | caller:0x538cd30 | callee:0x5480200 | loc:l1/src/qtys/impl_wei.rs	EVM transaction runner; called by the block builder and by global vote execution
+0x5600b00	0x5601969	evm	evm	inferred	caller:0x5601e50 | caller:0x5397b50 | callee:0x5480200 | loc:l1/src/qtys/impl_wei.rs	EVM transaction runner; called by the block builder and by global vote execution
 0x5601e50	0x5605ed6	evm	evm	intrinsic	loc:l1/src/evm/	block builder
 0x5605ee0	0x5609de8	evm	evm	intrinsic	loc:l1/src/evm/	block builder
+0x5ae6250	0x5ae78ea	evm	evm	inferred	str:unexpected tx type | caller:0x4fb7b60 | caller:0x4fb8990	copy of 0x22def80 called by the two evm_raw_tx handler copies
 0x5af51a0	0x5af52b6	evm	evm	intrinsic	str:input | str:gas_limit	read precompile input writer
 0x5af52c0	0x5af53d6	evm	evm	intrinsic	str:input | str:gas_limit	read precompile input writer
 0x5af53e0	0x5af556a	evm	evm	inferred	sole:0x5313860	fields of a read precompile call

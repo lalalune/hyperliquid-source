@@ -1,0 +1,15 @@
+$ verify.py --rebuild --self-test
+rebuild: 6 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2893eb0
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2893ec0
+control rejected: dropped relocation: bytes or extent differ at 0x2893eb0
+control rejected: wrong constant: constant at 0x2894537
+control rejected: wrong callee: destination at 0x2893f73
+control rejected: duplicate window: duplicate window
+action-wire: 6 windows, 2853 bytes, 2652 raw-equal, 0 differences outside relocation fields
+calls: 45, of which 27 reach a callee this build also reproduces
+callees not reproduced here: 0x25e9c70/658 0x2892b80/1284 0x2893510/1127 0x3be2d80/1284 0x3be35f0/1127 0x3d517e0/626 0x41c6110/1270 0x41c6610/532 0x5178540/1127 0x5179150/1284 0x57ce100/735 0x57ceba0/735 0x57cf860/1201 0x57d00b0/405
+
+$ rejected variant: ModifyWire declared in the module of OrderId
+379 bytes against 0x28944c0: 2 differences outside relocation fields
