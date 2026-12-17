@@ -1,4 +1,4 @@
-//! Two ring inputs at 0x4205f50 with physical storage after promotion.
+//! Physical position merges at 0x4205f50 with a ring source.
 use crate::{
     merge::{Position, Saturation},
     ring::PositionRing,
@@ -57,5 +57,82 @@ impl PositionRing {
             Some(image) => Storage::Tree(image),
             None => Storage::Ring { rows: self, active },
         })
+    }
+}
+
+fn decode(bytes: &[u8; 64]) -> Position {
+    let signed = |i| i64::from_le_bytes(bytes[i..i + 8].try_into().unwrap());
+    Position {
+        header: bytes[..16].try_into().unwrap(),
+        size: signed(16),
+        adjustments: [signed(24), signed(32), signed(40)],
+        value: u64::from_le_bytes(bytes[48..56].try_into().unwrap()),
+        tail: bytes[56..].try_into().unwrap(),
+    }
+}
+
+impl Storage {
+    /// Continue merging after a previous promotion. Inputs must be sorted
+    /// unique collections with live tags 0/1 and at most 64 source entries.
+    /// The active count belongs to the destination in either representation.
+    pub fn combine_ring(
+        self,
+        mut source: PositionRing,
+        mut report: impl FnMut(u64, Saturation),
+    ) -> Result<Self, UpdateError> {
+        let mut image = match self {
+            Self::Ring { rows, active } => return rows.combine_physical(source, active, report),
+            Self::Tree(image) => image,
+        };
+        let mut active = u64::from_le_bytes(
+            image
+                .get(32..40)
+                .ok_or(UpdateError::InvalidImage)?
+                .try_into()
+                .unwrap(),
+        );
+        // 0x3cd25ef checks length on the first write, even on a hit.
+        // Any live source forces at least one write in one of the passes.
+        let length = u64::from_le_bytes(image[24..32].try_into().unwrap());
+        if length < 32 && source.shape().2 != 0 {
+            let mut slots = Vec::new();
+            tree::consume_order(&image, |visit| {
+                if let tree::Visit::Row { key, bytes, .. } = visit {
+                    slots.push(crate::ring::Entry {
+                        key,
+                        row: decode(&bytes),
+                    });
+                }
+            })?;
+            return PositionRing::from_slots(slots, 0, length as usize)
+                .ok_or(UpdateError::InvalidImage)?
+                .combine_physical(source, active, report);
+        }
+        // The clone at 0x4205f92 supplies the original traversal order.
+        // Queue only hits: replacements cannot affect other unique keys.
+        let mut hits = Vec::new();
+        tree::consume_order(&image, |visit| {
+            if let tree::Visit::Row { key, bytes, .. } = visit {
+                if let Some(other) = source.remove(key) {
+                    hits.push((key, decode(&bytes), other));
+                }
+            }
+        })?;
+        for (key, mut row, other) in hits {
+            if let Some(next) =
+                crate::book::merge_occupied(&mut row, Some(&other), active, |event| {
+                    report(key, event)
+                })
+            {
+                active = next;
+            }
+            tree::upsert(&mut image, 8, key, payload(&row))?.ok_or(UpdateError::InvalidImage)?;
+        }
+        for entry in source.visits() {
+            tree::upsert_growing(&mut image, 8, entry.key, payload(&entry.row))?;
+            active = active.saturating_add(u64::from(entry.row.size != 0));
+        }
+        image[32..40].copy_from_slice(&active.to_le_bytes());
+        Ok(Self::Tree(image))
     }
 }
