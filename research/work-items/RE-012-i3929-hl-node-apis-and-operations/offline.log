@@ -1,0 +1,8 @@
+PASS: RR-10 (APIs and operations) verified (target=a6e2897cd051..., suites=11, tests_passed=30, failed=0, remote=0)
+  SELF-TEST corrupt_target_sha256: REJECTED (ok) -> target_sha256 mismatch
+  SELF-TEST external_registry_lock: REJECTED (ok) -> src/hl-node/Cargo.lock contains external source
+  SELF-TEST missing_required_suite: REJECTED (ok) -> suite failed or missing: http_load; tests_passed mismatch: sum=26 vs recorded=30
+  SELF-TEST suite_test_failure: REJECTED (ok) -> suite failed or missing: http_load; tests_passed mismatch: sum=26 vs recorded=30
+  SELF-TEST missing_required_capability: REJECTED (ok) -> required capability not verified: health_info_and_evm_apis_from_synchronized_state
+  SELF-TEST inflated_non_claim: REJECTED (ok) -> honest_non_claims must remain false
+SELF-TEST PASS: 6/6 negative corruption controls rejected

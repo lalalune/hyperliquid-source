@@ -15,6 +15,7 @@
 | Routine (Dec-11 label) | FDE | Rows | Instructions executed | Mutation controls (all bite) |
 | --- | --- | ---: | ---: | ---: |
 | `Vault::follower_equity_projection` | `0x44ab020..0x44ab49b` | 574 | 263/276 (95.3%; 100% reachable) | 13 |
+| `Vault::follower_state_summary` (`max_distributable`) | `0x44ac610..0x44acdb8` | 460 | 393/423 (92.9%; 100% reachable) | 16 |
 
 ### `follower_equity_projection` (`0x44ab020..0x44ab49b`)
 
@@ -56,11 +57,53 @@
     (overflow reporter) are hooked; `0x45578e0` runs as real target machine code.
   - No captured node binary is executed and no progress gate is flipped.
 
+### `follower_state_summary` / `max_distributable` (`0x44ac610..0x44acdb8`)
+
+- **Observations (binary-grounded):**
+  - Takes `(vault: rdi, context: rsi)` where `[context + 0x00]` is `&Perps`, and returns `u64` in `rax`.
+  - Computes inlined `Vault::equity` first (`0x44a9430` on `vault + 0x8c`, plus each child in the `BTreeSet`
+    at `vault + 0x08` when `u32 [vault + 0x00] == 2`, saturating-adding with overflow report at `0x64e4ea8`
+    location `0x648b9c0`).
+  - Looks up the leader address (`vault + 0xa0`, 20 bytes) in the two-form `followers` map at `vault + 0x50`
+    (`BTreeMap` via `memcmp` `0x64dfb50` when `[vault + 0x50] == i64::MIN`, else real `VecDeque::binary_search_by`
+    `0x45578e0`). If the leader is absent, returns `0` without querying `Perps`.
+  - When the leader is present, rejects `share` if non-finite (`|bits| > 0x7fefffffffffffff`) or `< 1e-15`
+    (`0x459ba0`), or if `100.0 / share` (`0x459498`) equals `+Inf` (`0x459010`), setting `spare = 0`.
+  - Otherwise executes the real `rust_decimal` binary-to-decimal converter (`0x5c43c60`), drop glue
+    (`0x42320d0`), and real decimal scaler (`0x421e9d0` via GOT `0x64e6468`, mode `2` half-to-even, `6` digits)
+    with all `rust_decimal` arithmetic callees (`0x5c457a0`, `0x5c442f0`, `0x5c448a0`, `0x5c46bb0`, `0x5c456c0`,
+    `0x5c45180`, `0x5c46390`, `0x5c465c0`, `0x5c45560`, `0x5c46330`) running via `Machine.real`.
+  - On scaler error (`tag != 0x1a2`), copies and drops the 112-byte `Status` via real `0x44e0810` and sets
+    `spare = 0`. On `Ok(keep)`, computes `saturating_sub(equity, keep).max(0) as u64` (reporting signed
+    subtraction overflow via `0x64e4ea8` with location `0x648ba50`).
+  - Queries `perps.accounts.get(&vault.address)` (`0x4716be0` on `perps + 0x60`), falls back to the lazy
+    default perp account `0x64fda80` (calling `Once::call` `0x64df9f0` when state word `0x64fdaf8 != 0`),
+    invokes `PerpAccount::totals` (`0x3beb980` via GOT `0x64e6d20` with `all = 1, mode = 1, assets = perps + 0x148`),
+    and returns `min(spare, max(0, totals.0) as u64)`.
+  - Coverage: 393/423 instructions executed (92.9%). The 30 unexecuted instructions in `verification.json`
+    are 4 NOP pads (`0x44ac6a9`, `0x44ac75d`, `0x44ac816`, `0x44ac869`), 2 unreachable B-tree iterator jumps
+    (`0x44ac743`, `0x44ac88b`), 10 unreachable subnormal/zero `100.0 / share` branches (`0x44acaa6..0x44acab9`,
+    `0x44acb0b..0x44acb1d`, impossible since finite `share <= f64::MAX` implies `100.0 / share >= 5.56e-307`),
+    2 unreachable `Decimal::from_f64` overflow instructions (`0x44acb02..0x44acb06`, impossible since `share >= 1e-15`
+    implies `100.0 / share <= 1e17 < 2^96`), and 12 panic-tail instructions (`0x44acd4e..0x44acd5b`, `0x44acd84..0x44acdb6`).
+  - Controls: 16 single-byte patches covering vault address offset, parent tag, leader offset, map-kind
+    discriminant, B-tree key offset, VecDeque wraparound and value offset, share finite guard, `1e-15`
+    threshold, `divsd`, scaler rounding mode, scaler digit count, subtraction overflow branch, both `max(0, .)`
+    clamps, and final `min`; all 16 bite.
+- **Inferences:**
+  - The Dec-11 inventory labels `0x44ac610` `Vault::follower_state_summary`; `RE-007-node115-vaults-identity-batch-6`
+    establishes its semantics as leader `max_distributable`. Struct and helper names are inferred.
+- **Limits:**
+  - `0x44a9430` (vault amount), `0x64dfb50` (`memcmp`), `0x64e4ea8` (overflow report), `0x4716be0` (perps
+    account lookup), `0x64df9f0` (`Once::call`), and `0x64e6d20` (`PerpAccount::totals`) are hooked;
+    `0x45578e0`, `0x5c43c60`, `0x421e9d0`, its `rust_decimal` callees, and `0x42320d0`/`0x44e0810` execute
+    as real target machine code.
+
 ## Reproduce
 
 ```sh
 python3 research/work-items/RE-001-node115-vaults-behavior-followers/verify.py
 python3 -m unittest -v tests/test_vaults_behavior_followers_115.py
-cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test follower_equity_projection_115
+cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test follower_equity_projection_115 --test follower_state_summary_115
 (cd research/work-items/RE-001-node115-vaults-behavior-followers && sha256sum -c MANIFEST.sha256)
 ```

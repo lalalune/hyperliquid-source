@@ -147,20 +147,6 @@ pub mod vis_order {
     }
 }
 
-pub mod m_5176860 {
-    use super::{RmpRes, vis_ntls};
-    #[inline(never)]
-    pub fn visit_t5176860(v: &str) -> RmpRes<vis_ntls::Field> {
-        RmpRes::Ok(vis_ntls::classify(v))
-    }
-}
-pub mod m_2d14c00 {
-    use super::{RmpRes, vis_ntls};
-    #[inline(never)]
-    pub fn visit_t2d14c00(v: &str) -> RmpRes<vis_ntls::Field> {
-        RmpRes::Ok(vis_ntls::classify(v))
-    }
-}
 pub mod m_2d14cc0 {
     use super::{JsonRes, vis_ntls};
     #[inline(never)]
@@ -175,27 +161,6 @@ pub mod m_4460a80 {
         JsonRes::Ok(vis_ntls::classify(v))
     }
 }
-pub mod m_4460b40 {
-    use super::{RmpRes, vis_ntls};
-    #[inline(never)]
-    pub fn visit_t4460b40(v: &str) -> RmpRes<vis_ntls::Field> {
-        RmpRes::Ok(vis_ntls::classify(v))
-    }
-}
-pub mod m_5171350 {
-    use super::{RmpRes, vis_meta};
-    #[inline(never)]
-    pub fn visit_t5171350(v: &str) -> RmpRes<vis_meta::Field> {
-        RmpRes::Ok(vis_meta::classify(v))
-    }
-}
-pub mod m_2742350 {
-    use super::{RmpRes, vis_meta};
-    #[inline(never)]
-    pub fn visit_t2742350(v: &str) -> RmpRes<vis_meta::Field> {
-        RmpRes::Ok(vis_meta::classify(v))
-    }
-}
 pub mod m_2742440 {
     use super::{JsonRes, vis_meta};
     #[inline(never)]
@@ -208,13 +173,6 @@ pub mod m_3bcfc50 {
     #[inline(never)]
     pub fn visit_t3bcfc50(v: &str) -> JsonRes<vis_meta::Field> {
         JsonRes::Ok(vis_meta::classify(v))
-    }
-}
-pub mod m_3bcfd40 {
-    use super::{RmpRes, vis_meta};
-    #[inline(never)]
-    pub fn visit_t3bcfd40(v: &str) -> RmpRes<vis_meta::Field> {
-        RmpRes::Ok(vis_meta::classify(v))
     }
 }
 pub mod m_5171440 {
@@ -290,16 +248,10 @@ pub mod m_3bd1110 {
 
 pub fn keep() {
     black_box(book_58ec480::set_field_t58ec480 as fn(&mut book_58ec480::Book, u64, u64));
-    black_box(m_5176860::visit_t5176860 as fn(&str) -> RmpRes<vis_ntls::Field>);
-    black_box(m_2d14c00::visit_t2d14c00 as fn(&str) -> RmpRes<vis_ntls::Field>);
     black_box(m_2d14cc0::visit_t2d14cc0 as fn(&str) -> JsonRes<vis_ntls::Field>);
     black_box(m_4460a80::visit_t4460a80 as fn(&str) -> JsonRes<vis_ntls::Field>);
-    black_box(m_4460b40::visit_t4460b40 as fn(&str) -> RmpRes<vis_ntls::Field>);
-    black_box(m_5171350::visit_t5171350 as fn(&str) -> RmpRes<vis_meta::Field>);
-    black_box(m_2742350::visit_t2742350 as fn(&str) -> RmpRes<vis_meta::Field>);
     black_box(m_2742440::visit_t2742440 as fn(&str) -> JsonRes<vis_meta::Field>);
     black_box(m_3bcfc50::visit_t3bcfc50 as fn(&str) -> JsonRes<vis_meta::Field>);
-    black_box(m_3bcfd40::visit_t3bcfd40 as fn(&str) -> RmpRes<vis_meta::Field>);
     black_box(m_5171440::visit_t5171440 as fn(&str) -> RmpRes<vis_twap::Field>);
     black_box(m_2868b80::visit_t2868b80 as fn(&str) -> RmpRes<vis_twap::Field>);
     black_box(m_2868c80::visit_t2868c80 as fn(&str) -> JsonRes<vis_twap::Field>);
