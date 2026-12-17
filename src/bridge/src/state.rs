@@ -358,3 +358,77 @@ impl WithdrawalRows {
         None
     }
 }
+
+/// Stops after outer removal. InvalidStorage is a fixture error. Nonempty
+/// records the static UD2 branch for a valid flat descriptor and non-null
+/// base, without executing a trap or asserting reachability from a request.
+#[derive(Debug, PartialEq, Eq)]
+pub enum WithdrawalSelectionStop {
+    InvalidStorage,
+    Tree,
+    Nonempty,
+}
+
+impl WithdrawalRows {
+    /// Select the first result word from the nested flat lookup. The caller
+    /// supplies the removed row's backing storage in physical order. Occupied
+    /// keys must be sorted and unique in logical order. Pointer words in the
+    /// image are never dereferenced. Cleanup and the repeated lookup are omitted.
+    pub fn take_selected(
+        &mut self,
+        key: &crate::BridgeRequestKey,
+        storage: &[[u8; 96]],
+    ) -> Result<bool, WithdrawalSelectionStop> {
+        use WithdrawalSelectionStop::*;
+        let Some(value) = self.take(key) else {
+            return Ok(false);
+        };
+        let (tag, descriptor) = match self.side {
+            WithdrawalSide::At80 => (0, 40),
+            WithdrawalSide::AtB8 => (32, 0),
+        };
+        if value[tag] & 1 != 0 {
+            return Ok(false);
+        }
+        let word = |bytes: &[u8], start: usize| {
+            u64::from_le_bytes(bytes[start..start + 8].try_into().unwrap())
+        };
+        const TREE: u64 = 1 << 63;
+        let capacity = word(&value, descriptor);
+        if capacity == TREE {
+            return Err(Tree);
+        }
+        let head = word(&value, descriptor + 16) as usize;
+        let len = word(&value, descriptor + 24) as usize;
+        if capacity != storage.len() as u64 || head >= storage.len().max(1) || len > storage.len() {
+            return Err(InvalidStorage);
+        }
+        let mut lo = 0;
+        let mut hi = len;
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            let slot = &storage[(head + mid) % storage.len()];
+            let order = match self.side {
+                WithdrawalSide::At80 => slot[8..28]
+                    .cmp(&value[16..36])
+                    .then_with(|| word(slot, 0).cmp(&word(&value, 8))),
+                WithdrawalSide::AtB8 => slot[..32].cmp(&value[33..65]),
+            };
+            match order {
+                std::cmp::Ordering::Less => lo = mid + 1,
+                std::cmp::Ordering::Greater => hi = mid,
+                std::cmp::Ordering::Equal => {
+                    if word(slot, 64) == TREE {
+                        return Err(Tree);
+                    }
+                    return if word(slot, 88) == 0 {
+                        Ok(true)
+                    } else {
+                        Err(Nonempty)
+                    };
+                }
+            }
+        }
+        Ok(false)
+    }
+}
