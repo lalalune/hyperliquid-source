@@ -1,0 +1,46 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x5c8e790..0x5c8e8b3 bytes=291 instructions=82
+5c8e794 807e3802 cmp byte ptr [rsi + 0x38], 2
+5c8e798 7331 jae 0x5c8e7cb
+5c8e7d2 31c0 xor eax, eax
+FDE 0x5c8e8c0..0x5c8eb16 bytes=598 instructions=156
+5c8e8f1 0fb645d8 movzx eax, byte ptr [rbp - 0x28]
+5c8e8f5 3c02 cmp al, 2
+5c8e8f7 757a jne 0x5c8e973
+5c8e920 803c312f cmp byte ptr [rcx + rsi], 0x2f
+5c8e940 bf01000000 mov edi, 1
+5c8e94a 4883fe01 cmp rsi, 1
+5c8e950 80392e cmp byte ptr [rcx], 0x2e
+5c8e955 4801f7 add rdi, rsi
+5c8e961 4801f9 add rcx, rdi
+5c8e964 4829fa sub rdx, rdi
+5c8e967 75a7 jne 0x5c8e910
+5c8e973 807dd902 cmp byte ptr [rbp - 0x27], 2
+5c8e97f 7762 ja 0x5c8e9e3
+5c8e9a6 e8e5fdffff call 0x5c8e790
+5c8ea06 e885fdffff call 0x5c8e790
+5c8ea0b 80bd68ffffff0a cmp byte ptr [rbp - 0x98], 0xa
+5c8ea1b 482b9560ffffff sub rdx, qword ptr [rbp - 0xa0]
+5c8ea2f 75cf jne 0x5c8ea00
+5c8eaab e8e0fcffff call 0x5c8e790
+5c8eadd 488b45a0 mov rax, qword ptr [rbp - 0x60]
+rejected cmp al,1 at 5c8e8f5: front gate
+FDE 0x5cab560..0x5cab971 bytes=1041 instructions=275
+5cab5ab 0f8789000000 ja 0x5cab63a
+5cab5f4 e89731feff call 0x5c8e790
+5cab640 0f8475010000 je 0x5cab7bb
+5cab671 e81a31feff call 0x5c8e790
+5cab69b 4c2b7d98 sub r15, qword ptr [rbp - 0x68]
+5cab6a5 4d897e08 mov qword ptr [r14 + 8], r15
+5cab6a9 803b0a cmp byte ptr [rbx], 0xa
+5cab6c5 e8c630feff call 0x5c8e790
+5cab769 e82230feff call 0x5c8e790
+5cab7e6 e8a52ffeff call 0x5c8e790
+5cab81a 4d896608 mov qword ptr [r14 + 8], r12
+5cab81e 803b0a cmp byte ptr [rbx], 0xa
+5cab836 e8552ffeff call 0x5c8e790
+5cab87b 41c6463901 mov byte ptr [r14 + 0x39], 1
+rustc 1.95.0 (59807616e 2026-04-14)
+Reverse first mismatch 4070 2f7374617465626373746174657374617465 consumed=18 off=1 len=17 vs consumed=17 off=1 len=17
+Reverse rows {'parse_back': 180, 'as_path': 210, 'next_back': 212, 'next_back_drain': 831} mismatches {'parse_back': 15, 'as_path': 63, 'next_back': 33, 'next_back_drain': 356}
+Body rows {'parse_back': 180, 'as_path': 210, 'next_back': 212, 'next_back_drain': 831} mismatches {}

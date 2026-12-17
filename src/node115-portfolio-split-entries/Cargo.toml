@@ -7,3 +7,10 @@ license = "MIT"
 [lib]
 path = "lib.rs"
 [workspace]
+
+[dependencies]
+node115-base = { path = "../node115-base", optional = true }
+
+[patch.crates-io]
+autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../node-runtime/vendor/num-traits-0.2.19" }

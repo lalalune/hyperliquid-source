@@ -1,6 +1,6 @@
 //! Value projections of node115's quota/cache and affinity branches.
 //!
-//! Inputs stand for successful parsing and observed import outputs. This API
+//! Inputs are supplied v1 file contents, parsed numbers or observed import outputs. This API
 //! does not read cgroups, call Linux, implement Once, or reproduce the private ABI.
 //! Float operations assume the target's ordinary round-to-nearest environment.
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -11,6 +11,19 @@ pub struct QuotaStage {
     pub period_bits: u64,
     pub ratio_bits: u64,
     pub rounded_quota: u64,
+}
+
+/// Decode one successfully read v1 parameter (helper at 0x5ba9f00).
+/// Rust's unsigned decimal parser accepts a single leading plus and checks
+/// overflow even when the text contains arbitrarily many leading zeroes.
+pub fn v1_parameter(contents: &str) -> Option<u64> {
+    contents.trim().parse().ok()
+}
+
+/// Project cpu.cfs_quota_us and cpu.cfs_period_us through the numeric stage.
+/// File access and read errors are outside this interface.
+pub fn v1_quota_stage(quota: &str, period: &str) -> Option<QuotaStage> {
+    quota_stage(v1_parameter(quota)?, v1_parameter(period)?)
 }
 
 pub fn quota_stage(quota: u64, period: u64) -> Option<QuotaStage> {
@@ -63,6 +76,28 @@ pub fn cached_or_logical(loaded_cache: u64, mask: Option<&[u64; 16]>, sysconf_re
 mod tests {
     use super::*;
     #[test]
+    fn v1_parameter_boundaries() {
+        assert_eq!(
+            v1_parameter("\u{2007}+00018446744073709551615\r\n"),
+            Some(u64::MAX)
+        );
+        assert_eq!(v1_parameter("18446744073709551616"), None);
+        assert_eq!(v1_parameter("18446744073709551620"), None);
+        for invalid in ["", " ", "+", "-1", "-0", "1 0", "0x10", "1\u{200b}"] {
+            assert_eq!(v1_parameter(invalid), None);
+        }
+    }
+
+    #[test]
+    fn v1_admission_precedes_rounding() {
+        assert_eq!(v1_quota_stage(" +11\n", "5\n").unwrap().rounded_quota, 3);
+        assert_eq!(v1_quota_stage("0", "5").unwrap().rounded_quota, 0);
+        assert_eq!(v1_quota_stage("-1", "5"), None);
+        assert_eq!(v1_quota_stage("3", "+00"), None);
+        assert_eq!(v1_quota_stage("3", "5x"), None);
+    }
+
+    #[test]
     fn separately_rounded_inputs_disagree_with_integer_ceildiv() {
         let stage = quota_stage((1 << 53) + 1, 1 << 53).unwrap();
         assert_eq!(stage.quota_bits, stage.period_bits);
@@ -77,7 +112,10 @@ mod tests {
         let cache = AtomicU64::new(17);
         assert_eq!(publish_quota(&cache, quota_stage(0, 1).as_ref(), 8), None);
         assert_eq!(cache.load(Ordering::SeqCst), 17);
-        assert_eq!(publish_quota(&cache, quota_stage(1, 1).as_ref(), 0), Some(0));
+        assert_eq!(
+            publish_quota(&cache, quota_stage(1, 1).as_ref(), 0),
+            Some(0)
+        );
         assert_eq!(cache.load(Ordering::SeqCst), 0);
         assert_eq!(quota_stage(3, 0), None);
     }

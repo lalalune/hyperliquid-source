@@ -117,7 +117,7 @@ impl AccountState {
         let bonus = if is_chain_privileged_address(chain, &owner).map_err(|_| invalid)? {
             10
         } else {
-            let total = self.sub_accounts.scaled_volume(owner, ctx);
+            let total = self.sub_accounts.scaled_volume(owner, &ctx.cancel_volumes);
             if total < MIN_VOLUME_RAW {
                 0
             } else {

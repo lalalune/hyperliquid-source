@@ -11,15 +11,15 @@
   },
   "source_counts": {
     "closure_location_fdes": 48,
-    "registered_evm_rpc_windows": 176,
+    "registered_evm_rpc_windows": 185,
     "bracketed_residual_fdes": 5,
     "bracketed_residual_fdes_still_unregistered": 2,
     "method_xref_fdes": 11,
-    "unified_distinct_fdes": 206,
-    "unified_total_bytes": 200877,
-    "registered_bytes_in_unified_set": 83718,
-    "unified_fdes_without_registered_window": 30,
-    "unified_bytes_without_registered_window": 117159
+    "unified_distinct_fdes": 209,
+    "unified_total_bytes": 212458,
+    "registered_bytes_in_unified_set": 105806,
+    "unified_fdes_without_registered_window": 24,
+    "unified_bytes_without_registered_window": 106652
   },
   "category_counts": {
     "bracketed_residual": 5,
@@ -28,8 +28,8 @@
     "reach_data_pointer": 127,
     "reach_direct_call": 1,
     "reach_root": 3,
-    "reach_unreached": 75,
-    "registered_window": 176
+    "reach_unreached": 78,
+    "registered_window": 185
   },
   "bracketed_residual_extents": [
     {
@@ -310,33 +310,23 @@
     "reachable_from_roots_by_direct_branches": 4,
     "relocated_data_pointers_to_unified_fdes": 87,
     "reachable_with_data_pointer_seeds": 131,
-    "unified_fdes_not_reached": 75,
+    "unified_fdes_not_reached": 78,
     "outbound_edges_by_registered_component": {
       "action-wire": 1,
       "evm": 1,
-      "foundation": 402,
+      "foundation": 499,
       "info-api": 1,
       "storage": 37,
       "transport": 2
     },
-    "outbound_distinct_uncompared_callees": 163,
+    "outbound_distinct_uncompared_callees": 161,
     "note": "Edges are direct E8/E9 landings on .eh_frame FDE starts; indirect calls through vtables or dyn dispatch are not resolved. Callees outside the unified set belong to dependency or sibling components, so total_function_windows stays null for identity."
   },
   "unregistered_unified_fdes": [
     {
-      "start": "0x16b3dd0",
-      "end": "0x16b471d",
-      "size": 2381
-    },
-    {
       "start": "0x17480e0",
       "end": "0x174bd5e",
       "size": 15486
-    },
-    {
-      "start": "0x17512c0",
-      "end": "0x175137e",
-      "size": 190
     },
     {
       "start": "0x232dff0",
@@ -354,24 +344,9 @@
       "size": 1639
     },
     {
-      "start": "0x2a0b330",
-      "end": "0x2a0b969",
-      "size": 1593
-    },
-    {
-      "start": "0x2a0b970",
-      "end": "0x2a0bf44",
-      "size": 1492
-    },
-    {
       "start": "0x2a0bf50",
       "end": "0x2a0c2ce",
       "size": 894
-    },
-    {
-      "start": "0x2a0c920",
-      "end": "0x2a0ced9",
-      "size": 1465
     },
     {
       "start": "0x2a1fd20",
@@ -454,11 +429,6 @@
       "size": 5026
     },
     {
-      "start": "0x2d0d290",
-      "end": "0x2d0dfca",
-      "size": 3386
-    },
-    {
       "start": "0x2e375a0",
       "end": "0x2e3863e",
       "size": 4254
@@ -474,5 +444,5 @@
       "size": 8611
     }
   ],
-  "inventory_tsv_sha256": "90de8d01a3faf830858fbbe58d5fe1776ac6cf6b78e9072c6825b2edd88362c2"
+  "inventory_tsv_sha256": "961a8785ecbb51d5a61cc83bfa9c06544562a02bd340604354f273562a757583"
 }

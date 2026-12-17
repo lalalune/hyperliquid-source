@@ -1,0 +1,48 @@
+$ python3 research/work-items/RE-011-node115-revm-version-locations/check.py
+z_forks  revm-precompile         36.0.3   34 of  34  
+z_forks  revm-precompile         41.0.0   34 of  34  
+z_forks  revm-precompile         43.0.3   13 of  34  src/bls12_381/g1_msm.rs:43:21 src/bls12_381/g1_msm.rs:44:31 src/bls12_381/g1_msm.rs:44:39
+z_vendor alloy-eip7702           0.6.1     0 of   2  src/auth_list.rs:155:23 src/auth_list.rs:212:24
+z_vendor alloy-eip7702           0.6.3     2 of   2  
+z_vendor alloy-eip7702           0.6.4     0 of   2  src/auth_list.rs:155:23 src/auth_list.rs:212:24
+z_vendor alloy-primitives        1.4.1     3 of   3  
+z_vendor alloy-primitives        1.5.2     3 of   3  
+z_vendor alloy-primitives        1.5.7     3 of   3  
+z_vendor alloy-primitives        1.6.0     3 of   3  
+z_vendor alloy-primitives        1.6.1     3 of   3  
+z_vendor alloy-primitives        1.7.3     3 of   3  
+z_vendor alloy-primitives        1.8.1     3 of   3  
+z_vendor revm-bytecode           11.0.1    2 of   6  src/legacy/analysis.rs:48:9 src/legacy/analysis.rs:51:9 src/legacy/analysis.rs:55:45
+z_vendor revm-bytecode           41.0.0    6 of   6  
+z_vendor revm-bytecode           43.0.0    6 of   6  
+z_vendor revm-context            18.0.3   13 of  13  
+z_vendor revm-context            41.0.0   13 of  13  
+z_vendor revm-context            43.0.3    2 of  13  src/journal/inner.rs:356:52 src/journal/inner.rs:439:52 src/journal/inner.rs:448:80
+z_vendor revm-context-interface  19.0.3   44 of  58  src/journaled_state/entry.rs:319:41 src/journaled_state/entry.rs:326:41 src/journaled_state/entry.rs:334:55
+z_vendor revm-context-interface  41.0.0   58 of  58  
+z_vendor revm-context-interface  43.0.2    9 of  58  src/cfg/gas.rs:167:9 src/cfg/gas.rs:173:9 src/cfg/gas.rs:354:9
+z_vendor revm-handler            20.0.3   13 of  13  
+z_vendor revm-handler            41.0.0   13 of  13  
+z_vendor revm-handler            43.0.3    1 of  13  src/frame.rs:214:48 src/frame.rs:385:34 src/frame.rs:404:29
+z_vendor revm-interpreter        37.0.3   27 of  29  src/instructions/host.rs:67:45 src/instructions/host.rs:115:38
+z_vendor revm-interpreter        41.0.0   29 of  29  
+z_vendor revm-interpreter        43.0.2   27 of  29  src/interpreter/shared_memory.rs:603:19 src/interpreter_types.rs:142:28
+z_vendor revm-state              12.0.1    1 of   1  
+z_vendor revm-state              41.0.0    1 of   1  
+z_vendor revm-state              43.0.1    0 of   1  src/lib.rs:60:21
+vendored crates of revm 40.0.3: 100 of 120
+vendored crates of revm 41.0.0: 120 of 120
+vendored crates of revm 43.0.3: 45 of 120
+$ python3 -m unittest tests.test_revm_version_locations_115 -v
+test_alloy_primitives_is_not_decided (tests.test_revm_version_locations_115.RevmVersionLocations115.test_alloy_primitives_is_not_decided) ... ok
+test_control_comment_and_mid_token_are_rejected (tests.test_revm_version_locations_115.RevmVersionLocations115.test_control_comment_and_mid_token_are_rejected) ... ok
+test_control_shifted_lines_do_not_fit (tests.test_revm_version_locations_115.RevmVersionLocations115.test_control_shifted_lines_do_not_fit) ... ok
+test_crate_digests_are_the_locked_ones (tests.test_revm_version_locations_115.RevmVersionLocations115.test_crate_digests_are_the_locked_ones) ... ok
+test_eip7702 (tests.test_revm_version_locations_115.RevmVersionLocations115.test_eip7702) ... ok
+test_fork_fits_both_older_releases (tests.test_revm_version_locations_115.RevmVersionLocations115.test_fork_fits_both_older_releases) ... ok
+test_release_totals (tests.test_revm_version_locations_115.RevmVersionLocations115.test_release_totals) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.008s
+
+OK

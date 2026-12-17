@@ -1,0 +1,159 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "flags": [
+    "rustc",
+    "+1.95.0",
+    "-O",
+    "--edition",
+    "2021",
+    "--crate-type",
+    "lib",
+    "-C",
+    "overflow-checks=yes",
+    "--emit",
+    "obj"
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "builds": 2,
+  "object_sha256": "f8f42f28a9c6381678abcef8e62bf52bc1be2dea2513a1b1bc35892768b24c74",
+  "source_sha256": "3e0407da4d5edac0c000c32a3c0ab7c3d204dd10a622ab2b90cbaf5570c4e3d1",
+  "records": [
+    {
+      "fde": 13724224,
+      "cie": 13266648,
+      "start": 38508256,
+      "end": 38508702,
+      "lsda": null,
+      "name": "push_item",
+      "callers": [
+        {
+          "site": 25480232,
+          "caller": 25479920,
+          "call_hex": "e8b3cac600"
+        },
+        {
+          "site": 28463635,
+          "caller": 28463024,
+          "call_hex": "e8c8449900"
+        },
+        {
+          "site": 31649058,
+          "caller": 31648704,
+          "call_hex": "e8b9a96800"
+        },
+        {
+          "site": 47373192,
+          "caller": 47372640,
+          "call_hex": "e853bb78ff"
+        },
+        {
+          "site": 47375256,
+          "caller": 47374704,
+          "call_hex": "e843b378ff"
+        },
+        {
+          "site": 47386263,
+          "caller": 47384624,
+          "call_hex": "e8448878ff"
+        },
+        {
+          "site": 47387927,
+          "caller": 47386288,
+          "call_hex": "e8c48178ff"
+        },
+        {
+          "site": 47391754,
+          "caller": 47390288,
+          "call_hex": "e8d17278ff"
+        },
+        {
+          "site": 47393370,
+          "caller": 47391904,
+          "call_hex": "e8816c78ff"
+        }
+      ],
+      "masked_fde_matches": [
+        {
+          "start": 38508256,
+          "slots": [
+            105798680,
+            105773904
+          ]
+        },
+        {
+          "start": 72636000,
+          "slots": [
+            105798680,
+            105773904
+          ]
+        },
+        {
+          "start": 82622864,
+          "slots": [
+            105798680,
+            105773904
+          ]
+        }
+      ],
+      "placed_sha256": "5dd3d7fe4db8fd5177fbb245f86055642e0cb3aa9da5dd1856f02c4c5ea83336",
+      "target_frame": "480000006cfb0600982c7a01be01000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860203a5010e38410e30420e28420e20420e18420e10410e080000",
+      "object_frame": "4c0000001c00000000000000be01000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860203a5010e38410e30420e28420e20420e18420e10410e08000000000000",
+      "source_offset": 0,
+      "source_body_sha256": "30cbd38646c9e78220b5216484416152d525aa30f8ac208e15f7d50ac644baf5",
+      "target_body_sha256": "5dd3d7fe4db8fd5177fbb245f86055642e0cb3aa9da5dd1856f02c4c5ea83336",
+      "relocations": [
+        {
+          "offset": 34,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 336,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        {
+          "operand": 38508290,
+          "symbol": "grow_one",
+          "slot": 105798680,
+          "rela_info_addend": [
+            8,
+            71023712
+          ]
+        },
+        {
+          "operand": 38508592,
+          "symbol": "memcmp",
+          "slot": 105773904,
+          "rela_info_addend": [
+            51539607558,
+            0
+          ]
+        }
+      ],
+      "redirected_operand": 34,
+      "bytes": 446,
+      "raw_equal_bytes": 438,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 438,
+      "equal_non_relocation_bytes": 438,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        34,
+        35,
+        36,
+        37,
+        336,
+        337,
+        338,
+        339
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

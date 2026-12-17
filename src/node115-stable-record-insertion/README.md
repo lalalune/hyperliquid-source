@@ -19,7 +19,7 @@ Unit tests use the packet's nine successful target-grounded key/order vectors,
 including unsigned high-bit values, equal keys, a nontrivial prefix, and
 skip-all, plus the documented guard boundaries. They check the value model;
 they do not compile and compare Rust machine code with the captured leaf. No
-native type name, caller semantics, compiler flags, whole-node equivalence, or
+native type name, whole-caller semantics, compiler flags, whole-node equivalence, or
 progress gate is claimed.
 
 Build and test with Rust 1.95.0:
@@ -27,3 +27,12 @@ Build and test with Rust 1.95.0:
 ```sh
 cargo test --offline --locked --manifest-path src/node115-stable-record-insertion/Cargo.toml
 ```
+
+## Short caller path
+
+[Caller evidence](../../research/work-items/RE-001-node115-part-foundation-25-proof/README.md)
+binds `pack_small` to the dispatch and payload packing before allocation
+adjustment. It accepts initialized 40-byte rows, stably orders lengths 2
+through 20 by little-endian key and packs the 32-byte payloads in place
+(including the singleton case). Lengths of 21 or more return `None` unchanged
+to signal that the caller needs a separate helper.

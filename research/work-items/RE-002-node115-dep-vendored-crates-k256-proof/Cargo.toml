@@ -1,0 +1,9 @@
+[package]
+name="kprobe"
+version="0.1.0"
+edition="2021"
+[dependencies]
+k256="=0.13.4"
+[profile.release]
+overflow-checks=true
+lto=false

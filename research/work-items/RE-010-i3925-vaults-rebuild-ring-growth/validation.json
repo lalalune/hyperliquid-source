@@ -1,0 +1,73 @@
+{
+  "base": "91b698b8651627259f4e86e3c35bd0f8d515e917",
+  "initial_successful_fetch": "42a0081a4573d2d320bd493baf903daecf3cabcb",
+  "checks": {
+    "make doctor verify": 0,
+    "make reproduce": 0,
+    "python3 research/work-items/RE-010-i3925-vaults-rebuild-ring-growth/replay.py": 0,
+    "cargo fmt --manifest-path src/node115-vault-redistribution/Cargo.toml -- --check": 0
+  },
+  "geometry_layouts": 11969,
+  "grow_then_insert_cases": 11969,
+  "tests_per_profile": 11,
+  "profiles": [
+    "debug",
+    "release"
+  ],
+  "logs": {
+    "replay": {
+      "sha256": "2b8e083457eedca2dcac66b112e26583093df8b240e340720667faa15b7625ba",
+      "tail": [
+        "    \"capacity_limit_plus_one\": 101",
+        "  },",
+        "  \"debug_release\": \"passed\",",
+        "  \"two_builds_equal\": true",
+        "}"
+      ]
+    },
+    "debug": {
+      "sha256": "05ffc1ebf0295161388b1085d07e733cdc1040035e493ea23c9c4ea58f77301f",
+      "tail": [
+        "",
+        "running 0 tests",
+        "",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        ""
+      ]
+    },
+    "release": {
+      "sha256": "9d6ae5c7a6ab10611862bae870774affda9b5737acc838ee26a970ee8010428a",
+      "tail": [
+        "",
+        "running 0 tests",
+        "",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        ""
+      ]
+    },
+    "doctor-verify": {
+      "sha256": "808925296473d458ae3e20fc5a0f7abbb05937ab46d3bf30006a4a634633557c",
+      "tail": [
+        "Pinned upstream binary, signature and public key match.",
+        "python3 tools/verify_imports.py",
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9660 evidence-packet manifests and 70600 entries (1 grandfathered rows reference no committed file)."
+      ]
+    },
+    "reproduce": {
+      "sha256": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af",
+      "tail": [
+        "Valid signature: artifacts/node/115/hl-node",
+        "Valid signature: artifacts/visor/captured/hl-visor",
+        "Pinned upstream binary, signature and public key match.",
+        "Reproduced hl-node-115 inventory.",
+        "Reproduced hl-visor inventory."
+      ]
+    }
+  },
+  "limits": "Static inspection only. No target execution. Allocation is a caller-supplied contract; no whole-function identity credit.",
+  "precommit_successful_fetch": "5314014a39a990d727d798ec75f5d1102739ea9f",
+  "precommit_fetch_note": "Fetch reported remote-tracking forced update; no local reset/merge/rebase or force command was used.",
+  "owned_crate_changes_between_fetches": []
+}

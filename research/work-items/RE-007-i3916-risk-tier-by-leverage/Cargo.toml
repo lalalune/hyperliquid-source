@@ -1,0 +1,15 @@
+[package]
+name = "risk-tier-by-leverage"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+publish = false
+
+[lib]
+path = "lookup.rs"
+
+[workspace]
+
+[profile.release]
+overflow-checks = true
+codegen-units = 1

@@ -186,3 +186,28 @@ def test_exact_shapes_refused_and_unread_slots_stay_unread():
     obj["str_228"] = String("junk", True, False)
     obj["extra"] = object()
     assert object_teardown(obj) == []
+
+
+def test_pointers_read_at_qword_width():
+    # Capacity already wraps at qword width; the pointers the sized
+    # deletes receive are qword fields too, so a pointer spelled past
+    # 2**64 (or below zero) is the wrapped address, not a wider one.
+    obj = empty_obj()
+    obj["chain_288"] = Node((1 << 64) + 0x8000, "arg",
+                            heap((1 << 64) + 0x8100, 7), short())
+    obj["str_228"] = heap(-0x1000, 15)
+    assert object_teardown(obj) == [
+        ("call", "arg"),
+        ("delete", 0x8100, 8),
+        ("delete", 0x8000, 0x60),
+        ("delete", (1 << 64) - 0x1000, 16),
+    ]
+    # A bool pointer is still refused, like a bool capacity.
+    obj = empty_obj()
+    obj["str_228"] = heap(True, 0)
+    try:
+        object_teardown(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool pointer accepted")

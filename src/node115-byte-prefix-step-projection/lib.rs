@@ -29,11 +29,13 @@ pub struct StepResult {
 /// Apply the observed normal-return behavior to one cursor step.
 ///
 /// `next_byte` is ignored when `remaining == 0`. For nonempty input it is the
-/// readable byte at `state.pointer`. `incoming_dl` and the runtime descriptor
+/// readable byte at `state.pointer`. `state_address` is the incoming RSI,
+/// distinct from the data pointer at RSI+16. `incoming_dl` and the descriptor
 /// address are explicit because the empty path preserves register-derived
 /// bytes and the leaf stores a relocated pointer without interpreting it.
 pub fn step(
     mut state: CursorState,
+    state_address: u64,
     next_byte: u8,
     incoming_dl: u8,
     descriptor_pointer: u64,
@@ -43,7 +45,7 @@ pub fn step(
             state,
             output: OutputWrites {
                 tag: 0,
-                pair: Some([incoming_dl, state.pointer as u8]),
+                pair: Some([incoming_dl, state_address as u8]),
                 descriptor_pointer: Some(descriptor_pointer),
             },
         };
@@ -77,6 +79,60 @@ pub fn step(
     }
 }
 
+/// Caller writes relative to RBX. A missing payload leaves RBX+8..+40 untouched.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CallerResult {
+    pub state: CursorState,
+    pub discriminant: u64,
+    pub payload: Option<[u8; 32]>,
+}
+
+/// Four observed cases of the tag-9 dispatch at 0x534f7cd.
+/// `scratch` is an initialized model of the prior stack bytes, including
+/// the dispatch tag and selector. Other cases are outside this projection.
+pub fn dispatch_prefix(
+    mut scratch: [u8; 32],
+    state: CursorState,
+    state_address: u64,
+    next_byte: u8,
+    incoming_dl: u8,
+    descriptor_pointer: u64,
+) -> Option<CallerResult> {
+    let selected = match (scratch[0], scratch[1]) {
+        (9, 18) => 38,
+        (9, 40) => 60,
+        (9, 79) => 99,
+        (9, 113) => 133,
+        _ => return None,
+    };
+    let StepResult { state, output } = step(
+        state,
+        state_address,
+        next_byte,
+        incoming_dl,
+        descriptor_pointer,
+    );
+    if output.tag == 9 {
+        return Some(CallerResult {
+            state,
+            discriminant: selected,
+            payload: None,
+        });
+    }
+    scratch[0] = output.tag;
+    if let Some(pair) = output.pair {
+        scratch[1..3].copy_from_slice(&pair);
+    }
+    if let Some(address) = output.descriptor_pointer {
+        scratch[8..16].copy_from_slice(&address.to_le_bytes());
+    }
+    Some(CallerResult {
+        state,
+        discriminant: 134,
+        payload: Some(scratch),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -90,7 +146,7 @@ mod tests {
                 pointer: 0x1234,
                 remaining: 2,
             };
-            let result = step(state, byte, 0x55, DESCRIPTOR);
+            let result = step(state, 0x2040, byte, 0x55, DESCRIPTOR);
             assert_eq!(result.state.pointer, 0x1235, "byte={byte:#04x}");
             assert_eq!(result.state.remaining, 1, "byte={byte:#04x}");
             if byte == 0xc0 {
@@ -132,13 +188,13 @@ mod tests {
             pointer: 0x1234_5678,
             remaining: 0,
         };
-        let result = step(initial, 0xc0, 0xa7, DESCRIPTOR);
+        let result = step(initial, 0x2040, 0xc0, 0xa7, DESCRIPTOR);
         assert_eq!(result.state, initial);
         assert_eq!(
             result.output,
             OutputWrites {
                 tag: 0,
-                pair: Some([0xa7, 0x78]),
+                pair: Some([0xa7, 0x40]),
                 descriptor_pointer: Some(DESCRIPTOR),
             }
         );
@@ -151,6 +207,7 @@ mod tests {
                 pointer: 99,
                 remaining: 1,
             },
+            0x2040,
             0xc0,
             0,
             DESCRIPTOR,
@@ -179,6 +236,7 @@ mod tests {
                 pointer: 5,
                 remaining: 1,
             },
+            0x2040,
             0x80,
             0x00,
             DESCRIPTOR,
@@ -188,6 +246,7 @@ mod tests {
                 pointer: 5,
                 remaining: 1,
             },
+            0x2040,
             0x80,
             0xff,
             DESCRIPTOR + 8,

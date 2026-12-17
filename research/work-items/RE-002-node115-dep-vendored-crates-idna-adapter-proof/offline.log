@@ -1,0 +1,31 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xd9e370 0x2e9eaf0 1160 9e64032a3246e2ef278393f403a4bf8dce87b003b755bf272d7dbfddc5bd28e0
+FDE 0x11ba6cc 0x2e9ef80 10767 cb636fcef2c3d4f584d67ef58e5f76b8165f98328e091b168d0a4e577e0420cf
+FDE 0xcc32e8 0x1681e00 25 0d914cc41f27f8041200ff5f9abb9433dcabdb9e27c4bf58c012ac0a3c06e87b
+0x64602b0 0x4490c6 idna_adapter/src/lib.rs 33 5
+0x6460118 0x4490c6 idna_adapter/src/lib.rs 50 5
+0x6460130 0x44e768 idna/src/uts46.rs 1122 21
+0x6460268 0x44e768 idna/src/uts46.rs 1112 21
+panic b'attempt to shift left with overflowattempt to shift right with overflow' next 0x1680e80
+uts46 edge 0x2e9f1c8 0x2ea17dc 0x6460130
+uts46 edge 0x2e9f578 0x2ea17cf 0x6460268
+calls to check_label 0x2e9f4d1 0x2ea05be
+guard cold test mask 0x2e9edf9 0x2e9ef5e 0x2e9ee1c 0xc
+guard cold test mask 0x2e9eead 0x2e9ef5e 0x2e9ecde 0x14
+guard cold test mask 0x2ea1000 0x2ea17e9 0x2ea1006 0x2022
+guard cold test mask 0x2ea1283 0x2ea1862 0x2ea128e 0x2003
+guard cold test mask 0x2ea1393 0x2ea1896 0x2ea139e 0x2026
+guard cold test mask 0x2ea145a 0x2ea182c 0x2ea1465 0x6247e
+guard cold test mask 0x2ea150b 0x2ea18a3 0x2ea1516 0x5
+guard cold test mask 0x2ea15cd 0x2ea1839 0x2ea15d8 0x6045d
+field 269 4 call 0x2ea9120 relative -
+field 576 9 call 0x64e8a78 relative 0x2e9db50
+field 677 4 call 0x2ea9120 relative -
+field 873 4 call 0x2ea9120 relative -
+field 1137 2 lea 0x64602b0 relative 0x4490c6
+field 1143 9 call 0x64df840 relative 0x1681e00
+field 1150 2 lea 0x6460ab8 relative 0x437d28
+field 1156 9 call 0x64df848 relative 0x1681e40
+check_label raw differences [269, 270, 576, 577, 578, 579, 677, 678, 873, 874, 1137, 1138, 1139, 1140, 1143, 1144, 1145, 1146, 1150, 1151, 1152, 1153, 1156, 1157, 1158, 1159] outside fields 0
+rejected xor 1 0x2ea1285 guard count
+rejected xor 1 0x2ea1461 mask

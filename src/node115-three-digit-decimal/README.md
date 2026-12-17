@@ -14,8 +14,12 @@ slice API are new; they are not claimed as the original source name or ABI.
 The complete body is 85 bytes at `0x179b360..0x179b3b5`, with no calls or
 indirect dispatch. The instruction walk and arithmetic proof are in
 [`research/work-items/RE-001-node115-three-digit-decimal/README.md`](../../research/work-items/RE-001-node115-three-digit-decimal/README.md).
-One direct caller checks AX and stores the result, but its larger meaning and
-input ownership remain unresolved. No protocol type or field is inferred.
+The caller at `0x17985c0` parses `:status` through this leaf.
+`seven_byte_header` models the seven-byte pseudo-header branch. Its
+`write_fields` projection preserves the different store widths for status,
+invalid value and unknown name. Method and scheme are dispatch markers only.
+See the [caller proof](../../research/work-items/RE-001-node115-part-foundation-47-proof/README.md)
+for the table, error paths and compiler mismatch. Input ownership remains open.
 
 Tests cover all 900 valid values, non-three-byte lengths, and all 16,777,216
 possible three-byte input combinations against the instruction-derived value

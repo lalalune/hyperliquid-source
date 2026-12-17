@@ -69,6 +69,16 @@ MANAGER_TYPEINFO = 0x64CEDA8  # the RegisterBuiltinFileSystems lambda
 # GOT callback pair shared by the option records (#4379).
 CALLBACKS = (0x5FD5460, 0x5FD7470)
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_pointer(value):
+    """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
+    opaque non-integer tokens stay live."""
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     # A native field read exactly: bool/float spellings never alias,
     # wide values wrap to the field width.
@@ -115,15 +125,16 @@ class SharedPtr:
         self.control = control
 
     def is_null(self):
-        return self.ptr is None and self.control is None
+        return (_is_null_pointer(self.ptr)
+                and _is_null_pointer(self.control))
 
     def copy(self):
-        if self.control is not None:
+        if not _is_null_pointer(self.control):
             self.control.bump_use()
         return SharedPtr(self.ptr, self.control)
 
     def release(self):
-        if self.control is None:
+        if _is_null_pointer(self.control):
             return False
         return self.control.release()
 
@@ -228,7 +239,7 @@ class OutSlot:
         """Store the new object, destroying the old via vtable slot 1."""
         old = self.current
         self.current = new
-        if old is not None:
+        if not _is_null_pointer(old):
             old.deleting_destroy()
         return old
 

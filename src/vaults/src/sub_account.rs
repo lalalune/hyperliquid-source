@@ -89,6 +89,13 @@ pub fn validate_sub_account_label(
     label: &str,
     existing_labels: &[&str],
 ) -> Result<(), SubAccountReject> {
+    validate_label(label, existing_labels.iter().copied())
+}
+
+fn validate_label<'a>(
+    label: &str,
+    existing_labels: impl Iterator<Item = &'a str>,
+) -> Result<(), SubAccountReject> {
     let len = label.len();
     if !(LABEL_MIN_BYTES..=LABEL_MAX_BYTES).contains(&len) {
         return Err(SubAccountReject::InvalidLabelLength { len });
@@ -119,12 +126,11 @@ pub fn admit_sub_account(
     address_already_registered: bool,
 ) -> Result<ExistingSubAccount, SubAccountReject> {
     check_creation_capacity(volume_raw, existing_for_master)?;
-    finish_admission(
-        derived_address,
-        label,
-        existing_for_master,
-        address_already_registered,
-    )
+    check_new_label(label, existing_for_master, address_already_registered)?;
+    Ok(ExistingSubAccount {
+        address: derived_address,
+        label: label.to_owned(),
+    })
 }
 
 fn check_creation_capacity(
@@ -150,12 +156,11 @@ fn check_creation_capacity(
     Ok(())
 }
 
-fn finish_admission(
-    derived_address: Address,
+fn check_new_label(
     label: &str,
     existing_for_master: &[ExistingSubAccount],
     address_already_registered: bool,
-) -> Result<ExistingSubAccount, SubAccountReject> {
+) -> Result<(), SubAccountReject> {
     if address_already_registered {
         return Err(SubAccountReject::DuplicateAddress);
     }
@@ -164,16 +169,7 @@ fn finish_admission(
         return Err(SubAccountReject::NameTooLong { len: label.len() });
     }
 
-    let existing_labels: Vec<&str> = existing_for_master
-        .iter()
-        .map(|s| s.label.as_str())
-        .collect();
-    validate_sub_account_label(label, &existing_labels)?;
-
-    Ok(ExistingSubAccount {
-        address: derived_address,
-        label: label.to_string(),
-    })
+    validate_label(label, existing_for_master.iter().map(|s| s.label.as_str()))
 }
 
 // Both paths enter the same forward scan at 0x366b120 after the master lookup.
@@ -256,6 +252,22 @@ impl SubAccountTracker {
         timestamp: (i32, u32, u32, u32),
         label: &str,
     ) -> Result<ExistingSubAccount, SubAccountReject> {
+        let address =
+            self.check_creation(volume_raw, master, existing_for_master, timestamp, label)?;
+        Ok(ExistingSubAccount {
+            address,
+            label: label.to_owned(),
+        })
+    }
+
+    fn check_creation(
+        &self,
+        volume_raw: u64,
+        master: Address,
+        existing_for_master: &[ExistingSubAccount],
+        timestamp: (i32, u32, u32, u32),
+        label: &str,
+    ) -> Result<Address, SubAccountReject> {
         check_creation_capacity(volume_raw, existing_for_master)?;
         let (year, ordinal, secs, nanos) = timestamp;
         let (_, address) = derive_sub_account_address(
@@ -266,12 +278,29 @@ impl SubAccountTracker {
             secs,
             nanos,
         );
-        finish_admission(
-            address,
-            label,
-            existing_for_master,
-            self.is_sub_account(&address),
-        )
+        check_new_label(label, existing_for_master, self.is_sub_account(&address))?;
+        Ok(address)
+    }
+
+    /// Node #115, 0x366a620. Supply the ordered rows for this master and
+    /// a valid timestamp, as for `admit_new_sub_account`. The master is
+    /// implicit in this vector and explicit in the reverse index.
+    /// Returned errors leave both unchanged. The caller retains the original
+    /// label allocation on success, while the stored row owns a separate copy.
+    pub fn create_sub_account(
+        &mut self,
+        volume_raw: u64,
+        master: Address,
+        rows: &mut Vec<ExistingSubAccount>,
+        timestamp: (i32, u32, u32, u32),
+        label: String,
+    ) -> Result<ExistingSubAccount, SubAccountReject> {
+        let address = self.check_creation(volume_raw, master, rows, timestamp, &label)?;
+        // The assertion at sub_account.rs:75 precedes the clone and Vec growth.
+        assert!(self.insert(address, master).is_none());
+        let created = ExistingSubAccount { address, label };
+        rows.push(created.clone());
+        Ok(created)
     }
 
     pub fn from_entries(entries: impl IntoIterator<Item = (Address, Address)>) -> Self {

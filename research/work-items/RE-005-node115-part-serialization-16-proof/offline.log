@@ -1,0 +1,61 @@
+RE-005 #3907 python3 research/work-items/RE-005-node115-part-serialization-16-proof/verify.py
+capstone 5.0.7 pyelftools 0.32
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xd8bc98 0x2cd7bb0..0x2cd7c95 229
+FDE 0xf9c470 0x5821340..0x5821425 229
+FDE 0xf9c728 0x5822700..0x582270e 14
+FDE 0xf9c73c 0x5822710..0x582284c 316
+0x2cd7be1 jbe 0x2cd7c51 (len <= 8), xor edx,edx
+0x2cd7c5a call [0x64e7f80] -> 0x5822710
+0x5821371 jbe 0x58213e1 (len <= 8), xor edx,edx
+0x58213ea call [0x64e7f80] -> 0x5822710
+0x5822829 call [0x64e7f78] -> 0x5822700
+0x5822841 call [0x64e7f78] -> 0x5822700
+0x5822715 test rax, rax
+0x5822718 je 0x5822745
+0x582271d lea r9, [rcx + 1]
+0x5822721 lea r10, [rax - 1]
+0x5822725 movzx r8d, byte ptr [rcx]
+0x5822729 mov qword ptr [rsi], r9
+0x582272c mov qword ptr [rsi + 8], r10
+0x5822730 cmp r8, 0xfb
+0x5822755 add r8d, 0xffffff05
+0x5822760 ja 0x5822834
+0x5822766 lea r9, [rip - 0x4eecb39]
+0x582276d movsxd r8, dword ptr [r9 + r8*4]
+0x5822771 add r8, r9
+0x5822774 jmp r8
+0x5822777 cmp rax, 3
+0x582277b jae 0x58227cc
+0x5822784 cmp rax, 9
+0x5822788 jae 0x58227ab
+0x5822791 cmp rax, 5
+0x5822795 jae 0x58227f2
+0x582279c sub rcx, rax
+0x58227af mov r8, qword ptr [rcx + 1]
+0x58227cc movzx r8d, word ptr [rcx + 1]
+0x58227f6 mov r8d, dword ptr [rcx + 1]
+0x5822810 mov qword ptr [rdi + 8], rax
+0x5822814 mov byte ptr [rdi], 0x12
+0x582281f mov esi, 5
+0x5822824 mov edx, 4
+0x5822837 mov esi, 5
+0x582283c mov edx, 0xc
+0x58227c1 bswap rax
+0x58227c4 test dl, dl
+0x58227c6 cmove rax, r8
+0x58227db rol cx, 8
+0x58227e3 test dl, dl
+0x58227e5 cmove ecx, r8d
+0x5822808 bswap eax
+0x582280a test dl, dl
+0x582280c cmove eax, r8d
+jump table marker -> total width {251: 3, 252: 5, 253: 9}
+REJECT 0x582280c cmove -> cmovne: wrong selector polarity
+rustc 1.95.0 (59807616e 2026-04-14)
+lib.rs sha256 67e8801e5f93bbf19d193a562fe616316902d703e2815f621ee95c8edb3dcc15
+(253, 8, 0) tag/value-or-deficit/used 0 1 1
+(253, 9, 0) tag/value-or-deficit/used 18 506097522914230656 9
+(253, 8, 128) tag/value-or-deficit/used 0 1 1
+(253, 9, 128) tag/value-or-deficit/used 18 9223655723807081991 9
+PASS 14080 Rust outcomes and cursor offsets

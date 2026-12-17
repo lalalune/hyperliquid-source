@@ -113,12 +113,14 @@ impl Agents {
         rows.map_or_else(Vec::new, |(_, agents)| agents.iter().map(row).collect())
     }
 
-    /// `0x2c75620` and the writers behind it. `has_account` is about `agent`.
+    /// `0x2c75620` and the writers behind it. `has_account` is about `agent`, and
+    /// `volume` is that of the owner with its sub-accounts (`0x2c75f4f`).
     pub fn approve(
         &mut self,
         chain: ChainName,
         time_ms: u64,
         owner: Address,
+        volume: u64,
         (agent, has_account): (Address, bool),
         name: Option<&str>,
     ) -> Result<Result<(), u16>, String> {
@@ -132,8 +134,7 @@ impl Agents {
         let allowance = if is_chain_privileged_address(kind, &owner)? {
             Allowance::ChainMember
         } else {
-            // No trade runs in a block, so no account has a volume.
-            Allowance::Volume(0)
+            Allowance::Volume(volume)
         };
         let now = moment(time_ms).ok_or("block time out of range")?;
         let request = Approval { owner, key: agent, raw_name: name, has_account, now };
@@ -211,7 +212,7 @@ impl Agents {
         let mut out = Self::new();
         for &(owner, agent, name) in rows {
             let agent = ([agent; 20], false);
-            out.approve(ChainName::Testnet, Self::SAMPLE_TIME, [owner; 20], agent, name).unwrap().unwrap();
+            out.approve(ChainName::Testnet, Self::SAMPLE_TIME, [owner; 20], 0, agent, name).unwrap().unwrap();
         }
         out
     }

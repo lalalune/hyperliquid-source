@@ -1,0 +1,22 @@
+$ rustc --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 --version
+Python 3.12.3
+$ objdump --version
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Capstone 5.0.7 (required by replay)
+worker10-followup-doctor-verify.log sha256 6c6ff198dbca19f3124151d52c8cc9926689c6c6a9ee8a0a8216b79ec8fb55e3
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9657 evidence-packet manifests and 70580 entries (1 grandfathered rows reference no committed file).
+worker10-followup-reproduce.log sha256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Both make commands exited 0. No full suite/catalogue claim.

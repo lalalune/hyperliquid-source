@@ -1,0 +1,12 @@
+$ census.py --select --register
+search {"partial windows": 543, "no equal qualified body": 491}
+verified {"bytes": 9929, "distinct_bodies": 32, "equal_destinations": 165, "raw_equal_bytes": 8940, "relocations": 262, "replaced_differences": 391, "rust-alloc": 7, "rust-core": 37, "vendored-crates": 8, "windows": 52}
+search {"partial windows": 543, "no equal qualified body": 491}
+verified {"bytes": 9929, "distinct_bodies": 32, "equal_destinations": 165, "raw_equal_bytes": 8940, "relocations": 262, "replaced_differences": 391, "rust-alloc": 7, "rust-core": 37, "vendored-crates": 8, "windows": 52}
+replaced 52 windows
+$ python3 -m unittest tests/test_partial_sibling_bodies_115.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.407s
+
+OK

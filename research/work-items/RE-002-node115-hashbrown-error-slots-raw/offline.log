@@ -1,0 +1,19 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+16a57cc7891a299cf1f11018b674ff7b4204e82d28331366ed0d3937ec031ca6  research/work-items/RE-002-node115-hashbrown-error-slots-raw/errors.rs
+1e2d1207364e2c85108c7c3610f62f32c30b2341246fda5e4fcd2212f8d8752a  research/work-items/RE-002-node115-hashbrown-error-slots-raw/rebuild.py
+python3 -B research/work-items/RE-002-node115-hashbrown-error-slots-raw/rebuild.py work/map45/rxproof3/build --prior work/map45/research/work-items --output-dir work/map45/rxproof3
+7b6c0fc9f7e5ddaad99a33f68634c988e8408ca53f10f702e26f2ffda88542d2 node115_errors.o
+accepted 32 types 9 other descriptors 132 methods 48 probes ['address', 'boxed', 'format', 'integer', 'io', 'parse_int', 'slice', 'system_time', 'utf8']
+4096 single-bit TypeId changes rejected
+39 FDEs, 83/83 raw bytes, 664 bit and 78 extent controls, 26 prior controls
+ec573fafc082c603e1fb0d027b5a6ccaf8c2f920a796e8948260c8a92d533d22 bodies.bin
+259492883425d7dcca8795c5426b96391e93eb6c1ffbf3dfc0ac172cf0d6b2ba records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-error-slots-raw/rebuild.py work/map45/rxproof4/build --prior work/map45/research/work-items --output-dir work/map45/rxproof4
+7b6c0fc9f7e5ddaad99a33f68634c988e8408ca53f10f702e26f2ffda88542d2 node115_errors.o
+accepted 32 types 9 other descriptors 132 methods 48 probes ['address', 'boxed', 'format', 'integer', 'io', 'parse_int', 'slice', 'system_time', 'utf8']
+4096 single-bit TypeId changes rejected
+39 FDEs, 83/83 raw bytes, 664 bit and 78 extent controls, 26 prior controls
+ec573fafc082c603e1fb0d027b5a6ccaf8c2f920a796e8948260c8a92d533d22 bodies.bin
+259492883425d7dcca8795c5426b96391e93eb6c1ffbf3dfc0ac172cf0d6b2ba records.json
+cmp work/map45/rxproof{3,4}/records.json && cmp work/map45/rxproof{3,4}/bodies.bin
+exit 0

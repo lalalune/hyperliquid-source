@@ -1,0 +1,177 @@
+RE-005 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE d54574 [27667a0,2766800) 26 instructions 2510659275ac92401629df6e083f5c27d84f049037075f5badc2b92b7951c8da
+FDE 1085340 [17c4630,17c550e) 917 instructions 7b5cc7601bf9b262966df3e06f4a128547975ffb08df9fd7d582c52425b126a7
+27667a8 488d152609e9fd lea rdx, [rip - 0x216f6da]
+27667af 488d7c2408 lea rdi, [rsp + 8]
+27667b4 b90f000000 mov ecx, 0xf
+27667b9 e872de05ff call 0x17c4630
+17c4640 4883f90a cmp rcx, 0xa
+17c4644 751d jne 0x17c4663
+17c4663 0fb64620 movzx eax, byte ptr [rsi + 0x20]
+17c4667 0fb65621 movzx edx, byte ptr [rsi + 0x21]
+17c466b c6462001 mov byte ptr [rsi + 0x20], 1
+17c466f 3c01 cmp al, 1
+17c4671 0f85dd000000 jne 0x17c4754
+17c4677 488b4e18 mov rcx, qword ptr [rsi + 0x18]
+17c467b 4885c9 test rcx, rcx
+17c467e 7462 je 0x17c46e2
+17c4680 488b5610 mov rdx, qword ptr [rsi + 0x10]
+17c4684 48ffc9 dec rcx
+17c4687 0fb602 movzx eax, byte ptr [rdx]
+17c468a 48ffc2 inc rdx
+17c468d 48895610 mov qword ptr [rsi + 0x10], rdx
+17c4691 48894e18 mov qword ptr [rsi + 0x18], rcx
+17c4719 3ca0 cmp al, 0xa0
+17c471b 732a jae 0x17c4747
+17c471d 240f and al, 0xf
+17c471f 89c2 mov edx, eax
+17c4721 e921010000 jmp 0x17c4847
+17c4754 0fb6f8 movzx edi, al
+17c4757 488d0dca9acdfe lea rcx, [rip - 0x1326536]
+17c475e 4c6304b9 movsxd r8, dword ptr [rcx + rdi*4]
+17c4762 4901c8 add r8, rcx
+17c4765 41ffe0 jmp r8
+17c4768 89c7 mov edi, eax
+17c476a 89d0 mov eax, edx
+17c476c 400fb6d7 movzx edx, dil
+17c4770 0fb6c8 movzx ecx, al
+17c4773 488d7c2410 lea rdi, [rsp + 0x10]
+17c4778 ff1572ded104 call qword ptr [rip + 0x4d1de72]
+17c4847 0fb6ea movzx ebp, dl
+17c484a 0fb74622 movzx eax, word ptr [rsi + 0x22]
+17c484e 6685c0 test ax, ax
+17c4851 0f84350c0000 je 0x17c548c
+17c4857 66ffc8 dec ax
+17c485a 66894622 mov word ptr [rsi + 0x22], ax
+17c485e 0f847f030000 je 0x17c4be3
+17c4864 85ed test ebp, ebp
+17c4866 0f8422070000 je 0x17c4f8e
+17c486c c6462001 mov byte ptr [rsi + 0x20], 1
+17c4870 488b4e18 mov rcx, qword ptr [rsi + 0x18]
+17c4964 488b4e18 mov rcx, qword ptr [rsi + 0x18]
+17c4968 0fb6c2 movzx eax, dl
+17c496b e9f3010000 jmp 0x17c4b63
+00 e0 c0 c2 c3 ca cb cc cd ce cf d0 d1 d2 d3 -> 0x17c4768
+80 -> 0x17c47cb
+90 -> 0x17c4847
+a0 -> 0x17c4964
+c1 -> 0x17c4958
+c4 -> 0x17c499b
+c5 -> 0x17c48cb
+c6 -> 0x17c48a8
+c7 c8 c9 d4 d5 d6 d7 d8 -> 0x17c4783
+d9 -> 0x17c4a5e
+da -> 0x17c4a27
+db -> 0x17c4a79
+dc -> 0x17c49fa
+dd -> 0x17c4970
+de -> 0x17c48fc
+df -> 0x17c492d
+01 -> 0x17c54c4
+corrupt table rejected: category 90 -> 17c47cb, expected 17c4847
+cached projections 983 distinct wire markers 256
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 test --locked --offline -j2 --manifest-path src/node115-fee-rate-map-codec/Cargo.toml --target-dir work/p15target
+   Compiling node115-fee-rate-map-codec v0.1.0 (/var/tmp/hl115/part-serialization-15/tree/src/node115-fee-rate-map-codec)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (work/p15target/debug/deps/node115_fee_rate_map_codec-765189c720da7fa5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (work/p15target/debug/deps/adversarial_115-25769fd8d28ea858)
+
+running 2 tests
+test rejects_empty_truncated_depth_zero_and_bad_container_lengths ... ok
+test roundtrips_ieee754_special_bit_patterns_and_leaves_trailing_bytes_unread ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cached_prefix.rs (work/p15target/debug/deps/cached_prefix-7ad41b785ad33731)
+
+running 5 tests
+test cached_count_controls_entry_and_does_not_steal_an_element ... ok
+test refuses_non_wire_cache_pairs_before_dispatch ... ok
+test long_payloads_and_maximal_array_survive_the_scratch_boundary ... ok
+test cached_projection_of_scalar_witnesses ... ok
+test cached_projection_of_marker_and_state_cases ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/frozen_decoder.rs (work/p15target/debug/deps/frozen_decoder-107daf4d069cbbad)
+
+running 2 tests
+test matches_independent_pre_source_scalar_witnesses ... ok
+test matches_independent_pre_source_marker_and_state_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors.rs (work/p15target/debug/deps/vectors-d4b4a65c4a403bb3)
+
+running 1 test
+test matches_frozen_binary_bound_bit_patterns ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_fee_rate_map_codec
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --locked --offline -j2 --manifest-path src/node115-fee-rate-map-codec/Cargo.toml --target-dir work/p15target --release
+   Compiling node115-fee-rate-map-codec v0.1.0 (/var/tmp/hl115/part-serialization-15/tree/src/node115-fee-rate-map-codec)
+    Finished `release` profile [optimized] target(s) in 0.60s
+     Running unittests src/lib.rs (work/p15target/release/deps/node115_fee_rate_map_codec-5ac9ef6748dd10d0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (work/p15target/release/deps/adversarial_115-0e7b713fe0644586)
+
+running 2 tests
+test rejects_empty_truncated_depth_zero_and_bad_container_lengths ... ok
+test roundtrips_ieee754_special_bit_patterns_and_leaves_trailing_bytes_unread ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cached_prefix.rs (work/p15target/release/deps/cached_prefix-f342a24728a187e8)
+
+running 5 tests
+test cached_count_controls_entry_and_does_not_steal_an_element ... ok
+test long_payloads_and_maximal_array_survive_the_scratch_boundary ... ok
+test cached_projection_of_marker_and_state_cases ... ok
+test refuses_non_wire_cache_pairs_before_dispatch ... ok
+test cached_projection_of_scalar_witnesses ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/frozen_decoder.rs (work/p15target/release/deps/frozen_decoder-ed93fb0037ac3dd2)
+
+running 2 tests
+test matches_independent_pre_source_marker_and_state_cases ... ok
+test matches_independent_pre_source_scalar_witnesses ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors.rs (work/p15target/release/deps/vectors-2d4858b6dce3f50c)
+
+running 1 test
+test matches_frozen_binary_bound_bit_patterns ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_fee_rate_map_codec
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

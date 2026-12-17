@@ -1,0 +1,1582 @@
+{
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": "-C save-temps --remap-path-prefix=src=l1/src/dex_registry",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows": [
+    {
+      "start": 69211984,
+      "end": 69212097,
+      "caller": 88922512,
+      "call": 88924147,
+      "slot": 105806264,
+      "symbol": "_ZN9dex_index8perp_dex3get17h2ab03ec22eb128a3E",
+      "source_sha256": "b06431ddd41f078da332407eabd5e3d89429a933230cbbe1c48ecbceb555f373",
+      "target_sha256": "a5345501f4d5f6e510bfdd6e9bbad0159530691ce332d7c87c0c2dc758935a84",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x42320d0"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.d49822cd7941b09f6e569b70cb7647cb.1",
+          "destination": "0x7c95fa"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.d49822cd7941b09f6e569b70cb7647cb.0",
+          "destination": "0x6484140"
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.d49822cd7941b09f6e569b70cb7647cb.25",
+          "destination": "0x6483e08"
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x42320d0"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 113,
+        "raw_equal_bytes": 83,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 81,
+        "equal_non_relocation_bytes": 81,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          32,
+          33,
+          34,
+          54,
+          55,
+          56,
+          57,
+          61,
+          62,
+          63,
+          64,
+          68,
+          69,
+          70,
+          71,
+          82,
+          83,
+          84,
+          85,
+          95,
+          96,
+          97,
+          103,
+          104,
+          105,
+          106,
+          109,
+          110,
+          111,
+          112
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/perp_dex.rs",
+        29,
+        29
+      ]
+    },
+    {
+      "start": 69212112,
+      "end": 69212225,
+      "caller": 87608624,
+      "call": 87613865,
+      "slot": 105802512,
+      "symbol": "_ZN9dex_index8perp_dex7get_mut17hc32e6b16e78e1b3aE",
+      "source_sha256": "b06431ddd41f078da332407eabd5e3d89429a933230cbbe1c48ecbceb555f373",
+      "target_sha256": "9e8fd8393dcefdbbe0e39eaecd6ebe917c6a248d01f88bae8fd291bb552a50c7",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x42320d0"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.7022b6dde0412a49b0cfb82d6e9afe59.1",
+          "destination": "0x7c95fa"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.7022b6dde0412a49b0cfb82d6e9afe59.0",
+          "destination": "0x6484140"
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.7022b6dde0412a49b0cfb82d6e9afe59.23",
+          "destination": "0x6483e20"
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x42320d0"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 113,
+        "raw_equal_bytes": 83,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 81,
+        "equal_non_relocation_bytes": 81,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          32,
+          33,
+          34,
+          54,
+          55,
+          56,
+          57,
+          61,
+          62,
+          63,
+          64,
+          68,
+          69,
+          70,
+          71,
+          82,
+          83,
+          84,
+          85,
+          95,
+          96,
+          97,
+          103,
+          104,
+          105,
+          106,
+          109,
+          110,
+          111,
+          112
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/perp_dex.rs",
+        34,
+        33
+      ]
+    },
+    {
+      "start": 71742192,
+      "end": 71742305,
+      "caller": 87608624,
+      "call": 87613886,
+      "slot": 105798312,
+      "symbol": "_ZN9dex_index14clearinghouses3get17h8ef6fed351f84a4fE",
+      "source_sha256": "a8e9e359112277a4f6a334c08e70867dfc95ce486344293471bd8e71efd42b39",
+      "target_sha256": "92051173cf47e5303743946a63f82b8d6f37657341d7c76225dd042ac6eadff5",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.d49822cd7941b09f6e569b70cb7647cb.1",
+          "destination": "0x7d3212"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.d49822cd7941b09f6e569b70cb7647cb.0",
+          "destination": "0x648c5f8"
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.d49822cd7941b09f6e569b70cb7647cb.22",
+          "destination": "0x648b990"
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 113,
+        "raw_equal_bytes": 83,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 81,
+        "equal_non_relocation_bytes": 81,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          32,
+          33,
+          34,
+          54,
+          55,
+          56,
+          57,
+          61,
+          62,
+          63,
+          64,
+          68,
+          69,
+          70,
+          71,
+          82,
+          83,
+          84,
+          85,
+          95,
+          96,
+          97,
+          103,
+          104,
+          105,
+          106,
+          109,
+          110,
+          111,
+          112
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/clearinghouses.rs",
+        11,
+        29
+      ]
+    },
+    {
+      "start": 71742320,
+      "end": 71742433,
+      "caller": 89563808,
+      "call": 89565186,
+      "slot": 105806624,
+      "symbol": "_ZN9dex_index14clearinghouses3get17h8ef6fed351f84a4fE",
+      "source_sha256": "a8e9e359112277a4f6a334c08e70867dfc95ce486344293471bd8e71efd42b39",
+      "target_sha256": "6b60a4990a9fa0b3b7a183cf5a08a42185df3f161e71585506a82de9346f31da",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.d49822cd7941b09f6e569b70cb7647cb.1",
+          "destination": "0x7d3212"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.d49822cd7941b09f6e569b70cb7647cb.0",
+          "destination": "0x648c5f8"
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.d49822cd7941b09f6e569b70cb7647cb.22",
+          "destination": "0x648b990"
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 113,
+        "raw_equal_bytes": 83,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 81,
+        "equal_non_relocation_bytes": 81,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          32,
+          33,
+          34,
+          54,
+          55,
+          56,
+          57,
+          61,
+          62,
+          63,
+          64,
+          68,
+          69,
+          70,
+          71,
+          82,
+          83,
+          84,
+          85,
+          95,
+          96,
+          97,
+          103,
+          104,
+          105,
+          106,
+          109,
+          110,
+          111,
+          112
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/clearinghouses.rs",
+        11,
+        29
+      ]
+    },
+    {
+      "start": 71742448,
+      "end": 71742561,
+      "caller": 84751664,
+      "call": 84753728,
+      "slot": 105802456,
+      "symbol": "_ZN9dex_index14clearinghouses7get_mut17h476178fe650cf3e0E",
+      "source_sha256": "a8e9e359112277a4f6a334c08e70867dfc95ce486344293471bd8e71efd42b39",
+      "target_sha256": "6aa866d4b3a985dd86c27a722ab484fd49ac83f22c5605ebd34d826fd0f23dc3",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.d49822cd7941b09f6e569b70cb7647cb.1",
+          "destination": "0x7d3212"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.d49822cd7941b09f6e569b70cb7647cb.0",
+          "destination": "0x648c5f8"
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.d49822cd7941b09f6e569b70cb7647cb.23",
+          "destination": "0x648b9a8"
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 113,
+        "raw_equal_bytes": 83,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 81,
+        "equal_non_relocation_bytes": 81,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          32,
+          33,
+          34,
+          54,
+          55,
+          56,
+          57,
+          61,
+          62,
+          63,
+          64,
+          68,
+          69,
+          70,
+          71,
+          82,
+          83,
+          84,
+          85,
+          95,
+          96,
+          97,
+          103,
+          104,
+          105,
+          106,
+          109,
+          110,
+          111,
+          112
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/clearinghouses.rs",
+        17,
+        33
+      ]
+    },
+    {
+      "start": 90084112,
+      "end": 90084251,
+      "caller": 93362992,
+      "call": 93372837,
+      "slot": null,
+      "symbol": "_ZN9dex_index14clearinghouses6in_st217ha3bac78640c5b223E",
+      "source_sha256": "bbc4db2664ab0373ca2affebcfba8f9ef50d319dee7cb8185d574b1228dd4498",
+      "target_sha256": "ba82ca1c7f6ce9ce8129326d3141a288d2535cd9137169cacdc8d44003fc67ff",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.46fba131b0747401bfe5dc7aa02ca207.1",
+          "destination": "0x7d3212"
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.0",
+          "destination": "0x648c5f8"
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.22",
+          "destination": "0x648b990"
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 139,
+        "raw_equal_bytes": 112,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 107,
+        "equal_non_relocation_bytes": 107,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          58,
+          59,
+          60,
+          61,
+          80,
+          81,
+          82,
+          83,
+          87,
+          88,
+          89,
+          94,
+          95,
+          96,
+          108,
+          109,
+          110,
+          121,
+          122,
+          123,
+          124,
+          129,
+          130,
+          131,
+          135,
+          136,
+          137
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/clearinghouses.rs",
+        11,
+        29
+      ]
+    },
+    {
+      "start": 90084256,
+      "end": 90084395,
+      "caller": 93330896,
+      "call": 93340741,
+      "slot": null,
+      "symbol": "_ZN9dex_index14clearinghouses5in_st17h8512fe850b771dc5E",
+      "source_sha256": "79d1b5a3cdd9f7ba7f985e37767bddebf473057a460894e145764d51adee0756",
+      "target_sha256": "71ba25a70462bec308d8d5a23f5f8cefeaeaf5a24618574e95eded4be59f9804",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.46fba131b0747401bfe5dc7aa02ca207.1",
+          "destination": "0x7d3212"
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.0",
+          "destination": "0x648c5f8"
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.22",
+          "destination": "0x648b990"
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 139,
+        "raw_equal_bytes": 112,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 107,
+        "equal_non_relocation_bytes": 107,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          58,
+          59,
+          60,
+          61,
+          80,
+          81,
+          82,
+          83,
+          87,
+          88,
+          89,
+          94,
+          95,
+          96,
+          108,
+          109,
+          110,
+          121,
+          122,
+          123,
+          124,
+          129,
+          130,
+          131,
+          135,
+          136,
+          137
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/clearinghouses.rs",
+        11,
+        29
+      ]
+    },
+    {
+      "start": 95424080,
+      "end": 95424213,
+      "caller": 89739104,
+      "call": 89745539,
+      "slot": null,
+      "symbol": "_ZN9dex_index14clearinghouses8by_asset17hdb3f4035021f2b98E",
+      "source_sha256": "8862b1e4a33f0b21305e5b7fd757c848ee638fd841199b6c0f23cf3f0c96ccb2",
+      "target_sha256": "6d540bd44b5394d8e20b5cf9cebfa9d46cf9113b537ff48718f93b0c19ff2781",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.46fba131b0747401bfe5dc7aa02ca207.1",
+          "destination": "0x7d3212"
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.0",
+          "destination": "0x648c5f8"
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.22",
+          "destination": "0x648b990"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 133,
+        "raw_equal_bytes": 106,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 101,
+        "equal_non_relocation_bytes": 101,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          52,
+          53,
+          54,
+          55,
+          74,
+          75,
+          76,
+          77,
+          81,
+          82,
+          83,
+          88,
+          89,
+          90,
+          102,
+          103,
+          104,
+          115,
+          116,
+          117,
+          118,
+          123,
+          124,
+          125,
+          129,
+          130,
+          131
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/clearinghouses.rs",
+        11,
+        29
+      ]
+    },
+    {
+      "start": 95424224,
+      "end": 95424357,
+      "caller": 89739104,
+      "call": 89746037,
+      "slot": null,
+      "symbol": "_ZN9dex_index14clearinghouses12by_asset_mut17h5f98d939185be1eeE",
+      "source_sha256": "8862b1e4a33f0b21305e5b7fd757c848ee638fd841199b6c0f23cf3f0c96ccb2",
+      "target_sha256": "d55d33f233a13fa4f601cd5bbe6a089c61d8ee49093928e22423b4aa7639bb81",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.46fba131b0747401bfe5dc7aa02ca207.1",
+          "destination": "0x7d3212"
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.0",
+          "destination": "0x648c5f8"
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.23",
+          "destination": "0x648b9a8"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 133,
+        "raw_equal_bytes": 106,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 101,
+        "equal_non_relocation_bytes": 101,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          52,
+          53,
+          54,
+          55,
+          74,
+          75,
+          76,
+          77,
+          81,
+          82,
+          83,
+          88,
+          89,
+          90,
+          102,
+          103,
+          104,
+          115,
+          116,
+          117,
+          118,
+          123,
+          124,
+          125,
+          129,
+          130,
+          131
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/clearinghouses.rs",
+        17,
+        33
+      ]
+    },
+    {
+      "start": 95344336,
+      "end": 95344475,
+      "caller": 89528704,
+      "call": 89534623,
+      "slot": null,
+      "symbol": "_ZN9dex_index14clearinghouses8asset_st17h5e8339696b866a29E",
+      "source_sha256": "e5bc870a5ee537a210372e452865a2d23151400857fe82a87c4643626525b8fb",
+      "target_sha256": "b2bf7f94c07f051a79e080e67101b3eaad902503c49235e0e90dae9a75369bdf",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.46fba131b0747401bfe5dc7aa02ca207.1",
+          "destination": "0x7d3212"
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.0",
+          "destination": "0x648c5f8"
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.22",
+          "destination": "0x648b990"
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 139,
+        "raw_equal_bytes": 112,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 107,
+        "equal_non_relocation_bytes": 107,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          58,
+          59,
+          60,
+          61,
+          80,
+          81,
+          82,
+          83,
+          87,
+          88,
+          89,
+          94,
+          95,
+          96,
+          108,
+          109,
+          110,
+          121,
+          122,
+          123,
+          124,
+          129,
+          130,
+          131,
+          135,
+          136,
+          137
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/clearinghouses.rs",
+        11,
+        29
+      ]
+    },
+    {
+      "start": 95344480,
+      "end": 95344619,
+      "caller": 89542832,
+      "call": 89548751,
+      "slot": null,
+      "symbol": "_ZN9dex_index14clearinghouses9asset_st217hdd1b3cd773b4f320E",
+      "source_sha256": "a2b4296d604e8c85e866dac1e16ab7a4f0e4d45e410689e835092899879c15e9",
+      "target_sha256": "73c7d8415767b67ea4d18dd1c1fa9aaa87093c47706be2c484c25dc685653643",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.46fba131b0747401bfe5dc7aa02ca207.1",
+          "destination": "0x7d3212"
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.0",
+          "destination": "0x648c5f8"
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.46fba131b0747401bfe5dc7aa02ca207.22",
+          "destination": "0x648b990"
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x44e0810"
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 139,
+        "raw_equal_bytes": 112,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 107,
+        "equal_non_relocation_bytes": 107,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          58,
+          59,
+          60,
+          61,
+          80,
+          81,
+          82,
+          83,
+          87,
+          88,
+          89,
+          94,
+          95,
+          96,
+          108,
+          109,
+          110,
+          121,
+          122,
+          123,
+          124,
+          129,
+          130,
+          131,
+          135,
+          136,
+          137
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/clearinghouses.rs",
+        11,
+        29
+      ]
+    },
+    {
+      "start": 95344624,
+      "end": 95344763,
+      "caller": 85440352,
+      "call": 85441392,
+      "slot": null,
+      "symbol": "_ZN9dex_index8perp_dex9asset_st217h87cd98163ae60885E",
+      "source_sha256": "04441022b17ac4d9a2683af8c3c9d76f40a452fa5b958ac9b227b43342009ec5",
+      "target_sha256": "8931a317644920b0149c5e24be1cb151a2f27b695ef994deb8a545b9e4991ab9",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x42320d0"
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.7022b6dde0412a49b0cfb82d6e9afe59.1",
+          "destination": "0x7c95fa"
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.7022b6dde0412a49b0cfb82d6e9afe59.0",
+          "destination": "0x6484140"
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.7022b6dde0412a49b0cfb82d6e9afe59.22",
+          "destination": "0x6483e08"
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x42320d0"
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 139,
+        "raw_equal_bytes": 112,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 107,
+        "equal_non_relocation_bytes": 107,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          58,
+          59,
+          60,
+          61,
+          80,
+          81,
+          82,
+          83,
+          87,
+          88,
+          89,
+          94,
+          95,
+          96,
+          108,
+          109,
+          110,
+          121,
+          122,
+          123,
+          124,
+          129,
+          130,
+          131,
+          135,
+          136,
+          137
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/perp_dex.rs",
+        29,
+        29
+      ]
+    },
+    {
+      "start": 95344768,
+      "end": 95344907,
+      "caller": 85436016,
+      "call": 85437056,
+      "slot": null,
+      "symbol": "_ZN9dex_index8perp_dex8asset_st17h31f785e1fc5a4d5fE",
+      "source_sha256": "273fa5fd3be76419fe40f3df847257d18a8af40606bf15a01660d3b154cb6c3f",
+      "target_sha256": "1b47dc14a4c5a7384555ad0158f80d22d0b808aa2e390534f08347e568c5d6ca",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x42320d0"
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.7022b6dde0412a49b0cfb82d6e9afe59.1",
+          "destination": "0x7c95fa"
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.7022b6dde0412a49b0cfb82d6e9afe59.0",
+          "destination": "0x6484140"
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.7022b6dde0412a49b0cfb82d6e9afe59.22",
+          "destination": "0x6483e08"
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": "0x64df6a0"
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr89drop_in_place$LT$support..L1Error$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb01dbc58786ec33cE",
+          "destination": "0x42320d0"
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 139,
+        "raw_equal_bytes": 112,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 107,
+        "equal_non_relocation_bytes": 107,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          58,
+          59,
+          60,
+          61,
+          80,
+          81,
+          82,
+          83,
+          87,
+          88,
+          89,
+          94,
+          95,
+          96,
+          108,
+          109,
+          110,
+          121,
+          122,
+          123,
+          124,
+          129,
+          130,
+          131,
+          135,
+          136,
+          137
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "location": [
+        "l1/src/dex_registry/perp_dex.rs",
+        29,
+        29
+      ]
+    }
+  ]
+}

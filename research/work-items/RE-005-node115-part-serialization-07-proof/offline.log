@@ -1,0 +1,94 @@
+RE-005 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 137ede4 5823db0..58241e1 253 insns
+FDE fbb994 5967d90..5967e75 65 insns
+FDE fbb9c4 5967e80..5967f61 64 insns
+FDE f9c5b8 58221e0..5822256 35 insns
+FDE f9c654 58223a0..58223cb 11 insns
+FDE f9c7a4 5822910..5822b90 168 insns
+FDE f9c7d4 5822b90..5822c44 53 insns
+5823dc1 mov r15, rcx
+5823dd4 mov rbp, qword ptr [rsi]
+5823dd7 mov rax, qword ptr [rbp]
+5823ddb mov rsi, qword ptr [rbp + 8]
+5823ddf mov qword ptr [rsp + 0x40], 1
+5823df6 jmp rax
+5823e6c lea rdx, [rsp + 0x30]
+5823e71 call 0x5967e80
+5823e7b cmp rax, 8
+5823e7f je 0x5823ea0
+5823ea0 mov r13, qword ptr [rsp + 0x40]
+5823ea8 js 0x58241a6
+5823eb3 je 0x5823f48
+5823eb9 mov rdi, r13
+5823ebc call qword ptr [rip + 0xcbb5be]
+5823ec5 je 0x58241b1
+58241b1 mov edi, 1
+58241b6 mov rsi, r13
+58241b9 call qword ptr [rip + 0xcbb2d9]
+5823ecb mov qword ptr [rsp + 0x18], r13
+5823ed0 mov qword ptr [rsp + 0x20], rax
+5823ed5 mov qword ptr [rsp + 0x28], 0
+5823ee3 mov qword ptr [rsp + 0x10], r15
+5823ee8 mov rcx, qword ptr [rbp]
+5823eec mov r15, qword ptr [rbp + 8]
+5823def movsxd rax, dword ptr [rcx + rax*4]
+5823df3 add rax, rcx
+5823ef7 movsxd rcx, dword ptr [rdx + rcx*4]
+5823efb add rcx, rdx
+5823efe jmp rcx
+5823fde je 0x5824102
+5823fe4 xor ecx, ecx
+5823fe6 mov byte ptr [rax + rcx], 2
+5823fea inc rcx
+5823fed mov qword ptr [rsp + 0x28], rcx
+5823ff7 lea rdx, [rsp + 8]
+5823ffc mov rsi, r15
+5823fff call 0x5967d90
+5824004 jmp 0x582405a
+582405f cmp rax, 8
+5824063 jne 0x582407e
+5824075 mov qword ptr [rbx], 8
+5967da2 add rsi, 0x20
+5967da9 call 0x58221e0
+58221f3 cmp rcx, 0x13
+582220d add r9, 0x14
+5967e95 call 0x58223a0
+58223aa add rax, 0x14
+5822915 cmp rdx, 0xfb
+582293a cmp rdx, 0x10000
+582297e shr rax, 0x20
+5822b91 cmp rdx, 0xfb
+5822bb6 cmp rdx, 0x10000
+5822be5 shr rdx, 0x20
+935c44[2] -> 5823e67
+935c58[2] -> 5823fdb
+5967d9c mov r15, rsi
+5967dc5 call 0x5822910
+5967dde call 0x5822910
+5967df7 call 0x5822910
+5967e10 call 0x5822910
+5967e8c mov r15, rsi
+5967eb1 call 0x5822b90
+5967eca call 0x5822b90
+5967ee3 call 0x5822b90
+5967efc call 0x5822b90
+5822957 mov byte ptr [r8 + rax], 0xfb
+5822970 mov word ptr [r8 + rax], dx
+5822bd5 add rax, 3
+5822998 mov byte ptr [r8 + rax], 0xfc
+58229b1 mov dword ptr [r8 + rax], edx
+5822c01 add rax, 5
+58229cf mov byte ptr [r8 + rax], 0xfd
+58229e8 mov qword ptr [r8 + rax], rdx
+5822c27 add rax, 9
+rejected XOR at 5823eee: definitions ['r15', 'r15b', 'r15d', 'r15w'] ['0x5823dc1']
+rejected XOR at 5823eef: 5823eec mov r15, qword ptr [rbp + 0x10]
+rejected XOR at 5823fe9: 5823fe6 mov byte ptr [rax + rcx], 3
+rejected XOR at 935c60: table
+cargo +1.95.0 build --example tag2 --offline --locked -j2 --release --manifest-path src/node115-fixed20-record-encoder/Cargo.toml --target-dir work/tag2-07
+4096 successes + 4096 first-request refusals, 0 mismatches
+1|25|25|02000102030405060708090a0b0c0d0e0f1011121300000000
+1|25|refused
+1|57|57|02000102030405060708090a0b0c0d0e0f10111213fdfffffffffffffffffdfffffffffffffffffdfffffffffffffffffdffffffffffffffff
+1|57|refused

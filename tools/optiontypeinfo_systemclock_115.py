@@ -29,9 +29,7 @@ this builder's copy-helper install shape and is a separate work item.
 
 Unknowns kept separate from pinned facts (see the packet README):
 the semantic names of the invoker's id-string / name-string args
-beyond their observed roles, the OptionVerificationType /
-OptionTypeFlags enum spellings for the raw values 1 / 0x2000 used
-by the single installing call site, and the translator / factory /
+beyond their observed roles, and the translator / factory /
 registry contracts cited by contract only.
 """
 
@@ -95,7 +93,7 @@ def build_record(offset, verification, flags):
       +0x28  zero (up to +0xa8)
       +0xa8  type          22 (custom shared_ptr kind)
       +0xac  verification  (edx)
-      +0xb0  flags         (ecx)
+      +0xb0  flags         (ecx | 0x400, OptionTypeFlags::kShared)
     The builder first fills this stack temporary at rsp+0x20 and
     then installs it into out with the record-copy helper 0x5e332c0
     (site 0x5fd0266). The only manager call the builder emits after
@@ -111,7 +109,8 @@ def build_record(offset, verification, flags):
         record["+%#04x" % off] = 0
     record["+0xa8"] = TYPE_CUSTOM_SHARED_PTR
     record["+0xac"] = verification & 0xFFFFFFFF
-    record["+0xb0"] = flags & 0xFFFFFFFF
+    # 0x5fd0189 or ch, 4 precedes the dword store at 0x5fd024c.
+    record["+0xb0"] = (flags | 0x400) & 0xFFFFFFFF
     return record
 
 
@@ -149,10 +148,11 @@ def copy_record(out, src):
     """The record-copy helper 0x5e332c0 (OptionTypeInfo
     copy-assignment).
 
-    out and src are dicts in the build_record() shape, extended with
-    the five std::function members at +0x08/+0x28/+0x48/+0x68/+0x88.
-    Each member is a dict {"functor": ..., "manager": addr-or-None,
-    "invoker": addr-or-None}. The helper copies the offset, then for
+    src may be the flat temporary from build_record() or the expanded
+    representation used by out. In the latter, each inline member is
+    a dict {"functor": ..., "manager": addr-or-None, "invoker": addr-or-None}.
+    The flat form models the captureless SystemClock builder only.
+    The helper copies the offset, then for
     each member: zeroes the destination member, clones it through
     the source member's manager with op 2 when the manager is
     non-null, and copies the manager+invoker pair. It then copies
@@ -160,17 +160,27 @@ def copy_record(out, src):
     +0xb0). The +0x04 padding dword is never written. Returns out.
     """
     out["+0x00"] = src["+0x00"]
-    members = ("+0x08", "+0x28", "+0x48", "+0x68", "+0x88")
-    for m in members:
+    for off in range(0x08, 0xA8, 0x20):
+        m = f"+0x{off:02x}"
         out[m] = {"functor": None, "manager": None, "invoker": None}
         # Each source member is inline record storage, not a pointer the
         # helper tests. Its manager qword is read directly at 0x5e332de,
         # 0x5e3330e, 0x5e3334a, 0x5e33386 and 0x5e333c5; only that manager
         # is null-tested (first at 0x5e332ee).
         src_member = src[m]
-        if not _is_null_qword(src_member.get("manager")):
+        if isinstance(src_member, dict):
+            if not _is_null_qword(src_member.get("manager")):
+                manager(2)
+                out[m] = dict(src_member)
+            continue
+        # At 0x5fd0266 the flat temporary has two zero data words,
+        # followed by manager and invoker. A zero data word does not
+        # indicate absence. Only a live manager reaches the pair load.
+        hook = src[f"+0x{off + 16:02x}"]
+        if not _is_null_qword(hook):
             manager(2)
-            out[m] = dict(src_member)
+            out[m]["manager"] = hook
+            out[m]["invoker"] = src[f"+0x{off + 24:02x}"]
     out["+0xa8"] = src["+0xa8"]
     out["+0xac"] = src["+0xac"]
     out["+0xb0"] = src["+0xb0"]

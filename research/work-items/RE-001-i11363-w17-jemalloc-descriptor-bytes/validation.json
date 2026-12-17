@@ -1,0 +1,41 @@
+{
+  "base_commit": "83c90a80d3e76b5281cbad7d12a0132a72c5b8f8",
+  "latest_origin_main": "73554a0fc5dfef8d45202e6e06b6f009c626c443",
+  "relevant_inputs_unchanged_from_reference": true,
+  "checks": [
+    {
+      "command": "make doctor",
+      "exit_code": 0,
+      "log": "work/w17-doctor.log",
+      "sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d",
+      "tail": [
+        "  },",
+        "  \"captured_binaries_executed\": false",
+        "}"
+      ]
+    },
+    {
+      "command": "make verify",
+      "exit_code": 0,
+      "log": "work/w17-verify.log",
+      "sha256": "4e3d7581e47cf1e73b12077edcf1a61eaab3e45cf3c9d9515aedf62b01790ea1",
+      "tail": [
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9660 evidence-packet manifests and 70593 entries (1 grandfathered rows reference no committed file)."
+      ]
+    },
+    {
+      "command": "make -j2 reproduce",
+      "exit_code": 0,
+      "log": "work/w17-reproduce.log",
+      "sha256": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af",
+      "tail": [
+        "Pinned upstream binary, signature and public key match.",
+        "Reproduced hl-node-115 inventory.",
+        "Reproduced hl-visor inventory."
+      ]
+    }
+  ],
+  "full_suite_and_catalogue": "coordinator-owned; not run by this worker"
+}

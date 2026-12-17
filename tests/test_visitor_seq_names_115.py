@@ -1,0 +1,44 @@
+"""Replay of the RE-008-node115-visitor-seq-names packet."""
+import hashlib
+import importlib.util
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-008-node115-visitor-seq-names"
+
+
+def load():
+    spec = importlib.util.spec_from_file_location("visitor_seq_names_115", PACKET / "census.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class VisitorSeqNames(unittest.TestCase):
+    def test_windows_and_texts(self):
+        doc = load().verify()
+        self.assertEqual((doc["windows_total"], doc["bytes_total"]), (18, 7644))
+        names = {"foundation": "struct UniqueKeyState with 2 elements", "l1-shared": "struct MultiSigSigners with 2 elements"}
+        for w in doc["windows"]:
+            self.assertEqual({t for _, t in w["texts"]}, {names[w["component"]]})
+
+    def test_a_shifted_operand_does_not_name_the_record(self):
+        mod = load()
+        target = mod.shared.Target()
+        doc = mod.json.loads((PACKET / "census.json").read_text())
+        for w in doc["windows"]:
+            addend = {r["offset"]: r["addend"] for r in w["relocations"]}
+            for off, want in w["texts"]:
+                at = w["start"] + off - addend[off] + mod.struct.unpack("<i", target.read(w["start"] + off, 4))[0]
+                for shift in (-16, 8, 16):
+                    self.assertNotEqual(mod.target_pair(target, at + shift), want.encode())
+
+    def test_manifest(self):
+        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            digest, name = line.split("  ", 1)
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+
+if __name__ == "__main__":
+    unittest.main()

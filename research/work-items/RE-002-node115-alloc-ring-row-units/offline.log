@@ -1,0 +1,31 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rc=0
++ python3 -B research/work-items/RE-002-node115-alloc-ring-row-units/rebuild.py --build work/fbuild
+{"functions": 17, "windows": 42, "bytes": 30089, "relocation_fields": 213}
+rc=0
++ python3 -B research/work-items/RE-002-node115-alloc-ring-row-units/rebuild.py --controls work/fcontrols
+{"layout": "a16_ou_c2", "window": "0x3daf1e0", "units": 1, "functions": []}
+{"layout": "a16_ou_c2", "window": "0x3daf1e0", "units": 2, "functions": [[639, "equal"]]}
+{"layout": "a16_ou_c2", "window": "0x3daf1e0", "units": 3, "functions": [[432, "different"]]}
+{"layout": "a16_ou_c2", "window": "0x3daf1e0", "units": 4, "functions": [[644, "different"]]}
+{"layout": "a16_ou_c2", "window": "0x3daf1e0", "units": 6, "functions": []}
+{"layout": "a16_ou_c2", "window": "0x3daf1e0", "units": 8, "functions": [[432, "different"]]}
+{"layout": "a16_ou_c2", "window": "0x3daf1e0", "units": 16, "functions": [[432, "different"]]}
+rc=0
++ python3 -B research/work-items/RE-002-node115-alloc-ring-row-units/rebuild.py
+{"functions": 17, "windows": 42, "bytes": 30089, "relocation_fields": 213}
+rc=0
++ python3 -B -m unittest tests/test_node115_alloc_ring_row_units.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 3.495s
+
+OK
+rc=0

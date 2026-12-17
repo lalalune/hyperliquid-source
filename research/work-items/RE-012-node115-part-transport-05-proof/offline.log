@@ -1,0 +1,109 @@
+RE-012 #3911 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 capstone 5.0.7
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+004df19c 0000000000000030 00148a74 FDE cie=0039672c pc=0000000002b7a290..0000000002b7b523
+00000330 0000000000000018 00000334 FDE cie=00000000 pc=000000000141e264..000000000141e279
+00386984 000000000000004c 00386988 FDE cie=00000000 pc=0000000006355900..00000000063577e2
+00386af0 0000000000000010 00386af4 FDE cie=00000000 pc=000000000635de30..000000000635ded5
+00259dbc 000000000000004c 00259dc0 FDE cie=00000000 pc=000000000477e950..000000000477f036
+00259e0c 000000000000004c 00259e10 FDE cie=00000000 pc=000000000477f040..000000000477f746
+sender instructions 914
+2b7a366 b96e000000 mov ecx, 0x6e
+2b7a36b 4c89e8 mov rax, r13
+2b7a36e 48f7e1 mul rcx
+2b7a371 0f80a7050000 jo 0x2b7a91e
+2b7a377 48c1e802 shr rax, 2
+2b7a37b 48b9c3f5285c8fc2f528 movabs rcx, 0x28f5c28f5c28f5c3
+2b7a385 48f7e1 mul rcx
+2b7a388 4989d6 mov r14, rdx
+2b7a38b 49c1ee02 shr r14, 2
+2b7a38f 498d7618 lea rsi, [r14 + 0x18]
+2b7a393 bf01000000 mov edi, 1
+2b7a398 4889742440 mov qword ptr [rsp + 0x40], rsi
+2b7a39d ff15f5519603 call qword ptr [rip + 0x39651f5]
+2b7a3a3 4885c0 test rax, rax
+2b7a3a6 0f8484050000 je 0x2b7a930
+2b7a3ac 448928 mov dword ptr [rax], r13d
+2b7a3af 4983c614 add r14, 0x14
+2b7a3b3 4889442450 mov qword ptr [rsp + 0x50], rax
+2b7a3b8 4883c004 add rax, 4
+2b7a3bc 48898424d8030000 mov qword ptr [rsp + 0x3d8], rax
+2b7a3c4 4c89b424e0030000 mov qword ptr [rsp + 0x3e0], r14
+2b7a3cc 48c78424e803000000000000 mov qword ptr [rsp + 0x3e8], 0
+2b7a3d8 4981fdffff0000 cmp r13, 0xffff
+2b7a3df 0f832f010000 jae 0x2b7a514
+2b7a3e5 41be00200000 mov r14d, 0x2000
+2b7a3eb bf01000000 mov edi, 1
+2b7a3f0 be00200000 mov esi, 0x2000
+2b7a3f5 ff159d519603 call qword ptr [rip + 0x396519d]
+2b7a3fb 4885c0 test rax, rax
+2b7a3fe 0f848a050000 je 0x2b7a98e
+2b7a404 4889842480010000 mov qword ptr [rsp + 0x180], rax
+2b7a40c 660f57c0 xorpd xmm0, xmm0
+2b7a410 660f110424 movupd xmmword ptr [rsp], xmm0
+2b7a415 488d8c24d8030000 lea rcx, [rsp + 0x3d8]
+2b7a41d 4c8d842480010000 lea r8, [rsp + 0x180]
+2b7a425 41b901000000 mov r9d, 1
+2b7a42b 4c89e7 mov rdi, r12
+2b7a42e 4c89ee mov rsi, r13
+2b7a431 31d2 xor edx, edx
+2b7a433 ff1567d39603 call qword ptr [rip + 0x396d367]
+2b7a439 4989c6 mov r14, rax
+2b7a43c 4989d4 mov r12, rdx
+2b7a43f 488bbc2480010000 mov rdi, qword ptr [rsp + 0x180]
+2b7a447 be00200000 mov esi, 0x2000
+2b7a44c e92a010000 jmp 0x2b7a57b
+2b7a514 41be00400000 mov r14d, 0x4000
+2b7a51a bf01000000 mov edi, 1
+2b7a51f be00400000 mov esi, 0x4000
+2b7a524 ff156e509603 call qword ptr [rip + 0x396506e]
+2b7a52a 4885c0 test rax, rax
+2b7a52d 0f8462040000 je 0x2b7a995
+2b7a533 4889842480010000 mov qword ptr [rsp + 0x180], rax
+2b7a53b 660f57c0 xorpd xmm0, xmm0
+2b7a53f 660f110424 movupd xmmword ptr [rsp], xmm0
+2b7a544 488d8c24d8030000 lea rcx, [rsp + 0x3d8]
+2b7a54c 4c8d842480010000 lea r8, [rsp + 0x180]
+2b7a554 41b901000000 mov r9d, 1
+2b7a55a 4c89e7 mov rdi, r12
+2b7a55d 4c89ee mov rsi, r13
+2b7a560 31d2 xor edx, edx
+2b7a562 ff1540d29603 call qword ptr [rip + 0x396d240]
+2b7a568 4989c6 mov r14, rax
+2b7a56b 4989d4 mov r12, rdx
+2b7a56e 488bbc2480010000 mov rdi, qword ptr [rsp + 0x180]
+2b7a576 be00400000 mov esi, 0x4000
+2b7a57b 31d2 xor edx, edx
+2b7a57d ff151d4f9603 call qword ptr [rip + 0x3964f1d]
+2b7a583 4983fe01 cmp r14, 1
+2b7a587 0f8426030000 je 0x2b7a8b3
+2b7a930 bf01000000 mov edi, 1
+2b7a935 488b742440 mov rsi, qword ptr [rsp + 0x40]
+2b7a93a ff15584b9603 call qword ptr [rip + 0x3964b58]
+2b7a940 e9bd0a0000 jmp 0x2b7b402
+2b7a98e bf02000000 mov edi, 2
+2b7a993 eb05 jmp 0x2b7a99a
+2b7a995 bf04000000 mov edi, 4
+2b7a99a 4c89f6 mov rsi, r14
+2b7a99d ff15f54a9603 call qword ptr [rip + 0x3964af5]
+2b7a9a3 e95a0a0000 jmp 0x2b7b402
+2b7b402 0f0b ud2
+2b7a39d via 64df598 RELATIVE 6355900
+2b7a3f5 via 64df598 RELATIVE 6355900
+2b7a524 via 64df598 RELATIVE 6355900
+2b7a433 via 64e77a0 RELATIVE 477e950
+2b7a562 via 64e77a8 RELATIVE 477f040
+2b7a57d via 64df4a0 RELATIVE 635de30
+2b7a93a via 64df498 RELATIVE 141e264
+2b7a99d via 64df498 RELATIVE 141e264
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-tcp-compression-plan/Cargo.toml --test encode -- --nocapture
+running 1 test
+null 65534 0 72111 1
+null 65534 1 8192 2
+null 65535 0 72112 1
+null 65535 1 16384 4
+test allocation_edges_and_codec_lifetime ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS 4/4 native argument pairs; corrupted 0x2b7a996 rejected (65535, 1, 16384, 2) != (65535, 1, 16384, 4)

@@ -1,6 +1,9 @@
 //! Replays rows interpreted from node #115's writer 0x5822910 and its growth helpers
 //! (RE-005-node115-varint-cstring-emulation), including capacity and refused requests.
 
+#[path = "../src/three_blocks.rs"]
+mod three_blocks;
+
 use node115_varint_buffer_writer::{Error, write_u64};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -20,7 +23,9 @@ fn admit(size: usize) -> bool {
     }
     let count = COUNT.get();
     let mut sizes = SIZES.get();
-    sizes[count] = size;
+    if let Some(slot) = sizes.get_mut(count) {
+        *slot = size;
+    }
     SIZES.set(sizes);
     COUNT.set(count + 1);
     count + 1 != REFUSE.get()
@@ -85,4 +90,50 @@ fn bytes_capacity_and_refusals_match_target_rows() {
         checked += 1;
     }
     assert_eq!(checked, 3045);
+}
+
+/// Rows from RE-005-node115-part-serialization-05-proof/verify.py.
+/// Uppercase A/B/C stand for entire distinct blocks in lowercase hex output.
+#[test]
+fn three_block_growth_boundaries() {
+    use three_blocks::{Block, write_three_blocks};
+
+    let data: [[u8; 2048]; 3] =
+        std::array::from_fn(|i| std::array::from_fn(|j| (i * 71 + j * 13 + j / 256) as u8));
+    let words = [[250, 251], [65535, 65536], [u32::MAX as u64, 1 << 32]];
+    let blocks = std::array::from_fn(|i| Block {
+        bytes: &data[i],
+        words: words[i],
+    });
+    let hex = |bytes: &[u8]| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let rows = include_str!("three_blocks.tsv").lines().skip(1);
+    assert_eq!(rows.clone().count(), 76);
+    for row in rows {
+        let fields: Vec<_> = row.split('\t').collect();
+        let mut output = Vec::with_capacity(fields[0].parse().unwrap());
+        output.extend_from_slice(&[0xc0, 0xc1]);
+        REFUSE.set(fields[1].parse().unwrap());
+        COUNT.set(0);
+        ARMED.set(true);
+        let result = write_three_blocks(&mut output, &blocks);
+        ARMED.set(false);
+
+        let status = match result {
+            Ok(()) => "ok",
+            Err(Error::PrefixGrowth) => "prefix",
+            Err(Error::PayloadGrowth) => "payload",
+        };
+        assert_eq!(status, fields[2], "{row}");
+        assert_eq!(output.capacity().to_string(), fields[3], "{row}");
+        let requests = SIZES.get()[..COUNT.get()]
+            .iter()
+            .map(usize::to_string)
+            .collect::<Vec<_>>();
+        assert_eq!(requests.join(","), fields[4], "{row}");
+        let mut expected = fields[5].to_owned();
+        for (name, bytes) in ['A', 'B', 'C'].into_iter().zip(&data) {
+            expected = expected.replace(name, &hex(bytes));
+        }
+        assert_eq!(hex(&output), expected, "{row}");
+    }
 }

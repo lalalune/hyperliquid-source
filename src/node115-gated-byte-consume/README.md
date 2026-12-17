@@ -24,3 +24,9 @@ cargo fmt --all --check
 cargo clippy --offline --locked --all-targets -- -D warnings
 cargo build --offline --locked --release --lib --target x86_64-unknown-linux-gnu
 ```
+
+The slice-backed `consume` entry shares the charge rule with `step`. It advances
+a borrowed slice and writes into an existing output, preserving inactive
+fields. The [independent object comparison](../../research/work-items/RE-001-node115-part-foundation-36-proof/README.md)
+matches all 89 bytes of this leaf with rustc 1.95.0 on Linux x86-64. The
+result prefix and reader are local representations for this build.
