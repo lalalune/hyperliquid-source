@@ -231,7 +231,10 @@ pub enum ReadPrecompileInputDecoder {
     AddressAndUint,
     /// `0x3897200` (318 B): 1-word (`>= 32` B) decoder (`0x0812`).
     SingleWord3897200,
-    /// `0x38f9750` (213 B): generic `ethabi::decode` word decoder.
+    /// Inline position inputs at 0x38e1060 and 0x38e41f0.
+    AddressAndUint16,
+    AddressAndUint32,
+    /// Other inline decoders. 0x38f9750 drops the ABI error.
     GenericEthAbi,
 }
 
@@ -245,14 +248,16 @@ pub const fn read_precompile_input_decoder(suffix: u16) -> Option<ReadPrecompile
         }
         0x0801 | 0x0811 => Some(ReadPrecompileInputDecoder::AddressAndUint),
         0x0812 => Some(ReadPrecompileInputDecoder::SingleWord3897200),
-        0x0800 | 0x0802 | 0x0803 | 0x0804 | 0x0805 | 0x080f | 0x0810 | 0x0813 => {
+        0x0800 => Some(ReadPrecompileInputDecoder::AddressAndUint16),
+        0x0813 => Some(ReadPrecompileInputDecoder::AddressAndUint32),
+        0x0802 | 0x0803 | 0x0804 | 0x0805 | 0x080f | 0x0810 => {
             Some(ReadPrecompileInputDecoder::GenericEthAbi)
         }
         _ => None,
     }
 }
 
-/// Successful payloads of the three integer decoders at 0x3896ec0..0x389733e.
+/// Successful payloads of the integer decoders, widening address tuple values to u64.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum IntegerReadInput {
     Index(u32),
@@ -287,7 +292,7 @@ pub fn decode_integer_read(
     let decoder = read_precompile_input_decoder(suffix)?;
     let size = match decoder {
         SingleWordUint | SingleWord3897200 => 32,
-        AddressAndUint => 64,
+        AddressAndUint | AddressAndUint16 | AddressAndUint32 => 64,
         _ => return None,
     };
     let Some(tuple) = input.get(..size) else {
@@ -296,9 +301,17 @@ pub fn decode_integer_read(
     Some(match decoder {
         SingleWordUint => word(tuple).map(u32::from_be_bytes).map(Index),
         SingleWord3897200 => word(tuple).map(u64::from_be_bytes).map(Value),
-        AddressAndUint => word(&tuple[..32]).and_then(|address| {
-            word(&tuple[32..]).map(|v| AddressAndValue(address, u64::from_be_bytes(v)))
-        }),
+        AddressAndUint | AddressAndUint16 | AddressAndUint32 => {
+            word(&tuple[..32]).and_then(|address| {
+                let index = &tuple[32..];
+                let value = match decoder {
+                    AddressAndUint16 => u64::from(u16::from_be_bytes(word(index)?)),
+                    AddressAndUint32 => u64::from(u32::from_be_bytes(word(index)?)),
+                    _ => u64::from_be_bytes(word(index)?),
+                };
+                Ok(AddressAndValue(address, value))
+            })
+        }
         _ => unreachable!(),
     })
 }
