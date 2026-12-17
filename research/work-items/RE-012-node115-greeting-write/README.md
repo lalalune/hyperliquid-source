@@ -182,3 +182,10 @@ new transport evidence. The narrow fix verifies that the count
 agrees and scans every range in the list. The original evidence
 is untouched. Controls cover adjacency, a one-byte overlap and
 a count disagreement.
+
+## Update: 0x2b7a290 matched
+
+The [write poll packet](../RE-012-node115-tcp-write-polls/README.md) rebuilds the
+4,755-byte timed write 0x2b7a290 with the frame writer inlined, an equal LSDA call-site
+table and placed relocation fields. Its window `node115-fp-greeting-write-2b7a290` now uses
+that body and keeps the 3,027-byte policy from this packet as `prior_candidate`.
