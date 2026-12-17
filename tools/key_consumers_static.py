@@ -512,7 +512,71 @@ FINDINGS = [
 ]
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(va, data, size=None):
+    _exact_int(va, 'va'); data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         if section['type'] == 8:
             continue
@@ -528,11 +592,15 @@ def read(va, data, size=None):
 def read_string(va, data, size):
     """Exactly size bytes at a VA, resolved through the
     section table like every other read in this tool."""
+    _exact_int(va, 'va'); data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     _, raw = read(va, data, size)
     return raw.decode('ascii')
 
 
 def section_name(va, data):
+    _exact_int(va, 'va'); data = _exact_data(data)
     for section in sections(data):
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
@@ -541,15 +609,18 @@ def section_name(va, data):
 
 
 def check(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    _exact_bytes(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def owners(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
@@ -575,6 +646,7 @@ def owners(data):
 
 
 def frame_lines(data):
+    data = _exact_data(data)
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
@@ -595,6 +667,7 @@ def frame_lines(data):
 
 
 def objdump_text(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
     offset, body = read(start, data, end - start)
     import tempfile
@@ -611,6 +684,7 @@ def objdump_text(data, role):
 
 
 def exports(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = OWNERS[role][0], OWNERS[role][1]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -622,6 +696,7 @@ def exports(data, role):
 def aligned_text(data, role):
     """Instruction-aligned objdump of one owner body from the
     ELF itself (carries the rip-target comments)."""
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = OWNERS[role][0], OWNERS[role][1]
     return subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -645,6 +720,7 @@ def classify_accesses(text, regs):
     bracket destination (cmp, lock ops) is an other-destination
     record.  Returns VA lists per register and offset.
     """
+    _exact_str(text, 'text'); _exact_set(regs, 'regs')
     stores, loads, leas, other_dst = {}, {}, {}, {}
 
     def put(table, reg, off, va):
@@ -694,6 +770,7 @@ def classify_accesses(text, regs):
 
 
 def _hexsites(table):
+    _exact_dict(table, 'table')
     return {reg: {off.lstrip('+'): [hex(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
@@ -702,6 +779,7 @@ def _hexsites(table):
 def filtered_census(text, regs, keep):
     """The classify tables restricted to the offsets of
     interest, in records shape."""
+    _exact_str(text, 'text'); _exact_set(regs, 'regs'); _exact_tuple(keep, 'keep')
     stores, loads, leas, other_dst = classify_accesses(text, regs)
     out = {}
     for name, table in (('stores', stores), ('loads', loads),
@@ -721,6 +799,7 @@ def filtered_census(text, regs, keep):
 def rip_map(data, role):
     """The body's rip-relative target map and direct-call
     map, read from instruction-aligned objdump text."""
+    data = _exact_data(data); _exact_str(role, 'role')
     rip, direct = {}, {}
     for ln in aligned_text(data, role).splitlines():
         m = _ALIGNED.match(ln)
@@ -744,6 +823,7 @@ def rip_map(data, role):
 
 
 def rela_entries(data):
+    data = _exact_data(data)
     entries = {}
     for section in sections(data):
         if section['name'] != '.rela.dyn':
@@ -759,6 +839,7 @@ def rip_references(data, target):
     """Every rip-relative reference to target in .text (the
     series census: REX-prefixed modrm-checked scan plus the
     FF 15/FF 25 forms)."""
+    data = _exact_data(data); _exact_int(target, 'target')
     text_sec = next(s for s in sections(data) if s['name'] == '.text')
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
@@ -781,6 +862,7 @@ def rip_references(data, target):
 
 
 def dynsym_name(data, index):
+    data = _exact_data(data); _exact_int(index, 'index')
     dynsym = next(s for s in sections(data) if s['name'] == '.dynsym')
     dynstr = next(s for s in sections(data) if s['name'] == '.dynstr')
     name_off = struct.unpack_from(
@@ -791,6 +873,7 @@ def dynsym_name(data, index):
 
 
 def slot_census(data):
+    data = _exact_data(data)
     entries = rela_entries(data)
     records = {}
     for name, (slot, rtype, addend) in SLOT_TABLE.items():
@@ -823,6 +906,7 @@ def slot_census(data):
 def gate_call_census(data):
     """Direct E8/E9 callers of both gates across .text, plus
     the (empty) set of relocation addends naming a gate."""
+    data = _exact_data(data)
     text_sec = next(s for s in sections(data) if s['name'] == '.text')
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
@@ -852,6 +936,7 @@ def gate_call_census(data):
 
 
 def key_slot_census(data):
+    data = _exact_data(data)
     refs = [hex(va) for va in rip_references(data, KEY_SLOT)]
     check(refs == KEY_SLOT_SITES,
           f'key slot reference census mismatch: {refs}')
@@ -860,6 +945,7 @@ def key_slot_census(data):
 
 
 def check_pins(data):
+    data = _exact_data(data)
     records = {}
     for role, rows in GATE_KEY_PINS.items():
         _, body = read(int(OWNERS[role][0], 16), data,
@@ -888,6 +974,7 @@ def check_pins(data):
 
 
 def body_census(data, role, regs, keep, expected, label):
+    data = _exact_data(data); _exact_str(role, 'role'); _exact_set(regs, 'regs'); _exact_tuple(keep, 'keep'); _exact_dict(expected, 'expected'); _exact_str(label, 'label')
     got = filtered_census(objdump_text(data, role), regs, keep)
     check(got == expected, f'{label} census mismatch')
     return got
@@ -896,6 +983,7 @@ def body_census(data, role, regs, keep, expected, label):
 def shaper_emb_absence(data):
     """The full shaper censuses must contain no access at
     the embedded key slots (phase +0x298..+0x2b0)."""
+    data = _exact_data(data)
     for role, regs in (('lvl4_a', {'rbx'}), ('lvl3_c', {'r13'})):
         tables = classify_accesses(objdump_text(data, role), regs)
         for table in tables:
@@ -908,6 +996,7 @@ def shaper_emb_absence(data):
 
 
 def lookup_analysis(data):
+    data = _exact_data(data)
     rip, direct = rip_map(data, 'key_lookup')
     check(rip == KEY_LOOKUP_RIP, 'key_lookup rip map mismatch')
     check(direct == KEY_LOOKUP_DIRECT,
@@ -946,6 +1035,7 @@ def lookup_analysis(data):
 
 
 def helper_analysis(data):
+    data = _exact_data(data)
     rip, direct = rip_map(data, 'cmp_helper')
     check(rip == HELPER_RIP, 'cmp_helper rip map mismatch')
     check(direct == HELPER_DIRECT,
@@ -957,6 +1047,7 @@ def helper_analysis(data):
 
 
 def globals_census(data):
+    data = _exact_data(data)
     gva = int(KEY_GLOBAL, 16)
     check(section_name(gva, data) == '.data',
           'key global not in .data')
@@ -989,6 +1080,7 @@ def globals_census(data):
 
 
 def strings_census(data):
+    data = _exact_data(data)
     records = {}
     for name, (va, size, want) in STRINGS.items():
         got = read_string(va, data, size)
@@ -1010,6 +1102,7 @@ def strings_census(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     records = {
         'artifact': {'size': len(data), 'sha256': sha(data)},
         'work_item': WORK_ITEM,
@@ -1047,6 +1140,7 @@ def analyze(data):
 
 
 def generate(data):
+    data = _exact_data(data)
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
