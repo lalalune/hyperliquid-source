@@ -1,0 +1,51 @@
+PASS: authenticated FDEs, schema tables, instruction ranges, call edges and key switch
+8 bounded bodies; 281 selected instructions; 4 direct caller edges
+REJECT: key table
+REJECT: field length
+REJECT: field spelling
+REJECT: shifted formatter relocation
+REJECT: owner opcode mutation by body hash
+PASS: shifted-start and exclusive-end controls
+capstone 5.0.7 python 3.12.3
+
+Command: make -j2 doctor verify > work/worker15/doctor-verify.log 2>&1
+Exit: 0. Verified target signatures/imports; 9654 packet manifests, 70560 entries.
+Command: make -j2 reproduce > work/worker15/reproduce.log 2>&1
+Exit: 0. Reproduced hl-node-115 inventory and hl-visor inventory.
+Command: git pull --ff-only origin main
+Exit: 1. fatal: fetch-pack: invalid index-pack output
+Command: timeout 30 git fetch origin main (two attempts)
+Exit: 124 on both attempts. No fetch output.
+Initial focused checker: rejected selected range 0x1f5b2fc..0x1f5b310 because
+its endpoint splits a conditional branch. Corrected to 0x1f5b2f9..0x1f5b321
+using original instruction boundaries; no target bytes changed.
+A README overlap glob had no matches (rg exit 2); replaced with repository-wide
+README searches and read the actual RE-005-i3912-action-enum-calls packet.
+
+Final replay after adding caller body hashes and optional-scalar call edges:
+python3 -B research/work-items/RE-005-i3912-action-wire-ownership-delayed-envelope/check.py --write
+python3 -O -B research/work-items/RE-005-i3912-action-wire-ownership-delayed-envelope/check.py
+Both exit 0; positive and mutation/boundary checks pass in normal and optimized Python.
+PASS: authenticated FDEs, schema tables, instruction ranges, call edges and key switch
+8 bounded bodies; 281 selected instructions; 4 direct caller edges
+REJECT: key table
+REJECT: field length
+REJECT: field spelling
+REJECT: shifted formatter relocation
+REJECT: owner opcode mutation by body hash
+PASS: shifted-start and exclusive-end controls
+capstone 5.0.7 python 3.12.3
+
+Later read-only freshness/overlap inspection:
+git rev-parse HEAD; git rev-parse origin/main
+Both: 8409173c6cb66551396240d752e8c47772b1df9b
+git diff --name-only 1adeb7f9141e8f00ffc700769619bc631a1c700f HEAD
+Intervening changes: RMP reader census checks, serialization wave6, bridge prune,
+and generated catalogue. No envelope decoder ownership packet at the selected VAs.
+Repeated repository README search for 1f5ab90/2675fd0/3fd7b40/38aeb70/22a3220
+matched only this new packet.
+
+Final pre-commit fetch: timeout 45 git fetch origin main > work/worker15/final-fetch.log 2>&1
+Exit: 0. origin/main advanced to 55f8b548f8d71afa0c7d58ad8c2fdf5098bb1cd9.
+Read git diff --name-only HEAD..origin/main and searched intervening packet diff
+for selected decoder VAs / DelayedAction: no overlap. Local base remains 8409173c6.
