@@ -81,3 +81,22 @@ info-api 1 2259
 no window 177 742662
 orderbook 10 8048
 risk 2 978
+
++ python3 research/work-items/RE-007-i3920-dex-registry-upper-indexers/verify.py (replay on current main from another checkout path)
+RE-007-i3920-dex-registry-upper-indexers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+-C save-temps --remap-path-prefix=src=l1/src/dex_registry cargo +1.95.0 build --release --offline --locked --quiet
+-C save-temps --remap-path-prefix=src=l1/src/dex_registry cargo +1.95.0 build --release --offline --locked --quiet
+0x54cdff3 -> 0x64e79b8 -> 0x4201750 _ZN9dex_index8perp_dex3get17hf10eb8b1bbeaf9bdE 29 29 83 raw 113 corruptions and alternate Location rejected
+0x538e1a9 -> 0x64e6b10 -> 0x42017d0 _ZN9dex_index8perp_dex7get_mut17h6f2bdcd620a9002cE 34 33 83 raw 113 corruptions and alternate Location rejected
+0x538e1be -> 0x64e5aa8 -> 0x446b2f0 _ZN9dex_index14clearinghouses3get17h91ead04e382750c4E 11 29 83 raw 113 corruptions and alternate Location rejected
+0x556a802 -> 0x64e7b20 -> 0x446b370 _ZN9dex_index14clearinghouses3get17h91ead04e382750c4E 11 29 83 raw 113 corruptions and alternate Location rejected
+0x50d3d40 -> 0x64e6ad8 -> 0x446b3f0 _ZN9dex_index14clearinghouses7get_mut17hd74f7dc43f3f8296E 17 33 83 raw 113 corruptions and alternate Location rejected
+0x590c1a5 -> direct -> 0x55e9310 _ZN9dex_index14clearinghouses6in_st217h4e38b98bef4d474fE 11 29 112 raw 139 corruptions and alternate Location rejected
+0x5904445 -> direct -> 0x55e93a0 _ZN9dex_index14clearinghouses5in_st17h2094bed5208ef939E 11 29 112 raw 139 corruptions and alternate Location rejected
+0x5596883 -> direct -> 0x5b00e50 _ZN9dex_index14clearinghouses8by_asset17h3302cccffa3b73afE 11 29 106 raw 133 corruptions and alternate Location rejected
+0x5596a75 -> direct -> 0x5b00ee0 _ZN9dex_index14clearinghouses12by_asset_mut17h0d60743dbe2ed467E 17 33 106 raw 133 corruptions and alternate Location rejected
+0x556309f -> direct -> 0x5aed6d0 _ZN9dex_index14clearinghouses8asset_st17h42013676c296cd3dE 11 29 112 raw 139 corruptions and alternate Location rejected
+0x55667cf -> direct -> 0x5aed760 _ZN9dex_index14clearinghouses9asset_st217hd47187e8dd8b2ad9E 11 29 112 raw 139 corruptions and alternate Location rejected
+0x517bb70 -> direct -> 0x5aed7f0 _ZN9dex_index8perp_dex9asset_st217h4c1429fbfd177327E 29 29 112 raw 139 corruptions and alternate Location rejected
+0x517aa80 -> direct -> 0x5aed880 _ZN9dex_index8perp_dex8asset_st17h7d674f65b7129610E 29 29 112 raw 139 corruptions and alternate Location rejected
+Thirteen unique intervals after replacement

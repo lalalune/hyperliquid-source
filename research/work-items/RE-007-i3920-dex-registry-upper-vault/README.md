@@ -10,7 +10,7 @@ Does a common Rust lookup explain both state layouts and both callers?
 
 Change types: non-ui
 
-Proof of change: Two previously uncovered FDEs match 1,441/1,554 bytes
+Proof of change: Two FDEs match 1,441/1,554 bytes
 raw and all 1,426 bytes outside 32 four-byte RELAs. No raw function
 matches. The [short](short.json) and [long](long.json) records preserve
 raw differences, symbols, field offsets, destinations and body digests.
@@ -28,6 +28,10 @@ Runtime logs: [Offline replay](offline.log). From this directory run
 and `sha256sum -c MANIFEST.sha256`. Only the Rust projection runs.
 The preparation pass checks absence of overlaps before insertion.
 Replay requires one exact digest-bound registration for each interval.
+When this packet landed, 0x54cb650 was already registered by
+[the exact-copy packet](../RE-001-node115-exact-copy-registration/README.md)
+with the same compiled body. That row stays, so only 0x54cb960 (777 bytes)
+is newly registered here.
 
 ## Observations
 
