@@ -31,13 +31,22 @@ impl Exchange {
             .dex_registry
             .get(Pdi(asset.pdi().0 as usize))
             .map_err(|_| OrderError::InvalidLayout)?;
-        Ok(match &slot.metadata {
+        let scale = match &slot.metadata {
             DexMetadata::Main { .. } => None,
             DexMetadata::Hip3 { .. } => Some(match &slot.clearinghouse.fee_scales {
                 None => (5., 0),
                 Some(rows) => rows.get(&asset).copied().unwrap_or((1., 1)),
             }),
-        })
+        };
+        // Tag 3 is the absence marker and ignores the multiplier; every
+        // other row feeds it into the quote, where a negative value turns
+        // the fee into a rebate and a non-finite one zeroes it.
+        if let Some((multiplier, tag)) = scale {
+            if tag != 3 && !(multiplier.is_finite() && multiplier >= 0.) {
+                return Err(OrderError::InvalidLayout);
+            }
+        }
+        Ok(scale)
     }
 
     /// Charge used for sizing, before the division at 0x44880d7.
