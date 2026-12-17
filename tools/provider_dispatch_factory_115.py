@@ -117,6 +117,15 @@ class ControlBlock:
         return False
 
 
+def _is_null_pointer(value):
+    """True when a shared_ptr qword (ptr at +0x20, control at
+    +0x28) reads as null: None, or a plain integer 0 (or a wide
+    spelling wrapping to it), exactly as the binary tests it.
+    Opaque cipher/control objects stay live."""
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 class SharedPtr:
     """A shared_ptr: (ptr, control)."""
 
@@ -125,7 +134,7 @@ class SharedPtr:
         self.control = control
 
     def is_null(self):
-        return self.ptr is None
+        return _is_null_pointer(self.ptr)
 
 
 class ROT13BlockCipher:
@@ -151,7 +160,7 @@ class Holder:
     def store_cipher(self, new):
         old = self.cipher
         self.cipher = new
-        if old.control is not None:
+        if not _is_null_pointer(old.control):
             old.control.release()
         return old
 

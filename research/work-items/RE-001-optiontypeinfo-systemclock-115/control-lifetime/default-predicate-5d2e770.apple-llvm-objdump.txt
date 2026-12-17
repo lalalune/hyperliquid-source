@@ -1,0 +1,71 @@
+
+work/hl-node-115.bin:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 5d2e770: f3 0f 1e fa                  	endbr64
+ 5d2e774: 48 83 7e 08 00               	cmpq	$0x0, 0x8(%rsi)
+ 5d2e779: 0f 84 91 00 00 00            	je	0x5d2e810 <.text+0x4915510>
+ 5d2e77f: 41 55                        	pushq	%r13
+ 5d2e781: 41 54                        	pushq	%r12
+ 5d2e783: 55                           	pushq	%rbp
+ 5d2e784: 48 89 fd                     	movq	%rdi, %rbp
+ 5d2e787: 53                           	pushq	%rbx
+ 5d2e788: 48 89 f3                     	movq	%rsi, %rbx
+ 5d2e78b: 48 83 ec 08                  	subq	$0x8, %rsp
+ 5d2e78f: 48 8b 07                     	movq	(%rdi), %rax
+ 5d2e792: ff 50 70                     	callq	*0x70(%rax)
+ 5d2e795: 4c 8b 6b 08                  	movq	0x8(%rbx), %r13
+ 5d2e799: 48 89 c7                     	movq	%rax, %rdi
+ 5d2e79c: 49 89 c4                     	movq	%rax, %r12
+ 5d2e79f: e8 dc 22 6c 00               	callq	0x63f0a80 <strlen@plt>
+ 5d2e7a4: 49 39 c5                     	cmpq	%rax, %r13
+ 5d2e7a7: 74 37                        	je	0x5d2e7e0 <.text+0x49154e0>
+ 5d2e7a9: 48 8b 45 00                  	movq	(%rbp), %rax
+ 5d2e7ad: 48 89 ef                     	movq	%rbp, %rdi
+ 5d2e7b0: ff 90 90 00 00 00            	callq	*0x90(%rax)
+ 5d2e7b6: 48 89 c5                     	movq	%rax, %rbp
+ 5d2e7b9: 48 85 c0                     	testq	%rax, %rax
+ 5d2e7bc: 74 11                        	je	0x5d2e7cf <.text+0x49154cf>
+ 5d2e7be: 4c 8b 63 08                  	movq	0x8(%rbx), %r12
+ 5d2e7c2: 48 89 c7                     	movq	%rax, %rdi
+ 5d2e7c5: e8 b6 22 6c 00               	callq	0x63f0a80 <strlen@plt>
+ 5d2e7ca: 49 39 c4                     	cmpq	%rax, %r12
+ 5d2e7cd: 74 49                        	je	0x5d2e818 <.text+0x4915518>
+ 5d2e7cf: 31 c0                        	xorl	%eax, %eax
+ 5d2e7d1: 48 83 c4 08                  	addq	$0x8, %rsp
+ 5d2e7d5: 5b                           	popq	%rbx
+ 5d2e7d6: 5d                           	popq	%rbp
+ 5d2e7d7: 41 5c                        	popq	%r12
+ 5d2e7d9: 41 5d                        	popq	%r13
+ 5d2e7db: c3                           	retq
+ 5d2e7dc: 0f 1f 40 00                  	nopl	(%rax)
+ 5d2e7e0: 48 8b 3b                     	movq	(%rbx), %rdi
+ 5d2e7e3: 4d 85 ed                     	testq	%r13, %r13
+ 5d2e7e6: 74 0f                        	je	0x5d2e7f7 <.text+0x49154f7>
+ 5d2e7e8: 4c 89 ea                     	movq	%r13, %rdx
+ 5d2e7eb: 4c 89 e6                     	movq	%r12, %rsi
+ 5d2e7ee: e8 ad 22 6c 00               	callq	0x63f0aa0 <memcmp@plt>
+ 5d2e7f3: 85 c0                        	testl	%eax, %eax
+ 5d2e7f5: 75 b2                        	jne	0x5d2e7a9 <.text+0x49154a9>
+ 5d2e7f7: 48 83 c4 08                  	addq	$0x8, %rsp
+ 5d2e7fb: b8 01 00 00 00               	movl	$0x1, %eax
+ 5d2e800: 5b                           	popq	%rbx
+ 5d2e801: 5d                           	popq	%rbp
+ 5d2e802: 41 5c                        	popq	%r12
+ 5d2e804: 41 5d                        	popq	%r13
+ 5d2e806: c3                           	retq
+ 5d2e807: 66 0f 1f 84 00 00 00 00 00   	nopw	(%rax,%rax)
+ 5d2e810: 31 c0                        	xorl	%eax, %eax
+ 5d2e812: c3                           	retq
+ 5d2e813: 0f 1f 44 00 00               	nopl	(%rax,%rax)
+ 5d2e818: 48 8b 3b                     	movq	(%rbx), %rdi
+ 5d2e81b: 4d 85 e4                     	testq	%r12, %r12
+ 5d2e81e: 74 d7                        	je	0x5d2e7f7 <.text+0x49154f7>
+ 5d2e820: 4c 89 e2                     	movq	%r12, %rdx
+ 5d2e823: 48 89 ee                     	movq	%rbp, %rsi
+ 5d2e826: e8 75 22 6c 00               	callq	0x63f0aa0 <memcmp@plt>
+ 5d2e82b: 85 c0                        	testl	%eax, %eax
+ 5d2e82d: 0f 94 c0                     	sete	%al
+ 5d2e830: eb 9f                        	jmp	0x5d2e7d1 <.text+0x49154d1>

@@ -1,0 +1,19 @@
+make doctor verify: PASS (initial baseline; full log work/worker28/doctor-verify.log)
+make reproduce: PASS (work/worker28/reproduce.log)
+python3 research/work-items/RE-004-i3913-fees-rebuild-solvency-refs/check.py: PASS
+{
+  "total_bytes": 1136,
+  "raw_equal_before": 1002,
+  "raw_equal_after": 1058,
+  "resolved_relocations": 14,
+  "residual_relocations": 20,
+  "unmasked_equal_bytes": 1056
+}
+Initial git pull failed: fatal: fetch-pack: invalid index-pack output
+First bounded git fetch: exit 124 after 45 seconds
+Final git fetch origin main: PASS
+Final git pull --ff-only origin main: PASS
+Final make doctor verify: PASS (work/worker28/final-doctor-verify.log)
+Final replay including archived-output comparison: PASS
+Verified checkout HEAD: 55f8b548f8d71afa0c7d58ad8c2fdf5098bb1cd9
+Python 3.12.3

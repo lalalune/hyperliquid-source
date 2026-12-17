@@ -1,0 +1,19 @@
+30b0073104b5a4cc04e3615ac38d2c1d1941c382
+a3b36188d87ce1d2586de20425b261b58850664f
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+capstone 5.0.7 pyelftools 0.33
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-004-i3908-assets-ownership-result-layout/check.py
+PASS: FDE, complete decode, 13 stores, 3 local table references, 6 corruption controls
+{"cases": 28672, "opt_levels": [0, 3], "sha256": "dcc1997d9d38cafdb34219c8c501467f7d0d0ca7309e982309705dae3499e2c1", "words_per_case": 5}
+make doctor verify exit=0
+make reproduce exit=0
+Verified 9656 evidence-packet manifests and 70573 entries (1 grandfathered rows reference no committed file).
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Full logs: work/w25-followup-final-doctor-verify.log and work/w25-followup-final-reproduce.log
+Overlap: fetched origin/main a3b36188d87ce1d2586de20425b261b58850664f; no README matches for 2f0f8c8, 2f0f872, 2f0f8bb, 2f0f8fc; no new packet path on origin/main.
+Initial check.py failed formatting null LSDA; corrected to retain null, then all checks passed.
+Controller heredoc failed with no space left on device; single-command ./run succeeded.
+Precommit diff check found a trailing space on raw ret; exporter now strips trailing spaces. Record/replay and diff check rerun.

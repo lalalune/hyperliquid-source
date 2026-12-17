@@ -1,0 +1,29 @@
+{
+  "python": "3.12.3",
+  "platform": "Linux x86_64",
+  "base": "8c8afa0b93dc9747fbf5c51559119e6772b4530f",
+  "parser_hashes": {
+    "research/work-items/RE-008-node115-link-staking-second-write-exits/verify.py": "3f8f0ced942bb740726a38244c2fa7fae1bc8b242104db5e4f78392d5120614b",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  },
+  "doctor_verify_log_sha256": "34ff1a3c2efdf352ec9fe13842d49257078dfcd8200dfc5042dd7f18be0bdcee",
+  "doctor_verify_tail": [
+    "SHA-256 OK: artifacts/keys/pub_key.asc",
+    "SHA-256 OK: artifacts/node/115/hl-node",
+    "SHA-256 OK: artifacts/node/115/hl-node.asc",
+    "SHA-256 OK: artifacts/node/115/node_metadata.json",
+    "SHA-256 OK: artifacts/visor/captured/hl-visor",
+    "SHA-256 OK: artifacts/visor/captured/hl-visor.asc",
+    "Valid signature: artifacts/node/115/hl-node",
+    "Valid signature: artifacts/visor/captured/hl-visor",
+    "Pinned upstream binary, signature and public key match.",
+    "python3 tools/verify_imports.py",
+    "Verified 39 imported files and all pinned source repositories.",
+    "python3 tools/verify_packets.py",
+    "Verified 9664 evidence-packet manifests and 70624 entries (1 grandfathered rows reference no committed file)."
+  ],
+  "objdump_version": "GNU objdump (GNU Binutils for Ubuntu) 2.42\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n",
+  "doctor_verify_exit": 0,
+  "fetch_before_commit_exit": 0
+}

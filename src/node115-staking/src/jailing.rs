@@ -118,31 +118,31 @@ impl JailingError {
     }
 }
 
-/// Reconstructs the stake-weighted median loop at `0x3c3c8b7..0x3c3c94c`:
-///
-/// 1. Inputs are `(Option<JailingTime>, u64 weight)` sorted ascending (matching
-///    Rust's `Option::Ord` where `None < Some(_)`).
-/// 2. Computes `total_stake` with saturating `u64` addition.
-/// 3. Walks entries accumulating `cum = cum.saturating_add(weight)`:
-///    - If an entry is `None` (`DWORD PTR [r11] == 0`), stops immediately and
-///      returns `None` (no jail).
-///    - If `cum >= (1u64 << 63)` (`js`) OR `2 * cum >= total_stake` (`jb` false),
-///      returns `Some(time)`.
-///    - Empty input returns `None`.
+/// The optional projection treats a missing timestamp as a stop before
+/// any dated votes. The live path below already has concrete timestamps.
 pub fn weighted_median_jail_until(entries: &[(Option<JailingTime>, u64)]) -> Option<JailingTime> {
-    if entries.is_empty() {
-        return None;
-    }
-    let mut sorted = entries.to_vec();
-    sorted.sort_by_key(|(t, _)| *t);
+    let mut rows = entries
+        .iter()
+        .map(|&(time, weight)| Some((time?, weight)))
+        .collect::<Option<Vec<_>>>()?;
+    dated_median(&mut rows)
+}
 
+// 0x3c3cf23 calls 0x4375f50 for 2..=20 rows. Equal timestamps
+// reach the unsigned weight comparison at 0x4376028 and 0x4376080.
+fn order_jail_votes(rows: &mut [(JailingTime, u64)]) {
+    rows.sort();
+}
+
+// 0x3c3c8bc..0x3c3c938 sums with saturation, then accepts exact half.
+fn dated_median(sorted: &mut [(JailingTime, u64)]) -> Option<JailingTime> {
+    order_jail_votes(sorted);
     let total_stake = sorted
         .iter()
         .fold(0u64, |acc, (_, w)| acc.saturating_add(*w));
 
     let mut cum = 0u64;
-    for (opt_time, weight) in sorted {
-        let time = opt_time?;
+    for &(time, weight) in sorted.iter() {
         cum = cum.saturating_add(weight);
         if (cum & (1u64 << 63)) != 0 || cum.wrapping_mul(2) >= total_stake {
             return Some(time);
@@ -364,11 +364,11 @@ pub(crate) fn submit_vote(
     // 0x3676a30 drains this target on the first crossing. 0x3d6f520
     // walks the submitted timestamps, skipping keys absent from weights.
     let votes = pending.remove(&target).unwrap();
-    let weighted: Vec<_> = votes
+    let mut weighted: Vec<_> = votes
         .into_iter()
-        .filter_map(|(voter, time)| weights.get(&voter).map(|&stake| (Some(time), stake)))
+        .filter_map(|(voter, time)| weights.get(&voter).map(|&stake| (time, stake)))
         .collect();
-    weighted_median_jail_until(&weighted)
+    dated_median(&mut weighted)
 }
 
 // 0x43516d0 and 0x422e280 use checked sums and compare widened products.
@@ -393,11 +393,30 @@ mod tests {
     }
 
     #[test]
+    fn jail_vote_order_breaks_timestamp_ties_by_unsigned_stake() {
+        let t = JailingTime::new(1, 0, 0);
+        let early = JailingTime::new(-1, 86_399, 0);
+        let late = JailingTime::new(1, 0, 1);
+        // Force both an adjacent swap and a shift past multiple equal dates.
+        let mut rows = [(t, u64::MAX), (t, 1 << 63), (t, 1), (late, 0), (early, 1)];
+        assert_eq!(dated_median(&mut rows), Some(t));
+        assert_eq!(
+            rows,
+            [(early, 1), (t, 1), (t, 1 << 63), (t, u64::MAX), (late, 0)]
+        );
+        for n in [2, 20, 21] {
+            let mut ties: Vec<_> = (0..n).rev().map(|w| (t, w)).collect();
+            assert_eq!(dated_median(&mut ties), Some(t));
+            assert!(ties.iter().map(|row| row.1).eq(0..n));
+        }
+    }
+
+    #[test]
     fn weighted_median_matches_none_short_circuit_and_2x_threshold() {
         let t1 = JailingTime::new(100, 10, 0);
         let t2 = JailingTime::new(100, 20, 0);
 
-        // Any None entry sorts first and stops without jailing (`0x3c3c90e`).
+        // A missing date stops the optional projection (`0x3c3c90e`).
         assert_eq!(
             weighted_median_jail_until(&[(None, 10), (Some(t1), 100)]),
             None

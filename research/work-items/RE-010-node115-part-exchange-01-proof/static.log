@@ -1,0 +1,93 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+0x2c75420 0x2c75615 501 b40b2f9675676be216437aceffbaf2f9d44cb36ab7de41975ea553e7bf25d758
+2c7542e 4885c9 test rcx, rcx
+2c75431 0f84b9010000 je 0x2c755f0
+2c75437 4989ce mov r14, rcx
+2c7543c 4989f7 mov r15, rsi
+2c7554f 48b800203d88792d0000 movabs rax, 0x2d79883d2000
+2c7555b 48f7f1 div rcx
+2c75561 4c89f7 mov rdi, r14
+2c75564 4c89fe mov rsi, r15
+2c75567 488d9390000000 lea rdx, [rbx + 0x90]
+2c7556e ff157cf98603 call qword ptr [rip + 0x386f97c]
+relative 0x64e4ef0 -> 0x434f580
+2c75574 4c39e0 cmp rax, r12
+2c75577 4c0f42e0 cmovb r12, rax
+2c75586 4d85e4 test r12, r12
+2c75589 7465 je 0x2c755f0
+0x434f580 0x434f65c 220 f2b8746ba71774f8761ab6975a191fb44120e38f966ee1bd61da0aef6e8cbfe3
+434f580 50 push rax
+434f581 483b7228 cmp rsi, qword ptr [rdx + 0x28]
+434f585 0f83c4000000 jae 0x434f64f
+434f58b 488b4a20 mov rcx, qword ptr [rdx + 0x20]
+434f58f 4869d658010000 imul rdx, rsi, 0x158
+434f596 0fb6441149 movzx eax, byte ptr [rcx + rdx + 0x49]
+434f59b 2a441148 sub al, byte ptr [rcx + rdx + 0x48]
+434f59f 0f8295000000 jb 0x434f63a
+434f5a5 b901000000 mov ecx, 1
+434f5aa 751a jne 0x434f5c6
+434f5ac 4889f8 mov rax, rdi
+434f5af 4809c8 or rax, rcx
+434f5b2 48c1e820 shr rax, 0x20
+434f5b6 0f848b000000 je 0x434f647
+434f5bc 4889f8 mov rax, rdi
+434f5bf 31d2 xor edx, edx
+434f5c1 48f7f1 div rcx
+434f5c4 59 pop rcx
+434f5c5 c3 ret
+434f5c6 0fb6f0 movzx esi, al
+434f5c9 40f6c601 test sil, 1
+434f5cd 740a je 0x434f5d9
+434f5cf b90a000000 mov ecx, 0xa
+434f5d4 83fe01 cmp esi, 1
+434f5d7 74d3 je 0x434f5ac
+434f5d9 a802 test al, 2
+434f5db 740e je 0x434f5eb
+434f5dd 486bc964 imul rcx, rcx, 0x64
+434f5e1 89f2 mov edx, esi
+434f5e3 83e2fe and edx, 0xfffffffe
+434f5e6 83fa02 cmp edx, 2
+434f5e9 74c1 je 0x434f5ac
+434f5eb a804 test al, 4
+434f5ed 7411 je 0x434f600
+434f5ef 4869c910270000 imul rcx, rcx, 0x2710
+434f5f6 89f2 mov edx, esi
+434f5f8 83e2fc and edx, 0xfffffffc
+434f5fb 83fa04 cmp edx, 4
+434f5fe 74ac je 0x434f5ac
+434f600 a808 test al, 8
+434f602 7411 je 0x434f615
+434f604 4869c900e1f505 imul rcx, rcx, 0x5f5e100
+434f60b 89f2 mov edx, esi
+434f60d 83e2f8 and edx, 0xfffffff8
+434f610 83fa08 cmp edx, 8
+434f613 7497 je 0x434f5ac
+434f615 a810 test al, 0x10
+434f617 7421 je 0x434f63a
+434f619 48ba0000c16ff2862300 movabs rdx, 0x2386f26fc10000
+434f623 4889c8 mov rax, rcx
+434f626 48f7e2 mul rdx
+434f629 700f jo 0x434f63a
+434f62b 4889c1 mov rcx, rax
+434f62e 83e6f0 and esi, 0xfffffff0
+434f631 83fe10 cmp esi, 0x10
+434f634 0f8472ffffff je 0x434f5ac
+434f63a 488d3d07741202 lea rdi, [rip + 0x2127407]
+434f641 ff15e9011902 call qword ptr [rip + 0x21901e9]
+434f647 89f8 mov eax, edi
+434f649 31d2 xor edx, edx
+434f64b f7f1 div ecx
+434f64d 59 pop rcx
+434f64e c3 ret
+434f64f 488d3d82721202 lea rdi, [rip + 0x2127282]
+434f656 ff15d4011902 call qword ptr [rip + 0x21901d4]
+0x6476a48 ('l1/src/spot_meta.rs', 1206, 57)
+0x64768d8 ('l1/src/spot_meta.rs', 119, 33)
+u64::MAX differences 0..19 returned; 20..255 decimal exit
+(1, 9999999999999999999, 0, 19) 0
+(1, 10000000000000000000, 0, 19) 1
+(1, 17, 2, 2) 17
+(1, 1, 2, 1) 0x6476a48
+(2, 1, 0, 0) 0x64768d8
+helper instructions visited 65 / 65
+0x434f629 jo -> jno difference 20: 2 instead of 0x6476a48

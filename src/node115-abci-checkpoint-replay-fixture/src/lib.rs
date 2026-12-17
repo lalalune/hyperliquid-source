@@ -185,13 +185,14 @@ pub struct RootSelectorCell {
 }
 
 impl RootSelectorCell {
-    /// Models the selected `0x5cadd50` return block (`0x5cae3a1..`):
+    /// Models the selected `0x5cadd50` return block (`0x5cae39b..`):
     /// writes `words[0] = r13 | rdi`, plus two derived words at `+8` and `+16`,
     /// while returning `r13` (not necessarily identical to `words[0]`).
     pub fn write_fallback(&mut self, r13: u64, rdi: u64, rdx: u64) -> u64 {
         self.words[0] = r13 | rdi;
-        self.words[1] = rdx | r13;
-        self.words[2] = rdx | rdi;
+        // SHLD takes the incoming low bit from the top of r13.
+        self.words[1] = (rdx << 1) | (r13 >> 63) | rdi;
+        self.words[2] = (rdx >> 62) | rdi;
         r13
     }
 }

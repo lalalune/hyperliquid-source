@@ -1,0 +1,366 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_revision": "ada01a7998f7d37a75afc1b06bcb7a4d156f4fbf",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "build_flags": [
+    "--edition=2024",
+    "--crate-type=bin",
+    "--crate-name=storage_key_probe",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Clto=thin",
+    "-Ccodegen-units=1",
+    "-Csave-temps",
+    "--extern jem_shim=<build>/libjem_shim.rlib"
+  ],
+  "target_start": "0x3d47d20",
+  "target_end": "0x3d47ebb",
+  "target_fde": {
+    "fde": 19247160,
+    "cie": 17028612,
+    "start": 64257312,
+    "end": 64257723,
+    "lsda": 3165688,
+    "index": 69014,
+    "next_index_upper_bound": 64257728,
+    "section": ".text"
+  },
+  "failure_helper": {
+    "start": "0x141e264",
+    "end": "0x141e279",
+    "bytes": "554889e54885ff7506ff153d140c05ff1517120c05",
+    "observation": "no return instruction; calls two external failure handlers",
+    "limitation": "noreturn convention assumed; transitive handlers not proved"
+  },
+  "caller_va": "0x3d48716",
+  "caller_bytes": "e805f6ffff",
+  "source_symbol": "_ZN17storage_key_probe18encode_storage_key17ha9ba5dfcdffdfea8E",
+  "source_length": 415,
+  "target_length": 411,
+  "source_sha256": "28b7764c20dab17043554da4be6f9aa9f67fe96a75811e23039cdc0d3c176d37",
+  "target_body_sha256": "f0e2fe83e9d6268d41a2c15c6423e09fbfcfa6ab5441e0008d0804e992409d91",
+  "source_file_sha256": "7abef4b772edb22c1cd4961a6e98ecb386b949d883778873d7cdf471f45a5e78",
+  "reused_shim_sha256": "0cf5fa5113e83d7257e55cf910aeee502beeac0e66aa2ddebdf0313ac3f40ef3",
+  "whole_body_comparison": "extent-mismatch; no aligned-byte score or identity credit",
+  "placement_map": [
+    [
+      0,
+      0,
+      21
+    ],
+    [
+      27,
+      34,
+      280
+    ],
+    [
+      307,
+      23,
+      11
+    ],
+    [
+      318,
+      314,
+      97
+    ]
+  ],
+  "placement_map_fields": [
+    "source_offset",
+    "target_offset",
+    "byte_count"
+  ],
+  "conditional_difference": "source js rel32 at 21; target jns rel8 at 21; successors exchanged",
+  "mapped_instruction_count": 106,
+  "instruction_checks": "all instructions covered exactly once",
+  "calls": [
+    {
+      "source_offset": 49,
+      "target_va": "0x3d47d58",
+      "target_destination": "0x64df480",
+      "kind": "GOT slot",
+      "relocation": {
+        "offset": 51,
+        "type": 9,
+        "addend": -4,
+        "symbol": "malloc"
+      },
+      "binding_status": "allocator ABI only; shim uses libc, target allocator not equated",
+      "target_relocation": {
+        "type": 8,
+        "addend": 104159280,
+        "symbol": null
+      }
+    },
+    {
+      "source_offset": 77,
+      "target_va": "0x3d47d74",
+      "target_destination": "0x64df508",
+      "kind": "GOT slot",
+      "relocation": {
+        "offset": 79,
+        "type": 9,
+        "addend": -4,
+        "symbol": "memcpy"
+      },
+      "binding_status": "ELF dynamic symbol memcpy",
+      "target_relocation": {
+        "type": 6,
+        "addend": 0,
+        "symbol": "memcpy"
+      }
+    },
+    {
+      "source_offset": 115,
+      "target_va": "0x3d47d9a",
+      "target_destination": "0x64df480",
+      "kind": "GOT slot",
+      "relocation": {
+        "offset": 117,
+        "type": 9,
+        "addend": -4,
+        "symbol": "malloc"
+      },
+      "binding_status": "allocator ABI only; shim uses libc, target allocator not equated",
+      "target_relocation": {
+        "type": 8,
+        "addend": 104159280,
+        "symbol": null
+      }
+    },
+    {
+      "source_offset": 249,
+      "target_va": "0x3d47e20",
+      "target_destination": "0x3d9e820",
+      "kind": "direct",
+      "relocation": {
+        "offset": 250,
+        "type": 4,
+        "addend": -4,
+        "symbol": ".text._ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17ha53d3e66c5f24df6E"
+      },
+      "binding_status": "Vec slice concat; target helper already registered separately; not equal in this build"
+    },
+    {
+      "source_offset": 267,
+      "target_va": "0x3d47e32",
+      "target_destination": "0x64df4a0",
+      "kind": "GOT slot",
+      "relocation": {
+        "offset": 269,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      "binding_status": "sized deallocation ABI only; shim ignores size and flags",
+      "target_relocation": {
+        "type": 8,
+        "addend": 104193584,
+        "symbol": null
+      }
+    },
+    {
+      "source_offset": 283,
+      "target_va": "0x3d47e42",
+      "target_destination": "0x64df4a0",
+      "kind": "GOT slot",
+      "relocation": {
+        "offset": 285,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      "binding_status": "sized deallocation ABI only; shim ignores size and flags",
+      "target_relocation": {
+        "type": 8,
+        "addend": 104193584,
+        "symbol": null
+      }
+    },
+    {
+      "source_offset": 312,
+      "target_va": "0x3d47d3c",
+      "target_destination": "0x64df498",
+      "kind": "GOT slot",
+      "relocation": {
+        "offset": 314,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+      },
+      "binding_status": "allocation/capacity failure role; body identity not established",
+      "target_relocation": {
+        "type": 8,
+        "addend": 21095012,
+        "symbol": null
+      }
+    },
+    {
+      "source_offset": 328,
+      "target_va": "0x3d47e64",
+      "target_destination": "0x64df498",
+      "kind": "GOT slot",
+      "relocation": {
+        "offset": 330,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+      },
+      "binding_status": "allocation/capacity failure role; body identity not established",
+      "target_relocation": {
+        "type": 8,
+        "addend": 21095012,
+        "symbol": null
+      }
+    },
+    {
+      "source_offset": 344,
+      "target_va": "0x3d47e74",
+      "target_destination": "0x64df498",
+      "kind": "GOT slot",
+      "relocation": {
+        "offset": 346,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+      },
+      "binding_status": "allocation/capacity failure role; body identity not established",
+      "target_relocation": {
+        "type": 8,
+        "addend": 21095012,
+        "symbol": null
+      }
+    },
+    {
+      "source_offset": 358,
+      "target_va": "0x3d47e82",
+      "target_destination": "0x3d54580",
+      "kind": "direct",
+      "relocation": {
+        "offset": 359,
+        "type": 4,
+        "addend": -4,
+        "symbol": ".text._ZN4core3ptr67drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$GT$$u3b$$u20$2$u5d$$GT$17hd804f3c472c0643cE"
+      },
+      "binding_status": "two Vec cleanup; separately registered; no new helper credit"
+    },
+    {
+      "source_offset": 366,
+      "target_va": "0x3d47e8a",
+      "target_destination": "0x63f0a50",
+      "kind": "direct",
+      "relocation": {
+        "offset": 367,
+        "type": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      "binding_status": "PLT resume boundary; LSDA identity not established"
+    },
+    {
+      "source_offset": 385,
+      "target_va": "0x3d47e9d",
+      "target_destination": "0x63f0a50",
+      "kind": "direct",
+      "relocation": {
+        "offset": 386,
+        "type": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      "binding_status": "PLT resume boundary; LSDA identity not established"
+    },
+    {
+      "source_offset": 401,
+      "target_va": "0x3d47ead",
+      "target_destination": "0x64df4a0",
+      "kind": "GOT slot",
+      "relocation": {
+        "offset": 403,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      "binding_status": "sized deallocation ABI only; shim ignores size and flags",
+      "target_relocation": {
+        "type": 8,
+        "addend": 104193584,
+        "symbol": null
+      }
+    },
+    {
+      "source_offset": 410,
+      "target_va": "0x3d47eb6",
+      "target_destination": "0x63f0a50",
+      "kind": "direct",
+      "relocation": {
+        "offset": 411,
+        "type": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      "binding_status": "PLT resume boundary; LSDA identity not established"
+    }
+  ],
+  "local_branches": [
+    {
+      "target": 21,
+      "source": 21,
+      "kind": "inverted sign branch; same successors"
+    },
+    {
+      "target": 47,
+      "source": 40,
+      "kind": "local branch",
+      "target_successor": 92
+    },
+    {
+      "target": 65,
+      "source": 58,
+      "kind": "local branch",
+      "target_successor": 332
+    },
+    {
+      "target": 90,
+      "source": 83,
+      "kind": "local branch",
+      "target_successor": 101
+    },
+    {
+      "target": 131,
+      "source": 124,
+      "kind": "local branch",
+      "target_successor": 314
+    },
+    {
+      "target": 264,
+      "source": 257,
+      "kind": "local branch",
+      "target_successor": 280
+    },
+    {
+      "target": 376,
+      "source": 380,
+      "kind": "local branch",
+      "target_successor": 386
+    }
+  ],
+  "controls": {
+    "target opcode flip": "rejected",
+    "source opcode flip": "rejected",
+    "truncated source": "rejected",
+    "shifted target": "rejected",
+    "missing relocation": "rejected",
+    "wrong conditional successor": "rejected"
+  },
+  "double_build": "identical full function bytes, relocation records and symbol",
+  "masks": "only compiler RELA 4-byte fields and verified local branch displacements",
+  "unresolved": [
+    "allocator implementation identity",
+    "concat helper identity in this build",
+    "unwind/LSDA identity",
+    "runtime prefix",
+    "whole ELF"
+  ]
+}
