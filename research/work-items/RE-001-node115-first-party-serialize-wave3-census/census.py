@@ -21,7 +21,8 @@ Strict adversarial admission gates (all enforced by --verify):
      `.data.rel.ro` `R_X86_64_RELATIVE` string-slice/pointer table).
   5. Zero overlap across BOTH `start`/`end` AND `start_va`/`end_va` against
      `research/byte-windows.json` (except exact already-folded `node115-fp-ser3-*` windows)
-     and ALL committed sibling packets under `research/work-items/`.
+     and committed sibling packets. One independent gossip replay of the same
+     registered body is authenticated separately, without a second claim.
 
 Usage (repository root):
   Generate:
@@ -472,6 +473,40 @@ def generate(deps_dir: Path) -> None:
     )
 
 
+GOSSIP_RECORDS = "research/work-items/RE-012-node115-gossip-nv-serialization/records.json"
+
+
+def same_gossip_replay(rec, interval, src, tgt, data, text):
+    """The NV caller packet replays an existing serializer, without registering it."""
+    if interval != (0x5A80250, 0x5A80369, GOSSIP_RECORDS):
+        return False
+    start, end, label = interval
+    if (rec["start"], rec["end"], rec["family_name"]) != (start, end, "NvStreamSignedActions"):
+        return False
+    path = ROOT / label
+    packet = json.loads(path.read_bytes())
+    if packet["target_sha256"] != TARGET_SHA256:
+        return False
+    hits = [r for r in packet["records"] if r["start"] == start]
+    if len(hits) != 1 or hits[0]["end"] != end:
+        return False
+    row = hits[0]
+    offset = row["source_offset"]
+    rebuilt = bytes.fromhex(path.with_name("rebuilt.hex").read_text())
+    call = 0x50E67FC
+    off = text["offset"] + call - text["address"]
+    edge = data[off:off + 5]
+    return (
+        edge[:1] == b"\xe8"
+        and call + 5 + int.from_bytes(edge[1:], "little", signed=True) == start
+        and packet["edges"][hex(call)] == [edge.hex(), hex(start)]
+        and rebuilt[offset:offset + end - start] == src
+        and bytes.fromhex(row["raw_target"]) == tgt
+        and row["source_body_sha256"] == sha(src)
+        and row["target_body_sha256"] == sha(tgt)
+    )
+
+
 def verify_committed() -> dict:
     census = json.loads((HERE / "records.json").read_text())
     meta = json.loads((HERE / "family_meta.json").read_text())
@@ -518,11 +553,6 @@ def verify_committed() -> dict:
         if fam["component"] != rec["component"]:
             raise AssertionError(f"component mismatch at 0x{start:x}")
         expected_strings = fam["variants"] if rec["family_kind"] == "enum" else fam["fields"]
-        for a, b, label in external:
-            if start < b and a < end:
-                raise AssertionError(
-                    f"overlap at 0x{start:x}..0x{end:x} against {label} (0x{a:x}..0x{b:x})"
-                )
         src = bodies[rec["source_offset"] : rec["source_offset"] + n]
         if sha(src) != rec["source_body_sha256"]:
             raise AssertionError(f"source sha mismatch at 0x{start:x}")
@@ -530,6 +560,13 @@ def verify_committed() -> dict:
         tgt = data[off : off + n]
         if sha(tgt) != rec["target_body_sha256"]:
             raise AssertionError(f"target sha mismatch at 0x{start:x}")
+        for a, b, label in external:
+            if start < b and a < end:
+                if same_gossip_replay(rec, (a, b, label), src, tgt, data, text):
+                    continue
+                raise AssertionError(
+                    f"overlap at 0x{start:x}..0x{end:x} against {label} (0x{a:x}..0x{b:x})"
+                )
         cmp = compare(src, tgt, rec["relocations"])
         if not cmp["relocation_qualified"] or cmp["raw_equal"] != rec["raw_equal"]:
             raise AssertionError(f"compare failed at 0x{start:x}")
