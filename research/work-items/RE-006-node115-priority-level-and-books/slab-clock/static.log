@@ -1,0 +1,228 @@
+RE-006 #3915 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+rel32 candidates 0x23e27a2 0x23e3ec7 0x23e42c7 0x23ea90b
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+0x23e0ef0	0x23e33aa	9402	.text	0x1107e34	0x103d604	0x218a8c	19764
+ 23e0f01:	4c 89 4c 24 48       	mov    QWORD PTR [rsp+0x48],r9
+ 23e1c1d:	4c 8b 64 24 48       	mov    r12,QWORD PTR [rsp+0x48]
+ 23e1c57:	e9 c4 00 00 00       	jmp    23e1d20
+ 23e1d1b:	4c 8b 64 24 48       	mov    r12,QWORD PTR [rsp+0x48]
+ 23e1e4b:	48 89 b4 24 50 09 00 00 	mov    QWORD PTR [rsp+0x950],rsi
+ 23e1f0b:	41 8b 54 24 60       	mov    edx,DWORD PTR [r12+0x60]
+ 23e1f10:	41 8b 44 24 64       	mov    eax,DWORD PTR [r12+0x64]
+ 23e1f15:	41 8b 4c 24 68       	mov    ecx,DWORD PTR [r12+0x68]
+ 23e1f1a:	41 89 d0             	mov    r8d,edx
+ 23e1f1d:	41 c1 f8 0d          	sar    r8d,0xd
+ 23e1f21:	41 8d 70 ff          	lea    esi,[r8-0x1]
+ 23e1f56:	c1 ea 04             	shr    edx,0x4
+ 23e1f59:	81 e2 ff 01 00 00    	and    edx,0x1ff
+ 23e1f8b:	81 c2 c5 06 f5 ff    	add    edx,0xfff506c5
+ 23e1f91:	48 63 d2             	movsxd rdx,edx
+ 23e1f94:	48 69 d2 80 51 01 00 	imul   rdx,rdx,0x15180
+ 23e1f9b:	48 01 c2             	add    rdx,rax
+ 23e1f9e:	89 c8                	mov    eax,ecx
+ 23e1fa0:	48 69 c0 83 de 1b 43 	imul   rax,rax,0x431bde83
+ 23e1fa7:	48 c1 e8 32          	shr    rax,0x32
+ 23e1fab:	48 69 ca e8 03 00 00 	imul   rcx,rdx,0x3e8
+ 23e1fb2:	48 01 c1             	add    rcx,rax
+ 23e1fb5:	31 c0                	xor    eax,eax
+ 23e1fb7:	48 85 c9             	test   rcx,rcx
+ 23e1fba:	48 0f 4f c1          	cmovg  rax,rcx
+ 23e1fbe:	48 89 84 24 50 09 00 00 	mov    QWORD PTR [rsp+0x950],rax
+ 23e203d:	48 8d bc 24 90 01 00 00 	lea    rdi,[rsp+0x190]
+ 23e2045:	48 8d b4 24 b8 08 00 00 	lea    rsi,[rsp+0x8b8]
+ 23e204d:	ba b8 00 00 00       	mov    edx,0xb8
+ 23e2052:	ff 15 b0 d4 0f 04    	call   QWORD PTR [rip+0x40fd4b0]        # 64df508
+ 23e247c:	48 8b bc 24 28 02 00 00 	mov    rdi,QWORD PTR [rsp+0x228]
+ 23e24c2:	74 43                	je     23e2507
+ 23e24cc:	49 89 fc             	mov    r12,rdi
+ 23e24f5:	4c 89 e7             	mov    rdi,r12
+ 23e255f:	4c 8b 4c 24 48       	mov    r9,QWORD PTR [rsp+0x48]
+ 23e2564:	e9 ff 00 00 00       	jmp    23e2668
+ 23e25ae:	48 89 bc 24 b0 00 00 00 	mov    QWORD PTR [rsp+0xb0],rdi
+ 23e25d9:	4c 8b 64 24 48       	mov    r12,QWORD PTR [rsp+0x48]
+ 23e25fb:	4d 89 e1             	mov    r9,r12
+ 23e2603:	48 8b bc 24 b0 00 00 00 	mov    rdi,QWORD PTR [rsp+0xb0]
+ 23e2643:	4c 8b 4c 24 48       	mov    r9,QWORD PTR [rsp+0x48]
+ 23e273d:	48 89 bc 24 28 04 00 00 	mov    QWORD PTR [rsp+0x428],rdi
+ 23e2790:	48 8d 94 24 90 03 00 00 	lea    rdx,[rsp+0x390]
+ 23e2798:	4c 8b 6c 24 28       	mov    r13,QWORD PTR [rsp+0x28]
+ 23e279d:	4c 89 ee             	mov    rsi,r13
+ 23e27a0:	31 c9                	xor    ecx,ecx
+ 23e27a2:	e8 f9 96 00 00       	call   23ebea0
+0x23e3b40	0x23e3f33	1011	.text	0x1107f30	0x103d604	0x218c08	19767
+ 23e3b8a:	4d 89 ce             	mov    r14,r9
+ 23e3d57:	41 8b 7e 60          	mov    edi,DWORD PTR [r14+0x60]
+ 23e3d5b:	41 8b 4e 64          	mov    ecx,DWORD PTR [r14+0x64]
+ 23e3d5f:	41 8b 56 68          	mov    edx,DWORD PTR [r14+0x68]
+ 23e3d63:	41 89 fa             	mov    r10d,edi
+ 23e3d66:	41 c1 fa 0d          	sar    r10d,0xd
+ 23e3d6a:	45 8d 42 ff          	lea    r8d,[r10-0x1]
+ 23e3d6e:	45 31 c9             	xor    r9d,r9d
+ 23e3d71:	45 85 d2             	test   r10d,r10d
+ 23e3d74:	7f 28                	jg     23e3d9e
+ 23e3d76:	41 b9 01 00 00 00    	mov    r9d,0x1
+ 23e3d7c:	45 29 d1             	sub    r9d,r10d
+ 23e3d7f:	4d 69 c9 1f 85 eb 51 	imul   r9,r9,0x51eb851f
+ 23e3d86:	49 c1 e9 27          	shr    r9,0x27
+ 23e3d8a:	41 ff c1             	inc    r9d
+ 23e3d8d:	45 69 d1 90 01 00 00 	imul   r10d,r9d,0x190
+ 23e3d94:	45 01 d0             	add    r8d,r10d
+ 23e3d97:	45 69 c9 4f c5 fd ff 	imul   r9d,r9d,0xfffdc54f
+ 23e3d9e:	c1 ef 04             	shr    edi,0x4
+ 23e3da1:	81 e7 ff 01 00 00    	and    edi,0x1ff
+ 23e3da7:	44 01 cf             	add    edi,r9d
+ 23e3daa:	45 69 c8 b5 05 00 00 	imul   r9d,r8d,0x5b5
+ 23e3db1:	41 c1 f9 02          	sar    r9d,0x2
+ 23e3db5:	4d 63 c0             	movsxd r8,r8d
+ 23e3db8:	4d 69 c0 1f 85 eb 51 	imul   r8,r8,0x51eb851f
+ 23e3dbf:	4d 89 c2             	mov    r10,r8
+ 23e3dc2:	49 c1 ea 3f          	shr    r10,0x3f
+ 23e3dc6:	49 c1 f8 25          	sar    r8,0x25
+ 23e3dca:	45 01 d0             	add    r8d,r10d
+ 23e3dcd:	44 29 c7             	sub    edi,r8d
+ 23e3dd0:	41 c1 f8 02          	sar    r8d,0x2
+ 23e3dd4:	44 01 cf             	add    edi,r9d
+ 23e3dd7:	44 01 c7             	add    edi,r8d
+ 23e3dda:	81 c7 c5 06 f5 ff    	add    edi,0xfff506c5
+ 23e3de0:	48 63 ff             	movsxd rdi,edi
+ 23e3de3:	48 69 ff 80 51 01 00 	imul   rdi,rdi,0x15180
+ 23e3dea:	48 01 cf             	add    rdi,rcx
+ 23e3ded:	89 d1                	mov    ecx,edx
+ 23e3def:	48 69 c9 83 de 1b 43 	imul   rcx,rcx,0x431bde83
+ 23e3df6:	48 c1 e9 32          	shr    rcx,0x32
+ 23e3dfa:	48 69 d7 e8 03 00 00 	imul   rdx,rdi,0x3e8
+ 23e3e01:	48 01 ca             	add    rdx,rcx
+ 23e3e04:	31 c9                	xor    ecx,ecx
+ 23e3e06:	48 85 d2             	test   rdx,rdx
+ 23e3e09:	48 0f 4f ca          	cmovg  rcx,rdx
+ 23e3e66:	48 89 8c 24 c8 00 00 00 	mov    QWORD PTR [rsp+0xc8],rcx
+ 23e3eb2:	48 8d 54 24 30       	lea    rdx,[rsp+0x30]
+ 23e3ec2:	31 c9                	xor    ecx,ecx
+ 23e3ec4:	4d 89 f1             	mov    r9,r14
+ 23e3ec7:	e8 d4 7f 00 00       	call   23ebea0
+0x23e3f40	0x23e4333	1011	.text	0x1107f84	0x103d604	0x218c2c	19768
+ 23e3f8a:	4d 89 ce             	mov    r14,r9
+ 23e4157:	41 8b 7e 60          	mov    edi,DWORD PTR [r14+0x60]
+ 23e415b:	41 8b 4e 64          	mov    ecx,DWORD PTR [r14+0x64]
+ 23e415f:	41 8b 56 68          	mov    edx,DWORD PTR [r14+0x68]
+ 23e4266:	48 89 8c 24 c8 00 00 00 	mov    QWORD PTR [rsp+0xc8],rcx
+ 23e42b2:	48 8d 54 24 30       	lea    rdx,[rsp+0x30]
+ 23e42c2:	31 c9                	xor    ecx,ecx
+ 23e42c4:	4d 89 f1             	mov    r9,r14
+ 23e42c7:	e8 d4 7b 00 00       	call   23ebea0
+0x23ea310	0x23ebe9f	7055	.text	0x1108268	0x103d604	0x218e80	19783
+ 23ea321:	4d 89 cf             	mov    r15,r9
+ 23ea4a8:	45 8b 67 60          	mov    r12d,DWORD PTR [r15+0x60]
+ 23ea4ac:	41 8b 6f 64          	mov    ebp,DWORD PTR [r15+0x64]
+ 23ea4b0:	45 8b 4f 68          	mov    r9d,DWORD PTR [r15+0x68]
+ 23ea4ca:	75 4d                	jne    23ea519
+ 23ea50e:	0f 84 2c 01 00 00    	je     23ea640
+ 23ea514:	e9 f3 01 00 00       	jmp    23ea70c
+ 23ea64b:	0f 84 97 00 00 00    	je     23ea6e8
+ 23ea659:	44 89 4c 24 20       	mov    DWORD PTR [rsp+0x20],r9d
+ 23ea65e:	48 89 6c 24 40       	mov    QWORD PTR [rsp+0x40],rbp
+ 23ea6a4:	48 8b 6c 24 40       	mov    rbp,QWORD PTR [rsp+0x40]
+ 23ea6a9:	44 8b 4c 24 20       	mov    r9d,DWORD PTR [rsp+0x20]
+ 23ea714:	44 89 e6             	mov    esi,r12d
+ 23ea717:	c1 fe 0d             	sar    esi,0xd
+ 23ea71a:	8d 56 ff             	lea    edx,[rsi-0x1]
+ 23ea71d:	31 c9                	xor    ecx,ecx
+ 23ea749:	41 c1 ec 04          	shr    r12d,0x4
+ 23ea74d:	41 81 e4 ff 01 00 00 	and    r12d,0x1ff
+ 23ea784:	81 c2 c5 06 f5 ff    	add    edx,0xfff506c5
+ 23ea78a:	48 63 d2             	movsxd rdx,edx
+ 23ea78d:	48 69 d2 80 51 01 00 	imul   rdx,rdx,0x15180
+ 23ea794:	48 01 ea             	add    rdx,rbp
+ 23ea797:	44 89 ce             	mov    esi,r9d
+ 23ea79a:	48 69 f6 83 de 1b 43 	imul   rsi,rsi,0x431bde83
+ 23ea7a1:	48 c1 ee 32          	shr    rsi,0x32
+ 23ea7a5:	48 69 d2 e8 03 00 00 	imul   rdx,rdx,0x3e8
+ 23ea7ac:	48 01 f2             	add    rdx,rsi
+ 23ea7af:	48 85 d2             	test   rdx,rdx
+ 23ea7b2:	48 0f 4e d1          	cmovle rdx,rcx
+ 23ea7ec:	48 89 94 24 48 03 00 00 	mov    QWORD PTR [rsp+0x348],rdx
+ 23ea8da:	45 8b 46 54          	mov    r8d,DWORD PTR [r14+0x54]
+ 23ea8de:	48 85 db             	test   rbx,rbx
+ 23ea8e1:	78 04                	js     23ea8e7
+ 23ea8e3:	41 8b 4e 50          	mov    ecx,DWORD PTR [r14+0x50]
+ 23ea8fb:	48 8d 94 24 b0 02 00 00 	lea    rdx,[rsp+0x2b0]
+ 23ea903:	48 8b 74 24 58       	mov    rsi,QWORD PTR [rsp+0x58]
+ 23ea908:	4d 89 f9             	mov    r9,r15
+ 23ea90b:	e8 90 15 00 00       	call   23ebea0
+0x23ebea0	0x23f0a75	19413	.text	0x11082bc	0x103d604	0x218f94	19784
+ 23ebec5:	4c 8b ba 98 00 00 00 	mov    r15,QWORD PTR [rdx+0x98]
+ 23ebf04:	74 35                	je     23ebf3b
+ 23ebf09:	49 89 d4             	mov    r12,rdx
+ 23ebf39:	eb 0d                	jmp    23ebf48
+ 23ebf3b:	49 89 d4             	mov    r12,rdx
+ 23ebf52:	4c 89 e3             	mov    rbx,r12
+ 23ebfc1:	48 89 d8             	mov    rax,rbx
+ 23ebfc4:	48 89 eb             	mov    rbx,rbp
+ 23ebfc7:	49 89 f6             	mov    r14,rsi
+ 23ebfca:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 23ec004:	48 8b 5c 24 10       	mov    rbx,QWORD PTR [rsp+0x10]
+ 23ec066:	4c 89 bc 24 a0 0c 00 00 	mov    QWORD PTR [rsp+0xca0],r15
+ 23ede37:	ba e0 00 00 00       	mov    edx,0xe0
+ 23ede3c:	4c 8d b4 24 50 01 00 00 	lea    r14,[rsp+0x150]
+ 23ede44:	4c 89 f7             	mov    rdi,r14
+ 23ede47:	48 89 de             	mov    rsi,rbx
+ 23ede4a:	ff 15 b8 16 0f 04    	call   QWORD PTR [rip+0x40f16b8]        # 64df508
+ 23ede50:	4c 89 b4 24 18 04 00 00 	mov    QWORD PTR [rsp+0x418],r14
+ 23ede58:	c6 84 24 10 04 00 00 01 	mov    BYTE PTR [rsp+0x410],0x1
+ 23ede60:	48 8d bc 24 d0 08 00 00 	lea    rdi,[rsp+0x8d0]
+ 23ede68:	48 8d 94 24 10 04 00 00 	lea    rdx,[rsp+0x410]
+ 23ede70:	48 89 ee             	mov    rsi,rbp
+ 23ede73:	e8 a8 43 69 00       	call   2a82220
+ 23ede78:	4c 8b ac 24 d0 08 00 00 	mov    r13,QWORD PTR [rsp+0x8d0]
+ 23ede80:	4c 3b ac 24 d0 00 00 00 	cmp    r13,QWORD PTR [rsp+0xd0]
+ 23ede88:	0f 85 6c 04 00 00    	jne    23ee2fa
+ 23ede8e:	48 8d bc 24 b0 07 00 00 	lea    rdi,[rsp+0x7b0]
+ 23ede96:	48 8d b4 24 50 01 00 00 	lea    rsi,[rsp+0x150]
+ 23ede9e:	ba b8 00 00 00       	mov    edx,0xb8
+ 23edea3:	ff 15 5f 16 0f 04    	call   QWORD PTR [rip+0x40f165f]        # 64df508
+ 23ee228:	48 8b 84 24 80 09 00 00 	mov    rax,QWORD PTR [rsp+0x980]
+ 23ee230:	48 85 c0             	test   rax,rax
+ 23ee233:	0f 88 c4 22 00 00    	js     23f04fd
+0x2a82220	0x2a825b2	914	.text	0xd7b148	0xca6ed8		35514
+ 2a8222e:	49 89 d7             	mov    r15,rdx
+ 2a82237:	0f b6 1a             	movzx  ebx,BYTE PTR [rdx]
+ 2a82243:	b8 c8 00 00 00       	mov    eax,0xc8
+ 2a82248:	49 03 47 08          	add    rax,QWORD PTR [r15+0x8]
+ 2a8228f:	49 8b 47 08          	mov    rax,QWORD PTR [r15+0x8]
+ 2a82293:	80 b8 b8 00 00 00 00 	cmp    BYTE PTR [rax+0xb8],0x0
+ 2a822cc:	49 8b 47 08          	mov    rax,QWORD PTR [r15+0x8]
+ 2a822d0:	80 b8 a0 00 00 00 00 	cmp    BYTE PTR [rax+0xa0],0x0
+0x23cd2d0	0x23cd6f5	1061	.text	0x1107574	0x103d604	0x218364	19731
+ 23cd2ef:	49 89 f7             	mov    r15,rsi
+ 23cd2f2:	49 89 fe             	mov    r14,rdi
+ 23cd4f4:	49 69 fc 10 01 00 00 	imul   rdi,r12,0x110
+ 23cd4fb:	49 03 7e 08          	add    rdi,QWORD PTR [r14+0x8]
+ 23cd4ff:	ba 10 01 00 00       	mov    edx,0x110
+ 23cd504:	4c 89 fe             	mov    rsi,r15
+ 23cd507:	ff 15 fb 1f 11 04    	call   QWORD PTR [rip+0x4111ffb]        # 64df508
+ 23cd582:	49 69 c4 10 01 00 00 	imul   rax,r12,0x110
+ 23cd589:	83 3c 07 02          	cmp    DWORD PTR [rdi+rax*1],0x2
+ 23cd58d:	0f 85 ab 00 00 00    	jne    23cd63e
+ 23cd593:	48 01 c7             	add    rdi,rax
+ 23cd596:	48 8b 47 08          	mov    rax,QWORD PTR [rdi+0x8]
+ 23cd59a:	49 89 46 20          	mov    QWORD PTR [r14+0x20],rax
+ 23cd59e:	ba 10 01 00 00       	mov    edx,0x110
+ 23cd5a3:	4c 89 fe             	mov    rsi,r15
+ 23cd5a6:	ff 15 5c 1f 11 04    	call   QWORD PTR [rip+0x4111f5c]        # 64df508
+0x23fea20	0x23ff508	2792	.text	0x11086f8	0x103d604	0x219790	19838
+ 23fec90:	41 ba 01 00 00 00    	mov    r10d,0x1
+ 23fec96:	45 29 ca             	sub    r10d,r9d
+ 23fec99:	4d 69 ca 1f 85 eb 51 	imul   r9,r10,0x51eb851f
+ 23feca0:	49 c1 e9 27          	shr    r9,0x27
+ 23feca4:	41 ff c1             	inc    r9d
+ 23feca7:	45 69 d1 90 01 00 00 	imul   r10d,r9d,0x190
+ 23fecae:	45 01 d0             	add    r8d,r10d
+ 23fecb1:	45 69 c9 4f c5 fd ff 	imul   r9d,r9d,0xfffdc54f
+ 23ff22d:	4d 8b 46 10          	mov    r8,QWORD PTR [r14+0x10]
+ 23ff231:	49 8b 76 18          	mov    rsi,QWORD PTR [r14+0x18]
+ 23ff235:	4c 89 43 20          	mov    QWORD PTR [rbx+0x20],r8
+ 23ff239:	48 89 73 28          	mov    QWORD PTR [rbx+0x28],rsi
+ 23ff385:	48 69 c6 10 01 00 00 	imul   rax,rsi,0x110
+ 23ff395:	48 8b b0 b8 00 00 00 	mov    rsi,QWORD PTR [rax+0xb8]
+Builder clock sequences equal without masks: 182 bytes
