@@ -1,0 +1,24 @@
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 capstone 5.0.7
+python3 -B research/work-items/RE-009-node115-abci-history-entry-cleanup/verify.py
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+verified calls {'0x2754dc0': ['0x2754c70', 'e86bde0200', '0x2782c30'], '0x2754dff': ['0x2754c70', 'e82cde0200', '0x2782c30'], '0x2754e39': ['0x2754c70', 'e8c2450200', '0x2779400'], '0x2dd0331': ['0x2dd0070', 'e83af00200', '0x2dff370'], '0x2dbeb27': ['0x2dbe650', 'e844080400', '0x2dff370']}
+0x2782c30 216 bytes, raw 192 outside RELA 192 / 192 fields 6
+0x2dff370 216 bytes, raw 194 outside RELA 192 / 192 fields 6
+two builds identical, both CFI programs and 32-byte LSDAs equal
+0x2779400 43 bytes, raw 35 outside RELA 35 / 35 fields 2
+0x246e3a0 139 bytes, raw 135 outside RELA 135 / 135 fields 1
+0x2447f90 938 bytes, raw 906 outside RELA 906 / 906 fields 8
+0x246e590 849 bytes, raw 811 outside RELA 811 / 825 fields 6
+u64/u64 control passes outer drop but fails drain: 866 / 906
+opcode and destination corruption detected for all qualifying comparisons
+bodies.bin ea4bfadc75ed1425e85d82d97b7b9e8cc9928d54fe2cc446a300dc563026f515
+compiled.json f3b4cc77992539299dd1b9d88c04ec413483aa89d2bb1ef857ae4ec1cc4f5386
+exit 0

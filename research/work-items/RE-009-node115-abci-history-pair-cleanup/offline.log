@@ -1,0 +1,27 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+capstone 5.0.7
+$ python3 -B research/work-items/RE-009-node115-abci-history-pair-cleanup/verify.py
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+verified direct calls 17
+CGUs 5
+0x22fbda0 216 raw 195 outside RELA 192 / 192 offsets [40, 51, 167, 198, 206, 212]
+exchanged pair rejected 27 differences outside RELA
+0x22ffd20 192 raw 168 outside RELA 168 / 168 offsets [46, 92, 142, 174, 182, 188]
+0x246e3a0 139 raw 135 outside RELA 135 / 135 offsets [119]
+CGUs 4
+0x24aaaa0 216 raw 192 outside RELA 192 / 192 offsets [27, 51, 167, 198, 206, 212]
+exchanged pair rejected 27 differences outside RELA
+0x24b1570 100 raw 84 outside RELA 84 / 84 offsets [30, 77, 90, 96]
+0x246e3a0 139 raw 135 outside RELA 135 / 135 offsets [119]
+opcode and displacement controls passed, two builds per CGU count, pair CFI and LSDA verified
+bodies.bin c6543760a364393495cda21199f5a6c3d315bcaf34f798fdc8d4cbde243fcf02
+compiled.json 9ad7ca4cdab150e28412b8ea405b83b7324e2141a21672a76b8507eb2248ac26
+exit 0
