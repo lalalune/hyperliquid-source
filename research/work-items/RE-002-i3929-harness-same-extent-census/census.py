@@ -261,6 +261,21 @@ def reviewed_peers(registry, doc, bodies, data, text):
         assert compare(body, target, row["relocations"]) == row["comparison"]
         assert row["comparison"]["relocation_qualified"]
         checked[ROOT / path, index] = row
+
+    # #11234 retained both the rejected HSE candidate and the later object.
+    # Only the unplaced compiler hash can identify the active source.
+    path = "research/work-items/RE-002-node115-hashbrown-hyper-upgrades/prior-comparisons.json"
+    raw = pinned(path)
+    assert sha(raw) == "9797150c84285c18aa8f5f40d2baa7e9ac1c492bd1983fb9079e01fbb2494a4e"
+    for index, row in enumerate(json.loads(raw)["records"]):
+        original = doc["records"][row["census_index"]]
+        assert row["id"] == original["id"]
+        assert row["prior_sha256"] == original["source_body_sha256"]
+        owner = owners[row["id"]]
+        assert (owner["start"], owner["end"]) == (row["start"], row["end"])
+        assert owner["target_body_sha256"] == row["linked_sha256"] == original["target_body_sha256"]
+        assert owner["source"]["body_sha256"] == row["compiler_sha256"] != row["linked_sha256"]
+        checked[ROOT / path, index] = row
     return checked
 
 
