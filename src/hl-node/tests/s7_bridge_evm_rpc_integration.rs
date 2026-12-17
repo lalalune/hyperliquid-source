@@ -108,10 +108,12 @@ fn bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine() {
     assert_eq!(o2, Ok(DepositOutcome::Finished { credited: true }));
     assert_eq!(eng.bridge2_state().bal, 5_000_000);
 
-    // Negative control: withdrawal >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX rejected with 0x154.
+    // Negative control: a withdrawal signature for BRIDGE2_AMOUNT_EXCLUSIVE_MAX is 0x154.
     let cap_err = eng
         .bridge2_state_mut()
-        .request_withdrawal(user, dest, BRIDGE2_AMOUNT_EXCLUSIVE_MAX, 1)
+        .sign_withdrawal(
+            v1, user, dest, BRIDGE2_AMOUNT_EXCLUSIVE_MAX, 7, [0u8; 65], &valset, |_, _| None,
+        )
         .unwrap_err();
     assert_eq!(cap_err.discriminant(), Some(BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE));
 
