@@ -169,3 +169,135 @@ fn all_eleven_value_offsets() {
         }
     }
 }
+
+fn consume(
+    side: WithdrawalSide,
+    query: u64,
+    skip: bool,
+    descriptor: [u64; 3],
+    images: &Images,
+    trace: &mut Vec<(u64, u64)>,
+) -> Result<[Option<u64>; 4], WithdrawalSelectionStop> {
+    let key = BridgeRequestKey {
+        address: [7; 20],
+        word: 5,
+    };
+    let mut row = [0; 72];
+    let (offset, desc) = if side == At80 { (8, 40) } else { (33, 0) };
+    row[offset..offset + 32].copy_from_slice(&encoded(side, query));
+    row[if side == At80 { 0 } else { 32 }] = skip as u8;
+    put(&mut row, desc, TREE);
+    for (i, x) in descriptor.into_iter().enumerate() {
+        put(&mut row, desc + 8 + i * 8, x);
+    }
+    let mut rows = WithdrawalRows::from_sorted(side, 2, 1, vec![(key.clone(), row)]).unwrap();
+    let out = rows.take_tree_with_cleanup(&key, images, |p, n| trace.push((p, n)));
+    assert_eq!(rows.entries().count(), 0);
+    out
+}
+
+#[test]
+fn drain_separator_and_final_spine() {
+    for side in [At80, AtB8] {
+        let mut images = Images::new();
+        // Two internal children of a one-key root, six leaves each.
+        for id in 1..=15 {
+            let (parent, edge, keys, edges) = match id {
+                1 => (0, 0, vec![36], vec![2, 3]),
+                2 | 3 => (
+                    1,
+                    id - 2,
+                    (1..6).map(|i| 36 * (id - 2) + 6 * i).collect(),
+                    (0..6).map(|i| 4 + 6 * (id - 2) + i).collect(),
+                ),
+                _ => (
+                    2 + (id - 4) / 6,
+                    (id - 4) % 6,
+                    (1..6).map(|i| 6 * (id - 4) + i).collect(),
+                    vec![],
+                ),
+            };
+            let mut buf = node(side, &keys, &edges);
+            put(&mut buf, 0x420, parent);
+            buf[0x428] = edge as u8;
+            for (index, k) in keys.into_iter().enumerate() {
+                let pos = 64 * index;
+                put(&mut buf, pos, k);
+                put(&mut buf, pos + 8, 100 + k);
+                put(&mut buf, pos + 32, 2);
+                put(&mut buf, pos + 40, 200 + k);
+            }
+            images.insert(id, buf);
+        }
+        let mut baseline = vec![];
+        assert_eq!(
+            consume(side, 36, false, [1, 2, 71], &images, &mut baseline),
+            Ok(HIT)
+        );
+        println!("drain {side:?} {baseline:?}");
+        assert_eq!(baseline.len(), if side == At80 { 157 } else { 86 });
+        assert_eq!(
+            &baseline[baseline.len() - 3..],
+            &[(15, 0x430), (3, 0x490), (1, 0x490)]
+        );
+        for (q, skip, result) in [(71, false, HIT), (72, false, MISS), (36, true, MISS)] {
+            let mut trace = vec![];
+            assert_eq!(
+                consume(side, q, skip, [1, 2, 71], &images, &mut trace),
+                Ok(result)
+            );
+            assert_eq!(trace, baseline);
+        }
+        for (id, offset) in [(1, 0x420), (4, 0x428), (3, 0x420), (2, 0x430), (15, 0x42a)] {
+            let mut bad = images.clone();
+            bad.get_mut(&id).unwrap()[offset] ^= 1;
+            assert_eq!(
+                consume(side, 36, false, [1, 2, 71], &bad, &mut vec![]),
+                Err(InvalidStorage)
+            );
+        }
+    }
+}
+
+#[test]
+fn enclosing_cleanup_respects_selected_stops_and_null_roots() {
+    for side in [At80, AtB8] {
+        let mut images = Images::from([(1, node(side, &[3], &[]))]);
+        let mut trace = vec![];
+        assert_eq!(
+            consume(side, 3, false, [0, 99, 99], &images, &mut trace),
+            Ok(MISS)
+        );
+        let (first, second) = if side == At80 {
+            (0x488, 0x328)
+        } else {
+            (0x170, 0x10)
+        };
+        images.insert(2, vec![0; first]);
+        images.insert(3, vec![0; second]);
+        let row = images.get_mut(&1).unwrap();
+        for (i, n) in [(0, TREE), (8, 2), (40, 3), (56, 1)] {
+            put(row, i, n);
+        }
+        assert_eq!(
+            consume(side, 3, false, [1, 0, 1], &images, &mut trace),
+            Err(Nonempty)
+        );
+        put(images.get_mut(&1).unwrap(), 32, TREE);
+        assert_eq!(
+            consume(side, 3, false, [1, 0, 1], &images, &mut trace),
+            Err(NoVoter)
+        );
+        assert!(trace.is_empty());
+        put(images.get_mut(&1).unwrap(), 56, 0);
+        assert_eq!(
+            consume(side, 3, false, [1, 0, 1], &images, &mut trace),
+            Ok(HIT)
+        );
+        assert_eq!(trace, [(2, first as u64), (3, second as u64), (1, 0x430)]);
+        assert_eq!(
+            consume(side, 3, false, [1, 0, 2], &images, &mut vec![]),
+            Err(InvalidStorage)
+        );
+    }
+}

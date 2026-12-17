@@ -422,6 +422,7 @@ pub enum WithdrawalSelectionStop {
 /// directions of each edge before relying on postorder release.
 struct WithdrawalDrain<'a> {
     images: &'a std::collections::BTreeMap<u64, Vec<u8>>,
+    enclosing: Option<WithdrawalSide>,
     leaf: usize,
     parent_offset: usize,
     remaining: u64,
@@ -461,9 +462,16 @@ impl WithdrawalDrain<'_> {
             .remaining
             .checked_sub(count as u64)
             .ok_or(InvalidStorage)?;
-        if height != 0 {
-            for child in 0..=count {
-                self.visit(word(self.leaf + child * 8), height - 1, ptr, child)?;
+        // A completed child is released before the separator to its right.
+        // The final edge has no corresponding separator.
+        for index in 0..=count {
+            if height != 0 {
+                self.visit(word(self.leaf + index * 8), height - 1, ptr, index)?;
+            }
+            if let Some(side) = self.enclosing {
+                if index < count {
+                    side.release_pair(&node[index * 64..][..64], Some(self.images), self.release)?;
+                }
             }
         }
         if parent == 0 && self.remaining != 0 {
@@ -569,46 +577,9 @@ impl WithdrawalRows {
             // The second successful search drops a zero-root temporary.
             // No storage changed between the two searches.
             lookup()?;
-            let (first_stride, first_leaf, second_stride, second_leaf) = match self.side {
-                WithdrawalSide::At80 => (104, 0x488, 72, 0x328),
-                WithdrawalSide::AtB8 => (32, 0x170, 0, 0x10),
-            };
             for i in 0..len {
                 let row = &storage[(head + i) % storage.len()];
-                for (start, stride, leaf) in [
-                    (32, first_stride, first_leaf),
-                    (64, second_stride, second_leaf),
-                ] {
-                    let count = word(row, start);
-                    let ptr = word(row, start + 8);
-                    if count == TREE {
-                        if ptr == 0 {
-                            continue;
-                        }
-                        if let Some(images) = images {
-                            WithdrawalDrain {
-                                images,
-                                leaf: leaf as usize,
-                                parent_offset: if start == 32 { 0x160 } else { 0 },
-                                remaining: word(row, start + 24),
-                                release,
-                            }
-                            .visit(ptr, word(row, start + 16), 0, 0)?;
-                            continue;
-                        }
-                        if word(row, start + 16) != 0 {
-                            return Err(Tree);
-                        }
-                        if word(row, start + 24) > 11 {
-                            return Err(InvalidStorage);
-                        }
-                        // Each key yields a discarded handle. Only the terminal
-                        // step releases the parentless leaf, even at length zero.
-                        release(ptr, leaf);
-                    } else if count != 0 && stride != 0 {
-                        release(ptr, count.wrapping_mul(stride));
-                    }
-                }
+                self.side.release_pair(&row[32..], images, release)?;
             }
             if capacity != 0 {
                 release(word(&value, descriptor + 8), capacity.wrapping_mul(96));
@@ -648,10 +619,55 @@ impl WithdrawalRows {
         key: &crate::BridgeRequestKey,
         images: &std::collections::BTreeMap<u64, Vec<u8>>,
     ) -> Result<[Option<u64>; 4], WithdrawalSelectionStop> {
-        use WithdrawalSelectionStop::InvalidStorage;
         let Some(value) = self.take(key) else {
             return Ok(Self::result_words(false));
         };
+        self.search_tree(&value, images)
+    }
+
+    /// Include the repeated selection and normal destruction of the removed
+    /// tree. Images must describe disjoint trees with valid lengths and links.
+    /// Invalid fixtures can leave a prefix of the release trace visible.
+    pub fn take_tree_with_cleanup(
+        &mut self,
+        key: &crate::BridgeRequestKey,
+        images: &std::collections::BTreeMap<u64, Vec<u8>>,
+        mut release: impl FnMut(u64, u64),
+    ) -> Result<[Option<u64>; 4], WithdrawalSelectionStop> {
+        let Some(value) = self.take(key) else {
+            return Ok(Self::result_words(false));
+        };
+        let result = self.search_tree(&value, images)?;
+        // The repeated hit consumes a zero-root temporary before cleanup.
+        self.search_tree(&value, images)?;
+        let desc = match self.side {
+            WithdrawalSide::At80 => 40,
+            WithdrawalSide::AtB8 => 0,
+        };
+        let word = |i: usize| u64::from_le_bytes(value[desc + i..desc + i + 8].try_into().unwrap());
+        if word(0) != 1 << 63 {
+            return Err(WithdrawalSelectionStop::InvalidStorage);
+        }
+        if word(8) != 0 {
+            WithdrawalDrain {
+                images,
+                enclosing: Some(self.side),
+                leaf: 0x430,
+                parent_offset: 0x420,
+                remaining: word(24),
+                release: &mut release,
+            }
+            .visit(word(8), word(16), 0, 0)?;
+        }
+        Ok(result)
+    }
+
+    fn search_tree(
+        &self,
+        value: &[u8; 72],
+        images: &std::collections::BTreeMap<u64, Vec<u8>>,
+    ) -> Result<[Option<u64>; 4], WithdrawalSelectionStop> {
+        use WithdrawalSelectionStop::InvalidStorage;
         let (tag, desc) = match self.side {
             WithdrawalSide::At80 => (0, 40),
             WithdrawalSide::AtB8 => (32, 0),
@@ -683,7 +699,7 @@ impl WithdrawalRows {
             let mut index = 0;
             while index < count {
                 let offset = 0x2c0 + index * 32;
-                match self.side.compare(&value, &node[offset..offset + 32]) {
+                match self.side.compare(value, &node[offset..offset + 32]) {
                     std::cmp::Ordering::Less => index += 1,
                     std::cmp::Ordering::Greater => break,
                     std::cmp::Ordering::Equal => {
@@ -727,6 +743,59 @@ impl WithdrawalRows {
 }
 
 impl WithdrawalSide {
+    fn release_pair(
+        self,
+        row: &[u8],
+        images: Option<&std::collections::BTreeMap<u64, Vec<u8>>>,
+        release: &mut dyn FnMut(u64, u64),
+    ) -> Result<(), WithdrawalSelectionStop> {
+        use WithdrawalSelectionStop::*;
+        const TREE: u64 = 1 << 63;
+        let word = |bytes: &[u8], start: usize| {
+            u64::from_le_bytes(bytes[start..start + 8].try_into().unwrap())
+        };
+        let (first_stride, first_leaf, second_stride, second_leaf) = match self {
+            WithdrawalSide::At80 => (104, 0x488, 72, 0x328),
+            WithdrawalSide::AtB8 => (32, 0x170, 0, 0x10),
+        };
+        for (start, stride, leaf) in [
+            (0, first_stride, first_leaf),
+            (32, second_stride, second_leaf),
+        ] {
+            let count = word(row, start);
+            let ptr = word(row, start + 8);
+            if count == TREE {
+                if ptr == 0 {
+                    continue;
+                }
+                if let Some(images) = images {
+                    WithdrawalDrain {
+                        images,
+                        enclosing: None,
+                        leaf: leaf as usize,
+                        parent_offset: if start == 0 { 0x160 } else { 0 },
+                        remaining: word(row, start + 24),
+                        release,
+                    }
+                    .visit(ptr, word(row, start + 16), 0, 0)?;
+                    continue;
+                }
+                if word(row, start + 16) != 0 {
+                    return Err(Tree);
+                }
+                if word(row, start + 24) > 11 {
+                    return Err(InvalidStorage);
+                }
+                // Each key yields a discarded handle. Only the terminal
+                // step releases the parentless leaf, even at length zero.
+                release(ptr, leaf);
+            } else if count != 0 && stride != 0 {
+                release(ptr, count.wrapping_mul(stride));
+            }
+        }
+        Ok(())
+    }
+
     fn compare(self, value: &[u8; 72], stored: &[u8]) -> std::cmp::Ordering {
         match self {
             Self::At80 => stored[8..28].cmp(&value[16..36]).then_with(|| {
