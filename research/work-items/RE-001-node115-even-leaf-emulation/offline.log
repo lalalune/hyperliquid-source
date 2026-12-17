@@ -1,0 +1,63 @@
+$ python3 research/work-items/RE-001-node115-even-leaf-emulation/verify.py
+src/node115-two-span-projection: 912 rows
+src/node115-buffer-hash32: 988 rows
+src/node115-newline-requests: 3717 rows
+src/node115-ready-identity: 322 rows
+0x152e360: 37/37 instructions interpreted
+0x154cd10: 79/80 instructions interpreted
+0x1686bd0: 159/173 instructions interpreted
+0x61da8b0: 110/110 instructions interpreted
+controls: 12
+
+$ python3 -m unittest -v tests/test_node115_even_leaf_emulation.py
+test_rows_rederive_from_target (tests.test_node115_even_leaf_emulation.EvenLeafEmulation.test_rows_rederive_from_target) ... ok
+test_sources_match_and_wrong_sources_fail (tests.test_node115_even_leaf_emulation.EvenLeafEmulation.test_sources_match_and_wrong_sources_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 10.358s
+
+OK
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-two-span-projection/Cargo.toml
+test head_normalization_single_subtraction_and_wrapping_stride ... ok
+test zero_count_and_exact_split_seam ... ok
+test spans_match_target_rows ... ok
+test static_target_relation_boundary_vectors ... ok
+test matches_the_branch_relation_for_u64_inputs ... ok
+
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-two-span-projection/Cargo.toml
+test head_normalization_single_subtraction_and_wrapping_stride ... ok
+test zero_count_and_exact_split_seam ... ok
+test spans_match_target_rows ... ok
+test static_target_relation_boundary_vectors ... ok
+test matches_the_branch_relation_for_u64_inputs ... ok
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-buffer-hash32/Cargo.toml
+test hashes_match_target_rows ... ok
+test sixteen_byte_stripe_loop_unaligned_and_tail_boundaries ... ok
+test matches_known_xxh32_reference_vectors_and_null_pointer_contract ... ok
+
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-buffer-hash32/Cargo.toml
+test hashes_match_target_rows ... ok
+test matches_known_xxh32_reference_vectors_and_null_pointer_contract ... ok
+test sixteen_byte_stripe_loop_unaligned_and_tail_boundaries ... ok
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-newline-requests/Cargo.toml
+test requests_status_and_flag_match_target_rows ... ok
+test normalizes_nonzero_callback_error_to_one_and_stops_immediately ... ok
+test emits_four_space_indent_only_when_flag_nonzero_and_updates_flag_per_line ... ok
+
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-newline-requests/Cargo.toml
+test requests_status_and_flag_match_target_rows ... ok
+test emits_four_space_indent_only_when_flag_nonzero_and_updates_flag_per_line ... ok
+test normalizes_nonzero_callback_error_to_one_and_stops_immediately ... ok
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-ready-identity/Cargo.toml
+test scan_matches_target_rows ... ok
+test disabled_gate_short_circuits_and_counter_limit_refuses ... ok
+test requires_exact_token_word_length_and_byte_match ... ok
+
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-ready-identity/Cargo.toml
+test scan_matches_target_rows ... ok
+test disabled_gate_short_circuits_and_counter_limit_refuses ... ok
+test requires_exact_token_word_length_and_byte_match ... ok
