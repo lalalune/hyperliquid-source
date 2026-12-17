@@ -14,34 +14,17 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test priority_rate_limit ... ok
 test request_fields_are_required ... ok
 test raw_transaction_bytes ... ok
+test defaults_read_from_the_target_and_token_pairs ... ok
 test trailing_options_may_be_absent_and_templates_nest_three_newtypes ... ok
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
-    Finished `release` profile [optimized] target(s) in 1m 08s
-rustc 1.95.0 (59807616e 2026-04-14)
-binary: rustc
-commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
-commit-date: 2026-04-14
-host: x86_64-unknown-linux-gnu
-release: 1.95.0
-LLVM version: 22.1.2
-    Finished `test` profile [unoptimized + debuginfo] target(s) in <time>
-test tests::deployment_operations ... ok
-test tests::votes_and_parsed_order_wires ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
-test request_fields_are_required ... ok
-test priority_rate_limit ... ok
-test raw_transaction_bytes ... ok
-test trailing_options_may_be_absent_and_templates_nest_three_newtypes ... ok
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
-    Finished `release` profile [optimized] target(s) in 1m 24s
+    Finished `release` profile [optimized] target(s) in <time>
+    Finished `release` profile [optimized] target(s) in <time>
 $ python3 research/work-items/RE-002-node115-deps-wave-deployments/census.py --write A B
 2 identical builds; excluded {}
-verified {"fdes": 42, "bytes": 173379, "raw_equal_bytes": 161705, "shapes": 19}
+verified {"fdes": 60, "bytes": 277355, "raw_equal_bytes": 258316, "shapes": 29}
 $ python3 research/work-items/RE-002-node115-deps-wave-deployments/census.py
-verified {"fdes": 42, "bytes": 173379, "raw_equal_bytes": 161705, "shapes": 19}
+verified {"fdes": 60, "bytes": 277355, "raw_equal_bytes": 258316, "shapes": 29}
 $ python3 -m unittest tests/test_deps_wave_deployments_115.py -v
 test_changed_instruction_extent_or_mask (tests.test_deps_wave_deployments_115.DeploymentTests.test_changed_instruction_extent_or_mask) ... ok
 test_first_party_location_is_rejected (tests.test_deps_wave_deployments_115.DeploymentTests.test_first_party_location_is_rejected) ... ok
