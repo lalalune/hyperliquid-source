@@ -1,0 +1,31 @@
+toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+$ cd harness && CARGO_TARGET_DIR=OBJ RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline   (fresh perp_asset objects)
+    Finished `release` profile [optimized] target(s)
+$ writers.py --write OBJDIR/release/deps
+('assets', '') 3 2439
+windows 3 bytes 2439 {'already registered': 311}
+$ writers.py --register
+registered {'research/byte-windows/fp-assets.json': 3}
+$ writers.py --verify --rebuild OBJDIR/release/deps
+verified 3 windows 2439 bytes 2296 raw-equal
+$ writers.py --links OBJDIR/release/deps
+<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+    0x231e050 142 B x7  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+    0x43bd910 142 B x7  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+    0x5963a10 142 B x7  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+<perp_asset::votes::MarginMode as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>, rmp_serde::config::StructMapConfig<rmp_
+    0x2924dc0 548 B x1  risk enum serialize Fam16 (0x2924dc0)
+    0x3c41210 548 B x1  risk enum serialize Fam16 (0x3c41210)
+    0x5a27570 548 B x1  risk enum serialize Fam16 (0x5a27570)
+rmp::encode::str::write_str::<alloc::vec::Vec<u8>>
+    0x25e8bf0 650 B x2  rmp (0.8.14) _ZN3rmp6encode3str9write_str17h3f249a222d9295f5E
+    0x41c6610 532 B x2  rmp (0.8.14) _ZN3rmp6encode3str9write_str17h21a3aa8f05e6cd09E
+    0x57cf5d0 650 B x2  rmp (0.8.14) _ZN3rmp6encode3str9write_str17h3f249a222d9295f5E
+rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>
+    0x25e9f10 901 B x2  rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    0x3d51450 901 B x2  rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    0x57cfd20 901 B x2  rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h27553f30274cedf5E
+$ negative control: MarginMode and MarginTableId moved into the root module (no mod votes), same build
+rebuilt PerpAssetInfo struct-map writer vs 0x2d3b390: 855 vs 813 <perp_asset::PerpAssetInfo as serde_core::ser::Se
+$ writers.py --verify --rebuild OBJDIR/release/deps   (final source rebuilt)
+verified 3 windows 2439 bytes 2296 raw-equal
