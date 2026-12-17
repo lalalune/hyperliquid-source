@@ -5,6 +5,9 @@ edition = "2021"
 publish = false
 license = "MIT"
 
+[features]
+encoders = ["node/encoders"]
+
 [dependencies]
 base = { path = "../base" }
 node = { path = "../node" }
