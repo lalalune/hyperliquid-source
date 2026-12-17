@@ -1,0 +1,4 @@
+//! Inputs to node #115 spot balance guards, reconstructed from their callers.
+#![forbid(unsafe_code)]
+
+pub mod caller_inputs;
