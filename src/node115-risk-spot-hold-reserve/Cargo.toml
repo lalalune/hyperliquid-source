@@ -19,3 +19,8 @@ unsafe_code = "forbid"
 opt-level = 3
 overflow-checks = true
 codegen-units = 1
+
+[patch.crates-io]
+equivalent = { path = "vendor/equivalent-1.0.3" }
+hashbrown = { path = "vendor/hashbrown-0.15.2" }
+indexmap = { path = "vendor/indexmap-2.7.1" }
