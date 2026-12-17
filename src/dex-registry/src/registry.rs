@@ -139,6 +139,8 @@ pub enum RegistryError {
     RegistrationClassDenied,
     /// RegisterAsset found another non-migrated DEX for this address (0xf0).
     DeployerAlreadyRegistered,
+    /// Post-stake lookup found Main or a different owner (0xf4).
+    RegistrationOwnerMismatch,
     /// Caller lacks deployer or sub-deployer authority for the action.
     UnauthorizedDeployer,
     /// DEX is disabled by the user, validators or quote-token migration.
@@ -261,6 +263,27 @@ impl<C> DexRegistry<C> {
                 matches!(&slot.metadata, DexMetadata::Hip3 { schema, .. } if schema.name == name)
             })
             .map(Pdi)
+    }
+
+    /// Existing RegisterAsset continuation at 0x2c46531 after stake
+    /// success or bypass. Re-read by name and compare the captured owner,
+    /// even for delegated requests. Success uses the row's stored PDI.
+    pub fn resolve_registration_owner(
+        &self,
+        name: &str,
+        deployer: &Address,
+    ) -> Result<Pdi, RegistryError> {
+        if name.is_empty() && self.is_empty() {
+            return Err(RegistryError::InvalidMainDexOrder);
+        }
+        let index = self
+            .pdi_by_name(name)
+            .ok_or(RegistryError::DexRegistrationMismatch)?;
+        let slot = self.get(index)?;
+        match &slot.metadata {
+            DexMetadata::Hip3 { schema, .. } if schema.deployer == *deployer => Ok(slot.pdi),
+            _ => Err(RegistryError::RegistrationOwnerMismatch),
+        }
     }
 
     /// Resolve a RegisterAsset request before any registration side effects.

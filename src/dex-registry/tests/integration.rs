@@ -495,6 +495,24 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
         })
     );
     let request = delegated.route_asset_registration("abc", sentinel, &asset_sub).unwrap();
+    assert_eq!(delegated.resolve_registration_owner("abc", &request.deployer), Ok(pdi1));
+    assert_eq!(
+        delegated.resolve_registration_owner("abc", &request.caller),
+        Err(RegistryError::RegistrationOwnerMismatch)
+    );
+    let mut changed = delegated.clone();
+    let DexMetadata::Hip3 { schema, .. } = &mut changed.get_mut(pdi1).unwrap().metadata else {
+        unreachable!()
+    };
+    schema.deployer[19] ^= 1;
+    assert_eq!(
+        changed.resolve_registration_owner("abc", &request.deployer),
+        Err(RegistryError::RegistrationOwnerMismatch)
+    );
+    assert_eq!(
+        changed.resolve_registration_owner("missing", &request.deployer),
+        Err(RegistryError::DexRegistrationMismatch)
+    );
     let mut rejection = std::array::from_fn(|i| i as u8);
     rejection[..2].copy_from_slice(&0x11au16.to_le_bytes());
     assert_eq!(request.check_registration_stake(|key, selector| {
