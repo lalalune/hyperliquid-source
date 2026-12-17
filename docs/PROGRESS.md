@@ -75,7 +75,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 54,683,368/83,719,936 bytes (65.31702%). Raw-equal positions: 52,682,063/83,719,936 (62.92654%). Whole ELF reproduced: no.
+Compared .text: 54,683,368/83,719,936 bytes (65.31702%). Raw-equal positions: 52,693,004/83,719,936 (62.93961%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 111,060 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -93098,10 +93098,10 @@ Of 135,313 node #115 unwind-index entries, 111,060 start at the address of a com
 | [Serialize for Hip3SubDeployerActionVariant](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2bc71a0..0x2bc760e` | first-party clean-room rebuild | 970/1,134 (85.54%) |
 | [Serialize for ValidatorL1StatusAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2bc8f10..0x2bc8ffc` | first-party clean-room rebuild | 212/236 (89.83%) |
 | [Serialize for ValidatorL1StatusAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2bc9000..0x2bc91f6` | first-party clean-room rebuild | 458/502 (91.24%) |
-| [Serialize for Action](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2bc95f0..0x2bcbbe1` | first-party clean-room rebuild | 7,871/9,713 (81.04%) |
-| [Action serializer dispatch (0x2bcbbf0)](../research/work-items/RE-010-i3912-action-serializer-2bcbbf0/records.json) | `0x2bcbbf0..0x2bce565` | first-party clean-room rebuild | 8,786/10,613 (82.79%) |
-| [Action serializer dispatch (0x2bce570)](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x2bce570..0x2bd0ee5` | first-party clean-room rebuild | 8,778/10,613 (82.71%) |
-| [Serialize for Action](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x2bd0ef0..0x2bd34e1` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 9,351/9,713 (96.27%) |
+| [Serialize for Action](../research/work-items/RE-005-i3912-action-dispatch-data/comparison.json) | `0x2bc95f0..0x2bcbbe1` | first-party clean-room rebuild | 9,355/9,713 (96.31%) |
+| [Action serializer dispatch (0x2bcbbf0)](../research/work-items/RE-005-i3912-action-dispatch-data/comparison.json) | `0x2bcbbf0..0x2bce565` | first-party clean-room rebuild | 10,265/10,613 (96.72%) |
+| [Action serializer dispatch (0x2bce570)](../research/work-items/RE-005-i3912-action-dispatch-data/comparison.json) | `0x2bce570..0x2bd0ee5` | first-party clean-room rebuild | 10,265/10,613 (96.72%) |
+| [Serialize for Action](../research/work-items/RE-005-i3912-action-dispatch-data/comparison.json) | `0x2bd0ef0..0x2bd34e1` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 9,355/9,713 (96.31%) |
 | [Direct Deserialize for Action](../research/work-items/RE-010-i3912-direct-action-decoders/comparison.json) | `0x2bd60c0..0x2bd6139` | first-party clean-room rebuild | 109/121 (90.08%) |
 | [Serialize for SpotUserAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2bdcb70..0x2bdcd62` | first-party clean-room rebuild | 455/498 (91.37%) |
 | [Serialize for SpotUserAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2bdcd70..0x2bdcece` | first-party clean-room rebuild | 307/350 (87.71%) |
@@ -93382,9 +93382,9 @@ Of 135,313 node #115 unwind-index entries, 111,060 start at the address of a com
 | [Serialize for OrderBuilderInfo](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x36ae0f0..0x36ae2b3` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 421/451 (93.35%) |
 | [Serialize for OrderBuilderInfo](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x36ae2c0..0x36ae58c` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 652/716 (91.06%) |
 | [Serialize for OrderBuilderInfo](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x36ae590..0x36ae773` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 453/483 (93.79%) |
-| [Serialize for Action](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x36aef70..0x36b1562` | first-party clean-room rebuild | 7,925/9,714 (81.58%) |
-| [action-wire Action MessagePack Serialize::serialize, 92-arm internally tagged dispatcher (0x36b1600)](../research/work-items/RE-005-node115-action-serialize-dispatch/records.json) | `0x36b1600..0x36b3f7d` | first-party clean-room rebuild | 8,838/10,621 (83.21%) |
-| [Action serializer dispatch (0x36b3f80)](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x36b3f80..0x36b68fd` | first-party clean-room rebuild | 10,321/10,621 (97.18%) |
+| [Serialize for Action](../research/work-items/RE-005-i3912-action-dispatch-data/comparison.json) | `0x36aef70..0x36b1562` | first-party clean-room rebuild | 9,410/9,714 (96.87%) |
+| [action-wire Action MessagePack Serialize::serialize, 92-arm internally tagged dispatcher (0x36b1600)](../research/work-items/RE-005-i3912-action-dispatch-data/comparison.json) | `0x36b1600..0x36b3f7d` | first-party clean-room rebuild | 10,324/10,621 (97.20%) |
+| [Action serializer dispatch (0x36b3f80)](../research/work-items/RE-005-i3912-action-dispatch-data/comparison.json) | `0x36b3f80..0x36b68fd` | first-party clean-room rebuild | 10,325/10,621 (97.21%) |
 | [Deserialize for Action](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x36b6900..0x36b6979` | first-party clean-room rebuild | 109/121 (90.08%) |
 | [action-wire Action signer class (0x36c2030)](../research/work-items/RE-005-node115-action-multisig/selector.json) | `0x36c2030..0x36c204e` | first-party clean-room rebuild | 26/30 (86.67%) |
 | [Standalone action signer (0x36c2050)](../research/work-items/RE-010-i3912-standalone-signer-match/records.json) | `0x36c2050..0x36c2f99` | first-party clean-room rebuild | 3,821/3,913 (97.65%) |
@@ -94772,10 +94772,10 @@ Of 135,313 node #115 unwind-index entries, 111,060 start at the address of a com
 | [Serialize for SubAccountModifyAction](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x4d81800..0x4d81912` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 254/274 (92.70%) |
 | [Serialize for SubAccountModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4d81920..0x4d81b72` | first-party clean-room rebuild | 552/594 (92.93%) |
 | [Serialize for SubAccountModifyAction](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x4d81b80..0x4d81df8` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 580/632 (91.77%) |
-| [Serialize for Action](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x4d81e00..0x4d843f2` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 8,428/9,714 (86.76%) |
-| [Action serializer dispatch (0x4d84400)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x4d84400..0x4d86d76` | first-party clean-room rebuild | 8,861/10,614 (83.48%) |
-| [Action serializer dispatch (0x4d86d80)](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x4d86d80..0x4d896f6` | first-party clean-room rebuild | 10,342/10,614 (97.44%) |
-| [Serialize for Action](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x4d89700..0x4d8bcf2` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 8,430/9,714 (86.78%) |
+| [Serialize for Action](../research/work-items/RE-005-i3912-action-dispatch-data/comparison.json) | `0x4d81e00..0x4d843f2` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 9,439/9,714 (97.17%) |
+| [Action serializer dispatch (0x4d84400)](../research/work-items/RE-005-i3912-action-dispatch-data/comparison.json) | `0x4d84400..0x4d86d76` | first-party clean-room rebuild | 10,347/10,614 (97.48%) |
+| [Action serializer dispatch (0x4d86d80)](../research/work-items/RE-005-i3912-action-dispatch-data/comparison.json) | `0x4d86d80..0x4d896f6` | first-party clean-room rebuild | 10,346/10,614 (97.48%) |
+| [Serialize for Action](../research/work-items/RE-005-i3912-action-dispatch-data/comparison.json) | `0x4d89700..0x4d8bcf2` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 9,441/9,714 (97.19%) |
 | [Direct Deserialize for Action](../research/work-items/RE-010-i3912-direct-action-decoders/comparison.json) | `0x4d8bd00..0x4d8bd79` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 110/121 (90.91%) |
 | [Serialize for MultiSigAction](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x4d91ca0..0x4d91dca` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 267/298 (89.60%) |
 | [Serialize for MultiSigAction](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x4d92560..0x4d92800` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 604/672 (89.88%) |

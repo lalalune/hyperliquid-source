@@ -245,6 +245,14 @@ def run_once(elf: bytes, tables: ElfTables, specs: dict) -> tuple[dict, bytes]:
             seen_offs.add(ro)
 
         resolved_slots.sort(key=lambda x: x[0])
+        # A later dispatcher link includes additional PC32 placements. Replay
+        # this wave from its exact retained candidate and original masks.
+        if win.get("evidence") == "research/work-items/RE-005-i3912-action-dispatch-data/comparison.json":
+            prior = win["prior_candidate"]
+            require(prior["evidence"] == f"{PACKET_REL}/comparison.json" and
+                    all(prior[k] == win[k] for k in ("id", "target", "component", "start", "end",
+                                                     "target_body_sha256")), "Wave 1 candidate identity")
+            win = prior
         raw_src = bytearray(read_source_bytes(win, length))
         for ro, _rt, _ra, _tva in resolved_slots:
             raw_src[ro : ro + 4] = b"\x00\x00\x00\x00"

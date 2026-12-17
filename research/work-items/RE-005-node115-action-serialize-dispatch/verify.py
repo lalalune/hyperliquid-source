@@ -1081,8 +1081,26 @@ def verify(build: Path | None) -> None:
     pending = json.loads((PACKET / 'windows.json').read_text(encoding='utf-8'))
     require(pending == registry_windows(doc), 'windows.json differs from records.json')
     index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
-    for w in pending['windows']:  # registered by this packet, unchanged
-        require(registry.get(w['id']) == w, f'registry entry {w["id"]} differs from windows.json')
+    for w in pending['windows']:
+        current = registry.get(w['id'], {})
+        if current.get('evidence') == 'research/work-items/RE-005-i3912-action-dispatch-data/comparison.json':
+            require(w['start'] == DISPATCH and all(current[k] == w[k] for k in
+                    ('id', 'start', 'end', 'component', 'target', 'target_body_sha256')), 'dispatcher identity')
+            # Only the PC32 fields may differ from the original compiler input.
+            src = current['source']
+            linked = bytes.fromhex((ROOT / src['path']).read_text())
+            placed = linked[src['offset']:src['offset']+DISPATCH_END-DISPATCH]
+            require(sha(placed) == src['body_sha256'], 'placed dispatcher digest')
+            record = next(r for r in doc['records'] if r['start'] == DISPATCH)
+            restored = bytearray(placed)
+            for f in record['relocations']:
+                if f['kind'] == 2:
+                    off = f['offset']
+                    require(placed[off:off+4] == node.read(DISPATCH+off, 4), 'placed PC32')
+                    restored[off:off+4] = bytes(4)
+            require(sha(restored) == record['source_body_sha256'], 'dispatcher compiler input')
+            current = current['prior_candidate']
+        require(current == w, f'registry entry {w["id"]} differs from windows.json')
         for rel in (w['evidence'], w['source']['path'], w['relocations']['path']):
             require(index['evidence_sha256'].get(rel) == sha((ROOT / rel).read_bytes()), f'{rel} not pinned')
     sm = summary(doc['records'])
@@ -1103,7 +1121,7 @@ def verify(build: Path | None) -> None:
     for spec in registered:
         print(f'registry: {spec["start"]:#x} already registered as {spec["registered_as"]} (same extent and digest'
               + ('; its source body equals this rebuild' if spec['start'] in same_source else '') + ')')
-    print(f'registry: {len(pending["windows"])} windows of this packet registered unchanged '
+    print(f'registry: {len(pending["windows"])} original windows retained in the registry '
           f'({sum(w["end"] - w["start"] for w in pending["windows"])} B), evidence pinned; '
           f'{reassess["start_va"]} registered as {REASSESS_WINDOW} (same extent and digest; its 201 B rebuild has '
           f'this packet\'s 198 B instructions and call offsets plus one duplicated mov [rbx], rbp tag store)')
