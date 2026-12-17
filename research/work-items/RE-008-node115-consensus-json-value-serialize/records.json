@@ -17,7 +17,7 @@
     "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
     "harness/app/src/main.rs": "3830857f0b9138f7340b9302ea81059a5ec59903e813a5be02c95853faa7cfdd",
     "harness/cons/Cargo.toml": "2305edf3eb487519380af90c02560872fdaee6051c4b59882c822a1032393f2f",
-    "harness/cons/src/lib.rs": "0df4a158ed9b9a948ccc45f419597faa1381eb8eea1e01d562b2b885b18fd488",
+    "harness/cons/src/lib.rs": "f875f638b4118835c857c387bfdca9032fc735c3fd189d6d81b5857168d20ba7",
     "harness/vendor/foldhash-0.2.0/Cargo.toml": "0a76cc29da1c33f4bdb505f5828ecdc20859c4cb9faa402e000f5f10511a27cc",
     "harness/vendor/foldhash-0.2.0/Cargo.toml.orig": "04350078f390441844a35994ad83f2873b685a023c433ecb14eda200a5cb2f90",
     "harness/vendor/foldhash-0.2.0/LICENSE": "b1181a40b2a7b25cf66fd01481713bc1005df082c53ef73e851e55071b102744",
@@ -796,6 +796,1381 @@
         {
           "offset": 1112,
           "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "derive(Serialize) for the consensus struct {round, last_vote_round, last_commit_round, qc_round, jailed_validators}",
+      "start": 82608976,
+      "end": 82609532,
+      "source_symbol": "_ZN4cons1_65_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..S1$GT$9serialize",
+      "source_offset": 1585,
+      "source_body_sha256": "99ca27536b3f1c3a4acf2151c8e83f9fcb5b0fbfe43d465c3f417d853995ed0a",
+      "target_body_sha256": "9a5a2ff397d0799d2b4288993370bec84d61947790897acf6d9fd7473c4717a5",
+      "destinations": [
+        "+45 GOT #115 0x5c558a0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map (expected)",
+        "+173 lea 0x9188f1 = 'round' (5 B), same bytes as the harness string",
+        "+186 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+202 lea 0x918910 = 'last_vote_round' (15 B), same bytes as the harness string",
+        "+215 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+231 lea 0x91891f = 'last_commit_round' (17 B), same bytes as the harness string",
+        "+244 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+260 lea 0x459b78 = 'qc_round' (8 B), same bytes as the harness string",
+        "+273 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+285 lea 0x918930 = 'jailed_validators' (17 B), same bytes as the harness string",
+        "+301 call #115 0x5110d00 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+344 call #115 0x4e50b60 = harness _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ (expected)",
+        "+357 call #115 0x4e4e020 = harness _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT (expected)",
+        "+393 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+483 GOT #115 0x5c55a00 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end (expected)",
+        "+519 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+527 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+538 call #115 0x4e51000 = harness _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$ (expected)",
+        "+546 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+552 GOT #115 0x1680cab = harness _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup (expected)"
+      ],
+      "comparison": {
+        "bytes": 556,
+        "raw_equal_bytes": 481,
+        "relocation_bytes": 80,
+        "non_relocation_bytes": 476,
+        "equal_non_relocation_bytes": 476,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          45,
+          46,
+          47,
+          48,
+          173,
+          174,
+          175,
+          176,
+          186,
+          187,
+          188,
+          202,
+          203,
+          204,
+          205,
+          215,
+          216,
+          217,
+          231,
+          232,
+          233,
+          234,
+          244,
+          245,
+          246,
+          260,
+          261,
+          262,
+          263,
+          273,
+          274,
+          275,
+          285,
+          286,
+          287,
+          288,
+          301,
+          302,
+          303,
+          344,
+          345,
+          346,
+          347,
+          357,
+          358,
+          359,
+          360,
+          393,
+          394,
+          395,
+          396,
+          483,
+          484,
+          485,
+          486,
+          519,
+          520,
+          521,
+          522,
+          527,
+          528,
+          529,
+          530,
+          538,
+          539,
+          540,
+          541,
+          546,
+          547,
+          548,
+          549,
+          552,
+          553,
+          554,
+          555
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 45,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 260,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 285,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 301,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 393,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 483,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 527,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 538,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 546,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 552,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "derive(Serialize) for the consensus struct {hardfork, round, certified_parent_round, committed_round, block_hash, signers}",
+      "start": 82609536,
+      "end": 82610125,
+      "source_symbol": "_ZN4cons1_65_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..S2$GT$9serialize",
+      "source_offset": 2141,
+      "source_body_sha256": "a4d240de6f373cee26e77dc73ebddc3fadf1f6475225f670d73f84f2d78183d3",
+      "target_body_sha256": "af8054dc3b931c5cca99c1a5fc7dbaa8e6fc4b22bc8f6e4534d96bf7bd3698d8",
+      "destinations": [
+        "+45 GOT #115 0x5c558a0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map (expected)",
+        "+173 lea 0x459180 = 'hardfork' (8 B), same bytes as the harness string",
+        "+186 call #115 0x51117b0 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+206 lea 0x9188f1 = 'round' (5 B), same bytes as the harness string",
+        "+219 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+235 lea 0x91894d = 'certified_parent_round' (22 B), same bytes as the harness string",
+        "+248 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+264 lea 0x918963 = 'committed_round' (15 B), same bytes as the harness string",
+        "+277 call #115 0x5110430 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+293 lea 0x918972 = 'block_hash' (10 B), same bytes as the harness string",
+        "+306 call #115 0x510fef0 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+318 lea 0x91897c = 'signers' (7 B), same bytes as the harness string",
+        "+334 call #115 0x510f990 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+377 call #115 0x4e50b60 = harness _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ (expected)",
+        "+390 call #115 0x4e4e020 = harness _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT (expected)",
+        "+426 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+516 GOT #115 0x5c55a00 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end (expected)",
+        "+552 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+560 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+571 call #115 0x4e51000 = harness _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$ (expected)",
+        "+579 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+585 GOT #115 0x1680cab = harness _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup (expected)"
+      ],
+      "comparison": {
+        "bytes": 589,
+        "raw_equal_bytes": 507,
+        "relocation_bytes": 88,
+        "non_relocation_bytes": 501,
+        "equal_non_relocation_bytes": 501,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          45,
+          46,
+          47,
+          48,
+          173,
+          174,
+          175,
+          176,
+          186,
+          187,
+          188,
+          206,
+          207,
+          208,
+          209,
+          219,
+          220,
+          221,
+          235,
+          236,
+          237,
+          238,
+          248,
+          249,
+          250,
+          264,
+          265,
+          266,
+          267,
+          277,
+          278,
+          279,
+          293,
+          294,
+          295,
+          296,
+          306,
+          307,
+          308,
+          318,
+          319,
+          320,
+          321,
+          334,
+          335,
+          336,
+          377,
+          378,
+          379,
+          380,
+          390,
+          391,
+          392,
+          393,
+          426,
+          427,
+          428,
+          429,
+          516,
+          517,
+          518,
+          519,
+          552,
+          553,
+          554,
+          555,
+          560,
+          561,
+          562,
+          563,
+          571,
+          572,
+          573,
+          574,
+          579,
+          580,
+          581,
+          582,
+          585,
+          586,
+          587,
+          588
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 45,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 219,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 235,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 277,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 306,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 334,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 377,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 426,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 516,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 552,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 560,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 579,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 585,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "derive(Serialize) for the consensus struct {round, high_qc_round, hardfork, validator_to_attested_round}",
+      "start": 82610128,
+      "end": 82610655,
+      "source_symbol": "_ZN4cons1_65_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..S3$GT$9serialize",
+      "source_offset": 2730,
+      "source_body_sha256": "e3fe6485a346a0afc5c2a95a55af2649ed0f2ea1742e760e1cc750ddfa58395a",
+      "target_body_sha256": "62d6a3323d7b2a5fcb79cfe4bbb7f94ecc79f13f9945d0670f854da6308643ff",
+      "destinations": [
+        "+45 GOT #115 0x5c558a0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map (expected)",
+        "+173 lea 0x9188f1 = 'round' (5 B), same bytes as the harness string",
+        "+186 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+202 lea 0x918983 = 'high_qc_round' (13 B), same bytes as the harness string",
+        "+215 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+231 lea 0x459180 = 'hardfork' (8 B), same bytes as the harness string",
+        "+244 call #115 0x51117b0 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+256 lea 0x918990 = 'validator_to_attested_round' (27 B), same bytes as the harness string",
+        "+272 call #115 0x51123f0 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+315 call #115 0x4e50b60 = harness _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ (expected)",
+        "+328 call #115 0x4e4e020 = harness _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT (expected)",
+        "+364 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+454 GOT #115 0x5c55a00 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end (expected)",
+        "+490 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+498 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+509 call #115 0x4e51000 = harness _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$ (expected)",
+        "+517 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+523 GOT #115 0x1680cab = harness _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup (expected)"
+      ],
+      "comparison": {
+        "bytes": 527,
+        "raw_equal_bytes": 462,
+        "relocation_bytes": 72,
+        "non_relocation_bytes": 455,
+        "equal_non_relocation_bytes": 455,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          45,
+          46,
+          47,
+          48,
+          173,
+          175,
+          176,
+          186,
+          187,
+          188,
+          202,
+          204,
+          205,
+          215,
+          216,
+          217,
+          231,
+          232,
+          233,
+          234,
+          244,
+          245,
+          246,
+          256,
+          258,
+          259,
+          272,
+          273,
+          274,
+          315,
+          316,
+          317,
+          318,
+          328,
+          329,
+          330,
+          331,
+          364,
+          365,
+          366,
+          367,
+          454,
+          455,
+          456,
+          457,
+          490,
+          491,
+          492,
+          493,
+          498,
+          499,
+          500,
+          501,
+          509,
+          510,
+          511,
+          512,
+          517,
+          518,
+          519,
+          520,
+          523,
+          524,
+          525,
+          526
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 45,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 315,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 328,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 364,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 454,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 490,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 498,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 523,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "derive(Serialize) for the consensus struct {prev_round, round, reason}",
+      "start": 82613008,
+      "end": 82613512,
+      "source_symbol": "_ZN4cons1_65_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..S4$GT$9serialize",
+      "source_offset": 3257,
+      "source_body_sha256": "ce60a06962d23108a89078528551244a7ffdfdd7bc10a1e615c8691a9c898e81",
+      "target_body_sha256": "14825a834390e5819fec04e5c09db80b04bd26f128a3a2ad72e02fbeb88e8d79",
+      "destinations": [
+        "+45 GOT #115 0x5c558a0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map (expected)",
+        "+176 lea 0x918a0c = 'prev_round' (10 B), same bytes as the harness string",
+        "+189 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+208 lea 0x9188f1 = 'round' (5 B), same bytes as the harness string",
+        "+221 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+233 lea 0x918a16 = 'reason' (6 B), same bytes as the harness string",
+        "+249 call #115 0x5112bb0 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+292 call #115 0x4e50b60 = harness _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ (expected)",
+        "+305 call #115 0x4e4e020 = harness _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT (expected)",
+        "+341 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+431 GOT #115 0x5c55a00 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end (expected)",
+        "+467 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+475 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+486 call #115 0x4e51000 = harness _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$ (expected)",
+        "+494 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+500 GOT #115 0x1680cab = harness _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup (expected)"
+      ],
+      "comparison": {
+        "bytes": 504,
+        "raw_equal_bytes": 443,
+        "relocation_bytes": 64,
+        "non_relocation_bytes": 440,
+        "equal_non_relocation_bytes": 440,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          45,
+          46,
+          47,
+          48,
+          176,
+          177,
+          178,
+          179,
+          189,
+          190,
+          191,
+          208,
+          209,
+          210,
+          211,
+          221,
+          222,
+          223,
+          233,
+          234,
+          235,
+          236,
+          249,
+          250,
+          251,
+          292,
+          293,
+          294,
+          295,
+          305,
+          306,
+          307,
+          308,
+          341,
+          342,
+          343,
+          344,
+          431,
+          432,
+          433,
+          434,
+          467,
+          468,
+          469,
+          470,
+          475,
+          476,
+          477,
+          478,
+          486,
+          487,
+          488,
+          489,
+          494,
+          495,
+          496,
+          497,
+          500,
+          501,
+          502,
+          503
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 45,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 341,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 431,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 467,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 475,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 486,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 500,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "derive(Serialize) for the consensus struct {validator, round, hardfork, high_qc_round}",
+      "start": 82614640,
+      "end": 82615170,
+      "source_symbol": "_ZN4cons1_65_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..S5$GT$9serialize",
+      "source_offset": 3761,
+      "source_body_sha256": "321ff6cc1d8df0766d2a81d9ec79f2548c255dc4cf221181d9f1dce05f93bd95",
+      "target_body_sha256": "333fce9213453af3d63b6acdb61930f0a24f72f2bb58b00deeaefad81e42b546",
+      "destinations": [
+        "+45 GOT #115 0x5c558a0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map (expected)",
+        "+173 lea 0x918a56 = 'validator' (9 B), same bytes as the harness string",
+        "+186 call #115 0x510f4c0 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+202 lea 0x9188f1 = 'round' (5 B), same bytes as the harness string",
+        "+215 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+227 lea 0x459180 = 'hardfork' (8 B), same bytes as the harness string",
+        "+243 call #115 0x51117b0 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+259 lea 0x918983 = 'high_qc_round' (13 B), same bytes as the harness string",
+        "+275 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+318 call #115 0x4e50b60 = harness _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ (expected)",
+        "+331 call #115 0x4e4e020 = harness _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT (expected)",
+        "+367 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+457 GOT #115 0x5c55a00 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end (expected)",
+        "+493 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+501 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+512 call #115 0x4e51000 = harness _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$ (expected)",
+        "+520 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+526 GOT #115 0x1680cab = harness _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup (expected)"
+      ],
+      "comparison": {
+        "bytes": 530,
+        "raw_equal_bytes": 462,
+        "relocation_bytes": 72,
+        "non_relocation_bytes": 458,
+        "equal_non_relocation_bytes": 458,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          45,
+          46,
+          47,
+          48,
+          173,
+          174,
+          175,
+          176,
+          186,
+          187,
+          188,
+          202,
+          203,
+          204,
+          205,
+          215,
+          216,
+          217,
+          227,
+          228,
+          229,
+          230,
+          243,
+          244,
+          245,
+          259,
+          260,
+          261,
+          262,
+          275,
+          276,
+          277,
+          318,
+          319,
+          320,
+          321,
+          331,
+          332,
+          333,
+          334,
+          367,
+          368,
+          369,
+          370,
+          457,
+          458,
+          459,
+          460,
+          493,
+          494,
+          495,
+          496,
+          501,
+          502,
+          503,
+          504,
+          512,
+          513,
+          514,
+          515,
+          520,
+          521,
+          522,
+          523,
+          526,
+          527,
+          528,
+          529
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 45,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 259,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 367,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 457,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 493,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 501,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 512,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 520,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 526,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "derive(Serialize) for the consensus struct {round, time, txs, proof_len, txs_len}",
+      "start": 82615184,
+      "end": 82615743,
+      "source_symbol": "_ZN4cons1_65_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..S6$GT$9serialize",
+      "source_offset": 4291,
+      "source_body_sha256": "8e1a2bfe49fe09a8a9a42f24c6e2fab76e388814fe62111d889531ab67befb4c",
+      "target_body_sha256": "18eedf0194c414f8965b9a9a18679a37db50d2471eab776e58f5a0c499036443",
+      "destinations": [
+        "+45 GOT #115 0x5c558a0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map (expected)",
+        "+173 lea 0x9188f1 = 'round' (5 B), same bytes as the harness string",
+        "+186 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+202 lea 0x459e8c = 'time' (4 B), same bytes as the harness string",
+        "+215 call #115 0x51112f0 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+227 lea 0x918a5f = 'txs' (3 B), same bytes as the harness string",
+        "+243 call #115 0x5111a00 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+259 lea 0x918a62 = 'proof_len' (9 B), same bytes as the harness string",
+        "+272 0x5110f70 is an identical-code twin of 0x5113050 (same FDE length and normalized listing)",
+        "+272 call #115 0x5110f70 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+288 lea 0x918a6b = 'txs_len' (7 B), same bytes as the harness string",
+        "+304 call #115 0x5110f70 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+347 call #115 0x4e50b60 = harness _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ (expected)",
+        "+360 call #115 0x4e4e020 = harness _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT (expected)",
+        "+396 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+486 GOT #115 0x5c55a00 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end (expected)",
+        "+522 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+530 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+541 call #115 0x4e51000 = harness _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$ (expected)",
+        "+549 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+555 GOT #115 0x1680cab = harness _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup (expected)"
+      ],
+      "comparison": {
+        "bytes": 559,
+        "raw_equal_bytes": 484,
+        "relocation_bytes": 80,
+        "non_relocation_bytes": 479,
+        "equal_non_relocation_bytes": 479,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          45,
+          46,
+          47,
+          48,
+          173,
+          174,
+          175,
+          176,
+          186,
+          187,
+          188,
+          202,
+          203,
+          204,
+          205,
+          215,
+          216,
+          217,
+          227,
+          228,
+          229,
+          230,
+          243,
+          244,
+          245,
+          259,
+          260,
+          261,
+          262,
+          272,
+          273,
+          274,
+          288,
+          289,
+          290,
+          291,
+          304,
+          305,
+          306,
+          347,
+          348,
+          349,
+          350,
+          360,
+          361,
+          362,
+          363,
+          396,
+          397,
+          398,
+          399,
+          486,
+          487,
+          488,
+          489,
+          522,
+          523,
+          524,
+          525,
+          530,
+          531,
+          532,
+          533,
+          541,
+          542,
+          543,
+          544,
+          549,
+          550,
+          551,
+          552,
+          555,
+          556,
+          557,
+          558
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 45,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 259,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 304,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 360,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 486,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 522,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 530,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 549,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 555,
+          "type": 9,
           "width": 4,
           "addend": -4
         }

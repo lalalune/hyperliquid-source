@@ -265,6 +265,7 @@ impl WriteValue for Order {
 // pair together for both reading and checking against the canonical writer.
 #[derive(Clone, Copy)]
 pub(super) enum OrderKey {
+    Asset,
     IsBuy,
     Price,
     Size,
@@ -273,6 +274,7 @@ pub(super) enum OrderKey {
 impl OrderKey {
     pub(super) fn spellings(self) -> (&'static [u8], &'static [u8]) {
         match self {
+            Self::Asset => (b"\xa1a", b"\xa5asset"),
             Self::IsBuy => (b"\xa1b", b"\xa5isBuy"),
             Self::Price => (b"\xa1p", b"\xa7limitPx"),
             Self::Size => (b"\xa1s", b"\xa2sz"),
@@ -287,7 +289,7 @@ impl Decode<'_> for Order {
             return None;
         }
         Some(Self {
-            asset: r.field("a")?,
+            asset: r.order_field(OrderKey::Asset)?,
             is_buy: r.order_field(OrderKey::IsBuy)?,
             price: r.order_field(OrderKey::Price)?,
             size: r.order_field(OrderKey::Size)?,
@@ -524,7 +526,7 @@ impl<'a> OrderAction<'a> {
         Ok(w.bytes)
     }
 
-    /// Accept nested order aliases isBuy, limitPx and sz.
+    /// Accept nested order aliases asset, isBuy, limitPx and sz.
     /// Named signing bodies still require the writer's short key.
     pub fn decode(bytes: &'a [u8]) -> Option<Self> {
         let mut r = Reader::body(bytes, None);

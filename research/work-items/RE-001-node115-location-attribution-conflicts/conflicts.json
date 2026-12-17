@@ -1,0 +1,2445 @@
+{
+ "tsv_sha256": "06d049537245627cba16d0199ed33f5370cd9002b1ff5e73ab7c927f7ad07b83",
+ "tsv_functions": 2461,
+ "joined_windows": 1286,
+ "summary": {
+  "agree": {
+   "windows": 1151,
+   "bytes": 900534
+  },
+  "other_only": {
+   "windows": 103,
+   "bytes": 104463
+  },
+  "dependency_with_fp": {
+   "windows": 32,
+   "bytes": 19685
+  }
+ },
+ "pairs": {
+  "other_only evm-rpc -> foundation": {
+   "windows": 9,
+   "bytes": 21432
+  },
+  "other_only transport -> foundation+serialization": {
+   "windows": 8,
+   "bytes": 12447
+  },
+  "dependency_with_fp foundation -> foundation": {
+   "windows": 11,
+   "bytes": 8999
+  },
+  "other_only consensus -> serialization": {
+   "windows": 19,
+   "bytes": 7839
+  },
+  "other_only transport -> foundation": {
+   "windows": 8,
+   "bytes": 7027
+  },
+  "other_only staking -> foundation": {
+   "windows": 5,
+   "bytes": 6503
+  },
+  "other_only vaults -> assets": {
+   "windows": 5,
+   "bytes": 6359
+  },
+  "other_only bridge -> foundation": {
+   "windows": 2,
+   "bytes": 6033
+  },
+  "dependency_with_fp serialization -> serialization": {
+   "windows": 7,
+   "bytes": 5398
+  },
+  "other_only risk -> assets": {
+   "windows": 12,
+   "bytes": 5361
+  },
+  "other_only fees -> assets": {
+   "windows": 8,
+   "bytes": 4173
+  },
+  "other_only staking -> assets+foundation": {
+   "windows": 2,
+   "bytes": 3473
+  },
+  "other_only action-dispatch -> assets+exchange": {
+   "windows": 1,
+   "bytes": 3157
+  },
+  "other_only evm -> dex-registry+risk": {
+   "windows": 2,
+   "bytes": 2859
+  },
+  "dependency_with_fp assets -> assets": {
+   "windows": 6,
+   "bytes": 2393
+  },
+  "other_only exchange -> assets": {
+   "windows": 2,
+   "bytes": 2150
+  },
+  "other_only evm -> assets": {
+   "windows": 1,
+   "bytes": 2028
+  },
+  "other_only evm -> dex-registry": {
+   "windows": 2,
+   "bytes": 1942
+  },
+  "other_only staking -> exchange": {
+   "windows": 1,
+   "bytes": 1761
+  },
+  "other_only staking -> assets": {
+   "windows": 2,
+   "bytes": 1721
+  },
+  "other_only action-dispatch -> assets": {
+   "windows": 2,
+   "bytes": 1548
+  },
+  "dependency_with_fp orderbook -> orderbook": {
+   "windows": 4,
+   "bytes": 1455
+  },
+  "other_only evm -> dex-registry+orderbook": {
+   "windows": 1,
+   "bytes": 1427
+  },
+  "other_only node-runtime -> serialization": {
+   "windows": 3,
+   "bytes": 1399
+  },
+  "other_only orderbook -> dex-registry": {
+   "windows": 3,
+   "bytes": 1362
+  },
+  "other_only storage -> evm": {
+   "windows": 2,
+   "bytes": 1022
+  },
+  "other_only l1-shared -> assets": {
+   "windows": 1,
+   "bytes": 807
+  },
+  "other_only orderbook -> assets": {
+   "windows": 1,
+   "bytes": 505
+  },
+  "dependency_with_fp transport -> transport": {
+   "windows": 1,
+   "bytes": 497
+  },
+  "dependency_with_fp node-runtime -> serialization": {
+   "windows": 1,
+   "bytes": 448
+  },
+  "dependency_with_fp consensus -> serialization": {
+   "windows": 1,
+   "bytes": 340
+  },
+  "dependency_with_fp foundation -> serialization": {
+   "windows": 1,
+   "bytes": 155
+  },
+  "other_only storage -> foundation": {
+   "windows": 1,
+   "bytes": 128
+  }
+ },
+ "rows": [
+  {
+   "id": "node115-fp-i3908-b4-assets-3dafb40",
+   "start": "0x3dafb40",
+   "end": "0x3dafc91",
+   "size": 337,
+   "component": "assets",
+   "dependency": "rust-alloc",
+   "location_components": [
+    "assets"
+   ],
+   "label": "Vec::from_iter over encoded perp assets (RE-004 i3908-b4 reconstruction; lead l1/src/asset/pdi.rs)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "l1/src/asset/pdi.rs"
+   ]
+  },
+  {
+   "id": "node115-w20-fp-l1-assets-5acc8c0",
+   "start": "0x5acc8c0",
+   "end": "0x5acc9f8",
+   "size": 312,
+   "component": "assets",
+   "dependency": "rust-alloc",
+   "location_components": [
+    "assets"
+   ],
+   "label": "alloc::vec::Vec::from_iter sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/asset)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "l1/src/asset/pdi.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-i3908-b8-assets-5b72670",
+   "start": "0x5b72670",
+   "end": "0x5b72824",
+   "size": 436,
+   "component": "assets",
+   "dependency": "rust-alloc",
+   "location_components": [
+    "assets"
+   ],
+   "label": "Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "l1/src/asset/pdi.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-i3908-b8-assets-5b93f40",
+   "start": "0x5b93f40",
+   "end": "0x5b940f4",
+   "size": 436,
+   "component": "assets",
+   "dependency": "rust-alloc",
+   "location_components": [
+    "assets"
+   ],
+   "label": "Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "l1/src/asset/pdi.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-i3908-b8-assets-5b94100",
+   "start": "0x5b94100",
+   "end": "0x5b942b4",
+   "size": 436,
+   "component": "assets",
+   "dependency": "rust-alloc",
+   "location_components": [
+    "assets"
+   ],
+   "label": "Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "l1/src/asset/pdi.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-i3908-b8-assets-5b9a9e0",
+   "start": "0x5b9a9e0",
+   "end": "0x5b9ab94",
+   "size": 436,
+   "component": "assets",
+   "dependency": "rust-alloc",
+   "location_components": [
+    "assets"
+   ],
+   "label": "Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "l1/src/asset/pdi.rs"
+   ]
+  },
+  {
+   "id": "node115-re008-vecdeque-entry-size-encode-5828000",
+   "start": "0x5828000",
+   "end": "0x5828154",
+   "size": 340,
+   "component": "consensus",
+   "dependency": "vendored-crates",
+   "location_components": [
+    "serialization"
+   ],
+   "label": "bincode-fork <VecDeque<Entry> as Encode>::encode with a SizeWriter encoder, Entry = {[u8;20], 12-byte date/time} inlined (0x5828000); single caller 0x4e09f0c in a consensus struct encode",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-foundation-lock-order-15d2ed0",
+   "start": "0x15d2ed0",
+   "end": "0x15d2fa4",
+   "size": 212,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "location_components": [
+    "foundation"
+   ],
+   "label": "foundation lazy lock initializer callback (0x15d2ed0)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "base/src/lazy_mutex.rs"
+   ]
+  },
+  {
+   "id": "node115-held-lifecycle-15d3300",
+   "start": "0x15d3300",
+   "end": "0x15d33f3",
+   "size": 243,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "location_components": [
+    "foundation"
+   ],
+   "label": "held-lock snapshot",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-foundation-lock-acquire-15d3400",
+   "start": "0x15d3400",
+   "end": "0x15d39dd",
+   "size": 1501,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "location_components": [
+    "foundation"
+   ],
+   "label": "foundation lock acquisition LocalKey::with (0x15d3400)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-foundation-lock-acquire-15d3a10",
+   "start": "0x15d3a10",
+   "end": "0x15d3fed",
+   "size": 1501,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "location_components": [
+    "foundation"
+   ],
+   "label": "foundation lock acquisition LocalKey::with (0x15d3a10)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-held-identity-15d3ff0",
+   "start": "0x15d3ff0",
+   "end": "0x15d40e4",
+   "size": 244,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "location_components": [
+    "foundation"
+   ],
+   "label": "held lock supplied key probe",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-foundation-lock-acquire-15d40f0",
+   "start": "0x15d40f0",
+   "end": "0x15d46cd",
+   "size": 1501,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "location_components": [
+    "foundation"
+   ],
+   "label": "foundation lock acquisition LocalKey::with (0x15d40f0)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-foundation-lock-acquire-15d46d0",
+   "start": "0x15d46d0",
+   "end": "0x15d4cad",
+   "size": 1501,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "location_components": [
+    "foundation"
+   ],
+   "label": "foundation lock acquisition LocalKey::with (0x15d46d0)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-foundation-lock-order-15d8450",
+   "start": "0x15d8450",
+   "end": "0x15d8524",
+   "size": 212,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "location_components": [
+    "foundation"
+   ],
+   "label": "foundation lazy lock initializer shim (0x15d8450)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "base/src/lazy_mutex.rs"
+   ]
+  },
+  {
+   "id": "node115-foundation-supervision-15d8530",
+   "start": "0x15d8530",
+   "end": "0x15d8684",
+   "size": 340,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "location_components": [
+    "foundation"
+   ],
+   "label": "foundation supervision report callback (0x15d8530)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "base/src/lu.rs"
+   ]
+  },
+  {
+   "id": "node115-w2-thinlto-29360e0",
+   "start": "0x29360e0",
+   "end": "0x293617b",
+   "size": 155,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "location_components": [
+    "serialization"
+   ],
+   "label": "bincode (2.0.1) _ZN7bincode6varint15encode_unsigned17varint_encode_u6417h01161fea82e00143E",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-held-lifecycle-476a290",
+   "start": "0x476a290",
+   "end": "0x476a383",
+   "size": 243,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "location_components": [
+    "foundation"
+   ],
+   "label": "held-lock snapshot",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-foundation-lock-acquire-476a390",
+   "start": "0x476a390",
+   "end": "0x476a96d",
+   "size": 1501,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "location_components": [
+    "foundation"
+   ],
+   "label": "foundation lock acquisition LocalKey::with (0x476a390)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-re005-vecdeque-peer-size-encode-5826f50",
+   "start": "0x5826f50",
+   "end": "0x5827110",
+   "size": 448,
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "location_components": [
+    "serialization"
+   ],
+   "label": "bincode-fork <VecDeque<(NodeIp, PeerInfo)> as Encode>::encode with a SizeWriter encoder (0x5826f50); element encode inlined (u32 variant 0 via 0x58220e0, 4 octets, bool, varint usize); single caller 0x5aaad87 in <&GossipRpcResponse as Encode>::encode 0x5aaac40",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-w20-fp-l1-orderbook-294d730",
+   "start": "0x294d730",
+   "end": "0x294d8ac",
+   "size": 380,
+   "component": "orderbook",
+   "dependency": "rust-core",
+   "location_components": [
+    "orderbook"
+   ],
+   "label": "core::iter::adapters::map::Map::try_fold sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/books.rs)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "l1/src/books.rs"
+   ]
+  },
+  {
+   "id": "node115-w20-fp-l1-orderbook-543fb50",
+   "start": "0x543fb50",
+   "end": "0x543fccc",
+   "size": 380,
+   "component": "orderbook",
+   "dependency": "rust-core",
+   "location_components": [
+    "orderbook"
+   ],
+   "label": "core::iter::adapters::map::Map::try_fold sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/books.rs)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "l1/src/books.rs"
+   ]
+  },
+  {
+   "id": "node115-w20-fp-l1-orderbook-5440250",
+   "start": "0x5440250",
+   "end": "0x54403cc",
+   "size": 380,
+   "component": "orderbook",
+   "dependency": "rust-core",
+   "location_components": [
+    "orderbook"
+   ],
+   "label": "core::iter::adapters::map::Map::try_fold sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/books.rs)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "l1/src/books.rs"
+   ]
+  },
+  {
+   "id": "node115-re006-obws-5b840b0",
+   "start": "0x5b840b0",
+   "end": "0x5b841eb",
+   "size": 315,
+   "component": "orderbook",
+   "dependency": "rust-alloc",
+   "location_components": [
+    "orderbook"
+   ],
+   "label": "Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "l1/src/books.rs"
+   ]
+  },
+  {
+   "id": "node115-re005-tree-encode-2455870",
+   "start": "0x2455870",
+   "end": "0x2455bf4",
+   "size": 900,
+   "component": "serialization",
+   "dependency": "vendored-crates",
+   "location_components": [
+    "serialization"
+   ],
+   "label": "bincode-fork encode of a BTreeMap<[u8; 20], signature>, SizeWriter, byte order as argument (0x2455870)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-re005-tree-encode-2455c00",
+   "start": "0x2455c00",
+   "end": "0x2455f84",
+   "size": 900,
+   "component": "serialization",
+   "dependency": "vendored-crates",
+   "location_components": [
+    "serialization"
+   ],
+   "label": "bincode-fork encode of a BTreeMap<[u8; 20], signature>, SizeWriter, byte order as argument (0x2455c00)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-re005-tree-encode-51ff060",
+   "start": "0x51ff060",
+   "end": "0x51ff40f",
+   "size": 943,
+   "component": "serialization",
+   "dependency": "vendored-crates",
+   "location_components": [
+    "serialization"
+   ],
+   "label": "bincode-fork encode of a BTreeMap<[u8; 20], signature>, SizeWriter (0x51ff060)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-re005-tree-encode-51ff410",
+   "start": "0x51ff410",
+   "end": "0x51ff786",
+   "size": 886,
+   "component": "serialization",
+   "dependency": "vendored-crates",
+   "location_components": [
+    "serialization"
+   ],
+   "label": "bincode-fork encode of a BTreeMap<[u8; 20], signature>, &mut SizeWriter (0x51ff410)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-re005-tree-encode-5201150",
+   "start": "0x5201150",
+   "end": "0x52014ef",
+   "size": 927,
+   "component": "serialization",
+   "dependency": "vendored-crates",
+   "location_components": [
+    "serialization"
+   ],
+   "label": "bincode-fork encode of a BTreeMap<[u8; 20], signature>, SizeWriter (0x5201150)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-re005-signed-deque-5827930",
+   "start": "0x5827930",
+   "end": "0x5827ad5",
+   "size": 421,
+   "component": "serialization",
+   "dependency": "vendored-crates",
+   "location_components": [
+    "serialization"
+   ],
+   "label": "bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, SizeWriter (0x5827930)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-re005-signed-deque-5827ae0",
+   "start": "0x5827ae0",
+   "end": "0x5827c85",
+   "size": 421,
+   "component": "serialization",
+   "dependency": "vendored-crates",
+   "location_components": [
+    "serialization"
+   ],
+   "label": "bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, SizeWriter (0x5827ae0)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-tcp-2b698f0",
+   "start": "0x2b698f0",
+   "end": "0x2b69ae1",
+   "size": 497,
+   "component": "transport",
+   "dependency": "vendored-crates",
+   "location_components": [
+    "transport"
+   ],
+   "label": "Tokio timeout of Stream::read_exact poll (0x2b698f0)",
+   "cls": "dependency_with_fp",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/io/read_buf.rs",
+    "net_utils/src/tcp/tcp_stream.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-action-dispatch-check-frozen-2c202b0",
+   "start": "0x2c202b0",
+   "end": "0x2c206ab",
+   "size": 1019,
+   "component": "action-dispatch",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "action-dispatch token and pair freeze check",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "l1/src/spot_meta.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-action-dispatch-end-block-caller-2c71250",
+   "start": "0x2c71250",
+   "end": "0x2c71ea5",
+   "size": 3157,
+   "component": "action-dispatch",
+   "dependency": null,
+   "location_components": [
+    "assets",
+    "exchange"
+   ],
+   "label": "Block-end action caller 0x2c71250",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/exchange/end_block.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-action-dispatch-freeze-pair-3c48920",
+   "start": "0x3c48920",
+   "end": "0x3c48b31",
+   "size": 529,
+   "component": "action-dispatch",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "action-dispatch spot pair token freeze helper",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/spot_meta.rs"
+   ]
+  },
+  {
+   "id": "node115-i3917-bridge-arbitrum-contract-registry-154d390",
+   "start": "0x154d390",
+   "end": "0x154e96a",
+   "size": 5594,
+   "component": "bridge",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "Arbitrum Bridge2 and Usdc2 contract-address registry with the per-chain contract_addresses json overlay, 0x154d390",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "base/src/cid.rs"
+   ]
+  },
+  {
+   "id": "node115-i3917-bridge-cid-registry-row-fold-155cd10",
+   "start": "0x155cd10",
+   "end": "0x155cec7",
+   "size": 439,
+   "component": "bridge",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "Contract registry row fold, short-string key and 20-byte address parse per entry, 0x155cd10",
+   "cls": "other_only",
+   "location_files": [
+    "base/src/cid.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w8-consensus-4e05490",
+   "start": "0x4e05490",
+   "end": "0x4e05550",
+   "size": 192,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "consensus <Option<(Block, Qc)> as Encode>::encode<SizeWriter>@0x4e05490 (RE-008-node115-consensus-bincode-encode-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w8-consensus-4e05550",
+   "start": "0x4e05550",
+   "end": "0x4e055cf",
+   "size": 127,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "consensus <Option<Qc> as Encode>::encode<SizeWriter>@0x4e05550 (RE-008-node115-consensus-bincode-encode-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w8-consensus-4e05940",
+   "start": "0x4e05940",
+   "end": "0x4e059c3",
+   "size": 131,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "consensus <Option<Qc> as Encode>::encode<&mut SizeWriter>@0x4e05940 (RE-008-node115-consensus-bincode-encode-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w8-consensus-4e059d0",
+   "start": "0x4e059d0",
+   "end": "0x4e05ac2",
+   "size": 242,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "consensus <Option<HorizonMapAndTail> as Encode>::encode<SizeWriter>@0x4e059d0 (RE-008-node115-consensus-bincode-encode-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-re008-tree-writers-5200e60",
+   "start": "0x5200e60",
+   "end": "0x5201147",
+   "size": 743,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Consensus timeout_ref (0x5200e60)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-re008-tree-writers-542d860",
+   "start": "0x542d860",
+   "end": "0x542db04",
+   "size": 676,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Consensus count_set (0x542d860)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-i3926-consensus-vec-tx-attach-5824840",
+   "start": "0x5824840",
+   "end": "0x5824b5b",
+   "size": 795,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Consensus bincode_fork Vec<(ConsensusTxHash, Tx)> decoder (0x5824840)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/de/decoder.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-i3926-consensus-vec-block-arc-5824c60",
+   "start": "0x5824c60",
+   "end": "0x5824f18",
+   "size": 696,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Consensus bincode_fork Vec<Arc<Block>> decoder (0x5824c60)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/de/decoder.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-re008-timed-58267a0",
+   "start": "0x58267a0",
+   "end": "0x5826989",
+   "size": 489,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Consensus timeout certificate tc_count (0x58267a0)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-consensus-signing-5826b20",
+   "start": "0x5826b20",
+   "end": "0x5826c6f",
+   "size": 335,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Consensus signing inner_ring_size (0x5826b20)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-consensus-signing-5826c70",
+   "start": "0x5826c70",
+   "end": "0x5826dbf",
+   "size": 335,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Consensus signing ring_size (0x5826c70)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-consensus-writer-5827400",
+   "start": "0x5827400",
+   "end": "0x58275a6",
+   "size": 422,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Certificate queue qc_borrow (0x5827400)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-consensus-writer-58275b0",
+   "start": "0x58275b0",
+   "end": "0x5827755",
+   "size": 421,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Certificate queue qc_count (0x58275b0)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-re008-timed-5827c90",
+   "start": "0x5827c90",
+   "end": "0x5827e70",
+   "size": 480,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Consensus timeout certificate tc_borrow (0x5827c90)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w8-consensus-5966e40",
+   "start": "0x5966e40",
+   "end": "0x5967054",
+   "size": 532,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "consensus <Block as Encode>::encode<&mut SizeWriter>@0x5966e40 (RE-008-node115-consensus-bincode-encode-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w8-consensus-5967f70",
+   "start": "0x5967f70",
+   "end": "0x596809e",
+   "size": 302,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "consensus <Signature as Encode>::encode<SizeWriter>@0x5967f70 (RE-008-node115-consensus-bincode-encode-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w8-consensus-59680a0",
+   "start": "0x59680a0",
+   "end": "0x59681cb",
+   "size": 299,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "consensus <Signature as Encode>::encode<&mut SizeWriter>@0x59680a0 (RE-008-node115-consensus-bincode-encode-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-consensus-signing-5b56070",
+   "start": "0x5b56070",
+   "end": "0x5b561db",
+   "size": 363,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Consensus signing count_status (0x5b56070)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-consensus-signing-5b5c1c0",
+   "start": "0x5b5c1c0",
+   "end": "0x5b5c2c3",
+   "size": 259,
+   "component": "consensus",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Consensus signing count_snapshot (0x5b5c1c0)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-evm-position-38bebf0",
+   "start": "0x38bebf0",
+   "end": "0x38bee7b",
+   "size": 651,
+   "component": "evm",
+   "dependency": null,
+   "location_components": [
+    "dex-registry"
+   ],
+   "label": "evm perp position read helper, dex n/10000 asset n%10000, LazyLock default user state (0x38bebf0)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/dex_registry/clearinghouses.rs"
+   ]
+  },
+  {
+   "id": "node115-evm-withdrawable-38df640",
+   "start": "0x38df640",
+   "end": "0x38dfb4b",
+   "size": 1291,
+   "component": "evm",
+   "dependency": null,
+   "location_components": [
+    "dex-registry"
+   ],
+   "label": "HyperEVM read precompile 0x0803 withdrawable (0x38df640)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/dex_registry/clearinghouses.rs"
+   ]
+  },
+  {
+   "id": "node115-evm-bbo-38e0100",
+   "start": "0x38e0100",
+   "end": "0x38e0693",
+   "size": 1427,
+   "component": "evm",
+   "dependency": null,
+   "location_components": [
+    "dex-registry",
+    "orderbook"
+   ],
+   "label": "HyperEVM read precompile 0x080e best bid and offer (0x38e0100)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/books.rs",
+    "l1/src/dex_registry/perp_dex.rs"
+   ]
+  },
+  {
+   "id": "node115-evm-spot-balance-38e4880",
+   "start": "0x38e4880",
+   "end": "0x38e506c",
+   "size": 2028,
+   "component": "evm",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "HyperEVM read precompile 0x0801 spot balance (0x38e4880)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/spot_meta.rs"
+   ]
+  },
+  {
+   "id": "node115-evm-mark-px-38e76f0",
+   "start": "0x38e76f0",
+   "end": "0x38e7c86",
+   "size": 1430,
+   "component": "evm",
+   "dependency": null,
+   "location_components": [
+    "dex-registry",
+    "risk"
+   ],
+   "label": "HyperEVM read precompile 0x0806 perp mark price (0x38e76f0)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/clearinghouse/oracle/oracle.rs",
+    "l1/src/dex_registry/clearinghouses.rs"
+   ]
+  },
+  {
+   "id": "node115-evm-oracle-px-38e8e40",
+   "start": "0x38e8e40",
+   "end": "0x38e93d5",
+   "size": 1429,
+   "component": "evm",
+   "dependency": null,
+   "location_components": [
+    "dex-registry",
+    "risk"
+   ],
+   "label": "HyperEVM read precompile 0x0807 perp oracle price (0x38e8e40)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/clearinghouse/oracle/oracle.rs",
+    "l1/src/dex_registry/clearinghouses.rs"
+   ]
+  },
+  {
+   "id": "node115-i3922-evm-rpc-lock-2a06710",
+   "start": "0x2a06710",
+   "end": "0x2a07039",
+   "size": 2345,
+   "component": "evm-rpc",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "evm-rpc evm_rpc.rs:454 eth_latestBlockNumber lock-scoped handler (0x2a06710)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-i3922-evm-rpc-lock-2a1f3b0",
+   "start": "0x2a1f3b0",
+   "end": "0x2a1fd1d",
+   "size": 2413,
+   "component": "evm-rpc",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "evm-rpc evm_rpc.rs:454 eth_getStorageAt lock-scoped handler (0x2a1f3b0)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-i3922-evm-rpc-lock-2a21c70",
+   "start": "0x2a21c70",
+   "end": "0x2a225bd",
+   "size": 2381,
+   "component": "evm-rpc",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "evm-rpc evm_rpc.rs:454 eth_blockNumber lock-scoped handler (0x2a21c70)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-i3922-evm-rpc-lock-2a24be0",
+   "start": "0x2a24be0",
+   "end": "0x2a254f7",
+   "size": 2327,
+   "component": "evm-rpc",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "evm-rpc evm_rpc.rs:454 eth_usingBigBlocks lock-scoped handler (0x2a24be0)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-i3922-evm-rpc-lock-2a25500",
+   "start": "0x2a25500",
+   "end": "0x2a25e4a",
+   "size": 2378,
+   "component": "evm-rpc",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "evm-rpc evm_rpc.rs:454 eth_transactionCount lock-scoped handler (0x2a25500)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-i3922-evm-rpc-lock-2a25e50",
+   "start": "0x2a25e50",
+   "end": "0x2a2679d",
+   "size": 2381,
+   "component": "evm-rpc",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "evm-rpc evm_rpc.rs:454 eth_bigBlockGasPrice lock-scoped handler (0x2a25e50)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-i3922-evm-rpc-lock-2a2b890",
+   "start": "0x2a2b890",
+   "end": "0x2a2c1fd",
+   "size": 2413,
+   "component": "evm-rpc",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "evm-rpc evm_rpc.rs:454 eth_balance lock-scoped handler (0x2a2b890)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-i3922-evm-rpc-lock-2a2c200",
+   "start": "0x2a2c200",
+   "end": "0x2a2cb6d",
+   "size": 2413,
+   "component": "evm-rpc",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "evm-rpc evm_rpc.rs:454 eth_getCode lock-scoped handler (0x2a2c200)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-i3922-evm-rpc-lock-2a2f0d0",
+   "start": "0x2a2f0d0",
+   "end": "0x2a2fa1d",
+   "size": 2381,
+   "component": "evm-rpc",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "evm-rpc evm_rpc.rs:454 eth_gasPrice lock-scoped handler (0x2a2f0d0)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-exchange-equity-36a0040",
+   "start": "0x36a0040",
+   "end": "0x36a01f9",
+   "size": 441,
+   "component": "exchange",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Exchange reserve equity and solvency (Rust ABI probe, reporting contracted)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/impl_wei.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-exchange-accrue-36a0200",
+   "start": "0x36a0200",
+   "end": "0x36a08ad",
+   "size": 1709,
+   "component": "exchange",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Reserve interest update at 0x36a0200 (Rust layout probe)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w8-fees-294bcd0",
+   "start": "0x294bcd0",
+   "end": "0x294bd73",
+   "size": 163,
+   "component": "fees",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "fees FeeTracker::subaccounts_vlm_sum (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/impl_ntl.rs"
+   ]
+  },
+  {
+   "id": "node115-fees-stake-delta-3c154d0",
+   "start": "0x3c154d0",
+   "end": "0x3c15802",
+   "size": 818,
+   "component": "fees",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Incremental staking discount between two addresses",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/impl_ntl.rs"
+   ]
+  },
+  {
+   "id": "node115-fees-referrer-fraction-3c15810",
+   "start": "0x3c15810",
+   "end": "0x3c15b93",
+   "size": 899,
+   "component": "fees",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Referrer reward fraction with volume cutoff",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/impl_ntl.rs"
+   ]
+  },
+  {
+   "id": "node115-fees-referral-volume-3c17390",
+   "start": "0x3c17390",
+   "end": "0x3c17590",
+   "size": 512,
+   "component": "fees",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Active referral discount over two token ledger layouts",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/impl_ntl.rs"
+   ]
+  },
+  {
+   "id": "node115-fees-reward-writer-3c17fc0",
+   "start": "0x3c17fc0",
+   "end": "0x3c18252",
+   "size": 658,
+   "component": "fees",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Mutable per-token reward claim writer",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-fees-credit-secondary-3c1a250",
+   "start": "0x3c1a250",
+   "end": "0x3c1a3eb",
+   "size": 411,
+   "component": "fees",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "FeeTracker indexed credit secondary",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-fees-credit-extra-3c1a3f0",
+   "start": "0x3c1a3f0",
+   "end": "0x3c1a50b",
+   "size": 283,
+   "component": "fees",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "FeeTracker indexed credit extra",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/impl_ntl.rs"
+   ]
+  },
+  {
+   "id": "node115-fees-token-volume-total-3c1ec40",
+   "start": "0x3c1ec40",
+   "end": "0x3c1eded",
+   "size": 429,
+   "component": "fees",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Token-volume total over the deque/tree ledger at user +0xa0 (0x3c1ec40)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/impl_ntl.rs"
+   ]
+  },
+  {
+   "id": "node115-i3914-l1-shared-tick-size-3be2a50",
+   "start": "0x3be2a50",
+   "end": "0x3be2d77",
+   "size": 807,
+   "component": "l1-shared",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Spot tick size for (asset, px): fixed-1000 map check, 5-significant-figure tick, capped at 10^(decimals diff)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+    "l1/src/spot_meta.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-gossip-evm-size-232d8b0",
+   "start": "0x232d8b0",
+   "end": "0x232d9db",
+   "size": 299,
+   "component": "node-runtime",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "Gossip EVM page row vector encoded size (0x232d8b0)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w9-node-runtime-5aa9710",
+   "start": "0x5aa9710",
+   "end": "0x5aa9848",
+   "size": 312,
+   "component": "node-runtime",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "node-runtime node/src/gossip_rpc.rs <GossipStatus as bincode_fork::Encode>::encode (SizeWriter, 0x5aa9710) (RE-005-node115-transport-runtime-logic-wave3-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w9-node-runtime-5aaac40",
+   "start": "0x5aaac40",
+   "end": "0x5aaaf54",
+   "size": 788,
+   "component": "node-runtime",
+   "dependency": null,
+   "location_components": [
+    "serialization"
+   ],
+   "label": "node-runtime node/src/gossip_rpc.rs <&GossipRpcResponse as bincode_fork::Encode>::encode (SizeWriter, 0x5aaac40) (RE-005-node115-transport-runtime-logic-wave3-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "z_forks/bincode-fork/src/enc/write.rs"
+   ]
+  },
+  {
+   "id": "node115-re006-obfde-2c31910",
+   "start": "0x2c31910",
+   "end": "0x2c31ad6",
+   "size": 454,
+   "component": "orderbook",
+   "dependency": null,
+   "location_components": [
+    "dex-registry"
+   ],
+   "label": "perp_cancel::m_2c31910::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/dex_registry/clearinghouses.rs"
+   ]
+  },
+  {
+   "id": "node115-re006-obws-518f040",
+   "start": "0x518f040",
+   "end": "0x518f239",
+   "size": 505,
+   "component": "orderbook",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Level: a user's own order ids, own size and other users' size (RE-006 order-book reconstruction)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-re006-obfde-5573810",
+   "start": "0x5573810",
+   "end": "0x55739d6",
+   "size": 454,
+   "component": "orderbook",
+   "dependency": null,
+   "location_components": [
+    "dex-registry"
+   ],
+   "label": "perp_cancel::l_5573810::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/dex_registry/clearinghouses.rs"
+   ]
+  },
+  {
+   "id": "node115-re006-obfde-55739e0",
+   "start": "0x55739e0",
+   "end": "0x5573ba6",
+   "size": 454,
+   "component": "orderbook",
+   "dependency": null,
+   "location_components": [
+    "dex-registry"
+   ],
+   "label": "perp_cancel::m_55739e0::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/dex_registry/clearinghouses.rs"
+   ]
+  },
+  {
+   "id": "node115-risk-available-margin-deficits-3beb390",
+   "start": "0x3beb390",
+   "end": "0x3beb700",
+   "size": 880,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "UserState margin deficit list: cross available margin (fold 0x3beb980, subtraction inlined) then available_margin 0x3beb700 per isolated position, pushing 48-byte records for negative values (extent mismatch: built size differs from 880 B) (0x3beb390)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/impl_ntl.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-risk-spot-available-covering-3bf4950",
+   "start": "0x3bf4950",
+   "end": "0x3bf4af8",
+   "size": 424,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "SpotClearinghouse available-wei (total minus hold) covering guard (0x3bf4950)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/qtys/impl_wei.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w8-risk-3bfa270",
+   "start": "0x3bfa270",
+   "end": "0x3bfa338",
+   "size": 200,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "risk SpotClearinghouse::capped_usdc_ntl (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/spot_meta.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w7-risk-3bfa340",
+   "start": "0x3bfa340",
+   "end": "0x3bfa3f4",
+   "size": 180,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "risk SpotClearinghouse::burn_user_token (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-risk-book-counter-quote-3c06980",
+   "start": "0x3c06980",
+   "end": "0x3c06b46",
+   "size": 454,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "slots[idx].key -> ids -> rows; other side of the row (u64 +0x18 or +0x38) indexes a 0x158-byte token vec; single-entry px vec and 1e8 room check; Result<(px, NonZero room), u8 code> (0x3c06980)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+    "l1/src/spot_meta.rs"
+   ]
+  },
+  {
+   "id": "node115-risk-spot-hold-release-3c0daf0",
+   "start": "0x3c0daf0",
+   "end": "0x3c0dc2d",
+   "size": 317,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "SpotClearinghouse hold release (hold -= wei, floor 0 with reporter) (0x3c0daf0)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/impl_wei.rs"
+   ]
+  },
+  {
+   "id": "node115-risk-book-status-3c0f670",
+   "start": "0x3c0f670",
+   "end": "0x3c0f83e",
+   "size": 462,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "u8 status of slots[idx].key: 1 if in the BTreeSet<u64> at +0x210, else 0 if missing from the embedded book ids map, else 2 if the rows map has the id, else 1 (0x3c0f670)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+    "l1/src/spot_meta.rs"
+   ]
+  },
+  {
+   "id": "node115-i3914-l1-shared-base-entry-ntl-3c118e0",
+   "start": "0x3c118e0",
+   "end": "0x3c11a62",
+   "size": 386,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Spot base-token entry notional read for one user: spot_infos[spot] base token, IndexMap user state with LazyLock default, VecDeque/BTreeMap token map, balance +0x10 word",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/spot_meta.rs"
+   ]
+  },
+  {
+   "id": "node115-risk-margin-resolver-3c43150",
+   "start": "0x3c43150",
+   "end": "0x3c432f4",
+   "size": 420,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Borrowed built-in or custom margin table resolution",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/perp_meta.rs"
+   ]
+  },
+  {
+   "id": "node115-risk-leverage-update-44831a0",
+   "start": "0x44831a0",
+   "end": "0x44834f3",
+   "size": 851,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "Per-user position leverage update: look up the user (20-byte key) and the asset position, return when the leverage is unchanged, otherwise store it and move the margin aggregate of the user from old to new margin (saturating, reported) (extent mismatch: built size differs from 851 B) (0x44831a0)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+    "l1/src/qtys/impl_ntl.rs",
+    "l1/src/qtys/impl_sz.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-risk-position-query-44881b0",
+   "start": "0x44881b0",
+   "end": "0x44882ff",
+   "size": 335,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "position query, is_exactly",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-risk-position-query-4488820",
+   "start": "0x4488820",
+   "end": "0x44889e4",
+   "size": 452,
+   "component": "risk",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "position query, check_cross",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/perp_meta.rs"
+   ]
+  },
+  {
+   "id": "node115-staking-category-count-2c58c70",
+   "start": "0x2c58c70",
+   "end": "0x2c59351",
+   "size": 1761,
+   "component": "staking",
+   "dependency": null,
+   "location_components": [
+    "exchange"
+   ],
+   "label": "staking category_count complete function (0x2c58c70)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs",
+    "l1/src/exchange/stake_requirement.rs"
+   ]
+  },
+  {
+   "id": "node115-staking-enqueue-36cb770",
+   "start": "0x36cb770",
+   "end": "0x36cba51",
+   "size": 737,
+   "component": "staking",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "staking enqueue complete function (0x36cb770)",
+   "cls": "other_only",
+   "location_files": [
+    "base/src/l1_map/entry.rs"
+   ]
+  },
+  {
+   "id": "node115-staking-vote-3c33f10",
+   "start": "0x3c33f10",
+   "end": "0x3c348ae",
+   "size": 2462,
+   "component": "staking",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "staking vote complete function (0x3c33f10)",
+   "cls": "other_only",
+   "location_files": [
+    "base/src/l1_map/entry.rs"
+   ]
+  },
+  {
+   "id": "node115-staking-stage-reward-3d66500",
+   "start": "0x3d66500",
+   "end": "0x3d66a5d",
+   "size": 1373,
+   "component": "staking",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "staking stage_reward complete function (0x3d66500)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/impl_wei.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-staking-undelegate-4221510",
+   "start": "0x4221510",
+   "end": "0x4221a8e",
+   "size": 1406,
+   "component": "staking",
+   "dependency": null,
+   "location_components": [
+    "assets",
+    "foundation"
+   ],
+   "label": "staking undelegate complete function (0x4221510)",
+   "cls": "other_only",
+   "location_files": [
+    "base/src/l1_map/entry.rs",
+    "l1/src/qtys/impl_wei.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-staking-delegate-4221f40",
+   "start": "0x4221f40",
+   "end": "0x4222753",
+   "size": 2067,
+   "component": "staking",
+   "dependency": null,
+   "location_components": [
+    "assets",
+    "foundation"
+   ],
+   "label": "staking delegate complete function (0x4221f40)",
+   "cls": "other_only",
+   "location_files": [
+    "base/src/l1_map/entry.rs",
+    "l1/src/qtys/impl_wei.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w9-staking-42258d0",
+   "start": "0x42258d0",
+   "end": "0x4225a2c",
+   "size": 348,
+   "component": "staking",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "staking CStaking::debit_delegation_epoch_min@0x42258d0 (RE-008-node115-consensus-bincode-decode-and-staking-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/qtys/impl_wei.rs"
+   ]
+  },
+  {
+   "id": "node115-staking-register-active-validator-4225b80",
+   "start": "0x4225b80",
+   "end": "0x4225c74",
+   "size": 244,
+   "component": "staking",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "l1/staking register_active_validator: L1Map vacant insert of a default stake, AlreadyRegistered on occupied (0x4225b80)",
+   "cls": "other_only",
+   "location_files": [
+    "base/src/l1_map/entry.rs"
+   ]
+  },
+  {
+   "id": "node115-staking-decay-staking-guard-422a630",
+   "start": "0x422a630",
+   "end": "0x422abe5",
+   "size": 1461,
+   "component": "staking",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "staking decay_staking_guard complete function (0x422a630)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "base/src/bucket_guard.rs"
+   ]
+  },
+  {
+   "id": "node115-staking-stage-reward-guard-422c320",
+   "start": "0x422c320",
+   "end": "0x422c95f",
+   "size": 1599,
+   "component": "staking",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "staking stage_reward_guard complete function (0x422c320)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "base/src/bucket_guard.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-w5-storage-1696b10",
+   "start": "0x1696b10",
+   "end": "0x1696b90",
+   "size": 128,
+   "component": "storage",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "storage db_rocks_write_checkpoint_marker_1696b10 (RE-009-node115-storage-abci-logic-byte-matches)",
+   "cls": "other_only",
+   "location_files": [
+    "base/src/fu.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-storage-current-38c2580",
+   "start": "0x38c2580",
+   "end": "0x38c268f",
+   "size": 271,
+   "component": "storage",
+   "dependency": null,
+   "location_components": [
+    "evm"
+   ],
+   "label": "Write three current EVM hash records (0x38c2580)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/evm/hash.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-storage-exact-3915d30",
+   "start": "0x3915d30",
+   "end": "0x391601f",
+   "size": 751,
+   "component": "storage",
+   "dependency": null,
+   "location_components": [
+    "evm"
+   ],
+   "label": "Save, select and reopen an exact EVM height (0x3915d30)",
+   "cls": "other_only",
+   "location_files": [
+    "l1/src/evm/evm_db.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-limited-decode-26fe940",
+   "start": "0x26fe940",
+   "end": "0x26ff205",
+   "size": 2245,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation",
+    "serialization"
+   ],
+   "label": "net_utils::tcp::typed limited_decode (160 B 6-variant Drop enum)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs",
+    "z_forks/bincode-fork/src/lib.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-limited-decode-26ff210",
+   "start": "0x26ff210",
+   "end": "0x26ff830",
+   "size": 1568,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation",
+    "serialization"
+   ],
+   "label": "net_utils::tcp::typed limited_decode (48 B 5-variant Drop enum)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs",
+    "z_forks/bincode-fork/src/lib.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-async-greeting-2700010",
+   "start": "0x2700010",
+   "end": "0x27005d1",
+   "size": 1473,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation",
+    "serialization"
+   ],
+   "label": "TCP greeting limited decode wrapper (0x2700010)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs",
+    "z_forks/bincode-fork/src/lib.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-limited-decode-27005e0",
+   "start": "0x27005e0",
+   "end": "0x2700cb6",
+   "size": 1750,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation",
+    "serialization"
+   ],
+   "label": "net_utils::tcp::typed limited_decode (400 B 8-variant Drop enum)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs",
+    "z_forks/bincode-fork/src/lib.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-greeting-write-2700cc0",
+   "start": "0x2700cc0",
+   "end": "0x2701045",
+   "size": 901,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "TCP shared greeting encode wrapper (0x2700cc0)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-tcp-write-encode-2701050",
+   "start": "0x2701050",
+   "end": "0x27013d5",
+   "size": 901,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "transport net_utils/src/tcp/write.rs shared encode wrapper (0x2701050)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-tcp-write-encode-27013e0",
+   "start": "0x27013e0",
+   "end": "0x2701765",
+   "size": 901,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "transport net_utils/src/tcp/write.rs shared encode wrapper (0x27013e0)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-tcp-write-encode-2701770",
+   "start": "0x2701770",
+   "end": "0x2701af5",
+   "size": 901,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "transport net_utils/src/tcp/write.rs shared encode wrapper (0x2701770)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs"
+   ]
+  },
+  {
+   "id": "node115-fp-timed-acquire-476fb90",
+   "start": "0x476fb90",
+   "end": "0x476fe74",
+   "size": 740,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "IP local semaphore lookup and insertion (0x476fb90)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/sync/batch_semaphore.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs",
+    "base/src/l1_map/entry.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-net-utils-bip-4e465a0",
+   "start": "0x4e465a0",
+   "end": "0x4e46b47",
+   "size": 1447,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation",
+    "serialization"
+   ],
+   "label": "net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 48 B 5-variant Drop enum)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs",
+    "z_forks/bincode-fork/src/lib.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-net-utils-bip-4e47570",
+   "start": "0x4e47570",
+   "end": "0x4e478f1",
+   "size": 897,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (24B, 0x4e47570)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-net-utils-bip-4e483d0",
+   "start": "0x4e483d0",
+   "end": "0x4e48752",
+   "size": 898,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (160B enum, 0x4e483d0)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-net-utils-bip-4e48760",
+   "start": "0x4e48760",
+   "end": "0x4e48cb4",
+   "size": 1364,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation",
+    "serialization"
+   ],
+   "label": "net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 24 B Drop payload)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs",
+    "z_forks/bincode-fork/src/lib.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-net-utils-bip-4e49110",
+   "start": "0x4e49110",
+   "end": "0x4e49488",
+   "size": 888,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation"
+   ],
+   "label": "transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (40B, 0x4e49110)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-net-utils-bip-4e49490",
+   "start": "0x4e49490",
+   "end": "0x4e49960",
+   "size": 1232,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation",
+    "serialization"
+   ],
+   "label": "net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 16 B align-8 Drop payload)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs",
+    "z_forks/bincode-fork/src/lib.rs"
+   ]
+  },
+  {
+   "id": "node115-i3911-net-utils-bip-4e4a1e0",
+   "start": "0x4e4a1e0",
+   "end": "0x4e4a738",
+   "size": 1368,
+   "component": "transport",
+   "dependency": null,
+   "location_components": [
+    "foundation",
+    "serialization"
+   ],
+   "label": "net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 24 B Copy enum payload)",
+   "cls": "other_only",
+   "location_files": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+    "base/src/u.rs",
+    "z_forks/bincode-fork/src/lib.rs"
+   ]
+  },
+  {
+   "id": "node115-i3925-b3-vaults-44a9430",
+   "start": "0x44a9430",
+   "end": "0x44a97af",
+   "size": 895,
+   "component": "vaults",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "vaults vault_amount (RE-007 i3925-b3 reconstruction; lead l1/src/vault/mod.rs)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/qtys/impl_ntl.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-i3925-b1-vaults-44aad40",
+   "start": "0x44aad40",
+   "end": "0x44ab017",
+   "size": 727,
+   "component": "vaults",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "vaults Vault::equity (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-i3925-b4-vaults-44ab020",
+   "start": "0x44ab020",
+   "end": "0x44ab49b",
+   "size": 1147,
+   "component": "vaults",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "vaults follower_equity (RE-007 i3925-b4 reconstruction; lead l1/src/vault/mod.rs)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-i3925-b5-vaults-44abfb0",
+   "start": "0x44abfb0",
+   "end": "0x44ac60e",
+   "size": 1630,
+   "component": "vaults",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "vaults max_withdrawable (RE-007 i3925-b5 reconstruction; lead l1/src/vault/mod.rs)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/qtys/impl_ntl.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  },
+  {
+   "id": "node115-i3925-b6-vaults-44ac610",
+   "start": "0x44ac610",
+   "end": "0x44acdb8",
+   "size": 1960,
+   "component": "vaults",
+   "dependency": null,
+   "location_components": [
+    "assets"
+   ],
+   "label": "vaults max_distributable (RE-007 i3925-b6 reconstruction; lead l1/src/vault/mod.rs)",
+   "cls": "other_only",
+   "location_files": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/qtys/impl_ntl.rs",
+    "l1/src/qtys/mod.rs"
+   ]
+  }
+ ]
+}

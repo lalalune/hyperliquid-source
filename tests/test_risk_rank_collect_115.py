@@ -10,9 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-rank-collect"
 CRATE = ROOT / "src" / "node115-risk-rank-collect"
-EXPECTED = ("1/1 complete FDEs relocation-qualified (0 raw-equal), 383 target bytes, "
-            "365 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
-            "3 negative controls rejected")
+EXPECTED = ("2/2 complete FDEs relocation-qualified (0 raw-equal), 937 target bytes, "
+            "883 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
+            "6 negative controls rejected")
 
 
 def run(*args):
@@ -49,9 +49,13 @@ class RankCollect115Test(unittest.TestCase):
         self.assertEqual(doc["target"]["sha256"],
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual([(r["start"], r["end"], r["status"]) for r in doc["records"]],
-                         [(0x3913EC0, 0x391403F, "relocation-qualified")])
+                         [(0x3913EC0, 0x391403F, "relocation-qualified"),
+                          (0x3EBD810, 0x3EBDA3A, "relocation-qualified")])
         self.assertEqual(sorted({x["resolved"] for x in doc["records"][0]["relocations"]}),
                          ["0x446b840", "0x4716be0", "0x63f0a50", "0x64df4a0", "0x64e8ca0"])
+        self.assertEqual(sorted({x["resolved"] for x in doc["records"][1]["relocations"]}),
+                         ["0x35c3940", "0x3913ec0", "0x3b92090", "0x5bbd780", "0x648f4f8", "0x64df4a0",
+                          "0x64df6b8", "0x64e4e70", "0x7d3c9f"])
         self.assertTrue(all(r["dependency"] == "vendored-crates" for r in doc["records"]))
         self.assertTrue(all(r["component"] == "risk" for r in doc["records"]))
 

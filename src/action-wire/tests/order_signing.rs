@@ -343,7 +343,14 @@ fn replace_first(wire: &mut Vec<u8>, old: &[u8], new: &[u8]) {
 }
 
 fn check_order_aliases(aliases: &[(&[u8], &[u8])]) {
-    for (index, case, count) in [(12, 4, 1), (12, 10, 1), (12, 11, 1), (2, 2, 2), (14, 2, 2)] {
+    for (index, case, count) in [
+        (12, 4, 1),
+        (12, 6, 1),
+        (12, 10, 1),
+        (12, 11, 1),
+        (2, 2, 2),
+        (14, 2, 2),
+    ] {
         let named = order_map(index, case);
         let expected = OrderAction::decode(&named).unwrap();
         let mut wire = named.clone();
@@ -370,6 +377,22 @@ fn check_order_aliases(aliases: &[(&[u8], &[u8])]) {
 }
 
 #[test]
+fn order_aliases_asset() {
+    check_order_aliases(&[(b"\xa1a", b"\xa5asset")]);
+}
+
+#[test]
+fn order_aliases_asset_stays_in_nested_order() {
+    // The modify flag, cancel and TWAP records also use "a".
+    for mut wire in [order_map(12, 10), order_map(3, 1), order_map(36, 4)] {
+        assert!(OrderAction::decode(&wire).is_some());
+        let i = wire.windows(2).rposition(|w| w == b"\xa1a").unwrap();
+        wire.splice(i..i + 2, *b"\xa5asset");
+        assert!(OrderAction::decode(&wire).is_none());
+    }
+}
+
+#[test]
 fn order_aliases_is_buy() {
     check_order_aliases(&[(b"\xa1b", b"\xa5isBuy")]);
 }
@@ -382,6 +405,7 @@ fn order_aliases_sz() {
 #[test]
 fn order_aliases_together() {
     check_order_aliases(&[
+        (b"\xa1a", b"\xa5asset"),
         (b"\xa1b", b"\xa5isBuy"),
         (b"\xa1p", b"\xa7limitPx"),
         (b"\xa1s", b"\xa2sz"),
@@ -395,6 +419,16 @@ fn order_aliases_require_exact_keys_and_values() {
         replace_first(&mut wire, old, new);
         assert!(OrderAction::decode(&wire).is_none());
     };
+    reject(b"\xa1a", b"\xa5asseT");
+    reject(b"\xa1a", b"\xd9\x05asset");
+    reject(b"\x86\xa1a", b"\x87\xa1a\x01\xa5asset");
+    reject(b"\x86\xa1a", b"\x87\xa5asset\x01\xa1a");
+    reject(b"\xa1a\xcd\xff\xff", b"\xa5asset\xff");
+    reject(b"\xa1a\xcd\xff\xff", b"\xa5asset\xce\x00\x00\xff\xff");
+    reject(
+        b"\xa1a\xcd\xff\xff",
+        b"\xa5asset\xcf\x00\x00\x00\x01\x00\x00\x00\x00",
+    );
     reject(b"\xa1b", b"\xa5isBid");
     reject(b"\xa1b", b"\xa5isbuy");
     reject(b"\xa1b", b"\xa2sz");

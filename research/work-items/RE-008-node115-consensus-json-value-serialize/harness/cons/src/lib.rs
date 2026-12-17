@@ -1,6 +1,7 @@
 //! Clean-room model of #115 derive(Serialize) bodies of consensus types, monomorphized for
-//! serde_json::value::Serializer: RoundJail (0x4ec8170) and OutMsgConcise (0x4ec9510).
-//! S1..S6 are unmatched placeholders for other members of the same group. Only built, never run.
+//! serde_json::value::Serializer: RoundJail (0x4ec8170), OutMsgConcise (0x4ec9510) and S1..S6
+//! (0x4ec8350, 0x4ec8580, 0x4ec87d0, 0x4ec9310, 0x4ec9970, 0x4ec9b90). Field names and order come
+//! from #115; field types are layout stand-ins. Only built, never run.
 use serde::Serialize;
 
 
@@ -48,17 +49,23 @@ pub fn j1(m: &Outer) -> usize { serde_json::to_value(m).map(|v| v.is_object() as
 
 pub fn j3(m: &Outer2) -> usize { serde_json::to_value(m).map(|v| v.is_object() as usize).unwrap_or(5) }
 #[derive(Serialize)]
-pub struct S1 { round: u64, last_vote_round: u64, last_commit_round: u64, qc_round: u64, jailed_validators: Vec<[u8;20]> }
+pub struct Hardfork { version: u64, round: u64 }
 #[derive(Serialize)]
-pub struct S2 { hardfork: u64, round: u64, certified_parent_round: u64, committed_round: u64, block_hash: [u8;32], signers: Vec<[u8;20]> }
+pub struct CommittedRound(u64);
 #[derive(Serialize)]
-pub struct S3 { round: u64, high_qc_round: u64, hardfork: u64, validator_to_attested_round: std::collections::BTreeMap<u64,u64> }
+pub struct Reason { text: String, detail: [u64; 17] }
 #[derive(Serialize)]
-pub struct S4 { prev_round: u64, round: u64, reason: String }
+pub struct S1 { round: u64, last_vote_round: u64, last_commit_round: u64, qc_round: u64, jailed_validators: (Vec<[u8; 20]>, u64) }
 #[derive(Serialize)]
-pub struct S5 { validator: [u8;20], round: u64, hardfork: u64, high_qc_round: u64 }
+pub struct S2 { hardfork: Hardfork, round: u64, certified_parent_round: u64, committed_round: CommittedRound, block_hash: [u8; 32], signers: Vec<[u8; 20]> }
 #[derive(Serialize)]
-pub struct S6 { proposer: [u8;20], next_proposer: [u8;20], suspect: bool, last_vote_round: u64 }
+pub struct S3 { round: u64, high_qc_round: u64, hardfork: Hardfork, validator_to_attested_round: (Vec<([u8; 20], u64)>, u64) }
+#[derive(Serialize)]
+pub struct S4 { prev_round: u64, round: u64, reason: Reason }
+#[derive(Serialize)]
+pub struct S5 { validator: [u8; 20], round: u64, hardfork: Hardfork, high_qc_round: u64 }
+#[derive(Serialize)]
+pub struct S6 { round: u64, time: [u32; 3], txs: Vec<u64>, proof_len: usize, txs_len: usize }
 pub fn k1(m: &S1) -> usize { serde_json::to_value(m).map(|v| v.is_object() as usize).unwrap_or(1) }
 pub fn k2(m: &S2) -> usize { serde_json::to_value(m).map(|v| v.is_object() as usize).unwrap_or(2) }
 pub fn k3(m: &S3) -> usize { serde_json::to_value(m).map(|v| v.is_object() as usize).unwrap_or(3) }

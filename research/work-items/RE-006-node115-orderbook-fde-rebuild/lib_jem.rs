@@ -786,6 +786,33 @@ pub mod sweep {
         out.push(line(f, asset, t));
         false
     }
+
+    /// Three pending lists swept in order with phase flags 0, 1 and 2 (0x366ce20): each is
+    /// filtered in place by the sweep step (kept when it returns true); output lines go to the
+    /// shared vector at +0x50, the tag byte at +0x48 is copied once.
+    #[repr(C)]
+    pub struct Lists {
+        pub l0: Vec<(usize, u64)>,
+        pub l1: Vec<(usize, u64)>,
+        pub l2: Vec<(usize, u64)>,
+        pub tag: bool,
+        pub out: Vec<String>,
+    }
+
+    #[inline(never)]
+    pub fn ob_sweep_all_t366ce20(l: &mut Lists, sx: &Sx, books: &Option<&Vec<Bk>>) {
+        let ctx = (sx, books);
+        let tag = l.tag;
+        sweep_list(&mut l.l0, &ctx, 0, &mut l.out, &tag);
+        sweep_list(&mut l.l1, &ctx, 1, &mut l.out, &tag);
+        sweep_list(&mut l.l2, &ctx, 2, &mut l.out, &tag);
+    }
+
+    #[inline]
+    fn sweep_list(list: &mut Vec<(usize, u64)>, ctx: &(&Sx, &Option<&Vec<Bk>>), flag: u8, out: &mut Vec<String>, tag: &bool) {
+        let mut env = Env { ctx, flag: &flag, out, tag };
+        list.retain(|&(a, x)| ob_sweep_t3d987f0(&mut env, a, x));
+    }
 }
 
 /// Near miss, no window: `l1/src/books.rs` order-entry step 0x2415580 (635 B; ExL twin 0x5938ac0 and
@@ -1175,15 +1202,18 @@ pub mod topord {
         book.slab.get(level.head.unwrap()).unwrap().clone()
     }
     // The two instantiations (twin FDEs 0x22eea60 / 0x22eef90 with equal callees and Locations), named
-    // after their target FDEs; MergeFunctions folds the identical B instance into the A one.
+    // after their target FDEs. Device (not recovered source): the baseline sse2 target_feature on the B
+    // instance gives it different LLVM attributes, so MergeFunctions keeps it (and its caller) apart
+    // from the identical A instance; it changes no instruction.
     #[inline(never)]
     fn ob_first_opposite_t22eea60(book: &Book<A>, side: Side) -> BookOrder<A> { first_opposite(book, side) }
     #[inline(never)]
+    #[target_feature(enable = "sse2")]
     fn ob_first_opposite_t22eef90(book: &Book<B>, side: Side) -> BookOrder<B> { first_opposite(book, side) }
     #[inline(never)]
     pub fn ob_top_orders_t22f5f50(book: &Book<A>) -> Pair<BookOrder<A>> { top_orders(book, ob_first_opposite_t22eea60) }
     #[inline(never)]
-    pub fn ob_top_orders_t22f5ff0(book: &Book<B>) -> Pair<BookOrder<B>> { top_orders(book, ob_first_opposite_t22eef90) }
+    pub fn ob_top_orders_t22f5ff0(book: &Book<B>) -> Pair<BookOrder<B>> { top_orders(book, |b, s| unsafe { ob_first_opposite_t22eef90(b, s) }) }
 }
 
 /// Timed order-cancel step (0x2c6ad70; same shape in ExL 0x55f77c0 and ExM 0x55f8530, not built
@@ -1334,7 +1364,7 @@ pub mod act {
 
     impl ExM {
         #[inline(never)]
-        pub fn ob_timed_t2c6ad70<F: FnOnce(&Self) -> Result<(), L1Err>>(&self, force: Mode, kind: Kind, f: F) -> Result<(), L1Err> {
+        pub fn ob_timed_dup_2c6ad70<F: FnOnce(&Self) -> Result<(), L1Err>>(&self, force: Mode, kind: Kind, f: F) -> Result<(), L1Err> {
             let timed = if force != Mode::Normal || matches!(kind, Kind::K0 | Kind::K2 | Kind::K3 | Kind::K4 | Kind::K12 | Kind::K14) { unsafe { sample(50) } } else { true };
             let start = if timed {
                 Some(Instant::now())
@@ -1352,7 +1382,7 @@ pub mod act {
     /// Caller of the closure instance; the closure copies its captured references to locals before
     /// dereferencing them (the target loads all four env words first).
     pub fn cancel_drive(ex: &ExM, force: Mode, kind: Kind, user: &[u8; 20], asset: &u32, sel: &Sel, check: &bool) -> Result<(), L1Err> {
-        ex.ob_timed_t2c6ad70(force, kind, move |ex| {
+        ex.ob_timed_dup_2c6ad70(force, kind, move |ex| {
             let (user, asset, sel, check) = (user, asset, sel, check);
             let user = *user;
             let asset = *asset;
@@ -1538,6 +1568,7 @@ pub static KEEP: (
     fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> u64,
     for<'a> fn(&'a [usize], &'a Vec<Book>) -> Vec<(usize, &'a Book)>,
     fn(&mut sweep::Env, usize, u64) -> bool,
+    fn(&mut sweep::Lists, &sweep::Sx, &Option<&Vec<sweep::Bk>>),
     fn(&mut ordnew::Out, ordnew::Args),
     fn(&bbo::Env, bool, &bbo::X),
     fn(&vwap::Bk, &vwap::Req, &SmallMap<core::num::NonZeroI64, vwap::Level>) -> Option<core::num::NonZeroU64>,
@@ -1558,6 +1589,7 @@ pub static KEEP: (
     pxctx::ob_ctx_mid_t3c11290,
     bookrefs::book_refs,
     sweep::ob_sweep_t3d987f0,
+    sweep::ob_sweep_all_t366ce20,
     ordnew::ob_ordnew_t2415580,
     bbo::drive,
     vwap::ob_vwap_t46a6370,
