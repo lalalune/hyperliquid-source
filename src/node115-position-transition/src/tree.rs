@@ -165,7 +165,7 @@ fn full_leaf_still_permits_replacement() {
 }
 
 /// Update a promoted tree, appending fresh storage to the rebased image
-/// on first use or when splitting a leaf root. Deeper splits still return
+/// on first use or when splitting a leaf. Full parents still return
 /// NeedsSplit. Fresh bytes are zero-filled for deterministic offline use.
 /// The caller supplies an eight-byte aligned image length for allocation.
 pub fn upsert_growing(
@@ -186,13 +186,10 @@ pub fn upsert_growing(
             upsert(image, header, key, row)
         }
         Err(UpdateError::NeedsSplit) => {
-            if word(&image[header..], 8) != Some(0) {
-                return Err(UpdateError::NeedsSplit);
-            }
             let Some(Entry::Vacant { leaf, slot }) = search(image, header, key) else {
                 return Err(UpdateError::InvalidImage);
             };
-            split_leaf_root(image, header, leaf, slot)?;
+            split_leaf(image, header, leaf, slot)?;
             // The promoted key is always an existing key. Searching the
             // new root routes the vacancy to the corresponding local slot.
             upsert(image, header, key, row)
@@ -222,19 +219,45 @@ fn first_insert_initializes_height_and_reuses_leaf() {
 
 /// Split a full leaf before inserting at the original vacancy. The old
 /// leaf retains its inactive bytes, including any untouched promoted row.
-fn split_leaf_root(
+fn split_leaf(
     image: &mut Vec<u8>,
     header: usize,
     left: usize,
     slot: usize,
 ) -> Result<(), UpdateError> {
-    const PARENT: usize = 0x2c0;
-    const EDGE: usize = 0x320;
-    const INTERNAL: usize = CHILDREN + (CAPACITY + 1) * 8;
+    use UpdateError::*;
     let right = image.len();
-    if !right.is_multiple_of(8) || word(&image[left..], PARENT) != Some(0) {
-        return Err(UpdateError::InvalidImage);
+    if !right.is_multiple_of(8) {
+        return Err(InvalidImage);
     }
+    let parent = word(&image[left..], PARENT).ok_or(InvalidImage)? as usize;
+    let (root, edge, n) = if parent == 0 {
+        if word(&image[header..], 8) != Some(0) {
+            return Err(InvalidImage);
+        }
+        (right + CHILDREN, 0, 0)
+    } else {
+        let data = image
+            .get(parent..)
+            .and_then(|p| p.get(..INTERNAL))
+            .ok_or(InvalidImage)?;
+        let n = length(data).ok_or(InvalidImage)?;
+        let edge =
+            u16::from_le_bytes(image[left + EDGE..left + EDGE + 2].try_into().unwrap()) as usize;
+        if edge > n || word(data, CHILDREN + 8 * edge) != Some(left as u64) {
+            return Err(InvalidImage);
+        }
+        if n == CAPACITY {
+            return Err(NeedsSplit);
+        }
+        for i in edge + 1..=n {
+            let child = word(data, CHILDREN + i * 8).ok_or(InvalidImage)? as usize;
+            if child == 0 || child > right - CHILDREN {
+                return Err(InvalidImage);
+            }
+        }
+        (parent, edge, n)
+    };
     let pivot = match slot {
         0..=4 => 4,
         5 | 6 => 5,
@@ -246,29 +269,66 @@ fn split_leaf_root(
     if image[promoted..promoted + 4] == 2u32.to_le_bytes() {
         return Err(UpdateError::InvalidImage);
     }
-    let root = right + CHILDREN;
-    image.resize(root + INTERNAL, 0);
-    image.copy_within(promoted..promoted + 64, root);
+    image.resize(right + CHILDREN, 0);
     let k = left + KEYS + pivot * 8;
-    image.copy_within(k..k + 8, root + KEYS);
     image.copy_within(k + 8..left + KEYS + CAPACITY * 8, right + KEYS);
     image.copy_within(promoted + 64..left + CAPACITY * 64, right);
-    for (edge, child, n) in [(0u16, left, pivot), (1, right, CAPACITY - pivot - 1)] {
-        let link = root + CHILDREN + usize::from(edge) * 8;
-        image[link..link + 8].copy_from_slice(&child.to_le_bytes());
-        image[child + PARENT..child + PARENT + 8].copy_from_slice(&root.to_le_bytes());
-        image[child + EDGE..child + EDGE + 2].copy_from_slice(&edge.to_le_bytes());
-        image[child + COUNT..child + COUNT + 2].copy_from_slice(&(n as u16).to_le_bytes());
+    set_count(image, left, pivot);
+    set_count(image, right, CAPACITY - pivot - 1);
+    if parent == 0 {
+        image.resize(root + INTERNAL, 0);
+        image[header..header + 8].copy_from_slice(&root.to_le_bytes());
+        image[header + 8..header + 16].copy_from_slice(&1u64.to_le_bytes());
+        link_child(image, root, 0, left);
     }
-    image[root + COUNT] = 1;
-    image[header..header + 8].copy_from_slice(&root.to_le_bytes());
-    image[header + 8..header + 16].copy_from_slice(&1u64.to_le_bytes());
+    insert_pivot(image, root, n, edge, left, pivot, right);
     Ok(())
+}
+
+const PARENT: usize = 0x2c0;
+const EDGE: usize = 0x320;
+const INTERNAL: usize = CHILDREN + (CAPACITY + 1) * 8;
+
+fn set_count(image: &mut [u8], node: usize, n: usize) {
+    image[node + COUNT..node + COUNT + 2].copy_from_slice(&(n as u16).to_le_bytes());
+}
+
+fn link_child(image: &mut [u8], parent: usize, index: usize, child: usize) {
+    let link = parent + CHILDREN + 8 * index;
+    image[link..link + 8].copy_from_slice(&child.to_le_bytes());
+    image[child + PARENT..child + PARENT + 8].copy_from_slice(&parent.to_le_bytes());
+    let edge = index as u16;
+    image[child + EDGE..child + EDGE + 2].copy_from_slice(&edge.to_le_bytes());
+}
+
+// At 0x34f7c5b the left edge stays put. Move the remaining edges
+// backwards so each child can be relinked before its old slot is reused.
+fn insert_pivot(
+    image: &mut [u8],
+    parent: usize,
+    n: usize,
+    edge: usize,
+    left: usize,
+    pivot: usize,
+    right: usize,
+) {
+    for i in (edge + 1..=n).rev() {
+        let child = word(image, parent + CHILDREN + 8 * i).unwrap() as usize;
+        link_child(image, parent, i + 1, child);
+    }
+    link_child(image, parent, edge + 1, right);
+    for (base, width) in [(KEYS, 8), (0, 64)] {
+        let source = left + base + pivot * width;
+        let dest = parent + base + edge * width;
+        image.copy_within(dest..parent + base + n * width, dest + width);
+        image.copy_within(source..source + width, dest);
+    }
+    set_count(image, parent, n + 1);
 }
 
 #[cfg(test)]
 #[test]
-fn split_rejects_a_sentinel_and_preserves_a_deeper_full_leaf() {
+fn split_rejects_a_sentinel_and_checks_the_parent_edge() {
     let mut image = vec![0; 32];
     for key in 0..11 {
         upsert_growing(&mut image, 8, key, [0; 64]).unwrap();
@@ -293,10 +353,31 @@ fn split_rejects_a_sentinel_and_preserves_a_deeper_full_leaf() {
             ..
         })
     ));
+    image[840 + EDGE] = 0;
     let before = image.clone();
     assert_eq!(
         upsert_growing(&mut image, 8, 18, [0; 64]),
-        Err(UpdateError::NeedsSplit)
+        Err(UpdateError::InvalidImage)
     );
     assert_eq!(image, before);
+    image[840 + EDGE] = 1;
+    assert_eq!(upsert_growing(&mut image, 8, 18, [0; 64]), Ok(None));
+    assert_eq!(word(&image, 1648 + KEYS + 8), Some(13));
+    assert_eq!(word(&image, 24), Some(19));
+}
+
+#[cfg(test)]
+#[test]
+fn repeated_left_splits_reindex_the_old_rightmost_leaf() {
+    let mut image = vec![0; 32];
+    for key in (0..82).rev() {
+        upsert_growing(&mut image, 8, key, [key as u8; 64]).unwrap();
+    }
+    assert_eq!(image[840 + EDGE], 11);
+    for key in 0..82 {
+        assert_eq!(
+            upsert_growing(&mut image, 8, key, [0; 64]),
+            Ok(Some([key as u8; 64]))
+        );
+    }
 }
