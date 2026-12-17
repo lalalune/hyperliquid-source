@@ -20,3 +20,24 @@ def test_days_from_civil_valid_dates():
 def test_days_from_civil_rejects_nonexistent_dates(date):
     with pytest.raises(ValueError, match="Bounded calendar fields"):
         tool.days_from_civil(*date)
+
+
+def test_inexact_shapes_refused():
+    class LyingBytes(bytes):
+        pass
+
+    class AliasStr(str):
+        pass
+
+    for make in (lambda: tool.require(1, "x"),
+                 lambda: tool.require(True, AliasStr("x")),
+                 lambda: tool.days_from_civil(True, 1, 1),
+                 lambda: tool.days_from_civil(1970, 1.0, 1),
+                 lambda: tool.days_from_civil(1970, 1, True),
+                 lambda: tool.analyze(LyingBytes(b"x")),
+                 lambda: tool.analyze("x"),
+                 lambda: tool.analyze(b"x", strict=1)):
+        with pytest.raises((TypeError, ValueError)):
+            make()
+    tool.require(True, "x")
+    assert tool.days_from_civil(1970, 1, 1) == 0
