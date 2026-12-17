@@ -31,8 +31,11 @@ records.
 | CIE record, byte for byte (one `zR` CIE, no personality, no LSDA) | 65/65 |
 | `.eh_frame_hdr` search-table entry points at that FDE | 65/65 |
 
-65 windows, 14,549 code bytes, 1,460 FDE program bytes. These are all 64 windows registered for
-`serialization` in `research/byte-windows/fp-serialization.json` plus 0x4e04fc0. 23 windows are leaf
+65 windows, 14,549 code bytes, 1,460 FDE program bytes. The scope is the 64 windows that
+`research/byte-windows/fp-serialization.json` held for `serialization` when the packet was made, plus
+0x4e04fc0. It is not every window carrying `component=serialization`. At that commit there were 74: the 64 above, nine
+upper-twin windows in `research/byte-windows.json` (of which only 0x4e04fc0 is in scope) and one in
+`research/byte-windows/dep-rust-core-01.json`. Windows registered later are not covered either. 23 windows are leaf
 bodies whose program is empty padding; 30 programs are distinct.
 
 | Harness | Windows |
@@ -56,7 +59,9 @@ bodies whose program is empty padding; 30 programs are distinct.
   the same 14 bytes; the record uses the first. The FDE program is empty for all three.
 - Inference: for these windows the CFA programs follow from the compiled prologues and epilogues,
   so their equality is expected once the code matches. It is still checked, not assumed.
-- Not covered: serialization code outside the registered windows. The component function
+- Not covered: the eight other upper-twin serialization windows in `research/byte-windows.json`, the
+  dep-rust-core serialization window, windows registered after this packet, and serialization code outside the
+  registered windows. The component function
   denominator, caller-crate codecs and the identity gate stay open. The limb decoders are bound
   through the RE-008 `limbs.rs` source, which reproduces bytes, not the original spelling.
 
