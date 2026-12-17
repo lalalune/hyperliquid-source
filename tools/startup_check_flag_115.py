@@ -30,6 +30,7 @@ import json
 import re
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
@@ -48,7 +49,7 @@ TOLERANCE_SLOT, TOLERANCE_FN = 0x64e09d8, 0x1502320
 CHECK_SLOT = 0x64e7720
 LOC_388, LOC_391 = 0x63fe4b0, 0x63fe4c8
 
-FIXED = {
+FIXED = MappingProxyType({
     # parents: mode byte after the 0x28-byte flag copy, poller state = +0x220
     0x2ae4604: 'c6834802000002',        # mov byte [rbx+0x248], 2   (tag 2)
     0x2ae461d: '4c8db320020000',        # lea r14, [rbx+0x220]
@@ -107,7 +108,7 @@ FIXED = {
     0x1500e71: '817c37fc2e6c7a34',
     0x1500e79: '750e',
     0x1501268: 'e91cfcffff',
-}
+})
 REFERENCES = (
     (0x2ae4627, b'\xe8', 5, 0x2aeaef0),
     (0x2cde6f4, b'\xe8', 5, 0x2cb6500),
@@ -176,6 +177,17 @@ def scan(data):
 
 
 def bind(data, fdes):
+    # The image is the captured binary and the FDEs its frame extents:
+    # a mutable image could change under the checks, and a torn FDE
+    # record would crash inside the frame lookup instead of being
+    # refused as changed evidence.
+    if type(data) is not bytes:
+        raise ValueError('image is not exact bytes')
+    if type(fdes) not in (list, tuple):
+        raise ValueError('fdes is not a list or tuple of records')
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+            raise ValueError('fde record is not an exact start/end record')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -204,8 +216,15 @@ def bind(data, fdes):
         return s
     second_callers = [[hex(v), hex(frame(v))] for v in slots[SECOND_SLOT]]
     line_callers = [[hex(v), hex(frame(v))] for v in slots[LINE_COUNT_SLOT]]
-    if second_callers != [['0x2c7da78', '0x2c7d950']] or [c[1] for c in line_callers] != ['0x1563bc0', '0x595b520']:
+    # Pin the census this packet reports, call sites and not only the
+    # frames they sit in, and the lazy-state read count beside it:
+    # an extra line-count call inside a known frame, or a drifted
+    # state-read count, passed bind and silently rewrote the packet.
+    if second_callers != [['0x2c7da78', '0x2c7d950']] or line_callers != [['0x1563bf0', '0x1563bc0'],
+                                                                           ['0x595bb9c', '0x595b520']]:
         raise ValueError('call census changed')
+    if state_reads != 572:
+        raise ValueError('lazy-state read census changed')
 
     return {
         'target': RELATIVE,
