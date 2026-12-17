@@ -26,8 +26,9 @@ plus `Chain::fmt`, every registered `component=constants` window, and the FDEs t
 - Scope union: 80 extents / 52,888 B. 39 extents (29,732 B) lie outside the 40-FDE CGU. 79 are registered:
   77 as constants and 2 CGU drop-glue extents (`0x1775ee0`, `0x1776c20`) as foundation.
 - `STATIC_CONFIG`-only consumers outside the scope: 182 FDEs / 536,273 B, 23 of them registered under other components.
-- No registry window covers the data the gate closure verified by value: the f64 table, both name tables and the
-  global_constants Locations.
+- No registry window covers the f64 table, the two name tables or the global_constants Locations. The registry holds
+  code windows only. Data identity is tracked outside it: [RE-015-node115-constants-cgu-data-identity](../RE-015-node115-constants-cgu-data-identity/README.md)
+  matches the CGU `.rodata` block, the Location/vtable block `0x64111d8..0x6411450` and name table `0x6410ce8` (3,984 B, 0 mismatches).
 - Source kinds of the 77 constants windows: 26 are `first-party clean-room rebuild (relocations placed)`, the
   placed-operand class under policy review.
 
@@ -39,7 +40,9 @@ plus `Chain::fmt`, every registered `component=constants` window, and the FDEs t
    are invisible to it.
 2. **Ownership of `0x2e11b00`.** Its only constants content is an inlined assert, so it belongs to the caller's
    component. The union overcounts by this extent.
-3. **Data identity.** The three tables and the Locations have no data or relocation windows built from source.
+3. **Data identity.** RE-015-node115-constants-cgu-data-identity closes 3,984 B of CGU data. Still open: name table
+   `0x63f8788` and the f64 table `0x4671d0` (owner not established), the `.rodata.cst4/.cst8` entries, the CGU GOT slots
+   and the `STATIC_CONFIG` object. No data result is in the byte-window registry.
 4. **Relocation policy.** 26 windows wait on the placed-operand review before they can count.
 5. **Unwind/LSDA bytes** of the scope FDEs are not compared.
 
