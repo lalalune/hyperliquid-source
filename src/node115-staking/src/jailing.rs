@@ -298,15 +298,26 @@ impl JailingState {
     }
 
     /// Reconstructs `0x3c35fe0` (`jailing.rs:199`): prunes jail votes for
-    /// inactive targets/voters and removes expired `jailed_until` entries.
+    /// inactive targets/voters and removes expired jail and cooldown times.
     pub fn expire_and_prune(&mut self, now: JailingTime) {
         self.jail_votes
             .retain(|target, _| self.active_validators.contains_key(target));
         for votes in self.jail_votes.values_mut() {
             votes.retain(|voter, _| self.active_validators.contains_key(voter));
         }
-        self.jailed_until.retain(|_, until| *until > now);
+        prune_jail_times(now, &mut self.jailed_until, &mut self.last_manual_unjail);
     }
+}
+
+// 0x3c361f5 (+0x1a8) and 0x3c36429 (+0x1c8). Only the latter stores
+// the start of an interval. Neither pass changes jail membership.
+pub(crate) fn prune_jail_times(
+    now: JailingTime,
+    deadlines: &mut BTreeMap<Address, JailingTime>,
+    history: &mut BTreeMap<Address, JailingTime>,
+) {
+    deadlines.retain(|_, until| *until > now);
+    history.retain(|_, last| last.add_seconds(MANUAL_UNJAIL_INTERVAL_SECS) > now);
 }
 
 pub(crate) fn record_jail(
