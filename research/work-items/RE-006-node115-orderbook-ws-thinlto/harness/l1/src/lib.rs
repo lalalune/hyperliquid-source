@@ -6,10 +6,16 @@ pub mod cancel;
 mod err;
 pub mod events;
 pub mod ex;
+pub mod level;
 pub mod margin;
+pub mod order;
 pub mod order_quote;
+pub mod priority_map;
+pub mod qty;
 pub mod refpx;
+pub mod slab;
 pub mod spot_cancel;
+pub mod unlink;
 pub mod with_books;
 
 /// Keep every reconstructed function alive through ThinLTO.
@@ -33,4 +39,10 @@ pub fn anchor_all() {
     b(cancel::cancel_m as fn(&books::Book, u64, &u64, &ex::M, &mut Vec<_>, bool) -> _);
     b(cancel::cancel_l as fn(&books::Book, u64, &u64, &ex::L, &mut Vec<_>, bool) -> _);
     b(books::Book::index_of as fn(&books::Book, u64) -> _);
+    use hl_re006_ob_ext::{BookEvent2b8, BookEvent2c8};
+    use slab::Slab;
+    b(priority_map::PriorityMap::remove as fn(&mut _, &_) -> _);
+    b(Slab::take_order::<u64> as fn(&mut _, usize, &mut Vec<u64>) -> _);
+    b(Slab::unlink_order_caller::<BookEvent2b8> as fn(&mut _, usize, usize, &mut Vec<_>, &mut u64, Option<&'static mut _>) -> _);
+    b(Slab::unlink_order_caller::<BookEvent2c8> as fn(&mut _, usize, usize, &mut Vec<_>, &mut u64, Option<&'static mut _>) -> _);
 }
