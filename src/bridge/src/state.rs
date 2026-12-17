@@ -382,10 +382,11 @@ impl WithdrawalRows {
         self.select_flat(key, storage, None)
     }
 
-    /// As take_selected, including normal flat cleanup. Supply backing
+    /// As take_selected, including flat and single-leaf cleanup. Supply backing
     /// even for an odd tag. Each callback receives the opaque address word
     /// and byte count sent to GOT 0x64df4a0. No pointer is dereferenced.
-    /// A tree stop during cleanup retains previously emitted calls.
+    /// Assume valid trees (leaf count equals descriptor length, no parent).
+    /// A taller tree stops cleanup after previously emitted calls.
     pub fn take_with_cleanup(
         &mut self,
         key: &crate::BridgeRequestKey,
@@ -463,32 +464,39 @@ impl WithdrawalRows {
             // The second successful search drops a zero-root temporary.
             // No storage changed between the two searches.
             lookup()?;
-            let emit = |image: &[u8], start, stride: u64, release: &mut dyn FnMut(u64, u64)| {
-                let count = word(image, start);
-                if count == TREE {
-                    return Err(Tree);
-                }
-                if count != 0 {
-                    release(word(image, start + 8), count.wrapping_mul(stride));
-                }
-                Ok(())
+            let (first_stride, first_leaf, second_stride, second_leaf) = match self.side {
+                WithdrawalSide::At80 => (104, 0x488, 72, 0x328),
+                WithdrawalSide::AtB8 => (32, 0x170, 0, 0x10),
             };
             for i in 0..len {
                 let row = &storage[(head + i) % storage.len()];
-                match self.side {
-                    WithdrawalSide::At80 => {
-                        emit(row, 32, 104, release)?;
-                        emit(row, 64, 72, release)?;
-                    }
-                    WithdrawalSide::AtB8 => {
-                        emit(row, 32, 32, release)?;
-                        if word(row, 64) == TREE {
+                for (start, stride, leaf) in [
+                    (32, first_stride, first_leaf),
+                    (64, second_stride, second_leaf),
+                ] {
+                    let count = word(row, start);
+                    let ptr = word(row, start + 8);
+                    if count == TREE {
+                        if ptr == 0 {
+                            continue;
+                        }
+                        if word(row, start + 16) != 0 {
                             return Err(Tree);
                         }
+                        if word(row, start + 24) > 11 {
+                            return Err(InvalidStorage);
+                        }
+                        // Each key yields a discarded handle. Only the terminal
+                        // step releases the parentless leaf, even at length zero.
+                        release(ptr, leaf);
+                    } else if count != 0 && stride != 0 {
+                        release(ptr, count.wrapping_mul(stride));
                     }
                 }
             }
-            emit(&value, descriptor, 96, release)?;
+            if capacity != 0 {
+                release(word(&value, descriptor + 8), capacity.wrapping_mul(96));
+            }
         }
         Ok(selected)
     }

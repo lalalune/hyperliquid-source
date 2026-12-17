@@ -157,13 +157,15 @@ fn release_both_spans_before_backing_even_on_miss_or_skip() {
 }
 
 #[test]
-fn cleanup_stops_at_first_tree_after_prior_calls() {
+fn cleanup_stops_at_tall_tree_after_prior_calls() {
     for side in [At80, AtB8] {
         let mut slots = [[0; 96]; 3];
         slots[2][32] = 1;
         slots[2][40] = 9;
         slots[0][8] = 1;
         slots[0][71] = 128;
+        slots[0][72] = 8;
+        slots[0][80] = 1;
         let mut calls = vec![];
         assert_eq!(
             outer(side, |_| {}).take_with_cleanup(&key(), &slots, |p, n| calls.push((p, n))),
@@ -175,5 +177,35 @@ fn cleanup_stops_at_first_tree_after_prior_calls() {
             outer(side, empty).take_with_cleanup(&key(), &[], |_, _| panic!()),
             Ok(false)
         );
+    }
+}
+
+#[test]
+fn discarded_handles_release_each_leaf_once_and_ignore_null_metadata() {
+    for (side, first, second) in [(At80, 0x488, 0x328), (AtB8, 0x170, 0x10)] {
+        for len in [0, 1, 11, 12] {
+            let mut slots = [[0; 96]; 3];
+            slots[0][8] = 1;
+            for start in [32, 64] {
+                slots[2][start + 7] = 128;
+                slots[2][start + 16..start + 32].fill(255);
+                slots[0][start + 7] = 128;
+                slots[0][start + 8] = start as u8;
+                slots[0][start + 24] = len;
+            }
+            let mut calls = vec![];
+            let result = outer(side, |v| {
+                v[if side == At80 { 48 } else { 8 }] = 9;
+                v[if side == At80 { 0 } else { 32 }] = 1;
+            })
+            .take_with_cleanup(&key(), &slots, |p, n| calls.push((p, n)));
+            if len == 12 {
+                assert_eq!(result, Err(InvalidStorage));
+                assert!(calls.is_empty());
+            } else {
+                assert_eq!(result, Ok(false));
+                assert_eq!(calls, [(32, first), (64, second), (9, 288)]);
+            }
+        }
     }
 }
