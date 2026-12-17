@@ -94,6 +94,12 @@ fn system_bole_preserves_the_kind_and_ignores_the_absent_word() {
         };
         assert_eq!(handle(&raw), want);
     }
+    // The test at 0x2c0bd67 compares the whole word to zero.
+    put(&mut raw, 8, 1 << 63);
+    put(&mut raw, 16, 7);
+    assert_eq!(handle(&raw), expected(Some(7)));
+    put(&mut raw, 16, 0);
+    assert_eq!(handle(&raw[..32]), Err(Truncated));
     put(&mut raw, 24, 2);
     assert_eq!(handle(&raw), Err(Rejected(0xfa)));
 }
