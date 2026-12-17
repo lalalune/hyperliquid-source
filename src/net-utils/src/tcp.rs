@@ -18,6 +18,8 @@ mod deadline;
 #[cfg(feature = "tcp-client")]
 pub mod client;
 #[cfg(feature = "async-tcp")]
+pub mod connection;
+#[cfg(feature = "async-tcp")]
 pub mod incoming;
 #[cfg(feature = "async-tcp")]
 pub mod listener;
