@@ -1,0 +1,209 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static comparison and synthetic tests. Omitted compiler warnings, progress bars, PIDs and unrelated tests.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils) 2.47
+Python 3.14.10
+Earlier retained jump
+0x4770f40 409 409 [] 363 sion12ip_semaphore4Pool17try_acquire_owned
+pool: 151 2 -4 anon
+pool: 168 4 -4 _ZN12ip_admission12ip_semaphore8LockSite3run
+  size 5 [(1, 'ode115_base7lock_id6LockId5track')]
+0x4774c50 603 603 [] 520 _ZN12node115_base7lock_id6LockId5track
+Always inline variant
+0x4770f40 409 409 [125, 126, 127, 128, 129, 130, 131, 132, 133] 340 sion12ip_semaphore4Pool17try_acquire_owned
+pool: 151 2 -4 anon
+pool: 168 4 -4 _ZN12node115_base7lock_id6LockId5track
+  size 603 [(78, 'anon'), (96, 'ad5local17LocalKey$LT$T$GT$4with'), (117, 'd$$u7d$23__RUST_STD_INTERNAL_VAL'), (135, 'anon'), (146, 'ad5local17LocalKey$LT$T$GT$4with')]
+0x4774c50 603 603 [] 520 _ZN12node115_base7lock_id6LockId5track
+Earlier three-unit timing driver with the new scope
+0x476fb90 local_semaphore 454 None None
+    require(alt.child(slot, 303, 'insert_mut')[3] == funcs[RING][3], 'ring in both builds')
+            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-012-node115-registry-keys/replay.py", line 75, in child
+    (_, k, a, symbol), = (r for r in obj.rela(sec) if r[0] == offset)
+    ^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 1, got 0)
+Original timing sources, isolated historical replay
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3826, 'raw_equal_bytes': 3444, 'relocation_bytes': 420, 'non_relocation_bytes': 3406, 'equal_non_relocation_bytes': 3406, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} {'unmasked': 3406, 'redirects': 103, 'tls_sequence': 16}
+30 unwind sites 23 registry rechecks
+records 0x47849c0 825 825 705
+records 0x4783880 134 134 111
+records 0x4783760 134 134 110
+records 0x476ad70 300 300 268
+records 0x5bb59d0 1693 1693 1598
+records 0x476fb90 740 740 652
+supporting 0x476b660 152 152 140
+supporting 0x476b880 627 627 591
+supporting 0x5c842e0 201 201 149
+supporting 0x5c84210 198 198 180
+unmatched 0x476fb90 740 454 extent mismatch
+unmatched 0x154ce40 416 353 extent mismatch
+unmatched 0x1629690 261 264 extent mismatch
+unmatched 0x5ce5310 988 1070 extent mismatch
+unmatched 0x476bf70 749 1380 extent mismatch
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+Options 
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... ok
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Options --features tokio-permits
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... ok
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... ok
+test ip_semaphore::lock_tests::warning_requires_an_enabled_lock_a_worker_and_a_clear_skip_flag ... ok
+test ip_semaphore::lock_tests::worker_reports_include_the_live_stack_on_success_and_rejection ... ok
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Options --features tcp-reports
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... ok
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... ok
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+Options --all-features
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... ok
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... ok
+test ip_semaphore::lock_tests::warning_requires_an_enabled_lock_a_worker_and_a_clear_skip_flag ... ok
+test ip_semaphore::lock_tests::worker_reports_include_the_live_stack_on_success_and_rejection ... ok
+test result: ok. 98 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Options --release --all-features
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... ok
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... ok
+test ip_semaphore::lock_tests::warning_requires_an_enabled_lock_a_worker_and_a_clear_skip_flag ... ok
+test ip_semaphore::lock_tests::worker_reports_include_the_live_stack_on_success_and_rejection ... ok
+test result: ok. 98 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Worker test subprocess, native permits, --exact --nocapture
+[error] unexpected rayon thread index @@ [self: LockId { inner: Id(gossip_rpc_ip_semaphore, 1, CodeLocation { fln: "src/ip_semaphore.rs", line: 168 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(outer, 0, CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 265 }), call_location: CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 268 } }, LockLocation { id: Id(gossip_rpc_ip_semaphore, 1, CodeLocation { fln: "src/ip_semaphore.rs", line: 168 }), call_location: CodeLocation { fln: "src/ip_semaphore.rs", line: 37 } }]] n_occurrences=1
+[error] unexpected rayon thread index @@ [self: LockId { inner: Id(gossip_rpc_ip_semaphore, 1, CodeLocation { fln: "src/ip_semaphore.rs", line: 168 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(outer, 0, CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 265 }), call_location: CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 268 } }, LockLocation { id: Id(gossip_rpc_ip_semaphore, 1, CodeLocation { fln: "src/ip_semaphore.rs", line: 168 }), call_location: CodeLocation { fln: "src/ip_semaphore.rs", line: 37 } }]] n_occurrences=2
+[error] unexpected rayon thread index @@ [self: LockId { inner: Id(gossip_rpc_ip_semaphore, 1, CodeLocation { fln: "src/ip_semaphore.rs", line: 168 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(outer, 0, CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 265 }), call_location: CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 268 } }, LockLocation { id: Id(gossip_rpc_ip_semaphore, 1, CodeLocation { fln: "src/ip_semaphore.rs", line: 168 }), call_location: CodeLocation { fln: "src/ip_semaphore.rs", line: 37 } }]] n_occurrences=4
+test ip_semaphore::lock_tests::worker_reports_include_the_live_stack_on_success_and_rejection ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+Active worker and timed bodies, a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 603, 'raw_equal_bytes': 520, 'relocation_bytes': 91, 'non_relocation_bytes': 512, 'equal_non_relocation_bytes': 512, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1} {'unmasked': 512, 'redirects': 22, 'tls': 3}
+{'address': 105473352, 'path': 'net_utils/src/ip_semaphore.rs', 'line': 37, 'column': 51, 'call': '31c9e8643c0000'} 16 unwind sites
+records 0x4774c50 603 603 520
+supporting 0x4770f40 409 409 363
+supporting 0x4774fa0 83 83 71
+supporting 0x476a290 243 243 211
+supporting 0x5c842e0 201 201 149
+supporting 0x4769f70 120 120 100
+supporting 0x476a0f0 120 120 102
+supporting 0x476a170 120 120 101
+supporting 0x1689420 266 266 258
+supporting 0x5c9b900 188 188 149
+supporting 0x4787f20 515 515 440
+supporting 0x1680cab 20 20 12
+supporting 0x477d230 525 525 491
+unmatched 0x476a390 1501 1500 extent mismatch
+unmatched 0x1563d10 677 781 extent mismatch
+unmatched 0x47849c0 825 824 extent mismatch
+variants 0x4774c50 603 605 extent mismatch
+variants 0x476fb90 740 454 extent mismatch
+variants 0x476ad70 300 299 extent mismatch
+Prior {'summary': {'bytes': 3826, 'raw_equal_bytes': 3444, 'relocation_bytes': 420, 'non_relocation_bytes': 3406, 'equal_non_relocation_bytes': 3406, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}, 'registry': {'bytes': 16659, 'raw_equal_bytes': 15744, 'relocation_bytes': 928, 'non_relocation_bytes': 15731, 'equal_non_relocation_bytes': 15731, 'windows': 23, 'raw_equal_windows': 2, 'relocation_qualified_windows': 23}, 'slot_callee_changes': [{'offset': 303, 'symbol': '_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut', 'operand': 74886512, 'target': (74886512, 74886812), 'child_size': 299, 'child_sha256': '863b2df39fd6a8bb61f42cc03b0d49ceb9f9727098fefc05ebbabdba831eb90e'}]}
+Timestamps, stream polls, registry keys, LZ4 timing. a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'unmasked': 471, 'redirects': 19} 17 unwind sites
+active 32 prior bodies
+older_profile 6 prior bodies
+Pinned stream build: traffic order
+Port sweep and two selector mutation controls passed {'delta': -4002, 'mask': 65533, 'seconds_candidates': (0.001, 0.05), 'ports_checked': 65536, 'second_entry_ports': [4002, 4004]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4817, 'raw_equal_bytes': 4130, 'relocation_bytes': 719, 'non_relocation_bytes': 4098, 'equal_non_relocation_bytes': 4098, 'windows': 36, 'raw_equal_windows': 3, 'relocation_qualified_windows': 36} 11 extent mismatches
+Call, LOCK and jump table mutation controls passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 7569, 'raw_equal_bytes': 6942, 'relocation_bytes': 636, 'non_relocation_bytes': 6933, 'equal_non_relocation_bytes': 6933, 'windows': 19, 'raw_equal_windows': 1, 'relocation_qualified_windows': 19} {'instructions': 6933, 'operands': 159}
+In-memory codec trace and all 79 configuration factors verified
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'unmasked': 360, 'redirects': 4} 17 calls
+Active worker and timed bodies, admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 603, 'raw_equal_bytes': 520, 'relocation_bytes': 91, 'non_relocation_bytes': 512, 'equal_non_relocation_bytes': 512, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1} {'unmasked': 512, 'redirects': 22, 'tls': 3}
+{'address': 105473352, 'path': 'net_utils/src/ip_semaphore.rs', 'line': 37, 'column': 51, 'call': '31c9e8643c0000'} 16 unwind sites
+records 0x4774c50 603 603 520
+supporting 0x4770f40 409 409 363
+supporting 0x4774fa0 83 83 71
+supporting 0x476a290 243 243 211
+supporting 0x5c842e0 201 201 149
+supporting 0x4769f70 120 120 100
+supporting 0x476a0f0 120 120 102
+supporting 0x476a170 120 120 101
+supporting 0x1689420 266 266 258
+supporting 0x5c9b900 188 188 149
+supporting 0x4787f20 515 515 440
+supporting 0x1680cab 20 20 12
+supporting 0x477d230 525 525 491
+unmatched 0x476a390 1501 1500 extent mismatch
+unmatched 0x1563d10 677 781 extent mismatch
+unmatched 0x47849c0 825 824 extent mismatch
+variants 0x4774c50 603 605 extent mismatch
+variants 0x476fb90 740 454 extent mismatch
+variants 0x476ad70 300 299 extent mismatch
+Prior {'summary': {'bytes': 3826, 'raw_equal_bytes': 3444, 'relocation_bytes': 420, 'non_relocation_bytes': 3406, 'equal_non_relocation_bytes': 3406, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}, 'registry': {'bytes': 16659, 'raw_equal_bytes': 15744, 'relocation_bytes': 928, 'non_relocation_bytes': 15731, 'equal_non_relocation_bytes': 15731, 'windows': 23, 'raw_equal_windows': 2, 'relocation_qualified_windows': 23}, 'slot_callee_changes': [{'offset': 303, 'symbol': '_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut', 'operand': 74886512, 'target': (74886512, 74886812), 'child_size': 299, 'child_sha256': '863b2df39fd6a8bb61f42cc03b0d49ceb9f9727098fefc05ebbabdba831eb90e'}]}
+Timestamps, stream polls, registry keys, LZ4 timing. admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'unmasked': 471, 'redirects': 19} 17 unwind sites
+active 32 prior bodies
+older_profile 6 prior bodies
+Pinned stream build: traffic order
+Port sweep and two selector mutation controls passed {'delta': -4002, 'mask': 65533, 'seconds_candidates': (0.001, 0.05), 'ports_checked': 65536, 'second_entry_ports': [4002, 4004]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4817, 'raw_equal_bytes': 4130, 'relocation_bytes': 719, 'non_relocation_bytes': 4098, 'equal_non_relocation_bytes': 4098, 'windows': 36, 'raw_equal_windows': 3, 'relocation_qualified_windows': 36} 11 extent mismatches
+Call, LOCK and jump table mutation controls passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 7569, 'raw_equal_bytes': 6942, 'relocation_bytes': 636, 'non_relocation_bytes': 6933, 'equal_non_relocation_bytes': 6933, 'windows': 19, 'raw_equal_windows': 1, 'relocation_qualified_windows': 19} {'instructions': 6933, 'operands': 159}
+In-memory codec trace and all 79 configuration factors verified
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'unmasked': 360, 'redirects': 4} 17 calls
+First-party census, catalogue, transport tests
+----------------------------------------------------------------------
+Ran 5 tests in 6.748s
+
+OK
+----------------------------------------------------------------------
+Ran 14 tests in 83.850s
+
+OK
+----------------------------------------------------------------------
+Ran 223 tests in 66.031s
+
+OK
+dependency False compared 78 24112 bytes equal raw 0 qualified 78
+mismatch [('0x154ce40', 416, 353), ('0x57d32a0', 598, 421), ('0x5ab2680', 2009, 1602), ('0x5ab2e60', 3053, 2968), ('0x5ab5be0', 4348, 3819), ('0x5ab4390', 6077, 5130), ('0x2b788e0', 5454, 5130), ('0x2700010', 1473, 563), ('0x2ce1590', 414, 350), ('0x2b7a290', 4755, 3027), ('0x2700cc0', 901, 689), ('0x58619b0', 383, 689), ('0x47855c0', 1098, 837), ('0x4781880', 1673, 435), ('0x4784e90', 1828, 486), ('0x476f920', 621, 168), ('0x476f4a0', 621, 168), ('0x476f710', 521, 86), ('0x47710e0', 1402, 1384)]
+dependency True compared 163 44641 bytes equal raw 5 qualified 163
+mismatch [('0x5c68520', 227, 418), ('0x5c68610', 227, 418), ('0x4781080', 571, 312), ('0x4783c50', 145, 144), ('0x4ecdcc0', 101, 95), ('0x4ece0b0', 72, 66), ('0x477d970', 780, 1039), ('0x5b98500', 1414, 465), ('0x5b6e420', 1249, 1230), ('0x4efdc20', 1341, 1707), ('0x4ef9b70', 1306, 1677), ('0x5a518e0', 145, 144), ('0x5b26b00', 197, 10), ('0x47649a0', 2811, 1614), ('0x2ab0370', 292, 287), ('0x2abc7e0', 136, 210), ('0x2ca0790', 136, 210), ('0x5a52490', 136, 210), ('0x4780ef0', 136, 210), ('0x4780d00', 360, 450), ('0x4783cf0', 136, 210), ('0x4783970', 360, 450), ('0x4776de0', 2006, 1406), ('0x4776000', 553, 528)]
