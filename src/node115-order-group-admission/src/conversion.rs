@@ -457,8 +457,46 @@ impl Converted {
         if price > 1_000_000_000_000_000 {
             return false;
         }
+        price.is_multiple_of(self.tick(price))
+    }
+
+    fn tick(&self, price: u64) -> u64 {
         let significant = 10u64.pow(price.max(1).ilog10().saturating_sub(4));
-        price.is_multiple_of(significant.min(self.size_step / 100))
+        significant.min(self.size_step / 100)
+    }
+
+    /// #115 0x517bd5d for scaled, on-grid triggers (at most 10^15).
+    /// Select the tick on the rounded product. The subtracting side
+    /// advances even when that product already lies on a tick.
+    fn trigger_basis(&self, advance: bool, fraction: f64) -> u64 {
+        let factor = if advance {
+            1.0 - fraction
+        } else {
+            1.0 + fraction
+        };
+        let shifted = ((self.trigger_price as f64 * factor).round() as u64).max(1);
+        let tick = self.tick(shifted);
+        (shifted / tick + u64::from(advance)) * tick
+    }
+
+    /// Run both grid gates and the notional check with the market
+    /// precision used by scale. The caller supplies the account tier cap.
+    pub fn validate_market_prices(
+        &self,
+        row: &InputRow,
+        user: [u8; 20],
+        route: PriceRoute,
+        buffers: PriceBuffers,
+        limit: impl FnOnce([u8; 21], u64, u64) -> u64,
+    ) -> Result<(u64, Image), Image> {
+        self.validate_prices(
+            row,
+            user,
+            route,
+            buffers,
+            |_, side, _, fraction| self.trigger_basis(side != 0, fraction),
+            limit,
+        )
     }
 
     fn grid_error(&self, mut destination: Image, reason: u64) -> Image {
@@ -662,4 +700,22 @@ fn band_edges_and_earlier_failure_precedence() {
     state[0x4d98] = 1;
     assert_eq!(finish(&state, 1, lower)[..4], [0x78, 0, 0, 22]);
     assert_eq!(finish(&state, 1, Err([55; 112])), [55; 112]);
+}
+
+#[test]
+fn trigger_crossing_a_decade_changes_the_tick_before_advancing() {
+    let order = Converted {
+        asset: 0,
+        price: 1,
+        trigger_price: 100_000,
+        lots: 1,
+        size_step: 100_000_000,
+    };
+    assert_eq!(order.trigger_basis(true, 0.1), 90_001);
+    assert_eq!(order.trigger_basis(false, 0.1), 110_000);
+    let exact = Converted {
+        trigger_price: 200_000,
+        ..order
+    };
+    assert_eq!(exact.trigger_basis(true, 0.1), 180_010);
 }
