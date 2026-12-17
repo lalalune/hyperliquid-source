@@ -237,8 +237,8 @@ pub fn read_plain_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey>
     read_key(input, offset, false)
 }
 
-/// Read a UTF-8 chain key, decoding JSON byte escapes in the spelling.
-/// Unicode escapes and invalid UTF-8 spellings are currently outside scope.
+/// Read a UTF-8 chain key, decoding JSON escapes in the spelling.
+/// Returns None for invalid offsets or non-UTF-8 spellings.
 pub fn read_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey> {
     read_key(input, offset, true)
 }
@@ -287,16 +287,25 @@ fn read_key(input: &[u8], offset: usize, escapes: bool) -> Option<JsonChainKey> 
                     return syntax(cursor, 4, false);
                 };
                 cursor += 1;
-                scratch.push(match byte {
+                let decoded = match byte {
                     b'"' | b'/' | b'\\' => byte,
                     b'b' => 8,
                     b'f' => 12,
                     b'n' => b'\n',
                     b'r' => b'\r',
                     b't' => b'\t',
-                    b'u' => return None,
+                    b'u' => {
+                        let scalar = match unicode_escape(input, &mut cursor) {
+                            Ok(value) => value,
+                            Err(code) => return syntax(cursor, code, false),
+                        };
+                        scratch.extend_from_slice(scalar.encode_utf8(&mut [0; 4]).as_bytes());
+                        start = cursor;
+                        continue;
+                    }
                     _ => return syntax(cursor, 12, false),
-                });
+                };
+                scratch.push(decoded);
                 start = cursor;
             }
             Some(b'"') => break,
@@ -331,4 +340,35 @@ fn read_key(input: &[u8], offset: usize, escapes: bool) -> Option<JsonChainKey> 
         None => syntax(cursor, 3, true),
         _ => syntax(cursor, 6, true),
     }
+}
+
+// Cursor starts immediately after the 'u'. The reader commits a whole
+// quartet before validating digits, even if its first byte is invalid.
+fn unicode_escape(input: &[u8], cursor: &mut usize) -> Result<char, usize> {
+    fn unit(input: &[u8], cursor: &mut usize) -> Result<u32, usize> {
+        let tail = &input[*cursor..];
+        *cursor += tail.len().min(4);
+        let digits = tail.get(..4).ok_or(4usize)?;
+        digits.iter().try_fold(0, |n, &b| {
+            let digit = char::from(b).to_digit(16).ok_or(12usize)?;
+            Ok((n << 4) | digit)
+        })
+    }
+
+    let first = unit(input, cursor)?;
+    if !(0xd800..=0xdbff).contains(&first) {
+        return char::from_u32(first).ok_or(20);
+    }
+    for expected in b"\\u" {
+        let found = input.get(*cursor).ok_or(4usize)?;
+        *cursor += 1;
+        if found != expected {
+            return Err(23);
+        }
+    }
+    let second = unit(input, cursor)?;
+    if !(0xdc00..=0xdfff).contains(&second) {
+        return Err(20);
+    }
+    char::from_u32(0x10000 + ((first - 0xd800) << 10) + (second - 0xdc00)).ok_or(20)
 }

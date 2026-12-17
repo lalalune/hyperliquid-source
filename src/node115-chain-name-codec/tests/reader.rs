@@ -65,3 +65,35 @@ fn escaped_key_reports_decoded_bytes_at_raw_position() {
         })
     );
 }
+
+#[test]
+fn unicode_chain_selection_and_pair_errors() {
+    use node115_chain_name_codec::{read_chain_key, JsonKeyError};
+    let key = read_chain_key(br#""Loc\u0061l":0"#, 0).unwrap();
+    assert_eq!(key.cursor, 13);
+    assert_eq!(key.result, Ok(ChainName::Local));
+    let key = read_chain_key(br#""\ud83d\ude80":0"#, 0).unwrap();
+    let Err(JsonKeyError::Unknown(e)) = key.result else {
+        panic!()
+    };
+    assert!(e.message.starts_with("unknown variant `🚀`"));
+    for (input, cursor, code) in [
+        (r#""\uX123""#, 7, 12),
+        (r#""\uX1"#, 5, 4),
+        (r#""\uDC00""#, 7, 20),
+        (r#""\uD800""#, 8, 23),
+        (r#""\uD800\n""#, 9, 23),
+        (r#""\uD800\u1234""#, 13, 20),
+    ] {
+        let key = read_chain_key(input.as_bytes(), 0).unwrap();
+        assert_eq!(key.cursor, cursor);
+        assert_eq!(
+            key.result,
+            Err(JsonKeyError::Syntax {
+                code,
+                line: 1,
+                column: cursor
+            })
+        );
+    }
+}
