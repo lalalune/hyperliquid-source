@@ -40,7 +40,9 @@ class RingRowUnits(unittest.TestCase):
                 packet.compare(self.target, record['start'], code[:at]+bytes([code[at] ^ 1])+code[at+1:], links, table)
             with self.assertRaisesRegex(ValueError, 'exception table'):
                 packet.compare(self.target, record['start'], code, links, table[:-1]+b'~' if table else b'~')
-            swapped = [dict(r, symbol='sdallocx' if r['symbol'].endswith('malloc') else r['symbol']) for r in links]
+            swap = {'malloc': 'sdallocx', 'sdallocx': 'malloc', '16panic_in_cleanup': 'malloc'}
+            ending = next(e for e in swap if any(r['symbol'].endswith(e) for r in links))
+            swapped = [dict(r, symbol=swap[ending] if r['symbol'].endswith(ending) else r['symbol']) for r in links]
             self.assertNotEqual(swapped, links)
             with self.assertRaises(ValueError):
                 packet.compare(self.target, record['start'], code, swapped, table)

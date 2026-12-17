@@ -1,11 +1,14 @@
-# RE-002 node #115: ring rows collected into a vector, built with two codegen units
+# RE-002 node #115: ring and tree rows collected into a vector, built with two or six codegen units
 
 Issue #11390. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** 33 compiled copies of `Vec<row>::from_iter(vec_deque::IntoIter<row>)` equal 66 complete `.eh_frame` FDEs
-(53,365 bytes) that had no registered window. Every byte outside a relocation field and every exception table is equal.
-The 430 relocation fields are resolved in the node, not filled in, so the windows are relocation-qualified and not
-raw-equal. The first 42 windows (30,089 bytes) landed in e3273dfc2a; this update adds 24 windows (23,276 bytes). The code is Rust 1.95.0 `alloc`, tagged `rust-alloc`. It gives no first-party credit and closes no gate.
+**Result.** 38 compiled Rust 1.95.0 `alloc` functions equal 71 complete `.eh_frame` FDEs (56,029 bytes) that had no
+registered window: 35 copies of `Vec<row>::from_iter(vec_deque::IntoIter<row>)`, one
+`Vec<(K,V)>::from_iter(btree_map::IntoIter<K,V>)`, one `<btree_map::IntoIter<K,V> as Drop>::drop` and one
+`<vec::IntoIter<(K,V)> as Drop>::drop`. Every byte outside a relocation field and every exception table is equal.
+The 474 relocation fields are resolved in the node, not filled in, so the windows are relocation-qualified and not
+raw-equal. The first 42 windows (30,089 bytes) landed in e3273dfc2a and 24 more (23,276 bytes) in dcccab2f81; this update
+adds 5 windows (2,664 bytes). The code is tagged `rust-alloc`. It gives no first-party credit and closes no gate.
 
 ## Observations
 
@@ -25,15 +28,19 @@ raw-equal. The first 42 windows (30,089 bytes) landed in e3273dfc2a; this update
   during ThinLTO. One related probe showed such a split in its unit listing. It was not checked for each crate here.
 - The node was not necessarily built with two or six units. Those counts in a crate this small can give the same split.
 - Key, value and owner of each window are unknown. The callers were not studied, so no map type is claimed.
-- Still open: three bodies that equal a matched one except that two unwind tails are not merged (`0x3dcce10`,
-  `0x3db2500`, `0x3dc38f0`); unit counts 1 to 8, 10, 12 and 16 did not give that form. Other ring rows on this list were not reached.
+- Two bodies that equal a matched one except that two unwind tails are not merged (`0x3dcce10`, `0x3db2500`) come
+  from six units only when the crate also collects a `BTreeMap` of the same row into a vector (`probe_tree.rs`, the
+  layouts with `"probe"` set). Without that function, unit counts 1 to 8, 10, 12 and 16 did not give that form. The
+  same probe gives the three other new functions; `"pattern"` in a layout names which function is compared.
+- Still open: `0x3dc38f0`, the third body of that form, was not reproduced. Other ring rows on this list were not reached.
 
 ## Checks
 
 - Allocation, deallocation, capacity error and cleanup panic operands must reach their one known #115 function.
   Other operands must reach an FDE start or the named import, and one source symbol must not go to two places.
 - The [test](../../../tests/test_node115_alloc_ring_row_units.py) replays the packet and checks that a changed code byte,
-  a changed exception table and a swapped allocator symbol are rejected for each of the 33 functions.
+  a changed exception table and a swapped allocator symbol are rejected for each of the 38 functions. Functions
+  without an allocation call swap the cleanup panic for `malloc` instead.
 
 ## Reproduction
 
