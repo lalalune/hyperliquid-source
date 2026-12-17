@@ -7,6 +7,30 @@
 /// The observed unsigned capacity boundary is `0x3ff` inclusive.
 pub const MAX_SLOT_INDEX: u64 = 1023;
 
+fn full_status(count: u64) -> u64 {
+    (count & !0xff) | 0x2d
+}
+
+/// Appends the next word and advances the source slice by 32 bytes on success.
+///
+/// Capacity rejection returns the same status as [`append_reversed_word`]
+/// without requiring any readable source bytes. With available capacity,
+/// `None` means the slice lacks a complete word and all state is unchanged.
+/// This guards the safe API's input requirement. The leaf has no length check.
+pub fn append_from_cursor(
+    count: &mut u64,
+    slots: &mut [[u8; 32]; 1024],
+    cursor: &mut &[u8],
+) -> Option<u64> {
+    if *count > MAX_SLOT_INDEX {
+        return Some(full_status(*count));
+    }
+    let (word, tail) = cursor.split_first_chunk::<32>()?;
+    let status = append_reversed_word(count, slots, word);
+    *cursor = tail;
+    Some(status)
+}
+
 /// Reverses one 32-byte value into the next slot.
 ///
 /// On success, increments `count`, writes the reversed bytes at that index,
@@ -24,7 +48,7 @@ pub fn append_reversed_word(
 ) -> u64 {
     let index = *count;
     if index > MAX_SLOT_INDEX {
-        return (index & !0xff) | 0x2d;
+        return full_status(index);
     }
 
     *count = index + 1;
@@ -95,5 +119,39 @@ mod tests {
         );
         assert_eq!(count, 0x1234_5678_9abc_deff);
         assert_eq!(output, slots());
+    }
+
+    #[test]
+    fn cursor_commits_two_words_then_stops_before_short_tail() {
+        let input: [u8; 96] = core::array::from_fn(|i| i as u8);
+        let mut cursor = &input[1..];
+        let mut output = slots();
+        let mut count = 1022;
+        for step in 0..2 {
+            assert_eq!(
+                append_from_cursor(&mut count, &mut output, &mut cursor),
+                Some(0)
+            );
+            assert_eq!(
+                output[1022 + step],
+                core::array::from_fn(|i| (32 + step * 32 - i) as u8)
+            );
+            assert_eq!(cursor, &input[33 + step * 32..]);
+        }
+        let before = output;
+        assert_eq!(
+            append_from_cursor(&mut count, &mut output, &mut cursor),
+            Some(0x42d)
+        );
+        assert_eq!(count, 1024);
+        assert_eq!(cursor, &input[65..]);
+        count = 0;
+        assert_eq!(
+            append_from_cursor(&mut count, &mut output, &mut cursor),
+            None
+        );
+        assert_eq!(count, 0);
+        assert_eq!(output, before);
+        assert_eq!(cursor, &input[65..]);
     }
 }

@@ -1,0 +1,34 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (work/38target/debug/deps/node115_json_string_scanner-ac232b14b3cda36a)
+
+running 5 tests
+test tests::borrowed_and_existing_scratch_lifetimes ... ok
+test tests::malformed_cursor_and_partial_scratch ... ok
+test tests::ordinary_escapes_and_raw_high_bytes ... ok
+test tests::every_byte_and_special_offset ... ok
+test tests::all_unicode_scalars_against_standard_encoder ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/skip.rs (work/38target/debug/deps/skip-664f5f2752d45597)
+
+running 2 tests
+test isolated_code_units_and_error_stops ... ok
+test control_stop_differs_from_decoding ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/utf8.rs (work/38target/debug/deps/utf8-54a2791c2875af4b)
+
+running 3 tests
+test preserves_strict_escape_failure_stops ... ok
+test preserves_borrowed_and_scratch_backing_for_valid_text ... ok
+test reports_invalid_utf8_only_after_a_successful_byte_scan ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_json_string_scanner
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

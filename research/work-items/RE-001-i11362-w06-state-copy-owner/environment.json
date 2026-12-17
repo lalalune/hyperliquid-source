@@ -1,0 +1,50 @@
+{
+  "files": {
+    "research/work-items/RE-008-abci-layout-selection-115/README.md": {
+      "checkout_sha256": "dcbea135ff0ec030b18ae332e36b84961fb18b1d7144e7ebd05d21cea1bbfa9b",
+      "equal": true,
+      "origin_main_sha256": "dcbea135ff0ec030b18ae332e36b84961fb18b1d7144e7ebd05d21cea1bbfa9b"
+    },
+    "research/work-items/RE-010-node115-agent-tracker-selector-clone/README.md": {
+      "checkout_sha256": "017f8c556859795dc6f8ef5c6b6f08eea56e7ffca76e0d2a9dd9f140b3ea6d6a",
+      "equal": true,
+      "origin_main_sha256": "017f8c556859795dc6f8ef5c6b6f08eea56e7ffca76e0d2a9dd9f140b3ea6d6a"
+    },
+    "research/work-items/RE-010-node115-agent-tracker-selector-clone/verify.py": {
+      "checkout_sha256": "93e7b3b69bac725a751935a82af824fb04668c2bdb6e5985cc4424ccf50f6130",
+      "equal": true,
+      "origin_main_sha256": "93e7b3b69bac725a751935a82af824fb04668c2bdb6e5985cc4424ccf50f6130"
+    },
+    "research/work-items/RE-017-abci-loader-handoff-115/README.md": {
+      "checkout_sha256": "d1575ea149e389c3d266e2ca0b4961ba2f43dccc15e30ac2d95e920407dcb73a",
+      "equal": true,
+      "origin_main_sha256": "d1575ea149e389c3d266e2ca0b4961ba2f43dccc15e30ac2d95e920407dcb73a"
+    },
+    "tools/elf_index.py": {
+      "checkout_sha256": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+      "equal": true,
+      "origin_main_sha256": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03"
+    },
+    "tools/fde_extents.py": {
+      "checkout_sha256": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+      "equal": true,
+      "origin_main_sha256": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+    }
+  },
+  "head": "1af867a80160977f977e849fd41d7fd1fa0f4f06",
+  "options": {
+    "capstone": "CS_ARCH_X86 CS_MODE_64 detail=True; skipdata=False; sequential decode from exact FDE start",
+    "fde": "eh_frame_records on authenticated ELF, no unwind-start-only index",
+    "incoming": "all .text E8/E9 bytes filtered for exact target, FDE-entry decoded candidate validation",
+    "no_normalization": true,
+    "no_target_execution": true,
+    "rip_data": "all target-body RIP memory operands; .rela.dyn RELATIVE/GLOB_DAT symbol resolution"
+  },
+  "origin_main_checked": "2f595b75da23335a110a9ba310425353710f28f2",
+  "versions": {
+    "capstone": "5.0.7",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "python": "3.12.3",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42"
+  }
+}

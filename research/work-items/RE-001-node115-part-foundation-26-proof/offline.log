@@ -1,0 +1,112 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+python3 research/work-items/RE-001-node115-part-foundation-26-proof/verify.py
+RE-001 #3906 5.0.7 0.32
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x126017c CIE 0x103d604 [0x3d6e9d0,0x3d6edcd) ee40ef8aec16ded04185eef50953578e1a267842eba0176ba30261f9fbb51a1f
+FDE 0xecfb5c CIE 0xca6ed8 [0x45514d0,0x4551523) 00bc78a91f54a791f2a241c7673c49ffbba6874ef36928bb474faa0f94add03b
+3d6ec5d 4c8b7d00 mov r15, qword ptr [rbp]
+3d6ec61 4c89f8 mov rax, r15
+3d6ec64 48f7d8 neg rax
+3d6ec67 7147 jno 0x3d6ecb0
+3d6ecb0 be01000000 mov esi, 1
+3d6ecb5 4889ef mov rdi, rbp
+3d6ecb8 e813287e00 call 0x45514d0
+3d6ecbd a801 test al, 1
+3d6ecbf 7551 jne 0x3d6ed12
+3d6ecc1 4989d6 mov r14, rdx
+3d6ecc4 483b5518 cmp rdx, qword ptr [rbp + 0x18]
+3d6ecc8 7348 jae 0x3d6ed12
+3d6ecca 4c037510 add r14, qword ptr [rbp + 0x10]
+3d6ecce 4d39fe cmp r14, r15
+3d6ecd1 b800000000 mov eax, 0
+3d6ecd6 490f43c7 cmovae rax, r15
+3d6ecda 4929c6 sub r14, rax
+3d6ecdd 49c1e606 shl r14, 6
+3d6ece1 4c037508 add r14, qword ptr [rbp + 8]
+3d6ece5 4c89ef mov rdi, r13
+3d6ece8 4c89f6 mov rsi, r14
+3d6eceb e8e0e6efff call 0x3c6d3d0
+3d6ecf0 4983c620 add r14, 0x20
+3d6ecf4 4c89e7 mov rdi, r12
+3d6ecf7 4c89f6 mov rsi, r14
+3d6ecfa e861e5efff call 0x3c6d260
+45514d0 488b4f18 mov rcx, qword ptr [rdi + 0x18]
+45514d4 4885c9 test rcx, rcx
+45514d7 7429 je 0x4551502
+45514d9 488b37 mov rsi, qword ptr [rdi]
+45514dc 488b7f10 mov rdi, qword ptr [rdi + 0x10]
+45514e0 31c0 xor eax, eax
+45514e2 4839f7 cmp rdi, rsi
+45514e5 4889f2 mov rdx, rsi
+45514e8 480f42d0 cmovb rdx, rax
+45514ec 4829fa sub rdx, rdi
+45514ef 4801f2 add rdx, rsi
+45514f2 4839ca cmp rdx, rcx
+45514f5 722b jb 0x4551522
+45514f7 4883f901 cmp rcx, 1
+45514fb 750d jne 0x455150a
+45514fd 31d2 xor edx, edx
+45514ff 31c0 xor eax, eax
+4551501 c3 ret
+4551502 b801000000 mov eax, 1
+4551507 31d2 xor edx, edx
+4551509 c3 ret
+455150a 31c0 xor eax, eax
+455150c 31d2 xor edx, edx
+455150e 6690 nop
+4551510 4889ce mov rsi, rcx
+4551513 48d1ee shr rsi, 1
+4551516 4801f2 add rdx, rsi
+4551519 4829f1 sub rcx, rsi
+455151c 4883f901 cmp rcx, 1
+4551520 77ee ja 0x4551510
+4551522 c3 ret
+visited 57 instructions across 3174 inputs
+corrupt cmovae -> cmova (8, 100, 5, 4) Row { first: 100, second: 132 } vs Row { first: 612, second: 644 }
+Rust vs decoded slice: 3174 matches, 0 differences
+cargo +1.95.0 test -j2 --offline --locked --manifest-path src/node115-bounded-offset/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (src/node115-bounded-offset/target/debug/deps/node115_bounded_offset-fde693a65cca6bbe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (src/node115-bounded-offset/target/debug/deps/adversarial-0f10f81dee0de321)
+
+running 2 tests
+test head_equals_capacity_seam_and_length_one_clamp ... ok
+test zero_length_dominates_all_capacity_and_head_extremes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/caller.rs (src/node115-bounded-offset/target/debug/deps/caller-5fccaff61ea9f775)
+
+running 3 tests
+test alternate_precedes_empty ... ok
+test single_subtraction_and_address_wrap ... ok
+test last_before_seam_and_first_after_wrap ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (src/node115-bounded-offset/target/debug/deps/target_vectors-eda98d6b7462a4df)
+
+running 2 tests
+test static_target_relation_boundary_vectors ... ok
+test matches_the_instruction_loop_for_u64_inputs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_bounded_offset
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

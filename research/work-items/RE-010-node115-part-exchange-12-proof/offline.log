@@ -1,0 +1,108 @@
+python3 research/work-items/RE-010-node115-part-exchange-12-proof/verify.py
+RE-010 #3919 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+lib.rs f2cbfd6607dff1dc3bf31edd035fc542a6aa152b6c61ea2c037945da1b3b0c94
+RELATIVE 64e7aa0 -> 3bf2be0, 64e7f30 -> 449bd50, GLOB_DAT 64df508 memcpy
+FDE 0x118b078 [0x2c20a90,0x2c219c2) 3890 696ff114cd5f4c2ebc385d63631fbfe1d45dae1828a9f91dfe51411bc36014ee
+2c20cdd ff15bd6d8c03         call qword ptr [rip + 0x38c6dbd]
+FDE 0x135914c [0x5551d00,0x5552cb4) 4020 46c416a360456dfe7cd6b45ab15a7dbf0d33a5b4474395c84b207948bbdcc498
+5551f4d ff154d5bf900         call qword ptr [rip + 0xf95b4d]
+FDE 0x13591a0 [0x5552cc0,0x5553c74) 4020 05cd0015b7c667cfd43085f6059ed4e21abf12258031646e07a04843a72fe9a4
+5552f0d ff158d4bf900         call qword ptr [rip + 0xf94b8d]
+FDE 0x1242450 [0x3bf2be0,0x3bf442e) 6222 58013bd2692cb991c304329593a6fcd591822a86f53a23a51875870b44fbe174
+3bf2ed8 bf00e1f505           mov edi, 0x5f5e100
+3bf2edd 48894c2458           mov qword ptr [rsp + 0x58], rcx
+3bf2ee2 4829cf               sub rdi, rcx
+3bf2ee5 480f42f8             cmovb rdi, rax
+3bf2ee9 4889bc2400020000     mov qword ptr [rsp + 0x200], rdi
+3bf3430 ff15fa4a8f02         call qword ptr [rip + 0x28f4afa]
+3bf3436 4883c420             add rsp, 0x20
+3bf343a 83bc240005000002     cmp dword ptr [rsp + 0x500], 2
+3bf3442 0f8463010000         je 0x3bf35ab
+3bf3448 488b942460070000     mov rdx, qword ptr [rsp + 0x760]
+3bf3450 488b742458           mov rsi, qword ptr [rsp + 0x58]
+3bf3455 4885f6               test rsi, rsi
+3bf3458 4889542428           mov qword ptr [rsp + 0x28], rdx
+3bf345d 7460                 je 0x3bf34bf
+3bf345f 48b80000000000000080 movabs rax, 0x8000000000000000
+3bf3469 488d48fe             lea rcx, [rax - 2]
+3bf346d 4889f0               mov rax, rsi
+3bf3470 48f7e2               mul rdx
+3bf3473 4989c6               mov r14, rax
+3bf3476 0f90c0               seto al
+3bf3479 4939ce               cmp r14, rcx
+3bf347c b900000000           mov ecx, 0
+3bf3481 4c0f47f1             cmova r14, rcx
+3bf3485 84c0                 test al, al
+3bf3487 4c0f45f1             cmovne r14, rcx
+3bf348b eb35                 jmp 0x3bf34c2
+3bf34bf 4531f6               xor r14d, r14d
+3bf3520 488b442458           mov rax, qword ptr [rsp + 0x58]
+3bf3525 48898424a8040000     mov qword ptr [rsp + 0x4a8], rax
+3bf352d 488b442428           mov rax, qword ptr [rsp + 0x28]
+3bf3532 48898424b0040000     mov qword ptr [rsp + 0x4b0], rax
+3bf353a 4c89b424b8040000     mov qword ptr [rsp + 0x4b8], r14
+3bf3571 4869fb88020000       imul rdi, rbx, 0x288
+3bf3578 4803bc2450010000     add rdi, qword ptr [rsp + 0x150]
+3bf3580 ba88020000           mov edx, 0x288
+3bf3585 488db42450020000     lea rsi, [rsp + 0x250]
+3bf358d ff1575bf8e02         call qword ptr [rip + 0x28ebf75]
+3bf3732 ff15f8478f02         call qword ptr [rip + 0x28f47f8]
+3bf3738 4883c420             add rsp, 0x20
+3bf373c 83bc240005000002     cmp dword ptr [rsp + 0x500], 2
+3bf3744 488b9c2400020000     mov rbx, qword ptr [rsp + 0x200]
+3bf374c 0f8421010000         je 0x3bf3873
+3bf3752 488b942460070000     mov rdx, qword ptr [rsp + 0x760]
+3bf375a 48817c2458ffe0f505   cmp qword ptr [rsp + 0x58], 0x5f5e0ff
+3bf3763 4889542428           mov qword ptr [rsp + 0x28], rdx
+3bf3768 7605                 jbe 0x3bf376f
+3bf376a 4531f6               xor r14d, r14d
+3bf376d eb2c                 jmp 0x3bf379b
+3bf376f 48b80000000000000080 movabs rax, 0x8000000000000000
+3bf3779 488d48fe             lea rcx, [rax - 2]
+3bf377d 4889d8               mov rax, rbx
+3bf3780 48f7e2               mul rdx
+3bf3783 4989c6               mov r14, rax
+3bf3786 0f90c0               seto al
+3bf3789 4939ce               cmp r14, rcx
+3bf378c b900000000           mov ecx, 0
+3bf3791 4c0f47f1             cmova r14, rcx
+3bf3795 84c0                 test al, al
+3bf3797 4c0f45f1             cmovne r14, rcx
+3bf37f9 48899c24a8040000     mov qword ptr [rsp + 0x4a8], rbx
+3bf3801 488b442428           mov rax, qword ptr [rsp + 0x28]
+3bf3806 48898424b0040000     mov qword ptr [rsp + 0x4b0], rax
+3bf380e 4c89b424b8040000     mov qword ptr [rsp + 0x4b8], r14
+3bf3846 4869fb88020000       imul rdi, rbx, 0x288
+3bf384d 4803bc2450010000     add rdi, qword ptr [rsp + 0x150]
+3bf3855 ba88020000           mov edx, 0x288
+3bf385a 488db42450020000     lea rsi, [rsp + 0x250]
+3bf3862 ff15a0bc8e02         call qword ptr [rip + 0x28ebca0]
+rejected fe->ff 3bf3469 expected lea rcx, [rax - 2]
+rejected 47->43 3bf3481 expected cmova r14, rcx
+rejected 45->44 3bf3797 expected cmovne r14, rcx
+bits factors 4488637415606234952 9223372036854775806 11 -> 9223372036854775806 1099999989
+bits factors 4488637415606234952 9223372036854775807 11 -> 0 1099999989
+bits factors 4488637415606234952 9223372036854775809 11 -> 0 1099999989
+bits factors 4492385436596346305 9223372036854775809 11 -> 0 1099999978
+bits factors 4607184670611090092 7 18446744073709551615 -> 700350000 0
+PASS limit=9223372036854775806 pairs=154 fields=308 mismatches=0
+cargo +1.95.0 test -j2 --offline --locked --release --target-dir work/cargo12 --manifest-path src/node115-outcome-fraction-scale/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.02s
+     Running unittests lib.rs (work/cargo12/release/deps/node115_outcome_fraction_scale-b4caaff59daa0415)
+
+running 6 tests
+test tests::fine_rows_discard_overflow_even_with_a_small_low_word ... ok
+test tests::fine_value_saturates_at_u64_max_and_complement_at_zero ... ok
+test tests::matches_the_packet_binary64_examples ... ok
+test tests::coarse_path_accepts_exact_limit_and_rejects_above_it ... ok
+test tests::nonfinite_and_negative_products_become_zero ... ok
+test tests::fine_rows_exclude_the_signed_maximum_on_both_sides ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_outcome_fraction_scale
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

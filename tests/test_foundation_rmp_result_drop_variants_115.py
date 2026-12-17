@@ -1,4 +1,5 @@
 """Recheck the node #115 rmp_serde Result drop niche variants against the captured bytes."""
+from copy import deepcopy
 from hashlib import sha256
 import csv
 import json
@@ -50,6 +51,65 @@ class RmpResultDropVariants(unittest.TestCase):
     def bound(self, va, body):
         return tuple(self.dest(va, r) for r in body['relocations'] if not self.free(r))
 
+    def evidence(self, path):
+        data = (ROOT / path).read_bytes()
+        self.assertEqual(sha256(data).hexdigest(), self.pinned[path], path)
+        return data
+
+    def check_candidate(self, w, r):
+        for key in ('id', 'start', 'end', 'target_body_sha256'):
+            self.assertEqual(w[key], r[key], key)
+        self.assertEqual((w['target'], w['component']), ('node115', 'foundation'))
+        ref = w['relocations']
+        self.assertEqual(ref['path'], w['evidence'])
+        doc = json.loads(self.evidence(ref['path']))
+        self.assertEqual(doc['target_sha256'], TARGET)
+        pointer = ref['pointer']
+        self.assertEqual((len(pointer), pointer[0], pointer[2]), (3, 'records', 'relocations'))
+        owner = doc['records'][pointer[1]]
+        for key in ('id', 'start', 'end', 'target_body_sha256'):
+            self.assertEqual(owner[key], w[key], key)
+        src = w['source']
+        self.assertEqual(src['encoding'], 'binary')
+        self.assertEqual(src['offset'], owner['source_offset'])
+        self.assertEqual(src['body_sha256'], owner['source_body_sha256'])
+        n = w['end'] - w['start']
+        self.assertEqual(src['length'], n)
+        data = self.evidence(src['path'])[src['offset']:src['offset'] + n]
+        self.assertEqual(len(data), n)
+        self.assertEqual(sha256(data).hexdigest(), src['body_sha256'])
+        target = self.rd(w['start'], n)
+        self.assertEqual(sha256(target).hexdigest(), w['target_body_sha256'])
+        rels = owner['relocations']
+        result = compare(data, target, rels)
+        self.assertTrue(result['relocation_qualified'], w['id'])
+        expected = owner.get('comparison', owner)
+        self.assertEqual(result['raw_equal_bytes'], expected['raw_equal_bytes'])
+        # Exercise every unmasked byte, including fields resolved by promotions.
+        masks = {rel['offset'] + k for rel in rels for k in range(rel['width'])}
+        for offset in set(range(n)) - masks:
+            bad = bytearray(target)
+            bad[offset] ^= 0xff
+            self.assertFalse(compare(data, bytes(bad), rels)['relocation_qualified'])
+        return data
+
+    def test_registry_candidate_corruptions(self):
+        for r in self.doc['records']:
+            w = self.reg[r['id']]
+            with self.subTest(window=r['id']):
+                bad = deepcopy(w)
+                bad['relocations']['pointer'][1] += 1
+                with self.assertRaises((AssertionError, IndexError)):
+                    self.check_candidate(bad, r)
+                bad = deepcopy(w)
+                bad['source']['offset'] += 1
+                with self.assertRaises(AssertionError):
+                    self.check_candidate(bad, r)
+                bad = deepcopy(w)
+                bad['source']['body_sha256'] = '0' * 64
+                with self.assertRaises(AssertionError):
+                    self.check_candidate(bad, r)
+
     def test_pins(self):
         self.assertEqual(sha256(self.elf).hexdigest(), TARGET)
         self.assertFalse(self.doc['captured_binary_executed'])
@@ -74,8 +134,20 @@ class RmpResultDropVariants(unittest.TestCase):
         for i, r in enumerate(self.doc['records']):
             w = self.reg[r['id']]
             self.assertEqual((w['start'], w['end'], w['component']), (r['start'], r['end'], 'foundation'))
-            self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])
+            # Promotions retain the original candidate; validate both revisions.
+            candidate = w
+            while True:
+                source = self.check_candidate(candidate, r)
+                if 'prior_candidate' not in candidate:
+                    break
+                candidate = candidate['prior_candidate']
+            self.assertEqual(candidate['relocations'], {
+                'path': str(HERE.relative_to(ROOT) / 'windows.json'),
+                'pointer': ['records', i, 'relocations'],
+            })
             b = by_symbol[r['body']]
+            self.assertEqual(candidate['source']['path'], str(HERE.relative_to(ROOT) / 'bodies.bin'))
+            self.assertEqual(source, self.src(b))
             target = self.rd(r['start'], r['end'] - r['start'])
             self.assertEqual(sha256(target).hexdigest(), w['target_body_sha256'])
             res = compare(self.src(b), target, r['relocations'])

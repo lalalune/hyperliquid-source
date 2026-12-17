@@ -1,0 +1,89 @@
+RE-007 #3916 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+FDE 4473d10..44770e5 13269 31333cd99fd618320ec49b1d8ade330be707c538f05f7f2bc8e63752896ac6fc
+FDE 3cc5d00..3cc5ee1 481 c93da86d7e74961787c87a41b80224cb12bbc49e09e1617b4e9e1ef16432f0c0
+FDE 4568bd0..4568d1e 334 cf11b6251152848c9c0f9ac77f14c256c416328aa6770af5d577d5aedf401c83
+4474a92 e8d93994ff         call 0x3db8470
+4474a9f 4889de             mov rsi, rbx
+4474aa2 e8591285ff         call 0x3cc5d00
+3cc5d15 4c8b6610           mov r12, qword ptr [rsi + 0x10]
+3cc5d23 4983fc02           cmp r12, 2
+3cc5d27 7344               jae 0x3cc5d6d
+3cc5d29 498b07             mov rax, qword ptr [r15]
+3cc5d2c 48c744241800000000 mov qword ptr [rsp + 0x18], 0
+3cc5d35 4c89642420         mov qword ptr [rsp + 0x20], r12
+3cc5d3a 4889442408         mov qword ptr [rsp + 8], rax
+3cc5d3f 4c89742410         mov qword ptr [rsp + 0x10], r14
+3cc5d44 488d7c2408         lea rdi, [rsp + 8]
+3cc5d49 31f6               xor esi, esi
+3cc5d4b e8802e8a00         call 0x4568bd0
+3cc5da5 741c               je 0x3cc5dc3
+3cc5e20 75cc               jne 0x3cc5dee
+3cc5e49 498b07             mov rax, qword ptr [r15]
+3cc5e4c 4883f940           cmp rcx, 0x40
+3cc5e50 763b               jbe 0x3cc5e8d
+3cc5e76 e8e5c1bcff         call 0x3892060
+3cc5e8d 4989cc             mov r12, rcx
+3cc5e90 e997feffff         jmp 0x3cc5d2c
+4568bdd 4889f3             mov rbx, rsi
+4568be0 4c8b3f             mov r15, qword ptr [rdi]
+4568be3 488b5718           mov rdx, qword ptr [rdi + 0x18]
+4568be7 4839f2             cmp rdx, rsi
+4568bea 480f47da           cmova rbx, rdx
+4568bee 4939df             cmp r15, rbx
+4568bf1 0f8604010000       jbe 0x4568cfb
+4568bfa 4c8b6710           mov r12, qword ptr [rdi + 0x10]
+4568c05 4829d8             sub rax, rbx
+4568c08 0f97c1             seta cl
+4568c15 7445               je 0x4568c5c
+4568c1d 7321               jae 0x4568c40
+4568c21 7443               je 0x4568c66
+4568c64 eb3d               jmp 0x4568ca3
+4568c6c 4939c4             cmp r12, rax
+4568c6f 7632               jbe 0x4568ca3
+4568cb6 4885db             test rbx, rbx
+4568cb9 7425               je 0x4568ce0
+4568cbe 49c1e705           shl r15, 5
+4568cce 7524               jne 0x4568cf4
+4568ce0 49c1e705           shl r15, 5
+4568cef b808000000         mov eax, 8
+4568cf4 49894608           mov qword ptr [r14 + 8], rax
+4568cf8 49891e             mov qword ptr [r14], rbx
+0x4568cc5 ff15bd68f701 call via 0x64df588
+0x4568ce9 ff15b167f701 call via 0x64df4a0
+rustc +1.95.0 --edition=2024 --crate-type lib -O --emit=obj src/node115-notional-collector/lib.rs -o work/r13/collector.o
+from_post_sort 454 bytes 60cd5d0dd78095539c74578b763dc0205596ff79b245960f4354bba7556b43c2
+0000038 7428               je 0x62
+0000053 4983fd40           cmp r13, 0x40
+0000057 0f86a6000000       jbe 0x103
+00000cd 74c1               je 0x90
+00000fd 4983fd40           cmp r13, 0x40
+0000101 777b               ja 0x17e
+0000106 4c39eb             cmp rbx, r13
+0000109 7647               jbe 0x152
+000011d 7437               je 0x156
+0000122 49c1e705           shl r15, 5
+0000156 41bc08000000       mov r12d, 8
+0000174 4c896d00           mov qword ptr [rbp], r13
+0x3cc5dc3 0f1040d00f1048b00f1148d00f1140b0488b48e0488b70c0488970e0488948c0
+0x62 0f1041d00f1049b00f1149d00f1141b0488b51e04c8b49c04c8949e0488951c0
+3cc5dc3 vs +62 {'rcx': 'rax', 'rdx': 'rcx', 'r9': 'rsi'} 8 instructions match
+movups xmm0, xmmword ptr [rax - 0x30]
+movups xmm1, xmmword ptr [rax - 0x50]
+movups xmmword ptr [rax - 0x30], xmm1
+movups xmmword ptr [rax - 0x50], xmm0
+mov rcx, qword ptr [rax - 0x20]
+mov rsi, qword ptr [rax - 0x40]
+mov qword ptr [rax - 0x20], rsi
+mov qword ptr [rax - 0x40], rcx
+0x3cc5e22 0f1040f00f104ae80f1148f00f1142e8488b30488b7af8488938488972f8
+0x90 0f1041f0410f1048e80f1149f0410f1140e84c8b094d8b50f84c89114d8948f8
+3cc5e22 vs +90 {'rcx': 'rax', 'r8': 'rdx', 'r9': 'rsi', 'r10': 'rdi'} 8 instructions match
+movups xmm0, xmmword ptr [rax - 0x10]
+movups xmm1, xmmword ptr [rdx - 0x18]
+movups xmmword ptr [rax - 0x10], xmm1
+movups xmmword ptr [rdx - 0x18], xmm0
+mov rsi, qword ptr [rax]
+mov rdi, qword ptr [rdx - 8]
+mov qword ptr [rax], rdi
+mov qword ptr [rdx - 8], rsi
+rejected 0f1040d8 xmm0, xmmword ptr [rax - 0x28]

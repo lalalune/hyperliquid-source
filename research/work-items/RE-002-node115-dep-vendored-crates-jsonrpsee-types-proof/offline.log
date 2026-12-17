@@ -1,0 +1,69 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+RELATIVE 0x640e3d0 -> 0x44e593 67 183 31
+RELATIVE 0x640e3e8 -> 0x44e593 67 194 18
+RELATIVE 0x6450c98 -> 0x44e593 67 183 31
+RELATIVE 0x6450cb0 -> 0x44e593 67 194 18
+0.24.7 params.rs 353ebbad7f37601da74e5cf1f84bba2cef7ce584aafdb68e45abc067a17aa101 173-203 17e5b9cdf05b8c4497d55da882c198803c9b2c3e0412b155c806f14821c28458
+0.26.0 params.rs 06952c23304bebb4ddbc78d5aa0177ee2cf15d22a94bb7c59803629dac6230d3 173-203 17e5b9cdf05b8c4497d55da882c198803c9b2c3e0412b155c806f14821c28458
+0.26.1 params.rs 06952c23304bebb4ddbc78d5aa0177ee2cf15d22a94bb7c59803629dac6230d3 173-203 17e5b9cdf05b8c4497d55da882c198803c9b2c3e0412b155c806f14821c28458
+0x173f540 location 173f689->640e3e8 173f930->640e3d0 format 0x173f6ba
+0x2d018b0 location 2d01dae->6450cb0 2d023b4->6450c98 format 0x2d01c95
+0x2d06f90 location 2d0764f->6450cb0 2d07b6b->6450c98 format 0x2d07226
+0x2d087e0 location 2d08e24->6450cb0 2d09693->6450c98 format 0x2d08dc8
+0x2d0bee0 location 2d0c627->6450cb0 2d0c667->6450cb0 2d0cf1a->6450c98 2d0cf37->6450c98 format 0x2d0c4ae 0x2d0c566
+0x2d0d290 location 2d0db68->6450cb0 2d0dda2->6450c98 format 0x2d0d558
+0x2d0f2e0 location 2d0f4c9->6450cb0 2d0f558->6450c98 format 0x2d0f3f7
+0x2d0f5a0 location 2d0f7d0->6450cb0 2d0f893->6450c98 format 0x2d0f6e9
+0x2d0f8f0 location 2d0faf5->6450cb0 2d0fc1e->6450c98 format 0x2d0fa1d
+0x2d0fc60 location 2d0fe7c->6450cb0 2d0ffae->6450c98 format 0x2d0fd8c
+0x2d0fff0 location 2d101bf->6450cb0 2d102cd->6450c98 format 0x2d10107
+0x2d10310 location 2d105ab->6450cb0 2d106ee->6450c98 format 0x2d10441
+0x2d10750 location 2d10908->6450cb0 2d10a13->6450c98 format 0x2d1085a
+0x2d10a60 location 2d10c2f->6450cb0 2d10d40->6450c98 format 0x2d10b7b
+direct calls
+0x2cff780 2cff8b5->2d0f8f0
+0x2cffd50 2cffeaa->2d0f8f0 2cffee1->2d0f2e0
+0x2d00290 2d00403->2d0f8f0 2d0043a->2d0f2e0
+0x2d009f0 2d00b56->2d0f8f0 2d00b8e->2d0f2e0
+0x2d018b0 2d01a5a->2d0f8f0 2d01f2f->2d0f2e0
+0x2d03c50 2d03ea9->2d0fc60
+0x2d04540 2d047ac->2d0fc60 2d047e8->2d0fff0
+0x2d05000 2d05209->2d10a60
+0x2d058b0 2d05b37->2d10a60 2d05b5f->2d0fff0
+0x2d062f0 2d06598->2d10310 2d065e8->2d0f2e0 2d06672->2d0f5a0
+0x2d07e10 2d08062->2d10a60 2d0808b->2d10750
+0x2d087e0 2d08aae->2d10310 2d08afb->2d0f2e0 2d08b81->2d0f5a0
+0x2d09990 2d09be8->2d0fc60
+0x2d0a2e0 2d0a4f2->2d10a60
+0x2d0ab90 2d0ade3->2d0fc60 2d0ae17->2d10750
+0x2d0b590 2d0b7e8->2d0fc60
+0x2d0bee0 2d0c227->2d10a60
+0x2d0dfd0 2d0e226->2d0fc60
+callers 18 edges 30
+0x2d0f2e0 skip 0x2d0f346 close-test 0x2d0f3de decoder 0x1d6c2c0
+0x2d0f5a0 skip 0x2d0f602 close-test 0x2d0f6ca decoder 0x1d6c700
+0x2d0f8f0 skip 0x2d0f953 close-test 0x2d0fa04 decoder 0x1d6b370
+0x2d0fc60 skip 0x2d0fcc2 close-test 0x2d0fd73 decoder 0x1d6b6b0
+0x2d0fff0 skip 0x2d10051 close-test 0x2d100ef decoder 0x1d6b530
+0x2d10310 skip 0x2d10369 close-test 0x2d10425 decoder 0x1d6c480
+0x2d10750 skip 0x2d107b2 close-test 0x2d10842 decoder 0x1d6c160
+0x2d10a60 skip 0x2d10ac3 close-test 0x2d10b63 decoder 0x1d6b1f0
+0x2cffd50 rsi, [rsp + 0x100]
+0x2d00290 rsi, [rsp + 0x110]
+0x2d009f0 rsi, [rsp + 0x100]
+0x2d018b0 rsi, [rsp + 0x90]
+0x2d062f0 rsi, [rsp + 0x80]
+0x2d087e0 rsi, [rsp + 0x50]
+PASS rejected redirected call at 0x2cffee1 to 0x2d0f5a0
+0x2d0f30b test r15, r15
+0x2d0f30e je 0x2d0f33a
+0x2d0f325 jne 0x2d0f3de
+0x2d0f32b mov qword ptr [r14], 1
+0x2d0f332 mov qword ptr [r14 + 8], 0
+0x2d0f33a mov qword ptr [rbx], 4
+0x2d0f45b mov qword ptr [r14], 1
+0x2d0f462 mov qword ptr [r14 + 8], 0
+0x2d0f4ef call 0x25fa840
+0x2d0f4f4 mov qword ptr [r14], rax
+0x2d0f4f7 mov qword ptr [r14 + 8], rdx
+0x2d0f520 mov qword ptr [rbx], 3

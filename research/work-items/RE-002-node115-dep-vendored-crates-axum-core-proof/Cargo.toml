@@ -1,0 +1,15 @@
+[package]
+name="axprobe"
+version="0.1.0"
+edition="2021"
+[workspace]
+[[bin]]
+name="axprobe"
+path="probe.rs"
+[dependencies]
+axum-core="=0.3.4"
+http="=0.2.12"
+tikv-jemallocator="=0.6.0"
+[profile.release]
+overflow-checks=true
+lto="thin"

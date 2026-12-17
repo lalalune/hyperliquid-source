@@ -1,0 +1,85 @@
+RE-012 #3927 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE d9964c [2e466b0,2e469a9) bytes=761 insns=184 direct_jumps=27
+FDE 11a6388 [2dd2980,2dd2bd7) bytes=599 insns=155 direct_jumps=19
+FDE d42790 [26ca410,26ca4cc) bytes=188 insns=50 direct_jumps=8
+FDE 1119a3c [24d6e80,24d6fea) bytes=362 insns=102 direct_jumps=10
+FDE 1101dc0 [23a3800,23a397d) bytes=381 insns=89 direct_jumps=10
+FDE 10ec7e8 [22c48d0,22c4a71) bytes=417 insns=108 direct_jumps=10
+FDE 130fc74 [4f3ac90,4f3ada0) bytes=272 insns=74 direct_jumps=6
+02dd2b3d 4883f940             cmp rcx, 0x40
+02dd2b41 763f                 jbe 0x2dd2b82
+02e467ea e891c1f8ff           call 0x2dd2980
+02e467f9 803c2400             cmp byte ptr [rsp], 0
+02e4680f 0f8582010000         jne 0x2e46997
+02e46815 48c70304000000       mov qword ptr [rbx], 4
+02e46997 48c70305000000       mov qword ptr [rbx], 5
+02dd299a e8f1a355ff           call 0x232cd90
+02dd29a4 3c12                 cmp al, 0x12
+02dd29a6 757a                 jne 0x2dd2a22
+02dd29c1 4983ff02             cmp r15, 2
+02dd2a5c 4983ff15             cmp r15, 0x15
+02dd2a76 e895798fff           call 0x26ca410
+02dd2aff 413b7cf6e8           cmp edi, dword ptr [r14 + rsi*8 - 0x18]
+02dd2ae9 48ffc1               inc rcx
+02dd2b82 4989cf               mov r15, rcx
+02dd2b85 e941feffff           jmp 0x2dd29cb
+02dd29cb 48c744242000000000   mov qword ptr [rsp + 0x20], 0
+02dd29d4 4c897c2428           mov qword ptr [rsp + 0x28], r15
+02dd29e8 31f6                 xor esi, esi
+02dd29ea e8914470ff           call 0x24d6e80
+024d6e93 488b4718             mov rax, qword ptr [rdi + 0x18]
+024d6e9a 480f47d8             cmova rbx, rax
+024d6e9e 4939df               cmp r15, rbx
+024d6ea1 0f8620010000         jbe 0x24d6fc7
+024d6f7f 742a                 je 0x24d6fab
+024d6f81 488d04dd00000000     lea rax, [rbx*8]
+024d6f89 4c8d3c40             lea r15, [rax + rax*2]
+024d6fbb b808000000           mov eax, 8
+024d6fc4 49891e               mov qword ptr [r14], rbx
+02dd2b43 488d0449             lea rax, [rcx + rcx*2]
+02dd2b47 498d04c6             lea rax, [r14 + rax*8]
+02dd2b4b 4c89742410           mov qword ptr [rsp + 0x10], r14
+02dd2b55 4c89742418           mov qword ptr [rsp + 0x18], r14
+02dd2b69 e8920c5dff           call 0x23a3800
+023a3813 e8b810f2ff           call 0x22c48d0
+022c48e8 4d39e6               cmp r14, r12
+022c48eb 0f8495000000         je 0x22c4986
+022c498e 4c29f0               sub rax, r14
+022c4991 48c1e803             shr rax, 3
+022c4995 49bfabaaaaaaaaaaaaaa movabs r15, 0xaaaaaaaaaaaaaaab
+022c499f 4c0faff8             imul r15, rax
+022c49a3 eb0f                 jmp 0x22c49b4
+022c49bb 4c897b10             mov qword ptr [rbx + 0x10], r15
+023a3908 4983ff15             cmp r15, 0x15
+023a390c 732c                 jae 0x23a393a
+023a394b e9effeffff           jmp 0x23a383f
+023a3844 bfe8000000           mov edi, 0xe8
+023a38b3 e818ac96ff           call 0x1d0e4d0
+2dd2b95 call [64e8678] RELATIVE -> 4f3a610
+23a3945 call [64e52d8] RELATIVE -> 4f3ac90
+24d6f90 call [64df588] RELATIVE -> 635a7a0
+24d6fb5 call [64df4a0] RELATIVE -> 635de30
+rejected ELF window mutation ('0x2dd2b3d', 'cmp rcx, 0x41', 'cmp rcx, 0x40')
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-peers-response-set/Cargo.toml -- --test-threads=1
+test byte_at_a_time_stream_gives_the_same_result ... ok
+test empty_stream_is_no_frame ... ok
+test key_order_is_byte_order_not_little_endian_number_order ... ok
+test replacement_and_storage_follow_the_thresholds ... ok
+test scout_frame_gives_two_rows_in_byte_order_and_charge_51 ... ok
+test every_corpus_case_matches_the_oracle ... ok
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-peers-response-set/owned/Cargo.toml -- --test-threads=1
+test corrupt_last_duplicate_aborts_collection ... ok
+test kept_prefix_drives_storage_and_shrink ... ok
+test owned_rows_match_indexed_decoder_on_frozen_successes ... ok
+cargo +1.95.0 rustc --release --locked --offline --manifest-path src/node115-peers-response-set/owned/Cargo.toml --lib -- -Ccodegen-units=1 --emit=obj
+PeerCollection::from bytes 2557 wrapper identity unmatched
+00000170 4983ff15             cmp r15, 0x15
+00000234 4983fc41             cmp r12, 0x41
+00000238 0f824dfeffff         jb 0x8b
+000000a3 4d39e5               cmp r13, r12
+00000255 bfe8000000           mov edi, 0xe8
+object +fa _RNvCsfLfy6EI15iL_7___rustc14___rust_realloc
+object +24b _ZN4core5slice4sort6stable14driftsort_main17h476508f63980111eE
+object +917 _ZN4core5slice4sort6stable14driftsort_main17h589e4ff6a1d20711E
+leaf initialization +26e == 0x23a3858 raw 20/20 48c780b00000000000000066c780e60000000000

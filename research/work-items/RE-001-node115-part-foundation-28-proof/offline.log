@@ -1,0 +1,102 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32
+src/node115-file-write-lifecycle/lib.rs 19f456347df0dc903bd76c6adc0b504c16add811f59084fa2ae281888f72b7cb
+FDE 0x13cd658 CIE 0x103d604 [0x5ca5110,0x5ca53a1)
+FDE 0xcc31bc CIE 0xca6ed8 [0x16817e0,0x16818a8)
+FDE 0xcc3104 CIE 0xca6ed8 [0x1680e80,0x1680eac)
+05ca52cf 4c8b25eaac8300     mov r12, qword ptr [rip + 0x83acea]
+05ca52d6 eb13               jmp 0x5ca52eb
+05ca52d8 0f1f840000000000   nop dword ptr [rax + rax]
+05ca52e0 4901c6             add r14, rax
+05ca52e3 4889cb             mov rbx, rcx
+05ca52e6 4885db             test rbx, rbx
+05ca52e9 745e               je 0x5ca5349
+05ca52eb 4489ff             mov edi, r15d
+05ca52ee 4c89f6             mov rsi, r14
+05ca52f1 4889da             mov rdx, rbx
+05ca52f4 41ffd4             call r12
+05ca52f7 4883f8ff           cmp rax, -1
+05ca52fb 7413               je 0x5ca5310
+05ca52fd 4885c0             test rax, rax
+05ca5300 7468               je 0x5ca536a
+05ca5302 4889d9             mov rcx, rbx
+05ca5305 4829c1             sub rcx, rax
+05ca5308 73d6               jae 0x5ca52e0
+05ca530a eb67               jmp 0x5ca5373
+05ca530c 0f1f4000           nop dword ptr [rax]
+05ca5349 4531ed             xor r13d, r13d
+05ca534c 4489ff             mov edi, r15d
+05ca534f ff1523ab8300       call qword ptr [rip + 0x83ab23]
+05ca5355 4c89e8             mov rax, r13
+05ca536a 4c8d2d37e68100     lea r13, [rip + 0x81e637]
+05ca5371 ebd9               jmp 0x5ca534c
+05ca5373 488d0dfeef8100     lea rcx, [rip + 0x81effe]
+05ca537a 4889c7             mov rdi, rax
+05ca537d 4889de             mov rsi, rbx
+05ca5380 4889da             mov rdx, rbx
+05ca5383 ff15e7a18300       call qword ptr [rip + 0x83a1e7]
+05ca5389 0f0b               ud2
+05ca538b eb00               jmp 0x5ca538d
+05ca538d 4889c3             mov rbx, rax
+05ca5390 4489ff             mov edi, r15d
+05ca5393 ff15dfaa8300       call qword ptr [rip + 0x83aadf]
+05ca5399 4889df             mov rdi, rbx
+05ca539c e8afb67400         call 0x63f0a50
+016817e8 4839d7             cmp rdi, rdx
+016817eb 763b               jbe 0x1681828
+016817ed 48897df8           mov qword ptr [rbp - 8], rdi
+016817f1 488955f0           mov qword ptr [rbp - 0x10], rdx
+016817f5 488d45f8           lea rax, [rbp - 8]
+016817f9 488945d0           mov qword ptr [rbp - 0x30], rax
+016817fd 488b0594f2e504     mov rax, qword ptr [rip + 0x4e5f294]
+01681804 488945d8           mov qword ptr [rbp - 0x28], rax
+01681808 488d55f0           lea rdx, [rbp - 0x10]
+0168180c 488955e0           mov qword ptr [rbp - 0x20], rdx
+01681810 488945e8           mov qword ptr [rbp - 0x18], rax
+01681814 488d3d7a65dcfe     lea rdi, [rip - 0x1239a86]
+0168181b 488d75d0           lea rsi, [rbp - 0x30]
+0168181f 4889ca             mov rdx, rcx
+01681822 ff1590dee504       call qword ptr [rip + 0x4e5de90]
+LSDA +0x263..+0x279 call +0x273 pad +0x27d action 0
+0x64c39a8 -> 0x949bf3
+0x64df570 -> 0x16817e0
+0x64df6b8 -> 0x1680e80
+0x64dfe78 -> close
+0x64dffc0 -> write
+0x64ee178 -> _Unwind_Resume
+b'failed to write whole buffer' b'\x12range start index \xc0" out of range for slice of length \xc0\x00'
+rejected JAE -> JA (exact count)
+rustc 1.95.0 (59807616e 2026-04-14)
+rustc +1.95.0 --edition=2021 --crate-type lib -O --emit=obj src/node115-file-write-lifecycle/lib.rs -o work/foundation28.o
+.text._ZN3lib10write_file17h5b978f338363dab3E 504
+00000167 4d85ff             test r15, r15
+0000016a 743f               je 0x1ab
+0000016c 4c39fb             cmp rbx, r15
+0000016f 7256               jb 0x1c7
+00000171 4d01fe             add r14, r15
+00000174 4c29fb             sub rbx, r15
+00000177 75a6               jne 0x11f
+000001ab 488d3500000000     lea rsi, [rip]
+000001b2 ba1c000000         mov edx, 0x1c
+000001b7 bf17000000         mov edi, 0x17
+000001bc ff1500000000       call qword ptr [rip]
+000001c2 4989c7             mov r15, rax
+000001c5 ebb9               jmp 0x180
+000001c7 488d0d00000000     lea rcx, [rip]
+000001ce 4c89ff             mov rdi, r15
+000001d1 4889de             mov rsi, rbx
+000001d4 4889da             mov rdx, rbx
+000001d7 ff1500000000       call qword ptr [rip]
+000001dd 0f0b               ud2
+000001df eb02               jmp 0x1e3
+000001e1 eb00               jmp 0x1e3
+000001e3 4889c3             mov rbx, rax
+000001e6 8b7c2404           mov edi, dword ptr [rsp + 4]
+000001ea ff1500000000       call qword ptr [rip]
+000001f0 4889df             mov rdi, rbx
+000001f3 e800000000         call 0x1f8
+0x1d9 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail
+0x1ec close
+0x1f4 _Unwind_Resume
+LSDA +0x1ab..+0x1dd call +0x1d7 pad +0x1e3 action 0
+PASS bounded comparison

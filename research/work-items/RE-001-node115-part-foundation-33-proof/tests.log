@@ -1,0 +1,20 @@
+   Compiling node115-cpu-quota v0.1.0 (/var/tmp/hl115/part-foundation-33/tree/src/node115-cpu-quota)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running unittests src/lib.rs (work/cpu33/debug/deps/node115_cpu_quota-7cdbba5cd8ce9924)
+
+running 7 tests
+test tests::empty_success_mask_does_not_use_sysconf_fallback ... ok
+test tests::saturating_unsigned_conversion ... ok
+test tests::skip_and_zero_publication_are_different_effects ... ok
+test tests::separately_rounded_inputs_disagree_with_integer_ceildiv ... ok
+test tests::nonzero_cached_word_takes_precedence ... ok
+test tests::v1_admission_precedes_rounding ... ok
+test tests::v1_parameter_boundaries ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_cpu_quota
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

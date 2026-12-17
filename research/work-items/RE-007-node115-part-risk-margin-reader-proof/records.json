@@ -1,0 +1,46 @@
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 81207328,
+  "end": 81207413,
+  "symbol": "node115_risk_margin_reader::read_table",
+  "source_sha256": "e9b13d86580f641a37396d883fef13af6318344915a22b351c1625b919d7d5cc",
+  "target_body_sha256": "814c6808f017074e9ba1b77cc343790c286237d88c0630222d96477985dbcda0",
+  "raw_equal": 77,
+  "non_relocation_equal": 77,
+  "differing_offsets": [
+    19,
+    20,
+    21,
+    22,
+    70,
+    71,
+    72,
+    73
+  ],
+  "relocations": [
+    {
+      "offset": 19,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 70,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "symbol": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<node115_risk_margin_table_serde::MarginTableSerde as serde_core::de::Deserialize>::deserialize::__Visitor>",
+      "target": 79142000
+    },
+    {
+      "symbol": "node115_risk_margin_reader::convert",
+      "target": 105794792
+    }
+  ],
+  "got_pointee": 59338112
+}

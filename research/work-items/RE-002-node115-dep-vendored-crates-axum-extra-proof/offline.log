@@ -1,0 +1,18 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+inventory + provenance 0x43f1ac {'directory': 'axum-extra', 'crate': 'axum-extra', 'version_in_path': None, 'source_files': ['src/extract/with_rejection.rs']}
+FDE 0x11b315c [0x2e3ed10,0x2e414d3) bytes=10179 insns=1723
+FDE 0x11998e0 [0x2cfe100,0x2cfe3e2) bytes=738 insns=166
+FDE 0x11b325c [0x2e45a40,0x2e4600d) bytes=1485 insns=315
+dispatch 0x616438 0x2e3ed55 0x2e40e9f 0x2e40e92 0x2e3ee94 0x2e3eecc 0x2e3ee81
+lea 0x2e3f256 -> 0x6450450 drop=0x2dee600 size=304 align=8 poll=0x2cfe100
+dispatch 0x60fa38 0x2cfe12e 0x2cfe329 0x2cfe31c 0x2cfe1ac
+lea 0x2cfe199 -> 0x6453150 drop=0x2deded0 size=576 align=8 poll=0x2e45a40
+dispatch 0x6165c4 0x2e45a78 0x2e45ebe 0x2e45eb1 0x2e45b1c
+state=1 0x2cfe329 loc=0x6450470->0x43f18f axum-extra/src/extract/with_rejection.rs 121:88 got=0x64e1368->0x1681e60
+state=2 0x2cfe31c loc=0x6450470->0x43f18f axum-extra/src/extract/with_rejection.rs 121:88 got=0x64e1360->0x1681e80
+state=1 0x2e45ebe loc=0x6453170->0x43bd1d axum/src/json.rs 113:88 got=0x64e1368->0x1681e60
+state=2 0x2e45eb1 loc=0x6453170->0x43bd1d axum/src/json.rs 113:88 got=0x64e1360->0x1681e80
+REJECT state 1 redirected to state 2: wrong resume helper
+rustc 1.95.0 (59807616e 2026-04-14)
+async-trait 0.1.83 closure=322 bytes block=+0xd4 src=488d3d00000000ff1500000000488d3d00000000ff1500000000 dst=488d3d4d217503ff1537307e03488d3d40217503ff1532307e03 fixed=10/10 PC32=2 GOTPCREL=2 loc=121:88 target_coordinate_match=True
+async-trait 0.1.89 closure=322 bytes block=+0xd4 src=488d3d00000000ff1500000000488d3d00000000ff1500000000 dst=488d3d4d217503ff1537307e03488d3d40217503ff1532307e03 fixed=10/10 PC32=2 GOTPCREL=2 loc=121:5 target_coordinate_match=False

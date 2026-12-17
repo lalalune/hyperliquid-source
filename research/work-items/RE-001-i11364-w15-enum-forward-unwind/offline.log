@@ -1,0 +1,39 @@
+Initial six-function rebuild (--write):
+0x58200f0 enum6_usize {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+0x2cd6aa0 enum6_ordered {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+0x542cfc0 enum12_boxed {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+0x581ec90 forward_frame_size {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+0x581f160 forward_frame_vec {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+0x581dc30 body9_size {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+PASS 6 windows; 7003 code bytes; {'range': 6, 'program': 6, 'cie': 6, 'cross_program': 30}
+
+Initial audit endpoint-model failure (corrected as explained in README):
+Traceback (most recent call last):
+  File "/home/user/jobs/3/research/work-items/RE-001-i11364-w15-enum-forward-unwind/audit.py", line 106, in <module>
+    main()
+  File "/home/user/jobs/3/research/work-items/RE-001-i11364-w15-enum-forward-unwind/audit.py", line 98, in main
+    assert not result['missing_records'] and not result['mismatches'], 'remaining gaps recorded'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: remaining gaps recorded
+
+Final default replay (audit + six-function rebuild, exit 0):
+AUDIT PASS 175 registered first-party windows; 202 stored records; 27 outside scope; 0 missing, 0 metadata mismatches
+LSDA present 40 program padding removed 56 LSDA padding removed 0
+0x58200f0 enum6_usize {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+0x2cd6aa0 enum6_ordered {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+0x542cfc0 enum12_boxed {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+0x581ec90 forward_frame_size {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+0x581f160 forward_frame_vec {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+0x581dc30 body9_size {"range_equal": true, "cie_equal": true, "program_equal": true, "hdr_entry_equal": true, "no_lsda_or_personality": true, "trailing_alignment_bytes_removed": 0}
+PASS 6 windows; 7003 code bytes; {'range': 6, 'program': 6, 'cie': 6, 'cross_program': 30}
+
+Command: make doctor verify (baseline exit 0):
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9660 evidence-packet manifests and 70593 entries (1 grandfathered rows reference no committed file).

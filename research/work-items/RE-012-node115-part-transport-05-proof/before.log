@@ -1,0 +1,15 @@
+error[E0599]: no method named `encode_with` found for struct `CompressionPlan` in the current scope
+  --> src/node115-tcp-compression-plan/tests/encode.rs:31:28
+   |
+31 |             let result = p.encode_with(
+   |                          --^^^^^^^^^^^ method not found in `CompressionPlan`
+
+error[E0599]: no variant named `AllocationFailed` found for enum `node115_tcp_compression_plan::Error`
+  --> src/node115-tcp-compression-plan/tests/encode.rs:60:32
+   |
+60 |                         Error::AllocationFailed { bytes, align }
+   |                                ^^^^^^^^^^^^^^^^ variant not found in `node115_tcp_compression_plan::Error`
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0599`.

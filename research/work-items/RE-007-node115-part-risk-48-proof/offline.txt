@@ -1,0 +1,43 @@
+RE-007 #3916 part-risk-48 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+R_X86_64_RELATIVE 0x64e5ae8 -> 0x421a520
+0x4479470 user_net_ntl raw=218/277 fields=15 residual=0
+0x446bdd0 user_free_ntl raw=326/393 fields=18 residual=0
+446be5d call qword ptr [rip + 0x2079c85]
+446be63 test al, al
+446be65 jne 0x446bf12
+446be78 call 0x47171f0
+446be86 mov rax, qword ptr [rax + 0x48]
+446bf04 call qword ptr [rip + 0x2079bde]
+446bf0a test al, al
+446bf0c je 0x446be6b
+446bf12 xor eax, eax
+0x447c3b0 user_net_less_reserve raw=495/610 fields=30 residual=0
+447c446 cmp bpl, 4
+447c44a jne 0x447c579
+447c453 call qword ptr [rip + 0x206968f]
+447c459 test al, al
+447c45b jne 0x447c4af
+447c46a call 0x47171f0
+447c474 mov rax, qword ptr [rax + 0x48]
+447c4af xor eax, eax
+447c579 xor ecx, ecx
+421a529 pcmpeqb xmm1, xmmword ptr [rip - 0x3dc9b31] -> 0x450a00 e31c703a000000000000000000000000
+421a531 pcmpeqb xmm0, xmmword ptr [rip - 0x3dc6129] -> 0x454410 010461c14e146ac35fe42271bdc1134e
+421a558 pcmpeqb xmm1, xmmword ptr [rip - 0x3dc7d20] -> 0x452840 1dfb974b000000000000000000000000
+421a560 pcmpeqb xmm0, xmmword ptr [rip - 0x3dc6148] -> 0x454420 31ca8395cf837de08b24da3f660e7776
+421a585 pcmpeqb xmm1, xmmword ptr [rip - 0x3dc3d2d] -> 0x456860 ba2a9b08000000000000000000000000
+421a58d pcmpeqb xmm0, xmmword ptr [rip - 0x3dc3985] -> 0x456c10 768484f7e2ebb675c57838366c02ae99
+421a5b2 pcmpeqb xmm1, xmmword ptr [rip - 0x3dc5aba] -> 0x454b00 0b0918d8000000000000000000000000
+421a5ba pcmpeqb xmm0, xmmword ptr [rip - 0x3dc9892] -> 0x450d30 c64cc00b46101bd40aa1c3121195e85c
+421a5df pcmpeqb xmm1, xmmword ptr [rip - 0x3dc3d77] -> 0x456870 5673c2ad000000000000000000000000
+421a5e7 pcmpeqb xmm0, xmmword ptr [rip - 0x3dc921f] -> 0x4513d0 07bed5c08306e026797e5ea93c293abc
+421a608 pcmpeqb xmm1, xmmword ptr [rip - 0x3dc6520] -> 0x4540f0 8320333d000000000000000000000000
+421a610 pcmpeqb xmm0, xmmword ptr [rip - 0x3dc68a8] -> 0x453d70 93e2551d821dda1080a372f0b04b8646
+421a631 pcmpeqb xmm1, xmmword ptr [rip - 0x3dc5109] -> 0x455530 faeab0a0000000000000000000000000
+421a639 pcmpeqb xmm0, xmmword ptr [rip - 0x3dc4a61] -> 0x455be0 a15099a30bbf2e68942d6f4c43d70d04
+421a65a pcmpeqb xmm1, xmmword ptr [rip - 0x3dc9922] -> 0x450d40 e10df303000000000000000000000000
+421a662 pcmpeqb xmm0, xmmword ptr [rip - 0x3dc656a] -> 0x454100 dfc24b077bc1425ad1dea75bcb6f8158
+predicate raw=283/347 residual=0 data=256/256
+Rust: base 0/8, resolved 8/8 members accepted, 1280 one-bit neighbors and 11 other shared users rejected
+corrupt object rejected: constant mismatch at 0x450a00

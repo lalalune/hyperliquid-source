@@ -1,0 +1,30 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+src/arch/generic/memchr.rs 0x433c51
+src/vector.rs 0x44ae4b
+shared _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE 0x64dfa60 -> 0x6500098
+shared _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize 0x64dfa68 -> 0x5cadd50
+memrchr_raw LF call 0x5c5694c GOT/cell/FDE 0x64eb010 0x64fdc08 0x47562d0 SSE2/AVX2 0x4756370 0x4756330
+count_raw LF call 0x5c5698e GOT/cell/FDE 0x64eb018 0x64fdc00 0x4756570 SSE2/AVX2 0x47569d0 0x47565d0
+FDE 0xefe5f4 0x47562d0 87 reachable instructions 28
+FDE 0xefe68c 0x4756570 87 reachable instructions 28
+rustc 1.95.0 (59807616e 2026-04-14)
+2.7.4 memrchr_raw raw 73 linked 87 swapped backend differences 4 js->jns rejected dc1e3e757c97ccec928fa348ad9281073beda2886e1f26a62ea6bf4919d11ca4
+2.7.4 count_raw raw 72 linked 87 swapped backend differences 8 js->jns rejected 7a61b12eba012a461b66165409a86c39ecb728b97d107d9d358c8470ca740cb7
+2.8.3 memrchr_raw raw 73 linked 87 swapped backend differences 4 js->jns rejected dc1e3e757c97ccec928fa348ad9281073beda2886e1f26a62ea6bf4919d11ca4
+field 7 9 -4 _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE 0x64dfa60
+field 27 2 -4 find_sse2 0x4756370
+field 43 9 -4 _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize 0x64dfa68
+field 63 2 -4 find_avx2 0x4756330
+field 70 9 -4 FN 0x64eb010
+source 55415653488b0500000000488b004885c0740e6685c07824488d0500000000eb224889d34989f689fdff150000000089ef4c89f64889da6685c079dc488d0500000000488b0d00000000488901400fb6ff5b415e5dffe0
+linked 55415653488b058597d801488b004885c0740e6685c07824488d0581000000eb224889d34989f689fdff156997d80189ef4c89f64889da6685c079dc488d051d000000488b0df64cd901488901400fb6ff5b415e5dffe0
+2.8.3 count_raw raw 72 linked 87 swapped backend differences 8 js->jns rejected 7a61b12eba012a461b66165409a86c39ecb728b97d107d9d358c8470ca740cb7
+field 7 9 -4 _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE 0x64dfa60
+field 27 2 -4 find_sse2 0x47569d0
+field 43 9 -4 _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize 0x64dfa68
+field 63 2 -4 find_avx2 0x47565d0
+field 70 9 -4 FN 0x64eb018
+source 55415653488b0500000000488b004885c0740e6685c07824488d0500000000eb224889d34989f689fdff150000000089ef4c89f64889da6685c079dc488d0500000000488b0d00000000488901400fb6ff5b415e5dffe0
+linked 55415653488b05e594d801488b004885c0740e6685c07824488d0541040000eb224889d34989f689fdff15c994d80189ef4c89f64889da6685c079dc488d051d000000488b0d5e4ad901488901400fb6ff5b415e5dffe0
+2.8.4 memrchr_raw raw 73 linked 87 swapped backend differences 4 js->jns rejected dc1e3e757c97ccec928fa348ad9281073beda2886e1f26a62ea6bf4919d11ca4
+2.8.4 count_raw raw 72 linked 87 swapped backend differences 8 js->jns rejected 7a61b12eba012a461b66165409a86c39ecb728b97d107d9d358c8470ca740cb7

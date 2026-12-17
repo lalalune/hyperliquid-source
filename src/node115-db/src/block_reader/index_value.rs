@@ -1,4 +1,7 @@
 //! Decode one value of a block-based table index. The key delta is handled by its block iterator.
+#[path = "restart_encode.rs"]
+pub mod restart_encode;
+
 use node115_block_handle_codec::{
     BlockHandle, InputSlice, decode_into, decode_varint64, encode_varint64,
 };

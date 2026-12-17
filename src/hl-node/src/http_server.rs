@@ -13,6 +13,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+use clearinghouse::margin_user_state::BUILTIN_MARGIN_TABLE_ID_LIMIT;
 use evm_rpc::{
     EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_MAX_BODY_BYTES,
     EVM_RPC_WRITE_FORWARD_METHOD, ExpensiveCallLimiter, FeeHistoryResult, JSONRPC_INVALID_PARAMS,
@@ -22,7 +23,7 @@ use evm_rpc::{
 use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
-use info_api::response::extended::delegations_json;
+use info_api::response::extended::{MarginTableSnapshot, MarginTierEntry, delegations_json};
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::router::{
     HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
@@ -497,6 +498,23 @@ fn handle_info_request(
                 Ok(json) => json,
                 Err(reason) => return unanswered(wire_name, &reason),
             }
+        }
+        // The local ledger can establish a configured main DEX only. Custom
+        // tables lack the description consumed by 0x2f138f0.
+        InfoRequest::MarginTable { dex, id }
+            if dex.is_empty() && !eng.perps().markets.is_empty() && *id < BUILTIN_MARGIN_TABLE_ID_LIMIT =>
+        {
+            // 0x3c43150 returns an empty description. The initializer at
+            // 0x38dfb50 leaves slot zero empty and gives every other built-in
+            // one tier at zero with the ID as leverage.
+            let mut table = MarginTableSnapshot::default();
+            if *id != 0 {
+                table.margin_tiers.push(MarginTierEntry {
+                    lower_bound: crate::spot_state::decimal(0.0),
+                    max_leverage: *id,
+                });
+            }
+            table.to_json()
         }
         InfoRequest::ApprovedBuilders { user: User(user) } => {
             let builders = eng.approved_builders_for_user(user);

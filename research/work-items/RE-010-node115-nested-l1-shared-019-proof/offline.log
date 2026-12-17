@@ -1,0 +1,38 @@
+RE-010 #3914 node #115 3.12.3 5.0.7 0.32
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x17ca720..0x17cb54b record=0x10854f8
+FDE 0x1a03ff0..0x1a0480e record=0x109a224
+FDE 0x1b27f60..0x1b28c7b record=0x109f6bc
+FDE 0x2923c30..0x2923d91 record=0x11596c8
+FDE 0x2b5e780..0x2b5ebdf record=0x1184ea4
+FDE 0x2b6c660..0x2b6c7fb record=0xd7e510
+FDE 0x47c1ba0..0x47c29cb record=0x12ca78c
+FDE 0x4981a70..0x498228e record=0x12dd150
+FDE 0x4bbfaa0..0x4bc07bb record=0x12e7308
+FDE 0x4ed74f0..0x4ed787e record=0x13078bc
+FDE 0x4ef04f0..0x4ef0a7d record=0x1308da4
+FDE 0x5b07c50..0x5b07db1 record=0x13b2eac
+0x2b5e8a6 e8b596fcfe call 0x1b27f60
+0x1b28174 e877beedff call 0x1a03ff0
+0x1b28465 e8c6b7df00 call 0x2923c30
+0x1b2849a 0f8448020000 je 0x1b286e8
+0x1b28839 83fd02 cmp ebp, 2
+0x1b2883c 0f8504010000 jne 0x1b28946
+0x1b288a2 4889b42410010000 mov qword ptr [rsp + 0x110], rsi
+0x2b5e94c e80fdd0000 call 0x2b6c660
+NonceSetDe@0x5ffd73 pair+8..28 -> rdx=0xb0+rsp pair+32..64 -> rcx=0x100+rsp
+rejected 0x1b28466 c6->c7 (call at 0x1b28465)
+rejected 0x1b2849b 84->85 (je at 0x1b2849a)
+rejected 0x1b288a6 10->18 (pair layout)
+0x4ed7655 e84684ceff call 0x4bbfaa0
+0x4bbfcb4 e8b71ddcff call 0x4981a70
+0x4bbffa5 e8a67cf400 call 0x5b07c50
+0x4bbffda 0f8448020000 je 0x4bc0228
+0x4bc0379 83fd02 cmp ebp, 2
+0x4bc037c 0f8504010000 jne 0x4bc0486
+0x4bc03e2 4889b42410010000 mov qword ptr [rsp + 0x110], rsi
+0x4ed76fa e8f18d0100 call 0x4ef04f0
+NonceSetDe@0x93eba4 pair+8..28 -> rdx=0x70+rsp pair+32..64 -> rcx=0x100+rsp
+rejected 0x4bbffa6 a6->a7 (call at 0x4bbffa5)
+rejected 0x4bbffdb 84->85 (je at 0x4bbffda)
+rejected 0x4bc03e6 10->18 (pair layout)

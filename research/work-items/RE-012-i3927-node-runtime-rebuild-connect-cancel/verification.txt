@@ -1,0 +1,37 @@
+RE-012 #3927 connect cancellation; static-only/offline authored Rust checks
+target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base: 15837a707dbc509b17204705ca7ae8df55d13240
+pre-commit origin/main: 432bf79d6e7fe10a6a022f9ce7d14f1ed4486f55
+Python: 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+pyelftools: 0.33
+Capstone: 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+make doctor verify > work/re012-doctor-verify.log 2>&1: exit 0; 39 imports, 9656 packet manifests, 70572 entries
+python3 -B research/work-items/RE-012-i3927-node-runtime-rebuild-connect-cancel/replay.py --record: exit 0
+python3 -B research/work-items/RE-012-i3927-node-runtime-rebuild-connect-cancel/replay.py: exit 0
+{
+  "checks": [
+    {
+      "opt_level": "0",
+      "cases": 104704,
+      "trace_sha256": "2ec03599821bf3b957bd967e0a3ccfa2d8e1cb8de730004dd84ad31808dab2d7"
+    },
+    {
+      "opt_level": "3",
+      "cases": 104704,
+      "trace_sha256": "2ec03599821bf3b957bd967e0a3ccfa2d8e1cb8de730004dd84ad31808dab2d7"
+    }
+  ],
+  "instructions": 73,
+  "edges": 22,
+  "instruction_controls": 15,
+  "lsda_controls": 6
+}
+CARGO_BUILD_JOBS=2 cargo test --offline --locked --manifest-path src/node115-peer-queue/Cargo.toml: exit 0
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rustfmt --edition 2021 --check src/node115-peer-queue/cancel_connect.rs research/work-items/RE-012-i3927-node-runtime-rebuild-connect-cancel/probe.rs: exit 0
+git diff --check: exit 0
+Full suite/catalogue delegated to coordinator. No inventory/literal analysis changes; make reproduce not applicable.
