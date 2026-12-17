@@ -1,0 +1,65 @@
+va	bytes	mnemonic	operands
+0x5bc0588	488b9f80000000	mov	rbx, qword ptr [rdi + 0x80]
+0x5bc058f	4c8b37	mov	r14, qword ptr [rdi]
+0x5bc0592	488b7f08	mov	rdi, qword ptr [rdi + 8]
+0x5bc0596	4983e6fe	and	r14, 0xfffffffffffffffe
+0x5bc059a	4883e3fe	and	rbx, 0xfffffffffffffffe
+0x5bc059e	4939de	cmp	r14, rbx
+0x5bc05a1	7518	jne	0x5bc05bb
+0x5bc05a3	bef0050000	mov	esi, 0x5f0
+0x5bc05a8	31d2	xor	edx, edx
+0x5bc05b5	ff25e5ee9100	jmp	qword ptr [rip + 0x91eee5]
+0x5bc05bb	4c8b3ddeee9100	mov	r15, qword ptr [rip + 0x91eede]
+0x5bc05d0	4983c602	add	r14, 2
+0x5bc05d4	4c39f3	cmp	rbx, r14
+0x5bc05d7	74ca	je	0x5bc05a3
+0x5bc05d9	4489f0	mov	eax, r14d
+0x5bc05dc	f7d0	not	eax
+0x5bc05de	a87e	test	al, 0x7e
+0x5bc05e0	75ee	jne	0x5bc05d0
+0x5bc05e2	4c8b27	mov	r12, qword ptr [rdi]
+0x5bc05e5	bef0050000	mov	esi, 0x5f0
+0x5bc05ea	31d2	xor	edx, edx
+0x5bc05ec	41ffd7	call	r15
+0x5bc05ef	4c89e7	mov	rdi, r12
+0x5bc05f2	ebdc	jmp	0x5bc05d0
+0x5bc252b	488b1f	mov	rbx, qword ptr [rdi]
+0x5bc253a	4c8dbb80000000	lea	r15, [rbx + 0x80]
+0x5bc25c3	4c8bb300010000	mov	r14, qword ptr [rbx + 0x100]
+0x5bc25ca	4c8bbb80000000	mov	r15, qword ptr [rbx + 0x80]
+0x5bc25d1	488bbb88000000	mov	rdi, qword ptr [rbx + 0x88]
+0x5bc25d8	4983e7fe	and	r15, 0xfffffffffffffffe
+0x5bc25dc	4983e6fe	and	r14, 0xfffffffffffffffe
+0x5bc25e9	bef0050000	mov	esi, 0x5f0
+0x5bc274a	f048ff4b08	lock dec	qword ptr [rbx + 8]
+0x5bc2751	be80020000	mov	esi, 0x280
+0x5bc2759	ba07000000	mov	edx, 7
+0x5bc2781	4c8b2518cd9100	mov	r12, qword ptr [rip + 0x91cd18]
+0x5bc2790	4983c702	add	r15, 2
+0x5bc27a2	a87e	test	al, 0x7e
+0x5bc27a6	4c8b2f	mov	r13, qword ptr [rdi]
+0x5bc27a9	bef0050000	mov	esi, 0x5f0
+0x5bc27b0	41ffd4	call	r12
+0x5bc27b3	4c89ef	mov	rdi, r13
+0x5bc2911	4c89ff	mov	rdi, r15
+0x5bc2914	e867dcffff	call	0x5bc0580
+0x371fc55	48892b	mov	qword ptr [rbx], rbp
+0x371fc60	4c896b18	mov	qword ptr [rbx + 0x18], r13
+0x371fc64	0fb6aba0000000	movzx	ebp, byte ptr [rbx + 0xa0]
+0x371fc6b	488b8388000000	mov	rax, qword ptr [rbx + 0x88]
+0x371fc72	488b38	mov	rdi, qword ptr [rax]
+0x371fc75	4080fd01	cmp	bpl, 1
+0x371fc7b	f048ff07	lock inc	qword ptr [rdi]
+0x371fc7f	0f8e21010000	jle	0x371fda6
+0x371fc91	b803000000	mov	eax, 3
+0x371fc96	48878390000000	xchg	qword ptr [rbx + 0x90], rax
+0x371fc9d	4883f802	cmp	rax, 2
+0x371fca3	4881c7d8010000	add	rdi, 0x1d8
+0x371fcaa	e831114a02	call	0x5bc0de0
+0x371fcaf	4084ed	test	bpl, bpl
+0x371fcb9	f048ff08	lock dec	qword ptr [rax]
+0x371fcbd	750b	jne	0x371fcca
+0x371fcbf	488d7c2410	lea	rdi, [rsp + 0x10]
+0x371fcc4	ff15160fdc02	call	qword ptr [rip + 0x2dc0f16]
+0x371fd4c	f048ff08	lock dec	qword ptr [rax]
+0x371fd57	ff15830edc02	call	qword ptr [rip + 0x2dc0e83]
