@@ -97,3 +97,23 @@ fn unicode_chain_selection_and_pair_errors() {
         );
     }
 }
+
+#[test]
+fn chain_value_stops_before_suffix_and_distinguishes_empty_input() {
+    use node115_chain_name_codec::{read_chain_value, JsonKeyError};
+    let value = read_chain_value(br#"  "Loc\u0061l" :42"#, 0).unwrap();
+    assert_eq!((value.cursor, value.result), (14, Ok(ChainName::Local)));
+    for (input, code, column) in [("\n ", 5, 1), ("\n x", 10, 2), ("\n \"", 4, 2)] {
+        let value = read_chain_value(input.as_bytes(), 0).unwrap();
+        assert_eq!(
+            value.result,
+            Err(JsonKeyError::Syntax {
+                code,
+                line: 2,
+                column
+            })
+        );
+    }
+    assert!(read_chain_value(b"", 1).is_none());
+    assert!(read_chain_value(b"\"\xff\"", 0).is_none());
+}

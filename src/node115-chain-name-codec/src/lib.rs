@@ -234,16 +234,29 @@ pub enum JsonKeyError {
 /// Returns None outside the model (invalid offset, escape or non-UTF-8 name).
 /// A syntax error can point one byte beyond the last consumed byte.
 pub fn read_plain_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey> {
-    read_key(input, offset, false)
+    read_name(input, offset, NameContext::PlainKey)
 }
 
 /// Read a UTF-8 chain key, decoding JSON escapes in the spelling.
 /// Returns None for invalid offsets or non-UTF-8 spellings.
 pub fn read_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey> {
-    read_key(input, offset, true)
+    read_name(input, offset, NameContext::Key)
 }
 
-fn read_key(input: &[u8], offset: usize, escapes: bool) -> Option<JsonChainKey> {
+/// Read a JSON chain value through its closing quote, leaving trailing
+/// input untouched. Object form and invalid UTF-8 spellings return None.
+/// The cursor and error representation are shared with chain keys.
+pub fn read_chain_value(input: &[u8], offset: usize) -> Option<JsonChainKey> {
+    read_name(input, offset, NameContext::Value)
+}
+
+enum NameContext {
+    PlainKey,
+    Key,
+    Value,
+}
+
+fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonChainKey> {
     fn skip(input: &[u8], mut at: usize) -> usize {
         while matches!(input.get(at), Some(b' ' | b'\t' | b'\r' | b'\n')) {
             at += 1;
@@ -266,7 +279,11 @@ fn read_key(input: &[u8], offset: usize, escapes: bool) -> Option<JsonChainKey> 
         return None;
     }
     let mut cursor = skip(input, offset);
+    let value = matches!(context, NameContext::Value);
     match input.get(cursor) {
+        None if value => return syntax(cursor, 5, true),
+        Some(b'{') if value => return None,
+        Some(byte) if value && *byte != b'"' => return syntax(cursor, 10, true),
         None => return syntax(cursor, 3, true),
         Some(b'}') => return syntax(cursor, 10, true),
         Some(b'"') => cursor += 1,
@@ -278,7 +295,7 @@ fn read_key(input: &[u8], offset: usize, escapes: bool) -> Option<JsonChainKey> 
         match input.get(cursor) {
             None => return syntax(cursor, 4, false),
             Some(b'\\') => {
-                if !escapes {
+                if matches!(context, NameContext::PlainKey) {
                     return None;
                 }
                 scratch.extend_from_slice(&input[start..cursor]);
@@ -331,6 +348,12 @@ fn read_key(input: &[u8], offset: usize, escapes: bool) -> Option<JsonChainKey> 
             })
         }
     };
+    if value {
+        return Some(JsonChainKey {
+            cursor,
+            result: Ok(name),
+        });
+    }
     cursor = skip(input, cursor);
     match input.get(cursor) {
         Some(b':') => Some(JsonChainKey {
