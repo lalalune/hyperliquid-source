@@ -1,0 +1,83 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU ld (GNU Binutils for Ubuntu) 2.42 capstone 5.0.7
+source 55f89d72ebe4485cbef7c0d1d3b3c182e586579a6423871ebf36736acc97d231
+reloc 22 2 -4 .rodata._ZN5rpc086decode17heacff0b426714b3fE
+reloc 138 2 -4 .data.rel.ro..Lanon.bd4d244cbd4151b09ad52a53446ee8d1.1
+reloc 160 9 -4 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$13invalid_value17h0b3a7933ab741e40E
+reloc 169 2 -4 .data.rel.ro..Lanon.bd4d244cbd4151b09ad52a53446ee8d1.1
+reloc 188 4 -4 .text.unlikely._ZN5serde7private2de7content31ContentRefDeserializer$LT$E$GT$12invalid_type17hfbced1fab0a7e051E
+visitor _ZN158_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$i32$GT$..deserialize..PrimitiveVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hfae91f2c7d7cc733E
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xcc8ff4 0x1705900 0x17059d4 212
+object equal 192 linked equal 212 1c72524477b876310d582ddb1be2c87178d453f8e94a9662f4087667ceb7a245
+table e775280125762801f3752801fc752801ed7528012b7628013176280114762801
+16fe9b7 e8446f0000 call 0x1705900
+16fec0f e8ec6c0000 call 0x1705900
+RELATIVE [('0x640bed8', '0x16f0f90'), ('0x64e0910', '0x5c54c30')]
+cases 0x1705923 0x1705961 0x170592f 0x1705938 0x1705929 0x1705967 0x170596d 0x1705950
+1705900 53 push rbx
+1705901 4883ec20 sub rsp, 0x20
+1705905 0fb606 movzx eax, byte ptr [rsi]
+1705908 ffc8 dec eax
+170590a 83f807 cmp eax, 7
+170590d 0f8793000000 ja 0x17059a6
+1705913 488d0d228ad7fe lea rcx, [rip - 0x12875de]
+170591a 48630481 movsxd rax, dword ptr [rcx + rax*4]
+170591e 4801c8 add rax, rcx
+1705921 ffe0 jmp rax
+1705923 0fb64601 movzx eax, byte ptr [rsi + 1]
+1705927 eb47 jmp 0x1705970
+1705929 0fbe4601 movsx eax, byte ptr [rsi + 1]
+170592d eb41 jmp 0x1705970
+170592f 8b4604 mov eax, dword ptr [rsi + 4]
+1705932 85c0 test eax, eax
+1705934 7926 jns 0x170595c
+1705936 eb0c jmp 0x1705944
+1705938 488b4608 mov rax, qword ptr [rsi + 8]
+170593c 483dffffff7f cmp rax, 0x7fffffff
+1705942 7618 jbe 0x170595c
+1705944 4889442410 mov qword ptr [rsp + 0x10], rax
+1705949 c644240801 mov byte ptr [rsp + 8], 1
+170594e eb37 jmp 0x1705987
+1705950 488b4608 mov rax, qword ptr [rsi + 8]
+1705954 4863c8 movsxd rcx, eax
+1705957 4839c1 cmp rcx, rax
+170595a 7521 jne 0x170597d
+170595c 894704 mov dword ptr [rdi + 4], eax
+170595f eb12 jmp 0x1705973
+1705961 0fb74602 movzx eax, word ptr [rsi + 2]
+1705965 eb09 jmp 0x1705970
+1705967 0fbf4602 movsx eax, word ptr [rsi + 2]
+170596b eb03 jmp 0x1705970
+170596d 8b4604 mov eax, dword ptr [rsi + 4]
+1705970 894704 mov dword ptr [rdi + 4], eax
+1705973 31c0 xor eax, eax
+1705975 8907 mov dword ptr [rdi], eax
+1705977 4883c420 add rsp, 0x20
+170597b 5b pop rbx
+170597c c3 ret
+170597d 4889442410 mov qword ptr [rsp + 0x10], rax
+1705982 c644240802 mov byte ptr [rsp + 8], 2
+1705987 488d153265d004 lea rdx, [rip + 0x4d06532]
+170598e 488d442408 lea rax, [rsp + 8]
+1705993 488d742407 lea rsi, [rsp + 7]
+1705998 4889fb mov rbx, rdi
+170599b 4889c7 mov rdi, rax
+170599e ff156cafdd04 call qword ptr [rip + 0x4ddaf6c]
+17059a4 eb1a jmp 0x17059c0
+17059a6 488d151365d004 lea rdx, [rip + 0x4d06513]
+17059ad 488d442407 lea rax, [rsp + 7]
+17059b2 4889fb mov rbx, rdi
+17059b5 4889f7 mov rdi, rsi
+17059b8 4889c6 mov rsi, rax
+17059bb e820f4ffff call 0x1704de0
+17059c0 4889df mov rdi, rbx
+17059c3 48894308 mov qword ptr [rbx + 8], rax
+17059c7 b801000000 mov eax, 1
+17059cc 8907 mov dword ptr [rdi], eax
+17059ce 4883c420 add rsp, 0x20
+17059d2 5b pop rbx
+17059d3 c3 ret
+reachable 63
+rejected exclusive limit [66]
+rejected GOT +48 [160]

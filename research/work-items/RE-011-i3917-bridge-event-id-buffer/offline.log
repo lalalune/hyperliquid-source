@@ -1,0 +1,520 @@
++ python3 research/work-items/RE-011-i3917-bridge-event-id-buffer/verify.py --write
+RE-011-i3917-bridge-event-id-buffer a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 rustc --release --offline --locked --bin event_id_main -- -C save-temps
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling event_id v0.1.0 (research/work-items/RE-011-i3917-bridge-event-id-buffer)
+    Finished `release` profile [optimized] target(s) in 5.17s
+cargo +1.95.0 rustc --release --offline --locked --bin event_id_main -- -C save-temps
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling event_id v0.1.0 (research/work-items/RE-011-i3917-bridge-event-id-buffer)
+    Finished `release` profile [optimized] target(s) in 6.30s
+rustc 1.95.0 (59807616e 2026-04-14) two clean builds, object d38764761e9b447ca60de178c1c1ade5b22be4585bc6119bed5448e22c138406
+0 prior windows; 1106 bytes; 112 raw differences; 0 outside RELA; 28 bindings; 6 arms; 3 callers; 38 controls rejected
++ d=research/work-items/RE-011-i3917-bridge-event-id-buffer
++ python3 research/work-items/RE-011-i3917-bridge-event-id-buffer/verify.py
+RE-011-i3917-bridge-event-id-buffer a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 rustc --release --offline --locked --bin event_id_main -- -C save-temps
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling event_id v0.1.0 (research/work-items/RE-011-i3917-bridge-event-id-buffer)
+    Finished `release` profile [optimized] target(s) in 5.51s
+cargo +1.95.0 rustc --release --offline --locked --bin event_id_main -- -C save-temps
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling event_id v0.1.0 (research/work-items/RE-011-i3917-bridge-event-id-buffer)
+    Finished `release` profile [optimized] target(s) in 5.61s
+rustc 1.95.0 (59807616e 2026-04-14) two clean builds, object d38764761e9b447ca60de178c1c1ade5b22be4585bc6119bed5448e22c138406
+1 prior windows; 1106 bytes; 112 raw differences; 0 outside RELA; 28 bindings; 6 arms; 3 callers; 38 controls rejected
++ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-011-i3917-bridge-event-id-buffer/Cargo.toml
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling event_id v0.1.0 (research/work-items/RE-011-i3917-bridge-event-id-buffer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.70s
+     Running unittests lib.rs (research/work-items/RE-011-i3917-bridge-event-id-buffer/target/debug/deps/event_id-960b2d54480c7246)
+
+running 1 test
+test tests::owned_writer_event_order_and_widths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests main.rs (research/work-items/RE-011-i3917-bridge-event-id-buffer/target/debug/deps/event_id_main-a925172d0d0222f8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests event_id
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml
+   Compiling node115-validator-snapshot-publication v0.1.0 (src/node115-validator-snapshot-publication)
+   Compiling node115-token-id-permutation-adapter v0.1.0 (src/node115-token-id/permutation-adapter)
+   Compiling node115-validator-epoch-ring v0.1.0 (src/node115-validator-epoch-ring)
+   Compiling node115-staking-weight-comparison v0.1.0 (src/node115-staking-weight-comparison)
+   Compiling node115-staking-projection v0.1.0 (src/node115-staking-projection)
+   Compiling node115-link-staking-state v0.1.0 (src/node115-link-staking-state)
+   Compiling node115-governance-codec v0.1.0 (src/node115-governance-codec)
+   Compiling node115-spot-mark-codec v0.1.0 (src/node115-spot-mark-codec)
+   Compiling node115-bridge-permutation v0.1.0 (src/node115-bridge-preimage/permutation-adapter)
+   Compiling node115-governance-vote-state v0.1.0 (src/node115-governance-vote-state)
+   Compiling node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+   Compiling node115-vote-choice-weight v0.1.0 (src/node115-vote-choice-weight)
+   Compiling node115-staking-error-text v0.1.0 (src/node115-staking-error-text)
+   Compiling node115-validator-unregister v0.1.0 (src/node115-validator-unregister)
+   Compiling node115-bridge-preimage v0.1.0 (src/node115-bridge-preimage)
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+   Compiling global-constants v0.1.0 (src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling node115-token-id v0.1.0 (src/node115-token-id)
+   Compiling node115-bridge-word-flatten v0.1.0 (src/node115-bridge-word-flatten)
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling node115-bridge-event-name-decoder v0.1.0 (src/node115-bridge-event-name-decoder)
+   Compiling node115-bridge-request-abi v0.1.0 (src/node115-bridge-request-abi)
+   Compiling node115-bridge-request-mutation v0.1.0 (src/node115-bridge-request-mutation)
+   Compiling bridge v0.1.0 (src/bridge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.95s
+     Running unittests src/lib.rs (src/bridge/target/debug/deps/bridge-6a1fadaf4536830c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/agent_builder.rs (src/bridge/target/debug/deps/agent_builder-fce0b3db479905cf)
+
+running 3 tests
+test caller_tests_nonzero_without_assuming_the_producers_tag_range ... ok
+test native_layout_and_chain_selection ... ok
+test missing_registry_entry_panics_before_encoding - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/bridge_request_abi_emulated.rs (src/bridge/target/debug/deps/bridge_request_abi_emulated-cf420ad40bac0513)
+
+running 2 tests
+test all_8_bridge_request_tags_match_interpreted_node115_inner_hash ... ok
+test to_agent_payload_matches_interpreted_node115_across_all_4_chains ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/deposit_votes_emulated.rs (src/bridge/target/debug/deps/deposit_votes_emulated-7250228519077367)
+
+running 2 tests
+test every_interpreted_vote_is_reproduced ... ok
+test a_voter_has_a_bounded_number_of_open_reports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/epoch_finalization.rs (src/bridge/target/debug/deps/epoch_finalization-a040db10ce3accc5)
+
+running 3 tests
+test errors_precede_request_miss ... ok
+test last_key_wins_and_exact_two_thirds_stays_pending ... ok
+test reweight_before_insert_and_overflow ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalization_replay.rs (src/bridge/target/debug/deps/finalization_replay-134d32f84562ea47)
+
+running 2 tests
+test absent_after_removal_returns_lookup_error ... ok
+test membership_change_cannot_itself_finalize ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalize_members.rs (src/bridge/target/debug/deps/finalize_members-25d27b618edcb650)
+
+running 4 tests
+test epoch_set_compares_members_and_epoch ... ok
+test row_layout ... ok
+test insertion_order_does_not_matter ... ok
+test every_row_and_field_counts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/finalize_set.rs (src/bridge/target/debug/deps/finalize_set-010f5f6ff953449c)
+
+running 7 tests
+test active_and_older_epochs_are_accepted_without_a_vote ... ok
+test decision_advances_the_epoch_then_prunes ... ok
+test lookup_failure_is_returned_unchanged ... ok
+test set_check_precedes_the_recorded_lookup ... ok
+test signer_failure_precedes_every_other_check ... ok
+test undecided_vote_keeps_the_epoch ... ok
+test members_and_epoch_must_both_match ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalize_vote.rs (src/bridge/target/debug/deps/finalize_vote-5c6ca52613db0613)
+
+running 7 tests
+test action_layout_matches_native_input ... ok
+test every_request_field_must_match_before_a_vote ... ok
+test decision_supplies_the_key_and_hash_for_later_steps ... ok
+test amount_gate_precedes_signer_lookup ... ok
+test signer_failure_precedes_pending_lookup ... ok
+test keys_order_by_address_before_word ... ok
+test undecided_vote_changes_no_other_table ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalized_withdrawal.rs (src/bridge/target/debug/deps/finalized_withdrawal-6546f105466ecfdb)
+
+running 8 tests
+test amount_gate_precedes_the_state_step ... ok
+test conversions_match_independent_f64_expectations ... ok
+test decision_records_one_withdraw_delta_from_native_lanes ... ok
+test errors_are_forwarded_whole_before_the_decision_flag ... ok
+test only_flag_value_one_is_a_decision ... ok
+test composed_with_the_vote_model_only_the_deciding_vote_records ... ok
+test panic_text_uses_the_display_form ... ok
+test missing_perp_dex_panics_on_a_decision - should panic ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/finalized_withdrawal_emulated.rs (src/bridge/target/debug/deps/finalized_withdrawal_emulated-3bce37fcb135bef3)
+
+running 2 tests
+test comparison_detects_single_field_changes ... ok
+test model_matches_all_three_interpreted_instantiations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finished_flat.rs (src/bridge/target/debug/deps/finished_flat-e14ca9f686b0abc4)
+
+running 7 tests
+test present_return_replaces_wrapped_value_and_preserves_caller_payload ... ok
+test prune_compares_signed_then_unsigned_words_in_both_forms ... ok
+test full_hit_precedes_conversion_and_growth_only_on_miss ... ok
+test prune_wrapped_ring_preserves_head_on_every_retention_mask ... ok
+test prune_demotes_only_below_32_into_an_exactly_full_ring ... ok
+test promote_wrapped_rows_and_exchange_tree_values ... ok
+test full_ring_every_head_and_insertion_rank ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/fresh_finalization.rs (src/bridge/target/debug/deps/fresh_finalization-40b5d887743c07a8)
+
+running 2 tests
+test quorum_promotes_then_replay_misses ... ok
+test gates_and_post_decision_panic ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/hard_quorum.rs (src/bridge/target/debug/deps/hard_quorum-fc2be2cc2a617905)
+
+running 4 tests
+test missing_key_leaves_the_tracker_alone ... ok
+test open_or_unvoted_entries_are_still_removed ... ok
+test no_voter_gives_an_empty_set ... ok
+test reports_only_the_selected_value ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/bridge/target/debug/deps/integration-d5c3296a38ec28f0)
+
+running 7 tests
+test canonical_arbitrum_contracts_and_bridge2_balance_guard ... ok
+test all_8_bridge_request_tags_encode_exact_abi_layouts ... ok
+test bridge_withdrawal_mutation_boundary_and_corruption_cases ... ok
+test eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays ... ok
+test parameter_changes_keep_two_independent_zero_extended_words ... ok
+test eth_event_wire_and_mutation_state_join_cleanly ... ok
+test request_withdrawal_tag5_matches_micro_crate_and_synthetic_keccak_vector ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/invalidation_messages.rs (src/bridge/target/debug/deps/invalidation_messages-d42a859d886e0695)
+
+running 1 test
+test invalidation_messages_are_individual_fixed_words_in_input_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ledger_drain_freeze_flag_emulated.rs (src/bridge/target/debug/deps/ledger_drain_freeze_flag_emulated-cee184bb290f667d)
+
+running 2 tests
+test drain_and_collector_receive_box_offset_0x7c0 ... ok
+test freeze_flag_matches_every_interpreted_row ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ledger_recorder_constructor_emulated.rs (src/bridge/target/debug/deps/ledger_recorder_constructor_emulated-12e401e763904224)
+
+running 3 tests
+test misc_events_rows_cover_every_mode_and_the_absent_recorder ... ok
+test recorder_slots_match_the_interpreted_constructor ... ok
+test recording_ledger_new_matches_the_misc_events_slot_and_shift ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ledger_recorder_drain_emulated.rs (src/bridge/target/debug/deps/ledger_recorder_drain_emulated-4b6e59639b4af3eb)
+
+running 2 tests
+test drained_records_are_the_collector_rows_in_order ... ok
+test drain_block_matches_the_interpreted_drain ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ledger_recorder_emulated.rs (src/bridge/target/debug/deps/ledger_recorder_emulated-d8a479cf84732139)
+
+running 3 tests
+test composed_with_the_action_body_the_recorder_receives_the_withdraw_record ... ok
+test model_matches_the_interpreted_collector_and_recorder ... ok
+test shifted_local_time_follows_the_clock_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/quorum_rules.rs (src/bridge/target/debug/deps/quorum_rules-fbbe3f8dc10d8455)
+
+running 4 tests
+test both_forms_iterate_in_key_order ... ok
+test only_the_ordinary_rule_counts_without_hard_voters ... ok
+test the_hard_rule_can_still_fail ... ok
+test both_map_forms_give_the_same_voters ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raw_signature_tracker.rs (src/bridge/target/debug/deps/raw_signature_tracker-6954d5f6bbc86d91)
+
+running 8 tests
+test an_already_quorate_set_records_without_deciding ... ok
+test decided_entries_reject_other_values_and_accept_late_votes ... ok
+test decision_needs_a_strict_two_thirds_stake_crossing ... ok
+test finalized_withdrawal_vote_runs_followups_once ... ok
+test handoff_with_zero_tag_reaches_no_voter ... ok
+test repeated_votes_and_split_values_do_not_combine ... ok
+test guards_before_the_entry_leave_state_untouched ... ok
+test outstanding_vote_limit_applies_only_to_new_pairs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/serialize.rs (src/bridge/target/debug/deps/serialize-d6c0b8b62fe4ff74)
+
+running 1 test
+test every_state_writer_failure_stops_at_the_observed_call ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/small_map.rs (src/bridge/target/debug/deps/small_map-cfc46a5e58989543)
+
+running 10 tests
+test a_flat_entry_names_the_sorted_place ... ok
+test a_missing_flat_key_changes_nothing ... ok
+test a_full_flat_map_grows_only_for_a_new_key ... ok
+test a_missing_key_also_turns_a_small_tree_flat ... ok
+test a_small_tree_turns_flat_before_the_lookup ... ok
+test a_tree_turns_flat_below_32_rows ... ok
+test flat_rows_keep_their_order ... ok
+test one_row_below_the_limit_stays_flat ... ok
+test insert_and_entry_promote_replace_and_shrink ... ok
+test retain_filters_flat_and_tree_and_flattens_small_tree ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/state_machine.rs (src/bridge/target/debug/deps/state_machine-f51295740310665f)
+
+running 6 tests
+test a_finished_deposit_is_credited_once ... ok
+test bridge2_field_offsets_match_node115_serializer_layout ... ok
+test quorum_strict_two_thirds_and_u128_overflow_boundaries ... ok
+test validator_epoch_crossing_after_reweight ... ok
+test withdrawal_request_signing_adversarial_errors_and_finalization ... ok
+test validator_set_signing_finalization_and_pruning_match_node115 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tracker_field.rs (src/bridge/target/debug/deps/tracker_field-495da3e6bd9da7e1)
+
+running 1 test
+test outlined_tracker_key_and_map_results_are_distinct ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uint_field.rs (src/bridge/target/debug/deps/uint_field-8318a29a6c69f9b3)
+
+running 1 test
+test scalar_fields_short_circuit_only_on_key_failure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/validator_set_votes_emulated.rs (src/bridge/target/debug/deps/validator_set_votes_emulated-d2523faea4fe322b)
+
+running 3 tests
+test update_validator_set_inner_hashes_match_0x4526230 ... ok
+test every_interpreted_validator_set_step_is_reproduced ... ok
+test a_voter_has_a_bounded_number_of_open_validator_set_rounds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/validator_tuple.rs (src/bridge/target/debug/deps/validator_tuple-7afc8e7048b7cffa)
+
+running 1 test
+test validator_update_keeps_the_three_array_lengths_and_odd_tails_independent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vote_decision.rs (src/bridge/target/debug/deps/vote_decision-f2431f1504811217)
+
+running 3 tests
+test decision_releases_both_maps_once_in_order ... ok
+test decision_returns_the_recorded_value_not_the_submitted_one ... ok
+test undecided_vote_reports_nothing_and_releases_nothing ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal.rs (src/bridge/target/debug/deps/withdrawal-ee6e4851a9296747)
+
+running 3 tests
+test zero_and_positive_debits_force_the_cell ... ok
+test debit_precedes_mode_initialization_even_if_initialization_panics ... ok
+test underflow_keeps_insertion_and_duplicate_skips_debit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/withdrawal_entry.rs (src/bridge/target/debug/deps/withdrawal_entry-01c118e2dae3284f)
+
+running 2 tests
+test helper_error_keeps_full_image_including_overlap_at_96 ... ok
+test amount_gate_precedes_lookup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_followups.rs (src/bridge/target/debug/deps/withdrawal_followups-571e4822acb20417)
+
+running 1 test
+test ordered_effects_of_one_decision ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_lookup.rs (src/bridge/target/debug/deps/withdrawal_lookup-c008083dd01c0e72)
+
+running 2 tests
+test earlier_errors_win_over_empty_map ... ok
+test fresh_request_requires_both_keys_but_preserves_independent_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_return.rs (src/bridge/target/debug/deps/withdrawal_return-f988f1cb9a41c1fe)
+
+running 2 tests
+test sentinel_returns_absent_without_touching_payload_or_calling_followups ... ok
+test every_single_bit_neighbor_forwards_key_and_last_two_lanes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_rows.rs (src/bridge/target/debug/deps/withdrawal_rows-2cdee9a2bb5f5aac)
+
+running 2 tests
+test sentinel_width_and_post_removal_order ... ok
+test all_small_ring_splits_and_removal_positions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_selection.rs (src/bridge/target/debug/deps/withdrawal_selection-f162e718398616eb)
+
+running 8 tests
+test both_wrapped_lookups_feed_finished_update ... ok
+test cleanup_stops_at_tall_tree_after_prior_calls ... ok
+test discarded_handles_release_each_leaf_once_and_ignore_null_metadata ... ok
+test payload_is_rootless_only_on_selection ... ok
+test selected_second_tree_checks_root_before_length_and_cleanup ... ok
+test release_both_spans_before_backing_even_on_miss_or_skip ... ok
+test skip_miss_and_stops_keep_outer_removal ... ok
+test drain_child_edges_and_final_ancestor_chain ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_signing.rs (src/bridge/target/debug/deps/withdrawal_signing-d6295b32586b45f1)
+
+running 1 test
+test withdrawal_recovery_before_membership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/withdrawal_tree_lookup.rs (src/bridge/target/debug/deps/withdrawal_tree_lookup-b374eb8006fa9e2c)
+
+running 6 tests
+test null_empty_and_corrupt_paths ... ok
+test last_child_and_address_precedence ... ok
+test drain_separator_and_final_spine ... ok
+test enclosing_cleanup_respects_selected_stops_and_null_roots ... ok
+test separator_hits_and_both_sides_of_every_edge ... ok
+test all_eleven_value_offsets ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/withdrawal_votes_emulated.rs (src/bridge/target/debug/deps/withdrawal_votes_emulated-dab9941a62810709)
+
+running 2 tests
+test every_interpreted_step_is_reproduced ... ok
+test a_voter_has_a_bounded_number_of_open_reports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+   Doc-tests bridge
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

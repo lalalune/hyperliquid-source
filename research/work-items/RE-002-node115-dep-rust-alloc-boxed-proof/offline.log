@@ -1,0 +1,45 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+slot 56 object 4889f80f1005000000000f1107c3 offset 6 literal b3b64aba22b148eb97fa3d5a3f7ab269 rodata hits 1 first 0x4529f0
+slot 64 object 488d0500000000ba28000000c3 offset 3 literal 6465736372697074696f6e282920697320646570726563617465643b2075736520446973706c6179 rodata hits 31 first 0x458c2e
+caller 15e1140+bc -> 6400ec8
+15e0e40 4889f80f1005a61be7fe0f1107c3 prior=10/14 description=15e0db0->469c6f drop=15dc530
+drop edge 0x64df4a0 -> 0x635de30
+caller 17419c0+c3 -> 640e338
+1741500 4889f80f1005e614d1fe0f1107c3 prior=10/14 description=1741450->4802d8 drop=1740d10
+drop edge 0x64df4a0 -> 0x635de30
+caller 2cca4b0+c3 -> 644b198
+2cac7b0 4889f80f100536627afd0f1107c3 prior=10/14 description=2cac5e0->60ebc9 drop=2c934f0
+drop edge 0x64df4a0 -> 0x635de30
+caller 2cca640+c3 -> 644b198
+caller 2cf0080+17f -> 644f718
+2e06910 4889f80f1005d6c064fd0f1107c3 prior=10/14 description=2e068e0->616e91 drop=2df70d0
+drop edge 0x64df4a0 -> 0x635de30
+caller 2e86380+ba -> 645b0b0
+2e85710 4889f80f1005d6d25cfd0f1107c3 prior=10/14 description=2e85650->621370 drop=2e853c0
+drop edge 0x64df4a0 -> 0x635de30
+caller 5c700a0+6e -> 64c4178
+5cad640 4889f80f1005a6537afa0f1107c3 prior=14/14 description=5cad610->94a555 drop=5c75250
+drop edge 0x64df4a0 -> 0x635de30
+caller 5cf57b0+49 -> 64c6838
+5cf5da0 4889f80f100546cc75fa0f1107c3 prior=14/14 description=5cf5d70->94d924 drop=5cf5990
+drop edge 0x64df4a0 -> 0x635de30
+0x635de30 endbr64
+0x635de34 cmp rsi, 0x1000
+0x635de3b ja 0x635ded0
+0x635de41 test edx, edx
+0x635de43 jne 0x635ded0
+0x635de49 test edi, 0xfff
+0x635de4f je 0x635ded0
+probe drop 488b374885f6740f488b7f08ba01000000ff2500000000c3 target example 488b374885f6740c488b7f0831d2ff25fc9a7e00c3
+object 4889f2488b4708488b77104889c7ff2500000000 target 4889f2488b4708488b77104889c7ff252c100c05 nonrel differences [] prior 16
+141e6c0 _RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt GOT=64df700 -> 1689750 size=942 node115-thinlto-1689750
+object 4889f2488b4708488b77104889c7ff2500000000 target 4889f0488b7708488b57104889c7ff252c0c0c05 nonrel differences [2, 5, 9] prior 16
+141eae0 _RNvXsi_NtCsgEmfK2I1SDS_4core3fmteNtB5_7Display3fmt GOT=64df720 -> 167fa70 size=1065 node115-std-167fa70
+PASS 7 TypeId PC32 predictions, 7 rejected displacement mutations, 7 description checks

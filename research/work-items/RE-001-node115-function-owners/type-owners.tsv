@@ -1,0 +1,534 @@
+type	owner	basis	source	expecting_windows	decoder_windows
+AbciDigest	component:abci	reviewed		abci:3	
+AbciStateDe	component:abci	reviewed		abci:3	
+AbstractionCounters	component:exchange	reviewed		exchange:3	
+AbstractionReturn	component:exchange	reviewed		exchange:3	
+AbstractionReturns	component:exchange	reviewed		exchange:3	
+AccessList	crate:alloy_eip2930	dependency			
+AccessListItem	crate:alloy_eip2930	dependency			
+AccountOverride	crate:alloy_rpc_types_eth	dependency			
+ActionDelayer	component:action-wire	reviewed		action-wire:3	
+ActionTracker	component:action-wire	split		action-wire:3	staking:4
+ActivateOutcomeDeployerAction	component:action-wire	pattern			
+AddCrossScaledVlm	component:fees	reviewed		fees:3	
+Address	component:foundation	reviewed		foundation:3	
+AgentEnableDexAbstractionAction	component:action-wire	reviewed		action-wire:3	
+AgentSendAssetAction	component:action-wire	reviewed		action-wire:3	
+AgentSetAbstractionAction	component:action-wire	reviewed		action-wire:3	
+AgentTracker	component:l1-shared	file	l1/src/agent_tracker.rs	l1-shared:3	
+AlertConfig	component:transport	reviewed		transport:2	foundation:2
+Annotation	component:exchange	reviewed		exchange:3	
+ApiSecrets	component:foundation	file	base/src/api_secrets.rs	foundation:1	
+ApproveAgentAction3	component:action-wire	reviewed		action-wire:3	
+ApproveBuilderFeeAction	component:action-wire	reviewed		action-wire:3	
+Aqav2DailyInterestRecord	component:exchange	reviewed		exchange:3	foundation:8
+Aqav2Role	component:exchange	reviewed		exchange:3	
+Aqav2TokenInfo	component:assets	reviewed		assets:3	assets:3
+AssetWire	component:assets	reviewed		assets:3	
+AuthorizeAqav2RoleAction	component:action-wire	reviewed		action-wire:3	
+BackstopLiquidator	component:risk	reviewed		risk:3	
+BackstopLiquidatorTokenParams	component:risk	reviewed		risk:3	
+BatchModifyAction	component:action-wire	reviewed		action-wire:3	
+BlockBodyWire	component:evm	reviewed		evm:3	evm:3
+BlockOverrides	crate:alloy_rpc_types_eth	dependency			
+BoleAction	component:action-wire	reviewed		action-wire:3	foundation:3
+BoleOperation	component:exchange	reviewed		exchange:3	
+BolePool	component:exchange	reviewed		exchange:3	
+BoleToken	component:risk	reviewed		risk:3	
+Boms	component:assets	reviewed		assets:3	
+Book	component:orderbook	file	l1/src/book/book/mod.rs	orderbook:3	
+BookOrder	component:orderbook	file	l1/src/book/book_orders.rs	orderbook:3	
+BookOrderKey	component:orderbook	reviewed		orderbook:3	
+BookOrders	component:orderbook	file	l1/src/book/book_orders.rs	orderbook:2	
+Books	component:orderbook	file	l1/src/books.rs	orderbook:3	
+Bridge2	component:bridge	file	l1/src/bridge2.rs	bridge:3	bridge:2
+BridgeEpoch	component:bridge	reviewed		bridge:3	
+BridgeValidator	component:bridge	reviewed		bridge:3	
+BridgeValidatorSet	component:bridge	reviewed		bridge:3	
+Broadcaster	component:exchange	reviewed		exchange:3	
+BucketCounter	component:foundation	reviewed		foundation:3	
+BucketGuard	component:foundation	file	base/src/bucket_guard.rs	foundation:6	foundation:8
+BucketLimits	component:foundation	reviewed		foundation:3	foundation:8
+BugAlertAck	component:foundation	reviewed		foundation:1	
+BuildBlockContext	component:consensus	split		consensus:3	evm:3
+CDepositAction	component:action-wire	pattern		staking:3	
+CDepositAction2	component:action-wire	pattern		staking:3	
+CSigner	component:staking	reviewed		staking:3	
+CSignerAction	component:action-wire	pattern			
+CStaking	component:staking	reviewed		staking:3	
+CUserModifyAction	component:action-wire	reviewed		action-wire:3	
+CValidator	component:staking	reviewed		staking:3	
+CValidatorAction	component:action-wire	pattern		staking:9	staking:3
+CValidatorProfile	component:staking	reviewed		staking:3	staking:3
+CValidatorStake	component:staking	reviewed		staking:3	
+CValidatorStakes	component:staking	reviewed		staking:3	staking:3
+CValidatorState	component:staking	reviewed		staking:3	foundation:5 staking:3
+CWithdrawAction	component:action-wire	pattern		staking:3	
+CWithdrawal	component:staking	reviewed		staking:3	staking:3 foundation:2
+Cancel	component:orderbook	reviewed		orderbook:3	
+CancelAction	component:action-wire	reviewed		action-wire:3	
+CancelByCloid	component:orderbook	reviewed		orderbook:3	
+CancelByCloidAction	component:action-wire	reviewed		action-wire:3	
+Chain	component:constants	reviewed		constants:2	
+ClaimRewardsAction	component:action-wire	pattern		staking:3	
+Clearinghouse	component:risk	file	l1/src/clearinghouse/clearinghouse.rs	risk:3	
+Clearinghouses	component:dex-registry	file	l1/src/dex_registry/clearinghouses.rs	risk:2	
+Cloid	component:orderbook	reviewed		orderbook:3	
+CloidTracker	component:orderbook	split		orderbook:3	exchange:3
+ColdHardQuorumPolicy	component:abci	reviewed		abci:3	
+ColdHardVoter	component:consensus	reviewed		consensus:3	
+ColdQuorumL1Hash	component:abci	reviewed		abci:1	
+CollectedBuilderFees	component:fees	reviewed		fees:3	
+Context	component:l1-shared	reviewed		l1-shared:3	l1-shared:3
+ConvertToMultiSigUserAction	component:action-wire	reviewed		action-wire:3	
+CreateSubAccountAction	component:action-wire	pattern		vaults:3	
+CreateVaultAction	component:action-wire	pattern		vaults:3	
+CumFunding	component:risk	reviewed		risk:3	
+DailyScaledVlms	component:fees	reviewed		fees:3	
+Date	component:foundation	reviewed		foundation:3	
+DbAccountInfo	component:storage	reviewed		storage:1	
+Decibps	component:l1-shared	reviewed		l1-shared:3	
+DecimalString	component:action-wire	reviewed			action-wire:3
+DelayedAction	component:action-wire	reviewed		action-wire:3	
+DelayedActionBroadcaster	component:action-wire	reviewed		action-wire:3	
+DelayedActionId	component:action-wire	split		action-wire:3	abci:3 action-wire:3 foundation:2
+Delegation	component:staking	reviewed		staking:3	foundation:5
+Delegations	component:staking	reviewed		staking:3	foundation:3 staking:3
+DeployerSendToEvmForFrozenUserAction	component:action-wire	pattern		evm:3	
+DeployerState	component:dex-registry	split		dex-registry:3	foundation:6 assets:1
+DepositVoteStats	component:bridge	reviewed		bridge:3	
+DestinationAndUsd	component:bridge	reviewed		bridge:3	foundation:5 bridge:3
+DestinationChainId	component:bridge	reviewed		bridge:3	
+DeterministicEma	component:foundation	reviewed		foundation:3	foundation:8
+DexDisabledState	component:dex-registry	reviewed		dex-registry:3	
+Discount	component:fees	reviewed		fees:3	
+Entry	component:orderbook	reviewed		orderbook:2	
+EpochDelegation	component:staking	reviewed		staking:3	staking:3 foundation:2
+EpochState	component:staking	reviewed		staking:3	foundation:3
+EpochTracker	component:staking	reviewed		staking:3	staking:6
+EpochValues	component:staking	reviewed		staking:3	staking:6
+ErrDurGuard	component:node-runtime	reviewed		node-runtime:3	foundation:8
+EthEventId	component:bridge	reviewed		bridge:3	
+EventType	component:bridge	reviewed		bridge:3	
+EvmArchiveBlock	component:storage	reviewed		storage:2	
+EvmBlockWire	component:evm	reviewed		evm:3	
+EvmContract	component:evm	reviewed		evm:3	evm:6 foundation:2
+EvmDbSerde	component:evm	file	l1/src/evm/evm_db.rs	storage:6	
+EvmEscrowLimits	component:evm	reviewed		evm:3	foundation:3
+EvmRawTxAction	component:action-wire	pattern		evm:3	
+EvmRpcConfig	component:evm-rpc	reviewed		evm-rpc:1	
+EvmState	component:evm	file	l1/src/evm/evm_state.rs	evm:3	
+EvmTxLookup	component:evm	reviewed		evm:2	evm:1 foundation:1
+EvmUserModifyAction	component:action-wire	pattern		evm:3	
+EvmUserState	component:evm	reviewed		evm:3	
+Exchange	component:exchange	file	l1/src/exchange/exchange.rs	exchange:3	
+ExchangeCounters	component:exchange	reviewed		exchange:3	
+ExchangeMisc	component:exchange	reviewed		exchange:3	
+ExtraAgent	component:l1-shared	reviewed		l1-shared:3	
+FeeRateMapSerde	component:fees	reviewed		fees:3	
+FeeSchedule	component:fees	reviewed		fees:3	fees:1
+FeeTiers	component:fees	reviewed		fees:3	foundation:6
+FeeTracker	component:fees	reviewed		fees:3	
+FeeTrial	component:fees	reviewed		fees:3	
+FileSnapshotRequest	component:storage	reviewed		storage:1	
+FinalizeEvmContractAction	component:action-wire	pattern		evm:3	
+FinalizeEvmContractInput	component:action-wire	pattern			
+FinishedDeposit	component:bridge	reviewed		bridge:3	foundation:8
+FirewallEntry	component:node-runtime	reviewed		node-runtime:2	foundation:2
+ForceIncreaseEpochAction	component:action-wire	pattern		staking:3	
+FpDecimal	component:l1-shared	reviewed		l1-shared:3	
+FundingTracker	component:risk	split		risk:3	exchange:3
+GasAuction	component:exchange	split		exchange:3	assets:3 foundation:2
+GasAuctionChange	component:action-wire	reviewed		action-wire:3	
+GasAuctionChangeParams	component:action-wire	reviewed		action-wire:3	
+GasAuctionName	component:action-wire	reviewed		action-wire:3	
+GossipConfigInner	component:node-runtime	file	node/src/gossip_config.rs	node-runtime:1	
+GossipPriorityBidAction	component:action-wire	pattern		transport:3	
+GossipPriorityGasAuction	component:transport	split		transport:3	consensus:3
+GossipPriorityGasAuctionChange	component:transport	reviewed		transport:3	foundation:3
+GossipPriorityParams	component:node-runtime	reviewed		node-runtime:3	node-runtime:3 foundation:2
+GovProposeAction	component:action-wire	pattern		staking:3	
+GovVoteAction	component:action-wire	pattern		staking:3	
+GrowthMode	component:dex-registry	reviewed		dex-registry:3	
+Half	component:orderbook	reviewed		orderbook:3	orderbook:6
+Hardfork	component:node-runtime	split		node-runtime:3	consensus:3 foundation:2
+HardforkHashTracker	component:abci	reviewed		abci:3	
+HashHardQuorum	component:abci	reviewed		abci:3	
+HashSignatureTracker	component:abci	file	l1/src/abci/hash_signature_tracker.rs	abci:3	abci:4
+Header	crate:alloy_consensus	dependency			
+HeartbeatJailingConfig	component:consensus	reviewed		consensus:1	
+Helper		none			
+Hint	component:exchange	reviewed		exchange:3	
+Hip3ApprovedUserState	component:dex-registry	reviewed		dex-registry:3	
+Hip3BackstopLiquidatorMode	component:risk	reviewed		risk:3	
+Hip3BackstopLiquidatorParams	component:dex-registry	reviewed		dex-registry:3	
+Hip3BackstopLiquidatorState	component:dex-registry	reviewed		dex-registry:3	dex-registry:5
+Hip3CrossMarginTradingMode	component:risk	reviewed		risk:1	
+Hip3DeployAction	component:action-wire	pattern			
+Hip3Deployer	component:dex-registry	reviewed		dex-registry:3	
+Hip3DeployerFee	component:dex-registry	reviewed		dex-registry:3	dex-registry:5
+Hip3DeployerFeeState	component:dex-registry	reviewed		dex-registry:3	dex-registry:8
+Hip3Limits	component:dex-registry	reviewed		dex-registry:3	foundation:8
+Hip3LiquidatorTransferAction	component:action-wire	pattern		dex-registry:3	
+Hip3Schema	component:dex-registry	reviewed		dex-registry:3	dex-registry:7
+Hip3SchemaInput	component:dex-registry	reviewed		dex-registry:3	
+Hip3StarOperation	component:action-wire	pattern			
+Hip3StarProxyOperation	component:action-wire	pattern			
+Hip3StarState	component:dex-registry	reviewed		dex-registry:3	
+Hip3State	component:dex-registry	reviewed		dex-registry:3	dex-registry:8
+Hip3SubDeployerActionVariant	component:dex-registry	reviewed		dex-registry:3	
+HotfixArgs	component:foundation	reviewed		foundation:2	
+HotfixMetadata	component:foundation	reviewed		foundation:2	
+HumanReadableRepr	crate:alloy_primitives	dependency			
+HyperEvm	component:evm	file	l1/src/evm/hyper_evm.rs	evm:3	
+Hyperliquidity	component:l1-shared	file	l1/src/hyperliquidity.rs	l1-shared:3	
+Ignore	component:foundation	reviewed		foundation:1	
+IndexedArtifactSerde	component:storage	reviewed		storage:2	
+InvalidRequest	crate:jsonrpsee_types	dependency			
+JsonRpcError	component:evm-rpc	reviewed		evm-rpc:1	
+JsonRpcResponse	component:evm-rpc	reviewed		evm-rpc:1	
+JsonRpcResult	component:evm-rpc	reviewed		evm-rpc:2	
+L1Hash	component:consensus	reviewed		consensus:3	
+L1ToEvmErc20Transfer	component:evm	reviewed		evm:3	
+L1ToEvmNativeTokenTransfer	component:evm	reviewed		evm:3	evm:3
+L1TxHash	component:abci	reviewed		abci:3	
+L1ValidatorStakes	component:staking	reviewed		staking:3	
+L1ValidatorVoteBridgeDepositAction	component:action-wire	pattern		bridge:3	
+L1VoteStakes	component:staking	reviewed		staking:3	staking:3
+LatestValue	component:foundation	reviewed		foundation:3	foundation:5
+LegMap	component:exchange	reviewed		exchange:3	
+Level	component:orderbook	file	l1/src/book/level.rs	orderbook:3	orderbook:2
+LevelSummary	component:orderbook	reviewed		orderbook:3	foundation:10
+Leverage	component:risk	reviewed		risk:6	foundation:8
+LinkStakingUserAction	component:action-wire	pattern		staking:3	
+LiquidateAction	component:action-wire	pattern		risk:3	
+LiquidateRequest	component:action-wire	pattern			
+LiquidationCounters	component:risk	reviewed		risk:3	
+Locus	component:exchange	reviewed		exchange:3	
+LocusMisc	component:exchange	reviewed		exchange:3	
+LogData	crate:alloy_primitives	dependency		risk:1	evm:1
+LogFlattenDeserializer	component:serialization	reviewed		serialization:2	
+LogUnflattenDeserializer	component:serialization	reviewed		serialization:2	
+LtHash	component:abci	reviewed		abci:1	
+LtHashes	component:abci	reviewed		abci:1	
+MainAgent	component:l1-shared	reviewed		l1-shared:3	foundation:8
+MainOrHip3	component:dex-registry	reviewed		dex-registry:9	dex-registry:9
+MakeQuorumState	component:consensus	reviewed		consensus:3	foundation:5
+MarginMode	component:risk	reviewed		risk:3	
+MarginTableId	component:risk	reviewed		risk:3	
+MarginTableSerde	component:risk	file	l1/src/clearinghouse/margin_table.rs	risk:3	foundation:5 assets:1
+MarginTierSerde	component:risk	reviewed		risk:3	foundation:5
+MaxLeverage	component:risk	reviewed		risk:3	
+MedianStreamTracker	component:foundation	reviewed		foundation:3	
+Mempool	component:consensus	file	node/src/consensus/mempool.rs	consensus:3	evm:3 foundation:3
+MidToSpotOracleEmaTracker	component:risk	split		risk:3	foundation:4 assets:1
+MmFees	component:fees	reviewed		fees:3	foundation:6
+ModifyAction	component:action-wire	reviewed		action-wire:3	
+ModifyWire	component:orderbook	reviewed		orderbook:3	
+MultiSigAction	component:action-wire	reviewed		action-wire:3	
+MultiSigPayload	component:action-wire	reviewed		action-wire:3	
+MultiSigSigners	component:l1-shared	reviewed		l1-shared:3	foundation:3
+MultiSigTracker	component:l1-shared	reviewed		l1-shared:3	foundation:4
+MultiSigVecData	component:l1-shared	reviewed		l1-shared:1	
+NRounds	component:consensus	reviewed		consensus:3	
+NetChildVaultPositionsAction	component:action-wire	pattern		vaults:3	
+NewFeeSchedule	component:fees	reviewed		fees:2	
+NewPriorityRateDelayParams	component:node-runtime	reviewed		node-runtime:3	
+NoVoter	component:l1-shared	path	l1::hard_quorum_policy::NoVoter	consensus:3	
+NodeArtifact	component:storage	reviewed		storage:2	
+NodeGossipPriorityConfig	component:transport	reviewed		transport:2	
+NodeInfoRequest	component:info-api	reviewed		info-api:41	
+NodeIp	component:transport	reviewed		transport:3	
+NodeMetadata	component:node-runtime	reviewed		node-runtime:2	
+Nonce	component:l1-shared	reviewed		l1-shared:3	
+NonceSetDe	component:l1-shared	file	l1/src/nonce_set.rs	l1-shared:3	
+NoopAction	component:action-wire	reviewed		action-wire:3	
+NoopHardQuorumPolicy	component:abci	reviewed		abci:3	
+Ntl	component:assets	reviewed		assets:3	
+Ntli	component:assets	reviewed		assets:3	
+Oid	component:orderbook	reviewed		orderbook:3	
+OpenOrderTracker	component:orderbook	reviewed		orderbook:3	
+Oracle	component:risk	file	l1/src/clearinghouse/oracle/oracle.rs	risk:3	
+OracleKind	component:risk	file	l1/src/clearinghouse/oracle/oracle_kind.rs	risk:3	
+OracleKindMap	component:risk	reviewed		risk:3	
+OraclePx	component:risk	reviewed		risk:3	foundation:6
+OracleSnapshot	component:risk	reviewed		risk:3	foundation:4 risk:3
+OracleUpdates	component:risk	split		risk:3	assets:5
+OracleUpdatesLabel	component:risk	reviewed		risk:2	
+OrderAction	component:action-wire	reviewed		action-wire:3	
+OrderBuilderInfo	component:orderbook	reviewed		orderbook:3	foundation:6
+OrderCore	component:orderbook	reviewed		orderbook:3	
+OrderDescription	component:orderbook	reviewed		orderbook:3	
+OrderTypeWire	component:action-wire	pattern			
+OrderWireSerde	component:orderbook	reviewed		orderbook:3	
+Outcome	component:exchange	reviewed		exchange:3	
+OutcomeDeployAction	component:action-wire	reviewed		action-wire:3	
+OutcomeDeployOperation	component:action-wire	reviewed		action-wire:15	foundation:15 action-wire:11
+OutcomeDeployer	component:risk	reviewed		risk:3	
+OutcomeSideSpec	component:exchange	reviewed		exchange:3	foundation:3
+OutcomeSpec	component:exchange	reviewed		exchange:3	exchange:3
+OutcomeSubDeployerActionVariant	component:exchange	reviewed		exchange:3	
+OutcomeTracker	component:exchange	reviewed		exchange:3	
+Ownership	component:vaults	reviewed		vaults:3	foundation:5
+ParamsObject	component:evm-rpc	reviewed		evm-rpc:2	foundation:6
+ParentVaultState	component:vaults	reviewed		vaults:3	foundation:5
+Pdi	component:assets	file	l1/src/asset/pdi.rs	assets:3	
+PendingWithdrawals	component:bridge	split		bridge:3	foundation:2 staking:1
+Perp	component:assets	reviewed		assets:3	
+PerpAssetInfo	component:assets	reviewed		assets:3	assets:5
+PerpCoin	component:assets	split		assets:3	action-wire:3
+PerpData	component:risk	reviewed		risk:3	
+PerpDex	component:dex-registry	file	l1/src/dex_registry/perp_dex.rs	dex-registry:3	exchange:3
+PerpDexs	component:dex-registry	file	l1/src/dex_registry/perp_dex.rs	dex-registry:3	
+PerpMeta	component:assets	file	l1/src/perp_meta.rs	assets:3	assets:1
+Point		ambiguous		foundation:3	foundation:5
+PortfolioMarginReturns	component:risk	reviewed		risk:3	
+Position	component:risk	file	l1/src/clearinghouse/position.rs	risk:3	
+PositionMap	component:risk	file	l1/src/clearinghouse/position_map.rs	risk:3	
+PriorityDequeEntry	component:node-runtime	reviewed		node-runtime:3	foundation:8
+PriorityGasPaid	component:node-runtime	reviewed		node-runtime:3	
+PriorityKey	component:node-runtime	reviewed		node-runtime:3	foundation:5
+PriorityRate	component:node-runtime	reviewed		node-runtime:3	
+PriorityRateDelayParams	component:node-runtime	reviewed		node-runtime:3	foundation:8
+PriorityTracker	component:node-runtime	reviewed		node-runtime:3	
+Proposal	component:staking	reviewed		staking:3	staking:3
+ProposalCategory	component:staking	reviewed		staking:3	
+PublisherBinaryMetadata	component:foundation	reviewed		foundation:2	
+PublisherVisorVersionReport	component:node-runtime	reviewed		node-runtime:3	foundation:5
+Px	component:assets	reviewed		assets:3	
+PxEmaTracker	component:risk	reviewed		risk:3	
+Question	component:exchange	reviewed		exchange:3	
+QuestionSpec	component:exchange	reviewed		exchange:3	foundation:4
+QuorumStatus	component:abci	reviewed		abci:3	
+QuoteTokenStatus	component:assets	reviewed		assets:3	
+Range		ambiguous		foundation:3	foundation:3
+RateCurve	component:exchange	reviewed		exchange:3	
+RawHash	component:foundation	reviewed		foundation:1	
+RawLeverage	component:risk	reviewed		risk:3	
+RawMarginTable	component:risk	reviewed		risk:3	foundation:3 risk:3
+RawMarginTier	component:risk	reviewed		risk:3	foundation:5
+RawRateCurve	component:exchange	reviewed		exchange:3	foundation:5
+RawSignatureTracker	component:l1-shared	file	l1/src/raw_signature_tracker.rs	consensus:3	foundation:21 abci:6
+RawVlm	component:fees	file	l1/src/raw_vlm.rs	fees:3	
+ReadPrecompileInput	component:evm	reviewed		evm:2	
+ReadPrecompileResult	component:evm	reviewed		evm:3	
+ReceiptWire	component:evm	reviewed		evm:2	foundation:1
+ReferenceOracle	component:risk	file	l1/src/clearinghouse/oracle/reference_oracle.rs	risk:3	
+ReferenceOracleConfig	component:risk	split		risk:3	assets:5
+ReferenceOracleConfigChange	component:risk	reviewed		risk:3	
+ReferenceOracleConfigs	component:risk	split		risk:3	assets:3
+ReferenceOracleKey	component:risk	split		risk:6	assets:3
+ReferenceOracleMode	component:risk	reviewed		risk:3	
+ReferenceOracleScalar	component:risk	reviewed		risk:3	
+ReferralState	component:fees	reviewed		fees:3	
+ReferrerState	component:fees	reviewed		fees:3	
+RegisterAssetRequest	component:assets	reviewed		assets:3	
+RegisterAssetRequest2	component:assets	reviewed		assets:3	foundation:6
+RegisterReferrerAction	component:action-wire	pattern		fees:3	
+RegisterTemplateArgs	component:action-wire	reviewed		action-wire:3	action-wire:5
+RegisterTemplateGroupArgs	component:action-wire	reviewed		action-wire:3	action-wire:3
+RegisterTokensAndOutcomeArgs	component:action-wire	reviewed		action-wire:3	action-wire:6
+RegisterTokensAndQuestionArgs	component:action-wire	reviewed		action-wire:3	action-wire:3
+RegisterValidatorAction	component:action-wire	pattern		staking:3	
+Relationships	component:vaults	reviewed		vaults:3	
+Request	crate:jsonrpsee_types	dependency			
+Reserve	component:exchange	reviewed		exchange:3	
+ReserveAccumulator	component:exchange	reviewed		exchange:3	foundation:5
+ReserveAccumulators	component:exchange	reviewed		exchange:2	
+ReserveIndex	component:exchange	reviewed		exchange:3	
+ReserveLegState	component:exchange	split		exchange:3	assets:3 foundation:3
+ReserveRequestWeightAction	component:action-wire	reviewed		action-wire:3	
+Reserves	component:exchange	reviewed		exchange:3	
+RetiredSigner	component:staking	split		staking:3	consensus:3 staking:3 foundation:2
+Retracement	component:orderbook	reviewed		orderbook:3	
+Round	component:l1-shared	path	l1::node_types::round::Round	consensus:3	
+ScalarUpdates	component:risk	reviewed		risk:3	
+ScaledAndRawVlm	component:fees	reviewed		fees:3	
+ScaledVlm	component:fees	file	l1/src/scaled_vlm.rs	fees:3	
+ScheduleCancelAction	component:action-wire	reviewed		action-wire:3	
+ScheduledCancel	component:orderbook	reviewed		orderbook:3	
+SealedBlockWire	component:evm	reviewed		evm:3	evm:3
+SealedHeaderWire	component:evm	reviewed		evm:3	evm:3
+SendAssetAction	component:action-wire	reviewed		action-wire:3	
+SendToEvmData	component:evm	reviewed		evm:3	evm:3
+SendToEvmWithDataAction	component:action-wire	pattern		evm:3	
+SetBole	component:action-wire	reviewed		action-wire:18	foundation:15 action-wire:14
+SetDisplayNameAction	component:action-wire	reviewed		action-wire:3	
+SetGlobalAction	component:action-wire	reviewed		action-wire:3	
+SetGossipPriority	component:action-wire	pattern		transport:3	action-wire:1
+SetReferrerAction	component:action-wire	reviewed		action-wire:3	
+SetSubDeployerInput	component:dex-registry	split		dex-registry:6	action-wire:4
+SetUsdcEvmContract	component:action-wire	pattern		action-wire:3	action-wire:3
+SetUsdcRouting	component:action-wire	pattern		action-wire:3	foundation:5
+SettleOutcomeArgs	component:action-wire	reviewed		action-wire:3	action-wire:3
+SettleQuestionArgs	component:action-wire	reviewed		action-wire:3	action-wire:2
+SettledOutcome	component:exchange	reviewed		exchange:3	
+SettledOutcomeHistory	component:exchange	reviewed		exchange:3	exchange:2
+SettledOutcomeSpec	component:exchange	reviewed		exchange:3	exchange:3
+SettledQuestion	component:exchange	reviewed		exchange:3	
+SettledQuestionSpec	component:exchange	reviewed		exchange:3	foundation:7
+Share	component:vaults	reviewed		vaults:3	
+Side	component:assets	reviewed		assets:3	
+SideMap	component:assets	reviewed		assets:3	
+SignValidatorSetUpdateAction	component:action-wire	pattern		consensus:3	
+Signature	component:foundation	reviewed		foundation:7	
+SignatureTracker	component:consensus	file	node/src/consensus/signature_tracker.rs	consensus:3	
+SignatureTrackerName	component:consensus	reviewed		consensus:3	
+SignedAuthorizationWire	component:evm	reviewed		evm:3	evm:3
+SignedIndexedUpload	component:foundation	reviewed		foundation:2	
+Slab	component:orderbook	file	l1/src/slab/slab.rs	orderbook:3	
+Spot	component:assets	reviewed		assets:3	
+SpotClearinghouse	component:risk	file	l1/src/spot_clearinghouse/spot_clearinghouse.rs	risk:3	
+SpotDeployAction	component:action-wire	pattern			
+SpotInfo	component:assets	reviewed		assets:3	assets:5
+SpotMeta	component:assets	file	l1/src/spot_meta.rs	assets:3	
+SpotSendAction	component:action-wire	reviewed		action-wire:3	
+SpotUserAction	component:action-wire	pattern			
+StakeDiscount	component:fees	reviewed		fees:3	foundation:6
+StakeDiscountTiers	component:fees	reviewed		fees:3	fees:3 foundation:3
+Staking	component:staking	file	l1/src/staking.rs	staking:3	
+StakingLink	component:staking	reviewed		staking:12	staking:9
+StakingLinkDisableTradingUserAction	component:action-wire	pattern		staking:3	
+StakingLinkTracker	component:staking	reviewed		staking:3	
+StartFeeTrialAction	component:action-wire	pattern		fees:3	
+StaticConfig	component:constants	file	global_constants/src/static_config.rs		
+SubAccount	component:vaults	file	l1/src/sub_account.rs	vaults:3	foundation:6
+SubAccountModifyAction	component:action-wire	pattern		vaults:3	
+SubAccountSpotTransferAction	component:action-wire	pattern		vaults:3	
+SubAccountTracker	component:vaults	reviewed		vaults:3	vaults:2
+SubAccountTransferAction	component:action-wire	pattern		vaults:3	
+SubBuilder	component:fees	reviewed		fees:3	fees:3 foundation:3
+SubDeployers	component:dex-registry	reviewed		dex-registry:3	
+SystemApproveBuilderFeeAction	component:action-wire	reviewed		action-wire:3	
+SystemBoleAction	component:action-wire	reviewed		action-wire:3	
+SystemNonce	component:l1-shared	reviewed		l1-shared:3	
+SystemSendAssetAction	component:action-wire	reviewed		action-wire:3	
+SystemSpotSendAction	component:action-wire	reviewed		action-wire:3	
+SystemTxWire	component:evm	reviewed		evm:2	
+SystemUsdClassTransferAction	component:action-wire	reviewed		action-wire:3	
+Sz	component:assets	reviewed		assets:3	
+Szi	component:assets	reviewed		assets:3	
+Template	component:exchange	reviewed		exchange:3	exchange:6
+TemplateId	component:exchange	reviewed		exchange:3	
+TemplateRole	component:exchange	reviewed		exchange:9	exchange:3
+TemplateTracker	component:exchange	reviewed		exchange:3	foundation:4
+TestnetReassessFeesAction	component:action-wire	pattern		fees:3	
+Time	component:foundation	file	base/src/time.rs	foundation:5	
+Token	component:assets	reviewed		assets:3	
+TokenDelegateAction	component:action-wire	pattern		staking:3	
+TokenGenesis	component:assets	reviewed		assets:3	assets:5
+TokenId	component:assets	reviewed		assets:3	
+TokenInfo	component:assets	reviewed		assets:3	assets:2
+TokenInfos	component:assets	reviewed		assets:3	
+TokenName	component:assets	reviewed		assets:3	
+TokenSpec	component:assets	reviewed		assets:3	foundation:7
+TopUpStrictIsolatedMarginAction	component:action-wire	pattern		risk:3	
+TotalWithdrawal	component:bridge	reviewed		bridge:3	foundation:2
+Tpsl	component:orderbook	reviewed		orderbook:3	
+TrailingStopOrder	component:orderbook	reviewed		orderbook:3	
+TrailingStopOrderAction	component:action-wire	pattern		orderbook:3	
+TransactionRequest	crate:alloy_rpc_types_eth	dependency			
+TransactionSignedWire	component:serialization	split		serialization:3	evm:3
+TransactionWire	component:serialization	reviewed		serialization:3	
+Trigger	component:orderbook	reviewed		orderbook:3	
+TriggerOrder	component:orderbook	reviewed		orderbook:3	
+TriggerWireSerde	component:orderbook	reviewed		orderbook:3	
+TwapCancelAction	component:action-wire	reviewed		action-wire:3	
+TwapDetailsWire	component:orderbook	reviewed		orderbook:3	
+TwapHeapKey	component:orderbook	split		orderbook:3	exchange:6 foundation:2
+TwapId	component:orderbook	reviewed		orderbook:3	
+TwapOrderAction	component:action-wire	reviewed		action-wire:3	
+TwapSchedule	component:orderbook	reviewed		orderbook:3	
+TwapState	component:orderbook	reviewed		orderbook:3	
+TwapTracker	component:orderbook	reviewed		orderbook:3	orderbook:2
+TwapTrigger	component:orderbook	reviewed		orderbook:3	foundation:10 orderbook:6
+TwapTriggerWire	component:orderbook	reviewed		orderbook:3	
+TwapWireSerde	component:orderbook	reviewed		orderbook:3	
+TxEip1559Wire	component:evm	reviewed		evm:3	evm:3
+TxEip2930Wire	component:evm	reviewed		evm:3	evm:3
+TxEip4844Wire	component:evm	reviewed		evm:3	evm:3
+TxEip7702Wire	component:evm	reviewed		evm:3	evm:3
+TxLegacyWire	component:evm	reviewed		evm:3	evm:3
+TxTypeWire	component:evm	reviewed		evm:1	
+UniqueKeyState	component:foundation	reviewed		foundation:3	foundation:27
+UntriggeredOrder	component:orderbook	reviewed		orderbook:3	
+Unvalidated	component:foundation	reviewed		foundation:3	
+UnvalidatedAnnotation	component:exchange	reviewed		exchange:3	
+UnvalidatedCollection	component:foundation	reviewed		foundation:3	
+UnvalidatedHip3DeployerFee	component:fees	reviewed		fees:3	
+UnvalidatedKeyword	component:exchange	reviewed		exchange:3	
+UnvalidatedKeywordToHint	component:exchange	reviewed		exchange:2	
+UnvalidatedKeywordToValue	component:exchange	reviewed		exchange:3	
+UnvalidatedMap	component:foundation	reviewed		foundation:3	
+UnvalidatedNamedOutcomeTemplateInstance	component:exchange	reviewed		exchange:3	
+UnvalidatedOutcomeNameAndDescription	component:exchange	split		exchange:3	exchange:3 action-wire:1
+UnvalidatedReferenceOracleConfigChange	component:risk	split		risk:3	action-wire:3
+UnvalidatedSet	component:foundation	reviewed		foundation:3	
+UnvalidatedString	component:foundation	reviewed		foundation:3	
+UnvalidatedTemplateInstance	component:exchange	split		exchange:3	action-wire:6
+UnvalidatedTemplateRole	component:exchange	split		exchange:9	action-wire:9
+UnvalidatedVec	component:foundation	reviewed		foundation:3	
+UpdateIsolatedMarginAction	component:action-wire	reviewed		action-wire:3	
+UpdateUserLeverageAction	component:action-wire	pattern		risk:3	
+UsdClassTransferAction	component:action-wire	reviewed		action-wire:3	
+UsdSendAction	component:action-wire	reviewed		action-wire:3	
+UsdcBigSpotNtl	component:assets	reviewed		assets:3	
+UsdcNtl	component:assets	reviewed		assets:3	
+UsdcNtlScaleSerde	component:assets	reviewed		assets:3	
+UsdcNtli	component:assets	reviewed		assets:3	
+UsdcPx	component:assets	reviewed		assets:3	
+UsdcRoughNtli	component:assets	reviewed		assets:3	
+UsdcRouting	component:exchange	reviewed		exchange:6	foundation:8
+User	component:foundation	reviewed		foundation:3	
+UserAbstraction	component:exchange	reviewed		exchange:3	
+UserAndNonce	component:l1-shared	reviewed		l1-shared:3	foundation:5 l1-shared:2
+UserAndUsd	component:bridge	reviewed		bridge:3	foundation:5 bridge:3
+UserBalance	component:risk	reviewed		risk:3	
+UserCloidTracker	component:orderbook	split		orderbook:3	exchange:3
+UserData	component:risk	reviewed		risk:3	
+UserDexAbstractionAction	component:action-wire	reviewed		action-wire:3	
+UserFeeState	component:fees	reviewed		fees:3	
+UserOutcomeAction	component:action-wire	file	l1/src/action/user_outcome.rs		
+UserPortfolioMarginAction	component:action-wire	reviewed		action-wire:3	
+UserSetAbstractionAction	component:action-wire	reviewed		action-wire:3	
+UserState		ambiguous		risk:15	foundation:5
+UserStateSerde		ambiguous		risk:3	
+UserStates		ambiguous		risk:3	
+UserTokenLegState	component:exchange	reviewed		exchange:3	
+UserTokenState	component:exchange	reviewed		exchange:3	
+Validator	component:consensus	path	node::consensus::validator::Validator	consensus:1	
+ValidatorConfig	component:consensus	reviewed		consensus:2	
+ValidatorHardPolicy	component:consensus	reviewed		consensus:3	foundation:2
+ValidatorL1StatusAction	component:action-wire	pattern		consensus:3	
+ValidatorL1StreamAction	component:action-wire	pattern		node-runtime:3	
+ValidatorL1StreamTracker	component:node-runtime	split		node-runtime:3	exchange:1
+ValidatorL1UpdateReferenceOracleAction	component:action-wire	pattern		risk:3	
+ValidatorL1VoteAction	component:action-wire	split		action-wire:15 staking:3	action-wire:20 foundation:6
+ValidatorL1VoteTracker	component:staking	reviewed		staking:3	
+ValidatorSignWithdrawalAction	component:action-wire	pattern		bridge:3	
+ValidatorState	component:staking	reviewed		staking:6	staking:6 foundation:1
+ValueState	component:foundation	reviewed		foundation:3	foundation:14
+Vault	component:vaults	file	l1/src/vault/mod.rs	vaults:3	
+VaultDistributeAction	component:action-wire	pattern		vaults:3	
+VaultModifyAction	component:action-wire	pattern		vaults:3	
+VaultRelationship	component:vaults	reviewed		vaults:3	
+VaultSpotMode	component:vaults	reviewed		vaults:3	
+VaultTransferAction	component:action-wire	file	l1/src/action/vault_transfer.rs	vaults:3	
+VipFees	component:fees	reviewed		fees:3	fees:3
+VisorMetadata	component:foundation	reviewed		foundation:2	
+VisorTimeLock	component:node-runtime	file	node/src/visor_time_lock.rs	node-runtime:1	foundation:2
+Vote	component:staking	reviewed		staking:3	staking:3
+VoteAbciDigestAction	component:action-wire	pattern		abci:3	
+VoteChoice	component:staking	reviewed		staking:3	
+VoteEthDepositAction	component:action-wire	pattern		bridge:3	
+VoteEthFinalizedValidatorSetUpdateAction	component:action-wire	pattern		bridge:3	
+VoteEthFinalizedWithdrawalAction	component:action-wire	pattern		bridge:3	
+VoteGlobalAction	component:action-wire	file	l1/src/action/vote_global.rs	action-wire:84 staking:21	foundation:164 action-wire:79
+VoteGlobalVaultModification	component:vaults	split		vaults:3	action-wire:3
+VoteL1HashAction	component:action-wire	pattern		abci:3	
+VoteTracker	component:staking	reviewed		staking:3	
+VoteWeight	component:staking	reviewed		staking:3	
+WaitingTwap	component:orderbook	reviewed		orderbook:3	
+Wei	component:assets	reviewed		assets:3	
+WithdrawAction3	component:action-wire	file	l1/src/action/withdraw3.rs	action-wire:3	
+Withdrawal	crate:alloy_eips	dependency			

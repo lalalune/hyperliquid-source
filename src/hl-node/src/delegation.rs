@@ -9,6 +9,7 @@
 //! [`DelegationState`] has a place for both, which is empty between actions.
 
 use action_wire::Address;
+use info_api::response::extended::DelegationEntry;
 use l1_shared::chain_ext::{ChainKind, is_chain_wrapper_address};
 use node115_staking::delegation::{
     ActiveValidatorStake, DelegationState, EpochMinStake, StakingChain, UserDelegation,
@@ -19,6 +20,7 @@ use node115_staking::withdrawal_queue::WithdrawalQueueState;
 
 use crate::epochs::EpochTracker;
 use crate::ledgers::{put, take};
+use crate::spot_state::decimal;
 
 pub(crate) type Time = (i32, (u32, u32));
 type ValidatorRow = (Address, ((bool, bool), Time));
@@ -87,6 +89,31 @@ pub(crate) fn from_time(time: &JailingTime) -> Time {
 
 pub(crate) fn to_time((major, (seconds, nanos)): Time) -> JailingTime {
     JailingTime { major, seconds, nanos }
+}
+
+/// The rows of `delegations` for `user`, by validator. `unit` is one native token.
+/// Evidence: `research/work-items/RE-012-i3929-delegations-reply`.
+pub(crate) fn rows(state: &DelegationState, user: &Address, unit: f64) -> Vec<DelegationEntry> {
+    let row = |(validator, stake): (&Address, &UserDelegation)| DelegationEntry {
+        validator: *validator,
+        amount: decimal(stake.amount as f64 / unit),
+        locked_until_timestamp: unix_millis(&stake.locked_until),
+    };
+    state.user_delegations.get(user).into_iter().flatten().map(row).collect()
+}
+
+/// All stake that `user` has with validators. `0x4221a90` returns zero on
+/// overflow. The check of a `tokenDelegate` saturates instead.
+pub(crate) fn delegated(state: &DelegationState, user: &Address) -> u64 {
+    let rows = state.user_delegations.get(user).into_iter().flatten();
+    rows.map(|(_, stake)| stake.amount).try_fold(0, u64::checked_add).unwrap_or(0)
+}
+
+/// Whole milliseconds since 1970, and 0 before (`0x2364797..0x2364850`).
+fn unix_millis(time: &JailingTime) -> u64 {
+    let days = i64::from(time.major) - i64::from(JailingTime::EPOCH.major);
+    let seconds = days * 86_400 + i64::from(time.seconds);
+    (seconds * 1000 + i64::from(time.nanos / 1_000_000)).max(0) as u64
 }
 
 /// All zero bytes for the default.

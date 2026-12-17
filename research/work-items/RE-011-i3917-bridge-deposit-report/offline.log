@@ -1,0 +1,111 @@
+$ python3 -B research/work-items/RE-011-i3917-bridge-deposit-report/verify.py --write --before
+$ python3 -B research/work-items/RE-011-i3917-bridge-deposit-report/verify.py
+RE-011-i3917-bridge-deposit-report node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Registry check passed before registration
+Registry check passed after registration
+rustc 1.95.0 (59807616e 2026-04-14) two clean offline locked builds agree
+0x3f0e280 233/247 raw 231/231 outside RELA 247 flips, 4 omissions, 4 redirects rejected
+0x35beca0 372/376 raw 372/372 outside RELA 376 flips, 1 omissions, 1 redirects rejected
+0x45541a0 792/812 raw 792/792 outside RELA 812 flips, 5 omissions, 5 redirects rejected
+0x45544d0 299/311 raw 299/299 outside RELA 311 flips, 3 omissions, 3 redirects rejected
+0x35be980 268/272 raw 268/268 outside RELA 272 flips, 1 omissions, 1 redirects rejected
+0x4544f20 432/440 raw 432/432 outside RELA 440 flips, 2 omissions, 2 redirects rejected
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-011-i3917-bridge-deposit-report/Cargo.toml --target-dir work/test-report
+test tests::deposit_layout ... ok
+test tests::membership_uses_both_keys_and_ignores_decision ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml
+     Running unittests src/lib.rs (src/bridge/target/debug/deps/bridge-7ec383ebc982520c)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/agent_builder.rs (src/bridge/target/debug/deps/agent_builder-65f04b7f04481209)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/bridge_request_abi_emulated.rs (src/bridge/target/debug/deps/bridge_request_abi_emulated-bf68f158b54aa95f)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/deposit_votes_emulated.rs (src/bridge/target/debug/deps/deposit_votes_emulated-4453881edb6ed853)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+     Running tests/epoch_finalization.rs (src/bridge/target/debug/deps/epoch_finalization-6c3bccaaa070548d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finalization_replay.rs (src/bridge/target/debug/deps/finalization_replay-5e56a216f8ffaea3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finalize_members.rs (src/bridge/target/debug/deps/finalize_members-1cac308d70b39b6f)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/finalize_set.rs (src/bridge/target/debug/deps/finalize_set-edac2a263a398e27)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finalize_vote.rs (src/bridge/target/debug/deps/finalize_vote-3e9f274d50507e60)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finalized_withdrawal.rs (src/bridge/target/debug/deps/finalized_withdrawal-9721104c764be996)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/finalized_withdrawal_emulated.rs (src/bridge/target/debug/deps/finalized_withdrawal_emulated-fdb481d51aa304ef)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finished_flat.rs (src/bridge/target/debug/deps/finished_flat-1da74472e7fe23a9)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+     Running tests/fresh_finalization.rs (src/bridge/target/debug/deps/fresh_finalization-90e3e113170ac1ef)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/hard_quorum.rs (src/bridge/target/debug/deps/hard_quorum-86f8b9a19d31a68a)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (src/bridge/target/debug/deps/integration-7c4cf3d3b729d0fe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/invalidation_messages.rs (src/bridge/target/debug/deps/invalidation_messages-9e37eb38ab793ead)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ledger_drain_freeze_flag_emulated.rs (src/bridge/target/debug/deps/ledger_drain_freeze_flag_emulated-0e0996d22b89e151)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ledger_recorder_constructor_emulated.rs (src/bridge/target/debug/deps/ledger_recorder_constructor_emulated-70d43115d28b4a10)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/ledger_recorder_drain_emulated.rs (src/bridge/target/debug/deps/ledger_recorder_drain_emulated-edb7b48c6d03a63f)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ledger_recorder_emulated.rs (src/bridge/target/debug/deps/ledger_recorder_emulated-a83140b14705efd4)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/quorum_rules.rs (src/bridge/target/debug/deps/quorum_rules-0d74889cdaa87b9a)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/raw_signature_tracker.rs (src/bridge/target/debug/deps/raw_signature_tracker-e0d4acbc2c45935d)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/serialize.rs (src/bridge/target/debug/deps/serialize-3b348e876375841c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/small_map.rs (src/bridge/target/debug/deps/small_map-9845b227e5460262)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_machine.rs (src/bridge/target/debug/deps/state_machine-7173d0d69cde7ee5)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tracker_field.rs (src/bridge/target/debug/deps/tracker_field-d5230629bce80a37)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/uint_field.rs (src/bridge/target/debug/deps/uint_field-222e1cdb3991807b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/validator_set_votes_emulated.rs (src/bridge/target/debug/deps/validator_set_votes_emulated-63b2adda3e330508)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+     Running tests/validator_tuple.rs (src/bridge/target/debug/deps/validator_tuple-531b72c33086d533)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vote_decision.rs (src/bridge/target/debug/deps/vote_decision-1388259c041cbfb7)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal.rs (src/bridge/target/debug/deps/withdrawal-e9fee4ddb690010d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/withdrawal_entry.rs (src/bridge/target/debug/deps/withdrawal_entry-2b87f43b3e04cb9d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_followups.rs (src/bridge/target/debug/deps/withdrawal_followups-80986352eb33622e)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_lookup.rs (src/bridge/target/debug/deps/withdrawal_lookup-0ae2c278e9e09ed6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_return.rs (src/bridge/target/debug/deps/withdrawal_return-07a419c697d7e1c1)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_rows.rs (src/bridge/target/debug/deps/withdrawal_rows-09794698cfbf2626)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_selection.rs (src/bridge/target/debug/deps/withdrawal_selection-277eae2d6714b488)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_signing.rs (src/bridge/target/debug/deps/withdrawal_signing-5e557f6100603027)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/withdrawal_tree_lookup.rs (src/bridge/target/debug/deps/withdrawal_tree_lookup-74b527b284099199)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/withdrawal_votes_emulated.rs (src/bridge/target/debug/deps/withdrawal_votes_emulated-595069e26e7bd849)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Replay from a second checkout path after the symbol-hash normalisation:
+$ python3 -B research/work-items/RE-011-i3917-bridge-deposit-report/verify.py
+RE-011-i3917-bridge-deposit-report node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Registry check passed after registration
+rustc 1.95.0 (59807616e 2026-04-14) two clean offline locked builds agree
+0x3f0e280 233/247 raw 231/231 outside RELA 247 flips, 4 omissions, 4 redirects rejected
+0x35beca0 372/376 raw 372/372 outside RELA 376 flips, 1 omissions, 1 redirects rejected
+0x45541a0 792/812 raw 792/792 outside RELA 812 flips, 5 omissions, 5 redirects rejected
+0x45544d0 299/311 raw 299/299 outside RELA 311 flips, 3 omissions, 3 redirects rejected
+0x35be980 268/272 raw 268/268 outside RELA 272 flips, 1 omissions, 1 redirects rejected
+0x4544f20 432/440 raw 432/432 outside RELA 440 flips, 2 omissions, 2 redirects rejected

@@ -1,0 +1,60 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+14574a0..14574fd fde=103f71c node115-vendor-14574a0
+1457500..14575d0 fde=caaf8c node115-w2-thinlto-1457500
+167bbb6..167bbeb fde=cc29bc node115-assert-167bbb6
+1681da0..1681db9 fde=cc3294 node115-std-1681da0
+4740320..474062e fde=12c3b78 node115-thinlto-4740320
+4740630..47406f6 fde=12c3bcc node115-vendor-4740630
+4740700..47407b2 fde=12c3c14 node115-vendor-4740700
+474b310..474b3e2 fde=12c49e8 node115-w2-thinlto-474b310
+474b5a0..474b61d fde=efd83c node115-w2-thinlto-474b5a0
+474eb40..474ee13 fde=12c5148 node115-w2-thinlto-474eb40
+474f6a0..474f7ff fde=12c51c8 node115-thinlto-474f6a0
+control & 3 0x474f8b4 0x474f8bd 0x474f920 0x474fa83
+474f800..474faf1 fde=12c5210 node115-w2-thinlto-474f800
+474fb00..474fcab fde=12c5264 node115-rust-tls-rt-vendored-crates-474fb00
+474fcb0..474fe93 fde=12c52ac node115-rust-tls-rt-vendored-crates-474fcb0
+4752f70..4752fde fde=12c58ac node115-w2-thinlto-4752f70
+63f0a50 -> 64ee178 _Unwind_Resume
+14574d8 -> 63f72e8 list 117 9
+474ed82 -> 6495460 list 270 37
+474ed9b -> 63f7300 list 279 37
+474edb4 -> 63f7318 list 302 37
+474edcd -> 63f72e8 list 117 9
+474ede3 -> 64953e8 fast 50 21
+474fa6f -> 6495400 list 320 37
+474fa9e -> 6495448 helping 299 22
+474fe4b -> 6495430 list 230 34
+474fe68 -> 6495418 list 245 34
+4752fb4 -> 63f72e8 list 117 9
+4740342 call -> 474fb00
+474064e call -> 474fb00
+4740721 call -> 474fb00
+474f6c9 call -> 474fb00
+474f944 call -> 474fb00
+474b36e call -> 474fcb0
+474b5f7 call -> 474fcb0
+474fc0a jmp -> 474eb40
+474fc59 call -> 474eb40
+474fdcc call -> 474f800
+474fe39 call -> 474f800
+474fc3e call -> 1457500
+474fe09 call -> 1457500
+474fc69 call -> 14574a0
+474fe43 call -> 14574a0
+474fc27 call -> 4752d60
+474fdf5 call -> 4752d60
+14574e8 call -> 167bbb6
+474eddb call -> 167bbb6
+4752fc4 call -> 167bbb6
+14574f8 call -> 63f0a50
+474edea call -> 1681da0
+shared head 64dfc48 -> 64ffe48, vector 4545b0 = 3,3
+rejected redirected GOT call 474fc3e reached 14574a0, expected 1457500
+rustc 1.95.0 (59807616e 2026-04-14)
+1.7.1 overflow=yes drop diff [52, 53, 55, 59, 60, 61, 62, 74, 75, 76, 77, 89, 90, 91, 92] get 244 /208 load 663 /723 e6c8a4e5446f3c78e0ddc86a89b78546b3ad5e17c8e979bc3d07d16ce4d68af5
+scan raw diff [37, 67, 97, 123, 124, 150, 176, 202] masked offsets [37, 38, 39, 40, 67, 68, 69, 70, 97, 98, 99, 100, 123, 124, 125, 126, 150, 151, 152, 153, 176, 177, 178, 179, 202, 203, 204, 205] equal outside mask 220
+1.7.0 overflow=yes drop diff [52, 53, 55, 59, 60, 61, 62, 74, 75, 76, 77, 89, 90, 91, 92] get 244 /208 load 663 /723 e6c8a4e5446f3c78e0ddc86a89b78546b3ad5e17c8e979bc3d07d16ce4d68af5
+scan raw diff [37, 67, 97, 123, 124, 150, 176, 202] masked offsets [37, 38, 39, 40, 67, 68, 69, 70, 97, 98, 99, 100, 123, 124, 125, 126, 150, 151, 152, 153, 176, 177, 178, 179, 202, 203, 204, 205] equal outside mask 220
+1.7.1 overflow=no drop diff [52, 53, 55, 59, 60, 61, 62, 74, 75, 76, 77, 89, 90, 91, 92] get 244 /208 load 567 /723 03924de63845ce32bf5c532e22ab7f0fa2019f90a15a2daa7796a5ec090f8aac
+PASS

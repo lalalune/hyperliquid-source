@@ -1,0 +1,13 @@
+PASS: 4 complete dependency FDEs / 555 bytes; 8 frame-based dispatch bindings
+PASS: 9 LSDA ownership edges; 130 semantic corruption/boundary controls
+No compiled comparison, execution, whole-poll identity or gate credit.
+Tools: Python 3.12.3 ; Capstone 5.0.7 ; pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Command: python3 research/work-items/RE-012-i3927-node-runtime-ownership-error-dispatch/replay.py
+PASS: make doctor verify (work/worker11-error-dispatch-doctor-verify.log)
+PASS: make reproduce (work/worker11-error-dispatch-reproduce.log); node #115 and captured visor inventories reproduced; no captured executable run.
+Overlap review: origin/main a9c19473ef9576689483f4613553c7abb11752a4.
+Read current-main README hits for 0x6444c48, 0x2a01b00, 0x29f18a0 and current dependency shard entries for the four helpers. Prior constructor/conversion matches are retained; no new comparison credit claimed.
+Inspection-only failure: a redundant concurrent git fetch hit shallow.lock; the original authorized fetch completed successfully. No lock was removed and no branch was rebased, merged or reset.
+Exploratory failure: a manually bounded disassembly slice failed complete-decode validation; the retained replay starts at actual FDE boundaries. A mistaken sibling address delta also failed ownership-instruction validation before correction.
+Full suite and catalogue checks are delegated to the coordinator per assignment, not claimed here.

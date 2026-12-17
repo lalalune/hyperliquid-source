@@ -91,3 +91,67 @@ impl<'a> IndexEntry<'a> {
         ))
     }
 }
+
+/// Value-side state of the shortened-index builder at #115 0x6145440.
+/// Key shortening, first-key capture and restart scheduling belong to callers.
+#[derive(Debug)]
+pub struct IndexValueEncoder {
+    delta_enabled: bool,
+    include_first_key: bool,
+    previous: BlockHandle,
+}
+
+/// Both representations passed by the native index builder to BlockBuilder.
+#[derive(Debug, PartialEq, Eq)]
+pub struct IndexValueCandidates {
+    pub absolute: Vec<u8>,
+    pub delta: Vec<u8>,
+    delta_enabled: bool,
+}
+
+impl IndexValueEncoder {
+    pub fn new(delta_enabled: bool, include_first_key: bool) -> Self {
+        Self {
+            delta_enabled,
+            include_first_key,
+            previous: BlockHandle { offset: 0, size: 0 },
+        }
+    }
+
+    /// Produce candidates and advance the previous handle, including when delta
+    /// encoding is disabled. A (0, 0) previous handle suppresses the delta call.
+    /// `first_key` is the current block's captured first internal key.
+    pub fn encode(&mut self, handle: BlockHandle, first_key: &[u8]) -> IndexValueCandidates {
+        let entry = IndexEntry {
+            handle,
+            first_internal_key: self.include_first_key.then_some(first_key),
+        };
+        let mut absolute = Vec::new();
+        let mut delta = Vec::new();
+        entry.append_to(&mut absolute, None);
+        if self.delta_enabled && (self.previous.offset != 0 || self.previous.size != 0) {
+            entry.append_to(&mut delta, Some(self.previous));
+        }
+        self.previous = handle;
+        IndexValueCandidates {
+            absolute,
+            delta,
+            delta_enabled: self.delta_enabled,
+        }
+    }
+}
+
+impl IndexValueCandidates {
+    /// Selection at #115 0x612a29a: use a delta only for a nonzero shared-key
+    /// prefix. A non-restart entry with no common prefix also uses absolute.
+    /// The caller must supply the actual encoded shared count; restart entries
+    /// and the first entry have zero. Native code does not validate availability
+    /// of the delta slice, and neither does this operation.
+    pub fn selected(&self, shared_key_bytes: usize) -> &[u8] {
+        if self.delta_enabled && shared_key_bytes != 0 {
+            &self.delta
+        } else {
+            &self.absolute
+        }
+    }
+}

@@ -7,6 +7,7 @@
 //! of the verified node #115 serialization micro-crates.
 
 pub mod abci;
+pub mod batch;
 mod calendar;
 pub mod config;
 pub mod de;
@@ -15,6 +16,7 @@ pub mod error;
 pub mod forward;
 pub mod octet_flag_frame;
 pub mod peers;
+pub mod selector;
 
 /// Re-exports of verified node #115 serialization micro-crates for cross-validation
 /// and downstream integration.
@@ -37,9 +39,19 @@ pub use enc::{
 };
 pub use error::{AllowedEnumVariants, DecodeError, EncodeError, IntegerType};
 
-/// Encode `val` into a newly allocated `Vec<u8>`.
+/// Encode `val` in two passes, first measuring and then writing the bytes.
+///
+/// Node #115 wrappers (including 0x5823210) finish the sizing pass before
+/// allocating the output. An error in either pass is returned immediately.
+/// Implementations of `Encode` must produce a stable encoding across both calls.
 pub fn encode_to_vec<E: Encode>(val: E, config: Configuration) -> Result<Vec<u8>, EncodeError> {
-    let mut encoder = EncoderImpl::new(VecWriter::new(), config);
+    let size = {
+        let mut encoder = EncoderImpl::new(SizeWriter::new(), config);
+        val.encode(&mut encoder)?;
+        usize::try_from(encoder.into_writer().bytes_written)
+            .map_err(|_| EncodeError::Other("encoded size exceeds usize"))?
+    };
+    let mut encoder = EncoderImpl::new(VecWriter::with_capacity(size), config);
     val.encode(&mut encoder)?;
     Ok(encoder.into_writer().into_inner())
 }
