@@ -22,7 +22,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 130,583 | 575 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 88,562 | 343 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 45,132 | 152 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 48,278 | 155 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 60,910 | 160 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 66,445 | 203 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 488,917 | 485 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,244,800/83,719,936 bytes (43.29291%). Raw-equal positions: 35,501,705/83,719,936 (42.40532%). Whole ELF reproduced: no.
+Compared .text: 36,247,946/83,719,936 bytes (43.29667%). Raw-equal positions: 35,504,562/83,719,936 (42.40873%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 89,952 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 89,955 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -9635,6 +9635,9 @@ Of 135,313 node #115 unwind-index entries, 89,952 start at the address of a comp
 | [vaults struct serialize SubAccount (rmp_named, copy 3, 0x4d6df50)](../research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/records.json) | `0x4d6df50..0x4d6e0ec` | first-party clean-room rebuild | 369/412 (89.56%) |
 | [vaults struct serialize SubAccount (rmp_compact, copy 3, 0x4d6e440)](../research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/records.json) | `0x4d6e440..0x4d6e716` | first-party clean-room rebuild | 688/726 (94.77%) |
 | [vaults per-dex state JSON Serialize (keys totalVaultEquity, perpsAtOpenInterestCap, leadingVaults; element of perpDexStates) 0x2f13010](../research/work-items/RE-001-i3925-vaults-perp-dex-state-json/records.json) | `0x2f13010..0x2f13175` | first-party clean-room rebuild | 321/357 (89.92%) |
+| [vaults Vault msgpack (rmp-serde) Serialize, 13 fields name..always_close_on_withdraw, 816 B monomorphization 0x44a66f0](../research/work-items/RE-001-i3925-vaults-vault-rmp-serialize/records.json) | `0x44a66f0..0x44a6a20` | first-party clean-room rebuild | 712/816 (87.25%) |
+| [vaults Vault msgpack (rmp-serde) Serialize, 13 fields name..always_close_on_withdraw, 1165 B monomorphization 0x44a6a20](../research/work-items/RE-001-i3925-vaults-vault-rmp-serialize/records.json) | `0x44a6a20..0x44a6ead` | first-party clean-room rebuild | 1,066/1,165 (91.50%) |
+| [vaults Vault msgpack (rmp-serde) Serialize, 13 fields name..always_close_on_withdraw, 1165 B monomorphization 0x4d7e5d0](../research/work-items/RE-001-i3925-vaults-vault-rmp-serialize/records.json) | `0x4d7e5d0..0x4d7ea5d` | first-party clean-room rebuild | 1,079/1,165 (92.62%) |
 | [bzip2-sys 0.1.13+1.0.8: fallbackSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x63152c0..0x6315ed1` | linked public C source build | 3,089/3,089 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: mainSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6315ee0..0x6317e09` | linked public C source build | 7,977/7,977 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: BZ2_blockSort](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6317e10..0x6317f31` | linked public C source build | 289/289 (100.00%) |
