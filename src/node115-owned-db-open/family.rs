@@ -2,7 +2,7 @@
 //! owner is opaque. Only the retained handles are copied into the DB.
 extern crate alloc;
 use crate::resources::RetainedOptions;
-use alloc::{string::String, vec::Vec};
+use alloc::{ffi::CString, string::String, vec::Vec};
 
 #[repr(C)]
 pub struct FamilyDescriptor<E, C, N> {
@@ -34,6 +34,15 @@ pub struct PreparedFamilies<E, C, N> {
 }
 
 impl<E, C, N> PreparedFamilies<E, C, N> {
+    /// Collect owned, terminated names after default insertion. Open
+    /// panics at the first interior NUL, dropping the completed prefix.
+    pub fn c_names(&self) -> Vec<CString> {
+        self.descriptors
+            .iter()
+            .map(|d| CString::new(d.name.as_bytes()).unwrap())
+            .collect()
+    }
+
     /// Model the successful directory path. A missing native options
     /// handle is fatal before either vector is handed to native open.
     pub fn prepare(
