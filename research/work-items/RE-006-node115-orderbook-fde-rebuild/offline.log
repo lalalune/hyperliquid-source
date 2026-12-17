@@ -287,3 +287,29 @@ NEGATIVE RESULTS (scratch, census --diff, target 0x2c2de60 509 B; built size / c
   match Err(e) => drop(e): 528 B / 116; Err(_e) => None: 116; Some(r.ok()?): 129; let-else: 125
   scoped key temporary (block or get_by(oid) helper): 513 B / 25; match Some(&si): 118
   + *key == x.key: 23; + u8 flag: 23; + u32 flag: 0
+
+$ add pxctx::ob_ctx_mid_t3c11290 (+ best3, mid2, KEEP entry) to lib_jem.rs
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 19 windows / 11069 B (10110 raw-equal), 16 unique bodies, 1 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 19/19 complete-FDE windows relocation-qualified, 11069 B (10110/11069 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x3c11290
+0x3c11290 target 731 B, built _ZN6ob_jem5pxctx19ob_ctx_mid_t3c1129017h596adf1d733b4ce0E 731 B, 0 changed lines
+
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 19 windows / 11069 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ candidates without any registered window (byte-windows.json index + all shards; any overlap counts) after register
+180 121 722988
+NEGATIVE RESULTS (scratch, census --diff, target 0x3c11290 731 B; built size / changed normalized lines):
+  literal nested if/match, books[idx] written twice, match on validate with mid2 in both arms: 721 B / 75
+  (two books[idx] panic Locations, validate-path midpoint tail-merged into the book path, key slot below buffers)
+  one books[idx] after a labelled-block bool flag: 737 B / 98 (midpoint shapes swapped between paths)
+  shared books[idx] closure (bk): 702 B / 71; validate-path spellings nzok / andok / thenok / map_or: 71
+  validate path as let-else or .ok()? closure (NonZeroU64 ?), then explicit zero tests: 729 B / 64
+  + mapped value scoped into an Option<bool> match before the calls (slot sharing): 731 B / 4 (Err test cmp 0/jne)
+  Err spellings match Err-first / Ok-first / .ok() let-else / is_err(): 4; closure returning .ok() only: 4
+  + whole validate path as an Option<u64> closure with .ok()? and NonZeroU64::new(..)?: 731 B / 0 (kept);
+    the same closure with an explicit '== 0 || == 0 -> None' test also gives 0
