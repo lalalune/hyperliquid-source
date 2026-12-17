@@ -1,8 +1,11 @@
 """MIT. RE-006 level map probe: compare L1Map<i64, Level> bodies with the node #115 level-map callees.
 
   python3 research/work-items/RE-006-node115-level-map-l1map/check.py           static: bodies.bin vs target
-  python3 research/work-items/RE-006-node115-level-map-l1map/check.py --build   rebuild the probe (cargo +1.95.0)
-                                                                                and rewrite bodies.bin + records.json
+  python3 research/work-items/RE-006-node115-level-map-l1map/check.py --build   rebuild both probes (cargo +1.95.0)
+                                                                                and rewrite bodies*.bin + records*.json
+Probe 'base' builds src/node115-base l1_map.rs; probe 'variant' builds variant/mymap.rs (VacantEntry::Small
+declares key before idx).
+  python3 research/work-items/RE-006-node115-level-map-l1map/check.py --diff variant 0x4dc42f0   structural diff
 """
 import glob
 import hashlib
@@ -34,11 +37,15 @@ def compare(tgt, body):
     }
 
 
-def build():
+PROBES = {"base": (HERE, "l1_map", ""), "variant": (HERE / "variant", "mymap", "-variant")}
+
+
+def build(name):
+    crate, modtag, suffix = PROBES[name]
     out = tempfile.mkdtemp(prefix="re006-lvmap-")
     env = dict(os.environ, CARGO_TARGET_DIR=out)
     subprocess.run(["cargo", "+1.95.0", "rustc", "--bin", "map-probe", "--release", "--locked", "--",
-                    "--emit=obj,link", "-C", "save-temps"], cwd=HERE, env=env, check=True,
+                    "--emit=obj,link", "-C", "save-temps"], cwd=crate, env=env, check=True,
                    capture_output=True)
     data, text, ends = v.census.load_target()
     bodies, rows = bytearray(), []
@@ -51,7 +58,7 @@ def build():
             if raw[:4] != b"\x7fELF":
                 continue
             for syms, body, rels in v.census.object_functions(raw):
-                if any(pat in s and "l1_map" in s for s in syms):
+                if any(pat in s and modtag in s for s in syms):
                     c = compare(tgt, body)
                     if best is None or c["structural_diff_lines"] < best[0]["structural_diff_lines"]:
                         best = (c, body, sorted(syms)[0])
@@ -60,14 +67,15 @@ def build():
                          size=len(body), body_sha256=hashlib.sha256(body).hexdigest(),
                          target_sha256=hashlib.sha256(tgt).hexdigest(), **c))
         bodies += body
-    (HERE / "bodies.bin").write_bytes(bodies)
-    (HERE / "records.json").write_text(json.dumps({"rows": rows}, indent=1, sort_keys=True) + "\n")
+    (HERE / f"bodies{suffix}.bin").write_bytes(bodies)
+    (HERE / f"records{suffix}.json").write_text(json.dumps({"rows": rows}, indent=1, sort_keys=True) + "\n")
 
 
-def check():
+def check(name):
+    suffix = PROBES[name][2]
     data, text, ends = v.census.load_target()
-    bodies = (HERE / "bodies.bin").read_bytes()
-    rows = json.loads((HERE / "records.json").read_text())["rows"]
+    bodies = (HERE / f"bodies{suffix}.bin").read_bytes()
+    rows = json.loads((HERE / f"records{suffix}.json").read_text())["rows"]
     ok = True
     for r in rows:
         a = int(r["target"], 16)
@@ -78,11 +86,28 @@ def check():
                 and hashlib.sha256(tgt).hexdigest() == r["target_sha256"]
                 and all(c[k] == r[k] for k in c))
         ok &= good
-        print(r["target"], r["target_size"], r["label"], "probe", r["size"], "B", c, "ok" if good else "MISMATCH")
+        print(name, r["target"], r["target_size"], r["label"], "probe", r["size"], "B", c, "ok" if good else "MISMATCH")
     return 0 if ok else 1
 
 
+def diff(name, target):
+    import difflib
+    suffix = PROBES[name][2]
+    data, text, ends = v.census.load_target()
+    bodies = (HERE / f"bodies{suffix}.bin").read_bytes()
+    r = {r["target"]: r for r in json.loads((HERE / f"records{suffix}.json").read_text())["rows"]}[target]
+    a = int(target, 16)
+    t = v.norm(v.insns(v.census.tbytes(data, text, a, ends[a]), 0), True)
+    b = v.norm(v.insns(bodies[r["offset"]:r["offset"] + r["size"]], 0), True)
+    print("\n".join(difflib.unified_diff(t, b, "target", name, n=1, lineterm="")))
+
+
 if __name__ == "__main__":
+    if "--diff" in sys.argv:
+        i = sys.argv.index("--diff")
+        diff(sys.argv[i + 1], sys.argv[i + 2])
+        sys.exit(0)
     if "--build" in sys.argv:
-        build()
-    sys.exit(check())
+        for n in PROBES:
+            build(n)
+    sys.exit(max(check(n) for n in PROBES))
