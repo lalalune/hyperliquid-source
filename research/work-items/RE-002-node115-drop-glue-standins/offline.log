@@ -1,0 +1,18 @@
+$ cd research/work-items/RE-002-node115-drop-glue-standins/harness && RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=$TMP/dgs-target cargo +1.95.0 build --release --offline
+   Compiling dgs v0.0.0 (/home/user/w/vendored-crates-lead/research/work-items/RE-002-node115-drop-glue-standins/harness)
+    Finished `release` profile [optimized] target(s) in 28.46s
+
+$ python3 research/work-items/RE-002-node115-drop-glue-standins/census.py --generate $TMP/dgs-target
+0x22ff310  130 B T136o88  relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x242bee0  130 B T136o88  relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x2dde170  130 B T136o88  relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x22fa480  120 B T128o80  relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+4 windows, 510 bytes, all relocation-qualified
+superseded same-extent candidates removed from research/byte-windows.json:
+  node115-i3929-hse-22fa480 0x22fa480 120 B | indexmap unmatched same-extent candidate: _ZN4core3ptr113drop_in_place
+  node115-i3929-hse2-22ff310 0x22ff310 130 B | indexmap unmatched same-extent candidate: _ZN4core3ptr131drop_in_place
+  node115-i3929-hse2-242bee0 0x242bee0 130 B | indexmap unmatched same-extent candidate: _ZN4core3ptr131drop_in_place
+  node115-i3929-hse2-2dde170 0x2dde170 130 B | indexmap unmatched same-extent candidate: _ZN4core3ptr131drop_in_place
+(0x29f3860, 0x2ca8a80 and 0x2f03c20 matched an 88-byte stand-in in an earlier build of this harness, not logged here; they were re-pointed meanwhile by the info-api lane to its own rebuild and are left to it)
+$ python3 tools/register_census_delta.py research/work-items/RE-002-node115-drop-glue-standins
+registered 4 windows from research/work-items/RE-002-node115-drop-glue-standins
