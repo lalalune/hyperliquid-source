@@ -1,0 +1,129 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x3db11a0",
+  "end": "0x3db1462",
+  "file_offset": "0x3db01a0",
+  "body_sha256": "2d59c5f0eccd8da4c179a3c5841f57214e6d1a17333b6f3ad3bc5dee15547d11",
+  "fde": {
+    "fde": 19313364,
+    "cie": 17028612,
+    "start": 64688544,
+    "end": 64689250,
+    "lsda": 3195780
+  },
+  "cfg": [
+    [
+      "0x3db11c6",
+      "je",
+      "0x3db11d5"
+    ],
+    [
+      "0x3db11db",
+      "je",
+      "0x3db12d2"
+    ],
+    [
+      "0x3db11f0",
+      "je",
+      "0x3db142e"
+    ],
+    [
+      "0x3db1206",
+      "je",
+      "0x3db12eb"
+    ],
+    [
+      "0x3db1243",
+      "je",
+      "0x3db129b"
+    ],
+    [
+      "0x3db1299",
+      "jne",
+      "0x3db1270"
+    ],
+    [
+      "0x3db129e",
+      "je",
+      "0x3db1401"
+    ],
+    [
+      "0x3db12c2",
+      "jne",
+      "0x3db12f3"
+    ],
+    [
+      "0x3db12cb",
+      "jae",
+      "0x3db1346"
+    ],
+    [
+      "0x3db12cd",
+      "jmp",
+      "0x3db1401"
+    ],
+    [
+      "0x3db12e5",
+      "jne",
+      "0x3db120c"
+    ],
+    [
+      "0x3db12ee",
+      "jmp",
+      "0x3db1401"
+    ],
+    [
+      "0x3db1337",
+      "jne",
+      "0x3db1310"
+    ],
+    [
+      "0x3db1340",
+      "jb",
+      "0x3db1401"
+    ],
+    [
+      "0x3db13fb",
+      "jne",
+      "0x3db1360"
+    ],
+    [
+      "0x3db1404",
+      "je",
+      "0x3db1416"
+    ],
+    [
+      "0x3db1436",
+      "jmp",
+      "0x3db11ca"
+    ],
+    [
+      "0x3db1444",
+      "je",
+      "0x3db145a"
+    ]
+  ],
+  "xrefs": [
+    {
+      "caller": "0x3ce1080",
+      "end": "0x3ce15ad",
+      "site": "0x3ce126a",
+      "callee": "0x3892d40",
+      "bytes": "e8d11abbff"
+    },
+    {
+      "caller": "0x3892d40",
+      "end": "0x3892ed8",
+      "site": "0x3892d6c",
+      "callee": "0x3db11a0",
+      "bytes": "e82fe45100"
+    }
+  ],
+  "bindings": {
+    "handle_error": "0x64df498",
+    "_rjem_malloc": "0x64df480",
+    "_rjem_sdallocx": "0x64df4a0",
+    "_Unwind_Resume": "0x63f0a50"
+  },
+  "parser_sha256": "3f8f0ced942bb740726a38244c2fa7fae1bc8b242104db5e4f78392d5120614b"
+}
