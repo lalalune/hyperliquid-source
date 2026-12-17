@@ -1,0 +1,37 @@
+{
+  "head": "49ec9ebb686ad6a3c008a45ec0c4ea9f5856331e",
+  "origin_main": "e536c4575892d4577e5e725200d238b9cbed7f6d",
+  "fetch_exit": 0,
+  "selected_inputs_identical_to_origin_main": true,
+  "prior_unwind_search": {
+    "method": "git grep literal lowercase hexadecimal without 0x and decimal start addresses in tracked paths containing unwind or i11364, suffix .json/.py/.md",
+    "files_searched": 147,
+    "matching_files": []
+  },
+  "platform": "Linux x86_64",
+  "binutils": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+  "reproduce": {
+    "exit": 0,
+    "log_sha256": "4ac5e96e66d484b1151dab8bbc9ea2cec0324cfef5f2b22f08cb68cc3b0ef99d"
+  },
+  "doctor": {
+    "exit": 0,
+    "log_sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d",
+    "limitations": [
+      "Ghidra unavailable; not used",
+      "rust 1.94.1 unavailable; task uses installed 1.95.0"
+    ]
+  },
+  "raw_disassembly_command": "objdump -d --start-address=0x27737f0 --stop-address=0x2773809 artifacts/node/115/hl-node",
+  "verify": {
+    "exit": 0,
+    "log_sha256": "f9b7d4fda2d1a88277be9c7f76f9bb01026dfa55e686a6480437940c88276879",
+    "summary": "Verified 9668 evidence-packet manifests and 70644 entries (1 grandfathered rows reference no committed file)."
+  },
+  "focused_replay": {
+    "exit": 0,
+    "fresh_builds_equal": true,
+    "controls_rejected": 123
+  },
+  "full_tests_and_catalogue": "coordinator-owned; not run by worker"
+}
