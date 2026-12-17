@@ -38,6 +38,10 @@ TARGETS = [
          start=0x2aa2190, end=0x2aa21f4, symbol=(b"drop_in_place$LT$nested_future_drop..Sx$GT$",)),
     dict(name="drop_in_place of a struct { 24-byte no-drop prefix, Arc<A>, U with an upstream Drop impl, Z } (second copy)",
          start=0x2c8e090, end=0x2c8e0f4, symbol=(b"drop_in_place$LT$nested_future_drop..Sx2$GT$",)),
+    dict(name="drop_in_place of a struct { 24-byte no-drop prefix, hash table of 40-byte Copy entries, U with an upstream Drop impl, Z } (first copy)",
+         start=0x2aaa060, end=0x2aaa0dc, symbol=(b"drop_in_place$LT$nested_future_drop..Sy$GT$",)),
+    dict(name="drop_in_place of a struct { 24-byte no-drop prefix, hash table of 40-byte Copy entries, U with an upstream Drop impl, Z } (second copy)",
+         start=0x2c928c0, end=0x2c9293c, symbol=(b"drop_in_place$LT$nested_future_drop..Sy2$GT$",)),
 ]
 OUT = ROOT / "work/re008-nested-future-drop"
 UNWIND_RESUME = 0x63f0a50
