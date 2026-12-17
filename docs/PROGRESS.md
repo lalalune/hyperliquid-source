@@ -21,7 +21,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 235,996 | 517 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 203,437 | 631 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 206,335 | 403 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 150,768 | 228 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 151,006 | 231 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 90,131 | 200 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 179,197 | 260 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 463,791 | 269 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 51,507,766/83,719,936 bytes (61.52390%). Raw-equal positions: 49,728,075/83,719,936 (59.39813%). Whole ELF reproduced: no.
+Compared .text: 51,508,004/83,719,936 bytes (61.52418%). Raw-equal positions: 49,728,313/83,719,936 (59.39841%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 107,071 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 107,074 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -10076,6 +10076,9 @@ Of 135,313 node #115 unwind-index entries, 107,071 start at the address of a com
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::VipFees as serde_core::de::Deseria (0x4971fd0)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x4971fd0..0x49735f5` | first-party clean-room rebuild | 5,334/5,669 (94.09%) |
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::ReferrerState as serde_core::de::D (0x4b1f3f0)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x4b1f3f0..0x4b21501` | first-party clean-room rebuild | 8,060/8,465 (95.22%) |
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::AddCrossScaledVlm as serde_core::d (0x4b95190)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x4b95190..0x4b96250` | first-party clean-room rebuild | 4,047/4,288 (94.38%) |
+| [SpotUserState::default (0x3d25c00)](../research/work-items/RE-004-node115-defaults-and-chain-next/records.json) | `0x3d25c00..0x3d25c32` | first-party clean-room rebuild | 50/50 (100.00%) |
+| [PerpUserState::default (0x44e9f40)](../research/work-items/RE-004-node115-defaults-and-chain-next/records.json) | `0x44e9f40..0x44e9f8d` | first-party clean-room rebuild | 77/77 (100.00%) |
+| [core::iter::Chain<Chain<Iter<f64>,Iter<f64>>,Iter<f64>> and_then_or_clear (0x36e1b90)](../research/work-items/RE-004-node115-defaults-and-chain-next/records.json) | `0x36e1b90..0x36e1bff` | first-party clean-room rebuild | 111/111 (100.00%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-i3906-foundation-relocations/comparison.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 201/221 (90.95%) |
