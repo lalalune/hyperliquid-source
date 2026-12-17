@@ -20,9 +20,12 @@ class SignatureVotesIdentity115Tests(unittest.TestCase):
     def test_registry_rows(self):
         functions = json.loads((PACKET / "records.json").read_text())["functions"]
         # votes_drop is registered by node115-l1pair-variant-36d23c0.
-        rows = {w["start"]: w["end"] for w in load_registry(ROOT)["windows"]
-                if w["id"].startswith("node115-i3914-l1-shared-votes-")}
-        self.assertEqual(rows, {f["fde"]["start"]: f["fde"]["end"] for k, f in functions.items() if k != "votes_drop"})
+        # Other packets also use the "votes-" id prefix, so look the five functions up by address.
+        expected = [(f["fde"]["start"], f["fde"]["end"], "l1-shared") for k, f in functions.items() if k != "votes_drop"]
+        self.assertEqual(len(expected), 4)
+        rows = [(w["start"], w["end"], w["component"]) for w in load_registry(ROOT)["windows"]
+                if any(w["start"] < end and start < w["end"] for start, end, _ in expected)]
+        self.assertEqual(sorted(rows), sorted(expected))
 
 
 if __name__ == "__main__":

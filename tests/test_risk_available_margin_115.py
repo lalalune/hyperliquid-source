@@ -18,9 +18,9 @@ def run(*args):
                           capture_output=True, text=True, check=False)
 
 
-def superseded(window):
-    """RE-007-node115-margin-folds now backs the window, as a full match."""
-    return ("RE-007-node115-margin-folds/" in window["evidence"]
+def superseded(window, packet="RE-007-node115-margin-folds"):
+    """A later packet now backs the window, as a full match."""
+    return (packet + "/" in window["evidence"]
             and "comparison_mode" not in window)
 
 
@@ -83,7 +83,7 @@ class AvailableMargin115Test(unittest.TestCase):
         self.assertIn("0x3beb390..0x3beb700: extent mismatch, target FDE 880 B, built margin_deficits 1384 B",
                       run().stdout)
 
-    def test_shortfall_is_extent_mismatch_not_credited(self):
+    def test_shortfall_is_extent_mismatch_here_and_superseded(self):
         doc = json.loads((PACKET / "records.json").read_text())
         rec = doc["records"][3]
         self.assertEqual((rec["start"], rec["end"], rec["target_fde_bytes"]), (0x3BEBD70, 0x3BEC0F2, 898))
@@ -93,7 +93,7 @@ class AvailableMargin115Test(unittest.TestCase):
         windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
         ours = [w for w in windows if w["id"] == rec["id"]]
         self.assertEqual(len(ours), 1)
-        self.assertEqual(ours[0]["comparison_mode"], "extent-mismatch")
+        self.assertTrue(superseded(ours[0], "RE-007-i3916-risk-initial-shortfall"))
         self.assertIn("0x3bebd70..0x3bec0f2: extent mismatch, target FDE 898 B, built initial_shortfall 1447 B",
                       run().stdout)
 
