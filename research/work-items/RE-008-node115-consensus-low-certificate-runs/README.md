@@ -72,3 +72,13 @@ project-authored tests and build tools ran. No captured process ran.
 No gate change. Full reader code, shared callers, long sort, signature checks,
 unwind program equivalence and component ownership remain open. Next compare
 the reader's representation selection with the ring and tree builders.
+
+### Replaying in a different checkout
+
+The original record includes Rust's full mangled names. Rebuilding with
+another absolute path to the vendored crates changed the final 16 hex
+digits of the two symbol hashes and the executable digest. The code bytes,
+lengths and FDE coordinates remained equal. Replay requires the complete
+Vec::dedup_by prefix, a valid compiler suffix, and identical full symbols
+across the two clean builds. Only the suffix may differ from the original
+build's name. See the second comparison in offline.log.

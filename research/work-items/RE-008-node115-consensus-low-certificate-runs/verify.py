@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -187,7 +188,16 @@ def verify(rebuild, write=False):
         archive.write_text(blob.hex() + '\n')
         records.write_text(json.dumps(out, indent=2) + '\n')
     compare(bytes.fromhex(archive.read_text()), blob)
-    require(json.loads(records.read_text()) == out, 'record drift')
+    retained = json.loads(records.read_text())
+    # Cargo path dependencies can change Rust's disambiguator across checkouts.
+    # Require identical symbols within each build pair and compare all other
+    # fields, including full FDE coordinates, against the saved pair.
+    for expected, actual in zip(retained['compiled'], symbols, strict=True):
+        prefix = '_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by'
+        for name in (expected['name'], actual['name']):
+            require(re.fullmatch(re.escape(prefix) + r'17h[0-9a-f]{16}E', name), 'wrong symbol')
+        expected['name'] = actual['name']
+    require(retained == out, 'record drift')
 
 
 if __name__ == '__main__':
