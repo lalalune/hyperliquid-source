@@ -90,13 +90,24 @@ class TestEvmRpcI3922ExpectingAndVisitorsRawEqual115(unittest.TestCase):
         for idx, rec in enumerate(doc["records"]):
             wid = rec["id"]
             existing = dict(reg["windows"][by_id[wid]])
+            orig = existing
+            while isinstance(orig.get("prior_candidate"), dict):
+                pc = orig["prior_candidate"]
+                if set(pc.keys()) == {"path", "pointer"}:
+                    val = json.loads((ROOT / pc["path"]).read_text())
+                    for k in pc["pointer"]:
+                        val = val[k]
+                    pc = val
+                merged = {k: v for k, v in orig.items() if k != "prior_candidate"}
+                merged.update(pc)
+                orig = merged
             if idx % 2 == 0:
                 prior = {
-                    "source": existing["source"],
-                    "source_kind": existing["source_kind"],
-                    "boundary_basis": existing["boundary_basis"],
-                    "evidence": existing["evidence"],
-                    "relocations": existing.get("relocations"),
+                    "source": orig["source"],
+                    "source_kind": orig["source_kind"],
+                    "boundary_basis": orig["boundary_basis"],
+                    "evidence": orig["evidence"],
+                    "relocations": orig.get("relocations"),
                 }
             else:
                 prior = {
