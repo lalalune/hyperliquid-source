@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 extern crate alloc;
 use alloc::{collections::BTreeMap, string::String};
+pub mod index;
 pub mod volume;
 pub type Address = [u8; 20];
 #[derive(Clone, Debug, Eq, PartialEq)]
