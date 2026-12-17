@@ -49,10 +49,10 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 55,252,554/83,719,936 | 65.99689% |
-| Target .text bytes raw-equal | 53,223,323/83,719,936 | 63.57306% |
-| Target .text bytes relocation-qualified | 55,044,110/83,719,936 | 65.74791% |
+| Target .text bytes raw-equal | 53,223,371/83,719,936 | 63.57311% |
+| Target .text bytes relocation-qualified | 55,045,512/83,719,936 | 65.74959% |
 | Whole-ELF bytes compared | 55,252,554/105,896,032 | 52.17623% |
-| Whole-ELF bytes raw-equal | 53,223,323/105,896,032 | 50.25998% |
+| Whole-ELF bytes raw-equal | 53,223,371/105,896,032 | 50.26002% |
 | First-party .text bytes compared | 13,024,732/83,719,936 | 15.55750% |
 | Indexed unwind starts with a comparison window at the same address | 111,904/135,313 | 82.70011% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
@@ -109,7 +109,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,252,554/83,719,936 bytes (65.99689%). Raw-equal positions: 53,223,323/83,719,936 (63.57306%). Whole ELF reproduced: no.
+Compared .text: 55,252,554/83,719,936 bytes (65.99689%). Raw-equal positions: 53,223,371/83,719,936 (63.57311%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 111,904 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -106703,7 +106703,7 @@ Of 135,313 node #115 unwind-index entries, 111,904 start at the address of a com
 | [Traffic::get (0x4781450)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x4781450..0x4781872` | first-party rebuild | 1,058/1,058 (100.00%) |
 | [Compression::get (0x4785a10)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x4785a10..0x4785e0d` | first-party rebuild | 1,021/1,021 (100.00%) |
 | [IpSemaphore global and per-IP try_acquire_owned (0x4770f40)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x4770f40..0x47710d9` | first-party rebuild | 409/409 (100.00%) |
-| [IpSemaphore constructor Pool::new (0x47710e0)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x47710e0..0x477165a` | first-party rebuild | 1,196/1,402 (85.31%) |
+| [IpSemaphore constructor Pool::new (0x47710e0)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x47710e0..0x477165a` | first-party rebuild | 1,244/1,402 (88.73%) |
 | [IP admission lock-site wrapper, LockId::track instance (0x4774c50)](../research/work-items/RE-012-node115-lock-site-wrapper/records.json) | `0x4774c50..0x4774eab` | first-party rebuild | 520/603 (86.24%) |
 | [Per-IP lock and acquisition, Profile::timed_acquire (0x47849c0)](../research/work-items/RE-012-node115-timed-attempt-placement/records.json) | `0x47849c0..0x4784cf9` | first-party clean-room rebuild (relocations placed) | 825/825 (100.00%) |
 | [IP registry prune (0x476c260)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x476c260..0x476c5b3` | first-party rebuild | 851/851 (100.00%) |
