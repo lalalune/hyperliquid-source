@@ -81,7 +81,10 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         splits = {}
         for name, count in [('residual-splits', 42), ('residual-cleanup-splits', 36),
                             ('residual-entries', 48), ('residual-bulk', 36),
-                            ('residual-navigation', 35), ('residual-sequences', 79)]:
+                            ('residual-navigation', 35), ('residual-sequences', 79),
+                            ('residual-collect', 88), ('residual-sort', 181),
+                            ('residual-builders', 93), ('residual-containers', 152),
+                            ('residual-folds', 94)]:
             packet = PACKET.parent / ('RE-002-node115-hashbrown-' + name + '-link')
             rows = json.loads((packet / 'linked-comparison.json').read_bytes())['records']
             self.assertEqual(len(rows), count)
