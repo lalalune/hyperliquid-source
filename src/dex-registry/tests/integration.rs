@@ -248,6 +248,57 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
         );
     }
     assert_eq!(check_name("xy", &"é".repeat(25)), Ok(PrepareNew));
+    use dex_registry::registry::PreparedRegistration;
+    assert_eq!(
+        reg.prepare_registration(&existing, "abc", || panic!()),
+        Ok(PreparedRegistration::Existing(pdi1))
+    );
+    let prepare = |name: &str, perp_count, updater| {
+        reg.prepare_registration(&new, name, || {
+            (
+                CreationInputs {
+                    perp_count,
+                    ..input
+                },
+                CreationNames {
+                    rows_68: &[],
+                    rows_38: &[],
+                },
+                updater,
+            )
+        })
+    };
+    assert_eq!(
+        prepare("spot", 1, None),
+        Err(RegistryError::DuplicateDexName("spot".into()))
+    );
+    assert_eq!(
+        prepare("xyz", 1, None),
+        Err(RegistryError::RegistryLengthMismatch)
+    );
+    for updater in [None, Some([0; 20]), Some(stranger), Some(oracle_sub)] {
+        let PreparedRegistration::New {
+            pdi,
+            collateral,
+            schema,
+        } = prepare("xyz", 2, updater).unwrap()
+        else {
+            panic!()
+        };
+        assert_eq!((pdi, collateral), (Pdi(2), 1));
+        assert_eq!(schema.name, "xyz");
+        assert_eq!(schema.full_name, input.full_name);
+        assert_eq!(schema.deployer, stranger);
+        assert_eq!(schema.oracle_updater, updater);
+        assert_eq!(schema.fee_recipient, None);
+        assert!(schema.asset_to_oi_cap.is_empty());
+        let mut grants = SubDeployers::default();
+        if let Some(address) = updater {
+            grants.grant(Hip3DeployAction::SetOracle, address);
+        }
+        assert_eq!(schema.sub_deployers, grants);
+        assert_eq!(reg.len(), 2);
+    }
     for full in ["", &"é".repeat(26)] {
         assert_eq!(
             check_name("spot", full),

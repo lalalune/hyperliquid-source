@@ -8,7 +8,7 @@
 use crate::{
     disabled_state_codec::DisabledState,
     schema::{DexKind, DexMetadata, Hip3Schema},
-    sub_deployers::Hip3DeployAction,
+    sub_deployers::{Hip3DeployAction, SubDeployers},
     Address,
 };
 
@@ -175,6 +175,18 @@ pub struct CreationNames<'a> {
     pub rows_38: &'a [&'a str],
 }
 
+/// Logical input to the asset step at 0x38b3f90. A new pair is staged,
+/// and its index must still be checked when committing the result.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PreparedRegistration {
+    Existing(Pdi),
+    New {
+        pdi: Pdi,
+        collateral: u64,
+        schema: Box<Hip3Schema>,
+    },
+}
+
 /// Errors returned by checked DEX registry lookups and registration.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RegistryError {
@@ -200,6 +212,8 @@ pub enum RegistryError {
     InvalidDexName(DexNameStatus),
     /// Full name outside one through fifty bytes after collateral admission.
     InvalidDexFullNameLength,
+    /// Unequal PerpDex and clearinghouse lengths (0xf0, "unexpected").
+    RegistryLengthMismatch,
     /// RegisterAsset lookup and the payload word at +8 disagree (0x156).
     DexRegistrationMismatch,
     /// RegisterAsset +0x98 exceeds its conditional bound (0x154).
@@ -475,6 +489,45 @@ impl<C> DexRegistry<C> {
             return Err(RegistryError::DuplicateDexName(name.to_owned()));
         }
         Ok(route)
+    }
+
+    /// Continue from successful stake validation to schema construction.
+    /// The optional address represents a valid Option at +0x38 of the
+    /// creation argument. The registry models the live clearinghouse count.
+    pub fn prepare_registration<'a>(
+        &self,
+        registration: &AssetRegistration,
+        name: &str,
+        creation: impl FnOnce() -> (CreationInputs<'a>, CreationNames<'a>, Option<Address>),
+    ) -> Result<PreparedRegistration, RegistryError> {
+        if let AssetRegistrationRoute::Existing(_) = registration.route {
+            return self
+                .resolve_registration_owner(name, &registration.deployer)
+                .map(PreparedRegistration::Existing);
+        }
+        let (input, names, oracle_updater) = creation();
+        self.check_registration_metadata(registration, name, || (input, names))?;
+        if input.perp_count != self.len() {
+            return Err(RegistryError::RegistryLengthMismatch);
+        }
+
+        let mut sub_deployers = SubDeployers::default();
+        if let Some(updater) = oracle_updater {
+            sub_deployers.grant(Hip3DeployAction::SetOracle, updater);
+        }
+        Ok(PreparedRegistration::New {
+            pdi: Pdi(input.perp_count),
+            collateral: input.collateral,
+            schema: Box::new(Hip3Schema {
+                name: name.to_owned(),
+                full_name: input.full_name.to_owned(),
+                deployer: registration.deployer,
+                oracle_updater,
+                fee_recipient: None,
+                asset_to_oi_cap: Default::default(),
+                sub_deployers,
+            }),
+        })
     }
 
     fn check_single_dex(&self, deployer: &Address) -> Result<(), RegistryError> {
