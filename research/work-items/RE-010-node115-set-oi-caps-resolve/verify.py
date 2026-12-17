@@ -89,6 +89,8 @@ DECOY = [STD[0], ('abc', 7, ['abc:X', 'abc:Y', 'abc:Z'], {}, [1, 1, 1])]
 TWIN = [STD[0], ('dup', 1, ['dup:B', 'dup:A', 'dup:A'], {}, [1, 1, 1])]
 LONG = 'abc:' + 'X' * 97           # 101 bytes
 EDGE = 'abc:' + 'X' * 96           # 100 bytes
+LONG_UNKNOWN = 'qqq:' + 'X' * 97   # 101 bytes, no row named qqq
+LONG_MAIN = 'Z' * 101              # 101 bytes, no ':' (Main), no asset of that name
 
 # name: (rows, [(coin, cap or None)]). Coins are listed in byte order, as the action map holds them.
 VECTORS = [
@@ -122,6 +124,12 @@ VECTORS = [
     ('index-word', DECOY, [('abc:Y', 1000000)]),
     ('first-equal-name', TWIN, [('dup:A', None)]),
     ('no-rows', [], [('BTC', None)]),
+    # Review of 08278252b, finding 1: the length check comes before the DEX lookup, the asset
+    # scan and the cap checks, and entries are checked one at a time.
+    ('long-unknown-dex', STD, [(LONG_UNKNOWN, None)]),
+    ('long-unknown-dex-low-cap', STD, [(LONG_UNKNOWN, 5)]),
+    ('long-main', STD, [(LONG_MAIN, None)]),
+    ('entry-before-length', STD, [('abc:X', 1), (LONG_UNKNOWN, None)]),
 ]
 
 # Single-byte code patches: (VA, new byte, what changes).

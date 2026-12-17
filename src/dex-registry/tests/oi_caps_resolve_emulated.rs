@@ -230,5 +230,5 @@ fn resolve_matches_node115_records() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 30);
+    assert_eq!(checked, 34);
 }
