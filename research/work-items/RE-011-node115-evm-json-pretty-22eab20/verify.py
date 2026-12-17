@@ -1,5 +1,6 @@
-"""PARTIAL: localize node 115 serde_json PrettyFormatter serializers 0x22eab20 (L1ToEvmNative, 453 B)
-and 0x22ea830 (L1ToEvmErc20, 746 B). Not a byte match: both builds differ only in the struct end path.
+"""Shape comparison of node 115 serde_json PrettyFormatter serializers 0x22eab20 (L1ToEvmNative, 453 B)
+and 0x22ea830 (L1ToEvmErc20, 746 B) against the linked harness build (built-*.bin). The linked bodies
+carry harness addresses; qualify.py does the relocation-qualified byte comparison on the post-LTO objects.
 
 Static only: reads the authenticated 115 image and the committed build output (built-*.bin).
 --rebuild rebuilds harness/ offline from src/node-runtime/vendor with cargo +1.95.0 and checks that the
@@ -32,6 +33,8 @@ UNITS = {
     "erc20": {"start": 0x22EA830, "needle": "evm..L1ToEvmErc20$GT$9serialize", "bin": "built-erc20.bin"},
 }
 VENDOR = "src/node-runtime/vendor"
+# serde_json source path recorded in the node 115 panic Location for ser.rs (.rodata 0x449ad3, 59 bytes)
+SERDE_JSON_PATH = "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json"
 
 
 def require(ok, message):
@@ -130,6 +133,8 @@ def cargo(verb, tmp, extra=(), env=None):
            "--config", "source.vendored.directory=\"%s\"" % (ROOT / VENDOR),
            verb, "--release", "--offline", "--locked",
            "--manifest-path", str(PACKET / "harness/Cargo.toml"), "--target-dir", tmp, *extra]
+    env = dict(os.environ if env is None else env)
+    env["RUSTFLAGS"] = "--remap-path-prefix=%s=%s" % (ROOT / VENDOR / "serde_json-1.0.154", SERDE_JSON_PATH)
     return subprocess.run(cmd, check=True, env=env, capture_output=True, text=True)
 
 
