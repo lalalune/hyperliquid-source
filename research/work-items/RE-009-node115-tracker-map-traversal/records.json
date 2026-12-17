@@ -1,0 +1,206 @@
+{
+ "capstone": "5.0.7",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "templates": {
+  "dispatch": [
+   "cmp rbx, r15",
+   "mov rdi, r12",
+   "mov r8, r13",
+   "je L27",
+   "test r8, r8",
+   "je L36",
+   "mov rcx, qword ptr [rdi + 0x10]",
+   "xor eax, eax",
+   "cmp rcx, rbx",
+   "cmovae rax, rbx",
+   "sub rcx, rax",
+   "mov rax, rbx",
+   "sub rax, rcx",
+   "mov rdx, r8",
+   "sub rdx, rax",
+   "ja L39",
+   "lea rbx, [rcx + r8]",
+   "jmp L38",
+   "mov qword ptr [rsp + 8], 0",
+   "mov qword ptr [rsp + 0x10], 8",
+   "mov qword ptr [rsp + 0x18], 0",
+   "mov qword ptr [rsp + 0x20], 0",
+   "mov qword ptr [rsp + 0x28], 8",
+   "mov qword ptr [rsp + 0x30], 0",
+   "cmp rbx, r15",
+   "mov r8, qword ptr [rsp + 0x38]",
+   "jne L36",
+   "mov rcx, qword ptr [rdi + 8]",
+   "mov rax, qword ptr [rdi + 0x10]",
+   "xor edx, edx",
+   "test rcx, rcx",
+   "setne dl",
+   "cmove r8, rcx",
+   "xor eZ, eZ",
+   "mov rS, rdx",
+   "jmp L42",
+   "xor ecx, ecx",
+   "xor ebx, ebx",
+   "xor edx, edx",
+   "mov rax, qword ptr [rdi + 8]",
+   "SCALE first, end1, end2 by STRIDE",
+   "mov eS, 2",
+   "STORE state, first, end1, buffer, end2, 0, end1, buffer, count"
+  ],
+  "loop": [
+   "cmp rS, 2",
+   "jne L21",
+   "mov r13, qword ptr [rsp + 0x48]",
+   "mov rax, qword ptr [rsp + 0x50]",
+   "cmp r13, rax",
+   "jne L14",
+   "lea rcx, [rsp + 0x48]",
+   "movups xmm0, xmmword ptr [rcx + 0x10]",
+   "movups xmmword ptr [rcx], xmm0",
+   "mov qword ptr [rsp + 0x58], r13",
+   "mov qword ptr [rsp + 0x60], rax",
+   "mov r13, qword ptr [rsp + 0x48]",
+   "cmp r13, qword ptr [rsp + 0x50]",
+   "je OUT",
+   "lea rax, [r13 + STRIDE]",
+   "mov qword ptr [rsp + 0x48], rax",
+   "rbp = r13 + VALUE_OFFSET",
+   "test r13, r13",
+   "jne OUT",
+   "jmp OUT",
+   "lea rdi, [rsp + 0x40]",
+   "call TREE_ITERATOR"
+  ]
+ },
+ "visitors": {
+  "0x4d9dbc0": {
+   "dispatch_at": "0x4d9dc74",
+   "fde_end": "0x4d9df77",
+   "instructions": 228,
+   "loop_at": "0x4d9dda2",
+   "runner_calls": [
+    "0x4d9dec0"
+   ],
+   "sha256": "a85003da7083744e759d69cd2f8a4b04269c14886188af006ec5af8f24d5b3b6",
+   "state_register": "rsi",
+   "stride": "0x68",
+   "tree_iterator": "0x51373b0",
+   "value_offset": "0x20"
+  },
+  "0x4d9eea0": {
+   "dispatch_at": "0x4d9ef54",
+   "fde_end": "0x4d9f257",
+   "instructions": 231,
+   "loop_at": "0x4d9f082",
+   "runner_calls": [
+    "0x4d9f1a0"
+   ],
+   "sha256": "87123617953e136a66e75fcc9b51ec8ed9eee41ad6beb6c3f9eefff31bd920b9",
+   "state_register": "rdi",
+   "stride": "0x50",
+   "tree_iterator": "0x51362c0",
+   "value_offset": "0x8"
+  },
+  "0x4d9f620": {
+   "dispatch_at": "0x4d9f6d4",
+   "fde_end": "0x4d9f9d7",
+   "instructions": 231,
+   "loop_at": "0x4d9f802",
+   "runner_calls": [
+    "0x4d9f920"
+   ],
+   "sha256": "7d7a0d8e03a6cc41a05e77f916040ed8e620daebfce4de6a662c4e47ecc3af0c",
+   "state_register": "rdi",
+   "stride": "0x60",
+   "tree_iterator": "0x513cef0",
+   "value_offset": "0x20"
+  },
+  "0x4d9f9e0": {
+   "dispatch_at": "0x4d9fa94",
+   "fde_end": "0x4d9fd97",
+   "instructions": 231,
+   "loop_at": "0x4d9fbc2",
+   "runner_calls": [
+    "0x4d9fce0"
+   ],
+   "sha256": "18031ce7b635a686ba1d7470673fcf4309a2c991123a3e62bb232c407e909180",
+   "state_register": "rdi",
+   "stride": "0x60",
+   "tree_iterator": "0x513cef0",
+   "value_offset": "0x20"
+  },
+  "0x4da0160": {
+   "dispatch_at": "0x4da0214",
+   "fde_end": "0x4da0517",
+   "instructions": 231,
+   "loop_at": "0x4da0342",
+   "runner_calls": [
+    "0x4da0460"
+   ],
+   "sha256": "2837556aa972d192f57f44f650316aa4432c37a45ef43482c38b859689426164",
+   "state_register": "rdi",
+   "stride": "0x60",
+   "tree_iterator": "0x513b200",
+   "value_offset": "0x18"
+  },
+  "0x4da0520": {
+   "dispatch_at": "0x4da05d4",
+   "fde_end": "0x4da08d7",
+   "instructions": 231,
+   "loop_at": "0x4da0702",
+   "runner_calls": [
+    "0x4da0820"
+   ],
+   "sha256": "f31aefb2944e4d1e27173a114bebf4ea9067994c9abab69ff7b11f42bddc13e3",
+   "state_register": "rdi",
+   "stride": "0x50",
+   "tree_iterator": "0x51362c0",
+   "value_offset": "0x8"
+  },
+  "0x4da1ba0": {
+   "dispatch_at": "0x4da1c54",
+   "fde_end": "0x4da1f56",
+   "instructions": 228,
+   "loop_at": "0x4da1d82",
+   "runner_calls": [
+    "0x4da1e9f"
+   ],
+   "sha256": "bb5567fa8f206b382f59bba1f4ca5c579c1bc6d9eb4b18f2b4881e694e2a1887",
+   "state_register": "rsi",
+   "stride": "0x110",
+   "tree_iterator": "0x5137e70",
+   "value_offset": "0x0"
+  },
+  "0x4da2320": {
+   "dispatch_at": "0x4da23d4",
+   "fde_end": "0x4da26d7",
+   "instructions": 228,
+   "loop_at": "0x4da2502",
+   "runner_calls": [
+    "0x4da2620"
+   ],
+   "sha256": "ac9802d3f6a21e0fd2cfffcfabc64ee6d8894b46558ce7a5ef5aa0f40ec97665",
+   "state_register": "rsi",
+   "stride": "0x18",
+   "tree_iterator": "0x5136b10",
+   "value_offset": "0x8"
+  },
+  "0x4da35e0": {
+   "dispatch_at": "0x4da3694",
+   "fde_end": "0x4da3997",
+   "instructions": 231,
+   "loop_at": "0x4da37c2",
+   "runner_calls": [
+    "0x4da38e0"
+   ],
+   "sha256": "0e72f45379bf4167b677923ae5673f617f9dc870434687ab5c0841d6d1ae7e97",
+   "state_register": "rdi",
+   "stride": "0x60",
+   "tree_iterator": "0x513b200",
+   "value_offset": "0x18"
+  }
+ }
+}
