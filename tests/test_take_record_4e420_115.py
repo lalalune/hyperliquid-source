@@ -155,6 +155,31 @@ def test_take_path_reads_temp_at_native_width():
     print("ok: take path copies temp dword/word only")
 
 
+def test_null_qword_slot_and_old_pointer():
+    # The +0x650 slot and the record +0x08 field are qword
+    # pointers, so a plain integer null spelling (0, or 2**64
+    # wrapping to it) reads as null exactly like None: an empty
+    # slot takes the report path (slot left untouched, no fill,
+    # destroy or delete), and move-assign deletes no old pointer.
+    for null_pointer in (0, 2 ** 64):
+        source, calls, hooks = harness(null_pointer)
+        out = Record()
+        run(out, source, *hooks)
+        assert (out.value, out.flags, out.pointer) == (7, 3, "err")
+        assert source.slot == null_pointer
+        assert calls == [("acquire", "G"),
+                         ("report", REPORT_LEVEL, REPORT_MESSAGE,
+                          REPORT_PATH),
+                         ("release", "G")], calls
+        deleted = []
+        dest = Record(value=1, flags=1, pointer=null_pointer)
+        src = Record(value=2, flags=2, pointer="new")
+        move_assign(dest, src, deleted.append)
+        assert (dest.value, dest.flags, dest.pointer) == (2, 2, "new")
+        assert deleted == []
+    print("ok: null qword slot reports; null qword old pointer not deleted")
+
+
 def test_null_inputs_raise():
     source, _calls, hooks = harness(object())
     try:
@@ -235,6 +260,7 @@ def main():
     test_move_assign_helper()
     test_record_fields_read_at_native_width()
     test_take_path_reads_temp_at_native_width()
+    test_null_qword_slot_and_old_pointer()
     test_null_inputs_raise()
     test_native_width_exactness()
     print("ALL MODEL TESTS PASSED")
