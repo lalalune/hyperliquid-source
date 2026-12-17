@@ -530,3 +530,31 @@ pub fn g_u64_ssov2_b(m: &mut L1Map<u64, SSOV2>, k: &u64, v: &SSOV2) -> usize {
     m.len()
 }
 
+#[derive(Clone)]
+pub struct LB(pub L1Map<u64, [u64; 3]>, pub std::collections::BTreeMap<u64, u64>);
+
+#[unsafe(no_mangle)]
+pub fn g_u64_lb_a(m: &mut L1Map<u64, LB>, k: &u64, v: &LB) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_u64_lb_b(m: &mut L1Map<u64, LB>, k: &u64, v: &LB) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[derive(Clone)]
+pub struct MM(pub L1Map<u64, u64>, pub L1Map<u64, [u64; 4]>, pub [u64; 12]);
+
+#[unsafe(no_mangle)]
+pub fn g_u64_mm_a(m: &mut L1Map<u64, MM>, k: &u64, v: &MM) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_u64_mm_b(m: &mut L1Map<u64, MM>, k: &u64, v: &MM) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+

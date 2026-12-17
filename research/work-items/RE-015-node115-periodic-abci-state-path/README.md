@@ -14,7 +14,7 @@ Result
 | node FDE | size | result |
 |---|---|---|
 | 0x38d8100..0x38d823b | 315 B | **relocation-qualified**: the harness function (`ours.bin`, linked with `--emit-relocs`) is raw-equal at 257/315 B; all 58 differing bytes lie inside the 15 `.rela.text` fields (GOTPCREL 9, PC32 2, PLT32 4) the linker emitted for it. All 17 rip/branch operands (15 relocated + 2 internal branches) are identified independently against the node |
-| 0x38d8240..0x38d8416 (caller) | 470 B | **not matched**: the committed best candidate is 501 B, with 221 positionally equal masked bytes. Recorded as a negative result |
+| 0x38d8240..0x38d8416 (caller) | 470 B | **not matched**: the committed best candidate is 501 B, with 221 positionally equal masked bytes. Recorded as a negative result (this packet's candidate). Later matched, relocation-qualified 379/470, in `RE-015-node115-periodic-abci-statuses-caller` |
 
 Reconstructed source (`harness/abci_paths/src/lib.rs`):
 

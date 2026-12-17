@@ -21,6 +21,7 @@
 //! 0x2aad8a0: drop of Box<Qe>, Qe = enum { A(u32), B(UnsafeCell<Pl>), C(u32) } of 0xe8 bytes (u32 tag, only B drops).
 //! 0x5a56f00: drop of T3 = { Arc<W>, Arc<W2>, Arc<W2> }; W and W2 (upstream, Box<dyn Any> payloads) make every
 //! drop_slow able to unwind, which gives the two landing pads and the panic_in_cleanup call of the target.
+//! 0x2df9c40: drop of Sq = { o: Option<G>, s: String, w: Wv } (Wv upstream with a Drop impl over a Vec<u8>).
 use std::hint::black_box;
 use std::sync::Arc;
 use std::collections::{BTreeMap, HashMap};
@@ -98,7 +99,10 @@ pub enum Qe { A(u32), B(std::cell::UnsafeCell<Pl>), C(u32) }
 static NN: u64 = 5;
 pub struct T3 { pub a: Arc<W>, pub b: Arc<W2>, pub c: Arc<W2> }
 #[inline(never)] pub fn eatt3(t: T3) -> usize { let r = black_box(&t) as *const T3 as usize; if black_box(r) == 7 { panic!("t") } r }
+pub struct Sq { pub o: Option<G>, pub s: String, pub w: Wv }
+#[inline(never)] pub fn eatsq(t: Sq) -> usize { let r = black_box(&t) as *const Sq as usize; if black_box(r) == 7 { panic!("t") } r }
 fn main() {
+    let nr = black_box(4u64); black_box(eatsq(Sq { o: Some(mg(nr)), s: format!("{nr}"), w: Wv { v: vec![1u8; nr as usize], x: [nr; 3] } }));
     let nq = black_box(3u64); black_box(eatt3(T3 { a: Arc::new(W { f: Box::new(nq) }), b: Arc::new(W2 { f: Box::new(nq), n: 1 }), c: Arc::new(W2 { f: Box::new(nq), n: 2 }) }));
     let nr = black_box(15u64); black_box(eaty(Box::new(if nr > 3 { Qe::B(Pl { g: mg(nr), e: me(nr), e2: me(nr), q: [nr; 12] }.into()) } else if nr == 2 { Qe::C(3) } else { Qe::A(nr as u32) }))); black_box(eaty(Pl { g: mg(nr), e: me(nr), e2: me(nr), q: [nr; 12] }));
     let nv = black_box(14u64); black_box(eaty(Sv { f: Zt { g: mg(nv), g2: mg(nv), g3: mg(nv), e: me(nv), e2: me(nv) }.into(), s: format!("{nv}"), w: Wv { v: vec![1u8; nv as usize], x: [nv; 3] } })); black_box(eaty(Sv { f: Zt5 { g: mg(nv), g2: mg(nv), g3: mg(nv), e: me(nv), e2: me(nv), e3: me(nv) }.into(), s: format!("{nv}"), w: Wv { v: vec![2u8; nv as usize], x: [nv; 3] } })); black_box(kwv(Wv { v: vec![3u8; 3], x: [nv; 3] })); black_box(eaty(Zt5 { g: mg(nv), g2: mg(nv), g3: mg(nv), e: me(nv), e2: me(nv), e3: me(nv) }));

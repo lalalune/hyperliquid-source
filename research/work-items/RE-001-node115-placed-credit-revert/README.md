@@ -38,6 +38,7 @@ Two adjustments:
 - `RE-002-node115-ser-encode-wave14-census/census.py` now skips
   `linked-comparison.json` files as occupancy claims. Registered windows
   already occupy their extents through the registry. MANIFEST rebound.
+- `RE-001-node115-wave20-consolidation/consolidate.py` skips withdrawn packets in `place_packet()`; `--verify` and `tests/test_wave20_consolidation_115.py` pass again (they were red on main).
 - `RE-002-i3929-harness-same-extent-census/census.py` gets the same skip (after rebase). MANIFEST rebound.
 
 ## Not decided here
@@ -47,7 +48,7 @@ About 49,000 older windows across `dep-*` shards also use
 are under the placed-operand policy review, so they are left unchanged. The open
 PR #11234 uses the same method and was not merged.
 
-One test fails identically on clean origin/main and is not caused by this change (the hse census failure below was fixed after the rebase, see offline.log):
+Both tests below failed on main before this work and pass now (see offline.log):
 `test_audit_i3929_harness_same_extent_census_115` (occupied overlap at 0x14f0200,
 against `RE-001-node115-foundation-worker/records.json`) and
 `test_wave20_consolidation_115::test_verify_passes`.
