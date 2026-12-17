@@ -1,13 +1,15 @@
 python3 research/work-items/RE-007-node115-dex-registry-limits/verify.py
 RE-007-node115-dex-registry-limits a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) pyelftools 0.33
 caller 0x2c343b0 site 0x2c3536b e8c0e1fcff6681bc2490010000a201 -> 0x2c03530
+Submit 0x2c343b0 quotient and divisibility: 402 boundaries, five corruptions rejected
+submit 0x2c35269 -> 0x64e5aa8 -> 0x446b2f0
+submit 0x2c352b4 -> 0x64e5aa8 -> 0x446b2f0
+submit 0x2c352f4 -> 0x64e7b70 -> 0x421a680
 Two clean builds agree 65a39f0693dbeeed3d8ce47ebad57771078629205bc5cf7e273428934e9759da {'bytes': 622, 'raw_equal_bytes': 526, 'relocation_bytes': 96, 'non_relocation_bytes': 526, 'equal_non_relocation_bytes': 526, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [94, 95, 96, 97, 173, 174, 175, 176, 179, 180, 181, 182, 197, 198, 199, 200, 217, 218, 219, 220, 244, 245, 246, 247, 252, 253, 254, 255, 272, 273, 274, 275, 352, 353, 354, 355, 360, 361, 362, 363, 380, 381, 382, 383, 396, 397, 398, 399, 480, 481, 482, 483, 502, 503, 504, 505, 509, 510, 511, 512, 516, 517, 518, 519, 536, 537, 538, 539, 559, 560, 561, 562, 566, 567, 568, 569, 573, 574, 575, 576, 589, 590, 591, 592, 604, 605, 606, 607, 612, 613, 614, 615, 618, 619, 620, 621], 'non_relocation_difference_offsets': []}
 Rejected 24 masked destination changes and 526 unmasked byte changes
 PASS one exact registry interval, all 24 RELA destinations bound
 cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-007-node115-dex-registry-limits/probe/Cargo.toml
-   Compiling support v0.1.0 (research/work-items/RE-007-node115-dex-registry-limits/probe/support)
-   Compiling dexreg_limits v0.1.0 (research/work-items/RE-007-node115-dex-registry-limits/probe)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
      Running unittests src/main.rs (research/work-items/RE-007-node115-dex-registry-limits/probe/target/debug/deps/dexreg_limits-baf8b6f7584c01b1)
 
 running 4 tests
@@ -19,6 +21,7 @@ test tests::distinct_destination_out_of_range - should panic ... ok
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
 cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml
+   Compiling dex-registry v0.1.0 (src/dex-registry)
 warning: unused import: `BTreeMap`
  --> tests/oi_caps_apply_emulated.rs:8:24
   |
@@ -28,24 +31,29 @@ warning: unused import: `BTreeMap`
   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
 warning: `dex-registry` (test "oi_caps_apply_emulated") generated 1 warning (run `cargo fix --test "oi_caps_apply_emulated" -p dex-registry` to apply 1 suggestion)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.03s
      Running unittests src/lib.rs (src/dex-registry/target/debug/deps/dex_registry-01ab4ee0bedc70a5)
 
-running 5 tests
+running 10 tests
+test permissions::tests::empty_table_and_empty_set_deny ... ok
+test scan::tests::short_circuit_in_pair_order_then_fallbacks ... ok
 test scan::annotation_tests::keep_the_last_row_of_each_run_including_empty_labels ... ok
+test transfer::tests::aligned_checks_both_then_address_even_for_same_house ... ok
+test transfer::tests::amount_boundaries ... ok
+test transfer::tests::remainder_selects_one_house_and_preserves_error_precedence ... ok
 test scan::annotation_tests::annotation_namespace_and_local_bounds ... ok
 test permissions::tests::split_ring_and_tree_match_explicit_grants ... ok
-test scan::tests::short_circuit_in_pair_order_then_fallbacks ... ok
-test permissions::tests::empty_table_and_empty_set_deny ... ok
+test transfer::tests::caller_arithmetic_across_binary_and_decimal_boundaries ... ok
+test transfer::tests::present_index_requires_storage - should panic ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/adversarial.rs (src/dex-registry/target/debug/deps/adversarial-327a65244c6520cd)
 
 running 4 tests
+test duplicate_names_and_disabled_state_transitions_enforced ... ok
 test observed_node115_strides_and_pdi_bounds ... ok
 test register_asset_helper_prefix_stake_and_creation_class_gates ... ok
-test duplicate_names_and_disabled_state_transitions_enforced ... ok
 test sub_deployers_grant_revoke_and_dex_kind_rejections ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -55,14 +63,14 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test authorization_matches_node115_dispatcher ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/behavior_emulated.rs (src/dex-registry/target/debug/deps/behavior_emulated-31536ca8d3bd26e9)
 
 running 1 test
 test replay_all_672_node115_behavior_vectors ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
 
      Running tests/deploy_account_gate_emulated.rs (src/dex-registry/target/debug/deps/deploy_account_gate_emulated-459b88838e750948)
 
@@ -75,14 +83,14 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/integration.rs (src/dex-registry/target/debug/deps/integration-ec5eda98a87e5d9f)
 
 running 8 tests
-test pending_tuple_uses_hint_and_unsigned_markers_only_once ... ok
-test asset_to_oi_cap_is_an_array_of_uint_pairs ... ok
-test main_oi_state_fields_match_node115_helpers ... ok
 test main_and_hip3_envelope_dynamic_field_counts_and_visitor ... ok
-test permissions_use_outer_variant_order_before_star_subtags ... ok
+test asset_to_oi_cap_is_an_array_of_uint_pairs ... ok
 test all_23_hip3_deploy_actions_match_node115_name_table_bytes ... ok
-test registry_pdi_lookup_name_index_and_deployer_authorization ... ok
+test pending_tuple_uses_hint_and_unsigned_markers_only_once ... ok
+test main_oi_state_fields_match_node115_helpers ... ok
+test permissions_use_outer_variant_order_before_star_subtags ... ok
 test sub_deployer_element_encodes_pair_with_lowercase_0x_addresses ... ok
+test registry_pdi_lookup_name_index_and_deployer_authorization ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -97,8 +105,8 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 3 tests
 test count_is_an_unsigned_word ... ok
-test count_before_coin_lookup ... ok
 test resolve_matches_node115_records ... ok
+test count_before_coin_lookup ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -109,7 +117,7 @@ test primitive_writers_match_node115 ... ok
 test hip3_asset_to_oi_cap_matches_node115_field_helper ... ok
 test main_envelope_matches_node115_arm ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/quote_migration_state.rs (src/dex-registry/target/debug/deps/quote_migration_state-23927ee30eae1701)
 
@@ -122,43 +130,52 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 8 tests
 test creation_at_last_admitted_pdi_starts_empty_with_one_custom_table ... ok
-test wrapped_collateral_drives_creation ... ok
-test selected_keys_and_main_names_have_distinct_sources ... ok
-test oracle_and_perp_consume_the_same_asset_result ... ok
-test existing_pair_uses_stored_index_without_append ... ok
 test asset_step_precedes_new_pair_commit ... ok
 test admission_before_metadata_for_staged_and_existing_pairs ... ok
+test oracle_and_perp_consume_the_same_asset_result ... ok
+test existing_pair_uses_stored_index_without_append ... ok
+test wrapped_collateral_drives_creation ... ok
+test selected_keys_and_main_names_have_distinct_sources ... ok
 test creation_seeds_asset_indices_before_first_admission ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/set_sub_deployers_action_emulated.rs (src/dex-registry/target/debug/deps/set_sub_deployers_action_emulated-08b9847dca4f2711)
 
 running 1 test
 test set_sub_deployers_matches_node115_dispatcher ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/sub_deployer_table_decode_emulated.rs (src/dex-registry/target/debug/deps/sub_deployer_table_decode_emulated-e9abd07d6a413116)
 
 running 1 test
 test from_entries_matches_node115_records ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/sub_deployer_table_insert_emulated.rs (src/dex-registry/target/debug/deps/sub_deployer_table_insert_emulated-7a19ca9a4c50fddf)
 
 running 1 test
 test set_sub_deployers_matches_node115_records ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/table_keys.rs (src/dex-registry/target/debug/deps/table_keys-d00efa96fde81338)
 
 running 1 test
 test unsigned_table_membership_and_error_order ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/validator_disabled_state.rs (src/dex-registry/target/debug/deps/validator_disabled_state-f7495cf44be6062f)
+
+running 3 tests
+test length_lookup_and_main_guards_precede_any_write_or_callback ... ok
+test selected_arm_overwrites_all_states_and_keeps_m_separate ... ok
+test collect_before_halt_and_checked_asset_arithmetic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
    Doc-tests dex_registry
 
@@ -166,4 +183,4 @@ running 2 tests
 test src/schema.rs - schema::MigrationRow (line 353) - compile fail ... ok
 test src/schema.rs - schema::MigrationRow (line 342) - compile fail ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
