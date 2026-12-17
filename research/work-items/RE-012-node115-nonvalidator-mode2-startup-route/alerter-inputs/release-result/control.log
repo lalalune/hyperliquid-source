@@ -1,0 +1,78 @@
+s/\&path) == 0/\&path) as u32 == 0/
+exit=101
+running 3 tests
+test allowed_index_is_saved_as_plain_decimal_in_the_local_kind_directory ... ok
+test exhaustion_and_both_denials_skip_publication ... ok
+test only_a_zero_writer_result_commits_the_first_match ... FAILED
+
+failures:
+
+---- only_a_zero_writer_result_commits_the_first_match stdout ----
+
+thread 'only_a_zero_writer_result_commits_the_first_match' (58047) panicked at tests/time_lock_result.rs:78:9:
+assertion `left == right` failed
+  left: TimeLockInput { last: 23, active: 9, chain: Local, publisher: false }
+ right: TimeLockInput { last: 23, active: 7, chain: Local, publisher: false }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    only_a_zero_writer_result_commits_the_first_match
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test time_lock_result`
+s/Some((index, Release::Allowed))/Some((index, _))/
+exit=101
+running 3 tests
+test allowed_index_is_saved_as_plain_decimal_in_the_local_kind_directory ... ok
+test exhaustion_and_both_denials_skip_publication ... FAILED
+test only_a_zero_writer_result_commits_the_first_match ... ok
+
+failures:
+
+---- exhaustion_and_both_denials_skip_publication stdout ----
+
+thread 'exhaustion_and_both_denials_skip_publication' (58393) panicked at tests/time_lock_result.rs:100:13:
+unexpected save
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    exhaustion_and_both_denials_skip_publication
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test time_lock_result`
+s/if self.publisher/if !self.publisher/
+exit=101
+running 3 tests
+test allowed_index_is_saved_as_plain_decimal_in_the_local_kind_directory ... FAILED
+test exhaustion_and_both_denials_skip_publication ... ok
+test only_a_zero_writer_result_commits_the_first_match ... FAILED
+
+failures:
+
+---- allowed_index_is_saved_as_plain_decimal_in_the_local_kind_directory stdout ----
+
+thread 'allowed_index_is_saved_as_plain_decimal_in_the_local_kind_directory' (58739) panicked at tests/time_lock_result.rs:52:21:
+assertion `left == right` failed
+  left: "home/hyperliquid_data/publisher_visor_time_lock/active"
+ right: "home/hyperliquid_data/visor_time_lock/active"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- only_a_zero_writer_result_commits_the_first_match stdout ----
+
+thread 'only_a_zero_writer_result_commits_the_first_match' (58741) panicked at tests/time_lock_result.rs:72:13:
+assertion `left == right` failed
+  left: "home//hyperliquid_data/publisher_visor_time_lock/active"
+ right: "home//hyperliquid_data/visor_time_lock/active"
+
+
+failures:
+    allowed_index_is_saved_as_plain_decimal_in_the_local_kind_directory
+    only_a_zero_writer_result_commits_the_first_match
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test time_lock_result`
