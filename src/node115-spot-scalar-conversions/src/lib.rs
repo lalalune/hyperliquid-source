@@ -603,6 +603,31 @@ impl TerminalEntry {
     /// Project active bytes only. Skip the native string descriptor,
     /// inactive payloads, padding and the unused tail of the union.
     pub fn write_fields(&self, dst: &mut [u8; 712]) {
+        self.write_with_signal(dst, (1 << 63) + 2);
+    }
+
+    fn from_value(
+        v: &[u8; 104],
+        asset: String,
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+        key: u64,
+        clock: [u8; 12],
+        account: [u8; 20],
+    ) -> Result<Self, Stop> {
+        Ok(Self {
+            asset,
+            scalars: side_two_scalars(v[..64].try_into().unwrap(), pairs, tokens)?,
+            timestamp_ms: u64::from_le_bytes(v[40..48].try_into().unwrap()),
+            context: v[84..].try_into().unwrap(),
+            flags: [v[34], v[32], v[33]],
+            key,
+            clock,
+            account,
+        })
+    }
+
+    fn write_with_signal(&self, dst: &mut [u8; 712], signal: u64) {
         let q = &self.scalars;
         let mut word = |i, v: u64| dst[i..i + 8].copy_from_slice(&v.to_le_bytes());
         word(0, 4);
@@ -615,7 +640,7 @@ impl TerminalEntry {
         word(80, q.fixed_eight.to_bits());
         word(88, q.interval);
         word(96, self.timestamp_ms);
-        word(128, (1 << 63) + 2);
+        word(128, signal);
         word(152, self.key);
         dst[56] = 2;
         dst[104..124].copy_from_slice(&self.context);
@@ -660,16 +685,15 @@ impl SideTwoStore {
             QuantityContinuation::TreeRemoval(Ok(r)) | QuantityContinuation::RingRemoval(Ok(r)) => {
                 let v = &r.value;
                 let pair = u64::from_le_bytes(v[..8].try_into().unwrap());
-                Some(TerminalEntry {
-                    asset: asset(pair)?,
-                    scalars: side_two_scalars(v[..64].try_into().unwrap(), pairs, tokens)?,
-                    timestamp_ms: u64::from_le_bytes(v[40..48].try_into().unwrap()),
-                    context: v[84..].try_into().unwrap(),
-                    flags: [v[34], v[32], v[33]],
+                Some(TerminalEntry::from_value(
+                    v,
+                    asset(pair)?,
+                    pairs,
+                    tokens,
                     key,
                     clock,
                     account,
-                })
+                )?)
             }
             _ => None,
         };
