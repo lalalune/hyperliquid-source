@@ -66,19 +66,19 @@ masking linked addresses. Another 17.6 MB is not yet assigned to a module or a m
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 50 of 50 | 37 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **90%** | 223 of 230 | 78 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **76%** | 577 of 644 | 915 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **76%** | 549 of 636 | 636 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **76%** | 555 of 642 | 638 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **75%** | 606 of 691 | 808 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **73%** | 301 of 337 | 312 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **73%** | 347 of 427 | 853 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **72%** | 3,365 of 3,951 | 3,653 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **72%** | 3,365 of 3,949 | 3,652 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **70%** | 355 of 404 | 340 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **69%** | 236 of 268 | 230 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **69%** | 236 of 267 | 230 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **67%** | 5,508 of 7,064 | 7,994 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **65%** | 2,014 of 2,350 | 1,197 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **65%** | 204 of 233 | 143 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **65%** | 526 of 650 | 822 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **64%** | 176 of 222 | 146 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **58%** | 833 of 1,020 | 1,493 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **58%** | 847 of 1,034 | 1,502 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **58%** | 752 of 885 | 549 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **54%** | 378 of 440 | 410 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **44%** | 76 of 100 | 191 KB |
