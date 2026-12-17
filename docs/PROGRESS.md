@@ -44,8 +44,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,594,056/5,689,284 (98.33%) | 5,495/8,911 (61.67%) | 8,754/8,911 (98.24%) |
-| node115 | rust-core | 5,709,463/5,810,937 (98.25%) | 9,462/15,108 (62.63%) | 14,842/15,108 (98.24%) |
+| node115 | rust-alloc | 5,604,294/5,700,597 (98.31%) | 5,495/8,920 (61.60%) | 8,763/8,920 (98.24%) |
+| node115 | rust-core | 5,770,770/5,876,829 (98.20%) | 9,462/15,174 (62.36%) | 14,908/15,174 (98.25%) |
 | node115 | rust-std | 483,878/501,332 (96.52%) | 593/1,170 (50.68%) | 1,161/1,170 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 19,051,763/19,929,129 (95.60%) | 36,218/52,590 (68.87%) | 52,096/52,590 (99.06%) |
@@ -79,9 +79,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 48,500,196/83,719,936 bytes (57.93148%). Raw-equal positions: 46,911,157/83,719,936 (56.03344%). Whole ELF reproduced: no.
+Compared .text: 48,577,401/83,719,936 bytes (58.02370%). Raw-equal positions: 46,982,702/83,719,936 (56.11889%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 104,671 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 104,746 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -36208,6 +36208,15 @@ Of 135,313 node #115 unwind-index entries, 104,671 start at the address of a com
 | [alloc (rustc-1.95.0-sysroot) drop for a map with a vote action key (0x59d0660)](../research/work-items/RE-001-node115-alt-vote-maps/records.json) | `0x59d0660..0x59d0752` | sysroot-crate rebuild | 211/242 (87.19%) |
 | [alloc (rustc-1.95.0-sysroot) drop for a map with a vote action key (0x5b4e220)](../research/work-items/RE-001-node115-alt-vote-maps/records.json) | `0x5b4e220..0x5b4e317` | sysroot-crate rebuild | 219/247 (88.66%) |
 | [alloc (rustc-1.95.0-sysroot) Vec<indexmap Bucket<Address, Vec<Agent>>>::retain_mut for the agent-prune pass [stand-in types; closure 0x3da7d60 is first-party l1-shared] (0x3d97260)](../research/work-items/RE-010-node115-agent-prune-retain/records.json) | `0x3d97260..0x3d973ce` | rustc 1.95.0 cargo release (ThinLTO, overflow checks) probe; std monomorphization with a first-party closure | 341/366 (93.17%) |
+| [alloc (rustc-1.95.0-sysroot) clone_subtree for OutcomeSettlement (0x245cd10)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x245cd10..0x245d17a` | sysroot-crate rebuild | 991/1,130 (87.70%) |
+| [alloc (rustc-1.95.0-sysroot) clone_subtree for Unvalidated (0x2469cf0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2469cf0..0x246a501` | sysroot-crate rebuild | 1,885/2,065 (91.28%) |
+| [alloc (rustc-1.95.0-sysroot) clone_subtree for OutcomeSettlement (0x3922d40)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3922d40..0x39231aa` | sysroot-crate rebuild | 990/1,130 (87.61%) |
+| [alloc (rustc-1.95.0-sysroot) clone_subtree for Unvalidated (0x3926630)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3926630..0x3926e41` | sysroot-crate rebuild | 1,886/2,065 (91.33%) |
+| [alloc (rustc-1.95.0-sysroot) clone for TemplateInstance (0x3d9ec20)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3d9ec20..0x3d9eeeb` | sysroot-crate rebuild | 660/715 (92.31%) |
+| [alloc (rustc-1.95.0-sysroot) clone_subtree for Unvalidated (0x520ede0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x520ede0..0x520f5f1` | sysroot-crate rebuild | 1,893/2,065 (91.67%) |
+| [alloc (rustc-1.95.0-sysroot) clone_subtree for OutcomeSettlement (0x5231fe0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5231fe0..0x523244a` | sysroot-crate rebuild | 990/1,130 (87.61%) |
+| [alloc (rustc-1.95.0-sysroot) clone for TemplateInstance (0x5b436a0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5b436a0..0x5b4396b` | sysroot-crate rebuild | 670/715 (93.71%) |
+| [alloc (rustc-1.95.0-sysroot) clone for Template (0x5b43e70)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5b43e70..0x5b43f9a` | sysroot-crate rebuild | 273/298 (91.61%) |
 | [DebugStruct field](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167d950..0x167dad6` | Rust core floating point and formatting | 390/390 (100.00%) |
 | [rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter19pad_formatted_parts](../research/work-items/RE-002-node115-std-table-link/linked-comparison.json) | `0x167eed0..0x167f12a` | Rust standard library dispatch tables | 602/602 (100.00%) |
 | [rustc 1.95.0 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float29float_to_decimal_common_exactdEB6_](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167bc20..0x167c039` | Rust core floating point and formatting | 1,049/1,049 (100.00%) |
@@ -48600,6 +48609,72 @@ Of 135,313 node #115 unwind-index entries, 104,671 start at the address of a com
 | [core (rustc-1.95.0-sysroot) drop_in_place of Template (0x5b23e20)](../research/work-items/RE-001-node115-alt-vote-maps/records.json) | `0x5b23e20..0x5b240a4` | sysroot-crate rebuild | 609/644 (94.57%) |
 | [core (rustc-1.95.0-sysroot) drop_in_place of UnvalidatedTemplateRole (0x5b25070)](../research/work-items/RE-001-node115-alt-vote-maps/records.json) | `0x5b25070..0x5b250db` | sysroot-crate rebuild | 101/107 (94.39%) |
 | [core (rustc 1.95.0) drop_in_place<EvmBlock>: header Bytes vtable drop then tail call to drop_in_place<BlockBody> (0x176bf90) [layout stand-in harness]](../research/work-items/RE-011-node115-evm-block-node-176cc20/object.json) | `0x176bf90..0x176bfe0` | rustc 1.95.0 compiler object (layout-equivalent harness) | 64/80 (80.00%) |
+| [core (rustc-1.95.0-sysroot) clone for UnvalidatedReferenceOracleConfigChange (0x283c140)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x283c140..0x283c1ec` | sysroot-crate rebuild | 160/172 (93.02%) |
+| [core (rustc-1.95.0-sysroot) clone for VaultChange (0x29353f0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x29353f0..0x2935538` | sysroot-crate rebuild | 296/328 (90.24%) |
+| [core (rustc-1.95.0-sysroot) clone for CValidatorAction (0x2936180)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2936180..0x293641f` | sysroot-crate rebuild | 615/671 (91.65%) |
+| [core (rustc-1.95.0-sysroot) clone for VoteGlobalAction (0x2936420)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2936420..0x2937647` | sysroot-crate rebuild | 4,409/4,647 (94.88%) |
+| [core (rustc-1.95.0-sysroot) clone for SetUsdcEvmContract (0x2937970)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2937970..0x2937a72` | sysroot-crate rebuild | 238/258 (92.25%) |
+| [core (rustc-1.95.0-sysroot) clone for RegisterAsset (0x2938660)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2938660..0x2938770` | sysroot-crate rebuild | 240/272 (88.24%) |
+| [core (rustc-1.95.0-sysroot) clone for TokenChange (0x2939de0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2939de0..0x293a287` | sysroot-crate rebuild | 1,095/1,191 (91.94%) |
+| [core (rustc-1.95.0-sysroot) clone for ValidatorL1VoteAction (0x293a800)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x293a800..0x293aa12` | sysroot-crate rebuild | 482/530 (90.94%) |
+| [core (rustc-1.95.0-sysroot) clone_try_fold for Unvalidated (0x29e0010)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x29e0010..0x29e019d` | sysroot-crate rebuild | 357/397 (89.92%) |
+| [core (rustc-1.95.0-sysroot) map_fold for Unvalidated (0x29e0420)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x29e0420..0x29e059e` | sysroot-crate rebuild | 342/382 (89.53%) |
+| [core (rustc-1.95.0-sysroot) clone for SetBole (0x2cd4910)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2cd4910..0x2cd518f` | sysroot-crate rebuild | 2,003/2,175 (92.09%) |
+| [core (rustc-1.95.0-sysroot) clone for VaultChange (0x2cd6950)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2cd6950..0x2cd6a98` | sysroot-crate rebuild | 296/328 (90.24%) |
+| [core (rustc-1.95.0-sysroot) clone for CValidatorAction (0x2cd8480)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2cd8480..0x2cd871f` | sysroot-crate rebuild | 615/671 (91.65%) |
+| [core (rustc-1.95.0-sysroot) clone for SetUsdcEvmContract (0x2cd9600)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2cd9600..0x2cd9702` | sysroot-crate rebuild | 238/258 (92.25%) |
+| [core (rustc-1.95.0-sysroot) clone for TokenChange (0x2ce3c70)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2ce3c70..0x2ce4117` | sysroot-crate rebuild | 1,095/1,191 (91.94%) |
+| [core (rustc-1.95.0-sysroot) clone for ValidatorL1VoteAction (0x2ce4230)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x2ce4230..0x2ce4442` | sysroot-crate rebuild | 482/530 (90.94%) |
+| [core (rustc-1.95.0-sysroot) clone_try_fold for Unvalidated (0x38de820)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x38de820..0x38de9ad` | sysroot-crate rebuild | 357/397 (89.92%) |
+| [core (rustc-1.95.0-sysroot) map_fold for Unvalidated (0x38dee10)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x38dee10..0x38def8e` | sysroot-crate rebuild | 342/382 (89.53%) |
+| [core (rustc-1.95.0-sysroot) clone for UnvalidatedReferenceOracleConfigChange (0x3b83150)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3b83150..0x3b831fc` | sysroot-crate rebuild | 160/172 (93.02%) |
+| [core (rustc-1.95.0-sysroot) clone for SetBole (0x3d1a560)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3d1a560..0x3d1addf` | sysroot-crate rebuild | 2,003/2,175 (92.09%) |
+| [core (rustc-1.95.0-sysroot) clone for VaultChange (0x3d1dd80)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3d1dd80..0x3d1dec8` | sysroot-crate rebuild | 296/328 (90.24%) |
+| [core (rustc-1.95.0-sysroot) clone for CValidatorAction (0x3d1ece0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3d1ece0..0x3d1ef7f` | sysroot-crate rebuild | 615/671 (91.65%) |
+| [core (rustc-1.95.0-sysroot) clone for SetUsdcEvmContract (0x3d256c0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3d256c0..0x3d257c2` | sysroot-crate rebuild | 239/258 (92.64%) |
+| [core (rustc-1.95.0-sysroot) clone for TokenChange (0x3d29830)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3d29830..0x3d29cd7` | sysroot-crate rebuild | 1,095/1,191 (91.94%) |
+| [core (rustc-1.95.0-sysroot) clone for RawMarginTable (0x3d29ce0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3d29ce0..0x3d29e17` | sysroot-crate rebuild | 283/311 (91.00%) |
+| [core (rustc-1.95.0-sysroot) clone for ValidatorL1VoteAction (0x3d2ad10)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3d2ad10..0x3d2af22` | sysroot-crate rebuild | 482/530 (90.94%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place for VoteGlobalAction (0x3d919d0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x3d919d0..0x3d91d01` | sysroot-crate rebuild | 697/817 (85.31%) |
+| [core (rustc-1.95.0-sysroot) clone for SetBole (0x5101300)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5101300..0x5101b7f` | sysroot-crate rebuild | 2,003/2,175 (92.09%) |
+| [core (rustc-1.95.0-sysroot) clone for VaultChange (0x5102750)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5102750..0x5102898` | sysroot-crate rebuild | 296/328 (90.24%) |
+| [core (rustc-1.95.0-sysroot) clone for CValidatorAction (0x5102b10)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5102b10..0x5102daf` | sysroot-crate rebuild | 615/671 (91.65%) |
+| [core (rustc-1.95.0-sysroot) clone for VoteGlobalAction (0x5102db0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5102db0..0x5103fd7` | sysroot-crate rebuild | 4,411/4,647 (94.92%) |
+| [core (rustc-1.95.0-sysroot) clone for SetUsdcEvmContract (0x5103fe0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5103fe0..0x51040e2` | sysroot-crate rebuild | 240/258 (93.02%) |
+| [core (rustc-1.95.0-sysroot) clone for TokenChange (0x5113460)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5113460..0x5113907` | sysroot-crate rebuild | 1,095/1,191 (91.94%) |
+| [core (rustc-1.95.0-sysroot) clone for RawMarginTable (0x5113910)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5113910..0x5113a47` | sysroot-crate rebuild | 283/311 (91.00%) |
+| [core (rustc-1.95.0-sysroot) clone for ValidatorL1VoteAction (0x5114c00)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5114c00..0x5114e12` | sysroot-crate rebuild | 482/530 (90.94%) |
+| [core (rustc-1.95.0-sysroot) clone for SetBole (0x51f8190)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x51f8190..0x51f8a0f` | sysroot-crate rebuild | 2,003/2,175 (92.09%) |
+| [core (rustc-1.95.0-sysroot) clone for VaultChange (0x51f9b20)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x51f9b20..0x51f9c68` | sysroot-crate rebuild | 296/328 (90.24%) |
+| [core (rustc-1.95.0-sysroot) clone for CValidatorAction (0x5201b60)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5201b60..0x5201dff` | sysroot-crate rebuild | 615/671 (91.65%) |
+| [core (rustc-1.95.0-sysroot) clone for VoteGlobalAction (0x5203f60)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5203f60..0x5205187` | sysroot-crate rebuild | 4,414/4,647 (94.99%) |
+| [core (rustc-1.95.0-sysroot) clone for SetUsdcEvmContract (0x5205a30)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5205a30..0x5205b32` | sysroot-crate rebuild | 240/258 (93.02%) |
+| [core (rustc-1.95.0-sysroot) clone for TokenChange (0x5208970)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5208970..0x5208e17` | sysroot-crate rebuild | 1,095/1,191 (91.94%) |
+| [core (rustc-1.95.0-sysroot) clone for RawMarginTable (0x5208f70)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5208f70..0x52090a7` | sysroot-crate rebuild | 283/311 (91.00%) |
+| [core (rustc-1.95.0-sysroot) clone for ValidatorL1VoteAction (0x52095d0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x52095d0..0x52097e2` | sysroot-crate rebuild | 482/530 (90.94%) |
+| [core (rustc-1.95.0-sysroot) clone for VaultChange (0x542bdb0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x542bdb0..0x542bef8` | sysroot-crate rebuild | 297/328 (90.55%) |
+| [core (rustc-1.95.0-sysroot) clone for CValidatorAction (0x542db10)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x542db10..0x542ddaf` | sysroot-crate rebuild | 616/671 (91.80%) |
+| [core (rustc-1.95.0-sysroot) clone for VoteGlobalAction (0x542ddb0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x542ddb0..0x542efd7` | sysroot-crate rebuild | 4,431/4,647 (95.35%) |
+| [core (rustc-1.95.0-sysroot) clone for SetUsdcEvmContract (0x542f320)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x542f320..0x542f422` | sysroot-crate rebuild | 239/258 (92.64%) |
+| [core (rustc-1.95.0-sysroot) clone for TokenChange (0x5431c90)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5431c90..0x5432137` | sysroot-crate rebuild | 1,096/1,191 (92.02%) |
+| [core (rustc-1.95.0-sysroot) clone for RawMarginTable (0x5432140)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5432140..0x5432277` | sysroot-crate rebuild | 284/311 (91.32%) |
+| [core (rustc-1.95.0-sysroot) clone for ValidatorL1VoteAction (0x5432840)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5432840..0x5432a52` | sysroot-crate rebuild | 482/530 (90.94%) |
+| [core (rustc-1.95.0-sysroot) map_fold for Unvalidated (0x561f100)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x561f100..0x561f27e` | sysroot-crate rebuild | 352/382 (92.15%) |
+| [core (rustc-1.95.0-sysroot) clone for SetBole (0x5655ef0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5655ef0..0x565676f` | sysroot-crate rebuild | 2,044/2,175 (93.98%) |
+| [core (rustc-1.95.0-sysroot) clone for VaultChange (0x5659ae0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5659ae0..0x5659c28` | sysroot-crate rebuild | 304/328 (92.68%) |
+| [core (rustc-1.95.0-sysroot) clone for CValidatorAction (0x5659f70)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5659f70..0x565a20f` | sysroot-crate rebuild | 629/671 (93.74%) |
+| [core (rustc-1.95.0-sysroot) clone for VoteGlobalAction (0x565a210)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x565a210..0x565b437` | sysroot-crate rebuild | 4,440/4,647 (95.55%) |
+| [core (rustc-1.95.0-sysroot) clone for SetUsdcEvmContract (0x565c230)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x565c230..0x565c332` | sysroot-crate rebuild | 241/258 (93.41%) |
+| [core (rustc-1.95.0-sysroot) clone for TokenChange (0x566f890)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x566f890..0x566fd37` | sysroot-crate rebuild | 1,119/1,191 (93.95%) |
+| [core (rustc-1.95.0-sysroot) clone for RawMarginTable (0x566fd40)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x566fd40..0x566fe77` | sysroot-crate rebuild | 290/311 (93.25%) |
+| [core (rustc-1.95.0-sysroot) clone for ValidatorL1VoteAction (0x5670350)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5670350..0x5670562` | sysroot-crate rebuild | 492/530 (92.83%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place for VoteGlobalAction (0x5b212e0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5b212e0..0x5b21611` | sysroot-crate rebuild | 705/817 (86.29%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place for ValidatorL1VoteAction (0x5b288d0)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5b288d0..0x5b289f8` | sysroot-crate rebuild | 273/296 (92.23%) |
+| [core (rustc-1.95.0-sysroot) clone for SetBole (0x5b50c20)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5b50c20..0x5b5149f` | sysroot-crate rebuild | 2,044/2,175 (93.98%) |
+| [core (rustc-1.95.0-sysroot) clone for VaultChange (0x5b55830)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5b55830..0x5b55978` | sysroot-crate rebuild | 304/328 (92.68%) |
+| [core (rustc-1.95.0-sysroot) clone for CValidatorAction (0x5b57d70)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5b57d70..0x5b5800f` | sysroot-crate rebuild | 629/671 (93.74%) |
+| [core (rustc-1.95.0-sysroot) clone for TokenChange (0x5b65080)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5b65080..0x5b65527` | sysroot-crate rebuild | 1,119/1,191 (93.95%) |
+| [core (rustc-1.95.0-sysroot) clone for ValidatorL1VoteAction (0x5b65670)](../research/work-items/RE-001-node115-alt-vote-clones/records.json) | `0x5b65670..0x5b65882` | sysroot-crate rebuild | 492/530 (92.83%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
