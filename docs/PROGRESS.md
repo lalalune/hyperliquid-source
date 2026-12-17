@@ -8,12 +8,12 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 779,554 | 1,282 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 17,341 | 88 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 780,278 | 1,283 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 17,636 | 89 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,025 | 88 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 32,290 | 103 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 116,155 | 313 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 29,147 | 128 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 32,448 | 137 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 355,569 | 1,140 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 687,678 | 1,450 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 196,132 | 217 |
@@ -23,7 +23,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 79,025 | 315 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 44,688 | 164 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 42,733 | 149 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 53,426 | 150 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 54,660 | 151 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 292,881 | 459 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 191,596 | 369 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 33,700,751/83,719,936 bytes (40.25415%). Raw-equal positions: 33,079,080/83,719,936 (39.51159%). Whole ELF reproduced: no.
+Compared .text: 33,706,305/83,719,936 bytes (40.26079%). Raw-equal positions: 33,084,093/83,719,936 (39.51758%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 85,715 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -3263,6 +3263,7 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [withdrawal terms flat lookup (0x45541a0)](../research/work-items/RE-011-node115-bridge-identity-batch-16/records.json) | `0x45541a0..0x45544cc` | Rust 1.95.0 standard library map lookup instantiated by the bridge finalization step, memcmp slot resolved by symbol name | 812/812 (100.00%) |
 | [withdrawal key flat lookup (0x455a430)](../research/work-items/RE-011-node115-bridge-identity-batch-16/records.json) | `0x455a430..0x455a713` | Rust 1.95.0 standard library map lookup instantiated by the bridge finalization step, memcmp slot resolved by symbol name | 739/739 (100.00%) |
 | [withdrawal terms tree lookup (0x35be980)](../research/work-items/RE-011-node115-bridge-identity-batch-16/records.json) | `0x35be980..0x35bea90` | Rust 1.95.0 standard library map lookup instantiated by the bridge finalization step, memcmp slot resolved by symbol name | 272/272 (100.00%) |
+| [Validator set finalization vote state step (0x44d7f10)](../research/work-items/RE-011-node115-bridge-identity-batch-17/records.json) | `0x44d7f10..0x44d83e2` | Rust 1.95.0 bridge::finalize_set::vote_finalized_validator_set with opaque callee boundaries, thin LTO | 1,140/1,234 (92.38%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
@@ -5685,6 +5686,7 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [<<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::CSigner, alt_state_decode::RetiredSigner> as serde_core::de::Visitor>::visit_se (0x59bcc40)](../research/work-items/RE-008-alt-staking-decoders/census.json) | `0x59bcc40..0x59bcf08` | first-party clean-room rebuild | 673/712 (94.52%) |
 | [<<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::Time, alloc::vec::Vec<alt_state_decode::Withdrawal>> as serde_core::de::Visitor (0x59c4ba0)](../research/work-items/RE-008-alt-staking-decoders/census.json) | `0x59c4ba0..0x59c4e75` | first-party clean-room rebuild | 671/725 (92.55%) |
 | [<<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::CSigner, alt_state_decode::RetiredSigner> as serde_core::de::Visitor>::visit_se (0x59c5820)](../research/work-items/RE-008-alt-staking-decoders/census.json) | `0x59c5820..0x59c5ae8` | first-party clean-room rebuild | 672/712 (94.38%) |
+| [foundation base/src/l1_map L1Map<u64, V>::pop_first, ABCI history instance, second copy (0x2dd0070)](../research/work-items/RE-009-node115-abci-history-pop-first/compiled.json) | `0x2dd0070..0x2dd0344` | first-party clean-room rebuild | 701/724 (96.82%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -6044,6 +6046,15 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Generated wallet result (0x2cac980)](../research/work-items/RE-012-node115-cli-result-boundaries/records.json) | `0x2cac980..0x2cac9e9` | first-party clean-room rebuild | 77/105 (73.33%) |
 | [Named replica message (0x4e09ab0)](../research/work-items/RE-012-node115-replica-serialization/records.json) | `0x4e09ab0..0x4e09bff` | first-party clean-room rebuild | 287/335 (85.67%) |
 | [Command, chain and key from the command line, hl_node.rs:21 (0x564cce0)](../research/work-items/RE-012-node115-hl-node-arguments/records.json) | `0x564cce0..0x564cf36` | first-party clean-room rebuild | 536/598 (89.63%) |
+| [node/src/hl_node.rs parse_non_validator_opts (0x564d390)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x564d390..0x564d6d8` | first-party clean-room rebuild | 683/840 (81.31%) |
+| [node/src/hl_node.rs clap validator closure for Chain (0x564df90)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x564df90..0x564e0e9` | first-party clean-room rebuild | 322/345 (93.33%) |
+| [node/src/hl_node.rs clap validator closure for String (0x564e0f0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x564e0f0..0x564e19b` | first-party clean-room rebuild | 150/171 (87.72%) |
+| [node/src/hl_node.rs clap validator closure for u64 (0x56544b0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x56544b0..0x56546c0` | first-party clean-room rebuild | 477/528 (90.34%) |
+| [node/src/hl_node.rs clap validator closure for NodeIp (0x56546c0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x56546c0..0x56547cc` | first-party clean-room rebuild | 245/268 (91.42%) |
+| [node/src/hl_node.rs clap validator closure for bool (0x56547d0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x56547d0..0x5654913` | first-party clean-room rebuild | 288/323 (89.16%) |
+| [node/src/hl_node.rs clap validator closure for User (0x5654920)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x5654920..0x5654a8d` | first-party clean-room rebuild | 320/365 (87.67%) |
+| [node/src/hl_node.rs clap validator closure for Address (0x5654a90)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x5654a90..0x5654bea` | first-party clean-room rebuild | 308/346 (89.02%) |
+| [node/src/hl_node.rs str_to_owned helper for parse_subcommand (0x5655d60)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x5655d60..0x5655dd3` | first-party clean-room rebuild | 103/115 (89.57%) |
 | [l1/book Tif RMP visit_str (0x25cee60)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25cee60..0x25cef45` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x4447430)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4447430..0x4447515` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x5171260)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5171260..0x5171345` | first-party clean-room rebuild | 229/229 (100.00%) |
@@ -7075,6 +7086,7 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [serialization Decode of an unidentified newtype over [u8; 32] via bincode_fork::decode_u8_array::<32> (0x2e4c0d0, call -> 0x2cd7ca0)](../research/work-items/RE-005-node115-serialization-newtype-u8x32-decode/records.json) | `0x2e4c0d0..0x2e4c143` | first-party clean-room rebuild | 115/115 (100.00%) |
 | [serialization Decode of an unidentified newtype over [u8; 32] via bincode_fork::decode_u8_array::<32> (0x4e182e0, call -> 0x5821430)](../research/work-items/RE-005-node115-serialization-newtype-u8x32-decode/records.json) | `0x4e182e0..0x4e18353` | first-party clean-room rebuild | 115/115 (100.00%) |
 | [serialization Decode of an unidentified newtype over [u8; 32] via bincode_fork::decode_u8_array::<32> (0x5434b30, call -> 0x5821430)](../research/work-items/RE-005-node115-serialization-newtype-u8x32-decode/records.json) | `0x5434b30..0x5434ba3` | first-party clean-room rebuild | 115/115 (100.00%) |
+| [serialization bincode_fork decode_vec_with::<u8> (Vec<u8> decode, u64::decode in another CGU) (0x232bd60)](../research/work-items/RE-005-node115-serialization-vec-u8-decode-232bd60/records.json) | `0x232bd60..0x232be87` | first-party clean-room rebuild | 276/295 (93.56%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
