@@ -306,10 +306,11 @@ where
             if let Some(action) = display_action(raw, None) {
                 return Ok(action);
             }
-            // The first occurrence is already counted (0x163a239).
-            // Dispatch the next option without inventing a value for it.
-            if raw == "--chain" || raw.starts_with("--chain=") {
-                repeated_pending_chain = true;
+            // At 0x1631290 a separate long name bypasses value consumption.
+            // Root lookup can fail before a later action or child is parsed.
+            if raw.starts_with("--") && raw.len() > 2 {
+                // The first occurrence is already counted (0x163a239).
+                repeated_pending_chain |= raw == "--chain" || raw.starts_with("--chain=");
                 continue;
             }
             chains.push(raw.as_str());

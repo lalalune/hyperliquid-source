@@ -163,3 +163,42 @@ fn repeated_pending_chain_defers_to_child_and_display_actions() {
         Ok(CliAction::CommandVersion(RunValidator))
     );
 }
+
+#[test]
+fn unknown_long_name_after_pending_chain_stops_at_root() {
+    for name in ["--serve-info", "--helper=", "--chainx=Testnet"] {
+        for tail in [
+            &["run-non-validator", "--help"][..],
+            &["run-validator"],
+            &[],
+            &["--version"],
+        ] {
+            let mut args = vec!["--chain", name];
+            args.extend_from_slice(tail);
+            assert_eq!(
+                parse_args(args.iter().copied()),
+                Err(CliError::UnknownOption(name.into())),
+                "{args:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn only_separate_long_names_reenter_the_root_option_scan() {
+    use hl_node::cli::Subcommand::RunValidator;
+
+    let attached = "--chain=--serve-info";
+    assert_eq!(
+        parse_args([attached, "run-validator"]),
+        Err(CliError::InvalidChain("--serve-info".into()))
+    );
+    assert_eq!(
+        parse_args([attached, "run-validator", "--help"]),
+        Ok(CliAction::CommandHelp(RunValidator))
+    );
+    assert_eq!(
+        parse_args(["--chain=bad", "--chain", "--serve-info", "-V"]),
+        Err(CliError::UnknownOption("--serve-info".into()))
+    );
+}
