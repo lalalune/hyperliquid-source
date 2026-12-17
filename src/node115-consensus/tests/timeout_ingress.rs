@@ -412,7 +412,20 @@ fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
         v.excluded_batches.insert([10; 32]);
         let mut mark = last;
         let rows = [([8; 32], u64::MAX), ([10; 32], u64::MAX), ([11; 32], 5_000_000)];
-        let result = step.select_ordered_batches(&v, rows, r.round, &mut mark, 1);
+        use node115_consensus::voting::proposal_order::{ProposalBatch, ProposalOrderKey};
+        let mut batches = vec![ProposalBatch {
+            size: 1,
+            auxiliary: 0,
+            hash: [12; 32],
+            key: ProposalOrderKey(0, 0, 0),
+        }];
+        batches.extend(rows.map(|(hash, size)| ProposalBatch {
+            hash,
+            size,
+            auxiliary: u64::MAX,
+            key: ProposalOrderKey(-1, u32::MAX, 0),
+        }));
+        let result = step.select_batches(&v, batches, r.round, &mut mark, 1);
         if matches!(expected, AncestorsReady { .. }) {
             assert_eq!(result, Some(vec![[11; 32]]));
             assert_eq!(mark, 501);
@@ -423,5 +436,33 @@ fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
         assert_eq!(step, expected);
         assert_eq!(r.round, 501);
         assert_eq!(r.last_tc.unwrap().high_qc.hash, [0; 32]);
+    }
+}
+
+#[test]
+fn proposal_order_uses_unsigned_ties_and_preserves_equal_keys() {
+    use node115_consensus::voting::proposal_order::{
+        ProposalBatch, ProposalOrderKey, order_proposal_batches,
+    };
+    for len in [2, 20, 21, 65, 101] {
+        let mut rows = (0..len)
+            .map(|id| ProposalBatch {
+                hash: [id; 32],
+                size: u64::from(255 - id),
+                auxiliary: u64::from(id),
+                key: match id % 4 {
+                    0 => ProposalOrderKey(1, u32::MAX, 0),
+                    1 => ProposalOrderKey(1, 0, u32::MAX),
+                    2 => ProposalOrderKey(i32::MIN, u32::MAX, u32::MAX),
+                    _ => ProposalOrderKey(1, 0, 1),
+                },
+            })
+            .collect::<Vec<_>>();
+        let expected = [2, 3, 1, 0]
+            .into_iter()
+            .flat_map(|start| rows.iter().skip(start).step_by(4).cloned())
+            .collect::<Vec<_>>();
+        order_proposal_batches(&mut rows);
+        assert_eq!(rows, expected);
     }
 }

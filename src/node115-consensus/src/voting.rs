@@ -5,6 +5,9 @@
 //!
 //! Backed by `research/work-items/RE-008-node115-hotstuff-vote-and-qc`.
 
+pub mod proposal_order;
+use proposal_order::ProposalBatch;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::block_rules::{BlockJustification, BlockProposerProvider, ConsensusBlock};
@@ -154,12 +157,48 @@ impl<E> ProposalStep<E> {
         let Self::AncestorsReady { excluded } = self else {
             return None;
         };
+        let eligible = rows.into_iter().filter(|(hash, _)| {
+            !excluded.contains(hash) && !state.excluded_batches.contains(hash)
+        });
+        Self::select_prefix(state, eligible, current_round, last_proposed_round, empty_flag)
+    }
+
+    /// Supply time-eligible rows in collection order. Only survivors of
+    /// both exclusion lookups participate in the sort at 0x2e14acc.
+    pub fn select_batches(
+        &self,
+        state: &HotStuffVoteState,
+        mut rows: Vec<ProposalBatch>,
+        current_round: u64,
+        last_proposed_round: &mut u64,
+        empty_flag: u8,
+    ) -> Option<Vec<[u8; 32]>> {
+        let Self::AncestorsReady { excluded } = self else {
+            return None;
+        };
+        rows.retain(|row| {
+            !excluded.contains(&row.hash) && !state.excluded_batches.contains(&row.hash)
+        });
+        proposal_order::order_proposal_batches(&mut rows);
+        Self::select_prefix(
+            state,
+            rows.into_iter().map(|row| (row.hash, row.size)),
+            current_round,
+            last_proposed_round,
+            empty_flag,
+        )
+    }
+
+    fn select_prefix(
+        state: &HotStuffVoteState,
+        rows: impl IntoIterator<Item = ([u8; 32], u64)>,
+        current_round: u64,
+        last_proposed_round: &mut u64,
+        empty_flag: u8,
+    ) -> Option<Vec<[u8; 32]>> {
         let mut selected = Vec::new();
         let mut total = 0u64;
         for (hash, size) in rows {
-            if excluded.contains(&hash) || state.excluded_batches.contains(&hash) {
-                continue;
-            }
             total = total.saturating_add(size);
             if total > MAX_BLOCK_TX_BYTES {
                 break;
