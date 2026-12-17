@@ -69,10 +69,38 @@ the text parser in `wires/` only fix call shapes and are not credited.
 The 0x3f..0x41 JSON copies come from `build.sh second`: as in RE-010, two extra
 functions that drop `io::Error` change how the `serde_json` error-code drop is inlined.
 
-Not matched: the rest of the 210 functions, counted in `census.json`. OrderCore JSON is two
-bytes off (0x1da8, target 0x1da6).
-The JSON-RPC `Request` (0x1f1ce50) belongs to a dependency and is not in the plan;
-the draft in `state/l/src/family.rs` is 28 bytes short.
+Not matched: the rest of the 210 functions, counted in `census.json`.
+What was tried, for the next attempt:
+
+- Codegen units 1, 4, 8 and 32 (state harness): no function matched that the
+  16-unit build does not already match; most remaining differences are inlining.
+- `TwapState` (0x1b7d, 0x1126, 0x1175): the target calls the 0x11-byte
+  `Time` MessagePack thunk 0x269ee20 at one site and inlines it at another,
+  and calls the JSON time reader 0x1e3e040 directly. An out-of-line `Time`
+  reader (`#[inline(never)]`) moved the MessagePack copy from 0x1b89 to 0x1b0f
+  and did not help; it was not kept. The JSON copies still differ where the
+  nested `TwapSchedule` value is kept in pieces (0x1e99906).
+- `Book`: the sequence readers 0xba6 differ by a TLS access the linker relaxed
+  (`mov reg, imm32` against `mov reg, [rip]`), which the census cannot mask, and
+  by drop-flag order. The 0x361f readers call the Slab reader 0x17ef280 twice,
+  which needs the `BookOrders` wrapper inlined into Book; no unit count did
+  that. 0xdc is the variant whose first field fails inline.
+- `UserStates`: field order is `user_to_state`, `users_with_positions`,
+  `check_all_users_for_liquidatables`, `asset_to_oi_szi`, `open_order_tracker`,
+  `ar` (from the sequence reader's callees). The target inlines one
+  `BTreeSet<User>` drop (via `dying_next` 0x2447f90); this build calls it twice.
+- `OrderCore` JSON (0x1da6, 0x1e00): two bytes off at one drop-flag test
+  (`test al, r15b` against `and al, r15b; cmp al, 1`), at 0x1d42.
+- `OrderAction` (0x1028, 0x14e6): the grouping check is evaluated as
+  `tag != 3 || rate < 100000001` and kept in a register; writing it the other
+  way round does not change the build.
+- `ModifyWire` 0xb06, `ModifyAction` 0xea0, `PerpData` 0x3d3 and
+  `TwapSchedule` 0x494 are copies with a different inlining of one helper.
+- `Locus` and `Exchange` are not built. Their field names are in
+  RE-008-abci-state-fields-115; the small readers (0x2e7, 0xe1, 0x5a2) need the
+  result layout (error tag 2 at offset 0) and the first fields' types.
+- The JSON-RPC `Request` (0x1f1ce50) is a dependency type and is not in the
+  plan; the draft in `state/l/src/family.rs` is 0x1f bytes longer.
 
 ## Replay
 
