@@ -95,5 +95,67 @@ Each target is labelled by the panic `Location` file strings it references throu
 python3 -B research/work-items/RE-001-node115-direct-call-closure/closure.py          # recompute and compare
 python3 -B research/work-items/RE-001-node115-direct-call-closure/closure.py --write
 python3 -B research/work-items/RE-001-node115-direct-call-closure/paths.py            # Location path classes
+python3 -B research/work-items/RE-001-node115-direct-call-closure/levels.py           # multi-level exclusive closure
 python3 -B -m pytest -q tests/test_direct_call_closure_115.py
 ```
+
+## Multi-level exclusive closure (`levels.py`)
+
+**Bounded question:** after following direct calls past the first level, how many uncompared FDE extents can be reached *only* from code of one component, and what source paths do they reference?
+
+**Rule.** The seeds of component C are its aligned exact first-party windows that start an FDE. An uncompared extent of `residual.tsv` joins C when (a) a seed or an earlier member decodes a direct `call`/`jmp rel32` to it, and (b) every raw E8/E9 rel32 site in `.text` that reaches it lies in an FDE, is an instruction boundary of that FDE, and that FDE is a seed of C, an earlier member, or the extent itself (self-recursion; at least one other caller is still required). A site outside every FDE, or in an FDE that C does not own, blocks the extent. The rule runs to a fixpoint. Level *n* is the pass that admitted the extent. Level 1 contains all 992 sole-component targets of `closure.py`, plus 18 extents whose other callers were admitted earlier in the same pass. Labels use the same `.data.rel.ro` Location-path classes as `paths.py`.
+
+### Observations
+
+4,051 uncompared extents (3,541,132 B, about 7% of the 50,025,188 B uncompared residual) are exclusive to one component under this rule. No extent is admitted to two components (the script exits if one is).
+
+| Component | Seeds | Level-1 extents | Exclusive extents | Bytes | Max level | first-party-path | vendored-path | fork-path | std-path-only | no-location-path |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| abci | 1,092 | 18 | 953 | 728,215 | 11 | 1 | 188 | 0 | 4 | 760 |
+| action-dispatch | 216 | 126 | 462 | 484,744 | 11 | 107 | 32 | 0 | 21 | 302 |
+| action-wire | 1,447 | 219 | 762 | 561,046 | 11 | 15 | 166 | 0 | 0 | 581 |
+| assets | 283 | 32 | 62 | 55,198 | 3 | 2 | 44 | 0 | 0 | 16 |
+| bridge | 150 | 25 | 79 | 72,489 | 5 | 3 | 18 | 0 | 3 | 55 |
+| consensus | 306 | 15 | 42 | 27,829 | 5 | 3 | 4 | 6 | 8 | 21 |
+| constants | 57 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| dex-registry | 363 | 59 | 124 | 91,080 | 4 | 1 | 59 | 0 | 5 | 59 |
+| evm | 189 | 15 | 46 | 31,513 | 5 | 0 | 44 | 0 | 0 | 2 |
+| evm-rpc | 25 | 13 | 33 | 26,403 | 5 | 6 | 2 | 0 | 1 | 24 |
+| exchange | 293 | 49 | 166 | 181,480 | 10 | 3 | 129 | 0 | 3 | 31 |
+| fees | 161 | 5 | 20 | 19,958 | 5 | 0 | 20 | 0 | 0 | 0 |
+| foundation | 1,178 | 239 | 828 | 837,633 | 10 | 68 | 83 | 10 | 138 | 529 |
+| info-api | 179 | 30 | 106 | 77,911 | 5 | 5 | 25 | 0 | 5 | 71 |
+| l1-shared | 95 | 9 | 11 | 14,686 | 2 | 0 | 5 | 0 | 0 | 6 |
+| node-runtime | 126 | 29 | 44 | 30,752 | 7 | 2 | 20 | 2 | 3 | 17 |
+| orderbook | 453 | 56 | 161 | 152,205 | 5 | 3 | 115 | 0 | 4 | 39 |
+| risk | 555 | 25 | 50 | 52,133 | 7 | 1 | 45 | 0 | 1 | 3 |
+| serialization | 84 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| staking | 428 | 18 | 33 | 26,481 | 4 | 0 | 25 | 0 | 0 | 8 |
+| storage | 88 | 10 | 13 | 17,382 | 2 | 0 | 2 | 0 | 1 | 10 |
+| transport | 99 | 6 | 35 | 22,495 | 3 | 0 | 1 | 14 | 1 | 19 |
+| vaults | 145 | 12 | 21 | 29,499 | 2 | 0 | 12 | 0 | 0 | 9 |
+| **all** | | 1,010 | 4,051 | 3,541,132 | | 220 | 1,039 | 32 | 198 | 2,562 |
+
+| Location label (all components) | Extents | Bytes |
+| --- | ---: | ---: |
+| first-party-path | 220 | 502,417 |
+| vendored-path | 1,039 | 1,248,886 |
+| fork-path | 32 | 20,756 |
+| std-path-only | 198 | 356,454 |
+| no-location-path | 2,562 | 1,412,619 |
+
+Exchange, the component with the smallest bracketed residual, reaches 166 exclusive extents (181,480 B) over 10 levels. Per level, extents / bytes: 1: 49 / 68,014; 2: 54 / 53,313; 3: 20 / 14,101; 4: 15 / 12,659; 5: 10 / 12,740; 6: 5 / 4,930; 7: 3 / 1,271; 8: 4 / 7,163; 9: 2 / 2,352; 10: 4 / 4,937. By label: 129 vendored-path (151,313 B; 119 of them reference serde_json and 10 rmp-serde), 31 no-location-path, 3 std-path-only, and 3 first-party-path (9,801 B).
+
+Cross-check (`offline.log`): `objdump -d` over the whole `.text` (0x1419300-0x63f0a00) finds exactly one direct call to the level-10 member 0x420a0d0, at 0x448afdc. That site lies in the level-9 exchange member 0x448ae20 (1,384 B). Likewise, the only call to 0x5aef7f0 is at 0x5aef616, inside the level-9 member 0x5aef3a0.
+
+### Inferences
+
+- Most of what component code alone reaches in the uncompared residual is monomorphized dependency code: 1,039 extents carry vendored paths, against 220 that carry first-party paths. For exchange, 78% of the exclusive extents are serde_json/rmp-serde instantiations. A `total_function_windows` denominator for a component has to say whether generics instantiated only for that component count toward it. This packet does not decide that.
+- A component with zero exclusive extents (constants, serialization) is not closed by that fact alone. Its windows may make no direct calls into the residual, or every callee may be shared.
+
+### Unknowns and limits
+
+- Indirect callers (vtables, function pointers, register tail calls) are invisible. An exclusive extent may still be reached from elsewhere.
+- Raw E8/E9 matches that are not instruction boundaries are ignored, as in `closure.py`. Mutually recursive residual pairs with no other path are not admitted, so the rule leaves extents out rather than over-admitting.
+- Location labels come from string references only. 2,562 extents reference no `.rs` path.
+- No window, denominator or gate is changed.

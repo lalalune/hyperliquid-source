@@ -55,7 +55,14 @@ def rocksdb_hash(data, seed=HASH_SEED):
     that is a multiple of 4 returns h with no final mix, so
     Hash(b"", 397) == 397.
     """
-    h = _u32(len(data) * HASH_MIX) ^ seed
+    # The seed argument is the uint32_t in %edx: bits above bit 31
+    # never reach the body, as the sibling model of this callee
+    # (tools/hash_entry_61c34a0_115.py) already masks. Unmasked, a
+    # seed of 2**32 + 397 widened h past 32 bits and the empty-input
+    # return was 4294967693 instead of the dword result 397.
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact integer")
+    h = _u32(len(data) * HASH_MIX) ^ (seed & MASK32)
     pos = 0
     while pos + 4 <= len(data):
         word = int.from_bytes(data[pos:pos + 4], "little")

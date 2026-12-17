@@ -129,7 +129,8 @@ fn registration_publishes_before_delegation_and_uses_live_balance() {
     assert_eq!(register(&mut state, &mut live), Err(0x10b));
     assert!(live.active_stakes.is_empty() && state.validators.is_empty());
     live.pending_withdrawals.insert(OWNER, 20);
-    assert_eq!(register(&mut state, &mut live), Err(0x9b));
+    // The delegation fails with 0x9b here, but 0x2c77b7e drops that error.
+    assert_eq!(register(&mut state, &mut live), Ok(()));
     assert!(state.jailed_signers.contains(&SIGNER));
     assert_eq!(state.validators[&OWNER].total_delegated, 0);
     assert_eq!(live.active_stakes[&OWNER].current_stake, 0);
@@ -183,9 +184,7 @@ fn registration_publishes_before_delegation_and_uses_live_balance() {
 
 #[test]
 fn registration_resolves_history_after_publication_without_epoch_fallback() {
-    for (amount, populated, status) in
-        [(0, false, Ok(())), (1, false, Err(0x9b)), (1, true, Ok(()))]
-    {
+    for (amount, populated) in [(0, false), (1, false), (1, true)] {
         let mut h = history();
         let mut state = ValidatorLifecycleState {
             permissionless: true,
@@ -211,7 +210,7 @@ fn registration_resolves_history_after_publication_without_epoch_fallback() {
                 true,
                 Some((&h, 1))
             ),
-            status
+            Ok(())
         );
         assert!(state.validators.contains_key(&OWNER));
         assert_eq!(live.current_epoch, Some(99));

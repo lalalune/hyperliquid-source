@@ -6,6 +6,14 @@
 - Source commit / reference commit: base `73bdd8837b1cde7d0ae07b2dd5c836a5de0f17a1` (origin/main when the trace
   began). `src/dex-registry` is unchanged from there to `38ea2d5bebba9dffb179aef42ad7de3485052142`,
   where `replay.sh` reproduced `validation.txt` byte for byte. No reference source was used.
+  Revised twice after review of `08278252b`, because the rejection order and the unsigned cap
+  bound were stated but no record or test pinned them; the 30 original records are unchanged.
+  At `4916578ffc202b9e182cf9fddaf99fa232eb3444` (`517d323ba`): four vectors on the length check
+  and two Rust mutations. At `517d323baad9b9945a55b4601f8ef899fd04d963`: six vectors on the cap
+  checks after the DEX and asset lookups and on caps of 2^63 and 2^64−1, one code control
+  (`jae` → `jge`) and three Rust mutations. The ten vectors are the last six rows of the Evidence
+  table.
+  `replay.sh` reproduced the new `validation.txt` byte for byte there.
 - Claim status:
   - Observation: the records in [`oracle.tsv`](oracle.tsv). Each one comes from
     running `0x2c4efa0`, the code it calls and then `0x2c44900` from their own
@@ -58,7 +66,7 @@ steps run for each entry, and the first failure ends the walk:
 | row | `0x446af70` via GOT `0x64e6a68` (`0x2c4f20b`) | empty name: row 0, an unwrap panic on 0x156 when there are no rows; otherwise the first non-Main row whose schema name is equal; none: 0x156 |
 | asset word | `0x421a8b0` via GOT `0x64e69b8` (`0x2c4f23c`) | `10000 × [row+0x50] + i`, with checked multiply and add (panics); no equal name: 0x68 with an owned copy of the coin |
 | `None` cap | `0x2c4f25d` | no checks |
-| cap bound | `0x2c4f267..0x2c4f274` | cap ≥ `0x0ccccccccccccccc`: 0x154 |
+| cap bound | `0x2c4f267..0x2c4f274` | unsigned (`jae`): cap ≥ `0x0ccccccccccccccc`, including 2^63 and 2^64−1: 0x154 |
 | minimum | `0x2c4f27a` | cap < 1,000,000: 0xf0 `Open interest cap too low` (`0x60e435`) |
 | current OI | `0x4485840` via GOT `0x64e7ca0` (`0x2c4f28d`) | `None`: 0xf0 `Open interest cap must be at least half of the current open interest` (`0x60e3f1`) |
 | half | `0x2c4f2a0..0x2c4f323` | limit = OI as f64 × 0.5 (`0x459490`), truncated; signed cap < limit: the same 0xf0 message |
@@ -66,6 +74,13 @@ steps run for each entry, and the first failure ends the walk:
 
 Success writes status 0x1a2 and the result container at out+8. The raw 7 body
 passes that container to `0x2c44900`.
+
+The order is the one in the table, and entries are checked one at a time.
+Records where two steps fail at once show it: a 101-byte coin gives 0x158 with
+an unknown DEX (with or without a cap) and with no `:` (Main, no such asset);
+an unknown DEX gives 0x156 and an unknown coin 0x68 with a cap below the
+minimum or at the bound; and a low cap on the first entry gives 0xf0 before
+the 101-byte second coin is looked at.
 
 - **Prefix.** `:X` and the empty coin select Main and then fail the asset
   lookup (0x68). `abc:X:Y` selects `abc` and fails it, because the whole coin is
@@ -86,7 +101,7 @@ passes that container to `0x2c44900`.
 24 functions run from their own bytes. It also checks the raw 7 call sites, both
 messages and the 0.5 constant. 23 of the functions execute. memchr `0x16818b0`
 (GOT `0x64dfcb0`) is never called, because `0x43cd290` scans inline: a byte loop
-below 16 bytes and a word loop from `0x43cd370`. The 30 vectors take 24,016
+below 16 bytes and a word loop from `0x43cd370`. The 40 vectors take 26,951
 interpreter steps:
 
 | vector | caps (coin/cap, `-` = None) | #115 result |
@@ -112,24 +127,35 @@ interpreter steps:
 | index-word | abc:Y/1000000, row 1 with word 7 | 70001; `0x2c44900` panics (0x156) |
 | first-equal-name | dup:A/- with names dup:B, dup:A, dup:A | 10001 |
 | no-rows | BTC/- with no rows | unwrap panic on 0x156 |
+| long-unknown-dex, -low-cap | `qqq:` + 97 × `X`, cap `-` and 5 | 0x158 |
+| long-main | 101 × `Z` (no `:`) | 0x158 |
+| entry-before-length | abc:X/1, then `qqq:` + 97 × `X` | 0xf0 too low |
+| unknown-dex-low-cap, -cap-overflow | qqq:X/1, /0x0ccc..cc | 0x156 |
+| unknown-coin-low-cap, -cap-overflow | abc:W/1, /0x0ccc..cc | 0x68 `abc:W` |
+| cap-2^63, cap-2^64-1 | abc:X/2^63, /2^64−1 | 0x154 |
 
 ## Negative controls
 
-- **Code bytes:** 9 of 9 single-byte patches change records:
-  - coin length bound 100 → 101: 1/30;
-  - searched byte `:` → `;`: 22/30;
-  - `Some` tag test 1 → 2: 20/30;
-  - cap bound `..cc` → `..cb`: 3/30;
-  - minimum cap 1,000,000 → 1,000,001: 6/30;
-  - half factor address `0x459490` → `0x459491`: 3/30;
-  - `jge` → `jl` at `0x2c4f323`: 15/30;
-  - asset base 10000 → 10001 in `0x421a8b0`: 18/30;
-  - row name length offset schema+0x10 → +0x18 in `0x446af70`: 24/30.
+- **Code bytes:** 10 of 10 single-byte patches change records:
+  - coin length bound 100 → 101: 4/40;
+  - searched byte `:` → `;`: 27/40;
+  - `Some` tag test 1 → 2: 23/40;
+  - cap bound `..cc` → `..cb`: 3/40;
+  - cap bound `jae` → `jge` at `0x2c4f274` (signed compare): 2/40, the 2^63 and
+    2^64−1 caps;
+  - minimum cap 1,000,000 → 1,000,001: 6/40;
+  - half factor address `0x459490` → `0x459491`: 3/40;
+  - `jge` → `jl` at `0x2c4f323`: 15/40;
+  - asset base 10000 → 10001 in `0x421a8b0`: 18/40;
+  - row name length offset schema+0x10 → +0x18 in `0x446af70`: 29/40.
 - **Digest:** `verify.py` refuses an input with another digest.
 - **Rust:** `mutate.py` changes one rule at a time in a scratch copy of the
-  crate. All 8 mutations fail the replay: integer halving, an inclusive
+  crate. All 13 mutations fail the replay: integer halving, an inclusive
   minimum, an exclusive bound, a 99-byte coin limit, the last `:`, the slot
-  position as the asset base, a missing OI accepted, and the last equal name.
+  position as the asset base, a missing OI accepted, the last equal name, the
+  cap range checked before the DEX lookup or before the asset scan, the length
+  checked after the DEX lookup, a signed cap bound, and every length checked
+  before the first entry.
 
 ## Reproduce
 
@@ -150,7 +176,7 @@ sh research/work-items/RE-010-node115-set-oi-caps-resolve/replay.sh
 The caller supplies the clearinghouse's `AssetMetadata` and the `0x4485840`
 result, because the registry does not model the OI ring or the table.
 
-`src/dex-registry/tests/oi_caps_resolve_emulated.rs` replays all 30 records. For
+`src/dex-registry/tests/oi_caps_resolve_emulated.rs` replays all 40 records. For
 each one it checks:
 - the result map, or the error tag with its message or coin;
 - that the current OI is read for exactly the recorded assets, in order, each

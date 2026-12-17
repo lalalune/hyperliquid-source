@@ -687,6 +687,38 @@ impl ValidatorLifecycleState {
         Ok(())
     }
 
+    /// The change arm of the action entry `0x2c77640`, then the lifecycle step.
+    /// A new signer is looked up and checked, then an IP address on chain 0 is
+    /// refused, before any check in [`Self::patch_profile_with_history`].
+    pub fn submit_profile_change(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        validator: Address,
+        patch: ValidatorProfilePatch,
+        skip_jail: bool,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) -> Result<(), ValidatorLifecycleError> {
+        if !self.permissionless && !self.allowlist.contains(&validator) {
+            return Err(ValidatorLifecycleError::InvalidValidator);
+        }
+        if let Some(signer) = patch.signer {
+            let current = self
+                .validators
+                .get(&validator)
+                .ok_or(ValidatorLifecycleError::UnknownValidator)?
+                .profile
+                .signer;
+            if current != signer && !self.permits_signer_change(&validator) {
+                return Err(ValidatorLifecycleError::InvalidInput);
+            }
+        }
+        if chain == StakingChain::Local && patch.node_ip.is_some() {
+            return Err(ValidatorLifecycleError::ActionDisabledOnChain);
+        }
+        self.patch_profile_with_history(now, validator, patch, skip_jail, history)
+    }
+
     /// Reconstructs `0x3c3dacd..0x3c3dadc` unregister zero-delegation check (`0x144`).
     pub fn unregister_validator(
         &mut self,
@@ -997,9 +1029,40 @@ impl crate::DelegationState {
 }
 
 impl ValidatorLifecycleState {
-    /// 0x2c77a3c..0x2c77b06. Live balances and staking configuration
-    /// supply the exchange inputs. A late delegation error is returned
-    /// after profile publication, before any enclosing transaction rollback.
+    /// Registration callee 0x3c3d480 (register arm) against live staking
+    /// state, behind the merged front end of the owner 0x2c77640. Besides the
+    /// lifecycle profile it creates the [state+0x10] active row {0, 0}
+    /// (0x4225b80, 0x97 when present) and inserts or replaces the +0x288
+    /// runtime row with its flag clear (0x3c3d9aa..0x3c3ee59), as interpreted in
+    /// RE-010-node115-validator-registration-rows. No self-delegation is made.
+    #[allow(clippy::too_many_arguments)]
+    pub fn register_validator_live(
+        &mut self,
+        live: &mut crate::DelegationState,
+        chain: StakingChain,
+        now: JailingTime,
+        owner: Address,
+        profile: ValidatorProfileInput,
+        initial_wei: u64,
+        skip_jail: bool,
+    ) -> Result<(), ValidatorLifecycleError> {
+        let available = live.available_to_delegate(&owner);
+        self.register_inner(
+            chain,
+            now,
+            owner,
+            profile,
+            initial_wei,
+            available,
+            skip_jail,
+            Some(live),
+        )
+    }
+
+    /// 0x2c77a3c..0x2c77b83. Live balances and staking configuration
+    /// supply the exchange inputs. If the delegation to self fails, 0x2c77b7e
+    /// drops its error and 0x2c77a50 still reports success, so the
+    /// registration stands without a stake.
     #[allow(clippy::too_many_arguments)]
     pub fn register_live(
         &mut self,
@@ -1028,20 +1091,13 @@ impl ValidatorLifecycleState {
         skip_jail: bool,
         history: Option<(&StakeHistory<StakeRow>, u64)>,
     ) -> Result<(), u16> {
-        self.register_inner(
-            chain,
-            now,
-            owner,
-            profile,
-            initial_wei,
-            live.available_to_delegate(&owner),
-            skip_jail,
-            Some(live),
-        )
-        .map_err(ValidatorLifecycleError::native_tag)?;
-        if initial_wei != 0 {
-            live.handle_token_delegate_at(chain, now, owner, owner, initial_wei, 0, history)
-                .map_err(crate::DelegationError::native_tag)?;
+        self.register_validator_live(live, chain, now, owner, profile, initial_wei, skip_jail)
+            .map_err(ValidatorLifecycleError::native_tag)?;
+        if initial_wei != 0
+            && live
+                .handle_token_delegate_at(chain, now, owner, owner, initial_wei, 0, history)
+                .is_ok()
+        {
             // The detached API caches the initial amount. Mirror the actual
             // aggregate here only after the delegation write succeeds.
             self.validators.get_mut(&owner).unwrap().total_delegated =

@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ (cd harness && RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=/tmp/nirt cargo +1.95.0 build --release --locked)
+    Finished `release` profile [optimized] target(s) in 40.48s
+$ python3 census.py --generate /tmp/nirt/release/deps
+harness templates: 3 {'visit_some': 1, 'visit_byte_buf': 1, 'visit_newtype_struct': 1}
+Generated 123 FDEs 14104 B, 11490 raw-equal B, 41 variants, by_method {'visit_byte_buf': 41, 'visit_newtype_struct': 41, 'visit_some': 41} stats {'relocation_qualified_candidates': 123}
+$ python3 census.py
+VERIFIED: 123 FDEs, 14104 B, 11490 raw-equal B, 41 NodeInfoRequest variants, 0 overlaps
+$ python3 tools/register_census_delta.py research/work-items/RE-012-i3929-node-info-request-visitor-defaults
+registered 123 windows from research/work-items/RE-012-i3929-node-info-request-visitor-defaults
+$ python3 -m unittest tests.test_node_info_request_visitor_defaults_115 -v
+test_counts (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_counts) ... ok
+test_flipped_unmasked_byte_fails (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_flipped_unmasked_byte_fails) ... ok
+test_harness_is_safe_rust (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_harness_is_safe_rust) ... ok
+test_owner_gate_rejects_other_visitor (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_owner_gate_rejects_other_visitor) ... ok
+test_registered_windows (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_registered_windows) ... ok
+test_verify_and_manifest (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_verify_and_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 17.284s
+
+OK
+VERIFIED: 123 FDEs, 14104 B, 11490 raw-equal B, 41 NodeInfoRequest variants, 0 overlaps

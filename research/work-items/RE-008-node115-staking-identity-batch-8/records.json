@@ -1,0 +1,189 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "validator_action",
+   "start": 46626368,
+   "end": 46627749,
+   "source_offset": 0,
+   "source_body_sha256": "ba8f5cc3297617794cda77c04793465b520005dcf2644f823c9fd364b1eba69c",
+   "target_body_sha256": "ecd4af04ebfb03da88de8641f30ab512890c524dc44d58c52130f772667940f9",
+   "relocations": [
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 327,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 421,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 855,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 899,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 969,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1022,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1208,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1343,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 207,
+     "target": "0x64e4f48",
+     "role": "current signer, 0x3c3f5a0 (contract)"
+    },
+    {
+     "offset": 327,
+     "target": "0x644d9d8",
+     "role": "caller location, impl_user.rs:195:40"
+    },
+    {
+     "offset": 341,
+     "target": "0x64e7f00",
+     "role": "signer change guard, 0x3c377b0 (contract)"
+    },
+    {
+     "offset": 421,
+     "target": "0x64dfb50",
+     "role": "memcmp, allowed set"
+    },
+    {
+     "offset": 855,
+     "target": "0x2c94f00",
+     "role": "drop the unused error (contract)"
+    },
+    {
+     "offset": 899,
+     "target": "0x64e7f08",
+     "role": "undelegated balance, 0x3c3b8e0 (contract)"
+    },
+    {
+     "offset": 969,
+     "target": "0x2cd8480",
+     "role": "clone the action"
+    },
+    {
+     "offset": 1022,
+     "target": "0x64e7f10",
+     "role": "validator lifecycle, 0x3c3d480 (contract)"
+    },
+    {
+     "offset": 1208,
+     "target": "0x2c6bad0",
+     "role": "delegate to self (contract)"
+    },
+    {
+     "offset": 1343,
+     "target": "0x2c94f00",
+     "role": "drop the delegation error (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 1381,
+    "raw_equal_bytes": 1344,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 1341,
+    "equal_non_relocation_bytes": 1341,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     207,
+     208,
+     209,
+     210,
+     327,
+     328,
+     329,
+     330,
+     341,
+     342,
+     343,
+     344,
+     421,
+     422,
+     423,
+     424,
+     855,
+     856,
+     857,
+     899,
+     900,
+     901,
+     902,
+     969,
+     970,
+     971,
+     1022,
+     1023,
+     1024,
+     1025,
+     1208,
+     1209,
+     1210,
+     1211,
+     1343,
+     1344,
+     1345
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

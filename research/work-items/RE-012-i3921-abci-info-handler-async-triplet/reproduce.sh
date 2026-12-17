@@ -73,3 +73,11 @@ runw2s() {
   echo "differing diff lines: $(grep -c "^[<>]" $W/w2diff.txt)"
 }
 runw2s outer_s32k
+B=$W/w2target/release/mybin
+S=$(nm $B | grep -F 6ob_str28_ | grep -v drop_in | head -1 | cut -d" " -f3)
+for r in "0x2968b40 0x2968e6a" "0x2968e70 0x296919a"; do
+  echo "\$ python3 $P/cmp.py $r mybin <ob_str closure from the outer_s32k build>   (sibling outer, other inner vtable)"
+  python3 -u $P/cmp.py $r $B "$S" > $W/w2diff.txt
+  head -1 $W/w2diff.txt
+  echo "differing diff lines: $(grep -c "^[<>]" $W/w2diff.txt)"
+done

@@ -30,6 +30,12 @@ BODIES = {
         0x3DB01E0: ("SpecFromIter", None),
         0x3932C30: ("BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop", None),
         0x3D10DD0: ("drop_in_place", None)}),
+    # Second copy of the same body, reached from the second copy of the record helper.
+    0x2DD0070: (724, 0x2754C70, {
+        0x26E0D30: ("OccupiedEntry$LT$K$C$V$C$A$GT$9remove_kv", "node115-rsc-26e0d30"),
+        0x2373100: ("SpecFromIter", None),
+        0x247C020: ("BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop", None),
+        0x2DFF370: ("drop_in_place", None)}),
 }
 
 
@@ -136,10 +142,11 @@ def audit(out, write):
             negatives.append(dict(control=label, body_bytes=sorted(len(b) for b, _ in other.values())))
         print(hex(start), length, "bytes;", result["equal_non_relocation_bytes"], "equal non-relocation bytes;",
               len(links), "fields bound;", sum("open_callee" in r for r in links), "to open callees; called from", sites)
+        if body not in blob:
+            blob += body
         records.append(dict(symbol=name, start=start, end=start + length, target_body_sha256=sha(native),
-                            source_offset=len(blob), source_length=length, source_body_sha256=sha(body),
+                            source_offset=blob.index(body), source_length=length, source_body_sha256=sha(body),
                             relocations=relocs, links=links, comparison=result, call_sites=sites, controls=negatives))
-        blob += body
     for row in records[0]["controls"]:
         print("rejected:", row["control"], row["body_bytes"])
     result = dict(target_sha256=sha(target.data), records=records)

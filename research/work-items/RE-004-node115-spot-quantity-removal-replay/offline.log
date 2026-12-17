@@ -1,0 +1,131 @@
+# RE-004 #3908 offline checks, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# base fdcad19fabf159919b7ca9f64e01ad9f7e1b12c9; Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); rustc 1.94.1 (e408947bf 2026-03-25)
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-removal-replay/verify.py --check
+verify: committed vectors and records reproduced
+{
+ "cases": 1536,
+ "controls": {
+  "patch: absent removed value accepted (cmp bpl,2 -> 3)": [
+   123,
+   0
+  ],
+  "patch: account cleanup when the store is not empty (je -> jne)": [
+   1138,
+   0
+  ],
+  "patch: account ring entries skip the store offset (add r13,0x18 -> 0x10)": [
+   149,
+   681
+  ],
+  "patch: account tree demotion below 33 (cmp rax,32 -> 33)": [
+   1,
+   0
+  ],
+  "patch: quantity tree demotion below 33 (cmp rax,32 -> 33)": [
+   98,
+   0
+  ],
+  "spec: cleanup_after_absent": 46,
+  "spec: collect_past_absent": 24,
+  "spec: demote_at_32": 98,
+  "spec: keep_empty_account": 160,
+  "spec: no_account_demotion": 48,
+  "spec: no_tree_demotion": 363
+ },
+ "coverage": {
+  "absent_value_removed": 46,
+  "account_missing": 65,
+  "account_removed": 160,
+  "allocations": 389,
+  "collect_stopped_at_absent": 22,
+  "freed_blocks": 1734,
+  "frees": 646,
+  "outer/ring": 889,
+  "outer/tree": 512,
+  "outer_demoted": 48,
+  "result/err": 263,
+  "result/first": 135,
+  "result/ok": 1138,
+  "route/first": 135,
+  "route/second": 1401,
+  "store/ring": 459,
+  "store/tree": 877,
+  "store_demoted": 361,
+  "tree_height_2": 91
+ },
+ "interpreted": {
+  "bytes": [
+   2170,
+   2361
+  ],
+  "instructions": [
+   412,
+   450
+  ],
+  "uninterpreted": [
+   [
+    "0x2d2d485",
+    "0x2d2d489"
+   ],
+   [
+    "0x2d2d4d6",
+    "0x2d2d51d"
+   ],
+   [
+    "0x2d2d80c",
+    "0x2d2d81d"
+   ],
+   [
+    "0x2d2d8d2",
+    "0x2d2d8e1"
+   ],
+   [
+    "0x2d2d905",
+    "0x2d2d959"
+   ]
+  ]
+ },
+ "signal_route": {
+  "agree": 1536,
+  "routes": {
+   "err": 263,
+   "first": 135,
+   "ok": 1138
+  }
+ },
+ "vectors": 1401,
+ "vectors_sha256": "f17093288d0ef085637943038d2089c1bd19f5b5ece0bb1fd523516358527f55"
+}
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test removal_vectors
+running 2 tests
+test corrupted_removals_are_rejected ... ok
+test removal_matches_machine_replay ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+$ cargo +1.94.1 test --offline --locked --release --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test removal_vectors
+running 2 tests
+test corrupted_removals_are_rejected ... ok
+test removal_matches_machine_replay ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --all-targets -- -D warnings -A clippy::collapsible_if
+exit 0
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-removal-replay/controls.py
+unmodified: exit 0, passed ['corrupted_removals_are_rejected', 'removal_matches_machine_replay'], failed []
+control quantity tree kept at 32 entries (0x2d2d417 is < 32): exit 101, rejected, failed ['removal_matches_machine_replay']
+control collection continues past an absent value (0x237a500): exit 101, rejected, failed ['removal_matches_machine_replay']
+control ring removal accepts an absent value (0x2d2d610): exit 101, rejected, failed ['corrupted_removals_are_rejected', 'removal_matches_machine_replay']
+control tree removal accepts an absent value (0x2d2d610): exit 101, rejected, failed ['corrupted_removals_are_rejected', 'removal_matches_machine_replay']
+control a miss does not demote the quantity tree (0x2d2d40c): exit 101, rejected, failed ['removal_matches_machine_replay']
+control emptied ring store keeps its account (0x2d2d6a9): exit 101, rejected, failed ['removal_matches_machine_replay']
+control account ring keeps the emptied account (0x2d2d7f5): exit 101, rejected, failed ['removal_matches_machine_replay']
+control account tree kept at 31 accounts (0x2d2d772 is < 32): exit 101, rejected, failed ['removal_matches_machine_replay']
+controls ok

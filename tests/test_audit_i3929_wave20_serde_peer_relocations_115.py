@@ -6,6 +6,7 @@ from pathlib import Path
 import runpy
 import struct
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -164,7 +165,40 @@ class Wave20SerdePeerRelocations115Tests(unittest.TestCase):
 
     def test_deterministic_rebuild_replay(self):
         mod = runpy.run_path(str(PACKET / "rebuild.py"))
-        outputs, delta = mod["rebuild"](ROOT / "research/byte-windows.json")
+        # Recheck the complete linked bodies, then give the historical
+        # trial its original peer inputs and witness partition.
+        registry = load_registry(ROOT)
+        peers = {
+            "research/work-items/RE-002-node115-deps-wave-serde/comparison.json",
+            "research/work-items/RE-002-i3929-wave20-serde-peer-relocations/comparison.json",
+        }
+        archives = {}
+        restored = 0
+        for w in registry["windows"]:
+            prior = w.get("prior_candidate", {})
+            if prior.get("evidence") not in peers:
+                continue
+            a, b = w["start"], w["end"]
+            src = w["source"]
+            path, off = src["path"], src["offset"]
+            if path not in archives:
+                archives[path] = (ROOT / path).read_bytes()
+                self.assertEqual(digest(archives[path]), registry["evidence_sha256"][path])
+            body = archives[path][off:off + b - a]
+            self.assertEqual(body, self.node[a + self.shift:b + self.shift])
+            self.assertEqual(digest(body), src["body_sha256"])
+            self.assertEqual(src["body_sha256"], w["target_body_sha256"])
+            self.assertIsNone(w["relocations"])
+            w.pop("prior_candidate")
+            w.update(prior)
+            restored += 1
+        self.assertEqual(restored, 1106)
+        (ROOT / "work").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
+            snapshot = Path(tmp) / "registry.json"
+            snapshot.write_text(json.dumps(registry, separators=(",", ":")))
+            del registry
+            outputs, delta = mod["rebuild"](snapshot)
         self.assertEqual(len(delta["windows"]), 2099)
         self.assertEqual(outputs["placed.bin"], self.placed)
         self.assertEqual(outputs["rejected.bin"], self.rejected)

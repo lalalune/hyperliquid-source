@@ -18,3 +18,20 @@ $ git clone --depth 1; python3 -B paths.py  [shallow clone]
 paths.py: OK {'first-party-path': 69, 'fork-path': 8, 'no-location-path': 529, 'std-path-only': 119, 'vendored-path': 267}
 $ python3 -B -m pytest -q tests/test_direct_call_closure_115.py  [shallow clone]
 5 passed in 6.16s
+
+== levels.py (multi-level exclusive closure) at a243da7a1 + working tree ==
+$ python3 -B levels.py
+levels.py: OK 4051 exclusive extents, 3541132 B
+$ objdump -d --no-show-raw-insn --start-address=0x1419300 --stop-address=0x63f0a00 artifacts/node/115/hl-node | grep -E "(call|jmp)[ ]+(420a0d0|5aef7f0) "
+ 448afdc:	call   420a0d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b3e360>
+ 5aef616:	call   5aef7f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x258c40>
+$ python3 -B -m pytest -q tests/test_direct_call_closure_115.py
+9 passed in 16.85s
+$ python3 -c crate breakdown of exchange members (registry/src/<crate> or z_vendor/<crate> in paths), and ratios
+[('serde_json', 119), ('no-location-path', 31), ('rmp-serde', 10), ('std-path-only', 3), ('indexmap', 2), ('first-party-path', 1)]
+exclusive/uncompared bytes 3541132 / 50025188 = 0.0708
+exchange vendored-path share 129 / 166 = 0.777
+$ git clone --depth 1; python3 -B levels.py  [shallow clone]
+levels.py: OK 4051 exclusive extents, 3541132 B
+$ python3 -B -m pytest -q tests/test_direct_call_closure_115.py  [shallow clone]
+9 passed in 16.93s

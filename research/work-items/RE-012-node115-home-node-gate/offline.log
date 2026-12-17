@@ -1,0 +1,30 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ bash research/work-items/RE-012-node115-home-node-gate/build.sh work/nr/gatepkt
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ python3 -B research/work-items/RE-012-node115-home-node-gate/verify.py --model work/nr/gatepkt/hl --check
+{"target_bytes": 665, "model_bytes": 665, "target_instructions": 139, "model_instructions": 141, "aligned_equal_instructions": 122, "multiset_equal": false, "residual_hunks": 9, "controls_rejected": 4}
+[exit 0]
+$ python3 -B research/work-items/RE-012-node115-home-node-gate/verify.py --check
+{"target_bytes": 665, "model_bytes": 665, "target_instructions": 139, "model_instructions": 141, "aligned_equal_instructions": 122, "multiset_equal": false, "residual_hunks": 9, "controls_rejected": 4}
+[exit 0]
+$ bash research/work-items/RE-012-node115-home-node-gate/experiments.sh work/nr/gateexp
+variant: any_copied
+{"target_bytes": 665, "model_bytes": 665, "target_instructions": 139, "model_instructions": 141, "aligned_equal_instructions": 122, "multiset_equal": false, "residual_hunks": 9, "controls_rejected": 4}
+variant: any_deref
+{"target_bytes": 665, "model_bytes": 665, "target_instructions": 139, "model_instructions": 141, "aligned_equal_instructions": 122, "multiset_equal": false, "residual_hunks": 9, "controls_rejected": 4}
+variant: any_ref
+{"target_bytes": 665, "model_bytes": 613, "target_instructions": 139, "model_instructions": 134, "aligned_equal_instructions": 99, "multiset_equal": false, "residual_hunks": 25, "controls_rejected": 4}
+variant: for_deref
+{"target_bytes": 665, "model_bytes": 1134, "target_instructions": 139, "model_instructions": 245, "aligned_equal_instructions": 97, "multiset_equal": false, "residual_hunks": 11, "controls_rejected": 4}
+variant: for_copied
+{"target_bytes": 665, "model_bytes": 1150, "target_instructions": 139, "model_instructions": 247, "aligned_equal_instructions": 88, "multiset_equal": false, "residual_hunks": 13, "controls_rejected": 4}
+[exit 0]
+$ objdump -d --no-show-raw-insn artifacts/node/115/hl-node | grep -cE "call +5138730"
+62
+[exit 0]
+$ readelf -wf artifacts/node/115/hl-node | grep -m1 pc=0000000005138730
+0067a3f8 0000000000000024 002e3cd0 FDE cie=0039672c pc=0000000005138730..0000000005138946
+[exit 0]

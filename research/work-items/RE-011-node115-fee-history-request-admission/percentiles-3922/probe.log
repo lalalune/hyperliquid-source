@@ -1,0 +1,9 @@
+
+running 1 test
+[] -> {"jsonrpc":"2.0","id":7,"result":{"gasUsedRatio":[],"oldestBlock":"0x0","reward":[]}}
+[101] -> {"jsonrpc":"2.0","id":7,"result":{"gasUsedRatio":[],"oldestBlock":"0x0","reward":[]}}
+[50,101,102] -> {"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"InvalidRewardPercentiles"}}
+[50,100,99] -> {"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"InvalidRewardPercentiles"}}
+[false] -> {"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"Invalid params"}}
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s

@@ -1,6 +1,7 @@
 //! `eth_feeHistory` through the handler, compared with interpreted node #115 cases: body and
 //! tail vectors of `RE-011-node115-fee-history-block-entries` and reward vectors of
 //! `RE-011-node115-fee-history-reward-emulation` (case names in the comments).
+use evm_rpc::fee_history_block::{BaseFeeParams, BaseFeeParamsKind, ForkCondition};
 use evm_rpc::{
     EvmRpcServer, ExpensiveCallLimiter, InMemoryEvmRpcBackend, RpcBlock, RpcReceipt, RpcTransaction,
 };
@@ -77,8 +78,9 @@ fn per_block_entries_and_next_block_tail_follow_the_native_vectors() {
     backend.insert_block(block(1, (5, 7, 0), None, None, vec![]));
     // body `blob-used-max`.
     backend.insert_block(block(2, (9, 1, 2), Some(0xc0000), None, vec![]));
-    // tail `blob-over-target` under the fallback parameters (8, 2). Its body entries use the
-    // excess of body `excess-10x` (blob fee 0x560a) and the blob gas of `blob-used-max`.
+    // tail `blob-over-target` under (8, 2), the constant kind of every #115 chain spec
+    // (`BaseFeeParamsKind::HYPEREVM`, the backend default). Its body entries use the excess of
+    // body `excess-10x` (blob fee 0x560a) and the blob gas of `blob-used-max`.
     backend.insert_block(block(
         3,
         (0x64, 0xf, 0x1e),
@@ -137,6 +139,52 @@ fn rewards_subtract_the_block_base_fee() {
     );
 }
 
+/// A variable kind with London (8, 2) at `Timestamp(0)` and Cancun (250, 2) at `cancun_at`.
+fn london_then_cancun(cancun_at: u64) -> InMemoryEvmRpcBackend {
+    let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+    let params = |den, ela| BaseFeeParams {
+        max_change_denominator: den,
+        elasticity_multiplier: ela,
+    };
+    backend.base_fee_params = BaseFeeParamsKind::Variable(vec![
+        ("London".to_string(), params(8, 2)),
+        ("Cancun".to_string(), params(250, 2)),
+    ]);
+    backend.fork_conditions = [
+        ("London".to_string(), ForkCondition::Timestamp(0)),
+        ("Cancun".to_string(), ForkCondition::Timestamp(cancun_at)),
+    ]
+    .into_iter()
+    .collect();
+    backend
+}
+
+#[test]
+fn next_base_fee_uses_the_parameters_active_at_the_last_block() {
+    // Lookup `handler-cancun-active` of RE-011-node115-fee-history-base-fee-params: at the last
+    // block's timestamp 1_700_000_001 the reverse search selects Cancun's (250, 2). Tail
+    // `tail-66` gives 0x3b5dc100 for base fee 1 gwei, gas used 0 and limit 2 under (250, 2).
+    // (8, 2), which the first block's timestamp 1_700_000_000 would select, gives 0x342770c0.
+    let mut backend = london_then_cancun(1_700_000_001);
+    backend.insert_block(block(0, (0x64, 0, 0x1e), None, None, vec![]));
+    backend.insert_block(block(1, (0x3b9a_ca00, 0, 2), Some(0), None, vec![]));
+    let response = fee_history(backend, r#"["0x2","latest"]"#);
+    assert!(
+        response.contains(r#""baseFeePerGas":["0x64","0x3b9aca00","0x3b5dc100"]"#),
+        "{response}"
+    );
+
+    // Lookup `handler-cancun-pending`: Cancun activates one second after the block, so London's
+    // (8, 2) applies. Tail `below-target` gives 0x58 under (8, 2); (250, 2) would keep 0x64.
+    let mut backend = london_then_cancun(1_700_000_002);
+    backend.insert_block(block(1, (0x64, 0, 0x1e), None, None, vec![]));
+    let response = fee_history(backend, r#"["0x1","latest"]"#);
+    assert!(
+        response.contains(r#""baseFeePerGas":["0x64","0x58"]"#),
+        "{response}"
+    );
+}
+
 #[test]
 fn next_base_fee_overflow_is_not_a_result() {
     // tail `increase-overflow`: the native next base fee panics at eip1559/helpers.rs:125:13.
@@ -152,4 +200,30 @@ fn next_base_fee_overflow_is_not_a_result() {
     let response = fee_history(backend, r#"["0x1","latest"]"#);
     assert!(response.contains(r#""code":-32603"#), "{response}");
     assert!(!response.contains("baseFeePerGas"), "{response}");
+}
+
+#[test]
+fn percentile_pairs_gate_weighted_rewards() {
+    // At 0x2a20090 fewer than two remaining elements end validation. A final
+    // 101 reaches the last row at 0x2a21075 even though its threshold exceeds total gas.
+    let request = |values: &str| {
+        let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+        let hashes = [[1; 32], [2; 32]];
+        backend.insert_block(block(1, (0, 100, 200), None, None, hashes.to_vec()));
+        for (i, hash) in hashes.into_iter().enumerate() {
+            let (tx, receipt) = transaction(hash, 1, i as u64, 1 + i as u64, 50 + 50 * i as u64);
+            backend.insert_tx_and_receipt(tx, receipt);
+        }
+        fee_history(backend, &format!(r#"[1,"latest",{values}]"#))
+    };
+    for (values, expected) in [
+        ("[]", r#""reward":[[]]"#),
+        ("[101]", r#""reward":[["0x2"]]"#),
+        ("[50,101]", r#""reward":[["0x1","0x2"]]"#),
+        ("[50,101,102]", r#""code":-32602"#),
+        ("[50,100,99]", r#""code":-32602"#),
+    ] {
+        let response = request(values);
+        assert!(response.contains(expected), "{values} -> {response}");
+    }
 }

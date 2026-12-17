@@ -15,7 +15,7 @@ use node115_nonce_key_decode::tuple::{read_tuple, Failure, Record, TupleError};
 use node115_nonce_key_decode::Error;
 use std::path::PathBuf;
 
-const ROWS: usize = 1878;
+const ROWS: usize = 1893;
 
 fn vectors() -> String {
     let dir = std::env::var_os("NONCE_TUPLE_TARGET_VECTORS")
@@ -82,10 +82,27 @@ fn agrees(model: &Result<(Record, usize), TupleError>, result: &str, cursor: usi
     }
 }
 
+/// The recursion guard checked before the opener: the tuple's (depths 0 and
+/// 1) and, at depth 2, the list's, whose remaining depth is then 1.
+fn guard_first(
+    model: Result<(Record, usize), TupleError>,
+    mode: u8,
+    depth: u8,
+    list: bool,
+) -> Result<(Record, usize), TupleError> {
+    use TupleError::*;
+    match (mode, depth, model) {
+        (0, 0, _) if !list => Err(DepthZero),
+        (0, 1, _) if !list => Err(DepthOne),
+        (0, 2, Err(List(Failure::NotAdmitted))) if list => Err(List(Failure::DepthOne)),
+        (_, _, model) => model,
+    }
+}
+
 #[test]
 fn read_tuple_matches_target_0x1ddf3b0() {
     let text = vectors();
-    let (mut rows, mut refuted) = (0, [0usize; 2]);
+    let (mut rows, mut refuted) = (0, [0usize; 4]);
     for line in text.lines().skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
         assert_eq!(c.len(), 6, "{line}");
@@ -106,6 +123,16 @@ fn read_tuple_matches_target_0x1ddf3b0() {
             _ => read_tuple(&input, mode, depth, &mut Vec::new()),
         };
         refuted[1] += usize::from(!agrees(&shallow, c[3], cursor));
+        // Alternatives: the tuple's or the list's guard checked before its '['.
+        for (slot, list) in [(2, false), (3, true)] {
+            let early = guard_first(
+                read_tuple(&input, mode, depth, &mut Vec::new()),
+                mode,
+                depth,
+                list,
+            );
+            refuted[slot] += usize::from(!agrees(&early, c[3], cursor));
+        }
         rows += 1;
     }
     println!("rows {rows}, rows refuting each alteration {refuted:?}");

@@ -73,8 +73,9 @@ The success and front-end results write only output bytes 0-1 (word 8 as well fo
 self-delegation is indistinguishable from a successful one in the action result. No front-end step writes
 state; the pre-built `0x10a` records dropped at `0x2c77996` and `0x2c6bb0a` carry no payload.
 
-Writes that survive, by failure point: any front-end refusal leaves state untouched; a registration error leaves
-whatever `0x3c3d480` committed before it (not examined here); a self-delegation error leaves the registration and
+Writes that survive, by failure point: any front-end refusal leaves state untouched; the register arm of
+`0x3c3d480` refuses (`0x96`, a profile error, `0x97`) only before its first state write
+(`RE-010-node115-validator-registration-rows`); a self-delegation error leaves the registration's rows and
 whatever `0x3c34fd0` committed before refusing. In the existing `node115-staking` model of `0x3c34fd0`, every
 refusal (`0x95`, `0x9b`, `0x10c`, `0x10b`) precedes its first write.
 
@@ -87,9 +88,10 @@ native gate against 0 at `0x2c6baf2` (13), flag word 1 at `0x2c6bb6c` (12).
 
 `src/exchange/src/validator_register.rs` (MIT, independently written) implements the register arm and the wrapper
 over a `RegisterStaking` trait with the three staking calls, plus `StakingModels`, which serves them from
-`node115-staking` (`ValidatorLifecycleState` for registration, `DelegationState::available_to_delegate` for the
-balance as `0x3c3b8e0` is described in `RE-010-node115-exchange-priority`, and
-`DelegationState::delegate_or_undelegate` with `Delegate { no_lockup: false }` for the flag word 0).
+`node115-staking` (`ValidatorLifecycleState::register_validator_live` for registration, which creates the `+0x10`
+and `+0x288` rows as `0x3c3d480` does, `DelegationState::available_to_delegate` for the balance as `0x3c3b8e0` is
+described in `RE-010-node115-exchange-priority`, and `DelegationState::delegate_or_undelegate` with
+`Delegate { no_lockup: false }` for the flag word 0).
 
 `src/exchange/tests/validator_register.rs` replays all 41 rows through the module with stubs that answer as the
 interpreter's did, and compares tags, written spans, word 8, record origin, wrapper entry and the call sequence
@@ -105,10 +107,10 @@ to `validator_register.rs` (low byte `!= 1`, 32-bit `== 0`, and swaps of `0x98`/
 The merged front end of `ValidatorLifecycleState::register_validator_with_jail_flag` (landed by the staking lane)
 returns the interpreted tag on all 32 owner rows whose registration stub succeeds, including those refused before
 the call and the two-fault rows.
-Composite tests with the real staking models show the self-delegation's ledger writes (liquid balance, the
-`(user, user)` delegation with lockup `now + 86400` on Mainnet, validator total, active stake and the per-delegator
-epoch record) and that a `0x9b` or `0x95` refusal leaves `DelegationState` byte-for-byte unchanged while the
-registration stays.
+Composite tests with the real staking models show the rows registration creates, the self-delegation's ledger
+writes (liquid balance, the `(user, user)` delegation with lockup `now + 86400` on Mainnet, validator total, active
+stake and the per-delegator epoch record), that a dropped `0x9b` refusal leaves the ledger rows unchanged while the
+registration and its rows stay, and that registration replaces a `+0x288` row whose flags were set.
 
 Not measured: compiled-code comparison, ABI or layout identity. The Rust types are logical views.
 
@@ -122,14 +124,17 @@ Not measured: compiled-code comparison, ABI or layout identity. The Rust types a
   the wrapper's block after registration returns, and a wrapper failure is swallowed, so a registration whose
   self-delegation fails would keep a zero delegated total natively. `0x3c3d480`'s own register-arm instructions
   never read the clone's `+0x58`; its callees were not examined.
-- The two staking structs do not share the rows `0x3c34fd0` needs (`[state+0x10]`, which `0x4225b80`
-  inserts with a zero 16-byte value during registration, and the `+0xd0`/`+0x288` flags). `StakingModels` does
-  not synthesise them; the composite tests supply them as a stated premise.
+- Registration creates the rows `0x3c34fd0` needs: the `[state+0x10]` row with two zero words (`0x4225b80`), the
+  `+0xd0` profile (`0x3cdd700`) and the `+0x288` runtime row `{now, 0xf6401a, 0, 0, flag 0}`, inserted or
+  replaced, converting the `+0x288` container between ring and tree on the way
+  (`RE-010-node115-validator-registration-rows`). `StakingModels` now creates them through
+  `register_validator_live`; the composite tests no longer supply them.
 - The front end tests the low byte of `Exchange+0x80`, the wrapper all 32 bits against 1. Observed on rows
   `owner_native_2` and `owner_native_0x101`: such a value registers and skips the self-delegation without calling
   `0x3c34fd0`, and the action still reports `0x1a2`. Whether a value other than 0 or 1 is reachable is unknown.
-- Next question: does `0x3c3d480`'s register arm write `[state+0x110]` or the delegated total through a callee,
-  and does `0x3c34fd0` write anything before its `0x9b` refusal?
+- Next question: what does `0x3c34fd0` write between `0x3c355e1` and `0x3c35950` before a later refusal such as
+  `0x10b`? (Its `0x95`/`0x9b`/`0x10c` refusals precede its first write in the staking model; the register arm of
+  `0x3c3d480` writes no `[state+0x110]` row and no delegated total itself.)
 
 ## Correction after review (round 1)
 
@@ -140,3 +145,15 @@ the disassembly (`0x2c77978` is `cmpb $0x0,0x80(%rsi)`; branches `0x2c77695`, `0
 checks or widened the native test survived. The model was right; the evidence was incomplete. Nine owner rows
 were added (the six two-fault rows and native tags `0x100`, 2 and `0x101`); the 32 original rows are unchanged.
 The new rows, the order enumeration and `mutants.log` now fix the order and the width.
+
+## Correction after review (round 2)
+
+The bytes and evidence reviewers found that a status summary of round 1 said registration writes only the `+0x10`
+insert and the `+0xd0` profile, and that this README treated the `+0xd0`/`+0x288` flags as a test premise. The
+register arm continues after `0x3cdd700` (`0x3c3d96f`): it builds the `+0x288` value at `rsp+0x1d0`
+(`0x3c3d9aa..0x3c3d9d7`), searches `state+0x288` with `0x4555050` (`0x3c3ed7f`) and inserts with `0x454a910`
+(`0x3c3ee59`) or replaces with `0x3f1a500` (`0x3c3ef96`), converting the container (`0x3dcf5a0`, `0x387d5c0`), and
+only then reaches the jail gate `0x3c3f01e`. `RE-010-node115-validator-registration-rows` interprets these bytes
+(20 rows, 6 controls); `StakingModels` creates the rows instead of the tests supplying them, and without them every
+post-registration self-delegation of the composite tests is refused `0x95` (that packet's `before.log`). The
+decision table of this packet and its 41 rows are unchanged.

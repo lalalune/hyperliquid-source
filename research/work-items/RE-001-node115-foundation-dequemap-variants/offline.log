@@ -1,0 +1,46 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-001-node115-foundation-dequemap-variants/build.py --generate
+strides 12
+$ rm -rf work/dequemap-target  (clean build)
+$ python3 research/work-items/RE-001-node115-foundation-dequemap-variants/build.py --build
+    Finished `release` profile [optimized] target(s) in 27.17s
+objects 4 bodies 12 bytes 1308
+$ sha256sum research/work-items/RE-001-node115-foundation-dequemap-variants/bodies.bin
+7bff62c67419906964f1b9fa977f38bc785ee759fa10664b167959a51bcd2d5f  research/work-items/RE-001-node115-foundation-dequemap-variants/bodies.bin
+$ python3 research/work-items/RE-001-node115-foundation-dequemap-variants/build.py --register
+{
+ "windows": 68,
+ "bytes": 7402,
+ "raw_equal_bytes": 6147,
+ "by_kind_length": {
+  "0x110/108": 7,
+  "0x130/108": 8,
+  "0x28/110": 4,
+  "0x48/110": 12,
+  "0x90/110": 1,
+  "0xa0/110": 12,
+  "0xa8/108": 8,
+  "0xc8/108": 4,
+  "0xd0/108": 12
+ },
+ "compiled_bodies": 12,
+ "registered_windows_reproduced": 110,
+ "binding_sets": 2,
+ "rejected_on_destination": 0
+}
+$ per-record statistics from windows.json
+windows per (stride, length) [(('0x110', 108), 7), (('0x130', 108), 8), (('0x28', 110), 4), (('0x48', 110), 12), (('0x90', 110), 1), (('0xa0', 110), 12), (('0xa8', 108), 8), (('0xc8', 108), 4), (('0xd0', 108), 12)]
+binding windows {'node115-rsc-1886a70': 39, 'node115-rsc-1893920': 29}
+relocation fields bound to a registered window / local direct call {'False': 136, 'True': 204}
+local call fields by harness symbol kind [('_ZN94_$LT$alloc..collections..vec_deque.', 68), ('_ZN99_$LT$alloc..collections..btree..map', 68)]
+distinct local call destinations 42
+registered windows reproduced by this harness 110 ['node115-alt-decode2-187bfe0', 'node115-alt-decode2-187ea90', 'node115-alt-decode2-1884b70', 'node115-alt-decode2-188c210', 'node115-alt-decode2-188e2d0', 'node115-alt-decode2-1893e70', 'node115-alt-decode2-1897310', 'node115-alt-decode2-18a7aa0', 'node115-alt-decode2-1c562f0', 'node115-alt-decode2-1d95170', 'node115-alt-decode2-1d97b90', 'node115-alt-decode2-1d9d380', 'node115-alt-decode2-1da23a0', 'node115-alt-decode2-1da60b0', 'node115-alt-decode2-1da7d80', 'node115-alt-decode2-1db51a0', 'node115-alt-decode2-29e4f10', 'node115-alt-decode2-29e51a0', 'node115-alt-decode2-29f2330', 'node115-alt-decode2-29f2510', 'node115-alt-decode2-2a99510', 'node115-alt-decode2-2a9e4d0', 'node115-alt-decode2-2c871c0', 'node115-alt-decode2-2c8b480', 'node115-alt-decode2-2ddb8d0', 'node115-alt-decode2-2ddee30', 'node115-alt-decode2-2f032b0', 'node115-alt-decode2-2f03320', 'node115-alt-decode2-3003b60', 'node115-alt-decode2-3006360', 'node115-alt-decode2-300c3d0', 'node115-alt-decode2-301af50', 'node115-alt-decode2-301def0', 'node115-alt-decode2-301ef80', 'node115-alt-decode2-3020eb0', 'node115-alt-decode2-34a6590', 'node115-alt-decode2-34a7250', 'node115-alt-decode2-3cf0580', 'node115-alt-decode2-3cf3bb0', 'node115-alt-decode2-3f1e020', 'node115-alt-decode2-3f20a80', 'node115-alt-decode2-3f26f80', 'node115-alt-decode2-3f337e0', 'node115-alt-decode2-3f35070', 'node115-alt-decode2-4230e20', 'node115-alt-decode2-4850ce0', 'node115-alt-decode2-4853790', 'node115-alt-decode2-4859570', 'node115-alt-decode2-4860b40', 'node115-alt-decode2-4862b80', 'node115-alt-decode2-48684b0', 'node115-alt-decode2-486b840', 'node115-alt-decode2-487bab0', 'node115-alt-decode2-4c2bc60', 'node115-alt-decode2-4de8ca0', 'node115-alt-decode2-5622500', 'node115-alt-decode2-56242f0', 'node115-alt-decode2-563f980', 'node115-alt-decode2-5a3efc0', 'node115-fp-i3921-save-l4-l1map-drop-2776b70', 'node115-rsc-1886a70', 'node115-rsc-1886ae0', 'node115-rsc-1893920', 'node115-rsc-1895410', 'node115-rsc-18962d0', 'node115-rsc-1c57cc0', 'node115-rsc-1d9eeb0', 'node115-rsc-1d9ef20', 'node115-rsc-1da6b10', 'node115-rsc-1da7260', 'node115-rsc-21d7c20', 'node115-rsc-21d8070', 'node115-rsc-2306380', 'node115-rsc-26ad3d0', 'node115-rsc-277cad0', 'node115-rsc-2930c00', 'node115-rsc-2aa9a10', 'node115-rsc-2c92460', 'node115-rsc-2dede60', 'node115-rsc-300e010', 'node115-rsc-300e080', 'node115-rsc-301b8e0', 'node115-rsc-301e350', 'node115-rsc-34a7390', 'node115-rsc-36d7430', 'node115-rsc-3b60ca0', 'node115-rsc-3b611d0', 'node115-rsc-3d01f90', 'node115-rsc-3d56ee0', 'node115-rsc-3d8af80', 'node115-rsc-3f28a10', 'node115-rsc-3f28a80', 'node115-rsc-3f32b00', 'node115-rsc-46ebf90', 'node115-rsc-485b3d0', 'node115-rsc-485b440', 'node115-rsc-48680b0', 'node115-rsc-4869a70', 'node115-rsc-486a930', 'node115-rsc-4c2d3e0', 'node115-rsc-4df1b70', 'node115-rsc-50efe30', 'node115-rsc-53da4a0', 'node115-rsc-562cff0', 'node115-rsc-57a8e10', 'node115-rsc-57a9340', 'node115-rsc-594b510', 'node115-rsc-594b580', 'node115-rsc-594f9e0', 'node115-rsc-5b18210']
+$ all complete .text FDEs relocation-qualified against a compiled body, by registration (window id prefix)
+[('node115-alt-decode2', 59), ('node115-dequemap-variant', 68), ('node115-fp-i3921-save-l4-l1map-drop', 1), ('node115-rsc', 50)]
+$ second clean build: rm -rf work/dequemap-target; build.py --build; sha256sum bodies.bin
+7bff62c67419906964f1b9fa977f38bc785ee759fa10664b167959a51bcd2d5f  research/work-items/RE-001-node115-foundation-dequemap-variants/bodies.bin
+$ python3 -m unittest tests/test_foundation_dequemap_variants_115.py
+Ran 4 tests in 1.960s
+
+OK

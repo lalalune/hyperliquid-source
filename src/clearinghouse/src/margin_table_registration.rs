@@ -356,6 +356,37 @@ pub fn register_margin_table(
     insert_custom_table(store, table)
 }
 
+/// Custom-table IDs start here; lower IDs name built-in rows. Every #115 user
+/// of the custom-map search tests an ID only when it is at least this
+/// (`cmp ..., 0x32` at 0x297c476, 0x2c44352, 0x55a61a2, 0x55a69e2, 0x28d3dcc,
+/// 0x5392e92, 0x539dcb2 and 0x3c4226b), and the resolver serves lower IDs
+/// from the built-ins (0x3c4315d).
+pub const FIRST_CUSTOM_TABLE_ID: u32 = 50;
+
+/// Result tag of a failed membership test. Its payload dword is the ID
+/// (0x297c5c1, 0x2c44713, 0x28d58d7, 0x3c42445).
+pub const TABLE_ID_NOT_FOUND_TAG: u16 = 0x16a;
+
+/// The guard each #115 user of the custom-map search runs on a margin-table
+/// ID (evidence packet RE-007-node115-margin-search-users). An ID below 50
+/// passes without a lookup, so 0 is accepted and resolves to the empty
+/// built-in table. A larger ID must be a custom key; otherwise `Err(id)`,
+/// reported with `TABLE_ID_NOT_FOUND_TAG`.
+pub fn check_table_id(store: &Store, id: u32) -> Result<(), u32> {
+    if id < FIRST_CUSTOM_TABLE_ID {
+        return Ok(());
+    }
+    let present = match &store.custom {
+        CustomTables::Flat(rows) => lookup(rows, &id).is_ok(),
+        CustomTables::Tree(tree) => tree.contains_key(&id),
+    };
+    if present {
+        Ok(())
+    } else {
+        Err(id)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

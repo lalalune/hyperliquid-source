@@ -1,4 +1,4 @@
-"""Rebuild the node #115 open-order caps 0x2a82220, 0x5495210 and 0x5495680 from Rust. No target execution."""
+"""Rebuild the node #115 open-order caps 0x2a82220, 0x5495210, 0x5495680 and 0x2b91990 from Rust. No target execution."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -24,9 +24,11 @@ LOCATIONS = {
     0x6493948: ("l1/src/qtys/impl_ntl.rs", 682, 1),
     0x6492E68: ("l1/src/scaled_vlm.rs", 16, 21),
     0x6483FE0: ("l1/src/raw_vlm.rs", 17, 21),
+    0x644DA18: (ONCE, 219, 20),
 }
 SLOTS = {0x64E5AE8: 0x421A520, 0x64DF9F0: 0x5C87D50, 0x64E4EA8: 0x4524E40,
-         0x64FDA80: 0x44E9F40, 0x64FD958: 0x3D25C00, 0x64E71A8: 0x64FD9B0}
+         0x64FDA80: 0x44E9F40, 0x64FD958: 0x3D25C00, 0x64E71A8: 0x64FD9B0,
+         0x64E77D8: 0x64FD9F8}
 PLT, PC32, GOT = 4, 2, 9
 DATA = ".data.rel.ro."
 REPORT = (GOT, "report_overflow", 0x64E4EA8, -4)
@@ -63,10 +65,23 @@ INLINED = [
     SPOT, SPOT_STATE, (PC32, DATA, 0x6476B20, -4), (PC32, DATA, 0x6476B48, -4), ONCE_CALL,
     (PC32, DATA, 0x6492E68, -4), REPORT, (PC32, DATA, 0x6483FE0, -4), REPORT,
 ]
+STAMP = (GOT, "STAMP_DEFAULT", 0x64E77D8, -4)
+BUDGET = [
+    (PLT, "open_row_extended", 0x2A8A600, -4),
+    (PLT, "fold_extended", 0x2A8B0A0, -4),
+    *lazy("EMPTY_PERP", ("perp_user", 0x4716BE0), 0x64FDA80, 120, 0x648C498, 0x648C4C0),
+    (PC32, DATA, 0x6493948, -4), REPORT,
+    (GOT, "memcmp", 0x64DFB50, -4),
+    (PLT, "search", 0x24CA4F0, -4),
+    STAMP, STAMP, STAMP,
+    (PC32, DATA, 0x644D9F0, -4), (PC32, DATA, 0x644DA18, -4), ONCE_CALL,
+    (PC32, DATA, 0x6492E68, -4), REPORT,
+]
 METHODS = [
     ("check_open_order_cap", 0x2A82220, 0x2A825B2, OUTLINED, (11, 13, 23, 25)),
     ("cap_compact", 0x5495210, 0x5495671, INLINED, (12, 14, 27, 29)),
     ("cap_extended", 0x5495680, 0x5495AE1, INLINED, (12, 14, 27, 29)),
+    ("rate_budget", 0x2B91990, 0x2B91DA2, BUDGET, (10, 10, 20, 17)),
 ]
 
 
@@ -149,6 +164,13 @@ def main():
 
     for slot, va in SLOTS.items():
         require(relative(slot) == va, "wrong dynamic pointer")
+    (info,), = [(k,) for slot, k, _ in entries if slot == 0x64DFB50]
+    require(info & 0xffffffff == 6, "memcmp slot is not GLOB_DAT")
+    dynsym, = [s for s in secs if s["name"] == ".dynsym"]
+    dynstr, = [s for s in secs if s["name"] == ".dynstr"]
+    name_off = struct.unpack_from("<I", read(dynsym["address"] + 24 * (info >> 32), 4))[0]
+    strings = read(dynstr["address"], dynstr["size"])
+    require(strings[name_off:strings.index(0, name_off)] == b"memcmp", "memcmp import")
     for location, expected in LOCATIONS.items():
         length, line, col = struct.unpack("<QII", read(location + 8, 16))
         require((read(relative(location), length).decode(), line, col) == expected, "location")
@@ -160,7 +182,8 @@ def main():
         require(frame["end"] == end and frame["section"] == ".text", "FDE changed")
         target = read(start, end - start)
         name, body, fields, pool = extract(obj, method, start, end, bindings, sites)
-        require(pool == read(0x453B70, 16), "mask constant differs from 0x453b70")
+        require(pool is None if bindings is BUDGET else pool == read(0x453B70, 16),
+                "mask constant differs from 0x453b70")
         result = validate(body, target, start, fields)
         for i in range(len(target)):
             changed = bytearray(target)
@@ -173,7 +196,7 @@ def main():
         records.append(dict(method=method, symbol=name, start=start, end=end, fde=frame["fde"],
                             target_hex=target.hex(), target_body_sha256=sha(target),
                             source_offset=len(rebuilt), source_body_sha256=sha(body),
-                            mask_constant=pool.hex(), relocations=fields, comparison=result,
+                            mask_constant=pool.hex() if pool else None, relocations=fields, comparison=result,
                             mutations_rejected=len(target)))
         rebuilt += body
         print(method, hex(start), {k: result[k] for k in ("bytes", "raw_equal_bytes", "relocation_qualified")},

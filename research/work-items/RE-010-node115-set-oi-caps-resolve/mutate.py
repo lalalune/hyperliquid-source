@@ -11,6 +11,20 @@ import os
 import subprocess
 import sys
 
+LENGTH = ('            if coin.len() > 100 {\n'
+          '                return Err(OiCapError::CoinTooLong);\n'
+          '            }\n')
+LOOKUP = '            let pdi = self.pdi_by_symbol(coin).ok_or(OiCapError::UnknownDex)?;\n'
+ROW = '            let clearinghouse = &self.slots[pdi.0].clearinghouse;\n'
+RANGE = ('            if let Some(cap) = cap {\n'
+         '                if cap >= OI_CAP_LIMIT {\n'
+         '                    return Err(OiCapError::CapTooLarge);\n'
+         '                }\n'
+         '                if cap < OI_CAP_MIN {\n'
+         '                    return Err(OiCapError::CapTooLow);\n'
+         '                }\n'
+         '            }\n')
+LOOP = '        let mut resolved = BTreeMap::new();\n        for (coin, cap) in caps {\n'
 MUTATIONS = [
     ('half by integer division', '(cap as i64) < (current as f64 * 0.5) as i64', '(cap as i64) < current / 2'),
     ('minimum cap inclusive', 'if cap < OI_CAP_MIN {', 'if cap <= OI_CAP_MIN {'),
@@ -21,6 +35,17 @@ MUTATIONS = [
     ('slot position as asset base', 'let word = (metadata.pdi.0 as u64)', 'let word = (pdi.0 as u64)'),
     ('missing OI accepted', '.ok_or(OiCapError::CapBelowHalfOpenInterest)?;', '.unwrap_or(0);'),
     ('last equal name', 'asset = Some(word);\n                    break;', 'asset = Some(word);'),
+    # Review of 08278252b, finding 1: where the length check sits.
+    ('length after DEX lookup', LENGTH + LOOKUP, LOOKUP + LENGTH),
+    ('all lengths before entries', LOOP,
+     '        let caps: Vec<_> = caps.into_iter().collect();\n'
+     '        if caps.iter().any(|(coin, _)| coin.len() > 100) {\n'
+     '            return Err(OiCapError::CoinTooLong);\n'
+     '        }\n' + LOOP),
+    # Finding 2: where the cap checks sit, and the unsigned bound.
+    ('cap range before DEX lookup', LOOKUP, RANGE + LOOKUP),
+    ('cap range before asset scan', ROW, RANGE + ROW),
+    ('signed cap bound', 'if cap >= OI_CAP_LIMIT {', 'if (cap as i64) >= OI_CAP_LIMIT as i64 {'),
 ]
 
 

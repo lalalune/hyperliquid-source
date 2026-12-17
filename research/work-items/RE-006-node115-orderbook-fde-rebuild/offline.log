@@ -162,3 +162,128 @@ NEGATIVE RESULTS (scratch, census comparator, target 0x3c11570, 871 B; built siz
   map(NonZeroU64::get) before the second flat_map, map+flatten spellings, tail bound first, head bound first,
   Iterator::chain call form, inline col2 helper: 871 B / 47 or 51
   NonZeroU64 items through the whole chain, .map(get) after .chain: 871 B / 0
+8f4fc7965
+$ add bookrefs module (0x2360700, l1/src/books.rs:14:16) to lib_jem.rs; add census.py --diff
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 16 windows / 8958 B (8138 raw-equal), 13 unique bodies, 1 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 16/16 complete-FDE windows relocation-qualified, 8958 B (8138/8958 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2360700
+0x2360700 target 307 B, built _ZN6ob_jem8bookrefs21ob_book_refs_t236070017h8d54b6294cda6d57E 315 B, 45 changed lines
+--- target
++++ built
+@@ -25,4 +25,4 @@
+ je 0x65
+-mov rbp, rsi
+-mov r14, rdi
++mov r14, rsi
++mov rbp, rdi
+ cmp rax, 7
+@@ -30,8 +30,11 @@
+ mov rdi, rax
+-jbe 0x6e
++jbe 0x77
+ call REL
+-jmp 0x79
++jmp 0x82
+ mov ebx, 8
+-xor eax, eax
+-jmp 0x8a
++xor r14d, r14d
++cmp r12, r13
++jne 0x9c
++xor r15d, r15d
++jmp 0xdb
+ mov esi, 3
+@@ -39,10 +42,9 @@
+ mov rbx, rax
+-mov rax, r15
+-test rbx, rbx
+-mov rdi, r14
+-mov rsi, rbp
+-je 0x102
++test rax, rax
++je 0x10a
++mov rsi, r14
++mov r14, r15
++mov rdi, rbp
+ cmp r12, r13
+-je 0xd0
+-mov r14, rax
++je 0x72
+ mov rcx, qword ptr [rsi + 0x10]
+@@ -50,3 +52,3 @@
+ mov r8, r15
+-nop dword ptr [rax + rax]
++nop word ptr cs:[rax + rax]
+ mov rax, qword ptr [r12 + rdx]
+@@ -54,3 +56,3 @@
+ cmp rax, rsi
+-jae 0xf0
++jae 0xf8
+ lea rsi, [rax + rax*8]
+@@ -62,7 +64,4 @@
+ dec r8
+-jne 0xa0
+-mov rax, r14
+-jmp 0xd3
+-xor r15d, r15d
+-mov qword ptr [rdi], rax
++jne 0xb0
++mov qword ptr [rdi], r14
+ mov qword ptr [rdi + 8], rbx
+@@ -87,6 +86,6 @@
+ test r14, r14
+-je 0x12b
++je 0x133
++shl r14, 4
++mov rdi, rbx
+ mov rsi, r14
+-shl rsi, 4
+-mov rdi, rbx
+ xor edx, edx
+NEGATIVE RESULTS (scratch, same comparator, target 0x2360700, 307 B; built size / changed normalized lines):
+  baseline it.collect() with |&i| (i, &books[i]): 315 B / 45
+  Vec::from_iter, with_capacity+extend, |i| (*i, &books[*i]), books.as_slice()[i], Copied<Iter> map: 315 B / 45 each
+  books.get(i).unwrap(): 309 B / 71; push loop with_capacity: 429 B / 137; push loop Vec::new: 300 B / 133
+  jem shim with assume(size != 0) in alloc (and non-null/size in dealloc): 315 B / 45
+  build flags: rlib codegen-units=16: 5 B body (shared thunk); opt-level=2: 315 B / 45; lto=fat: 293 B / 130
+
+$ rebased onto origin/main (30e902b27 added 0x3c11570); both lib_jem.rs modules kept
+$ git rev-parse --short origin/main
+33cb17109
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 17 windows / 9829 B (8943 raw-equal), 14 unique bodies, 1 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 17/17 complete-FDE windows relocation-qualified, 9829 B (8943/9829 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2360700 (summary line)
+0x2360700 target 307 B, built _ZN6ob_jem8bookrefs21ob_book_refs_t236070017h8d54b6294cda6d57E 315 B, 45 changed lines
+
+$ add orderref module (0x2c2de60) to lib_pie.rs
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 18 windows / 10338 B (9425 raw-equal), 15 unique bodies, 1 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 18/18 complete-FDE windows relocation-qualified, 10338 B (9425/10338 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2c2de60
+0x2c2de60 target 509 B, built _ZN6ob_pie8orderref21ob_order_ref_t2c2de6017hbbac105e5a1992b2E 509 B, 0 changed lines
+
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 18 windows / 10338 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ candidates without any registered window (byte-windows.json index + all shards; any overlap counts) after register
+180 122 723719
+NEGATIVE RESULTS (scratch, census --diff, target 0x2c2de60 509 B; built size / changed normalized lines):
+  first spelling (bool flag, crate err::L1Err, .ok(), get(&oid)): 712 B / 213 (error drop glue inlined as jump table)
+  local 60-variant error, .ok(): 526 B / 155; u8 flag 155, u32 flag 154; heavier variant payloads: 739 B / 212
+  by-value inline(never) drop_err(e): 420 B / 110; .ok() with second glue user: 433 B / 129
+  match Err(e) => drop(e): 528 B / 116; Err(_e) => None: 116; Some(r.ok()?): 129; let-else: 125
+  scoped key temporary (block or get_by(oid) helper): 513 B / 25; match Some(&si): 118
+  + *key == x.key: 23; + u8 flag: 23; + u32 flag: 0

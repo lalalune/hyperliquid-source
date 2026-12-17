@@ -1,0 +1,174 @@
+{
+ "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+ "unmutated_tests_passed": 19,
+ "mutations": [
+  {
+   "mutation": "fold: an account error reads storage (0x43c89de)",
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
+    "family_b_loader_with_inline_state_read_matches_validated_model",
+    "folding_reads_match_executed_0x43c89a0_and_0x43c8f80",
+    "folding_state_reads_from_0x43c89a0_and_0x43c8f80",
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "mutation": "fold: an absent account reads storage (0x43c8a1d)",
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
+    "family_b_loader_with_inline_state_read_matches_validated_model",
+    "folding_reads_match_executed_0x43c89a0_and_0x43c8f80",
+    "folding_state_reads_from_0x43c89a0_and_0x43c8f80",
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "mutation": "basic: an account error is the not-existing account (0x43c8fb5)",
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
+    "cache_database_rules_from_0x5441fe0",
+    "folding_reads_match_executed_0x43c89a0_and_0x43c8f80",
+    "folding_state_reads_from_0x43c89a0_and_0x43c8f80",
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "mutation": "basic: an absent account is the not-existing account (0x43c902d)",
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
+    "cache_database_rules_from_0x5441fe0",
+    "folding_reads_match_executed_0x43c89a0_and_0x43c8f80",
+    "folding_state_reads_from_0x43c89a0_and_0x43c8f80",
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  }
+ ],
+ "target_code_controls": [
+  {
+   "control": "account absent writes tag 3 (0x3d48a69)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "account backend error writes tag 3 (0x3d48a60)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "account backend error sub-tag 1 (0x3d48a50)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "account decode error writes tag 3 (0x3d48a44)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "account found writes tag 3 (0x3d48a98)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "account read takes decoder tag 0 as the error (0x3d48a2f)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "account decoder error returns tag 0 (0x3d48499)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "account decoder error sub-tag 1 (0x3d48491)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "storage absent writes tag 3 (0x3d487f2)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "storage backend error sub-tag 1 (0x3d487d9)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "storage tag increment removed (0x3d487c3)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "storage decoder error returns tag 2 (0x3d482d5)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "basic read keeps only low dword 3 (0x43c902d)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  },
+  {
+   "control": "fold tests storage tag bit 1 (0x43c8ab3)",
+   "changed_vectors": [
+    "emulated-state-reads.txt"
+   ],
+   "failing_tests": [
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
+   ]
+  }
+ ]
+}

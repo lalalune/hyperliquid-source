@@ -73,11 +73,13 @@ OK: oracle.tsv re-derived from #115 bytes
 digest control: verify.py refuses another input
 cargo 1.95.0 (f2d3ce0bd 2026-03-21)
 sub_deployer_table_decode_emulated: 1 passed
-last duplicate kept    fails: dup-outer: SubDeployers { permissions: {SetOracle: {[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 
-first duplicate kept   fails: dup-outer: SubDeployers { permissions: {SetOracle: {[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
-raw tag order          fails: assertion `left == right` failed: rank-pair
-hip3Star tags first    fails: assertion `left == right` failed: rank-pair
-star tags descending   fails: assertion `left == right` failed: star-pair
+last duplicate kept    fails: empty sets dup-outer: SubDeployers { permissions: {SetOracle: {}} }
+first duplicate kept   fails: empty sets dup-outer: SubDeployers { permissions: {SetOracle: {}} }
+raw tag order          fails: assertion `left == right` failed: empty sets rank-pair
+hip3Star tags first    fails: assertion `left == right` failed: empty sets rank-pair
+star tags descending   fails: assertion `left == right` failed: empty sets star-pair
+empty sets dropped     fails: assertion `left == right` failed: empty sets single-star
+equal repeats merged   fails: empty sets dup-outer: SubDeployers { permissions: {SetOracle: {}} }
 unmutated copy: passes
-5 of 5 mutations fail the replay
+7 of 7 mutations fail the replay
 dex-registry: 34 passed, 0 failed

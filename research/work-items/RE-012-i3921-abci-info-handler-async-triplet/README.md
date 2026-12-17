@@ -57,6 +57,14 @@ an error exit that writes tag 1 plus the `u16` code `0x158`. It boxes a `0x50`-b
 |---|---:|---:|---:|
 | `outer_s32k` | 213 / 213 | **18** | **0** |
 
+The `ob_str` closure of the same build (the `outer_o16` shape) compared with the other two triplet shells, whose bodies differ from
+`0x2968810` only in the inner vtable relocation (inner polls `0x29826c0` / `0x29820d0`, both already registered):
+
+| target shell (FDE) | outer diff lines |
+|---|---:|
+| `0x2968b40..0x2968e6a` | 14 |
+| `0x2968e70..0x296919a` | 14 |
+
 Inferences (not proven): the 18 remaining lines are the same three residues as `outer_o16` on `0x2968810` (target loads `this` at
 state-0 entry and keeps the `u32`, `this` and the 16-byte ctx copies separate; Vec-guard test `== 1` vs `!= 0`). So one source change
 probably closes both shells. Scratch only (not in `offline.log`, so no numbers claimed): the `(arg, ctx, this)` param order lowers the
