@@ -1,0 +1,36 @@
+$ python3 -B research/work-items/RE-002-node115-secp256k1-error-display/rebuild.py --check
+OK 0x5c4de90 318 B, 266/266 non-relocation bytes equal, 266 raw-equal, 13 relocations
+    offset=5 destination=0x944e18 jump_table_entries=12
+    offset=32 destination=0x944e7e equal_data_bytes=29
+    offset=57 destination=0x944fd3 equal_data_bytes=24
+    offset=82 destination=0x944ef1 equal_data_bytes=36
+    offset=107 destination=0x944f6f equal_data_bytes=78
+    offset=132 destination=0x944eca equal_data_bytes=20
+    offset=157 destination=0x944ede equal_data_bytes=19
+    offset=182 destination=0x944f4b equal_data_bytes=9
+    offset=207 destination=0x944e9b equal_data_bytes=47
+    offset=232 destination=0x944f15 equal_data_bytes=39
+    offset=257 destination=0x944f3c equal_data_bytes=15
+    offset=282 destination=0x944fbd equal_data_bytes=22
+    offset=307 destination=0x944f54 equal_data_bytes=27
+CHECK OK: {"windows": 1, "bytes": 318, "relocations": 13}
+$ python3 -B research/work-items/RE-002-node115-secp256k1-error-display/rebuild.py --rebuild
+OK 0x5c4de90 318 B, 266/266 non-relocation bytes equal, 266 raw-equal, 13 relocations
+    offset=5 destination=0x944e18 jump_table_entries=12
+    offset=32 destination=0x944e7e equal_data_bytes=29
+    offset=57 destination=0x944fd3 equal_data_bytes=24
+    offset=82 destination=0x944ef1 equal_data_bytes=36
+    offset=107 destination=0x944f6f equal_data_bytes=78
+    offset=132 destination=0x944eca equal_data_bytes=20
+    offset=157 destination=0x944ede equal_data_bytes=19
+    offset=182 destination=0x944f4b equal_data_bytes=9
+    offset=207 destination=0x944e9b equal_data_bytes=47
+    offset=232 destination=0x944f15 equal_data_bytes=39
+    offset=257 destination=0x944f3c equal_data_bytes=15
+    offset=282 destination=0x944fbd equal_data_bytes=22
+    offset=307 destination=0x944f54 equal_data_bytes=27
+REBUILD OK: {"windows": 1, "bytes": 318, "relocations": 13}
+$ python3 -B research/work-items/RE-002-node115-secp256k1-error-display/rebuild.py --negatives
+NEGATIVE Display body against the neighbouring core LayoutError::fmt FDE vs 0x5c4de70: 318 B (target 25 B)
+NEGATIVE Display body against the secp256k1-sys 0.11.0 Display FDE vs 0x5c4e4c0: 318 B (target 19 B)
+NEGATIVE corrupted body rejected: FAIL: 0x5c4de90: non-relocation differences at [0]
