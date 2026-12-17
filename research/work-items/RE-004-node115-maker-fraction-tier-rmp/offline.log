@@ -14,3 +14,29 @@ $ sha256sum harness/Cargo.lock harness/Cargo.toml harness/src/main.rs
 3905dc2f5579986a8a039115cd7382c110603ef3224e4305e0bd0a4e6b0d724e  harness/Cargo.lock
 8d88de1c1f5d19ab0a52f61a348edae063dadae09d9a2610b4f131aa58ad8c9d  harness/Cargo.toml
 a514de248c087ee0952f60a2d2de50e40ad680b0c0ab3e0dac5b0adb3a3520e7  harness/src/main.rs
+
+== audit rule h follow-up 2026-12-17: twin window withdrawn; verify.py now credits only the canonical window ==
+$ python3 verify.py
+twin 0x2764510 raw-equal to canonical 247 of 275
+  callee write_array_len canonical 0x57ceba0 735 B; twin 0x25e7940 713 B
+  callee write_f64 canonical 0x4e380c0 417 B; twin 0x25e85a0 417 B
+  callee write_map_len canonical 0x57ce100 735 B; twin 0x25e7670 713 B
+  callee write_str canonical 0x57cf860 1201 B; twin 0x25e8750 1184 B
+twin not credited: callee bodies differ (audit rule h)
+node115-fees-maker-fraction-tier-rmp-5495d30 0x5495d30 {'bytes': 275, 'raw_equal_bytes': 247, 'relocation_qualified': True} 8 relocations bound, 275 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 275 bytes relocation-qualified
+[exit 0]
+$ python3 verify.py --build
+built _ZN23hl_node115_fee_tier_rmp4tier1_105_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fee_tier_rmp..tier..MakerFractionTier$GT$9serialize17hafc6055a7462ae01E 275 bytes 8 relocations
+negative control (no sibling serializers) MakerFractionTier::serialize sizes: [3, 688, 1012]
+twin 0x2764510 raw-equal to canonical 247 of 275
+  callee write_array_len canonical 0x57ceba0 735 B; twin 0x25e7940 713 B
+  callee write_f64 canonical 0x4e380c0 417 B; twin 0x25e85a0 417 B
+  callee write_map_len canonical 0x57ce100 735 B; twin 0x25e7670 713 B
+  callee write_str canonical 0x57cf860 1201 B; twin 0x25e8750 1184 B
+twin not credited: callee bodies differ (audit rule h)
+node115-fees-maker-fraction-tier-rmp-5495d30 0x5495d30 {'bytes': 275, 'raw_equal_bytes': 247, 'relocation_qualified': True} 8 relocations bound, 275 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 275 bytes relocation-qualified
+[exit 0]
+$ python3 tools/byte_window_overlaps.py   (from the repository root)
+[exit 0, no output]

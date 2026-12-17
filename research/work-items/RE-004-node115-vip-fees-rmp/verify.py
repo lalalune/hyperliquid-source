@@ -23,8 +23,7 @@ from elf_index import sections
 from fde_extents import fde_extents
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-WINDOWS = [('node115-fees-vip-fees-rmp-5496770', 0x5496770, 0x5496912),
-           ('node115-fees-vip-fees-rmp-2764f60', 0x2764F60, 0x2765102)]
+WINDOWS = [('node115-fees-vip-fees-rmp-5496770', 0x5496770, 0x5496912)]
 LENGTH = 418
 TYPE = 'VipFees'
 STRINGS = [b'ntl_cutoff', b'rates', b'FeeRateMapSerde', b'staking_keep_frac_for_referrer']
@@ -161,6 +160,29 @@ def build_records():
         return f, sizes, [x['body'] for x in nf]
 
 
+TWIN = 0x2764F60
+
+
+def twin_report(read, frames, fields):
+    '''Same-size copy at TWIN: same strings, but its calls land on other rmp helper copies whose
+    bodies differ from the canonical callees, so it is a different monomorphization and is not credited.'''
+    ends = dict((x['start'], x['end']) for x in frames)
+    require(ends.get(TWIN) == TWIN + LENGTH, 'twin FDE extent')
+    a, b = read(WINDOWS[0][1], LENGTH), read(TWIN, LENGTH)
+    rows = []
+    for f in fields:
+        if f['kind'] != PLT32:
+            continue
+        da = WINDOWS[0][1] + f['offset'] + 4 + struct.unpack_from('<i', a, f['offset'])[0]
+        db = TWIN + f['offset'] + 4 + struct.unpack_from('<i', b, f['offset'])[0]
+        rows.append((f['label'], hex(da), ends[da] - da, hex(db), ends[db] - db))
+    print('twin', hex(TWIN), 'raw-equal to canonical', sum(x == y for x, y in zip(a, b)), 'of', LENGTH)
+    for r in sorted(set(rows)):
+        print('  callee', r[0], 'canonical', r[1], r[2], 'B; twin', r[3], r[4], 'B')
+    require(any(r[2] != r[4] for r in rows), 'twin callees equal: reconsider crediting the twin')
+    print('twin not credited: callee bodies differ (audit rule h)')
+
+
 def main():
     mode = sys.argv[1:]
     image = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
@@ -187,6 +209,7 @@ def main():
         fields = [dict(offset=r['offset'], width=4, kind=r['kind'], addend=-4, label=r['label'])
                   for r in old['records'][0]['relocations']]
         negative = old['negative_control']
+    twin_report(read, frames, fields)
     records = []
     for wid, start, end in WINDOWS:
         target, result, bound = check_window(read, starts, start, body, fields)
@@ -204,7 +227,7 @@ def main():
         (HERE / 'rebuilt.hex').write_text(body.hex() + '\n')
         (HERE / 'records.json').write_text(out)
     require((HERE / 'records.json').read_text() == out, 'records.json drift')
-    print('RE-004 #115', SHA, '2 windows,', 2 * LENGTH, 'bytes relocation-qualified')
+    print('RE-004 #115', SHA, len(WINDOWS), 'window(s),', len(WINDOWS) * LENGTH, 'bytes relocation-qualified')
 
 
 if __name__ == '__main__':
