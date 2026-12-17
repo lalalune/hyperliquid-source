@@ -136,3 +136,54 @@ runs produce. The code is closest to a single default<O3> pipeline plus a placem
 first descent loop. Unknown: the source of that placement. The leading candidates are a source difference
 that blocks the fold (for example a different BTreeMap iter or len path in the real bincode impl), or machine
 block placement inputs outside these pipelines. No byte credit, no gate change.
+
+## Addendum: codegen-unit partition replay closes the layout gap for write_tree and write_set
+
+[cgu_split.py](cgu_split.py) writes [cgu-split-results.txt](cgu-split-results.txt). It is static. It starts from
+the same rustc 1.95.0 unoptimized bitcode as pipeline.py and emulates the rustc ThinLTO codegen-unit
+partitioning with llvm-extract-22. Module A holds the two encoder monomorphs plus a chosen set of BTree helper
+monomorphs, and module B holds everything else. Each module runs thinlto-pre-link<O3> alone, the two are linked
+with llvm-link-22, thinlto<O3> runs once on the result, and llc-22 emits code with
+-trap-unreachable -no-trap-after-noreturn.
+
+    python3 -B research/work-items/RE-008-node115-btree-encoder-unroll-layout/cgu_split.py /tmp/cgus > /tmp/c.txt
+    diff /tmp/c.txt research/work-items/RE-008-node115-btree-encoder-unroll-layout/cgu-split-results.txt
+
+Observations:
+
+| Pre-link module A (besides the two encoders) | write_tree 0x51ff790 | write_set 0x542d2c0 |
+|---|---|---|
+| no split (single module, as P2) | 734 B, 0.9174 | 675 B, 0.9091 |
+| nothing | 763 B, 0.9524 | 703 B, 0.9477 |
+| next_kv (both monomorphs) | 781 B, 0.9945 | 721 B, 0.9939 |
+| next_kv + into_kv | **781 B, 1.0000** | **721 B, 1.0000** |
+| next_kv + next_leaf_edge | **781 B, 1.0000** | **721 B, 1.0000** |
+| next_kv + into_kv + Iter::next | 797 B, 0.3651 | 671 B, 0.6949 |
+| next_kv + into_kv + init_front | 763 B, 0.9524 | 703 B, 0.9477 |
+
+1. For the two 1.0000 partitions the compiled section has the exact target extent, and every byte outside
+   relocation fields equals node #115: 781 of 781 bytes with 28 relocation bytes masked (7 fields) for
+   write_tree, 721 of 721 with 24 masked (6 fields) for write_set. "Other differing bytes 0" in the results
+   file is a raw byte comparison, not the normalized ratio.
+2. The relocation fields resolve in node #115 to w_u64_vec 0x5822910, w_addr20_vec 0x58221e0, the two panic
+   Locations 0x64a3718 (navigate.rs line 534 col 47, next_kv().ok().unwrap()) and 0x64a2068 (navigate.rs
+   line 161 col 36, init_front().unwrap()), and the GOT slot 0x64df830 used for core::option::unwrap_failed.
+   The results file lists each field.
+3. The lazy-front flag test (test cl,0x1) and its panic are kept. Iter::next and init_front reach the encoder
+   only through post-link inlining, after ipsccp. That is why the flag that every single-module ThinLTO run
+   folds survives here.
+4. In the target, 1,224 of the 1,450 8x-unrolled pointer-chase loops in .text have the out-of-line prolog
+   guard, and 109 of them follow a kept flag test. Seven kept-flag loops are inside already raw-equal windows,
+   including the ThinLTO-harness BTreeSet<[u8; 20]> PartialEq::eq 0x52409f0 and Iter::cmp_by 0x51c88a0.
+
+Inference: node #115 was built with ThinLTO, and in the consensus crate CGU partition the encoders shared a
+codegen unit with the next_kv and into_kv/next_leaf_edge monomorphs but not with Iter::next or init_front. This
+replaces the PGO and "placement outside these pipelines" inferences above. -no-trap-after-noreturn is what
+removes the extra trailing ud2 from llc. Whether the rustc target machine sets it this way was not checked
+separately.
+
+Unknowns and limits: this is an llvm-extract emulation of CGU placement, not a cargo build that reproduces the
+rustc partitioner for the real crate. Relocation fields are compared through their target values, not linked.
+Which of into_kv or next_leaf_edge shared the unit is not determined, because both give identical bytes.
+tree_size 0x5200190 and set_size 0x542d860 (the SizeWriter instantiations) were not rerun here. No gate change
+is requested. Registering these two windows as matched needs a review of the emulation method under AGENTS.md.

@@ -1,0 +1,39 @@
+opt: Ubuntu LLVM version 22.1.8
+llc: -O3 -relocation-model=pic -function-sections -trap-unreachable -no-trap-after-noreturn
+single module (no split): map 734/781 B ratio 0.9174; set 675/721 B ratio 0.9091
+A = encoders only (2 functions in A): map 763/781 B ratio 0.9524; set 703/721 B ratio 0.9477
+A = encoders + next_kv (4 functions in A): map 781/781 B ratio 0.9945; set 721/721 B ratio 0.9939
+A = encoders + next_kv + into_kv (6 functions in A): map 781/781 B ratio 1.0000; set 721/721 B ratio 1.0000
+  raw map: 781 B vs 781 B; relocation-masked bytes 28; other differing bytes 0
+    +0x028 R_X86_64_PLT32 _ZN14cs_bincode_enc9w_u64_vec17h1af2de3221fa0c60E-0x0000000000000004 -> node #115 field 0x623154 (next insn 0x5822910)
+    +0x233 R_X86_64_PLT32 _ZN14cs_bincode_enc12w_addr20_vec17h99fd5fde2d586ae7E-0x00000000000000 -> node #115 field 0x622819 (next insn 0x58221e0)
+    +0x256 R_X86_64_PLT32 _ZN14cs_bincode_enc9w_u64_vec17h1af2de3221fa0c60E-0x0000000000000004 -> node #115 field 0x622f26 (next insn 0x5822910)
+    +0x2f2 R_X86_64_PC32 alloc_d0d945092d9adaa4caeb8b85b59d98b3-0x0000000000000004 -> node #115 field 0x12a3c92 (next insn 0x64a3718)
+    +0x2f8 R_X86_64_GOTPCRELX _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x0000000000000004 -> node #115 field 0x12dfda4 (next insn 0x64df830)
+    +0x301 R_X86_64_PC32 alloc_dd9b60769ba576e734bc0782cd71a279-0x0000000000000004 -> node #115 field 0x12a25d3 (next insn 0x64a2068)
+    +0x307 R_X86_64_GOTPCRELX _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x0000000000000004 -> node #115 field 0x12dfd95 (next insn 0x64df830)
+  raw set: 721 B vs 721 B; relocation-masked bytes 24; other differing bytes 0
+    +0x028 R_X86_64_PLT32 _ZN14cs_bincode_enc9w_u64_vec17h1af2de3221fa0c60E-0x0000000000000004 -> node #115 field 0x3f5624 (next insn 0x5822910)
+    +0x22a R_X86_64_PLT32 _ZN14cs_bincode_enc12w_addr20_vec17h99fd5fde2d586ae7E-0x00000000000000 -> node #115 field 0x3f4cf2 (next insn 0x58221e0)
+    +0x2b6 R_X86_64_PC32 alloc_d0d945092d9adaa4caeb8b85b59d98b3-0x0000000000000004 -> node #115 field 0x107619e (next insn 0x64a3718)
+    +0x2bc R_X86_64_GOTPCRELX _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x0000000000000004 -> node #115 field 0x10b22b0 (next insn 0x64df830)
+    +0x2c5 R_X86_64_PC32 alloc_dd9b60769ba576e734bc0782cd71a279-0x0000000000000004 -> node #115 field 0x1074adf (next insn 0x64a2068)
+    +0x2cb R_X86_64_GOTPCRELX _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x0000000000000004 -> node #115 field 0x10b22a1 (next insn 0x64df830)
+A = encoders + next_kv + next_leaf_edge (6 functions in A): map 781/781 B ratio 1.0000; set 721/721 B ratio 1.0000
+  raw map: 781 B vs 781 B; relocation-masked bytes 28; other differing bytes 0
+    +0x028 R_X86_64_PLT32 _ZN14cs_bincode_enc9w_u64_vec17h1af2de3221fa0c60E-0x0000000000000004 -> node #115 field 0x623154 (next insn 0x5822910)
+    +0x233 R_X86_64_PLT32 _ZN14cs_bincode_enc12w_addr20_vec17h99fd5fde2d586ae7E-0x00000000000000 -> node #115 field 0x622819 (next insn 0x58221e0)
+    +0x256 R_X86_64_PLT32 _ZN14cs_bincode_enc9w_u64_vec17h1af2de3221fa0c60E-0x0000000000000004 -> node #115 field 0x622f26 (next insn 0x5822910)
+    +0x2f2 R_X86_64_PC32 alloc_d0d945092d9adaa4caeb8b85b59d98b3-0x0000000000000004 -> node #115 field 0x12a3c92 (next insn 0x64a3718)
+    +0x2f8 R_X86_64_GOTPCRELX _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x0000000000000004 -> node #115 field 0x12dfda4 (next insn 0x64df830)
+    +0x301 R_X86_64_PC32 alloc_dd9b60769ba576e734bc0782cd71a279-0x0000000000000004 -> node #115 field 0x12a25d3 (next insn 0x64a2068)
+    +0x307 R_X86_64_GOTPCRELX _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x0000000000000004 -> node #115 field 0x12dfd95 (next insn 0x64df830)
+  raw set: 721 B vs 721 B; relocation-masked bytes 24; other differing bytes 0
+    +0x028 R_X86_64_PLT32 _ZN14cs_bincode_enc9w_u64_vec17h1af2de3221fa0c60E-0x0000000000000004 -> node #115 field 0x3f5624 (next insn 0x5822910)
+    +0x22a R_X86_64_PLT32 _ZN14cs_bincode_enc12w_addr20_vec17h99fd5fde2d586ae7E-0x00000000000000 -> node #115 field 0x3f4cf2 (next insn 0x58221e0)
+    +0x2b6 R_X86_64_PC32 alloc_d0d945092d9adaa4caeb8b85b59d98b3-0x0000000000000004 -> node #115 field 0x107619e (next insn 0x64a3718)
+    +0x2bc R_X86_64_GOTPCRELX _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x0000000000000004 -> node #115 field 0x10b22b0 (next insn 0x64df830)
+    +0x2c5 R_X86_64_PC32 alloc_dd9b60769ba576e734bc0782cd71a279-0x0000000000000004 -> node #115 field 0x1074adf (next insn 0x64a2068)
+    +0x2cb R_X86_64_GOTPCRELX _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x0000000000000004 -> node #115 field 0x10b22a1 (next insn 0x64df830)
+A = encoders + next_kv + into_kv + iter_next (8 functions in A): map 797/781 B ratio 0.3651; set 671/721 B ratio 0.6949
+A = encoders + next_kv + into_kv + init_front (8 functions in A): map 763/781 B ratio 0.9524; set 703/721 B ratio 0.9477
