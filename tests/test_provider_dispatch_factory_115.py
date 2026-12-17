@@ -52,6 +52,25 @@ class TestFactoryGate(unittest.TestCase):
         self.assertEqual(outcome, "gate-error")
         self.assertEqual(holder.cipher.ptr, "old-cipher")
 
+    def test_null_qword_cipher_ptr_is_not_occupied(self):
+        # The cipher ptr at +0x20 is a qword: a plain 0 (or
+        # 2**64 wrapping to it) is a null shared_ptr, so the
+        # gate must not refuse the build/delegate.
+        for ptr in (0, 1 << 64):
+            holder = Holder(SharedPtr(ptr, None))
+            self.assertTrue(holder.cipher.is_null())
+            status, outcome = dispatch("CTR", 32, holder)
+            self.assertEqual(status.code, K_OK)
+            self.assertEqual(outcome, ("delegate", "CTR", 32))
+
+    def test_null_qword_control_is_not_released(self):
+        # The control qword at +0x28 spelled plain 0 is null:
+        # storing a replacement skips the release instead of
+        # dereferencing it.
+        holder = Holder(SharedPtr("old", 0))
+        holder.store_cipher(SharedPtr("new", ControlBlock()))
+        self.assertEqual(holder.cipher.ptr, "new")
+
     def test_gate_message_is_40_bytes(self):
         self.assertEqual(len(GATE_MESSAGE), 40)
 
@@ -152,6 +171,22 @@ class TestDispatcher(unittest.TestCase):
         self.assertEqual(status.code, K_OK)
         self.assertEqual(outcome, "reset-ok")
         self.assertTrue(holder.cipher.is_null())
+        # Resetting the slot releases the old cipher: its sole
+        # use count drops to zero and the control block is
+        # destroyed, as on the replace path.
+        self.assertEqual(control.use_count, 0)
+        self.assertTrue(control.destroyed)
+
+    def test_reset_releases_control_of_null_ptr_slot(self):
+        control = ControlBlock(use_count=1)
+        holder = Holder(SharedPtr(None, control))
+        status, outcome = registry_dispatcher(
+            "CTR", ConfigOptions(), holder, self._configure())
+        self.assertEqual(status.code, K_OK)
+        self.assertEqual(outcome, "reset-ok")
+        self.assertTrue(holder.cipher.is_null())
+        self.assertEqual(control.use_count, 0)
+        self.assertTrue(control.destroyed)
 
 
 class TestDispatcherTail(unittest.TestCase):
