@@ -264,7 +264,7 @@ writes that record into `fee_state` and every read goes through `current_state`,
 written later without a trial date ends the trial. The expiry path is still unmapped; the
 modeled `expire_trial_if_due` restores the old rates from `+0x50`.
 
-`src/node115-fees/tests/tier_selection.rs` has thirteen tests. They cover the window edges and
+`src/node115-fees/tests/tier_selection.rs` has fifteen tests. They cover the window edges and
 carries, spot doubling and DEX/sub-account sums, the exchange lane, the VIP floor boundary
 through the taker/maker debit, the MM truncation and conversion boundaries through rebate and
 charge, stake scan order and NaN rows, positive-only discount, min-blend NaN and signed zero,
@@ -284,6 +284,20 @@ without a trial date ends it, and a user without a record keeps factor 1.0. A tr
 uses the 1.0, 0.5, 10000.0, `±2^63`, `2^63-1024`, `2^64-2048`, `2^64` and u64-conversion
 constants and the divisor read from the target. This is not a binary-equivalence claim.
 
+The fourteenth reads `RE-004-node115-fee-trial-gate-115/cases.tsv`, 22 cases interpreted
+through all of `0x3c18390`, and pins the `0x14b` gate at equality (review finding 1 on
+`2cabc5964`). The fifteenth cross-checks `quote_standard_perp` against the quotes that
+`RE-010-node115-netting-fees/quotes.py` interprets through `0x3c15ba0` (with `0x3c17390` and
+`0x3c15810` as real code), the same vectors action-dispatch `Quotes::quote` is tested against.
+71 of its 1,536 rows are in this model's scope: no trial date (an active record without one
+rejoins at `0x3c16177`/`0x3c15ce9`), multiplier +0.0 (the operand `xorpd` gives an absent
+multiplier at `0x3c15cfe`) and reduced byte `+0x10` clear. Their rate goes through
+`FeeStateMap::perp_rate`, their referral discount through
+`FeeLifecycleTracker::active_referral_discount`, and all 71 debits and rebates match
+(28 zero, 25 debits, 18 rebates; 54 rows with a referrer, 4 special users). The guard that
+skips the discount for a negative leg, the discount itself, a lane swap and an inclusive
+`$25M` referral cap each fail that test; truncation is held by the boundary tests.
+
 ## Results and limitations
 
 - verify.py: 60 windows, 1,580 instructions, 7,528 bytes; 273 facts; complete direct-call
@@ -291,7 +305,7 @@ constants and the divisor read from the target. This is not a binary-equivalence
   `0x5b33d50` 1, `0x5b359e0` 5); twin counts 1,127 identical, 163/42/6/1 explained;
   38/38 controls rejected. `reader.py`: 9 cases, 71 of 71 instructions interpreted, 10/10
   mutations detected. `selection_emu.py`: 14 cases on each function with equal results, 41 of
-  41 gate instructions interpreted, 24 local decode sites, 12/12 mutations detected. Rust: 13/13
+  41 gate instructions interpreted, 24 local decode sites, 12/12 mutations detected. Rust: 15/15
   tests in `tier_selection`; all other crate tests and strict Clippy also pass, and rustfmt
   accepts the changed files.
 - No progress gate is requested. The packet covers the no-trial standard perp path only.
