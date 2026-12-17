@@ -1,5 +1,5 @@
-//! Selected node #115 staking projection: reduction of yielded 32-byte rows.
-//! Tree traversal and append/allocation are caller-supplied boundaries.
+//! Selected node #115 staking projection: ring and tree reduction.
+//! Node address resolution and append/allocation are caller-supplied boundaries.
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -92,6 +92,78 @@ pub fn project_ring(
         .copied()
         .map(NestedRow::from_bytes);
     Some(project(rows, first, second))
+}
+
+/// Project a nested descriptor (the 72 bytes at the outer
+/// yield's value pointer). Resolve a ring allocation or each tree node to its native
+/// little-endian bytes. Requires a consistent tree with parent links.
+/// Missing storage and unsupported layouts return None, not target panics.
+pub fn project_descriptor<'a>(
+    descriptor: &[u8; 72],
+    resolve: impl Fn(u64) -> Option<&'a [u8]>,
+) -> Option<ProjectedRow> {
+    fn word(bytes: &[u8], offset: usize) -> Option<u64> {
+        Some(u64::from_le_bytes(
+            bytes.get(offset..offset + 8)?.try_into().ok()?,
+        ))
+    }
+    fn short(bytes: &[u8], offset: usize) -> Option<usize> {
+        Some(u16::from_le_bytes(bytes.get(offset..offset + 2)?.try_into().ok()?) as usize)
+    }
+    let node = |address| if address == 0 { None } else { resolve(address) };
+    let first = descriptor[32..52].try_into().ok()?;
+    let second = descriptor[52..72].try_into().ok()?;
+    let capacity = word(descriptor, 0)?;
+    if capacity != 1 << 63 {
+        let len = usize::try_from(word(descriptor, 24)?).ok()?;
+        if len == 0 {
+            return project_ring(&[], 0, 0, first, second);
+        }
+        let size = usize::try_from(capacity).ok()?.checked_mul(32)?;
+        let data = node(word(descriptor, 8)?)?.get(..size)?;
+        let head = usize::try_from(word(descriptor, 16)?).ok()?;
+        return project_ring(data.as_chunks::<32>().0, head, len, first, second);
+    }
+    let root = word(descriptor, 8)?;
+    let height = word(descriptor, 16)?;
+    let count = if root == 0 { 0 } else { word(descriptor, 24)? };
+    let mut total = 0u64;
+    let mut current = root;
+    let mut depth = height;
+    let mut index = 0;
+    for _ in 0..count {
+        // Initially descend at edge zero. After yielding an internal
+        // separator, descend at its right edge, then follow left edges.
+        while depth > 0 {
+            current = word(node(current)?, 0x140 + index * 8)?;
+            depth -= 1;
+            index = 0;
+        }
+        let mut bytes = node(current)?;
+        loop {
+            let len = short(bytes, 0x13e)?;
+            if len > 11 || index > len {
+                return None;
+            }
+            if index < len {
+                break;
+            }
+            if depth == height {
+                return None;
+            }
+            index = short(bytes, 0x13c)?;
+            current = word(bytes, 0)?;
+            bytes = node(current)?;
+            depth += 1;
+        }
+        total = total.saturating_add(word(bytes, 8 + index * 8)?);
+        index += 1;
+    }
+    Some(ProjectedRow {
+        total,
+        first,
+        second,
+    })
 }
 
 #[cfg(test)]
