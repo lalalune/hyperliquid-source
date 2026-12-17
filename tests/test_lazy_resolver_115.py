@@ -172,6 +172,19 @@ def main():
           "gate runs when c30 clear despite the small table")
     check(model.callsite_gate({"c18": 1, "c60": 0, "c30": 1}) is True,
           "gate runs when c60 clear despite c30 set")
+    # Widths and read order from callsite.txt: c60/c18 are qwords
+    # (mov/test), c30 is one byte (cmpb at 0x5f0ef28), and the
+    # c60/c30 divert arm runs before c18 is loaded.
+    check(model.callsite_gate({"c18": 1, "c60": 1, "c30": 0x100}) is True,
+          "c30 0x100 is the clear flag byte, gate runs")
+    check(model.callsite_gate({"c18": 1, "c60": 1, "c30": 0x101}) is False,
+          "c30 0x101 is flag byte 1, gate diverted")
+    check(model.callsite_gate({"c18": 1 << 64, "c60": 0, "c30": 0}) is False,
+          "c18 wraps to the zero qword, gate skips")
+    check(model.callsite_gate({"c18": 1, "c60": 1 << 64, "c30": 1}) is True,
+          "c60 wraps to the zero qword, c30 unread, gate runs")
+    check(model.callsite_gate({"c60": 1, "c30": 1}) is False,
+          "divert arm returns before c18 is read")
 
     # Chain helpers.
     chain = chain_of({3: make_slot(1)})
