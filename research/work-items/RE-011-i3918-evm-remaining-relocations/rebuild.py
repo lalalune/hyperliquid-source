@@ -386,7 +386,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, dict, dict, d
             )
             and s >= 0x2000000
         ):
-            doc = load_j(ev)
+            # The witness can cite a separate report. The pointer belongs to the relocation file.
+            doc = load_j(orig["relocations"]["path"])
             owner = doc
             for k in orig["relocations"]["pointer"][:-1]:
                 owner = owner[k]
@@ -481,7 +482,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, dict, dict, d
         ev = w["evidence"]
         ev_name = ev.split("/")[-2]
 
-        doc = load_j(ev)
+        # The witness can cite a separate report. The pointer belongs to the relocation file.
+        doc = load_j(w["relocations"]["path"])
         owner = doc
         for k in w["relocations"]["pointer"][:-1]:
             owner = owner[k]
