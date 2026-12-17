@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Compiler probe for the #115 block point reader 0x2698f40 (no captured binary is run).
-# Builds the archive-admission probe twice (current model, then with point-shape.patch applied)
+# Builds the archive-admission probe (current model, point-shape.patch, the two key-owner variants,
+# then point-match.patch, which reproduces the target body after relocation placement)
 # and compares the rebuilt BlockReader::point with the target body. MIT.
 set -euo pipefail
 p=research/work-items/RE-009-node115-point-reader-shape
@@ -18,6 +19,7 @@ restore() {
         git apply -R --check "$p/$x.patch" 2>/dev/null && git apply -R "$p/$x.patch"
     done
     git apply -R --check "$p/point-shape.patch" 2>/dev/null && git apply -R "$p/point-shape.patch"
+    git apply -R --check "$p/point-match.patch" 2>/dev/null && git apply -R "$p/point-match.patch"
     cp "$out/Cargo.lock.orig" "$a/Cargo.lock"
 }
 trap restore EXIT
@@ -34,3 +36,7 @@ for x in keys-type keys-impl-module; do
     build "$x"
     git apply -R "$p/$x.patch"
 done
+git apply -R "$p/point-shape.patch"
+git apply "$p/point-match.patch"
+build point-match
+python3 -B "$p/match.py" --object "$out/point-match/release/deps"

@@ -22,10 +22,13 @@ TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 TARGETS = [
     dict(name="drop_in_place of the async fn x<T> future (T = async move block future awaiting big()) whose awaitee is the async fn y<T> future holding OuterG<T>",
          start=0x5a48650, end=0x5a486c3, symbol=(b"drop_in_place$LT$nested_future_drop..x$LT$nested_future_drop..fut..",)),
+    dict(name="drop_in_place of the async fn x2<F> future whose awaitee is the async fn y2<F> future holding OuterG<F> and a 40-byte local",
+         start=0x5a44740, end=0x5a447a1, symbol=(b"drop_in_place$LT$nested_future_drop..x2$LT$nested_future_drop..F$GT$",)),
 ]
 OUT = ROOT / "work/re008-nested-future-drop"
 UNWIND_RESUME = 0x63f0a50
-DIRECT = {0x5a3a2c0: "nested_future_drop..big..$u7b$$u7b$closure", 0x5a411d0: "nested_future_drop..Outer"}
+DIRECT = {0x5a3a2c0: "nested_future_drop..big..$u7b$$u7b$closure", 0x5a411d0: "nested_future_drop..Outer",
+          0x5a5b3b0: "nested_future_drop..F$GT$", 0x5a41a80: "nested_future_drop..Outer$GT$"}
 KINDS = dict([(2, 'PC32'), (4, 'PLT32'), (9, 'GOTPCREL'), (41, 'GOTPCRELX'), (42, 'REX_GOTPCRELX')])
 
 

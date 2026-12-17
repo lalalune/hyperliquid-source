@@ -72,4 +72,4 @@ Credit
 ------
 
 One newly registered window: `node115-constants-periodic-abci-state-path-38d8100` (315 B) in
-`research/byte-windows/fp-constants.json`. `overlaps.py` printed nothing. Callees and helpers were already registered and are not credited.
+`research/byte-windows/fp-constants.json`. `python3 tools/byte_window_overlaps.py` printed nothing (see offline.log). Callees and helpers were already registered and are not credited.

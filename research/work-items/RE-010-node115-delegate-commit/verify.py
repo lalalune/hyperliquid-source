@@ -11,7 +11,8 @@ Static checks:
 
 Dynamic table (commit.tsv): 0x3c34fd0 in mode 2 interpreted from its entry to its return, with 0x4221f40, the map
 entries and inserts, 0x4225a30 and the chrono helpers as real code; the history lookup, memcmp/memmove, the
-overflow reporter (slot 0x64e4ea8) and the panic (slot 0x64df770) are stubs. Every changed heap byte is listed.
+overflow reporter (slot 0x64e4ea8) and the panic (slot 0x64df770) are stubs. Every changed heap byte is listed; a
+whole-heap comparison fails the run if any byte outside the listed regions and the output record changes.
 Corruption controls: each patched byte must change the table.
 
 The captured binary is not executed.
@@ -284,7 +285,18 @@ def changed(before, after):
     return ",".join(parts) or "-"
 
 
-def run(image, case, patches):
+def stray_writes(before, after, covered):
+    """Heap offsets whose byte changed outside every compared region (`covered`: half-open offset spans)."""
+    stray = []
+    for page in range(0, len(before), 0x1000):
+        old, new = before[page:page + 0x1000], after[page:page + 0x1000]
+        if old != new:
+            stray += [page + i for i, (a, b) in enumerate(zip(old, new))
+                      if a != b and not any(lo <= page + i < hi for lo, hi in covered)]
+    return stray
+
+
+def run(image, case, patches, uncovered=()):
     m = Tracing(image, patches)
     mem = m.memory
     mem.reset()
@@ -321,8 +333,15 @@ def run(image, case, patches):
     regions.update({name: (ADDRESS[name], 4 * stride) for name, (_, stride) in BUFFERS.items()})
     regions.update({name: (ADDRESS[name], 4 * stride) for name, stride in INNER.items()})
     before = {name: mem.bytes_at(addr, size) for name, (addr, size) in regions.items()}
+    heap = bytes(mem.heap)
     m.run(OWNER, {RDI: OUT, RSI: STATE, RDX: BLOCK})
     after = {name: mem.bytes_at(addr, size) for name, (addr, size) in regions.items()}
+    # `changed` must be complete: outside the compared regions only the output record may change.
+    covered = [(addr - HEAP_BASE, addr - HEAP_BASE + size) for name, (addr, size) in regions.items()
+               if name not in uncovered]
+    stray = stray_writes(heap, bytes(mem.heap), covered + [(OUT - HEAP_BASE, OUT - HEAP_BASE + 0x70)])
+    if stray:
+        raise Halt("heap writes outside the compared regions at %s" % ", ".join(hex(HEAP_BASE + i) for i in stray[:8]))
     dlg = ring_rows(mem, ADDRESS["delegations"] + 0x18, INNER["dlg"]).get(VALIDATOR)
     rec = ring_rows(mem, ADDRESS["validators"] + 0x18, INNER["rec"]).get(USER)
     value = ADDRESS["balance"] + 0x18
@@ -477,6 +496,11 @@ def main():
         if not rows:
             raise Failure("control %s left the table unchanged" % name)
         print("control %-24s %#x %#04x -> %#04x: %d rows changed" % (name, va, old, new, rows))
+    try:
+        run(image, dict(BASE), {}, uncovered=("dlg",))
+        raise Failure("the whole-heap check missed the new delegation row once dlg is not compared")
+    except Halt as error:
+        print("whole-heap control: %s" % error)
     body = [line.split("\t") for line in text.splitlines()[1:]]
     reported = [row[0] for row in body if row[COLUMNS.index("reports")] != "-"]
     print("target %s" % SHA256)

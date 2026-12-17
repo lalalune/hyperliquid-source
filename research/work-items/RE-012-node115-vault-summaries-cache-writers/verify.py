@@ -555,7 +555,7 @@ class Flow:
     assumed to return and to clobber the System V volatile registers; padding without a predecessor is skipped."""
 
     def __init__(self, img, rows):
-        self.rows = rows
+        self.rows, self.memo = rows, {}
         lo, hi = rows[0][0], rows[-1][0] + rows[-1][1]
         at = {r[0]: i for i, r in enumerate(rows)}
         self.preds = {}
@@ -571,6 +571,12 @@ class Flow:
 
     def reaching_sites(self, k, reg, limit=4000):
         """reaching() with the row index of each defining instruction (None at entry or when unresolved)."""
+        key = ("sites", k, reg, limit)
+        if key not in self.memo:
+            self.memo[key] = self._reaching_sites(k, reg, limit)
+        return self.memo[key]
+
+    def _reaching_sites(self, k, reg, limit):
         out, seen, work = set(), set(), [(k, reg, 0)]
         while work:
             i, r, add = work.pop()
@@ -698,7 +704,8 @@ def slow_path_census(img, dec, refs, writers, containers):
 
 PURE_WRITES = ("mov", "lea", "movzx", "movsx", "movsxd", "movabs", "pop")
 C_TAIL = 0x28  # bytes from the lock word of a C (+0x6a8) to the end of C (0x6d0)
-SAFE_CALLEE = ("not read", "pass-through", "pointer field", "beyond C", "word only")
+SAFE_CALLEE = ("not read", "pointer field", "beyond C", "word only")
+SAFE_FORWARD = (" not read", "not an argument", " word only")  # what a word-only callee may forward the address to
 
 
 def reads_reg(t, reg):
@@ -749,47 +756,188 @@ def forward_use(img, dec, flow, k, t, reg, depth):
     return "%#x %s" % (target, argument_use(img, dec, target, reg, depth + 1)["class"])
 
 
+MEM_OPERAND = re.compile(r"\[([^\]]+)\]")
+
+
+def parse_mem(inner):
+    """(base, index, scale, displacement) of a Capstone Intel memory operand body such as `rdi + 8`, `rbx - 0x10`
+    or `rax + rcx*8 + 0x20`; None for a form this parser does not know. RIP operands are already absolute."""
+    if inner.startswith("rip->"):
+        return ("rip", None, 1, int(inner[5:], 16))
+    terms = re.split(r" ([+-]) ", inner)
+    base = index = None
+    scale, disp = 1, 0
+    for i in range(0, len(terms), 2):
+        sign, term = (terms[i - 1] if i else "+"), terms[i]
+        scaled = re.fullmatch(r"([a-z][a-z0-9]*)\*([1248])", term)
+        if re.fullmatch(r"0x[0-9a-f]+|\d+", term):
+            disp += int(term, 0) if sign == "+" else -int(term, 0)
+        elif sign == "+" and i == 0 and SUB.get(term):
+            base = term
+        elif sign == "+" and scaled and SUB.get(scaled.group(1)) and index is None:
+            index, scale = scaled.group(1), int(scaled.group(2))
+        elif sign == "+" and SUB.get(term) and base is not None and index is None:
+            index = term
+        else:
+            return None
+    return base, index, scale, disp
+
+
+def value_registers(t):
+    """64-bit registers instruction text `t` reads as values: outside memory operands, and not the destination of a
+    pure write."""
+    mn, _, rest = (t[5:] if t.startswith("lock ") else t).partition(" ")
+    out = set()
+    for i, o in enumerate(rest.split(", ") if rest else []):
+        if "[" in o or (i == 0 and (mn in PURE_WRITES or mn.startswith("set"))):
+            continue
+        out |= {SUB[x] for x in re.findall(r"[a-z][a-z0-9]*", o) if SUB.get(x)}
+    return out
+
+
+def root_offset(root, d):
+    """Offset of definition `d` from a root: ("argument", reg) is that register's value at entry (`add` folded in);
+    ("window", lo, hi) is a pointer lea [R + D] with lo <= D <= hi and R not rsp/rip (a later `add` folded in)."""
+    if root[0] == "argument":
+        m = re.fullmatch(r"argument (\w+) at entry(?: \+ (0x[0-9a-f]+))?", d)
+        return int(m.group(2) or "0", 16) if m and m.group(1) == root[1] else None
+    m = re.fullmatch(r"lea \[r(?!sp|ip)\w+ \+ (0x[0-9a-f]+)\](?: \+ (0x[0-9a-f]+))?", d)
+    return int(m.group(1), 16) + int(m.group(2) or "0", 16) if m and root[1] <= int(m.group(1), 16) <= root[2] else None
+
+
+def derived_offsets(flow, k, reg, root, depth=0):
+    """Offsets o such that `reg` before row k may hold a root value + o (see root_offset). Copies and `add` are
+    followed inside Flow; base-only `lea`, `sub` of a constant and `cmov` here. None in the result marks an address
+    computed from a root with a variable (pointer arithmetic, an indexed `lea`). Loads and arithmetic such as
+    shifts or multiplies (a hash of the address) are not derived from the root."""
+    key = ("derived", k, reg, root, depth)
+    if key not in flow.memo:
+        flow.memo[key] = _derived_offsets(flow, k, reg, root, depth)
+    return flow.memo[key]
+
+
+def _derived_offsets(flow, k, reg, root, depth):
+    out = set()
+    for d, p in flow.reaching_sites(k, reg):
+        r0 = root_offset(root, d)
+        if r0 is not None:
+            out.add(r0)
+            continue
+        if p is None or depth >= 4 or d.startswith(("load ", "const ")):
+            continue
+        t = flow.rows[p][2]
+        ml = re.fullmatch(r"lea \[([^\]]+)\]((?: \+ 0x[0-9a-f]+)?)", d)
+        if ml:
+            parsed = parse_mem(ml.group(1))
+            regs = {SUB[x] for x in re.findall(r"[a-z][a-z0-9]*", ml.group(1)) if SUB.get(x)}
+            derived = {r: o for r in regs for o in [derived_offsets(flow, p, r, root, depth + 1)] if o}
+            if not derived:
+                continue
+            extra = int(ml.group(2)[3:], 16) if ml.group(2) else 0
+            if parsed and parsed[0] and parsed[1] is None and set(derived) == {SUB[parsed[0]]}:
+                out |= {None if o is None else o + parsed[3] + extra for o in derived[SUB[parsed[0]]]}
+            else:
+                out.add(None)
+        else:
+            mn, _, rest = (t[5:] if t.startswith("lock ") else t).partition(" ")
+            ops = rest.split(", ") if rest else []
+            dest = SUB.get(ops[0]) if ops else None
+            prior = derived_offsets(flow, p, dest, root, depth + 1) if dest else set()
+            src = ops[1] if len(ops) > 1 else ""
+            if mn.startswith("cmov"):  # either the old value or the source
+                out |= prior | (derived_offsets(flow, p, SUB[src], root, depth + 1) if SUB.get(src) else set())
+            elif mn == "sub" and prior and re.fullmatch(r"0x[0-9a-f]+|\d+", src):
+                out |= {None if o is None else o - int(src, 0) for o in prior}
+            elif (mn in ("sub", "sbb") and prior) or (mn in ("add", "adc", "and", "or", "xadd") and any(
+                    derived_offsets(flow, p, r, root, depth + 1) for r in value_registers(t))):
+                out.add(None)  # pointer arithmetic with a variable: an address in or near the object, offset unknown
+            # Other operations (shifts, multiplies, xor, ...) yield a number such as a hash, not an address.
+    return out
+
+
+def arg_offsets(flow, k, reg, areg):
+    """derived_offsets() rooted at the value of argument register `areg` at entry."""
+    return derived_offsets(flow, k, reg, ("argument", areg))
+
+
 def argument_use(img, dec, target, reg, depth=0):
     """What callee `target` does with the value of argument register `reg`: memory offsets it accesses through it,
     whether it loads the qword there and dereferences that, and whether it reads or forwards it at all."""
     rows = dec.rows(target)
     lo, hi = rows[0][0], rows[-1][0] + rows[-1][1]
     flow, entry = Flow(img, rows), "argument %s at entry" % reg
-    read, forwarded = False, []
+    read, forwarded, unresolved, moved, moved_offs = False, [], [], [], set()
     disps, writes, loaded, deref = set(), set(), set(), []
     for k, (a, _, t, mn) in enumerate(rows):
         m = re.fullmatch(r"mov \w+, qword ptr \[(\w+)\]", t)
-        if m and SUB.get(m.group(1)) and entry in flow.reaching(k, SUB[m.group(1)]):
+        if m and SUB.get(m.group(1)) and 0 in arg_offsets(flow, k, SUB[m.group(1)], reg):
             loaded.add("load [%s]" % m.group(1))
     for k, (a, _, t, mn) in enumerate(rows):
         if reads_reg(t, reg) and entry in flow.reaching(k, reg):
             read = True
         if leaves(t, mn, lo, hi):
-            forwarded += [(k, a, t, r) for r in ARGS if entry in flow.reaching(k, r)]
+            for r in ARGS:
+                offs = arg_offsets(flow, k, r, reg)
+                if 0 in offs:
+                    forwarded.append((k, a, t, r))
+                if offs - {0}:
+                    moved.append((k, a, t, r, offs - {0}))
         first = t.partition(" ")[2].split(", ")[0]
-        for m in re.finditer(r"\[(r(?!sp|ip)\w+)(?: \+ (0x[0-9a-f]+))?\]", t):
-            defs = flow.reaching(k, SUB[m.group(1)])
-            if entry in defs:
-                disps.add(int(m.group(2) or "0", 16))
+        for m in MEM_OPERAND.finditer(t) if mn != "nop" else ():
+            parsed = parse_mem(m.group(1))
+            regs = {SUB[x] for x in re.findall(r"[a-z][a-z0-9]*", m.group(1)) if SUB.get(x)}
+            derived = {r: o for r in regs for o in [arg_offsets(flow, k, r, reg)] if o}
+            base = SUB.get(parsed[0]) if parsed and parsed[0] not in (None, "rip") else None
+            index = SUB.get(parsed[1]) if parsed and parsed[1] else None
+            if not derived:
+                if base:
+                    defs = flow.reaching(k, base)
+                    if defs and defs <= loaded:
+                        deref.append(a)
+                continue
+            if parsed is None:
+                unresolved.append("%#x %s (unknown form)" % (a, t))
+            elif index in derived or base not in derived:
+                unresolved.append("%#x %s (argument as index)" % (a, t))
+            elif None in derived[base] or index is not None:
+                unresolved.append("%#x %s (computed or indexed base)" % (a, t))
+            else:
+                offs = {o + parsed[3] for o in derived[base]}
+                disps |= offs
                 if m.group(0) in first and mn not in NOT_STORES and not mn.startswith(("lea", "cmp", "test")):
-                    writes.add(int(m.group(2) or "0", 16))
-            elif defs and defs <= loaded:
-                deref.append(a)
-    fwd = ["%#x %s (%s): %s" % (a, t, r, forward_use(img, dec, flow, k, t, r, depth)) for k, a, t, r in forwarded[:8]]
-    if not read:
+                    writes |= offs
+    fwd = ["%#x %s (%s): %s" % (a, t, r, forward_use(img, dec, flow, k, t, r, depth)) for k, a, t, r in forwarded]
+    derived_fwd = []
+    for k, a, t, r, offs in moved:  # an address computed from the argument passed on: it counts if the callee reads it
+        use = forward_use(img, dec, flow, k, t, r, depth)
+        derived_fwd.append("%#x %s (%s): argument + %s: %s" % (a, t, r, "/".join(
+            "?" if o is None else "%#x" % o for o in sorted(offs, key=lambda x: (x is None, x))), use))
+        if not use.endswith((" not read", "not an argument")):
+            moved_offs |= offs
+    if unresolved:
+        cls = "unresolved memory form"
+    elif not read:
         cls = "pass-through" if forwarded else "not read"
         if forwarded and all(f.endswith((" not read", "not an argument")) for f in fwd):
             cls = "not read"
     elif deref:
         cls = "pointer field"
-    elif disps and max(disps) >= C_TAIL:
+    elif None in moved_offs:
+        cls = "unresolved forward"
+    elif (disps | moved_offs) and min(disps | moved_offs) < 0:
+        cls = "negative offset"
+    elif (disps | moved_offs) and max(disps | moved_offs) >= C_TAIL:
         cls = "beyond C"
-    elif disps <= {0}:
+    elif disps <= {0} and not moved_offs:
         cls = "word only"
+        if not all(f.endswith(SAFE_FORWARD) for f in fwd):
+            cls = "word only, forwarded to unsafe code"
     else:
         cls = "inside C"
     return {"class": cls, "read": read, "forwarded_to": fwd, "offsets": ["%#x" % d for d in sorted(disps)],
-            "writes": ["%#x" % d for d in sorted(writes)], "first_dereference": "%#x" % deref[0] if deref else None}
+            "writes": ["%#x" % d for d in sorted(writes)], "first_dereference": "%#x" % deref[0] if deref else None,
+            **({"forwards_derived": derived_fwd} if derived_fwd else {}),
+            **({"unresolved": unresolved[:8]} if unresolved else {})}
 
 
 def location_files(img, rows):
@@ -838,6 +986,7 @@ def pointer_census(img, dec, ops, flags):
     is_ptr = lambda d: bool(re.fullmatch(r"lea \[r(?!sp|ip)\w+ \+ %#x\]" % disp, d)) or (
         d.endswith(" + %#x" % disp) and not d.startswith("lea [rsp"))
     passed, spills, elsewhere, n_lea, writes, through = {}, collections.Counter(), [], 0, {}, {}
+    through_unresolved = []
     callee_cache = {}
     for lo in sorted(set(fdes) | {img.fde(a)[0] for a in adds}):
         rows = dec.rows(lo)
@@ -851,12 +1000,18 @@ def pointer_census(img, dec, ops, flags):
                 d, w = int(m.group(3), 16), WIDTH[m.group(2)]
                 if d < disp + 0x21 and d + w > disp:
                     writes.setdefault(lo, []).append("%#x %s" % (a, t))
-            mw = re.match(r"(\w+) (byte|word|dword|qword|xmmword) ptr \[(r(?!sp|ip)\w+)(?: \+ (0x[0-9a-f]+))?\]", t)
+            mw = re.match(r"(?:lock )?(\w+) (byte|word|dword|qword|xmmword) ptr \[([^\]]+)\]", t)
             if mw and mw.group(1) not in NOT_STORES + ("lea",) and not mw.group(1).startswith(("cmp", "test", "ucom")):
-                for d in flow.reaching(k, SUB[mw.group(3)]):
-                    mp = re.fullmatch(r"lea \[r(?!sp|ip)\w+ \+ (0x[0-9a-f]+)\]", d)
-                    if mp and disp <= int(mp.group(1), 16) <= disp + 0x20:
-                        through.setdefault(lo, set()).add(int(mp.group(1), 16) + int(mw.group(4) or "0", 16))
+                parsed = parse_mem(mw.group(3))
+                for r in {SUB[x] for x in re.findall(r"[a-z][a-z0-9]*", mw.group(3)) if SUB.get(x)} - {"rsp"}:
+                    offs = derived_offsets(flow, k, r, ("window", disp, disp + 0x20))
+                    if not offs:
+                        continue
+                    if None in offs or parsed is None or parsed[1] is not None or SUB.get(parsed[0]) != r:
+                        through_unresolved.append("%#x %s" % (a, t))
+                    elif not (t.startswith("lock ") and {o + parsed[3] for o in offs} == {disp}):
+                        through.setdefault(lo, set()).update(o + parsed[3] for o in offs)
+                    # (a lock instruction on the word itself is the lock protocol, censused by lock_ops)
             if not (sites or lo not in fdes):
                 continue
             if leaves(t, mn, lo, hi):
@@ -911,6 +1066,9 @@ def pointer_census(img, dec, ops, flags):
                            **({"sizes": sorted(rec["sizes"])} if rec["sizes"] else {})}
     if elsewhere:
         raise AssertionError("a +%#x pointer is stored outside the stack frame: %r" % (disp, elsewhere))
+    if through_unresolved:
+        raise AssertionError("writes through a +%#x..%#x pointer in a form not resolved: %r" % (
+            disp, disp + 0x20, through_unresolved[:4]))
     out_writes = {}
     for lo, ws in sorted(writes.items()):
         word = [w for w in ws if int(re.search(r"\+ (0x[0-9a-f]+)\]", w).group(1), 16) < disp + 8]
@@ -1412,10 +1570,27 @@ CONTROLS = [
     # ArcInner move chain and its drop: operands carry no obligation.
     ("init copy 1 user-role cache copy 0x6f8 -> 0x700 bytes", False, [(0x2AEDC0C, "baf8060000", "ba00070000")]),
     ("ArcInner drop 0x2a966c0 C field +0x708 -> +0x710", False, [(0x2A966D0, "488dbb08070000", "488dbb10070000")]),
+    # Callee classification by every operand form (review of c27d39314b): the shared slow-path slot 0x64e0fd8 (107
+    # sites pass lea [R + 0x6a8]) redirected to functions that touch the word's neighbours.
+    ("slot 0x64e0fd8 -> 0x5ca5df0 ([rdi + 8] read and written)", True, ("reloc", 0x64E0FD8, 0x5CA5DF0)),
+    ("slot 0x64e0fd8 -> 0x5d48460 (mov [rdi + 8], rsi)", True, ("reloc", 0x64E0FD8, 0x5D48460)),
+    ("slot 0x64e0fd8 -> 0x14e5aa0 (lock inc [rdi - 0x10])", True, ("reloc", 0x64E0FD8, 0x14E5AA0)),
+    ("slot 0x64e0fd8 -> 0x5d48460 rewritten as mov [rdi + rsi*8], rsi", True,
+     [("reloc", 0x64E0FD8, 0x5D48460), (0x5D48464, "48897708", "488934f7")]),
+    ("slot 0x64e0fd8 -> 0x5d48460 rewritten as lea rax, [rdi + 8]; mov [rax], rsi", True,
+     [("reloc", 0x64E0FD8, 0x5D48460), (0x5D48460, "f30f1efa48897708", "488d470848893090")]),
+    ("park slot 0x64ec158 -> 0x5d48460: word-only slow paths forward the address to it", True,
+     ("reloc", 0x64EC158, 0x5D48460)),
+    ("writer 0x4fcbe60 store through lea [rbx + 0x6b0] made indexed", True,
+     [(0x4FCC092, "660f114500", "660f110428")]),
 ]
 
 
 def apply_control(data, img, spec):
+    if isinstance(spec, list) and spec and isinstance(spec[0], tuple) and spec[0][0] in ("reloc", "data"):
+        for item in spec:  # several relocation, data or code changes
+            apply_control(data, img, item if item[0] in ("reloc", "data") else [item])
+        return
     if isinstance(spec, tuple) and spec[0] == "reloc":
         _, slot, addend = spec
         _, _, off, size = img.sections[".rela.dyn"]

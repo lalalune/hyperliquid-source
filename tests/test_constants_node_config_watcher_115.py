@@ -60,6 +60,23 @@ class NodeConfigWatcherTests(unittest.TestCase):
         self.assertIn('with stack offsets masked 135 / 143', log)
         self.assertEqual(sum(1 for x in log.splitlines() if 'insns-matched(stack masked)' in x), 24)
 
+    def test_sibling_format_args_from_node(self) -> None:
+        e = verify.Elf((verify.ROOT / verify.TARGET_REL).read_bytes())
+        t = e.read(0x43EC01, 33)
+        self.assertEqual((t[:3], t[3:26], t[26:28], t[28:33]), (bytes.fromhex('c0c017'), b'/file_mod_time_tracker/', bytes.fromhex('c005'), b'.json'))
+        self.assertEqual(e.read(0x453AA0, 16), (1).to_bytes(8, 'little') + bytes(8))
+        self.assertEqual(e.relative[0x63FC0F8], 0x4659BF)
+        self.assertEqual(e.read(0x4659BF, 12), b'firewall_ips')
+
+    def test_libcrate_log_and_sources(self) -> None:
+        log = (PACKET / 'offline.log').read_text(encoding='utf-8')
+        self.assertIn('size 601/613 positional-masked-equal 116 insns-matched 132/143 (stack masked 136/143)', log)
+        self.assertIn('size 589/595 positional-masked-equal 86 insns-matched 128/134 (stack masked 132/134)', log)
+        self.assertIn("text 'firewall_ips'", log)
+        lib = (PACKET / 'harness' / 'ncl' / 'src' / 'lib.rs').read_text(encoding='utf-8')
+        self.assertIn('pub(crate) fn build_mode', lib)
+        self.assertIn('/file_mod_time_tracker/', lib)
+
 
 if __name__ == '__main__':
     unittest.main()

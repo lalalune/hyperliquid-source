@@ -127,3 +127,7 @@ caller 0x38d8240 node 470 B ours 501 B positional masked-equal 221 (not matched)
 [exit 0]
 $ overlaps.py
 [exit 0]
+
+# audit follow-up 2026-12-17: the overlaps.py lines above ran an uncommitted local copy; it is now committed as tools/byte_window_overlaps.py (also catches non-adjacent overlaps). Rerun at 60c748e272:
+$ python3 tools/byte_window_overlaps.py
+[exit 0, no output]

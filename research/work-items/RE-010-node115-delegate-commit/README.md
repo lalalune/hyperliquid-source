@@ -72,7 +72,9 @@ hold the `+0x10` active row, the `+0xd0` profile, the `+0x288` runtime row, the 
 `+0x268` pending row, the user's `+0xf0` row (inner ring of `{amount, locked until}`, one other validator's row) and
 the validator's `+0x110` row (inner ring of `{current, epoch minimum, last epoch}` with one other delegator's row,
 then the total). `now` is chrono-packed 2025-06-15 01:00:00 (ordinal 166, flags `0o11`). `changed` lists every heap
-byte range that differs after the return. 14 scenarios (`commit.tsv`):
+byte range that differs after the return; a whole-heap comparison fails the run when any other heap byte except the
+output record changes (control: with the user's inner ring left out of the compared regions, `new_lockup` fails at
+its new row `0x600017090`). 14 scenarios (`commit.tsv`):
 
 | Rows | Observation |
 | --- | --- |
@@ -93,15 +95,31 @@ Corruption controls (each changes the table): `debit_borrow_taken` `0x4221feb` (
 
 ## Model check
 
-`src/node115-staking/tests/delegate_commit.rs` replays the 13 caller rows through `delegate_or_undelegate_at` and
-compares the result (`Ok`, the target's `0x1a2`), the balance, the delegation amount, the locked-until offset from
-`now` in seconds, the validator total, the epoch record, the active stake, the untouched neighbour rows and
-`add_overflow_alerts` = 0. The landed model matches every row unchanged. The contract row cannot be reached
-through the model, whose available amount never exceeds the balance; the test checks that bound.
+`src/node115-staking/tests/delegate_commit.rs` reads every column of the 14 rows. It maps each byte of `changed`
+to the model field the harness layout puts there (`+0x10` active row `+0x18` minimum and `+0x20` current, `+0x228`
+balance word, the `+0x268`, `+0xd0` and `+0x288` rows, the user's and the validator's inner ring headers, the
+validator total, the `USER -> VALIDATOR` and `VALIDATOR <- USER` rows field by field, and the two `OTHER` rows),
+and requires the named fields to be exactly those whose after value in the table differs from the before value.
+No row names a pending, profile, runtime or `OTHER` byte, an active minimum byte or a state-header byte.
 
-`mutants.sh` edits `delegate_core` only; 6/6 fail the test: `total_refuses_overflow` and
+The 13 caller rows then run through `delegate_or_undelegate_at` from the before state. The result must be `Ok`
+(the target's `0x1a2`) and the whole `DelegationState` afterwards must equal the before state with only the named
+fields set to the table's values: pending withdrawals, validator flags, the `OTHER` delegation (amount and locked
+until), the `OTHER` record, the active minimum and `add_overflow_alerts` must stay unchanged. Locked-until times
+are compared as `now` plus the table's seconds. The landed model passes unchanged. The contract row cannot be
+reached through the model, whose available amount never exceeds the balance; the test checks that bound and the
+row's `changed` column.
+
+`mutants.sh` edits `delegate_core` only; 9/9 fail the test: `total_refuses_overflow` and
 `delegation_refuses_overflow` (a refusal after the debit), `debit_from_available`, `no_lockup_relocks`,
-`epoch_minimum_not_rolled`, `new_record_minimum`.
+`epoch_minimum_not_rolled`, `new_record_minimum`, and three writes the target never makes, `debit_clears_pending`,
+`delegate_sets_disable_flag` and `lockup_relocks_all_user_rows`. Three table controls edit one `changed` column
+(`names_pending`, `names_other_row`, `drops_locked_until`); each fails the test.
+
+Correction (review of `0751a26fa8`): that commit said the model matched every row, but its test did not read the
+`changed` column and compared only some fields, so the last three mutants above survived it. The table and the
+target observations are unchanged; the test and `mutants.sh` were extended, and `verify.py` gained the whole-heap
+check.
 
 ## Unresolved
 
@@ -109,5 +127,7 @@ through the model, whose available amount never exceeds the balance; the test ch
 - A user without a `+0xf0` row or a validator without a `+0x110` row: `0x3f15960`/`0x3f14a50` insert an empty inner
   map whose first insert must grow it; not interpreted.
 - The reporter body is stubbed; the model keeps no count of these three reports, so they are not compared.
+- The test maps `changed` bytes with the layout verify.py's `build` gives the target (rows of 0x30 bytes, `OTHER`
+  behind an existing user row, a new row at ring index 3); it does not decode the layout from the heap itself.
 - The date maximum `0x4679d0` and `0x4225a30`'s overflow path (`0x42320d0`) are not exercised.
 - Times: the target stores chrono-packed dates and the model counts days; only offsets from `now` are compared.

@@ -3,15 +3,16 @@
 - Component ID: `evm-rpc` (RE-011, issue #3922, `eth_feeHistory` result value)
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (105,896,032 bytes)
-- Source commit / reference commit: base `71379e213ffc9e4b5a6e4c2b3d5b4ba53cf36396`.
+- Source commit / reference commit: base `a52737f6d12bbde259b32123d8f9968c2ae1ad4e`. The first version of this
+  packet (`f23a17c10d`) was based on `71379e213ffc9e4b5a6e4c2b3d5b4ba53cf36396`.
   The shared interpreter `tools/x86_115.py` is unmodified; `verify.py` prints its SHA-256.
-- Claim status: observation for the interpreted FeeHistory values, errors and panics of 23
-  stated stores, 112 static facts and 6 code controls. Inference for the stored-block meaning of
+- Claim status: observation for the interpreted FeeHistory values, errors and panics of 29
+  stated stores, 123 static facts and 7 code controls. Inference for the stored-block meaning of
   the row fields (taken from the RE-009 row layout and the earlier fee-history packets) and for
   the role of the hooked entry points. The items under limits are unresolved.
 - Scope included: the fee-history future `0x2a1fd20..0x2a21c6d` from its unresumed state to its
-  return, with every callee that runs on these inputs (32 FDEs, listed in `verify.py`): range
-  reader, blocking scan and row projection, per-block body, receipt copy `0x234ae90`, reward
+  return, with every callee that runs on these inputs (32 FDEs, listed in `verify.py`):
+  percentile admission `0x2a20053..0x2a200b4`, range reader, blocking scan and row projection, per-block body, receipt copy `0x234ae90`, reward
   window and its sorts, chain-spec lookup, tail with the blob fee helper and wide division, and the
   vector growth functions with their `finish_grow`.
 - Scope excluded: the value decoder `0x26985d0` (hooked; RE-009 maps it), tokio's task harness,
@@ -83,10 +84,11 @@ unstated row, transaction, receipt, future, context and chain-spec byte):
 
 | Cases | Result |
 | --- | --- |
-| 20 complete stores | returned `FeeHistory`: n + 1 base and blob fees, n ratios, oldest `newest + 1 - n` |
-| `gap` | error tag 9 (the range-rows rule) |
+| 22 complete stores | returned `FeeHistory`: n + 1 base and blob fees, n ratios, oldest `newest + 1 - n` |
+| `gap`, `reward-order-gap` | error tag 9 after the range read `0x2a0acc0`; the body `0x2a20b22` is never entered |
+| `percentile-pair-above-100`, `percentile-descending` | error tag 23 (`0x17`) before the range read |
 | `tail-add-overflow` | panic at `0x143e805`, `alloy-eips/src/eip1559/helpers.rs:125:13` |
-| `reward-underflow` | panic at `0x23558a4`, `reth-rpc-eth-types/src/fee_history.rs:34:28` |
+| `reward-underflow`, `reward-order-restored` | panic at `0x23558a4`, `reth-rpc-eth-types/src/fee_history.rs:34:28`; the tail is not reached |
 | `five-blocks-growth` after a pending poll | state 3, then the same value as one poll |
 
 The cases cover one to five blocks and counts capped by 5 and by `newest + 1`. They include
@@ -99,10 +101,29 @@ eight. For example, `four-blocks-tail-growth` ends with caps 8, 4, 8, 4 (base, r
 ratio). Every sized free in a returned case matches a live allocation of exactly that size. Each
 output vector's allocation equals capacity times element size.
 
+**Reward order.** The two `reward-order` stores are the fixture of
+[reward-order-3922](../RE-011-node115-fee-history-range-rows/reward-order-3922/README.md):
+heights 8 and 9 for a three-block request ending at 10, where block 8 holds three price-6
+transactions with cumulative gas 4, 3, 9. Driven as target code, the gap store returns tag 9
+after the range read `0x2a0acc0` and without reaching the body `0x2a20b22`. With height 10 restored, the drive enters the body and the
+reward-row call `0x2a20e11`, then panics at `0x23558a4`; the tail `0x2a21414` is never reached.
+This confirms that packet's claim, which it had derived by combining two paths statically.
+
+**Percentile pairs.** The admission loop `0x2a20090..0x2a200b2` (bytes pinned in `verify.py`)
+runs while at least two percentiles remain (`cmp rdx, 2; jb`). It loads the left member
+(`0x2a2009a`), fails with tag `0x17` (`0x2a20066`) when that member is above the 100.0 at
+`0x459498`, and compares it with the right member (`0x2a200a8`). The last or only member is never
+bounded. The four `percentile` stores reuse the fixture of `percentile_pairs_gate_weighted_rewards`
+(block 1: base fee 0, gas used 100 of 200, prices 1 and 2 at cumulative gas 50 and 100). Driven
+as target code, `[101]` returns reward `[[2]]` and `[50,101]` returns `[[1,2]]` through the range
+read, body, reward rows and tail. `[50,101,102]` and `[50,100,99]` return tag `0x17` before the
+range read.
+
 **Code controls** (patched bytes; [offline.log](offline.log)), each changing its case:
 
 | Mutation | Case | Change |
 | --- | --- | --- |
+| pair loop also runs with one element left (`cmp rdx, 1`, `0x2a20093`) | `percentile-101` | tag `0x17` instead of reward `[[2]]` |
 | count cap 6 (`0x2a1fe8e`, `0x2a1fe98`, `0x2a1fe9d`) | `capped-seven` | six blocks, oldest `0xf` |
 | receipt copy reads `+0x10` for cumulative gas (`0x234af4d`) | `three-blocks-rewards` | rewards `[14,14,14],[0,0,0],[0,0,0]` |
 | selector 0 instead of `+0x3e8` (`0x2a212dd`) | `params-50-6` | next base fee `0x11e1a300` instead of `0x13ab6680` |
@@ -110,7 +131,7 @@ output vector's allocation equals capacity times element size.
 | `jo` -> `jmp` at `0x2a21654` | `three-blocks-rewards` | reward `None` |
 | oldest block read from `+0x90` (`0x2a215fb`) | `three-blocks-rewards` | oldest 3 instead of `0xa` |
 
-**Interpreter scope.** 4,176 distinct target instructions in the 32 listed FDEs, none outside.
+**Interpreter scope.** 4,185 distinct target instructions in the 32 listed FDEs, none outside.
 Hooks replace only:
 
 - the jemalloc entry points `malloc`, `mallocx`, `realloc`, `rallocx` and `sdallocx`: a bump
@@ -129,24 +150,37 @@ Hooks replace only:
   `BaseFeeParamsKind`, checks that the request's JSON percentiles parse to the recorded f64 bits
   and sends `eth_feeHistory`.
 - A returned native value, serialized by `FeeHistoryResult`, must equal the whole response byte
-  for byte. That holds for 20/20 cases.
-- Tag 9 must give -32602 `invalid block range` (1/1). Both panics must give -32603 without a
-  result (2/2); that the node answers a panic this way is an assumption.
-- No handler change was needed: `handle_fee_history` already composes the per-block entries,
-  rewards, chain-spec parameters and tail as the future does.
-- Model near misses ([tests.log](tests.log)): five handler mutations, each applied alone, make
-  the new test fail. These are the tail on `BaseFeeParams::FALLBACK` (`params-50-6`), reward rows
-  only for blocks with transactions and `oldestBlock` = newest (`three-blocks-rewards`), no
-  next-block entries (`one-block`) and a six-block cap (`capped-seven`). The six-block mutant
-  returns exactly the native count-cap-6 control's values (base fees `0x41..0x46`, oldest `0xf`).
-  All 62 evm-rpc tests pass with the sources restored.
+  for byte. That holds for 22/22 cases.
+- Tags 9 and 23 must give -32602 with `invalid block range` (2/2) and `invalid reward
+  percentiles` (2/2), the wire forms bound by the
+  [request admission](../RE-011-node115-fee-history-request-admission/README.md) packet. The
+  panics must give -32603 without a result (3/3); that the node answers a panic this way is an
+  assumption.
+- `handle_fee_history` needed no change: it already composes the per-block entries, rewards,
+  chain-spec parameters and tail as the future does.
+- Trailing bound: at `f23a17c10d`, `validate_reward_percentiles` also rejected a last
+  percentile above 100.0 or NaN. Those seven lines came from `074264c4c2`, were removed by
+  `62fe561a8b` (the request admission `percentile-pair-exits` evidence) and returned with the
+  reconcile merge `ec8efcfac9`. `a1956008f6` removed them again while this packet was prepared;
+  the drive above confirms that removal through target code. With `f23a17c10d`'s file
+  ([tests.log](tests.log)), three tests fail: this packet's test on `percentile-101` (-32602
+  instead of reward `[["0x2"]]`), `percentile_pairs_gate_weighted_rewards` and
+  `evm_rpc_boundary_and_corruption_behaviors`. The request admission
+  `percentile-pair-exits/check.py`, which compares a flags model of this loop with the built
+  function, reports 73/404 mismatches on that file and 0/404 on this tree.
+- Model near misses ([tests.log](tests.log)): six mutations, each applied alone, make the new
+  test fail. These are the tail on `BaseFeeParams::FALLBACK` (`params-50-6`), reward rows only for
+  blocks with transactions and `oldestBlock` = newest (`three-blocks-rewards`), no next-block
+  entries (`one-block`), a six-block cap (`capped-seven`) and the trailing percentile bound
+  (`percentile-101`). The six-block mutant returns exactly the native count-cap-6 control's values
+  (base fees `0x41..0x46`, oldest `0xf`). All 62 evm-rpc tests pass with the sources restored.
 
 No byte comparison, build identity or progress gate is requested.
 
 ## Results and limitations
 
-Metrics: 23 driven stores (20 returned, 1 error, 2 panics) plus one pending replay. 112 static
-facts; 6/6 code controls; 23/23 handler outcomes equal; 5/5 handler near misses rejected; 4,176
+Metrics: 29 driven stores (22 returned, 4 errors, 3 panics) plus one pending replay. 123 static
+facts; 7/7 code controls; 29/29 handler outcomes equal; 6/6 handler near misses rejected; 4,185
 target instructions, 0 outside the listed FDEs.
 
 Limits:
@@ -160,7 +194,8 @@ Limits:
   ([reward source](../RE-011-node115-fee-history-reward-source/README.md)).
 - Stored base fees are always present (`RpcBlock` has no `None`).
 - Only explicit newest heights and the constant chain-spec kind are driven.
-- The node's response to a panic and the wire form of tag 9 are not derived here.
+- The node's response to a panic is unknown; the wire forms of tags 9 and 23 are taken from the
+  request admission packet, not derived here.
 
 Next question: drive the `latest` and `pending` selectors. These run the height resolver
 `0x2a21c70` before the range read. Determine its stored-tip source, then compare it with
