@@ -253,3 +253,40 @@ pub fn check_open_order_cap(
         OpenOrderDecision::Reject
     }
 }
+
+/// Resolved descriptor for #115 0x5ab7f60 and 0x5ab80d0. The leading
+/// tag/address come from +0x30/+0x31. Null or exhausted ranges are empty.
+/// Callers supply valid records, without exposing native pointers to Rust.
+pub struct VolumeSegments<'a> {
+    pub leading_tag: u8,
+    pub leading: UserAddress,
+    pub range_tag: u64,
+    pub first: &'a [[u8; 64]],
+    pub middle: &'a [[u8; 64]],
+    pub last: &'a [[u8; 64]],
+}
+
+/// Preserve lookup order and multiplicity, including after a carry.
+/// The resolver supplies the per-DEX rows and spot row for each key.
+pub fn fold_volume_segments<'a>(
+    initial: ScaledVlm,
+    segments: &VolumeSegments<'_>,
+    mut resolve: impl FnMut(UserAddress) -> (&'a [UserVolumeTotals], UserVolumeTotals),
+    sink: &mut impl OverflowSink,
+) -> ScaledVlm {
+    let mut total = initial;
+    if segments.leading_tag == 1 {
+        total = fold_users_scaled_volume(total, [resolve(segments.leading)], sink);
+    }
+    if segments.range_tag == 2 {
+        return total;
+    }
+    let middle = if segments.range_tag as u32 == 1 {
+        segments.middle
+    } else {
+        &[]
+    };
+    let users = segments.first.iter().chain(middle).chain(segments.last)
+        .map(|row| resolve(row[0x18..0x2c].try_into().unwrap()));
+    fold_users_scaled_volume(total, users, sink)
+}
