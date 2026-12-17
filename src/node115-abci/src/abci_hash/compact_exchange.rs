@@ -1,4 +1,4 @@
-//! Eleven independently mapped Exchange slots from a materialized compact state.
+//! Twelve independently mapped Exchange slots from a materialized compact state.
 use super::{ReductionNode, ReductionRow, blake3_hash};
 use node115_abci_checkpoint_replay_fixture::{CompactLocalRestoreError, CompactLocalRestoreInput};
 
@@ -33,7 +33,7 @@ fn last_hlp_cancel_time(image: &[u8]) -> ReductionRow {
     leaf(15, &bytes)
 }
 
-/// Returns only the eleven recovered rows. Other slots have unknown values.
+/// Returns only the twelve recovered rows. Other slots have unknown values.
 /// The image is the 0x42c8-byte materialized object before local startup rewriting.
 pub fn compact_exchange_rows(
     image: &[u8],
@@ -50,6 +50,12 @@ pub fn compact_exchange_rows(
         }
     };
     let scalar = |slot, offset| leaf(slot, &image[offset..offset + 8]);
+    // #115 0x35c31a0 and 0x46f5490: each fresh pair gets a raw word
+    // and a leaf whose visitor (0x41d6980) appends nothing.
+    let pvs_word = |index, offset| ReductionRow {
+        index,
+        value: ReductionNode::Nested(vec![scalar(0, offset), leaf(1, &[])]),
+    };
     let limit = |slot, offset| {
         let bits = image[offset..offset + 8].try_into().unwrap();
         if !f64::from_le_bytes(bits).is_finite() {
@@ -77,6 +83,10 @@ pub fn compact_exchange_rows(
         flag(23, 0x42ac)?,
         scalar(24, 0x4230),
         limit(25, 0x4238)?,
+        ReductionRow {
+            index: 27,
+            value: ReductionNode::Nested(vec![pvs_word(0, 0x4240), pvs_word(1, 0x4248)]),
+        },
         flag(38, 0x42ad)?,
         flag(46, 0x42ae)?,
         flag(50, 0x42af)?,
