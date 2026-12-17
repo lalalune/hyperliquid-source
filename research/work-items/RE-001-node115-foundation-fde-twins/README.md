@@ -6,6 +6,40 @@
 - Registry: windows are written to the shard `research/byte-windows/fde-twins-foundation.json`, listed in `research/byte-windows.json`.
 - Scope: complete `.eh_frame` FDEs in `.text` that overlap no registered node #115 window and whose whole body repeats an already registered offset-aligned foundation window. Excluded: TLS/relaxed relocations, partial FDEs, windows shorter than 24 bytes, and any gate change.
 
+## Follow-up to upper-twin retirement
+
+Commit `fe03a5a501` retired eight upper canonicals still referenced by
+19 foundation windows. Verification first failed on `node115-upper-twin-475b9e0`.
+[The audit](retired-canonicals.json) retains the 19 original comparisons and
+registry rows, along with all 135 resolved fields in the lower, upper and
+original compiler-sibling FDEs on #115.
+
+At `0x27760e0`, `0x2c87cd0` and `0x2dda650`, each 226-byte body agrees with the
+[compiler input](../RE-009-node115-abci-hash-batch-identity/compiled.json) for
+`0x22fc7f0` outside six recorded relocation fields. All six destinations also
+agree, corroborated at `0x29e2460` and `0x2c9fb70`. These three IDs now refer
+directly to the archived compiler input. This does not establish identical
+source types. The remaining 16 windows (4,392 bytes) differ from their original
+siblings at 53 fields in total and have no equal-destination live counterpart
+among same-size windows. In particular, `0x36cf2f0` agreed with the retired
+`0x3d839f0` but differs from `0x22fc7f0` at offsets 79 and 214.
+
+The foundation packet now contains 1,307 rows and 298,879 bytes. The original
+compiler comparisons have 273,188 raw-equal bytes. Of 506 Wave 3 placements,
+498 survive with their active source and evidence unchanged, including two
+of the three direct matches. The eight retired partial placements leave all
+their differing fields unresolved. Their earlier inputs and predictions stay
+available to replay Wave 3 without registering them. The original comparisons
+below remain historical. The foundation FDE twin test replays the audit and
+18 mutations of relocation operands.
+
+The original Wave 3 double build failed at `0x2823500` after retirement
+because its active source was gone. Historical replay now uses the eight
+original compiler slices, verifies their masked hashes and reproduces all
+1,117 previous comparisons. Of those, 1,109 retain their active spans. The
+eight retirements remove 140 bytes of Wave 3 gains. The current foundation
+shard has 279,308 raw-equal bytes, including 6,120 Wave 3 placement gains.
+
 ## Question
 
 Which unwind-indexed functions that are not yet in the measured denominator have bodies that the pinned compiler output of an existing foundation window already reproduces, and which relocation targets remain unproven?
@@ -55,7 +89,7 @@ Normalization mask: only the 4-byte relocation fields listed per record in `wind
 - Component and dependency attribution is inherited from the canonical window. Caller-based ownership of each twin is not established, and a shared generic helper counted here is not foundation completion.
 - No gate is requested. The foundation `identity` gate remains false.
 
-## Rule (h) audit (open, 2026-12-17)
+## Historical rule (h) audit before upper-canonical retirement (2026-12-17)
 
 Rule (h), applied to the upper-twin packets in fe03a5a501 (issue 3929), allows a twin to reuse a sibling's source only when every relocation-masked site resolves to the same destination in both. This packet's acceptance rule 3 only requires the same ELF section. `rule_h_audit.py` recomputes both destinations of every PC-relative field from node 115 bytes. It changes nothing in the registry, and writes `rule-h-audit.json` (the open windows, their current registry source and the files that cite them) and `rule-h-audit.log`:
 
@@ -161,3 +195,7 @@ A fresh `rebuild.py --component --register` search under the strict filter (not 
 Two guards were added. `LEFT_TO_OWNER` keeps 0x2a9eec0, 0x2c8be50 and 0x2ddf590 out; these are 57 B strict copies of the exchange drop 0x2ca2d10. RE-008-node115-consensus-identity-batch-17 names them `drop_in_place::<Option<messages::L1Map<[u8; 32], ()>>>`, a consensus type, and compared them without registering them, because earlier component twins held the extents. Rule (h) attributes code to its owning component. `PREV_CANON` keeps the canonicals of existing records eligible even after another lane re-tags them, for example the evm-rpc forwarder drop glue tagged `vendored-crates` by 618b37ec02. Without it, a search would drop their twins. The 9 such twins now carry their canonical updated `source_kind`.
 
 The shard has 173 windows (111 records + 62 held), and all 88 in-place promotions are unchanged. Every `relocations` and `prior_candidate` pointer resolves to the same relocation list before and after. Raw run in `offline.log`.
+
+## Held twins retired after PR 11254
+
+PR 11254 withdrew the 1f24c4dd8b placed credit. The 62 held evm-rpc twins (6,775 B) fail rule (h), so they are retired like the other 256. windows-component-promoted-hold.json keeps their records with status retired. The 26 strict twins that the PR put back on their twin source were relabelled to the strict suffix. The shard now holds exactly the 111 strict records; 71 of them carry a placed.bin promotion from the relocation waves (placed-operand policy review, left alone). Log: offline.log, last section.

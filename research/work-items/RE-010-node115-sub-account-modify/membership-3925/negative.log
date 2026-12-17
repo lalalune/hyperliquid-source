@@ -1,0 +1,25 @@
+   Compiling vaults v0.1.0 (<repo>/src/vaults)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running tests/membership_115.rs (work/w8-membership/build/debug/deps/membership_115-cdd63a580a62789e)
+
+running 2 tests
+test every_address_byte_matters_and_a_later_hit_skips_label_validation ... FAILED
+test missing_master_and_exhausted_rows_have_identical_ordered_payloads ... ok
+
+failures:
+
+---- every_address_byte_matters_and_a_later_hit_skips_label_validation stdout ----
+
+thread 'every_address_byte_matters_and_a_later_hit_skips_label_validation' (209531) panicked at tests/membership_115.rs:37:9:
+assertion `left == right` failed: mismatch at byte 16
+  left: Ok(418)
+ right: Err([235, 0, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    every_address_byte_matters_and_a_later_hit_skips_label_validation
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test membership_115`

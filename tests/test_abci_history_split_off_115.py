@@ -17,6 +17,8 @@ PREFIX = "node115-fp-abci-history-split-off-"
 ELSEWHERE = {0x24C4720}
 STAND_INS = {"0x230f410", "0x2309b80", "0x5b1d0f0", "0x22fc4b0", "0x5b0d830",
              "0x1cd0ee0", "0x4ca3ca0", "0x2444fa0", "0x51e06d0"}
+# They share a source body with a registered window but reach other callees.
+RETIRED = {0x5A4DF00}
 
 
 def sha(data):
@@ -84,8 +86,10 @@ class AbciHistorySplitOff115(unittest.TestCase):
 
     def test_windows_are_disjoint_and_dependency_tagged(self):
         mine = {w["start"]: w for w in self.windows if w["id"].startswith(PREFIX)}
-        self.assertEqual(set(mine), {r["start"] for r in self.data["records"]} - ELSEWHERE)
+        self.assertEqual(set(mine), {r["start"] for r in self.data["records"]} - ELSEWHERE - RETIRED)
         for r in self.data["records"]:
+            if r["start"] in RETIRED:
+                continue
             over = [o for o in self.windows if o["target"] == "node115" and o["start"] < r["end"] and o["end"] > r["start"]]
             self.assertEqual([(o["start"], o["end"]) for o in over], [(r["start"], r["end"])])
             if r["start"] in ELSEWHERE:

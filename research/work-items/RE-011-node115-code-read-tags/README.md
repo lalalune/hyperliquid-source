@@ -100,8 +100,8 @@ cargo 1.95.0; the node is never executed):
     sha256sum -c research/work-items/RE-011-node115-code-read-tags/MANIFEST.sha256
 
 `verify.py --write` rewrites `records.json`. `emulate.py` without `--check`
-rewrites `crosscheck/tests/emulated-code-reads.txt` (694 lines, SHA-256
-`821781ca9ba930ec3103dd64ecb29bd603da01350eb66b59843a6e74e82ba09b`)
+rewrites `crosscheck/tests/emulated-code-reads.txt` (714 lines, SHA-256
+`6458bff2953d2ffbc545a6cd127ae348d3ed8797dc40a33881fd5e011b8b822c`)
 deterministically. `mutation_controls.py` builds copies under `work/` only.
 
 ## Evidence
@@ -166,9 +166,12 @@ GOT `0x64e6458`; no rel32 field resolves to it. It reads code from
 - An account with a nonzero code field `+0x70` (`0x433c5d7` / `0x433c707`)
   returns at once.
 - A code hash (`+0x48..+0x68`) equal to keccak256("") takes the default
-  without a read. The halves are compared against `0x4537f0` and `0x452020`
-  (`pcmpeqb`, `cmp eax, 0xffff` at `0x433c617` / `0x433c747`); `verify.py`
-  checks both constants.
+  without a read. Bytes 0..16 are compared against `0x4537f0` and bytes
+  16..32 against `0x452020` (`pcmpeqb` at `0x433c607` / `0x433c5ff`), the two
+  masks are combined by `pand xmm0, xmm1` (`0x433c60f`), and
+  `pmovmskb eax, xmm0` (`0x433c613`) and `cmp eax, 0xffff` (`0x433c617`)
+  require all 16 combined bytes equal; the twin has the same instructions
+  at `+0x130`. `verify.py` checks both constants and these instructions.
 - Any other hash reads through `[rsi] + 0x928` and folds the result exactly
   as the adapter does.
 - The result is stored at `+0x70` (`0x433c6c6` / `0x433c7f6`).
@@ -244,20 +247,28 @@ The crate's own 19 tests are unchanged.
 `Cargo.lock`, no other dependencies). `tests/code_reads.rs` replays every
 vector:
 
-- **Read lines (97).** Each line's script fixes the expected tag and
-  payload. A backend error must give 3 with its message, a decode error 4
-  with its message, absent or a null object 5 with null, and decoded object
-  i 5 with object i. The observed set must equal {(3, message),
-  (4, message), (5, null), (5, object)}.
+- **Read lines (97).** Each line records its script and the hash the read
+  was keyed with. The script fixes the expected tag and payload. A backend
+  error must give 3 with its message, a decode error 4 with its message,
+  absent or a null object 5 with null, and decoded object i 5 with object
+  i. The observed set must equal {(3, message), (4, message), (5, null),
+  (5, object)}.
 - **Fold lines (194).** `code_by_hash` runs over a scripted reader and a
-  default closure. The returned code (default or object i), the change of
-  the default's `Arc::strong_count` and the trace must match: the code read,
-  the freed message, then the initializer.
-- **Prep lines (394).** `prepare_code` runs on an account with the line's
-  hash (one of three non-empty hashes, one of them keccak256("") with its
-  last byte changed, or keccak256("") itself) and its old code field. Both
-  preparations, both static states, every script, the empty hash and present
-  code are covered.
+  default closure. The reader asserts that its key is the line's hash. These
+  must match:
+  - the returned code (default or object i);
+  - the change of the default's `Arc::strong_count`;
+  - each object's count change, less the reference the reader handed out
+    (in #115 the codec's, held before the run);
+  - the trace: the code read, the freed message, then the initializer.
+- **Prep lines (412).** `prepare_code` runs on an account with the line's
+  hash and its old code field. Code, counts and trace are compared as for
+  fold lines. The hash is one of four non-empty hashes or keccak256("")
+  itself. Two of the four are keccak256("") with one byte changed: byte 31
+  (bytes 0..16 equal) and byte 0 (bytes 16..32 equal), so each half of the
+  compare decides some lines. Both preparations, both
+  static states, every script and the empty hash are covered. Present code
+  is covered with every hash, including the empty one.
 
 ## Executed-code validation
 
@@ -274,6 +285,8 @@ vector:
 - The kind drop gets the payload.
 - Every free matches its capacity.
 - The initializer gets `0x64fdfc0`, and only when the state is nonzero.
+- Each decoded object and the default static are real allocations with a
+  strong count of 1 before the run. Their changes are recorded.
 
 The Arc drop behind GOT `0x64e4fa8` and the abort are forbidden. Each read's
 leaf-call sequence must equal the one its script implies.
@@ -290,7 +303,7 @@ leaf-call sequence must equal the one its script implies.
   payload and key capacities.
 
 **Results.** Read tags: 3 ×5, 4 ×72, 5 null ×8 and 5 object ×12; never 0,
-1 or 2. All runs together execute 99,526 instructions.
+1 or 2. All runs together execute 99,688 instructions.
 
 | Function | Executed | Not executed |
 | --- | --- | --- |
@@ -302,7 +315,7 @@ leaf-call sequence must equal the one its script implies.
 
 `verify.py` requires exactly these unexecuted sets.
 
-**Code-byte controls (14, in `emulate.py`).** Each patches #115 code and
+**Code-byte controls (20, in `emulate.py`).** Each patches #115 code and
 regenerates the vectors. Every one changes the vectors and fails the
 unchanged crosscheck; the generator rejects none.
 
@@ -314,15 +327,21 @@ unchanged crosscheck; the generator rejects none.
   arm skips the message free.
 - Preparations: the null test is inverted (`0x433c5d0`); the empty-hash test
   is inverted (`0x433c700`); the tag is compared with 4 (`0x433c700`).
+- Preparations, each twin: only bytes 16..32 decide
+  (`pand xmm0, xmm1` → `movdqa xmm0, xmm1`, `660fdbc1` → `660f6fc1` at
+  `0x433c60f` / `0x433c73f`); only bytes 0..16 decide (`pand xmm0, xmm0`,
+  `660fdbc0`).
+- Found code gains a reference: the found arm's `jne` jumps to the default
+  path's `lock inc` (adapter `0x43c8eff`; preparation `0x433c661`).
 
 ## Results and limitations
 
 **`verify.py`:**
 
 - FDEs 5/5, leaf FDEs 12/12, relocations 8/8.
-- 65/65 instructions, 7/7 jump-table entries, 2/2 hash halves.
+- 69/69 instructions, 7/7 jump-table entries, 2/2 hash halves.
 - 2/2 scans.
-- 80/80 corruption controls rejected: one flipped byte per fact, 3 injected
+- 84/84 corruption controls rejected: one flipped byte per fact, 3 injected
   tag stores or `rbx` writes, and 2 injected vector stores.
 - Census as tabled.
 - One decision structure at 7/7 calls; 21/21 call-site controls.
@@ -330,17 +349,23 @@ unchanged crosscheck; the generator rejects none.
 
 **Rust:**
 
-- 685/685 executed vectors match, in debug and release.
+- 703/703 executed vectors match, in debug and release.
 - The crosscheck passes 2/2 tests and the lane crate 19/19.
 - `cargo clippy --all-targets -D warnings` and `cargo fmt --check` are clean
   for both crates.
 
 **`mutations.json`:**
 
-- 5/5 rule mutations fail the crosscheck: found code replaced by the
-  default; absent code or an error giving a fresh empty code instead of the
-  static; the empty hash read like any other; present code replaced.
-- 14/14 code-byte controls fail it.
+- 10/10 rule mutations fail the crosscheck:
+  - found code replaced by the default;
+  - absent code or an error giving a fresh empty code instead of the static;
+  - the empty hash read like any other;
+  - present code replaced;
+  - only bytes 16..32, or only bytes 0..16, compared with keccak256("");
+  - the read keyed by keccak256("") instead of the code hash;
+  - the empty hash tested before present code;
+  - found code taking an extra reference.
+- 20/20 code-byte controls fail it.
 
 **Limitations:**
 
@@ -358,6 +383,52 @@ unchanged crosscheck; the generator rejects none.
   its scan. Its functions' vector stores through `rbx` are all at `+8` or
   above, so its result stands.
 - No component gate is requested.
+
+## Corrections (review findings)
+
+**Finding 1 (bytes review).** The first version (vectors SHA-256
+`821781ca...ba09b`, 694 lines) did not observe the `pand` that combines the
+two halves of the keccak256("") compare. Its non-empty hashes were bytes
+0..31, 32 × `ff` and keccak256("") with byte 31 changed; none equals
+keccak256("") in bytes 16..32 only. Reproduced before the fix:
+
+- With `pand xmm0, xmm1` patched to `movdqa xmm0, xmm1` at `0x433c60f`, at
+  `0x433c73f` or at both, the regenerated vectors were byte-identical to the
+  committed file.
+- The rule `account.code_hash[16..] == KECCAK_EMPTY[16..]` passed the
+  crosscheck (2/2). The rule comparing only bytes 0..16 already failed it.
+
+The fix adds hash 3 (keccak256("") with byte 0 changed to `c4`), pins
+`pand` and `pmovmskb` of both twins in `verify.py`, and adds the
+single-half code-byte controls and rule mutations above. Each now fails the
+crosscheck.
+
+**Finding 2 (evidence review).** Four rule mutations passed the first
+version's crosscheck (2/2). Reproduced before the fix:
+
+- The read keyed by keccak256("") instead of the code hash survived: the
+  scripted reader ignored its key, and every fold line used hash 0.
+- The empty hash tested before present code survived: the only present-code
+  line had hash 0.
+- Found code taking an extra reference
+  (`std::mem::forget(Arc::clone(&code))`) survived: only the default's count
+  was compared.
+- The bytes-16..32 rule survived (finding 1).
+
+The fix:
+
+- Every read and fold line records its hash (`h<i>`). The scripted reader
+  asserts that its key is that hash.
+- Present code is prepared with the empty hash and with each other hash,
+  under both static states.
+- The decoded objects are real allocations with a count, so each line
+  records every object's count change.
+- Rule mutations and two code-byte controls for these cases were added.
+  The controls send found code through the `lock inc` of the default path:
+  `jne` retargeted at `0x43c8eff` (`753d` → `7537`) and at `0x433c661`
+  (`7548` → `7542`). They give object deltas of 1.
+- Each new mutation and control fails the crosscheck. The hashes and
+  `verify.py` pins are those of finding 1.
 
 Next question: what does `0x3d4b410` read and decode with `0x3d484f0`, and
 which result tags does it write?

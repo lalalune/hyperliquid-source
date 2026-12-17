@@ -6,7 +6,8 @@ use crate::{
 };
 use action_dispatch::accounts::AccountState;
 use dex_registry::{registry::Pdi, schema::DexMetadata};
-use node115_assets::PerpAsset;
+use node115_assets::{OverflowSink, PerpAsset};
+use node115_fees::{scale_fill_fee_component, FeeDistributionRecord, SecondarySplitRow};
 use OrderError::InvalidLayout;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -35,6 +36,65 @@ pub struct SettledPerpFill {
 }
 
 impl Exchange {
+    /// Drain the two tag-8 fee records after placement (0x2419ee5).
+    /// The side's settled pool includes any tier reward. Never requote here.
+    pub(crate) fn credit_perp_fill(
+        &mut self,
+        accounts: &mut AccountState,
+        fill: &PerpFill,
+        settled: &SettledPerpFill,
+        sink: &mut impl OverflowSink,
+    ) -> Result<(), OrderError> {
+        if fill.price == 0 {
+            return Ok(());
+        }
+        let slot = self
+            .dex_registry
+            .get(Pdi(fill.asset.pdi().0 as usize))
+            .map_err(|_| InvalidLayout)?;
+        let key = slot.clearinghouse.quote_token.0;
+        let price = match &slot.metadata {
+            DexMetadata::Main { .. } => accounts.vaults.price,
+            DexMetadata::Hip3 { .. } => slot.clearinghouse.hip3_fee_price,
+        }
+        .ok_or(InvalidLayout)?;
+        let scale = match self.perp_fee_scale(fill.asset)? {
+            Some((_, 0)) => node115_fees::HIP3_NON_GROWTH_FACTOR,
+            _ => 1.,
+        };
+        let extra = scale_fill_fee_component(fill.notional, scale, price);
+        for (side, charge) in fill.sides.iter().zip(settled.applied.fees.charges) {
+            let Some(charge) = charge else { continue };
+            let secondary = match (charge.builder_amount, &side.builder) {
+                (Some(amount), Some(builder)) => {
+                    let rows = builder
+                        .shares
+                        .iter()
+                        .map(|r| SecondarySplitRow {
+                            recipient: r.builder,
+                            numerator: r.share,
+                        })
+                        .collect();
+                    Some((rows, amount, builder.builder))
+                }
+                (None, None) => None,
+                _ => return Err(InvalidLayout),
+            };
+            let record = FeeDistributionRecord {
+                primary: charge.fees.referral,
+                secondary,
+                gross: charge.fees.debit,
+                rebate: charge.fees.rebate,
+                protocol: charge.fees.trial,
+            };
+            // 0x4489b71 precedes both the checked scaler and distribution.
+            self.fee_volume_credit(accounts, side.user, key, extra, sink);
+            let scaled = record.scale_x100().map_err(|_| InvalidLayout)?;
+            self.fee_ledger.distribute(side.user, key, &scaled, sink);
+        }
+        Ok(())
+    }
+
     pub fn perp_fee_distribution(
         &self,
         asset: PerpAsset,

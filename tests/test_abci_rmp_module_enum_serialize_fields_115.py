@@ -13,6 +13,8 @@ import elf_index
 EXPECT = dict([
     (0x2B70B60, (196, ["disabled", "enabled", "hcm", "reduceOnly"], None)),
     (0x2B71080, (192, ["Local", "Mainnet", "Sandbox", "Testnet", "chn"], "0x604bc0")),
+    (0x3D2EDF0, (192, ["Local", "Mainnet", "Sandbox", "Testnet", "chn"], "0x7b96d4")),
+    (0x3D2FA20, (196, ["disabled", "enabled", "hcm", "reduceOnly"], None)),
     (0x56763F0, (192, ["Local", "Mainnet", "Sandbox", "Testnet", "chn"], "0x928bdc")),
 ])
 

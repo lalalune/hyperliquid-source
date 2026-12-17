@@ -1,11 +1,12 @@
 """RE-007 static comparison of node 115 0x3beb700 (UserState::available_margin) and its cross-margin
-fold 0x3beb980 and deficit list 0x3beb390 with a clean-room rebuild.
+fold 0x3beb980, deficit list 0x3beb390 and shortfall fold 0x3bebd70 with a clean-room rebuild.
 
 Reads the captured binary as data only and never runs it. Needs rustc 1.95.0 and readelf.
 Usage: python3 verify.py [--write]
 """
 import argparse
 import json
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -44,6 +45,11 @@ EXTENTS = [
          role="UserState margin deficit list: cross available margin (fold 0x3beb980, subtraction inlined) then "
               "available_margin 0x3beb700 per isolated position, pushing 48-byte records for negative values "
               "(extent mismatch: built size differs from 880 B)"),
+    dict(mark="2am17initial_shortfall17h", start=0x3bebd70, end=0x3bec0f2, calls=["0x3bebed5"],
+         id="node115-risk-available-margin-shortfall-3bebd70", function="probe::am::initial_shortfall",
+         role="UserState initial-margin shortfall: balance plus notional minus notional/leverage for cross "
+              "positions and underwater isolated positions, returning max(0, -total) "
+              "(extent mismatch: built size differs from 898 B)"),
 ]
 BTREE_NEXT = 0x37c5ba0
 START, END = 0x3beb700, 0x3beb972
@@ -61,6 +67,10 @@ LOCATIONS = [["l1/src/qtys/impl_ntl.rs", 70, 1], ["l1/src/qtys/mod.rs", 847, 1],
              ["l1/src/clearinghouse/user_state.rs", 89, 60], ["l1/src/clearinghouse/oracle/oracle.rs", 433, 18]]
 STRINGS = [b"called `Result::unwrap()` on an `Err` value", b"internal error: entered unreachable code"]
 
+
+# ThinLTO promotes local symbols with a module-hash suffix that depends on the build environment;
+# only the stem is evidence, so the suffix is normalized.
+LLVM_SUFFIX = re.compile(r"\.llvm\.[0-9]+$")
 
 def section(blob, row):
     return blob[row["offset"]:row["offset"] + row["size"]]
@@ -89,7 +99,7 @@ def build():
                 if n.startswith(".text.") and marks:
                     rel = subprocess.check_output(["readelf", "-rW", str(other)], text=True)
                     block = rel.split("'.rela" + n + "'")[1].split("Relocation section")[0]
-                    callees = sorted({line.split()[4] for line in block.splitlines()[2:] if len(line.split()) > 4})
+                    callees = sorted({LLVM_SUFFIX.sub(".llvm.N", line.split()[4]) for line in block.splitlines()[2:] if len(line.split()) > 4})
                     require(marks[0] not in folds, "one body per extent record")
                     folds[marks[0]] = (section(blob, osecs[n]), callees)
         require(sorted(folds) == sorted(e["mark"] for e in EXTENTS), "every extent record built")

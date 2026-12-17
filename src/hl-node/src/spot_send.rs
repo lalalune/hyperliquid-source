@@ -81,7 +81,7 @@ pub(crate) fn send(
     spot: &mut SpotClearinghouse,
     ids: &TokenIds,
     native_token: Option<usize>,
-    user: Address,
+    (user, unpaid): (Address, bool),
     request: &Send,
 ) -> Result<Result<(), u16>, String> {
     let strings = [(8, &request.destination), (0x20, &request.token), (0x38, &request.amount)];
@@ -135,7 +135,7 @@ pub(crate) fn send(
     if !spot.spot_hold_fits_total(&user, token, amount) {
         return Ok(Err(TAG_BALANCE));
     }
-    if usd::activation_fee(house, spot, user, to) != 0 {
+    if usd::activation_fee(house, spot, (user, unpaid), to) != 0 {
         // `0x2bfc4e0` looks for a token that can pay it.
         return Err("the fee for a new account is not implemented".into());
     }
@@ -185,7 +185,7 @@ mod tests {
 
         fn text(&mut self, to: &str, token: &str, amount: &str) -> Result<Result<(), u16>, String> {
             let request = Send { destination: to.into(), token: token.into(), amount: amount.into(), time: 0 };
-            send(&self.house, &mut self.spot, &self.ids, Some(1), USER, &request)
+            send(&self.house, &mut self.spot, &self.ids, Some(1), (USER, false), &request)
         }
 
         fn send(&mut self, to: Address, token: &str, amount: &str) -> Result<Result<(), u16>, String> {

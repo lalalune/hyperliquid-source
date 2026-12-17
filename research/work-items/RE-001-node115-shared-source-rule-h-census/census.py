@@ -63,6 +63,15 @@ def destinations(w):
     return out
 
 
+def registered_by_component(ws):
+    c = collections.defaultdict(lambda: [0, 0])
+    for w in ws:
+        k = str(w.get("component")) + ("/" + w["dependency"] if w.get("dependency") else "")
+        c[k][0] += 1
+        c[k][1] += w["end"] - w["start"]
+    return dict(sorted(c.items()))
+
+
 def main():
     ws = [w for w in byte_progress.load_registry(str(ROOT))["windows"] if w.get("target") == "node115"]
     groups = collections.defaultdict(list)
@@ -118,7 +127,8 @@ def main():
                    upper_bound_windows_in_disagreeing_groups=[stats["upper"], stats["upper_bytes"]],
                    lower_bound_windows_outside_largest_class=[stats["lower"], stats["lower_bytes"]],
                    lower_bound_by_source_packet=breakdown("source", True),
-                   lower_bound_by_component=breakdown("component", True))
+                   lower_bound_by_component=breakdown("component", True),
+                   registered_by_component=registered_by_component(ws))
     print(json.dumps(dict((k, v) for k, v in summary.items() if not k.startswith("lower_bound_by")), indent=1, sort_keys=True))
     if "--out" in sys.argv:
         doc = dict(target_sha256=SHA, summary=summary, groups=grows)

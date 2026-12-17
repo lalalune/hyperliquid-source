@@ -6,6 +6,7 @@ mode-one admission packet does. A plain run must reproduce records.json byte for
 byte; --write regenerates it.
 """
 import argparse
+import collections
 import json
 import struct
 import sys
@@ -465,30 +466,25 @@ def valid(img, pc, raw, fact):
     if img.imports.get(fact[2]) != "memcpy" or fact[2] in img.relative:
         return False
     if fact[1] is None:
-        return i.mnemonic == "call" and len(i.operands) == 1
+        return base.near_call(i) and len(i.operands) == 1
     return (i.mnemonic == "mov" and i.operands[0].type == X86.X86_OP_REG
             and i.reg_name(i.operands[0].reg) == fact[1] and i.operands[1].size == 8)
 
 
 def check_facts(img):
-    controls, equivalent, observed = 0, 0, {}
+    """Each fact, then every one-bit mutant of its bytes (base.bit_controls)."""
+    rejected, equivalent, observed = 0, collections.Counter(), {}
     for pc, fact in sorted(FACTS.items()):
         name = owner(pc)
         ins = {i.address: i for i in img.sweep(FUNCTIONS[name][0])}
         require(pc in ins, f"instruction boundary {pc:#x}")
         raw = bytes(ins[pc].bytes)
         require(valid(img, pc, raw, fact), f"fact {pc:#x} {fact}")
-        for offset in range(len(raw)):
-            mutant = bytearray(raw)
-            mutant[offset] ^= 1
-            if valid(img, pc, bytes(mutant), fact):
-                require(offset == 0 and raw[0] & 0xF0 == 0x40 and base.rip(ins[pc]) is not None,
-                        f"accepted mutation {pc:#x}+{offset}")
-                equivalent += 1
-            else:
-                controls += 1
+        r, e = base.bit_controls(img, ins[pc], lambda m, pc=pc, fact=fact: valid(img, pc, m, fact))
+        rejected += r
+        equivalent.update(e)
         observed[hex(pc)] = [name, raw.hex(), f"{ins[pc].mnemonic} {ins[pc].op_str}"]
-    return controls, equivalent, observed
+    return rejected, equivalent, observed
 
 
 def text_hits(img, target, trailing=(0, 1, 2, 4)):
@@ -773,7 +769,8 @@ def main():
     for name, (start, end) in FUNCTIONS.items():
         require(img.exact(start) == end, f"{name} extent")
         extents[name] = [hex(start), hex(end), end - start]
-    controls, equivalent, observed = check_facts(img)
+    rejected, equivalent, observed = check_facts(img)
+    controls, summary = base.controls_summary(rejected, equivalent)
     refs, selectors = references(img)
     out_stores = check_out_stores(img)
     census = check_census(img)
@@ -785,7 +782,7 @@ def main():
         capstone=base.cs.__version__,
         extents=extents,
         observed=observed,
-        controls=dict(rejected=controls, equivalent_rex_b=equivalent),
+        controls=controls,
         references=refs,
         selector_references=selectors,
         out_stores=out_stores,
@@ -798,8 +795,7 @@ def main():
     text = json.dumps(payload, indent=1, sort_keys=True) + "\n"
     path = HERE / "records.json"
     print(base.SHA256, "Capstone", base.cs.__version__)
-    print(len(extents), "exact FDE extents,", len(FACTS), "instruction facts,", controls,
-          "one-bit mutations rejected,", equivalent, "equivalent REX.B encodings")
+    print(len(extents), "exact FDE extents,", len(FACTS), "instruction facts;", summary)
     print("builder 0x3c13610: slot", refs[hex(BUILDER)]["relative_slots"], "call sites",
           refs[hex(BUILDER)]["call_sites"], "; composer caller", refs[hex(COMPOSER)]["call_sites"])
     print(len(segments), "linear segments,", sum(len(s["calls"]) for s in segments), "inner calls checked;",

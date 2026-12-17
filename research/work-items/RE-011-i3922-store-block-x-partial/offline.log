@@ -26,3 +26,43 @@ into_header with explicit field drops                                        274
 From<Block> for Header + .into()                                             148        205
 earlier state: conv returns X, Ok(b.map(|b| b.header).map(|h| conv(h, arg))), RpcErr 0x40 B, cgu 16   295   190
 same earlier state with codegen-units = 1                                    235        158
+
+== 2026-12-17 run (e): harness with recovered tail/header types, struct pattern, From<StoreErr> for RpcErr in mylib, bytes 1.11.1
+$ python3 research/work-items/RE-011-i3922-store-block-x-partial/verify.py --rebuild
+target 1465 B 295 lines; candidate 1481 B 302 lines; differing normalized lines 11
+PASS (REBUILD): candidate.bin reproduced byte for byte
+PARTIAL: lengths differ (1481 vs 1465); no byte window claimed
+$ normalized diff (candidate < , target >)
+--- 
++++ 
+@@ -7,2 +6,0 @@
+-sub    rsp,N
+-mov    QWORD PTR [rsp],N
+@@ -125 +123 @@
+-nop    DWORD PTR [rax+rax*1+N]
++data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+N]
+@@ -211,5 +208,0 @@
+-lea    r15,[rsp+N]
+-lea    rsi,[rsp+N]
+-mov    edx,N
+-mov    rdi,r15
+-call   QWORD PTR [rip+N]        # N
+@@ -218 +211 @@
+-mov    rsi,r15
++lea    rsi,[rsp+N]
+session notes, context only (scratch harness runs, NOT reproduced by a committed script; no claim depends on them): old harness 1292 B / 122 lines; +tail type tree 1516 B / 53 lines; +ABlock header in mylib, 3-arm match 1532 B / 70 lines;
+  let Some(Block { header, .. }) = ...await.map_err(conv_err)? else 1401 B / 115 lines; same with From<StoreErr> for RpcErr and plain ? 1481 B / 10-11 lines.
+  No change (1481 B / 11 lines): match-arm binding, let r = conv(..); r, field-renaming pattern, method conv on ABlock (inline or inline(never)), conv({ header }, arg).
+  Worse: block-expression binding 1513 B / 13, typed late init 1513 B / 13, let h = header 1513 B / 13, let arg = arg 1481 B / 14.
+
+=== variants.py run 2026-12-17T13:23:53Z (rustc 1.95.0, --offline --locked) ===
+base_let_else_pattern      len 1481 target 1465 diff_lines  11 ok
+match_pattern_arm          len 1516 target 1465 diff_lines 117 ok
+match_field_move           len 1324 target 1465 diff_lines 229 ok
+if_let_pattern             len 1516 target 1465 diff_lines 117 ok
+let_else_whole_block       len 1308 target 1465 diff_lines 226 ok
+map_or_closure             len 1648 target 1465 diff_lines 119 ok
+match_into_local           len 1244 target 1465 diff_lines 196 ok
+match_pattern_into_local   len 1481 target 1465 diff_lines  11 ok
+map_then_let_else          len 1516 target 1465 diff_lines 186 ok
+PASS: all variant results reproduced; best remains 11 lines (1481 vs 1465 B)

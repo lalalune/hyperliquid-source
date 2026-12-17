@@ -12,7 +12,7 @@ class UpdateLeverage(unittest.TestCase):
     def test_anchors_match_and_reject_changed_bytes(self):
         run = subprocess.run([sys.executable, PACKET / "check.py"], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn("36 anchors match, and each rejects a changed byte", run.stdout)
+        self.assertIn("54 anchors match, and each rejects a changed byte", run.stdout)
 
     def test_manifest(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():

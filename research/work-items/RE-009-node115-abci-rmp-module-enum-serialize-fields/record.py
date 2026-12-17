@@ -12,6 +12,8 @@ Chain fields whose last key is chn. With either enum declared in the callers' mo
 Nothing executes the node binary.
 """
 import argparse
+import re
+import struct
 import capstone
 import importlib.util
 import json
@@ -32,14 +34,29 @@ _spec = importlib.util.spec_from_file_location(
     "writer_record", HERE.parent / "RE-009-node115-abci-state-writer-copies" / "record.py")
 _writer = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_writer)
-functions, resolve, call_sites = _writer.functions, _writer.resolve, _writer.call_sites
+functions, resolve = _writer.functions, _writer.resolve
+
+
+def call_sites(target, start):
+    """Direct call (e8) and tail-jump (e9) sites with a rel32 to start."""
+    text = [s for s in target.sections if s["name"] == ".text"][0]
+    base = text["address"]
+    data = target.read(base, text["size"])
+    out = []
+    for m in re.finditer(b"[\xe8\xe9]", data):
+        i = m.start()
+        if i + 5 <= len(data) and base + i + 5 + struct.unpack_from("<i", data, i + 1)[0] == start:
+            out.append(base + i)
+    return out
 
 PROBE = HERE / "probe"
 TOKEN = "SerializeStruct$GT$15serialize_field17h"
 UNITS = (("rmp_hcm_mode_module_serialize_field_2b70b60", 0x2B70B60, TOKEN, 196, ("disabled", "enabled", "hcm", "reduceOnly")),
          ("rmp_chain_serialize_field_2b71080", 0x2B71080, TOKEN, 192, ("Local", "Mainnet", "Sandbox", "Testnet", "chn")),
+         ("rmp_chain_serialize_field_3d2edf0", 0x3D2EDF0, TOKEN, 192, ("Local", "Mainnet", "Sandbox", "Testnet", "chn")),
+         ("rmp_hcm_mode_module_serialize_field_3d2fa20", 0x3D2FA20, TOKEN, 196, ("disabled", "enabled", "hcm", "reduceOnly")),
          ("rmp_chain_serialize_field_56763f0", 0x56763F0, TOKEN, 192, ("Local", "Mainnet", "Sandbox", "Testnet", "chn")))
-CENSUS = dict([(0x2B70B60, ["0x2b70b60", "0x3d2fa20"]), (0x2B71080, ["0x2b71080", "0x3d2edf0", "0x56763f0"]), (0x56763F0, ["0x2b71080", "0x3d2edf0", "0x56763f0"])])
+CENSUS = dict([(0x2B70B60, ["0x2b70b60", "0x3d2fa20"]), (0x3D2FA20, ["0x2b70b60", "0x3d2fa20"]), (0x3D2EDF0, ["0x2b71080", "0x3d2edf0", "0x56763f0"]), (0x2B71080, ["0x2b71080", "0x3d2edf0", "0x56763f0"]), (0x56763F0, ["0x2b71080", "0x3d2edf0", "0x56763f0"])])
 CHAIN_ORDER = ["Local", "Sandbox", "Testnet", "Mainnet"]
 CALLEES = dict([("3str9write_str17h", "rmp str writer")])
 KEYS = (b"hcm", b"disabled", b"reduceOnly", b"enabled", b"chn", b"Local", b"Sandbox", b"Testnet", b"Mainnet")
@@ -82,6 +99,34 @@ def jump_table(target, start, native):
     print("  jump table", hex(table), names)
     require(names == CHAIN_ORDER, "jump table order %x" % start)
     return dict(table=hex(table), entries=names)
+
+
+def abci_chain(target, start, windows, depth=3):
+    """Walk direct callers (e8/e9) upward until each path reaches a registered window; return the paths."""
+    _, ents = elf_index.unwind_index(target.data)
+    starts = sorted(e["start"] for e in ents)
+
+    def fde(a):
+        import bisect
+        return starts[bisect.bisect_right(starts, a) - 1]
+
+    def owner(a):
+        return [(w["id"], w.get("component")) for w in windows if w["start"] <= a < w["end"]]
+
+    paths, frontier = [], [[start]]
+    for _ in range(depth):
+        nxt = []
+        for path in frontier:
+            for site in call_sites(target, path[-1]):
+                hit = owner(site)
+                if hit:
+                    paths.append(dict(path=[hex(x) for x in path], site=hex(site), windows=hit))
+                else:
+                    nxt.append(path + [fde(site)])
+        frontier = nxt
+    require(paths and all(c == "abci" for p in paths for _, c in p["windows"]), "caller chain %x" % start)
+    require(not frontier, "unresolved caller paths %x" % start)
+    return paths
 
 
 def build(out, probe=PROBE):
@@ -174,11 +219,12 @@ def audit(out, write):
         tabs = [l["destination"] for l in links if l.get("jump_table")]
         require(tabs == ([table["table"]] if table else []), "jump table relocation %x" % start)
         comp = dict((w["id"], w.get("component")) for w in windows)
-        require(any(comp[i] == "abci" for k in inside for i in k), "no abci caller %x" % start)
+        owners = abci_chain(target, start, windows)
+        print("  caller chain", [(p["path"], p["site"], [i for i, _ in p["windows"]]) for p in owners])
         records.append(dict(role=role, symbol=name, start=start, end=start + len(native),
                             target_body_sha256=sha(native), source_offset=len(blob), source_length=len(body),
                             source_body_sha256=sha(body), relocations=relocs, comparison=comparison, links=links,
-                            call_sites=sites, caller_windows=inside, jump_table=table))
+                            call_sites=sites, caller_windows=inside, caller_chain=owners, jump_table=table))
         blob += body
     result = dict(target_sha256=sha(target.data), records=records, census=cens,
                   controls=controls(out, [target.body(u[1]) for u in UNITS]))

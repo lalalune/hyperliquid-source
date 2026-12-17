@@ -1,4 +1,4 @@
-"""Node 115 UserState::available_margin 0x3beb700 (offset-aligned partial) and its fold 0x3beb980 and 0x3beb390 (extent mismatches)."""
+"""Node 115 UserState::available_margin 0x3beb700 (offset-aligned partial) and folds 0x3beb980, 0x3beb390, 0x3bebd70 (extent mismatches)."""
 import hashlib
 import json
 import shutil
@@ -75,6 +75,20 @@ class AvailableMargin115Test(unittest.TestCase):
         self.assertEqual(len(ours), 1)
         self.assertEqual(ours[0]["comparison_mode"], "extent-mismatch")
         self.assertIn("0x3beb390..0x3beb700: extent mismatch, target FDE 880 B, built margin_deficits 1384 B",
+                      run().stdout)
+
+    def test_shortfall_is_extent_mismatch_not_credited(self):
+        doc = json.loads((PACKET / "records.json").read_text())
+        rec = doc["records"][3]
+        self.assertEqual((rec["start"], rec["end"], rec["target_fde_bytes"]), (0x3BEBD70, 0x3BEC0F2, 898))
+        self.assertNotEqual(rec["built_bytes"], rec["target_fde_bytes"])
+        self.assertIsNone(rec["relocations"])
+        self.assertEqual(rec["target_btree_next_calls"], ["0x3bebed5"])
+        windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
+        ours = [w for w in windows if w["id"] == rec["id"]]
+        self.assertEqual(len(ours), 1)
+        self.assertEqual(ours[0]["comparison_mode"], "extent-mismatch")
+        self.assertIn("0x3bebd70..0x3bec0f2: extent mismatch, target FDE 898 B, built initial_shortfall 1447 B",
                       run().stdout)
 
     def test_corrupted_body_is_rejected(self):

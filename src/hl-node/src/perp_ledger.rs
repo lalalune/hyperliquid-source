@@ -2,8 +2,8 @@
 //!
 //! Blocks place and cancel resting orders through the reconstructed #115 order
 //! path in `exchange`. This module stores what that path reads and writes, and
-//! converts it to and from [`Exchange`]. Nothing here holds a position, so an
-//! order that would trade stops the block instead.
+//! converts it to and from [`Exchange`]. Trades also need the state in
+//! [`crate::trades`]. Without it, an order that would trade stops the block.
 
 use std::collections::BTreeMap;
 
@@ -14,7 +14,6 @@ use clearinghouse::leverage_aggregate::{Row, User};
 use clearinghouse::margin_user_state::MarginTier;
 use dex_registry::registry::Pdi;
 use dex_registry::schema::DexMetadata;
-use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::aliases::AliasTable;
 use exchange::action_dispatch::checks::Market as FirstMarket;
 use exchange::action_dispatch::order_batch::Batch;
@@ -36,6 +35,7 @@ use vaults::deposit::PROTECTED_VAULT_SET_B;
 
 use crate::ledgers::{put, take};
 use crate::leverage::Choice;
+use crate::trades::{Live, Trading, Venue};
 
 mod builder;
 pub use builder::builder_from_json_core;
@@ -46,8 +46,10 @@ pub struct PerpMarket {
     pub name: String,
     pub sz_decimals: u8,
     pub margin_table: u32,
-    /// In price units of 10^(decimals - 6) USD, as in the book.
+    /// In price units of 10^(decimals - 6) USD, as in the book. At +0 of the
+    /// price row: funding, premiums and the gate of trade prices.
     pub oracle_px: u64,
+    /// At +0x20: margins, trade sizes and the band of limit prices.
     pub mark_px: u64,
 }
 
@@ -68,6 +70,8 @@ pub struct PerpLedger {
     margin: BTreeMap<Address, User>,
     /// By account and market. Stored in a section of its own.
     pub(crate) leverages: BTreeMap<(Address, u64), Choice>,
+    /// Stored in a section of its own.
+    pub trading: Option<Trading>,
 }
 
 type MarketRow = ((String, u8), (u32, (u64, u64)));
@@ -171,7 +175,7 @@ impl PerpLedger {
     pub(crate) fn with_exchange<R>(
         &mut self,
         books: &mut Books<u32>,
-        operation: impl FnOnce(&mut Exchange, &Self, &mut Books<u32>) -> Result<R, String>,
+        operation: impl FnOnce(&mut Venue, &Self, &mut Books<u32>) -> Result<R, String>,
     ) -> Result<R, String> {
         let mut ex = Exchange::new();
         let mut house = PerpDexClearinghouse::default();
@@ -182,9 +186,12 @@ impl PerpLedger {
         };
         house.perp_meta = PerpMeta::new(node115_assets::Pdi(0), self.markets.iter().map(meta).collect());
         for (index, market) in (0..).zip(&self.markets) {
-            // The order path refuses a market without a positive oracle price.
-            house.oracle_prices.push(market.oracle_px.try_into().unwrap_or(0));
-            house.order_caps.reference_prices.insert(PerpAsset(index), market.mark_px);
+            // `exchange` calls the word at +0x20 of a price row of #115 the
+            // oracle price, but that is the mark price (`0x38e79bf`). The
+            // oracle price is at +0 (`0x38e910f`). The order path refuses a
+            // market without a positive mark price.
+            house.oracle_prices.push(market.mark_px.try_into().unwrap_or(0));
+            house.order_caps.reference_prices.insert(PerpAsset(index), market.oracle_px);
             house.margin.table_ids.push(market.margin_table);
             if let Some(book) = books.get_mut(&(index as u32)) {
                 *ex.perp_books.entry_or_default(PerpAsset(index)) = std::mem::take(book);
@@ -200,9 +207,13 @@ impl PerpLedger {
             house.funding.accounts.entry(user).or_default().positions.insert(asset, position);
             house.margin.terms.insert((user, PerpAsset(asset)), terms);
         }
-        // Not stored. #115 divides by it also for a position of size 0, whose
-        // result it does not change.
+        // #115 divides by it also for a position of size 0, whose result it
+        // does not change. `load` sets the one for other positions.
         house.margin.max_cross_leverage = u8::MAX;
+        let live = match &self.trading {
+            Some(trading) => trading.load(&mut ex, &mut house)?,
+            None => Live::default(),
+        };
         let main = DexMetadata::Main {
             asset_to_recent_oi: Vec::new(),
             override_max_oi_per_second: Vec::new(),
@@ -214,7 +225,12 @@ impl PerpLedger {
         ex.placement_counters = self.counters;
         ex.open_orders.counts = std::mem::take(&mut self.open_orders);
 
-        let result = operation(&mut ex, self, books)?;
+        let mut venue = Venue { ex, live };
+        let result = operation(&mut venue, self, books)?;
+        if let Some(trading) = &mut self.trading {
+            trading.store(&mut venue)?;
+        }
+        let mut ex = venue.ex;
 
         for index in 0..self.markets.len() as u64 {
             if let Some(book) = ex.perp_books.get_mut(&PerpAsset(index)) {
@@ -230,8 +246,8 @@ impl PerpLedger {
             house.funding.accounts.iter().map(|(user, a)| (*user, a.cross_balance)).collect();
         for (user, account) in &house.funding.accounts {
             for (&asset, position) in &account.positions {
-                if position.size != 0 {
-                    return Err("positions are not implemented".into());
+                if position.size != 0 && self.trading.is_none() {
+                    return Err("a position without the state of trades".into());
                 }
                 let terms = house.margin.terms.get(&(*user, PerpAsset(asset)));
                 let terms = terms.ok_or("a position without a leverage")?;
@@ -249,6 +265,11 @@ impl PerpLedger {
     /// Margin held by the resting orders of `user`, in units of 10^-6 USD.
     pub fn reserved_margin(&self, user: &Address) -> u64 {
         self.margin.get(user).map_or(0, |state| state.aggregate)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn reserve(&mut self, user: Address, aggregate: u64) {
+        self.margin.insert(user, User { assets: BTreeMap::new(), aggregate });
     }
 
     fn first_leverage(&self, market: &PerpMarket) -> Option<u8> {
@@ -285,7 +306,7 @@ impl PerpLedger {
     }
 }
 
-fn exchange_time(time_ms: u64) -> Option<ExchangeTime> {
+pub(crate) fn exchange_time(time_ms: u64) -> Option<ExchangeTime> {
     let at = DateTime::from_timestamp_millis(time_ms.try_into().ok()?)?;
     let date = l1_shared::daycount_date::node115_date_from_ce_days(at.num_days_from_ce());
     ExchangeTime::from_words([date, at.num_seconds_from_midnight(), at.nanosecond()])
@@ -337,7 +358,7 @@ pub(crate) fn batch(orders: &[Order], grouping: Grouping, builder: bool) -> Resu
 /// Place a batch. The outer error refuses the block, and the inner one rejects
 /// the whole action with its #115 tag. A placed order gives its ID.
 pub(crate) fn place(
-    ex: &mut Exchange,
+    venue: &mut Venue,
     ledger: &PerpLedger,
     user: Address,
     time_ms: u64,
@@ -349,14 +370,14 @@ pub(crate) fn place(
         OrderAccounts { aliases: &aliases, perp_users: &[], spot_users: &Default::default() };
     let inputs = PerpPretrade { context: &context, priority_alo: false, risk_flag: false };
     let mut stop = None;
-    let placed = ex.submit_ordinary_perp_orders(
+    let placed = venue.ex.submit_ordinary_perp_orders(
         batch,
         &context,
         &accounts,
-        &mut AccountState::default(),
+        &mut venue.live,
         None,
-        |ex, _, request| {
-            rest(ex, request, inputs).unwrap_or_else(|reason| {
+        |ex, live, request| {
+            execute(ex, live, request, inputs).unwrap_or_else(|reason| {
                 stop.get_or_insert(reason);
                 Err(OrderError::InvalidLayout)
             })
@@ -376,13 +397,17 @@ pub(crate) fn place(
     Ok(Ok(replies.into_iter().map(|reply| reply.map(|placed| placed.oid)).collect()))
 }
 
-/// Check one order, hold its margin and put it in the book. The outer error
-/// refuses the block.
-pub(crate) fn rest(
+/// Check one order, match it, hold the margin of the rest and put that in the
+/// book. The outer error refuses the block.
+pub(crate) fn execute(
     ex: &mut Exchange,
+    live: &mut Live,
     request: &PlacementRequest<'_, PerpAsset>,
     inputs: PerpPretrade<'_>,
 ) -> Result<Result<Placement<PerpAsset>, OrderError>, String> {
+    if live.trades() {
+        return live.execute(ex, request, inputs);
+    }
     let (bid, ask) = ex.perp_books.bbo(&request.order.asset);
     let opposite = if request.order.side == Side::Bid { ask } else { bid };
     let crosses = would_cross(request.order.side, Px(request.order.price), opposite);
@@ -480,6 +505,7 @@ impl PerpLedger {
                 (([94; 20], 0), Choice { is_cross: true, leverage: 102, margin_table: 103 }),
             ]
             .into(),
+            trading: Some(Trading::sample()),
         }
     }
 }
@@ -520,6 +546,7 @@ mod tests {
         perps.margin_tables = [(50, vec![TradeTier { margin, cap: None }])].into();
         perps.balances = [(USER, 1_500_000)].into();
         (perps.open_orders, perps.margin, perps.leverages) = Default::default();
+        perps.trading = None;
         perps
     }
 

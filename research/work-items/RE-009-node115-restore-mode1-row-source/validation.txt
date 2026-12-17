@@ -17,3 +17,34 @@ FAIL: records.json differs; rerun with --write
 exit 1
 records.json was restored from the copy taken before the control; both hash to
 b6a6eeb0cc71aac0e80bde417fa78c95f9a3f380458f8e618e26f9b214918695.
+
+Review fix (2026-12-17T12:08Z, box b3, origin/main f758aa1a84, Python 3.12.3, Capstone 5.0.7;
+static only). Fact controls now flip all 8 bits of each byte; a slot fact requires the
+near call ff /2. Times from /usr/bin/time.
+$ python3 -B research/work-items/RE-009-node115-restore-mode1-row-source/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+26 exact FDE extents, 279 instruction facts; 11240 one-bit mutants (all 8 bits of each byte): 11077 rejected, 163 equivalent (rex_b_rip_relative 24, rex_r_without_register 11, rex_w_fixed_size 9, rex_x_without_sib 119)
+builder 0x3c13610: slot ['0x64e73a0'] call sites ['0x2add95b', '0x2cc19ea', '0x3c135c2', '0x5646ba2'] ; composer caller ['0x3c2ec16']
+17 linear segments, 27 inner calls checked; 3 scans accept {cham_dir}/hyperliquid_data/evm_db_hub_slow/checkpoint/{entry}/CHECKPOINT_COMPLETE else {cham_dir}/hyperliquid_data/evm_db_hub_slow/checkpoint/{entry}/CHECKPOINT_COMPLETE_EVMSTATE
+scanned directory {cham_dir}/hyperliquid_data/evm_db_hub_slow/checkpoint ; cham_dir {home_dir}/cham or {home_dir}/hl
+records.json matches
+29.05 s
+exit=0
+$ (control) the pre-fix records.json in place of the new one, then the plain run
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+26 exact FDE extents, 279 instruction facts; 11240 one-bit mutants (all 8 bits of each byte): 11077 rejected, 163 equivalent (rex_b_rip_relative 24, rex_r_without_register 11, rex_w_fixed_size 9, rex_x_without_sib 119)
+builder 0x3c13610: slot ['0x64e73a0'] call sites ['0x2add95b', '0x2cc19ea', '0x3c135c2', '0x5646ba2'] ; composer caller ['0x3c2ec16']
+17 linear segments, 27 inner calls checked; 3 scans accept {cham_dir}/hyperliquid_data/evm_db_hub_slow/checkpoint/{entry}/CHECKPOINT_COMPLETE else {cham_dir}/hyperliquid_data/evm_db_hub_slow/checkpoint/{entry}/CHECKPOINT_COMPLETE_EVMSTATE
+scanned directory {cham_dir}/hyperliquid_data/evm_db_hub_slow/checkpoint ; cham_dir {home_dir}/cham or {home_dir}/hl
+FAIL: records.json differs; rerun with --write
+exit=1
+The new records.json was restored (cmp equal).
+$ c=research/work-items/RE-009-node115-restore-publication-staging/checker_controls.py
+$ for m in old-slot old-rule any-rule; do python3 -B $c RE-009-node115-restore-mode1-row-source $m; echo exit=$?; done
+RE-009-node115-restore-mode1-row-source old-slot -> FAIL: accepted mutation 0x1696c34+1 bit 3: ff1d3e8ae404
+exit=0
+RE-009-node115-restore-mode1-row-source old-rule -> FAIL: accepted mutation 0x1692893+0 bit 1: 4a8b7708
+exit=0
+RE-009-node115-restore-mode1-row-source any-rule -> FAIL: accepted mutation 0x1696c34+1 bit 3: ff1d3e8ae404
+exit=0
+Each control stopped with FAIL as required (exit 0 means the control fired).

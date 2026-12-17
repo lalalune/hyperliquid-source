@@ -1,0 +1,83 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 19144884,
+    "cie": 17028612,
+    "start": 62818704,
+    "end": 62819777,
+    "lsda": 3107904
+  },
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "status": "partial",
+  "builds": 2,
+  "profile": "[profile.release]\nopt-level = 3\noverflow-checks = true\nlto = \"thin\"\ncodegen-units = 4",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "callees": {
+    "0x3900d60": "BTreeMap$LT$K$C$V$C$A$GT$6insert",
+    "0x392ffe0": "Drop$GT$4drop",
+    "0x3eca380": "IndexMapCore$LT$K$C$V$GT$11insert_full",
+    "0x3eca790": "IndexMapCore$LT$K$C$V$GT$11insert_full",
+    "0x3eccdb0": "IndexMapCore$LT$K$C$V$GT$11insert_full",
+    "0x4715c00": "IndexMap$LT$K$C$V$C$S$GT$11swap_remove",
+    "0x4716b00": "IndexMap$LT$K$C$V$C$S$GT$3get",
+    "0x4716d90": "IndexMap$LT$K$C$V$C$S$GT$3get",
+    "0x4717440": "IndexMap$LT$K$C$V$C$S$GT$4hash",
+    "0x63f0a50": "@plt"
+  },
+  "got": {
+    "0x64df4c0": "panic_in_cleanup",
+    "0x64e0aa0": "9NaiveDate8add_days",
+    "0x64e0f70": "5found7seconds",
+    "0x64e0f78": "22overflowing_add_signed"
+  },
+  "direct_calls": 15,
+  "distinct_callee_pairs": 10,
+  "target_padding_insns": 0,
+  "rebuild_padding_insns": 0,
+  "residue": [
+    {
+      "index": 76,
+      "target": "test byte ptr [rsp], 1",
+      "rebuild": "cmp dword ptr [rsp], 1",
+      "target_bytes": "f6042401",
+      "rebuild_bytes": "833c2401"
+    },
+    {
+      "index": 77,
+      "target": "jne L116",
+      "rebuild": "je L116",
+      "target_bytes": "0f85a9000000",
+      "rebuild_bytes": "0f84a9000000"
+    },
+    {
+      "index": 114,
+      "target": "test byte ptr [rsp], 1",
+      "rebuild": "cmp dword ptr [rsp], 1",
+      "target_bytes": "f6042401",
+      "rebuild_bytes": "833c2401"
+    },
+    {
+      "index": 115,
+      "target": "je L214",
+      "rebuild": "jne L214",
+      "target_bytes": "0f8401020000",
+      "rebuild_bytes": "0f8501020000"
+    }
+  ],
+  "target_body_sha256": "978164c69fb96e7a9f7f2ffe31b78ed853129fa59dff48b4ea0df3429fbc5a72",
+  "source_body_sha256": "735a13502d82f871e4cfb85f5d5b775841c405b47bd4f44384ef17c253555569",
+  "comparison": {
+    "target_bytes": 1073,
+    "rebuild_bytes": 1073,
+    "instructions": 230,
+    "identical": 226,
+    "other": 4
+  }
+}

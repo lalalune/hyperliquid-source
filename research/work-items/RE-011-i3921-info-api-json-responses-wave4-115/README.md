@@ -1,6 +1,6 @@
 # RE-011-i3921-info-api-json-responses-wave4-115
 
-Clean-room `#![forbid(unsafe_code)]` Node `#115` (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`) reconstruction of **45** uncovered first-party `info-api` (`#3921`) HTTP JSON response constructors totaling **42,532 bytes** across **10** clean-room templates (`0` non-reloc diffs, **`677 / 1,166`** strictly template-invariant zero-peeking relocations placed).
+Clean-room `#![forbid(unsafe_code)]` Node `#115` (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`) reconstruction of **45** uncovered first-party `info-api` (`#3921`) HTTP JSON response constructors totaling **42,532 bytes** across **10** clean-room templates (`0` non-reloc diffs, **`587 / 1,166`** strictly template-invariant zero-peeking relocations placed).
 
 ## Summary by Template
 
@@ -16,7 +16,7 @@ Clean-room `#![forbid(unsafe_code)]` Node `#115` (`a6e2897cd051213d004802deca416
 | `jr_opt_optvec` (`&Option<StructOptVecNiche>`) | 1 | `997 B` | `997 B` | `16 / 26` |
 | `jr_wrap16` (`&WrapperAt16`) | 1 | `943 B` | `943 B` | `15 / 26` |
 | `jr_unit` (`&()`) | 1 | `746 B` | `746 B` | `15 / 22` |
-| **Total** | **45** | — | **42,532 B** | **677 / 1,166** |
+| **Total** | **45** | — | **42,532 B** | **587 / 1,166** |
 
 ## Verification
 

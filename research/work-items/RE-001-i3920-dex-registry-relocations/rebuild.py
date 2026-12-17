@@ -575,6 +575,10 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         rels = get_relocs(w)
         if not rels:
             continue
+        if any(r["offset"] + 4 > w["end"] - w["start"] for r in rels):
+            # A stale relocation pointer (for example inside an unwrapped prior_candidate whose evidence file was
+            # regenerated) names fields outside the window; such a row cannot be a witness.
+            continue
         s, e = w["start"], w["end"]
         sig = (
             w["source"]["body_sha256"],

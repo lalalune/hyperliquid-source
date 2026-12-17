@@ -229,3 +229,65 @@ fn ready_exchange_wins_on_the_retry_tick_even_when_the_timer_is_due() {
     assert_eq!(task.as_mut().poll(&mut cx), Poll::Ready(Ok(())));
     assert_eq!(dials.get(), 7);
 }
+
+#[test]
+fn failed_dial_outlives_retry_timer_on_cancellation_and_resume() {
+    struct Tracked<'a>(&'a RefCell<Vec<&'static str>>, &'static str);
+    impl std::fmt::Display for Tracked<'_> {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str(self.1)
+        }
+    }
+    impl Drop for Tracked<'_> {
+        fn drop(&mut self) {
+            self.0.borrow_mut().push(self.1);
+        }
+    }
+
+    for resume in [false, true] {
+        let events = RefCell::new(Vec::new());
+        let elapsed = Cell::new(false);
+        {
+            let mut task = pin!(verify_peer(
+                IP,
+                async |addr| {
+                    assert_eq!(addr.port(), 4002);
+                    events.borrow_mut().push("dial");
+                    if elapsed.get() {
+                        std::future::pending::<()>().await;
+                    }
+                    Err::<(), _>(Tracked(&events, "error dropped"))
+                },
+                async |_, _, _| unreachable!(),
+                async |_, _, _, _| unreachable!(),
+                async |duration| {
+                    if duration == Duration::from_secs(2) {
+                        let _timer = Tracked(&events, "timer dropped");
+                        poll_fn(|_| {
+                            if elapsed.get() {
+                                Poll::Ready(())
+                            } else {
+                                Poll::Pending
+                            }
+                        })
+                        .await
+                    } else {
+                        std::future::pending().await
+                    }
+                },
+            ));
+            let mut cx = Context::from_waker(Waker::noop());
+            assert!(task.as_mut().poll(&mut cx).is_pending());
+            assert_eq!(*events.borrow(), ["dial"]);
+            if resume {
+                elapsed.set(true);
+                assert!(task.as_mut().poll(&mut cx).is_pending());
+            }
+        }
+        let mut expected = vec!["dial", "timer dropped", "error dropped"];
+        if resume {
+            expected.push("dial");
+        }
+        assert_eq!(*events.borrow(), expected);
+    }
+}

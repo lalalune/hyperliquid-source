@@ -55,3 +55,10 @@ truncations and trailing zero bytes.
 
 Next question: what do `dvs`, `dvp`, `dvpd` and `lfd` hold, and does #115 need
 them to refuse a repeated deposit?
+
+## Later result (2026-12-17)
+
+For deposits the answer is no: `0x44d6400` uses the votes, `finished_deposits_data` and
+`last_pruned_deposit_block_number`, and the fraction at `+0x50`. A repeated vote on a credited deposit is recorded, not
+refused, and does not credit it again. The [deposit vote packet](../RE-011-node115-bridge-deposit-votes/README.md)
+changed the stored rows, so a checkpoint from before it cannot be read if the bridge was used.

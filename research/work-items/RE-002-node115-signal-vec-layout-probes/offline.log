@@ -1,0 +1,55 @@
+RE-002 Linux x86-64 node #115 static Vec drop comparison
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils) 2.47
+GNU ld (GNU Binutils) 2.47
+Fresh build A
+RUSTFLAGS='-C save-temps' cargo +1.95.0 build -j2 --offline --locked --release
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling cc v1.14.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_vecdrop_bin v0.0.0 (harness/bin)
+    Finished `release` profile [optimized] target(s) in 6m 09s
+Local object 89da35899ca7d38538beda302084845f38a202ddf7b8ad5ea0105d97069dda38 executable a450b9ed851ac89baf1ba07806fd610f1ad6a76ca34ad836682cc847848d5f47
+node115-i3929-hse-22fa780 compiler 173 of 195, non-relocation 171/171, local executable 173 of 195
+node115-i3929-hse-36ceaa0 compiler 173 of 195, non-relocation 171/171, local executable 173 of 195
+node115-i3929-hse-38eb4f0 compiler 173 of 195, non-relocation 171/171, local executable 173 of 195
+node115-alt-l1map-library-3d82cb0 compiler 175 of 195, non-relocation 171/171, local executable 175 of 195
+Controls 24 alternative layouts, 684 non-relocation flips, 24 omitted relocations
+2d669186bbb34d8a47417df0f2c9984cd0cc8778cb5b4838ecd108263bb48596 bodies.bin
+2baeb961ee9c359777a29f1cbc9b24dafd1506f46550258960cad5f4ad1ae732 records.json
+8e38e0043c26c2ff05d00b4944cb2062ca4b1125c4464953a511410cd633d561 local-link.json
+Fresh build B
+RUSTFLAGS='-C save-temps' cargo +1.95.0 build -j2 --offline --locked --release
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling cc v1.14.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_vecdrop_bin v0.0.0 (harness/bin)
+    Finished `release` profile [optimized] target(s) in 6m 16s
+Local object 89da35899ca7d38538beda302084845f38a202ddf7b8ad5ea0105d97069dda38 executable a450b9ed851ac89baf1ba07806fd610f1ad6a76ca34ad836682cc847848d5f47
+node115-i3929-hse-22fa780 compiler 173 of 195, non-relocation 171/171, local executable 173 of 195
+node115-i3929-hse-36ceaa0 compiler 173 of 195, non-relocation 171/171, local executable 173 of 195
+node115-i3929-hse-38eb4f0 compiler 173 of 195, non-relocation 171/171, local executable 173 of 195
+node115-alt-l1map-library-3d82cb0 compiler 175 of 195, non-relocation 171/171, local executable 175 of 195
+Controls 24 alternative layouts, 684 non-relocation flips, 24 omitted relocations
+2d669186bbb34d8a47417df0f2c9984cd0cc8778cb5b4838ecd108263bb48596 bodies.bin
+2baeb961ee9c359777a29f1cbc9b24dafd1506f46550258960cad5f4ad1ae732 records.json
+8e38e0043c26c2ff05d00b4944cb2062ca4b1125c4464953a511410cd633d561 local-link.json

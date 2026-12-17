@@ -1,0 +1,133 @@
+{
+ "object": {
+  "authwire": {
+   "hex": "554157415641554154534881ec880000004989ff4c8b6e104c8b36488b56084c89e848c1e0074a8d1ce8488b46184c89f54839c20f84c6000000488d4c24404c89f566666666662e0f1f840000000000488bb2800000004881fe000100000f8309010000488b7a200f1042400f104a500f1149100f11010f1042600f104a700f1149300f114120448b423844894424100f1042280f2904240f10020f104a10488d92880000000f294c24300f294424200f1145000f114d100f284424400f284c24500f285424600f285c24700f1145200f114d300f1155400f115d5048897d608b7c2410897d780f2804240f1145684088757c4883ed804839c20f8550ffffff4c89f0f6c378743a4989dc4c89f74983e480741e4c89e6ff15000000004885c07520bf080000004c89e6ff1500000000eb704889de31d2ff1500000000b80800000048c1eb074c29f548c1ed0749891f4989470849896f104c89f84881c4880000005b415c415d415e415f5dc348c70424080000004088742408c6442409ff488d3d00000000488d0d000000004c8d05000000004889e2be15000000ff15000000000f0beb004989c74d85ed740e4c89f74889de31d2ff15000000004c89ffe800000000",
+   "relocations": [
+    {
+     "offset": 281,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "object_symbol": "_rjem_realloc"
+    },
+    {
+     "offset": 300,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "object_symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 313,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "object_symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 386,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "object_symbol": "anon.900d97b23f788e257e8dc852698e2b45.1.llvm.8436073450534205373",
+     "data": "55696e7420636f6e76657273696f6e206572726f72"
+    },
+    {
+     "offset": 393,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "object_symbol": "anon.900d97b23f788e257e8dc852698e2b45.3.llvm.8436073450534205373",
+     "data": "0000000000000000100000000000000008000000000000000000000000000000"
+    },
+    {
+     "offset": 400,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "object_symbol": "anon.900d97b23f788e257e8dc852698e2b45.2.llvm.8436073450534205373",
+     "data": "000000000000000044000000000000009b00000017000000"
+    },
+    {
+     "offset": 414,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "object_symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "object_symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 448,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "object_symbol": "_Unwind_Resume"
+    }
+   ]
+  }
+ },
+ "comparison": {
+  "authwire": {
+   "target": {
+    "start": "0x1769260",
+    "size": 452,
+    "sha256": "e4eb34afcc32be6db055e5ee9a09b4ae1cb476296586cdaebdb2642ff28ea7f8"
+   },
+   "built_sha256": "8e9f992077b71880ce81e24b6c3dc3cbb393188bb3339283450b374edd29eed2",
+   "raw_equal_bytes": 417,
+   "masked_bytes": 36,
+   "unmasked_unequal_offsets": [],
+   "relocations": 9,
+   "data_literals_checked": 3,
+   "data_literals_unequal": 0,
+   "data_literals": [
+    [
+     "0x459d6a",
+     "55696e7420636f6e76657273696f6e206572726f72"
+    ],
+    [
+     "0x63f52b8",
+     "0000000000000000100000000000000008000000000000000000000000000000"
+    ],
+    [
+     "0x63f52a0",
+     "000000000000000044000000000000009b00000017000000"
+    ]
+   ],
+   "symbol_to_target": {
+    "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed": [
+     "0x64df6a0"
+    ],
+    "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error": [
+     "0x64df490"
+    ],
+    "_Unwind_Resume": [
+     "0x63f0a50"
+    ],
+    "_rjem_realloc": [
+     "0x64df588"
+    ],
+    "_rjem_sdallocx": [
+     "0x64df4a0"
+    ],
+    "anon.900d97b23f788e257e8dc852698e2b45.1.llvm.8436073450534205373": [
+     "0x459d6a"
+    ],
+    "anon.900d97b23f788e257e8dc852698e2b45.2.llvm.8436073450534205373": [
+     "0x63f52a0"
+    ],
+    "anon.900d97b23f788e257e8dc852698e2b45.3.llvm.8436073450534205373": [
+     "0x63f52b8"
+    ]
+   },
+   "each_symbol_one_destination": true,
+   "distinct_symbols_distinct_destinations": true
+  }
+ }
+}

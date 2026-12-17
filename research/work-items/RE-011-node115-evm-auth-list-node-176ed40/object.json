@@ -1,0 +1,77 @@
+{
+ "object": {
+  "authnode": {
+   "hex": "554157415641554154534883ec684889f34c8b7e08488b6e184989ed4d29fd48b800787878787878784939c5760d31ff4c89e6ff15000000000f0b4989fe4d89ec49c1ec044d01ec0f84190100004c89e7ff15000000004885c00f842601000049c1ed07488b73104939ef0f840b0100004c8d4424484531e44889c10f1f4000498b7f60418b577889542410410f1047680f290424410fb6577c410f104720410f104f30410f114810410f1100410f104740410f104f500f294c24300f29442420410f1007410f104f104d8dbf800000000f1149100f1101488979208b7c24108979380f2804240f1141280f104424440f104c24540f11413c0f11494c8b7c246489795c0f284424200f284c24300f1141600f1149704889918000000049ffc44881c1880000004939ef0f8550ffffff4885f67415488b3b48c1e60731d24889c3ff15000000004889d84d892e498946084d8966104c89f04883c4685b415c415d415e415f5dc3b8080000004531ed488b73104939ef0f85f5feffff4531e44885f675b1ebc4bf08000000e9a0feffff4989c6488b73104885f6740f488b3b48c1e60731d2ff15000000004c89f7e800000000",
+   "relocations": [
+    {
+     "offset": 53,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "object_symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "object_symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 323,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "object_symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 423,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "object_symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 431,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "object_symbol": "_Unwind_Resume"
+    }
+   ]
+  }
+ },
+ "comparison": {
+  "authnode": {
+   "target": {
+    "start": "0x176ed40",
+    "size": 435,
+    "sha256": "7c2fc7838ecb6bd8675714976f1668404ec954cfcbff1075622ea4271c9b6ca1"
+   },
+   "built_sha256": "98a2cd6793d69ad59f7471ad04f7ba08a63b64bc3b9fdf75ba253a0ac8823407",
+   "raw_equal_bytes": 415,
+   "masked_bytes": 20,
+   "unmasked_unequal_offsets": [],
+   "relocations": 5,
+   "data_literals_checked": 0,
+   "data_literals_unequal": 0,
+   "data_literals": [],
+   "symbol_to_target": {
+    "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error": [
+     "0x64df498"
+    ],
+    "_Unwind_Resume": [
+     "0x63f0a50"
+    ],
+    "_rjem_malloc": [
+     "0x64df480"
+    ],
+    "_rjem_sdallocx": [
+     "0x64df4a0"
+    ]
+   },
+   "each_symbol_one_destination": true,
+   "distinct_symbols_distinct_destinations": true
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "size": 126,
+ "copies": [
+  {
+   "start": 69208528,
+   "end": 69208654,
+   "layout": "a",
+   "target_sha256": "10994a75984181285617bd1b27b9bfbca7c41ddd6b8c7df8d26b7234cceeae0f",
+   "got_slot": "0x64e6b00",
+   "reached_by": "GOT slot 0x64e6b00 (RELATIVE)",
+   "slot_calls": [
+    "0x28ce4cd",
+    "0x538da56",
+    "0x5398876"
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4keys7address17haa7c3b1ed49e64baE",
+     "label": "keys_address",
+     "destination": "0x64e7140",
+     "got_entry": "RELATIVE 0x4200a50",
+     "got_function_fde": [
+      "0x4200a50",
+      "0x4200d89"
+     ]
+    }
+   ],
+   "relocation_bytes": 4,
+   "raw_equal_bytes": 122
+  }
+ ],
+ "symbol_destinations": {
+  "_ZN4keys7address17haa7c3b1ed49e64baE": "0x64e7140"
+ },
+ "rebuilt": {
+  "a": {
+   "symbol": "_ZN2fx11fixed_range23is_fixed_system_address17hebb09b9bf76516ccE",
+   "size": 126,
+   "sha256": "292336efb74bd665f2320a0e8f088512954a01c22558bc123c63c700fa021efe",
+   "source": "rebuilt-a.hex"
+  }
+ },
+ "flags": [
+  "--target",
+  "x86_64-unknown-linux-gnu",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "--edition",
+  "2021",
+  "-Ccodegen-units=16",
+  "-Clto=thin"
+ ],
+ "keys_args": [
+  "--crate-name",
+  "keys",
+  "--crate-type",
+  "rlib",
+  "-Ccodegen-units=1",
+  "--emit=link=libkeys.rlib",
+  "keys.rs"
+ ],
+ "main_args": [
+  "--crate-name",
+  "fx",
+  "--crate-type",
+  "bin",
+  "--emit=obj",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "--extern",
+  "keys=libkeys.rlib",
+  "main.rs"
+ ],
+ "main_rs_sha256": "7144438b6743a55e593d5d4ad4542f21c0848dd4336861cbf9fd8d9de515dac5",
+ "inputs": {
+  "src/action-dispatch/src/checks/keys.rs": "427ca2fef87a0b3c441682a38a7d3ba3328495108d82c092a083b0e705a4f68f",
+  "research/work-items/RE-010-node115-fixed-range-42009d0/lookup.rs": "4b4f7c936bed4f03c2f30b57d9826b343a7d89ea76a3d55072d9929ee957e61d",
+  "research/work-items/RE-010-node115-fixed-range-42009d0/fixed_range.rs": "9d422babde5c40cf73718f915ecaabc92f2faf2915c53df25a7148031d84bf0a"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

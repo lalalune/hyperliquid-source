@@ -33,13 +33,13 @@ class InfoApiJsonResponsesWave4Test(unittest.TestCase):
         self.assertEqual(s["bytes_total"], 42532)
         self.assertEqual(s["non_reloc_diffs"], 0)
         self.assertEqual(s["relocations_total"], 1166)
-        self.assertEqual(s["relocations_placed"], 677)
-        self.assertGreaterEqual(s["raw_equal_bytes"], 40500)
+        self.assertEqual(s["relocations_placed"], 587)
+        self.assertGreaterEqual(s["raw_equal_bytes"], 40400)
         neg = res["negative_controls"]
         self.assertTrue(neg["wrong_digest_rejected"])
         self.assertEqual(neg["shift_4b_failed"], 45)
         self.assertEqual(neg["bitflip_1b_failed"], 45)
-        self.assertEqual(neg["reloc_shift_8b_failed"], 677)
+        self.assertEqual(neg["reloc_shift_8b_failed"], 587)
 
     def test_post_promotion_exact_span_overlap_allowed_and_partial_rejected(self) -> None:
         comp = json.loads((PKT / "comparison.json").read_text(encoding="utf-8"))

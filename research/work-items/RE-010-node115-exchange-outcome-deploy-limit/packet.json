@@ -1,0 +1,18 @@
+{
+ "task": "RE-010",
+ "component": "exchange",
+ "crate": "src/node115-exchange-outcome-deploy-limit",
+ "windows": [
+  {
+   "id": "node115-exchange-outcome-deploy-limit-3c0a180",
+   "function": "check_deploy_limits",
+   "start": "0x3c0a180",
+   "literals": [
+    "too many outcomes deployed today",
+    "too many outcomes deployed today for deployer"
+   ],
+   "role": "Result<(), ActionError>: outcome deploy rate limit. Err(0x191, \"too many outcomes deployed today\") when (+0x188).saturating_sub(+0x178) < n; Ok for the zero address; else looks the deployer up in the L1Map<Address, 0x50-byte record> at +0x140 (sorted VecDeque path through VecDeque::binary_search_by 0x4554ae0, BTreeMap path inlined with memcmp) and returns Err(0x191, \"too many outcomes deployed today for deployer\") when (+0x190).saturating_sub(record+0x38, else 0) < n; Ok tag 0x1a2",
+   "attribution": "Reached only through GOT slot 0x64e7e30 (one R_X86_64_RELATIVE pointer) from 9 indirect call sites in 6 outcome/question deploy action handlers (0x2c5fa80, 0x2c607e0, 0x2c60f60, 0x55db650..0x55de450 copies) whose strings include \"too many active outcomes for deployer\" and \"question limit exceeded\"; see offline.log. Outcome deployment is exchange scope (\"deployment\" in research/components.json). The map at +0x140 has the L1Map layout of RE-010-node115-exchange-deployer (tag 1<<63 selects the tree, values stride 0x50, deque stride 0x68)."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+  "target_artifact": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "transport",
+  "commit_base": "c52f59e75a4455cdced80bdf64be2ce1fcabd678",
+  "host": "Linux 7.0.0-44-generic x86_64",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "crates_passed": 19,
+  "crates_total": 19,
+  "transport_tests_passed": 550,
+  "hl_node_tests_passed": 276,
+  "hl_node_async_features": [
+    "async-tcp",
+    "channels",
+    "peer-stream"
+  ],
+  "registry_deps": 0,
+  "net_utils_loc": 10415,
+  "runs": [
+    {
+      "path": "src/node115-lz4-decode",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 7,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-ipv6-groups",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 5,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-lz4-literal-encoder",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 6,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-lz4-dictionary-kernel",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 5,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-tcp-compression-plan",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 9,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-lz4-match-extension",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 4,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-lz4-match-sequence",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 4,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-tcp-stream-frame-lz4",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 10,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-frame-stream",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 15,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-h2-framing",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 7,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-http-header-writer",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 46,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-listener-prefix",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 8,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-owned-frame-send",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 54,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-owned-tcp-receive",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 8,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-packed-word-step",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 4,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-tcp-bincode-error",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 6,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-tcp-frame-plan",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 6,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-write-progress",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 5,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/net-utils",
+      "profile": "default",
+      "status": "PASS",
+      "tests": 98,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/net-utils",
+      "profile": "--all-features",
+      "status": "PASS",
+      "tests": 243,
+      "registry_deps": 0
+    }
+  ]
+}

@@ -44,7 +44,7 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 451)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 448)
         bound = {}
         for name in (
             'json-content-link',
@@ -157,13 +157,6 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         self.assertEqual((wake['id'], wake['length']), ('node115-thinlto-475aea0', 221))
         self.assertNotIn(wake['id'], bound)
         bound[wake['id']] = wake['sha256']
-        drops = PACKET.parent / 'RE-002-node115-tokio-hyper-result-drops-link' / 'linked-comparison.json'
-        results = [m for m in json.loads(drops.read_bytes())['records'] if m['id'].startswith('node115-thinlto-')]
-        self.assertEqual([(m['start'], m['length']) for m in results],
-                         [(0x2e6e040, 208), (0x2e6e280, 209), (0x2e89790, 246)])
-        for match in results:
-            self.assertNotIn(match['id'], bound)
-            bound[match['id']] = match['sha256']
         # 27ef47270 filled the last relocation fields of two census bodies from
         # compiler relocation records (754/762 and 413/417 raw before). Its log
         # names each linked hash; linked.bin holds the bodies back to back.
@@ -183,7 +176,7 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
             bound[uid] = digest
             offset += length
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 440)
+        self.assertEqual(len(placed), 437)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
