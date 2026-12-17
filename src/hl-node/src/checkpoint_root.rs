@@ -5,6 +5,7 @@
 //! A missing input must never become an empty or omitted capture in the fold.
 
 mod bucket_guards;
+mod clocks;
 
 use std::fmt;
 
@@ -123,7 +124,11 @@ impl Node115RootReport {
         // The checked compact decoder validates extent, height and tags
         // before any additional offset is read from this image.
         let rows = compact_exchange_rows(image, height)?;
-        for row in rows.into_iter().chain(bucket_guards::rows(image)) {
+        for row in rows
+            .into_iter()
+            .chain(bucket_guards::rows(image))
+            .chain(clocks::rows(image))
+        {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
             let slot = &mut slots[row.index as usize];

@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 40);
+        assert_eq!(report.missing_slots().count(), 38);
         assert_eq!(
             report
                 .slots()
@@ -70,11 +70,11 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
             [
-                4, 5, 12, 13, 14, 15, 17, 20, 23, 24, 25, 26, 27, 33, 38, 43, 46, 50, 55
+                4, 5, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 33, 38, 43, 45, 46, 50, 55
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 40/59 slots"));
+        assert!(text.contains("missing 38/59 slots"));
         assert!(text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
@@ -311,4 +311,60 @@ fn each_guard_input_bit_changes_only_its_native_child() {
         Node115RootReport::from_compact_exchange(&image, 41).unwrap(),
         before
     );
+}
+
+fn put_clock(image: &mut [u8], offset: usize, year: i32, day: i32, seconds: u32, fraction: u32) {
+    let date = (year << 13) | (day << 4);
+    image[offset..offset + 4].copy_from_slice(&date.to_le_bytes());
+    image[offset + 4..offset + 8].copy_from_slice(&seconds.to_le_bytes());
+    image[offset + 8..offset + 12].copy_from_slice(&fraction.to_le_bytes());
+}
+
+fn time_leaf(seconds: i64, fraction: u32) -> ReductionNode {
+    let mut bytes = seconds.to_le_bytes().to_vec();
+    bytes.extend_from_slice(&fraction.to_le_bytes());
+    ReductionNode::Leaf(blake3_hash(&bytes))
+}
+
+#[test]
+fn adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction() {
+    let mut image = compact_image();
+    put_clock(&mut image, 0x4288, 1970, 1, 0, 0);
+    put_clock(&mut image, 0x4294, 1969, 365, 86_399, 999_999_999);
+    put_clock(&mut image, 0x42a0, 2000, 60, 17, 123_456_789);
+    let before = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+    for (index, sec, frac) in [
+        (15, 0, 0),
+        (16, -1, 999_999_999),
+        (45, 951_782_417, 123_456_789),
+    ] {
+        assert_eq!(
+            before.slots().nth(index).unwrap().capture,
+            Some(&CaptureSlot::Value(time_leaf(sec, frac)))
+        );
+    }
+    for offset in [0x4288, 0x4294, 0x42a0] {
+        image[offset] |= 15;
+    }
+    assert_eq!(
+        Node115RootReport::from_compact_exchange(&image, 41).unwrap(),
+        before
+    );
+}
+
+#[test]
+fn both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries() {
+    for year in [-262144, -400, -1, 0, 1, 400, 1900, 2000, 262143] {
+        for day in [0, 1, 365, 366, 511] {
+            let mut image = compact_image();
+            for offset in [0x4288, 0x4294, 0x42a0] {
+                put_clock(&mut image, offset, year, day, u32::MAX, 0xdeadbeef);
+            }
+            let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+            let expected = report.slots().nth(15).unwrap().capture.unwrap();
+            for slot in [16, 45] {
+                assert_eq!(report.slots().nth(slot).unwrap().capture, Some(expected));
+            }
+        }
+    }
 }
