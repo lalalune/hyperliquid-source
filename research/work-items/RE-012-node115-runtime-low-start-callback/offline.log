@@ -1,0 +1,13 @@
+python3 research/work-items/RE-012-node115-runtime-low-start-callback/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) two identical ELFs ae615d5e5e81ad1a98686891426a81062b66171227f0f18dfa9b57b0c6219a3f
+node descriptor {'address': 105122632, 'header': '000000000000000008000000000000000800000000000000000000000000000000000000000000000000000000000000', 'slots': [(105122656, 8, 43180592, 0), (105122664, 8, 43173312, 0), (105122672, 8, 43173312, 0)]}
+linked descriptor {'address': 327008, 'header': '000000000000000008000000000000000800000000000000000000000000000000000000000000000000000000000000', 'slots': [(327032, 8, 130928, 0), (327040, 8, 130896, 0), (327048, 8, 130896, 0)], 'static_slots': [(327032, 1, 130928), (327040, 1, 130896), (327048, 1, 130896)], 'pc32_addend': 3236}
+0x292e230 {'bytes': 13, 'raw_equal_bytes': 9, 'relocation_bytes': 4, 'non_relocation_bytes': 9, 'equal_non_relocation_bytes': 9, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [5, 6, 7, 8], 'non_relocation_difference_offsets': []}
+0x292c5c0 {'bytes': 13, 'raw_equal_bytes': 10, 'relocation_bytes': 4, 'non_relocation_bytes': 9, 'equal_non_relocation_bytes': 9, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [5, 6, 7], 'non_relocation_difference_offsets': []}
+0x2c7bb70 50ffd758c3 raw equal, four CFI programs, mutations rejected 16
+python3 -m unittest tests.test_node115_runtime_low_start_callback
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK

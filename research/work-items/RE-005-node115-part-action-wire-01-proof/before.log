@@ -1,0 +1,24 @@
+   Compiling node115-signed-action-four-field v0.1.0 (/var/tmp/hl115/part-action-wire-01/tree/src/node115-signed-action-four-field)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.18s
+     Running unittests src/lib.rs (work/part-action-wire-01/target/debug/deps/node115_signed_action_four_field-2d3c555d06f24cc3)
+
+running 1 test
+test string_record::tests::fee_trial_preserves_four_rates_and_requires_the_last_length ... FAILED
+
+failures:
+
+---- string_record::tests::fee_trial_preserves_four_rates_and_requires_the_last_length stdout ----
+
+thread 'string_record::tests::fee_trial_preserves_four_rates_and_requires_the_last_length' (119357) panicked at src/string_record.rs:716:9:
+assertion `left == right` failed
+  left: None
+ right: Some([33, 149, 173, 115, 116, 97, 114, 116, 70, 101, 101, 84, 114, 105, 97, 108, 161, 100, 162, 97, 98, 161, 99, 160])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    string_record::tests::fee_trial_preserves_four_rates_and_requires_the_last_length
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

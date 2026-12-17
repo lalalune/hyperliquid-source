@@ -1,0 +1,542 @@
+{
+  "fde": [
+    "0x4eff000",
+    "0x4eff13c"
+  ],
+  "body_sha256": "4ee25d7953bfebdc6d5fd04d652e760a9871f0f1e47e946bd356ea5adb612307",
+  "decoded_instructions": 78,
+  "reachable_instructions": 77,
+  "padding": [
+    {
+      "va": "0x4eff0c4",
+      "bytes": "6666662e0f1f840000000000",
+      "asm": "nop word ptr cs:[rax + rax]"
+    }
+  ],
+  "max_private_stack_bytes": 24,
+  "explicit_stores": 0,
+  "returns": [
+    "0x4eff111"
+  ],
+  "borrow_and_return_witnesses": [
+    {
+      "va": "0x4eff00b",
+      "bytes": "488b0f",
+      "asm": "mov rcx, qword ptr [rdi]"
+    },
+    {
+      "va": "0x4eff00e",
+      "bytes": "4c8b4708",
+      "asm": "mov r8, qword ptr [rdi + 8]"
+    },
+    {
+      "va": "0x4eff024",
+      "bytes": "488b4210",
+      "asm": "mov rax, qword ptr [rdx + 0x10]"
+    },
+    {
+      "va": "0x4eff028",
+      "bytes": "4c8b0a",
+      "asm": "mov r9, qword ptr [rdx]"
+    },
+    {
+      "va": "0x4eff02b",
+      "bytes": "488b5208",
+      "asm": "mov rdx, qword ptr [rdx + 8]"
+    },
+    {
+      "va": "0x4eff07b",
+      "bytes": "4839c7",
+      "asm": "cmp rdi, rax"
+    },
+    {
+      "va": "0x4eff07e",
+      "bytes": "0f839b000000",
+      "asm": "jae 0x4eff11f"
+    },
+    {
+      "va": "0x4eff08b",
+      "bytes": "488d3c7f",
+      "asm": "lea rdi, [rdi + rdi*2]"
+    },
+    {
+      "va": "0x4eff08f",
+      "bytes": "48c1e705",
+      "asm": "shl rdi, 5"
+    },
+    {
+      "va": "0x4eff093",
+      "bytes": "f3410f6f19",
+      "asm": "movdqu xmm3, xmmword ptr [r9]"
+    },
+    {
+      "va": "0x4eff098",
+      "bytes": "f30f6f643a48",
+      "asm": "movdqu xmm4, xmmword ptr [rdx + rdi + 0x48]"
+    },
+    {
+      "va": "0x4eff0a2",
+      "bytes": "66410f6e5910",
+      "asm": "movd xmm3, dword ptr [r9 + 0x10]"
+    },
+    {
+      "va": "0x4eff0a8",
+      "bytes": "660f6e6c3a58",
+      "asm": "movd xmm5, dword ptr [rdx + rdi + 0x58]"
+    },
+    {
+      "va": "0x4eff0ba",
+      "bytes": "81ffffff0000",
+      "asm": "cmp edi, 0xffff"
+    },
+    {
+      "va": "0x4eff0c0",
+      "bytes": "758e",
+      "asm": "jne 0x4eff050"
+    },
+    {
+      "va": "0x4eff0fc",
+      "bytes": "48c1e303",
+      "asm": "shl rbx, 3"
+    },
+    {
+      "va": "0x4eff100",
+      "bytes": "4829d9",
+      "asm": "sub rcx, rbx"
+    },
+    {
+      "va": "0x4eff103",
+      "bytes": "31c0",
+      "asm": "xor eax, eax"
+    },
+    {
+      "va": "0x4eff105",
+      "bytes": "664585db",
+      "asm": "test r11w, r11w"
+    },
+    {
+      "va": "0x4eff109",
+      "bytes": "480f45c1",
+      "asm": "cmovne rax, rcx"
+    }
+  ],
+  "branches": [
+    {
+      "va": "0x4eff056",
+      "bytes": "7478",
+      "asm": "je 0x4eff0d0",
+      "successors": [
+        "0x4eff0d0",
+        "0x4eff058"
+      ]
+    },
+    {
+      "va": "0x4eff060",
+      "bytes": "0f82ac000000",
+      "asm": "jb 0x4eff112",
+      "successors": [
+        "0x4eff112",
+        "0x4eff066"
+      ]
+    },
+    {
+      "va": "0x4eff07e",
+      "bytes": "0f839b000000",
+      "asm": "jae 0x4eff11f",
+      "successors": [
+        "0x4eff11f",
+        "0x4eff084"
+      ]
+    },
+    {
+      "va": "0x4eff0c0",
+      "bytes": "758e",
+      "asm": "jne 0x4eff050",
+      "successors": [
+        "0x4eff050",
+        "0x4eff0c2"
+      ]
+    },
+    {
+      "va": "0x4eff0c2",
+      "bytes": "eb38",
+      "asm": "jmp 0x4eff0fc",
+      "successors": [
+        "0x4eff0fc"
+      ]
+    },
+    {
+      "va": "0x4eff0da",
+      "bytes": "7520",
+      "asm": "jne 0x4eff0fc",
+      "successors": [
+        "0x4eff0fc",
+        "0x4eff0dc"
+      ]
+    },
+    {
+      "va": "0x4eff0e0",
+      "bytes": "744d",
+      "asm": "je 0x4eff12f",
+      "successors": [
+        "0x4eff12f",
+        "0x4eff0e2"
+      ]
+    },
+    {
+      "va": "0x4eff0e9",
+      "bytes": "0f8347ffffff",
+      "asm": "jae 0x4eff036",
+      "successors": [
+        "0x4eff036",
+        "0x4eff0ef"
+      ]
+    }
+  ],
+  "external_boundaries": [
+    {
+      "va": "0x4eff0f6",
+      "bytes": "ff1524045e01",
+      "asm": "call qword ptr [rip + 0x15e0424]",
+      "slot": "0x64df520",
+      "target": "0x1681da0"
+    },
+    {
+      "va": "0x4eff119",
+      "bytes": "ff1501045e01",
+      "asm": "call qword ptr [rip + 0x15e0401]",
+      "slot": "0x64df520",
+      "target": "0x1681da0"
+    },
+    {
+      "va": "0x4eff129",
+      "bytes": "ff15f1045e01",
+      "asm": "call qword ptr [rip + 0x15e04f1]",
+      "slot": "0x64df620",
+      "target": "0x1680cbf"
+    },
+    {
+      "va": "0x4eff136",
+      "bytes": "ff15e4035e01",
+      "asm": "call qword ptr [rip + 0x15e03e4]",
+      "slot": "0x64df520",
+      "target": "0x1681da0"
+    }
+  ],
+  "creation_sites": [
+    {
+      "caller_fde": [
+        "0x559ac10",
+        "0x559c260"
+      ],
+      "descriptor_interval": [
+        576,
+        600
+      ],
+      "instructions": [
+        {
+          "va": "0x559b835",
+          "bytes": "488d942440020000",
+          "asm": "lea rdx, [rsp + 0x240]"
+        },
+        {
+          "va": "0x559b83d",
+          "bytes": "4c89f7",
+          "asm": "mov rdi, r14"
+        },
+        {
+          "va": "0x559b840",
+          "bytes": "4889c6",
+          "asm": "mov rsi, rax"
+        },
+        {
+          "va": "0x559b843",
+          "bytes": "e8b83796ff",
+          "asm": "call 0x4eff000"
+        }
+      ]
+    },
+    {
+      "caller_fde": [
+        "0x559ac10",
+        "0x559c260"
+      ],
+      "descriptor_interval": [
+        256,
+        280
+      ],
+      "instructions": [
+        {
+          "va": "0x559bc66",
+          "bytes": "488d942400010000",
+          "asm": "lea rdx, [rsp + 0x100]"
+        },
+        {
+          "va": "0x559bc6e",
+          "bytes": "4c89f7",
+          "asm": "mov rdi, r14"
+        },
+        {
+          "va": "0x559bc71",
+          "bytes": "4889de",
+          "asm": "mov rsi, rbx"
+        },
+        {
+          "va": "0x559bc74",
+          "bytes": "e8873396ff",
+          "asm": "call 0x4eff000"
+        }
+      ]
+    },
+    {
+      "caller_fde": [
+        "0x559ac10",
+        "0x559c260"
+      ],
+      "descriptor_interval": [
+        256,
+        280
+      ],
+      "instructions": [
+        {
+          "va": "0x559bd9c",
+          "bytes": "488d942400010000",
+          "asm": "lea rdx, [rsp + 0x100]"
+        },
+        {
+          "va": "0x559bda4",
+          "bytes": "4c89f7",
+          "asm": "mov rdi, r14"
+        },
+        {
+          "va": "0x559bda7",
+          "bytes": "4889de",
+          "asm": "mov rsi, rbx"
+        },
+        {
+          "va": "0x559bdaa",
+          "bytes": "e8513296ff",
+          "asm": "call 0x4eff000"
+        }
+      ]
+    },
+    {
+      "caller_fde": [
+        "0x559e900",
+        "0x559ff73"
+      ],
+      "descriptor_interval": [
+        616,
+        640
+      ],
+      "instructions": [
+        {
+          "va": "0x559f525",
+          "bytes": "488d942468020000",
+          "asm": "lea rdx, [rsp + 0x268]"
+        },
+        {
+          "va": "0x559f52d",
+          "bytes": "4c89f7",
+          "asm": "mov rdi, r14"
+        },
+        {
+          "va": "0x559f530",
+          "bytes": "4889c6",
+          "asm": "mov rsi, rax"
+        },
+        {
+          "va": "0x559f533",
+          "bytes": "e8c8fa95ff",
+          "asm": "call 0x4eff000"
+        }
+      ]
+    },
+    {
+      "caller_fde": [
+        "0x559e900",
+        "0x559ff73"
+      ],
+      "descriptor_interval": [
+        464,
+        488
+      ],
+      "instructions": [
+        {
+          "va": "0x559f977",
+          "bytes": "488d9424d0010000",
+          "asm": "lea rdx, [rsp + 0x1d0]"
+        },
+        {
+          "va": "0x559f97f",
+          "bytes": "4c89f7",
+          "asm": "mov rdi, r14"
+        },
+        {
+          "va": "0x559f982",
+          "bytes": "4889de",
+          "asm": "mov rsi, rbx"
+        },
+        {
+          "va": "0x559f985",
+          "bytes": "e876f695ff",
+          "asm": "call 0x4eff000"
+        }
+      ]
+    },
+    {
+      "caller_fde": [
+        "0x559e900",
+        "0x559ff73"
+      ],
+      "descriptor_interval": [
+        464,
+        488
+      ],
+      "instructions": [
+        {
+          "va": "0x559faae",
+          "bytes": "488d9424d0010000",
+          "asm": "lea rdx, [rsp + 0x1d0]"
+        },
+        {
+          "va": "0x559fab6",
+          "bytes": "4c89f7",
+          "asm": "mov rdi, r14"
+        },
+        {
+          "va": "0x559fab9",
+          "bytes": "4889de",
+          "asm": "mov rsi, rbx"
+        },
+        {
+          "va": "0x559fabc",
+          "bytes": "e83ff595ff",
+          "asm": "call 0x4eff000"
+        }
+      ]
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "controls": [
+    {
+      "label": "descriptor read becomes store",
+      "va": "0x4eff024",
+      "replacement": "48894210",
+      "rejection": "no explicit memory writes"
+    },
+    {
+      "label": "key SIMD read becomes store",
+      "va": "0x4eff093",
+      "replacement": "f3410f7f19",
+      "rejection": "no explicit memory writes"
+    },
+    {
+      "label": "implicit string store",
+      "va": "0x4eff000",
+      "replacement": "aa",
+      "rejection": "known explicit-memory ISA"
+    },
+    {
+      "label": "wrong saved-register restoration",
+      "va": "0x4eff10d",
+      "replacement": "5d",
+      "rejection": "balanced matching pop"
+    },
+    {
+      "label": "key trailing read offset past boundary",
+      "va": "0x4eff0a7",
+      "replacement": "11",
+      "rejection": "borrow/return witness 0x4eff0a2"
+    },
+    {
+      "label": "key trailing read overlaps prefix",
+      "va": "0x4eff0a7",
+      "replacement": "0f",
+      "rejection": "borrow/return witness 0x4eff0a2"
+    },
+    {
+      "label": "descriptor count offset beyond descriptor",
+      "va": "0x4eff027",
+      "replacement": "18",
+      "rejection": "borrow/return witness 0x4eff024"
+    },
+    {
+      "label": "descriptor count overlaps pointer",
+      "va": "0x4eff027",
+      "replacement": "08",
+      "rejection": "borrow/return witness 0x4eff024"
+    },
+    {
+      "label": "row scale",
+      "va": "0x4eff092",
+      "replacement": "04",
+      "rejection": "borrow/return witness 0x4eff08f"
+    },
+    {
+      "label": "count boundary condition",
+      "va": "0x4eff07f",
+      "replacement": "87",
+      "rejection": "known explicit-memory ISA"
+    },
+    {
+      "label": "return low-mask width",
+      "va": "0x4eff108",
+      "replacement": "d3",
+      "rejection": "borrow/return witness 0x4eff105"
+    },
+    {
+      "label": "CFG target inside instruction",
+      "va": "0x4eff0c3",
+      "replacement": "39",
+      "rejection": "CFG target is decoded instruction in FDE"
+    },
+    {
+      "label": "external call target",
+      "va": "0x4eff0f8",
+      "replacement": "25",
+      "rejection": "external boundary slot"
+    },
+    {
+      "label": "descriptor setup 0x559b835",
+      "va": "0x559b839",
+      "replacement": "41",
+      "rejection": "caller descriptor setup"
+    },
+    {
+      "label": "descriptor setup 0x559bc66",
+      "va": "0x559bc6a",
+      "replacement": "01",
+      "rejection": "caller descriptor setup"
+    },
+    {
+      "label": "descriptor setup 0x559bd9c",
+      "va": "0x559bda0",
+      "replacement": "01",
+      "rejection": "caller descriptor setup"
+    },
+    {
+      "label": "descriptor setup 0x559f525",
+      "va": "0x559f529",
+      "replacement": "69",
+      "rejection": "caller descriptor setup"
+    },
+    {
+      "label": "descriptor setup 0x559f977",
+      "va": "0x559f97b",
+      "replacement": "d1",
+      "rejection": "caller descriptor setup"
+    },
+    {
+      "label": "descriptor setup 0x559faae",
+      "va": "0x559fab2",
+      "replacement": "d1",
+      "rejection": "caller descriptor setup"
+    }
+  ],
+  "parser_sha256": {
+    "x86_115.py": "9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f",
+    "elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  }
+}

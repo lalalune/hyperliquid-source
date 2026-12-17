@@ -1,0 +1,26 @@
+
+failures:
+
+---- base_compares_integer_even_when_unit_scale_rounds_up stdout ----
+
+thread 'base_compares_integer_even_when_unit_scale_rounds_up' (69364) panicked at tests/base_fee_cap.rs:8:9:
+assertion `left == right` failed
+  left: (18446744073709, 18446744073709, 18446744073709)
+ right: (18446744073709, 4611686018427, 18446744073709)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- bypass_divides_original_integer_before_next_ten_thousand stdout ----
+
+thread 'bypass_divides_original_integer_before_next_ten_thousand' (69365) panicked at tests/base_fee_cap.rs:22:5:
+assertion `left == right` failed
+  left: (18446744073710, 18446744073710, 0)
+ right: (18446744073710, 18446744073709, 0)
+
+
+failures:
+    base_compares_integer_even_when_unit_scale_rounds_up
+    bypass_divides_original_integer_before_next_ten_thousand
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test base_fee_cap`

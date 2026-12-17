@@ -1,0 +1,41 @@
+Python 3.12.3 capstone 5.0.7 pyelftools 0.32
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x117c600 [0x2af0660,0x2af45e1) 16257 B 2688 instructions
+FDE 0x11834c8 [0x2b41b70,0x2b43283) 5907 B 1206 instructions
+FDE 0x1390cc8 [0x595b1a0,0x595b512) 882 B 212 instructions
+0x2af07ef 488b7b01 mov rdi, qword ptr [rbx + 1]
+0x2af07f3 4c8b4308 mov r8, qword ptr [rbx + 8]
+0x2af082f 48895329 mov qword ptr [rbx + 0x29], rdx
+0x2af0833 48897b30 mov qword ptr [rbx + 0x30], rdi
+0x2af0a38 ff15caea9e03 call qword ptr [rip + 0x39eeaca]
+0x2af0a5f e80c110500 call 0x2b41b70
+0x2b41bae 440fb66301 movzx r12d, byte ptr [rbx + 1]
+0x2b41bb3 488b7308 mov rsi, qword ptr [rbx + 8]
+0x2b41d2e 48897338 mov qword ptr [rbx + 0x38], rsi
+0x2b41d3c ff15de599a03 call qword ptr [rip + 0x39a59de]
+0x595b24c 4c89f8 mov rax, r15
+0x595b24f 4c89f2 mov rdx, r14
+0x2b41ebb 0f82460e0000 jb 0x2b42d07
+rejected 4c8b4309 0x2af07f3 movr8,qwordptr[rbx+9] expected mov r8,qword ptr [rbx+8]
+rejected 0f8c460e0000 0x2b41ebb jl0x2b42d07 expected jb 0x2b42d07
+hl-node lock 2ee55e113c8977f3c71b8ae883e3c4ef9152a9197394cbd809edeef8e95b798c 385 packages
+cargo +1.95.0 build -j2 --offline --locked --manifest-path src/hl-node/Cargo.toml --bin hl-node --target-dir work/jib-target --message-format=json
+Cargo warning: unused zerocopy patch
+built hl-node
+built libnode115_db-054b892bd4515121.rlib
+built libnode115_replica_end_height-a00157ec910d0566.rlib
+built libnode115_startup_admission-d5fdf09551b5314f.rlib
+built libnode115_reverse_path_components-856cce49c3ba0861.rlib
+rustc 1.95.0 (59807616e 2026-04-14)
+hl-node node115_replica_end_height::latest_end_height defined False
+startup node115_replica_end_height::latest_end_height defined True
+0001 ffffffffffffff7f state 00 => invalid starting height=9223372036854775807 last_applied_height=9223372036854775808
+0001 0000000000000080 state 00 => Proceed(9223372036854775808)
+0001 ffffffffffffffff state 00 => Proceed(18446744073709551615)
+0000 0700000000000000 state 00 => Disabled(7)
+0002 0800000000000000 state 00 => Disabled(8)
+0101 0900000000000000 state 00 => AlternateChild
+0201 0a00000000000000 state 00 => OtherPoll
+0001 0b00000000000000 state 03 => outside initial poll
+0001 0c00000000000000 state  => short parent
+0001 0d00000000000000 state 00 => Unavailable(13)

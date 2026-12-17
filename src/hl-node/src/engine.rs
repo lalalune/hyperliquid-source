@@ -32,9 +32,8 @@ use evm::{
     EvmStateAdapter, HyperEvmBlockEnv, HyperEvmSpecId, ReadPrecompileOutput,
     ReadPrecompileProvider, TxAdmissionError, dispatch_read_precompile,
 };
-use info_api::handler::{InfoStateSnapshot, OpenOrderSummary, SpotBalanceSummary};
 use info_api::response::DelegatorSummary;
-use info_api::response::spot_meta::{SpotMetadata, SpotToken};
+use info_api::response::extended::DelegationEntry;
 use exchange::bole_liquidation::{
     BeginBlockPhase, BoleLiquidationCrossOrder, SpotPairMeta, build_bole_liquidation_spot_order,
 };
@@ -970,10 +969,6 @@ impl NodeEngine {
         &self.last_begin_block_phases
     }
 
-    pub fn pending_staking_withdrawals_count(&self) -> usize {
-        self.ledgers.withdrawals.pending_by_user.len()
-    }
-
     /// Evaluate clearinghouse liquidation/backstop/ADL status (`clearinghouse::liquidation`).
     pub fn classify_account_liquidation(
         &self,
@@ -1208,7 +1203,7 @@ impl NodeEngine {
         idx
     }
 
-    /// Set the identifier that names `token` in a `spotSend` and in `spotMeta`.
+    /// Set the identifier that names `token` in a `spotSend`.
     pub fn set_spot_token_id(&mut self, token: usize, id: [u8; 16]) {
         self.ledgers.token_ids.retain(|_, other| *other != token);
         self.ledgers.token_ids.insert(id, token);
@@ -1449,6 +1444,49 @@ impl NodeEngine {
             .unwrap_or(0)
     }
 
+    // The guard at 0x2a5a5b8 bypasses the ledger if there is no native token.
+    // Otherwise its wei precision selects a binary64 power of ten at 0x7cab68.
+    fn staking_unit(&self) -> Option<f64> {
+        let spot = &self.ledgers.spot;
+        let index = crate::block_actions::native_token(spot)?;
+        let decimals = spot.tokens[index].wei_decimals;
+        Some(format!("1e{decimals}").parse().expect("a power of ten"))
+    }
+
+    pub(crate) fn delegator_summary(&self, user: &StakingAddress) -> DelegatorSummary {
+        match self.staking_unit() {
+            Some(unit) => self.summary_in_native_units(user, unit),
+            None => DelegatorSummary {
+                delegated: 0.0,
+                undelegated: 0.0,
+                total_pending_withdrawal: 0.0,
+                n_pending_withdrawals: 0,
+            },
+        }
+    }
+
+    /// The rows of `delegations` (`0x2b7c2b0`). There are none without a native token.
+    pub fn delegation_rows(&self, user: &StakingAddress) -> Vec<DelegationEntry> {
+        self.staking_unit()
+            .map_or_else(Vec::new, |unit| crate::delegation::rows(&self.ledgers.delegations, user, unit))
+    }
+
+    fn summary_in_native_units(&self, user: &StakingAddress, unit: f64) -> DelegatorSummary {
+        // 0x4221a90 returns zero on overflow. The admission helper saturates instead.
+        let delegated = self.ledgers.delegations.user_delegations.get(user)
+            .and_then(|rows| rows.values().try_fold(0u64, |sum, row| sum.checked_add(row.amount)))
+            .unwrap_or(0);
+        let pending = self.ledgers.withdrawals.pending_by_user.get(user).copied().unwrap_or_default();
+        // 0x3c3b241 takes pending wei out before converting the available amount.
+        let available = self.staking_user_balance(user).saturating_sub(pending.pending_wei);
+        DelegatorSummary {
+            delegated: delegated as f64 / unit,
+            undelegated: available as f64 / unit,
+            total_pending_withdrawal: pending.pending_wei as f64 / unit,
+            n_pending_withdrawals: pending.pending_count,
+        }
+    }
+
     pub fn staking_pending_for_user(&self, user: &[u8; 20]) -> u64 {
         self.ledgers.withdrawals
             .pending_by_user
@@ -1677,114 +1715,6 @@ impl NodeEngine {
         )?;
         self.refresh_state_root();
         Ok(res)
-    }
-
-    /// Materialize a read-only `InfoStateSnapshot` for `info_api::handler::InfoApiServer`
-    /// directly from live `NodeEngine` spot, orderbook, staking, and builder-fee state.
-    pub fn info_state_snapshot(&self, exchange_time_ms: u64) -> InfoStateSnapshot {
-        let mut snap = InfoStateSnapshot::new(self.chain, self.latest_height(), exchange_time_ms);
-
-        let tokens: Vec<SpotToken<'_>> = self
-            .ledgers
-            .spot
-            .tokens
-            .iter()
-            .enumerate()
-            .map(|(index, spec)| SpotToken {
-                name: spec.name.as_str(),
-                sz_decimals: spec.sz_decimals,
-                wei_decimals: spec.wei_decimals,
-                index: index as u64,
-                token_id: self.spot_token_id(index),
-                is_canonical: index == 0,
-                evm_contract: None,
-                full_name: Some(spec.name.as_str()),
-                deployer_trading_fee_share: 0.0,
-                deployer_label: None,
-            })
-            .collect();
-        let mut meta_buf = Vec::new();
-        let meta = SpotMetadata {
-            universe: &[],
-            tokens: &tokens,
-        };
-        if meta
-        .write_json(&mut meta_buf)
-        .is_ok()
-            && let Ok(json) = String::from_utf8(meta_buf)
-        {
-            snap.spot_meta_json = json;
-        }
-
-        for (&user, balances) in &self.ledgers.spot.user_states {
-            let entries = balances
-                .iter()
-                .map(|(&tok_idx, bal)| {
-                    let coin = self
-                        .ledgers
-                        .spot
-                        .tokens
-                        .get(tok_idx)
-                        .map_or_else(|| format!("TOK{tok_idx}"), |s| s.name.clone());
-                    SpotBalanceSummary {
-                        coin,
-                        token: tok_idx as u32,
-                        total: bal.total.to_string(),
-                        hold: bal.hold.to_string(),
-                    }
-                })
-                .collect();
-            snap.spot_balances.insert(user, entries);
-        }
-
-        for (&asset, book) in self.ledgers.books.iter() {
-            let coin = format!("@{asset}");
-            for rec in book.open_orders() {
-                snap.open_orders
-                    .entry(rec.user)
-                    .or_default()
-                    .push(OpenOrderSummary {
-                        coin: coin.clone(),
-                        side: match rec.side {
-                            Side::Bid => "B".to_string(),
-                            Side::Ask => "A".to_string(),
-                        },
-                        limit_px: rec.limit_px.raw().to_string(),
-                        sz: rec.sz.raw().to_string(),
-                        oid: rec.oid,
-                        timestamp: rec.timestamp,
-                    });
-            }
-        }
-
-        for (&user, &undelegated) in &self.ledgers.withdrawals.user_balances {
-            let n_pending = self
-                .ledgers
-                .withdrawals
-                .pending_by_user
-                .get(&user)
-                .map_or(0, |v| v.pending_count);
-            snap.delegator_summaries.insert(
-                user,
-                DelegatorSummary {
-                    delegated: self.ledgers.delegations.user_total_delegated(&user) as f64,
-                    undelegated: undelegated as f64,
-                    total_pending_withdrawal: 0.0,
-                    n_pending_withdrawals: n_pending,
-                },
-            );
-        }
-
-        let mut builders = BTreeSet::new();
-        for (&user, fees) in &self.ledgers.builder_approvals {
-            for (&builder, &fee) in fees {
-                snap.max_builder_fees.insert((user, builder), fee);
-                builders.insert(builder);
-            }
-        }
-        snap.approved_builders = builders.into_iter().collect();
-
-        snap
     }
 
     pub fn state_summary_json(&self) -> String {

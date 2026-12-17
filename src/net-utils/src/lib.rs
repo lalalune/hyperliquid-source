@@ -17,6 +17,11 @@ pub mod primitives;
 pub mod rate_config;
 pub mod rate_limiter;
 pub mod rw_lock;
+#[cfg(feature = "tcp-reports")]
+#[path = "rw_lock/report.rs"]
+mod delay_report;
+#[cfg(feature = "tcp-reports")]
+pub use delay_report::write_delay_report;
 pub mod stream_protocols;
 pub mod tcp;
 

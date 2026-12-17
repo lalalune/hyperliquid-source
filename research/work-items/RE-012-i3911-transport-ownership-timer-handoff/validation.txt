@@ -1,0 +1,32 @@
+Source base: 2bfd39f4d4f29c7313b41d850379a0babaa3ed9e
+Initially fetched main: 42a0081a4573d2d320bd493baf903daecf3cabcb
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2  tools/fde_extents.py
+2d60ea268f9ecd9dc4649983b521b7a48104e51ba72e7e420adf1c4977aab9e7  research/work-items/RE-002-node115-elf-relro-lsda/census.py
+cde9b0a2b4b469f08af07417193efdd54b9558ec6699b8b7fcf4bc109ca353b0  work/worker07-doctor-verify.log
+
+make doctor verify > work/worker07-doctor-verify.log 2>&1 : exit 0
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9656 evidence-packet manifests and 70568 entries (1 grandfathered rows reference no committed file).
+
+python3 -B research/work-items/RE-012-i3911-transport-ownership-timer-handoff/replay.py
+{"capstone": "5.0.7", "captured_execution": false, "cleanup_paths": 4, "fdes": 3, "lsda_edges": 15, "structural_controls_rejected": ["stack-handle-pointer", "context-variant-selector", "uninitialized-timer-tag", "copy-extent", "frame-destination", "cleanup-argument", "stack-cleanup-base", "sleep-timer-offset", "handle-refcount-branch", "sleep-unwind-timer-call", "EH-call-end", "EH-pad-mid-instruction"], "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"}
+
+Final git fetch origin main: exit 0; origin reported forced update
+42a0081a4573d2d320bd493baf903daecf3cabcb -> 5314014a39a990d727d798ec75f5d1102739ea9f.
+Existing checkout commits were not changed.
+Latest-main README search for 5ab5ad8|5ab5aa2|5ab5224|5ab5381: no matches.
+python3 tools/verify_packets.py: exit 0
+Verified 9657 evidence-packet manifests and 70572 entries
+(1 grandfathered rows reference no committed file).
+sha256sum -c MANIFEST.sha256: four files OK.
+git diff --check: exit 0.
+Full suite/catalogue checks: delegated to coordinator by task; not run here.

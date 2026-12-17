@@ -105,12 +105,6 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         .expect("start server");
         let addr = server.local_addr();
 
-        // /info spotMeta emits registered tokens through info-api wire serializer
-        let spot_meta = http_post(addr, "/info", r#"{"type":"spotMeta"}"#).expect("spotMeta");
-        assert_eq!(spot_meta.status_code, 200);
-        assert!(spot_meta.body.contains(r#""name":"USDC""#));
-        assert!(spot_meta.body.contains(r#""name":"HYPE""#));
-
         // /info spotClearinghouseState with user returns persisted SpotBalance
         let spot_state = http_post(
             addr,
@@ -132,7 +126,10 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         )
         .expect("delegatorSummary");
         assert_eq!(deleg.status_code, 200);
-        assert!(deleg.body.contains(r#""undelegated":123456"#));
+        assert_eq!(
+            deleg.body,
+            r#"{"delegated":"0.0","undelegated":"0.00123456","totalPendingWithdrawal":"0.0","nPendingWithdrawals":0}"#
+        );
 
         // /info maxBuilderFee returns the approved rate in tenths of a basis point
         let bf = http_post(

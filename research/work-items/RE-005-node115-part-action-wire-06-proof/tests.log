@@ -1,0 +1,29 @@
+   Compiling node115-governance-codec v0.1.0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.29s
+     Running unittests src/lib.rs (work/aw6-test/debug/deps/node115_governance_codec-87a7f123a8be25e4)
+
+running 16 tests
+test proposal::tests::long_string_headers_match_target_before_copy ... ok
+test tests::category_field_matches_target_with_prefix_and_tight_buffers ... ok
+test tests::vote_dispatch_is_total_but_category_jump_table_is_bounded ... ok
+test proposal::tests::direct_helper_stops_match_proposal_caller ... ok
+test tests::quorum_boundary_encodings_match_target ... ok
+test quorum_success_preserves_previous_error_words ... ok
+test proposal::tests::proposal_inner_stops_retain_inline_keys ... ok
+test tests::proposal_record_matches_target_and_nested_error_prefixes ... ok
+test proposal::tests::votes_match_target_through_proposal ... ok
+test proposal::tests::tree_matches_target_across_internal_keys ... ok
+test proposal::tests::voter_pairs_match_target ... ok
+test proposal::tests::end_matches_calendar_and_proposal_wires ... ok
+test tests::serializers_match_all_saved_target_cases ... ok
+test tests::all_eighteen_visitors_match_saved_target_cases ... ok
+test proposal::tests::deep_vote_errors_stop_the_proposal ... ok
+test proposal::tests::proposal_value_stream_matches_wrapped_votes_and_leap_second ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests node115_governance_codec
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

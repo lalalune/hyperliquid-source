@@ -6,9 +6,10 @@
 //! dispatch `0x14ba160`). [`byte_payload_chain`] models `0x467f840`, the element-5 decoder of the
 //! byte-payload visitor `0x2fc21d0`, which rejects every byte. Both are checked against vectors
 //! emulated from the #115 bytes (`research/work-items/RE-015-node115-chain-decode-emulation`).
-//! Allocation failure and the depth budget (the emulation starts with 1024) are outside the model.
+//! See [`decode_chain_msgpack_with_depth`] for the identifier depth budget. Allocation failure is outside the model.
 
 use crate::ChainName;
+use core::num::NonZeroU16;
 use alloc::{string::String, vec::Vec};
 
 /// The value an `invalid type` or `invalid value` error reports (serde `Unexpected`).
@@ -55,6 +56,8 @@ pub enum ChainDecodeError {
     InvalidType(Unexpected),
     /// A string marker whose body is not UTF-8 (the bytes visitor rejected it as well).
     Utf8 { valid_up_to: usize, error_len: Option<u8> },
+    /// Entering a sequence, map or extension identifier exhausted the depth budget.
+    DepthLimit,
 }
 
 impl ChainDecodeError {
@@ -67,6 +70,7 @@ impl ChainDecodeError {
             Self::LengthMismatch(_) => 4,
             Self::UnknownVariant(_) | Self::InvalidIndex(_) | Self::InvalidType(_) => 6,
             Self::Utf8 { .. } => 7,
+            Self::DepthLimit => 8,
         }
     }
 }
@@ -91,14 +95,27 @@ pub fn byte_payload_chain(byte: u8) -> Result<ChainName, ChainDecodeError> {
 
 /// `0x2f35c20` over `input`: the result and the number of bytes the reader consumed.
 pub fn decode_chain_msgpack(input: &[u8]) -> (Result<ChainName, ChainDecodeError>, usize) {
-    let mut reader = Reader { input, at: 0 };
+    let (result, used, _) = decode_chain_msgpack_with_depth(input, NonZeroU16::new(1024).unwrap());
+    (result, used)
+}
+
+/// Decode with the caller's nonzero budget at reader offset +0x22. Returns the
+/// result, bytes consumed and remaining budget, including on error. The outer
+/// one-entry enum map does not itself spend depth. Zero on entry would take
+/// a checked subtraction failure in the target on a container identifier.
+pub fn decode_chain_msgpack_with_depth(
+    input: &[u8],
+    depth: NonZeroU16,
+) -> (Result<ChainName, ChainDecodeError>, usize, u16) {
+    let mut reader = Reader { input, at: 0, depth: depth.get() };
     let result = reader.chain();
-    (result, reader.at)
+    (result, reader.at, reader.depth)
 }
 
 struct Reader<'a> {
     input: &'a [u8],
     at: usize,
+    depth: u16,
 }
 
 impl<'a> Reader<'a> {
@@ -152,6 +169,20 @@ impl<'a> Reader<'a> {
         }
     }
 
+    // 0x3183e50 checks depth after the length, before visiting the payload.
+    // Only one identifier is visited per decode. Map and sequence errors
+    // bypass the increment at 0x3184473. Extensions restore at 0x31843d0.
+    fn reject_container(&mut self, kind: Unexpected) -> Result<ChainName, ChainDecodeError> {
+        self.depth -= 1;
+        if self.depth == 0 {
+            return Err(ChainDecodeError::DepthLimit);
+        }
+        if matches!(kind, Unexpected::NewtypeStruct) {
+            self.depth += 1;
+        }
+        Err(ChainDecodeError::InvalidType(kind))
+    }
+
     fn identifier(&mut self, marker: u8) -> Result<ChainName, ChainDecodeError> {
         use ChainDecodeError::{InvalidType, TypeMismatch};
         let signed = |value: i64| -> Result<ChainName, ChainDecodeError> { Err(InvalidType(Unexpected::Signed(value))) };
@@ -188,20 +219,20 @@ impl<'a> Reader<'a> {
             }
             0xcb => Err(InvalidType(Unexpected::Float(f64::from_bits(self.exact(8)?)))),
             // sequences, maps and extensions: the length is read, the contents are not
-            0x90..=0x9f => Err(InvalidType(Unexpected::Seq)),
+            0x90..=0x9f => self.reject_container(Unexpected::Seq),
             0xdc | 0xdd => {
                 self.exact(2 << (marker - 0xdc))?;
-                Err(InvalidType(Unexpected::Seq))
+                self.reject_container(Unexpected::Seq)
             }
-            0x80..=0x8f => Err(InvalidType(Unexpected::Map)),
+            0x80..=0x8f => self.reject_container(Unexpected::Map),
             0xde | 0xdf => {
                 self.exact(2 << (marker - 0xde))?;
-                Err(InvalidType(Unexpected::Map))
+                self.reject_container(Unexpected::Map)
             }
-            0xd4..=0xd8 => Err(InvalidType(Unexpected::NewtypeStruct)),
+            0xd4..=0xd8 => self.reject_container(Unexpected::NewtypeStruct),
             0xc7..=0xc9 => {
                 self.exact(1 << (marker - 0xc7))?;
-                Err(InvalidType(Unexpected::NewtypeStruct))
+                self.reject_container(Unexpected::NewtypeStruct)
             }
             0xc1 => Err(TypeMismatch(marker)),
         }

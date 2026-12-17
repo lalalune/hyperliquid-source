@@ -1,0 +1,110 @@
+03ee18ef 660f6f05893657fc                 movdqa xmm0, xmmword ptr [rip - 0x3a8c977]
+03ee18f7 660f1f840000000000               nop word ptr [rax + rax]
+03ee1900 660fefc9                         pxor xmm1, xmm1
+03ee1904 66410f640c0f                     pcmpgtb xmm1, xmmword ptr [r15 + rcx]
+03ee190a 660febc8                         por xmm1, xmm0
+03ee190e 66410f7f0c0f                     movdqa xmmword ptr [r15 + rcx], xmm1
+03ee1914 660fefc9                         pxor xmm1, xmm1
+03ee1918 66410f644c0f10                   pcmpgtb xmm1, xmmword ptr [r15 + rcx + 0x10]
+03ee191f 660febc8                         por xmm1, xmm0
+03ee1923 66410f7f4c0f10                   movdqa xmmword ptr [r15 + rcx + 0x10], xmm1
+03ee192a 4883c120                         add rcx, 0x20
+03ee192e 4883c6fe                         add rsi, -2
+03ee1932 75cc                             jne 0x3ee1900
+03ee1934 a801                             test al, 1
+03ee1936 7418                             je 0x3ee1950
+03ee1938 660fefc0                         pxor xmm0, xmm0
+03ee193c 66410f64040f                     pcmpgtb xmm0, xmmword ptr [r15 + rcx]
+03ee1942 660feb05363657fc                 por xmm0, xmmword ptr [rip - 0x3a8c9ca]
+03ee194a 66410f7f040f                     movdqa xmmword ptr [r15 + rcx], xmm0
+03ee1950 4883fa10                         cmp rdx, 0x10
+03ee1954 0f8252030000                     jb 0x3ee1cac
+03ee195a 4889d7                           mov rdi, rdx
+03ee195d ba10000000                       mov edx, 0x10
+03ee1962 4c01ff                           add rdi, r15
+03ee1965 4c89fe                           mov rsi, r15
+03ee1968 ff15fadb5f02                     call qword ptr [rip + 0x25fdbfa]
+03ee19c3 f3430f6f041f                     movdqu xmm0, xmmword ptr [r15 + r11]
+03ee19c9 660fd7e8                         pmovmskb ebp, xmm0
+03ee19cd 4d89dd                           mov r13, r11
+03ee19d0 85ed                             test ebp, ebp
+03ee19d2 0f843a010000                     je 0x3ee1b12
+03ee19d8 f3440fbce5                       tzcnt r12d, ebp
+03ee19dd 4d01ec                           add r12, r13
+03ee19e0 4921c4                           and r12, rax
+03ee19e3 43803c2700                       cmp byte ptr [r15 + r12], 0
+03ee19e8 0f894b010000                     jns 0x3ee1b39
+03ee19ee 4989fd                           mov r13, rdi
+03ee19f1 4d29dd                           sub r13, r11
+03ee19f4 4c89e5                           mov rbp, r12
+03ee19f7 4c29dd                           sub rbp, r11
+03ee19fa 4c31ed                           xor rbp, r13
+03ee19fd 4821c5                           and rbp, rax
+03ee1a00 4883fd10                         cmp rbp, 0x10
+03ee1a04 0f8246010000                     jb 0x3ee1b50
+03ee1a0a 4d89e3                           mov r11, r12
+03ee1a0d 49f7d3                           not r11
+03ee1a10 4d6bdb68                         imul r11, r11, 0x68
+03ee1a14 4d01fb                           add r11, r15
+03ee1a17 430fb62c27                       movzx ebp, byte ptr [r15 + r12]
+03ee1a1c 48c1ea39                         shr rdx, 0x39
+03ee1a20 4d8d6c24f0                       lea r13, [r12 - 0x10]
+03ee1a25 4921c5                           and r13, rax
+03ee1a28 43881427                         mov byte ptr [r15 + r12], dl
+03ee1a2c 4c8b3b                           mov r15, qword ptr [rbx]
+03ee1a2f 4388542f10                       mov byte ptr [r15 + r13 + 0x10], dl
+03ee1a34 4080fdff                         cmp bpl, 0xff
+03ee1a38 0f8458010000                     je 0x3ee1b96
+03ee1b0d e97efeffff                       jmp 0x3ee1990
+03ee1b12 41bc10000000                     mov r12d, 0x10
+03ee1b18 4d89dd                           mov r13, r11
+03ee1b1b 4d01e5                           add r13, r12
+03ee1b1e 4921c5                           and r13, rax
+03ee1b21 f3430f6f042f                     movdqu xmm0, xmmword ptr [r15 + r13]
+03ee1b27 660fd7e8                         pmovmskb ebp, xmm0
+03ee1b2b 4983c410                         add r12, 0x10
+03ee1b2f 85ed                             test ebp, ebp
+03ee1b31 0f85a1feffff                     jne 0x3ee19d8
+03ee1b37 ebe2                             jmp 0x3ee1b1b
+03ee1b39 66410f6f07                       movdqa xmm0, xmmword ptr [r15]
+03ee1b3e 660fd7e8                         pmovmskb ebp, xmm0
+03ee1b42 f3440fbce5                       tzcnt r12d, ebp
+03ee1b47 e9a2feffff                       jmp 0x3ee19ee
+03ee1b4c 0f1f4000                         nop dword ptr [rax]
+03ee1b50 48c1ea39                         shr rdx, 0x39
+03ee1b54 4c8d4ff0                         lea r9, [rdi - 0x10]
+03ee1b58 4c21c8                           and rax, r9
+03ee1b5b 4188143f                         mov byte ptr [r15 + rdi], dl
+03ee1b5f 4c8b3b                           mov r15, qword ptr [rbx]
+03ee1b62 4188540710                       mov byte ptr [r15 + rax + 0x10], dl
+03ee1b67 4c39f7                           cmp rdi, r14
+03ee1b6a 488d7f01                         lea rdi, [rdi + 1]
+03ee1b6e 0f8480000000                     je 0x3ee1bf4
+03ee1b74 413a343f                         cmp sil, byte ptr [r15 + rdi]
+03ee1b78 71ed                             jno 0x3ee1b67
+03ee1b7a 4889f8                           mov rax, rdi
+03ee1b7d 48f7d0                           not rax
+03ee1b80 4c6bc868                         imul r9, rax, 0x68
+03ee1b84 4d01f9                           add r9, r15
+03ee1b87 4889f8                           mov rax, rdi
+03ee1b8a 48f7d8                           neg rax
+03ee1b8d 4c6bd068                         imul r10, rax, 0x68
+03ee1b91 e9fafdffff                       jmp 0x3ee1990
+03ee1b96 488d47f0                         lea rax, [rdi - 0x10]
+03ee1b9a 48234308                         and rax, qword ptr [rbx + 8]
+03ee1b9e 41c6043fff                       mov byte ptr [r15 + rdi], 0xff
+03ee1ba3 41c6440710ff                     mov byte ptr [r15 + rax + 0x10], 0xff
+03ee1bf4 488b4308                         mov rax, qword ptr [rbx + 8]
+03ee1bf8 4c8b6b18                         mov r13, qword ptr [rbx + 0x18]
+03ee1bfc 488d4801                         lea rcx, [rax + 1]
+03ee1c00 4889ca                           mov rdx, rcx
+03ee1c03 48c1ea03                         shr rdx, 3
+03ee1c07 4883e1f8                         and rcx, 0xfffffffffffffff8
+03ee1c0b 4829d1                           sub rcx, rdx
+03ee1c0e 4883f808                         cmp rax, 8
+03ee1c12 480f42c8                         cmovb rcx, rax
+03ee1c16 4c29e9                           sub rcx, r13
+03ee1c19 48b80100000000000080             movabs rax, 0x8000000000000001
+03ee1c23 48894b10                         mov qword ptr [rbx + 0x10], rcx
+03ee1cac bf10000000                       mov edi, 0x10
+03ee1cb1 e9acfcffff                       jmp 0x3ee1962

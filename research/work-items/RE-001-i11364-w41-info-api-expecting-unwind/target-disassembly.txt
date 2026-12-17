@@ -1,0 +1,13 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000027737f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35d4c40>:
+ 27737f0:	48 8b 3e             	mov    (%rsi),%rdi
+ 27737f3:	48 8b 46 08          	mov    0x8(%rsi),%rax
+ 27737f7:	48 8b 40 18          	mov    0x18(%rax),%rax
+ 27737fb:	48 8d 35 74 d8 ec fd 	lea    -0x213278c(%rip),%rsi        # 641076 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x57073ba>
+ 2773802:	ba 2f 00 00 00       	mov    $0x2f,%edx
+ 2773807:	ff e0                	jmp    *%rax
