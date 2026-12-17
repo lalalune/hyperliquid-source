@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,972,971 | 2,253 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 40,732 | 146 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 50,538 | 136 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 56,765 | 134 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 57,024 | 135 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 185,760 | 619 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 66,514 | 325 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 621,177 | 1,757 |
@@ -21,7 +21,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,605 | 467 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 154,508 | 589 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 130,824 | 395 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 54,786 | 178 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 55,275 | 179 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,780 | 182 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 104,879 | 236 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 456,121 | 257 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,850,572/83,719,936 bytes (47.59986%). Raw-equal positions: 38,843,656/83,719,936 (46.39714%). Whole ELF reproduced: no.
+Compared .text: 39,851,320/83,719,936 bytes (47.60075%). Raw-equal positions: 38,844,329/83,719,936 (46.39794%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,626 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,628 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -6835,6 +6835,7 @@ Of 135,313 node #115 unwind-index entries, 96,626 start at the address of a comp
 | [VIP fee struct (ntl_cutoff, rates, staking_keep_frac_for_referrer) rmp-serde Serialize, ThinLTO copy at 0x5496770](../research/work-items/RE-004-node115-vip-fees-rmp/records.json) | `0x5496770..0x5496912` | Rust 1.95.0 ThinLTO first-party VIP fee rmp-serde serializer | 376/418 (89.95%) |
 | [Staking discount tier (boms, discount) rmp-serde Serialize at 0x54975d0](../research/work-items/RE-004-node115-stake-discount-tier-rmp/records.json) | `0x54975d0..0x54976cf` | Rust 1.95.0 ThinLTO first-party staking discount tier rmp-serde serializer | 227/255 (89.02%) |
 | [Fee-state struct with two skip-if-zero u64 fields (keys b, s) rmp-serde Serialize at 0x548e850](../research/work-items/RE-004-node115-fee-skip-zero-pair-rmp/records.json) | `0x548e850..0x548e96f` | Rust 1.95.0 ThinLTO first-party fee-state rmp-serde serializer | 261/287 (90.94%) |
+| [Fee-state struct with four skip-if-zero fields (keys w, u, C, P) rmp-serde Serialize at 0x547a880](../research/work-items/RE-004-node115-fee-skip-zero-quad-rmp/records.json) | `0x547a880..0x547aa69` | Rust 1.95.0 ThinLTO first-party fee-state rmp-serde serializer | 441/489 (90.18%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-i3906-foundation-relocations/comparison.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 201/221 (90.95%) |
@@ -11261,6 +11262,7 @@ Of 135,313 node #115 unwind-index entries, 96,626 start at the address of a comp
 | [transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (160B enum, 0x4e483d0)](../research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/comparison.json) | `0x4e483d0..0x4e48752` | first-party clean-room rebuild | 886/898 (98.66%) |
 | [transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (40B, 0x4e49110)](../research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/comparison.json) | `0x4e49110..0x4e49488` | first-party clean-room rebuild | 876/888 (98.65%) |
 | [Profiled rw lock writer-overlap tracking constructor Tracking::new (0x4771dc0)](../research/work-items/RE-012-node115-rw-tracking-ctor/records.json) | `0x4771dc0..0x4771f65` | first-party clean-room rebuild | 359/421 (85.27%) |
+| [Profiled rw lock builder ProfiledRwLock<T>::with_tracking (0x567bc40)](../research/work-items/RE-012-node115-rw-tracking-ctor/records.json) | `0x567bc40..0x567bd43` | first-party clean-room rebuild | 232/259 (89.58%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x28675e0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x28675e0..0x286765e` | first-party clean-room rebuild | 126/126 (100.00%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x4447b20)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4447b20..0x4447b9e` | first-party clean-room rebuild | 126/126 (100.00%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x4d63590)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d63590..0x4d6360e` | first-party clean-room rebuild | 126/126 (100.00%) |
