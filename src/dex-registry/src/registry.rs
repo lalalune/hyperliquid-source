@@ -682,6 +682,33 @@ impl<C> DexRegistry<C> {
         }
     }
 
+    /// Applies resolved `setOpenInterestCaps` entries as step `0x2c44900` of the
+    /// raw 7 body does (RE-010-node115-set-oi-caps-apply). Entries apply in
+    /// order. The asset word selects row `asset / 10000`, and Main rows are
+    /// skipped. `Some(cap)` inserts or replaces `asset_to_oi_cap[asset]`;
+    /// `None` removes it. For a row index past the vector, #115 panics
+    /// (`unwrap` of status 0x156). Here that returns `UnknownPdi`, and the
+    /// earlier entries stay applied.
+    pub fn apply_open_interest_caps(
+        &mut self,
+        caps: &[(u64, Option<u64>)],
+    ) -> Result<(), RegistryError> {
+        for &(asset, cap) in caps {
+            let pdi = Pdi(usize::try_from(asset / 10_000).unwrap_or(usize::MAX));
+            if let DexMetadata::Hip3 { schema, .. } = &mut self.get_mut(pdi)?.metadata {
+                match cap {
+                    Some(cap) => {
+                        schema.asset_to_oi_cap.insert(asset, cap);
+                    }
+                    None => {
+                        schema.asset_to_oi_cap.remove(&asset);
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Checks the caller's permission and the HIP-3 DEX state.
     /// Assumes successful payload checks and row lookup. Migration has
     /// its own admission table at 0x60a7f0. Ordinary selectors reached with
