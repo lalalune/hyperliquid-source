@@ -17,8 +17,10 @@ whole prior corpus.
   `RE-015-node115-locus-chain-field-and-gate` and reuses the corpus and harness of
   `RE-015-node115-chain-decode-emulation` (pinned by SHA-256 in `verify.py`). Related packets:
   `RE-012-node115-startup-join-input-sources` (the thread and closure `0x4d99190`, and the expected
-  byte F+0x959 as the local chain), `RE-012-node115-startup-join-selection-exits` (the builder input
-  `[packet+0x18]` and the `0x5646ba8` compare), `RE-016-state-materialize-3c2e860-115`,
+  byte F+0x959 as the local chain), `RE-012-node115-startup-join-chain-compare` (`r15b`, the local
+  operand of the `0x5646ba8` compare), `RE-012-node115-gossip-config-decoder` (the `0x5645c56` chain
+  check), `RE-012-node115-startup-join-selection-exits` (the builder input `[packet+0x18]` and the
+  `0x5646ba8` compare), `RE-016-state-materialize-3c2e860-115`,
   `RE-008-locus-msc-fields-115` (`chn` is Locus field 5 at +0xb9a), `RE-009-abci-state-read-115` and
   `RE-001-node115-decoder-type-names` (names of the decoder copies).
 - Target release and full SHA-256: Linux x86-64 node #115,
@@ -100,13 +102,16 @@ A run takes about three minutes. It needs `capstone` and `numpy`.
     - a frame or result-block pointer refuses the function.
 
     A refused callee counts as unknown. A refusal in `0x4bacee0` or `0x4d99190` fails the stage.
-  - **Check.** At every exit of `0x4bacee0` the result tag byte must be known. Where it is 9, the
+  - **Check.** At every exit of `0x4bacee0` the result tag byte must be known to be 9 or known to
+    differ from 9: an immediate other than 9, or the fact "≠ 9" itself ("≠ k" for another k is not
+    enough). Where it is 9, the
     qword at +8 must be an allocation still marked filled by `0x4bad0ca` or `0x4bada9e`. Both
     copies must occur. `0x4d99190` is then run with that summary of `0x4bacee0`: every exit must
     store tag 0x44 or 0x38, and tag 0x44 must come with one of the two boxes at +8.
   - **Joins.** Beyond 64 states at an instruction, only states with the same stack depth, result
     cells, filled boxes and heap values are joined. A joined byte keeps "≠ 9" when every input
-    differs from 9, and escapes are united.
+    differs from 9; a value whose low byte is unknown (a pointer, for example) may be 9. Escapes are
+    united.
 
 ## Observations
 
@@ -211,6 +216,56 @@ A run takes about three minutes. It needs `capstone` and `numpy`.
    - **Stack arguments.** The depth scan bounds the stack-argument reads of every direct target. It
      resolves the probe loop of `0x49da420`, which reads none. Only the import call `0x141e4be` (in
      `0x141e3a0`) and the register call `0x4df4861` (in `0x4df4820`) get the 0x30-byte default.
+9. **The other `0x478c610` caller decodes the gossip config.** `records.json`
+   (`gossip_config_chain`) holds the results.
+   - **Type.** `0x48d0280` builds six field names as error `&str` values (`lea rax, [rip + name]`,
+     then the pointer and length at `[rsp+0x10]`/`[rsp+0x18]`):
+
+     | Field | Site | String |
+     | --- | --- | --- |
+     | `root_node_ips` | `0x48d1169` | `0x90f957` |
+     | `try_new_peers` | `0x48d154a` | `0x90f964` |
+     | `chain` | `0x48d15b0` | `0x90e9a5` |
+     | `reserved_peer_ips` | `0x48d206b` | `0x90f971` |
+     | `n_gossip_peers` | `0x48d2113` | `0x90f982` |
+     | `split_client_blocks` | `0x48d2017` | `0x90f990` |
+
+     The `.rodata` text right after `split_client_blocks` is `struct GossipConfigInner`.
+   - **Chain arms.** The named arm checks its duplicate slot (`cmp byte ptr [rsp+0x40], 4` at
+     `0x48d068d`) before `call 0x478c610` at `0x48d06a0`. The positional arm calls it at
+     `0x48d18f4`.
+   - **Callers.** `0x48d0280` is entered only from `0x50dbf7b` in `0x50dbcb0`. `0x50dbcb0` is entered
+     only from `0x57d263d` in `0x57d25e0` and `0x57d304d` in `0x57d2f80`.
+   - **Not run by the join's calls.** Neither `0x48d0280` nor `0x50dbcb0` is in the closure of
+     `0x4d99190` (29,954 functions), the join helper `0x56467d0` (4,946) or the builder `0x3c13610`
+     (3,924). This is a call-graph result. `0x48d0280` does not run inside the joined thread, the join
+     helper or the builder, so its decode does not produce the peer byte `[rax+0xb9a]`. It does not
+     show that the decoded value stays away from the compare: values also travel through memory.
+   - **Positive control.** The same walk from `0x57d25e0` (905 functions) and from `0x57d2f80`
+     (1,233) reaches `0x48d0280` and `0x478c610`.
+   - **The compare's other operand is a `GossipConfigInner.chain` byte.** Two RE-012 packets derive
+     this. `verify.py` checks only their instruction rows (`local_operand_rows`).
+     - `RE-012-node115-startup-join-input-sources`: the constructor `0x2af45f0` clones the
+       `GossipConfigInner` record. Its byte `+0x42` is `chain` (named by the `Debug` formatter
+       `0x5656a20`). The poll `0x2ad7140` carries that byte to `F+0x959`
+       (`0x2ad8679 mov byte ptr [rbx + 0x959], cl`).
+     - `RE-012-node115-startup-join-chain-compare`: `0x2ad9ec1 movzx ecx, byte ptr [rbx + 0x959]`
+       feeds the slot call at `0x2ad9fcc` (slot `0x64e7388` → `0x56467d0`). There,
+       `0x56467e9 mov r15d, ecx` is the only `r15` definition that reaches
+       `0x5646ba8 cmp byte ptr [rax + 0xb9a], r15b`.
+
+     So the configuration's `chain` byte is the local operand `r15b`. The peer's Locus `chn`
+     (observations 2–8) is the other operand.
+   - **A second chain check.** `RE-012-node115-gossip-config-decoder` reports that `0x5645c56`
+     (`cmp bpl, byte ptr [rsp + 0x172]`, in `0x5644fd0`) compares the requested chain byte with the
+     loaded one. `0x5644fd0` calls the startup loader `0x57d25e0` at `0x56450c3`. Both rows are
+     checked.
+   - **Census between the decoder and the constructor** (`upstream_callers`, call edges only):
+     - `0x57d25e0` ← `0x56450c3` in `0x5644fd0`, `0x57d2392` in `0x57d2200`;
+     - `0x57d2f80` ← `0x5a62925` in `0x5a628d0`, `0x5a84ae9` in `0x5a82670`;
+     - `0x5644fd0` ← RELATIVE slot `0x64e74d0` only. That slot is called from `0x2af46b4` in the
+       constructor `0x2af45f0`, from `0x2cbbda8` in `0x2cbbbe0` and from `0x5644c70` in
+       `0x5644c40`.
 
 ## Inferences
 
@@ -224,6 +279,12 @@ A run takes about three minutes. It needs `capstone` and `numpy`.
   `[packet+0x18]`, and the builder and `0x3c2e860` copying `in[0..0x1108]`.
 - The `0x2f35c20` copy is not on this path. All of its callers sit below `0x422e410`, which the
   joined thread never reaches and `0x56467d0` does not reference.
+- The node's gossip configuration has its own `chain` field (`GossipConfigInner`), decoded by the
+  same copy `0x478c610` in `0x48d0280`. That decode does not produce the peer byte `[rax+0xb9a]`,
+  because it does not run in the join's call closures. The configuration's `chain` byte is the
+  compare's local operand `r15b` instead (RE-012 packets). By the census edges, the constructor
+  `0x2af45f0` reaches the loader `0x5644fd0`, which reaches `0x48d0280`. The values are not traced
+  through those functions, so it is not shown here that the cloned record is the decoded one.
 - On the whole corpus, `0x478c610` and `0x2f35c20` give the same result tag, chain tag, consumed
   count and error payload. `decode_chain_msgpack` therefore models the decoder on the join path as
   well.
@@ -238,7 +299,7 @@ dropped row must each be rejected.
 
 ## Controls
 
-Sixteen patched copies of the image must fail the check they target: `verify.py` runs only that
+Eighteen patched copies of the image must fail the check they target: `verify.py` runs only that
 stage and requires its message. Every code patch replaces whole instructions (checked).
 
 | Control | Patch | Check that must fail |
@@ -259,19 +320,50 @@ stage and requires its message. Every code patch replaces whole instructions (ch
 | M13 | `0x4badaa4` `cmp ebp, 1; jne` → `mov rdi, r15; call 0x4892290; nop` (a callee writes the filled box) | box provenance |
 | M14 | same 9 bytes → `mov [r14+0x40], r15; call 0x4892290` (the box escapes, then a call) | box provenance |
 | M15 | same 9 bytes → `mov byte ptr [r15], 0; nop` (a store into the filled box) | box provenance |
+| M16 | `0x4badaa4..0x4badabd` (25 bytes) → `lea rdi, [rsp+0x88]; mov byte ptr [rdi], 9; mov [rdi+8], r15; call 0x61d4740; nop` (the result block gets tag 9 and the filled box; a summarised callee given the block reads the box pointer at +8 and writes through it) | box provenance |
+| M17 | `0x4badaa4` `cmp ebp, 1; jne` → `cmp al, 5; jne 0x4badb65; nop`, and `0x4badb65` `mov byte ptr [rsp+0x88], 4` → `mov byte ptr [rsp+0x88], al; nop` (that error exit's tag is known only to differ from 5, so it may be 9 with no box at +8) | box provenance |
 
-All sixteen are caught. K1–K3 test the kill side of the must-taint, and `engine_mutants` in
-`records.json` switches each of its kill rules off in turn and reruns K1–K3:
+`0x61d4740` is a 12-byte FDE, `endbr64; mov rax, qword ptr [rdi + 8]; mov dword ptr [rax + 8], esi;
+ret` (checked). Its summary reads bytes 8–16 through `rdi` and writes nothing through `rdi` itself.
+
+**Direct checks** (`engine_checks`) fix the verdicts of three functions on synthetic states:
+- `exit_kind`: tag 9 with the filled box is Ok. Tag 9 with an allocation not marked filled, or with a
+  frame address, is rejected. Tag 4 and a tag known not to be 9 are error exits. A tag known only
+  not to be 5, and an unknown tag, are rejected.
+- `fl_join`: bytes 4 and "≠ 9" join to "≠ 9". Byte 4 joined with 9, with "≠ 5", with a frame
+  address or with an allocation gives unknown. Equal values are kept.
+- `fl_reach`: a callee that may read the cell holding the box pointer spoils and exposes the box. A
+  read range that misses the cell leaves the box filled.
+
+All eighteen controls are caught and all sixteen checks hold. K1–K3 test the kill side of the
+must-taint, and `engine_mutants` in `records.json` switches each of its kill rules off in turn and
+reruns K1–K3:
 - with the store kill off, K1 escapes;
 - with the other-write kill off, K2 escapes;
 - with the callee clobber off, K3 and K1 escape.
 
-M13–M15 test the spoil side of box provenance in the same way (`box_engine_mutants`). With the
-argument rule off, M13 escapes; with the escape rule off, M14 escapes; with the store rule off, M15
-escapes. So each rule of both engines is exercised by a control.
+`box_engine_mutants` does the same for the six rules of the box engine (`BOX_RULES`). It reruns
+M13–M17 and the direct checks with each rule off:
+- argument rule off: M13 escapes;
+- escape rule off: M14 escapes;
+- store rule off: M15 escapes;
+- reach rule off (pointers found in callee-readable memory): M16 escapes and the first reach check
+  fails;
+- exit-tag rule off (any "≠ k" tag counts as an error exit): the `0x4bacee0` exit check no longer
+  catches M17, and the "≠ 5" exit check fails. The closure check still rejects M17: the "≠ 5" tag
+  may be 9 at `0x4d991da`, so `0x4d99190` may return tag 0x44 with an unknown +8;
+- join rule off (an unknown low byte not counted as possibly 9): no control escapes, and the join
+  checks with a frame address and with an allocation fail. No patched image here reaches a join
+  where this rule decides a verdict.
 
-The `box_return` and `box_a1` records are identical under five `PYTHONHASHSEED` values. A check run
-in a separate process with another seed reproduces `records.json` exactly.
+So every rule that the two sweeps switch is exercised by a control or a direct check. The reach,
+exit-tag and join rules are the three mutations of `verify.py` that the round-3 review found
+surviving every earlier control. Only these switchable rules are mutation-tested. The rest of both
+engines is not: for example constant propagation, the CFG and jump tables, `fl_refine`, summary
+footprints and the frame bookkeeping.
+
+`records.json` is written with `PYTHONHASHSEED=1`. A check run in a separate process with
+`PYTHONHASHSEED=7` reproduces `records.json` and `vectors.tsv` exactly.
 
 ## Unknowns and limitations
 
@@ -282,8 +374,12 @@ in a separate process with another seed reproduces `records.json` exactly.
 - **Map visitor `0x4827e70`.** The verifier does not trace its internal flow: its Locus at
   `rsp+0xbf8` from `0x48284dc` to its result +0xb9a. The Exchange map-arm result starts from that
   function's output.
-- **Other unexamined parts.** The two `0x478c610` calls in `0x48d0280`, and which encoding (map or
-  array) peers send.
+- **Other unexamined parts.**
+  - Which encoding (map or array) peers send.
+  - The value path of the decoded `GossipConfigInner` from `0x48d0280` through `0x50dbcb0`,
+    `0x57d25e0`/`0x57d2f80` and `0x5644fd0` to the record that `0x2af45f0` clones (and so to
+    `F+0x959`). Observation 9 gives call edges only. The `0x5645c56` check and the join compare's
+    local operand are taken from the RE-012 packets.
 - **Shared builder.** `0x3c13610` also runs from `0x3c13520` (after a `0x422e410` read), `0x2adce40`
   and `0x2cc1120`. Whether those file-based paths feed another chain check is not examined.
 - **Path cap.** The 48-state cap can only lose taint; it cannot invent taint.

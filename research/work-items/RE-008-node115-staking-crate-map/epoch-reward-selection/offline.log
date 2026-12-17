@@ -1,0 +1,99 @@
+RE-008 #3928 | node #115 | offline
+c3eaab2e8a7289616510d68bb90ba4dff3e9214f
+Linux x86_64
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+8b3710fea3d99f53da27e0dbcd0a808c06067e278f6ac650c4afc61875034caf  src/node115-staking/Cargo.toml
+7ff3b0b7e7deae55fb3bb27b6fbe6132281f7cef8eb5be693a2edea455c57f7d  src/node115-staking/Cargo.lock
+26d27d52b288248f4356acffb4f0d0bcc66fb53fb93f2cc98729387f929dc2df  src/node115-staking/src/snapshot/history.rs
+8270e4cfc0e5885911cc1b5e0cb505940c212299458a09bf3bc5e6cb7441800a  src/node115-staking/src/rewards.rs
+2a1596f37c682badbe2fb842b7411db67386efe4423b459b0e8fd040394d19d5  src/node115-staking/src/snapshot/membership.rs
+dfebc57b49ee5480138ab7dba65079a4a455525c84e1b8d9fdf45e3c9355a3e6  src/node115-staking/tests/history_membership.rs
+Before (test only, 21b22d3de26cef6c1f8f3da41789a11ed53d55c0, status 101)
+error[E0599]: no method named `reward_snapshot` found for struct `StakingView<'a>` in the current scope
+   --> tests/history_membership.rs:265:14
+    |
+259 | /             StakingView {
+260 | |                 history,
+261 | |                 clock,
+262 | |                 delegations: &live,
+...   |
+265 | |             .reward_snapshot(&state)
+    | |             -^^^^^^^^^^^^^^^ method not found in `StakingView<'_>`
+    | |_____________|
+    |
+
+error[E0599]: no method named `reward_snapshot` found for struct `StakingView<'a>` in the current scope
+   --> tests/history_membership.rs:319:10
+    |
+313 | /         StakingView {
+314 | |             history: &history,
+315 | |             clock,
+316 | |             delegations: &live,
+...   |
+319 | |         .reward_snapshot(&state)
+    | |         -^^^^^^^^^^^^^^^ method not found in `StakingView<'_>`
+    | |_________|
+    |
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-staking` (test "history_membership") due to 2 previous errors
+After (status 0)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/history_membership.rs (work/w4-3928/target/debug/deps/history_membership-b0fee210b21403d0)
+
+running 2 tests
+test reward_snapshot_distinguishes_missing_empty_and_overflow ... ok
+test reward_snapshot_uses_the_pre_capture_row_and_its_own_cap ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+Suite (status 0)
+      1 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+      7 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     13 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      3 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      3 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Negative controls in copied crate (status 101 each)
+lag
+test reward_snapshot_distinguishes_missing_empty_and_overflow ... FAILED
+test reward_snapshot_uses_the_pre_capture_row_and_its_own_cap ... FAILED
+thread 'reward_snapshot_distinguishes_missing_empty_and_overflow' (228121) panicked at tests/history_membership.rs:322:30:
+thread 'reward_snapshot_uses_the_pre_capture_row_and_its_own_cap' (228122) panicked at tests/history_membership.rs:273:13:
+  left: 10
+ right: 1810
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+activation
+test reward_snapshot_uses_the_pre_capture_row_and_its_own_cap ... FAILED
+thread 'reward_snapshot_uses_the_pre_capture_row_and_its_own_cap' (228574) panicked at tests/history_membership.rs:273:13:
+  left: 10
+ right: 1810
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+total
+test reward_snapshot_uses_the_pre_capture_row_and_its_own_cap ... FAILED
+test reward_snapshot_distinguishes_missing_empty_and_overflow ... FAILED
+thread 'reward_snapshot_uses_the_pre_capture_row_and_its_own_cap' (228872) panicked at tests/history_membership.rs:275:13:
+  left: Some(11)
+ right: Some(300)
+thread 'reward_snapshot_distinguishes_missing_empty_and_overflow' (228871) panicked at tests/history_membership.rs:326:5:
+  left: Some(4)
+ right: None
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+minimum
+test reward_snapshot_uses_the_pre_capture_row_and_its_own_cap ... FAILED
+thread 'reward_snapshot_uses_the_pre_capture_row_and_its_own_cap' (229285) panicked at tests/history_membership.rs:276:13:
+  left: {[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]: 100, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]: 200}
+ right: {[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]: 8, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]: 3}
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+live
+test reward_snapshot_uses_the_pre_capture_row_and_its_own_cap ... FAILED
+thread 'reward_snapshot_uses_the_pre_capture_row_and_its_own_cap' (229852) panicked at tests/history_membership.rs:270:9:
+  left: {}
+ right: {[11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11], [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]}
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s

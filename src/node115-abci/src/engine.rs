@@ -657,11 +657,25 @@ impl AbciEngine {
             .map_err(ApplyBlockPipelineError::Admission)?;
         let scope = block_depth::BlockScope::enter(self.root_context_mode);
         if let Some(incoming) = incoming_clock {
-            self.state
+            let clocks = self
+                .state
                 .clocks
                 .as_mut()
-                .ok_or(ApplyBlockPipelineError::MissingRestoredClocks)?
-                .advance_for_replay(incoming);
+                .ok_or(ApplyBlockPipelineError::MissingRestoredClocks)?;
+            let new_bucket = match &mut self.state.begin_block_logic_guard {
+                Some(guard) => guard
+                    .advance(incoming)
+                    .ok_or(ApplyBlockPipelineError::ZeroBeginBlockPeriod)?,
+                None => false,
+            };
+            clocks.advance_for_replay(incoming);
+            // On a new bucket, 0x54bcc64 and 0x54bcce4 compare the stored
+            // signed dates even when the incoming clock did not replace them.
+            if new_bucket && (clocks.previous.date_word as i32) < (clocks.current.date_word as i32) {
+                // The zero stores at 0x54bcd89 and 0x54bcd92 cover +0xb40/+0xb48.
+                self.state.actions.checks = 0;
+                self.state.actions.successful_checks = 0;
+            }
         }
         self.state.advance_block(input.block.new_round);
         execute(&mut self.state);
@@ -923,6 +937,8 @@ impl ApplyBlockPipelineInput<'_> {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ApplyBlockPipelineError {
     MissingRestoredClocks,
+    /// Fixture rejection before mutation for an invalid compact DIV operand.
+    ZeroBeginBlockPeriod,
     Precondition(ApplyBlockPreconditionError),
     Admission(BlockAdmissionError),
 }

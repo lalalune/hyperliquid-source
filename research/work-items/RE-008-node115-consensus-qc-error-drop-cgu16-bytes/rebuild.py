@@ -1,4 +1,4 @@
-"""Rebuild two further node #115 consensus QcError drop glue copies (0x5a4da30, 0x2dfa490) and compare them.
+"""Rebuild three further node #115 consensus QcError drop glue copies (0x5a4da30, 0x2dfa490, 0x56365d0) and compare them.
 
 Usage from the repository root:
   python3 -B research/work-items/RE-008-node115-consensus-qc-error-drop-cgu16-bytes/rebuild.py --build
@@ -17,7 +17,7 @@ import byte_progress  # noqa: E402
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-TARGETS = [(0x5a4da30, 0x5a4da95), (0x2dfa490, 0x2dfa4f5)]
+TARGETS = [(0x5a4da30, 0x5a4da95), (0x2dfa490, 0x2dfa4f5), (0x56365d0, 0x5636635)]
 SYMBOL_PART = b'drop_in_place$LT$qc_error_drop..QcError$GT$'
 OUT = ROOT / 'work/re008-qc-error-drop-cgu16'
 SDALLOCX = 0x635de30

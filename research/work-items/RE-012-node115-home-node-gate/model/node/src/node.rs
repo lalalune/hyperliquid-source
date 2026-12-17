@@ -12,7 +12,8 @@ pub enum HomeUser {
 
 #[repr(C)]
 pub struct State {
-    pub head: [u64; 0x31f],
+    pub head: [u64; 0x31e],
+    pub cell: std::sync::atomic::AtomicU64,
     pub book: Book,
     pub validators: BTreeSet<Address>,
     pub disabled: BTreeSet<Ipv4Addr>,

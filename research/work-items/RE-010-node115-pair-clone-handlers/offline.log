@@ -1,0 +1,15 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit=0
+$ python3 research/work-items/RE-010-node115-pair-clone-handlers/verify.py
+{"start": "0x283b2e0", "router": "direct 0x2bdbaa0", "raw_equal": 386, "size": 421, "relocation_bytes": 36, "fields": [["malloc", "0x64df480", "RELATIVE 0x6355830"], ["memcpy", "0x64df508", "GLOB_DAT memcpy"], ["malloc", "0x64df480", "RELATIVE 0x6355830"], ["memcpy", "0x64df508", "GLOB_DAT memcpy"], ["register", "0x2bdd3b0", "direct"], ["handle_error", "0x64df498", "RELATIVE 0x141e264"], ["handle_error", "0x64df498", "RELATIVE 0x141e264"], ["sdallocx", "0x64df4a0", "RELATIVE 0x635de30"], ["_Unwind_Resume", "0x63f0a50", "direct"]]}
+{"start": "0x532e770", "router": "timed 0x55f99b0", "raw_equal": 386, "size": 421, "relocation_bytes": 36, "fields": [["malloc", "0x64df480", "RELATIVE 0x6355830"], ["memcpy", "0x64df508", "GLOB_DAT memcpy"], ["malloc", "0x64df480", "RELATIVE 0x6355830"], ["memcpy", "0x64df508", "GLOB_DAT memcpy"], ["register", "0x54a4cb0", "direct"], ["handle_error", "0x64df498", "RELATIVE 0x141e264"], ["handle_error", "0x64df498", "RELATIVE 0x141e264"], ["sdallocx", "0x64df4a0", "RELATIVE 0x635de30"], ["_Unwind_Resume", "0x63f0a50", "direct"]]}
+{"start": "0x532e920", "router": "timed 0x55faa80", "raw_equal": 386, "size": 421, "relocation_bytes": 36, "fields": [["malloc", "0x64df480", "RELATIVE 0x6355830"], ["memcpy", "0x64df508", "GLOB_DAT memcpy"], ["malloc", "0x64df480", "RELATIVE 0x6355830"], ["memcpy", "0x64df508", "GLOB_DAT memcpy"], ["register", "0x54a45a0", "direct"], ["handle_error", "0x64df498", "RELATIVE 0x141e264"], ["handle_error", "0x64df498", "RELATIVE 0x141e264"], ["sdallocx", "0x64df4a0", "RELATIVE 0x635de30"], ["_Unwind_Resume", "0x63f0a50", "direct"]]}
+exit=0
+$ python3 research/work-items/RE-010-node115-pair-clone-handlers/verify.py --negative
+{"variant": "Args { x: self.x, s1: copy_str(&self.s1), s2: copy_str(&self.s2), y: self.y }", "size": 421, "relocation_qualified": false, "non_relocation_differences": 32}
+exit=0
+$ python3 -m pytest -q tests/test_action_dispatch_pair_clone_115.py
+...                                                                      [100%]
+3 passed in 1.66s
+exit=0

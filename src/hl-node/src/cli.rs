@@ -118,6 +118,7 @@ pub struct ParsedCommand {
 pub enum CliError {
     MissingSubcommand,
     UnknownSubcommand(String),
+    UnknownHelpTarget(String),
     UnknownOption(String),
     RepeatedOption(String),
     MissingOptionValue(String),
@@ -161,6 +162,12 @@ impl std::fmt::Display for CliError {
         match self {
             CliError::MissingSubcommand => write!(f, "missing subcommand (try --help)"),
             CliError::UnknownSubcommand(s) => write!(f, "unknown subcommand: {s}"),
+            // Positional help lookup uses its own kind-3 diagnostic (0x16371ac).
+            CliError::UnknownHelpTarget(target) => write!(
+                f,
+                "The subcommand '{target}' wasn't recognized\n\nUSAGE:\n\t{} help <subcommands>...\n\nFor more information try --help",
+                node_runtime::cli::PROGRAM_NAME
+            ),
             CliError::UnknownOption(o) => write!(f, "unknown option: {o}"),
             CliError::RepeatedOption(o) => write!(
                 f,
@@ -245,6 +252,21 @@ fn required_options_for(sub: Subcommand) -> &'static [&'static str] {
     }
 }
 
+// The long flag dispatcher gets only the name before '=' (0x1631b37,
+// 0x1631e19). Short help and version use separate checks at 0x163048a.
+fn display_action(token: &str, sub: Option<Subcommand>) -> Option<CliAction> {
+    let name = if token.starts_with("--") {
+        token.split_once('=').map_or(token, |(name, _)| name)
+    } else {
+        token
+    };
+    match name {
+        "--help" | "-h" => Some(sub.map_or(CliAction::Help, CliAction::CommandHelp)),
+        "--version" | "-V" => Some(sub.map_or(CliAction::Version, CliAction::CommandVersion)),
+        _ => None,
+    }
+}
+
 pub fn parse_args<I, S>(args: I) -> Result<CliAction, CliError>
 where
     I: IntoIterator<Item = S>,
@@ -257,6 +279,7 @@ where
 
     let mut idx = 0;
     let mut chains = Vec::new();
+    let mut repeated_pending_chain = false;
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
@@ -266,18 +289,29 @@ where
 
     while idx < items.len() {
         let tok = &items[idx];
-        if tok == "--help" || tok == "-h" {
-            return Ok(subcommand.map_or(CliAction::Help, CliAction::CommandHelp));
-        }
-        if tok == "--version" || tok == "-V" {
-            return Ok(subcommand.map_or(CliAction::Version, CliAction::CommandVersion));
+        if let Some(action) = display_action(tok, subcommand) {
+            return Ok(action);
         }
         // The recursive command parser owns a separate option table (0x1633e56).
         if subcommand.is_none() && tok == "--chain" {
             idx += 1;
-            let raw = items
-                .get(idx)
-                .ok_or_else(|| CliError::MissingOptionValue("chain".to_string()))?;
+            let Some(raw) = items.get(idx) else {
+                if repeated_pending_chain {
+                    break;
+                }
+                return Err(CliError::MissingOptionValue("chain".to_string()));
+            };
+            // A separate display flag passes the pending-value classifier
+            // (0x162ce1d..0x162ce55) before chain validation.
+            if let Some(action) = display_action(raw, None) {
+                return Ok(action);
+            }
+            // The first occurrence is already counted (0x163a239).
+            // Dispatch the next option without inventing a value for it.
+            if raw == "--chain" || raw.starts_with("--chain=") {
+                repeated_pending_chain = true;
+                continue;
+            }
             chains.push(raw.as_str());
             idx += 1;
             continue;
@@ -296,10 +330,10 @@ where
                     [] => Ok(CliAction::Help),
                     [command] => Subcommand::parse(command)
                         .map(CliAction::CommandHelp)
-                        .ok_or_else(|| CliError::UnknownSubcommand(command.clone())),
+                        .ok_or_else(|| CliError::UnknownHelpTarget(command.clone())),
                     [first, extra, ..] => {
                         let unknown = if Subcommand::parse(first).is_some() { extra } else { first };
-                        Err(CliError::UnknownSubcommand(unknown.clone()))
+                        Err(CliError::UnknownHelpTarget(unknown.clone()))
                     }
                 };
             }
@@ -350,6 +384,9 @@ where
                         .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?;
                     let captured = !sub.uses_common_run_options()
                         || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
+                    if captured && let Some(action) = display_action(next, subcommand) {
+                        return Ok(action);
+                    }
                     if captured && next.starts_with("--") {
                         missing_value.get_or_insert(name);
                         continue;
@@ -468,6 +505,11 @@ where
         ChainError::Invalid(value) => CliError::InvalidChain(value.to_string()),
         ChainError::Repeated => CliError::RepeatedOption("chain".to_string()),
     })?;
+
+    // Value callbacks and child results precede the count test at 0x1651a06.
+    if repeated_pending_chain {
+        return Err(CliError::RepeatedOption("chain".into()));
+    }
 
     let aux_config = output_settings.as_ref().map(AuxStreamConfig::from);
     if let Some(config) = &aux_config {
@@ -588,6 +630,47 @@ impl ParsedCommand {
         let artifacts = GossipArtifacts::load(chain, verified)?;
         Ok(Some(NonValidatorStartup { chain, artifacts }))
     }
+
+    /// Mode 2 with local writer effects. The caller supplies the resolved
+    /// home, environment and store operations. A later root error can
+    /// leave hourly files behind. The caller controls the bind operation.
+    #[cfg(unix)]
+    pub async fn start_non_validator_with_output<L, F, E, R>(
+        self,
+        home: &str,
+        verified: impl FnOnce(
+            node_runtime::Chain,
+        ) -> Result<node_runtime::GossipArtifact, node_runtime::NodeError>,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        visit: impl FnMut(&'static str),
+        aws: global_constants::AwsName,
+        clock: impl FnMut() -> chrono::NaiveDateTime,
+        draw: impl FnMut() -> u32,
+        open_rpc: impl FnOnce([u8; 3]) -> R,
+        contains_bucket: impl FnOnce(ChainName) -> bool,
+    ) -> Result<
+        Option<(NonValidatorGossip<L>, node_runtime::aux::AuxOutput<R>)>,
+        node_runtime::NodeError,
+    >
+    where
+        F: Future<Output = L>,
+    {
+        let Some(startup) = self.prepare_non_validator(verified)? else {
+            return Ok(None);
+        };
+        let settings = self.output_settings.expect("run output settings");
+        let directory = std::path::Path::new(home).join("hyperliquid_data");
+        startup
+            .bind_then_resolve(&directory, bind, setting, visit, || {
+                // 0x2aebb5c inserts zero at setter +0x18 before the writer flags.
+                node_runtime::aux::AuxOutput::open(
+                    settings, home, aws, false, clock, draw, open_rpc, contains_bucket,
+                )
+            })
+            .await
+            .map(Some)
+    }
 }
 
 /// Owned inputs for the next stage of mode-2 startup. The artifact
@@ -624,8 +707,24 @@ impl NonValidatorStartup {
         directory: &std::path::Path,
         bind: impl FnOnce(std::net::SocketAddr) -> F,
         setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
-        mut visit: impl FnMut(&'static str),
+        visit: impl FnMut(&'static str),
     ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+    {
+        self.bind_then_resolve(directory, bind, setting, visit, || ())
+            .await
+            .map(|(ready, ())| ready)
+    }
+
+    async fn bind_then_resolve<L, F, E, A>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        mut visit: impl FnMut(&'static str),
+        open_output: impl FnOnce() -> A,
+    ) -> Result<(NonValidatorGossip<L>, A), node_runtime::NodeError>
     where
         F: Future<Output = L>,
     {
@@ -637,15 +736,18 @@ impl NonValidatorStartup {
             visit(node_runtime::VISOR_TIME_LOCK_DIR);
             visit(node_runtime::PUBLISHER_VISOR_TIME_LOCK_DIR);
         }
+        // 0x2aec025 retains the setter result at +0xb30 across 0x2aec151.
+        let output = open_output();
         // The mode-2 arm writes an absent vector at 0x2af06fd. An empty
         // supplied vector would take a different path at 0x5644ffc.
         let gossip =
             node_runtime::gossip_config::GossipStartup::resolve(directory, self.chain, None)?;
-        Ok(NonValidatorGossip {
+        let ready = NonValidatorGossip {
             listener,
             artifacts: self.artifacts,
             gossip,
-        })
+        };
+        Ok((ready, output))
     }
 }
 

@@ -38,6 +38,17 @@ LAYOUTS = {
     "k64_vq3": {"key": "u64", "value": "[u64; 3]", "targets": [0x3CCABB0]},
     "k64_vq6": {"key": "u64", "value": "[u64; 6]", "targets": [0x3CD7AA0]},
     "ka32_vs3": {"key": "[u8; 32]", "value": "(String, String, String)", "targets": [0x2DB2090]},
+    "ka20_m80": {"key": "[u8; 20]", "value": "M80", "targets": [0x3CCB770]},
+    "k64_vs3q2": {"key": "u64", "value": "(std::collections::BTreeSet<u64>, [u64; 8])", "targets": [0x3CCCB60]},
+    "ka20_vmap": {"key": "[u8; 20]", "value": "L1Map<[u8; 32], [u64; 8]>", "targets": [0x2DB1CB0, 0x2DB23F0, 0x2DB38B0, 0x2DB9660, 0x2DBA200, 0x3CD5840]},
+    "ka32_vm72": {"key": "[u8; 32]", "value": "(L1Map<u64, [u64; 3]>, [u64; 5])", "targets": [0x3CC8AF0], "binding": "T"},
+    "knz_vr128": {"key": "NonZeroI64", "value": "R128", "targets": [0x2DB1040, 0x2DB9E30, 0x4DC42F0, 0x4DC52B0], "binding": "T"},
+    "k64_vm160": {"key": "u64", "value": "(L1Map<u64, [u32; 2]>, [u64; 16])", "targets": [0x4DC31D0], "binding": "T"},
+    "ki32_vv16": {"key": "i32", "value": "Vec<[u64; 2]>", "targets": [0x4DC2420], "binding": "T"},
+    "k64_vs128": {"key": "u64", "value": "S128", "targets": [0x2DB7800], "binding": "T"},
+    "ka16_v64": {"key": "[u8; 16]", "value": "u64", "targets": [0x3CD39B0]},
+    "ka20_vv104": {"key": "[u8; 20]", "value": "V104", "targets": [0x3CD5240], "binding": "T"},
+    "kt48_vm64": {"key": "([u8; 32], u64, u64)", "value": "(L1Map<u64, [u64; 11]>, [u64; 4])", "targets": [0x2DB6BA0], "binding": "T"},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}
@@ -45,7 +56,8 @@ GOT_RELATIVE = {0x64DF4A0: (0x635DE30, "node115-native-w3-tls-0320"), 0x64DF480:
                 0x64DF498: (0x141E264, "node115-std-141e264"), 0x64DF4C0: (0x1680CAB, "node115-std-1680cab"),
                 0x64DF490: (0x141E251, "node115-reserve-failure-141e251")}
 CALLEES = [("ks_va20", r"vec\.\.spec_from_iter", 0x3DD33C0), ("ks_va20", r"binary_search_by", 0x4556EA0),
-           ("ks_va20", r"BTreeMap.*FromIterator.*from_iter", 0x38825B0)]
+           ("ks_va20", r"BTreeMap.*FromIterator.*from_iter", 0x38825B0),
+           ("k64_vs3q2", r"BTreeMap.*Drop.*4drop", 0x392FCF0)]
 BRIDGE = ["--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes", "--crate-type=rlib", "--crate-name=bridge"]
 RELATIVE = {}
 
@@ -294,7 +306,7 @@ def main():
                   "candidate.rs", "-o", "down.so", *LINK]]
     reports, recs = [], []
     for name, spec in LAYOUTS.items():
-        assert built[name][4] == ["t"], (name, built[name][4])
+        assert built[name][4] == [spec.get("binding", "t")], (name, built[name][4])
         for start in spec["targets"]:
             label = "L1Map<" + spec["key"] + ", " + spec["value"] + ">::entry (" + name + ")"
             rep, rec = compare(data, fdes, by_start, built[name], start, "source-" + name + ".hex", label)

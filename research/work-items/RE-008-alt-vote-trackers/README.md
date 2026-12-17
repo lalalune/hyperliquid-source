@@ -18,7 +18,8 @@ RE-008-alt-staking-decoders.
 | `HashSignatureTracker<H>` | `tracker: SignatureTracker<H>`, `qrs: Vec<(u64, HashHardQuorum<H>)>`, `highest_quorum_height: u64`, `htm: L1Map<u64, {t: Time}>` (default), `adu: Duration`, `h: HardforkHashTracker<H>` (default) |
 | `HashHardQuorum<H>` | `h: H`, `a: L1Map<Address, signature>`, `b: L1Map<CValidator, signature>` |
 | `HardforkHashTracker<H>` | `q: bool`, `l: Option<H>` |
-| vote round `{eti, vtr, qre, sta}` | `eti: Time`, `vtr: VoteTracker<(), ()>`, `qre: bool`, `sta: {vas: L1Map<CValidator, Wei>, qsf: f64}` |
+| `ActionTracker` | `eti: Time`, `vtr: VoteTracker<(), ()>`, `qre: bool`, `sta: L1VoteStakes` |
+| `L1VoteStakes` | `vas: L1Map<CValidator, Wei>`, `qsf: f64` |
 | `CValidatorProfile` | `node_ip`, `name`, `description`, `delegations_disabled: bool` (default), `commission_bps: u64`, `signer: CSigner` |
 | `CValidatorAction::ChangeProfile` | `node_ip`, `name`, `description`, `unjailed` (default), `disable_delegations`, `commission_bps`, `signer`, all but `unjailed` optional |
 | `CValidatorStakes` | `max_n_validators: Option<usize>`, `validator_to_stake: L1Map<CValidator, {e, t}>`, `hv: BTreeSet<CValidator>` (default) |
@@ -70,13 +71,38 @@ constants. Everything else that matches is tagged as a dependency.
 * Built but not equal, so not registered: `EpochState`, `Staking`,
   `EpochTracker`, `CValidatorAction::Register`, and the trackers over
   `{user, usd}` and over global vote actions (0x17dbc30, 0x17f5f80).
-* The vote round record is credited to `staking` because it counts validator
-  stake; its owner type is not identified. `HashHardQuorum` matches one copy
-  per hash type.
+* The serde names `ActionTracker` and `L1VoteStakes` come from the target's
+  own `expecting` strings ("struct ActionTracker with 4 elements" at file
+  offset 0x5caa57, "struct L1VoteStakes with 2 elements" at 0x5ca8d5, each
+  next to its field names; see offline.log). The harness used invented names
+  (`EpochVote`, `Standing`) until 2026-12-17; the rename changes symbol labels
+  only, the rebuilt bodies are byte-identical.
+* Component allocation of these two records is provisional. `L1VoteStakes`
+  maps validators to stake (`vas: L1Map<CValidator, Wei>`), which is why both
+  go to `staking`; no caller or owning state field has been identified that
+  ties `ActionTracker` to the staking state rather than to another
+  validator-vote consumer. `HashHardQuorum` matches one copy per hash type.
 * `DateTime` is a 12-byte stand-in for the calendar type. Dependency-tagged
   windows do not identify the node's type arguments. `harness/u` stands in for
   the big-endian conversion of `primitive-types` 0.12.2.
 * Relocation fields stay masked. No gate changes.
+
+## Attribution basis and caveats (review follow-up)
+
+- **L1Map rows.** 75 foundation first-party windows (`L1Map` Rows `visit_seq`/`visit_map` instances) name no plan
+  record; their first-party basis is the census rule in `census.attribution`: the symbol is an `L1Map<` method of the harness crate
+  and its constants include the map's own `duplicate key` message. The other 149 foundation first-party windows (many of them
+  also `L1Map` instances) name a foundation plan record (`VoteTracker`, `UniqueKeyState`, `ValueState`, ...) through their constants.
+  `tests/test_alt_state_decoders_115.py::test_foundation_rows_have_a_basis` checks one of the two for every foundation row.
+- **Published generics over stand-in types.** The 244 `vendored-crates` windows are rmp_serde/serde generics
+  monomorphized over this harness's derived visitors (for example `any_inner` for `Signature`, `HardQuorum`,
+  `Stake` and the `TupleVisitor<(), ValueState<..>>` family). Some of the inlined code comes from in-packet stand-ins
+  (`harness/u` for primitive-types). Their registry `source_kind` is therefore
+  `published-crate generic instantiated over packet stand-in types (first-party owner unconfirmed)`, not a plain
+  published-crate rebuild. The owner of the node types they decode is not established here.
+- **One body at many addresses.** 1,195 windows come from 269 bodies. A label of a window whose body matches at more
+  than one address ends in `[body matched at N addresses; layout-equivalent stand-in types, original node type unknown;
+  relocation destinations checked as FDE starts only]`. The harness type in such a label is a layout stand-in.
 
 ## Replay from the repository root
 

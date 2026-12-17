@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-identity-batch-7",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    ".LCPI0_0#1": "0x4513a0",
+    ".LCPI0_1#1": "0x455210",
+    ".LCPI1_0#1": "0x455520",
+    ".LCPI1_1#1": "0x456bd0",
+    "_ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$E#1": "0x38f9750",
+    "anon.1#1": "0x79ebef",
+    "anon.2#1": "0x457880",
+    "anon.3#1": "0x7a0bab",
+    "anon.4#1": "0x4581e0",
+    "anon.5#1": "0x7a0bc4"
+  },
+  "callee_facts": {
+    "caller": "0x42100c0",
+    "calls": {
+      "0x42104be": "0x3897340",
+      "0x4210124": "0x3897560"
+    }
+  },
+  "records": [
+    {
+      "id": "node115-dep-alloy-decode-log-3897340",
+      "label": "alloy-sol-types validated Transfer(address,address,uint256) log decoder (0x3897340)",
+      "component": "foundation",
+      "start": 59339584,
+      "end": 59340120,
+      "source_offset": 0,
+      "target_body_sha256": "0c234e89ffe2db204986609195a85dad12892f007df5e0f13b3c700027f77713",
+      "source_body_sha256": "49887761e2a5d4a86b852dcd607a931ccf7901b9363d51c1e7d5c0db21bc4fec",
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI0_0#1"
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI0_1#1"
+        },
+        {
+          "offset": 143,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$E#1"
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.1#1"
+        },
+        {
+          "offset": 257,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$E#1"
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.4#1"
+        },
+        {
+          "offset": 500,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": "anon.4#1"
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.5#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 536,
+        "raw_equal_bytes": 506,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 504,
+        "equal_non_relocation_bytes": 504,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          89,
+          90,
+          91,
+          92,
+          97,
+          98,
+          99,
+          100,
+          143,
+          144,
+          145,
+          204,
+          205,
+          206,
+          207,
+          257,
+          258,
+          259,
+          488,
+          489,
+          490,
+          491,
+          500,
+          501,
+          502,
+          503,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-dep-alloy-decode-log-3897560",
+      "label": "alloy-sol-types validated Received(address,uint256) log decoder (0x3897560)",
+      "component": "foundation",
+      "start": 59340128,
+      "end": 59340638,
+      "source_offset": 536,
+      "target_body_sha256": "6fa1bbbfbb868e2b8042009c2a3fcf2f9855a7e4812535b9c3e2eca75db3bc46",
+      "source_body_sha256": "b0ab524bdf0e61ca07b19dd2c16cd6d2a630bfc993f49414b5899d2dd07d6cab",
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_0#1"
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_1#1"
+        },
+        {
+          "offset": 143,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$E#1"
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.1#1"
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$E#1"
+        },
+        {
+          "offset": 462,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.2#1"
+        },
+        {
+          "offset": 474,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": "anon.2#1"
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.3#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 510,
+        "raw_equal_bytes": 480,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 478,
+        "equal_non_relocation_bytes": 478,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          89,
+          90,
+          91,
+          92,
+          97,
+          98,
+          99,
+          100,
+          143,
+          144,
+          145,
+          204,
+          205,
+          206,
+          207,
+          253,
+          254,
+          255,
+          462,
+          463,
+          464,
+          465,
+          474,
+          475,
+          476,
+          477,
+          489,
+          490,
+          491,
+          492
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

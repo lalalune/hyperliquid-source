@@ -46,6 +46,58 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         for digest, rel in entries:
             self.assertEqual(_sha((PACKET / rel).read_bytes()), digest, rel)
 
+    def test_named_peer_evidence_preserves_failed_candidates(self):
+        registry = byte_progress.load_registry(ROOT)
+        text = next(s for s in self.mod.sections(self.target) if s["name"] == ".text")
+
+        def replay():
+            return self.mod.reviewed_peers(registry, self.doc, self.bodies, self.target, text)
+
+        checked = replay()
+        maintenance = PACKET.parent / "RE-009-node115-abci-maintenance-thread/compiled.json"
+        hyper = PACKET.parent / "RE-002-node115-hashbrown-hyper-upgrades/prior-comparisons.json"
+        comparisons = [checked.pop((hyper, i)) for i in range(39)]
+        maint = {i: row for (path, i), row in checked.items() if path == maintenance}
+        self.assertEqual(len(checked), 31 + len(maint))
+        self.assertEqual(sum(r["prior_sha256"] != r["compiler_sha256"] for r in comparisons), 19)
+        first = comparisons[0]
+        active = next(w for w in registry["windows"] if w["id"] == first["id"])
+        active["source"]["body_sha256"] = first["linked_sha256"]
+        with self.assertRaises(AssertionError):
+            replay()
+        active["source"]["body_sha256"] = first["compiler_sha256"]
+        self.assertLessEqual({row["start"] for row in maint.values()}, {0x2DEFF30, 0x2DF41C0})
+        for row in maint.values():
+            self.assertEqual(row["end"], row["start"] + 126)
+            self.assertEqual(row["comparison"]["equal_non_relocation_bytes"], 98)
+            self.assertEqual(row["comparison"]["raw_equal_bytes"], 102)
+            self.assertFalse(row["comparison"]["raw_equal"])
+        owner, = [w for w in registry["windows"] if w["id"] == "node115-i3929-hse-2deff30"]
+        if maint:
+            owner["source"]["offset"] += 1
+            with self.assertRaises(AssertionError):
+                replay()
+            owner["source"]["offset"] -= 1
+        path = maintenance.relative_to(ROOT).as_posix()
+        pin = registry["evidence_sha256"][path]
+        registry["evidence_sha256"][path] = "0" * 64
+        with self.assertRaises(AssertionError):
+            replay()
+        registry["evidence_sha256"][path] = pin
+        original = {r["start"]: r for r in self.doc["records"]}
+        changed = [r for r in checked.values() if r["source_body_sha256"] != original[r["start"]]["source_body_sha256"]]
+        self.assertEqual((len(changed), len({r["start"] for r in changed})), (23, 20))
+        self.assertTrue(all(not original[r["start"]]["relocation_qualified"] for r in changed))
+        owner, = [w for w in registry["windows"] if w["id"] == "node115-i3929-hse-176bce0"]
+        owner["source"]["body_sha256"] = "0" * 64
+        with self.assertRaises(AssertionError):
+            replay()
+        owner["source"]["body_sha256"] = original[owner["start"]]["source_body_sha256"]
+        path = "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin"
+        registry["evidence_sha256"][path] = "0" * 64
+        with self.assertRaises(AssertionError):
+            replay()
+
     def test_counts_match_log(self):
         d = self.doc
         self.assertEqual((d["window_count"], d["total_bytes"]), (1482, 370491))
@@ -99,15 +151,7 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         prefix = self.mod.WINDOW_PREFIX
-        live = byte_progress.load_registry(ROOT)["windows"]
-        held = {(w["start"], w["end"]) for w in live if w.get("target") == "node115" and not w["id"].startswith(prefix)}
-        ids = {w["id"] for w in live}
-        gone = [r for r in self.doc["records"] if r["id"] not in ids]
-        for r in gone:
-            self.assertIn((r["start"], r["end"]), held, r["id"])
-        gone_ids = {r["id"] for r in gone}
-        bw["windows"] = [w for w in bw["windows"] if not w["id"].startswith(prefix)] + [
-            w for w in delta["windows"] if w["id"] not in gone_ids]
+        bw["windows"] = [w for w in bw["windows"] if not w["id"].startswith(prefix)] + delta["windows"]
         bw["evidence_sha256"].update(delta["evidence_sha256"])
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=ROOT / "work", suffix=".json", mode="w", delete=False) as tmp:
@@ -118,9 +162,9 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         finally:
             tmp_path.unlink(missing_ok=True)
         rows = [r for r in cov["windows"] if r["id"].startswith(prefix)]
-        self.assertEqual(len(rows), 1482 - len(gone))
-        self.assertEqual(sum(r["relocation_qualified"] for r in rows), 1014 - sum(r["relocation_qualified"] for r in gone))
-        self.assertEqual(sum(r["bytes"] for r in rows), 370491 - sum(r["bytes"] for r in gone))
+        self.assertEqual(len(rows), 1482)
+        self.assertEqual(sum(r["relocation_qualified"] for r in rows), 1014)
+        self.assertEqual(sum(r["bytes"] for r in rows), 370491)
 
 
 if __name__ == "__main__":

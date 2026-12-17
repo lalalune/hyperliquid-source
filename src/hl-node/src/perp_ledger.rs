@@ -2,8 +2,8 @@
 //!
 //! Blocks place and cancel resting orders through the reconstructed #115 order
 //! path in `exchange`. This module stores what that path reads and writes, and
-//! converts it to and from [`Exchange`]. Nothing here holds a position, so an
-//! order that would trade stops the block instead.
+//! converts it to and from [`Exchange`]. Trades also need the state in
+//! [`crate::trades`]. Without it, an order that would trade stops the block.
 
 use std::collections::BTreeMap;
 
@@ -14,7 +14,6 @@ use clearinghouse::leverage_aggregate::{Row, User};
 use clearinghouse::margin_user_state::MarginTier;
 use dex_registry::registry::Pdi;
 use dex_registry::schema::DexMetadata;
-use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::aliases::AliasTable;
 use exchange::action_dispatch::checks::Market as FirstMarket;
 use exchange::action_dispatch::order_batch::Batch;
@@ -25,7 +24,7 @@ use exchange::perp_order_ids::PerpInsertion;
 use exchange::perp_pretrade::PerpPretrade;
 use exchange::perp_rest_risk::RestCancelError;
 use exchange::perp_trade_limits::{TradeKind, TradeRequest, TradeTier};
-use exchange::placement::Placement;
+use exchange::placement::{Placement, PlacementRequest};
 use exchange::placement_gate::PlacementCounters;
 use exchange::trading::{OrderContext, OrderError, OrderRisk};
 use node115_assets::qtys::NoopOverflowSink;
@@ -36,6 +35,10 @@ use vaults::deposit::PROTECTED_VAULT_SET_B;
 
 use crate::ledgers::{put, take};
 use crate::leverage::Choice;
+use crate::trades::{Live, Trading, Venue};
+
+mod builder;
+pub use builder::builder_from_json_core;
 
 /// One perpetual of the main DEX. Its index in the list is its asset ID.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -43,8 +46,10 @@ pub struct PerpMarket {
     pub name: String,
     pub sz_decimals: u8,
     pub margin_table: u32,
-    /// In price units of 10^(decimals - 6) USD, as in the book.
+    /// In price units of 10^(decimals - 6) USD, as in the book. At +0 of the
+    /// price row: funding, premiums and the gate of trade prices.
     pub oracle_px: u64,
+    /// At +0x20: margins, trade sizes and the band of limit prices.
     pub mark_px: u64,
 }
 
@@ -65,6 +70,8 @@ pub struct PerpLedger {
     margin: BTreeMap<Address, User>,
     /// By account and market. Stored in a section of its own.
     pub(crate) leverages: BTreeMap<(Address, u64), Choice>,
+    /// Stored in a section of its own.
+    pub trading: Option<Trading>,
 }
 
 type MarketRow = ((String, u8), (u32, (u64, u64)));
@@ -168,7 +175,7 @@ impl PerpLedger {
     pub(crate) fn with_exchange<R>(
         &mut self,
         books: &mut Books<u32>,
-        operation: impl FnOnce(&mut Exchange, &Self, &mut Books<u32>) -> Result<R, String>,
+        operation: impl FnOnce(&mut Venue, &Self, &mut Books<u32>) -> Result<R, String>,
     ) -> Result<R, String> {
         let mut ex = Exchange::new();
         let mut house = PerpDexClearinghouse::default();
@@ -179,9 +186,12 @@ impl PerpLedger {
         };
         house.perp_meta = PerpMeta::new(node115_assets::Pdi(0), self.markets.iter().map(meta).collect());
         for (index, market) in (0..).zip(&self.markets) {
-            // The order path refuses a market without a positive oracle price.
-            house.oracle_prices.push(market.oracle_px.try_into().unwrap_or(0));
-            house.order_caps.reference_prices.insert(PerpAsset(index), market.mark_px);
+            // `exchange` calls the word at +0x20 of a price row of #115 the
+            // oracle price, but that is the mark price (`0x38e79bf`). The
+            // oracle price is at +0 (`0x38e910f`). The order path refuses a
+            // market without a positive mark price.
+            house.oracle_prices.push(market.mark_px.try_into().unwrap_or(0));
+            house.order_caps.reference_prices.insert(PerpAsset(index), market.oracle_px);
             house.margin.table_ids.push(market.margin_table);
             if let Some(book) = books.get_mut(&(index as u32)) {
                 *ex.perp_books.entry_or_default(PerpAsset(index)) = std::mem::take(book);
@@ -197,9 +207,13 @@ impl PerpLedger {
             house.funding.accounts.entry(user).or_default().positions.insert(asset, position);
             house.margin.terms.insert((user, PerpAsset(asset)), terms);
         }
-        // Not stored. #115 divides by it also for a position of size 0, whose
-        // result it does not change.
+        // #115 divides by it also for a position of size 0, whose result it
+        // does not change. `load` sets the one for other positions.
         house.margin.max_cross_leverage = u8::MAX;
+        let live = match &self.trading {
+            Some(trading) => trading.load(&mut ex, &mut house)?,
+            None => Live::default(),
+        };
         let main = DexMetadata::Main {
             asset_to_recent_oi: Vec::new(),
             override_max_oi_per_second: Vec::new(),
@@ -211,7 +225,12 @@ impl PerpLedger {
         ex.placement_counters = self.counters;
         ex.open_orders.counts = std::mem::take(&mut self.open_orders);
 
-        let result = operation(&mut ex, self, books)?;
+        let mut venue = Venue { ex, live };
+        let result = operation(&mut venue, self, books)?;
+        if let Some(trading) = &mut self.trading {
+            trading.store(&mut venue)?;
+        }
+        let mut ex = venue.ex;
 
         for index in 0..self.markets.len() as u64 {
             if let Some(book) = ex.perp_books.get_mut(&PerpAsset(index)) {
@@ -227,8 +246,8 @@ impl PerpLedger {
             house.funding.accounts.iter().map(|(user, a)| (*user, a.cross_balance)).collect();
         for (user, account) in &house.funding.accounts {
             for (&asset, position) in &account.positions {
-                if position.size != 0 {
-                    return Err("positions are not implemented".into());
+                if position.size != 0 && self.trading.is_none() {
+                    return Err("a position without the state of trades".into());
                 }
                 let terms = house.margin.terms.get(&(*user, PerpAsset(asset)));
                 let terms = terms.ok_or("a position without a leverage")?;
@@ -248,8 +267,21 @@ impl PerpLedger {
         self.margin.get(user).map_or(0, |state| state.aggregate)
     }
 
+    #[cfg(test)]
+    pub(crate) fn reserve(&mut self, user: Address, aggregate: u64) {
+        self.margin.insert(user, User { assets: BTreeMap::new(), aggregate });
+    }
+
     fn first_leverage(&self, market: &PerpMarket) -> Option<u8> {
         Some(self.margin_tables.get(&market.margin_table)?.first()?.margin.max_leverage)
+    }
+
+    /// The context of an order of `user`. An error refuses the block.
+    pub(crate) fn order_context(&self, user: Address, time_ms: u64) -> Result<OrderContext, String> {
+        if PROTECTED_VAULT_SET_B.contains(&user) {
+            return Err("orders of a protected vault are not implemented".into());
+        }
+        self.context(user, time_ms).ok_or_else(|| "block time out of range".into())
     }
 
     /// What the order checks read for `user`. No market here has an account
@@ -274,14 +306,14 @@ impl PerpLedger {
     }
 }
 
-fn exchange_time(time_ms: u64) -> Option<ExchangeTime> {
+pub(crate) fn exchange_time(time_ms: u64) -> Option<ExchangeTime> {
     let at = DateTime::from_timestamp_millis(time_ms.try_into().ok()?)?;
     let date = l1_shared::daycount_date::node115_date_from_ce_days(at.num_days_from_ce());
     ExchangeTime::from_words([date, at.num_seconds_from_midnight(), at.nanosecond()])
 }
 
 /// The 56-byte row of arm 14 (`RE-010-node115-order-batch-handler`).
-fn row(order: &Order) -> Option<[u8; 56]> {
+pub(crate) fn row(order: &Order) -> Option<[u8; 56]> {
     let OrderType::Limit(tif) = order.order_type else {
         return None;
     };
@@ -326,70 +358,28 @@ pub(crate) fn batch(orders: &[Order], grouping: Grouping, builder: bool) -> Resu
 /// Place a batch. The outer error refuses the block, and the inner one rejects
 /// the whole action with its #115 tag. A placed order gives its ID.
 pub(crate) fn place(
-    ex: &mut Exchange,
+    venue: &mut Venue,
     ledger: &PerpLedger,
     user: Address,
     time_ms: u64,
     batch: &Batch,
 ) -> Result<Result<Vec<Result<u64, OrderError>>, u16>, String> {
-    if PROTECTED_VAULT_SET_B.contains(&user) {
-        return Err("orders of a protected vault are not implemented".into());
-    }
-    let context = ledger.context(user, time_ms).ok_or("block time out of range")?;
+    let context = ledger.order_context(user, time_ms)?;
     let aliases = AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] };
     let accounts =
         OrderAccounts { aliases: &aliases, perp_users: &[], spot_users: &Default::default() };
     let inputs = PerpPretrade { context: &context, priority_alo: false, risk_flag: false };
     let mut stop = None;
-    let placed = ex.submit_ordinary_perp_orders(
+    let placed = venue.ex.submit_ordinary_perp_orders(
         batch,
         &context,
         &accounts,
-        &mut AccountState::default(),
+        &mut venue.live,
         None,
-        |ex, _, request| {
-            let (bid, ask) = ex.perp_books.bbo(&request.order.asset);
-            let opposite = if request.order.side == Side::Bid { ask } else { bid };
-            let crosses = would_cross(request.order.side, Px(request.order.price), opposite);
-            let staged = ex.stage_perp_limit(
-                request,
-                inputs,
-                |ex, entry| {
-                    let order = entry.pending.order;
-                    let (lots, reduce_only) = (order.lots, order.reduce_only);
-                    ex.perp_trade_limits(TradeRequest {
-                        user: order.user,
-                        asset: order.asset,
-                        side: order.side,
-                        price: entry.price.0,
-                        kind: TradeKind::Resting { lots, reduce_only },
-                        fee_rate: 0.0,
-                        extra_balance: None,
-                    })
-                },
-                |_| {},
-            );
-            let entry = match staged {
-                Ok(PerpInsertion::Rejected { error, .. }) => return Err(error),
-                // The open interest checks of a trade also need a window that
-                // is not stored here, so the result can be an error already.
-                _ if crosses => {
-                    stop.get_or_insert("an order that trades is not implemented".to_owned());
-                    return Err(OrderError::InvalidLayout);
-                }
-                Ok(PerpInsertion::Ready(entry)) => entry,
-                Err(error) => return Err(error),
-            };
-            let order = entry.pending.order;
-            if let Err(error) = ex.insert_reserved_perp_rest(&entry, &mut NoopOverflowSink) {
-                stop.get_or_insert(format!("order not inserted: {error:?}"));
-                return Err(OrderError::InvalidLayout);
-            }
-            Ok(Placement {
-                oid: entry.pending.oid,
-                client_id: order.client_id,
-                fills: Vec::new(),
-                check_resting_priority: false,
+        |ex, live, request| {
+            execute(ex, live, request, inputs).unwrap_or_else(|reason| {
+                stop.get_or_insert(reason);
+                Err(OrderError::InvalidLayout)
             })
         },
     );
@@ -405,6 +395,56 @@ pub(crate) fn place(
         return Err(format!("{error:?}"));
     }
     Ok(Ok(replies.into_iter().map(|reply| reply.map(|placed| placed.oid)).collect()))
+}
+
+/// Check one order, match it, hold the margin of the rest and put that in the
+/// book. The outer error refuses the block.
+pub(crate) fn execute(
+    ex: &mut Exchange,
+    live: &mut Live,
+    request: &PlacementRequest<'_, PerpAsset>,
+    inputs: PerpPretrade<'_>,
+) -> Result<Result<Placement<PerpAsset>, OrderError>, String> {
+    if live.trades() {
+        return live.execute(ex, request, inputs);
+    }
+    let (bid, ask) = ex.perp_books.bbo(&request.order.asset);
+    let opposite = if request.order.side == Side::Bid { ask } else { bid };
+    let crosses = would_cross(request.order.side, Px(request.order.price), opposite);
+    let staged = ex.stage_perp_limit(
+        request,
+        inputs,
+        |ex, entry| {
+            let order = entry.pending.order;
+            let (lots, reduce_only) = (order.lots, order.reduce_only);
+            ex.perp_trade_limits(TradeRequest {
+                user: order.user,
+                asset: order.asset,
+                side: order.side,
+                price: entry.price.0,
+                kind: TradeKind::Resting { lots, reduce_only },
+                fee_rate: 0.0,
+                extra_balance: None,
+            })
+        },
+        |_| {},
+    );
+    let entry = match staged {
+        Ok(PerpInsertion::Rejected { error, .. }) => return Ok(Err(error)),
+        // The open interest checks of a trade also need a window that is not
+        // stored here, so the result can be an error already.
+        _ if crosses => return Err("an order that trades is not implemented".into()),
+        Ok(PerpInsertion::Ready(entry)) => entry,
+        Err(error) => return Ok(Err(error)),
+    };
+    ex.insert_reserved_perp_rest(&entry, &mut NoopOverflowSink)
+        .map_err(|error| format!("order not inserted: {error:?}"))?;
+    Ok(Ok(Placement {
+        oid: entry.pending.oid,
+        client_id: entry.pending.order.client_id,
+        fills: Vec::new(),
+        check_resting_priority: false,
+    }))
 }
 
 /// Cancel one order and release its margin. The outer error refuses the block.
@@ -465,6 +505,7 @@ impl PerpLedger {
                 (([94; 20], 0), Choice { is_cross: true, leverage: 102, margin_table: 103 }),
             ]
             .into(),
+            trading: Some(Trading::sample()),
         }
     }
 }
@@ -505,6 +546,7 @@ mod tests {
         perps.margin_tables = [(50, vec![TradeTier { margin, cap: None }])].into();
         perps.balances = [(USER, 1_500_000)].into();
         (perps.open_orders, perps.margin, perps.leverages) = Default::default();
+        perps.trading = None;
         perps
     }
 

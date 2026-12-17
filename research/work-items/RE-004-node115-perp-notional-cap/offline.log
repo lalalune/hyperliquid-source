@@ -1,0 +1,25 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-perp-notional-cap/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 26.58s
+$ python3 research/work-items/RE-004-node115-perp-notional-cap/compare.py <tmp>/x86_64-unknown-linux-gnu/release/deps
+symbol _ZN8hl_pn_l12pn4Meta12notional_cap17h6fab7cb82c359108E
+== target 0x3d19870 compiled size 545 target size 545
+relocation_qualified True raw_equal_bytes 517 non_relocation_difference_bytes 0
+instructions target 135 compiled 135
+$ python3 research/work-items/RE-004-node115-perp-notional-cap/census.py --generate <tmp>/x86_64-unknown-linux-gnu/release/deps
+Generated 1 windows (545 B, raw_equal=517 B, unique_bodies=1, bodies.bin=545 B)
+$ TWIN SCAN: committed bodies.bin vs every 545-byte .text FDE (relocation-masked, tools/byte_progress.compare)
+$ python3 research/work-items/RE-004-node115-perp-notional-cap/checks.py twins
+545-byte FDEs scanned 47 relocation-qualified ['0x3d19870']
+$ python3 research/work-items/RE-004-node115-perp-notional-cap/checks.py rodata
+0x7bbf40 .rodata (u64 x 6): [25, 30000000000000, 20, 5000000000000, 10, 2000000000000]
+equals harness TIERS literal: True
+$ NEGATIVE CONTROL: harness copy with .map(|(_, v)| v).unwrap_or(500_000_000_000) in place of .map_or(500_000_000_000, |(_, v)| v)
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path <copy>/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 28.21s
+$ python3 research/work-items/RE-004-node115-perp-notional-cap/checks.py neg <tmp>/x86_64-unknown-linux-gnu/release/deps
+notional_cap body 545 B (target 545 B) relocation_qualified False raw_equal_bytes 444 non_relocation_difference_bytes 73
+$ python3 research/work-items/RE-004-node115-perp-notional-cap/census.py --verify --rebuild 2>&1 | tail -2
+    Finished `release` profile [optimized] target(s) in 39.71s
+Verified 1 complete first-party assets FDE(s) (545 B, raw_equal=517 B / 94.86%)

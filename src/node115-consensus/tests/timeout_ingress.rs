@@ -372,7 +372,7 @@ fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
             parent_round: 399,
             block_round: 400,
             validator_set_round: 250,
-            time: round_progression::packed_from_unix_nanos(1),
+            time: round_progression::packed_from_unix_nanos(50_654_321),
             tx_hashes: vec![[8; 32], [9; 32], [8; 32]],
         },
     );
@@ -443,16 +443,21 @@ fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
                 r.last_tc.is_none(),
                 "constructed proposal must consume the retained TC"
             );
+            let proposal = block.unwrap();
             assert_eq!(
-                block,
-                Some(ConsensusBlock {
+                proposal.time,
+                round_progression::packed_from_unix_nanos(51_654_321)
+            );
+            assert_eq!(
+                proposal.block,
+                ConsensusBlock {
                     proposer: A,
                     tx_hashes: vec![[11; 32]],
                     justification: BlockJustification::Tc {
                         tc: previous.into(),
                         extra_qc: Some(retained.clone()),
                     },
-                })
+                }
             );
         } else {
             assert_eq!(block, None);
@@ -517,6 +522,7 @@ fn proposal_justification_uses_saturating_successors_and_strict_extra_qc() {
         (max, max - 2, Some(max), 250, Extra),
     ] {
         let mut rounds = RoundState::new(A, round);
+        rounds.clock = (round_progression::PACKED_UNIX_EPOCH.0, 12, 987_654_321);
         let mut qc = input(A, round).high_qc;
         qc.f30 = local;
         let mut votes = HotStuffVoteState::default();
@@ -538,7 +544,12 @@ fn proposal_justification_uses_saturating_successors_and_strict_extra_qc() {
             assert_eq!(rounds.last_tc, previous);
             continue;
         }
-        let block = block.unwrap();
+        let proposal = block.unwrap();
+        assert_eq!(
+            proposal.time,
+            (round_progression::PACKED_UNIX_EPOCH.0, 13, 37_654_321)
+        );
+        let block = proposal.block;
         assert_eq!(block.block_round(), round);
         assert!(block.tx_hashes.is_empty() && rounds.last_tc.is_none());
         let justification = if expected == Direct {
@@ -572,4 +583,212 @@ fn proposal_missing_parent_time_preserves_tc_after_watermark() {
     assert_eq!(votes.proposal_after_selection(&mut rounds, selected), None);
     assert_eq!(mark, 501);
     assert_eq!(rounds, previous);
+
+    // A present record with a zero date takes the same exit at 0x2e14d54.
+    let hash = votes.highest_certificate().unwrap().hash;
+    votes.pending_blocks.insert(
+        hash,
+        PendingBlockHeader {
+            block_hash: hash,
+            parent_hash: GENESIS_HASH,
+            parent_round: 499,
+            block_round: 500,
+            validator_set_round: 250,
+            time: (0, 12, 34),
+            tx_hashes: vec![],
+        },
+    );
+    let mut mark = 499;
+    let selected = ready.select_batches(&votes, vec![], rounds.round, &mut mark, 1);
+    assert!(
+        votes
+            .proposal_after_selection(&mut rounds, selected)
+            .is_none()
+    );
+    assert_eq!(mark, 501);
+    assert_eq!(rounds, previous);
+}
+
+#[test]
+fn primary_expiry_replays_timeout_and_retained_tc_in_builder_order() {
+    use OutboundMessageKind::{LastTimeoutCertificate, LocalTimeout};
+    let cases = include_str!(
+        "../../../research/work-items/RE-008-consensus-timeout-flow-115/rust-cases.tsv"
+    );
+    let mut checked = 0;
+    for row in cases.lines().skip(1) {
+        let cols: Vec<_> = row.split('\t').collect();
+        if cols[7] != "return" {
+            continue; // Successful timer reset is the boundary of this transition.
+        }
+        let mut state = RoundState::new(A, 501);
+        state.timeout_counter = cols[0].parse().unwrap();
+        state.timed_out_this_round = cols[1] == "1";
+        if cols[2] == "1" {
+            state.last_tc = select_highest_qc_timeout(500, &[input(B, 500).into()]);
+        }
+        let retained = state.last_tc.clone();
+        let clock = (state.clock.0, 42, 123);
+        state.on_primary_timer_expiry(clock);
+
+        assert_eq!(state.clock, clock);
+        assert_eq!(
+            state.timeout_counter,
+            cols[8].parse::<u64>().unwrap(),
+            "{row}"
+        );
+        assert_eq!(state.timed_out_this_round, cols[9] == "1", "{row}");
+        assert!(state.primary_timer_enabled);
+        assert_eq!(state.last_tc, retained);
+        let mut expected = Vec::new();
+        for _ in 0..cols[10].parse::<usize>().unwrap() {
+            expected.push(LocalTimeout);
+            if retained.is_some() {
+                expected.push(LastTimeoutCertificate);
+            }
+        }
+        assert_eq!(
+            state.outbound.len(),
+            cols[11].parse::<usize>().unwrap(),
+            "{row}"
+        );
+        assert_eq!(state.outbound, expected, "{row}");
+        checked += 1;
+    }
+    assert_eq!(checked, 99);
+}
+
+#[test]
+fn primary_expiry_after_amplification_waits_one_tick_to_repeat() {
+    use OutboundMessageKind::{LastTimeoutCertificate, LocalTimeout};
+    let f = Fixture::new();
+    let mut state = RoundState::new(A, 501);
+    state.last_tc = select_highest_qc_timeout(500, &[input(B, 500).into()]);
+    HotStuffVoteState::default()
+        .handle_signed_timeout(&mut state, input(A, 501), &CTX, &f, &f, &f)
+        .unwrap();
+    let pair = [LocalTimeout, LastTimeoutCertificate];
+    assert_eq!(state.outbound, pair);
+    state.on_primary_timer_expiry(state.clock);
+    assert_eq!(state.outbound, pair);
+    state.on_primary_timer_expiry(state.clock);
+    assert_eq!(state.outbound, pair.repeat(2));
+    assert_eq!(state.round, 501);
+    assert_eq!(state.timeouts.len(), 1);
+}
+
+#[test]
+fn leader_expiry_allows_an_empty_proposal_only_after_the_guards() {
+    use voting::ProposalStep::{AncestorsReady, GuardRejected, RequestAncestor};
+    let f = Fixture::new();
+    let clock = round_progression::packed_from_unix_nanos(20_000_000_123);
+    for (leader, last, hash, expected) in [
+        (
+            A,
+            250,
+            [0; 32],
+            AncestorsReady {
+                excluded: Default::default(),
+            },
+        ),
+        (
+            B,
+            250,
+            [0; 32],
+            GuardRejected(TryProposeDecision::NotLeader { leader: B }),
+        ),
+        (
+            A,
+            251,
+            [0; 32],
+            GuardRejected(TryProposeDecision::AlreadyProposedForRound {
+                last_proposed_round: 251,
+            }),
+        ),
+        (
+            A,
+            250,
+            [9; 32],
+            RequestAncestor {
+                hash: [9; 32],
+                argument: 5,
+            },
+        ),
+    ] {
+        let mut votes = HotStuffVoteState::default();
+        let mut rounds = RoundState::new(A, 250);
+        let mut qc = input(A, 251).high_qc;
+        qc.hash = hash;
+        votes.process_certificate(&mut rounds, &f, qc);
+        assert!(rounds.leader_timer_enabled && !rounds.secondary_timeout_flag);
+        rounds.timeout_counter = 7;
+        let mut mark = last;
+        let (step, proposal) = votes.handle_leader_timer_expiry(
+            &mut rounds,
+            clock,
+            &CTX,
+            &f,
+            &Schedule(251, 250, Ok(leader)),
+            &mut mark,
+            vec![],
+        );
+        assert_eq!(step, expected);
+        assert_eq!(rounds.clock, clock);
+        assert!(!rounds.leader_timer_enabled && rounds.secondary_timeout_flag);
+        assert!(rounds.primary_timer_enabled && !rounds.timed_out_this_round);
+        assert_eq!(rounds.timeout_counter, 7);
+        assert!(rounds.outbound.is_empty());
+        if matches!(step, AncestorsReady { .. }) {
+            assert_eq!(mark, 251);
+            let proposal = proposal.unwrap();
+            assert!(proposal.block.tx_hashes.is_empty());
+            assert_eq!(proposal.time, (clock.0, 20, 50_000_123));
+        } else {
+            assert_eq!(mark, last);
+            assert!(proposal.is_none());
+        }
+    }
+}
+
+#[test]
+fn leader_expiry_refresh_can_clear_empty_permission_and_rearm() {
+    use voting::proposal_order::{ProposalBatch, ProposalOrderKey};
+    let f = Fixture::new();
+    let clock = round_progression::packed_from_unix_nanos(20_000_000_123);
+    // A QC exactly at the current round advances it inside try_propose.
+    // The refreshed state still permits a nonempty, time-eligible prefix.
+    for (nanos, eligible) in [(122, false), (123, true)] {
+        let mut votes = HotStuffVoteState::default();
+        let mut rounds = RoundState::new(A, 250);
+        votes.process_certificate(&mut rounds, &f, input(A, 251).high_qc);
+        let mut newer = input(B, 252);
+        newer.high_qc.f30 = 251;
+        rounds.last_tc = select_highest_qc_timeout(252, &[newer.into()]);
+        let mut mark = 250;
+        let row = ProposalBatch {
+            size: 1,
+            auxiliary: 0,
+            hash: [8; 32],
+            key: ProposalOrderKey(clock.0, 10, nanos),
+        };
+        let (step, proposal) = votes.handle_leader_timer_expiry(
+            &mut rounds,
+            clock,
+            &CTX,
+            &f,
+            &Schedule(252, 250, Ok(A)),
+            &mut mark,
+            vec![row],
+        );
+        assert!(matches!(step, voting::ProposalStep::AncestorsReady { .. }));
+        assert_eq!(rounds.round, 252);
+        assert_eq!(rounds.min_vote_time, clock);
+        assert!(rounds.last_tc.is_none());
+        assert!(rounds.leader_timer_enabled && !rounds.secondary_timeout_flag);
+        assert_eq!(mark, if eligible { 252 } else { 250 });
+        assert_eq!(
+            proposal.map(|p| p.block.tx_hashes),
+            eligible.then(|| vec![[8; 32]])
+        );
+    }
 }

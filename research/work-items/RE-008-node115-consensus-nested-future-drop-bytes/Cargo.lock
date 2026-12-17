@@ -47,17 +47,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
-name = "nested-future-drop"
-version = "0.1.0"
-dependencies = [
- "future-field-up",
- "tikv-jemallocator",
- "tokio",
-]
-
-[[package]]
 name = "future-field-up"
 version = "0.1.0"
+dependencies = [
+ "tikv-jemallocator",
+]
 
 [[package]]
 name = "libc"
@@ -83,6 +77,15 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys",
+]
+
+[[package]]
+name = "nested-future-drop"
+version = "0.1.0"
+dependencies = [
+ "future-field-up",
+ "tikv-jemallocator",
+ "tokio",
 ]
 
 [[package]]

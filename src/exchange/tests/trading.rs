@@ -6,7 +6,7 @@ use exchange::{
         order_batch::Batch,
         selection::{ActionView, Admission, HandlerArgs, HandlerResult},
     },
-    action_wire::user::orders::Grouping,
+    action_wire::user::orders::{Builder, Grouping},
     assets::{Pdi, PerpAsset, PerpAssetMeta, PerpMeta, Side},
     clock::ExchangeTime,
     dex_registry::schema::DexMetadata,
@@ -3163,20 +3163,57 @@ fn priority_expiry_before_removal_controls_subsequent_insertions() {
 
 #[test]
 fn execute_perp_batch_keeps_partial_ioc_fills_and_debits_once() {
-    run_partial_ioc_batch(false, false);
+    run_partial_ioc_batch(false, false, None);
 }
 
 #[test]
 fn execute_perp_batch_retries_a_capacity_limited_maker_after_funding() {
-    run_partial_ioc_batch(true, false);
+    run_partial_ioc_batch(true, false, None);
 }
 
 #[test]
 fn execute_perp_batch_restores_with_the_filled_taker_position() {
-    run_partial_ioc_batch(false, true);
+    run_partial_ioc_batch(false, true, None);
 }
 
-fn run_partial_ioc_batch(retry: bool, wrapped: bool) {
+#[test]
+fn execute_perp_batch_credits_both_builders_once_after_the_cross() {
+    use exchange::action_wire::user::orders::BuilderShare;
+    let maker = Builder {
+        builder: [6; 20],
+        fee: 13,
+        shares: vec![
+            BuilderShare {
+                builder: [8; 20],
+                share: 29_000,
+            },
+            BuilderShare {
+                builder: [9; 20],
+                share: 33_333,
+            },
+        ],
+    };
+    let taker = Builder {
+        builder: [7; 20],
+        fee: 0,
+        shares: vec![],
+    };
+    let ex = run_partial_ioc_batch(false, false, Some([maker, taker]));
+    // 200 lots * 50,000. Binary64 truncates the maker pool to 1,299.
+    // A present zero fee still earns trunc(4882 * 0.25) on the bid.
+    let expected = [
+        (([8; 20], 1), 37_671),
+        (([9; 20], 1), 43_299),
+        (([6; 20], 1), 48_930),
+        (([7; 20], 1), 122_000),
+    ];
+    assert_eq!(ex.fee_ledger.secondary_credits, expected.into());
+    for (key, amount) in expected {
+        assert_eq!(ex.fee_ledger.primary_cells[&key].credit, amount);
+    }
+}
+
+fn run_partial_ioc_batch(retry: bool, wrapped: bool, terms: Option<[Builder; 2]>) -> Exchange {
     use exchange::{
         action_dispatch::{
             account_preparation::Ledgers, selection::HandlerContext, vault::FeeRoutes,
@@ -3216,6 +3253,15 @@ fn run_partial_ioc_batch(retry: bool, wrapped: bool) {
         sz_decimals: 8,
         wei_decimals: 8,
     }];
+    if let Some([ask, bid]) = &terms {
+        house.quote_token = Token(1);
+        ex.token_prices.insert(Token(1), 1);
+        ex.spot_meta.tokens.push(ex.spot_meta.tokens[0]);
+        ex.builder_approvals
+            .insert(maker, [(ask.builder, ask.fee)].into());
+        ex.builder_approvals
+            .insert(taker, [(bid.builder, bid.fee)].into());
+    }
     let aliases = || AliasTable {
         rows: &[],
         controls: &[],
@@ -3225,7 +3271,7 @@ fn run_partial_ioc_batch(retry: bool, wrapped: bool) {
     let accounts = OrderAccounts {
         aliases: &aliases(),
         perp_users: &[],
-        spot_users: &Default::default(),
+        spot_users: &[[8; 20], [9; 20]].into(),
     };
     let mut gate = Admission {
         overrides: Overrides::Tree(&Default::default()),
@@ -3244,6 +3290,19 @@ fn run_partial_ioc_batch(retry: bool, wrapped: bool) {
         rates: vec![],
         remainder: [254; 20],
     });
+    if let Some([_, bid]) = &terms {
+        use exchange::action_dispatch::sub_accounts::AccountSettings;
+        gate.accounts.sub_accounts.default_rates[0] = 1. / 2048.;
+        gate.accounts.fees.discounts = vec![[1., 0.25]];
+        gate.accounts.sub_accounts.settings.insert(
+            bid.builder,
+            AccountSettings {
+                rates: [0., 0., 0., 0., 1.],
+                factor: 1.,
+                extra: None,
+            },
+        );
+    }
     let mut book = Ledgers::default();
     if retry || wrapped {
         use exchange::action_dispatch::account_preparation::Dex;
@@ -3289,7 +3348,9 @@ fn run_partial_ioc_batch(retry: bool, wrapped: bool) {
             first_market: Market::Perp(0),
             rows,
             grouping,
-            builder: None,
+            builder: terms
+                .as_ref()
+                .map(|pair| pair[usize::from(user == taker)].clone()),
         };
         ex.execute_perp_batch(
             &batch,
@@ -3326,6 +3387,7 @@ fn run_partial_ioc_batch(retry: bool, wrapped: bool) {
         ex.perp_books.bbo(&asset),
         (Some(Px(49_000)), Some(Px(50_000)))
     );
+    assert!(ex.fee_ledger.secondary_credits.is_empty());
     if retry || wrapped {
         // Move the selected user's collateral to spot between batches.
         let user = if retry { maker } else { taker };
@@ -3405,6 +3467,28 @@ fn run_partial_ioc_batch(retry: bool, wrapped: bool) {
             assert!(gate.accounts.rewards.spot.user_states[&taker][&0].total > 9_000_000_000);
         }
     }
+    if terms.is_some() {
+        let PerpInsertion::Ready(execution) = &result.orders[&0] else {
+            panic!()
+        };
+        let [(_, settled)] = execution.sweep.fills.as_slice() else {
+            panic!()
+        };
+        assert_eq!(
+            settled
+                .applied
+                .fees
+                .charges
+                .map(|c| c.unwrap().builder_amount),
+            [Some(1220), Some(1299)]
+        );
+        for user in [maker, taker] {
+            assert_eq!(ex.fee_ledger.primary_cells[&(user, 1)].extra_credit, 1000);
+            assert_eq!(gate.accounts.referrals.volume_rows[&user][&1], 1000);
+        }
+    } else {
+        assert!(ex.fee_ledger.secondary_credits.is_empty());
+    }
     let first = result.batch.replies[0].as_ref().unwrap();
     assert_eq!((first.oid, first.client_id), (102, Some([7; 16])));
     let summary = first.fill.unwrap();
@@ -3426,6 +3510,7 @@ fn run_partial_ioc_batch(retry: bool, wrapped: bool) {
         (4, 3)
     );
     assert_eq!(ex.perp_books.bbo(&asset), (Some(Px(49_000)), None));
+    ex
 }
 
 #[test]
@@ -3607,5 +3692,90 @@ fn placement_builder_survives_reservation_partial_fill_and_cancel() {
             .cancel_perp_rest(asset, &ctx.user, oid, &mut sink, |_| panic!())
             .unwrap();
         assert_eq!(removed.builder, expected);
+    }
+}
+
+#[test]
+fn perp_rest_cancel_expires_live_priority_at_block_time() {
+    use exchange::{
+        assets::{NoopOverflowSink, Px},
+        dex_registry::registry::Pdi,
+        orderbook::{tif_name_codec::Tif, CancelError},
+        perp_match_entry::PerpMatchEntry,
+        perp_order_ids::PerpBookOrder,
+        perp_pretrade::PerpRiskOrder,
+        perp_rest_risk::{RestCancelError, TradeLimits},
+    };
+
+    let asset = PerpAsset(0);
+    let mut sink = NoopOverflowSink;
+    for first_bid in [0, 1] {
+        for (now, window, expected) in [
+            (1399, Some(0.4), 3),
+            (1400, None, 3),
+            (1400, Some(0.401), 3),
+            (1400, Some(0.4), 2),
+        ] {
+            let (mut ex, ctx) = state();
+            let entry = |oid, bid, timestamp| PerpMatchEntry {
+                pending: PerpBookOrder {
+                    builder: None,
+                    oid,
+                    order: PerpRiskOrder {
+                        user: ctx.user,
+                        asset,
+                        lots: 5,
+                        price: 10_000,
+                        side: Side::Bid,
+                        tif: Tif::Alo,
+                        immediate: false,
+                        crosses: false,
+                        risk_flag: false,
+                        reduce_only: false,
+                        timestamp,
+                        client_id: Some([oid as u8; 16]),
+                        bid,
+                    },
+                },
+                price: Px(10_000),
+                requested_lots: 5,
+            };
+            ex.priority_window_seconds = Some(0.4);
+            for order in [entry(1, first_bid, 1000), entry(2, 5, 1200)] {
+                let limits = TradeLimits {
+                    first: 5,
+                    second: 5,
+                };
+                ex.reserve_perp_rest(&order, &ctx, limits, |_| panic!())
+                    .unwrap();
+                ex.append_perp_rest(&order, &mut sink).unwrap();
+            }
+            ex.begin_block(7, now);
+            // Even at equality the wrong owner must not protect order 2.
+            // The None case below exposes an unintended refresh here.
+            assert_eq!(
+                ex.cancel_perp_rest(asset, &[99; 20], 1, &mut sink, |_| panic!()),
+                Err(RestCancelError::Book(CancelError::WrongOwner))
+            );
+            ex.priority_window_seconds = window;
+            let removed = ex
+                .cancel_perp_rest(asset, &ctx.user, 1, &mut sink, |_| panic!())
+                .unwrap();
+            assert_eq!(removed.timestamp, 1000);
+            assert_eq!(ex.open_orders.counts[&ctx.user], 1);
+            let house = &ex.dex_registry.get(Pdi(0)).unwrap().clearinghouse;
+            let row = &house.margin.leverage_index[&ctx.user].assets[&0];
+            assert_eq!(row.side_quantities.iter().sum::<u64>(), 5);
+
+            ex.priority_window_seconds = Some(0.4);
+            let diff = ex.append_perp_rest(&entry(3, 9, 1400), &mut sink).unwrap();
+            let book = ex.perp_books.get(&asset).unwrap();
+            assert!(book.get_order_by_cloid(&ctx.user, [1; 16]).is_none());
+            assert_eq!(book.order_priority(2), Some(5));
+            let best = book.best_order(Side::Bid).unwrap().oid;
+            println!("first_bid={first_bid} now={now} window={window:?} best={best}");
+            assert_eq!(best, expected);
+            assert_eq!(diff.prefix[8], Some(u8::from(expected == 3)));
+        }
     }
 }

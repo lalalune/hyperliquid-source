@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -17,8 +18,8 @@ def load(packet):
     return mod
 
 
-class Packet:
-    packet = None
+class StateDecoders(unittest.TestCase):
+    packet = TOOL
     unsafe_crates = set()      # harness crates that do not forbid unsafe code
 
     @classmethod
@@ -46,6 +47,17 @@ class Packet:
             kind = 'relocated-data' if any(r.get('visitor') for r in named) else 'constant'
             self.assertGreater(w['operands'].get(kind, 0), 0)
 
+    def test_foundation_rows_have_a_basis(self):
+        """Foundation first-party rows name a foundation plan record through their operands, or are L1Map
+        methods credited through their own 'duplicate key' constant (census.attribution)."""
+        plan = json.loads((self.packet / 'plan.json').read_text())
+        own = [w for w in self.doc['windows'] if not w['dependency'] and w['component'] == 'foundation']
+        for w in own:
+            named = [r for r in plan['records'] if r['type'] in w['symbol'] and r['component'] == 'foundation']
+            kind = 'relocated-data' if any(r.get('visitor') for r in named) else 'constant'
+            l1map = re.search(r'^<+' + plan['crate'] + r'::([a-z_]+::)*L1Map<', w['symbol'])
+            self.assertTrue((named or l1map) and w['operands'].get(kind, 0) > 0, hex(w['start']))
+
     def test_attribution_needs_the_record_names(self):
         plan = {'crate': 'c', 'records': [{'type': 'R', 'component': 'staking', 'names': ['hot_user']}]}
         symbol = '<rmp_serde::decode::Deserializer<X>>::any_inner::<<c::R as serde_core::de::Deserialize>::deserialize::__Visitor>'
@@ -63,24 +75,20 @@ class Packet:
                                  (w['end'], w['body_sha256'], w['dependency']))
 
 
-class StateDecoders(Packet, unittest.TestCase):
-    packet = TOOL
-
-
-class StakingDecoders(Packet, unittest.TestCase):
+class StakingDecoders(StateDecoders):
     packet = ROOT / 'research/work-items/RE-008-alt-staking-decoders'
 
 
-class VoteTrackers(Packet, unittest.TestCase):
+class VoteTrackers(StateDecoders):
     packet = ROOT / 'research/work-items/RE-008-alt-vote-trackers'
 
 
-class EvmDecoders(Packet, unittest.TestCase):
+class EvmDecoders(StateDecoders):
     packet = ROOT / 'research/work-items/RE-011-alt-evm-decoders'
     unsafe_crates = {'p'}
 
 
-class EpochRecords(Packet, unittest.TestCase):
+class EpochRecords(StateDecoders):
     packet = ROOT / 'research/work-items/RE-008-alt-epoch-records'
 
 

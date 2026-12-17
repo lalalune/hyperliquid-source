@@ -1,0 +1,23 @@
+# work item: RE-015-node115-info-api-identity-batch-10
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-015-node115-info-api-identity-batch-10/verify.py --rebuild --self-test
+rebuild: identical body and record
+rejected: target digest
+rejected: flipped body
+rejected: rehashed instruction change
+rejected: dropped relocation
+rejected: moved relocation
+rejected: changed relocation kind
+rejected: shortened extent
+rejected: changed source
+rejected: missing record
+rejected: separate request destructor
+rejected: one symbol for both request destructors
+rejected: one symbol for both driver destructors
+rejected: changed jump-table entry
+rejected: changed weight
+rejected: changed constant
+rejected: changed landing pad
+rejected: dropped call site
+17 negative controls rejected
+PASS: 1 FDE, 10179 B compared, 9439 raw-equal, 740 relocation bytes, 0 other differences; 185 relocations, 67 destinations, 32 jump-table entries, 94 call sites

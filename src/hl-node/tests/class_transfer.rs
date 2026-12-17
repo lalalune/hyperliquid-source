@@ -235,7 +235,7 @@ fn a_block_with_a_send_to_a_new_account_is_refused() {
     engine.perps_mut().balances.insert(user, 3_000_000);
     let root = engine.abci_state_root();
     let error = run(&mut engine, &body, NOW).unwrap_err().to_string();
-    assert_eq!(error, "block refused: action 0: the fee for a new account is not implemented");
+    assert_eq!(error, "block refused: action 0: a fee without the fee routes of trades");
     assert_eq!((engine.latest_height(), engine.abci_state_root()), (0, root));
     assert_eq!(balances(&mut engine, &user), (None, Some(3_000_000)));
     // Too little for the fee is a decision of #115, and the block goes on.

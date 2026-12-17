@@ -80,6 +80,18 @@ CONTROLS = [
     ("R19 a missing parent is reported as an incomplete chain", VOTING,
      "                return if child.parent_hash == block.parent_hash {",
      "                return if false {"),
+    ("R20 the genesis bound compares dates unsigned", VOTING,
+     "                if child.time <= PACKED_UNIX_EPOCH {",
+     "                if (child.time.0 as u32, child.time.1, child.time.2)\n"
+     "                    <= (PACKED_UNIX_EPOCH.0 as u32, PACKED_UNIX_EPOCH.1, PACKED_UNIX_EPOCH.2) {"),
+    ("R21 the genesis bound compares seconds signed", VOTING,
+     "                if child.time <= PACKED_UNIX_EPOCH {",
+     "                if (child.time.0, child.time.1 as i32, child.time.2)\n"
+     "                    <= (PACKED_UNIX_EPOCH.0, PACKED_UNIX_EPOCH.1 as i32, PACKED_UNIX_EPOCH.2) {"),
+    ("R22 the genesis bound compares nanoseconds signed", VOTING,
+     "                if child.time <= PACKED_UNIX_EPOCH {",
+     "                if (child.time.0, child.time.1, child.time.2 as i32)\n"
+     "                    <= (PACKED_UNIX_EPOCH.0, PACKED_UNIX_EPOCH.1, PACKED_UNIX_EPOCH.2 as i32) {"),
 ]
 
 

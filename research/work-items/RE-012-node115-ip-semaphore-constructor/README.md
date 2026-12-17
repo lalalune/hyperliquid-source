@@ -102,6 +102,30 @@ external observer; it is not a reconstruction of `0x1548bb0`.
 * No caller of the profile (compute lookups, recording) is reconstructed.
 * Relocation identity and whole-ELF equivalence remain open.
 
+## Source snapshot
+
+Merge bc956880c6 (#11149) replaced src/net-utils/src/ip_semaphore.rs with
+another worktree's version. That version no longer builds this binary
+(IpSemaphore::new became generic) and renames the timed attempt, so the
+constructor, lock-site wrapper (RE-012-node115-lock-site-wrapper) and
+timed-attempt (RE-012-node115-timed-attempt) packets stopped reproducing.
+The packet now compiles net-utils/src/ip_semaphore.rs and
+net-utils/src/ip_semaphore/packed.rs, byte copies of those files at
+5e598a49ca, the commit that produced records.json and rebuilt.hex. The
+remap src/../net-utils=net_utils keeps the embedded path
+net_utils/src/ip_semaphore.rs and its length unchanged; line 37 still holds
+the per-IP try_acquire call. All three checkers rewrite their records.json
+and rebuilt.hex byte-identically from this build (validation.txt).
+Reconciling the snapshot with the current src/net-utils module is open.
+
+The snapshot has since changed in one place: LockSite::run takes registry,
+address and call site, binds the lock identity first and builds the Request
+itself, and its closure holds a reference to the request. This closes the
+lock-site wrapper 0x4774c50 (see that packet). A fresh build rewrites this
+packet's records.json and rebuilt.hex, and the timed attempt's records,
+byte-identically (lock-site wrapper offline.log). PerIp is pub(crate) so the
+crate-visible run can name it.
+
 ## Reproduce
 
 Rust 1.95.0 (59807616e, LLVM 22.1.2), cached crates, GNU objdump for review.

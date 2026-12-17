@@ -8,7 +8,11 @@ result with the local chain byte (cmp at 0x5646ba8). This script re-derives, fro
      RE-015-node115-locus-chain-field-and-gate traced, is entered only below the state.rs file
      reader 0x422e410. The transitive callees of the joined thread's closure body 0x4d99190 hold
      their own copies 0x4bacee0 -> 0x49da420 -> (0x4827e70) -> 0x49abeb0 -> 0x478c610 and no member
-     of the 0x422e410 family.
+     of the 0x422e410 family. The only other caller of 0x478c610, 0x48d0280, decodes GossipConfigInner
+     (field-name strings) and is outside the closures of 0x4d99190, the join helper 0x56467d0 and the
+     builder 0x3c13610, while the same walk reaches it from its callers' callers: it is not the source
+     of the peer byte. The compare's local operand r15b is a GossipConfigInner.chain byte (derived by
+     the RE-012 packets; their rows and the census up to the constructor 0x2af45f0 are checked here).
   2. Copy chain (CFG with jump tables, value-set constants, path-split must-taint): the byte that
      0x478c610 returns (named and positional arms) reaches Locus +0xb9a in 0x49abeb0; Locus +0xb9a
      (seq arm) and the map visitor's result +0xb9a reach Exchange +0xb9a in 0x49da420; Exchange
@@ -18,8 +22,9 @@ result with the local chain byte (cmp at 0x5646ba8). This script re-derives, fro
      0x4bacee0 that may return Ok (tag 9) returns at +8 one of the allocations those two copies
      filled, with nothing able to write into it afterwards, and 0x4d99190 returns that box under tag
      0x44. Assumption A1 (see the section comment) decides two branches on the Exchange error byte.
-     Sixteen patched images must fail the check they target, and switching off any kill or spoil rule
-     of either engine must let one of them through.
+     Eighteen patched images must fail the check they target, and direct checks on synthetic states
+     fix the verdicts of exit_kind, fl_join and fl_reach. Switching off any kill rule of the taint
+     engine, or any rule in BOX_RULES, must let a control through or break a direct check.
   4. Emulation: 0x478c610 runs in tools/x86_115.py over the corpus of
      RE-015-node115-chain-decode-emulation and must give the same rows as 0x2f35c20 there.
 
@@ -876,6 +881,83 @@ def text_of(ins):
     return f'{ins.mnemonic} {ins.op_str}'.strip()
 
 
+# 0x48d0280, the only caller of 0x478c610 outside Locus, builds these field names as error &str values:
+# lea rax, [rip + name]; mov qword ptr [rsp + 0x10], rax; mov qword ptr [rsp + 0x18], len
+GOSSIP_FIELDS = [(0x48d1169, 'root_node_ips'), (0x48d154a, 'try_new_peers'), (0x48d15b0, 'chain'),
+                 (0x48d206b, 'reserved_peer_ips'), (0x48d2113, 'n_gossip_peers'), (0x48d2017, 'split_client_blocks')]
+GOSSIP_CALLERS = {0x48d0280: ['call 0x50dbf7b in 0x50dbcb0'],
+                  0x50dbcb0: ['call 0x57d263d in 0x57d25e0', 'call 0x57d304d in 0x57d2f80']}
+# Round-3 review finding 1. GossipConfigInner.chain is the other operand of the join compare: the local
+# expected byte r15b. RE-012-node115-startup-join-input-sources derives that the constructor 0x2af45f0 clones
+# the record whose +0x42 the poll 0x2ad7140 carries to F+0x959; RE-012-node115-startup-join-chain-compare
+# derives that 0x56467e9 is the only r15 definition reaching 0x5646ba8. Only the rows are checked here.
+LOCAL_CHAIN_ROWS = [
+    (0x2ad8679, 'mov byte ptr [rbx + 0x959], cl'),         # poll stores the local chain byte at F+0x959
+    (0x2ad9ec1, 'movzx ecx, byte ptr [rbx + 0x959]'),      # and loads it for the join call
+    (0x2ad9fcc, 'call qword ptr [rip + 0x3a0d3b6]'),       # slot 0x64e7388 -> join helper 0x56467d0
+    (0x56467e9, 'mov r15d, ecx'),                          # the helper keeps it in r15
+    (0x5646ba8, 'cmp byte ptr [rax + 0xb9a], r15b'),       # against the built state's +0xb9a
+    (0x56450c3, 'call 0x57d25e0'),                         # 0x5644fd0 runs the startup config loader
+    (0x5645c56, 'cmp bpl, byte ptr [rsp + 0x172]'),        # and compares two chain bytes (RE-012 decoder packet)
+]
+# Census of the path between the decoder's callers and that constructor (call edges only)
+GOSSIP_UPSTREAM = {
+    0x57d25e0: ['call 0x56450c3 in 0x5644fd0', 'call 0x57d2392 in 0x57d2200'],
+    0x57d2f80: ['call 0x5a62925 in 0x5a628d0', 'call 0x5a84ae9 in 0x5a82670'],
+    0x5644fd0: ['relative slot 0x64e74d0'],
+    0x64e74d0: ['call via slot 0x2af46b4 in 0x2af45f0', 'call via slot 0x2cbbda8 in 0x2cbbbe0',
+                'call via slot 0x5644c70 in 0x5644c40'],
+}
+
+
+def gossip_config_chain(view, thread_reach):
+    """The other 0x478c610 caller 0x48d0280 decodes GossipConfigInner: its `chain` field has a named arm
+    (duplicate check, call 0x48d06a0) and a positional arm (call 0x48d18f4). 0x48d0280 is entered only from
+    0x50dbcb0, and neither is in the closures of the joined thread 0x4d99190, the join helper 0x56467d0 or
+    the builder 0x3c13610 (direct and RELATIVE-slot calls): 0x48d0280 does not run there, so it is not the
+    source of the peer byte [rax + 0xb9a]. The local operand r15b of that compare is a GossipConfigInner.chain
+    byte (RE-012 packets; LOCAL_CHAIN_ROWS are checked here), and the census links the decoder's caller
+    0x57d25e0 to 0x5644fd0 and that function's slot to the constructor 0x2af45f0."""
+    _s, _e, rows, index = view.insns(0x48d0280)
+    names = {}
+    for at, name in GOSSIP_FIELDS:
+        lea, ptr, size = rows[index[at]:index[at] + 3]
+        va = lea.address + lea.size + lea.operands[1].mem.disp
+        need(lea.mnemonic == 'lea' and lea.operands[1].mem.base == x86.X86_REG_RIP and
+             text_of(ptr) == 'mov qword ptr [rsp + 0x10], rax' and size.mnemonic == 'mov' and
+             size.operands[0].type == x86.X86_OP_MEM and size.operands[0].mem.disp == 0x18 and
+             size.operands[1].type == x86.X86_OP_IMM and size.operands[1].imm == len(name),
+             f'{at:#x}: field-name &str for {name}')
+        off = view.img.offset(va)
+        need(bytes(view.blob[off:off + len(name)]) == name.encode(), f'{va:#x} does not hold {name}')
+        names[name] = [hex(at), hex(va)]
+    after = view.img.offset(int(names['split_client_blocks'][1], 16) + len('split_client_blocks'))
+    type_name = bytes(view.blob[after:after + len('struct GossipConfigInner')])
+    need(type_name == b'struct GossipConfigInner', f'type string {type_name}')
+    rows_ = [[hex(va), t, expect_insn(view, va, t)] for va, t in (
+        (0x48d068d, 'cmp byte ptr [rsp + 0x40], 4'), (0x48d06a0, 'call 0x478c610'), (0x48d18f4, 'call 0x478c610'))]
+    local = [[hex(va), t, expect_insn(view, va, t)] for va, t in LOCAL_CHAIN_ROWS]
+    need(view.rel.get(0x64e7388) == 0x56467d0 and view.rel.get(0x64e74d0) == 0x5644fd0, 'join and loader slots')
+    refs = census(view, set(GOSSIP_CALLERS) | set(GOSSIP_UPSTREAM))
+    for t, want in list(GOSSIP_CALLERS.items()) + list(GOSSIP_UPSTREAM.items()):
+        need(refs[t] == sorted(want), f'census {t:#x}: {refs[t]}')
+    closures, positive = {}, {}
+    for root in (0x4d99190, 0x56467d0, 0x3c13610):
+        reach = thread_reach if root == 0x4d99190 else closure(view, root)[0]
+        hit = sorted(hex(f) for f in GOSSIP_CALLERS if f in reach)
+        need(not hit, f'gossip config decoder reachable from {root:#x}: {hit}')
+        closures[hex(root)] = len(reach)
+    # positive control: the same closure walk reaches 0x48d0280 from each caller of 0x50dbcb0
+    for root in (0x57d25e0, 0x57d2f80):
+        reach = closure(view, root)[0]
+        need(0x48d0280 in reach and 0x478c610 in reach, f'closure of {root:#x} misses 0x48d0280')
+        positive[hex(root)] = len(reach)
+    return {'field_names': names, 'type_string_after_fields': type_name.decode(), 'chain_rows': rows_,
+            'callers': {hex(t): refs[t] for t in sorted(GOSSIP_CALLERS)}, 'closure_sizes_without_them': closures,
+            'closure_sizes_reaching_0x48d0280': positive, 'local_operand_rows': local,
+            'upstream_callers': {hex(t): refs[t] for t in sorted(GOSSIP_UPSTREAM)}}
+
+
 def expect_insn(view, va, text):
     ins = view.at(va)
     need(text_of(ins) == text, f'{va:#x}: expected "{text}", found "{text_of(ins)}"')
@@ -943,6 +1025,7 @@ def static_records(view, stages=STAGES):
         rec['closure_from_0x4d99190'] = {'functions': len(reach), 'not_fde_starts_or_undecodable': skipped,
                                          'family_s_members_reached': hit,
                                          'family_p_members_reached': sorted(hex(t) for t in FAMILY_P if t in reach)}
+        rec['gossip_config_chain'] = gossip_config_chain(view, reach)
 
     if 'join_compare' in stages:
         # the join helper's compare reads the value the builder slot returns; the builder slot and the
@@ -1164,10 +1247,14 @@ NO_EFFECT = {'nop', 'endbr64', 'ud2', 'int3', 'hlt', 'lfence', 'mfence', 'sfence
              'prefetcht1', 'prefetcht2', 'prefetchnta', 'prefetchw'}
 OUT = ('a', 'rdi')
 TRACKED = ('rsp', OUT)
-# How a filled box stops being one. box_engine_mutants() switches each off in turn and requires a control
-# to escape: 'store' a store through a pointer into the object, 'argument' a callee that may write or keep
-# an object it is given, 'escape' any later call once the object escaped.
-BOX_RULES = {'store': True, 'argument': True, 'escape': True}
+# Rules of the box engine. box_engine_mutants() switches each off in turn and requires a control to escape
+# or a direct check (engine_checks) to break. How a filled box stops being one: 'store' a store through a
+# pointer into the object, 'argument' a callee that may write or keep an object it is given, 'escape' any
+# later call once the object escaped, 'reach' a callee that may read a cell holding the object's pointer
+# (fl_reach). Soundness of the verdicts: 'exit_tag' only a tag known to differ from 9 itself counts as an
+# error exit (exit_kind), 'join_byte' a value whose low byte is unknown may be 9 when states are joined
+# (fl_join).
+BOX_RULES = {'store': True, 'argument': True, 'escape': True, 'reach': True, 'exit_tag': True, 'join_byte': True}
 
 
 class Lossy(Fail):
@@ -1770,7 +1857,7 @@ def fl_reach(fc, st, regions):
                     exposed.append(p)
                     fc.escape(st, w)
                     todo.append((p[0], p[1], None))
-                elif o:
+                elif o and BOX_RULES['reach']:
                     fl_spoil(st, o)
                     if o[0] == 'heap':
                         fc.escape(st, o)
@@ -2132,7 +2219,9 @@ def fl_join(values, byte):
 
     def may_be_9(v):
         b = fl_byte(v)
-        return b is None or b == ('imm', 9) or (b[0] == 'ne' and b[1] != 9)
+        if b is None:
+            return BOX_RULES['join_byte']
+        return b == ('imm', 9) or (b[0] == 'ne' and b[1] != 9)
     if byte and not any(may_be_9(v) for v in values):
         return 'ne', 9                              # every joined byte is known to differ from 9
     return None
@@ -2259,7 +2348,8 @@ def exit_kind(S):
     tag known not to be 9, ('bad', reason) otherwise."""
     st = dict(S)
     tag, box = fl_get(st, OUT, 0, 1), fl_get(st, OUT, 8, 8)
-    if tag and (tag == ('ne', 9) or (tag[0] == 'imm' and tag[1] != 9)):
+    ne = tag == ('ne', 9) if BOX_RULES['exit_tag'] else bool(tag) and tag[0] == 'ne'
+    if tag and (ne or (tag[0] == 'imm' and tag[1] != 9)):
         return 'err', 'not 9' if tag[0] == 'ne' else tag[1]
     if tag != ('imm', 9):
         return 'bad', f'tag {tag}'
@@ -2486,7 +2576,33 @@ CONTROLS = [
      'box_return'),
     ('M15 store into the filled box', [(0x4badaa4, bytes.fromhex('41c607000f1f440000'))], 'without a checked box',
      'box_return'),
+    # round-3 review finding 2. The result block gets tag 9 and the filled box, then a summarised callee given
+    # the block reads the box pointer at +8 and writes through it (see m16_patch)
+    ('M16 callee writes through the box pointer it reads', 'm16', 'without a checked box', 'box_return'),
+    # `cmp ebp, 1; jne 0x4badb65` -> `cmp al, 5; jne 0x4badb65; nop` and, at that error exit,
+    # `mov byte ptr [rsp + 0x88], 4` -> `mov byte ptr [rsp + 0x88], al; nop`: the exit's tag is then known
+    # only to differ from 5, so it may be 9 with no box at +8
+    ('M17 error tag known only not 5', [(0x4badaa4, bytes.fromhex('3c050f85b900000090')),
+                                        (0x4badb65, bytes.fromhex('8884248800000090'))], 'without a checked box',
+     'box_return'),
 ]
+
+# 0x61d4740 (FDE of 12 bytes): reads the qword at [rdi + 8] and stores esi through it
+REACH_CALLEE = 0x61d4740
+REACH_CALLEE_ROWS = ['endbr64', 'mov rax, qword ptr [rdi + 8]', 'mov dword ptr [rax + 8], esi', 'ret']
+
+
+def m16_patch(view):
+    """lea rdi, [rsp + 0x88]; mov byte ptr [rdi], 9; mov qword ptr [rdi + 8], r15; call 0x61d4740; 5-byte nop
+    over the 25 bytes 0x4badaa4..0x4badabd (cmp ebp, 1; jne; and the two result stores), before the original
+    jmp 0x4badb80. The callee's FDE must hold exactly the four rows that read [rdi + 8] and write through it."""
+    s, e, rows, _index = view.insns(REACH_CALLEE)
+    need(s == REACH_CALLEE and [text_of(i) for i in rows] == REACH_CALLEE_ROWS, f'{REACH_CALLEE:#x}: rows')
+    call_at = 0x4badaa4 + 15
+    raw = bytes.fromhex('488dbc2488000000c607094c897f08') + b'\xe8' + \
+        struct.pack('<i', REACH_CALLEE - (call_at + 5)) + bytes.fromhex('0f1f440000')
+    need(len(raw) == 25, 'M16 patch length')
+    return [(0x4badaa4, raw)]
 
 
 def k3_patch():
@@ -2507,6 +2623,8 @@ def run_controls(view, controls=None):
             patch = [(table + 20, struct.pack('<i', six))]
         elif patch == 'k3':
             patch = k3_patch()
+        elif patch == 'm16':
+            patch = m16_patch(view)
         for va, raw in patch:                          # code patches must replace whole instructions
             try:
                 s, e = view.fde(va)
@@ -2538,18 +2656,64 @@ def engine_mutants(view):
     return out
 
 
+def engine_checks(view):
+    """Direct checks of the verdict rules on synthetic states (round-3 review finding 2): exit_kind, fl_join
+    and fl_reach. Each row is [check, holds]."""
+    site, sink = 0x4bada7c, 0x4bada9e
+    heap, filled = ('heap', site), (('filled', site), ('sink', sink))
+
+    def exit_state(tag, box=None, *extra):
+        cells = [] if tag is None else [(('c', OUT, 0, 1), tag)]
+        if box is not None:
+            cells.append((('c', OUT, 8, 8), box))
+        return frozenset(cells + list(extra))
+    rows = [
+        ('exit: tag 9 with the filled box is Ok', exit_kind(exit_state(('imm', 9), heap, filled)) == ('ok', sink)),
+        ('exit: tag 9 with an allocation not marked filled is rejected',
+         exit_kind(exit_state(('imm', 9), heap))[0] == 'bad'),
+        ('exit: tag 9 with a frame address is rejected', exit_kind(exit_state(('imm', 9), ('rsp', -0x40)))[0] == 'bad'),
+        ('exit: a tag known not to be 9 is an error exit', exit_kind(exit_state(('ne', 9))) == ('err', 'not 9')),
+        ('exit: tag 4 is an error exit', exit_kind(exit_state(('imm', 4))) == ('err', 4)),
+        ('exit: a tag known only not to be 5 is rejected', exit_kind(exit_state(('ne', 5)))[0] == 'bad'),
+        ('exit: an unknown tag is rejected', exit_kind(exit_state(None))[0] == 'bad'),
+        ('join: bytes 4 and not-9 give not 9', fl_join([('imm', 4), ('ne', 9)], True) == ('ne', 9)),
+        ('join: bytes 4 and 9 give unknown', fl_join([('imm', 4), ('imm', 9)], True) is None),
+        ('join: byte 4 and a byte known only not to be 5 give unknown', fl_join([('imm', 4), ('ne', 5)], True) is None),
+        ('join: byte 4 and a frame address (low byte unknown) give unknown',
+         fl_join([('imm', 4), ('rsp', -0x40)], True) is None),
+        ('join: byte 4 and an allocation give unknown', fl_join([('imm', 4), heap], True) is None),
+        ('join: equal values are kept', fl_join([heap, heap], False) == heap),
+        ('join: different values that are not bytes give unknown', fl_join([('imm', 4), ('imm', 5)], False) is None),
+    ]
+    # fl_reach: a callee that may read the frame cell holding the filled box's pointer spoils and exposes it
+    fc = FnFlow(FlowCtx(view), REACH_CALLEE)
+    for lo, hi, spoiled in ((-0x88, -0x78, True), (-0x78, -0x70, False)):
+        st = {'sp': ('d', 0), ('c', 'rsp', -0x80, 8): heap, filled[0]: filled[1]}
+        fl_reach(fc, st, [('rsp', lo, hi)])
+        got = filled[0] not in st and ('esc', heap) in st
+        rows.append((f'reach: a callee that may read [{lo:#x}, {hi:#x}) '
+                     f'{"spoils and exposes" if spoiled else "leaves"} the box whose pointer is at -0x80',
+                     got == spoiled and (spoiled or filled[0] in st)))
+    return [[name, bool(ok)] for name, ok in rows]
+
+
+BOX_CONTROLS = ('M13', 'M14', 'M15', 'M16', 'M17')
+
+
 def box_engine_mutants(view):
-    """Switch each way a filled box stops being one off in turn and run M13-M15: the rule is exercised
-    when at least one of them is no longer caught."""
-    controls = [c for c in CONTROLS if c[0].split()[0] in ('M13', 'M14', 'M15')]
+    """Switch each box-engine rule off in turn and rerun M13-M17 and the direct checks: the rule is exercised
+    when at least one control is no longer caught or one check no longer holds."""
+    controls = [c for c in CONTROLS if c[0].split()[0] in BOX_CONTROLS]
     out = {}
     for rule in sorted(BOX_RULES):
         BOX_RULES[rule] = False
         try:
             results = run_controls(view, controls)
+            checks = engine_checks(view)
         finally:
             BOX_RULES[rule] = True
-        out[rule] = sorted(name.split()[0] for name, outcome in results if outcome != 'caught')
+        out[rule] = sorted(name.split()[0] for name, outcome in results if outcome != 'caught') + \
+            [f'check: {name}' for name, holds in checks if not holds]
     return out
 
 
@@ -2562,6 +2726,7 @@ def main():
     text, emu = emulate(img)
     records['emulation'] = emu
     records['controls'] = run_controls(view)
+    records['engine_checks'] = engine_checks(view)
     records['engine_mutants'] = engine_mutants(view)
     records['box_engine_mutants'] = box_engine_mutants(view)
     blob = json.dumps(records, indent=1, sort_keys=True) + '\n'
@@ -2573,6 +2738,9 @@ def main():
     for name, outcome in records['controls']:
         print(f'{"PASS" if outcome == "caught" else "FAIL"}  control {name}: {outcome}')
         ok &= outcome == 'caught'
+    for name, holds in records['engine_checks']:
+        print(f'{"PASS" if holds else "FAIL"}  check {name}')
+        ok &= holds
     for rule, escaped in records['engine_mutants'].items():
         print(f'{"PASS" if escaped else "FAIL"}  kill rule {rule!r} off: kill controls that escape {escaped}')
         ok &= bool(escaped)

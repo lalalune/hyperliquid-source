@@ -480,3 +480,297 @@ pub fn ka32_vs3_b(m: &mut L1Map<[u8; 32], (String, String, String)>, k: &[u8; 32
 pub fn ka32_vs3_c(m: &mut L1Map<[u8; 32], (String, String, String)>, k: &[u8; 32], v: &(String, String, String)) -> (String, String, String) {
     m.entry(k.clone()).or_insert(v.clone()).clone()
 }
+
+/// 80-byte value stand-in for 0x3ccb770: a nested L1Map of plain 96-byte rows followed by 48 bytes of plain data.
+#[derive(Clone)]
+pub struct M80(pub L1Map<u64, [u64; 11]>, pub [u64; 6]);
+
+#[unsafe(no_mangle)]
+pub fn ka20_m80_a(m: &mut L1Map<[u8; 20], M80>, k: &[u8; 20], v: &M80) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_m80_b(m: &mut L1Map<[u8; 20], M80>, k: &[u8; 20], v: &M80) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_m80_c(m: &mut L1Map<[u8; 20], M80>, k: &[u8; 20], v: &M80) -> M80 {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs3q2_a(m: &mut L1Map<u64, (std::collections::BTreeSet<u64>, [u64; 8])>, k: &u64, v: &(std::collections::BTreeSet<u64>, [u64; 8])) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs3q2_b(m: &mut L1Map<u64, (std::collections::BTreeSet<u64>, [u64; 8])>, k: &u64, v: &(std::collections::BTreeSet<u64>, [u64; 8])) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs3q2_c(m: &mut L1Map<u64, (std::collections::BTreeSet<u64>, [u64; 8])>, k: &u64, v: &(std::collections::BTreeSet<u64>, [u64; 8])) -> (std::collections::BTreeSet<u64>, [u64; 8]) {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// Nested-map value stand-in for 0x2db1cb0 and five same-body FDEs: a 32-byte L1Map of plain 96-byte rows.
+#[unsafe(no_mangle)]
+pub fn ka20_vmap_a(m: &mut L1Map<[u8; 20], L1Map<[u8; 32], [u64; 8]>>, k: &[u8; 20], v: &L1Map<[u8; 32], [u64; 8]>) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_vmap_b(m: &mut L1Map<[u8; 20], L1Map<[u8; 32], [u64; 8]>>, k: &[u8; 20], v: &L1Map<[u8; 32], [u64; 8]>) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_vmap_c(m: &mut L1Map<[u8; 20], L1Map<[u8; 32], [u64; 8]>>, k: &[u8; 20], v: &L1Map<[u8; 32], [u64; 8]>) -> L1Map<[u8; 32], [u64; 8]> {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// Context user: the nested value map type is also used directly. Without these users ka20_vmap compiles
+/// to a 1076-byte body (VecDeque drop out of line, tree drop inlined); with them it compiles to the 984-byte body.
+#[unsafe(no_mangle)]
+pub fn ka32_vq8_a(m: &mut L1Map<[u8; 32], [u64; 8]>, k: &[u8; 32], v: &[u64; 8]) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vq8_b(m: &mut L1Map<[u8; 32], [u64; 8]>, k: &[u8; 32], v: &[u64; 8]) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vq8_c(m: &mut L1Map<[u8; 32], [u64; 8]>, k: &[u8; 32], v: &[u64; 8]) -> [u64; 8] {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// 72-byte value stand-in for 0x3cc8af0: a nested L1Map of plain 32-byte rows, then 40 bytes of plain data.
+/// The k64_vq3 layout above is its context user (the inner map type used directly with entry).
+#[unsafe(no_mangle)]
+pub fn ka32_vm72_a(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vm72_b(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vm72_c(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) -> (L1Map<u64, [u64; 3]>, [u64; 5]) {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// A user in another module (another codegen unit) keeps this entry global (binding T). The global entry
+/// returns its sret pointer in rax, as 0x3cc8af0 does; the internal entry (without this user) does not.
+pub mod far_ka32_vm72 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn ka32_vm72_m(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
+
+/// 128-byte value stand-in for 0x2db1040, 0x2db9e30, 0x4dc42f0 and 0x4dc52b0: 80 plain bytes, a nested L1Map of
+/// plain 24-byte rows at offset 0x50 (repr(C) keeps it there), then 16 plain bytes.
+#[repr(C)]
+#[derive(Clone)]
+pub struct R128(pub [u64; 10], pub L1Map<u64, [u64; 2]>, pub [u64; 2]);
+
+#[unsafe(no_mangle)]
+pub fn knz_vr128_a(m: &mut L1Map<std::num::NonZeroI64, R128>, k: &std::num::NonZeroI64, v: &R128) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn knz_vr128_b(m: &mut L1Map<std::num::NonZeroI64, R128>, k: &std::num::NonZeroI64, v: &R128) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn knz_vr128_c(m: &mut L1Map<std::num::NonZeroI64, R128>, k: &std::num::NonZeroI64, v: &R128) -> R128 {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_knz_vr128 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn knz_vr128_m(m: &mut L1Map<std::num::NonZeroI64, R128>, k: &std::num::NonZeroI64, v: &R128) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
+
+/// 160-byte value stand-in for 0x4dc31d0: a nested L1Map of plain 16-byte rows, then 128 plain bytes.
+#[unsafe(no_mangle)]
+pub fn k64_vm160_a(m: &mut L1Map<u64, (L1Map<u64, [u32; 2]>, [u64; 16])>, k: &u64, v: &(L1Map<u64, [u32; 2]>, [u64; 16])) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vm160_b(m: &mut L1Map<u64, (L1Map<u64, [u32; 2]>, [u64; 16])>, k: &u64, v: &(L1Map<u64, [u32; 2]>, [u64; 16])) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vm160_c(m: &mut L1Map<u64, (L1Map<u64, [u32; 2]>, [u64; 16])>, k: &u64, v: &(L1Map<u64, [u32; 2]>, [u64; 16])) -> (L1Map<u64, [u32; 2]>, [u64; 16]) {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_k64_vm160 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn k64_vm160_m(m: &mut L1Map<u64, (L1Map<u64, [u32; 2]>, [u64; 16])>, k: &u64, v: &(L1Map<u64, [u32; 2]>, [u64; 16])) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
+
+/// 24-byte value stand-in for 0x4dc2420: a Vec of 16-byte plain elements, signed 32-bit key.
+#[unsafe(no_mangle)]
+pub fn ki32_vv16_a(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ki32_vv16_b(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ki32_vv16_c(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) -> Vec<[u64; 2]> {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_ki32_vv16 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn ki32_vv16_m(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
+
+/// 128-byte value stand-in for 0x2db7800: 80 plain bytes, a String at offset 0x50 (repr(C) keeps it there), then
+/// 24 plain bytes.
+#[repr(C)]
+#[derive(Clone)]
+pub struct S128(pub [u64; 10], pub String, pub [u64; 3]);
+
+#[unsafe(no_mangle)]
+pub fn k64_vs128_a(m: &mut L1Map<u64, S128>, k: &u64, v: &S128) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs128_b(m: &mut L1Map<u64, S128>, k: &u64, v: &S128) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs128_c(m: &mut L1Map<u64, S128>, k: &u64, v: &S128) -> S128 {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_k64_vs128 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn k64_vs128_m(m: &mut L1Map<u64, S128>, k: &u64, v: &S128) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
+
+#[unsafe(no_mangle)]
+pub fn ka16_v64_a(m: &mut L1Map<[u8; 16], u64>, k: &[u8; 16], v: &u64) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka16_v64_b(m: &mut L1Map<[u8; 16], u64>, k: &[u8; 16], v: &u64) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka16_v64_c(m: &mut L1Map<[u8; 16], u64>, k: &[u8; 16], v: &u64) -> u64 {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// 104-byte value stand-in for 0x3cd5240: 16 plain bytes, a Vec of 24-byte plain elements at offset 0x10
+/// (repr(C) keeps it there), then 64 plain bytes.
+#[repr(C)]
+#[derive(Clone)]
+pub struct V104(pub [u64; 2], pub Vec<[u64; 3]>, pub [u64; 8]);
+
+/// Users of V104 (0x3cd5240), 20-byte bytewise key.
+#[unsafe(no_mangle)]
+pub fn ka20_vv104_a(m: &mut L1Map<[u8; 20], V104>, k: &[u8; 20], v: &V104) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_vv104_b(m: &mut L1Map<[u8; 20], V104>, k: &[u8; 20], v: &V104) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_vv104_c(m: &mut L1Map<[u8; 20], V104>, k: &[u8; 20], v: &V104) -> V104 {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_ka20_vv104 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn ka20_vv104_m(m: &mut L1Map<[u8; 20], V104>, k: &[u8; 20], v: &V104) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
+
+/// Global entry for 0x2db6ba0: 48-byte key ordered as a 32-byte memcmp then two unsigned u64s; 64-byte value whose first field is an L1Map of 96-byte plain rows (stand-in inner types), then 32 plain bytes.
+#[unsafe(no_mangle)]
+pub fn kt48_vm64_a(m: &mut L1Map<([u8; 32], u64, u64), (L1Map<u64, [u64; 11]>, [u64; 4])>, k: &([u8; 32], u64, u64), v: &(L1Map<u64, [u64; 11]>, [u64; 4])) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn kt48_vm64_b(m: &mut L1Map<([u8; 32], u64, u64), (L1Map<u64, [u64; 11]>, [u64; 4])>, k: &([u8; 32], u64, u64), v: &(L1Map<u64, [u64; 11]>, [u64; 4])) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn kt48_vm64_c(m: &mut L1Map<([u8; 32], u64, u64), (L1Map<u64, [u64; 11]>, [u64; 4])>, k: &([u8; 32], u64, u64), v: &(L1Map<u64, [u64; 11]>, [u64; 4])) -> (L1Map<u64, [u64; 11]>, [u64; 4]) {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_kt48_vm64 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn kt48_vm64_m(m: &mut L1Map<([u8; 32], u64, u64), (L1Map<u64, [u64; 11]>, [u64; 4])>, k: &([u8; 32], u64, u64), v: &(L1Map<u64, [u64; 11]>, [u64; 4])) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}

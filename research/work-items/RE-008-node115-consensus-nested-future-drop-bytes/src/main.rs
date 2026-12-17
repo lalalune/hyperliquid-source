@@ -12,12 +12,23 @@
 //! value is a future, drop 0x5b0aa00).
 //! 0x2aa29c0 / 0x2c8e900: drops of Box<Bg2> / Box<Bg3>, two distinct 0x1158-byte stand-ins with outlined drops
 //! (distinct so rustc does not merge the two identical drop functions).
+//! 0x2aa2190 / 0x2c8e090: drops of Sx / Sx2 = { (&u64, u64, u64), Arc<W>, U (upstream type with a Drop impl), Z
+//! (out-of-line drop, niche hidden by UnsafeCell) }; the leading reference keeps the niche at offset 0.
+//! 0x2aaa060 / 0x2c928c0: drops of Sy / Sy2 = { (&u64, u64, u64), HashMap with 40-byte Copy entries and a zero-size
+//! hasher, U, Z }.
+//! 0x2ab4880 / 0x2c9a120: drops of Sv<Zt> / Sv<Zt5> = { f: Z (outlined drop), s: String, w: Wv }, Wv an upstream
+//! { Vec<u8>, [u64; 3] } with a Drop impl that may panic.
+//! 0x2aad8a0: drop of Box<Qe>, Qe = enum { A(u32), B(UnsafeCell<Pl>), C(u32) } of 0xe8 bytes (u32 tag, only B drops).
+//! 0x5a56f00: drop of T3 = { Arc<W>, Arc<W2>, Arc<W2> }; W and W2 (upstream, Box<dyn Any> payloads) make every
+//! drop_slow able to unwind, which gives the two landing pads and the panic_in_cleanup call of the target.
+//! 0x2df9c40: drop of Sq = { o: Option<G>, s: String, w: Wv } (Wv upstream with a Drop impl over a Vec<u8>).
+//! 0x2aba8d0 / 0x2c9dc30: drops of Sk / Sk2 = { k: Nz, a: Arc<W> / Arc<W2> }; Nz's Drop writes zeros with a volatile
+//! store, then assigns the 32-byte constant ONE = [1, 0, 0, 0] (read from .rodata in both binaries).
+//! 0x2ac9270: drop of Sw<Zt> = { s: String, a: Arc<W>, z: Z (outlined drop) }; caller 0x2af8be0 (consensus/server.rs).
 use std::hint::black_box;
 use std::sync::Arc;
 use std::collections::{BTreeMap, HashMap};
 use future_field_up::*;
-#[global_allocator]
-static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 pub struct F { pub a: std::cell::UnsafeCell<Vec<String>>, pub b: std::cell::UnsafeCell<HashMap<u64, String>>, pub c: std::cell::UnsafeCell<BTreeMap<u64, Vec<u8>>>, pub pad: [u64; 143] }
 pub struct G { pub s: Vec<String>, pub m: BTreeMap<u64, String>, pub h: HashMap<u64, Vec<u64>> }
 pub enum E { A(Arc<W>), B(Arc<V>) }
@@ -68,8 +79,60 @@ pub struct Bg { pub a: F, pub g: G, pub g2: G, pub g3: G, pub e: E, pub e2: E, p
 pub struct Bg2 { pub a: F, pub g: G, pub g2: G, pub g3: G, pub e: E, pub e2: E, pub pad: [u64; 360] }
 pub struct Bg3 { pub a: F, pub g: G, pub g2: G, pub g3: G, pub g4: G, pub e: E, pub pad: [u64; 350] }
 #[inline(never)] pub fn eatb2<B>(b: Box<B>) -> usize { let r = black_box(&b) as *const Box<B> as usize; if black_box(r) == 7 { panic!("b2") } r }
+pub struct Zt { pub g: G, pub g2: G, pub g3: G, pub e: E, pub e2: E }
+pub struct Sx { pub p: (&'static u64, u64, u64), pub a: Arc<W>, pub u: U, pub z: std::cell::UnsafeCell<Zt> }
+#[inline(never)] pub fn eats(s: Sx) -> usize { let r = black_box(&s) as *const Sx as usize; if black_box(r) == 7 { panic!("s") } r }
+#[inline(never)] pub fn eatz(s: Zt) -> usize { let r = black_box(&s) as *const Zt as usize; if black_box(r) == 7 { panic!("z") } r }
+pub struct Zt2 { pub g: G, pub g2: G, pub e: E, pub e2: E, pub e3: E }
+pub struct Sx2 { pub p: (&'static u64, u64, u64), pub a: Arc<W>, pub u: U, pub z: std::cell::UnsafeCell<Zt2> }
+#[inline(never)] pub fn eats2(s: Sx2) -> usize { let r = black_box(&s) as *const Sx2 as usize; if black_box(r) == 7 { panic!("s2") } r }
+#[inline(never)] pub fn eatz2(s: Zt2) -> usize { let r = black_box(&s) as *const Zt2 as usize; if black_box(r) == 7 { panic!("z2") } r }
+#[derive(Default)] pub struct Hz(u64);
+impl std::hash::Hasher for Hz { fn finish(&self) -> u64 { self.0 } fn write(&mut self, b: &[u8]) { for x in b { self.0 = self.0.rotate_left(5) ^ *x as u64; } } }
+pub type Mz = HashMap<u64, [u64; 4], std::hash::BuildHasherDefault<Hz>>;
+pub struct Sy { pub p: (&'static u64, u64, u64), pub m: Mz, pub u: U, pub z: std::cell::UnsafeCell<Zt> }
+pub struct Sy2 { pub p: (&'static u64, u64, u64), pub m: Mz, pub u: U, pub z: std::cell::UnsafeCell<Zt2> }
+#[inline(never)] pub fn eaty<Q>(s: Q) -> usize { let r = black_box(&s) as *const Q as usize; if black_box(r) == 7 { panic!("y") } r }
+pub struct Zt5 { pub g: G, pub g2: G, pub g3: G, pub e: E, pub e2: E, pub e3: E }
+pub struct Sv<Z> { pub f: std::cell::UnsafeCell<Z>, pub s: String, pub w: Wv }
+pub struct Pl { pub g: G, pub e: E, pub e2: E, pub q: [u64; 12] }
+pub enum Qe { A(u32), B(std::cell::UnsafeCell<Pl>), C(u32) }
 static NN: u64 = 5;
+pub struct T3 { pub a: Arc<W>, pub b: Arc<W2>, pub c: Arc<W2> }
+#[inline(never)] pub fn eatt3(t: T3) -> usize { let r = black_box(&t) as *const T3 as usize; if black_box(r) == 7 { panic!("t") } r }
+pub struct Sq { pub o: Option<G>, pub s: String, pub w: Wv }
+#[inline(never)] pub fn eatsq(t: Sq) -> usize { let r = black_box(&t) as *const Sq as usize; if black_box(r) == 7 { panic!("t") } r }
+pub const ONE: [u64; 4] = [1, 0, 0, 0];
+pub struct Nz(pub [u64; 4]);
+impl Drop for Nz { fn drop(&mut self) { unsafe { std::ptr::write_volatile(&mut self.0, [0u64; 4]); } self.0 = ONE; } }
+pub struct Sk { pub k: Nz, pub a: Arc<W> }
+pub struct Sk2 { pub k: Nz, pub a: Arc<W2> }
+#[inline(never)] pub fn eatsk(t: Sk) -> usize { let r = black_box(&t) as *const Sk as usize; if black_box(r) == 7 { panic!("t") } r }
+#[inline(never)] pub fn eatsk2(t: Sk2) -> usize { let r = black_box(&t) as *const Sk2 as usize; if black_box(r) == 7 { panic!("t") } r }
+pub struct Sw<Z> { pub s: String, pub a: Arc<W>, pub z: std::cell::UnsafeCell<Z> }
+pub trait Tr { fn go(&self) -> u64; }
+pub trait Tr2 { fn go2(&self) -> u64; }
+pub struct Hb(pub Vec<u64>);
+impl Tr for Hb { fn go(&self) -> u64 { self.0.len() as u64 } }
+impl Tr2 for Hb { fn go2(&self) -> u64 { self.0.len() as u64 + 1 } }
+pub struct Xa { pub g: G, pub g2: G, pub e: E, pub pad: [u64; 51] }
+pub struct Xb { pub g: G, pub e: E, pub e2: E, pub pad: [u64; 61] }
+pub struct Ya { pub g: G, pub g2: G, pub e: E }
+pub struct Zr<X, D: ?Sized> { pub x: std::cell::UnsafeCell<X>, pub y: std::cell::UnsafeCell<Ya>, pub b: (Box<D>, u64) }
 fn main() {
+    let nz = black_box(17u64);
+    black_box(eaty(Zr::<Xa, dyn Tr> { x: Xa { g: mg(nz), g2: mg(nz), e: me(nz), pad: [nz; 51] }.into(), y: Ya { g: mg(nz), g2: mg(nz), e: me(nz) }.into(), b: (Box::new(Hb(vec![nz])), nz) }));
+    black_box(eaty(Zr::<Xb, dyn Tr2> { x: Xb { g: mg(nz), e: me(nz), e2: me(nz), pad: [nz; 61] }.into(), y: Ya { g: mg(nz), g2: mg(nz), e: me(nz) }.into(), b: (Box::new(Hb(vec![nz])), nz) }));
+    black_box(eaty(Xa { g: mg(nz), g2: mg(nz), e: me(nz), pad: [nz; 51] })); black_box(eaty(Xb { g: mg(nz), e: me(nz), e2: me(nz), pad: [nz; 61] })); black_box(eaty(Ya { g: mg(nz), g2: mg(nz), e: me(nz) }));
+    let nw = black_box(16u64); black_box(eaty(Sw { s: format!("{nw}"), a: Arc::new(W { f: Box::new(nw) }), z: Zt { g: mg(nw), g2: mg(nw), g3: mg(nw), e: me(nw), e2: me(nw) }.into() }));
+    let nk = black_box(6u64); black_box(eatsk(Sk { k: Nz([nk; 4]), a: Arc::new(W { f: Box::new(nk) }) })); black_box(eatsk2(Sk2 { k: Nz([nk; 4]), a: Arc::new(W2 { f: Box::new(nk), n: 1 }) }));
+    let nr = black_box(4u64); black_box(eatsq(Sq { o: Some(mg(nr)), s: format!("{nr}"), w: Wv { v: vec![1u8; nr as usize], x: [nr; 3] } }));
+    let nq = black_box(3u64); black_box(eatt3(T3 { a: Arc::new(W { f: Box::new(nq) }), b: Arc::new(W2 { f: Box::new(nq), n: 1 }), c: Arc::new(W2 { f: Box::new(nq), n: 2 }) }));
+    let nr = black_box(15u64); black_box(eaty(Box::new(if nr > 3 { Qe::B(Pl { g: mg(nr), e: me(nr), e2: me(nr), q: [nr; 12] }.into()) } else if nr == 2 { Qe::C(3) } else { Qe::A(nr as u32) }))); black_box(eaty(Pl { g: mg(nr), e: me(nr), e2: me(nr), q: [nr; 12] }));
+    let nv = black_box(14u64); black_box(eaty(Sv { f: Zt { g: mg(nv), g2: mg(nv), g3: mg(nv), e: me(nv), e2: me(nv) }.into(), s: format!("{nv}"), w: Wv { v: vec![1u8; nv as usize], x: [nv; 3] } })); black_box(eaty(Sv { f: Zt5 { g: mg(nv), g2: mg(nv), g3: mg(nv), e: me(nv), e2: me(nv), e3: me(nv) }.into(), s: format!("{nv}"), w: Wv { v: vec![2u8; nv as usize], x: [nv; 3] } })); black_box(kwv(Wv { v: vec![3u8; 3], x: [nv; 3] })); black_box(eaty(Zt5 { g: mg(nv), g2: mg(nv), g3: mg(nv), e: me(nv), e2: me(nv), e3: me(nv) }));
+    let ny = black_box(12u64); let mut mz = Mz::default(); mz.insert(ny, [ny; 4]); black_box(eaty(Sy { p: (&NN, ny, ny), m: mz.clone(), u: U { v: [ny; 5] }, z: Zt { g: mg(ny), g2: mg(ny), g3: mg(ny), e: me(ny), e2: me(ny) }.into() })); black_box(eaty(Sy2 { p: (&NN, ny, ny), m: mz, u: U { v: [ny; 5] }, z: Zt2 { g: mg(ny), g2: mg(ny), e: me(ny), e2: me(ny), e3: me(ny) }.into() }));
+    let nt = black_box(11u64); black_box(eats2(Sx2 { p: (&NN, nt, nt), a: Arc::new(W { f: Box::new(nt) }), u: U { v: [nt; 5] }, z: Zt2 { g: mg(nt), g2: mg(nt), e: me(nt), e2: me(nt), e3: me(nt) }.into() })); black_box(eatz2(Zt2 { g: mg(nt), g2: mg(nt), e: me(nt), e2: me(nt), e3: me(nt) }));
+    let ns = black_box(10u64); black_box(eats(Sx { p: (&NN, ns, ns), a: Arc::new(W { f: Box::new(ns) }), u: U { v: [ns; 5] }, z: Zt { g: mg(ns), g2: mg(ns), g3: mg(ns), e: me(ns), e2: me(ns) }.into() })); black_box(eatz(Zt { g: mg(ns), g2: mg(ns), g3: mg(ns), e: me(ns), e2: me(ns) })); black_box(ku(U { v: [ns; 5] }));
     let nc = black_box(9u64); black_box(eatb2(Box::new(Bg2 { a: mf(nc), g: mg(nc), g2: mg(nc), g3: mg(nc), e: me(nc), e2: me(nc), pad: [nc; 360] }))); black_box(eatb2(Box::new(Bg3 { a: mf(nc), g: mg(nc), g2: mg(nc), g3: mg(nc), g4: mg(nc), e: me(nc), pad: [nc; 350] })));
     let nb = black_box(7u64); black_box(eatb(Box::new(Bg { a: mf(nb), g: mg(nb), g2: mg(nb), g3: mg(nb), e: me(nb), e2: me(nb), pad: [nb; 1149] })));
     let n4 = black_box(6u64); black_box(eatx(y4(mf(n4), n4, n4, n4, n4, n4, n4 == 1))); black_box(rt_poll(y4(mf(n4), n4, n4, n4, n4, n4, n4 == 2)));

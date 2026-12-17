@@ -107,3 +107,29 @@ against the committed files:
 0x3d65110 123 123 (115, 'raw equal, all byte changes rejected')
 0x38f5e80 8 8 (8, 'raw equal, all byte changes rejected')
 rebuilt.hex unchanged.
+
+2026-12-17 review rerun (review finding 2: on origin/main 7a2bc146e5 the probe panicked at probe.rs:105)
+Box b3, rustc 1.95.0 (59807616e 2026-04-14), offline, prebuilt RocksDB/Snappy archives, fresh targets.
+Before: the unmodified check.sh on a clean 7e74bd62a5 exited 1. The missing-source control
+fail(115, "checkpoint EvmState directory unavailable") caught
+  Custom { kind: NotADirectory, error: "copy_dir_with_options <fixture>/src/checkpoint/115/EvmState" }
+and its assertion at probe.rs:105 panicked, reproducing the finding. (The finding names the following
+"failed copy" control; that control passes once the missing-source control expects the new text.)
+Cause: merge ec8efcfac9 made restore-copy report the #115 template at 0x438840
+(`copy_dir_with_options ` and one argument), loaded at 0x1502b04 in the source check of
+0x15028f0..0x1502b78, instead of the Rust-only text. probe.rs now expects
+format!("copy_dir_with_options {}/EvmState", row.display()); rustfmt --check passes.
+Second change, attributed with the fixed probe and the unmodified check.sh in a detached worktree per commit:
+  79921836b6 (has ec8efcfac9, parent of 439de00070): exit 0, records[0].references[5] (0x38b3830) source_size 561
+  439de00070 (removal retry formats its last error):   exit 1 (records.json), source_size 728
+records.json was regenerated with --write; that source_size (561 -> 728) is its only change. It belongs to the
+preflight reference, not a compared body. rebuilt.hex is unchanged; the records.json pin in
+research/byte-windows.json follows the new file.
+After: the unmodified check.sh on ddff20015f plus this change, fresh target: exit 0
+Both scan error and absent height preserved stale files, skipped height writes and released ownership.
+116, 115, 114 chose 115. Marked shard retained older bytes, save refreshed hashes, mode zero skipped destination checkpoint.
+Copy error followed cleanup and allowed immediate retry. Unreadable sidecar rebuilt from the older restored DB.
+First-time saves at zero and u64::MAX were discovered and reopened. Live DB still readable.
+0x3915d30 751 751 (658, 'raw equal, all byte changes rejected')
+0x3d65110 123 123 (115, 'raw equal, all byte changes rejected')
+0x38f5e80 8 8 (8, 'raw equal, all byte changes rejected')

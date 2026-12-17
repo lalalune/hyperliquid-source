@@ -10,9 +10,9 @@
 
 ## Result
 
-**23 windows / 14,358 B, all complete FDEs, 0 non-relocation differences, 13,538 B raw-equal.**
-22 windows (14,043 B) are first-party functions. One (315 B) is a sysroot generic instantiated
-over a reconstructed closure; it carries a `dependency` tag and gets no first-party credit.
+**25 windows / 14,988 B, all complete FDEs, 0 non-relocation differences, 13,538 B raw-equal.**
+23 windows (14,569 B) are first-party functions. Two (419 B) are sysroot generics instantiated
+over reconstructed types; they carry a `dependency` tag and get no first-party credit.
 
 | Target FDE | Size | Reconstruction (`harness/l1/src`, or the `harness/` path given) | Kind |
 |---|---:|---|---|
@@ -26,16 +26,19 @@ over a reconstructed closure; it carries a `dependency` tag and gets no first-pa
 | `0x4da39a0`, `0x2d55a60` (helpers) | 2 x 200 | `book/src/l1_map.rs` | first-party |
 | `0x50ea570` (`+0x4648`), `0x50eab10` (`+0x3ad8`) | 2 x 704 | `book/src/market.rs` | first-party |
 | `0x50eb8f0` (helper) | 808 | `book/src/pair.rs`, closure in `side_levels.rs` | first-party |
+| `0x57cbc20` (helper) | 526 | `book/src/pair.rs` | first-party |
+| `0x57e1a40` (helper) | 104 | drop glue of `pair.rs` types | `rust-core` |
 | `0x57cba00` (helper) | 530 | `book/src/own_orders.rs` | first-party |
 | `0x518f040` (helper) | 505 | `book/src/level.rs` | first-party |
 | `0x5b840b0` | 315 | `with_books.rs` closure in `Vec::from_iter` | `rust-alloc` |
 
 `0x46deb90` was matched here too; `RE-006-node115-orderbook-fde-rebuild` registers it.
 
-The seven helpers are not rows of the closure dossier. `targets.json` names a closure FDE and the
+The nine helpers are not rows of the closure dossier. `targets.json` names a closure FDE and the
 address of a direct call in it for each, and `census.py` checks that call: `0x58e8970` and
 `0x58e74c0` call the two-sided getter, `0x5901dd0` and `0x23ebea0` the map iterator, `0x5af2180`
-the price and take-level functions. `0x518f040` is tied in through `0x57cba00`.
+the price, take-level and take-own functions. `0x518f040` is tied in through `0x57cba00` and
+`0x57e1a40` through `0x57cbc20`.
 
 Closure inventory after this packet: 64 / 180 FDEs have a window; 116 (717,824 B) do not.
 
@@ -111,6 +114,9 @@ Closure inventory after this packet: 64 / 180 FDEs have a window; 116 (717,824 B
   book of its pair. That the pair is a two-outcome market is an inference from the price relation.
 - **Take a level** (`0x57cba00`). Advances a walk by one level and appends `(asset, order id)` for
   each of the user's own orders there; returns the level view.
+- **Take own crossing orders** (`0x57cbc20`). On the walk of the given side, while the next level is
+  at or better than the limit, takes it as above. It stops after the first level that also holds
+  another user's size, then drops both walks (`0x57e1a40` on the unwind path).
 - **Order layout** (0x110 bytes). One flat record: previous and next slot `+0`, `+0x10`; a nested
   0xb8-byte record `+0x20` (the part with drop glue, `0x50f2320`); priority `+0xd8`, size `+0xe0`,
   order id `+0xf0`, user `+0xf8`, flags `+0x10c`, `+0x10d`. The write order of the copy gives the
@@ -132,8 +138,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_orderbook_ws_thinlto_11
 
 `--generate` rewrites `windows.json` and `bodies.bin`; `--register` applies them to
 `research/byte-windows.json`. Toolchain: `rustc 1.95.0 (59807616e 2026-04-14)`, `opt-level = 3`,
-`overflow-checks = true`, `lto = "thin"`, `codegen-units = 256` for the `l1` harness crate and 8 for
-the `book` harness crate, and the
+`overflow-checks = true`, `lto = "thin"`, `codegen-units = 256` for the `l1` harness crate 5 for
+the `book` and 8 for the `top` harness crate, and the
 locked `tikv-jemallocator 0.6.0` global allocator (the profile established by
 `RE-004-node115-wave20-fp-l1-census`). Bodies are read from the post-ThinLTO objects. No captured
 binary is executed.
@@ -159,12 +165,15 @@ binary is executed.
   out of line. Neither is claimed as source structure.
 - The two copies of the getter, its caller and the map iterator differ only in relocated fields, so
   one source function stands for both. What makes the target emit two copies is not established.
-- `book/` and `top/` are separate crates with 10 and 8 codegen units. That decides which small
+- `book/` and `top/` are separate crates with 5 and 8 codegen units. That decides which small
   sysroot units share one with the code using them: the tree iterator (`0x5138500`, registered
   elsewhere) stays out of line, and `Vec<u64>::drop` is visible where `both_sides` drops a walk.
   These are modelling devices, not evidence of crate boundaries or unit counts. The `Ring`-first
   variant order of the private iterator enum, the newtype around it and the manual `Clone` field
   order of `Terms` are likewise only the forms that reproduce the bytes.
+- `UserLevels::next`, `map_mut` and `take_own` share a module and codegen unit. With `next` in another
+  unit, `map_mut` and `take_own` keep their sizes but store the peeked value in another order. `next`
+  is not `#[inline]`: otherwise `Level::view` is exported and called through the GOT.
 - `side_levels.rs::walk` only calls the functions above with the target's types. It stands in for
   `0x5af2180` / `0x5af3990` and does not model their logic. `ext::mirror` is a placeholder.
 - The peek closure re-reads the error from the kept result (`as_ref().ok()`, then `unwrap_err`).
@@ -186,8 +195,6 @@ binary is executed.
   They stay unmatched.
 - With the order's drop glue not split at `+0x20` (no second owner of `Terms`), the two-sided getter
   is 151 bytes, not 153.
-- `0x57cbc20` (526 B, `crossing.rs::take_own`) is not matched. In this build it is 512 bytes and
-  differs only in the last release, a call here and a tail jump in the target.
 - A helper is rejected when its call address or calling FDE is wrong.
 - The tests require failure for a flipped non-relocation byte, a shifted window, a dropped
   relocation record and swapped compiled symbols.

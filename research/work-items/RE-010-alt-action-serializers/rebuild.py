@@ -6,6 +6,7 @@ Without arguments: replay bodies.bin and comparison.json against the target.
 """
 import argparse
 import collections
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -31,6 +32,14 @@ CRATE = 'node115_alt_trading'
 # vendored dependency by RE-002 and RE-008, never as payload code.
 VENDORED = '_ZN36node115_alt_trading_action_serialize3hex'
 PC32, PLT32 = 2, 4
+TRIPLE = 'x86_64-unknown-linux-gnu'
+# Cargo hashes the absolute path of path dependencies into crate names, and rustc orders equal codegen
+# units by name. Every checkout therefore builds through this one path.
+FIXED = Path('/tmp/node115-re010-action-serializers')
+# rustc merges its codegen units down to a limit, which decides what LLVM can inline and share.
+# The node holds these serializers in several crates with different merges, so no one limit fits.
+# `inline-maps` marks the map writer `#[inline]`: the target has callers with and without it built in.
+BUILDS = {'': (24, 15, 12, 6, 3, 2), 'inline-maps': (16, 7, 5, 4, 2)}
 BASIS = {'literals': 'its string literals and jump tables agree', 'code': 'library generic, identified by code alone'}
 
 
@@ -107,22 +116,36 @@ def read_object(path):
     return functions, shared
 
 
-def build(target):
+def build(target, features, units):
     # Objects left by another source version would be searched too and count as matches.
     require(not target.exists() or not any(target.iterdir()), f'{target} must be a new or empty directory')
-    environment = dict(os.environ, RUSTFLAGS='-C save-temps', CARGO_TARGET_DIR=str(target))
-    subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--manifest-path',
-                    str(HERE / 'harness/Cargo.toml')], check=True, env=environment)
+    environment = dict(os.environ, RUSTFLAGS='-C save-temps', CARGO_TARGET_DIR=str(target.resolve()),
+                       CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(units))
+    subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE,
+                    '--manifest-path', str(FIXED / REL / 'harness/Cargo.toml'), '--features', features], check=True, env=environment)
     functions, shared = {}, {}
-    for path in sorted(target.glob('release/deps/*.o')):
+    for path in sorted(target.glob(TRIPLE + '/release/deps/*.o')):
         if path.read_bytes()[:4] == b'\x7fELF':
             found, data = read_object(path)
             shared.update(data)
             for name, body, fields in found:
                 if 'erialize' in name and ('serde' in name or CRATE in name):
                     functions.setdefault((name, body), (name, body, fields))
+    ordered = sorted(functions.values(), key=lambda f: (short(f[0]), f[1], f[0]))
     return [(name, body, [(f, shared.get(w[1], w) if w[0] == 'symbol' and f['kind'] == PC32 else w)
-                          for f, w in fields]) for name, body, fields in functions.values()]
+                          for f, w in fields]) for name, body, fields in ordered]
+
+
+def build_all(directory):
+    """Compiled functions of every build setting, in the order of BUILDS."""
+    plan = [(directory / f'units-{units}{features and "-"}{features}', features, units)
+            for features, limits in BUILDS.items() for units in limits]
+    FIXED.symlink_to(ROOT)  # fails if another build is using it
+    try:
+        with ThreadPoolExecutor(4) as pool:
+            return [f for found in pool.map(lambda job: build(*job), plan) for f in found]
+    finally:
+        FIXED.unlink()
 
 
 def short(symbol):
@@ -198,12 +221,14 @@ def search(image, functions):
     return accepted
 
 
-def records(image, accepted):
-    result, data, offsets = [], b'', {}
+def records(image, accepted, data):
+    """Records of the accepted functions. New bodies go after `data`: other packets use the stored ones by offset."""
+    result, offsets = [], {}
     for start, ((name, body, fields), basis) in sorted(accepted.items()):
         if body not in offsets:
-            offsets[body] = len(data)
-            data += body
+            at = data.find(body)
+            offsets[body] = len(data) if at < 0 else at
+            data += body if at < 0 else b''
         linked = [[w[0], short(w[1]) if w[0] == 'symbol' else w[1]] for _, w in fields]
         result.append(dict(start=start, end=start + len(body), symbol=short(name), basis=basis,
                            source_offset=offsets[body], source_body_sha256=digest(body),
@@ -241,17 +266,67 @@ def measure(image, stored, data):
     return dict(total)
 
 
-def window(index, record, image):
+def action_called(image, stored):
+    """Starts reached from first-party (own-crate) records through PLT32 calls whose source symbol is the callee.
+
+    Audit 2026-12-17: a library generic is attributed to an Action payload only when such a call reaches it;
+    otherwise window() registers it neutrally as a vendored serde/rmp-serde instance under foundation.
+    """
+    by_start = {r['start']: r for r in stored}
+    reached, queue = set(), collections.deque(r['start'] for r in stored if own(r['symbol']))
+    while queue:
+        caller = by_start[queue.popleft()]
+        for field, what in zip(caller['relocations'], caller['refers']):
+            if field['kind'] == PLT32 and what[0] == 'symbol':
+                callee = image.operand(caller['start'], field['offset'])
+                if callee in by_start and by_start[callee]['symbol'] == what[1] and callee not in reached:
+                    reached.add(callee)
+                    queue.append(callee)
+    return reached
+
+
+def reused(stored):
+    """Starts of records whose compiled body an earlier record (by address) already uses.
+
+    search() maps one compiled function to every target FDE it matches. The first copy by address is the
+    primary; window() labels the others as reuse of the same compiled body, as the audit of 2026-12-17 asked.
+    """
+    seen, out = set(), set()
+    for r in sorted(stored, key=lambda r: r['start']):
+        key = r['source_offset'], r['symbol']
+        if key in seen:
+            out.add(r['start'])
+        seen.add(key)
+    return out
+
+
+def window(index, record, image, called=frozenset(), reuse=frozenset()):
     start, evidence = record['start'], f'{REL}/comparison.json'
     name = re.findall(r'\.\.(\w+?)(?:\$GT\$|\$u20\$as)', record['symbol']) if own(record['symbol']) else []
-    what = f'Serialize for {name[-1]}' if name else 'Serializer generic instantiated for an Action payload'
-    return dict(id=f'node115-alt-action-serialize-{start:x}', label=what, component='action-wire', target='node115',
+    attributed = bool(name) or own(record['symbol']) or start in called
+    what = (f'Serialize for {name[-1]}' if name else
+            f'Serializer generic instantiated for an Action payload ({record["symbol"]})' if attributed else
+            f'serde/rmp-serde generic instance, caller not established ({record["symbol"]})')
+    extra = {} if own(record['symbol']) else {'dependency': 'vendored-crates'}
+    return dict(id=f'node115-alt-action-serialize-{start:x}', label=what,
+                component='action-wire' if attributed else 'foundation', **extra, target='node115',
                 start=start, end=record['end'], target_body_sha256=digest(image.body(start)),
                 source=dict(path=f'{REL}/bodies.bin', encoding='binary', offset=record['source_offset'],
                             body_sha256=record['source_body_sha256']),
-                source_kind='first-party clean-room rebuild' if own(record['symbol']) else 'published-crate rebuild',
+                source_kind=('first-party clean-room rebuild' if own(record['symbol']) else 'published-crate rebuild')
+                + (' (reused for an additional target copy of the same compiled body)' if start in reuse else ''),
                 boundary_basis='Complete #115 .text FDE; ' + BASIS.get(record['basis'], 'called from a matched caller'),
                 evidence=evidence, relocations=dict(path=evidence, pointer=['records', index, 'relocations']))
+
+
+def reuse_withdrawn():
+    """Copies whose callees differ from their canonical (rule h): never registered as reuse.
+
+    The table is research/work-items/RE-005-node115-reuse-callee-audit/table.json (audit 2026-12-17).
+    """
+    path = ROOT / 'research/work-items/RE-005-node115-reuse-callee-audit/table.json'
+    document = json.loads(path.read_text())
+    return set(int(r['start'], 16) for r in document['rows'] if r['verdict'] in document['fail'])
 
 
 def register(image, stored):
@@ -260,13 +335,16 @@ def register(image, stored):
     taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                    if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
     import bisect
-    added = []
+    withdrawn = reuse_withdrawn()
+    added, called, again = [], action_called(image, stored), reused(stored)
     for index, record in enumerate(stored):
         if record['symbol'].startswith(VENDORED):
             continue
+        if record['start'] in withdrawn:
+            continue
         at = bisect.bisect_left(taken, (record['end'],))
         if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
-            added.append(window(index, record, image))
+            added.append(window(index, record, image, called, again))
     shard['windows'] += added
     SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
     return len(added), sum(w['end'] - w['start'] for w in added)
@@ -280,7 +358,8 @@ def main():
     image = Image(NODE.read_bytes())
     document, bodies = HERE / 'comparison.json', HERE / 'bodies.bin'
     if args.build:
-        found, data = records(image, search(image, build(args.build)))
+        functions = build_all(args.build)
+        found, data = records(image, search(image, functions), bodies.read_bytes())
         text = json.dumps(dict(target_sha256=SHA, records=found), separators=(',', ':')) + '\n'
         if args.write:
             document.write_text(text)

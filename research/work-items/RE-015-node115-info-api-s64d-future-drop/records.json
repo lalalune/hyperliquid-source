@@ -1,0 +1,250 @@
+{
+ "work_item": "RE-015-node115-info-api-s64d-future-drop",
+ "component": "info-api",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "rustc",
+  "-p",
+  "mybin",
+  "--bin",
+  "mybin",
+  "--release",
+  "--offline",
+  "--locked",
+  "--",
+  "-C",
+  "save-temps"
+ ],
+ "bodies_sha256": "15b974b7a97587460a6b89526b3cf82872a07a7b91f17533a0e0a92cc4730288",
+ "sources": {
+  "research/work-items/RE-015-node115-info-api-s64d-future-drop/harness/Cargo.lock": "f3ca0c4a8d17b23f429e3407f683c5d8125c4d8290f810db0820bd24a0232849",
+  "research/work-items/RE-015-node115-info-api-s64d-future-drop/harness/Cargo.toml": "96f6174e0a36fe545c1ddcaa3933138769dbdd8ef99e908d0fffba9e4aedd61d",
+  "research/work-items/RE-015-node115-info-api-s64d-future-drop/harness/mybin/Cargo.toml": "d8841e1a4ef70163d2339748f7763e2d31073f78046d4cbf0a974ebf5f2d8ee5",
+  "research/work-items/RE-015-node115-info-api-s64d-future-drop/harness/mybin/src/main.rs": "e7b61d3f68fa5df22765e898118f3f5f5dcf1378a1549547326d4baee0d7d7a2",
+  "research/work-items/RE-015-node115-info-api-s64d-future-drop/harness/mylib/Cargo.toml": "f25d02070deede8bb412a80d8b4ba0d845a555e7189a0d9ab03f71043c96e32d",
+  "research/work-items/RE-015-node115-info-api-s64d-future-drop/harness/mylib/src/lib.rs": "3af7eb6b30b6f15ea8f61e5e752198cd1b3311c8262c862d5fb3a44c0a0a84ef"
+ },
+ "records": [
+  {
+   "id": "node115-info-api-i3921-drop-29e1380",
+   "start": 43914112,
+   "end": 43914139,
+   "harness": "own",
+   "symbol": "_ZN4core3ptr69drop_in_place$LT$mylib..Inner..q_str..$u7b$$u7b$closure$u7d$$u7d$$GT$17h47dacdc6155976cbE",
+   "harness_vtable_size_align": [
+    56,
+    8
+   ],
+   "source_offset": 0,
+   "target_sha256": "ac89b5ae1a7d57ed694e271453d769eab450190b17ad8b8cd83dde6e314b2676",
+   "source_body_sha256": "eeb77bbc07cb343f4acc60d1a96ab2a4390427e4e14592b9dc9766d55f59c70d",
+   "relocations": [
+    {
+     "offset": 23,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    "_rjem_sdallocx"
+   ],
+   "destinations": [
+    105772192
+   ],
+   "comparison": {
+    "bytes": 27,
+    "raw_equal_bytes": 23,
+    "relocation_bytes": 4,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "id": "node115-info-api-i3921-drop-29e1d20",
+   "start": 43916576,
+   "end": 43916603,
+   "harness": "own",
+   "symbol": "_ZN4core3ptr73drop_in_place$LT$mylib..Inner..q_str_u64..$u7b$$u7b$closure$u7d$$u7d$$GT$17h0b2f98c12178e062E",
+   "harness_vtable_size_align": [
+    64,
+    8
+   ],
+   "source_offset": 27,
+   "target_sha256": "1365debbd6a6e574a40a95ae2d7ebd61b278be2301b708331ad1e3bf77a9e840",
+   "source_body_sha256": "0b5cfbb07bc93ba4411069110b4d7e8944ba54a9eab043890b6af94f050db0fa",
+   "relocations": [
+    {
+     "offset": 23,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    "_rjem_sdallocx"
+   ],
+   "destinations": [
+    105772192
+   ],
+   "comparison": {
+    "bytes": 27,
+    "raw_equal_bytes": 23,
+    "relocation_bytes": 4,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "id": "node115-info-api-i3921-drop-29ee240",
+   "start": 43967040,
+   "end": 43967115,
+   "harness": "own",
+   "symbol": "_ZN4core3ptr65drop_in_place$LT$mylib..Inner..q..$u7b$$u7b$closure$u7d$$u7d$$GT$17h75eb752c56cfb44bE",
+   "harness_vtable_size_align": [
+    96,
+    8
+   ],
+   "source_offset": 54,
+   "target_sha256": "eb072fd0f10ac7b7ca1bdc3d3d7a6bfc3aa77df338e7da78eba042002116a89a",
+   "source_body_sha256": "dfa48cb6fd3ba723b02ad91b7a3d06f275a16e6a9dc651cfeb9e1ddab4e99a56",
+   "relocations": [
+    {
+     "offset": 47,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 71,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    "_rjem_sdallocx",
+    "_rjem_sdallocx"
+   ],
+   "destinations": [
+    105772192,
+    105772192
+   ],
+   "comparison": {
+    "bytes": 75,
+    "raw_equal_bytes": 67,
+    "relocation_bytes": 8,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "id": "node115-info-api-i3921-drop-29efbf0",
+   "start": 43973616,
+   "end": 43973643,
+   "harness": "own",
+   "symbol": "_ZN4core3ptr73drop_in_place$LT$mylib..Inner..q_str_a20..$u7b$$u7b$closure$u7d$$u7d$$GT$17h85ce704453a5b909E",
+   "harness_vtable_size_align": [
+    80,
+    8
+   ],
+   "source_offset": 129,
+   "target_sha256": "40364a228fd36a8b7dedc7e136980f71d836d8460e87a79dc8b92f1b1084b463",
+   "source_body_sha256": "e532df1d1fd58eb0471b0f76c2697d861bd6d332cf4b257ebdaab113554883d0",
+   "relocations": [
+    {
+     "offset": 23,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    "_rjem_sdallocx"
+   ],
+   "destinations": [
+    105772192
+   ],
+   "comparison": {
+    "bytes": 27,
+    "raw_equal_bytes": 23,
+    "relocation_bytes": 4,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "id": "node115-info-api-i3921-drop-29efee0",
+   "start": 43974368,
+   "end": 43974587,
+   "harness": "own",
+   "symbol": "_ZN4core3ptr68drop_in_place$LT$mylib..Handler..bp..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8f9b54b507da8b09E",
+   "harness_vtable_size_align": [
+    112,
+    8
+   ],
+   "source_offset": 156,
+   "target_sha256": "07c1d79be398701594294dd69b3c0c75263f8ccd354c1eba5af0835d92d0a6b8",
+   "source_body_sha256": "75d2cca088cd2553372b88065503a8f7d3b90ed05d68cb63bcb285cca1875edf",
+   "relocations": [
+    {
+     "offset": 86,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 156,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 207,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 215,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_Unwind_Resume"
+   ],
+   "destinations": [
+    105772192,
+    105772192,
+    105772192,
+    105772192,
+    104794704
+   ],
+   "comparison": {
+    "bytes": 219,
+    "raw_equal_bytes": 199,
+    "relocation_bytes": 20,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

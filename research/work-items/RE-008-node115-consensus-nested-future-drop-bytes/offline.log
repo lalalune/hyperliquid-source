@@ -1,96 +1,290 @@
-RE-008 consensus nested async fn future drop glues 0x5a48650, 0x5a44740, 0x5a486d0, 0x5a44a60 and Box drops 0x5b133d0, 0x2aa29c0, 0x2c8e900 compiled-byte packet, raw log
+RE-008 consensus nested async fn future drop glues, Box drops and struct drops (21 windows) compiled-byte packet, raw log
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 $ python3 -B research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/rebuild.py --build
-    Finished `release` profile [optimized] target(s) in 0.02s
-    Finished `release` profile [optimized] target(s) in 0.02s
-    Finished `release` profile [optimized] target(s) in 0.02s
+    Finished `release` profile [optimized] target(s) in 0.07s
+    Finished `release` profile [optimized] target(s) in 0.03s
+    Finished `release` profile [optimized] target(s) in 0.03s
 {"bytes": 115, "equal_non_relocation_bytes": 99, "non_relocation_bytes": 99, "raw_equal_bytes": 104, "relocation_bytes": 16, "relocation_qualified": true}
 {"bytes": 97, "equal_non_relocation_bytes": 81, "non_relocation_bytes": 81, "raw_equal_bytes": 84, "relocation_bytes": 16, "relocation_qualified": true}
-{"bytes": 80, "equal_non_relocation_bytes": 68, "non_relocation_bytes": 68, "raw_equal_bytes": 72, "relocation_bytes": 12, "relocation_qualified": true}
+{"bytes": 80, "equal_non_relocation_bytes": 68, "non_relocation_bytes": 68, "raw_equal_bytes": 71, "relocation_bytes": 12, "relocation_qualified": true}
 {"bytes": 64, "equal_non_relocation_bytes": 52, "non_relocation_bytes": 52, "raw_equal_bytes": 54, "relocation_bytes": 12, "relocation_qualified": true}
 {"bytes": 62, "equal_non_relocation_bytes": 46, "non_relocation_bytes": 46, "raw_equal_bytes": 51, "relocation_bytes": 16, "relocation_qualified": true}
 {"bytes": 62, "equal_non_relocation_bytes": 46, "non_relocation_bytes": 46, "raw_equal_bytes": 48, "relocation_bytes": 16, "relocation_qualified": true}
-{"bytes": 62, "equal_non_relocation_bytes": 46, "non_relocation_bytes": 46, "raw_equal_bytes": 49, "relocation_bytes": 16, "relocation_qualified": true}
+{"bytes": 62, "equal_non_relocation_bytes": 46, "non_relocation_bytes": 46, "raw_equal_bytes": 48, "relocation_bytes": 16, "relocation_qualified": true}
+{"bytes": 100, "equal_non_relocation_bytes": 72, "non_relocation_bytes": 72, "raw_equal_bytes": 72, "relocation_bytes": 28, "relocation_qualified": true}
+{"bytes": 100, "equal_non_relocation_bytes": 72, "non_relocation_bytes": 72, "raw_equal_bytes": 72, "relocation_bytes": 28, "relocation_qualified": true}
+{"bytes": 124, "equal_non_relocation_bytes": 100, "non_relocation_bytes": 100, "raw_equal_bytes": 100, "relocation_bytes": 24, "relocation_qualified": true}
+{"bytes": 124, "equal_non_relocation_bytes": 100, "non_relocation_bytes": 100, "raw_equal_bytes": 100, "relocation_bytes": 24, "relocation_qualified": true}
+{"bytes": 161, "equal_non_relocation_bytes": 121, "non_relocation_bytes": 121, "raw_equal_bytes": 121, "relocation_bytes": 40, "relocation_qualified": true}
+{"bytes": 161, "equal_non_relocation_bytes": 121, "non_relocation_bytes": 121, "raw_equal_bytes": 121, "relocation_bytes": 40, "relocation_qualified": true}
+{"bytes": 71, "equal_non_relocation_bytes": 55, "non_relocation_bytes": 55, "raw_equal_bytes": 56, "relocation_bytes": 16, "relocation_qualified": true}
+{"bytes": 148, "equal_non_relocation_bytes": 120, "non_relocation_bytes": 120, "raw_equal_bytes": 127, "relocation_bytes": 28, "relocation_qualified": true}
+{"bytes": 163, "equal_non_relocation_bytes": 127, "non_relocation_bytes": 127, "raw_equal_bytes": 129, "relocation_bytes": 36, "relocation_qualified": true}
+{"bytes": 69, "equal_non_relocation_bytes": 57, "non_relocation_bytes": 57, "raw_equal_bytes": 57, "relocation_bytes": 12, "relocation_qualified": true}
+{"bytes": 69, "equal_non_relocation_bytes": 57, "non_relocation_bytes": 57, "raw_equal_bytes": 57, "relocation_bytes": 12, "relocation_qualified": true}
+{"bytes": 95, "equal_non_relocation_bytes": 71, "non_relocation_bytes": 71, "raw_equal_bytes": 75, "relocation_bytes": 24, "relocation_qualified": true}
+{"bytes": 201, "equal_non_relocation_bytes": 165, "non_relocation_bytes": 165, "raw_equal_bytes": 169, "relocation_bytes": 36, "relocation_qualified": true}
+{"bytes": 201, "equal_non_relocation_bytes": 165, "non_relocation_bytes": 165, "raw_equal_bytes": 170, "relocation_bytes": 36, "relocation_qualified": true}
 $ python3 -B research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/rebuild.py
 {"bytes": 115, "equal_non_relocation_bytes": 99, "non_relocation_bytes": 99, "raw_equal_bytes": 104, "relocation_bytes": 16, "relocation_qualified": true}
 {"bytes": 97, "equal_non_relocation_bytes": 81, "non_relocation_bytes": 81, "raw_equal_bytes": 84, "relocation_bytes": 16, "relocation_qualified": true}
-{"bytes": 80, "equal_non_relocation_bytes": 68, "non_relocation_bytes": 68, "raw_equal_bytes": 72, "relocation_bytes": 12, "relocation_qualified": true}
+{"bytes": 80, "equal_non_relocation_bytes": 68, "non_relocation_bytes": 68, "raw_equal_bytes": 71, "relocation_bytes": 12, "relocation_qualified": true}
 {"bytes": 64, "equal_non_relocation_bytes": 52, "non_relocation_bytes": 52, "raw_equal_bytes": 54, "relocation_bytes": 12, "relocation_qualified": true}
 {"bytes": 62, "equal_non_relocation_bytes": 46, "non_relocation_bytes": 46, "raw_equal_bytes": 51, "relocation_bytes": 16, "relocation_qualified": true}
 {"bytes": 62, "equal_non_relocation_bytes": 46, "non_relocation_bytes": 46, "raw_equal_bytes": 48, "relocation_bytes": 16, "relocation_qualified": true}
-{"bytes": 62, "equal_non_relocation_bytes": 46, "non_relocation_bytes": 46, "raw_equal_bytes": 49, "relocation_bytes": 16, "relocation_qualified": true}
+{"bytes": 62, "equal_non_relocation_bytes": 46, "non_relocation_bytes": 46, "raw_equal_bytes": 48, "relocation_bytes": 16, "relocation_qualified": true}
+{"bytes": 100, "equal_non_relocation_bytes": 72, "non_relocation_bytes": 72, "raw_equal_bytes": 72, "relocation_bytes": 28, "relocation_qualified": true}
+{"bytes": 100, "equal_non_relocation_bytes": 72, "non_relocation_bytes": 72, "raw_equal_bytes": 72, "relocation_bytes": 28, "relocation_qualified": true}
+{"bytes": 124, "equal_non_relocation_bytes": 100, "non_relocation_bytes": 100, "raw_equal_bytes": 100, "relocation_bytes": 24, "relocation_qualified": true}
+{"bytes": 124, "equal_non_relocation_bytes": 100, "non_relocation_bytes": 100, "raw_equal_bytes": 100, "relocation_bytes": 24, "relocation_qualified": true}
+{"bytes": 161, "equal_non_relocation_bytes": 121, "non_relocation_bytes": 121, "raw_equal_bytes": 121, "relocation_bytes": 40, "relocation_qualified": true}
+{"bytes": 161, "equal_non_relocation_bytes": 121, "non_relocation_bytes": 121, "raw_equal_bytes": 121, "relocation_bytes": 40, "relocation_qualified": true}
+{"bytes": 71, "equal_non_relocation_bytes": 55, "non_relocation_bytes": 55, "raw_equal_bytes": 56, "relocation_bytes": 16, "relocation_qualified": true}
+{"bytes": 148, "equal_non_relocation_bytes": 120, "non_relocation_bytes": 120, "raw_equal_bytes": 127, "relocation_bytes": 28, "relocation_qualified": true}
+{"bytes": 163, "equal_non_relocation_bytes": 127, "non_relocation_bytes": 127, "raw_equal_bytes": 129, "relocation_bytes": 36, "relocation_qualified": true}
+{"bytes": 69, "equal_non_relocation_bytes": 57, "non_relocation_bytes": 57, "raw_equal_bytes": 57, "relocation_bytes": 12, "relocation_qualified": true}
+{"bytes": 69, "equal_non_relocation_bytes": 57, "non_relocation_bytes": 57, "raw_equal_bytes": 57, "relocation_bytes": 12, "relocation_qualified": true}
+{"bytes": 95, "equal_non_relocation_bytes": 71, "non_relocation_bytes": 71, "raw_equal_bytes": 75, "relocation_bytes": 24, "relocation_qualified": true}
+{"bytes": 201, "equal_non_relocation_bytes": 165, "non_relocation_bytes": 165, "raw_equal_bytes": 169, "relocation_bytes": 36, "relocation_qualified": true}
+{"bytes": 201, "equal_non_relocation_bytes": 165, "non_relocation_bytes": 165, "raw_equal_bytes": 170, "relocation_bytes": 36, "relocation_qualified": true}
 $ python3 -B research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/print_records.py
-0x5a48650 0x5a486c3 _ZN4core3ptr131drop_in_place$LT$nested_future_drop..x$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h9040faebf88e1da5E
+0x5a48650 0x5a486c3 _ZN4core3ptr131drop_in_place$LT$nested_future_drop..x$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h97a3a62d6b5719abE
  fde [{"start": 94668368, "end": 94668483, "lsda": 4087820, "section": ".text"}]
  callers ['0x59f9858']
- control codegen-units=4 present False length None qualified None
+ control codegen-units=4 present True length 115 qualified True
  control codegen-units=16 present False length None qualified None
- reloc +51 source _ZN4core3ptr73drop_in_place$LT$nested_future_drop..big..$u7b$$u7b$closure$u7d$$u7d$$GT$17h71fe910144e361e9E target direct 0x5a3a2c0
- reloc +70 source _ZN4core3ptr73drop_in_place$LT$nested_future_drop..big..$u7b$$u7b$closure$u7d$$u7d$$GT$17h71fe910144e361e9E target direct 0x5a3a2c0
- reloc +87 source _ZN4core3ptr107drop_in_place$LT$nested_future_drop..Outer2$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17h6868e790bf226b40E target direct 0x5a411d0
+ reloc +51 source _ZN4core3ptr73drop_in_place$LT$nested_future_drop..big..$u7b$$u7b$closure$u7d$$u7d$$GT$17hbf7c783fa068e321E target direct 0x5a3a2c0
+ reloc +70 source _ZN4core3ptr73drop_in_place$LT$nested_future_drop..big..$u7b$$u7b$closure$u7d$$u7d$$GT$17hbf7c783fa068e321E target direct 0x5a3a2c0
+ reloc +87 source _ZN4core3ptr107drop_in_place$LT$nested_future_drop..Outer2$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17hb1f403670db050c7E target direct 0x5a411d0
  reloc +111 source _Unwind_Resume target direct 0x63f0a50
-0x5a44740 0x5a447a1 _ZN4core3ptr101drop_in_place$LT$nested_future_drop..x2$LT$nested_future_drop..F$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17hf9088b7819568026E
+0x5a44740 0x5a447a1 _ZN4core3ptr101drop_in_place$LT$nested_future_drop..x2$LT$nested_future_drop..F$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17hb8fd71fbd178ca42E
  fde [{"start": 94652224, "end": 94652321, "lsda": 4085556, "section": ".text"}]
  callers ['0x5a79013']
  control codegen-units=4 present True length 97 qualified True
  control codegen-units=16 present True length 97 qualified True
- reloc +42 source _ZN4core3ptr42drop_in_place$LT$nested_future_drop..F$GT$17h9e6f2f86ec41c40bE target direct 0x5a5b3b0
- reloc +54 source _ZN4core3ptr42drop_in_place$LT$nested_future_drop..F$GT$17h9e6f2f86ec41c40bE target direct 0x5a5b3b0
- reloc +69 source _ZN4core3ptr46drop_in_place$LT$nested_future_drop..Outer$GT$17ha0a502f70fc467a9E target direct 0x5a41a80
+ reloc +42 source _ZN4core3ptr42drop_in_place$LT$nested_future_drop..F$GT$17hd5dfedd11b17b221E target direct 0x5a5b3b0
+ reloc +54 source _ZN4core3ptr42drop_in_place$LT$nested_future_drop..F$GT$17hd5dfedd11b17b221E target direct 0x5a5b3b0
+ reloc +69 source _ZN4core3ptr46drop_in_place$LT$nested_future_drop..Outer$GT$17h97e8985939ae5755E target direct 0x5a41a80
  reloc +93 source _Unwind_Resume target direct 0x63f0a50
-0x5a486d0 0x5a48720 _ZN4core3ptr132drop_in_place$LT$nested_future_drop..y3$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17he8c785130a7fc0a0E
+0x5a486d0 0x5a48720 _ZN4core3ptr132drop_in_place$LT$nested_future_drop..y3$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17ha8cfd78d42e9a105E
  fde [{"start": 94668496, "end": 94668576, "lsda": 4087836, "section": ".text"}]
  callers ['0x59f9840']
- control codegen-units=4 present False length None qualified None
+ control codegen-units=4 present True length 80 qualified True
  control codegen-units=16 present False length None qualified None
- reloc +28 source _ZN4core3ptr107drop_in_place$LT$nested_future_drop..Outer2$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17h6868e790bf226b40E target direct 0x5a411d0
- reloc +59 source _ZN4core3ptr73drop_in_place$LT$nested_future_drop..big..$u7b$$u7b$closure$u7d$$u7d$$GT$17h71fe910144e361e9E target direct 0x5a3a2c0
+ reloc +28 source _ZN4core3ptr107drop_in_place$LT$nested_future_drop..Outer2$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17hb1f403670db050c7E target direct 0x5a411d0
+ reloc +59 source _ZN4core3ptr73drop_in_place$LT$nested_future_drop..big..$u7b$$u7b$closure$u7d$$u7d$$GT$17hbf7c783fa068e321E target direct 0x5a3a2c0
  reloc +76 source _Unwind_Resume target direct 0x63f0a50
-0x5a44a60 0x5a44aa0 _ZN4core3ptr101drop_in_place$LT$nested_future_drop..y4$LT$nested_future_drop..F$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h3bab357ce6b534ccE
+0x5a44a60 0x5a44aa0 _ZN4core3ptr101drop_in_place$LT$nested_future_drop..y4$LT$nested_future_drop..F$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h387f2109bd15e6a5E
  fde [{"start": 94653024, "end": 94653088, "lsda": 4085700, "section": ".text"}]
  callers ['0x5a78ffe']
  control codegen-units=4 present True length 64 qualified True
  control codegen-units=16 present True length 64 qualified True
- reloc +28 source _ZN4core3ptr46drop_in_place$LT$nested_future_drop..Outer$GT$17ha0a502f70fc467a9E target direct 0x5a41a80
- reloc +43 source _ZN4core3ptr42drop_in_place$LT$nested_future_drop..F$GT$17h9e6f2f86ec41c40bE target direct 0x5a5b3b0
+ reloc +28 source _ZN4core3ptr46drop_in_place$LT$nested_future_drop..Outer$GT$17h97e8985939ae5755E target direct 0x5a41a80
+ reloc +43 source _ZN4core3ptr42drop_in_place$LT$nested_future_drop..F$GT$17hd5dfedd11b17b221E target direct 0x5a5b3b0
  reloc +60 source _Unwind_Resume target direct 0x63f0a50
-0x5b133d0 0x5b1340e _ZN4core3ptr68drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg$GT$$GT$17haee9095f100444a9E
+0x5b133d0 0x5b1340e _ZN4core3ptr68drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg$GT$$GT$17h56ea54a2adafe241E
  fde [{"start": 95499216, "end": 95499278, "lsda": 4137440, "section": ".text"}]
  callers ['0x594eb4c', '0x5a44f6c', '0x5a5999d', '0x5a7af41', '0x5a7af9c', '0x5b15b7c', '0x5b3150e', '0x5b31521']
  control codegen-units=4 present True length 62 qualified True
  control codegen-units=16 present True length 62 qualified True
- reloc +8 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Bg$GT$17h8acf53784539de88E target direct 0x5b0aa00
+ reloc +8 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Bg$GT$17h0c4075ae5ef9c920E target direct 0x5b0aa00
  reloc +31 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
  reloc +50 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
  reloc +58 source _Unwind_Resume target direct 0x63f0a50
-0x2aa29c0 0x2aa29fe _ZN4core3ptr69drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg2$GT$$GT$17h6922b3eab14a7f4dE
+0x2aa29c0 0x2aa29fe _ZN4core3ptr69drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg2$GT$$GT$17h815398e37edea188E
  fde [{"start": 44706240, "end": 44706302, "lsda": 2457340, "section": ".text"}]
  callers ['0x2af3ce7']
  control codegen-units=4 present True length 62 qualified True
  control codegen-units=16 present True length 62 qualified True
- reloc +8 source _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Bg2$GT$17h85260c8748d8006dE target direct 0x2a973a0
+ reloc +8 source _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Bg2$GT$17hc2fe1f69b2e0214aE target direct 0x2a973a0
  reloc +31 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
  reloc +50 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
  reloc +58 source _Unwind_Resume target direct 0x63f0a50
-0x2c8e900 0x2c8e93e _ZN4core3ptr69drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg3$GT$$GT$17h931fd47386c5c71aE
+0x2c8e900 0x2c8e93e _ZN4core3ptr69drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg3$GT$$GT$17h6df473ea8ea7137fE
  fde [{"start": 46721280, "end": 46721342, "lsda": 2563628, "section": ".text"}]
  callers ['0x2cbf46f']
  control codegen-units=4 present True length 62 qualified True
  control codegen-units=16 present True length 62 qualified True
- reloc +8 source _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Bg3$GT$17he13552f9ee0d2374E target direct 0x2c85400
+ reloc +8 source _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Bg3$GT$17hf2ca165f800d525bE target direct 0x2c85400
  reloc +31 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
  reloc +50 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
  reloc +58 source _Unwind_Resume target direct 0x63f0a50
- cgu4 copy size 115 uture_drop..x$LT$nested_future_drop 17hbdf2821c40739884E
- cgu4 copy size 97 uture_drop..x$LT$nested_future_drop 17hbdf2821c40739884E
- cgu4 copy size 115 uture_drop..x$LT$nested_future_drop .4340719664415705539
- cgu16 copy size 115 uture_drop..x$LT$nested_future_drop 17h15be93165fca2438E
- cgu16 copy size 97 uture_drop..x$LT$nested_future_drop 17h15be93165fca2438E
- cgu16 copy size 97 uture_drop..x$LT$nested_future_drop 10564788639432758734
- cgu16 copy size 97 uture_drop..x$LT$nested_future_drop 14913922427422601122
+0x2aa2190 0x2aa21f4 _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Sx$GT$17he70e8c7366cfa22eE
+ fde [{"start": 44704144, "end": 44704244, "lsda": 2457112, "section": ".text"}]
+ callers ['0x2af3f1f', '0x2af62df']
+ control codegen-units=4 present True length 100 qualified True
+ control codegen-units=16 present True length 100 qualified True
+ reloc +23 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbcdb608a6689c5caE target slot 0x64e5f80 dyn [{'type': 8, 'addend': 94943904}]
+ reloc +33 source _ZN60_$LT$future_field_up..U$u20$as$u20$core..ops..drop..Drop$GT$4drop17h30611382c6928df9E target slot 0x64e1088 dyn [{'type': 8, 'addend': 22353648}]
+ reloc +52 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Zt$GT$17h0468c79929d7f077E target direct 0x2a931a0
+ reloc +65 source _ZN60_$LT$future_field_up..U$u20$as$u20$core..ops..drop..Drop$GT$4drop17h30611382c6928df9E target slot 0x64e1088 dyn [{'type': 8, 'addend': 22353648}]
+ reloc +82 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Zt$GT$17h0468c79929d7f077E target direct 0x2a931a0
+ reloc +90 source _Unwind_Resume target direct 0x63f0a50
+ reloc +96 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 dyn [{'type': 8, 'addend': 23596203}]
+0x2c8e090 0x2c8e0f4 _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Sx2$GT$17hd957cf5a9f4a24a9E
+ fde [{"start": 46719120, "end": 46719220, "lsda": 2563416, "section": ".text"}]
+ callers ['0x2cbf5bc', '0x2cc47f2']
+ control codegen-units=4 present True length 100 qualified True
+ control codegen-units=16 present True length 100 qualified True
+ reloc +23 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbcdb608a6689c5caE target slot 0x64e5f80 dyn [{'type': 8, 'addend': 94943904}]
+ reloc +33 source _ZN60_$LT$future_field_up..U$u20$as$u20$core..ops..drop..Drop$GT$4drop17h30611382c6928df9E target slot 0x64e1088 dyn [{'type': 8, 'addend': 22353648}]
+ reloc +52 source _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Zt2$GT$17h931ad487c63fbeeaE target direct 0x2c820f0
+ reloc +65 source _ZN60_$LT$future_field_up..U$u20$as$u20$core..ops..drop..Drop$GT$4drop17h30611382c6928df9E target slot 0x64e1088 dyn [{'type': 8, 'addend': 22353648}]
+ reloc +82 source _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Zt2$GT$17h931ad487c63fbeeaE target direct 0x2c820f0
+ reloc +90 source _Unwind_Resume target direct 0x63f0a50
+ reloc +96 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 dyn [{'type': 8, 'addend': 23596203}]
+0x2aaa060 0x2aaa0dc _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Sy$GT$17h631e4e3c36f8ae2dE
+ fde [{"start": 44736608, "end": 44736732, "lsda": 2461280, "section": ".text"}]
+ callers ['0x2af408e']
+ control codegen-units=4 present True length 124 qualified True
+ control codegen-units=16 present True length 124 qualified True
+ reloc +62 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +72 source _ZN60_$LT$future_field_up..U$u20$as$u20$core..ops..drop..Drop$GT$4drop17h30611382c6928df9E target slot 0x64e1088 dyn [{'type': 8, 'addend': 22353648}]
+ reloc +91 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Zt$GT$17h0468c79929d7f077E target direct 0x2a931a0
+ reloc +106 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Zt$GT$17h0468c79929d7f077E target direct 0x2a931a0
+ reloc +114 source _Unwind_Resume target direct 0x63f0a50
+ reloc +120 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 dyn [{'type': 8, 'addend': 23596203}]
+0x2c928c0 0x2c9293c _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Sy2$GT$17hc22360198f6f083bE
+ fde [{"start": 46737600, "end": 46737724, "lsda": 2565376, "section": ".text"}]
+ callers ['0x2cbf703']
+ control codegen-units=4 present True length 124 qualified True
+ control codegen-units=16 present True length 124 qualified True
+ reloc +62 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +72 source _ZN60_$LT$future_field_up..U$u20$as$u20$core..ops..drop..Drop$GT$4drop17h30611382c6928df9E target slot 0x64e1088 dyn [{'type': 8, 'addend': 22353648}]
+ reloc +91 source _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Zt2$GT$17h931ad487c63fbeeaE target direct 0x2c820f0
+ reloc +106 source _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Zt2$GT$17h931ad487c63fbeeaE target direct 0x2c820f0
+ reloc +114 source _Unwind_Resume target direct 0x63f0a50
+ reloc +120 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 dyn [{'type': 8, 'addend': 23596203}]
+0x2ab4880 0x2ab4921 _ZN4core3ptr73drop_in_place$LT$nested_future_drop..Sv$LT$nested_future_drop..Zt$GT$$GT$17ha032cfbcad68c52cE
+ fde [{"start": 44779648, "end": 44779809, "lsda": 2467172, "section": ".text"}]
+ callers ['0x2a9381b', '0x2a9384f', '0x2a93cc6', '0x2a94373', '0x2a94477', '0x2a945b6', '0x2a95725', '0x2a95731', '0x2a958da', '0x2a959c8', '0x2a95b16', '0x2a95b22', '0x2a971b4', '0x2a97385', '0x2a99593', '0x2a9c2b5', '0x2a9c2eb', '0x2a9c47b', '0x2a9c4af', '0x2a9d48a', '0x2a9dacd', '0x2a9e08b', '0x2a9e0bf', '0x2a9e556', '0x2a9eb97', '0x2aa20df', '0x2aa25ff', '0x2aa5f9e', '0x2aa6373', '0x2aa63de', '0x2aa689e', '0x2aaf252', '0x2ab176a', '0x2ab1776', '0x2ab180a', '0x2ab1816', '0x2ab41c2', '0x2ab44ae', '0x2ab930b', '0x2ab932e', '0x2ab9349', '0x2abdd24', '0x2abdddc', '0x2abea29', '0x2abea7f', '0x2abea92', '0x2abeaed', '0x2ac658b', '0x2ac65bf', '0x2ac811c', '0x2ac85d3', '0x2ad4f9e', '0x2ad51fe', '0x2af41f2']
+ control codegen-units=4 present True length 161 qualified True
+ control codegen-units=16 present True length 161 qualified True
+ reloc +13 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Zt$GT$17h0468c79929d7f077E target direct 0x2abbcc0
+ reloc +33 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +46 source _ZN61_$LT$future_field_up..Wv$u20$as$u20$core..ops..drop..Drop$GT$4drop17he74db7c9184249e0E target slot 0x64e10a0 dyn [{'type': 8, 'addend': 22481904}]
+ reloc +71 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +100 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +108 source _Unwind_Resume target direct 0x63f0a50
+ reloc +131 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +143 source _ZN4core3ptr40drop_in_place$LT$future_field_up..Wv$GT$17h0c88f73e43a70abfE target direct 0x2ab9910
+ reloc +151 source _Unwind_Resume target direct 0x63f0a50
+ reloc +157 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 dyn [{'type': 8, 'addend': 23596203}]
+0x2c9a120 0x2c9a1c1 _ZN4core3ptr74drop_in_place$LT$nested_future_drop..Sv$LT$nested_future_drop..Zt5$GT$$GT$17hca3cf6d444a4bb70E
+ fde [{"start": 46768416, "end": 46768577, "lsda": 2568456, "section": ".text"}]
+ callers ['0x2c8257b', '0x2c825af', '0x2c82846', '0x2c82e43', '0x2c82f47', '0x2c83086', '0x2c83d45', '0x2c83d51', '0x2c83efa', '0x2c83fe8', '0x2c84136', '0x2c84142', '0x2c85214', '0x2c853e5', '0x2c87273', '0x2c89225', '0x2c8925b', '0x2c8930b', '0x2c8933f', '0x2c8a9aa', '0x2c8ac9d', '0x2c8b13b', '0x2c8b16f', '0x2c8b506', '0x2c8b977', '0x2c8dfdf', '0x2c8e36f', '0x2c90d4e', '0x2c9104e', '0x2c956b2', '0x2c99a82', '0x2c99d6e', '0x2c9cf0b', '0x2c9cf2e', '0x2c9cf49', '0x2ca1a94', '0x2ca1b4c', '0x2ca2599', '0x2ca25ef', '0x2ca2602', '0x2ca265d', '0x2ca8dfb', '0x2ca8e2f', '0x2caaf4c', '0x2cab523', '0x2cbf879']
+ control codegen-units=4 present True length 161 qualified True
+ control codegen-units=16 present True length 161 qualified True
+ reloc +13 source _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Zt5$GT$17hbfaa665179375f3bE target direct 0x2c9f2c0
+ reloc +33 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +46 source _ZN61_$LT$future_field_up..Wv$u20$as$u20$core..ops..drop..Drop$GT$4drop17he74db7c9184249e0E target slot 0x64e10a0 dyn [{'type': 8, 'addend': 22481904}]
+ reloc +71 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +100 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +108 source _Unwind_Resume target direct 0x63f0a50
+ reloc +131 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +143 source _ZN4core3ptr40drop_in_place$LT$future_field_up..Wv$GT$17h0c88f73e43a70abfE target direct 0x2c9d5b0
+ reloc +151 source _Unwind_Resume target direct 0x63f0a50
+ reloc +157 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 dyn [{'type': 8, 'addend': 23596203}]
+0x2aad8a0 0x2aad8e7 _ZN4core3ptr68drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Qe$GT$$GT$17h6fcb08632958ee13E
+ fde [{"start": 44751008, "end": 44751079, "lsda": 2463404, "section": ".text"}]
+ callers ['0x2a9f692', '0x2aa5d38', '0x2aa7a98', '0x2ad0ccc', '0x2ad4cd3', '0x2af8b11', '0x2af8b22']
+ control codegen-units=4 present True length 71 qualified True
+ control codegen-units=16 present True length 71 qualified True
+ reloc +17 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Pl$GT$17h0fe6317eaa6b2785E target direct 0x2a95c40
+ reloc +40 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +59 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +67 source _Unwind_Resume target direct 0x63f0a50
+0x5a56f00 0x5a56f94 _ZN4core3ptr43drop_in_place$LT$nested_future_drop..T3$GT$17h16f9dc6d6f9320f0E
+ fde [{"start": 94727936, "end": 94728084, "lsda": 4094112, "section": ".text"}]
+ callers ['0x2afad7d', '0x5a4e96a', '0x5a4ea66']
+ control codegen-units=4 present True length 148 qualified True
+ control codegen-units=16 present True length 148 qualified True
+ reloc +21 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbcdb608a6689c5caE target slot 0x64e6f08 dyn [{'type': 8, 'addend': 94953808}]
+ reloc +41 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hed202682592237b2E target slot 0x64e6f10 dyn [{'type': 8, 'addend': 94955680}]
+ reloc +71 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hed202682592237b2E target slot 0x64e6f10 dyn [{'type': 8, 'addend': 94955680}]
+ reloc +107 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hed202682592237b2E target slot 0x64e6f10 dyn [{'type': 8, 'addend': 94955680}]
+ reloc +130 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hed202682592237b2E target slot 0x64e6f10 dyn [{'type': 8, 'addend': 94955680}]
+ reloc +138 source _Unwind_Resume target direct 0x63f0a50
+ reloc +144 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 dyn [{'type': 8, 'addend': 23596203}]
+0x2df9c40 0x2df9ce3 _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Sq$GT$17ha3839caa6c040da8E
+ fde [{"start": 48208960, "end": 48209123, "lsda": 2647032, "section": ".text"}]
+ callers ['0x2dd9105', '0x2dd9111', '0x2dd92ba', '0x2dd93a8', '0x2dd94f6', '0x2dd9502', '0x2dd9d44', '0x2dd9f15', '0x2ddc88b', '0x2ddc8bf', '0x2ddea6b', '0x2ddea9f', '0x2df787a', '0x2df7886', '0x2df791a', '0x2df7926', '0x2df95a2', '0x2df988e', '0x2dfc5db', '0x2dfc5fe', '0x2dfc619', '0x2dff6c4', '0x2dff77c', '0x2e1d6db', '0x2e1d6eb']
+ control codegen-units=4 present True length 163 qualified True
+ control codegen-units=16 present True length 163 qualified True
+ reloc +21 source _ZN4core3ptr42drop_in_place$LT$nested_future_drop..G$GT$17h649e6c379e5e4e95E target direct 0x2df6940
+ reloc +41 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +54 source _ZN61_$LT$future_field_up..Wv$u20$as$u20$core..ops..drop..Drop$GT$4drop17he74db7c9184249e0E target slot 0x64e10a0 dyn [{'type': 8, 'addend': 22481904}]
+ reloc +79 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +108 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +120 source _ZN4core3ptr40drop_in_place$LT$future_field_up..Wv$GT$17h0c88f73e43a70abfE target direct 0x2dfcf60
+ reloc +128 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 dyn [{'type': 8, 'addend': 23596203}]
+ reloc +151 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +159 source _Unwind_Resume target direct 0x63f0a50
+0x2aba8d0 0x2aba915 _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Sk$GT$17h61dbf511f1a5d967E
+ fde [{"start": 44804304, "end": 44804373, "lsda": null, "section": ".text"}]
+ callers ['0x2af3c5e', '0x2af3f83', '0x2af4120', '0x2af4165', '0x2af438b']
+ control codegen-units=4 present True length 69 qualified True
+ control codegen-units=16 present True length 69 qualified True
+ reloc +34 source .Lanon.a7aa8f7f717b9e7dc9aaeb7ff890979e.124 target data 0x457d30 bytes 00000000000000000000000000000000
+ reloc +45 source .Lanon.a7aa8f7f717b9e7dc9aaeb7ff890979e.124 target data 0x457d20 bytes 01000000000000000000000000000000
+ reloc +64 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbcdb608a6689c5caE target slot 0x64e6f20 dyn [{'type': 8, 'addend': 94947936}]
+0x2c9dc30 0x2c9dc75 _ZN4core3ptr44drop_in_place$LT$nested_future_drop..Sk2$GT$17h57423bb807ae5597E
+ fde [{"start": 46783536, "end": 46783605, "lsda": null, "section": ".text"}]
+ callers ['0x2cbf30b', '0x2cbf618', '0x2cbf7a7', '0x2cbf7ec', '0x2cbfa0e']
+ control codegen-units=4 present True length 69 qualified True
+ control codegen-units=16 present True length 69 qualified True
+ reloc +34 source .Lanon.a7aa8f7f717b9e7dc9aaeb7ff890979e.124 target data 0x457d30 bytes 00000000000000000000000000000000
+ reloc +45 source .Lanon.a7aa8f7f717b9e7dc9aaeb7ff890979e.124 target data 0x457d20 bytes 01000000000000000000000000000000
+ reloc +64 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hed202682592237b2E target slot 0x64e6f20 dyn [{'type': 8, 'addend': 94947936}]
+0x2ac9270 0x2ac92cf _ZN4core3ptr73drop_in_place$LT$nested_future_drop..Sw$LT$nested_future_drop..Zt$GT$$GT$17h98977d579a880063E
+ fde [{"start": 44864112, "end": 44864207, "lsda": 2477264, "section": ".text"}]
+ callers ['0x2aa98ae', '0x2aa9958', '0x2aa99ac', '0x2af9aab', '0x2af9ba9']
+ control codegen-units=4 present True length 95 qualified True
+ control codegen-units=16 present True length 95 qualified True
+ reloc +23 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +43 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbcdb608a6689c5caE target slot 0x64e6f20 dyn [{'type': 8, 'addend': 94947936}]
+ reloc +62 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Zt$GT$17h0468c79929d7f077E target direct 0x2ac1fb0
+ reloc +77 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Zt$GT$17h0468c79929d7f077E target direct 0x2ac1fb0
+ reloc +85 source _Unwind_Resume target direct 0x63f0a50
+ reloc +91 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 dyn [{'type': 8, 'addend': 23596203}]
+0x2a931a0 0x2a93269 _ZN4core3ptr106drop_in_place$LT$nested_future_drop..Zr$LT$nested_future_drop..Xa$C$dyn$u20$nested_future_drop..Tr$GT$$GT$17ha8393b7a55347351E
+ fde [{"start": 44642720, "end": 44642921, "lsda": 2449300, "section": ".text"}]
+ callers ['0x2a97d25', '0x2a97d60', '0x2a9d41b', '0x2a9d427', '0x2a9d4e5', '0x2a9d4f1', '0x2a9da5a', '0x2a9da66', '0x2a9db0d', '0x2a9db19', '0x2a9eb1c', '0x2a9eb28', '0x2a9ec2c', '0x2a9ec38', '0x2aa2070', '0x2aa207c', '0x2aa215b', '0x2aa2167', '0x2aa21c3', '0x2aa21e1', '0x2aa258c', '0x2aa2598', '0x2aa265a', '0x2aa2666', '0x2aa5f2b', '0x2aa5f37', '0x2aa5fde', '0x2aa5fea', '0x2aa681d', '0x2aa6829', '0x2aa6944', '0x2aa6950', '0x2aa8371', '0x2aa83ae', '0x2aaa0ba', '0x2aaa0c9']
+ control codegen-units=4 present True length 201 qualified True
+ control codegen-units=16 present True length 201 qualified True
+ reloc +13 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Xa$GT$17h35e509972c757b35E target direct 0x2ab92a0
+ reloc +25 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Ya$GT$17heeb823c557efa955E target direct 0x2a03490
+ reloc +92 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +143 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +151 source _Unwind_Resume target direct 0x63f0a50
+ reloc +171 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Ya$GT$17heeb823c557efa955E target direct 0x2a03490
+ reloc +183 source _ZN4core3ptr90drop_in_place$LT$$LP$alloc..boxed..Box$LT$dyn$u20$nested_future_drop..Tr$GT$$C$u64$RP$$GT$17h86bf0777bde2225fE target direct 0x2aa8a20
+ reloc +191 source _Unwind_Resume target direct 0x63f0a50
+ reloc +197 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 dyn [{'type': 8, 'addend': 23596203}]
+0x2c820f0 0x2c821b9 _ZN4core3ptr107drop_in_place$LT$nested_future_drop..Zr$LT$nested_future_drop..Xb$C$dyn$u20$nested_future_drop..Tr2$GT$$GT$17h0eff4d363a21e6d5E
+ fde [{"start": 46670064, "end": 46670265, "lsda": 2558480, "section": ".text"}]
+ callers ['0x2c8a93b', '0x2c8a947', '0x2c8aa05', '0x2c8aa11', '0x2c8ac2a', '0x2c8ac36', '0x2c8acdd', '0x2c8ace9', '0x2c8b8fc', '0x2c8b908', '0x2c8ba0c', '0x2c8ba18', '0x2c8df70', '0x2c8df7c', '0x2c8e05b', '0x2c8e067', '0x2c8e0c3', '0x2c8e0e1', '0x2c8e2fc', '0x2c8e308', '0x2c8e3ca', '0x2c8e3d6', '0x2c90cdb', '0x2c90ce7', '0x2c90d8e', '0x2c90d9a', '0x2c90fcd', '0x2c90fd9', '0x2c910f4', '0x2c91100', '0x2c916a1', '0x2c916de', '0x2c9291a', '0x2c92929']
+ control codegen-units=4 present True length 201 qualified True
+ control codegen-units=16 present True length 201 qualified True
+ reloc +13 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Xb$GT$17h7f3d2bdaf1dc2d03E target direct 0x2c9cea0
+ reloc +25 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Ya$GT$17heeb823c557efa955E target direct 0x2a03490
+ reloc +92 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +143 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +151 source _Unwind_Resume target direct 0x63f0a50
+ reloc +171 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Ya$GT$17heeb823c557efa955E target direct 0x2a03490
+ reloc +183 source _ZN4core3ptr90drop_in_place$LT$$LP$alloc..boxed..Box$LT$dyn$u20$nested_future_drop..Tr$GT$$C$u64$RP$$GT$17h86bf0777bde2225fE target direct 0x2c91ad0
+ reloc +191 source _Unwind_Resume target direct 0x63f0a50
+ reloc +197 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 dyn [{'type': 8, 'addend': 23596203}]
+ cgu4 copy size 115 uture_drop..x$LT$nested_future_drop 17h12bc927d6fb413e7E
+ cgu4 copy size 115 uture_drop..x$LT$nested_future_drop 17h12bc927d6fb413e7E
+ cgu4 copy size 115 uture_drop..x$LT$nested_future_drop 17h12bc927d6fb413e7E
+ cgu16 copy size 115 uture_drop..x$LT$nested_future_drop 17hc074205045aa676eE
+ cgu16 copy size 97 uture_drop..x$LT$nested_future_drop 17hc074205045aa676eE
+ cgu16 copy size 97 uture_drop..x$LT$nested_future_drop 14743037095352807732
+ cgu16 copy size 97 uture_drop..x$LT$nested_future_drop .5323759120040021027
 $ python3 -B research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/rebuild.py --attribution
 caller 0x59f9858 fde 0x59f73d0 0x59f988b ['consensus/network.rs:206', 'consensus/network.rs:207', 'consensus/network.rs:215', 'consensus/rpc.rs:244', 'consensus/rpc.rs:263']
 caller 0x5a79013 fde 0x5a77350 0x5a7903b ['consensus/server.rs:653', 'consensus/server.rs:690']
@@ -106,6 +300,268 @@ caller 0x5b3150e fde 0x5b311b0 0x5b315ae []
 caller 0x5b31521 fde 0x5b311b0 0x5b315ae []
 caller 0x2af3ce7 fde 0x2af0660 0x2af45e1 ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
 caller 0x2cbf46f fde 0x2cbbbe0 0x2cbfc3f ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2af3f1f fde 0x2af0660 0x2af45e1 ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2af62df fde 0x2af45f0 0x2af652a []
+caller 0x2cbf5bc fde 0x2cbbbe0 0x2cbfc3f ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2cc47f2 fde 0x2cc1120 0x2cc971b []
+caller 0x2af408e fde 0x2af0660 0x2af45e1 ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2cbf703 fde 0x2cbbbe0 0x2cbfc3f ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2a9381b fde 0x2a937e0 0x2a93879 []
+caller 0x2a9384f fde 0x2a937e0 0x2a93879 []
+caller 0x2a93cc6 fde 0x2a93cb0 0x2a93d84 []
+caller 0x2a94373 fde 0x2a94360 0x2a94459 []
+caller 0x2a94477 fde 0x2a94460 0x2a94599 []
+caller 0x2a945b6 fde 0x2a945a0 0x2a9465c []
+caller 0x2a95725 fde 0x2a95520 0x2a95b64 []
+caller 0x2a95731 fde 0x2a95520 0x2a95b64 []
+caller 0x2a958da fde 0x2a95520 0x2a95b64 []
+caller 0x2a959c8 fde 0x2a95520 0x2a95b64 []
+caller 0x2a95b16 fde 0x2a95520 0x2a95b64 []
+caller 0x2a95b22 fde 0x2a95520 0x2a95b64 []
+caller 0x2a971b4 fde 0x2a96f10 0x2a97398 []
+caller 0x2a97385 fde 0x2a96f10 0x2a97398 []
+caller 0x2a99593 fde 0x2a99580 0x2a99679 []
+caller 0x2a9c2b5 fde 0x2a9c230 0x2a9c2fe []
+caller 0x2a9c2eb fde 0x2a9c230 0x2a9c2fe []
+caller 0x2a9c47b fde 0x2a9c440 0x2a9c4d9 []
+caller 0x2a9c4af fde 0x2a9c440 0x2a9c4d9 []
+caller 0x2a9d48a fde 0x2a9d3c0 0x2a9d510 []
+caller 0x2a9dacd fde 0x2a9da10 0x2a9db38 []
+caller 0x2a9e08b fde 0x2a9e050 0x2a9e0e9 []
+caller 0x2a9e0bf fde 0x2a9e050 0x2a9e0e9 []
+caller 0x2a9e556 fde 0x2a9e540 0x2a9e627 []
+caller 0x2a9eb97 fde 0x2a9e9b0 0x2a9ec57 []
+caller 0x2aa20df fde 0x2aa1fe0 0x2aa2186 []
+caller 0x2aa25ff fde 0x2aa2510 0x2aa2685 []
+caller 0x2aa5f9e fde 0x2aa5eb0 0x2aa6009 []
+caller 0x2aa6373 fde 0x2aa6250 0x2aa6405 []
+caller 0x2aa63de fde 0x2aa6250 0x2aa6405 []
+caller 0x2aa689e fde 0x2aa6610 0x2aa6975 []
+caller 0x2aaf252 fde 0x2aaf230 0x2aaf616 []
+caller 0x2ab176a fde 0x2ab1600 0x2ab1847 []
+caller 0x2ab1776 fde 0x2ab1600 0x2ab1847 []
+caller 0x2ab180a fde 0x2ab1600 0x2ab1847 []
+caller 0x2ab1816 fde 0x2ab1600 0x2ab1847 []
+caller 0x2ab41c2 fde 0x2ab4180 0x2ab468a []
+caller 0x2ab44ae fde 0x2ab4180 0x2ab468a []
+caller 0x2ab930b fde 0x2ab92a0 0x2ab935c []
+caller 0x2ab932e fde 0x2ab92a0 0x2ab935c []
+caller 0x2ab9349 fde 0x2ab92a0 0x2ab935c []
+caller 0x2abdd24 fde 0x2abdc20 0x2abde03 []
+caller 0x2abdddc fde 0x2abdc20 0x2abde03 []
+caller 0x2abea29 fde 0x2abe9e0 0x2abeb00 []
+caller 0x2abea7f fde 0x2abe9e0 0x2abeb00 []
+caller 0x2abea92 fde 0x2abe9e0 0x2abeb00 []
+caller 0x2abeaed fde 0x2abe9e0 0x2abeb00 []
+caller 0x2ac658b fde 0x2ac6550 0x2ac65e9 []
+caller 0x2ac65bf fde 0x2ac6550 0x2ac65e9 []
+caller 0x2ac811c fde 0x2ac80c0 0x2ac8121 []
+caller 0x2ac85d3 fde 0x2ac85c0 0x2ac86b9 []
+caller 0x2ad4f9e fde 0x2ad4dc0 0x2ad501f []
+caller 0x2ad51fe fde 0x2ad5020 0x2ad527f []
+caller 0x2af41f2 fde 0x2af0660 0x2af45e1 ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2c8257b fde 0x2c82540 0x2c825d9 []
+caller 0x2c825af fde 0x2c82540 0x2c825d9 []
+caller 0x2c82846 fde 0x2c82830 0x2c82904 []
+caller 0x2c82e43 fde 0x2c82e30 0x2c82f29 []
+caller 0x2c82f47 fde 0x2c82f30 0x2c83069 []
+caller 0x2c83086 fde 0x2c83070 0x2c8312c []
+caller 0x2c83d45 fde 0x2c83b40 0x2c84184 []
+caller 0x2c83d51 fde 0x2c83b40 0x2c84184 []
+caller 0x2c83efa fde 0x2c83b40 0x2c84184 []
+caller 0x2c83fe8 fde 0x2c83b40 0x2c84184 []
+caller 0x2c84136 fde 0x2c83b40 0x2c84184 []
+caller 0x2c84142 fde 0x2c83b40 0x2c84184 []
+caller 0x2c85214 fde 0x2c84ed0 0x2c853f8 []
+caller 0x2c853e5 fde 0x2c84ed0 0x2c853f8 []
+caller 0x2c87273 fde 0x2c87260 0x2c87359 []
+caller 0x2c89225 fde 0x2c891a0 0x2c8926e []
+caller 0x2c8925b fde 0x2c891a0 0x2c8926e []
+caller 0x2c8930b fde 0x2c892d0 0x2c89369 []
+caller 0x2c8933f fde 0x2c892d0 0x2c89369 []
+caller 0x2c8a9aa fde 0x2c8a8e0 0x2c8aa30 []
+caller 0x2c8ac9d fde 0x2c8abe0 0x2c8ad08 []
+caller 0x2c8b13b fde 0x2c8b100 0x2c8b199 []
+caller 0x2c8b16f fde 0x2c8b100 0x2c8b199 []
+caller 0x2c8b506 fde 0x2c8b4f0 0x2c8b5d7 []
+caller 0x2c8b977 fde 0x2c8b790 0x2c8ba37 []
+caller 0x2c8dfdf fde 0x2c8dee0 0x2c8e086 []
+caller 0x2c8e36f fde 0x2c8e280 0x2c8e3f5 []
+caller 0x2c90d4e fde 0x2c90c60 0x2c90db9 []
+caller 0x2c9104e fde 0x2c90dc0 0x2c91125 []
+caller 0x2c956b2 fde 0x2c95690 0x2c95a76 []
+caller 0x2c99a82 fde 0x2c99a40 0x2c99f4a []
+caller 0x2c99d6e fde 0x2c99a40 0x2c99f4a []
+caller 0x2c9cf0b fde 0x2c9cea0 0x2c9cf5c []
+caller 0x2c9cf2e fde 0x2c9cea0 0x2c9cf5c []
+caller 0x2c9cf49 fde 0x2c9cea0 0x2c9cf5c []
+caller 0x2ca1a94 fde 0x2ca1990 0x2ca1b73 []
+caller 0x2ca1b4c fde 0x2ca1990 0x2ca1b73 []
+caller 0x2ca2599 fde 0x2ca2550 0x2ca2670 []
+caller 0x2ca25ef fde 0x2ca2550 0x2ca2670 []
+caller 0x2ca2602 fde 0x2ca2550 0x2ca2670 []
+caller 0x2ca265d fde 0x2ca2550 0x2ca2670 []
+caller 0x2ca8dfb fde 0x2ca8dc0 0x2ca8e59 []
+caller 0x2ca8e2f fde 0x2ca8dc0 0x2ca8e59 []
+caller 0x2caaf4c fde 0x2caaef0 0x2caaf51 []
+caller 0x2cab523 fde 0x2cab510 0x2cab609 []
+caller 0x2cbf879 fde 0x2cbbbe0 0x2cbfc3f ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2a9f692 fde 0x2a9f4a0 0x2a9f7b4 []
+caller 0x2aa5d38 fde 0x2aa59f0 0x2aa5ea6 []
+caller 0x2aa7a98 fde 0x2aa7750 0x2aa7c06 []
+caller 0x2ad0ccc fde 0x2accee0 0x2ad0db0 []
+caller 0x2ad4cd3 fde 0x2ad0db0 0x2ad4db7 []
+caller 0x2af8b11 fde 0x2af77f0 0x2af8bd3 ['consensus/state.rs:210', 'consensus/state.rs:232', 'consensus/timer.rs:23']
+caller 0x2af8b22 fde 0x2af77f0 0x2af8bd3 ['consensus/state.rs:210', 'consensus/state.rs:232', 'consensus/timer.rs:23']
+caller 0x2afad7d fde 0x2afa140 0x2afae1e ['consensus/server.rs:238', 'consensus/server.rs:242', 'consensus/server.rs:515']
+caller 0x5a4e96a fde 0x5a4e800 0x5a4ea96 []
+caller 0x5a4ea66 fde 0x5a4e800 0x5a4ea96 []
+caller 0x2dd9105 fde 0x2dd8f00 0x2dd9544 []
+caller 0x2dd9111 fde 0x2dd8f00 0x2dd9544 []
+caller 0x2dd92ba fde 0x2dd8f00 0x2dd9544 []
+caller 0x2dd93a8 fde 0x2dd8f00 0x2dd9544 []
+caller 0x2dd94f6 fde 0x2dd8f00 0x2dd9544 []
+caller 0x2dd9502 fde 0x2dd8f00 0x2dd9544 []
+caller 0x2dd9d44 fde 0x2dd9aa0 0x2dd9f28 []
+caller 0x2dd9f15 fde 0x2dd9aa0 0x2dd9f28 []
+caller 0x2ddc88b fde 0x2ddc850 0x2ddc8e9 []
+caller 0x2ddc8bf fde 0x2ddc850 0x2ddc8e9 []
+caller 0x2ddea6b fde 0x2ddea30 0x2ddeac9 []
+caller 0x2ddea9f fde 0x2ddea30 0x2ddeac9 []
+caller 0x2df787a fde 0x2df7710 0x2df7957 []
+caller 0x2df7886 fde 0x2df7710 0x2df7957 []
+caller 0x2df791a fde 0x2df7710 0x2df7957 []
+caller 0x2df7926 fde 0x2df7710 0x2df7957 []
+caller 0x2df95a2 fde 0x2df9560 0x2df9a6a []
+caller 0x2df988e fde 0x2df9560 0x2df9a6a []
+caller 0x2dfc5db fde 0x2dfc570 0x2dfc62c []
+caller 0x2dfc5fe fde 0x2dfc570 0x2dfc62c []
+caller 0x2dfc619 fde 0x2dfc570 0x2dfc62c []
+caller 0x2dff6c4 fde 0x2dff5c0 0x2dff7a3 []
+caller 0x2dff77c fde 0x2dff5c0 0x2dff7a3 []
+caller 0x2e1d6db fde 0x2e1b6b0 0x2e1da0e ['consensus/state.rs:123']
+caller 0x2e1d6eb fde 0x2e1b6b0 0x2e1da0e ['consensus/state.rs:123']
+caller 0x2af3c5e fde 0x2af0660 0x2af45e1 ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2af3f83 fde 0x2af0660 0x2af45e1 ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2af4120 fde 0x2af0660 0x2af45e1 ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2af4165 fde 0x2af0660 0x2af45e1 ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2af438b fde 0x2af0660 0x2af45e1 ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2cbf30b fde 0x2cbbbe0 0x2cbfc3f ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2cbf618 fde 0x2cbbbe0 0x2cbfc3f ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2cbf7a7 fde 0x2cbbbe0 0x2cbfc3f ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2cbf7ec fde 0x2cbbbe0 0x2cbfc3f ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2cbfa0e fde 0x2cbbbe0 0x2cbfc3f ['consensus/server.rs:207', 'consensus/server.rs:217', 'consensus/server.rs:46', 'consensus/server.rs:50', 'consensus/server.rs:83', 'consensus/server.rs:90']
+caller 0x2aa98ae fde 0x2aa96b0 0x2aa9a02 []
+caller 0x2aa9958 fde 0x2aa96b0 0x2aa9a02 []
+caller 0x2aa99ac fde 0x2aa96b0 0x2aa9a02 []
+caller 0x2af9aab fde 0x2af8be0 0x2af9c09 ['consensus/server.rs:530', 'consensus/server.rs:547', 'consensus/server.rs:605', 'consensus/server.rs:613']
+caller 0x2af9ba9 fde 0x2af8be0 0x2af9c09 ['consensus/server.rs:530', 'consensus/server.rs:547', 'consensus/server.rs:605', 'consensus/server.rs:613']
+caller 0x2a97d25 fde 0x2a97cd0 0x2a97d73 []
+caller 0x2a97d60 fde 0x2a97cd0 0x2a97d73 []
+caller 0x2a9d41b fde 0x2a9d3c0 0x2a9d510 []
+caller 0x2a9d427 fde 0x2a9d3c0 0x2a9d510 []
+caller 0x2a9d4e5 fde 0x2a9d3c0 0x2a9d510 []
+caller 0x2a9d4f1 fde 0x2a9d3c0 0x2a9d510 []
+caller 0x2a9da5a fde 0x2a9da10 0x2a9db38 []
+caller 0x2a9da66 fde 0x2a9da10 0x2a9db38 []
+caller 0x2a9db0d fde 0x2a9da10 0x2a9db38 []
+caller 0x2a9db19 fde 0x2a9da10 0x2a9db38 []
+caller 0x2a9eb1c fde 0x2a9e9b0 0x2a9ec57 []
+caller 0x2a9eb28 fde 0x2a9e9b0 0x2a9ec57 []
+caller 0x2a9ec2c fde 0x2a9e9b0 0x2a9ec57 []
+caller 0x2a9ec38 fde 0x2a9e9b0 0x2a9ec57 []
+caller 0x2aa2070 fde 0x2aa1fe0 0x2aa2186 []
+caller 0x2aa207c fde 0x2aa1fe0 0x2aa2186 []
+caller 0x2aa215b fde 0x2aa1fe0 0x2aa2186 []
+caller 0x2aa2167 fde 0x2aa1fe0 0x2aa2186 []
+caller 0x2aa21c3 fde 0x2aa2190 0x2aa21f4 []
+caller 0x2aa21e1 fde 0x2aa2190 0x2aa21f4 []
+caller 0x2aa258c fde 0x2aa2510 0x2aa2685 []
+caller 0x2aa2598 fde 0x2aa2510 0x2aa2685 []
+caller 0x2aa265a fde 0x2aa2510 0x2aa2685 []
+caller 0x2aa2666 fde 0x2aa2510 0x2aa2685 []
+caller 0x2aa5f2b fde 0x2aa5eb0 0x2aa6009 []
+caller 0x2aa5f37 fde 0x2aa5eb0 0x2aa6009 []
+caller 0x2aa5fde fde 0x2aa5eb0 0x2aa6009 []
+caller 0x2aa5fea fde 0x2aa5eb0 0x2aa6009 []
+caller 0x2aa681d fde 0x2aa6610 0x2aa6975 []
+caller 0x2aa6829 fde 0x2aa6610 0x2aa6975 []
+caller 0x2aa6944 fde 0x2aa6610 0x2aa6975 []
+caller 0x2aa6950 fde 0x2aa6610 0x2aa6975 []
+caller 0x2aa8371 fde 0x2aa8300 0x2aa83c1 []
+caller 0x2aa83ae fde 0x2aa8300 0x2aa83c1 []
+caller 0x2aaa0ba fde 0x2aaa060 0x2aaa0dc []
+caller 0x2aaa0c9 fde 0x2aaa060 0x2aaa0dc []
+caller 0x2c8a93b fde 0x2c8a8e0 0x2c8aa30 []
+caller 0x2c8a947 fde 0x2c8a8e0 0x2c8aa30 []
+caller 0x2c8aa05 fde 0x2c8a8e0 0x2c8aa30 []
+caller 0x2c8aa11 fde 0x2c8a8e0 0x2c8aa30 []
+caller 0x2c8ac2a fde 0x2c8abe0 0x2c8ad08 []
+caller 0x2c8ac36 fde 0x2c8abe0 0x2c8ad08 []
+caller 0x2c8acdd fde 0x2c8abe0 0x2c8ad08 []
+caller 0x2c8ace9 fde 0x2c8abe0 0x2c8ad08 []
+caller 0x2c8b8fc fde 0x2c8b790 0x2c8ba37 []
+caller 0x2c8b908 fde 0x2c8b790 0x2c8ba37 []
+caller 0x2c8ba0c fde 0x2c8b790 0x2c8ba37 []
+caller 0x2c8ba18 fde 0x2c8b790 0x2c8ba37 []
+caller 0x2c8df70 fde 0x2c8dee0 0x2c8e086 []
+caller 0x2c8df7c fde 0x2c8dee0 0x2c8e086 []
+caller 0x2c8e05b fde 0x2c8dee0 0x2c8e086 []
+caller 0x2c8e067 fde 0x2c8dee0 0x2c8e086 []
+caller 0x2c8e0c3 fde 0x2c8e090 0x2c8e0f4 []
+caller 0x2c8e0e1 fde 0x2c8e090 0x2c8e0f4 []
+caller 0x2c8e2fc fde 0x2c8e280 0x2c8e3f5 []
+caller 0x2c8e308 fde 0x2c8e280 0x2c8e3f5 []
+caller 0x2c8e3ca fde 0x2c8e280 0x2c8e3f5 []
+caller 0x2c8e3d6 fde 0x2c8e280 0x2c8e3f5 []
+caller 0x2c90cdb fde 0x2c90c60 0x2c90db9 []
+caller 0x2c90ce7 fde 0x2c90c60 0x2c90db9 []
+caller 0x2c90d8e fde 0x2c90c60 0x2c90db9 []
+caller 0x2c90d9a fde 0x2c90c60 0x2c90db9 []
+caller 0x2c90fcd fde 0x2c90dc0 0x2c91125 []
+caller 0x2c90fd9 fde 0x2c90dc0 0x2c91125 []
+caller 0x2c910f4 fde 0x2c90dc0 0x2c91125 []
+caller 0x2c91100 fde 0x2c90dc0 0x2c91125 []
+caller 0x2c916a1 fde 0x2c91630 0x2c916f1 []
+caller 0x2c916de fde 0x2c91630 0x2c916f1 []
+caller 0x2c9291a fde 0x2c928c0 0x2c9293c []
+caller 0x2c92929 fde 0x2c928c0 0x2c9293c []
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x15516f0 --stop-address=0x1551768 artifacts/node/115/hl-node  (the +0x20 field Drop impl, hash constants)
+
+00000000015516f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47f6d40>:
+ 15516f0:	push   rbp
+ 15516f1:	push   r15
+ 15516f3:	push   r14
+ 15516f5:	push   r13
+ 15516f7:	push   r12
+ 15516f9:	push   rbx
+ 15516fa:	sub    rsp,0x78
+ 15516fe:	mov    eax,DWORD PTR [rip+0x4f9ea54]        # 64f0158 <__register_atfork@plt+0xfe5c8>
+ 1551704:	test   eax,eax
+ 1551706:	jne    1551c97 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47f6799>
+ 155170c:	mov    ecx,0x8
+ 1551711:	xor    eax,eax
+ 1551713:	lock cmpxchg QWORD PTR [rip+0x4f9ea14],rcx        # 64f0130 <__register_atfork@plt+0xfe5a0>
+ 155171c:	jne    1551cf1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47f673f>
+ 1551722:	mov    r11,QWORD PTR [rdi+0x18]
+ 1551726:	mov    rbx,QWORD PTR [rdi]
+ 1551729:	mov    r10,QWORD PTR [rdi+0x8]
+ 155172d:	cmp    r10,0x11
+ 1551731:	mov    QWORD PTR [rsp],r11
+ 1551735:	mov    QWORD PTR [rsp+0x8],r10
+ 155173a:	mov    QWORD PTR [rsp+0x18],rbx
+ 155173f:	jae    1551767 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47f6cc9>
+ 1551741:	cmp    r10,0x7
+ 1551745:	jbe    15517e1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47f6c4f>
+ 155174b:	movabs rcx,0x243f6a8885a308d3
+ 1551755:	xor    rcx,QWORD PTR [rbx]
+ 1551758:	movabs rsi,0x13198a2e03707344
+ 1551762:	jmp    1551833 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47f6bfd>
+ 1551767:	rex.WB
+$ objdump -s --start-address=0x457d20 --stop-address=0x457d40 artifacts/node/115/hl-node  (the 32-byte constant read by 0x2aba8d0 / 0x2c9dc30)
+ 457d20 01000000 00000000 00000000 00000000  ................
+ 457d30 00000000 00000000 00000000 00000000  ................
 $ overlaps.py   (registry overlap check over research/byte-windows.json and shards; prints nothing when clean)
 $ python3 -m pytest -q tests/test_node115_consensus_nested_future_drop_bytes.py
-3 passed in 14.54s
+...                                                                      [100%]
+3 passed in 42.16s

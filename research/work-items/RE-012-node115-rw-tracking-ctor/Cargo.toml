@@ -1,0 +1,24 @@
+[workspace]
+members = ["boundary", "model"]
+
+[package]
+name = "rw-tracking"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+boundary = { path = "boundary" }
+model = { path = "model" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.model]
+codegen-units = 48
+
+[profile.release.package.hashbrown]
+overflow-checks = false

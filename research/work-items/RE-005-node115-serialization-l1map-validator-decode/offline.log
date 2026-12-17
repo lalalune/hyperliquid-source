@@ -1,0 +1,27 @@
+== RE-005 0x4de6040 L1Map<User, ValidatorState> decode (partial) + 0x5b2d7c0 Vec::dedup_by, 2026-12-17, rustc 1.95.0 (59807616e 2026-04-14), cargo offline
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-l1map-validator-decode/rebuild.py --rebuild
+0x5b2d7c0 Vec::dedup_by: 499 B, 499 raw-equal, 0 relocations
+0x4de6040 L1Map decode PARTIAL: target 453 B, compiled 452 B; first difference +382: target ff15a4247001 (call via GOT 0x64e8668) vs compiled e800000000
+  prefix 382 B: 365 raw-equal, all 358 non-relocation bytes equal
+  suffix 65 B (target shifted +1): 56 raw-equal, 56/57 non-relocation equal; differing compiled offsets [388]
+REBUILD OK
+(exit 0)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-l1map-validator-decode/rebuild.py --check
+0x5b2d7c0 Vec::dedup_by: 499 B, 499 raw-equal, 0 relocations
+0x4de6040 L1Map decode PARTIAL: target 453 B, compiled 452 B; first difference +382: target ff15a4247001 (call via GOT 0x64e8668) vs compiled e800000000
+  prefix 382 B: 365 raw-equal, all 358 non-relocation bytes equal
+  suffix 65 B (target shifted +1): 56 raw-equal, 56/57 non-relocation equal; differing compiled offsets [388]
+CHECK OK
+(exit 0)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-l1map-validator-decode/rebuild.py --negative
+NEGATIVE decode body let rows = ...?; Ok(Self::from(rows)): 437 B (final source compiles to 452 B)
+NEGATIVE decode body .map(Self::from): 427 B (final source compiles to 452 B)
+NEGATIVE dedup closure without swap: out-of-line dedup_by 268 B (target 499 B), 27 bytes equal at the same offset
+(exit 0)
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x4de61b6 --stop-address=0x4de61c9 artifacts/node/115/hl-node | tail -3
+ 4de61bb:	mov    rdi,r14
+ 4de61be:	call   QWORD PTR [rip+0x17024a4]        # 64e8668 <__register_atfork@plt+0xf6ad8>
+ 4de61c4:	jmp    4de60a5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xf6238b>
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^0*64e8668 "
+00000000064e8668  0000000000000008 R_X86_64_RELATIVE                         4f3b530
+DONE

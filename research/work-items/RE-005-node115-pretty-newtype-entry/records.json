@@ -1,0 +1,316 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 84324592,
+   "end": 84324843,
+   "va": "0x506b0f0",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hdbdd0f7ff6e61b6fE",
+   "source_offset": 0,
+   "source_body_sha256": "8e371ae80887ca0dca616ed3171308bae3ed75c30b9539a9c0a2e872cfa3feab",
+   "target_body_sha256": "eb83d52c9c1f6e6692c8898743cc1e54e8a3bfe5bc34d9db3de1551bcef8d6ee",
+   "relocations": [
+    {
+     "offset": 18,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 80,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 156,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 163,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 174,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 235,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 18,
+     "type": "R_X86_64_PLT32",
+     "target": "0x510d230",
+     "symbol": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key",
+     "callee_body_equal": false,
+     "registered_window": "node115-w5-thinlto-vendored-crates-510d230"
+    },
+    {
+     "offset": 80,
+     "type": "R_X86_64_PLT32",
+     "target": "0x4dfe400",
+     "symbol": "_ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write",
+     "callee_body_equal": true,
+     "registered_window": "node115-re008-bundle-4dfe400"
+    },
+    {
+     "offset": 122,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df508",
+     "symbol": "GOT slot 0x64df508 GLOB_DAT memcpy"
+    },
+    {
+     "offset": 156,
+     "type": "R_X86_64_PC32",
+     "target": "0x91c251",
+     "symbol": "40-byte string constant 'internal error: entered unreachable code' equal (candidate anon.1378f27f6fca920d33da1e11235feb0c.10.llvm.4672566092845564439)"
+    },
+    {
+     "offset": 163,
+     "type": "R_X86_64_PC32",
+     "target": "0x64a1eb8",
+     "symbol": "Location line 664 column 42 equal; file /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs in #115, /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.154/src/ser.rs in the candidate (same crate-relative path serde_json/src/ser.rs)"
+    },
+    {
+     "offset": 174,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df730",
+     "symbol": "GOT slot 0x64df730 RELATIVE -> 0x1680e60 (candidate import _RNvNtCsgEmfK2I1SDS_4core9panicking5panic), candidate body equal outside relocations"
+    },
+    {
+     "offset": 198,
+     "type": "R_X86_64_PLT32",
+     "target": "0x5963a10",
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "callee_body_equal": false,
+     "registered_window": "node115-coll-w12-5963a10"
+    },
+    {
+     "offset": 235,
+     "type": "R_X86_64_PLT32",
+     "target": "0x5963a10",
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "callee_body_equal": false,
+     "registered_window": "node115-coll-w12-5963a10"
+    }
+   ],
+   "bytes": 251,
+   "raw_equal_bytes": 222,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 219,
+   "equal_non_relocation_bytes": 219,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    18,
+    19,
+    20,
+    80,
+    81,
+    82,
+    83,
+    122,
+    123,
+    124,
+    125,
+    156,
+    157,
+    158,
+    159,
+    163,
+    164,
+    165,
+    166,
+    174,
+    175,
+    176,
+    177,
+    198,
+    199,
+    200,
+    235,
+    236,
+    237
+   ],
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "start": 84435536,
+   "end": 84435787,
+   "va": "0x5086250",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hfb744c3953c2a4eeE",
+   "source_offset": 251,
+   "source_body_sha256": "e21ee781aad778dbce3a60f3c04513be3381da2cd3c2ed6aad59d99838555490",
+   "target_body_sha256": "db919ecf0fd73ec0792ea09b092ee2ccc859375cef73322edcc7194867ad9b90",
+   "relocations": [
+    {
+     "offset": 18,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 80,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 156,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 163,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 174,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 235,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 18,
+     "type": "R_X86_64_PLT32",
+     "target": "0x510d230",
+     "symbol": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key",
+     "callee_body_equal": false,
+     "registered_window": "node115-w5-thinlto-vendored-crates-510d230"
+    },
+    {
+     "offset": 80,
+     "type": "R_X86_64_PLT32",
+     "target": "0x50fbec0",
+     "symbol": "_ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u32$GT$5write",
+     "callee_body_equal": true,
+     "registered_window": "node115-json-bytes-number-50fbec0"
+    },
+    {
+     "offset": 122,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df508",
+     "symbol": "GOT slot 0x64df508 GLOB_DAT memcpy"
+    },
+    {
+     "offset": 156,
+     "type": "R_X86_64_PC32",
+     "target": "0x91c251",
+     "symbol": "40-byte string constant 'internal error: entered unreachable code' equal (candidate anon.1378f27f6fca920d33da1e11235feb0c.10.llvm.4672566092845564439)"
+    },
+    {
+     "offset": 163,
+     "type": "R_X86_64_PC32",
+     "target": "0x64a1eb8",
+     "symbol": "Location line 664 column 42 equal; file /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs in #115, /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.154/src/ser.rs in the candidate (same crate-relative path serde_json/src/ser.rs)"
+    },
+    {
+     "offset": 174,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df730",
+     "symbol": "GOT slot 0x64df730 RELATIVE -> 0x1680e60 (candidate import _RNvNtCsgEmfK2I1SDS_4core9panicking5panic), candidate body equal outside relocations"
+    },
+    {
+     "offset": 198,
+     "type": "R_X86_64_PLT32",
+     "target": "0x5963a10",
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "callee_body_equal": false,
+     "registered_window": "node115-coll-w12-5963a10"
+    },
+    {
+     "offset": 235,
+     "type": "R_X86_64_PLT32",
+     "target": "0x5963a10",
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "callee_body_equal": false,
+     "registered_window": "node115-coll-w12-5963a10"
+    }
+   ],
+   "bytes": 251,
+   "raw_equal_bytes": 223,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 219,
+   "equal_non_relocation_bytes": 219,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    18,
+    19,
+    20,
+    80,
+    81,
+    82,
+    122,
+    123,
+    124,
+    125,
+    156,
+    157,
+    158,
+    159,
+    163,
+    164,
+    165,
+    166,
+    174,
+    175,
+    176,
+    177,
+    198,
+    199,
+    200,
+    235,
+    236,
+    237
+   ],
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

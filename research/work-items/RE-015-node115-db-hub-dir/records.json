@@ -1,0 +1,337 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "function": {
+  "start": "0x57c4420",
+  "end": "0x57c461c",
+  "size": 508,
+  "node_sha256": "81d552b736b4d5b5a7fe05450d62d9531017c54996ed9e7d75fd1b5360205476",
+  "ours_symbol": "_ZN3hub7new_hub17ha4c8cea81c332ba7E",
+  "ours_sha256": "d5bca9898f97fe0cb3e4e54ee5aedaf570cb76e2a6ab52e7bd667d919dba44c5",
+  "relocation_fields": 21,
+  "raw_equal_bytes": 442,
+  "relocation_qualified": true,
+  "internal_branches": 3
+ },
+ "relocations": [
+  {
+   "offset": 52,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_ZN2gc13STATIC_CONFIG17hddaa1d106f37313dE"
+  },
+  {
+   "offset": 80,
+   "width": 4,
+   "kind": 2,
+   "addend": 38812,
+   "symbol": ""
+  },
+  {
+   "offset": 92,
+   "width": 4,
+   "kind": 2,
+   "addend": 1148,
+   "symbol": ""
+  },
+  {
+   "offset": 99,
+   "width": 4,
+   "kind": 2,
+   "addend": -4,
+   "symbol": ".Lanon.d0538293c1fe175a283c80dc225154d0.10"
+  },
+  {
+   "offset": 115,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write"
+  },
+  {
+   "offset": 139,
+   "width": 4,
+   "kind": 2,
+   "addend": -4,
+   "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h1aaa496fd6c5bebbE"
+  },
+  {
+   "offset": 151,
+   "width": 4,
+   "kind": 2,
+   "addend": 1148,
+   "symbol": ""
+  },
+  {
+   "offset": 158,
+   "width": 4,
+   "kind": 2,
+   "addend": -4,
+   "symbol": ".Lanon.d0538293c1fe175a283c80dc225154d0.11"
+  },
+  {
+   "offset": 174,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write"
+  },
+  {
+   "offset": 252,
+   "width": 4,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hb612b687da63233fE"
+  },
+  {
+   "offset": 309,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx"
+  },
+  {
+   "offset": 329,
+   "width": 4,
+   "kind": 2,
+   "addend": 14714,
+   "symbol": ""
+  },
+  {
+   "offset": 336,
+   "width": 4,
+   "kind": 2,
+   "addend": 1220,
+   "symbol": ""
+  },
+  {
+   "offset": 343,
+   "width": 4,
+   "kind": 2,
+   "addend": 1196,
+   "symbol": ""
+  },
+  {
+   "offset": 359,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed"
+  },
+  {
+   "offset": 387,
+   "width": 4,
+   "kind": 2,
+   "addend": 1060,
+   "symbol": ""
+  },
+  {
+   "offset": 394,
+   "width": 4,
+   "kind": 2,
+   "addend": 1100,
+   "symbol": ""
+  },
+  {
+   "offset": 410,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+  },
+  {
+   "offset": 461,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx"
+  },
+  {
+   "offset": 496,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx"
+  },
+  {
+   "offset": 504,
+   "width": 4,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_Unwind_Resume"
+  }
+ ],
+ "operands": [
+  {
+   "field": 52,
+   "mnem": "mov",
+   "node_target": "0x64e0918",
+   "section": ".got",
+   "got_destination": "0x64f06c0",
+   "check": "STATIC_CONFIG LazyLock cell"
+  },
+  {
+   "field": 80,
+   "mnem": "lea",
+   "node_target": "0x1692890",
+   "section": ".text",
+   "check": "fmt::Argument function: String Display (str pad of ptr,len at +8,+0x10); registered window node115-sysroot-storage-shard-1692890 (storage)"
+  },
+  {
+   "field": 92,
+   "mnem": "lea",
+   "node_target": "0x64b0bb8",
+   "section": ".data.rel.ro",
+   "check": "data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x57e1950', '0x57b96f0', '0x57b95e0', '0x4f2cdb0']"
+  },
+  {
+   "field": 99,
+   "mnem": "lea",
+   "node_target": "0x443e39",
+   "section": ".rodata",
+   "check": "rodata 27 B equal to the harness: c0182f68797065726c69717569645f646174612f64625f68756200"
+  },
+  {
+   "field": 115,
+   "mnem": "call",
+   "node_target": "0x64df6f0",
+   "section": ".got",
+   "got_destination": "0x1680500",
+   "check": "registered window node115-std-1680500 (foundation)"
+  },
+  {
+   "field": 139,
+   "mnem": "lea",
+   "node_target": "0x1696d50",
+   "section": ".text",
+   "check": "fmt::Argument function: &String Display (deref, then str pad); registered window node115-sysroot-storage-shard-1696d50 (storage)"
+  },
+  {
+   "field": 151,
+   "mnem": "lea",
+   "node_target": "0x64b0bb8",
+   "section": ".data.rel.ro",
+   "check": "data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x57e1950', '0x57b96f0', '0x57b95e0', '0x4f2cdb0']"
+  },
+  {
+   "field": 158,
+   "mnem": "lea",
+   "node_target": "0x43b857",
+   "section": ".rodata",
+   "check": "rodata 2 B equal to the harness: c000"
+  },
+  {
+   "field": 174,
+   "mnem": "call",
+   "node_target": "0x64df6f0",
+   "section": ".got",
+   "got_destination": "0x1680500",
+   "check": "registered window node115-std-1680500 (foundation)"
+  },
+  {
+   "field": 252,
+   "mnem": "call",
+   "node_target": "0x5168300",
+   "section": ".text",
+   "check": "direct call to the out-of-line BTreeMap::from_iter instance (370-B FDE, residual ledger tag dependency:rust-alloc)"
+  },
+  {
+   "field": 309,
+   "mnem": "call",
+   "node_target": "0x64df4a0",
+   "section": ".got",
+   "got_destination": "0x635de30",
+   "check": "registered window node115-native-w3-tls-0320 (foundation)"
+  },
+  {
+   "field": 329,
+   "mnem": "lea",
+   "node_target": "0x936246",
+   "section": ".rodata",
+   "check": "rodata 55 B equal to the harness: 6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79"
+  },
+  {
+   "field": 336,
+   "mnem": "lea",
+   "node_target": "0x64b0c30",
+   "section": ".data.rel.ro",
+   "check": "data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x57b9360', '0x57e1950']"
+  },
+  {
+   "field": 343,
+   "mnem": "lea",
+   "node_target": "0x64b0be8",
+   "section": ".data.rel.ro",
+   "check": "data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x4313e9', '0x4345eb']"
+  },
+  {
+   "field": 359,
+   "mnem": "call",
+   "node_target": "0x64df6a0",
+   "section": ".got",
+   "got_destination": "0x1680c30",
+   "check": "registered window node115-std-1680c30 (foundation)"
+  },
+  {
+   "field": 387,
+   "mnem": "lea",
+   "node_target": "0x6408970",
+   "section": ".data.rel.ro",
+   "check": "STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances"
+  },
+  {
+   "field": 394,
+   "mnem": "lea",
+   "node_target": "0x6408998",
+   "section": ".data.rel.ro",
+   "check": "STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances"
+  },
+  {
+   "field": 410,
+   "mnem": "call",
+   "node_target": "0x64df9f0",
+   "section": ".got",
+   "got_destination": "0x5c87d50",
+   "check": "registered window node115-std-5c87d50 (foundation)"
+  },
+  {
+   "field": 461,
+   "mnem": "call",
+   "node_target": "0x64df4a0",
+   "section": ".got",
+   "got_destination": "0x635de30",
+   "check": "registered window node115-native-w3-tls-0320 (foundation)"
+  },
+  {
+   "field": 496,
+   "mnem": "call",
+   "node_target": "0x64df4a0",
+   "section": ".got",
+   "got_destination": "0x635de30",
+   "check": "registered window node115-native-w3-tls-0320 (foundation)"
+  },
+  {
+   "field": 504,
+   "mnem": "call",
+   "node_target": "0x63f0a50",
+   "section": ".plt",
+   "check": "PLT stub"
+  }
+ ],
+ "masked_equal_twins": [],
+ "panic_locations": [
+  {
+   "address": "0x64b0be8",
+   "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs",
+   "line": 2916,
+   "col": 14
+  },
+  {
+   "address": "0x6408998",
+   "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+   "line": 219,
+   "col": 20
+  }
+ ]
+}

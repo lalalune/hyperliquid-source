@@ -46,6 +46,52 @@ CONTROLS = [
     ("link_local_peer_never_matches", "!peer.is_link_local() && table.into_iter().any(|(_, ip)| *ip == peer)"),
     ("broadcast_peer_never_matches", "!peer.is_broadcast() && table.into_iter().any(|(_, ip)| *ip == peer)"),
     ("multicast_peer_never_matches", "!peer.is_multicast() && table.into_iter().any(|(_, ip)| *ip == peer)"),
+    # Round-4 review (class misses): the 94 rows of round 3 pinned only the hit direction for most
+    # classes, so these "always matches" edits survived (rust-controls-94-rows.log): no miss row
+    # queried a link-local, broadcast, multicast, 192.168/16, 172.16/12 or public address, and no
+    # miss row held a loopback, private, link-local, broadcast, multicast or public live value.
+    # The closure answers AL 0 for every class address queried against {192.0.2.10} and for
+    # every class address held alone and queried with 192.0.2.10 (rows 95..164).
+    ("link_local_peer_trusted", "peer.is_link_local() || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("broadcast_peer_trusted", "peer.is_broadcast() || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("multicast_peer_trusted", "peer.is_multicast() || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("private_192_168_peer_trusted",
+     "(peer.octets()[0] == 192 && peer.octets()[1] == 168) || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("public_peer_trusted",
+     "!(peer.is_private() || peer.is_loopback() || peer.is_link_local() || peer.is_unspecified()"
+     " || peer.is_broadcast() || peer.is_multicast() || peer.is_documentation())"
+     " || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("link_local_value_matches", "table.into_iter().any(|(_, ip)| *ip == peer || ip.is_link_local())"),
+    ("broadcast_value_matches", "table.into_iter().any(|(_, ip)| *ip == peer || ip.is_broadcast())"),
+    ("multicast_value_matches", "table.into_iter().any(|(_, ip)| *ip == peer || ip.is_multicast())"),
+    ("loopback_value_matches", "table.into_iter().any(|(_, ip)| *ip == peer || ip.is_loopback())"),
+    ("private_192_168_value_matches",
+     "table.into_iter().any(|(_, ip)| *ip == peer || (ip.octets()[0] == 192 && ip.octets()[1] == 168))"),
+    ("public_value_matches",
+     "table.into_iter().any(|(_, ip)| *ip == peer || !(ip.is_private() || ip.is_loopback() || ip.is_link_local()"
+     " || ip.is_unspecified() || ip.is_broadcast() || ip.is_multicast() || ip.is_documentation()))"),
+    # 172.16/12, the third private range, was in no row at all.
+    ("private_172_16_peer_never_matches",
+     "!(peer.octets()[0] == 172 && (peer.octets()[1] & 0xf0) == 16) && table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("private_172_16_peer_trusted",
+     "(peer.octets()[0] == 172 && (peer.octets()[1] & 0xf0) == 16) || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("private_172_16_value_matches",
+     "table.into_iter().any(|(_, ip)| *ip == peer || (ip.octets()[0] == 172 && (ip.octets()[1] & 0xf0) == 16))"),
+    # Round-4 review (partial-width compares): no miss row of rows 1..164 held a value sharing the
+    # query's last octet, last two octets or octets 1..3, so compares of part of the dword survived
+    # (rust-controls-164-rows.log). The closure compares all 32 bits (`cmp dword ptr [rcx + 0x14],
+    # ebp` at 0x4fc5200, `cmp dword ptr [rdx], ebp` at 0x4fc51f1): rows 165..184 hold values equal
+    # to the query 192.0.2.10 except in exactly one octet, or in octets 0 and 2, and all miss.
+    ("last_octet_only", "table.into_iter().any(|(_, ip)| ip.octets()[3] == peer.octets()[3])"),
+    ("low_byte_truncation", "table.into_iter().any(|(_, ip)| u32::from(*ip) as u8 == u32::from(peer) as u8)"),
+    ("low_half_truncation", "table.into_iter().any(|(_, ip)| u32::from(*ip) as u16 == u32::from(peer) as u16)"),
+    ("ignores_octet_0", "table.into_iter().any(|(_, ip)| ip.octets()[1..] == peer.octets()[1..])"),
+    ("ignores_octet_1",
+     "table.into_iter().any(|(_, ip)| ip.octets()[0] == peer.octets()[0] && ip.octets()[2..] == peer.octets()[2..])"),
+    ("ignores_octet_2",
+     "table.into_iter().any(|(_, ip)| ip.octets()[..2] == peer.octets()[..2] && ip.octets()[3] == peer.octets()[3])"),
+    ("ignores_octet_3", "table.into_iter().any(|(_, ip)| ip.octets()[..3] == peer.octets()[..3])"),
+    ("ignores_lowest_bit", "table.into_iter().any(|(_, ip)| u32::from(*ip) >> 1 == u32::from(peer) >> 1)"),
 ]
 
 

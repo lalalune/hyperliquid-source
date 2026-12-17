@@ -15,7 +15,7 @@ pub const LEAST_PLANNED_DEBT: u64 = 1_000_000;
 
 /// `0x3876bd3`: whether an account is to be liquidated, and if so, whether `0x36961e0` works
 /// out amounts for it. It does not for a small debt, or for one beyond the last weighted sum.
-fn outcome(value: &AccountValue) -> Option<bool> {
+pub(crate) fn outcome(value: &AccountValue) -> Option<bool> {
     let [_, start, full] = value.weighted;
     if value.borrowed > full {
         Some(false)
@@ -56,6 +56,16 @@ pub enum MarkFault {
     Signed,
 }
 
+fn signed(word: u64) -> Result<i64, MarkFault> {
+    i64::try_from(word).map_err(|_| MarkFault::Signed)
+}
+
+/// `0x4215880` for the liquidator: supplies without an LTV count too.
+pub(crate) fn liquidator_margin(value: &AccountValue) -> Result<i64, MarkFault> {
+    let margin = signed(value.collateral)? - signed(value.borrowed)?;
+    Ok(margin.saturating_add(signed(value.other)?))
+}
+
 /// The two bytes of the exchange state that [`mark_liquidator`] writes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Switches {
@@ -84,10 +94,7 @@ pub fn mark_liquidator(
         }
         Err(WithdrawStop::Fault(fault)) => return Err(MarkFault::Value(fault)),
     };
-    let signed = |word| i64::try_from(word).map_err(|_| MarkFault::Signed);
-    // 0x4215880 for the liquidator: supplies without an LTV count too.
-    let margin = signed(value.collateral)? - signed(value.borrowed)?;
-    let margin = margin.saturating_add(signed(value.other)?);
+    let margin = liquidator_margin(&value)?;
     let limit = signed(limit)?;
     let missing = -margin; // both sums are below 2^63
     if missing > limit {

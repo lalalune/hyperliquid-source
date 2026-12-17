@@ -40,6 +40,14 @@ pub type CertifiedHash = [u8; 32];
 /// Zero 32-byte genesis parent hash checked at `0x2e07e2b` / `0x2e20bae`.
 pub const GENESIS_HASH: [u8; 32] = [0u8; 32];
 
+/// Unsigned proposal fields carried together at 0x2e14f36. The validation
+/// view alone omits the packed timestamp at block +0x110.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct UnsignedProposal {
+    pub block: ConsensusBlock,
+    pub time: PackedDateTime,
+}
+
 /// Minimal consensus block header stored in `[state+0x2c0]` for ancestor & vote checks.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PendingBlockHeader {
@@ -55,17 +63,21 @@ pub struct PendingBlockHeader {
     pub tx_hashes: Vec<[u8; 32]>,
 }
 
+// The TC supplies the routing round even when an extra QC supplies the link.
+fn proposal_parent(block: &ConsensusBlock) -> (u64, &Certificate) {
+    match &block.justification {
+        BlockJustification::Qc(qc) => (qc.f30, qc),
+        BlockJustification::Tc { tc, extra_qc } => {
+            (tc.round, extra_qc.as_ref().unwrap_or(&tc.high_qc))
+        }
+    }
+}
+
 impl PendingBlockHeader {
     /// Project a decoded block into the vote path. Hash and time are supplied
     /// separately because ConsensusBlock models only block validation fields.
     pub fn from_block(block: &ConsensusBlock, block_hash: [u8; 32], time: PackedDateTime) -> Self {
-        // The TC supplies the routing round even when an extra QC supplies the link.
-        let (parent_round, certificate) = match &block.justification {
-            BlockJustification::Qc(qc) => (qc.f30, qc),
-            BlockJustification::Tc { tc, extra_qc } => {
-                (tc.round, extra_qc.as_ref().unwrap_or(&tc.high_qc))
-            }
-        };
+        let (parent_round, certificate) = proposal_parent(block);
         // 0x5960913..0x596092d differs from block proposer validation.
         let validator_set_round = if certificate.f38.saturating_add(1) == certificate.f30 {
             certificate.f38
@@ -328,6 +340,28 @@ impl VoteMembership for BTreeSet<Address> {
 }
 
 impl HotStuffVoteState {
+    /// Proposal receipt after successful admission at 0x2e0eee4. The caller
+    /// supplies pending-block handling (0x2e1da10), with Ok for tag zero.
+    /// Its failure leaves QC processing intact and skips the proposer update.
+    pub fn process_admitted_proposal<P: ProposerProvider, E>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        proposers: &P,
+        block: &ConsensusBlock,
+        store: impl FnOnce(&mut Self, &ConsensusBlock) -> Result<(), E>,
+    ) -> Result<ProcessQcOutcome, E> {
+        // 0x2e0f387 processes one QC, never the enclosing TC. Admission
+        // already checked the optional QC's strict round bounds.
+        let (_, qc) = proposal_parent(block);
+        let outcome = self.process_certificate(rounds, proposers, qc.clone());
+        store(self, block)?;
+
+        // 0x2e1029d reads the current round after the QC may have advanced it.
+        let seen = self.signer_rounds.entry(block.proposer).or_default();
+        *seen = (*seen).max(rounds.round.min(block.block_round()));
+        Ok(outcome)
+    }
+
     /// Vote receipt at 0x2e0b61c through the stake lookup at 0x2e0e9e3.
     /// The caller supplies the round timestamps at state+0x6d0 and the signed
     /// admission check (0x27865d0). Return the next stake lookup round, or
@@ -375,40 +409,87 @@ impl HotStuffVoteState {
         {
             return Ok((result, ProposalStep::NotScheduled));
         }
+        let step = self.proposal_step(rounds, last_proposed_round, context, stakes, proposers);
+        Ok((result, step))
+    }
+
+    /// Consume a ready second timer (0x2cddbd4) through unsigned proposal
+    /// construction. Supply the event clock and candidate rows in collection order.
+    /// The returned step preserves guard failures and missing ancestor requests.
+    pub fn handle_leader_timer_expiry<P: ProposerProvider + BlockProposerProvider>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        clock: PackedDateTime,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        proposers: &P,
+        last_proposed_round: &mut u64,
+        rows: Vec<ProposalBatch>,
+    ) -> (ProposalStep<P::Error>, Option<UnsignedProposal>) {
+        rounds.leader_timer_enabled = false;
+        rounds.clock = clock;
+        rounds.secondary_timeout_flag = true; // 0x2e09adb, before the call at 0x2e09af3
+        let step = self.proposal_step(rounds, *last_proposed_round, context, stakes, proposers);
+
+        // QC refresh can rearm the timer and clear +0x8d1 before 0x2e1522c.
+        let selected = step.select_timed_batches(
+            self,
+            rows,
+            proposal_order::ProposalOrderKey(clock.0, clock.1, clock.2),
+            rounds.round,
+            last_proposed_round,
+            u8::from(rounds.secondary_timeout_flag),
+        );
+        (step, self.proposal_after_selection(rounds, selected))
+    }
+
+    fn proposal_step<P: ProposerProvider + BlockProposerProvider>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        last_proposed_round: u64,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        proposers: &P,
+    ) -> ProposalStep<P::Error> {
         let decision =
             self.proposal_guards(rounds, last_proposed_round, context, stakes, proposers);
         if decision != crate::TryProposeDecision::Propose {
-            return Ok((result, ProposalStep::GuardRejected(decision)));
+            return ProposalStep::GuardRejected(decision);
         }
         // The guard has resolved the full QC. It can be newer than the TC's QC.
         let Some(StoredQc::Full(qc)) = &self.highest_qc else {
             unreachable!("proposal eligibility requires a full QC");
         };
-        let step = match self.collect_uncommitted_ancestors(qc.hash) {
+        match self.collect_uncommitted_ancestors(qc.hash) {
             AncestorChainOutcome::MissingBlock(hash) => {
                 ProposalStep::RequestAncestor { hash, argument: 5 }
             }
             AncestorChainOutcome::Complete { ancestor_tx_hashes } => ProposalStep::AncestorsReady {
                 excluded: ancestor_tx_hashes.into_iter().collect(),
             },
-        };
-        Ok((result, step))
+        }
     }
 
     /// Continue a ProposalStep selection on the same state after the watermark
     /// store. A later failure leaves the watermark in place and preserves the TC.
-    /// Projects the unsigned block fields only, assuming valid packed timestamps.
+    /// Requires valid packed timestamps apart from the absent parent date sentinel.
     pub fn proposal_after_selection(
         &self,
         rounds: &mut RoundState<Certificate>,
         selected: Option<Vec<[u8; 32]>>,
-    ) -> Option<ConsensusBlock> {
+    ) -> Option<UnsignedProposal> {
         let tx_hashes = selected?;
         let qc = self.highest_certificate()?;
         // 0x2e14c30..0x2e14d54 needs the parent's time. Genesis uses 0x616c04.
-        if qc.hash != GENESIS_HASH && !self.pending_blocks.contains_key(&qc.hash) {
+        let parent = if qc.hash == GENESIS_HASH {
+            PACKED_UNIX_EPOCH
+        } else {
+            self.pending_blocks.get(&qc.hash)?.time
+        };
+        if parent.0 == 0 {
             return None;
         }
+        let time = proposal_time::block_time(rounds.clock, parent);
 
         // 0x2e14dda prefers a direct QC even when a TC also fits. Both
         // construction paths clear state+0x838 at 0x2e14eae.
@@ -425,10 +506,13 @@ impl HotStuffVoteState {
                 extra_qc,
             }
         };
-        Some(ConsensusBlock {
-            proposer: rounds.self_address,
-            tx_hashes,
-            justification,
+        Some(UnsignedProposal {
+            block: ConsensusBlock {
+                proposer: rounds.self_address,
+                tx_hashes,
+                justification,
+            },
+            time,
         })
     }
 

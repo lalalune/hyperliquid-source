@@ -1,0 +1,14 @@
+# Clean-room harness for node #115 0x44831a0; see research/work-items/RE-007-node115-risk-leverage-update. MIT.
+[workspace]
+members = ["l1", "sink", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[patch.crates-io]
+indexmap = { path = "../node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }

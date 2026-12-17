@@ -49,43 +49,53 @@ def _signed32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _store(out, value):
+    # ``out`` is the documented one-element list mirroring the rsi
+    # pointer: a dict would silently take the store at key 0, an
+    # empty list crashed with IndexError, and a longer list was
+    # accepted. Refuse anything else before mutating it.
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out must be a one-element list")
+    out[0] = value
+
+
 def getter_a(outer, out):
     """Getter 0x5eeb250: *out = sign_extend32([sub30 + 0xb30])."""
     member = outer["field788"]
-    out[0] = _signed32(member["field30"]["fieldb30"])
+    _store(out, _signed32(member["field30"]["fieldb30"]))
     return 1
 
 
 def getter_b(outer, out):
     """Getter 0x5eeb270: *out = [sub30 + 0x1008]."""
     member = outer["field788"]
-    out[0] = _u64(member["field30"]["field1008"])
+    _store(out, _u64(member["field30"]["field1008"]))
     return 1
 
 
 def getter_c(outer, out):
     """Getter 0x5eeb2f0: *out = [sub8e8 + 0xcd0]."""
     member = outer["field788"]
-    out[0] = _u64(member["field8e8"]["fieldcd0"])
+    _store(out, _u64(member["field8e8"]["fieldcd0"]))
     return 1
 
 
 def getter_d(outer, out):
     """Getter 0x5eeb320: *out = [sub8e8 + 0xa70]."""
     member = outer["field788"]
-    out[0] = _u64(member["field8e8"]["fielda70"])
+    _store(out, _u64(member["field8e8"]["fielda70"]))
     return 1
 
 
 def getter_e(outer, out):
     """Getter 0x5eeb350: *out = [sub8e8 + 0xa78]."""
     member = outer["field788"]
-    out[0] = _u64(member["field8e8"]["fielda78"])
+    _store(out, _u64(member["field8e8"]["fielda78"]))
     return 1
 
 
 def getter_f(outer, out):
     """Getter 0x5eeb380: *out = [member + 0x928]."""
     member = outer["field788"]
-    out[0] = _u64(member["field928"])
+    _store(out, _u64(member["field928"]))
     return 1

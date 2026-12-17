@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-i3924-action-dispatch-perp-coin-parsers-wave4",
+  "issue": 3924,
+  "target_artifact": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc +1.95.0 (clean-room #![forbid(unsafe_code)], 2-crate ext+app, 0 external deps, cgu=16, thin-lto)",
+  "anchors": {
+    "char_searcher_va": "0x43cd290",
+    "get_by_name_va": "0x446af70",
+    "get_by_name_got": "0x64e6a68",
+    "parse_perp_va": "0x421a8b0",
+    "parse_perp_got": "0x64e69b8"
+  },
+  "summary": {
+    "fdes_matched": 9,
+    "action_dispatch_fdes": 9,
+    "total_bytes": 3801,
+    "raw_equal_bytes": 3801,
+    "raw_equal_fdes": 9,
+    "non_reloc_mismatch_bytes": 0,
+    "placed_relocations": 27,
+    "surviving_relocations": 0,
+    "bodies_sha256": "1309a0a4b28b9fe7cbe9cf4bea1f7a9afc2c92e4786c6755f95f56137b75aa33"
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": 1,
+    "start_shift_tested": 9,
+    "start_shift_rejected": 9,
+    "reloc_shift_tested": 27,
+    "reloc_shift_rejected": 27,
+    "bitflip_tested": 9,
+    "bitflip_rejected": 9
+  },
+  "records": [
+    {
+      "id": "node115-i3924-perp-coin-parser-2c4fcd0",
+      "component": "action-dispatch",
+      "family": "drv_coin_noop",
+      "description": "CGU1 NoopAux Exchange::parse_perp_coin -> Result<(&PerpDex, Perp), Error> (+0x7c0)",
+      "start": 46464208,
+      "end": 46464546,
+      "size": 338,
+      "source_offset": 0,
+      "source_body_sha256": "37ae54645c6368c9b69b54a4111ea0de524763203dd02efa25aaf10cf1541cfc",
+      "target_body_sha256": "37ae54645c6368c9b69b54a4111ea0de524763203dd02efa25aaf10cf1541cfc",
+      "placed_relocations": [
+        {
+          "offset": 118,
+          "symbol": "node115-rsc-43cd290",
+          "rule": "registered_witness_direct_call",
+          "target_va": 71094928,
+          "disp32": 24630598
+        },
+        {
+          "offset": 158,
+          "symbol": "node115-fp-w5-dex-registry-446af70@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802344,
+          "disp32": 59337974
+        },
+        {
+          "offset": 192,
+          "symbol": "node115-fp-i3908-b2-assets-421a8b0@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802168,
+          "disp32": 59337764
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 338,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-coin-parser-55bd550",
+      "component": "action-dispatch",
+      "family": "drv_coin_live",
+      "description": "CGU2 LiveAux Exchange::parse_perp_coin -> Result<(&PerpDex, Perp), Error> (+0x1330)",
+      "start": 89904464,
+      "end": 89904802,
+      "size": 338,
+      "source_offset": 338,
+      "source_body_sha256": "2d99694cc33123f81c1fd57dc12c72cca0549834d197b0cacd8cdbf663cf8f4e",
+      "target_body_sha256": "2d99694cc33123f81c1fd57dc12c72cca0549834d197b0cacd8cdbf663cf8f4e",
+      "placed_relocations": [
+        {
+          "offset": 118,
+          "symbol": "node115-rsc-43cd290",
+          "rule": "registered_witness_direct_call",
+          "target_va": 71094928,
+          "disp32": -18809658
+        },
+        {
+          "offset": 158,
+          "symbol": "node115-fp-w5-dex-registry-446af70@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802344,
+          "disp32": 15897718
+        },
+        {
+          "offset": 192,
+          "symbol": "node115-fp-i3908-b2-assets-421a8b0@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802168,
+          "disp32": 15897508
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 338,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-coin-parser-55bd6b0",
+      "component": "action-dispatch",
+      "family": "drv_coin_noop",
+      "description": "CGU2 NoopAux Exchange::parse_perp_coin -> Result<(&PerpDex, Perp), Error> (+0x7c0)",
+      "start": 89904816,
+      "end": 89905154,
+      "size": 338,
+      "source_offset": 676,
+      "source_body_sha256": "783056588a0023a5df3ffb2b8861bf6c21dcb4f5d79085c3c689042cca85e07c",
+      "target_body_sha256": "783056588a0023a5df3ffb2b8861bf6c21dcb4f5d79085c3c689042cca85e07c",
+      "placed_relocations": [
+        {
+          "offset": 118,
+          "symbol": "node115-rsc-43cd290",
+          "rule": "registered_witness_direct_call",
+          "target_va": 71094928,
+          "disp32": -18810010
+        },
+        {
+          "offset": 158,
+          "symbol": "node115-fp-w5-dex-registry-446af70@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802344,
+          "disp32": 15897366
+        },
+        {
+          "offset": 192,
+          "symbol": "node115-fp-i3908-b2-assets-421a8b0@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802168,
+          "disp32": 15897156
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 338,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-coin-parser-2c4faf0",
+      "component": "action-dispatch",
+      "family": "drv_perp_noop",
+      "description": "CGU1 NoopAux Exchange::parse_perp_only -> Result<Perp, Error> (+0x7c0)",
+      "start": 46463728,
+      "end": 46464195,
+      "size": 467,
+      "source_offset": 1014,
+      "source_body_sha256": "51fa4aa8a20fd7f402a6c7c5c496406652f78bc5ef0da163919e59ba02312b15",
+      "target_body_sha256": "51fa4aa8a20fd7f402a6c7c5c496406652f78bc5ef0da163919e59ba02312b15",
+      "placed_relocations": [
+        {
+          "offset": 127,
+          "symbol": "node115-rsc-43cd290",
+          "rule": "registered_witness_direct_call",
+          "target_va": 71094928,
+          "disp32": 24631069
+        },
+        {
+          "offset": 169,
+          "symbol": "node115-fp-w5-dex-registry-446af70@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802344,
+          "disp32": 59338443
+        },
+        {
+          "offset": 203,
+          "symbol": "node115-fp-i3908-b2-assets-421a8b0@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802168,
+          "disp32": 59338233
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 467,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-coin-parser-55bd190",
+      "component": "action-dispatch",
+      "family": "drv_perp_noop",
+      "description": "CGU2 NoopAux Exchange::parse_perp_only -> Result<Perp, Error> (+0x7c0)",
+      "start": 89903504,
+      "end": 89903971,
+      "size": 467,
+      "source_offset": 1481,
+      "source_body_sha256": "462cfc07c08b4def486b134e86ad51a4671e6505d69c59cc91c04a699075656d",
+      "target_body_sha256": "462cfc07c08b4def486b134e86ad51a4671e6505d69c59cc91c04a699075656d",
+      "placed_relocations": [
+        {
+          "offset": 127,
+          "symbol": "node115-rsc-43cd290",
+          "rule": "registered_witness_direct_call",
+          "target_va": 71094928,
+          "disp32": -18808707
+        },
+        {
+          "offset": 169,
+          "symbol": "node115-fp-w5-dex-registry-446af70@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802344,
+          "disp32": 15898667
+        },
+        {
+          "offset": 203,
+          "symbol": "node115-fp-i3908-b2-assets-421a8b0@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802168,
+          "disp32": 15898457
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 467,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-coin-parser-55bd370",
+      "component": "action-dispatch",
+      "family": "drv_perp_live",
+      "description": "CGU2 LiveAux Exchange::parse_perp_only -> Result<Perp, Error> (+0x1330)",
+      "start": 89903984,
+      "end": 89904451,
+      "size": 467,
+      "source_offset": 1948,
+      "source_body_sha256": "423053181fde47ac8e7244c9969224951af517aa9e5f1037cdb0312f706c107f",
+      "target_body_sha256": "423053181fde47ac8e7244c9969224951af517aa9e5f1037cdb0312f706c107f",
+      "placed_relocations": [
+        {
+          "offset": 127,
+          "symbol": "node115-rsc-43cd290",
+          "rule": "registered_witness_direct_call",
+          "target_va": 71094928,
+          "disp32": -18809187
+        },
+        {
+          "offset": 169,
+          "symbol": "node115-fp-w5-dex-registry-446af70@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802344,
+          "disp32": 15898187
+        },
+        {
+          "offset": 203,
+          "symbol": "node115-fp-i3908-b2-assets-421a8b0@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802168,
+          "disp32": 15897977
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 467,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-coin-parser-2c66560",
+      "component": "action-dispatch",
+      "family": "drv_dex_noop",
+      "description": "CGU1 NoopAux Exchange::parse_dex_only -> Result<&PerpDex, Error> (+0x7c0)",
+      "start": 46556512,
+      "end": 46556974,
+      "size": 462,
+      "source_offset": 2415,
+      "source_body_sha256": "5134293b86343d4f9968d309cb44aa2ffea6239d66eecf40ddcb274bd09b9bb6",
+      "target_body_sha256": "5134293b86343d4f9968d309cb44aa2ffea6239d66eecf40ddcb274bd09b9bb6",
+      "placed_relocations": [
+        {
+          "offset": 127,
+          "symbol": "node115-rsc-43cd290",
+          "rule": "registered_witness_direct_call",
+          "target_va": 71094928,
+          "disp32": 24538285
+        },
+        {
+          "offset": 169,
+          "symbol": "node115-fp-w5-dex-registry-446af70@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802344,
+          "disp32": 59245659
+        },
+        {
+          "offset": 206,
+          "symbol": "node115-fp-i3908-b2-assets-421a8b0@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802168,
+          "disp32": 59245446
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 462,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-coin-parser-55e57d0",
+      "component": "action-dispatch",
+      "family": "drv_dex_noop",
+      "description": "CGU2 NoopAux Exchange::parse_dex_only -> Result<&PerpDex, Error> (+0x7c0)",
+      "start": 90068944,
+      "end": 90069406,
+      "size": 462,
+      "source_offset": 2877,
+      "source_body_sha256": "514c700705b353d4c453cf933c67a7a354448ef527ea5cc80dc8e70e7aea1cd4",
+      "target_body_sha256": "514c700705b353d4c453cf933c67a7a354448ef527ea5cc80dc8e70e7aea1cd4",
+      "placed_relocations": [
+        {
+          "offset": 127,
+          "symbol": "node115-rsc-43cd290",
+          "rule": "registered_witness_direct_call",
+          "target_va": 71094928,
+          "disp32": -18974147
+        },
+        {
+          "offset": 169,
+          "symbol": "node115-fp-w5-dex-registry-446af70@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802344,
+          "disp32": 15733227
+        },
+        {
+          "offset": 206,
+          "symbol": "node115-fp-i3908-b2-assets-421a8b0@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802168,
+          "disp32": 15733014
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 462,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-coin-parser-55e59a0",
+      "component": "action-dispatch",
+      "family": "drv_dex_live",
+      "description": "CGU2 LiveAux Exchange::parse_dex_only -> Result<&PerpDex, Error> (+0x1330)",
+      "start": 90069408,
+      "end": 90069870,
+      "size": 462,
+      "source_offset": 3339,
+      "source_body_sha256": "ac87c740cda6da38acc8a88d108690de633eb9bc779f14817fd59623e915e1bd",
+      "target_body_sha256": "ac87c740cda6da38acc8a88d108690de633eb9bc779f14817fd59623e915e1bd",
+      "placed_relocations": [
+        {
+          "offset": 127,
+          "symbol": "node115-rsc-43cd290",
+          "rule": "registered_witness_direct_call",
+          "target_va": 71094928,
+          "disp32": -18974611
+        },
+        {
+          "offset": 169,
+          "symbol": "node115-fp-w5-dex-registry-446af70@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802344,
+          "disp32": 15732763
+        },
+        {
+          "offset": 206,
+          "symbol": "node115-fp-i3908-b2-assets-421a8b0@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802168,
+          "disp32": 15732550
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 462,
+      "non_reloc_mismatch_bytes": 0
+    }
+  ]
+}

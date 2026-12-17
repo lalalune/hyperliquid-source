@@ -179,7 +179,113 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
     return sorted(set(locs))
 
 
-def load_occupied_intervals():
+def reviewed_peers(registry, doc, bodies, data, text):
+    """Replay the specific compiler comparisons listed for the original census."""
+    pins = registry["evidence_sha256"]
+
+    def pinned(path):
+        raw = (ROOT / path).read_bytes()
+        assert sha(raw) == pins[path], path
+        return raw
+
+    assert sha(bodies) == pins[f"{PACKET_REL}/bodies.bin"]
+    assert doc == json.loads(pinned(f"{PACKET_REL}/census.json"))
+    owners = {w["id"]: w for w in registry["windows"] if w["id"].startswith(WINDOW_PREFIX)}
+    originals = {w["start"]: w for w in doc["records"]}
+    checked = {}
+    lines = ["packet\tindex\tstart\tend\ttarget_sha256\thse_sha256\tpeer_sha256\t"
+             "hse_equal\tpeer_equal\thse_non_relocation_differences"]
+    for packet, indices in (
+        ("RE-001-node115-foundation-worker", (22, 25)),
+        ("RE-001-node115-foundation-handoff", (2,)),
+        ("RE-002-node115-deps-wave-alloy-serde", (
+            2, 3, 14, 18, 20, 139, 141, 156, 168, 172, 173, 184,
+            191, 196, 197, 198, 199, 200, 201, 213, 244, 249, 250, 256)),
+        ("RE-009-node115-archive-value-ownership", (14, 28, 31, 34)),
+    ):
+        directory = f"research/work-items/{packet}/"
+        binary = packet == "RE-002-node115-deps-wave-alloy-serde"
+        path = directory + ("census.json" if binary else "records.json")
+        peer = json.loads(pinned(path))
+        assert peer["target_sha256"] == TARGET_SHA256
+        source = pinned(directory + "bodies.bin") if binary else bytes.fromhex(
+            pinned(directory + "rebuilt.hex").decode("ascii"))
+        for index in indices:
+            row = peer["records"][index]
+            start, end = row["start"], row["end"]
+            original = originals[start]
+            assert end == original["end"]
+            offset = text["offset"] + start - text["address"]
+            target = data[offset:offset + end - start]
+            assert sha(target) == original["target_body_sha256"] == row["target_body_sha256"]
+            off, pos = original["source_offset"], row["source_offset"]
+            old = bodies[off:off + end - start]
+            new = source[pos:pos + end - start]
+            assert sha(old) == original["source_body_sha256"] and sha(new) == row["source_body_sha256"]
+            before = compare(old, target, original["relocations"])
+            after = compare(new, target, row["relocations"])
+            assert after["relocation_qualified"] and after["raw_equal_bytes"] == row.get("comparison", row)["raw_equal_bytes"]
+            failures = before["non_relocation_difference_offsets"]
+            assert failures == [i for i, (a, b) in enumerate(zip(old, new)) if a != b]
+            lines.append("\t".join(map(str, (packet, index, hex(start), hex(end), sha(target), sha(old), sha(new),
+                                             before["raw_equal_bytes"], after["raw_equal_bytes"],
+                                             ",".join(map(str, failures)) or "-"))))
+            # No exemption for new windows, new evidence or a changed owner.
+            owner = owners.get(original["id"])
+            if owner is not None:
+                assert owner["target"] == "node115" and (owner["start"], owner["end"]) == (start, end)
+                assert owner["target_body_sha256"] == sha(target) and owner["source"]["body_sha256"] == sha(old)
+                checked[ROOT / path, index] = row
+    assert lines == (HERE / "peer-comparisons.tsv").read_text().splitlines()
+
+    # RE-009 may bind calls for two existing HSE closure drops. Where its current
+    # compiled.json still lists them (looked up by start: RE-009 rewrites its
+    # record list), require the exact registered owner and identical object
+    # bytes and relocation fields.
+    directory = "research/work-items/RE-009-node115-abci-maintenance-thread/"
+    path = directory + "compiled.json"
+    peer = json.loads(pinned(path))
+    assert peer["target_sha256"] == TARGET_SHA256
+    source = pinned(directory + "bodies.bin")
+    expected = build_delta(doc["records"], sha(bodies), pins[f"{PACKET_REL}/census.json"])["windows"]
+    by_start = {r["start"]: (i, r) for i, r in enumerate(peer["records"]) if r.get("role") == "closure_drop"}
+    for hse_index, start in ((1276, 0x2DEFF30), (1280, 0x2DF41C0)):
+        if start not in by_start:
+            continue
+        index, row = by_start[start]
+        original = doc["records"][hse_index]
+        assert row["role"] == "closure_drop" and row["start"] == original["start"] == start
+        assert row["end"] == original["end"] == start + 126
+        assert owners.get(original["id"]) == expected[hse_index]
+        offset = text["offset"] + start - text["address"]
+        target = data[offset:offset + 126]
+        assert sha(target) == original["target_body_sha256"] == row["target_body_sha256"]
+        pos, off = row["source_offset"], original["source_offset"]
+        body = source[pos:pos + row["source_length"]]
+        assert body == bodies[off:off + 126] and sha(body) == original["source_body_sha256"] == row["source_body_sha256"]
+        assert row["relocations"] == original["relocations"]
+        assert compare(body, target, row["relocations"]) == row["comparison"]
+        assert row["comparison"]["relocation_qualified"]
+        checked[ROOT / path, index] = row
+
+    # #11234 retained both the rejected HSE candidate and the later object.
+    # Only the unplaced compiler hash can identify the active source.
+    path = "research/work-items/RE-002-node115-hashbrown-hyper-upgrades/prior-comparisons.json"
+    raw = pinned(path)
+    assert sha(raw) == "9797150c84285c18aa8f5f40d2baa7e9ac1c492bd1983fb9079e01fbb2494a4e"
+    for index, row in enumerate(json.loads(raw)["records"]):
+        original = doc["records"][row["census_index"]]
+        assert row["id"] == original["id"]
+        assert row["prior_sha256"] == original["source_body_sha256"]
+        owner = owners[row["id"]]
+        assert (owner["start"], owner["end"]) == (row["start"], row["end"])
+        assert owner["target_body_sha256"] == row["linked_sha256"] == original["target_body_sha256"]
+        assert owner["source"]["body_sha256"] == row["compiler_sha256"] != row["linked_sha256"]
+        checked[ROOT / path, index] = row
+    return checked
+
+
+def load_occupied_intervals(checked=None):
     intervals = []
     bw = json.loads((ROOT / "research/byte-windows.json").read_text())
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
@@ -192,7 +298,7 @@ def load_occupied_intervals():
         intervals.append((w["start"], w["end"]))
     wi_root = ROOT / "research/work-items"
     for p in sorted(wi_root.glob("*/*.json")):
-        if p.parent.name == HERE.name or p.name == "licenses.json":
+        if p.parent.name == HERE.name or p.name in ("licenses.json", "linked-comparison.json"):
             continue
         try:
             d = json.loads(p.read_text())
@@ -208,7 +314,9 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
-        for w in rows:
+        for index, w in enumerate(rows):
+            if checked and checked.get((p, index)) == w:
+                continue
             if is_target_disassembly(w):
                 continue
             s = w.get("start", w.get("start_va"))
@@ -225,6 +333,23 @@ def load_occupied_intervals():
                     continue
                 intervals.append((s, e))
     intervals.sort()
+    merged = []
+    for s, e in intervals:
+        if merged and s < merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], e))
+        else:
+            merged.append((s, e))
+    return merged
+
+
+def load_registered_intervals(registry):
+    """Merged extents of registered node115 windows outside this packet (registry index and shards).
+
+    verify() checks overlap against registered windows only: other packets' JSON rows (target
+    disassembly listings, candidate tables) are not registrations and must not fail this packet.
+    """
+    intervals = sorted((w["start"], w["end"]) for w in registry["windows"]
+                       if w.get("target") == "node115" and not w.get("id", "").startswith(WINDOW_PREFIX))
     merged = []
     for s, e in intervals:
         if merged and s < merged[-1][1]:
@@ -447,9 +572,11 @@ def verify():
     assert sha(bodies) == doc["bodies_sha256"]
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
-    occupied = load_occupied_intervals()
+    registry = load_registry(ROOT)
+    reviewed_peers(registry, doc, bodies, data, text)
+    occupied = load_registered_intervals(registry)
     registered, held = {}, {}
-    for w in load_registry(ROOT)["windows"]:
+    for w in registry["windows"]:
         if w.get("target") == "node115":
             registered.setdefault(w["id"], (w["start"], w["end"]))
             held.setdefault((w["start"], w["end"]), set()).add(w["id"])

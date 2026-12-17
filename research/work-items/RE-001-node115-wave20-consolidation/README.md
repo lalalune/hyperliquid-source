@@ -149,3 +149,12 @@ foundation placements. The replay now validates those candidates against
 the pinned inputs and checks that only the 12 placed operands changed.
 All six rows (1,787 bytes, 37 unresolved operands) remain partial and
 receive no additional credit here.
+
+### Retained #3908 asset placements
+
+At `bd9a4d7970`, replaying the 8,489 Wave 20 windows with `consolidate.py --verify`
+lost three [asset placements](../RE-004-i3908-assets-relocations/README.md).
+For each 270-byte FDE at `0x2c579f0`, `0x55ccf60` and `0x55cd070`, the operand
+at offset 266 reaches the unwind PLT entry at `0x63f0a50`. Restoring this
+operand retains the three existing comparisons and their original compiler
+candidates. Four relocations per body remain open. No window or gate is added.

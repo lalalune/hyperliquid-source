@@ -1,4 +1,4 @@
-"""Node #115 risk question-list serialize_entry instances 0x4649b80, 0x466e1a0, 0x464fb00 and 0x465cac0: committed bodies still compare, and rebuild when possible."""
+"""Node #115 risk question-list serialize_entry instances 0x4649b80, 0x466e1a0, 0x464fb00, 0x465cac0, 0x465e1c0, 0x4658ca0, 0x465a9e0, 0x4648350 and the one-field struct serializer 0x4491020: committed bodies still compare, and rebuild when possible."""
 import hashlib
 import json
 import shutil
@@ -9,9 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-question-entry"
-EXPECTED = ("4/4 complete FDEs relocation-qualified (0 raw-equal), 7012 target bytes, "
-            "6568 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
-            "12 negative controls rejected")
+EXPECTED = ("9/9 complete FDEs relocation-qualified (0 raw-equal), 13230 target bytes, "
+            "12355 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
+            "27 negative controls rejected")
 
 
 def run(*args):
@@ -46,7 +46,12 @@ class RiskQuestionEntry115Test(unittest.TestCase):
                          [(0x4649B80, 0x464A259, "relocation-qualified"),
                           (0x466E1A0, 0x466E879, "relocation-qualified"),
                           (0x464FB00, 0x46501D9, "relocation-qualified"),
-                          (0x465CAC0, 0x465D199, "relocation-qualified")])
+                          (0x465CAC0, 0x465D199, "relocation-qualified"),
+                          (0x465E1C0, 0x465E927, "relocation-qualified"),
+                          (0x4658CA0, 0x465905B, "relocation-qualified"),
+                          (0x465A9E0, 0x465AD9B, "relocation-qualified"),
+                          (0x4648350, 0x4648AB7, "relocation-qualified"),
+                          (0x4491020, 0x4491226, "relocation-qualified")])
         self.assertTrue(all(r["component"] == "risk" for r in doc["records"]))
 
     def test_corrupted_body_is_rejected(self):

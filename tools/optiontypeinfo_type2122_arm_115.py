@@ -9,12 +9,15 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Outcomes are ("ok", detail) / ("error", code, message) / ("delegate", address).
 "delegate" records a call boundary whose return value was not supplied.
 Callee Status tuples are explicit inputs and propagate unchanged. The map
-parser covers printable ASCII without whitespace and at most one outer brace
-pair. Other parser inputs raise ValueError for the model boundary.
+parser is the shared 0x60c1190 model in options_string_parser_115, whose
+trim (0x61d11f0) and value tokenizer (0x60b97f0) semantics are pinned by
+research/work-items/RE-001-node115-options-string-parser.
 
 Status codes: 1 kNotFound, 3 kNotSupported, 4 kInvalidArgument.
 """
 from __future__ import annotations
+
+from options_string_parser_115 import parse as _parse_options_map
 
 # (map, name, type, verification, offset, flags) — the 15 type-22 entries;
 # type 21 has NO entries in either map. Source: #4237 / #4263 maps packets.
@@ -126,44 +129,20 @@ def effective_flags(name):
 def parse_map(value):
     """Model of the map parser 0x60c1190.
 
-    The supported domain is printable ASCII without whitespace, with at most
-    one outer brace pair around a flat map. Whitespace trimming and nested
-    delimiter handling in 0x61d11f0 / 0x60b97f0 require separate evidence.
-    ValueError identifies inputs outside this model's domain.
-    Returns (True, {k: v}) or (False, (code, message)).
-    A trailing ';' ends the scan cleanly at 0x60c1321.
+    Delegates to the shared parser model, so whitespace trimming
+    (including a whitespace-only key keeping its last character),
+    repeated outer-brace stripping and nested braced values follow
+    the pinned 0x61d11f0 / 0x60b97f0 behaviour instead of raising
+    ValueError at a model boundary the binary does not have.
+    Returns (True, {k: v}) or (False, (code, message)); entries
+    stored before an error are not reported, matching the arm's
+    Status-only failure path.
     """
     _text(value, "map value")
-    if any(ord(char) < 33 or ord(char) > 126 for char in value):
-        raise ValueError("map model requires printable ASCII without whitespace")
-    if len(value) > 2 and value.startswith("{") and value.endswith("}"):
-        value = value[1:-1]
-    if "{" in value or "}" in value:
-        raise ValueError("map model supports a single outer brace pair and flat values")
-    result = {}
-    pos = 0
-    while pos < len(value):
-        # find_first_of("={};") from pos
-        cut = len(value)
-        hit = None
-        for i in range(pos, len(value)):
-            if value[i] in "={};":
-                cut, hit = i, value[i]
-                break
-        if hit is None:
-            return False, MAP_ERRORS["mismatched"]
-        if hit != "=":
-            return False, MAP_ERRORS["unexpected"]
-        key = value[pos:cut]
-        if key == "":
-            return False, MAP_ERRORS["empty_key"]
-        # value runs to the next ';' or the end
-        end = value.find(";", cut + 1)
-        if end == -1:
-            end = len(value)
-        result[key] = value[cut + 1:end]
-        pos = end + 1
-    return True, result
+    code, message, entries = _parse_options_map(value)
+    if code:
+        return False, (code, message)
+    return True, entries
 
 
 def custom_parse(name, value):

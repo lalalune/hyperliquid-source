@@ -1,0 +1,64 @@
+RE-010 #3919 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+CARGO_TARGET_DIR=$PWD/work/re3919-target
+b8cd80bb81f82a8a8ddd4bb9a23e6ea929b11457 with collision.rs appended to src/hl-node/src/ledgers.rs
+cargo +stable test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib ledgers::builder_row_collision -- --exact --nocapture
+running 1 test
+equal rows = true, restored = None
+
+thread 'ledgers::builder_row_collision' (213024) panicked at src/ledgers.rs:888:5:
+assertion `left == right` failed
+  left: None
+ right: Some(OrderBuilder { recipient: [171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171], fee: 18446744073709551615, shares: [([2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], 0), ([3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], 18446744073709551615), ([2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], 7)] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test ledgers::builder_row_collision ... FAILED
+
+failures:
+
+failures:
+    ledgers::builder_row_collision
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 39 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+exit 101
+2e441b02337070c7b45794a0d6b21af5eeccaec8 with conversion, probe removed
+cargo +stable test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib -- perp_ledger:: ledgers::
+running 9 tests
+test perp_ledger::builder::tests::positional_children_still_require_both_share_fields ... ok
+test perp_ledger::builder::tests::omission_and_null_differ_from_present_empty ... ok
+test perp_ledger::builder::tests::address_width_precedes_hex_decoding ... ok
+test perp_ledger::builder::tests::preserves_order_repeated_recipients_and_full_words ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test perp_ledger::builder::tests::rejects_ambiguous_incomplete_or_out_of_range_input ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.74s
+
+exit 0
+d7a6cf89e4b84d241615a30111dbdea216dfcb930ee1f2981236e60251ccb6ae  src/hl-node/src/perp_ledger.rs
+8c63476f17513d2162b5231e75d8771733e48f7d7b904e5a2236ac1eac4493d0  src/hl-node/src/perp_ledger/builder.rs
+47027dd82b980438a3dd34f384b83ab79cd86b7a1bc20bc526a9df357489ad49  src/hl-node/Cargo.lock
+c59a3606497bfa1c130d24527c95d3b32927dc75 final base with conversion, probe removed
+cargo +stable test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib -- perp_ledger:: ledgers::
+running 9 tests
+test perp_ledger::builder::tests::positional_children_still_require_both_share_fields ... ok
+test perp_ledger::builder::tests::omission_and_null_differ_from_present_empty ... ok
+test perp_ledger::builder::tests::address_width_precedes_hex_decoding ... ok
+test perp_ledger::builder::tests::rejects_ambiguous_incomplete_or_out_of_range_input ... ok
+test perp_ledger::builder::tests::preserves_order_repeated_recipients_and_full_words ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.72s
+
+exit 0
+b8bf248680d24018d00fde7579fd38da1de6d676e801243eea16891eb4d92d1f  src/hl-node/src/perp_ledger.rs
+8c63476f17513d2162b5231e75d8771733e48f7d7b904e5a2236ac1eac4493d0  src/hl-node/src/perp_ledger/builder.rs
+47027dd82b980438a3dd34f384b83ab79cd86b7a1bc20bc526a9df357489ad49  src/hl-node/Cargo.lock

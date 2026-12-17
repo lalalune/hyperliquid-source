@@ -89,9 +89,12 @@ def tbytes(data, text, s, e):
 
 
 def occupied_intervals():
-    """Registry intervals excluding this packet's own windows."""
+    """Registry intervals (index list and every shard) excluding this packet's own windows."""
     bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
-    iv = sorted((w['start'], w['end']) for w in bw['windows']
+    ws = list(bw['windows'])
+    for rel in bw.get('shards', []):
+        ws += json.loads((ROOT / rel).read_text())['windows']
+    iv = sorted((w['start'], w['end']) for w in ws
                 if w.get('target') == 'node115' and not w['id'].startswith(PREFIX))
     merged = []
     for s, e in iv:
@@ -107,11 +110,59 @@ def overlaps(merged, s, e):
     return (i > 0 and merged[i - 1][1] > s) or (i < len(merged) and merged[i][0] < e)
 
 
+# Twin FDE -> canonical FDE. A twin reuses the canonical compiled body only when its own target bytes
+# compare relocation-qualified against that body and every relocated field decodes to the same
+# destination (callees, GOT slots, Locations and other .rodata) in both target FDEs.
+TWINS = dict([(0x22eef90, 0x22eea60)])
+
+
+def twin_check(data, text, twin, canon, body, rels):
+    """Return None when twin may reuse the canonical body, else a reason string."""
+    tt = tbytes(data, text, twin, twin + len(body))
+    tc = tbytes(data, text, canon, canon + len(body))
+    if not compare(body, tt, rels)['relocation_qualified']:
+        return 'twin target bytes are not relocation-qualified against the canonical body'
+    for r in rels:
+        o = r['offset']
+        dt = twin + o + int.from_bytes(tt[o:o + 4], 'little', signed=True)
+        dc = canon + o + int.from_bytes(tc[o:o + 4], 'little', signed=True)
+        if dt != dc:
+            return 'relocated field at +%#x decodes to %#x in the twin, %#x in the canonical' % (o, dt, dc)
+    return None
+
+
+def twin_verify(data, text, s, named, rec, bodies, w, rels):
+    if TWINS.get(s) != named or rec['twin_of'] != '%#x' % named:
+        raise ValueError('%s is not a registered twin of its compiled symbol' % w['id'])
+    src = w['source']
+    why = twin_check(data, text, s, named, bodies[src['offset']:src['offset'] + w['end'] - s], rels)
+    if why:
+        raise ValueError('%s twin check failed: %s' % (w['id'], why))
+
+
+# Body order in bodies.bin: the 22 windows of the packet before the scope extension keep their
+# bodies (and offsets) first, in address order, so that offsets frozen by other packets (for
+# example RE-006-i3915-orderbook-relocations-wave1/previous.json) stay valid; later windows are
+# appended in address order.
+LEGACY_BODY_ORDER = (
+    0x22eea60, 0x22eef90, 0x25da200, 0x25da3e0, 0x2c2de60, 0x2c3f390, 0x2c53550, 0x2c55040,
+    0x2c68a80, 0x3c11290, 0x3c11570, 0x3c11b90, 0x3d987f0, 0x46deb90, 0x5593ec0, 0x559cb10,
+    0x55c46c0, 0x55c49c0, 0x55c7b00, 0x55c7e10, 0x55e9dd0, 0x55e9f00,
+)
+
+
+def body_order(start):
+    if start in LEGACY_BODY_ORDER:
+        return (0, LEGACY_BODY_ORDER.index(start))
+    return (1, start)
+
+
 def candidates():
     doc = json.loads((HERE / CANDIDATES).read_text())
     if doc['target_sha256'] != TARGET_SHA256:
         raise SystemExit('candidate list digest mismatch')
-    return {int(x['start'], 16): (int(x['end'], 16), x['attribution']) for x in doc['fdes']}
+    return {int(x['start'], 16): (int(x['end'], 16), x['attribution'])
+            for x in doc['fdes'] + doc.get('extension_fdes', [])}
 
 
 def object_functions(obj):
@@ -260,7 +311,26 @@ def generate():
                               'non_relocation_differences': (len(res['non_relocation_difference_offsets'])
                                                              if res else None)})
     unmatched = [u for u in unmatched if int(u['target_start'], 16) not in matched]
+    twins = dict()
+    for t, c in sorted(TWINS.items()):
+        if c not in matched or t in matched:
+            continue
+        pool, sym, dep, body, rels, _ = matched[c]
+        e = t + len(body)
+        if t not in cands or fde_end.get(t) != e or cands[t][0] != e or overlaps(occ, t, e):
+            raise SystemExit('twin %#x: not an uncovered complete candidate FDE of %d B' % (t, len(body)))
+        why = twin_check(data, text, t, c, body, rels)
+        if why:
+            raise SystemExit('twin %#x of %#x: %s' % (t, c, why))
+        matched[t] = (pool, sym, dep, body, rels, compare(body, tbytes(data, text, t, e), rels))
+        twins[t] = c
+    unmatched = [u for u in unmatched if int(u['target_start'], 16) not in matched]
     bodies, index = bytearray(), {}
+    for s in sorted(matched, key=body_order):
+        body = matched[s][3]
+        if sha(body) not in index:
+            index[sha(body)] = len(bodies)
+            bodies += body
     windows, relocs, records = [], [], []
     for i, s in enumerate(sorted(matched)):
         pool, sym, dep, body, rels, res = matched[s]
@@ -288,11 +358,17 @@ def generate():
         }
         if dep is not None:
             w['dependency'] = dep
+        if s in twins:
+            w['label'] = w['label'].replace(' (RE-006', ' [twin instance of %#x, equal callees and data] (RE-006' % twins[s], 1)
         windows.append(w)
         relocs.append(rels)
         records.append({'id': w['id'], 'compiled_symbol': sym, 'pool': pool, 'bytes': len(body),
                         'raw_equal_bytes': res['raw_equal_bytes'], 'relocation_bytes': res['relocation_bytes'],
                         'non_relocation_difference_offsets': [], 'attribution_lead': cands[s][1]})
+    for rec in records:
+        t = int(rec['id'][len(PREFIX):], 16)
+        if t in twins:
+            rec['twin_of'] = '%#x' % twins[t]
     total = sum(w['end'] - w['start'] for w in windows)
     raw = sum(r['raw_equal_bytes'] for r in records)
     doc = {
@@ -359,7 +435,11 @@ def verify(do_rebuild=False, doc=None, bodies=None, quiet=False):
         prev = e
         if fde_end.get(s) != e or cands.get(s, (None,))[0] != e:
             raise ValueError(f'{w["id"]} is not a complete candidate FDE')
-        if target_of(rec['compiled_symbol']) != s:
+        named = target_of(rec['compiled_symbol'])
+        if 'twin_of' in rec:
+            twin_verify(data, text, s, named, rec, bodies, w, doc['relocations'][i])
+            named = s
+        if named != s:
             raise ValueError(f'{w["id"]} symbol names another target')
         if overlaps(occ, s, e):
             raise ValueError(f'{w["id"]} overlaps research/byte-windows.json')

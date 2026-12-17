@@ -1,0 +1,21 @@
+     Running unittests src/lib.rs (work/re3910/target/debug/deps/node115_db-c515c4f24a450673)
+
+running 2 tests
+test rocks_db::current::tests::manifest_read_error_after_progress_is_terminal ... ok
+test rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit ... FAILED
+
+failures:
+
+---- rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit stdout ----
+
+thread 'rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit' (205783) panicked at src/rocks_db/current.rs:140:58:
+called `Result::unwrap()` on an `Err` value: Os { code: 4, kind: Interrupted, message: "Interrupted system call" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

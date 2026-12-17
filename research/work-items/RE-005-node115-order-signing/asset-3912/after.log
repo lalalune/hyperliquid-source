@@ -1,0 +1,74 @@
+RE-005 #3912 Linux x86-64 #115
+ff52d4920c48c46e736543b7319bef54994069d4
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6d4b11ca00d2fac6f1d79052c10a33afc7738101b51e1fb4e2f50302824d4e24  src/action-wire/Cargo.lock
+5cfa8357c9e28ab35e6d4752b1f414ef26aa79b2842afa3e732548e3557618b1  src/action-wire/src/user/orders.rs
+9dbe5297cd2db5430976a0844c7bcceca9006528bbe1680dd9767f48387b1c77  src/action-wire/src/user/named.rs
+80fc39074b66c640f592521803f314f8d72c9bc6d9f750eee52cb19308ebb557  src/action-wire/tests/order_signing.rs
+21f8670c05875b2fbca5236953f0897ecacf9828628839adfb7c8d401ed6ce9b  research/work-items/RE-005-node115-order-signing/orders.tsv
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
++ cargo +stable test --locked --offline --manifest-path src/action-wire/Cargo.toml --test order_signing order_aliases -- --test-threads=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/order_signing.rs (work/asset3912/target/debug/deps/order_signing-89572fed1af6e0f6)
+
+running 6 tests
+test order_aliases_asset ... ok
+test order_aliases_asset_stays_in_nested_order ... ok
+test order_aliases_is_buy ... ok
+test order_aliases_require_exact_keys_and_values ... ok
+test order_aliases_sz ... ok
+test order_aliases_together ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
++ cargo +stable test --locked --offline --manifest-path src/action-wire/Cargo.toml --test order_signing --test signed_envelopes --test signing -- --test-threads=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/order_signing.rs (work/asset3912/target/debug/deps/order_signing-89572fed1af6e0f6)
+
+running 10 tests
+test limit_px_is_only_the_price_key ... ok
+test nested_limit_px_in_modify_batch_and_placement ... ok
+test order_aliases_asset ... ok
+test order_aliases_asset_stays_in_nested_order ... ok
+test order_aliases_is_buy ... ok
+test order_aliases_require_exact_keys_and_values ... ok
+test order_aliases_sz ... ok
+test order_aliases_together ... ok
+test order_variants_match_serializers_and_both_recovery_callers ... ok
+test orders_require_exact_decimal_fields_enums_and_collection_sizes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/signed_envelopes.rs (work/asset3912/target/debug/deps/signed_envelopes-4359a57c48a7bf2b)
+
+running 5 tests
+test arrays_preserve_order_and_recovery_continues_after_errors ... ok
+test both_serializers_cover_every_index_and_the_recovery_loop ... ok
+test evm_human_form_cannot_enter_named_recovery_even_in_a_multisig ... ok
+test evm_raw_transaction_signs_a_binary_map_for_every_wire_representation ... ok
+test malformed_envelopes_reject_ambiguous_and_noncanonical_fields ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+     Running tests/signing.rs (work/asset3912/target/debug/deps/signing-1f28e53571b6acf9)
+
+running 14 tests
+test all_type_strings_match_the_sponge_inputs ... ok
+test all_user_actions_match_wire_and_both_wrapper_outputs ... ok
+test both_signing_tables_and_the_agent_nonce_exception ... ok
+test bounded_named_actions_reject_corrupt_fields_and_pass_context_guards ... ok
+test complete_multisig_hash_inputs_and_recovery ... ok
+test dispatch_guard_precedence_and_recovery_arguments ... ok
+test evm_data_length_boundaries ... ok
+test named_maps_cover_all_recovery_routes ... ok
+test replay_full_width_chain_ids_from_wire_to_recovery ... ok
+test send_multi_sig_and_agent_domains ... ok
+test signed_and_unsigned_representations_are_distinct ... ok
+test typed_readers_check_scratch_capacity_digits_and_minimal_widths ... ok
+test typed_readers_cover_both_containers_and_data_encodings ... ok
+test vote_global_primary_and_nested_selectors_match_signing_bodies ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
++ rustfmt +stable --edition 2021 --check src/action-wire/src/user/orders.rs src/action-wire/tests/order_signing.rs

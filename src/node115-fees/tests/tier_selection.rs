@@ -12,7 +12,7 @@ use node115_fees::selection::{
     AccountWindows, FeeState, FeeStateMap, MmRow, SPECIAL_USERS, SelectionRefusal, StakeRow,
     TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, credited_lane,
     current_state, exchange_volume, mm_index, mm_threshold, native_min, quote_standard_perp,
-    rolling_window, select_state, stake_discount, stake_level_bps, vip_index,
+    rolling_window, select_state, stake_discount, stake_level_bps, tier_perps, vip_index,
 };
 use node115_fees::tiers::{BaseFeeRates, FeeSchedule, MmFeeTier, StakeDiscountTier, VipFeeTier};
 
@@ -1061,4 +1061,69 @@ fn volume_lanes_follow_the_interpreted_fill_writers() {
         }
     }
     assert_eq!(seen, [12, 6, 6]);
+}
+
+#[test]
+fn tier_perps_filter_full_width_words_before_window_reads() {
+    // Independent expansion of the bit test at 0x54c2e66 / 0x54c7d58
+    // and unsigned subtract-and-compare at 0x54c2feb / 0x54c7d8a.
+    let words = (0..=110).chain([128, (1 << 32) + 18, 1 << 63, u64::MAX]);
+    let included = tier_perps(2, words.map(|word| (word, word)));
+    assert_eq!(
+        included.collect::<Vec<_>>(),
+        [0, 18, 44, 53, 55, 58, 59, 60, 108, 109]
+    );
+    for mode in 0..=u8::MAX {
+        if mode != 2 {
+            let rows = [(61, 1), (u64::MAX, 2), (61, 3)];
+            assert_eq!(tier_perps(mode, rows).collect::<Vec<_>>(), [1, 2, 3]);
+        }
+    }
+
+    // An excluded window would saturate before its total could be filtered.
+    let excluded = BTreeMap::from([(99, (u64::MAX, 0)), (98, (1, 0))]);
+    let first = BTreeMap::from([(86, (7, 9))]);
+    let mut sink = RecordingOverflowSink::default();
+    let last = BTreeMap::from([(99, (3, 1))]);
+    let perps = tier_perps(2, [(109, &first), (110, &excluded), (108, &last)])
+        .map(|rows| rolling_window(rows, 100, WINDOW_DAYS, &mut sink).unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(perps, [(7, 9), (3, 1)]);
+    assert!(sink.events.is_empty());
+}
+
+#[test]
+fn tier_perps_change_both_vip_total_and_maker_denominator() {
+    let vip = [VipRow {
+        ntl_cutoff: 100_000,
+        ..vip()[0]
+    }];
+    let mm = [MmRow {
+        maker_fraction_cutoff: 0.5,
+        add: -0.000125,
+    }];
+    let t = tables(&vip, &mm, &[]);
+    let old = FeeState::default_for(BASE);
+    // (DEX +0x50, (account window, exchange window)). Dropping 61
+    // loses one cross unit but also lowers the maker threshold from 6 to 5.
+    let rows = [(60, ((4, 2), 8)), (61, ((0, 1), 2)), (108, ((1, 2), 2))];
+    for (mode, expected, denominator, rates, rebate) in [
+        (2, (5, 4), 10, [BASE[0], mm[0].add, BASE[2], mm[0].add], 1),
+        (3, (5, 5), 12, vip[0].rates, 0),
+    ] {
+        let mut sink = RecordingOverflowSink::default();
+        let (perps, totals): (_, Vec<_>) = tier_perps(mode, rows).unzip();
+        let windows = AccountWindows {
+            spot: (0, 0),
+            perps,
+        };
+        let lanes = account_volume(&windows, false, &mut sink);
+        let exchange = exchange_volume(0, false, &totals, &mut sink);
+        let state = select_state(&t, lanes, exchange, 0.0, &old, &mut sink).unwrap();
+        assert_eq!((lanes, exchange), (expected, denominator));
+        assert_eq!(state.rates, rates);
+        let quote = quote_standard_perp(state.rates[1], 0.0, 8_000).unwrap();
+        assert_eq!(quote.rebate, rebate);
+        assert!(sink.events.is_empty());
+    }
 }

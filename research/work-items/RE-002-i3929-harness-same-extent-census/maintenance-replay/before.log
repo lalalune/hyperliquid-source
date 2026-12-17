@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "research/work-items/RE-002-i3929-harness-same-extent-census/census.py", line 575, in <module>
+    main()
+  File "research/work-items/RE-002-i3929-harness-same-extent-census/census.py", line 571, in main
+    verify()
+  File "research/work-items/RE-002-i3929-harness-same-extent-census/census.py", line 538, in verify
+    assert not overlaps_any(occupied, s, e), f"occupied overlap at {s:#x}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: occupied overlap at 0x2deff30

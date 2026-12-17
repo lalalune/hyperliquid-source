@@ -146,7 +146,10 @@ def functions(obj: bytes):
     return out
 
 
-def pick(funcs, name, size=None, calls=None):
+USED = set()
+
+
+def pick(funcs, name, size=None, calls=None, distinct=None):
     # A plain name must be a whole path segment; a name with '$' (a mangled impl path) is a suffix.
     prefix = "" if "$" in name else r"\d+"
     hits = [k for k in funcs if re.search(prefix + re.escape(name) + r"17h[0-9a-f]{16}E$", k)]
@@ -155,8 +158,20 @@ def pick(funcs, name, size=None, calls=None):
     if calls is not None:
         # Same-named, same-sized monomorphs: keep the one with a relocation naming this callee.
         hits = [k for k in hits if any(calls in (row.get("symbol") or "") for row in funcs[k][1])]
+    if distinct is not None:
+        # [substring, n]: keep instances whose relocations name exactly n distinct symbols containing it
+        # (0x4648350 calls two copies of itoa's u64 writer, 0x465e1c0 one).
+        hits = [k for k in hits if len({r.get("symbol") for r in funcs[k][1] if distinct[0] in (r.get("symbol") or "")}) == distinct[1]]
+    if len(hits) > 1 and len({funcs[k][0] for k in hits}) == 1 and len(
+            {tuple((r["offset"], re.sub(r"17h[0-9a-f]{16}E", "", r.get("symbol") or "")) for r in funcs[k][1])
+             for k in hits}) == 1:
+        # Byte- and relocation-identical twins (VecDeque<u64> / VecDeque<Qid>, PairMap<Qid> / PairMap<Qv>:
+        # symbols differ only by hash): give each window its own instance, in sorted symbol order.
+        free = [k for k in sorted(hits) if k not in USED]
+        hits = free[:1] if free else sorted(hits)[:1]
     if len(hits) != 1:
         raise ValueError(f"expected one symbol for {name}, found {hits}")
+    USED.add(hits[0])
     return funcs[hits[0]]
 
 
@@ -180,7 +195,8 @@ def make_records(config, target, funcs):
     bodies, records = bytearray(), []
     for item in config["windows"]:
         start = int(item["start"], 16)
-        body, relocations = pick(funcs, item["function"], item.get("instance_bytes"), item.get("calls"))
+        body, relocations = pick(funcs, item["function"], item.get("instance_bytes"), item.get("calls"),
+                                   item.get("distinct"))
         extent = target.fde_extent(start)
         record = {"id": item["id"], "function": item["function"], "component": config["component"],
                   "role": item["role"], "attribution": item["attribution"],

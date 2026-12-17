@@ -472,6 +472,12 @@ fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, &reason),
             }
         }
+        InfoRequest::ClearinghouseState { user: User(user), dex } if !eng.perps().markets.is_empty() => {
+            match crate::clearinghouse_state::json(eng.perps(), user, dex, eng.exchange_time_ms()) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
         InfoRequest::ApprovedBuilders { user: User(user) } => {
             let builders = eng.approved_builders_for_user(user);
             let rows: Vec<_> = builders.iter().map(format_hex_20).collect();
@@ -514,9 +520,10 @@ fn handle_info_request(
         InfoRequest::DelegatorSummary { user: User(user) }
         | InfoRequest::Delegations { user: User(user) } => {
             format!(
-                "{{\"type\":\"{wire_name}\",\"height\":{},\"user\":\"{}\",\"undelegated\":{},\"userPendingWithdrawals\":{},\"pendingWithdrawalUsers\":{}}}",
+                "{{\"type\":\"{wire_name}\",\"height\":{},\"user\":\"{}\",\"delegated\":{},\"undelegated\":{},\"userPendingWithdrawals\":{},\"pendingWithdrawalUsers\":{}}}",
                 eng.latest_height(),
                 format_hex_20(user),
+                eng.delegations().user_total_delegated(user),
                 eng.staking_user_balance(user),
                 eng.staking_pending_for_user(user),
                 eng.pending_staking_withdrawals_count(),

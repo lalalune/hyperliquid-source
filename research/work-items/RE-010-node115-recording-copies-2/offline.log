@@ -1,0 +1,27 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+sub_account_owner 0x54edd90..0x54edf00 raw 354/368, 4 operands placed
+resolve 0x55e9020..0x55e9305 raw 732/741, 3 operands placed
+l1_vote 0x5862770..0x586297e raw 516/526, 3 operands placed
+abci_vote 0x5869610..0x586981e raw 516/526, 3 operands placed
+asset_keys 0x58c09b0..0x58c0a91 raw 213/225, 3 operands placed
+evm_guard 0x58c1870..0x58c18f1 raw 125/129, 1 operands placed
+6 FDEs 2515 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_recording_copies_2_115
+test_all_functions (tests.test_action_dispatch_recording_copies_2_115.RecordingCopies2.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_recording_copies_2_115.RecordingCopies2.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_recording_copies_2_115.RecordingCopies2.test_every_body_byte_matters) ... ok
+test_only_the_stated_field_changes (tests.test_action_dispatch_recording_copies_2_115.RecordingCopies2.test_only_the_stated_field_changes) ... ok
+test_registered_windows (tests.test_action_dispatch_recording_copies_2_115.RecordingCopies2.test_registered_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.601s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

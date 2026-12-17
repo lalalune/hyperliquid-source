@@ -13,6 +13,30 @@ packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
 
 
+# Arrays of variant names that the target's own Deserialize code refers to, by module and enum.
+VARIANTS = {
+    'deploy': {'Hip3StarSubDeployerVariant': 0x644d2a0, 'Hip3StarProxyOperation': 0x643fb88,
+        'Hip3StarOperation': 0x643f8d8, 'Hip3DeployAction': 0x643ef28, 'SpotDeployAction': 0x643f048,
+        'FinalizeEvmContractInput': 0x6440268, 'Aqav2Role': 0x6443ac0},
+    'lib': {'Action': 0x644cc40},
+    'outcome': {'HintKind': 0x6432c68, 'UnvalidatedTemplateRole': 0x643ff78, 'SubDeployerVariant':
+        0x643ae90, 'OutcomeDeployOperation': 0x643fe38},
+    'types': {'Chain': 0x63f8748, 'BoleOperation': 0x6437378, 'GovChoice': 0x642f0c0, 'GovCategory':
+        0x642f1a0, 'AddressEncoding': 0x642f470, 'Tif': 0x6432898, 'Tpsl': 0x642ee40, 'OrderTypeWire':
+        0x6432968, 'GroupingSerde': 0x642edd0, 'LiquidateRequest': 0x6432bb8, 'EthEventKind': 0x643e050,
+        'RetracementWire': 0x6440008},
+    'user': {'UserOutcomeAction': 0x643fa38, 'CSignerAction': 0x6446450,
+        'ActivateOutcomeDeployerAction': 0x6437430, 'SpotUserAction': 0x644d460},
+    'validator': {'NodeIp': 0x6437308, 'CValidatorAction': 0x643eef8},
+    'vote_global': {'GasAuctionName': 0x643eea8, 'GasAuctionChange': 0x643f188, 'SignatureTrackerName':
+        0x643faf8, 'Hip3BackstopLiquidatorMode': 0x644d230, 'ReferenceOracleMode': 0x643aef0, 'Side':
+        0x643e0e0, 'MarginMode': 0x643e188, 'SetUsdcEvmContract': 0x643f948,
+        'Hip3CrossMarginTradingMode': 0x644d270, 'GossipPriorityGasAuctionChange': 0x643f188,
+        'SetGossipPriority': 0x643f928, 'ValidatorL1VoteAction': 0x64400b8, 'Counter': 0x643e128,
+        'Mode': 0x643eda8, 'SetBole': 0x643e4a8, 'VoteGlobalAction': 0x643f1a8},
+}
+
+
 class ActionSerializers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -42,21 +66,23 @@ class ActionSerializers(unittest.TestCase):
             self.rejects([dict(record, end=record['end'] - 1)], self.data, 'not a whole function')
 
     def test_enum_order_is_the_targets(self):
-        # Arrays of variant names that the target's own Deserialize code refers to.
-        arrays = {('vote_global', 'MarginMode'): (0x643e188, 3), ('vote_global', 'Side'): (0x643e0e0, 2),
-                  ('vote_global', 'Hip3CrossMarginTradingMode'): (0x644d270, 3),
-                  ('outcome', 'TemplateRole'): (0x643ff78, 3), ('types', 'LiquidateRequest'): (0x6432bb8, 2)}
-        wanted = {start + 16 * i for start, count in arrays.values() for i in range(count)}
         section = next(s for s in self.image.sections if s['name'] == '.rela.dyn')
         table = self.image.data[section['offset']:section['offset'] + section['size']]
-        text = {at: value for at, _, value in packet.rows(table) if at in wanted}
-        for (module, name), (start, count) in arrays.items():
-            names = [self.image.at(text[at], int.from_bytes(self.image.at(at + 8, 8), 'little')).decode()
-                     for at in range(start, start + 16 * count, 16)]
+        text = {at: value for at, _, value in packet.rows(table)}
+        for module, enums in VARIANTS.items():
             source = (ROOT / f'src/node115-alt-trading-action-serialize/src/{module}.rs').read_text()
-            body = re.search(rf'pub enum {name} {{\n(.*?)\n}}', source, re.S)[1]
-            variants = re.findall(r'^    (\w+)', body, re.M)
-            self.assertEqual([v.lower() for v in variants], [n.lower() for n in names], name)
+            for name, start in enums.items():
+                pattern = rf'^( *)((?:#\[[^\n]*\]\n *)+)pub enum {name} {{\n(.*?)\n\1}}'
+                indent, attributes, body = re.search(pattern, source, re.S | re.M).groups()
+                body = re.sub(f'^{indent}', '', body, flags=re.M)
+                camel = 'rename_all = "camelCase"' in attributes
+                ours = []
+                for above, variant in re.findall(r'((?:^    #\[.*\]\n)*)^    (\w+)', body, re.M):
+                    renamed = re.search(r'rename = "(.*?)"', above)
+                    ours.append(renamed[1] if renamed else variant[0].lower() + variant[1:] if camel else variant)
+                names = [self.image.at(text[at], int.from_bytes(self.image.at(at + 8, 8), 'little')).decode()
+                         for at in range(start, start + 16 * len(ours), 16)]
+                self.assertEqual(ours, names, name)
 
     def test_other_literal_or_jump_table_is_rejected(self):
         for kind in ('bytes', 'table'):
@@ -87,19 +113,40 @@ class ActionSerializers(unittest.TestCase):
     def test_registered_windows_come_from_records(self):
         shard = json.loads(packet.SHARD.read_text())['windows']
         mine = [w for w in shard if w['source']['path'].startswith(packet.REL + '/')]
-        want = {r['start']: packet.window(i, r, self.image) for i, r in enumerate(self.records)}
+        called = packet.action_called(self.image, self.records)
+        again = packet.reused(self.records)
+        want = {r['start']: packet.window(i, r, self.image, called, again) for i, r in enumerate(self.records)}
         self.assertGreater(len(mine), 0)
         for window in mine:
             self.assertEqual(window, want[window['start']])
 
+    def test_library_generics_without_action_caller_are_neutral(self):
+        called = packet.action_called(self.image, self.records)
+        shard = json.loads(packet.SHARD.read_text())['windows']
+        by_start = {r['start']: r for r in self.records}
+        for w in shard:
+            if not w['source']['path'].startswith(packet.REL + '/'):
+                continue
+            r = by_start[w['start']]
+            if packet.own(r['symbol']):
+                self.assertEqual(w['component'], 'action-wire')
+                self.assertNotIn('dependency', w)
+                continue
+            self.assertEqual(w['dependency'], 'vendored-crates', w['id'])
+            if w['start'] in called:
+                self.assertEqual(w['component'], 'action-wire')
+            else:
+                self.assertEqual(w['component'], 'foundation', w['id'])
+                self.assertNotIn('Action', w['label'])
+
     def test_impl_serde_writers_are_never_registered_here(self):
-        # hex.rs compiles to impl-serde's serialize_uint and serialize_raw. The five target
-        # serialize_uint copies cite z_vendor/impl-serde/src/serialize.rs:170:20, so RE-002 holds
-        # them and RE-008 the six serialize_raw copies, both as vendored code.
+        # hex.rs compiles to impl-serde's serialize_uint and serialize_raw. The eight target
+        # serialize_uint copies cite z_vendor/impl-serde/src/serialize.rs:170:20. Other packets
+        # hold them and the seven serialize_raw copies as vendored code.
         from tempfile import TemporaryDirectory
         from unittest import mock
         vendored = {r['start'] for r in self.records if r['symbol'].startswith(packet.VENDORED)}
-        self.assertEqual(len(vendored), 11)
+        self.assertEqual(len(vendored), 15)
         shard = json.loads(packet.SHARD.read_text())['windows']
         self.assertFalse(vendored & {w['start'] for w in shard if w['source']['path'].startswith(packet.REL + '/')})
         # Even when no other packet holds them, a rewrite of the shard leaves them out.
@@ -110,8 +157,12 @@ class ActionSerializers(unittest.TestCase):
                     mock.patch.object(packet, 'load_registry', lambda root: dict(windows=[])):
                 packet.register(self.image, self.records)
             added = {w['start'] for w in json.loads(path.read_text())['windows']}
-        self.assertEqual(len(added), len(self.records) - len(vendored))
+        # Copies whose callees differ from their canonical (RE-005 reuse callee audit) stay out too.
+        withdrawn = packet.reuse_withdrawn() & set(r['start'] for r in self.records)
+        self.assertGreater(len(withdrawn), 0)
+        self.assertEqual(len(added), len(self.records) - len(vendored | withdrawn))
         self.assertFalse(added & vendored)
+        self.assertFalse(added & withdrawn)
 
 
 if __name__ == '__main__':

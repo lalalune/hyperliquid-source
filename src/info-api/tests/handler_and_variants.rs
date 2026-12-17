@@ -65,6 +65,22 @@ fn seeded_info_server() -> InfoApiServer {
 }
 
 #[test]
+fn spot_meta_preserves_wire_order_for_empty_and_supplied_snapshots() {
+    let mut srv = seeded_info_server();
+    let peer = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    let request = br#"{"type":"spotMeta"}"#;
+    let empty = srv.handle_post(peer, request, 0.0);
+    assert_eq!(empty.status, 200);
+    assert_eq!(empty.body, r#"{"universe":[],"tokens":[]}"#);
+
+    let supplied = r#"{"universe":[{"tokens":[8,3],"name":"B/Q","index":12,"isCanonical":false}],"tokens":[]}"#;
+    srv.snapshot.spot_meta_json = supplied.to_owned();
+    let populated = srv.handle_post(peer, request, 0.0);
+    assert_eq!(populated.status, 200);
+    assert_eq!(populated.body, supplied);
+}
+
+#[test]
 fn max_market_order_ntls_preserves_pair_order_and_amount_strings() {
     let mut srv = seeded_info_server();
     let peer = IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1));
@@ -121,7 +137,10 @@ fn state_backed_info_responses_match_expected_wire_shapes() {
     let builder_hex = format!("0x{}", "22".repeat(20));
 
     let meta = srv.handle_post(loopback, br#"{"type":"meta"}"#, 0.001);
-    assert_eq!(meta.body, r#"{"universe":[{"name":"BTC","szDecimals":5,"maxLeverage":50}]}"#);
+    assert_eq!(
+        meta.body,
+        r#"{"universe":[{"name":"BTC","szDecimals":5,"maxLeverage":50}],"collateralToken":0}"#
+    );
 
     let ch = srv.handle_post(
         loopback,
@@ -169,6 +188,26 @@ fn state_backed_info_responses_match_expected_wire_shapes() {
         0.001,
     );
     assert_eq!(role.body, r#"{"role":"user"}"#);
+}
+
+#[test]
+fn perp_metadata_renders_the_snapshot_token_as_an_unsigned_number() {
+    let mut srv = InfoApiServer::new(InfoStateSnapshot::new(ChainName::Mainnet, 0, 0));
+    let peer = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    for (token, expected) in [
+        (9_999, r#"{"universe":[],"collateralToken":9999}"#),
+        (10_000, r#"{"universe":[],"collateralToken":10000}"#),
+        (
+            u64::MAX,
+            r#"{"universe":[],"collateralToken":18446744073709551615}"#,
+        ),
+    ] {
+        srv.snapshot.perp_collateral_token = token;
+        let meta = srv.handle_post(peer, br#"{"type":"meta"}"#, 0.001);
+        assert_eq!(meta.body, expected);
+        let all = srv.handle_post(peer, br#"{"type":"allPerpMetas"}"#, 0.001);
+        assert_eq!(all.body, format!("[{expected}]"));
+    }
 }
 
 #[test]

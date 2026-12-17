@@ -267,3 +267,186 @@ fn orders_require_exact_decimal_fields_enums_and_collection_sizes() {
         assert!(NamedAction::parse(&wire).is_none());
     }
 }
+
+#[test]
+fn nested_limit_px_in_modify_batch_and_placement() {
+    for (index, case, count) in [(12, 4, 1), (2, 2, 2), (14, 2, 2)] {
+        let row = CASES
+            .lines()
+            .find(|line| line.starts_with(&format!("{index}\t{case}\t")))
+            .unwrap();
+        let named = bytes(row.split('\t').nth(3).unwrap());
+        let expected = OrderAction::decode(&named).unwrap();
+        let mut wire = named.clone();
+        let offsets: Vec<_> = named
+            .windows(2)
+            .enumerate()
+            .filter_map(|(i, key)| (key == b"\xa1p").then_some(i))
+            .collect();
+        assert_eq!(offsets.len(), count);
+        for i in offsets.into_iter().rev() {
+            wire.splice(i..i + 2, *b"\xa7limitPx");
+            assert_eq!(
+                OrderAction::decode(&wire).as_ref(),
+                Some(&expected),
+                "index {index}"
+            );
+            assert!(NamedAction::parse(&wire).is_none());
+        }
+    }
+}
+
+#[test]
+fn limit_px_is_only_the_price_key() {
+    // The placement grouping has its own unrelated "p" tag.
+    let row = CASES
+        .lines()
+        .find(|line| line.starts_with("14\t3\t"))
+        .unwrap();
+    let mut placement = bytes(row.split('\t').nth(3).unwrap());
+    let tag = placement.windows(2).rposition(|w| w == b"\xa1p").unwrap();
+    placement.splice(tag..tag + 2, *b"\xa7limitPx");
+    assert!(OrderAction::decode(&placement).is_none());
+
+    let row = CASES
+        .lines()
+        .find(|line| line.starts_with("12\t4\t"))
+        .unwrap();
+    let named = bytes(row.split('\t').nth(3).unwrap());
+    let change = |old: &[u8], new: &[u8]| {
+        let mut wire = named.clone();
+        let i = wire.windows(old.len()).position(|w| w == old).unwrap();
+        wire.splice(i..i + old.len(), new.iter().copied());
+        assert!(OrderAction::decode(&wire).is_none());
+    };
+    change(b"\xa1p", b"\xa2sz");
+    change(b"\xa1s", b"\xa7limitPx");
+    change(b"\xa1p", b"\xa7limitPX");
+    change(b"\xa1p", b"\xa6limitPx");
+    change(b"\xa1p", b"\xa7limitPx\xa1p");
+    change(b"\xa1p\xa70.00123", b"\xa7limitPx\xa80.001230");
+    change(b"\xa1p\xa70.00123\xa1s", b"\xa7limitPx\xa70.00123\xa1p");
+}
+
+fn order_map(index: usize, case: usize) -> Vec<u8> {
+    let prefix = format!("{index}\t{case}\t");
+    let row = CASES
+        .lines()
+        .find(|line| line.starts_with(&prefix))
+        .unwrap();
+    bytes(row.split('\t').nth(3).unwrap())
+}
+
+fn replace_first(wire: &mut Vec<u8>, old: &[u8], new: &[u8]) {
+    let i = wire.windows(old.len()).position(|w| w == old).unwrap();
+    wire.splice(i..i + old.len(), new.iter().copied());
+}
+
+fn check_order_aliases(aliases: &[(&[u8], &[u8])]) {
+    for (index, case, count) in [
+        (12, 4, 1),
+        (12, 6, 1),
+        (12, 10, 1),
+        (12, 11, 1),
+        (2, 2, 2),
+        (14, 2, 2),
+    ] {
+        let named = order_map(index, case);
+        let expected = OrderAction::decode(&named).unwrap();
+        let mut wire = named.clone();
+        for _ in 0..count {
+            for &(short, long) in aliases {
+                replace_first(&mut wire, short, long);
+            }
+            let signed = SignedAction {
+                signature: [0; 65],
+                vault_address: None,
+                action: &wire,
+                is_frontend: false,
+                nonce: CONTEXT.nonce,
+                expires_after: None,
+            };
+            assert!(NamedAction::parse(&wire).is_none());
+            assert!(signed.signing_body(DataMode::Binary, &mut []).is_none());
+            let decoded =
+                OrderAction::decode(&wire).unwrap_or_else(|| panic!("index {index} case {case}"));
+            assert_eq!(decoded, expected);
+            assert_eq!(decoded.encode(ContainerMode::Map).unwrap(), named);
+        }
+    }
+}
+
+#[test]
+fn order_aliases_asset() {
+    check_order_aliases(&[(b"\xa1a", b"\xa5asset")]);
+}
+
+#[test]
+fn order_aliases_asset_stays_in_nested_order() {
+    // The modify flag, cancel and TWAP records also use "a".
+    for mut wire in [order_map(12, 10), order_map(3, 1), order_map(36, 4)] {
+        assert!(OrderAction::decode(&wire).is_some());
+        let i = wire.windows(2).rposition(|w| w == b"\xa1a").unwrap();
+        wire.splice(i..i + 2, *b"\xa5asset");
+        assert!(OrderAction::decode(&wire).is_none());
+    }
+}
+
+#[test]
+fn order_aliases_is_buy() {
+    check_order_aliases(&[(b"\xa1b", b"\xa5isBuy")]);
+}
+
+#[test]
+fn order_aliases_sz() {
+    check_order_aliases(&[(b"\xa1s", b"\xa2sz")]);
+}
+
+#[test]
+fn order_aliases_together() {
+    check_order_aliases(&[
+        (b"\xa1a", b"\xa5asset"),
+        (b"\xa1b", b"\xa5isBuy"),
+        (b"\xa1p", b"\xa7limitPx"),
+        (b"\xa1s", b"\xa2sz"),
+    ]);
+}
+
+#[test]
+fn order_aliases_require_exact_keys_and_values() {
+    let reject = |old: &[u8], new: &[u8]| {
+        let mut wire = order_map(12, 4);
+        replace_first(&mut wire, old, new);
+        assert!(OrderAction::decode(&wire).is_none());
+    };
+    reject(b"\xa1a", b"\xa5asseT");
+    reject(b"\xa1a", b"\xd9\x05asset");
+    reject(b"\x86\xa1a", b"\x87\xa1a\x01\xa5asset");
+    reject(b"\x86\xa1a", b"\x87\xa5asset\x01\xa1a");
+    reject(b"\xa1a\xcd\xff\xff", b"\xa5asset\xff");
+    reject(b"\xa1a\xcd\xff\xff", b"\xa5asset\xce\x00\x00\xff\xff");
+    reject(
+        b"\xa1a\xcd\xff\xff",
+        b"\xa5asset\xcf\x00\x00\x00\x01\x00\x00\x00\x00",
+    );
+    reject(b"\xa1b", b"\xa5isBid");
+    reject(b"\xa1b", b"\xa5isbuy");
+    reject(b"\xa1b", b"\xa2sz");
+    reject(b"\xa1b", b"\xd9\x05isBuy");
+    reject(b"\xa1b\xc2", b"\xa5isBuy\x00");
+    reject(b"\xa1b", b"\xa5isBuy\xc2\xa1b");
+    reject(b"\xa1s", b"\xa2sZ");
+    reject(b"\xa1s", b"\xa5isBuy");
+    reject(b"\xa1s", b"\xd9\x02sz");
+    reject(b"\xa1s\xa30.1", b"\xa2sz\xa40.10");
+    reject(b"\xa1s", b"\xa2sz\xa30.1\xa1s");
+
+    for (key, alias) in [(b"\xa1b", &b"\xa5isBuy"[..]), (b"\xa1s", &b"\xa2sz"[..])] {
+        // Builder and TWAP use the same short keys in different records.
+        for mut wire in [order_map(14, 2), order_map(36, 4)] {
+            let i = wire.windows(2).rposition(|w| w == key).unwrap();
+            wire.splice(i..i + 2, alias.iter().copied());
+            assert!(OrderAction::decode(&wire).is_none());
+        }
+    }
+}

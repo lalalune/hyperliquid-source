@@ -71,8 +71,8 @@ recorded. 22 wrong versions of the Rust source fail the replay tests.
 
 ## Limits
 
-- The rest of the step is not covered: the planner `0x36961e0`, the orders made from its plan,
-  the counters, and the time test before the step.
+- The rest of the step is not covered here: the orders made from the plan, the counters, and the
+  time test before the step. The planner `0x36961e0` is in `RE-010-node115-liquidation-plan`.
 - With threads, the target may split the accounts differently. The results are sorted by address
   afterwards, so the order cannot change them. Which of several panics is reported can change.
 - The Rust code does not report saturated sums.
