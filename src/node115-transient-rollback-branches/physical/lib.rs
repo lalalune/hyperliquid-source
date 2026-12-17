@@ -10,6 +10,27 @@ pub fn restore_slot(slots: &mut Slots, key: Lanes, old: Lanes) -> Option<Lanes> 
     slots.insert(key, old)
 }
 
+/// Address bytes in journal order, without the padding before the slot key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Address(pub [u8; 20]);
+
+impl core::hash::Hash for Address {
+    #[inline(always)]
+    fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
+        state.write_u64(u64::from_le_bytes(self.0[..8].try_into().unwrap()));
+        state.write_u64(u64::from_le_bytes(self.0[8..16].try_into().unwrap()));
+        state.write_u32(u32::from_le_bytes(self.0[16..].try_into().unwrap()));
+    }
+}
+
+pub type Transient = hashbrown::HashMap<Address, Slots>;
+
+/// #115 0x5be2460. A miss leaves the outer map untouched.
+#[inline(never)]
+pub fn existing_slots<'a>(map: &'a mut Transient, address: &Address) -> Option<&'a mut Slots> {
+    map.get_mut(address)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -31,5 +52,25 @@ mod tests {
             assert_eq!(remove_hashed(&mut slots, hash, &key), Some((key, value)));
         }
         assert!(slots.is_empty());
+    }
+    #[test]
+    fn lookups_preserve_membership_and_distinguish_every_address_bit() {
+        let mut map = Transient::new();
+        let address = Address(core::array::from_fn(|i| i as u8));
+        assert!(existing_slots(&mut map, &address).is_none());
+        assert_eq!(map.capacity(), 0);
+        map.insert(address, Slots::new());
+        for bit in 0..160 {
+            let mut other = address;
+            other.0[bit / 8] ^= 1 << (bit % 8);
+            assert!(existing_slots(&mut map, &other).is_none());
+            map.insert(other, Slots::new());
+        }
+        let key = Lanes([5; 4]);
+        restore_slot(existing_slots(&mut map, &address).unwrap(), key, key);
+        assert_eq!(map.len(), 161);
+        for (a, slots) in &map {
+            assert_eq!(slots.get(&key), (*a == address).then_some(&key));
+        }
     }
 }
