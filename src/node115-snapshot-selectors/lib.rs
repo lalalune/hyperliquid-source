@@ -529,3 +529,48 @@ pub fn finish_selector(
     }
     Ok(())
 }
+
+/// Memory reads for the two normal-return ring helpers. Addresses are
+/// opaque, including the allocation token used by SelectorEffects::release.
+pub trait RingEffects: OutputEffects {
+    fn block_size(&mut self, address: u64) -> u64;
+    fn block_address(&mut self, address: u64) -> u64;
+}
+
+/// Implementation of AccumulatorEffects::discard_ring for a four-word
+/// accumulator. The caller supplies a valid bounded ring and the helper
+/// address selected by finish_selector. Unknown helpers have no effects.
+/// The caller retains responsibility for releasing the outer allocation.
+pub fn discard_snapshot_ring(
+    va: u64,
+    [capacity, base, head, length]: [u64; 4],
+    effects: &mut impl RingEffects,
+) -> Option<()> {
+    let payload = match va {
+        0x25006c0 => 0x24a9b70,
+        0x24ff0b0 => 0x24aa210,
+        _ => return None,
+    };
+    if length == 0 {
+        return Some(());
+    }
+    let start = if head >= capacity {
+        head - capacity
+    } else {
+        head
+    };
+    let first = length.min(capacity.wrapping_sub(start));
+    for (offset, count) in [(start, first), (0, length - first)] {
+        let mut entry = base.wrapping_add(offset.wrapping_mul(96));
+        for _ in 0..count {
+            let bytes = effects.block_size(entry);
+            if bytes != 0 {
+                let address = effects.block_address(entry.wrapping_add(8));
+                effects.release([address, bytes, 0]);
+            }
+            effects.discard_field(payload, entry.wrapping_add(24));
+            entry = entry.wrapping_add(96);
+        }
+    }
+    Some(())
+}
