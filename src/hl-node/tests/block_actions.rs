@@ -242,8 +242,10 @@ fn blocks_that_cannot_be_executed_in_full_change_nothing() {
     let mut engine = dir.open();
     let one = cancel(&[1], false);
     let one = signed(&one, NOW);
+    // The vault address is signed too, so another key signs this one.
+    let vault = SignedAction { vault_address: Some([3; 20]), ..one };
     place(&mut engine, signer(&one), 1, None);
-    open_accounts(&mut engine, &[one]);
+    open_accounts(&mut engine, &[one, vault]);
     engine.trigger_book_mut().insert(TriggerOrder {
         oid: 8,
         user: [1; 20],
@@ -276,12 +278,10 @@ fn blocks_that_cannot_be_executed_in_full_change_nothing() {
     .encode(ContainerMode::Map)
     .unwrap();
     let (fast, trigger) = (cancel(&[1], true), cancel(&[8], false));
-    let vault = SignedAction { vault_address: Some([3; 20]), ..one };
     for (bad, reason) in [
         (signed(&order, NOW), "action 1: order is not implemented"),
         (signed(&fast, NOW), "action 1: cancel is not implemented"),
         (signed(&trigger, NOW), "action 1: cancelling a trigger order is not implemented"),
-        (vault, "action 1: acting for another account is not implemented"),
     ] {
         // The valid cancel before it must not take effect.
         let error = apply(&mut engine, encode_payload(NOW, &[one, bad]).unwrap()).unwrap_err();
@@ -295,6 +295,10 @@ fn blocks_that_cannot_be_executed_in_full_change_nothing() {
     assert!(apply(&mut engine, encode_payload(u64::MAX, &[one]).unwrap()).is_err());
     assert_eq!((engine.latest_height(), engine.abci_state_root()), (0, root));
 
+    // An account that is neither a vault nor a sub-account refuses only the action,
+    // which leaves its nonce.
+    let named = apply(&mut engine, encode_payload(NOW, &[vault]).unwrap()).unwrap();
+    assert_eq!(named, [ActionResult::Rejected(7)]);
     assert_eq!(apply(&mut engine, valid).unwrap(), [ActionResult::Cancelled(vec![Ok(1)])]);
 }
 

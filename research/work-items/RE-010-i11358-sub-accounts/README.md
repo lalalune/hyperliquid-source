@@ -33,9 +33,8 @@ amount names, where it gave `0xeb` before.
 
 ## Limits
 
-- Nobody can act for a sub-account. A block with an action that names another account
-  (`vaultAddress`) is still refused, so a sub-account has balances but no orders,
-  positions or volume.
+- A key acts for a sub-account through `vaultAddress` since
+  [`RE-010-i11358-vault-address`](../RE-010-i11358-vault-address/README.md).
 - `subAccountSpotTransfer` runs since
   [`RE-010-i11358-sub-account-spot-transfer`](../RE-010-i11358-sub-account-spot-transfer/README.md).
 - `/info` does not answer `subAccounts`. The reply needs the state of each account.

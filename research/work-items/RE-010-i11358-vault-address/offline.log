@@ -1,0 +1,27 @@
+# Target: node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-010-i11358-vault-address/check.py
+29 anchors match
+the 92 classes of 0x36c2fa0, both HLP addresses and the mask of HLP actions match vault_address.rs
+34 changed bytes are each reported once
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
+hl-node: 370 passed, 0 failed in all test binaries
+test block_actions::tests::a_key_acts_for_a_sub_account_of_its_account_from_the_next_block ... ok
+test block_actions::tests::a_vault_address_reaches_the_lookup ... ok
+test vault_address::tests::the_checks_come_in_the_order_of_the_target ... ok
+test vault_address::tests::the_classes_cover_the_92_actions ... ok
+test blocks_that_cannot_be_executed_in_full_change_nothing ... ok
+
+# Deliberate faults in the source, each run against cargo test --lib:
+caught .map(|account| Who { account, ..who }) 
+caught         Some(_) if class == 1 => Err(TAG_VAULT_ACTION),
+ 
+caught     if class == 2 { 
+caught if hlp == Some(named) && !HLP_ACTIONS.contains(&index) 
+caught ChainName::Mainnet => Some(HLP_MAINNET), 
+caught Some(owner) if owner != account => Err(TAG_NOT_THE_OWNER), 
+caught rows.iter().any(|row| row.address == *address)).map(|(owner, _)| *owner) 
+caught named: record.vault_address.map(|named| (named, body.variant().index)), 
+
+$ cargo check --target x86_64-unknown-linux-gnu --tests (hl-node)
+    Finished `dev` profile [unoptimized] target(s) in 9.27s

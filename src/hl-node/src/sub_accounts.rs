@@ -70,6 +70,11 @@ impl SubAccounts {
         self.of(owner).iter().map(|row| row.address).collect()
     }
 
+    /// The owner that the index at +0x3ca0 gives (`0x366af60`).
+    pub(crate) fn owner(&self, address: &Address) -> Option<Address> {
+        self.0.iter().find(|(_, rows)| rows.iter().any(|row| row.address == *address)).map(|(owner, _)| *owner)
+    }
+
     /// The keys of the index at +0x3ca0.
     pub(crate) fn addresses(&self) -> BTreeSet<Address> {
         self.0.values().flatten().map(|row| row.address).collect()

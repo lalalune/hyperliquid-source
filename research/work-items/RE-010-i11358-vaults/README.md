@@ -42,8 +42,9 @@ Only the canonical form is read: an action that leaves out the key is refused wi
 
 ## Limits
 
-- Nobody can act for a vault. A block with an action that names another account
-  (`vaultAddress`) is still refused. So a vault holds USDC, but no orders or positions, and
+- Nobody can act for a vault. A block with an action that names a vault (`vaultAddress`)
+  is still refused, see
+  [`RE-010-i11358-vault-address`](../RE-010-i11358-vault-address/README.md). So a vault holds USDC, but no orders or positions, and
   its value changes only with what it is sent. A withdrawal never has to close anything.
   `hl-node` refuses the block if a vault has a position or margin for orders.
 - No vault is the parent of another. `NetChildVaultPositionsAction` is refused.
