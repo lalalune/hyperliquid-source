@@ -230,6 +230,20 @@ def main():
         except ValueError:
             check("non-exact walk field raises", True)
 
+    # 11. The owner pointer reads at qword width: every
+    # qword-zero spelling is the null owner, refused with
+    # ValueError before the acquire event is recorded (the
+    # binary dereferences owner +0x9c8 first), and a bool must
+    # not alias the pointer 1.
+    for bad_owner in (0, 1 << 64, -(1 << 64), True, False):
+        events = []
+        try:
+            flag_clear(bad_owner, 1, events)
+            check("null owner qword raises", False)
+        except ValueError:
+            check("null owner qword raises", True)
+        check("null owner records no acquire", events == [])
+
     print("%d checks pass" % len(CHECKS))
 
 
