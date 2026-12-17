@@ -787,3 +787,28 @@ impl Encode for crate::de::GossipRpcRequest {
         }
     }
 }
+
+// #115 0x5aa9710 / 0x5aa9850. The optional round is last on the wire.
+impl Encode for crate::de::GossipStatusWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.fields.encode(encoder)?;
+        self.round.encode(encoder)
+    }
+}
+
+/// Borrowed response branches supported by both #115 writer passes.
+#[derive(Clone, Copy)]
+pub enum GossipResponseRef<'a> {
+    Status(Option<&'a crate::de::GossipStatusWire>),
+}
+
+impl Encode for GossipResponseRef<'_> {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Status(status) => {
+                encoder.write_u32(2)?;
+                status.encode(encoder)
+            }
+        }
+    }
+}
