@@ -71,6 +71,14 @@ fn address(action: &ActionView<'_>, at: usize) -> Result<Address, DispatchError>
 }
 
 impl SubAccounts {
+    /// Put back a child that an earlier create action made: its row after those
+    /// of the same owner, its time and its entry in the index.
+    pub fn restore(&mut self, owner: Address, row: ExistingSubAccount, created: Moment) {
+        self.added_owners.insert(row.address, owner);
+        self.created.insert(row.address, created);
+        self.children.entry(owner).or_default().push(row);
+    }
+
     /// Both 0x285c965 and 0x2c75f4f use only the first aggregate lane.
     pub(crate) fn scaled_volume(&self, owner: Address, ctx: &HandlerContext) -> u64 {
         let volume = |key| ctx.cancel_volumes.aggregate(key).scaled;

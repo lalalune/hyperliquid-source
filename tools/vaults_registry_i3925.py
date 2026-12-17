@@ -111,7 +111,20 @@ def upsert_windows(new_windows, shard="research/byte-windows/fp-vaults.json", ev
 
 def overlaps(index=None):
     """Pairs of overlapping node115 windows in the materialized registry (index + shards)."""
-    ws = sorted((w["start"], w["end"], w["id"]) for w in load(index)["windows"] if w.get("target") == "node115")
+    ws = []
+    for w in load(index)["windows"]:
+        if w.get("target") != "node115":
+            continue
+        start, end = w.get("start"), w.get("end")
+        # An empty or inverted window overlaps nothing, so the sweep
+        # below reported it as overlapping whatever wide window
+        # contains its start. A malformed range is an error, never
+        # an overlap pair (mirrors tools/byte_window_overlaps.py).
+        if type(start) is not int or type(end) is not int or end <= start:
+            raise ValueError(
+                f"window {w.get('id')!r} has malformed range [{start!r}, {end!r})")
+        ws.append((start, end, w["id"]))
+    ws.sort()
     out, reach = [], None
     for w in ws:
         if reach and w[0] < reach[1]:

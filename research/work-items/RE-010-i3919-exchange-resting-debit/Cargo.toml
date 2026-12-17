@@ -1,0 +1,23 @@
+[package]
+name = "resting-debit"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+publish = false
+[[bin]]
+name = "resting-debit"
+path = "debit.rs"
+
+[dependencies]
+node115-signed-bound-kernel = { path = "../../../src/node115-signed-bound-kernel" }
+node115-fees = { path = "../../../src/node115-fees" }
+indexmap = "=2.10.0"
+
+[profile.release]
+overflow-checks = true
+codegen-units = 1
+
+[patch.crates-io]
+indexmap = { path = "../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../../../src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }
