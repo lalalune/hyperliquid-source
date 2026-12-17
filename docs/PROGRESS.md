@@ -12,12 +12,12 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 20,118 | 106 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,568 | 91 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 38,654 | 110 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 123,621 | 352 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 123,820 | 353 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 37,369 | 171 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 554,758 | 1,616 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,036,351 | 2,230 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 206,980 | 244 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 73,415 | 329 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 73,642 | 330 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 130,037 | 464 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 130,583 | 575 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 88,955 | 344 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,317,168/83,719,936 bytes (43.37935%). Raw-equal positions: 35,574,950/83,719,936 (42.49281%). Whole ELF reproduced: no.
+Compared .text: 36,317,594/83,719,936 bytes (43.37986%). Raw-equal positions: 35,575,314/83,719,936 (42.49324%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,128 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,130 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -5981,6 +5981,7 @@ Of 135,313 node #115 unwind-index entries, 90,128 start at the address of a comp
 | [drop_in_place of a 112-byte begin-block state struct: Store88 enum, two Vec<16-byte>, Option<Store> (0x2ca0220)](../research/work-items/RE-010-i3919-exchange-begin-block-drops-wave4/bindings.json) | `0x2ca0220..0x2ca02ec` | first-party clean-room rebuild | 168/204 (82.35%) |
 | [drop_in_place of the trailing fields of that state struct (two Vec<16-byte>, Option<Store>) (0x2c9ff60)](../research/work-items/RE-010-i3919-exchange-begin-block-drops-wave4/bindings.json) | `0x2c9ff60..0x2c9ffd5` | first-party clean-room rebuild | 101/117 (86.32%) |
 | [Exchange current-height hash notice at 0x5a6c8f0 (Rust ThinLTO layout probe)](../research/work-items/RE-010-node115-exchange-hash-notice/bindings.json) | `0x5a6c8f0..0x5a6cbbb` | first-party clean-room rebuild | 698/715 (97.62%) |
+| [drop_in_place of the into-iterator of a u64 -> prune Store small map (btree_map or vec_deque IntoIter) (0x2c8e550)](../research/work-items/RE-010-i3919-exchange-begin-block-drops-wave5/bindings.json) | `0x2c8e550..0x2c8e633` | first-party clean-room rebuild | 195/227 (85.90%) |
 | [l1/fees binary64 descending window scan (0x36e1b10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36e1b10..0x36e1b81` | Rust 1.95.0 first-party fees rebuild with placed references | 113/113 (100.00%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x23c4af0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c4af0..0x23c4bd2` | first-party clean-room rebuild | 202/226 (89.38%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x36695a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36695a0..0x3669682` | first-party clean-room rebuild | 202/226 (89.38%) |
@@ -90226,5 +90227,6 @@ Of 135,313 node #115 unwind-index entries, 90,128 start at the address of a comp
 | [serde-derived Serialize for the risk question-book Question into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: keys N, D, u, o as in 0x3c03c10 plus s (+0x50 set, serialize_entry 0x4666160), then SerializeStruct::end 0x3d2dd80 (0x3c0c1e0)](../research/work-items/RE-007-node115-risk-question-json/records.json) | `0x3c0c1e0..0x3c0c356` | first-party clean-room rebuild | 321/374 (85.83%) |
 | [action-wire tagged Action::ReassessFees payload MessagePack Serialize::serialize (0x46d72c0)](../research/work-items/RE-005-i3912-tagged-arm-reassess-fees/records.json) | `0x46d72c0..0x46d7389` | first-party clean-room rebuild | 185/201 (92.04%) |
 | [available balance: flag = self+0x509; cfg = map@0x60.get(&user copy).unwrap_or(&LazyLock default 0x64fda80); p = GOT 0x64e6d20(cfg, 0, 4, flag, &self+0x148, self) (32-byte result); ntl = p.a - Ntl::from(p.b) (try_from unwrap mod.rs:847:1; Ntl Sub alert impl_ntl.rs:70:1); held = GOT 0x64e5ae8(user) ? 0 : map@0xa8.get(user).map_or(0, |e| e+0x48); Wei(max(ntl,0)).saturating_sub(held) (RE-004 reconstruction; names inferred)](../research/work-items/RE-004-node115-ntl-available-balance/README.md) | `0x446bdd0..0x446bf59` | first-party clean-room rebuild | 326/393 (82.95%) |
+| [consensus drop_in_place of a four-Arc value with nested two-Arc struct glue inlined (0x5a4e6a0); callers include rpc.rs/server.rs FDE 0x5a79730](../research/work-items/RE-008-node115-consensus-four-arc-drop-bytes/records.json) | `0x5a4e6a0..0x5a4e767` | first-party clean-room rebuild | 169/199 (84.92%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
