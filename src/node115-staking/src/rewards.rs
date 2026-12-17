@@ -46,12 +46,28 @@ pub fn clamp_f64_to_u64(v: f64) -> u64 {
     v as u64
 }
 
+/// Checked sum of the epoch validator stakes (`0x434f110..0x434f28c`).
+///
+/// The native fold walks every row of the epoch snapshot's map, in either the
+/// VecDeque form (40-byte rows, stake at row `+0x20`) or the B-tree form (value
+/// `+0x8`, through the iterator `0x37c2ef0`), and adds with `add`/`jb`. An overflow
+/// returns `None` (`0x434f288`); an empty map returns `Some(0)` (`0x434f276`).
+#[must_use]
+pub fn checked_epoch_stake_total<I: IntoIterator<Item = u64>>(stakes: I) -> Option<u64> {
+    stakes.into_iter().try_fold(0_u64, u64::checked_add)
+}
+
 /// Exact node #115 inverse-square-root quadratic staking emission rate per reward step
 /// (`0x3c38360..0x3c3854e`).
 ///
+/// `total_staked_wei` is the checked stake sum of `0x434f110`
+/// ([`checked_epoch_stake_total`]); `None` means that sum overflowed `u64`.
+///
 /// - Returns `None` when the epoch snapshot has no validator stakes entry.
-/// - Returns `Some(0.0)` when `rewards_enabled == false`, `reference_supply_wei == 0`, or
-///   `total_staked_wei == 0` / inactive.
+/// - Returns `Some(0.0)` when `rewards_enabled == false` (tested before the sum), or when
+///   `reference_supply_wei == 0` or the stake sum overflowed (`and cl, al` at `0x3c3846b`).
+/// - A zero or empty stake total is not a zero-rate case: `ratio = 0` takes the `0.015`
+///   floor, so `x = 1` and the result is `0.5 / steps_per_year`.
 /// - Otherwise:
 ///   - `step_secs = (reward_period_ms as f64) / 1000.0`
 ///   - `steps_per_year = if step_secs == inf { 0.0 } else { let s = 31_557_600.0 / step_secs; if s == inf { 0.0 } else { s } }`
@@ -63,16 +79,17 @@ pub fn clamp_f64_to_u64(v: f64) -> u64 {
 pub fn reward_rate_per_step(
     has_epoch_stakes: bool,
     rewards_enabled: bool,
-    total_staked_wei: u64,
+    total_staked_wei: Option<u64>,
     reference_supply_wei: u64,
     reward_period_ms: u64,
 ) -> Option<f64> {
     if !has_epoch_stakes {
         return None;
     }
-    if !rewards_enabled || total_staked_wei == 0 || reference_supply_wei == 0 {
-        return Some(0.0);
-    }
+    let total_staked_wei = match total_staked_wei {
+        Some(total) if rewards_enabled && reference_supply_wei != 0 => total,
+        _ => return Some(0.0),
+    };
     let step_secs = (reward_period_ms as f64) / MS_PER_SECOND;
     let raw_steps_per_year = if step_secs == f64::INFINITY {
         f64::INFINITY
@@ -272,21 +289,28 @@ mod tests {
     #[test]
     fn reward_rate_matches_inverse_sqrt_quadratic_curve_and_floor() {
         // Missing epoch stakes -> None
-        assert_eq!(reward_rate_per_step(false, true, 100, 1000, 60_000), None);
-        // Disabled or zero stake/supply -> Some(0.0)
-        assert_eq!(reward_rate_per_step(true, false, 100, 1000, 60_000), Some(0.0));
-        assert_eq!(reward_rate_per_step(true, true, 0, 1000, 60_000), Some(0.0));
-        assert_eq!(reward_rate_per_step(true, true, 100, 0, 60_000), Some(0.0));
+        assert_eq!(reward_rate_per_step(false, true, Some(100), 1000, 60_000), None);
+        // Disabled, zero supply or an overflowed stake sum -> Some(0.0)
+        assert_eq!(reward_rate_per_step(true, false, Some(100), 1000, 60_000), Some(0.0));
+        assert_eq!(reward_rate_per_step(true, true, Some(100), 0, 60_000), Some(0.0));
+        assert_eq!(reward_rate_per_step(true, true, None, 1000, 60_000), Some(0.0));
+        // A zero stake total takes the 0.015 floor (x = 1, annual 0.5), as 0x3c38360 does.
+        assert_eq!(
+            reward_rate_per_step(true, true, Some(0), 1000, 60_000),
+            Some(0.5 / (31_557_600.0 / 60.0))
+        );
+        assert_eq!(checked_epoch_stake_total([]), Some(0));
+        assert_eq!(checked_epoch_stake_total([u64::MAX, 1]), None);
 
         // 36% staked (sqrt = 0.6 > 0.015), 1-minute step (60_000 ms = 60s):
         // x = 0.015 / 0.6 = 0.025; annual = 0.025 - 0.5 * 0.000625 = 0.0246875
         // steps_per_year = 31_557_600 / 60 = 525_960
-        let r = reward_rate_per_step(true, true, 360_000, 1_000_000, 60_000).unwrap();
+        let r = reward_rate_per_step(true, true, Some(360_000), 1_000_000, 60_000).unwrap();
         let expected = (0.025 - 0.5 * 0.025 * 0.025) / (31_557_600.0 / 60.0);
         assert!((r - expected).abs() < 1e-18);
 
         // Floor clamp: ratio = 1e-6 -> sqrt = 0.001 < 0.015 -> denom = 0.015 -> x = 1.0 -> annual = 0.5
-        let r_floor = reward_rate_per_step(true, true, 1, 1_000_000, 31_557_600_000).unwrap();
+        let r_floor = reward_rate_per_step(true, true, Some(1), 1_000_000, 31_557_600_000).unwrap();
         assert!((r_floor - 0.5).abs() < 1e-15);
     }
 

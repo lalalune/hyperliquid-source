@@ -97,8 +97,8 @@ pub use rewards::{
     COMMISSION_BPS_SCALE, DecayedStakeEntry, EMISSION_BASE_FACTOR, EMISSION_QUADRATIC_COEFF,
     MS_PER_SECOND, PeriodicTriggerMask, REWARD_FRACTION_CEILING, SECONDS_PER_YEAR,
     STAKING_DECAY_FACTOR, StakingPeriodicBuckets, ValidatorDistributionOutcome,
-    apply_decay_staking_step, clamp_f64_to_u64, distribute_validator_staged_reward,
-    reward_rate_per_step, stage_validator_rewards,
+    apply_decay_staking_step, checked_epoch_stake_total, clamp_f64_to_u64,
+    distribute_validator_staged_reward, reward_rate_per_step, stage_validator_rewards,
 };
 pub use snapshot::{
     EpochSnapshot, STATUS_MISSING_EPOCH, STATUS_NOT_VALIDATOR, SnapshotError, SnapshotStore,
