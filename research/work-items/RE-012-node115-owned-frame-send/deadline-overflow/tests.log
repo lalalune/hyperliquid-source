@@ -1,0 +1,120 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+f6eee983f8423d3933b67158e759fb2131f008e6c9aa751440670b49bd292f6c  src/node115-owned-frame-send/lib.rs
+838df04f2e18b237c4dc7604a49159d94b3b302fe7f877b85f6677799d5e55e5  src/node115-owned-frame-send/Cargo.lock
+9b08c2b8a622fdcac391cda4884ffbf996e7120ded1b09a5d211ab7ca9f8ded9  src/node115-owned-frame-send/tests/deadline.rs
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running unittests lib.rs (src/node115-owned-frame-send/target/debug/deps/node115_owned_frame_send-2789045a44cebffb)
+
+running 5 tests
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::zero_progress_releases_frame ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/arbitration.rs (src/node115-owned-frame-send/target/debug/deps/arbitration-0997b32a2f1ad42b)
+
+running 2 tests
+test ready_success_zero_and_error_win_even_if_expired ... ok
+test second_chunk_suspends_then_expires_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/deadline.rs (src/node115-owned-frame-send/target/debug/deps/deadline-6a874bbda9076d73)
+
+running 3 tests
+test each_chunk_samples_again ... ok
+test limits ... vector 7 999999998 2 1 9 999999999 1
+vector 7 999999999 2 1 10 0 1
+vector 9223372036854775806 999999999 1 0 9223372036854775807 999999999 1
+vector 9223372036854775806 999999999 1 1 946080013 17 2
+vector 5 0 9223372036854775807 0 946080013 17 2
+vector 0 0 9223372036854775808 0 946080013 17 2
+vector 1 0 18446744073709551615 0 946080013 17 2
+ok
+test second_overflow - should panic ...
+thread 'second_overflow' (57534) panicked at lib.rs:25:18:
+overflow when adding duration to instant
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/timer.rs (src/node115-owned-frame-send/target/debug/deps/timer-51321334842f6578)
+
+running 1 test
+test arm_before_write_reuse_across_pending_release_before_next_arm ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_owned_frame_send
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+    Finished `release` profile [optimized] target(s) in 0.64s
+     Running unittests lib.rs (src/node115-owned-frame-send/target/release/deps/node115_owned_frame_send-ba6e95b33b3c734c)
+
+running 5 tests
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::zero_progress_releases_frame ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/arbitration.rs (src/node115-owned-frame-send/target/release/deps/arbitration-04118a66c3d7b22f)
+
+running 2 tests
+test ready_success_zero_and_error_win_even_if_expired ... ok
+test second_chunk_suspends_then_expires_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/deadline.rs (src/node115-owned-frame-send/target/release/deps/deadline-78d3660d5a17a4a2)
+
+running 3 tests
+test each_chunk_samples_again ... ok
+test limits ... vector 7 999999998 2 1 9 999999999 1
+vector 7 999999999 2 1 10 0 1
+vector 9223372036854775806 999999999 1 0 9223372036854775807 999999999 1
+vector 9223372036854775806 999999999 1 1 946080013 17 2
+vector 5 0 9223372036854775807 0 946080013 17 2
+vector 0 0 9223372036854775808 0 946080013 17 2
+vector 1 0 18446744073709551615 0 946080013 17 2
+ok
+test second_overflow - should panic ...
+thread 'second_overflow' (57643) panicked at lib.rs:25:18:
+overflow when adding duration to instant
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timer.rs (src/node115-owned-frame-send/target/release/deps/timer-d01f2353583afff2)
+
+running 1 test
+test arm_before_write_reuse_across_pending_release_before_next_arm ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_owned_frame_send
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s

@@ -4,6 +4,29 @@ use node115_tcp_frame_plan::CHUNK_BYTES;
 use node115_write_progress::{BOUNDS_FAILURE, CONTINUE, TRANSFORM, advance, charge};
 use std::borrow::Cow;
 use std::io::{self, Write};
+use std::time::Duration;
+
+/// Factory for TimedSender after conversion of the timeout to Duration.
+/// Clock readings are nonnegative monotonic times with signed 64-bit seconds.
+/// The fallback at #115 0x5cf1ef0 samples the clock independently.
+pub fn chunk_deadlines<T>(
+    timeout: Duration,
+    mut now: impl FnMut() -> Duration,
+    mut arm: impl FnMut(usize, Duration) -> T,
+) -> impl FnMut(usize) -> T {
+    fn add(start: Duration, delay: Duration) -> Option<Duration> {
+        start
+            .checked_add(delay)
+            .filter(|t| t.as_secs() <= i64::MAX as u64)
+    }
+    move |index| {
+        let at = add(now(), timeout).unwrap_or_else(|| {
+            add(now(), Duration::from_secs(946_080_000))
+                .expect("overflow when adding duration to instant")
+        });
+        arm(index, at)
+    }
+}
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Poll {
