@@ -1,0 +1,54 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Two isolated locked offline probe builds with Rust 1.95.0, ThinLTO and the checked-in Cargo.lock
+
+Probe root 1
+running 2 tests
+test tests::sequences ... ok
+test tests::maps ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6  json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+map6 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+map1 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+map22 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+seq7 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+seq23 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3 qualified FDEs {'before': 584, 'after': 590, 'bytes': 670, 'literal': 586, 'raw_exact': 0}
+6d31767c348ee710f6b141fa42036eed442a832db9c605a6a6e1d1c2e382e930 bodies.bin
+4c12ebe4067763da7dec56f4ff20374dd6c8d65c6e5dfd71ff3a52865a720603 comparison.json
+
+Probe root 2
+running 2 tests
+test tests::sequences ... ok
+test tests::maps ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6  json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+map6 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+map1 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+map22 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+seq7 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+seq23 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3 qualified FDEs {'before': 584, 'after': 590, 'bytes': 670, 'literal': 586, 'raw_exact': 0}
+6d31767c348ee710f6b141fa42036eed442a832db9c605a6a6e1d1c2e382e930 bodies.bin
+4c12ebe4067763da7dec56f4ff20374dd6c8d65c6e5dfd71ff3a52865a720603 comparison.json
+
+Standalone replay with --build-dir on a third empty directory
+map22 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+seq7 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+seq23 7288800d205b225dad15e12899b15c2696625cbc873df7a41d216b42a6c594d6 json_seed_abi-565f39e12508b6c8.json_seed_abi.ea0f13776afcb9da-cgu.01.rcgu.o
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3 qualified FDEs {'before': 584, 'after': 590, 'bytes': 670, 'literal': 586, 'raw_exact': 0}
+6d31767c348ee710f6b141fa42036eed442a832db9c605a6a6e1d1c2e382e930 bodies.bin
+4c12ebe4067763da7dec56f4ff20374dd6c8d65c6e5dfd71ff3a52865a720603 comparison.json
