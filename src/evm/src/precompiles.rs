@@ -240,6 +240,7 @@ pub fn dispatch_snapshot_read(
         Some(false) => {}
     }
     let result = match suffix {
+        0x0806 | 0x0807 => capture.perp_price(context, suffix, input, gas_limit),
         0x0808 => SpotSnapshot::execute_context(image, base, context, input, gas_limit),
         0x0809 => {
             // 0x38e3b9d reads the block only after phase one, even
@@ -258,6 +259,50 @@ pub fn dispatch_snapshot_read(
 }
 
 impl SpotSnapshot<'_> {
+    // 0x38e76f0 and 0x38e8e40 share the group/market bounds but
+    // select different qwords of the same price record.
+    fn perp_price(
+        &self,
+        context: u64,
+        suffix: u16,
+        input: &[u8],
+        gas_limit: u64,
+    ) -> Option<ReadPrecompileOutput> {
+        use crate::system::{decode_integer_read, IntegerReadInput};
+        use ReadPrecompileOutput::{Error, OutOfGas};
+
+        if !read_precompile_preflight_gas(input.len()).is_some_and(|cost| cost <= gas_limit) {
+            return Some(OutOfGas);
+        }
+        let state = self.word(context, 8)?;
+        let Some(Ok(IntegerReadInput::Index(asset))) = decode_integer_read(suffix, input) else {
+            return Some(Error("Invalid input".into()));
+        };
+        let group = u64::from(asset / 10_000);
+        let market = u64::from(asset % 10_000);
+        let range = || Error(format!("Asset {asset} is out of range."));
+        if group >= self.word(state, 0x10)? {
+            return Some(range());
+        }
+        let groups = self.word(state, 8)?;
+        if groups == 0 {
+            return None;
+        }
+        let row = groups.checked_add(group * 0x510)?;
+        if market >= self.word(row, 0x10)? {
+            return Some(range());
+        }
+        // A short parallel vector reaches a native bounds panic, not
+        // the ordinary range error. Reject this inconsistent capture.
+        if market >= self.word(row, 0x158)? {
+            return None;
+        }
+        let prices = self.word(row, 0x150)?;
+        let lane = if suffix == 0x0806 { 0x20 } else { 0 };
+        let value = self.word(prices, market as usize * 96 + lane)?;
+        Some(spot_output(input.len(), gas_limit, value))
+    }
+
     // 0x38be398 borrows the disabled set from the provider context.
     fn read_disabled(&self, context: u64, address: &[u8; 20]) -> Option<bool> {
         self.base
