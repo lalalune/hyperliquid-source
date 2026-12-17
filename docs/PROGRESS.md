@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,062 | 546 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 360,217 | 429 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 276,838 | 613 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 208,987 | 638 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 216,161 | 650 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 365,464 | 466 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 172,681 | 243 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 132,932 | 224 |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 54,676,194/83,719,936 bytes (65.30845%). Raw-equal positions: 52,675,594/83,719,936 (62.91882%). Whole ELF reproduced: no.
+Compared .text: 54,683,368/83,719,936 bytes (65.31702%). Raw-equal positions: 52,682,075/83,719,936 (62.92656%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,048 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,060 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -105472,6 +105472,18 @@ Of 135,313 node #115 unwind-index entries, 111,048 start at the address of a com
 | [SpotClearinghouse FieldVisitor::visit_str (14 fields + Ignore, JSON error tag) (0x3bdede0)](../research/work-items/RE-007-i3916-risk-serde-visitors-wave1/records.json) | `0x3bdede0..0x3bdf04a` | first-party clean-room rebuild | 562/618 (90.94%) |
 | [SpotClearinghouse FieldVisitor::visit_str (14 fields + Ignore, RMP error niche) (0x3bdf050)](../research/work-items/RE-007-i3916-risk-serde-visitors-wave1/records.json) | `0x3bdf050..0x3bdf2ba` | first-party clean-room rebuild | 562/618 (90.94%) |
 | [LogData Expected::expecting (writes "struct LogData") (0x5b09390)](../research/work-items/RE-007-i3916-risk-serde-visitors-wave1/records.json) | `0x5b09390..0x5b093a9` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [MarginTable::serialize (rmp-serde &mut W, copy 1)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x274e5a0..0x274e8f2` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 751/850 (88.35%) |
+| [MarginTable::serialize (serde_json, copy 1)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x274edf0..0x274f1f3` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 900/1,027 (87.63%) |
+| [MarginTable::deserialize (rmp-serde U8Deserializer, copy 1)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x274f200..0x274f29c` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 137/156 (87.82%) |
+| [MarginTierSerde::serialize (rmp-serde Vec<u8>, copy 1)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x274f300..0x274f5b2` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 646/690 (93.62%) |
+| [MarginTierSerde::serialize (rmp-serde &mut W, copy 1)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x274f5c0..0x274f71a` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 302/346 (87.28%) |
+| [MarginTable::serialize (serde_json, copy 2)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x38b5970..0x38b5d73` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 911/1,027 (88.70%) |
+| [MarginTable::serialize (rmp-serde &mut W, copy 2)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x38b5d80..0x38b60d2` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 763/850 (89.76%) |
+| [MarginTable::deserialize (rmp-serde U8Deserializer, copy 2)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x38b65d0..0x38b666c` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 138/156 (88.46%) |
+| [MarginTierSerde::serialize (rmp-serde Vec<u8>, copy 2)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x38b66d0..0x38b6982` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 656/690 (95.07%) |
+| [MarginTierSerde::serialize (rmp-serde &mut W, copy 2)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x38b6bc0..0x38b6d1a` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 310/346 (89.60%) |
+| [MarginTierSerde::serialize (rmp-serde &mut W, copy 3)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x4d72350..0x4d724aa` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 311/346 (89.88%) |
+| [MarginTierSerde::serialize (rmp-serde Vec<u8>, copy 3)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x4d724b0..0x4d72762` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 656/690 (95.07%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize/u64>::fmt (vtable 0x6403300)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607c70..0x1607e03` | first-party clean-room rebuild | 403/403 (100.00%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize>::fmt (vtable 0x6403160/0x64032c0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607e10..0x1607fb5` | first-party clean-room rebuild | 421/421 (100.00%) |
 | [bincode_fork CGU <&u64 as Debug>::fmt (vtable 0x64031e0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607fc0..0x1608165` | first-party clean-room rebuild | 421/421 (100.00%) |
