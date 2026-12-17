@@ -703,7 +703,8 @@ impl<L> NonValidatorGossip<L> {
         wait: impl FnMut(std::time::Duration) -> Result<(), node_runtime::NodeError>,
     ) -> Result<node_runtime::LocalStateDecision, node_runtime::NodeError> {
         let config = self.current_config();
-        let plan = checkpoint.prepare(age, Some(&config.root_node_ips), || {
+        let roots: Vec<_> = config.root_ips().collect();
+        let plan = checkpoint.prepare(age, Some(&roots), || {
             unreachable!("mode 2 always supplies a gossip configuration")
         });
         plan.resolve(query, wait)
@@ -737,7 +738,7 @@ impl CheckpointHandoff {
         };
         Some(CatchUpPeers {
             config,
-            queue: config.root_node_ips.iter().copied().collect(),
+            queue: config.root_ips().collect(),
         })
     }
 }
@@ -751,7 +752,7 @@ impl CatchUpPeers<'_> {
         random_word: impl FnMut() -> u64,
     ) -> Option<(std::net::Ipv4Addr, node_runtime::Chain)> {
         if self.queue.is_empty() {
-            self.queue.extend(self.config.root_node_ips.iter().copied());
+            self.queue.extend(self.config.root_ips());
         }
         let ip = node_runtime::peer_sync::shuffle_pop_peer(&mut self.queue, random_word)?;
         Some((ip, self.config.chain))

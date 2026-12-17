@@ -132,9 +132,9 @@ fn gossip_config_reload_firewall_and_restart_backoff() {
 
     // Newer stamp reloads
     let mut cfg2 = cfg1;
-    cfg2.n_gossip_peers = 16;
+    cfg2.n_gossip_peers = Some(16);
     assert!(reloader.try_reload([101, 0, 0], cfg2.clone()).unwrap());
-    assert_eq!(reloader.current().n_gossip_peers, 16);
+    assert_eq!(reloader.current().n_gossip_peers, Some(16));
 
     // Signed first dword boundary (negative i32 < 0)
     assert!(metadata_gate_opens([0, 0, 0], [u32::MAX, 0, 0]));

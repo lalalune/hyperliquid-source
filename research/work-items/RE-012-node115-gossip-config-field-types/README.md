@@ -124,6 +124,12 @@ Runtime is about 3 s.
     packet: omission stays distinct from zero) and prints `None`/`Some(n)`.
   - The `tests/visor_read.rs` Debug string therefore matches #115 only in the reserved field. Each of
     these needs its use sites in #115 checked before the model type changes.
+  - Resolved later by
+    [RE-012-node115-gossip-peer-count-option](../RE-012-node115-gossip-peer-count-option/README.md).
+    That packet checked the use sites: startup stores count tag 0, admission alone applies 8, and
+    reload moves the Option. The model now stores `Vec<RootNodeIp>` and `Option<usize>`, and the
+    `visor_read` string matches all six fields. The two bullets above describe the model at the
+    time of this packet.
 - Not covered: the element formatter `0x16885f0` is identified by shape (4-byte load, width/precision
   test, four octet pointers), not by a symbol. The B-tree iterator and the insertion helper are cited,
   not re-derived.
