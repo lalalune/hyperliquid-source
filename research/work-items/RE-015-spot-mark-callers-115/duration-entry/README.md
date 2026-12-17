@@ -22,7 +22,8 @@ identifies the tree sentinel. Unsigned length below 32 converts it via
 0x45511c0 deque search returns zero in RAX on a hit. JE at 0x3cc8516
 skips promotion even for full storage. On a miss JBE at 0x3cc8521
 keeps lengths through 63 flat. Otherwise 0x387e760..0x387e902 takes
-the old deque, calls 0x3dcbe40 and on the multirow path 0x4370010.
+the old deque and calls 0x3dcbe40. Only lengths 2..20 call 0x4370010.
+Promotion uses the indirect sort at 0x387e8ca (see duration-promotion-sort).
 The caller installs the sentinel and three map words at 0x3cc8663,
 then uses the same 0x35bf930 tree search as a large initial tree.
 
