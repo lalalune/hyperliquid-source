@@ -294,6 +294,56 @@ pub fn encode_core_writer_frame(version: u8, action_id: u32, payload: &[u8]) -> 
     Some(out)
 }
 
+/// Successfully decoded CoreWriter action 9 `(address,string)` arguments.
+///
+/// The field names are descriptive; the target establishes only the ABI types.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct CoreWriterAction9<'a> {
+    pub address: [u8; 20],
+    pub string: &'a str,
+}
+
+/// Rejection cases for the action-9 head check at `0x38bee80` and decoder at `0x38d3490`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CoreWriterAction9Error {
+    Truncated,
+    NonCanonicalAddress,
+    InvalidTailOffset,
+    StringTooLong,
+    InvalidUtf8,
+}
+
+/// Decode the action-9 `(address,string)` payload using node #115's admission rules.
+///
+/// `0x38bee80` first requires 96 bytes, zero address padding, a tail offset of
+/// 64, and a string length no greater than 255. The generic Alloy decoder then
+/// checks the exact string slice and UTF-8. Like Alloy's `peek_len`, this does
+/// not require a full padding word or zero trailing bytes.
+pub fn decode_core_writer_action9(
+    payload: &[u8],
+) -> Result<CoreWriterAction9<'_>, CoreWriterAction9Error> {
+    use CoreWriterAction9Error as Error;
+
+    if payload.len() < 96 {
+        return Err(Error::Truncated);
+    }
+    if payload[..12].iter().any(|&byte| byte != 0) {
+        return Err(Error::NonCanonicalAddress);
+    }
+    if payload[32..63].iter().any(|&byte| byte != 0) || payload[63] != 64 {
+        return Err(Error::InvalidTailOffset);
+    }
+    if payload[64..95].iter().any(|&byte| byte != 0) {
+        return Err(Error::StringTooLong);
+    }
+    let length = usize::from(payload[95]);
+    let string = payload.get(96..96 + length).ok_or(Error::Truncated)?;
+    let string = core::str::from_utf8(string).map_err(|_| Error::InvalidUtf8)?;
+    let mut address = [0; 20];
+    address.copy_from_slice(&payload[12..32]);
+    Ok(CoreWriterAction9 { address, string })
+}
+
 /// Input ABI decoder family statically observed in the prologue of each of the 21
 /// HyperEVM read precompiles (`0x0800..=0x0814`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -432,11 +482,99 @@ mod core_writer_payload_tests {
                 payload[size] = 1; // ignored trailing byte
                 let last = 32 * i + word.padding() - 1;
                 payload[last] = 1;
-                assert_eq!(run(&payload), Some(IntegerReadError::NonCanonical), "{id}:{i}");
+                assert_eq!(
+                    run(&payload),
+                    Some(IntegerReadError::NonCanonical),
+                    "{id}:{i}"
+                );
                 payload[last] = 0;
                 payload[last + 1] = 1;
                 assert_eq!(run(&payload), None, "{id}:{i}");
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod action9_tests {
+    use super::*;
+
+    fn payload(address: [u8; 20], string: &[u8]) -> Vec<u8> {
+        let mut out = vec![0; 96];
+        out[12..32].copy_from_slice(&address);
+        out[63] = 64;
+        out[95] = u8::try_from(string.len()).unwrap();
+        out.extend_from_slice(string);
+        out
+    }
+
+    #[test]
+    fn decodes_empty_unicode_and_255_byte_strings() {
+        for string in [&b""[..], "vault-🚀".as_bytes(), &vec![b'x'; 255]] {
+            let input = payload([0x11; 20], string);
+            assert_eq!(
+                decode_core_writer_action9(&input),
+                Ok(CoreWriterAction9 {
+                    address: [0x11; 20],
+                    string: core::str::from_utf8(string).unwrap()
+                })
+            );
+        }
+    }
+
+    #[test]
+    fn enforces_the_head_check_and_string_limit() {
+        for length in 0..96 {
+            assert_eq!(
+                decode_core_writer_action9(&vec![0; length]),
+                Err(CoreWriterAction9Error::Truncated)
+            );
+        }
+        let mut input = payload([0; 20], b"ok");
+        input[11] = 1;
+        assert_eq!(
+            decode_core_writer_action9(&input),
+            Err(CoreWriterAction9Error::NonCanonicalAddress)
+        );
+        input[11] = 0;
+        input[63] = 63;
+        assert_eq!(
+            decode_core_writer_action9(&input),
+            Err(CoreWriterAction9Error::InvalidTailOffset)
+        );
+        let mut input = payload([0; 20], b"");
+        input[94] = 1;
+        assert_eq!(
+            decode_core_writer_action9(&input),
+            Err(CoreWriterAction9Error::StringTooLong)
+        );
+    }
+
+    #[test]
+    fn rejects_truncation_and_invalid_utf8() {
+        let mut input = payload([0; 20], b"hello");
+        input[95] = 6;
+        assert_eq!(
+            decode_core_writer_action9(&input),
+            Err(CoreWriterAction9Error::Truncated)
+        );
+        let input = payload([0; 20], &[0xff]);
+        assert_eq!(
+            decode_core_writer_action9(&input),
+            Err(CoreWriterAction9Error::InvalidUtf8)
+        );
+    }
+
+    #[test]
+    fn trailing_and_nonzero_padding_bytes_are_ignored() {
+        let mut input = payload([0x22; 20], b"abc");
+        input.extend_from_slice(&[0xff; 4]);
+        assert_eq!(
+            decode_core_writer_action9(&input),
+            Ok(CoreWriterAction9 {
+                address: [0x22; 20],
+                string: "abc"
+            })
+        );
     }
 }
