@@ -2,7 +2,7 @@
 
 Component `action-wire`. Linux x86-64 node #115, ELF VAs, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Probe source base `57a0c00641`. Neither node nor probe executed.
+Probe source pinned via git archive to `57a0c00641` (before the name pair change at `f4f05072e6`). Neither node nor probe executed.
 
 ## Evidence
 
