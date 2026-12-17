@@ -4,10 +4,10 @@ Issue 3929 (upper half of node 115 .text). Node 115 only, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
 **Result.** New probe programs (`src/bin/l1map_operations_rows.rs` and the generated `l1map_operations_sweepNN.rs`) compiled
-with Rust 1.95.0 emit 14 functions
-that equal 39 complete upper-half .eh_frame FDEs (12,383 bytes) with no registered window at discovery. Every byte
-outside the 259 relocation fields and every exception table is equal, and every operand resolves consistently (the
-unchanged comparison of the alt-l1map-rows and alt-l1map-ops packets). All 39 are newly registered in
+with Rust 1.95.0 emit 23 functions
+that equal 49 complete upper-half .eh_frame FDEs (23,308 bytes) with no registered window at discovery. Every byte
+outside the 431 relocation fields and every exception table is equal, and every operand resolves consistently (the
+unchanged comparison of the alt-l1map-rows and alt-l1map-ops packets). All 49 are newly registered in
 `research/byte-windows/foundation-upper-l1map-row-drops.json`.
 
 | Function | Row size | Windows | Bytes |
@@ -16,10 +16,18 @@ unchanged comparison of the alt-l1map-rows and alt-l1map-ops packets). All 39 ar
 | `drop_in_place::<L1Map<_, _>>` | 152 | 3 | 600 |
 | `drop_in_place::<L1Map<_, _>>` | 168 | 2 | 400 |
 | `drop_in_place::<L1Map<_, _>>` (208-byte body) | 136 | 9 | 1,872 |
-| `Vec` `SpecFromIterNested::from_iter` over a BTreeMap `IntoIter` | 120, 136, 168, 200, 208, 224 (2), 248, 272, 304 | 10 | 6,459 |
+| `Vec` `SpecFromIterNested::from_iter` over a VecDeque `IntoIter` | 120, 136, 168, 200, 208, 224 (2), 248, 272, 304 | 10 | 6,459 |
+| `Vec` `SpecFromIterNested::from_iter` over a BTreeMap `IntoIter` | 72, 80 (2), 104, 136, 168 | 6 | 3,929 |
+| `VacantEntry::insert_entry` | 136, 200, 208 | 3 | 1,372 |
+| leaf edge `Handle::insert_recursing` (split closure of `insert_entry`) | 136 | 1 | 5,624 |
 | `slice::sort::stable::driftsort_main` (sort_by closure of BTreeMap from_iter) | 168 | 1 | 252 |
 
-All are Rust sysroot generics (`dependency` rust-core, or rust-alloc for `from_iter`), not first-party credit.
+All are Rust sysroot generics (`dependency` rust-core for the destructors and the sort, rust-alloc otherwise), not
+first-party credit.
+
+**Correction.** The 10 VecDeque `from_iter` windows were first registered (commit eec97c98e5) with labels that said
+"over a BTreeMap IntoIter"; the recorded probe functions collect a `VecDeque` `IntoIter` (ring rows). `register.py` now
+derives the iterator from the recorded symbol and the labels are corrected.
 
 ## How the layouts were found
 
@@ -31,7 +39,7 @@ alt-l1map-ops probes) keep `<VecDeque<_> as Drop>::drop` out of line and give th
 rows are the ones recorded for the drops. Both value kinds stay in the probe; for each FDE the search records the first equal
 function in symbol order.
 
-The search also equalled 15 lower-half FDEs; they are outside this lane and are listed, not recorded, in
+The search also equalled 11 lower-half FDEs; they are outside this lane and are listed, not recorded, in
 `offline.log`.
 
 ## Layout sweep
@@ -43,11 +51,15 @@ found Vec `from_iter` bodies with other row sizes. `gen_sweep.py` writes 13 prog
 by an orderbook packet while this ran and are not recorded here (already registered). Row sizes in the labels are
 derived from the stand-in symbol (`register.py`, `row_size`).
 
+The sweep was then extended to `Bytes<16>`, `Bytes<20>`, `Bytes<32>` and `u64` keys (k = 0..24), because the key type
+changes which generic functions rustc keeps out of line; that added 6 BTreeMap `from_iter`, 3 `insert_entry` and one
+`insert_recursing` window. Row sizes come from the stand-in symbol (`register.py`, `row_size`).
+
 ## Unknowns
 
 - Types are layout stand-ins: a match fixes the row size and that rows need a destructor, not the key or value types,
   their names or the component that owns each map.
-- 54 of the 198 code destinations that `callees.py` inspects reach FDE starts that no registered window covers (listed in
+- UNREG of the TOTAL code destinations that `callees.py` inspects reach FDE starts that no registered window covers (listed in
   `offline.log`). Those callees are checked only as FDE starts that the same source symbol reaches consistently within
   one body; their bodies are not compared.
 

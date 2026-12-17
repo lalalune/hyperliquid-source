@@ -1,7 +1,8 @@
 """Write src/bin/l1map_operations_sweepNN.rs: L1Map rows keyed by Three whose values own nested heap data.
 
-Row sizes 8 * (k + 4) for k = 0..40, value kinds Vec<String> and L1Map<u64, u64>, six layouts per program
-(each program is compiled alone, as in the alt-l1map-ops probes).
+Rows keyed by Three: k = 0..40; rows keyed by Bytes<16>, Bytes<20>, Bytes<32> and u64: k = 0..24. Value kinds
+Vec<String> and L1Map<u64, u64>, six layouts per program (each program is compiled alone, as in the alt-l1map-ops
+probes, because the key type changes which generic functions rustc keeps out of line).
 """
 from pathlib import Path
 
@@ -13,6 +14,10 @@ for k in range(0, 41):
         continue
     layouts.append("    sv%d: Three => (Vec<String>, [u64; %d]);\n" % (k, k))
     layouts.append("    sm%d: Three => (L1Map<u64, u64>, [u64; %d]);\n" % (k, k))
+for tag, key in (("b16", "Bytes<16>"), ("b20", "Bytes<20>"), ("b32", "Bytes<32>"), ("u", "u64")):
+    for k in range(0, 25):
+        layouts.append("    %sv%d: %s => (Vec<String>, [u64; %d]);\n" % (tag, k, key, k))
+        layouts.append("    %sm%d: %s => (L1Map<u64, u64>, [u64; %d]);\n" % (tag, k, key, k))
 for i in range(0, len(layouts), 6):
     (HERE / ("src/bin/l1map_operations_sweep%02d.rs" % (i // 6))).write_text(HEAD + "".join(layouts[i:i + 6]) + "}\n")
 print(len(layouts), "layouts in", (len(layouts) + 5) // 6, "programs")
