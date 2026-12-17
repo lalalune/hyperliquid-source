@@ -1,0 +1,64 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 47962640,
+      "end": 47962909,
+      "method": "range through inclusive 20-byte key",
+      "symbol": "prefix",
+      "raw_equal": 253,
+      "source_offset": 0,
+      "source_body_sha256": "da0664af7af6a5e54543514d61159a3c88b7a726168c433cbcd5eac33d21f538",
+      "target_body_sha256": "df671df912f9958990f992ebc7b6dc8e13f917369887a8dcbff8fe715327dc3f",
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        30829504,
+        38552704,
+        105182864,
+        105772400
+      ],
+      "source_references": [
+        "_ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17heb38467ce8f84065E",
+        "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17hdca5fbeef910367eE",
+        "anon.7704ad06b0658e14af6db0ada87ff59b.1.llvm.7115571099923085638",
+        "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+      ],
+      "caller": 46040053,
+      "fde": {
+        "fde": 14241324,
+        "cie": 13266648,
+        "start": 47962640,
+        "end": 47962909,
+        "lsda": null,
+        "index": 40689,
+        "next_index_upper_bound": 47962912,
+        "section": ".text"
+      }
+    }
+  ]
+}
