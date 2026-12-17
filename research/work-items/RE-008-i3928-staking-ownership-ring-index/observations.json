@@ -1,0 +1,488 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": {
+    "0x4559130": {
+      "end": "0x455936b",
+      "size": 571,
+      "sha256": "25d8c0dbc8102d0e5f80cbea5a99eafbb87cf41f4b50c53586dc8c535846bfae"
+    },
+    "0x3ce1080": {
+      "end": "0x3ce15ad",
+      "size": 1325,
+      "sha256": "eff6d70abc69f54c6e4c1d3b4bc95f91749f824b9940ccabe502df76d3d785aa"
+    }
+  },
+  "anchors": {
+    "0x455913b": {
+      "bytes": "488b4718",
+      "instruction": "mov rax, qword ptr [rdi + 0x18]"
+    },
+    "0x4559145": {
+      "bytes": "746d",
+      "instruction": "je 0x45591b4"
+    },
+    "0x4559147": {
+      "bytes": "4c8b37",
+      "instruction": "mov r14, qword ptr [rdi]"
+    },
+    "0x455914a": {
+      "bytes": "4c8b6f10",
+      "instruction": "mov r13, qword ptr [rdi + 0x10]"
+    },
+    "0x4559150": {
+      "bytes": "4d39f5",
+      "instruction": "cmp r13, r14"
+    },
+    "0x4559153": {
+      "bytes": "490f43ce",
+      "instruction": "cmovae rcx, r14"
+    },
+    "0x4559157": {
+      "bytes": "4929cd",
+      "instruction": "sub r13, rcx"
+    },
+    "0x455915a": {
+      "bytes": "4d29ee",
+      "instruction": "sub r14, r13"
+    },
+    "0x4559160": {
+      "bytes": "4d29f4",
+      "instruction": "sub r12, r14"
+    },
+    "0x4559163": {
+      "bytes": "7657",
+      "instruction": "jbe 0x45591bc"
+    },
+    "0x4559165": {
+      "bytes": "488b7f08",
+      "instruction": "mov rdi, qword ptr [rdi + 8]"
+    },
+    "0x4559169": {
+      "bytes": "ba14000000",
+      "instruction": "mov edx, 0x14"
+    },
+    "0x4559172": {
+      "bytes": "ff15d869f801",
+      "instruction": "call qword ptr [rip + 0x1f869d8]"
+    },
+    "0x455918a": {
+      "bytes": "0f84c9010000",
+      "instruction": "je 0x4559359"
+    },
+    "0x4559190": {
+      "bytes": "3dff000000",
+      "instruction": "cmp eax, 0xff"
+    },
+    "0x4559195": {
+      "bytes": "0f85f2000000",
+      "instruction": "jne 0x455928d"
+    },
+    "0x45591b4": {
+      "bytes": "4531f6",
+      "instruction": "xor r14d, r14d"
+    },
+    "0x45591b7": {
+      "bytes": "4531ed",
+      "instruction": "xor r13d, r13d"
+    },
+    "0x45591bc": {
+      "bytes": "4c01e8",
+      "instruction": "add rax, r13"
+    },
+    "0x45591bf": {
+      "bytes": "4989c6",
+      "instruction": "mov r14, rax"
+    },
+    "0x45591dc": {
+      "bytes": "4d29ee",
+      "instruction": "sub r14, r13"
+    },
+    "0x45591df": {
+      "bytes": "b801000000",
+      "instruction": "mov eax, 1"
+    },
+    "0x45591e7": {
+      "bytes": "0f846c010000",
+      "instruction": "je 0x4559359"
+    },
+    "0x4559206": {
+      "bytes": "48d1eb",
+      "instruction": "shr rbx, 1"
+    },
+    "0x4559209": {
+      "bytes": "4901dd",
+      "instruction": "add r13, rbx"
+    },
+    "0x4559225": {
+      "bytes": "ba14000000",
+      "instruction": "mov edx, 0x14"
+    },
+    "0x455922d": {
+      "bytes": "ff151d69f801",
+      "instruction": "call qword ptr [rip + 0x1f8691d]"
+    },
+    "0x4559238": {
+      "bytes": "4d0f4fec",
+      "instruction": "cmovg r13, r12"
+    },
+    "0x455923c": {
+      "bytes": "4929de",
+      "instruction": "sub r14, rbx"
+    },
+    "0x4559243": {
+      "bytes": "77bb",
+      "instruction": "ja 0x4559200"
+    },
+    "0x4559266": {
+      "bytes": "ff15e468f801",
+      "instruction": "call qword ptr [rip + 0x1f868e4]"
+    },
+    "0x455926e": {
+      "bytes": "7413",
+      "instruction": "je 0x4559283"
+    },
+    "0x4559270": {
+      "bytes": "c1e81f",
+      "instruction": "shr eax, 0x1f"
+    },
+    "0x4559273": {
+      "bytes": "4901c5",
+      "instruction": "add r13, rax"
+    },
+    "0x4559279": {
+      "bytes": "b801000000",
+      "instruction": "mov eax, 1"
+    },
+    "0x4559283": {
+      "bytes": "31c0",
+      "instruction": "xor eax, eax"
+    },
+    "0x45592aa": {
+      "bytes": "4c89fe",
+      "instruction": "mov rsi, r15"
+    },
+    "0x45592b5": {
+      "bytes": "0f8532ffffff",
+      "instruction": "jne 0x45591ed"
+    },
+    "0x45592d6": {
+      "bytes": "48d1ed",
+      "instruction": "shr rbp, 1"
+    },
+    "0x45592d9": {
+      "bytes": "4901ed",
+      "instruction": "add r13, rbp"
+    },
+    "0x45592fd": {
+      "bytes": "ff154d68f801",
+      "instruction": "call qword ptr [rip + 0x1f8684d]"
+    },
+    "0x455930c": {
+      "bytes": "4c0f4feb",
+      "instruction": "cmovg r13, rbx"
+    },
+    "0x4559310": {
+      "bytes": "4929ec",
+      "instruction": "sub r12, rbp"
+    },
+    "0x4559317": {
+      "bytes": "77b7",
+      "instruction": "ja 0x45592d0"
+    },
+    "0x455933a": {
+      "bytes": "ff151068f801",
+      "instruction": "call qword ptr [rip + 0x1f86810]"
+    },
+    "0x4559342": {
+      "bytes": "7408",
+      "instruction": "je 0x455934c"
+    },
+    "0x4559346": {
+      "bytes": "c1e91f",
+      "instruction": "shr ecx, 0x1f"
+    },
+    "0x4559349": {
+      "bytes": "4901cd",
+      "instruction": "add r13, rcx"
+    },
+    "0x4559353": {
+      "bytes": "0f95c0",
+      "instruction": "setne al"
+    },
+    "0x4559356": {
+      "bytes": "4d01ee",
+      "instruction": "add r14, r13"
+    },
+    "0x4559359": {
+      "bytes": "4c89f2",
+      "instruction": "mov rdx, r14"
+    },
+    "0x3ce1208": {
+      "bytes": "e8237f8700",
+      "instruction": "call 0x4559130"
+    },
+    "0x3ce1218": {
+      "bytes": "4883fe40",
+      "instruction": "cmp rsi, 0x40"
+    },
+    "0x3ce121c": {
+      "bytes": "400f93c7",
+      "instruction": "setae dil"
+    },
+    "0x3ce1223": {
+      "bytes": "0f8499000000",
+      "instruction": "je 0x3ce12c2"
+    },
+    "0x3ce12cf": {
+      "bytes": "a801",
+      "instruction": "test al, 1"
+    },
+    "0x3ce12d1": {
+      "bytes": "7471",
+      "instruction": "je 0x3ce1344"
+    },
+    "0x3ce130e": {
+      "bytes": "4889d6",
+      "instruction": "mov rsi, rdx"
+    },
+    "0x3ce1317": {
+      "bytes": "e8244e8600",
+      "instruction": "call 0x4546140"
+    },
+    "0x3ce1344": {
+      "bytes": "4839f2",
+      "instruction": "cmp rdx, rsi"
+    },
+    "0x3ce1347": {
+      "bytes": "0f8305020000",
+      "instruction": "jae 0x3ce1552"
+    },
+    "0x3ce134d": {
+      "bytes": "498b442410",
+      "instruction": "mov rax, qword ptr [r12 + 0x10]"
+    },
+    "0x3ce1352": {
+      "bytes": "4801d0",
+      "instruction": "add rax, rdx"
+    },
+    "0x3ce1357": {
+      "bytes": "4839c8",
+      "instruction": "cmp rax, rcx"
+    },
+    "0x3ce135a": {
+      "bytes": "480f43d1",
+      "instruction": "cmovae rdx, rcx"
+    },
+    "0x3ce135e": {
+      "bytes": "4829d0",
+      "instruction": "sub rax, rdx"
+    },
+    "0x3ce1361": {
+      "bytes": "498b4c2408",
+      "instruction": "mov rcx, qword ptr [r12 + 8]"
+    },
+    "0x3ce1366": {
+      "bytes": "488d1480",
+      "instruction": "lea rdx, [rax + rax*4]"
+    },
+    "0x3ce136a": {
+      "bytes": "488d04d0",
+      "instruction": "lea rax, [rax + rdx*8]"
+    },
+    "0x3ce1372": {
+      "bytes": "4983c514",
+      "instruction": "add r13, 0x14"
+    },
+    "0x3ce14aa": {
+      "bytes": "498b4d0d",
+      "instruction": "mov rcx, qword ptr [r13 + 0xd]"
+    },
+    "0x3ce14ae": {
+      "bytes": "4889480d",
+      "instruction": "mov qword ptr [rax + 0xd], rcx"
+    },
+    "0x3ce14b2": {
+      "bytes": "410f104500",
+      "instruction": "movups xmm0, xmmword ptr [r13]"
+    },
+    "0x3ce14b7": {
+      "bytes": "0f1100",
+      "instruction": "movups xmmword ptr [rax], xmm0"
+    },
+    "0x3ce14ba": {
+      "bytes": "488b4a0d",
+      "instruction": "mov rcx, qword ptr [rdx + 0xd]"
+    },
+    "0x3ce14be": {
+      "bytes": "49894d0d",
+      "instruction": "mov qword ptr [r13 + 0xd], rcx"
+    },
+    "0x3ce14c2": {
+      "bytes": "0f1002",
+      "instruction": "movups xmm0, xmmword ptr [rdx]"
+    },
+    "0x3ce14c5": {
+      "bytes": "410f114500",
+      "instruction": "movups xmmword ptr [r13], xmm0"
+    },
+    "0x3ce14ca": {
+      "bytes": "eb74",
+      "instruction": "jmp 0x3ce1540"
+    },
+    "0x3ce153d": {
+      "bytes": "c60003",
+      "instruction": "mov byte ptr [rax], 3"
+    },
+    "0x45591c2": {
+      "bytes": "4a8d04ad00000000",
+      "instruction": "lea rax, [r13*4]"
+    },
+    "0x45591ca": {
+      "bytes": "4c01e8",
+      "instruction": "add rax, r13"
+    },
+    "0x45591cd": {
+      "bytes": "488d2cc500000000",
+      "instruction": "lea rbp, [rax*8]"
+    },
+    "0x45591d5": {
+      "bytes": "4c01ed",
+      "instruction": "add rbp, r13"
+    },
+    "0x45591d8": {
+      "bytes": "48036f08",
+      "instruction": "add rbp, qword ptr [rdi + 8]"
+    },
+    "0x455920c": {
+      "bytes": "4a8d04ad00000000",
+      "instruction": "lea rax, [r13*4]"
+    },
+    "0x4559214": {
+      "bytes": "4c01e8",
+      "instruction": "add rax, r13"
+    },
+    "0x4559217": {
+      "bytes": "488d3cc500000000",
+      "instruction": "lea rdi, [rax*8]"
+    },
+    "0x455921f": {
+      "bytes": "4c01ef",
+      "instruction": "add rdi, r13"
+    },
+    "0x4559222": {
+      "bytes": "4801ef",
+      "instruction": "add rdi, rbp"
+    },
+    "0x45592dc": {
+      "bytes": "4a8d04ad00000000",
+      "instruction": "lea rax, [r13*4]"
+    },
+    "0x45592e4": {
+      "bytes": "4c01e8",
+      "instruction": "add rax, r13"
+    },
+    "0x45592e7": {
+      "bytes": "488d3cc500000000",
+      "instruction": "lea rdi, [rax*8]"
+    },
+    "0x45592ef": {
+      "bytes": "4c01ef",
+      "instruction": "add rdi, r13"
+    },
+    "0x45592f2": {
+      "bytes": "4801cf",
+      "instruction": "add rdi, rcx"
+    }
+  },
+  "lookup_cfg_branches": [
+    [
+      "0x4559145",
+      "je",
+      "0x45591b4"
+    ],
+    [
+      "0x4559163",
+      "jbe",
+      "0x45591bc"
+    ],
+    [
+      "0x455918a",
+      "je",
+      "0x4559359"
+    ],
+    [
+      "0x4559195",
+      "jne",
+      "0x455928d"
+    ],
+    [
+      "0x45591a3",
+      "jne",
+      "0x45592c0"
+    ],
+    [
+      "0x45591af",
+      "jmp",
+      "0x4559319"
+    ],
+    [
+      "0x45591ba",
+      "jmp",
+      "0x45591c2"
+    ],
+    [
+      "0x45591e7",
+      "je",
+      "0x4559359"
+    ],
+    [
+      "0x45591f4",
+      "je",
+      "0x4559245"
+    ],
+    [
+      "0x4559243",
+      "ja",
+      "0x4559200"
+    ],
+    [
+      "0x455926e",
+      "je",
+      "0x4559283"
+    ],
+    [
+      "0x455927e",
+      "jmp",
+      "0x4559359"
+    ],
+    [
+      "0x4559288",
+      "jmp",
+      "0x4559359"
+    ],
+    [
+      "0x45592b5",
+      "jne",
+      "0x45591ed"
+    ],
+    [
+      "0x45592bb",
+      "jmp",
+      "0x4559359"
+    ],
+    [
+      "0x4559317",
+      "ja",
+      "0x45592d0"
+    ],
+    [
+      "0x4559342",
+      "je",
+      "0x455934c"
+    ]
+  ],
+  "memcmp_relocation": [
+    "GLOB_DAT",
+    "memcmp"
+  ]
+}

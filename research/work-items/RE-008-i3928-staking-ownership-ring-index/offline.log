@@ -1,0 +1,25 @@
++ /usr/bin/python3 -B /home/user/jobs/6/research/work-items/RE-008-i3928-staking-ownership-ring-index/check.py
+PASS: 2 FDEs, 95 instruction anchors, 17 lookup CFG branches; 95 operand corruptions distinguished
+memcmp relocation: ('GLOB_DAT', 'memcmp')
+Capstone 5.0.7
++ rustc --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ objdump --version
++ rustc --edition=2021 -O /home/user/jobs/6/research/work-items/RE-008-i3928-staking-ownership-ring-index/probe.rs -o /home/user/jobs/6/work/worker35/ring-index-replay/first
++ rustc --edition=2021 -O /home/user/jobs/6/research/work-items/RE-008-i3928-staking-ownership-ring-index/probe.rs -o /home/user/jobs/6/work/worker35/ring-index-replay/repeat
+Two optimized builds identical: ba47ed42fa83fcda067c3b2fe6625e3cb32caf258aa77889d818dd1f0a2aa485
++ /home/user/jobs/6/work/worker35/ring-index-replay/first
+cases=4391808 replacements=2129277 seam_hits=32169
++ rustc --edition=2021 -O /home/user/jobs/6/work/worker35/ring-index-replay/seam-physical-index.rs -o /home/user/jobs/6/work/worker35/ring-index-replay/seam-physical-index
+REJECTED compiled model control: seam-physical-index exit 101
++ rustc --edition=2021 -O /home/user/jobs/6/work/worker35/ring-index-replay/second-slice-offset.rs -o /home/user/jobs/6/work/worker35/ring-index-replay/second-slice-offset
+REJECTED compiled model control: second-slice-offset exit 101
++ rustc --edition=2021 -O /home/user/jobs/6/work/worker35/ring-index-replay/wrong-seam-direction.rs -o /home/user/jobs/6/work/worker35/ring-index-replay/wrong-seam-direction
+REJECTED compiled model control: wrong-seam-direction exit 101
++ rustc --edition=2021 -O /home/user/jobs/6/work/worker35/ring-index-replay/miss-after-element.rs -o /home/user/jobs/6/work/worker35/ring-index-replay/miss-after-element
+REJECTED compiled model control: miss-after-element exit 101
++ rustc --edition=2021 -O /home/user/jobs/6/work/worker35/ring-index-replay/wrap-boundary.rs -o /home/user/jobs/6/work/worker35/ring-index-replay/wrap-boundary
+REJECTED compiled model control: wrap-boundary exit 101
++ rustc --edition=2021 -O /home/user/jobs/6/work/worker35/ring-index-replay/last-key-byte-ignored.rs -o /home/user/jobs/6/work/worker35/ring-index-replay/last-key-byte-ignored
+REJECTED compiled model control: last-key-byte-ignored exit 101
+PASS: six independently compiled incorrect models rejected; no target execution or emulation
