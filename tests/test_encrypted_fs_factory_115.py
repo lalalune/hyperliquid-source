@@ -240,5 +240,26 @@ class TestNativeWidthExactness(unittest.TestCase):
         manager_op(7, holder, True)
 
 
+class TestNullQwordPointers(unittest.TestCase):
+    def test_null_qword_shared_ptr_and_out_slot(self):
+        # ptr/control and the out-slot old object are pointer
+        # qwords: a plain 0 (or 2**64 wrapping to it) is the null
+        # that copies/releases/destroys nothing, exactly like None.
+        for null_qword in (0, 2 ** 64):
+            ptr = SharedPtr(null_qword, null_qword)
+            self.assertTrue(ptr.is_null())
+            self.assertTrue(ptr.copy().is_null())
+            self.assertFalse(ptr.release())
+            _, obj = create_encrypted_fs(
+                SharedPtr(null_qword, null_qword),
+                SharedPtr(null_qword, null_qword), OutSlot())
+            obj.destroy()
+            self.assertNotIn("release cipher", obj.destroy_log)
+            self.assertNotIn("release wrapped fs", obj.destroy_log)
+            slot = OutSlot(current=null_qword)
+            self.assertEqual(slot.store(obj), null_qword)
+            self.assertIs(slot.current, obj)
+
+
 if __name__ == "__main__":
     unittest.main()
