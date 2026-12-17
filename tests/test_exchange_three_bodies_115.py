@@ -93,6 +93,9 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_collect_seq_200(self):
         self.check("RE-010-i3919-exchange-collect-seq-200", [0x462fc80], 808)
 
+    def test_spot_notional_collectors(self):
+        self.check("RE-010-i3919-exchange-spot-collect", [0x50f90b0, 0x50f9bc0, 0x5b7db70, 0x5b8b400], 1304)
+
     def test_perp_books_serialize(self):
         self.check("RE-010-i3919-exchange-perp-books-serialize", [0x42013b0], 649)
 
@@ -109,8 +112,18 @@ class ExchangeThreeBodies(unittest.TestCase):
         image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         code = bytes.fromhex((packet / "rebuilt.hex").read_text())
         records = json.loads((packet / "bindings.json").read_text())["records"]
-        windows = {w["start"]: w for w in load_registry(
-            ROOT, "research/byte-windows.json")["windows"] if w["evidence"].startswith(str(packet.relative_to(ROOT)) + "/")}
+        # A later relocation packet can promote an excerpt. Audit this
+        # packet's original Rust bytes against the same live target range.
+        windows = {}
+        evidence = str((packet / "bindings.json").relative_to(ROOT))
+        for live in load_registry(ROOT)["windows"]:
+            for candidate in (live, live.get("prior_candidate")):
+                if not candidate or candidate.get("evidence") != evidence:
+                    continue
+                for key in ("id", "target", "component", "start", "end", "target_body_sha256"):
+                    self.assertEqual(candidate[key], live[key])
+                self.assertNotIn(live["start"], windows)
+                windows[live["start"]] = candidate
         self.assertEqual(sorted(windows), starts if registered else [])
         total = 0
         for row in records:
@@ -125,6 +138,8 @@ class ExchangeThreeBodies(unittest.TestCase):
             self.assertEqual(masked, {i for b in row["bindings"] for i in range(b["offset"], b["offset"] + 4)})
             if registered:
                 window = windows[start]
+                if "dependency" in row:
+                    self.assertEqual(window["dependency"], row["dependency"])
                 self.assertEqual(window["end"], end)
                 self.assertEqual(window["component"], "exchange")
                 self.assertEqual(window["source"]["body_sha256"], hashlib.sha256(source).hexdigest())
