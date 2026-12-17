@@ -49,10 +49,10 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 55,257,600/83,719,936 | 66.00292% |
-| Target .text bytes raw-equal | 53,227,908/83,719,936 | 63.57853% |
+| Target .text bytes raw-equal | 53,227,825/83,719,936 | 63.57843% |
 | Target .text bytes relocation-qualified | 55,049,156/83,719,936 | 65.75394% |
 | Whole-ELF bytes compared | 55,257,600/105,896,032 | 52.18099% |
-| Whole-ELF bytes raw-equal | 53,227,908/105,896,032 | 50.26431% |
+| Whole-ELF bytes raw-equal | 53,227,825/105,896,032 | 50.26423% |
 | First-party .text bytes compared | 13,024,441/83,719,936 | 15.55716% |
 | Indexed unwind starts with a comparison window at the same address | 111,919/135,313 | 82.71120% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
@@ -109,7 +109,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,257,600/83,719,936 bytes (66.00292%). Raw-equal positions: 53,227,908/83,719,936 (63.57853%). Whole ELF reproduced: no.
+Compared .text: 55,257,600/83,719,936 bytes (66.00292%). Raw-equal positions: 53,227,825/83,719,936 (63.57843%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 111,919 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -104104,7 +104104,7 @@ Of 135,313 node #115 unwind-index entries, 111,919 start at the address of a com
 | [serde Visitor::expecting (tuple struct NonceSetDe) (0x5b08df0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5b08df0..0x5b08e09` | Independent Rust 1.95.0 ThinLTO object | 21/25 (84.00%) |
 | [l1-shared NodeRole 4-variant JSON visit_str (0x1543ce0)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x1543ce0..0x1543dca` | first-party clean-room rebuild | 231/234 (98.72%) |
 | [l1-shared NodeRole::fmt Display (0x1553730)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x1553730..0x155379a` | first-party clean-room rebuild | 106/106 (100.00%) |
-| [l1-shared NodeRole 4-variant JSON visit_str (0x57c3c90)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x57c3c90..0x57c3d7a` | first-party clean-room rebuild | 234/234 (100.00%) |
+| [l1-shared NodeRole 4-variant JSON visit_str (0x57c3c90)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x57c3c90..0x57c3d7a` | Independent Rust 1.95.0 ThinLTO object | 215/234 (91.88%) |
 | [l1-shared priority_rate_ref_fmt_241ea90 (RE-007-node115-stream-e2-debug-byte-matches)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x241ea90..0x241ebb8` | first-party clean-room rebuild | 286/296 (96.62%) |
 | [l1-shared priority_rate_fmt_2453910 (RE-007-node115-stream-e2-debug-byte-matches)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2453910..0x2453a35` | first-party clean-room rebuild | 283/293 (96.59%) |
 | [l1-shared decibps_ref_fmt_2c7c7e0 (RE-007-node115-stream-e2-debug-byte-matches)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2c7c7e0..0x2c7c908` | first-party clean-room rebuild | 284/296 (95.95%) |
@@ -104164,11 +104164,11 @@ Of 135,313 node #115 unwind-index entries, 111,919 start at the address of a com
 | [ActionNonceField::visit_bytes (RMP, nonce) (.text._ZN19fp_debug_w2_harness4m_1411bytes_rmp3217hea9f809fec4ad522E)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2891910..0x28919cc` | first-party rebuild | 184/188 (97.87%) |
 | [ActionNonceField::visit_bytes (JSON, nonce) (.text._ZN19fp_debug_w2_harness4m_1410bytes_json17ha4d0d767f894eb18E)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x28919d0..0x2891a72` | first-party rebuild | 154/162 (95.06%) |
 | [ActionNonceField::visit_str (RMP, nonce) (.text._ZN19fp_debug_w2_harness4m_147str_rmp17h6abf779aad820a97E)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2891a80..0x2891aba` | first-party rebuild | 54/58 (93.10%) |
-| [ActionNonceField::visit_bytes (JSON, nonce) (.text._ZN19fp_debug_w2_harness4m_1410bytes_json17ha4d0d767f894eb18E)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x469a0e0..0x469a182` | first-party rebuild | 154/162 (95.06%) |
-| [ActionNonceField::visit_bytes (RMP, nonce) (.text._ZN19fp_debug_w2_harness4m_1411bytes_rmp3217hea9f809fec4ad522E)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x469a190..0x469a24c` | first-party rebuild | 184/188 (97.87%) |
-| [ActionNonceField::visit_str (RMP, nonce) (.text._ZN19fp_debug_w2_harness4m_147str_rmp17h6abf779aad820a97E)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x469a280..0x469a2ba` | first-party rebuild | 54/58 (93.10%) |
-| [ActionNonceField::visit_bytes (RMP, nonce) (.text._ZN19fp_debug_w2_harness4m_1411bytes_rmp3217hea9f809fec4ad522E)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x50ba870..0x50ba92c` | first-party rebuild | 184/188 (97.87%) |
-| [ActionNonceField::visit_str (RMP, nonce) (.text._ZN19fp_debug_w2_harness4m_147str_rmp17h6abf779aad820a97E)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x50ba930..0x50ba96a` | first-party rebuild | 54/58 (93.10%) |
+| [ActionNonceField::visit_bytes (JSON, nonce) (.text._ZN19fp_debug_w2_harness4m_1410bytes_json17ha4d0d767f894eb18E)](../research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json) | `0x469a0e0..0x469a182` | Independent Rust 1.95.0 ThinLTO object | 138/162 (85.19%) |
+| [ActionNonceField::visit_bytes (RMP, nonce) (.text._ZN19fp_debug_w2_harness4m_1411bytes_rmp3217hea9f809fec4ad522E)](../research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json) | `0x469a190..0x469a24c` | Independent Rust 1.95.0 ThinLTO object | 164/188 (87.23%) |
+| [ActionNonceField::visit_str (RMP, nonce) (.text._ZN19fp_debug_w2_harness4m_147str_rmp17h6abf779aad820a97E)](../research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json) | `0x469a280..0x469a2ba` | Independent Rust 1.95.0 ThinLTO object | 50/58 (86.21%) |
+| [ActionNonceField::visit_bytes (RMP, nonce) (.text._ZN19fp_debug_w2_harness4m_1411bytes_rmp3217hea9f809fec4ad522E)](../research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json) | `0x50ba870..0x50ba92c` | Independent Rust 1.95.0 ThinLTO object | 164/188 (87.23%) |
+| [ActionNonceField::visit_str (RMP, nonce) (.text._ZN19fp_debug_w2_harness4m_147str_rmp17h6abf779aad820a97E)](../research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json) | `0x50ba930..0x50ba96a` | Independent Rust 1.95.0 ThinLTO object | 50/58 (86.21%) |
 | [UserAndNonce::visit_seq (.text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x18037c0..0x1803929` | first-party rebuild | 346/361 (95.84%) |
 | [UserAndNonce::visit_seq (.text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2f87c90..0x2f87df9` | first-party rebuild | 345/361 (95.57%) |
 | [l1-shared drop_in_place<PairStrVec16> CGU 1 at 0x4dfa750](../research/work-items/RE-001-i3914-l1-shared-drops-and-cmp-wave1/records.json) | `0x4dfa750..0x4dfa784` | first-party clean-room rebuild | 52/52 (100.00%) |
