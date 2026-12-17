@@ -53,7 +53,10 @@ The caller supplies both directory operations for a private offline tree.
 The preflight comparison includes acquisition and callback handling
 (939 rebuilt bytes against 657), restore has 2,099 against 2,434 and
 sidecar copy includes the retry loop (1,149 against 431). These scopes
-differ. The String formatting helper at 0x37be6f0 agrees on 16 raw bytes
+differ. (Regeneration on 2026-12-17: after ed5f566c9 the sidecar copy candidate is
+1,292 bytes against 431. Restore stays at 2,578 against 2,434 and preflight at 939
+against 657, as 49acd2431 regenerated them; the figures before are from 043140db1. No
+raw-equal or relocation-qualified result changed.) The String formatting helper at 0x37be6f0 agrees on 16 raw bytes
 and all 20 after masking one GOTPCREL operand at offset 16, addend −4.
 The slot at 0x64df720 resolves to 0x167fa70 (Formatter::pad). This
 helper already has coverage elsewhere. No new byte windows are claimed.
