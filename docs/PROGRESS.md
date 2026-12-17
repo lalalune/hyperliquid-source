@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,025 | 88 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 32,290 | 103 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 116,007 | 311 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 29,147 | 128 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 32,448 | 137 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 322,102 | 1,101 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 683,765 | 1,449 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 194,677 | 216 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 33,014,121/83,719,936 bytes (39.43400%). Raw-equal positions: 32,433,004/83,719,936 (38.73988%). Whole ELF reproduced: no.
+Compared .text: 33,017,422/83,719,936 bytes (39.43794%). Raw-equal positions: 32,435,900/83,719,936 (38.74334%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 84,958 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,967 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -5853,6 +5853,15 @@ Of 135,313 node #115 unwind-index entries, 84,958 start at the address of a comp
 | [Generated wallet result (0x2cac980)](../research/work-items/RE-012-node115-cli-result-boundaries/records.json) | `0x2cac980..0x2cac9e9` | first-party clean-room rebuild | 77/105 (73.33%) |
 | [Named replica message (0x4e09ab0)](../research/work-items/RE-012-node115-replica-serialization/records.json) | `0x4e09ab0..0x4e09bff` | first-party clean-room rebuild | 287/335 (85.67%) |
 | [Command, chain and key from the command line, hl_node.rs:21 (0x564cce0)](../research/work-items/RE-012-node115-hl-node-arguments/records.json) | `0x564cce0..0x564cf36` | first-party clean-room rebuild | 536/598 (89.63%) |
+| [node/src/hl_node.rs parse_non_validator_opts (0x564d390)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x564d390..0x564d6d8` | first-party clean-room rebuild | 683/840 (81.31%) |
+| [node/src/hl_node.rs clap validator closure for Chain (0x564df90)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x564df90..0x564e0e9` | first-party clean-room rebuild | 322/345 (93.33%) |
+| [node/src/hl_node.rs clap validator closure for String (0x564e0f0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x564e0f0..0x564e19b` | first-party clean-room rebuild | 150/171 (87.72%) |
+| [node/src/hl_node.rs clap validator closure for u64 (0x56544b0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x56544b0..0x56546c0` | first-party clean-room rebuild | 477/528 (90.34%) |
+| [node/src/hl_node.rs clap validator closure for NodeIp (0x56546c0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x56546c0..0x56547cc` | first-party clean-room rebuild | 245/268 (91.42%) |
+| [node/src/hl_node.rs clap validator closure for bool (0x56547d0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x56547d0..0x5654913` | first-party clean-room rebuild | 288/323 (89.16%) |
+| [node/src/hl_node.rs clap validator closure for User (0x5654920)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x5654920..0x5654a8d` | first-party clean-room rebuild | 320/365 (87.67%) |
+| [node/src/hl_node.rs clap validator closure for Address (0x5654a90)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x5654a90..0x5654bea` | first-party clean-room rebuild | 308/346 (89.02%) |
+| [node/src/hl_node.rs str_to_owned helper for parse_subcommand (0x5655d60)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x5655d60..0x5655dd3` | first-party clean-room rebuild | 103/115 (89.57%) |
 | [l1/book Tif RMP visit_str (0x25cee60)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25cee60..0x25cef45` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x4447430)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4447430..0x4447515` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x5171260)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5171260..0x5171345` | first-party clean-room rebuild | 229/229 (100.00%) |
