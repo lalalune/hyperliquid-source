@@ -1,0 +1,17 @@
+RE-007 #3916: serde field visitors of node 115 that match a clean build but are NOT registered here, because the caller does not load
+a type name whose element count equals the number of fields, so no owner can be shown. Size in bytes, keys by field index, source form.
+0x1839920 0x4811c40          223  enabled, ip_to_override_index                         visit_bytes rmp, u32 reader, or-pattern
+0x483c4a0                    279  dry_run, latency_ema_jail_threshold                    visit_bytes rmp, u32 reader, or-pattern
+0x1838680 0x2fbe8c0 0x4810a90 162  ln, R, C, P, t, no, f, r, a, s                         visit_bytes rmp, u32 reader, or-pattern
+0x1867480 0x2feed70 0x483bdc0 519  h|l1_hash, a|hot_user_to_signature, b|hard_voter_to_signature  visit_bytes rmp, u32 reader, one arm per alias
+0x1867690 0x2feef80 0x483bfd0 202  same keys                                                visit_str rmp, usize length, arms ordered by key length
+0x1829d20 0x2fafaf0 0x4803200 224  m|isMarket, p|triggerPx, t|tpsl                        visit_bytes rmp, u32 reader, one arm per alias
+0x2f96fe0                    230  b|balance, n|nonce, c|code_hash                         visit_bytes rmp, u32 reader, one arm per alias
+0x3b55fc0                    453  token, userAndWei, existingTokenAndWei, blacklistUsers  visit_bytes json, usize length (SpotDeployAction decoder)
+0x3b55c90                    359  spot, startPx, orderSz, nOrders, nSeededLevels          visit_bytes json, usize length (SpotDeployAction decoder)
+0x3b558b0                    263  token, maxSupply, noHyperliquidity                       visit_bytes json, usize length (SpotDeployAction decoder)
+0x3b55b70                    273  token, address, evmExtraWeiDecimals                      visit_bytes json, usize length (SpotDeployAction decoder)
+0x3b55ad0                    147  spec, maxGas, fullName                                   visit_bytes json, usize length (SpotDeployAction decoder)
+0x3b56710                    173  question, outcome, amount                                visit_bytes json, usize length (UserOutcomeAction decoder)
+Not matched: 0x23c0580 0x23c0620 0x41fe460 0x41fe500 0x5474a70 (155 B, keys ln R C P t no f r a s, visit_str rmp, sret returned):
+the target tests length 1 first and dispatches all one-byte keys by one jump table. 90 arm orders of the two 2-byte keys were built; none is equal.

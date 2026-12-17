@@ -52,8 +52,7 @@ python3 research/work-items/RE-007-node115-serde-field-visitors/verify.py --rebu
 
 ## Not matched
 
-The `Oracle` byte-string visitors 0x184c520, 0x2fd2d50 and 0x4823ab0 (429 B each) have the same keys, but the build differs. They test
-only the low 32 bits of the length and store the result through RDI without returning that pointer ([leads.log](leads.log)), so they are probably private
-functions with another calling convention.
+The `Oracle` byte-string visitors 0x184c520, 0x2fd2d50 and 0x4823ab0 (429 B each) have the same keys, but they are private functions with a
+`u32` length ([leads.log](leads.log)). They match in [RE-007-node115-serde-field-visitors-2](../RE-007-node115-serde-field-visitors-2/README.md).
 
 The eight visitors of `Exchange` also match this recipe. They are not registered here: another worker registered them first.
