@@ -172,6 +172,41 @@ def test_out_slot_must_be_one_element_list():
             assert bad in ({}, [], [None, None])
 
 
+def test_outer_member_sub_shapes_are_exact_dicts():
+    # Plain-dict shapes only: a str/list outer, member or sub-object
+    # used to raise TypeError on the field load, not refuse cleanly,
+    # and must not touch the out slot.
+    getters = (getter_a, getter_b, getter_c, getter_d, getter_e, getter_f)
+    for bad in (None, [], "field788"):
+        for getter in getters:
+            out = [None]
+            try:
+                getter(bad, out)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"non-dict outer accepted: {bad!r}")
+            assert out == [None]
+    cases = (
+            (lambda o: o.update(field788=[]), getters),
+            (lambda o: o["field788"].update(field30="x"),
+             (getter_a, getter_b)),
+            (lambda o: o["field788"].update(field8e8=None),
+             (getter_c, getter_d, getter_e)))
+    for mutate, affected in cases:
+        outer = _outer()
+        mutate(outer)
+        for getter in affected:
+            out = [None]
+            try:
+                getter(outer, out)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-dict member/sub accepted")
+            assert out == [None]
+
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -183,6 +218,7 @@ TESTS = [
     test_fields_read_at_native_width,
     test_bool_and_float_fields_refuse,
     test_out_slot_must_be_one_element_list,
+    test_outer_member_sub_shapes_are_exact_dicts,
     test_packet_checks,
 ]
 
