@@ -10,14 +10,15 @@ foundation window, down to every call, jump-table and data destination?
 
 - build.py --census lists unregistered complete FDEs whose immediate-masked instruction sequence equals
   that of a registered offset-aligned node115 window of at most 400 bytes, keeping families with a
-  foundation canonical (census.json; the count is in offline.log).
-- build.py --match accepts a candidate only if (1) the canonical window has a binary compiled source that
+  foundation canonical, plus, for every foundation window over 400 bytes, all unregistered complete FDEs of
+  exactly its length with no shape filter (census.json; counts in offline.log).
+- build.py --match tries every foundation canonical of a family and accepts a candidate only if (1) the canonical window has a binary compiled source that
   is not a placed (predicted-operand) body and is not itself a twin window, (2) that compiled source compares
   relocation-qualified with the canonical's own target bytes, (3) the same compiled source compares
   relocation-qualified with the candidate, using the canonical's relocation list, and (4) every relocation
   field of the candidate resolves to exactly the destination the canonical's field resolves to (rule (h):
   same callees, GOT slots, jump tables and data).
-- Result: 88 windows, 8,420 bytes, 7,321 raw-equal, duplicates of 15 canonicals (per-canonical counts in
+- Result: 204 windows, 14,053 bytes, 12,000 raw-equal, duplicates of 47 canonicals (per-canonical counts in
   offline.log). Each new window reuses its canonical's source entry and dependency tag unchanged.
 
 ## Inference and limits
@@ -25,7 +26,8 @@ foundation window, down to every call, jump-table and data destination?
 - Identical code with identical destinations at two addresses is read as the same monomorphization emitted
   twice (separate codegen units or crates). Credit is exactly as strong as the canonical's own claim:
   where the canonical is layout-equivalent, so is the duplicate. Labels name the canonical.
-- Candidates are limited to the shape census (<= 400-byte canonicals); larger duplicates are not searched.
+- Negative result: no FDE over 400 bytes passes for any larger foundation canonical; all accepted windows are
+  at most 400 bytes.
 - Dependency-tagged windows (rust-core, rust-alloc, vendored-crates) are not first-party credit.
 
 Files: build.py (--census, --match, --register), census.json, windows.json, offline.log, MANIFEST.sha256.
