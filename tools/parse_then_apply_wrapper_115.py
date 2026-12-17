@@ -37,6 +37,16 @@ def _byte(value, name):
     return value & 0xFF
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_pointer(value):
+    """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
+    opaque non-integer tokens stay live."""
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 class Status:
     """A 16-byte RocksDB Status: code + message (ownership transfers)."""
 
@@ -85,7 +95,7 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
         if record is not None:
             if record.get("verification", 0) == VERIFICATION_SKIP:
                 continue
-            if arg5 is None:
+            if _is_null_pointer(arg5):
                 return Status(NOT_FOUND, NOT_FOUND_OPTION + key), applied, overflow
             applied[key] = value
             continue

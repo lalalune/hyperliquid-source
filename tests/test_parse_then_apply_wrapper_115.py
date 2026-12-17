@@ -179,3 +179,19 @@ def test_whitespace_key_after_separator_is_kept():
         "max_open_files=1; =2", TYPE_INFO)
     assert st.code == NOT_FOUND and applied == {"max_open_files": "1"}
     assert st.message == "Unrecognized option "
+
+
+def test_null_qword_arg5_faults_on_value_parse_path():
+    # arg5 is an opaque pointer the per-entry apply requires
+    # non-null: a plain 0 (or 2**64 wrapping to it) is the null
+    # arg5 that returns kNotFound, exactly like None, instead of
+    # applying the entry. Verification-4 entries still skip.
+    for null_qword in (0, 2 ** 64):
+        st, applied, ov, destroyed = parse_then_apply(
+            "max_open_files=1", TYPE_INFO, arg5=null_qword)
+        assert st.code == NOT_FOUND
+        assert st.message == "Could not find optionmax_open_files"
+        assert applied == {}
+        st, applied, ov, destroyed = parse_then_apply(
+            "rate_limiter=x", TYPE_INFO, arg5=null_qword)
+        assert st.ok and applied == {}
