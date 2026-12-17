@@ -1,0 +1,75 @@
+$ python3 research/work-items/RE-010-i3919-exchange-decoder-links/extract.py <build-root>
+windows described 43 not rebuilt []
+fields 4047 {'jump': 232, 'code': 2598, 'object': 285, 'pool': 88, 'bytes': 376, 'table': 107, 'location': 360, 'unresolved': 1} left open because equal bodies differ 1
+$ python3 research/work-items/RE-010-i3919-exchange-decoder-links/rebuild.py
+{
+ "windows": 43,
+ "bytes": 281788,
+ "raw_equal_bytes": [
+  266161,
+  276143
+ ],
+ "raw_equal_windows": 6,
+ "rules": {
+  "code held-out-callers": {
+   "confirmed": 727,
+   "refuted": 24
+  },
+  "code import": {
+   "confirmed": 869
+  },
+  "code unique-content": {
+   "refuted": 18
+  },
+  "jump jump-table": {
+   "confirmed": 232
+  },
+  "location held-out-callers": {
+   "confirmed": 360
+  },
+  "object held-out-callers": {
+   "confirmed": 282
+  },
+  "pool constant-pool": {
+   "confirmed": 72
+  },
+  "table link-order": {
+   "confirmed": 10
+  }
+ },
+ "not_predicted": {
+  "bytes ambiguous": 101,
+  "bytes no-candidate": 196,
+  "bytes short-literal": 79,
+  "code ambiguous": 676,
+  "code no-candidate": 284,
+  "object ambiguous": 3,
+  "pool ambiguous": 16,
+  "table ambiguous": 97,
+  "unresolved no-candidate": 1
+ },
+ "jump_table_anchors": 522,
+ "jump_table_order_inversions": 0,
+ "shift_controls": 2552
+}
+$ python3 -m unittest -v tests.test_exchange_decoder_links_115.ExchangeDecoderLinks.test_replay_and_registry tests.test_exchange_decoder_links_115.ExchangeDecoderLinks.test_predictions_ignore_operands_in_scope
+test_replay_and_registry (tests.test_exchange_decoder_links_115.ExchangeDecoderLinks.test_replay_and_registry) ... ok
+test_predictions_ignore_operands_in_scope (tests.test_exchange_decoder_links_115.ExchangeDecoderLinks.test_predictions_ignore_operands_in_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 48.133s
+
+OK
+$ refuted predictions by callee
+18 0x2f0cfc0 unique-content _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapN
+3 0x3002db0 held-out-callers _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsjk9I3E8nWik_16alt_
+3 0x3005bb0 held-out-callers _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc
+3 0x4852f10 held-out-callers _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc
+2 0x64dfeb0 held-out-callers _RINvNtCs4twdogIc8L2_9rmp_serde6decode7any_numINtB2_13ReadRefReaderShE
+2 0x64e4878 held-out-callers _RINvNtCseZLGIP4nfcW_9rmp_serde6decode7any_numINtB2_13ReadRefReaderShE
+2 0x2f3e830 held-out-callers _RINvXsj_NtCseZLGIP4nfcW_9rmp_serde6decodeQINtB6_12DeserializerINtB6_1
+2 0x230c6f0 held-out-callers _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsjk9I3E8nWik_16alt_s
+2 0x3d90a50 held-out-callers _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsjk9I3E8nWik_16alt_s
+2 0x5b1fa30 held-out-callers _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsjk9I3E8nWik_16alt_s
+2 0x64e4878 held-out-callers _RINvNtCs6D41kX73fT9_9rmp_serde6decode7any_numINtB2_13ReadRefReaderShE
+1 0x3930410 held-out-callers _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapN

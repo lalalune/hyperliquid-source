@@ -1,0 +1,113 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x619a120",
+  "end": "0x619a1fc",
+  "fde_verified": true,
+  "licensed_census_comparison": {
+    "normalized_equal": true,
+    "source_sha256": "6e8440ed3f1bf702d6343587afae294bf1c5d1900bf200c0f84c5ddc4656bd24",
+    "normalization_fields": [
+      {
+        "offset": 22,
+        "kind": 2,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 114,
+        "kind": 4,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 196,
+        "kind": 4,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 216,
+        "kind": 4,
+        "width": 4,
+        "addend": -4
+      }
+    ],
+    "scope": "existing native ownership evidence, not Rust candidate"
+  },
+  "direct_call_xrefs": [
+    {
+      "site": "0x619a75e",
+      "caller_start": "0x619a5a0",
+      "caller_end": "0x619a98a"
+    },
+    {
+      "site": "0x619acf0",
+      "caller_start": "0x619a9d0",
+      "caller_end": "0x619b7af"
+    },
+    {
+      "site": "0x619b1fb",
+      "caller_start": "0x619a9d0",
+      "caller_end": "0x619b7af"
+    },
+    {
+      "site": "0x619b9a5",
+      "caller_start": "0x619b870",
+      "caller_end": "0x619bb1f"
+    }
+  ],
+  "cases": 69581,
+  "cases_sha256": "7af17193cda344f72d36ea63bea527306a5add9b30fd132d4557a35fd5f77911",
+  "oracle_output_sha256": "75dc955c977b904c95b08464b5c3b6885e66897d66057907763c69037a38e038",
+  "candidate_output_sha256": "75dc955c977b904c95b08464b5c3b6885e66897d66057907763c69037a38e038",
+  "golden_controls": [
+    "1 3735928559 0 0 1",
+    "1 0 1 1 1",
+    "1 4294967295 5 5 1",
+    "1 4026531840 5 5 1",
+    "1 0 2 2 1",
+    "1 3735928559 0 1 1",
+    "1 3735928559 0 6 1",
+    "0 3735928559 77 1 1",
+    "1 0 1 999 0"
+  ],
+  "mutations": [
+    {
+      "name": "read-window",
+      "different_rows": 932
+    },
+    {
+      "name": "read-failure",
+      "different_rows": 3164
+    },
+    {
+      "name": "decode-count",
+      "different_rows": 17007
+    },
+    {
+      "name": "terminal-high-bits",
+      "different_rows": 153
+    }
+  ],
+  "comparison": {
+    "target_bytes": 220,
+    "candidate_bytes": 264,
+    "target_sha256": "bac5b24dd214dd3941592dd85f283c6ca7620b4bf93adfb733437a93a5b07e5d",
+    "candidate_sha256": "4c2802c8d8a44ff0965ef8a9f9277baa9e634aed231236c4dc47286ea660cfb0",
+    "raw_equal": false,
+    "normalization": "none",
+    "abi_equal": false,
+    "same_build_twice": true
+  },
+  "versions": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+  },
+  "sources": {
+    "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/util/coding.cc": "25a35aa488ffcf04a1525c042ca5189b823892449e267d48fe20165262d96339",
+    "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/util/coding.h": "333f1ce907c656ec52b194a8e28cf5456cb1c994bec94e181756f124b59f979d",
+    "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/table/plain/plain_table_key_coding.cc": "025d883842369dc8d114b4a514d5499b8fa71b5d08f22d32d85c0d9112392089",
+    "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/LICENSE.Apache": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  }
+}

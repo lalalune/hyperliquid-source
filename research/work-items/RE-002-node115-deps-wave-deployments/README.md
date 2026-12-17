@@ -28,6 +28,17 @@ complete match:
   integer, the other four a plain one.
 - The enum read at 0x1fe6bc0 holds the field `childAddresses` in its third variant
   and nothing in the first two.
+- `RegisterSpot::tokens` is one newtype over a two-element array of `Unvalidated`
+  tokens; the array has a sequence reader of its own.
+- `unjailed` of `CValidatorAction::Register` and `::ChangeProfile` defaults to
+  false, and `SetPerpAnnotation::displayName` and `::keywords` have defaults.
+- `VoteGlobalAction::SetReferenceOracleConfig` (wire name `TT`) has a default for its
+  last map `s`: a sequence may end after `d` and `o`.
+- `UserGenesis` reads a one-level token newtype in `Unvalidated`, pairs of user and
+  string, of token and string, and of user and flag.
+- The probe is built at 16 and at 8 codegen units. Both `UserGenesis` decoders and
+  one `SetPerpAnnotation` decoder match only at 8 units; at 16 their code differs,
+  for `UserGenesis` in the unwind cleanup of its vectors.
 
 Every function refers to a `{pointer, length}` pair that describes the expected
 type. [census.py](census.py) resolves it through `.rela.dyn` and stores the text
@@ -36,26 +47,38 @@ as `target_names`. Copies of one compiled body must refer to the same name.
 | Target name | Bytes | FDEs |
 |---|---:|---:|
 | `struct RegisterTemplateArgs with 4 elements` | 8,409 | 3 |
+| `struct variant CValidatorAction::ChangeProfile with 7 elements` | 7,412 | 3 |
+| `struct variant CValidatorAction::Register with 3 elements` | 5,975 | 3 |
+| `struct variant VoteGlobalAction::SetReferenceOracleConfig with 3 elements` | 5,965 | 3 |
 | `struct UnvalidatedTemplateInstance with 3 elements` | 5,879 | 3 |
 | `struct RegisterTemplateArgs with 4 elements` | 7,884 | 2 |
 | `struct variant SpotDeployAction::RegisterHyperliquidity with 5 elements` | 7,578 | 2 |
+| `struct variant Hip3DeployAction::SetPerpAnnotation with 5 elements` | 6,767 | 2 |
+| `struct variant VoteGlobalAction::SetReferenceOracleConfig with 3 elements` | 5,951 | 2 |
 | `struct UnvalidatedNamedOutcomeTemplateInstance with 2 elements` | 3,924 | 3 |
+| `struct variant CValidatorAction::ChangeProfile with 7 elements` | 5,606 | 2 |
 | `struct variant SpotDeployAction::RegisterToken2 with 3 elements` | 5,605 | 2 |
 | `struct variant GossipPriorityGasAuctionChange::EnableAndRestart with 2 elements` | 3,689 | 3 |
 | `struct UnvalidatedTemplateInstance with 3 elements` | 5,218 | 2 |
+| `struct variant CValidatorAction::Register with 3 elements` | 5,080 | 2 |
 | `struct RawMarginTier with 2 elements` | 3,306 | 3 |
 | `struct variant SetBole::RateLimit with 7 elements` | 4,149 | 2 |
 | `struct UnvalidatedNamedOutcomeTemplateInstance with 2 elements` | 3,904 | 2 |
+| `struct variant Hip3DeployAction::SetPerpAnnotation with 5 elements` | 7,620 | 1 |
+| `struct variant SpotDeployAction::UserGenesis with 4 elements` | 6,484 | 1 |
+| `struct variant SpotDeployAction::UserGenesis with 4 elements` | 6,457 | 1 |
 | `struct variant GossipPriorityGasAuctionChange::EnableAndRestart with 2 elements` | 3,091 | 2 |
+| `struct variant SpotDeployAction::RegisterSpot with 1 element` | 2,942 | 2 |
 | `struct variant SpotDeployAction::RegisterHyperliquidity with 5 elements` | 5,786 | 1 |
 | `struct RawMarginTier with 2 elements` | 2,616 | 2 |
 | `struct variant SpotDeployAction::RegisterToken2 with 3 elements` | 4,402 | 1 |
+| `struct variant SpotDeployAction::RegisterSpot with 1 element` | 2,464 | 1 |
 | none | 2,899 | 2 |
 | none | 276 | 3 |
 | none | 267 | 2 |
 | none | 160 | 2 |
 
-The 42 complete FDEs (173,379 bytes, 161,705 raw-equal) come from 19 compiled shapes. All differences lie in four-byte relocation fields. Apart from the type
+The 65 complete FDEs (307,152 bytes, 286,195 raw-equal) come from 31 compiled shapes. All differences lie in four-byte relocation fields. Apart from the type
 names above, no destination is claimed: calls, panic locations and field-name
 literals stay masked.
 

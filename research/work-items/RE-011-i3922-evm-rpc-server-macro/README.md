@@ -10,16 +10,18 @@ ThinLTO, 16 codegen units and overflow checks. 1.97.1 gives different layouts.
 ## Result
 
 110 functions (72,271 bytes) of node #115 equal a function of this build at the
-same length, outside relocation fields. 75 of them (58,226 bytes) are registered here. The other 35 were already registered
-and get no new credit: `0x16b3d20` and `0x16ba380`, plus 33 registered by other packets
+same length, outside relocation fields. 72 of them (57,471 bytes) are registered here. The other 38 were already registered
+and get no new credit: `0x16b3d20` and `0x16ba380`, plus 36 registered by other packets
 while this one was being built (most by the #3924 eth-rpc JSON writer packet, and three
-ParamsObject readers). Our records keep all 110 as evidence.
+ParamsObject readers). `0x2674270` and `0x26742c0` were registered as orderbook
+first-party code. They are alloy's `Index` visitor closures, so this change retags them as
+that dependency. Our records keep all 110 as evidence.
 
 | owner | functions | bytes |
 |---|---:|---:|
 | evm-rpc (first-party) | 10 | 27,798 |
 | vendored-crates:serde_json | 26 | 17,455 |
-| vendored-crates:alloy_rpc_types_eth | 14 | 5,445 |
+| vendored-crates:alloy_rpc_types_eth | 11 | 4,690 |
 | vendored-crates:hashbrown | 6 | 2,272 |
 | vendored-crates:jsonrpsee_types | 3 | 1,494 |
 | rust-core | 5 | 1,247 |

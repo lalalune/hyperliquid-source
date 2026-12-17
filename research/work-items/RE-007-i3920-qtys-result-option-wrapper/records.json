@@ -1,0 +1,41 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": "-C save-temps",
+ "records": [
+  {
+   "id": "node115-fp-i3920-qtys-result-option-2a882a0",
+   "start": 44597920,
+   "end": 44598129,
+   "symbol": "_ZN2qw4qtys7wrapper17hda9c9b41cff89b5eE",
+   "source_offset": 0,
+   "length": 209,
+   "source_body_sha256": "b4be0560e8fbd4c572dbe5f715b2935a413a43d9082b827ebec32ab1c859c0c1",
+   "target_body_sha256": "2252fa628df2b4c7b2f24094e73439856a4e5733f5165a30cfb9f5b5b175966b",
+   "raw_equal_bytes": 202,
+   "raw_equal": false,
+   "relocation_bytes": 8,
+   "relocations": [
+    {
+     "offset": 61,
+     "width": 4,
+     "tail": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2qw4qtys5inner17hb257c4caaf26b394E",
+     "destination": "0x2a83ef0",
+     "check": "callee differs: node 2718 bytes, probe 382"
+    },
+    {
+     "offset": 195,
+     "width": 4,
+     "tail": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr37drop_in_place$LT$qw..err..L1Error$GT$17h64de374f61179b2cE",
+     "destination": "0x2aae850",
+     "check": "callee not in probe objects"
+    }
+   ]
+  }
+ ]
+}

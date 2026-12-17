@@ -586,11 +586,9 @@ impl Book {
         if self.oid_to_slot.contains_key(&req.oid) {
             return Err(price_cap_or(InsertError::DuplicateOid(req.oid)));
         }
-        if let Some(cloid) = req.cloid
-            && self.cloid_tracker.contains_key(&(req.user, cloid))
-        {
-            return Err(price_cap_or(InsertError::DuplicateCloid(cloid)));
-        }
+        // No client-ID test: 0x58fc770 and its callers 0x559c760, 0x5593810
+        // and 0x55f7090 never read the tracker, and a repeated ID rests
+        // (RE-006-node115-whole-match-call).
         if self.kind == BookKind::Perp
             && !req.reduce_only
             && let Some(oi_cap) = self.max_open_interest

@@ -9,7 +9,7 @@ $ python3 compare.py --header --check
  "eh_frame_cie_runs": 3,
  "fdes_padded_as_last_of_an_object": 457
 }
-75771 windows rechecked, 0 no longer registered as compared
+95894 windows rechecked, 0 no longer registered as compared
 {
  "groups": {
   "all": {
@@ -19,63 +19,63 @@ $ python3 compare.py --header --check
    "lsdas": 52682
   },
   "compared": {
-   "functions": 112264,
-   "fde_bytes": 6099744,
-   "lsda_bytes": 1676346,
-   "lsdas": 38910
+   "functions": 114557,
+   "fde_bytes": 6221292,
+   "lsda_bytes": 1703815,
+   "lsdas": 39634
   },
   "raw_equal_code": {
-   "functions": 68638,
-   "fde_bytes": 3216172,
+   "functions": 68804,
+   "fde_bytes": 3219492,
    "lsda_bytes": 423485,
    "lsdas": 14151
   },
   "rebuilt": {
-   "functions": 75771,
-   "fde_bytes": 3860836,
-   "lsda_bytes": 950806,
-   "lsdas": 21095
+   "functions": 95894,
+   "fde_bytes": 4983776,
+   "lsda_bytes": 1239164,
+   "lsdas": 29433
   },
   "equal": {
-   "functions": 75662,
-   "fde_bytes": 3852780,
-   "lsda_bytes": 948006,
-   "lsdas": 21013
+   "functions": 95735,
+   "fde_bytes": 4972784,
+   "lsda_bytes": 1235287,
+   "lsdas": 29310
   },
   "equal_raw_equal_code": {
-   "functions": 49112,
-   "fde_bytes": 2161284,
-   "lsda_bytes": 168700,
-   "lsdas": 6294
+   "functions": 63516,
+   "fde_bytes": 2890064,
+   "lsda_bytes": 333970,
+   "lsdas": 11672
   },
   "equal_among_several_records": {
-   "functions": 3872,
-   "fde_bytes": 184564,
-   "lsda_bytes": 36566,
-   "lsdas": 1405
+   "functions": 6022,
+   "fde_bytes": 262308,
+   "lsda_bytes": 51372,
+   "lsdas": 2150
   },
   "equal_under_8_literal_bytes": {
-   "functions": 468,
-   "fde_bytes": 9420,
-   "lsda_bytes": 0,
-   "lsdas": 0
+   "functions": 1214,
+   "fde_bytes": 24652,
+   "lsda_bytes": 12,
+   "lsdas": 3
   }
  },
  "results": {
   "call-site-ranges": {
-   "windows": 8,
-   "fde_bytes": 592,
-   "lsda_bytes": 206
+   "windows": 10,
+   "fde_bytes": 728,
+   "lsda_bytes": 246
   },
   "equal": {
-   "windows": 75662,
-   "fde_bytes": 3852780,
-   "lsda_bytes": 948006
+   "windows": 95735,
+   "fde_bytes": 4972784,
+   "lsda_bytes": 1235287
   },
   "padding": {
-   "windows": 101,
-   "fde_bytes": 7464,
-   "lsda_bytes": 2594
+   "windows": 149,
+   "fde_bytes": 10264,
+   "lsda_bytes": 3631
   }
  }
 }
@@ -83,9 +83,10 @@ $ python3 -m unittest tests.test_unwind_comparison_115 -v
 test_committed_results (tests.test_unwind_comparison_115.UnwindComparison.test_committed_results) ... ok
 test_every_record_decodes (tests.test_unwind_comparison_115.UnwindComparison.test_every_record_decodes) ... ok
 test_header_is_derived_from_the_records (tests.test_unwind_comparison_115.UnwindComparison.test_header_is_derived_from_the_records) ... ok
+test_linker_relaxations_are_checked (tests.test_unwind_comparison_115.UnwindComparison.test_linker_relaxations_are_checked) ... ok
 test_object_reader_round_trip_and_controls (tests.test_unwind_comparison_115.UnwindComparison.test_object_reader_round_trip_and_controls) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests
+Ran 5 tests
 
 OK

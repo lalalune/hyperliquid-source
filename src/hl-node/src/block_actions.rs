@@ -513,9 +513,11 @@ impl Plan {
                 let who = action.signer.and_then(|signer| account(ledgers, signer, action.known_user));
                 let who = match (who, action.named) {
                     (Ok(who), Some((named, index))) => {
-                        let is_vault = |address: &Address| ledgers.vaults.get(address).is_some();
+                        let leader = |address: &Address| ledgers.vaults.get(address).map(|vault| vault.leader);
                         let owner = |address: &Address| ledgers.sub_accounts.owner(address);
-                        vault_address::resolve(self.chain, index, named, who.account, is_vault, owner)?
+                        let assets = || named_assets(&action.step);
+                        let named = vault_address::Action { index, named, account: who.account, assets };
+                        vault_address::resolve(self.chain, named, ledgers.perps.markets.len(), leader, owner)?
                             .map(|account| Who { account, ..who })
                     }
                     (who, _) => who,
@@ -573,6 +575,26 @@ impl Plan {
             Ok(results)
         })
     }
+}
+
+/// The assets that `0x4d90ba0` reads of an action for a vault, or its tag.
+fn named_assets(step: &Step) -> Result<Result<Vec<u32>, u16>, String> {
+    let too_long = Err(vault_address::TAG_TOO_LONG);
+    Ok(match step {
+        // `0x4d90bf3` gives no DEX, and the vault actions only the first.
+        Step::Noop | Step::ScheduleCancel(_) | Step::DustingOptOut(_) | Step::Vault(_) => Ok(Vec::new()),
+        Step::Cancel(rows) if rows.len() > vault_address::MAX_ROWS => too_long,
+        Step::Cancel(rows) => Ok(rows.iter().map(|(asset, _)| *asset).collect()),
+        Step::Order(batch) => {
+            Ok(batch.rows.iter().map(|row| u32::from_le_bytes(row[32..36].try_into().expect("four bytes"))).collect())
+        }
+        Step::Modify(request) if request.is_batch && request.len() > vault_address::MAX_ROWS => too_long,
+        Step::Modify(request) => Ok(request.assets().collect()),
+        Step::Leverage(request) => Ok(vec![request.asset]),
+        Step::IsolatedMargin(request) => Ok(vec![request.asset]),
+        // Class 2 is refused before.
+        _ => return Err("the assets of this action for a vault are not known".into()),
+    })
 }
 
 /// The key that signed, and the account that it acts for.
@@ -1710,11 +1732,68 @@ mod tests {
         assert!(!ledgers.replay.rings.contains_key(&first));
         assert!(ledgers.replay.rings.contains_key(&OWNER));
 
-        // A vault is looked up first, and its rules are not established.
+    }
+
+    #[test]
+    fn the_assets_of_an_action_for_a_vault_are_those_of_its_rows() {
+        let order = |asset| Order {
+            asset,
+            is_buy: true,
+            price: Quantity::from_atoms(1).unwrap(),
+            size: Quantity::from_atoms(1).unwrap(),
+            reduce_only: false,
+            order_type: OrderType::Limit(TimeInForce::Gtc),
+            cloid: None,
+        };
+        let orders = [order(3), order(1), order(3)];
+        let step = Step::Order(perp_ledger::batch(&orders, Grouping::Na, false).unwrap());
+        assert_eq!(named_assets(&step), Ok(Ok(vec![3, 1, 3])));
+        let row = |asset| Modification { oid: OrderId::Numeric(1), order: order(asset) };
+        let modify = |rows: &[Modification], is_batch| Step::Modify(modify::Request::new(rows, false, is_batch).unwrap());
+        assert_eq!(named_assets(&modify(&[row(7)], false)), Ok(Ok(vec![7])));
+        assert_eq!(named_assets(&modify(&[row(2), row(4)], true)), Ok(Ok(vec![2, 4])));
+        let many = vec![row(0); 10_001];
+        assert_eq!(named_assets(&modify(&many, true)), Ok(Err(0x158)));
+        assert_eq!(named_assets(&modify(&many[1..], true)).map(|assets| assets.map(|a| a.len())), Ok(Ok(10_000)));
+        let cancels = |rows| Step::Cancel(vec![(5, OrderId::Numeric(1)); rows]);
+        assert_eq!(named_assets(&cancels(10_001)), Ok(Err(0x158)));
+        assert_eq!(named_assets(&cancels(2)), Ok(Ok(vec![5, 5])));
+        let leverage = Step::Leverage(leverage::Request { asset: 6, is_cross: true, leverage: 2 });
+        assert_eq!(named_assets(&leverage), Ok(Ok(vec![6])));
+        let margin = Step::IsolatedMargin(isolated_margin::Request { asset: 8, ntli: 1 });
+        assert_eq!(named_assets(&margin), Ok(Ok(vec![8])));
+        assert_eq!(named_assets(&Step::ScheduleCancel(None)), Ok(Ok(vec![])));
+        assert!(named_assets(&Step::Withdraw { wei: 1 }).is_err());
+    }
+
+    #[test]
+    fn the_leader_acts_for_its_vault_on_the_first_dex() {
+        let mut ledgers = traded();
+        let rejected = ActionResult::Rejected;
+        let (spot_user, cancel) = (28, 3);
         let vault = [0x77; 20];
         ledgers.vaults.insert(vault, OWNER, "v", false);
-        let error = named_at(&mut ledgers, now + 10, vec![(OWNER, now + 20, Some((vault, spot_user)), dust())]);
-        assert_eq!(error.unwrap_err(), "acting for a vault is not implemented");
+        let markets = ledgers.perps.markets.len() as u32;
+        let now = START + 11_000;
+        let cancels = |asset, rows| Step::Cancel(vec![(asset, OrderId::Numeric(99)); rows]);
+        let rows = vec![
+            (USER, now + 10, Some((vault, spot_user)), Step::DustingOptOut(true)),
+            (OWNER, now + 10, Some((vault, spot_user)), Step::DustingOptOut(true)),
+            // The assets come before the leader.
+            (USER, now + 11, Some((vault, cancel)), cancels(markets, 1)),
+            (OWNER, now + 11, Some((vault, cancel)), cancels(0, 10_001)),
+            (OWNER, now + 12, Some((vault, cancel)), cancels(markets - 1, 2)),
+        ];
+        let results = named_at(&mut ledgers, now, rows).unwrap();
+        assert_eq!(results[..4], [rejected(0x80), APPLIED, rejected(0x64), rejected(0x158)]);
+        assert!(matches!(&results[4], ActionResult::Cancelled(rows) if rows.len() == 2), "{results:?}");
+        assert_eq!(ledgers.spot.spot_dusting_opted_out_users, [vault].into());
+        // A refused lookup leaves the nonce of the key.
+        let again = vec![(OWNER, now + 11, Some((vault, spot_user)), Step::DustingOptOut(false))];
+        assert_eq!(named_at(&mut ledgers, now + 20, again).unwrap(), [APPLIED]);
+        let spot = vec![(OWNER, now + 30, Some((vault, cancel)), cancels(10_000, 1))];
+        let error = named_at(&mut ledgers, now + 30, spot).unwrap_err();
+        assert_eq!(error, "an asset of a spot pair or of another DEX for a vault is not implemented");
     }
 
     #[test]

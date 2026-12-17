@@ -556,10 +556,13 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         cur = dict(w)
         while "prior_candidate" in cur and cur["evidence"].split("/")[-2] not in ELIGIBLE_ABCI_PACKETS:
             prior = cur.pop("prior_candidate")
-            for key in ("id", "target", "component", "start", "end", "target_body_sha256"):
+            for key in ("target", "start", "end", "target_body_sha256"):
                 if key in prior and prior[key] != w[key]:
                     raise ValueError(f"prior candidate changes {key} for {w['id']}")
             cur.update(prior)
+            # A later reattribution or rename keeps the live component and id; target, bounds and body stay strict.
+            cur["component"] = w["component"]
+            cur["id"] = w["id"]
         ev_name = cur.get("evidence", "").split("/")[-2]
         if ev_name in ELIGIBLE_ABCI_PACKETS:
             raw_abci_windows.append(cur)

@@ -1,0 +1,540 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-rust-core-async-drop-29ea4e0",
+   "start": 43951328,
+   "end": 43951396,
+   "instance": "the future of an async fn with 48 bytes of Copy parameters, a u8 and an owned parameter moved into the awaited future",
+   "probe_symbol": "core::ptr::drop_in_place<app::w29ea4e0_d::{{closure}}>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::w29ea4e0_d::{{closure}}>"
+   ],
+   "symbol": "_ZN4core3ptr65drop_in_place$LT$app..w29ea4e0_d..$u7b$$u7b$closure$u7d$$u7d$$GT$17h9077c2d3613fc8d8E",
+   "source_offset": 0,
+   "source_body_sha256": "d8fe89f910fa5a7c1889e686d281caad92362e311355e332be6290af9a6cf2b5",
+   "relocations": [
+    {
+     "offset": 28,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 47,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 64,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 28,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_29e4430; destination 0x29e4430 is that address",
+     "symbol": "n115_29e4430",
+     "field_target": 43926576,
+     "named": 43926576
+    },
+    {
+     "offset": 47,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_29f5390; destination 0x29f5390 is that address",
+     "symbol": "n115_29f5390",
+     "field_target": 43996048,
+     "named": 43996048
+    },
+    {
+     "offset": 64,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-async-drop-2a9fb70",
+   "start": 44694384,
+   "end": 44694417,
+   "instance": "the future of an async fn that awaits a future built from its one owned parameter",
+   "probe_symbol": "core::ptr::drop_in_place<app::a2a9fb70::{{closure}}>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::a2a9fb70::{{closure}}>"
+   ],
+   "symbol": "_ZN4core3ptr63drop_in_place$LT$app..a2a9fb70..$u7b$$u7b$closure$u7d$$u7d$$GT$17hd3cf640756b16a12E",
+   "source_offset": 68,
+   "source_body_sha256": "f7f3d222e3b42b0c293a703190ceba4f452fd1474071e336824ce702a70d2386",
+   "relocations": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 28,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 11,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a97d80; destination 0x2a97d80 is that address",
+     "symbol": "n115_2a97d80",
+     "field_target": 44662144,
+     "named": 44662144
+    },
+    {
+     "offset": 28,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2aa1170; destination 0x2aa1170 is that address",
+     "symbol": "n115_2aa1170",
+     "field_target": 44700016,
+     "named": 44700016
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-async-drop-2aaab40",
+   "start": 44739392,
+   "end": 44739454,
+   "instance": "the future of an async fn that moves a String into a task and awaits its join handle",
+   "probe_symbol": "core::ptr::drop_in_place<app::x2aaab40_c::{{closure}}>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::x2aaab40_c::{{closure}}>"
+   ],
+   "symbol": "_ZN4core3ptr65drop_in_place$LT$app..x2aaab40_c..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8fc43d58cb19b0e7E",
+   "source_offset": 101,
+   "source_body_sha256": "a7532e5aa425fdc336dca344657ec6c17a9dd2a7fb644a6015fbc34de8f55752",
+   "relocations": [
+    {
+     "offset": 57,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 57,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-async-drop-2aabe00",
+   "start": 44744192,
+   "end": 44744256,
+   "instance": "the future of an async fn with a u8 parameter and an owned parameter moved into the awaited future",
+   "probe_symbol": "core::ptr::drop_in_place<app::w2aabe00_a::{{closure}}>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::w2aabe00_a::{{closure}}>"
+   ],
+   "symbol": "_ZN4core3ptr65drop_in_place$LT$app..w2aabe00_a..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7ecc278cca451b41E",
+   "source_offset": 163,
+   "source_body_sha256": "729883855e0db09c2ec9eb8ff77d96c9ea13751158416e9501dd46e387971348",
+   "relocations": [
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 60,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 21,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2aa9d60; destination 0x2aa9d60 is that address",
+     "symbol": "n115_2aa9d60",
+     "field_target": 44735840,
+     "named": 44735840
+    },
+    {
+     "offset": 43,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2aa59f0; destination 0x2aa59f0 is that address",
+     "symbol": "n115_2aa59f0",
+     "field_target": 44718576,
+     "named": 44718576
+    },
+    {
+     "offset": 60,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-async-drop-2aac7d0",
+   "start": 44746704,
+   "end": 44746768,
+   "instance": "the future of an async fn with a u8 parameter and an owned parameter moved into the awaited future",
+   "probe_symbol": "core::ptr::drop_in_place<app::w2aabe00_a::{{closure}}>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::w2aabe00_a::{{closure}}>"
+   ],
+   "symbol": "_ZN4core3ptr65drop_in_place$LT$app..w2aabe00_a..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7ecc278cca451b41E",
+   "source_offset": 163,
+   "source_body_sha256": "729883855e0db09c2ec9eb8ff77d96c9ea13751158416e9501dd46e387971348",
+   "relocations": [
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 60,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 21,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2aa9d60; destination 0x2aaaac0 is another function (window node115-nr-w9-2aaaac0)",
+     "symbol": "n115_2aa9d60",
+     "field_target": 44739264,
+     "named": 44735840
+    },
+    {
+     "offset": 43,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2aa59f0; destination 0x2aa7750 is another function",
+     "symbol": "n115_2aa59f0",
+     "field_target": 44726096,
+     "named": 44718576
+    },
+    {
+     "offset": 60,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-async-drop-2ac34f0",
+   "start": 44840176,
+   "end": 44840269,
+   "instance": "the future of an async fn that keeps a String across one await",
+   "probe_symbol": "core::ptr::drop_in_place<app::x2ac34f0_a::{{closure}}>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::x2ac34f0_a::{{closure}}>"
+   ],
+   "symbol": "_ZN4core3ptr65drop_in_place$LT$app..x2ac34f0_a..$u7b$$u7b$closure$u7d$$u7d$$GT$17hcdeed3e7a61152a0E",
+   "source_offset": 227,
+   "source_body_sha256": "7caf39fc1871133f6d32bf29b4e1e19d3d25dd066fc2fdc2d0ab92461d30def1",
+   "relocations": [
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 49,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 89,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 21,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ac6d10; destination 0x2ac6d10 is that address",
+     "symbol": "n115_2ac6d10",
+     "field_target": 44854544,
+     "named": 44854544
+    },
+    {
+     "offset": 49,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 81,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 89,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-async-drop-2c8cd80",
+   "start": 46714240,
+   "end": 46714273,
+   "instance": "the future of an async fn that awaits a future built from its one owned parameter",
+   "probe_symbol": "core::ptr::drop_in_place<app::a2a9fb70::{{closure}}>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::a2a9fb70::{{closure}}>"
+   ],
+   "symbol": "_ZN4core3ptr63drop_in_place$LT$app..a2a9fb70..$u7b$$u7b$closure$u7d$$u7d$$GT$17hd3cf640756b16a12E",
+   "source_offset": 68,
+   "source_body_sha256": "f7f3d222e3b42b0c293a703190ceba4f452fd1474071e336824ce702a70d2386",
+   "relocations": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 28,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 11,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a97d80; destination 0x2c86020 is another function",
+     "symbol": "n115_2a97d80",
+     "field_target": 46686240,
+     "named": 44662144
+    },
+    {
+     "offset": 28,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2aa1170; destination 0x2c8d400 is another function",
+     "symbol": "n115_2aa1170",
+     "field_target": 46715904,
+     "named": 44700016
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-async-drop-2c93260",
+   "start": 46740064,
+   "end": 46740126,
+   "instance": "the future of an async fn that moves a String into a task and awaits its join handle",
+   "probe_symbol": "core::ptr::drop_in_place<app::x2aaab40_c::{{closure}}>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::x2aaab40_c::{{closure}}>"
+   ],
+   "symbol": "_ZN4core3ptr65drop_in_place$LT$app..x2aaab40_c..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8fc43d58cb19b0e7E",
+   "source_offset": 101,
+   "source_body_sha256": "a7532e5aa425fdc336dca344657ec6c17a9dd2a7fb644a6015fbc34de8f55752",
+   "relocations": [
+    {
+     "offset": 57,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 57,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-async-drop-2ca6d30",
+   "start": 46820656,
+   "end": 46820749,
+   "instance": "the future of an async fn that keeps a String across one await",
+   "probe_symbol": "core::ptr::drop_in_place<app::x2ac34f0_a::{{closure}}>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::x2ac34f0_a::{{closure}}>"
+   ],
+   "symbol": "_ZN4core3ptr65drop_in_place$LT$app..x2ac34f0_a..$u7b$$u7b$closure$u7d$$u7d$$GT$17hcdeed3e7a61152a0E",
+   "source_offset": 227,
+   "source_body_sha256": "7caf39fc1871133f6d32bf29b4e1e19d3d25dd066fc2fdc2d0ab92461d30def1",
+   "relocations": [
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 49,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 89,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 21,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ac6d10; destination 0x2ca9d90 is another function",
+     "symbol": "n115_2ac6d10",
+     "field_target": 46833040,
+     "named": 44854544
+    },
+    {
+     "offset": 49,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 81,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 89,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-async-drop-5a57d10",
+   "start": 94731536,
+   "end": 94731629,
+   "instance": "the future of an async fn that keeps a String across one await",
+   "probe_symbol": "core::ptr::drop_in_place<app::x2ac34f0_a::{{closure}}>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::x2ac34f0_a::{{closure}}>"
+   ],
+   "symbol": "_ZN4core3ptr65drop_in_place$LT$app..x2ac34f0_a..$u7b$$u7b$closure$u7d$$u7d$$GT$17hcdeed3e7a61152a0E",
+   "source_offset": 227,
+   "source_body_sha256": "7caf39fc1871133f6d32bf29b4e1e19d3d25dd066fc2fdc2d0ab92461d30def1",
+   "relocations": [
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 49,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 89,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 21,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ac6d10; destination 0x5a5a3e0 is another function",
+     "symbol": "n115_2ac6d10",
+     "field_target": 94741472,
+     "named": 44854544
+    },
+    {
+     "offset": 49,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 81,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 89,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  }
+ ]
+}

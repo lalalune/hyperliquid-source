@@ -14,7 +14,9 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(HERE.with_name("RE-010-node115-agent-serialize-borrowed-identity")))
 from byte_progress import compare, digest, require
+from agent_serialize_links import named_call, replay
 from elf_index import sections
 from fde_extents import eh_frame_records
 
@@ -65,6 +67,7 @@ def dest(body, start, off):
 
 def check(body, start, data, secs, syms=None):
     rel = relative(data, secs)
+    calls = {}
     seen = dict()
     for off, va, part in CALLS:
         require(body[off - 1] == 0xe8, "call opcode")
@@ -72,7 +75,7 @@ def check(body, start, data, secs, syms=None):
         if syms is None:
             require(d == va, "target call")
         else:
-            require(part in syms[d][0], "probe call kind at +0x%x" % off)
+            calls[off] = named_call(syms, d, part)
         seen.setdefault(va, d)
         require(seen[va] == d, "one callee per target callee")
     got = []
@@ -90,7 +93,7 @@ def check(body, start, data, secs, syms=None):
         if syms is None:
             require(d == va, "target string address")
         require(read(data, secs, d, len(text)) == text, "newtype name literal")
-    return got
+    return got if syms is None else dict(start=start, calls=calls)
 
 
 def target():
@@ -160,9 +163,9 @@ def main():
     print(json.dumps(dict(direct_callers=[hex(c) for c in CALLERS], got_targets=tgot, newtype_callee_size=nt_size)))
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-        body, pgot, psizes = build(Path(tmp) / "first")
-        second, _, _ = build(Path(tmp) / "second")
-        require(body == second, "build drift")
+        body, link, psizes = build(Path(tmp) / "first")
+        second, second_link, second_sizes = build(Path(tmp) / "second")
+        require(body == second and link == second_link and psizes == second_sizes, "build drift")
         print(json.dumps(dict(probe_main_agent_serialize_sizes=psizes)))
         if args.controls:
             print(json.dumps(control(captured, tmp)))
@@ -191,11 +194,13 @@ def main():
                   relocations=rows, target_got_targets=tgot, direct_callers=[hex(c) for c in CALLERS],
                   target_body_sha256=digest(captured), source_body_sha256=digest(body), comparison=result,
                   rejected_mutations=rejected)
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
-        path = HERE / name
-        if args.write:
+    if args.write:
+        for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
+            path = HERE / name
             path.write_bytes(value)
-        require(path.read_bytes() == value, "drift in " + name)
+            require(path.read_bytes() == value, "drift in " + name)
+    else:
+        replay(HERE, report, body, [captured], [link])
     print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
 
 

@@ -11,13 +11,13 @@
   },
   "source_counts": {
     "closure_location_fdes": 48,
-    "registered_evm_rpc_windows": 301,
+    "registered_evm_rpc_windows": 306,
     "bracketed_residual_fdes": 5,
     "bracketed_residual_fdes_still_unregistered": 2,
     "method_xref_fdes": 11,
-    "unified_distinct_fdes": 324,
-    "unified_total_bytes": 288143,
-    "registered_bytes_in_unified_set": 186517,
+    "unified_distinct_fdes": 329,
+    "unified_total_bytes": 290657,
+    "registered_bytes_in_unified_set": 189031,
     "unified_fdes_without_registered_window": 23,
     "unified_bytes_without_registered_window": 101626
   },
@@ -25,11 +25,11 @@
     "bracketed_residual": 5,
     "closure_location": 48,
     "method_xref": 11,
-    "reach_data_pointer": 155,
-    "reach_direct_call": 2,
+    "reach_data_pointer": 156,
+    "reach_direct_call": 4,
     "reach_root": 3,
-    "reach_unreached": 164,
-    "registered_window": 301
+    "reach_unreached": 166,
+    "registered_window": 306
   },
   "bracketed_residual_extents": [
     {
@@ -306,20 +306,20 @@
   },
   "call_graph_summary": {
     "roots": 3,
-    "internal_e8_e9_edges": 240,
-    "reachable_from_roots_by_direct_branches": 5,
-    "relocated_data_pointers_to_unified_fdes": 101,
-    "reachable_with_data_pointer_seeds": 160,
-    "unified_fdes_not_reached": 164,
+    "internal_e8_e9_edges": 243,
+    "reachable_from_roots_by_direct_branches": 7,
+    "relocated_data_pointers_to_unified_fdes": 102,
+    "reachable_with_data_pointer_seeds": 163,
+    "unified_fdes_not_reached": 166,
     "outbound_edges_by_registered_component": {
       "action-wire": 1,
       "evm": 1,
-      "foundation": 895,
+      "foundation": 913,
       "info-api": 2,
       "storage": 39,
       "transport": 17
     },
-    "outbound_distinct_uncompared_callees": 141,
+    "outbound_distinct_uncompared_callees": 136,
     "note": "Edges are direct E8/E9 landings on .eh_frame FDE starts; indirect calls through vtables or dyn dispatch are not resolved. Callees outside the unified set belong to dependency or sibling components, so total_function_windows stays null for identity."
   },
   "unregistered_unified_fdes": [
@@ -439,5 +439,5 @@
       "size": 8611
     }
   ],
-  "inventory_tsv_sha256": "3625e60f99ad1e6fbc68972a73be179396ad1954a64d921247bef8c7883a2ffd"
+  "inventory_tsv_sha256": "565737250fe7aeb718967d04bf9ac04828ea00b14f29ebc04f60caef9cbfb181"
 }

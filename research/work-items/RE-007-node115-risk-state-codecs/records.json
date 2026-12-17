@@ -45,13 +45,13 @@
  },
  "boundary": "complete .eh_frame FDE extent at each start address",
  "summary": {
-  "windows": 44,
-  "target_bytes": 19004,
+  "windows": 43,
+  "target_bytes": 18585,
   "raw_equal_windows": 0,
-  "relocation_qualified_windows": 44,
+  "relocation_qualified_windows": 43,
   "unmatched_windows": 0,
-  "raw_equal_bytes": 17336,
-  "relocation_bytes": 1804,
+  "raw_equal_bytes": 16974,
+  "relocation_bytes": 1744,
   "non_relocation_difference_bytes": 0
  },
  "records": [
@@ -5154,187 +5154,6 @@
    "non_relocation_difference_offsets": []
   },
   {
-   "id": "node115-risk-codecs-535f760",
-   "function": "Serialize::serialize",
-   "component": "risk",
-   "role": "RawMarginTier::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type",
-   "attribution": "The struct name RawMarginTier and both field names are the strings this body loads; margin tables belong to risk.",
-   "dependency": null,
-   "start": 87422816,
-   "end": 87423235,
-   "start_hex": "0x535f760",
-   "end_hex": "0x535f903",
-   "target_fde_bytes": 419,
-   "built_bytes": 419,
-   "source_offset": 16694,
-   "source_body_sha256": "3a0a1df01779901eeb5e2b3349201a77720f2a1884eafc0adf7440be1ed27ef1",
-   "target_body_sha256": "1d5fb6cab15bb50d5c531badd286b9d62b06d58d358514c85f623dedf6fafcb9",
-   "status": "relocation-qualified",
-   "relocations": [
-    {
-     "offset": 24,
-     "width": 4,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_rjem_malloc",
-     "data": null,
-     "resolved": "0x64df480",
-     "function": "0x6355830"
-    },
-    {
-     "offset": 54,
-     "width": 4,
-     "kind": 2,
-     "addend": -4,
-     "symbol": "anon.28f133568283daa616d7adb20507fd0c.1.llvm.8157126298669645753",
-     "data": [
-      "5261774d617267696e54696572",
-      []
-     ],
-     "resolved": "0x924df1",
-     "content": "'RawMarginTier'"
-    },
-    {
-     "offset": 84,
-     "width": 4,
-     "kind": 2,
-     "addend": -4,
-     "symbol": "anon.28f133568283daa616d7adb20507fd0c.2.llvm.8157126298669645753",
-     "data": [
-      "6c6f776572426f756e64",
-      []
-     ],
-     "resolved": "0x924dfe",
-     "content": "'lowerBound'"
-    },
-    {
-     "offset": 107,
-     "width": 4,
-     "kind": 4,
-     "addend": -4,
-     "symbol": "_RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCshEyb4saXVS_9rmp_serde6encode5ErrorENtNtCs3RhTuUXlPMy_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCsjk0NtDB9z4q_17risk_state_codecs3qty3NtlEB32_",
-     "data": null,
-     "resolved": "0x4feffe0"
-    },
-    {
-     "offset": 135,
-     "width": 4,
-     "kind": 2,
-     "addend": -4,
-     "symbol": "anon.28f133568283daa616d7adb20507fd0c.3.llvm.8157126298669645753",
-     "data": [
-      "6d61784c65766572616765",
-      []
-     ],
-     "resolved": "0x924e08",
-     "content": "'maxLeverage'"
-    },
-    {
-     "offset": 158,
-     "width": 4,
-     "kind": 4,
-     "addend": -4,
-     "symbol": "_RINvXsa_NtNtNtCscdbY1qU4H1L_5serde7private3ser7contentINtB6_15SerializeStructNtNtCshEyb4saXVS_9rmp_serde6encode5ErrorENtNtCs3RhTuUXlPMy_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCsjk0NtDB9z4q_17risk_state_codecs6margin11MaxLeverageEB32_",
-     "data": null,
-     "resolved": "0x4ff1320"
-    },
-    {
-     "offset": 254,
-     "width": 4,
-     "kind": 4,
-     "addend": -4,
-     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.3819815275569876231",
-     "data": null,
-     "resolved": "0x5b20290"
-    },
-    {
-     "offset": 290,
-     "width": 4,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_rjem_sdallocx",
-     "data": null,
-     "resolved": "0x64df4a0",
-     "function": "0x635de30"
-    },
-    {
-     "offset": 321,
-     "width": 4,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
-     "data": null,
-     "resolved": "0x64df498",
-     "function": "0x141e264"
-    },
-    {
-     "offset": 334,
-     "width": 4,
-     "kind": 4,
-     "addend": -4,
-     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content15SerializeStructNtNtCsgxAKma07WBe_10serde_json5error5ErrorEECsjk0NtDB9z4q_17risk_state_codecs.llvm.8157126298669645753",
-     "data": null,
-     "resolved": "0x53dd1b0"
-    },
-    {
-     "offset": 342,
-     "width": 4,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
-     "data": null,
-     "resolved": "0x64df4c0",
-     "function": "0x1680cab"
-    },
-    {
-     "offset": 365,
-     "width": 4,
-     "kind": 4,
-     "addend": -4,
-     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtNtCscdbY1qU4H1L_5serde7private3ser7content7ContentECsjk0NtDB9z4q_17risk_state_codecs.llvm.3819815275569876231",
-     "data": null,
-     "resolved": "0x5b20290"
-    },
-    {
-     "offset": 401,
-     "width": 4,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_rjem_sdallocx",
-     "data": null,
-     "resolved": "0x64df4a0",
-     "function": "0x635de30"
-    },
-    {
-     "offset": 409,
-     "width": 4,
-     "kind": 4,
-     "addend": -4,
-     "symbol": "_Unwind_Resume",
-     "data": null,
-     "resolved": "0x63f0a50"
-    },
-    {
-     "offset": 415,
-     "width": 4,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
-     "data": null,
-     "resolved": "0x64df4c0",
-     "function": "0x1680cab"
-    }
-   ],
-   "bytes": 419,
-   "raw_equal_bytes": 362,
-   "relocation_bytes": 60,
-   "non_relocation_bytes": 359,
-   "equal_non_relocation_bytes": 359,
-   "raw_equal": false,
-   "relocation_qualified": true,
-   "non_relocation_difference_offsets": []
-  },
-  {
    "id": "node115-risk-codecs-53601d0",
    "function": "Serialize::serialize",
    "component": "risk",
@@ -5347,7 +5166,7 @@
    "end_hex": "0x5360373",
    "target_fde_bytes": 419,
    "built_bytes": 419,
-   "source_offset": 17113,
+   "source_offset": 16694,
    "source_body_sha256": "7866c6ab42e90a753be25dfbcba1e6ae3cff51559547719e63164319beddd840",
    "target_body_sha256": "21e649b969341969e670949b39d11a3edfbaf742cec09d90cdbfb7344f9b2c27",
    "status": "relocation-qualified",
@@ -5528,7 +5347,7 @@
    "end_hex": "0x5360642",
    "target_fde_bytes": 386,
    "built_bytes": 386,
-   "source_offset": 17532,
+   "source_offset": 17113,
    "source_body_sha256": "313cafd40ccaf23e151b07ab50f73916afb4eaf0f12a037473bbb7dd61ceae3f",
    "target_body_sha256": "f47f857a676bdb2079f94a5ada104b35f74ae136f3b4718bdfef36bd418cd3aa",
    "status": "relocation-qualified",
@@ -5709,7 +5528,7 @@
    "end_hex": "0x536175e",
    "target_fde_bytes": 1086,
    "built_bytes": 1086,
-   "source_offset": 17918,
+   "source_offset": 17499,
    "source_body_sha256": "5a2bde64db6c43299387bb6d589d52a3a48cfa8ece84749cdc050461ac2ae325",
    "target_body_sha256": "477830ac2aa548579d8d14318781ce40d3cebe7b69fc395afdc630563a2e2d68",
    "status": "relocation-qualified",

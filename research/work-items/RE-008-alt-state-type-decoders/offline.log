@@ -82,3 +82,38 @@ rebuilt json-value 3 windows
 verified 54 windows 227774 bytes 213481 raw-equal
 $ census.py --verify
 verified 54 windows 227774 bytes 213481 raw-equal
+
+# Unit 3: ValidatorL1VoteTracker (features vote-tracker and vote-rows). The json build is repeated because the state
+# harness gained these feature-gated definitions after its unit 2 build; vt is repeated from the final sources.
+$ build.sh state work/b/vt-rows-json --features json,vote-rows
+    Finished `release` profile [optimized] target(s) in 51.07s
+$ census.py --add vt-rows-json=... ; census.py --verify vt-rows-json=...
+windows 58 bytes 258021 raw-equal 241826 bodies 41 {}
+rebuilt vt-rows-json 1 windows
+verified 58 windows 258021 bytes 241826 raw-equal
+$ build.sh state work/b/vt-rows --features vote-rows
+    Finished `release` profile [optimized] target(s) in 1m 37s
+$ census.py --add vt-rows=... ; census.py --verify vt-rows=...
+windows 61 bytes 261066 raw-equal 244583 bodies 42 {}
+rebuilt vt-rows 3 windows
+verified 61 windows 261066 bytes 244583 raw-equal
+$ build.sh state work/b/vt-rows-json-value --features json,io-drop-value,vote-rows
+    Finished `release` profile [optimized] target(s) in 1m 04s
+$ census.py --add vt-rows-json-value=... ; census.py --verify vt-rows-json-value=...
+windows 62 bytes 266744 raw-equal 249828 bodies 43 {}
+rebuilt vt-rows-json-value 1 windows
+verified 62 windows 266744 bytes 249828 raw-equal
+$ build.sh state work/b/json --features json (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 55.29s
+$ census.py --add json=... ; census.py --verify json=...
+windows 62 bytes 266744 raw-equal 249828 bodies 43 {}
+rebuilt json 5 windows
+verified 62 windows 266744 bytes 249828 raw-equal
+$ build.sh state work/b/vt --features full,vote-tracker (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 2m 46s
+$ census.py --add vt=... ; census.py --verify vt=...
+windows 62 bytes 266744 raw-equal 249828 bodies 43 {}
+rebuilt vt 3 windows
+verified 62 windows 266744 bytes 249828 raw-equal
+$ census.py --verify
+verified 62 windows 266744 bytes 249828 raw-equal

@@ -578,15 +578,35 @@ mod tests {
 }
 
 pub mod roots {
+    //! Roots that keep one poll instance in this crate. Pick one with a feature:
+    //! two instances in one build share the deadline bodies and outline them.
     use super::*;
     use std::hint::black_box;
     type Roots = (*const (), *const ());
     fn roots<F: Future>(_: &F) -> Roots {
         (F::poll as *const (), std::ptr::drop_in_place::<F> as *const ())
     }
+    #[cfg(not(feature = "roots-connect"))]
     #[inline(never)]
     pub fn frame(stream: &mut Stream, timed: bool, desc: &str, limit: u64) -> Roots {
         roots(&TcpRead(stream, timed).read_bytes(limit, desc))
+    }
+    #[cfg(feature = "roots-connect")]
+    async fn peer(address: std::net::SocketAddr) -> Option<std::net::SocketAddr> {
+        Stream::connect(address).await.ok()?.peer_addr().ok()
+    }
+    /// The connector `0x5ab3b90` has other callers in the node, so it stays out of line.
+    #[cfg(feature = "roots-connect")]
+    pub fn dial(address: std::net::SocketAddr) -> Roots {
+        roots(&peer(address))
+    }
+    #[cfg(feature = "roots-connect")]
+    pub fn dial2(address: std::net::SocketAddr) -> Roots {
+        roots(&Stream::connect(address))
+    }
+    #[cfg(feature = "roots-connect")]
+    pub fn connect(client: &mut crate::tcp::client::Client, seconds: f64) -> Roots {
+        roots(&client.connect(seconds))
     }
     #[inline(never)]
     pub fn other(n: u64, m: u64) -> anyhow::Error {
@@ -594,6 +614,9 @@ pub mod roots {
     }
     #[inline(never)]
     pub fn keep() {
+        #[cfg(not(feature = "roots-connect"))]
         black_box((frame as *const (), other as *const ()));
+        #[cfg(feature = "roots-connect")]
+        black_box((dial as *const (), dial2 as *const (), connect as *const (), other as *const ()));
     }
 }

@@ -76,7 +76,7 @@ class FunctionOwners(unittest.TestCase):
         types = {r['type']: r for r in table('type-owners.tsv')}
         for r in self.rows:
             if r['rule'] == 'own-type':
-                self.assertNotRegex(r['evidence'], r'\((split|pattern|ambiguous|none)\)')
+                self.assertNotRegex(r['evidence'], r'\((split|pattern|layer|ambiguous|none)\)')
             if r['rule'] == 'type-unsettled':
                 self.assertEqual(r['class'], 'lead')
         self.assertEqual(types['RawSignatureTracker']['owner'], 'component:l1-shared')

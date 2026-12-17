@@ -78,7 +78,7 @@ pub struct SideMap<T = Text>(pub [T; 2]);
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct OutcomeArgs {
     pub quote_token: Index,
-    pub name_and_description: (Text, Text),
+    pub name_and_description: NameAndDescription,
     pub side_names: SideMap,
 }
 
@@ -87,7 +87,7 @@ pub struct OutcomeSettlement {
     pub outcome: Index,
     pub settle_fraction: Text,
     pub details: Text,
-    pub name_and_description: (Text, Text),
+    pub name_and_description: NameAndDescription,
     pub side_names: SideMap,
 }
 
@@ -113,7 +113,7 @@ pub enum UnvalidatedTemplateRole {
 pub struct Template {
     pub id: Text,
     pub role: UnvalidatedTemplateRole,
-    pub name_and_description: (Text, Text),
+    pub name_and_description: NameAndDescription,
     pub keyword_to_hint: UnvalidatedCollection<L1Map<Text, HintKind>>,
 }
 
@@ -149,8 +149,8 @@ pub struct SetSubDeployerInput {
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RegisterTokensAndQuestion {
     pub quote_token: Index,
-    pub question_name_and_description: (Text, Text),
-    pub fallback_name_and_description: (Text, Text),
+    pub question_name_and_description: NameAndDescription,
+    pub fallback_name_and_description: NameAndDescription,
     pub named_outcomes: UnvalidatedCollection<Vec<(Text, Text)>>,
 }
 
@@ -158,7 +158,7 @@ pub struct RegisterTokensAndQuestion {
 pub struct SettleQuestion2 {
     pub question: Index,
     pub outcome_settlements: UnvalidatedCollection<BTreeSet<OutcomeSettlement>>,
-    pub name_and_description: (Text, Text),
+    pub name_and_description: NameAndDescription,
 }
 
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -690,4 +690,12 @@ pub enum VoteGlobalAction {
     Rrr_(bool),
     Sss_(bool),
     Ttt_,
+}
+
+/// A name and a description. A struct, not a pair: the node clones both strings before it stores
+/// either one, which a derived struct `clone` does and the tuple `clone` does not.
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct NameAndDescription {
+    pub name: Text,
+    pub description: Text,
 }

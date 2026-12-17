@@ -1,0 +1,17 @@
+{
+ "id_prefix": "node115-rust-core-async-drop-",
+ "shard": "research/byte-windows/dep-rust-core-async-drops.json",
+ "component": "foundation",
+ "dependency": "rust-core",
+ "source_kind": "Rust drop glue (core::ptr::drop_in_place) of an async fn future with stand-in awaitees",
+ "min_bytes": 10,
+ "symbol": "drop_in_place",
+ "label": "core (rustc 1.95.0) drop glue for %(instance)s (%(start)s)",
+ "types": {
+  "a2a9fb70": "the future of an async fn that awaits a future built from its one owned parameter",
+  "w2aabe00_a": "the future of an async fn with a u8 parameter and an owned parameter moved into the awaited future",
+  "w29ea4e0_d": "the future of an async fn with 48 bytes of Copy parameters, a u8 and an owned parameter moved into the awaited future",
+  "x2ac34f0_a": "the future of an async fn that keeps a String across one await",
+  "x2aaab40_c": "the future of an async fn that moves a String into a task and awaits its join handle"
+ }
+}

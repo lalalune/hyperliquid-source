@@ -1,0 +1,57 @@
+$ cargo +1.95.0 --version; rustc +1.95.0 -Vv
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ grep -A1 name.=..const-hex. harness/Cargo.lock
+name = "const-hex"
+version = "1.14.0"
+$ python3 research/work-items/RE-011-node115-evm-block-writers/run.py --build OUT    (RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0", codegen-units 4 and 10 for evm_ser)
+    Finished `release` profile [optimized] target(s) in 37.80s
+    Finished `release` profile [optimized] target(s) in 36.24s
+$ python3 research/work-items/RE-011-node115-evm-block-writers/run.py --write OUT/cgu-4/release/deps OUT/cgu-10/release/deps
+('evm', '') 11 6326
+('foundation', 'vendored-crates') 17 6597
+windows 28 bytes 12923 {'operand or attribution check': 5}
+(starts already covered in the registry are skipped; an earlier selection on an older main gave 39 windows / 17,420 bytes)
+$ python3 -B research/work-items/RE-011-node115-evm-block-writers/run.py --verify --rebuild OUT/cgu-4/release/deps OUT/cgu-10/release/deps
+verified 28 windows 12923 bytes 11927 raw-equal
+$ not selected (negative results)
+0x2472b70 250, 0x2f0df30 250: BTreeMap drop glue of a filler type (stand-in), not credited
+0x37bb7c0 145, 0x4e0dd90 145: operand check fails (constant 66303466 at +33)
+0x5b5f190 320: BodyWire JSON writer, a layout stand-in type, not credited
+$ windows (start, bytes, raw-equal, component, dependency, symbol)
+0x22f2c20 833 778 evm - <evm_ser::evm::m_sendtoevmdata::SendToEvmData as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0x233a820 275 251 foundation vendored-crates <rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize
+0x233b960 391 359 foundation vendored-crates <rmp_serde::encode::Compound<alloc::vec::Vec<u8>, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<alloy_prim
+0x233baf0 325 306 foundation vendored-crates <rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize
+0x298ac30 780 757 foundation vendored-crates <alloy_primitives::bits::fixed::FixedBytes<20: usize> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::e
+0x298c640 299 276 foundation vendored-crates <alloy_primitives::bits::fixed::FixedBytes<32: usize> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::e
+0x391a6f0 325 309 foundation vendored-crates <rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize
+0x44da780 833 766 evm - <evm_ser::evm::m_sendtoevmdata::SendToEvmData as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0x44fbb50 391 356 foundation vendored-crates <rmp_serde::encode::Compound<alloc::vec::Vec<u8>, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<alloy_prim
+0x4652d10 458 417 foundation vendored-crates <serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, allo
+0x465c560 374 316 foundation vendored-crates <serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, ruin
+0x4e2e850 780 759 foundation vendored-crates <alloy_primitives::bits::fixed::FixedBytes<20: usize> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::e
+0x4e2f1f0 299 278 foundation vendored-crates <alloy_primitives::bits::fixed::FixedBytes<32: usize> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::e
+0x52712c0 349 319 foundation vendored-crates <rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStructVariant>::se
+0x531cd60 331 303 foundation vendored-crates <alloy_primitives::bytes_::Bytes as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0x531ceb0 229 208 foundation vendored-crates <alloy_primitives::bytes_::Bytes as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter
+0x5af51a0 278 251 evm - <evm_ser::evm::m_readprecompileinput::ReadPrecompileInput as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec
+0x5af52c0 278 251 evm - <evm_ser::evm::m_readprecompileinput::ReadPrecompileInput as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serd
+0x5af53e0 394 371 evm - <evm_ser::evm::m_readprecompileinput::ReadPrecompileInput as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::V
+0x5af5570 1414 1346 evm - <evm_ser::evm::m_readprecompileresult::ReadPrecompileResult as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec:
+0x5af5ee0 492 424 evm - <evm_ser::evm::m_readprecompileresult::ReadPrecompileResult as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_se
+0x5af62f0 355 305 evm - <evm_ser::evm::m_blockandreceipts::BlockAndReceipts as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<
+0x5af6710 326 292 evm - <evm_ser::evm::m_systemtx::SystemTx as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>>>
+0x5b051f0 833 766 evm - <evm_ser::evm::m_sendtoevmdata::SendToEvmData as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0x5b5e940 290 249 evm - <evm_ser::evm::m_receipt::Receipt as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>>>
+0x5b68c60 275 250 foundation vendored-crates <rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize
+0x5b69050 391 359 foundation vendored-crates <rmp_serde::encode::Compound<alloc::vec::Vec<u8>, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<alloy_prim
+0x5b6bb40 325 305 foundation vendored-crates <rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize
+$ overlaps.py
+(no output)

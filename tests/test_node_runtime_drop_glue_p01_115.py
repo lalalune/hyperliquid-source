@@ -17,15 +17,15 @@ class DropGlueP01Tests(unittest.TestCase):
         self.assertNotIn("registry+", (PACKET / "harness/Cargo.lock").read_text())
         rows = (PACKET / "MANIFEST.sha256").read_text().split("\n")
         rows = [r.split("  ", 1) for r in rows if r]
-        self.assertGreaterEqual(len(rows), 26)
+        self.assertGreaterEqual(len(rows), 27)
         for digest, rel in rows:
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
     def test_self_test(self) -> None:
         out = subprocess.check_output([sys.executable, str(PACKET / "verify.py"), "--self-test"], text=True)
         doc = json.loads(out)
-        self.assertEqual(doc["summary"]["window_count"], 22)
-        self.assertEqual(doc["summary"]["total_bytes"], 2449)
+        self.assertEqual(doc["summary"]["window_count"], 23)
+        self.assertEqual(doc["summary"]["total_bytes"], 2586)
         self.assertTrue(all(doc["negative_controls"].values()))
 
 

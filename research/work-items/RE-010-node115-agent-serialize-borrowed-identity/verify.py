@@ -14,7 +14,9 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(HERE))
 from byte_progress import compare, digest, require
+from agent_serialize_links import named_call, replay
 from elf_index import sections
 from fde_extents import eh_frame_records
 
@@ -69,13 +71,14 @@ def dest(body, start, off):
 
 def check(f, body, start, data, secs, seen, syms=None):
     rel = relative(data, secs)
+    calls = {}
     for off, va in f["calls"]:
         require(body[off - 1] == 0xe8, "call opcode")
         d = dest(body, start, off)
         if syms is None:
             require(d == va, "target call")
         else:
-            require(KIND[va] in syms[d][0], "probe call kind at +0x%x" % off)
+            calls[off] = named_call(syms, d, KIND[va])
         seen.setdefault(va, d)
         require(seen[va] == d, "one callee per target callee")
     got = []
@@ -93,7 +96,7 @@ def check(f, body, start, data, secs, seen, syms=None):
         if syms is None:
             require(d == va, "target string address")
         require(read(data, secs, d, len(text)) == text, "literal %r" % text)
-    return got
+    return got if syms is None else dict(start=start, calls=calls)
 
 
 def rows_of(f):
@@ -144,9 +147,8 @@ def build(path, probe=HERE / "harness", exact=True):
         bodies = [read(data, secs, va, size) for va in hits]
         require(all(compare(b, bodies[0], rows_of(f))["relocation_qualified"] for b in bodies),
                 "same-size instances differ outside relocation fields")
-        for va, body in zip(hits, bodies):
-            check(f, body, va, data, secs, dict(), syms)
-        out.append(dict(body=bodies[0], instances=len(hits)))
+        links = [check(f, body, va, data, secs, dict(), syms) for va, body in zip(hits, bodies)]
+        out.append(dict(body=bodies[0], instances=len(hits), links=links))
     return out
 
 
@@ -177,7 +179,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         first = build(Path(tmp) / "first")
         second = build(Path(tmp) / "second")
-        require([x["body"] for x in first] == [x["body"] for x in second], "build drift")
+        require(first == second, "build drift")
         print(json.dumps(dict((f["name"], dict(probe_instances_of_target_size=x["instances"]))
                               for f, x in zip(FUNCS, first))))
         if args.controls:
@@ -213,11 +215,13 @@ def main():
     report = dict(target_sha256=SHA, cargo=CARGO, profile=profile, builds=2,
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   windows=windows)
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", blob)]:
-        path = HERE / name
-        if args.write:
+    if args.write:
+        for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", blob)]:
+            path = HERE / name
             path.write_bytes(value)
-        require(path.read_bytes() == value, "drift in " + name)
+            require(path.read_bytes() == value, "drift in " + name)
+    else:
+        replay(HERE, report, blob, [t["body"] for t in captured], [x["links"][0] for x in first])
     print(json.dumps(results))
 
 
