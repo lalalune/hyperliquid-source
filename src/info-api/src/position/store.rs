@@ -69,6 +69,7 @@ impl TierStore<'_> {
     /// Resolve the selector only when the position reaches the enabled scan.
     /// The resolver returns bytes starting at each requested address, including
     /// interior descriptor addresses. No process pointers are dereferenced.
+    #[allow(clippy::too_many_arguments)] // Retain the caller's independent inputs.
     pub fn project<'a>(
         &self,
         position: &[u8; 60],

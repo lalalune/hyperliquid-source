@@ -35,6 +35,7 @@ pub struct PositionScan {
 /// resolved context. Some(helper) models the enabled context with a normally
 /// returning 0x3beb700. Its R8 input to the scan is nonzero only for mode 0.
 /// Returns None for the caller's tag 2 (flat position).
+#[allow(clippy::too_many_arguments)] // Retain the caller's independent inputs.
 pub fn project_position_scan<'a>(
     position: &[u8; 60],
     asset: u64,
@@ -80,7 +81,7 @@ pub(super) fn project_with_rows(
             ..
         } => {
             if division.is_some()
-                && (asset / 10_000 != group || !assets.get(index).is_some_and(|a| a[29] <= 6))
+                && (asset / 10_000 != group || assets.get(index).is_none_or(|a| a[29] > 6))
             {
                 return Err(CallerStop::EntryAsset);
             }
