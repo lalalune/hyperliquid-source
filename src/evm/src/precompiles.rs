@@ -657,6 +657,48 @@ impl SpotSnapshot<'_> {
         })
     }
 
+    fn reverse_map(
+        &self,
+        direct_token: Option<u64>,
+    ) -> Option<std::collections::BTreeMap<u64, u64>> {
+        let reverse = self.word(self.state, 0x60)?;
+        let mut token_pairs = std::collections::BTreeMap::new();
+        let reverse_rows = self.records(0x60, 24)?;
+        for i in reverse_rows.clone() {
+            let token = self.word(reverse, i * 24 + 8)?;
+            // The singleton comparison at 0x3c1162b precedes the value load.
+            if reverse_rows.len() == 1 && direct_token.is_some_and(|key| key != token) {
+                continue;
+            }
+            let pair = self.word(reverse, i * 24 + 16)?;
+            if token_pairs.insert(token, pair).is_some() {
+                return None;
+            }
+        }
+        Some(token_pairs)
+    }
+
+    fn pair_map(&self, key: u64) -> Option<std::collections::BTreeMap<u64, [u64; 2]>> {
+        let entries = self.word(self.state, 0xf0)?;
+        let mut pairs = std::collections::BTreeMap::new();
+        let pair_rows = self.records(0xf0, 160)?;
+        for i in pair_rows.clone() {
+            let row = i * 160;
+            let id = self.word(entries, row + 0x98)?;
+            if pair_rows.len() == 1 && key != id {
+                continue;
+            }
+            let members = [
+                self.word(entries, row + 0x18)?,
+                self.word(entries, row + 0x38)?,
+            ];
+            if pairs.insert(id, members).is_some() {
+                return None;
+            }
+        }
+        Some(pairs)
+    }
+
     fn execute_with_price(
         &self,
         asset: u32,
@@ -679,50 +721,27 @@ impl SpotSnapshot<'_> {
         } else {
             None
         };
-        let reverse = self.word(self.state, 0x60)?;
-        let mut token_pairs = std::collections::BTreeMap::new();
-        let reverse_rows = self.records(0x60, 24)?;
-        for i in reverse_rows.clone() {
-            let token = self.word(reverse, i * 24 + 8)?;
-            // The singleton comparison at 0x3c1162b precedes the value load.
-            if reverse_rows.len() == 1 && direct_token.is_some_and(|key| key != token) {
-                continue;
-            }
-            let pair = self.word(reverse, i * 24 + 16)?;
-            if token_pairs.insert(token, pair).is_some() {
-                return None;
-            }
-        }
+        // Direct pricing starts with a token, encoded resolution with a pair.
         // Multi-entry lookups assume the dense keys agree with the native index.
-        let direct_pair = if let Some(token) = direct_token {
+        let (pairs, token_pairs) = if let Some(token) = direct_token {
+            let token_pairs = self.reverse_map(Some(token))?;
             let Some(&pair) = token_pairs.get(&token) else {
                 return Some(spot_output(len, gas_limit, price(asset as usize, None)?));
             };
-            Some(pair)
+            let pairs = self.pair_map(pair)?;
+            if !pairs.contains_key(&pair) {
+                return Some(spot_output(len, gas_limit, price(asset as usize, None)?));
+            }
+            (pairs, token_pairs)
         } else {
-            None
+            let key = u64::from(asset - 100_000_000) / 10;
+            let pairs = self.pair_map(key)?;
+            // 0x46aa709 clears the success bit before reverse resolution.
+            if !pairs.contains_key(&key) {
+                return Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+            }
+            (pairs, self.reverse_map(None)?)
         };
-        let entries = self.word(self.state, 0xf0)?;
-        let mut pairs = std::collections::BTreeMap::new();
-        let pair_rows = self.records(0xf0, 160)?;
-        for i in pair_rows.clone() {
-            let row = i * 160;
-            let id = self.word(entries, row + 0x98)?;
-            if pair_rows.len() == 1 && direct_pair.is_some_and(|key| key != id) {
-                continue;
-            }
-            let members = [
-                self.word(entries, row + 0x18)?,
-                self.word(entries, row + 0x38)?,
-            ];
-            if pairs.insert(id, members).is_some() {
-                return None;
-            }
-        }
-        // Only a pair hit reaches the membership helper at 0x3c11754.
-        if direct_pair.is_some_and(|pair| !pairs.contains_key(&pair)) {
-            return Some(spot_output(len, gas_limit, price(asset as usize, None)?));
-        }
 
         let spots = self.word(self.state, 0x18)?;
         let spot_tokens = self

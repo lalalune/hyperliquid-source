@@ -262,3 +262,27 @@ fn direct_map_miss_does_not_need_memberships() {
     put(&mut image, 0xd10, 0);
     assert_eq!(native(&image, 0, 3111), None);
 }
+
+#[test]
+fn encoded_misses_precede_reverse_membership_and_price() {
+    let mut image = fixture();
+    image.resize(0xc30, 0);
+    put(&mut image, 0xc10, BASE);
+    put(&mut image, 0x68, u64::MAX);
+    let invalid = Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+    for count in 0..=2 {
+        put(&mut image, 0xf8, count);
+        assert_eq!(native(&image, 100_000_041, 2056), invalid);
+        assert_eq!(run(&image, &[], 100_000_040), invalid);
+    }
+    assert_eq!(
+        native(&image, 100_000_041, 2055),
+        Some(ReadPrecompileOutput::OutOfGas)
+    );
+    assert_eq!(native(&image, 100_000_031, 3112), None);
+    put(&mut image, 0xf8, 1);
+    put(&mut image, 0xf0, 0);
+    assert_eq!(native(&image, 100_000_041, 3112), None);
+    put(&mut image, 0xf8, 0);
+    assert_eq!(native(&image, 100_000_041, 3112), invalid);
+}
