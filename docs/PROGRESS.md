@@ -28,7 +28,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 610,597 | 520 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 210,846 | 402 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 31,253 | 122 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 93,962 | 352 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 104,141 | 353 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 56,607 | 167 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 33,572 | 46 |
 
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 43,252,343/83,719,936 bytes (51.66313%). Raw-equal positions: 42,008,201/83,719,936 (50.17706%). Whole ELF reproduced: no.
+Compared .text: 43,262,522/83,719,936 bytes (51.67529%). Raw-equal positions: 42,017,640/83,719,936 (50.18833%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 99,270 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 99,271 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -10036,6 +10036,7 @@ Of 135,313 node #115 unwind-index entries, 99,270 start at the address of a comp
 | [Destructor of the two-query reply body (five strings, optional string, name)](../research/work-items/RE-015-node115-info-api-reply-body-drop/records.json) | `0x29f2e20..0x29f2ec7` | first-party clean-room rebuild | 139/167 (83.23%) |
 | [Destructor of the outer name-request future (vtables of three wrappers)](../research/work-items/RE-015-node115-info-api-request-future-drops/records.json) | `0x29edd80..0x29ede46` | first-party clean-room rebuild | 182/198 (91.92%) |
 | [Destructor of the outer paged name-request future](../research/work-items/RE-015-node115-info-api-request-future-drops/records.json) | `0x29f1e70..0x29f1f36` | first-party clean-room rebuild | 182/198 (91.92%) |
+| [Info request handler body](../research/work-items/RE-015-node115-info-api-identity-batch-10/records.json) | `0x2e3ed10..0x2e414d3` | first-party clean-room rebuild | 9,439/10,179 (92.73%) |
 | [l1/raw_signature_tracker slice20 equality (0x5436860)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5436860..0x54368b6` | first-party clean-room rebuild | 86/86 (100.00%) |
 | [serde Visitor::expecting (struct Hyperliquidity) (0x2d4a550)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2d4a550..0x2d4a569` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Hyperliquidity) (0x38db740)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x38db740..0x38db759` | first-party clean-room rebuild | 25/25 (100.00%) |
