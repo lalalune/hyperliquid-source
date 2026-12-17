@@ -97,7 +97,10 @@ def stats_emit(obj, produce, emit, events):
     Returns "returned" on every normal path; the event list is
     what distinguishes the paths.
     """
-    if obj is None:
+    # The object pointer is the rdi qword: a wide-zero spelling
+    # is the null object, exactly as _is_null_field already
+    # reads the +0x548 slot in this model.
+    if _is_null_field(obj):
         raise ValueError("null object pointer")
     field = obj["ptr_0x548"]
     if _is_null_field(field):

@@ -95,6 +95,16 @@ def main():
     except ValueError:
         check("null object raises", True)
     check("null object makes no calls", calls == [])
+    # A wide-zero object pointer is the null object too: the
+    # modelled ValueError before any call, not a subscript
+    # TypeError.
+    for null_obj in (0, 1 << 64):
+        try:
+            stats_emit(null_obj, produce, emit, [])
+            check("wide-zero object raises", False)
+        except ValueError:
+            check("wide-zero object raises", True)
+    check("wide-zero object makes no calls", calls == [])
 
     # 6. Throwing emit: the landing pad disposes the temp
     # and unwinding resumes, for heap and inline temps.
