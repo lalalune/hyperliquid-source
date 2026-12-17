@@ -305,7 +305,71 @@ EXPECTED_CENSUS = {
 }
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(va, data, size=None):
+    _exact_int(va, 'va'); data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         start = section['address']
         if start <= va < start + section['size']:
@@ -317,11 +381,15 @@ def read(va, data, size=None):
 
 
 def read_string(va, data, size):
+    _exact_int(va, 'va'); data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     _, raw = read(va, data, size)
     return raw.decode('ascii')
 
 
 def section_name(va, data):
+    _exact_int(va, 'va'); data = _exact_data(data)
     for section in sections(data):
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
@@ -330,15 +398,18 @@ def section_name(va, data):
 
 
 def check(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    _exact_bytes(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def owners(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
@@ -364,6 +435,7 @@ def owners(data):
 
 
 def frame_lines(data):
+    data = _exact_data(data)
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
@@ -384,6 +456,7 @@ def frame_lines(data):
 
 
 def exports(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = OWNERS[role][0], OWNERS[role][1]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -394,6 +467,7 @@ def exports(data, role):
 
 
 def rela_entries(data):
+    data = _exact_data(data)
     entries = {}
     for section in sections(data):
         if section['name'] != '.rela.dyn':
@@ -407,6 +481,7 @@ def rela_entries(data):
 
 
 def dynsym_name(data, index):
+    data = _exact_data(data); _exact_int(index, 'index')
     dynsym = next(s for s in sections(data)
                   if s['name'] == '.dynsym')
     dynstr = next(s for s in sections(data)
@@ -419,6 +494,7 @@ def dynsym_name(data, index):
 
 
 def slots_census(data):
+    data = _exact_data(data)
     entries = rela_entries(data)
     records = {}
     for slot, want in SLOTS.items():
@@ -465,6 +541,7 @@ def slots_census(data):
 
 
 def table_entries(data, base, lo, hi, count=4):
+    data = _exact_data(data); _exact_int(base, 'base'); _exact_int(lo, 'lo'); _exact_int(hi, 'hi'); _exact_int(count, 'count')
     offset, _ = read(base, data, 4 * count)
     raw = data[offset:offset + 4 * count]
     out = []
@@ -478,6 +555,7 @@ def table_entries(data, base, lo, hi, count=4):
 
 
 def tables_census(data):
+    data = _exact_data(data)
     records = {}
     for role, specs in TABLES.items():
         lo = int(OWNERS[role][0], 16)
@@ -508,6 +586,7 @@ _LINE = re.compile(r'^\s*([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
 
 
 def gate_census(data):
+    data = _exact_data(data)
     start, end = OWNERS['gate_c'][0], OWNERS['gate_c'][1]
     text = subprocess.run(
         ['objdump', '-d', '--start-address', start,
@@ -554,6 +633,7 @@ def gate_census(data):
 
 
 def norm_stream(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = OWNERS[role][0], OWNERS[role][1]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -574,6 +654,7 @@ def norm_stream(data, role):
 
 
 def clone_equivalence(data):
+    data = _exact_data(data)
     pairs = [('checker_a', 'checker_a_clone'),
              ('checker_b', 'checker_b_clone'),
              ('helper_b720', 'helper_b720_clone')]
@@ -587,6 +668,7 @@ def clone_equivalence(data):
 
 
 def pins_census(data):
+    data = _exact_data(data)
     records = {'calls': {}, 'bytes': {}}
     for site, want in CALL_PINS.items():
         va = int(site, 16)
@@ -611,6 +693,7 @@ def pins_census(data):
 
 
 def strings_census(data):
+    data = _exact_data(data)
     records = {}
     lu = read_string(LU_FILE_VA, data, 14)
     check(lu == 'base/src/lu.rs', 'lu.rs string mismatch')
@@ -882,6 +965,7 @@ FINDINGS = {
 
 
 def derive(data):
+    data = _exact_data(data)
     return {
         'artifact': {'size': len(data), 'sha256': sha(data)},
         'work_item': WORK_ITEM,
@@ -898,10 +982,12 @@ def derive(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     return derive(data)
 
 
 def generate(data):
+    data = _exact_data(data)
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
