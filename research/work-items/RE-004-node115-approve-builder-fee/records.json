@@ -1,0 +1,337 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--locked",
+    "--offline",
+    "--bin",
+    "roots"
+  ],
+  "relative_slots": {
+    "0x64e7e90": "0x3c1a510",
+    "0x64df4a0": "0x635de30",
+    "0x64df770": "0x1680bd0"
+  },
+  "locations": {
+    "0x647dc88": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+    ]
+  },
+  "sources": {
+    "Cargo.toml": "64d7dd5171d41971bb4e0e38954c1eb00d49ae0a66cd2083f8c0397782e76882",
+    "Cargo.lock": "792b6f2ee5906fc93a6c081e085941ad4f06a1b96203769442c1e555d6e5b20d",
+    "src/lib.rs": "6431ad5f4e0ef4cca7dabf7dff67979b36ac36e1f57b4e09a447723948830f66",
+    "src/l1_map.rs": "698e5e147627f44a8d8238499e78f05524a3716f6010c40a6f5812eda42cd8ef",
+    "src/bin/roots.rs": "319f3dea254e48b7b736b749ef03599945554284f3353627d228d5c3b13ca30a"
+  },
+  "functions": [
+    {
+      "start": 63022352,
+      "end": 63024705,
+      "fde": 19150356,
+      "callers": [
+        "0x2c69120",
+        "0x55f4480",
+        "0x55f4660"
+      ],
+      "symbol": "_ZN19approve_builder_fee19approve_builder_fee17h5d16231ef18f876fE",
+      "target_body_sha256": "ee1884bcfcda5483e63fa908460efec1d11994294d2b9ff542920cc8e0abce8e",
+      "source_body_sha256": "06d4f0b223380747738ff14be3e3333526f6716d9f63450e509ece58867002c6",
+      "target_hex": "554157415641554154534881ecf80000004c8944247848894c24084889d34989f64989fc4c8dbeb0000000488bbee8000000488bb6f0000000e8f2ceaf004989c58b4310898424900000000f10030f29842480000000410f1086b8000000488d84248000000048898424a00000000f118424a80000004981c6c8000000488d9424a00000004c89f74c89eee8e0bc2c004885c0740f4c897424284c896c24304531f6eb1d488d4424288b8c24900000008948100f288424800000000f11004c89e84c897424104c897c24184889442420488d7c2410e866d6af004989c64c8da88000000048837c2478000f8490000000498b869800000066b93c014883f80a0f877107000031c9493b4d000f81c5020000498b8e88000000498b969000000049c786880000000000000049c78698000000000000004885c90f847f01000048c78424a80000000000000048898c24b000000048899424b800000048c78424c80000000000000048898c24d000000048899424d8000000b901000000e94101000031c0493b45000f81b50000004c89f74881c788000000488b742408e86078ceff498b9e9800000048b80000000000000080493986800000000f94c04883fb200f92c120c180f9010f855e040000498b8688000000498b8e9000000049c786880000000000000049c78698000000000000004885c04c896424700f843803000048c78424a80000000000000048898424b000000048898c24b800000048c78424c80000000000000048898424d000000048898c24d8000000b801000000e9fa0200004c89ef488b742408e87298930066b9a201a8010f851c060000498b9e980000004839d30f863dffffff498b8e90000000498bbe80000000498bb6880000004989d049f7d04901d84939d00f83e60300004801d131c04839f94889fa480f42d04829d1488d51014839fa480f43c748f7d8488d140148ffc2e9e203000031c931c048898c24a000000048898c24c000000048898424e0000000488d7c2410488db424a0000000e8f5841900488b4424184889442468488b4424204889442460498b8e880000004885c9743e498b96900000004d89f7498b869800000048c74424180000000048894c2420488954242848c74424380000000048894c24404889542448b901000000eb074d89f731c931c04c8b74241048894c241048894c24304889442450488dac2480000000488d5c24106666666666662e0f1f8400000000004889ef4889dee8f5adceff4883bc24800000000075ea4d89b780000000488b4424684989878800000049c7879000000000000000488b4424604989879800000048b800000000000000804939c64d89fe0f84460300004c89ef488b742408e8dd9693004885c00f95c1498bb6980000004883fe40400f93c74084f90f84b2000000410f104500410f104d100f294c24200f2944241049c78680000000000000004d8dbe8800000049c78688000000080000000f57c0410f118690000000488dbc2480000000488d742410e8d165c6ff498bb68000000048b800000000000000804839c60f85b1000000498b0f4885c90f843e020000498b9690000000498b869800000048c74424180000000048894c2420488954242848c74424380000000048894c24404889542448b901000000e904020000498b4d0048bf00000000000000804839f90f8452020000a8010f8462010000488b4c24088b41100f10010f298424a0000000898424b0000000488b44247848898424b8000000488d8424a00000004c89ef4889d64889d34889c2e81ef192004889d8e9520300004885f60f84d3010000498b3f48c1e60531d2ff155e4a8c02e9bf01000031c031db48898424a000000048898424c000000048899c24e0000000488d7c2410488db424a0000000e87b8219004c8b6c24184c8b642420498b8e880000004885c9743e498b96900000004c89f5498b869800000048c74424180000000048894c2420488954242848c74424380000000048894c24404889542448b901000000eb074c89f531c931c04c8b74241048894c241048894c243048894424504c8dbc2480000000488d5c24106666666666662e0f1f8400000000004c89ff4889dee885abceff4883bc24800000000075ea4c89b5800000004c89ad8800000048c78590000000000000004c89a5980000004c8b64247066b9a201e9420200004839f20f8353020000498b86900000004801d031d24839c8480f43d14829d0498b8e8800000048c1e005488d1c014883c318488b44247848890366b9a201e9ff010000488d41014531c04839f84c0f43c749f7d84a8d040148ffc0498986900000004989d04889ca4889c1e8bc4f950048ffcb49899e98000000e9f4faffff31c931c048894c241048894c24304889442450488dac24a0000000488d5c2410666666662e0f1f8400000000004889ef4889dee895aaceff4883bc24a00000000075ea48b8000000000000008049894500488b842490000000498947100f10842480000000410f11074c89f04d8bb6880000004d85f648898424f00000000f84b80000004c89642470488b80900000004889442460488b2df14e8c02410fb7863e01000048894424688d0485000000004c8d248049f7dc49c7c7ffffffff41bd600000004c89f3660f1f4400004b8d042c4883f860743e4b8d342eba14000000488b7c2408ffd548984885c00f98c10f9fc028c84883c30849ffc74983c5143c0174ca0fb6c085c04c8b6424700f84a0feffffeb0a4c8b7c24684c8b642470488b4424604883e801721548894424604f8bb4fe40010000e960ffffff4531f6488bb424f00000004881c688000000488b5424088b4208488b0a488b520c48897424104c8974241848c7442420000000004c897c242848894c243089442438488954243c488dbc24a0000000488d742410488b542478e8f35bafff4883bc24a00000000066b9a201751a4c8bac24a8000000488b8424b000000066b9a201493b4518731a6641890c244c89e04881c4f80000005b415c415d415e415f5dc3488d3da6b4bafc488d15da2e8602be14000000ff15b7498c0248b9000000000000008049894d00488b8c249000000049894f100f10842480000000410f11074889c7e8695c7d024c89b5800000004c89ad8800000048c78590000000000000004c89a5980000004889c7e8415c7d024d89b780000000488b4c246849898f8800000049c7879000000000000000488b4c246049898f980000004889c7e80f5c7d02",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hbba4b604ac022c4cE.llvm.7319002048573265521",
+          "symbol_va": "0x4717440"
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hc2fe3087dc49e283E.llvm.14862559876303781651",
+          "symbol_va": "0x3ee6280"
+        },
+        {
+          "offset": 214,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN19approve_builder_fee10or_default17hfbec5b8f127b6f70E",
+          "symbol_va": "0x4717c50"
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17hfa2d3d5cc3029228E",
+          "symbol_va": "0x3901f10"
+        },
+        {
+          "offset": 586,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17he9cda48e1f4cea25E",
+          "symbol_va": "0x4553fd0"
+        },
+        {
+          "offset": 743,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h7d427df8a5246f9dE",
+          "symbol_va": "0x3db2cf0"
+        },
+        {
+          "offset": 903,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h52cde777d0297648E.llvm.3875086819151208224",
+          "symbol_va": "0x3905690"
+        },
+        {
+          "offset": 991,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hd6765c234efc553bE",
+          "symbol_va": "0x4553fd0"
+        },
+        {
+          "offset": 1099,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h5552e0eea6b66a80E",
+          "symbol_va": "0x3880f30"
+        },
+        {
+          "offset": 1294,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h5a55bd922abf14a2E",
+          "symbol_va": "0x4549b40"
+        },
+        {
+          "offset": 1326,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "symbol_va": "0x64df4a0"
+        },
+        {
+          "offset": 1377,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h7d427df8a5246f9dE",
+          "symbol_va": "0x3db2cf0"
+        },
+        {
+          "offset": 1527,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h52cde777d0297648E.llvm.3875086819151208224",
+          "symbol_va": "0x3905690"
+        },
+        {
+          "offset": 1696,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h9a6e1ac3f1cc5279E.llvm.4515737352814170243",
+          "symbol_va": "0x456fb70"
+        },
+        {
+          "offset": 1767,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h52cde777d0297648E.llvm.3875086819151208224",
+          "symbol_va": "0x3905690"
+        },
+        {
+          "offset": 1867,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "symbol_va": "0x64dfb50"
+        },
+        {
+          "offset": 2121,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h41055e2ced9458e3E",
+          "symbol_va": "0x3710950"
+        },
+        {
+          "offset": 2195,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.0",
+          "symbol_va": "0x7c624d"
+        },
+        {
+          "offset": 2202,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.2",
+          "symbol_va": "0x647dc88"
+        },
+        {
+          "offset": 2213,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+          "symbol_va": "0x64df770"
+        },
+        {
+          "offset": 2259,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "symbol_va": "0x63f0a50"
+        },
+        {
+          "offset": 2299,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "symbol_va": "0x63f0a50"
+        },
+        {
+          "offset": 2349,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "symbol_va": "0x63f0a50"
+        }
+      ],
+      "literals": {
+        "0x7c624d": "4f7574206f6620626f756e647320616363657373"
+      },
+      "exception_table": {
+        "address": "0x2f7c14",
+        "hex": "ffff0123008007000080070bff11008b07e5040000f00b0bd71100e00d0ba91100eb0dc604000000"
+      },
+      "comparison": {
+        "bytes": 2353,
+        "raw_equal_bytes": 2270,
+        "relocation_bytes": 92,
+        "non_relocation_bytes": 2261,
+        "equal_non_relocation_bytes": 2261,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          58,
+          59,
+          60,
+          140,
+          141,
+          142,
+          214,
+          215,
+          216,
+          412,
+          413,
+          414,
+          415,
+          586,
+          587,
+          588,
+          743,
+          744,
+          745,
+          903,
+          904,
+          905,
+          906,
+          991,
+          992,
+          993,
+          1099,
+          1100,
+          1101,
+          1102,
+          1294,
+          1295,
+          1296,
+          1326,
+          1327,
+          1328,
+          1329,
+          1377,
+          1378,
+          1379,
+          1527,
+          1528,
+          1529,
+          1530,
+          1696,
+          1697,
+          1698,
+          1767,
+          1768,
+          1769,
+          1770,
+          1867,
+          1868,
+          1869,
+          1870,
+          2121,
+          2122,
+          2123,
+          2124,
+          2195,
+          2196,
+          2197,
+          2198,
+          2202,
+          2203,
+          2204,
+          2205,
+          2213,
+          2214,
+          2215,
+          2216,
+          2259,
+          2260,
+          2261,
+          2262,
+          2299,
+          2300,
+          2301,
+          2302,
+          2349,
+          2350,
+          2351,
+          2352
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_bit_flips": 2353
+    }
+  ]
+}
