@@ -43,6 +43,14 @@ TAIL_HELPER = 0x606C190
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_key(value):
+    # The key slot at node +0x68 is a qword pointer: a plain
+    # integer 0 (or 2**64 wrapping to it) is the null key,
+    # exactly like None. A key object stays live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -106,7 +114,7 @@ def lookup_52660(key, value1, value2, node, hooks,
     out1_present or out2_present as False models a null out
     pointer, which returns 0 before any callee runs.
     """
-    if key is None:
+    if _is_null_key(key):
         raise ValueError("null key")
     if not out1_present or not out2_present:
         return 0
@@ -150,7 +158,7 @@ def finalize_6c680(node, value1, value2, hooks):
     if node is None:
         raise ValueError("null node")
     key = node.key
-    if key is None:
+    if _is_null_key(key):
         node.fields[FLAG_OFFSET] = 0
         return 0
     result = lookup_52660(key, value1, value2, node, hooks)
