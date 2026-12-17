@@ -1,0 +1,12 @@
+Snapshot b659f4b9efc79b7f76fd80ae79360d08b696bdea; Linux assigned Boat checkout.
+make -j2 doctor verify: FAILED, make exit 2 (verify recipe error 1).
+  doctor: analysis_ready true, exact_rebuild_ready false.
+  artifact digest/signature verification and 39 imported files/pins passed.
+  python3 tools/verify_packets.py:
+  verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+  make: *** [Makefile:14: verify] Error 1
+  Original verbose log: work/worker46/doctor-verify.log (ignored).
+make -j2 reproduce: Reproduced hl-node-115 inventory; Reproduced hl-visor inventory.
+  Original verbose log: work/worker46/reproduce.log (ignored).
+Focused replay: see offline.log; static target parsing and authored Rust execution only.
+Full test suite/catalogue: coordinator-owned, not run or claimed here.
