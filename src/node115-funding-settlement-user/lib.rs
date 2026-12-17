@@ -2,7 +2,10 @@
 #![no_std]
 #![forbid(unsafe_code)]
 extern crate alloc;
-use alloc::{collections::BTreeMap, vec::Vec};
+use alloc::{
+    collections::{BTreeMap, VecDeque},
+    vec::Vec,
+};
 use core::num::NonZeroU32;
 
 pub type Address = [u8; 20];
@@ -64,8 +67,47 @@ pub fn settle(
     user: Address,
     time: Option<Timestamp>,
 ) -> Result<Settlement, Fault> {
+    settle_rows(
+        positions.iter_mut().map(|(&asset, pos)| (asset, pos)),
+        rates,
+        oracle_prices,
+        cross_balance,
+        user,
+        time,
+    )
+}
+
+/// Settle the compact position store directly in deque order, including
+/// the second slice after wraparound. Callers supply the native logical
+/// order. No sorting or rollback occurs on this path.
+pub fn settle_compact(
+    positions: &mut VecDeque<(u64, Position)>,
+    rates: &BTreeMap<u64, f64>,
+    oracle_prices: &[u64],
+    cross_balance: &mut i64,
+    user: Address,
+    time: Option<Timestamp>,
+) -> Result<Settlement, Fault> {
+    settle_rows(
+        positions.iter_mut().map(|(asset, pos)| (*asset, pos)),
+        rates,
+        oracle_prices,
+        cross_balance,
+        user,
+        time,
+    )
+}
+
+fn settle_rows<'a>(
+    positions: impl Iterator<Item = (u64, &'a mut Position)>,
+    rates: &BTreeMap<u64, f64>,
+    oracle_prices: &[u64],
+    cross_balance: &mut i64,
+    user: Address,
+    time: Option<Timestamp>,
+) -> Result<Settlement, Fault> {
     let mut records = Vec::new();
-    for (&asset, position) in positions.iter_mut() {
+    for (asset, position) in positions {
         let Some(&rate) = rates.get(&asset) else {
             continue;
         };
