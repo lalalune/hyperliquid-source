@@ -1,0 +1,96 @@
+RE-012 #3921. Rust 1.95.0, Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+dc25fc33b730167b321c7de1a4c9f226b6d84fe4f74b1725e4c2e65cb6c68741  original/src/info-api/src/handler.rs
+a1c7aed60332bf452894f9fc247a7cfc79ba8cdb38667981c5bc3a7cc75fbf76  original/src/info-api/src/response/extended.rs
+3160dce002df68da170b8edf0e7f68ca1e7d86573197ba366cdc2517916aa43e  interface/src/info-api/src/handler.rs
+af7b591eaccd3f878a4bb71102e19a6331cc157b59cf2b8478f03a3a28cd6171  interface/src/info-api/src/response/extended.rs
+d106287a601435ffd21c9cab55d4f1993916d2fa0aa18c60ad8c5d72d623c29a  interface/src/info-api/tests/clearinghouse_positions.rs
+b1afc0a9754ff3b6d7a991d6cd31fd6752cf3b75f7ca7ebad9b504dfc7d29e88  patched/src/info-api/src/handler.rs
+6d41596750a9492aebe8efff757d84235d91a41a597dad24663d7a787f464e81  patched/src/info-api/src/response/extended.rs
+d106287a601435ffd21c9cab55d4f1993916d2fa0aa18c60ad8c5d72d623c29a  patched/src/info-api/tests/clearinghouse_positions.rs
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+
+CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --target-dir "$d" -j2
+Selected raw output, with build paths omitted. All builds reported the existing unused read_aws_name_fallback import in global-constants.
+
+Baseline probe, no position input supported, case from server() in the new tests.
+running 1 test
+200 {"marginSummary":{"accountValue":"40.9685","totalNtlPos":"100.0315","totalRawUsd":"-59.0"},"withdrawable":"0.708","assetPositions":[],"time":1700000000123}
+test nonzero_open_notional ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Snapshot types and map only. --test clearinghouse_positions -- --test-threads=1
+running 2 tests
+test absent_user_empty_vector_and_present_zero_prices ... FAILED
+test ordered_cross_and_isolated_rows_precede_time ... FAILED
+
+failures:
+
+---- absent_user_empty_vector_and_present_zero_prices stdout ----
+
+thread 'absent_user_empty_vector_and_present_zero_prices' (961910) panicked at tests/clearinghouse_positions.rs:128:5:
+assertion failed: body.contains(r#""entryPx":"0.0""#)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ordered_cross_and_isolated_rows_precede_time stdout ----
+
+thread 'ordered_cross_and_isolated_rows_precede_time' (961911) panicked at tests/clearinghouse_positions.rs:99:5:
+assertion `left == right` failed
+  left: "[],\"time\":1700000000123}"
+ right: "[{\"type\":\"oneWay\",\"position\":{\"coin\":\"Z\",\"szi\":\"-0.03\",\"leverage\":{\"type\":\"cross\",\"value\":3},\"entryPx\":null,\"positionValue\":\"0.0315\",\"unrealizedPnl\":\"0.0\",\"returnOnEquity\":\"0.0\",\"liquidationPx\":null,\"marginUsed\":\"0.0105\",\"maxLeverage\":20,\"cumFunding\":{\"allTime\":\"-1.25\",\"sinceOpen\":\"0.125\",\"sinceChange\":\"0.0\"}}},{\"type\":\"oneWay\",\"position\":{\"coin\":\"A\\\"β\",\"szi\":\"10.0\",\"leverage\":{\"type\":\"isolated\",\"value\":2,\"rawUsd\":\"-60.0\"},\"entryPx\":\"9.5\",\"positionValue\":\"100.0\",\"unrealizedPnl\":\"5.0\",\"returnOnEquity\":\"0.1052631579\",\"liquidationPx\":\"6.25\",\"marginUsed\":\"40.0\",\"maxLeverage\":20,\"cumFunding\":{\"allTime\":\"-1.25\",\"sinceOpen\":\"0.125\",\"sinceChange\":\"0.0\"}}}],\"time\":1700000000123}"
+
+
+failures:
+    absent_user_empty_vector_and_present_zero_prices
+    ordered_cross_and_isolated_rows_precede_time
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test clearinghouse_positions`
+exit=101
+
+Integrated handler, complete info-api suite
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/behavior_emulation_115.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/builder_approvals.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running tests/clearinghouse_positions.rs
+test ordered_cross_and_isolated_rows_precede_time ... ok
+test absent_user_empty_vector_and_present_zero_prices ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/extended_variants_and_router.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/handler_and_variants.rs
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/integration.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/spot_state.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/vault_summaries.rs
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+
+Each temporary mutation built and ran independently with --test clearinghouse_positions -- --test-threads=1.
+
+reverse rows
+test ordered_cross_and_isolated_rows_precede_time ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+retain zero size
+test ordered_cross_and_isolated_rows_precede_time ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+drop Some(0.0) entry
+test absent_user_empty_vector_and_present_zero_prices ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+replace sinceOpen with allTime
+test ordered_cross_and_isolated_rows_precede_time ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+use first owner for every user
+test absent_user_empty_vector_and_present_zero_prices ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

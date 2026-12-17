@@ -171,52 +171,38 @@ for s, symbol in layouts.items():
           *diffs, raw, hashlib.sha256(body).hexdigest())
 
 
-def encode(value):
-    return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
-
-
-def register(emit):
-    shard = Path("research/byte-windows/dep-rust-core-01.json")
-    index = Path("research/byte-windows.json")
-    table = json.loads(shard.read_bytes())
-    db = json.loads(index.read_bytes())
+def check_predictions(emit):
+    # Retain #11320 as a diagnostic. Its operands were predicted from node #115.
+    # Bind the comparison to the historical sysroot source, independently of
+    # subsequent registry ownership or placements.
+    imports = Path("research/work-items/RE-002-node115-sysroot-imports-link")
+    records = json.loads(pinned(imports / "linked-comparison.json",
+        "c365a41b8c3b00783de54e1d5591dd29561bd99829fd6242ec25267245b6cd0d"))["records"]
+    linked = pinned(imports / "linked-code.bin",
+        "191d0ef33c66952d1e426e69d1ee39b82cef310195e5be96d28341aac3df669e")
     binary = here / "placed.bin"
-    log = here / "offline.log"
     blob = bytearray()
-    updated = set()
-    for w in table["windows"]:
-        s = w["start"]
-        if s not in (0x246e590, 0x2470e10, 0x2474870):
-            continue
-        check(w["id"] == f"node115-rsc-{s:x}" and s not in updated, w["id"])
-        updated.add(s)
-        old = w["prior_candidate"] if w["evidence"] == str(log) else w.copy()
-        check(old["id"] == w["id"] and old["evidence"].endswith(
-            "/RE-002-node115-sysroot-imports-link/linked-comparison.json"), old["id"])
-        ref = old["source"]
-        raw = Path(ref["path"]).read_bytes()[ref["offset"]:ref["offset"]+ref["length"]]
+    for i, s in [(239, 0x246e590), (244, 0x2470e10), (253, 0x2474870)]:
+        old = records[i]
+        check(old["id"] == f"node115-rsc-{s:x}" and old["start"] == s, hex(s))
         body = placed[s]
-        off = two[layouts[s]][1][4]["offset"]
+        code, rel, _ = two[layouts[s]]
+        check(hashlib.sha256(code).hexdigest() == old["unlinked_sha256"], hex(s))
+        off = rel[4]["offset"]
+        check(old["relocations"] == [{"addend": -4, "kind": 2, "offset": off, "width": 4}], hex(s))
+        pos = old["source_offset"]
+        raw = linked[pos:pos+len(body)]
+        check(hashlib.sha256(raw).hexdigest() == old["source_body_sha256"], hex(s))
         check(len(raw) == len(body) == old["end"]-s and
               [i for i, (a, b) in enumerate(zip(raw, body)) if a != b] == list(range(off, off+4)), hex(s))
-        digest = hashlib.sha256(body).hexdigest()
-        check(old["target_body_sha256"] == digest, hex(s))
-        w.update(label="Rust BTreeMap drop glue, layout representative " + layouts[s],
-                 source_kind="Rust ThinLTO tree drop with disjoint Location witnesses",
-                 boundary_basis="Complete node115 FDE and compiler symbol with six placed fields",
-                 source=dict(path=str(binary), encoding="binary", offset=len(blob),
-                             length=len(body), body_sha256=digest),
-                 evidence=str(log), relocations=None, prior_candidate=old)
+        check(old["target_body_sha256"] == hashlib.sha256(body).hexdigest(), hex(s))
         blob.extend(body)
-    check(len(updated) == 3 and len(blob) == 2543, updated)
-    db["evidence_sha256"][str(binary)] = hashlib.sha256(blob).hexdigest()
-    db["evidence_sha256"][str(log)] = hashlib.sha256(log.read_bytes()).hexdigest()
-    for file, data in [(binary, bytes(blob)), (shard, encode(table)), (index, encode(db))]:
-        if emit:
-            file.write_bytes(data)
-        else:
-            check(file.read_bytes() == data, file)
+    check(len(blob) == 2543, "prediction size")
+    if emit:
+        binary.write_bytes(blob)
+    else:
+        check(binary.read_bytes() == blob, binary)
 
 
 check(sys.argv[1:] in ([], ["--emit"]), "expected optional --emit")
-register(bool(sys.argv[1:]))
+check_predictions(bool(sys.argv[1:]))

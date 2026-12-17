@@ -151,16 +151,6 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 w.update(w.pop('prior_candidate'))
                 self.assertEqual(w['prior_candidate']['id'], 'node115-rsc-5135900')
                 self.assertEqual(w['source']['body_sha256'], w['prior_candidate']['source']['body_sha256'])
-            if w['start'] in {0x246e590, 0x2470e10, 0x2474870}:
-                self.assertEqual(w['evidence'], 'research/work-items/RE-001-node115-upper-l1map-drop-variants/'
-                                 'tail-bindings/child-order/offline.log')
-                prior = w['prior_candidate']
-                for key in ('id', 'start', 'end', 'dependency', 'component', 'target_body_sha256'):
-                    self.assertEqual(prior[key], w[key])
-                self.assertEqual(w['source']['body_sha256'], w['target_body_sha256'])
-                self.assertIsNone(w['relocations'])
-                self.assertTrue(prior['relocations'])
-                w = prior
             if w['id'] in splits:
                 record, path = splits.pop(w['id'])
                 if w['id'] == 'node115-rsc-2486360':
