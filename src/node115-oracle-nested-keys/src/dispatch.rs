@@ -68,3 +68,63 @@ pub fn dispatch(
         state.pending.push(Reverse(entry));
     }
 }
+
+/// Switch a small tree back to sorted logical order. Allocation capacity
+/// and the physical head of the resulting deque are outside this model.
+fn compact<K, V>(map: &mut Map<K, V>) {
+    if let Map::Tree(tree) = map {
+        if tree.len() < 32 {
+            *map = Map::Ring(std::mem::take(tree).into_iter().collect());
+        }
+    }
+}
+
+fn take_row(rows: &mut Map<u64, Value>, key: u64) -> Option<Value> {
+    let value = match rows {
+        Map::Tree(tree) => tree.remove(&key),
+        Map::Ring(ring) => ring
+            .binary_search_by_key(&key, |pair| pair.0)
+            .ok()
+            .and_then(|index| ring.remove(index))
+            .map(|pair| pair.1),
+    };
+    compact(rows);
+    value
+}
+
+impl State {
+    /// #115 0x5a11b80 and 0x5a11970, before consulting the live map.
+    /// Keys must be unique and rings sorted. Byte 8 of a stored value is
+    /// a valid variant (0 or 1). The native absence marker there is 2.
+    /// An empty child is pruned even if its requested key was absent.
+    pub fn take_filtered(&mut self, address: &Address, key: u64) -> Option<Value> {
+        compact(&mut self.filtered);
+        // A failed lookup can promote a large ring before returning absent.
+        if let Map::Ring(ring) = &mut self.filtered {
+            match ring.binary_search_by(|pair| pair.0.cmp(address)) {
+                Ok(i) => {
+                    let child = &mut ring[i].1;
+                    let value = take_row(child, key);
+                    if child.entries().len() == 0 {
+                        ring.remove(i);
+                    }
+                    return value;
+                }
+                Err(_) if ring.len() >= 64 => {
+                    self.filtered = Map::Tree(std::mem::take(ring).into_iter().collect());
+                    return None;
+                }
+                Err(_) => return None,
+            }
+        }
+        let Map::Tree(tree) = &mut self.filtered else {
+            unreachable!()
+        };
+        let child = tree.get_mut(address)?;
+        let value = take_row(child, key);
+        if child.entries().len() == 0 {
+            tree.remove(address);
+        }
+        value
+    }
+}
