@@ -72,6 +72,29 @@ impl AssetRegistration {
         Ok(())
     }
 
+    /// After route-specific prerequisites, call the exchange stake gate
+    /// (0x2c59480) for the owner. Selector 0 adds a HIP-3 unit, 4 adds none.
+    /// The callback supplies an initialized representation of the result.
+    /// Preserve rejected records opaquely, including their variant payload.
+    pub fn check_registration_stake(
+        &self,
+        check: impl FnOnce(&Address, u8) -> [u8; 112],
+    ) -> Result<(), [u8; 112]> {
+        if self.deployer == [0; 20] {
+            return Ok(());
+        }
+        let selector = match self.route {
+            AssetRegistrationRoute::PrepareNew => 0,
+            AssetRegistrationRoute::Existing(_) => 4,
+        };
+        let record = check(&self.deployer, selector);
+        if u16::from_le_bytes([record[0], record[1]]) == 0x1a2 {
+            Ok(())
+        } else {
+            Err(record)
+        }
+    }
+
     /// Registration-only class gate after the helper prefix. The lookup
     /// supplies the effective byte at +0x3c of the result of 0x2a8a770.
     /// Existing rows and the zero deployer never consult it.

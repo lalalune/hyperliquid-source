@@ -251,6 +251,13 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     let fresh = route("missing", 0, &stranger).unwrap();
     let existing = route("abc", sentinel, &deployer).unwrap();
     let zero = route("missing", 0, &[0; 20]).unwrap();
+    zero.check_registration_stake(|_, _| unreachable!()).unwrap();
+    fresh.check_registration_stake(|key, selector| {
+        assert_eq!((*key, selector), (stranger, 0));
+        let mut result = [0xff; 112];
+        result[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+        result
+    }).unwrap();
     let duplicate = route("missing", 0, &deployer).unwrap();
     assert_eq!(
         reg.check_creation_deployer(&duplicate, 0, 0, |_| 4),
@@ -487,6 +494,13 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
             deployer: owner
         })
     );
+    let request = delegated.route_asset_registration("abc", sentinel, &asset_sub).unwrap();
+    let mut rejection = std::array::from_fn(|i| i as u8);
+    rejection[..2].copy_from_slice(&0x11au16.to_le_bytes());
+    assert_eq!(request.check_registration_stake(|key, selector| {
+        assert_eq!((*key, selector), (owner, 4));
+        rejection
+    }), Err(rejection));
     assert_eq!(
         delegated.route_asset_registration("new", 0, &owner),
         Ok(AssetRegistration {
