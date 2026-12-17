@@ -97,6 +97,11 @@ set is replaced so the self-delegation succeeds, and that `0x3c34fd0`'s model st
 row is removed afterwards. `before.log`: the same tests against the previous adapter fail 4 of 8, each
 self-delegation discarded with `0x95` (149). After the change 8/8 pass; the `node115-staking` suite passes.
 
+Correction (review round 2, evidence reviewer): those tests registered only with the disable byte clear, so the
+`+0xd0` flag they were said to check was never set; mutant A3 (`profile_disabled: false`) survived them.
+`RE-010-node115-registration-profile-flag` interprets the byte's path from the action into the `+0xd0` row, takes
+the flag from the request in `StakingModels::register` and adds the test that kills the mutant.
+
 Not measured: compiled-code comparison, ABI or layout identity; the Rust types are logical views.
 
 ## Results and limitations
