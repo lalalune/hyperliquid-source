@@ -55,7 +55,8 @@ class UserPosApply115Test(unittest.TestCase):
         windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
         ours = [w for w in windows if w["id"] == rec["id"]]
         if ours:
-            self.assertEqual(ours[0]["comparison_mode"], "extent-mismatch")
+            self.assertIn("RE-007-node115-rest-order/", ours[0]["evidence"])
+            self.assertNotIn("comparison_mode", ours[0])
 
     def test_corrupted_body_is_rejected(self):
         bodies = PACKET / "bodies.bin"
