@@ -1,0 +1,20 @@
+running 1 test
+test count_before_coin_lookup ... FAILED
+
+failures:
+
+---- count_before_coin_lookup stdout ----
+
+thread 'count_before_coin_lookup' (37325) panicked at tests/oi_caps_resolve_emulated.rs:255:13:
+assertion `left == right` failed
+  left: Some(104)
+ right: Some(344)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    count_before_coin_lookup
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test oi_caps_resolve_emulated`
