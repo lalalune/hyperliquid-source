@@ -25,6 +25,7 @@ pub mod registration;
 pub mod request_future;
 pub mod request_poll;
 pub mod store;
+pub mod storage_key_read;
 pub mod transaction;
 
 pub use block_id::{parse_block_id_text, BlockIdText, BlockIdTextError};

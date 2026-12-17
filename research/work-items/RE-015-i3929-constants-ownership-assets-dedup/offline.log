@@ -1,0 +1,22 @@
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Complete helper: 453/461 raw equal; 461/461 after two GOTPCREL resolutions; no masks.
+Two fresh builds identical; 15 byte corruptions and two wrong slot bindings rejected.
+First-wins Rust negative control rejected.
+running 1 test
+test exhaustive_runs_and_key_boundaries ... 3495 cases: retained run-end payloads, release order/size/flags, zero capacity and unchanged allocation
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Baseline validation in /home/user/jobs/8 (all exit 0):
+make doctor > work/worker45-round5/doctor.log 2>&1
+log SHA256 081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d
+make verify > work/worker45-round5/verify.log 2>&1
+log SHA256 646ddad82a3345878aafe947cf5b3012ec80d5e6ba99b1f1253eca3573e61ac3
+make -j2 reproduce > work/worker45-round5/reproduce.log 2>&1
+log SHA256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+Initial --record run rejected mistyped 0x4478a39 operand: expected shr eax,4; observed lea ecx,[rax-0x13]. Corrected from original disassembly; ordinary replay passed.
+Full current registry plus all 82 shards searched: no comparison starts at 0x3d9adb0. Existing 0x436cfe0 insertion-sort comparison not re-credited.
+Final git fetch origin main: exit 0; origin/main=8e5c836fd428db0278924fae5cbf56552a7730f4. No merge/rebase/push.
+Latest-main README address search and 15 changed registry/shard checks: no overlapping helper comparison.
+Final ordinary replay and sha256sum -c MANIFEST.sha256: passed; git diff --cached --check: passed.

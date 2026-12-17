@@ -1,0 +1,14 @@
+Authorized Linux checkout /home/user/jobs/6; no captured execution.
+make doctor: exit 0; full output work/w34-round7/doctor.log
+make verify: exit 0; 39 imported files; 10055 packet manifests, 72924 entries
+make reproduce: exit 0; both retained inventories reproduced
+python3 research/work-items/RE-011-i3918-evm-rebuild-result-hex/replay.py: exit 0
+  584 Rust/static comparisons; 35 lazy-init controls; 4 failure boundaries
+  4 compiled Rust mutations rejected; 1 target instruction mutation rejected
+  92/104 original instructions visited; two optimized rlib digests equal
+CARGO_BUILD_JOBS=2 cargo test --offline --locked --manifest-path src/evm/Cargo.toml --target-dir work/w34-round7/cargo: exit 0
+  111 tests passed, 0 failed, across 18 result groups including doc tests
+CARGO_BUILD_JOBS=2 cargo build --release --offline --locked --manifest-path src/evm/Cargo.toml --target-dir work/w34-round7/cargo: exit 0
+rustfmt --edition 2021 --check src/evm/src/result_hex.rs: exit 0
+Full suite and catalogue acceptance remain coordinator-owned; no gate changes.
+Final make verify and git diff --check: exit 0.
