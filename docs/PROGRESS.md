@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,545,603/5,637,823 (98.36%) | 5,494/8,847 (62.10%) | 8,657/8,847 (97.85%) |
-| node115 | rust-core | 5,643,551/5,738,669 (98.34%) | 9,429/14,862 (63.44%) | 14,566/14,862 (98.01%) |
+| node115 | rust-core | 5,644,854/5,740,133 (98.34%) | 9,429/14,868 (63.42%) | 14,572/14,868 (98.01%) |
 | node115 | rust-std | 483,878/501,332 (96.52%) | 593/1,170 (50.68%) | 1,161/1,170 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 18,353,089/19,171,398 (95.73%) | 36,140/52,275 (69.13%) | 51,739/52,275 (98.97%) |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 47,470,421/83,719,936 bytes (56.70145%). Raw-equal positions: 45,957,364/83,719,936 (54.89417%). Whole ELF reproduced: no.
+Compared .text: 47,471,885/83,719,936 bytes (56.70320%). Raw-equal positions: 45,958,667/83,719,936 (54.89573%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 103,704 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 103,710 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -103807,5 +103807,11 @@ Of 135,313 node #115 unwind-index entries, 103,704 start at the address of a com
 | [serde_core relocation-qualified match: _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h0cff7a5e3bd1a676E](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x38db860..0x38db879` | published-crate rebuild | 21/25 (84.00%) |
 | [serde_core relocation-qualified match: _ZN157_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$i8$GT$..d](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x38dbd20..0x38dbd39` | published-crate rebuild | 21/25 (84.00%) |
 | [rayon 1.10.0 ListVecFolder<Deficit>::consume_iter::<Vec<Deficit>> (vec.extend(iter); self) for the 48-byte Deficit rows of UserState::margin_deficits (0x35c3200)](../research/work-items/RE-007-node115-risk-deficit-collect/records.json) | `0x35c3200..0x35c3316` | first-party clean-room rebuild | 251/278 (90.29%) |
+| [core::fmt::Debug reference formatter for &Error (0x14c2870)](../research/work-items/RE-001-node115-debug-formatter-bindings/bindings.json) | `0x14c2870..0x14c2879` | Rust 1.95.0 ThinLTO Debug probe, unplaced ET_REL section | 5/9 (55.56%) |
+| [core::fmt::Debug reference formatter for ErrorStack (0x14c28c0)](../research/work-items/RE-001-node115-debug-formatter-bindings/bindings.json) | `0x14c28c0..0x14c29e8` | Rust 1.95.0 ThinLTO Debug probe, unplaced ET_REL section | 266/296 (89.86%) |
+| [core::fmt::Debug reference formatter for Window (0x14d3350)](../research/work-items/RE-001-node115-debug-formatter-bindings/bindings.json) | `0x14d3350..0x14d3478` | Rust 1.95.0 ThinLTO Debug probe, unplaced ET_REL section | 266/296 (89.86%) |
+| [core::fmt::Debug reference formatter for Length (0x16a2490)](../research/work-items/RE-001-node115-debug-formatter-bindings/bindings.json) | `0x16a2490..0x16a25b8` | Rust 1.95.0 ThinLTO Debug probe, unplaced ET_REL section | 264/296 (89.19%) |
+| [core::fmt::Debug reference formatter for Option<u8> (0x4529ef0)](../research/work-items/RE-001-node115-debug-formatter-bindings/bindings.json) | `0x4529ef0..0x452a04a` | Rust 1.95.0 ThinLTO Debug probe, unplaced ET_REL section | 313/346 (90.46%) |
+| [core::fmt::Debug reference formatter for Utf8Error (0x46dc980)](../research/work-items/RE-001-node115-debug-formatter-bindings/bindings.json) | `0x46dc980..0x46dca5d` | Rust 1.95.0 ThinLTO Debug probe, unplaced ET_REL section | 189/221 (85.52%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
