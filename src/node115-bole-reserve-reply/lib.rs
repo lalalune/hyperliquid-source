@@ -1,7 +1,7 @@
 //! Node #115 BOLE reserve reply (0x38e64b0, read address 0x...0812): the gas charge and the eight reply words,
 //! with the utilization and two slope rate arithmetic of 0x36a08b0, 0x36a09f0 and 0x36a0b30 that the words use.
-//! The token parse, the store search, the two message builders and the bytes constructor are not implemented here.
-//! Evidence: research/work-items/RE-004-bole-reserve-reply-115.
+//! The store search, the two message builders and the bytes constructor are not implemented here.
+//! Evidence: research/work-items/RE-004-bole-reserve-reply-115 and RE-011-node115-part-evm-04-proof.
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -43,6 +43,48 @@ pub fn first_charge(input_len: u64, gas_limit: u64) -> Option<u64> {
     }
     let charge = BASE_GAS + GAS_PER_BYTE * input_len;
     (charge <= gas_limit).then_some(charge)
+}
+
+/// Refusals before the first store access at 0x38e6558.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RequestError {
+    OutOfGas,
+    InvalidInput,
+    /// The index passed to the message builder with code 0xfa.
+    UnknownToken(u64),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ReserveRequest {
+    pub token: u64,
+    pub first_charge: u64,
+}
+
+/// Read precompile 0x0812. Charge for all bytes, then validate only the
+/// first ABI word as a zero-extended uint64 (0x3897200).
+pub fn parse_request(
+    input: &[u8],
+    gas_limit: u64,
+    token_count: u64,
+) -> Result<ReserveRequest, RequestError> {
+    let first_charge = first_charge(input.len() as u64, gas_limit).ok_or(RequestError::OutOfGas)?;
+    let Some((padding, rest)) = input.split_first_chunk::<24>() else {
+        return Err(RequestError::InvalidInput);
+    };
+    let Some(bytes) = rest.first_chunk::<8>() else {
+        return Err(RequestError::InvalidInput);
+    };
+    if *padding != [0; 24] {
+        return Err(RequestError::InvalidInput);
+    }
+    let token = u64::from_be_bytes(*bytes);
+    if token >= token_count {
+        return Err(RequestError::UnknownToken(token));
+    }
+    Ok(ReserveRequest {
+        token,
+        first_charge,
+    })
 }
 
 /// The whole charge once the reply exists, or None when it is above the limit. Both steps saturate.
@@ -278,6 +320,35 @@ mod tests {
             ]
         );
         assert_eq!(bytes[0xff], 50);
+    }
+
+    #[test]
+    fn request_boundaries() {
+        use RequestError::*;
+        let mut data = [0; 2001];
+        data[24] = 0x80;
+        data[32] = 0xff;
+        let token = 1 << 63;
+        assert_eq!(parse_request(&data[..31], 2023, 0), Err(InvalidInput));
+        assert_eq!(
+            parse_request(&data[..32], 2056, token),
+            Err(UnknownToken(token))
+        );
+        assert_eq!(parse_request(&data[..33], 2088, token + 1), Err(OutOfGas));
+        assert_eq!(
+            parse_request(&data[..2000], 67000, token + 1),
+            Ok(ReserveRequest {
+                token,
+                first_charge: 67000
+            })
+        );
+        assert_eq!(parse_request(&data, u64::MAX, u64::MAX), Err(OutOfGas));
+        for i in 0..24 {
+            data[i] = 1;
+            assert_eq!(parse_request(&data[..32], 2056, 0), Err(InvalidInput));
+            assert_eq!(parse_request(&data[..32], 2055, 0), Err(OutOfGas));
+            data[i] = 0;
+        }
     }
 
     #[test]
