@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-node115-exchange-mapped-inventory",
+  "component": "exchange",
+  "issue": 3919,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address"
+  },
+  "observed_source_files": [
+    "l1/src/exchange/begin_block.rs",
+    "l1/src/exchange/end_block.rs",
+    "l1/src/exchange/exchange.rs",
+    "l1/src/exchange/impl_abstraction.rs",
+    "l1/src/exchange/impl_bole.rs",
+    "l1/src/exchange/impl_global.rs",
+    "l1/src/exchange/impl_ledger.rs",
+    "l1/src/exchange/impl_outcome.rs",
+    "l1/src/exchange/impl_outcome_deploy.rs",
+    "l1/src/exchange/impl_spot_deploy.rs",
+    "l1/src/exchange/impl_trading.rs",
+    "l1/src/exchange/impl_user.rs",
+    "l1/src/exchange/impl_vault.rs",
+    "l1/src/exchange/simulate_portfolio_margin.rs",
+    "l1/src/exchange/stake_requirement.rs"
+  ],
+  "implementation_paths_scanned": [
+    "src/exchange",
+    "src/node115-abstraction-kind-decoder",
+    "src/node115-bole-entry-prefix",
+    "src/node115-bole-record-bound",
+    "src/node115-exchange-freeze-prelude",
+    "src/node115-funding-premium",
+    "src/node115-funding-rate",
+    "src/node115-funding-read-reset",
+    "src/node115-funding-settlement-user",
+    "src/node115-modify-window-admission",
+    "src/node115-outcome-account-projection",
+    "src/node115-outcome-fraction-scale",
+    "src/node115-stake-cursor",
+    "src/node115-symbol-prefix",
+    "src/node115-user-admission-prefix",
+    "src/node115-exchange-outcome-deploy-limit",
+    "src/node115-risk-question-outcome",
+    "src/node115-risk-question-settle"
+  ],
+  "verified_location_structs": 70,
+  "source_counts": {
+    "closure_location_fdes": 102,
+    "closure_business_fdes": 17,
+    "closure_fdes": 119,
+    "registered_exchange_windows": 412,
+    "registered_exchange_extent_mismatches": 0,
+    "src_cited_exchange_fdes": 193,
+    "exchange_bracketed_residual_fdes": 151,
+    "unified_distinct_fdes": 792,
+    "unified_total_bytes": 1514131,
+    "outside_panic_location_fdes": 690
+  },
+  "domain_anchor_checks": {
+    "0x28946b0:perp_order_row": true,
+    "0x292deb0:StakeRequirement_hip3_perp_dex_count": true,
+    "0x2a84e60:liquidation_step_core": true,
+    "0x2a8a000:borrow_lend_step_due_check": true,
+    "0x2a8a360:borrow_lend_step_dispatch": true,
+    "0x2bdf8f0:begin_block_7_phase_schedule": true,
+    "0x2c37ee0:borrow_lend_step_core": true,
+    "0x2c38bc0:liquidation_step_scan": true,
+    "0x2c57090:spot_deploy_charge": true,
+    "0x2c59360:StakeRequirement_disabled_cooldown_183d": true,
+    "0x2c59480:StakeRequirement_check_stake_requirement": true,
+    "0x2c71250:end_block_dispatch": true,
+    "0x2c75420:backstop_order_dispatch": true,
+    "0x2c766e0:nonce_admission_front_end": true,
+    "0x2c77640:impl_user_validator_register": true,
+    "0x2c80670:bole_liquidation_entry": true,
+    "0x2d40ae0:spot_order_batch": true,
+    "0x2d417c0:perp_order_batch": true,
+    "0x3552dd0:exchange_funding_premium_loop": true,
+    "0x36939f0:BoleReserve_user_leg_min_notional_100_usd": true,
+    "0x3694bb0:set_bole_votes_handler": true,
+    "0x3695f00:backstop_order_sizing": true,
+    "0x369a210:liquidation_step_reserve_leg": true,
+    "0x369a480:oracle_refresh_core": true,
+    "0x369f730:oracle_refresh_reserve_px": true,
+    "0x369ff10:BoleReserve_utilization_scaled": true,
+    "0x36a0040:BoleReserve_protocol_equity_solvency": true,
+    "0x36a0200:BoleReserve_accrue_interest": true,
+    "0x36a08b0:BoleReserve_utilization_bps": true,
+    "0x36a09f0:BoleReserve_utilization_f64": true,
+    "0x36a0b30:BoleReserve_yearly_borrow_rate_bps": true,
+    "0x36a0d80:BoleReserve_yearly_borrow_rate_f64": true,
+    "0x36a0fe0:BoleReserve_max_delta_wei_target_util": true,
+    "0x3d73430:exchange_funding_settlement_apply": true,
+    "0x4205370:exchange_funding_distribution": true,
+    "0x420e470:StakeRequirement_check_outcome_deployer": true,
+    "0x434f660:TokenScaling_token_scale": true,
+    "0x434f790:TokenScaling_percent_div": true,
+    "0x434f910:TokenScaling_signed_scaler": true,
+    "0x44770f0:exchange_funding_rate_compute": true,
+    "0x44811d0:SpotDeploy_scale_deploy_rate": true
+  },
+  "sibling_registered_closure_boundary_fdes": {
+    "0x2c58c70": "staking",
+    "0x2c71250": "action-dispatch",
+    "0x434f660": "assets",
+    "0x434f790": "assets",
+    "0x434f910": "assets",
+    "0x44811d0": "risk"
+  },
+  "rodata_literals": [
+    {
+      "name": "path_begin_block",
+      "va": "0x449e4b",
+      "ascii": "l1/src/exchange/begin_block.rs"
+    },
+    {
+      "name": "path_end_block",
+      "va": "0x431a94",
+      "ascii": "l1/src/exchange/end_block.rs"
+    },
+    {
+      "name": "path_exchange",
+      "va": "0x4318d3",
+      "ascii": "l1/src/exchange/exchange.rs"
+    },
+    {
+      "name": "path_impl_abstraction",
+      "va": "0x438d15",
+      "ascii": "l1/src/exchange/impl_abstraction.rs"
+    },
+    {
+      "name": "path_impl_bole",
+      "va": "0x43df9f",
+      "ascii": "l1/src/exchange/impl_bole.rs"
+    },
+    {
+      "name": "path_impl_global",
+      "va": "0x4308e8",
+      "ascii": "l1/src/exchange/impl_global.rs"
+    },
+    {
+      "name": "path_impl_ledger",
+      "va": "0x449f1c",
+      "ascii": "l1/src/exchange/impl_ledger.rs"
+    },
+    {
+      "name": "path_impl_outcome",
+      "va": "0x445ed1",
+      "ascii": "l1/src/exchange/impl_outcome.rs"
+    },
+    {
+      "name": "path_impl_outcome_deploy",
+      "va": "0x432caf",
+      "ascii": "l1/src/exchange/impl_outcome_deploy.rs"
+    },
+    {
+      "name": "path_impl_spot_deploy",
+      "va": "0x4432e7",
+      "ascii": "l1/src/exchange/impl_spot_deploy.rs"
+    },
+    {
+      "name": "path_impl_trading",
+      "va": "0x4432c7",
+      "ascii": "l1/src/exchange/impl_trading.rs"
+    },
+    {
+      "name": "path_impl_user",
+      "va": "0x44c976",
+      "ascii": "l1/src/exchange/impl_user.rs"
+    },
+    {
+      "name": "path_impl_vault",
+      "va": "0x43f171",
+      "ascii": "l1/src/exchange/impl_vault.rs"
+    },
+    {
+      "name": "path_simulate_portfolio_margin",
+      "va": "0x43e0eb",
+      "ascii": "l1/src/exchange/simulate_portfolio_margin.rs"
+    },
+    {
+      "name": "path_stake_requirement",
+      "va": "0x43f0ec",
+      "ascii": "l1/src/exchange/stake_requirement.rs"
+    },
+    {
+      "name": "err_not_outcome_deployer",
+      "va": "0x7c8a97",
+      "ascii": "not an outcome deployer"
+    },
+    {
+      "name": "err_not_active_outcome_deployer",
+      "va": "0x7c8aae",
+      "ascii": "not an active outcome deployer"
+    },
+    {
+      "name": "err_perp_to_spot_refusal",
+      "va": "0x60e6b2",
+      "ascii": "could not convert perp usdc to spot"
+    }
+  ],
+  "rodata_constants": [
+    {
+      "name": "stake_table_spot_quote_0x457b00",
+      "va": "0x457b00",
+      "hex": "50c30000000000000040e59c3012000000f2052a010000000040e59c30120000"
+    },
+    {
+      "name": "stake_table_hip3_outcome_0x457d00",
+      "va": "0x457d00",
+      "hex": "a08601000000000000e40b540200000000e40b540200000000203d88792d0000"
+    },
+    {
+      "name": "stake_table_user_set_0x457f00",
+      "va": "0x457f00",
+      "hex": "400d03000000000000203d88792d000000e40b540200000000203d88792d0000"
+    },
+    {
+      "name": "bole_scale_1e14_f64_0x459378",
+      "va": "0x459378",
+      "hex": "0000901ec4bcd642"
+    },
+    {
+      "name": "bole_liquidator_bb20_0x60e1c7",
+      "va": "0x60e1c7",
+      "hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "stake_req_next_overflow_tag_0xc5",
+      "va": "0x294cf9b",
+      "hex": "66c703c500"
+    },
+    {
+      "name": "stake_req_cooldown_183d_0xf14280",
+      "va": "0x2c591a6",
+      "hex": "ba8042f100"
+    },
+    {
+      "name": "stake_req_disallowed_acct_0x118",
+      "va": "0x2c5956e",
+      "hex": "6641c745001801"
+    },
+    {
+      "name": "stake_req_max_val_2b_0x119",
+      "va": "0x2c59674",
+      "hex": "6641c745001901"
+    },
+    {
+      "name": "stake_req_ok_tag_0x1a2",
+      "va": "0x2c598e6",
+      "hex": "6641c74500a201"
+    },
+    {
+      "name": "stake_req_insufficient_0x11a",
+      "va": "0x2c598f4",
+      "hex": "6641c745001a01"
+    },
+    {
+      "name": "bole_scale_1e14_369ff32",
+      "va": "0x369ff32",
+      "hex": "49bf00407a10f35a0000"
+    },
+    {
+      "name": "bole_year_ms_36a062e",
+      "va": "0x36a062e",
+      "hex": "48b900c3fa5807000000"
+    },
+    {
+      "name": "bole_min_leg_100_usd_3693b7c",
+      "va": "0x3693b7c",
+      "hex": "bf00e1f505"
+    }
+  ],
+  "call_graph_summary": {
+    "internal_e8_edges": 493,
+    "outbound_e8_edges_by_registered_component": {
+      "abci": 58,
+      "action-dispatch": 66,
+      "action-wire": 83,
+      "assets": 65,
+      "consensus": 15,
+      "dex-registry": 36,
+      "evm": 9,
+      "fees": 32,
+      "foundation": 2398,
+      "l1-shared": 4,
+      "node-runtime": 57,
+      "orderbook": 41,
+      "risk": 17,
+      "serialization": 1,
+      "staking": 4,
+      "storage": 2,
+      "transport": 5
+    },
+    "outbound_e8_distinct_uncompared_callees": 989,
+    "total_function_windows": null,
+    "note": "Unifies the 119-FDE RE-010-node115-exchange-closure dossier (15/15 l1/src/exchange/*.rs files, 70/70 .data.rel.ro Location structs, 102 Location FDEs + 17 business FDEs), all registered exchange byte-windows, all #115 FDEs cited across all 18 exchange implementation_paths crates + 41 named clearinghouse/funding/borrow-lend/liquidation/oracle/stake/trading/spot-deploy/outcome domain anchors, and all strictly exchange-bracketed residual .eh_frame FDEs. total_function_windows for identity stays null pending uncompared outbound callee attribution."
+  },
+  "inventory_tsv_sha256": "c087a753caa6c5d91f597ac4e82637b5454a1a1abed2ef00d48cb2639cd6406e"
+}

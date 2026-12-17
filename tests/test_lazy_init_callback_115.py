@@ -171,6 +171,24 @@ def test_unread_fields_and_exact_ints():
     assert inner["field18"] == 70 and holder["flag10"] == 1
 
 
+def test_first_null_qword_spelling():
+    # [inner] is a qword: a plain 0 (or 2**64 wrapping to it) is
+    # the null the binary tests, not only None.
+    for null_first in (0, 2**64):
+        inner = {"first": null_first, "field20": 0, "field18": 50}
+        holder = make_holder(flag10=0, inner=inner, cb_arg=30)
+        lazy_init(holder)
+        assert inner["field18"] == 50 and holder["flag10"] == 1
+        # The field20 arm still runs the callback, whose null arm
+        # returns without storing or reading the amount.
+        inner = {"first": null_first, "field20": 7, "field18": 50}
+        holder = make_holder(flag10=0, inner=inner, cb_arg="bad")
+        lazy_init(holder)
+        assert inner["field18"] == 50 and holder["flag10"] == 1
+        callback(inner, 9)
+        assert inner["field18"] == 50
+
+
 def test_packet_checks():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"

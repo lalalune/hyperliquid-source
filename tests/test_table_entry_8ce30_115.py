@@ -104,6 +104,15 @@ def main():
         except ValueError:
             check("null owner / bool entry refused", True)
 
+    # Non-list table bases must not alias entry loads.
+    for bad_begin in ("abc", b"\x01\x02", {0: 123}, (11, 22)):
+        try:
+            table_entry({"table_begin_0x988": bad_begin,
+                         "table_end_0x990": ["x"]}, 0)
+            check("non-list table base refused", False)
+        except ValueError:
+            check("non-list table base refused", True)
+
     print("%d checks pass" % len(CHECKS))
 
 
