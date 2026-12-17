@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,601,165/5,691,176 (98.42%) | 9,441/14,607 (64.63%) | 14,311/14,607 (97.97%) |
 | node115 | rust-std | 483,811/501,243 (96.52%) | 593/1,168 (50.77%) | 1,159/1,168 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 17,793,592/18,553,837 (95.90%) | 36,501/51,790 (70.48%) | 51,282/51,790 (99.02%) |
+| node115 | vendored-crates | 17,802,656/18,563,164 (95.90%) | 36,501/51,801 (70.46%) | 51,293/51,801 (99.02%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 45,556,338/83,719,936 bytes (54.41516%). Raw-equal positions: 44,111,412/83,719,936 (52.68926%). Whole ELF reproduced: no.
+Compared .text: 45,565,665/83,719,936 bytes (54.42630%). Raw-equal positions: 44,120,476/83,719,936 (52.70008%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 101,425 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 101,436 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91220,6 +91220,17 @@ Of 135,313 node #115 unwind-index entries, 101,425 start at the address of a com
 | [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter (0x5827760)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x5827760..0x582792d` | independent model of vendored-crate code (bincode-fork encoder) | 451/461 (97.83%) |
 | [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter, outlined array encoder, byte order as argument (0x24e84c0)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x24e84c0..0x24e8689` | independent model of vendored-crate code (bincode-fork encoder) | 448/457 (98.03%) |
 | [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter, outlined array encoder, byte order as argument (0x24e8690)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x24e8690..0x24e8859` | independent model of vendored-crate code (bincode-fork encoder) | 448/457 (98.03%) |
+| [bincode-fork encode of a BTreeMap<[u8; 20], signature>, VecWriter (0x51ffaa0)](../research/work-items/RE-005-node115-serialization-tree-encoders/records.json) | `0x51ffaa0..0x51ffde0` | independent model of vendored-crate code (bincode-fork encoder) | 815/832 (97.96%) |
+| [bincode-fork encode of a BTreeMap<[u8; 20], 12-byte packed time>, VecWriter (0x5200b30)](../research/work-items/RE-005-node115-serialization-tree-encoders/records.json) | `0x5200b30..0x5200e60` | independent model of vendored-crate code (bincode-fork encoder) | 790/816 (96.81%) |
+| [bincode-fork encode of a BTreeMap<[u8; 20], 12-byte packed time>, SizeWriter (0x5201840)](../research/work-items/RE-005-node115-serialization-tree-encoders/records.json) | `0x5201840..0x5201b60` | independent model of vendored-crate code (bincode-fork encoder) | 774/800 (96.75%) |
+| [bincode-fork encode of a BTreeMap<[u8; 20], signature>, SizeWriter (0x5201150)](../research/work-items/RE-005-node115-serialization-tree-encoders/records.json) | `0x5201150..0x52014ef` | independent model of vendored-crate code (bincode-fork encoder) | 899/927 (96.98%) |
+| [bincode-fork encode of a BTreeMap<[u8; 20], signature>, SizeWriter (0x51ff060)](../research/work-items/RE-005-node115-serialization-tree-encoders/records.json) | `0x51ff060..0x51ff40f` | independent model of vendored-crate code (bincode-fork encoder) | 915/943 (97.03%) |
+| [bincode-fork encode of a BTreeMap<[u8; 20], signature>, &mut SizeWriter (0x51ff410)](../research/work-items/RE-005-node115-serialization-tree-encoders/records.json) | `0x51ff410..0x51ff786` | independent model of vendored-crate code (bincode-fork encoder) | 862/886 (97.29%) |
+| [bincode-fork encode of a BTreeMap<[u8; 20], signature>, VecWriter, byte order as argument (0x2455520)](../research/work-items/RE-005-node115-serialization-tree-encoders/records.json) | `0x2455520..0x2455870` | independent model of vendored-crate code (bincode-fork encoder) | 831/848 (98.00%) |
+| [bincode-fork encode of a BTreeMap<[u8; 20], signature>, SizeWriter, byte order as argument (0x2455870)](../research/work-items/RE-005-node115-serialization-tree-encoders/records.json) | `0x2455870..0x2455bf4` | independent model of vendored-crate code (bincode-fork encoder) | 875/900 (97.22%) |
+| [bincode-fork encode of a BTreeMap<[u8; 20], signature>, SizeWriter, byte order as argument (0x2455c00)](../research/work-items/RE-005-node115-serialization-tree-encoders/records.json) | `0x2455c00..0x2455f84` | independent model of vendored-crate code (bincode-fork encoder) | 875/900 (97.22%) |
+| [bincode-fork encode of a BTreeSet<[u8; 20]>, VecWriter (0x542d5a0)](../research/work-items/RE-005-node115-serialization-address-set-encoders/records.json) | `0x542d5a0..0x542d85a` | independent model of vendored-crate code (bincode-fork encoder) | 676/698 (96.85%) |
+| [bincode-fork encode of an unidentified record {integer, BTreeSet<[u8; 20]>}, VecWriter (0x542c880)](../research/work-items/RE-005-node115-serialization-address-set-encoders/records.json) | `0x542c880..0x542cb89` | independent model of vendored-crate code (bincode-fork encoder) | 752/777 (96.78%) |
 | [compiler-builtins unsigned128 to binary64](../research/work-items/RE-004-node115-u128-binary64/records.json) | `0x63f00d0..0x63f0154` | published-artifact | 132/132 (100.00%) |
 | [Rust 1.95.0 compiler-builtins __floattidf](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63f0160..0x63f0208` | licensed-source build | 168/168 (100.00%) |
 | [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/fallback.json) | `0x63f0230..0x63f0679` | placed Rust sysroot source build | 1,097/1,097 (100.00%) |
