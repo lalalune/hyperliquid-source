@@ -79,8 +79,9 @@ use node115_orderbook::matching::L2Level;
 use node115_orderbook::slab::OrderRecord;
 use node115_orderbook::trigger::{TriggerBook, TriggerOrder};
 use node115_orderbook::twap::TwapEngine;
-use node115_staking::delegation::StakingChain;
+use node115_staking::delegation::{DelegationState, StakingChain};
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
+use node115_staking::validator_lifecycle::ValidatorLifecycleState;
 use node115_staking::stake_requirement::{
     StakeRequirementCategory, StakeRequirementError, category_required_stake,
     unit_stake_requirement,
@@ -89,6 +90,7 @@ use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError};
 
 use crate::block_actions::{self, ActionResult};
 use crate::checkpoint_dir;
+use crate::epochs::EpochTracker;
 use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
 
@@ -814,6 +816,7 @@ impl NodeEngine {
         self.feature_version = version;
     }
 
+    /// The lane of the local block. `eth_usingBigBlocks` is about a user.
     pub fn using_big_blocks(&self) -> bool {
         self.ledgers.using_big_blocks
     }
@@ -821,6 +824,28 @@ impl NodeEngine {
     pub fn set_using_big_blocks(&mut self, enabled: bool) {
         self.ledgers.using_big_blocks = enabled;
         self.refresh_state_root();
+    }
+
+    /// What the last `evmUserModify` of this user asked for.
+    pub fn user_has_big_blocks(&self, user: &[u8; 20]) -> bool {
+        self.ledgers.settings.big_block_users.contains(user)
+    }
+
+    /// The account that `agent` acts for since an `approveAgent`.
+    pub fn agent_owner(&self, agent: &[u8; 20]) -> Option<[u8; 20]> {
+        self.ledgers.agents.owner(agent)
+    }
+
+    pub fn named_agents(&self, owner: &[u8; 20]) -> Vec<crate::agents::NamedAgent> {
+        self.ledgers.agents.named(owner)
+    }
+
+    pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
+        self.ledgers.settings.names.get(user).map(String::as_str)
+    }
+
+    pub fn opted_out_of_spot_dusting(&self, user: &[u8; 20]) -> bool {
+        self.ledgers.spot.spot_dusting_opted_out_users.contains(user)
     }
 
     pub fn evm_block_gas_limit(&self) -> u64 {
@@ -1182,6 +1207,19 @@ impl NodeEngine {
         idx
     }
 
+    /// Set the identifier that names `token` in a `spotSend` and in `spotMeta`.
+    pub fn set_spot_token_id(&mut self, token: usize, id: [u8; 16]) {
+        self.ledgers.token_ids.retain(|_, other| *other != token);
+        self.ledgers.token_ids.insert(id, token);
+        self.refresh_state_root();
+    }
+
+    /// Zero if it is not known.
+    pub fn spot_token_id(&self, token: usize) -> [u8; 16] {
+        let ids = &self.ledgers.token_ids;
+        ids.iter().find(|&(_, other)| *other == token).map_or([0; 16], |(id, _)| *id)
+    }
+
     pub fn spot_token_count(&self) -> usize {
         self.ledgers.spot.tokens.len()
     }
@@ -1316,6 +1354,35 @@ impl NodeEngine {
     /// withdrawals. Blocks take no `cWithdraw` while the period is 0.
     pub fn begin_block_guard_mut(&mut self) -> LedgerMut<'_, BucketGuard> {
         LedgerMut { engine: self, get: |l| &l.begin_block, get_mut: |l| &mut l.begin_block }
+    }
+
+    /// The validators and what is delegated to them. The free stake of users is
+    /// not in it.
+    pub fn delegations_mut(&mut self) -> LedgerMut<'_, DelegationState> {
+        LedgerMut { engine: self, get: |l| &l.delegations, get_mut: |l| &mut l.delegations }
+    }
+
+    /// Profiles and signers of validators, and who may register.
+    pub fn validators_mut(&mut self) -> LedgerMut<'_, ValidatorLifecycleState> {
+        LedgerMut { engine: self, get: |l| &l.validators, get_mut: |l| &mut l.validators }
+    }
+
+    /// The stakes of earlier rounds. Blocks take no `tokenDelegate`, no
+    /// `CValidatorAction` and no `CSignerAction` while the period is 0.
+    pub fn epochs_mut(&mut self) -> LedgerMut<'_, EpochTracker> {
+        LedgerMut { engine: self, get: |l| &l.epochs, get_mut: |l| &mut l.epochs }
+    }
+
+    pub fn epochs(&self) -> &EpochTracker {
+        &self.ledgers.epochs
+    }
+
+    pub fn validators(&self) -> &ValidatorLifecycleState {
+        &self.ledgers.validators
+    }
+
+    pub fn delegations(&self) -> &DelegationState {
+        &self.ledgers.delegations
     }
 
     pub fn perps_mut(&mut self) -> LedgerMut<'_, PerpLedger> {
@@ -1543,7 +1610,7 @@ impl NodeEngine {
                 sz_decimals: spec.sz_decimals,
                 wei_decimals: spec.wei_decimals,
                 index: index as u64,
-                token_id: [0u8; 16],
+                token_id: self.spot_token_id(index),
                 is_canonical: index == 0,
                 evm_contract: None,
                 full_name: Some(spec.name.as_str()),
@@ -1615,7 +1682,7 @@ impl NodeEngine {
             snap.delegator_summaries.insert(
                 user,
                 DelegatorSummary {
-                    delegated: 0.0,
+                    delegated: self.ledgers.delegations.user_total_delegated(&user) as f64,
                     undelegated: undelegated as f64,
                     total_pending_withdrawal: 0.0,
                     n_pending_withdrawals: n_pending,
@@ -1709,9 +1776,15 @@ impl NodeEngine {
         let plan = block_actions::plan(&block.tx_payload, self.chain, &self.ledgers)
             .map_err(EngineError::BlockActions)?;
         self.last_action_results = match plan {
-            Some(plan) => self.run_actions(plan).map_err(EngineError::BlockActions)?,
-            None => Vec::new(),
+            Some(plan) => self.run_actions(plan, block.round).map_err(EngineError::BlockActions)?,
+            None => {
+                self.ledgers.epochs.begin_block(block.round);
+                Vec::new()
+            }
         };
+        // Other staking work at the end of a block, such as rewards, is missing.
+        let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
+        epochs.end_block(validators, delegations);
 
         // Execute node #115 `Exchange::begin_block` (`0x2bdf8f0`) 7 periodic phases in VA order.
         self.last_begin_block_phases = BeginBlockPhase::SCHEDULE_ORDER
@@ -1750,8 +1823,9 @@ impl NodeEngine {
 
     /// Run the actions of a block. The begin-block phases do not change the
     /// ledgers here, so a block can still be refused at this point.
-    fn run_actions(&mut self, plan: block_actions::Plan) -> Result<Vec<ActionResult>, String> {
+    fn run_actions(&mut self, plan: block_actions::Plan, round: u64) -> Result<Vec<ActionResult>, String> {
         let mut before = Ledgers::decode(self.chain, &self.ledgers.encode())?;
+        self.ledgers.epochs.begin_block(round);
         let results = plan.run(&mut self.ledgers);
         if results.is_err() {
             // Actions do not reach the adapter, and a copy lacks its warm slots.

@@ -44,6 +44,12 @@ pub fn push_event2c8(v: &mut Vec<Event2c8>, x: Event2c8) {
     v.push(x);
 }
 
+/// Instantiate `RawVec::grow_one` upstream for the two vectors the level walks fill.
+#[inline(never)]
+pub fn push_oid(v: &mut Vec<u64>, x: u64) { v.push(x); }
+#[inline(never)]
+pub fn push_own(v: &mut Vec<(usize, u64)>, x: (usize, u64)) { v.push(x); }
+
 // ---------------------------------------------------------------------------
 // Book order records shared with other crates
 // ---------------------------------------------------------------------------
@@ -154,4 +160,30 @@ impl PriorityKey {
     pub fn new(oid: u64, priority: u32) -> Self {
         Self { priority, oid }
     }
+}
+
+/// Outcome metadata; `0x3c06980` reads its parts at `+0x10` and `+0x58`.
+#[repr(C)]
+pub struct OutcomeMeta {
+    _p0: [u64; 2],
+    pub assets: [u64; 9],
+    pub outcomes: [u64; 2],
+}
+/// Why an asset has no mirror price. Only the observed byte values are modelled.
+#[derive(Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum MirrorErr { E0 = 0, E1 = 1, E3 = 3, E4 = 4, E8 = 8, E9 = 9 }
+/// `GOT 0x64e4ee8` (`0x3c06980`): the paired outcome asset and `100_000_000 - px`.
+#[inline(never)]
+pub fn mirror(outcomes: &[u64; 2], asset: usize, px: std::num::NonZeroU64, assets: &[u64; 9]) -> Result<(usize, std::num::NonZeroU64), MirrorErr> {
+    black_box((outcomes, assets));
+    match black_box(asset) {
+        1 => return Err(MirrorErr::E1),
+        3 => return Err(MirrorErr::E3),
+        4 => return Err(MirrorErr::E4),
+        8 => return Err(MirrorErr::E8),
+        9 => return Err(MirrorErr::E9),
+        _ => {}
+    }
+    std::num::NonZeroU64::new(100_000_000u64.saturating_sub(px.get())).map(|px| (asset ^ 1, px)).ok_or(MirrorErr::E0)
 }

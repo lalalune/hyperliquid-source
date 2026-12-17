@@ -224,8 +224,12 @@ pub struct InfoStateSnapshot {
     pub height: u64,
     pub exchange_time_ms: u64,
     pub perp_universe: Vec<PerpMetaEntry>,
+    /// Unsigned token index serialized at #115 PerpMeta +0x38.
+    pub perp_collateral_token: u64,
     /// Vaults in table iteration order. None supplies only the precomputed cache.
     pub vaults: Option<Vec<VaultSnapshot>>,
+    /// The long-lived cache, built at node startup and replaced only when a request sees a
+    /// different vault count.
     pub vault_cache: VaultSummaryCache,
     /// Injected wall clock at the cache read, independent of the exchange timestamp.
     pub vault_now_ms: u64,
@@ -251,8 +255,10 @@ impl InfoStateSnapshot {
             height,
             exchange_time_ms,
             perp_universe: Vec::new(),
+            perp_collateral_token: 0,
             vaults: None,
-            vault_cache: VaultSummaryCache::default(),
+            // The startup build of a node whose vault table was empty.
+            vault_cache: VaultSummaryCache::from_startup_build(Vec::new()),
             vault_now_ms: exchange_time_ms,
             spot_meta_json: r#"{"tokens":[],"universe":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),
@@ -740,7 +746,11 @@ impl InfoApiServer {
                 a.max_leverage
             );
         }
-        out.push_str("]}");
+        let _ = write!(
+            out,
+            r#"],"collateralToken":{}}}"#,
+            self.snapshot.perp_collateral_token
+        );
         out
     }
 }

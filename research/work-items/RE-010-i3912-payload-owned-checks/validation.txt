@@ -1,0 +1,24 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+7536 static cases, 16704 string copies and frees, 348 allocation failures
+Two identical object builds, 7536 matching Rust cases per build fa721e91a98b9a4d50c3cd377e54dd39e4997ed11326bb79971d3ee06098b5a4
+53 0x44394b0 -> 0x46e61a0 -> 0x4431d20 479/506 raw, 7 RELA, 506 placed
+75 0x442d000 -> 0x46e6d30 -> 0x4433f90 1071/1152 raw, 21 RELA, 1152 placed
+69 0x44fea90 -> 0x46e5f50 -> 0x4430f50 1182/1297 raw, 29 RELA, 1297 placed
+48 0x44fdfd0 -> 0x46e6890 -> 0x442ecf0 629/684 raw, 14 RELA, 684 placed
+49 0x45025e0 -> 0x46e53c0 -> 0x442f3d0 641/696 raw, 14 RELA, 696 placed
+40 0x44f5b10 -> 0x46e78c0 -> 0x4432e50 629/684 raw, 14 RELA, 684 placed
+ 1 0x43d5100 -> 0x46e6ae0 -> 0x442f060 536/563 raw, 7 RELA, 563 placed
+29 0x44fd8a0 -> 0x46e5170 -> 0x4435100 770/845 raw, 19 RELA, 845 placed
+54 0x442b020 -> 0x46e6640 -> 0x44319b0 503/530 raw, 7 RELA, 530 placed
+51 0x442abe0 -> 0x46e7420 -> 0x4436230 491/518 raw, 7 RELA, 518 placed
+10 FDEs, 6931/7475 raw, 6919/6919 unmasked, 7475/7475 placed
+Rejected 6919 byte mutations, 139 shifted bindings and 10 truncations
+records.json 79f036c444f8aeee7a7692fc5f696ac73a6d06aacd8b847a2bd391e1e4375f4d
+rebuilt.hex 6dad708aa2f336e9b57b8d0e219868f959a2b0bc358784df9695a7df6c36fa50

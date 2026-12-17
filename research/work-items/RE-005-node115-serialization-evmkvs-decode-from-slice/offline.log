@@ -1,0 +1,29 @@
+$ python3 research/work-items/RE-005-node115-serialization-evmkvs-decode-from-slice/rebuild.py --rebuild
+  reloc +53 kind 4 _RINvXs3_CskXugAcv34E5_12bincode_forkmNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x5821150
+  reloc +86 kind 2 _RINvCskE4R78MFThr_3app7dec_rowINtCskXugAcv34E5_12bincode_fork11DecoderImplNtBv_11SliceReaderNtBv_13ConfigurationEEB2_.llvm.5687483392307121008 -> node field points at 0x4e04cc0
+  reloc +101 kind 4 _RINvCskXugAcv34E5_12bincode_fork15decode_vec_withTINtNtCslNYArtu3iFV_5alloc5boxed3BoxShEBM_EINtB2_11DecoderImplNtB2_11SliceReaderNtB2_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x5825670
+  reloc +227 kind 2 anon.67988969b1cf7fdb08bc3abdea1ef705.0.llvm.5687483392307121008 -> node field points at 0x938568
+  reloc +240 kind 2 .LCPI1_0 -> node field points at 0x4561ef
+  reloc +250 kind 2 anon.67988969b1cf7fdb08bc3abdea1ef705.1.llvm.5687483392307121008 -> node field points at 0x451270
+  reloc +309 kind 2 (local) -> node field points at 0x64b0f20
+  reloc +315 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> node field points at 0x64df848
+  reloc +330 kind 4 (local) -> node field points at 0x57e1ab0
+  reloc +338 kind 4 _Unwind_Resume -> node field points at 0x63f0a50
+REBUILD OK: 0x5821940..0x5821a96 342 B, 308 raw-equal, 302/302 non-relocation bytes equal, 10 relocations (40 B)
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-evmkvs-decode-from-slice/rebuild.py --check
+  reloc +53 kind 4 _RINvXs3_CskXugAcv34E5_12bincode_forkmNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x5821150
+  reloc +86 kind 2 _RINvCskE4R78MFThr_3app7dec_rowINtCskXugAcv34E5_12bincode_fork11DecoderImplNtBv_11SliceReaderNtBv_13ConfigurationEEB2_.llvm.5687483392307121008 -> node field points at 0x4e04cc0
+  reloc +101 kind 4 _RINvCskXugAcv34E5_12bincode_fork15decode_vec_withTINtNtCslNYArtu3iFV_5alloc5boxed3BoxShEBM_EINtB2_11DecoderImplNtB2_11SliceReaderNtB2_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x5825670
+  reloc +227 kind 2 anon.67988969b1cf7fdb08bc3abdea1ef705.0.llvm.5687483392307121008 -> node field points at 0x938568
+  reloc +240 kind 2 .LCPI1_0 -> node field points at 0x4561ef
+  reloc +250 kind 2 anon.67988969b1cf7fdb08bc3abdea1ef705.1.llvm.5687483392307121008 -> node field points at 0x451270
+  reloc +309 kind 2 (local) -> node field points at 0x64b0f20
+  reloc +315 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> node field points at 0x64df848
+  reloc +330 kind 4 (local) -> node field points at 0x57e1ab0
+  reloc +338 kind 4 _Unwind_Resume -> node field points at 0x63f0a50
+CHECK OK: 0x5821940..0x5821a96 342 B, 308 raw-equal, 302/302 non-relocation bytes equal, 10 relocations (40 B)
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-evmkvs-decode-from-slice/rebuild.py --negative
+NEGATIVE codegen-units=1: 334 B (target 342 B), non-relocation difference offsets: None
+exit 0

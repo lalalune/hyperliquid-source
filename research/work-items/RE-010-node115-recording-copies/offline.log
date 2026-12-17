@@ -1,0 +1,35 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+sub_account_modify 0x4d527c0..0x4d528f2 raw 290/306, 4 operands placed
+finalize_evm_contract 0x50a5ce0..0x50a5d91 raw 174/177, 1 operands placed
+start_fee_trial 0x5133510..0x5133697 raw 375/391, 4 operands placed
+update_leverage 0x514ba20..0x514bb62 raw 315/322, 2 operands placed
+update_isolated_margin 0x514d960..0x514dabf raw 344/351, 2 operands placed
+evm_user_modify 0x532fc60..0x532fcc8 raw 96/104, 2 operands placed
+twap_cancel 0x543ac80..0x543ae12 raw 395/402, 2 operands placed
+link 0x58c06e0..0x58c07c8 raw 225/232, 2 operands placed
+l1_status 0x58c1690..0x58c17de raw 327/334, 2 operands placed
+sign_validators 0x58c2e10..0x58c2f51 raw 308/321, 4 operands placed
+finalized 0x58c39e0..0x58c3aca raw 221/234, 4 operands placed
+gov_vote 0x59d79e0..0x59d7aa4 raw 193/196, 1 operands placed
+csigner 0x5aad630..0x5aad727 raw 241/247, 2 operands placed
+13 FDEs 3617 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_recording_copies_115
+test_all_functions (tests.test_action_dispatch_recording_copies_115.RecordingCopies.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_recording_copies_115.RecordingCopies.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_recording_copies_115.RecordingCopies.test_every_body_byte_matters) ... ok
+test_only_the_stated_field_changes (tests.test_action_dispatch_recording_copies_115.RecordingCopies.test_only_the_stated_field_changes) ... ok
+test_registered_windows (tests.test_action_dispatch_recording_copies_115.RecordingCopies.test_registered_windows) ... ok
+test_unchanged_layout_is_rejected (tests.test_action_dispatch_recording_copies_115.RecordingCopies.test_unchanged_layout_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.099s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

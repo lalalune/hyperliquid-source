@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -17,8 +18,9 @@ def load(packet):
     return mod
 
 
-class Packet:
-    packet = None
+class StateDecoders(unittest.TestCase):
+    packet = TOOL
+    unsafe_crates = set()      # harness crates that do not forbid unsafe code
 
     @classmethod
     def setUpClass(cls):
@@ -29,8 +31,10 @@ class Packet:
         for line in (self.packet / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((self.packet / rel).read_bytes()).hexdigest(), digest, rel)
-        for src in self.packet.glob('harness/*/src/*.rs'):
-            self.assertIn('#![forbid(unsafe_code)]', src.read_text())
+        roots = [p for n in ('lib.rs', 'main.rs') for p in self.packet.glob(f'harness/*/src/{n}')]
+        self.assertTrue(roots)
+        lax = {p.parent.parent.name for p in roots if '#![forbid(unsafe_code)]' not in p.read_text()}
+        self.assertEqual(lax, self.unsafe_crates)
 
     def test_first_party_rows_name_their_record(self):
         plan = json.loads((self.packet / 'plan.json').read_text())
@@ -42,6 +46,17 @@ class Packet:
             # hand-written visitors are named through their vtable, derived ones by constants
             kind = 'relocated-data' if any(r.get('visitor') for r in named) else 'constant'
             self.assertGreater(w['operands'].get(kind, 0), 0)
+
+    def test_foundation_rows_have_a_basis(self):
+        """Foundation first-party rows name a foundation plan record through their operands, or are L1Map
+        methods credited through their own 'duplicate key' constant (census.attribution)."""
+        plan = json.loads((self.packet / 'plan.json').read_text())
+        own = [w for w in self.doc['windows'] if not w['dependency'] and w['component'] == 'foundation']
+        for w in own:
+            named = [r for r in plan['records'] if r['type'] in w['symbol'] and r['component'] == 'foundation']
+            kind = 'relocated-data' if any(r.get('visitor') for r in named) else 'constant'
+            l1map = re.search(r'^<+' + plan['crate'] + r'::([a-z_]+::)*L1Map<', w['symbol'])
+            self.assertTrue((named or l1map) and w['operands'].get(kind, 0) > 0, hex(w['start']))
 
     def test_attribution_needs_the_record_names(self):
         plan = {'crate': 'c', 'records': [{'type': 'R', 'component': 'staking', 'names': ['hot_user']}]}
@@ -60,16 +75,21 @@ class Packet:
                                  (w['end'], w['body_sha256'], w['dependency']))
 
 
-class StateDecoders(Packet, unittest.TestCase):
-    packet = TOOL
-
-
-class StakingDecoders(Packet, unittest.TestCase):
+class StakingDecoders(StateDecoders):
     packet = ROOT / 'research/work-items/RE-008-alt-staking-decoders'
 
 
-class VoteTrackers(Packet, unittest.TestCase):
+class VoteTrackers(StateDecoders):
     packet = ROOT / 'research/work-items/RE-008-alt-vote-trackers'
+
+
+class EvmDecoders(StateDecoders):
+    packet = ROOT / 'research/work-items/RE-011-alt-evm-decoders'
+    unsafe_crates = {'p'}
+
+
+class EpochRecords(StateDecoders):
+    packet = ROOT / 'research/work-items/RE-008-alt-epoch-records'
 
 
 if __name__ == '__main__':

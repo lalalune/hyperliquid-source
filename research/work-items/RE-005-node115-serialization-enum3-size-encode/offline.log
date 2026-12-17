@@ -15,3 +15,53 @@ $ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serializa
 NEGATIVE default_mir_inlining: 184 B (target 192 B), 50/192 B equal at the same offset, equal outside relocations: False
 NEGATIVE two_variants: 169 B (target 192 B), 12/192 B equal at the same offset, equal outside relocations: False
 exit 0
+
+== overlap check with the committed scanner (action-wire audit follow-up, 2026-12-17) ==
+The overlaps.py cited above was a box-local copy of the scanner and was never committed. The committed scanner is
+tools/byte_window_overlaps.py (reads research/byte-windows.json and every shard; empty output = no overlap).
+Windows of this packet in the registry now: 1. Lines below are filtered to them with grep -F -e <id> per id.
+$ python3 tools/byte_window_overlaps.py 7b84a6e2d8   (commit that added this packet) | grep -F <packet window ids>
+(no overlapping line for this packet)
+$ python3 tools/byte_window_overlaps.py   (registry at 83751fdaf3) | grep -F <packet window ids>
+(no overlapping line for this packet)
+== 2026-12-17 audit follow-up (toolchain_condition, data destinations, upstream negative)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-enum3-size-encode/data_destinations.py
+Location 0x6440bd8: RELATIVE file ptr 0x439c31 len 37 -> z_forks/bincode-fork/src/enc/write.rs:78:9
+GOT 0x64df520: RELATIVE -> 0x1681da0
+  covered by node115-std-1681da0 (rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3add), dependency=rust-core
+(exit 0)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-enum3-size-encode/negatives/compare_upstream.py
+target 57 insns, upstream-bincode R9 53 insns, 30 differing lines
+-mov    rax,QWORD PTR [rdx+0x10]
++mov    rax,QWORD PTR [rdx]
+-mov    QWORD PTR [rdx+0x10],rax
+-mov    eax,0x8
++mov    QWORD PTR [rdx],rax
++mov    QWORD PTR [rdi],0x8
+-mov    rax,QWORD PTR [rdx+0x10]
++mov    rax,QWORD PTR [rdx]
+-X    rdx,0x10
+-mov    rax,QWORD PTR [rsp]
+-cmp    rax,0x8
++cmp    DWORD PTR [rsp],0x8
+-mov    rax,QWORD PTR [rsp]
+-cmp    rax,0x8
++cmp    DWORD PTR [rsp],0x8
+-mov    eax,0x8
++mov    QWORD PTR [r14],0x8
+-mov    rcx,QWORD PTR [rsp+0x18]
++movups xmm0,XMMWORD PTR [rsp]
++movups xmm1,XMMWORD PTR [rsp+0x10]
+-mov    QWORD PTR [r14+0x18],rcx
+-movups xmm0,XMMWORD PTR [rsp+0x8]
+-movups XMMWORD PTR [r14+0x8],xmm0
+-mov    QWORD PTR [rdi],rax
++movups XMMWORD PTR [r14+0x10],xmm1
++movups XMMWORD PTR [r14],xmm0
+-lea    rdi,[rip+0x360963e]
+-call   QWORD PTR [rip+0x36a7f80]
++lea    rdi,[rip+0x8a27d]
++call   QWORD PTR [rip+0x90bc7]
+(exit 0)
+$ python3 tools/byte_window_overlaps.py   (empty output = no overlapping node115 windows)
+(exit 0)

@@ -1,0 +1,20 @@
+$ date -u
+Thu Dec 17 10:17:58 AM UTC 2026
+$ uname -m
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-tagged-arm-l1status/build.sh work/i3912/arms-l1status-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.15s
+ok
+ok
+Both offline builds and behavioral checks passed under work/i3912/arms-l1status-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-l1status/verify.py --generate work/i3912/arms-l1status-build --self-test
+ValidatorL1StatusAction::serialize 0x3c21d70: rebuilt 519 B vs target 519 B, relocation_qualified=True
+Action::serialize 0x36b1600 calls it at ['0x36b37c4']; bound literals ['v']
+generated 1 record (519 B)
+PASS: ValidatorL1StatusAction::serialize 0x3c21d70 relocation-qualified (519 B, 479/479 non-reloc B, 10 relocations, literals ['v']); 479/479 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-l1status/controls.py
+control no-reserve-device: ValidatorL1StatusAction::serialize 0x3c21d70: rebuilt 508 B vs target 519 B, relocation_qualified=False

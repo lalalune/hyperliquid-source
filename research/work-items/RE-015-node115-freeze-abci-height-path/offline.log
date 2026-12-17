@@ -58,3 +58,23 @@ test_registry_entry (tests.test_constants_freeze_abci_height_path_115.FreezeAbci
 Ran 4 tests in 1.853s
 
 OK
+
+audit follow-up 2026-12-17 (run 11): object.bin + ET_REL relocations replace node-placed linked.bin; window moved to abci
+$ python3 research/work-items/RE-015-node115-freeze-abci-height-path/rebuild.py --check
+check OK
+window 0x5620340..0x56203bb 123 B object.bin raw-equal 100/123, 7 object relocations, relocation_qualified=True, placed destinations equal node=True
+control bit0_flip_fails True
+control field_code_dir {'bytes': 123, 'equal_to_target': False, 'differing_bytes': 1}
+control field_home_dir {'bytes': 119, 'equal_to_target': False, 'differing_bytes': 97}
+control plus8_displacement_shift_fails 7/7
+[exit 0]
+$ python3 -c object_relocations
+13 9 -4 _ZN31node115_freeze_abci_height_path13STATIC_CONFIG17h29d42b5a770872cf
+36 2 -4 .text._RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1S
+48 2 -4 .Lanon.10830ac53f2a7e00b1eb13a0b2ba3226.0
+60 9 -4 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+96 2 -4 .data.rel.ro..Lanon.10830ac53f2a7e00b1eb13a0b2ba3226.1
+103 2 -4 .data.rel.ro..Lanon.10830ac53f2a7e00b1eb13a0b2ba3226.3
+117 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+$ python3 tools/byte_window_overlaps.py
+[exit 0, output above if any]

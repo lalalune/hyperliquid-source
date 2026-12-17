@@ -28,7 +28,11 @@ class AbciQuotedDurationCopies115(unittest.TestCase):
         self.assertIn("0x167c040", dests[0])
         for rec in doc["records"]:
             body = (REPO / rec["source_path"]).read_bytes()[rec["source_offset"]:rec["source_offset"] + 575]
-            self.assertEqual(hashlib.sha256(body).hexdigest(), orig["source"]["body_sha256"])
+            # The original window may carry placed relocations, so compare outside those fields.
+            src = orig["source"]
+            first = (REPO / src["path"]).read_bytes()[src["offset"]:src["offset"] + 575]
+            self.assertEqual(hashlib.sha256(first).hexdigest(), src["body_sha256"])
+            self.assertTrue(byte_progress.compare(body, first, rec["relocations"])["relocation_qualified"])
             off = text["offset"] + rec["start"] - text["address"]
             native = node[off:off + 575]
             self.assertEqual(hashlib.sha256(native).hexdigest(), rec["target_body_sha256"])

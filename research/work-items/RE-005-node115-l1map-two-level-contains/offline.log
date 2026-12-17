@@ -3,8 +3,10 @@ ELF a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 rustc rustc 1.95.0 (59807616e 2026-04-14)
 tags.rs = RE-005-node115-error-drop-glue gen.py model, E0([u64; 11]) replaced by E0([u64; 14]): size_of::<Error>() 0x78
 l1_map.rs sha256 f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e
-== control E0([u64; 13]), size_of::<Error>() 0x70: candidate 473 B vs target 474 B, 67 differing non-relocation bytes in the common prefix
-== control E0([u64; 15]), size_of::<Error>() 0x80: candidate 473 B vs target 474 B, 66 differing non-relocation bytes in the common prefix
+== control E0([u64; 13]), size_of::<Error>() 0x70, l1_two_level_contains: candidate 473 B vs target 474 B, 67 differing non-relocation bytes in the common prefix
+== control E0([u64; 13]), size_of::<Error>() 0x70, key_to_address: candidate 584 B vs target 582 B, 192 differing non-relocation bytes in the common prefix
+== control E0([u64; 15]), size_of::<Error>() 0x80, l1_two_level_contains: candidate 473 B vs target 474 B, 66 differing non-relocation bytes in the common prefix
+== control E0([u64; 15]), size_of::<Error>() 0x80, key_to_address: candidate 584 B vs target 582 B, 193 differing non-relocation bytes in the common prefix
 == l1_two_level_contains 0x37141b0: target 474 B / 126 ins, candidate 474 B / 126 ins, equal normalized ins: 126 with relative jump targets, 126 with jump targets masked
 == 0x37141b0..0x371438a proof: 460/474 bytes raw-equal; 4 relocation fields (16 bytes); outside them 458/458 equal
   +0xbc PLT32 to 0x4551810: candidate callee _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by (283 B, 0 relocation bytes) equals the target bytes there outside relocations
@@ -13,5 +15,13 @@ l1_map.rs sha256 f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1
   +0x14a GOTPCREL memcmp, target field resolves to GOT slot 0x64dfb50
   CFI: target FDE 16 rows equal to a candidate FDE: LOC CFA rbx rbp r12 r13 r14 r15 ra | +0 rsp+8 u u u u u u c-8 | +1 rsp+16 u u u u u u c-8 | +3 rsp+24 u u u u u u c-8 | +5 rsp+32 u u u u u u c-8 | +7 rsp+40 u u u u u u c-8 | +9 rsp+48 u u u u u u c-8 | +a rsp+56 u u u u u u c-8 | +11 rsp+208 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +1cf rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +1d0 rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +1d2 rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +1d4 rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +1d6 rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +1d8 rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +1d9 rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
   LSDA: none in target or candidate
-bodies.bin equals the rebuilt body (474 bytes)
+== key_to_address 0x36ca940: target 582 B / 152 ins, candidate 582 B / 152 ins, equal normalized ins: 152 with relative jump targets, 152 with jump targets masked
+== 0x36ca940..0x36cab86 proof: 569/582 bytes raw-equal; 4 relocation fields (16 bytes); outside them 566/566 equal
+  +0xac PLT32 to 0x4551810: candidate callee _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by (283 B, 0 relocation bytes) equals the target bytes there outside relocations
+  +0x12d GOTPCREL memcmp, target field resolves to GOT slot 0x64dfb50
+  +0x1c8 PLT32 to 0x4559a60: candidate callee _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by (455 B, 20 relocation bytes) equals the target bytes there outside relocations
+  +0x203 PLT32 to 0x36dae30: candidate callee _ZN4core3ptr39drop_in_place$LT$node115_l1c..Error$GT$ (842 B, 64 relocation bytes) equals the target bytes there outside relocations
+  CFI: target FDE 16 rows equal to a candidate FDE: LOC CFA rbx rbp r12 r13 r14 r15 ra | +0 rsp+8 u u u u u u c-8 | +1 rsp+16 u u u u u u c-8 | +3 rsp+24 u u u u u u c-8 | +5 rsp+32 u u u u u u c-8 | +7 rsp+40 u u u u u u c-8 | +9 rsp+48 u u u u u u c-8 | +a rsp+56 u u u u u u c-8 | +11 rsp+208 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +23b rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +23c rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +23e rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +240 rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +242 rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +244 rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8 | +245 rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+  LSDA: none in target or candidate
+bodies.bin equals the rebuilt bodies (1056 bytes)
 exit status 0

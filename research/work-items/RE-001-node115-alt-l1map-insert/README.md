@@ -55,5 +55,10 @@ python3 -B research/work-items/RE-001-node115-alt-l1map-insert/rebuild.py
 python3 -B -m unittest tests.test_node115_alt_l1map_insert
 ```
 
+The build targets `x86_64-unknown-linux-gnu` explicitly and needs a Linux x86-64 host (or a cross linker). With the
+explicit target the crate hash changes, so the private `.Lanon.*` symbol names in `records.json` were regenerated;
+`bodies.bin`, offsets, kinds and addends are unchanged. [offline.log](offline.log) holds two builds (rustc -vV,
+`--build` output, sha256 of the probe objects) and the stored replay.
+
 The first command compiles the probe with Rust 1.95.0 (`Cargo.lock` pins the allocator crate) and fails if the result
 differs from the stored bodies. No probe or captured binary is executed.

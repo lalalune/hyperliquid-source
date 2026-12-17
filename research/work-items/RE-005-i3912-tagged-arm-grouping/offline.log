@@ -1,0 +1,54 @@
+$ date -u; uname -m
+Thu Dec 17 09:47:43 AM UTC 2026
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-tagged-arm-grouping/build.sh work/i3912/arms-grouping-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.17s
+warning: unused import: `serde::ser::SerializeMap`
+  --> research/work-items/RE-005-i3912-tagged-arm-grouping/driver.rs:87:17
+   |
+87 |             use serde::ser::SerializeMap;
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+ok
+warning: unused import: `serde::ser::SerializeMap`
+  --> research/work-items/RE-005-i3912-tagged-arm-grouping/driver.rs:87:17
+   |
+87 |             use serde::ser::SerializeMap;
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+ok
+Both offline builds and behavioral checks passed under work/i3912/arms-grouping-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-grouping/verify.py --generate work/i3912/arms-grouping-build --self-test
+Grouping::serialize 0x4220900: rebuilt 344 B vs target 344 B, relocation_qualified=True
+Order arm 0x36adf90 calls it at ['0x36ae059']; bound literals ['na', 'normalTpsl', 'p', 'positionTpsl']
+generated 1 record (344 B)
+PASS: Grouping::serialize 0x4220900 relocation-qualified (344 B, 300/300 non-reloc B, 11 relocations, literals ['na', 'normalTpsl', 'p', 'positionTpsl']); 300/300 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-order/verify.py --self-test --build-dir work/i3912/arms-grouping-build
+PASS: 1/1 FDEs relocation-qualified (351 B total, 307/307 non-reloc B, 11 relocations verified); negative controls rejected: 307 non-reloc byte flips, 11 +8B relocation shifts, 1 extent truncations, 4 rodata literal mutations.
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-grouping/controls.py
+control serde-derive: Grouping::serialize 0x4220900: rebuilt 342 B vs target 344 B, relocation_qualified=False
+control manual-without-copy: Grouping::serialize 0x4220900: rebuilt 342 B vs target 344 B, relocation_qualified=False
+$ overlaps.py  (swarm overlap checker after registering the window; empty output = no overlap)
+
+(exit status 0)
+
+== overlap check with the committed scanner (action-wire audit follow-up, 2026-12-17) ==
+The overlaps.py cited above was a box-local copy of the scanner and was never committed. The committed scanner is
+tools/byte_window_overlaps.py (reads research/byte-windows.json and every shard; empty output = no overlap).
+Windows of this packet in the registry now: 1. Lines below are filtered to them with grep -F -e <id> per id.
+$ python3 tools/byte_window_overlaps.py 5592c73713   (commit that added this packet) | grep -F <packet window ids>
+(no overlapping line for this packet)
+$ python3 tools/byte_window_overlaps.py   (registry at 83751fdaf3) | grep -F <packet window ids>
+(no overlapping line for this packet)

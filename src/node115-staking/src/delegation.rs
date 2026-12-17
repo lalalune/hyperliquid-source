@@ -383,20 +383,24 @@ impl DelegationState {
         let bal = self.user_balances.entry(user).or_insert(0);
         *bal = bal.saturating_sub(amount);
 
+        // 0x4222138..0x4222228 (new row) and 0x4222363..0x4222453 (existing
+        // row) inline the chrono arithmetic of the shared deadline 0x3d66200:
+        // a leap-second fraction is consumed once (0x162a9a0), and a failed
+        // date addition stores the date maximum 0x4679d0.
         let lockup_secs = chain.delegation_lockup_secs();
         let user_map = self.user_delegations.entry(user).or_default();
         match user_map.get_mut(&validator) {
             Some(entry) => {
                 entry.amount = entry.amount.saturating_add(amount);
                 if !no_lockup {
-                    entry.locked_until = add_secs_saturating(now, lockup_secs);
+                    entry.locked_until = now.cooldown_deadline(lockup_secs, 0);
                 }
             }
             None => {
                 let locked_until = if no_lockup {
                     now
                 } else {
-                    add_secs_saturating(now, lockup_secs)
+                    now.cooldown_deadline(lockup_secs, 0)
                 };
                 user_map.insert(
                     validator,
@@ -542,15 +546,13 @@ impl DelegationState {
         if user != validator {
             return;
         }
-        let self_delegated = self
+        // Both misses (0x3c3584d, 0x3c3585d) bypass the threshold, even at zero.
+        let must_disable = self
             .user_delegations
             .get(user)
             .and_then(|m| m.get(validator))
-            .map(|d| d.amount)
-            .unwrap_or(0);
-        if self_delegated < self.min_self_delegation_for_delegations
-            && let Some(info) = self.validators.get_mut(validator)
-        {
+            .is_none_or(|d| d.amount < self.min_self_delegation_for_delegations);
+        if must_disable && let Some(info) = self.validators.get_mut(validator) {
             info.delegations_disabled = true;
         }
     }

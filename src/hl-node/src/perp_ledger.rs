@@ -25,7 +25,7 @@ use exchange::perp_order_ids::PerpInsertion;
 use exchange::perp_pretrade::PerpPretrade;
 use exchange::perp_rest_risk::RestCancelError;
 use exchange::perp_trade_limits::{TradeKind, TradeRequest, TradeTier};
-use exchange::placement::Placement;
+use exchange::placement::{Placement, PlacementRequest};
 use exchange::placement_gate::PlacementCounters;
 use exchange::trading::{OrderContext, OrderError, OrderRisk};
 use node115_assets::qtys::NoopOverflowSink;
@@ -35,6 +35,10 @@ use node115_orderbook::matching::CancelError;
 use vaults::deposit::PROTECTED_VAULT_SET_B;
 
 use crate::ledgers::{put, take};
+use crate::leverage::Choice;
+
+mod builder;
+pub use builder::builder_from_json_core;
 
 /// One perpetual of the main DEX. Its index in the list is its asset ID.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -62,10 +66,13 @@ pub struct PerpLedger {
     pub(crate) counters: PlacementCounters,
     open_orders: BTreeMap<Address, u64>,
     margin: BTreeMap<Address, User>,
+    /// By account and market. Stored in a section of its own.
+    pub(crate) leverages: BTreeMap<(Address, u64), Choice>,
 }
 
 type MarketRow = ((String, u8), (u32, (u64, u64)));
 type TierRow = ((u64, u8), (u64, Option<u64>));
+type LeverageRow = ((Address, u64), (bool, (u32, u32)));
 type MarginRow = (u64, ((u64, (u64, u64)), ((u64, u64), (i64, u32))));
 
 impl PerpLedger {
@@ -130,6 +137,28 @@ impl PerpLedger {
         Ok(out)
     }
 
+    pub(crate) fn encode_leverages(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        let row = |(key, c): (&_, &Choice)| (*key, (c.is_cross, (c.leverage, c.margin_table)));
+        put(&mut out, self.leverages.iter().map(row).collect::<Vec<LeverageRow>>());
+        out
+    }
+
+    pub(crate) fn decode_leverages(&mut self, input: &mut &[u8]) -> Result<(), String> {
+        for (key, (is_cross, (leverage, margin_table))) in take::<Vec<LeverageRow>>(input)? {
+            if leverage == 0 {
+                return Err("a leverage of zero".into());
+            }
+            self.leverages.insert(key, Choice { is_cross, leverage, margin_table });
+        }
+        Ok(())
+    }
+
+    /// What `user` chose with `updateLeverage` for this market.
+    pub fn leverage(&self, user: &Address, asset: u32) -> Option<Choice> {
+        self.leverages.get(&(*user, asset.into())).copied()
+    }
+
     /// Is `asset` a market of this ledger?
     pub(crate) fn lists(&self, asset: u32) -> bool {
         (asset as usize) < self.markets.len()
@@ -166,6 +195,14 @@ impl PerpLedger {
         for (user, balance) in &self.balances {
             house.funding.accounts.entry(*user).or_default().cross_balance = *balance;
         }
+        for (&(user, asset), choice) in &self.leverages {
+            let (position, terms) = choice.position();
+            house.funding.accounts.entry(user).or_default().positions.insert(asset, position);
+            house.margin.terms.insert((user, PerpAsset(asset)), terms);
+        }
+        // Not stored. #115 divides by it also for a position of size 0, whose
+        // result it does not change.
+        house.margin.max_cross_leverage = u8::MAX;
         let main = DexMetadata::Main {
             asset_to_recent_oi: Vec::new(),
             override_max_oi_per_second: Vec::new(),
@@ -191,8 +228,20 @@ impl PerpLedger {
         self.margin = std::mem::take(&mut house.margin.leverage_index);
         self.balances =
             house.funding.accounts.iter().map(|(user, a)| (*user, a.cross_balance)).collect();
-        if house.funding.accounts.values().any(|account| !account.positions.is_empty()) {
-            return Err("positions are not implemented".into());
+        for (user, account) in &house.funding.accounts {
+            for (&asset, position) in &account.positions {
+                if position.size != 0 {
+                    return Err("positions are not implemented".into());
+                }
+                let terms = house.margin.terms.get(&(*user, PerpAsset(asset)));
+                let terms = terms.ok_or("a position without a leverage")?;
+                let choice = Choice {
+                    is_cross: position.margin_mode == 0,
+                    leverage: terms.leverage,
+                    margin_table: terms.table_id,
+                };
+                self.leverages.insert((*user, asset), choice);
+            }
         }
         Ok(result)
     }
@@ -204,6 +253,14 @@ impl PerpLedger {
 
     fn first_leverage(&self, market: &PerpMarket) -> Option<u8> {
         Some(self.margin_tables.get(&market.margin_table)?.first()?.margin.max_leverage)
+    }
+
+    /// The context of an order of `user`. An error refuses the block.
+    pub(crate) fn order_context(&self, user: Address, time_ms: u64) -> Result<OrderContext, String> {
+        if PROTECTED_VAULT_SET_B.contains(&user) {
+            return Err("orders of a protected vault are not implemented".into());
+        }
+        self.context(user, time_ms).ok_or_else(|| "block time out of range".into())
     }
 
     /// What the order checks read for `user`. No market here has an account
@@ -235,7 +292,7 @@ fn exchange_time(time_ms: u64) -> Option<ExchangeTime> {
 }
 
 /// The 56-byte row of arm 14 (`RE-010-node115-order-batch-handler`).
-fn row(order: &Order) -> Option<[u8; 56]> {
+pub(crate) fn row(order: &Order) -> Option<[u8; 56]> {
     let OrderType::Limit(tif) = order.order_type else {
         return None;
     };
@@ -286,10 +343,7 @@ pub(crate) fn place(
     time_ms: u64,
     batch: &Batch,
 ) -> Result<Result<Vec<Result<u64, OrderError>>, u16>, String> {
-    if PROTECTED_VAULT_SET_B.contains(&user) {
-        return Err("orders of a protected vault are not implemented".into());
-    }
-    let context = ledger.context(user, time_ms).ok_or("block time out of range")?;
+    let context = ledger.order_context(user, time_ms)?;
     let aliases = AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] };
     let accounts =
         OrderAccounts { aliases: &aliases, perp_users: &[], spot_users: &Default::default() };
@@ -302,48 +356,9 @@ pub(crate) fn place(
         &mut AccountState::default(),
         None,
         |ex, _, request| {
-            let (bid, ask) = ex.perp_books.bbo(&request.order.asset);
-            let opposite = if request.order.side == Side::Bid { ask } else { bid };
-            let crosses = would_cross(request.order.side, Px(request.order.price), opposite);
-            let staged = ex.stage_perp_limit(
-                request,
-                inputs,
-                |ex, entry| {
-                    let order = entry.pending.order;
-                    let (lots, reduce_only) = (order.lots, order.reduce_only);
-                    ex.perp_trade_limits(TradeRequest {
-                        user: order.user,
-                        asset: order.asset,
-                        side: order.side,
-                        price: entry.price.0,
-                        kind: TradeKind::Resting { lots, reduce_only },
-                        fee_rate: 0.0,
-                        extra_balance: None,
-                    })
-                },
-                |_| {},
-            );
-            let entry = match staged {
-                Ok(PerpInsertion::Rejected { error, .. }) => return Err(error),
-                // The open interest checks of a trade also need a window that
-                // is not stored here, so the result can be an error already.
-                _ if crosses => {
-                    stop.get_or_insert("an order that trades is not implemented".to_owned());
-                    return Err(OrderError::InvalidLayout);
-                }
-                Ok(PerpInsertion::Ready(entry)) => entry,
-                Err(error) => return Err(error),
-            };
-            let order = entry.pending.order;
-            if let Err(error) = ex.insert_reserved_perp_rest(&entry, &mut NoopOverflowSink) {
-                stop.get_or_insert(format!("order not inserted: {error:?}"));
-                return Err(OrderError::InvalidLayout);
-            }
-            Ok(Placement {
-                oid: entry.pending.oid,
-                client_id: order.client_id,
-                fills: Vec::new(),
-                check_resting_priority: false,
+            rest(ex, request, inputs).unwrap_or_else(|reason| {
+                stop.get_or_insert(reason);
+                Err(OrderError::InvalidLayout)
             })
         },
     );
@@ -359,6 +374,52 @@ pub(crate) fn place(
         return Err(format!("{error:?}"));
     }
     Ok(Ok(replies.into_iter().map(|reply| reply.map(|placed| placed.oid)).collect()))
+}
+
+/// Check one order, hold its margin and put it in the book. The outer error
+/// refuses the block.
+pub(crate) fn rest(
+    ex: &mut Exchange,
+    request: &PlacementRequest<'_, PerpAsset>,
+    inputs: PerpPretrade<'_>,
+) -> Result<Result<Placement<PerpAsset>, OrderError>, String> {
+    let (bid, ask) = ex.perp_books.bbo(&request.order.asset);
+    let opposite = if request.order.side == Side::Bid { ask } else { bid };
+    let crosses = would_cross(request.order.side, Px(request.order.price), opposite);
+    let staged = ex.stage_perp_limit(
+        request,
+        inputs,
+        |ex, entry| {
+            let order = entry.pending.order;
+            let (lots, reduce_only) = (order.lots, order.reduce_only);
+            ex.perp_trade_limits(TradeRequest {
+                user: order.user,
+                asset: order.asset,
+                side: order.side,
+                price: entry.price.0,
+                kind: TradeKind::Resting { lots, reduce_only },
+                fee_rate: 0.0,
+                extra_balance: None,
+            })
+        },
+        |_| {},
+    );
+    let entry = match staged {
+        Ok(PerpInsertion::Rejected { error, .. }) => return Ok(Err(error)),
+        // The open interest checks of a trade also need a window that is not
+        // stored here, so the result can be an error already.
+        _ if crosses => return Err("an order that trades is not implemented".into()),
+        Ok(PerpInsertion::Ready(entry)) => entry,
+        Err(error) => return Ok(Err(error)),
+    };
+    ex.insert_reserved_perp_rest(&entry, &mut NoopOverflowSink)
+        .map_err(|error| format!("order not inserted: {error:?}"))?;
+    Ok(Ok(Placement {
+        oid: entry.pending.oid,
+        client_id: entry.pending.order.client_id,
+        fills: Vec::new(),
+        check_resting_priority: false,
+    }))
 }
 
 /// Cancel one order and release its margin. The outer error refuses the block.
@@ -414,6 +475,11 @@ impl PerpLedger {
             counters: PlacementCounters { attempts: 96, successes: 97 },
             open_orders: [([98; 20], 99)].into(),
             margin: [([93; 20], User { assets: [(0, row)].into(), aggregate: 100 })].into(),
+            leverages: [
+                (([93; 20], 0), Choice { is_cross: false, leverage: 101, margin_table: 89 }),
+                (([94; 20], 0), Choice { is_cross: true, leverage: 102, margin_table: 103 }),
+            ]
+            .into(),
         }
     }
 }
@@ -421,7 +487,7 @@ impl PerpLedger {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::class_transfer;
+    use crate::usd;
     use action_wire::user::orders::Quantity;
     use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 
@@ -453,7 +519,7 @@ mod tests {
         let margin = MarginTier { lower_bound: 0, max_leverage: 10, maintenance_deduction: 0 };
         perps.margin_tables = [(50, vec![TradeTier { margin, cap: None }])].into();
         perps.balances = [(USER, 1_500_000)].into();
-        (perps.open_orders, perps.margin) = Default::default();
+        (perps.open_orders, perps.margin, perps.leverages) = Default::default();
         perps
     }
 
@@ -498,7 +564,7 @@ mod tests {
         let mut withdraw = |perps: &mut PerpLedger, amount| {
             perps.with_exchange(&mut books, |ex, _, _| {
                 let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
-                class_transfer::run(house, &mut spot, USER, amount, false)
+                usd::class_transfer(house, &mut spot, USER, amount, false)
             })
         };
         assert_eq!(withdraw(&mut perps, "0.500001"), Ok(Err(0x34)));

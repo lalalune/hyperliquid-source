@@ -441,7 +441,7 @@ fn handle_info_request(
                     sz_decimals: spec.sz_decimals,
                     wei_decimals: spec.wei_decimals,
                     index: idx as u64,
-                    token_id: [0u8; 16],
+                    token_id: eng.spot_token_id(idx),
                     is_canonical: idx == 0,
                     evm_contract: None,
                     full_name: None,
@@ -477,6 +477,9 @@ fn handle_info_request(
             let rows: Vec<_> = builders.iter().map(format_hex_20).collect();
             serde_json::json!(rows).to_string()
         }
+        InfoRequest::ExtraAgents { user: User(user) } => {
+            serde_json::to_string(&eng.named_agents(user)).expect("agents serialize to memory")
+        }
         InfoRequest::WebData2 { user: Some(User(user)) } => {
             let mut mids = serde_json::Map::new();
             let tokens = eng.spot_tokens();
@@ -511,9 +514,10 @@ fn handle_info_request(
         InfoRequest::DelegatorSummary { user: User(user) }
         | InfoRequest::Delegations { user: User(user) } => {
             format!(
-                "{{\"type\":\"{wire_name}\",\"height\":{},\"user\":\"{}\",\"undelegated\":{},\"userPendingWithdrawals\":{},\"pendingWithdrawalUsers\":{}}}",
+                "{{\"type\":\"{wire_name}\",\"height\":{},\"user\":\"{}\",\"delegated\":{},\"undelegated\":{},\"userPendingWithdrawals\":{},\"pendingWithdrawalUsers\":{}}}",
                 eng.latest_height(),
                 format_hex_20(user),
+                eng.delegations().user_total_delegated(user),
                 eng.staking_user_balance(user),
                 eng.staking_pending_for_user(user),
                 eng.pending_staking_withdrawals_count(),
@@ -691,7 +695,11 @@ fn evm_result(
             // The local engine currently has no imported EVM parent header on either lane.
             format!(r#""0x{:x}""#, evm_rpc::gas_price::MIN_GAS_PRICE_WEI)
         }
-        "eth_usingBigBlocks" => eng.using_big_blocks().to_string(),
+        "eth_usingBigBlocks" => {
+            let user = rpc_params::nth_string(params, 0)?.ok_or(RpcError::MissingParams)?;
+            let user = parse_address20(&user).map_err(|_| RpcError::InvalidParams)?;
+            eng.user_has_big_blocks(&user).to_string()
+        }
         "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
         "eth_getBlockByNumber" => {
             let height = match rpc_params::nth_string(params, 0)? {

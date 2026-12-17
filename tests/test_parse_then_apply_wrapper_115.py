@@ -170,12 +170,12 @@ def test_options_base_byte_unread_off_the_unknown_arm():
     assert st.ok and ov == {"custom_opt": "zzz"}
 
 
-def test_empty_key_after_separator_whitespace():
-    for text in ("a=1; =2", "a=1;\t=2", "{a=1; =2}"):
+def test_whitespace_key_after_separator_is_kept():
+    # The trim 0x61d11f0 keeps the last character of whitespace.
+    for text, key in (("a=1; =2", " "), ("a=1; \t=2", "\t"), ("{a=1; =2}", " ")):
         st, entries = parse_kv_text(text)
-        assert st.code == INVALID_ARGUMENT, text
-        assert st.message == "Empty key found", text
-        assert entries == {}, text
+        assert st.ok and entries == {"a": "1", key: "2"}, text
     st, applied, ov, destroyed = parse_then_apply(
         "max_open_files=1; =2", TYPE_INFO)
-    assert st.code == INVALID_ARGUMENT and applied == {}
+    assert st.code == NOT_FOUND and applied == {"max_open_files": "1"}
+    assert st.message == "Unrecognized option "

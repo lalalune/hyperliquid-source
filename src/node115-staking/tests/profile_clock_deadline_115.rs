@@ -494,7 +494,7 @@ fn profile_clocks_unlock_exactly_at_node115_deadline() {
                 .get_mut(&owner)
                 .unwrap()
                 .last_signer_or_ip_change = start;
-            state.last_global_signer_or_ip_change = Some(start);
+            state.last_global_signer_or_ip_change = start;
             if local {
                 state.set_profile_cooldowns(seconds, 0.0);
             } else {

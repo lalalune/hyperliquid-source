@@ -7,6 +7,13 @@
 
 ## Summary
 
+> **Credit in this packet (corrected 2026-12-17):** only **4 of the 22** extents are registered
+> as `vaults` windows from this packet: the `SubAccount` MessagePack serializers `0x366b850`,
+> `0x4d6df50` (412 B) and `0x366b9f0`, `0x4d6e440` (726 B), **2,276 B, relocation-qualified,
+> not raw-equal**. The other 18 extents are registered by the action-wire packet as
+> `node115-alt-action-serialize-*` and are evidence only here. The 22-FDE table below is the
+> verification scope, not the credit.
+
 Reconstructs **22 brand-new, strictly disjoint unmatched first-party `vaults` `.eh_frame` `.text` FDEs (`+8,330 B`)** covering:
 - **9 `#[serde(tag = "type", rename_all = "camelCase")]` vault/subaccount action serializers** (`18` FDEs across 2 ThinLTO CGU copies):
   - `CreateVaultAction` (`json_compact_tagged` 2×395 B + `json_pretty_tagged` 2×351 B)
@@ -87,3 +94,30 @@ stay evidence only. Output of `verify.py --self-test` and `register.py` on that 
 
     VERIFIED RE-001-i3925-vaults-action-and-subaccount-serialize: 22/22 vaults FDEs, 8,330 B total, 7,372 raw-equal B, 7,314/7,314 non-reloc B equal (100.00%), 254 relocs (1016 B), 0 non-reloc diffs, negative_controls={'bit_flips_rejected': 22, 'truncations_rejected': 22, 'reloc_shifts_rejected': 22, 'decoys_rejected': 2}
     4 unclaimed of 22 records: 4 added, 0 replaced
+
+## Rebuild and relocation destinations (review follow-up, 2026-12-17)
+
+An audit found that the registration above rested on `--self-test` (which only reads the
+committed `bodies.bin`) and that the 50 relocation fields of the 4 credited windows named no
+destination. `rebuild_check.py` addresses both points; its full output is in `offline.log`.
+
+Observed:
+- Two fresh `cargo +1.95.0 build --release --offline --locked` builds of `harness/`
+  (rustc 1.95.0 59807616e, LLVM 22.1.2, cargo 1.95.0 f2d3ce0bd) each matched 22/22 records,
+  every rebuilt body equals the committed `bodies.bin` byte for byte, and the two builds are
+  byte-identical (bodies sha256 `309344197a57...`).
+- All 50 relocation fields of the 4 credited windows resolve (`relocation_destinations.json`):
+  harness symbol from the object RELA entry, the #115 destination from the target field, GOT
+  slots followed through `.rela.dyn` `R_X86_64_RELATIVE`. The 6 rodata fields reference the
+  same constants (`n`, `s`, `m`) in both copies. Within each window every harness symbol maps
+  to exactly one #115 destination (50/50 consistent).
+- Callee sizes are recorded as an observation, not a check: see the per-window
+  `callee sizes equal` lines in `offline.log`. The compact copies call `write_str` (532 B),
+  `do_reserve_and_handle` (142 B) and `to_hex_raw` with mostly equal sizes; in the named copies
+  the `rmp::encode` callees differ in size (for example `write_map_len` 713/735 B in the node vs
+  670 B in the harness). Those callees are not credited; the claim stays caller-body
+  relocation-qualified only.
+
+Reproduce: `python3 research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/rebuild_check.py`
+(about 40 s; needs the pinned crates in the local cargo cache) and
+`python3 tools/vaults_registry_i3925.py --overlaps` (prints 0 overlaps).

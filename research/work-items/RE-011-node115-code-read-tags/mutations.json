@@ -1,0 +1,169 @@
+{
+ "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+ "unmutated_tests_passed": 2,
+ "mutations": [
+  {
+   "mutation": "adapter: found code is replaced by the default (0x43c8eff)",
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "mutation": "adapter: absent code is a fresh empty code, not the default static (0x43c8f01)",
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "mutation": "adapter: an error is a fresh empty code, not the default static (0x43c8f27)",
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "mutation": "prep: the empty hash is read like any other (0x433c617 / 0x433c747)",
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "mutation": "prep: present code is replaced (0x433c5d7 / 0x433c707)",
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  }
+ ],
+ "target_code_controls": [
+  {
+   "control": "read: found writes tag 6 (0x3d488ec)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700",
+    "code_read_domain_matches_executed_0x3d48830"
+   ]
+  },
+  {
+   "control": "read: backend error writes tag 4 (0x3d488fa)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "code_read_domain_matches_executed_0x3d48830"
+   ]
+  },
+  {
+   "control": "read: absent writes tag 0 (0x3d48913)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "code_read_domain_matches_executed_0x3d48830"
+   ]
+  },
+  {
+   "control": "read: absent writes pointer word 1 (0x3d4890b)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700",
+    "code_read_domain_matches_executed_0x3d48830"
+   ]
+  },
+  {
+   "control": "read: decoder result test compares with 4 (0x3d488dd)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700",
+    "code_read_domain_matches_executed_0x3d48830"
+   ]
+  },
+  {
+   "control": "decoder: success writes tag 3 (0x3d4854b)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700",
+    "code_read_domain_matches_executed_0x3d48830"
+   ]
+  },
+  {
+   "control": "decoder: error writes tag 3 (0x3d4862d)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "code_read_domain_matches_executed_0x3d48830"
+   ]
+  },
+  {
+   "control": "decoder: success object read from +0x10 (0x3d48542)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700",
+    "code_read_domain_matches_executed_0x3d48830"
+   ]
+  },
+  {
+   "control": "adapter: tag test compares with 3 (0x43c8ef1)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "control": "adapter: null test inverted (0x43c8eff)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "control": "adapter: error arm skips the message free (0x43c8f06)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "control": "prep 0x433c5d0: null test inverted (0x433c661)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "control": "prep 0x433c700: empty-hash test inverted (0x433c74c)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "control": "prep 0x433c700: tag test compares with 4 (0x433c783)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  }
+ ]
+}

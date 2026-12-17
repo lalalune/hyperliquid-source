@@ -1,0 +1,40 @@
+== 2026-12-17T11:45:29Z, tree 099b149387 ==
+$ python3 --version
+Python 3.12.3
+$ rustc +1.95.0 --version; cargo +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ python3 research/work-items/RE-009-node115-abci-atomic-ptc-rmp-serialize/record.py --out /tmp/ptrec --write
+    Finished `release` profile [optimized] target(s) in 17.76s
+    Finished `release` profile [optimized] target(s) in 17.54s
+    Finished `release` profile [optimized] target(s) in 16.89s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x276ee60 atomic_ptc_rmp_276ee60 _ZN3app2pc1_69_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$app..pc..Ptc$GT$9serialize17h0855345e55a8b3a0E 276 {'bytes': 276, 'raw_equal_bytes': 244, 'relocation_bytes': 32, 'non_relocation_bytes': 244, 'equal_non_relocation_bytes': 244, 'raw_equal': False, 'relocation_qualified': True}
+  link 50 _ZN3rmp6encode13write_map_len17h638fe89d23ba47ffE 0x25e7670
+  link 100 _ZN3rmp6encode15write_array_len17h99a2ce990621d689E 0x25e7940
+  link 125 anon.afeb1ddd1d10830f8c8a2f7d93f62eee.1.llvm.1598024479263262614 0x45a030
+  link 138 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 160 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x25e9c70
+  link 185 anon.afeb1ddd1d10830f8c8a2f7d93f62eee.2.llvm.1598024479263262614 0x5f7198
+  link 198 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 221 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x25e9c70
+  call sites [('0x2ce852c', ['node115-abci-i3923-w1-serfield-2ce84f0'])]
+  census 276 ['0x276ee60', '0x36cb410', '0x5b065e0']
+0x5b065e0 atomic_ptc_rmp_5b065e0 _ZN3app2pc1_69_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$app..pc..Ptc$GT$9serialize17h0855345e55a8b3a0E 276 {'bytes': 276, 'raw_equal_bytes': 244, 'relocation_bytes': 32, 'non_relocation_bytes': 244, 'equal_non_relocation_bytes': 244, 'raw_equal': False, 'relocation_qualified': True}
+  link 50 _ZN3rmp6encode13write_map_len17h638fe89d23ba47ffE 0x57ce100
+  link 100 _ZN3rmp6encode15write_array_len17h99a2ce990621d689E 0x57ceba0
+  link 125 anon.afeb1ddd1d10830f8c8a2f7d93f62eee.1.llvm.1598024479263262614 0x45a030
+  link 138 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 160 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x57d00b0
+  link 185 anon.afeb1ddd1d10830f8c8a2f7d93f62eee.2.llvm.1598024479263262614 0x93eb4e
+  link 198 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 221 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x57d00b0
+  call sites [('0x5673f6c', ['node115-abci-i3923-w1-serfield-5673f30'])]
+  census 276 ['0x276ee60', '0x36cb410', '0x5b065e0']
+control plain u64 fields instead of AtomicU64 [274] relocation_qualified False
+control ptc declared as AtomicU32 [276] relocation_qualified False
+bodies.bin 9bf01d9f2623319e85e59b5bb5061de209a58392cd40f4097e37c36ed8031208
+compiled.json 1f3dea5c143592121ee6d525c01cc01eea86ead47c71f5c3087ef7a229c1efca
+exit 0

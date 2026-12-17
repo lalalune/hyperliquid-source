@@ -17,6 +17,12 @@
 //! - the sink's rule: discard when the word at receiver `+0x798` is `2^63`; otherwise read the clock
 //!   and pass one 0xf8-byte row to the recorder, which appends it in vector mode.
 //!
+//! - vault creation (`RE-010-node115-vault-create-ledger-event`): the create body `0x559ac10` records
+//!   one `vaultCreate` (`2^63+3`) at `0x559baf2` for `[creator, vault]`; its `fee` is 10000.0 when the
+//!   flag byte that is also `Vault::new`'s `r8` is 0 and 0.0 otherwise. Every #115 entry passes 0
+//!   (the packet's `static.flag_domain`), so the 0.0 side models body code #115 never reaches.
+//!   `Vault::new` drops the move core's `vaultDeposit`, so creation records no deposit event.
+//!
 //! Not modelled: the recorder's writers `0x4e3c5a0` (mode 0) and `0x4e3be20` (timed modes with a
 //! non-zero length), the consumer of the recorded rows, allocation failure and unwinding.
 
@@ -26,6 +32,8 @@ use crate::Address;
 
 /// Niche base of the LedgerDelta and result enums (`index = word ^ 2^63`).
 pub const NICHE: u64 = 1 << 63;
+/// `vaultCreate` (LedgerDelta index 3), built by the three create bodies (`0x559b9ff add rax,3`).
+pub const VAULT_CREATE_TAG: u64 = NICHE + 3;
 /// `vaultDeposit` (LedgerDelta index 4); also the move core's success head.
 pub const VAULT_DEPOSIT_TAG: u64 = NICHE + 4;
 /// `vaultWithdraw` (LedgerDelta index 5); also the split body's success head.
@@ -52,6 +60,13 @@ pub const ROW_WRITTEN_LEN: usize = 0xf4;
 pub const SITE_SHARED: u64 = 0x5595fcc;
 /// Sink call that records `vaultLeaderCommission`.
 pub const SITE_LEADER: u64 = 0x5596d37;
+/// Recording sink call of the create body `0x559ac10` (inner A) that records `vaultCreate`.
+pub const SITE_CREATE: u64 = 0x559baf2;
+
+/// `vaultCreate.fee` on the flag-0 side (`movsd xmm0,[0x459380]`, f64 10000.0; `0x559b907`).
+pub const VAULT_CREATE_FEE: f64 = 10_000.0;
+/// What the flag-0 side charges through slots `0x64e7170` and `0x64e7918` (`rdx = 0x2540be400`).
+pub const VAULT_CREATE_CHARGE: u64 = 10_000_000_000;
 
 /// `vaultDeposit`: `usdc` f64 at +0x08, `vault` at +0x10 (`vaults-move-core-115` rule 8).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -80,9 +95,35 @@ pub struct VaultLeaderCommission {
     pub user: Address,
 }
 
-/// The three LedgerDelta variants recorded by A.
+/// `vaultCreate`: `usdc` f64 at +0x08, `fee` f64 at +0x10, `vault` at +0x18.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct VaultCreate {
+    pub usdc: f64,
+    pub fee: f64,
+    pub vault: Address,
+}
+
+impl VaultCreate {
+    /// What the create bodies build from the u64 frame word (`[rsp+0xb8]`, arm `[rsp+0x88]`) and the
+    /// flag byte tested before the fee is chosen (`0x559b40e`, `0x559f0fe`, `0x2c3deb3`).
+    ///
+    /// `usdc` is the word converted to f64 (one rounding, as the `0x451210`/`0x450170` sequence and
+    /// `as f64` both do) divided by 1e6 (`0x4599a0`). `fee` is [`VAULT_CREATE_FEE`] when the flag is 0
+    /// and 0.0 otherwise. On #115 the flag is 0 on every entry (callers `0x54a45a0`, `0x54a4cb0` and
+    /// `0x2bdd3b0` store the constant 0), so only the 10000.0 side is reachable.
+    pub fn from_frame(amount: u64, flag: u8, vault: Address) -> Self {
+        VaultCreate {
+            usdc: amount as f64 / 1e6,
+            fee: if flag == 0 { VAULT_CREATE_FEE } else { 0.0 },
+            vault,
+        }
+    }
+}
+
+/// The LedgerDelta variants recorded by A and by the create body.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum LedgerDelta {
+    VaultCreate(VaultCreate),
     VaultDeposit(VaultDeposit),
     VaultWithdraw(VaultWithdraw),
     VaultLeaderCommission(VaultLeaderCommission),
@@ -109,6 +150,7 @@ impl LedgerDelta {
     /// Niche word at +0.
     pub fn tag(&self) -> u64 {
         match self {
+            LedgerDelta::VaultCreate(_) => VAULT_CREATE_TAG,
             LedgerDelta::VaultDeposit(_) => VAULT_DEPOSIT_TAG,
             LedgerDelta::VaultWithdraw(_) => VAULT_WITHDRAW_TAG,
             LedgerDelta::VaultLeaderCommission(_) => VAULT_LEADER_COMMISSION_TAG,
@@ -119,6 +161,7 @@ impl LedgerDelta {
     pub fn written_len(&self) -> usize {
         match self {
             LedgerDelta::VaultWithdraw(_) => 0x58,
+            LedgerDelta::VaultCreate(_) => 0x2c,
             _ => 0x24,
         }
     }
@@ -127,6 +170,11 @@ impl LedgerDelta {
     pub fn write_image(&self, buf: &mut [u8; DELTA_LEN]) {
         buf[..8].copy_from_slice(&self.tag().to_le_bytes());
         match *self {
+            LedgerDelta::VaultCreate(c) => {
+                put_f64(buf, 0x08, c.usdc);
+                put_f64(buf, 0x10, c.fee);
+                buf[0x18..0x2c].copy_from_slice(&c.vault);
+            }
             LedgerDelta::VaultDeposit(d) => {
                 put_f64(buf, 0x08, d.usdc);
                 buf[0x10..0x24].copy_from_slice(&d.vault);
@@ -155,9 +203,14 @@ impl LedgerDelta {
         buf
     }
 
-    /// Read one of the three variants back; `None` for any other head.
+    /// Read one of the four variants back; `None` for any other head.
     pub fn from_image(buf: &[u8; DELTA_LEN]) -> Option<Self> {
         Some(match head(buf) {
+            VAULT_CREATE_TAG => LedgerDelta::VaultCreate(VaultCreate {
+                usdc: f64_at(buf, 0x08),
+                fee: f64_at(buf, 0x10),
+                vault: address_at(buf, 0x18),
+            }),
             VAULT_DEPOSIT_TAG => LedgerDelta::VaultDeposit(VaultDeposit {
                 usdc: f64_at(buf, 0x08),
                 vault: address_at(buf, 0x10),
@@ -241,6 +294,30 @@ pub fn withdraw_events(outcome: &SplitOutcome) -> Vec<LedgerEvent> {
     events
 }
 
+/// Events vault creation records. `Vault::new` (`0x44ae320`) copies the move core's `vaultDeposit` to
+/// `rsp+0x238` and drops it (`0x44e1250`); the create body then records one `vaultCreate` for
+/// `[creator, vault]`. So an accepted initial deposit yields the `vaultCreate` alone. When the move core
+/// rejects, `Vault::new` returns Err and no path from that side of the result test reaches the sink
+/// call (static CFG in the packet), so nothing is recorded.
+///
+/// `creator` is the frame key the body lists first (`[rsp+0x210]`) and `amount` the frame word
+/// converted to `usdc`; that they are the creator and the initial deposit is the packet's inference.
+pub fn create_events(
+    creator: Address,
+    vault: Address,
+    amount: u64,
+    flag: u8,
+    outcome: &MoveOutcome,
+) -> Vec<LedgerEvent> {
+    match outcome {
+        MoveOutcome::Accepted { .. } => vec![LedgerEvent {
+            users: vec![creator, vault],
+            delta: LedgerDelta::VaultCreate(VaultCreate::from_frame(amount, flag, vault)),
+        }],
+        _ => Vec::new(),
+    }
+}
+
 /// The 32 context bytes A passes to the sink (`0x5595f62..0x5595f8a`, `0x5596cd9..0x5596cfe`):
 /// `0x421dc00(out, mode, a = [state+0x28], b = [state+8], c = 0)` when the dword at state `+0` is
 /// 1, otherwise 32 zero bytes. `mode` is the byte at state `+0x170a`.
@@ -303,6 +380,31 @@ pub fn deposit_sink_calls(
         row: LedgerRow {
             users: vec![depositor, vault_key],
             delta: *result,
+            hash,
+            time,
+        },
+    }]
+}
+
+/// The create body's tail (`0x559b907` or `0x559b989` to the sink call `0x559baf2`): it writes a
+/// `vaultCreate` over the first 0x2c bytes of its frame buffer `buf` (the rest keeps the frame's previous
+/// contents) and records it for `[creator, vault]`.
+pub fn create_sink_calls(
+    buf: &[u8; DELTA_LEN],
+    creator: Address,
+    vault: Address,
+    amount: u64,
+    flag: u8,
+    time: [u8; 12],
+    hash: [u8; 32],
+) -> Vec<SinkCall> {
+    let mut delta = *buf;
+    LedgerDelta::VaultCreate(VaultCreate::from_frame(amount, flag, vault)).write_image(&mut delta);
+    vec![SinkCall {
+        site: SITE_CREATE,
+        row: LedgerRow {
+            users: vec![creator, vault],
+            delta,
             hash,
             time,
         },

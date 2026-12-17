@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "packet": "RE-002-i3929-sysroot-coverage-wave1",
+  "harness_license": "MIT",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crates": [
+    {
+      "crate": "core",
+      "version": "1.95.0",
+      "license": "MIT OR Apache-2.0",
+      "source": "rustc 1.95.0 (59807616e 2026-04-14) sysroot"
+    },
+    {
+      "crate": "alloc",
+      "version": "1.95.0",
+      "license": "MIT OR Apache-2.0",
+      "source": "rustc 1.95.0 (59807616e 2026-04-14) sysroot"
+    },
+    {
+      "crate": "tikv-jemallocator",
+      "version": "0.6.0",
+      "license": "MIT/Apache-2.0",
+      "source": "crates.io (offline locked cache; allocator parity only, zero matched FDEs)"
+    }
+  ]
+}

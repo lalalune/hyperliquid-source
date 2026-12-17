@@ -27,6 +27,12 @@ offline, execute a fetched block and keep the result when it is killed?
 The log is from a version of the script that read `openOrders`. A run of the
 present one is in [open-orders-reply](../RE-012-i3929-open-orders-reply/offline.log).
 
+[container-67dd922311.log](container-67dd922311.log) repeats all steps with an
+image of commit `67dd922311`, built with `--network none`. `seed.rs` had stopped
+working before that: orders have a `builder` field since `0564472672`, and since
+`eaa6866060` a key without an account cannot sign (`0x5b`). It now gives the
+signer an account first, so its roots differ from those of the first log.
+
 The containers have UID 10000, a read-only root file system and no
 capabilities. They share the loopback interface of a container without a network.
 

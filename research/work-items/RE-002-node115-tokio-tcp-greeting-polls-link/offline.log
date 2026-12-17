@@ -1,0 +1,17 @@
+RE-002 node #115 TCP greeting and timed-write polls
+GNU readelf (GNU Binutils) 2.47
+First and second pinned input extractions
+5777677f870f28ada120ffd7d16d69c54d5cc3159d9d76d67f5d76a6353c096a linked-code.bin
+c5a8781c3fa6cced631ea9fa43d0a4a1ddfe9811b8df3d5d97a69837bef6aaa0 linked-comparison.json
+5777677f870f28ada120ffd7d16d69c54d5cc3159d9d76d67f5d76a6353c096a linked-code.bin
+c5a8781c3fa6cced631ea9fa43d0a4a1ddfe9811b8df3d5d97a69837bef6aaa0 linked-comparison.json
+Independent checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node115-fp-greeting-write-232b860 0x232b860 0x232b9a9 raw 299 prior 299 exact 329 different 0 62e405eeb863a131740d2b389cd5aa12cf5b7b2b9b16d6e59759b754d4e0f0a1
+node115-fp-async-greeting-2b79e30 0x2b79e30 0x2b7a0a3 raw 550 prior 550 exact 627 different 0 7ccbd871f0960f3a9c64d644efb5c19a29d9d7e84dac5cf9b2d7208db139c662
+node115-fp-greeting-write-2b7a140 0x2b7a140 0x2b7a28e raw 281 prior 281 exact 334 different 0 6e75aaa64a4540176dd24c676d7235fa6a9cad56cb3b9efa90222f214f37e9a9
+node115-tokio-tcp-greeting-polls-5823750 0x5823750 0x5823892 raw 296 prior 296 exact 322 different 0 1424451dd579725e1031bda3cd1ec63cf130df447d8e62d9ba3bb5944b06da1f
+node115-fp-greeting-write-58238a0 0x58238a0 0x58239e2 raw 296 prior 296 exact 322 different 0 bbea293aa9d3c08dbb7e5bb8ef646dd49a66cecbda3a78c5f02814e35511d04d
+node115-fp-chunk-write-5ab6ce0 0x5ab6ce0 0x5ab6deb raw 230 prior 230 exact 267 different 0 08357015a1b05bbfc9165468f78eef893001cc4d76ee61463c1e474cc69d779b
+Fields 69 prior 0 shifted 74 alternatives 128 246
+Single-bit failures 2201

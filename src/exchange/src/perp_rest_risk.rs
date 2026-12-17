@@ -144,11 +144,11 @@ impl Exchange {
         report: impl FnMut(RestOverflow),
     ) -> Result<PerpInsertion<PerpMatchEntry>, OrderError> {
         self.with_perp_entry(request, inputs, |ex, entry| {
-            if entry.pending.order.crosses {
-                return Ok(());
+            if !entry.pending.order.crosses {
+                let limits = capacity(ex, &entry)?;
+                ex.reserve_perp_rest(&entry, inputs.context, limits, report)?;
             }
-            let limits = capacity(ex, entry)?;
-            ex.reserve_perp_rest(entry, inputs.context, limits, report)
+            Ok(entry)
         })
     }
 
@@ -191,7 +191,7 @@ impl Exchange {
         entry: &PerpMatchEntry,
         sink: &mut impl OverflowSink,
     ) -> Result<(), RestInsertError> {
-        let pending = entry.pending;
+        let pending = &entry.pending;
         let order = pending.order;
         let opposite = self
             .perp_books
@@ -274,6 +274,7 @@ impl Exchange {
                 book.open_order_count(&maker.user),
             )
         });
+        // This IOC only applies an approved fill. It never quotes fees or rests.
         let slice = InsertOrderRequest {
             oid: fill.taker_oid,
             user: fill.taker,
@@ -284,6 +285,7 @@ impl Exchange {
             reduce_only: false,
             timestamp: 0,
             cloid: None,
+            builder: None,
         };
         let outcome = book
             .insert_order(slice, &mut UnboundedRiskOracle::default(), sink)
@@ -314,8 +316,12 @@ impl Exchange {
             .get_mut(&asset)
             .ok_or(RestCancelError::Book(CancelError::NotFound))?;
         let before = book.open_order_count(user);
+        // 0x2c68b28 forwards the exchange to 0x23cf921 (+0x60, +0xa58).
+        let window = self
+            .priority_window_seconds
+            .map(|seconds| (self.block_time_ms, seconds));
         let removed = book
-            .cancel_order(user, oid, sink)
+            .cancel_order_at(user, oid, window, sink)
             .map_err(RestCancelError::Book)?;
         let after = book.open_order_count(user);
         let delta = RestDelta::reservation(asset, &removed);
@@ -345,6 +351,27 @@ impl Exchange {
             delta.price,
             delta.lots,
             report,
+        )
+    }
+
+    /// Release the original size saved at +0xe8 after an unlink (0x23d029c).
+    /// Only a listed order had a count to remove at 0x23d025e.
+    pub fn release_removed_perp_rest(
+        &mut self,
+        removed: &crate::perp_removal::PerpRemoval,
+        listed: bool,
+        report: impl FnMut(RestOverflow),
+    ) -> Result<(), OrderError> {
+        let order = &removed.order;
+        if order.orig_sz.0 > i64::MAX as u64 || order.limit_px.0 > i64::MAX as u64 {
+            return Err(OrderError::InvalidLayout);
+        }
+        if listed {
+            let count = self.open_orders.counts.entry(order.user).or_default();
+            *count = count.saturating_sub(1);
+        }
+        self.release_perp_rest(
+            removed.asset, order.user, order.side, order.limit_px, order.orig_sz, report,
         )
     }
 

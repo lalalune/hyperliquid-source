@@ -211,6 +211,7 @@ impl TriggerBook {
                     reduce_only: order.reduce_only,
                     timestamp: now,
                     cloid: order.cloid,
+                    builder: None,
                 },
                 risk,
                 sink,

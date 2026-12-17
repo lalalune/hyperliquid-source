@@ -1,0 +1,197 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+
+$ python3 -B research/work-items/RE-011-node115-evm-reth115-json-22eb100/verify.py --rebuild
+reth115 rebuilt body equals committed: True
+{
+ "reth115": {
+  "target": {
+   "start": "0x22eb100",
+   "size": 1153,
+   "sha256": "396770a72cec43a388ce5668afea7002fe39225a8225d228426d4f31e7ae5ab3"
+  },
+  "built_size": 1153,
+  "byte_match": false,
+  "instructions": {
+   "target": 263,
+   "built": 263
+  },
+  "direct_calls": {
+   "target": 21,
+   "built": 21
+  },
+  "target_call_destinations": [
+   "0x2384b20",
+   "0x231e050",
+   "0x25bf330",
+   "0x26077c0",
+   "0x2336090",
+   "0x26077c0",
+   "0x23322f0",
+   "0x232b070",
+   "0x232b070",
+   "0x23092e0",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050",
+   "0x23092e0",
+   "0x2309250",
+   "0x63f0a50"
+  ],
+  "callers": [
+   "0x25b4652",
+   "0x29a645c"
+  ],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
+ }
+}
+[exit 0]
+
+$ python3 -B research/work-items/RE-011-node115-evm-reth115-json-22eb100/qualify.py --rebuild
+{
+ "reth115": {
+  "target": {
+   "start": "0x22eb100",
+   "size": 1153,
+   "sha256": "396770a72cec43a388ce5668afea7002fe39225a8225d228426d4f31e7ae5ab3"
+  },
+  "built_sha256": "0247a7624bee9d45db9bfce402c385723fe378c5769ec8cfb0adf5eedd38eb29",
+  "raw_equal_bytes": 1042,
+  "masked_bytes": 132,
+  "unmasked_unequal_offsets": [],
+  "relocations": 33,
+  "data_literals_checked": 6,
+  "data_literals_unequal": 0,
+  "data_literals": [
+   [
+    "0x5eab42",
+    "52657468313135"
+   ],
+   [
+    "0x5eb321",
+    "686561646572"
+   ],
+   [
+    "0x459e94",
+    "626f6479"
+   ],
+   [
+    "0x5f2167",
+    "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465"
+   ],
+   [
+    "0x6433bb0",
+    "00000000000000003b00000000000000980200002a000000"
+   ],
+   [
+    "0x642dc18",
+    "00000000000000003b00000000000000e607000009000000"
+   ]
+  ],
+  "symbol_to_target": {
+   ".Lanon.5222da5617f0dadd9c91bc5a17466ad3.329": [
+    "0x459e94"
+   ],
+   ".rodata..Lanon.5222da5617f0dadd9c91bc5a17466ad3.323": [
+    "0x5eab42"
+   ],
+   ".rodata..Lanon.5222da5617f0dadd9c91bc5a17466ad3.328": [
+    "0x5eb321"
+   ],
+   ".text._ZN4core3ptr36drop_in_place$LT$hlevm..EvmBlock$GT$17hae4c865d9e335816E": [
+    "0x2309250"
+   ],
+   ".text._ZN4core3ptr37drop_in_place$LT$rethp..BlockBody$GT$17h72bae62c05ebddcbE": [
+    "0x23092e0"
+   ],
+   ".text._ZN51_$LT$rethp..Block$u20$as$u20$core..clone..Clone$GT$5clone17ha97abdec9425a2eeE": [
+    "0x2384b20"
+   ],
+   "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup": [
+    "0x64df4c0"
+   ],
+   "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic": [
+    "0x64df730"
+   ],
+   "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow": [
+    "0x64df520"
+   ],
+   "_Unwind_Resume": [
+    "0x63f0a50"
+   ],
+   "_ZN10serde_json3ser27format_escaped_str_contents17h5158693c545f807aE.llvm.9610352916022653286": [
+    "0x25bf330"
+   ],
+   "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h058a61f915e6c5a4E.llvm.832609904749540914": [
+    "0x231e050"
+   ],
+   "_ZN63_$LT$rethp..BlockBody$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hf3e5c3c1c2c6b15fE": [
+    "0x23322f0"
+   ],
+   "_ZN66_$LT$rethp..SealedHeader$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h99834be003cabfd1E": [
+    "0x2336090"
+   ],
+   "_ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h956b60d3c16e7bf6E.llvm.832609904749540914": [
+    "0x232b070"
+   ],
+   "_ZN82_$LT$hlevm..EvmBlock$u20$as$u20$core..convert..From$LT$hlevm..Reth115Block$GT$$GT$4from17h973dbc717ccc93b6E": [
+    "0x64e22d0"
+   ],
+   "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hec5e2b7705be302cE.llvm.9610352916022653286": [
+    "0x26077c0"
+   ],
+   "anon.1cf70959215260360cbb66230fc21bc5.24.llvm.9610352916022653286": [
+    "0x6433bb0"
+   ],
+   "anon.1cf70959215260360cbb66230fc21bc5.9.llvm.9610352916022653286": [
+    "0x5f2167"
+   ],
+   "anon.5222da5617f0dadd9c91bc5a17466ad3.340.llvm.832609904749540914": [
+    "0x642dc18"
+   ],
+   "memcpy": [
+    "0x64df508"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
+ }
+}
+[exit 0]
+
+$ python3 -B research/work-items/RE-011-node115-evm-reth115-json-22eb100/qualify.py --no-remap
+reth115 unmasked_unequal 0 data_literals_unequal 2 of 6
+[exit 0]
+
+$ python3 -B research/work-items/RE-011-node115-evm-reth115-json-22eb100/qualify.py --location
+{"name_va": "0x449ad3", "length": 59, "line": 2022, "column": 9, "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"}
+[exit 0]
+
+$ python3 -B research/work-items/RE-011-node115-evm-reth115-json-22eb100/verify.py --cgu 16
+cgu=16 reth115 built_size=1482 shape_diff_lines=430
+[exit 0]
+
+$ python3 -B research/work-items/RE-011-node115-evm-reth115-json-22eb100/verify.py --cgu 1
+cgu=1 reth115 not emitted as a separate function (inlined into its caller)
+[exit 0]
+
+$ python3 -B research/work-items/RE-011-node115-evm-reth115-json-22eb100/verify.py --control no-repr-c
+control=no-repr-c reth115 built_size=1156 shape_diff_lines=62
+[exit 0]
+
+$ python3 -B research/work-items/RE-011-node115-evm-reth115-json-22eb100/verify.py --control inline-from
+control=inline-from reth115 built_size=1124 shape_diff_lines=70
+[exit 0]
+

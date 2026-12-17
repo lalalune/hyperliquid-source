@@ -48,6 +48,7 @@ LEGACY_HASH = re.compile(r"17h[0-9a-f]{16}E")
 CRATE_RULES = [
     ("_ZN6anyhow", ("vendored-crates:anyhow", "anyhow", "1.0.86", "MIT OR Apache-2.0")),
     ("_ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..", ("vendored-crates:tokio", "tokio", "1.53.1", "MIT")),
+    ("_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter", ("rust-alloc", "alloc", "rustc-1.95.0-sysroot", "MIT OR Apache-2.0")),
     ("_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt", ("rust-core", "core", "rustc-1.95.0-sysroot", "MIT OR Apache-2.0")),
     ("_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt", ("rust-core", "core", "rustc-1.95.0-sysroot", "MIT OR Apache-2.0")),
 ]
@@ -189,8 +190,12 @@ def load_occupied_intervals():
     intervals = []
     bw = json.loads((ROOT / "research/byte-windows.json").read_text())
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    own = set()
     for w in bw["windows"]:
-        if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
+        if w.get("target") != "node115":
+            continue
+        if w.get("id", "").startswith(WINDOW_PREFIX):
+            own.add((w["start"], w["end"]))
             continue
         intervals.append((w["start"], w["end"]))
     wi_root = ROOT / "research/work-items"
@@ -225,6 +230,8 @@ def load_occupied_intervals():
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 digest_val = w.get("source_body_sha256", w.get("sha256", w.get("target_body_sha256")))
                 if (p, w.get("id"), s, e, digest_val) in placements:
+                    continue
+                if (s, e) in own:
                     continue
                 intervals.append((s, e))
     intervals.sort()

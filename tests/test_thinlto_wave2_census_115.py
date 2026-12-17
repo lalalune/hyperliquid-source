@@ -37,12 +37,16 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
         cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in cov['windows'] if r['id'].startswith('node115-w2-thinlto-')]
         self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (869, 583475))
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 441)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 444)
         bound = {}
         for stem, expected in (('hashbrown-thinlto-capacity', 7), ('hashbrown-thinlto-foldhash', 1),
                                ('hashbrown-thinlto-inserts', 6), ('hashbrown-rate-hashes', 1),
                                ('hashbrown-siphash-callers', 1), ('json-slice-lookahead', 1),
-                               ('tokio-connect-mio', 1), ('tokio-poll-write-buf', 3)):
+                               ('tokio-connect-mio', 1), ('tokio-poll-write-buf', 3),
+                               ('tokio-hyper-h2-writes', 3), ('tokio-native-tls-contexts', 2),
+                               ('tokio-tls-handshake-futures', 1), ('tokio-tls-connector-drops', 2),
+                               ('tokio-native-tls-connector', 2), ('tokio-openssl-handshake-paths', 3),
+                               ('tokio-dns-response-drops', 6)):
             link = PACKET.parent / f'RE-002-node115-{stem}-link/linked-comparison.json'
             matched = [r for r in json.loads(link.read_bytes())['records']
                        if r['id'].startswith('node115-w2-thinlto-')]
@@ -58,6 +62,10 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
             'hashbrown-log4rs-map-link',
             'hashbrown-wave2-drop-link',
             'json-error-path-link',
+            'json-result-thinlto-link',
+            'json-unplaced-thinlto-link',
+            'json-error-thinlto-link',
+            'tokio-hyper-result-drops-link',
             'tokio-semaphore-link',
             'json-error-adapters-link',
             'tokio-driver-link',
@@ -134,8 +142,11 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
                 self.assertNotIn(match['id'], bound)
                 self.assertEqual(match['source_body_sha256'], match['target_body_sha256'])
                 bound[match['id']] = match['source_body_sha256']
-        placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 410)
+        withdrawn = json.loads((PACKET.parent / 'RE-001-node115-placed-credit-revert/ids.json').read_bytes())
+        withdrawn = {r['id'] for r in withdrawn['restored'] + withdrawn['dropped']}
+        placed = [r for r in rows if r['id'] in bound and r['id'] not in withdrawn]
+        self.assertEqual(len([r for r in rows if r['id'] in bound and r['id'] in withdrawn]), 32)
+        self.assertEqual(len(placed), 413)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])

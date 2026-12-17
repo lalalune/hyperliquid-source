@@ -28,14 +28,21 @@ use node115_orderbook::twap::{ActiveTwap, TwapEngine};
 use node115_orderbook::twap_advance::{Moment, Order as TwapOrder, QueueEntry};
 use node115_orderbook::Books;
 use node115_orderbook::trigger::{Tpsl, TriggerBook, TriggerCondition, TriggerOrder};
+use node115_staking::delegation::DelegationState;
 use node115_staking::jailing::JailingTime;
+use node115_staking::validator_lifecycle::ValidatorLifecycleState;
 use node115_staking::withdrawal_queue::{
     PendingWithdrawalSummary, QueuedWithdrawal, WithdrawalQueueState,
 };
 
 use crate::block_actions::ReplayLedger;
+use crate::agents::Agents;
 use crate::bridge_ledger;
+use crate::delegation;
+use crate::epochs::EpochTracker;
 use crate::perp_ledger::PerpLedger;
+use crate::spot_send::TokenIds;
+use crate::validators;
 
 type Address = [u8; 20];
 type Time = (i32, (u32, u32));
@@ -56,6 +63,14 @@ type BookRow = (u32, BookSettings, Vec<OrderRow>);
 /// Identity, progress, then due time, duration bits and price tick.
 type TwapRow = ((Address, (u64, u8)), (u64, (u64, u64)), (Time, (u64, u64)));
 
+/// What users set with signed actions, and what changes no balance.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct AccountSettings {
+    /// Whose EVM transactions go to the big blocks (`evmUserModify`).
+    pub big_block_users: BTreeSet<Address>,
+    pub names: BTreeMap<Address, String>,
+}
+
 pub(crate) struct Ledgers {
     pub withdrawals: WithdrawalQueueState,
     pub spot: SpotClearinghouse,
@@ -63,6 +78,7 @@ pub(crate) struct Ledgers {
     pub builder_approvals: builder_approval::Users,
     pub collected_builder_fees: BTreeMap<Address, u64>,
     pub nonces: L1Map<Address, u64>,
+    /// The lane of the local block, not the choice of a user.
     pub using_big_blocks: bool,
     pub triggers: TriggerBook,
     pub books: Books<u32>,
@@ -77,6 +93,17 @@ pub(crate) struct Ledgers {
     /// `begin_block_logic_guard`. #115 reads its period from the state. Without
     /// one, blocks do no begin-block work.
     pub begin_block: BucketGuard,
+    /// Time of the last `usdSend` of each user, in units of 0.001 ms.
+    pub usd_sends: BTreeMap<Address, u64>,
+    pub token_ids: TokenIds,
+    pub settings: AccountSettings,
+    pub agents: Agents,
+    /// Validators, and the stake that users gave them.
+    pub delegations: DelegationState,
+    /// Their profiles and signers, and who may register.
+    pub validators: ValidatorLifecycleState,
+    /// The stakes of earlier rounds, which give the epoch.
+    pub epochs: EpochTracker,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -184,6 +211,8 @@ fn order_record(row: OrderRow) -> OrderRecord {
         peer_oid,
         parent_oid,
         child_oids,
+        // OrderRow has no builder. perp_ledger::batch rejects builder input.
+        builder: None,
     }
 }
 
@@ -322,6 +351,13 @@ impl Ledgers {
             replay: ReplayLedger::default(),
             perps: PerpLedger::default(),
             begin_block: BucketGuard::new(0),
+            usd_sends: BTreeMap::new(),
+            token_ids: TokenIds::new(),
+            settings: AccountSettings::default(),
+            agents: Agents::new(),
+            delegations: DelegationState::default(),
+            validators: ValidatorLifecycleState::default(),
+            epochs: EpochTracker::default(),
         }
     }
 
@@ -405,6 +441,13 @@ impl Ledgers {
         put(&mut markets, self.bole_orders);
         let mut guard = Vec::new();
         put(&mut guard, (self.begin_block.bucket_millis, self.begin_block.last_bucket));
+        let mut usd_sends = Vec::new();
+        put(&mut usd_sends, rows(&self.usd_sends));
+        let mut token_ids = Vec::new();
+        put(&mut token_ids, rows(&self.token_ids));
+        let mut settings = Vec::new();
+        put(&mut settings, self.settings.big_block_users.iter().copied().collect::<Vec<_>>());
+        put(&mut settings, self.settings.names.iter().map(|(u, n)| (*u, n.clone())).collect::<Vec<_>>());
         let mut sections = vec![
             out,
             markets,
@@ -413,6 +456,14 @@ impl Ledgers {
             self.replay.encode(),
             self.perps.encode(),
             guard,
+            usd_sends,
+            token_ids,
+            settings,
+            self.agents.encode(),
+            self.perps.encode_leverages(),
+            delegation::encode(&self.delegations),
+            validators::encode(&self.validators),
+            self.epochs.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -510,6 +561,31 @@ impl Ledgers {
         if !input.is_empty() {
             (out.begin_block.bucket_millis, out.begin_block.last_bucket) = take(input)?;
         }
+        if !input.is_empty() {
+            out.usd_sends = take::<Amounts>(input)?.into_iter().collect();
+        }
+        if !input.is_empty() {
+            out.token_ids = take::<Vec<([u8; 16], usize)>>(input)?.into_iter().collect();
+        }
+        if !input.is_empty() {
+            out.settings.big_block_users = take::<Vec<Address>>(input)?.into_iter().collect();
+            out.settings.names = take::<Vec<(Address, String)>>(input)?.into_iter().collect();
+        }
+        if !input.is_empty() {
+            out.agents = Agents::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.decode_leverages(input)?;
+        }
+        if !input.is_empty() {
+            out.delegations = delegation::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.validators = validators::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.epochs = EpochTracker::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -602,6 +678,7 @@ mod tests {
             peer_oid: Some(27),
             parent_oid: Some(28),
             child_oids: vec![29, 30],
+            builder: None,
         };
         let orders = [
             order(33, Side::Bid, 31, None),
@@ -637,6 +714,14 @@ mod tests {
         l.replay = ReplayLedger::sample();
         l.perps = PerpLedger::sample();
         l.begin_block = BucketGuard { bucket_millis: 77, last_bucket: 78 };
+        l.usd_sends = [([79; 20], 80), ([81; 20], 82)].into();
+        l.token_ids = [([83; 16], 1), ([84; 16], 0)].into();
+        l.settings.big_block_users = [[85; 20], [86; 20]].into();
+        l.settings.names = [([87; 20], "name".into())].into();
+        l.agents = Agents::sample();
+        l.delegations = delegation::sample();
+        l.validators = validators::sample();
+        l.epochs = EpochTracker::sample();
         l
     }
 
@@ -676,9 +761,51 @@ mod tests {
         b
     }
 
+    /// The state before delegations were stored.
+    fn without_delegations() -> Ledgers {
+        Ledgers { delegations: DelegationState::default(), ..without_validators() }
+    }
+
+    /// The state before profiles of validators were stored.
+    fn without_validators() -> Ledgers {
+        Ledgers { validators: ValidatorLifecycleState::default(), ..without_epochs() }
+    }
+
+    /// The state before epochs were stored.
+    fn without_epochs() -> Ledgers {
+        Ledgers { epochs: EpochTracker::default(), ..full() }
+    }
+
+    /// The state before the leverage of accounts was stored.
+    fn without_leverages() -> Ledgers {
+        let mut ledgers = without_delegations();
+        ledgers.perps.leverages.clear();
+        ledgers
+    }
+
+    /// The state before agents were stored.
+    fn without_agents() -> Ledgers {
+        Ledgers { agents: Agents::new(), ..without_leverages() }
+    }
+
+    /// The state before the settings of accounts were stored.
+    fn without_settings() -> Ledgers {
+        Ledgers { settings: AccountSettings::default(), ..without_agents() }
+    }
+
+    /// The state before the identifiers of tokens were stored.
+    fn without_token_ids() -> Ledgers {
+        Ledgers { token_ids: TokenIds::new(), ..without_settings() }
+    }
+
+    /// The state before the times of `usdSend` were stored.
+    fn without_usd_sends() -> Ledgers {
+        Ledgers { usd_sends: BTreeMap::new(), ..without_token_ids() }
+    }
+
     /// The state before the begin-block guard was stored.
     fn without_guard() -> Ledgers {
-        Ledgers { begin_block: BucketGuard::new(0), ..full() }
+        Ledgers { begin_block: BucketGuard::new(0), ..without_usd_sends() }
     }
 
     /// The state before perpetual markets were stored.
@@ -740,6 +867,12 @@ mod tests {
         assert_eq!(after.replay, before.replay);
         assert_eq!(after.perps, before.perps);
         assert_eq!(after.begin_block, before.begin_block);
+        assert_eq!((&after.delegations, &after.validators), (&before.delegations, &before.validators));
+        assert_eq!(after.epochs.encode(), before.epochs.encode());
+        assert_eq!(after.usd_sends, before.usd_sends);
+        assert_eq!(after.token_ids, before.token_ids);
+        assert_eq!(after.settings, before.settings);
+        assert_eq!(after.agents, before.agents);
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
@@ -764,6 +897,14 @@ mod tests {
             without_replay(),
             without_perps(),
             without_guard(),
+            without_usd_sends(),
+            without_token_ids(),
+            without_settings(),
+            without_agents(),
+            without_leverages(),
+            without_delegations(),
+            without_validators(),
+            without_epochs(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

@@ -12,6 +12,7 @@
 //! - `0x3d525a0..0x3d526e6`: `InvalidMarkerWrite` (tag 0) / `InvalidDataWrite` (tag 1).
 
 use std::collections::BTreeMap;
+pub mod checkpoint_transfer;
 pub mod file_inventory;
 
 use std::fs::{self, File};

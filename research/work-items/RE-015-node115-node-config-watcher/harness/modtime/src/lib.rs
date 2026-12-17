@@ -1,0 +1,7 @@
+
+pub fn modified_time(path: &str) -> anyhow::Result<chrono::NaiveDateTime> {
+    let time = std::fs::metadata(path)?.modified()?;
+    let seconds = u32::try_from(time.duration_since(std::time::UNIX_EPOCH)?.as_secs())?;
+    Ok(chrono::DateTime::from_timestamp(i64::from(seconds), 0).unwrap().naive_utc())
+}
+

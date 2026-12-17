@@ -8,18 +8,20 @@ use net_utils::{
 use std::{
     collections::{BTreeMap, VecDeque},
     net::Ipv4Addr,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 /// Snapshot for one search. A retry from the initial list reuses these
 /// roots even if a newer override is available to the next search.
+/// After success, reuse starts a new search with the same configuration.
+/// For a reloadable source, call `from_startup_at` again on reconnect.
 #[derive(Debug)]
 pub struct NvStreamCandidates {
     roots: Vec<Ipv4Addr>,
     queue: VecDeque<Ipv4Addr>,
-    chain: Chain,
-    greeting: TcpGreeting,
-    try_new_peers: bool,
+    pub(super) chain: Chain,
+    pub(super) greeting: TcpGreeting,
+    pub(super) try_new_peers: bool,
 }
 
 /// A failed attempt can also fail to fetch peers. The two errors have
@@ -37,6 +39,9 @@ impl CandidateFailure {
 }
 
 impl NvStreamCandidates {
+    // 0x5a64b25 selects 5.0 for send_abci=false before polling the dial.
+    const LIVE_TIMEOUT: Duration = Duration::from_secs(5);
+
     #[cfg(unix)]
     pub fn from_startup_at(
         source: &mut crate::gossip_config::GossipStartup,
@@ -55,8 +60,8 @@ impl NvStreamCandidates {
 
     pub fn new(config: &GossipConfigInner) -> Self {
         Self {
-            roots: config.root_node_ips.clone(),
-            queue: config.root_node_ips.iter().copied().collect(),
+            roots: config.root_ips().collect(),
+            queue: config.root_ips().collect(),
             chain: config.chain,
             greeting: TcpGreeting {
                 send_abci: false,
@@ -72,7 +77,8 @@ impl NvStreamCandidates {
     }
 
     /// Send the live NV greeting and keep the connected stream only after
-    /// the matching response. The dialer owns address selection and timeouts.
+    /// the matching response. The blocking dialer must bound its own call.
+    /// Time spent dialing also consumes the greeting budget.
     /// A framing or I/O error is surfaced after this single exchange.
     pub fn attempt_live(
         &mut self,
@@ -83,28 +89,51 @@ impl NvStreamCandidates {
         self.attempt(
             random_word,
             |ip, chain, greeting| {
-                let mut stream = dial(ip, chain)?;
-                stream
-                    .send_bincode(greeting)
-                    .map_err(|e| NodeError::Gossip(e.to_string()))?;
-                // 0x5a66b63..0x5a66b70 selects 1,000 when send_abci is false.
-                let reply = stream
-                    .recv_limited_bincode::<AbciStreamGreeting>(1_000)
-                    .map_err(|e| NodeError::Gossip(e.to_string()))?;
-                // The decoder's 0x935bfc and connector's 0x939668 are
-                // separate jump tables. Tag 3 retains the live stream.
-                match reply {
-                    AbciStreamGreeting::Kind0 { .. } | AbciStreamGreeting::Kind1 { .. } => {
-                        Err(NodeError::PeerInconsistentGreeting)
-                    }
-                    AbciStreamGreeting::Kind2 => Err(NodeError::PeerNoQuorumL1Hash),
-                    AbciStreamGreeting::Kind3 => Ok(stream),
-                    AbciStreamGreeting::Kind4 => Err(NodeError::PeerFull),
-                    AbciStreamGreeting::Kind5 => Err(NodeError::PeerRateLimit),
-                }
+                let deadline = Instant::now() + Self::LIVE_TIMEOUT;
+                Self::greet_until(dial(ip, chain)?, greeting, deadline)
             },
             query_peers,
         )
+    }
+
+    /// For a separately supplied stream, start the live budget at handoff.
+    pub fn greet_live(
+        stream: FramedTcpStream,
+        greeting: TcpGreeting,
+    ) -> Result<FramedTcpStream, NodeError> {
+        Self::greet_until(stream, greeting, Instant::now() + Self::LIVE_TIMEOUT)
+    }
+
+    fn greet_until(
+        mut stream: FramedTcpStream,
+        greeting: TcpGreeting,
+        deadline: Instant,
+    ) -> Result<FramedTcpStream, NodeError> {
+        // Pending write and read converge at 0x5a67066. Expiry gives
+        // 0x34 at 0x5a67456. Preserve unrelated framing and I/O errors.
+        use net_utils::TcpError;
+        use std::io::ErrorKind;
+        let reply = match stream.exchange_until(greeting, 1_000, deadline) {
+            Err(TcpError::Read(e) | TcpError::Write(e))
+                if matches!(e.kind(), ErrorKind::TimedOut | ErrorKind::WouldBlock)
+                    && Instant::now() >= deadline =>
+            {
+                return Err(NodeError::PeerTimeout);
+            }
+            Err(e) => return Err(NodeError::Gossip(e.to_string())),
+            Ok(reply) => reply,
+        };
+        // The decoder's 0x935bfc and connector's 0x939668 are
+        // separate jump tables. Tag 3 retains the live stream.
+        match reply {
+            AbciStreamGreeting::Kind0 { .. } | AbciStreamGreeting::Kind1 { .. } => {
+                Err(NodeError::PeerInconsistentGreeting)
+            }
+            AbciStreamGreeting::Kind2 => Err(NodeError::PeerNoQuorumL1Hash),
+            AbciStreamGreeting::Kind3 => Ok(stream),
+            AbciStreamGreeting::Kind4 => Err(NodeError::PeerFull),
+            AbciStreamGreeting::Kind5 => Err(NodeError::PeerRateLimit),
+        }
     }
 
     /// Run one ready attempt. The connector supplies a consistent stream or
@@ -117,30 +146,18 @@ impl NvStreamCandidates {
         connect: impl FnOnce(Ipv4Addr, Chain, TcpGreeting) -> Result<T, NodeError>,
         query_peers: impl FnOnce(Ipv4Addr) -> Result<Vec<PeerEntry>, NodeError>,
     ) -> Option<Result<(Ipv4Addr, T), CandidateFailure>> {
-        if self.queue.is_empty() {
-            self.queue.extend(self.roots.iter().copied());
-        }
-        let ip = shuffle_pop_peer(&mut self.queue, random_word)?;
+        let ip = self.next_ip(random_word)?;
         Some(match connect(ip, self.chain, self.greeting) {
-            Ok(stream) => Ok((ip, stream)),
+            Ok(stream) => {
+                // 0x5a85f29 releases this search's deque. Reconnect builds
+                // a fresh queue from roots at 0x5a84f2c before shuffling.
+                self.queue = VecDeque::new();
+                Ok((ip, stream))
+            }
             Err(error) => {
-                let discovery = self.try_new_peers.then(|| {
-                    query_peers(ip).map(|entries| {
-                        // 0x5acbae0 tests the flag after last-row-wins
-                        // normalization. Repeats across replies are allowed.
-                        let peers: BTreeMap<_, _> = entries
-                            .into_iter()
-                            .map(|row| (row.ip, row.is_validator))
-                            .collect();
-                        let before = self.queue.len();
-                        self.queue.extend(
-                            peers
-                                .into_iter()
-                                .filter_map(|(ip, flag)| flag.then_some(ip)),
-                        );
-                        self.queue.len() - before
-                    })
-                });
+                let discovery = self
+                    .try_new_peers
+                    .then(|| query_peers(ip).map(|entries| self.add_validators(entries)));
                 Err(CandidateFailure {
                     ip,
                     error,
@@ -148,6 +165,33 @@ impl NvStreamCandidates {
                 })
             }
         })
+    }
+
+    pub(super) fn is_exhausted(&self) -> bool {
+        self.queue.is_empty()
+    }
+
+    pub(super) fn next_ip(&mut self, random_word: impl FnMut() -> u64) -> Option<Ipv4Addr> {
+        if self.is_exhausted() {
+            self.queue.extend(self.roots.iter().copied());
+        }
+        shuffle_pop_peer(&mut self.queue, random_word)
+    }
+
+    pub(super) fn add_validators(&mut self, entries: Vec<PeerEntry>) -> usize {
+        // 0x5acbae0 tests the flag after last-row-wins normalization.
+        // Repeats across replies are allowed.
+        let peers: BTreeMap<_, _> = entries
+            .into_iter()
+            .map(|row| (row.ip, row.is_validator))
+            .collect();
+        let before = self.queue.len();
+        self.queue.extend(
+            peers
+                .into_iter()
+                .filter_map(|(ip, flag)| flag.then_some(ip)),
+        );
+        self.queue.len() - before
     }
 }
 

@@ -42,7 +42,7 @@ class OrderbookWsThinLto(unittest.TestCase):
 
     def test_sysroot_generics_are_not_first_party(self):
         for w, r in zip(self.doc['windows'], self.doc['records']):
-            first_party = r['compiled_symbol'].startswith(('_ZN14hl_re006_ob_l1', '_ZN16hl_re006_ob_book'))
+            first_party = r['compiled_symbol'].startswith(('_ZN14hl_re006_ob_l1', '_ZN15hl_re006_ob_top', '_ZN16hl_re006_ob_book'))
             self.assertEqual(first_party, 'dependency' not in w, w['id'])
             self.assertEqual(w['source_kind'],
                              'first-party rebuild' if first_party else 'sysroot-crate rebuild')
@@ -91,14 +91,14 @@ class OrderbookWsThinLto(unittest.TestCase):
         data, text, ends = self.census.load_target()
         closure = self.census.closure_fdes()
         helpers = {int(k, 16): t for k, t in self.census.TARGETS.items() if 'caller' in t}
-        self.assertEqual(len(helpers), 4)
+        self.assertEqual(len(helpers), 9)
         for s, t in helpers.items():
             fde, site = t['caller']
             self.assertNotIn(s, closure)
-            self.assertTrue(self.census.in_scope(data, text, closure, t, s, ends[s]))
+            self.assertTrue(self.census.in_scope(data, text, ends, closure, t, s))
             for bad in ([fde, hex(int(site, 16) + 1)], ['0x58dfbc0', site], [hex(s), site]):
-                self.assertFalse(self.census.in_scope(data, text, closure, {'caller': bad}, s, ends[s]))
-            self.assertFalse(self.census.in_scope(data, text, closure, {}, s, ends[s]))
+                self.assertFalse(self.census.in_scope(data, text, ends, closure, {'caller': bad}, s))
+            self.assertFalse(self.census.in_scope(data, text, ends, closure, {}, s))
 
 
 if __name__ == '__main__':

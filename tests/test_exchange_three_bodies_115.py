@@ -49,14 +49,57 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_begin_block_l1map_collect(self):
         self.check("RE-010-i3919-exchange-begin-block-l1map-collect", [0x2cfc3e0], 354)
 
-    def check(self, name, starts, size):
+    def test_l1map_from_rows(self):
+        self.check("RE-010-i3919-exchange-l1map-from-rows", [0x4dc00f0], 272)
+
+    def test_l1map_from_string_rows(self):
+        self.check("RE-010-i3919-exchange-l1map-from-string-rows", [0x4dbf670, 0x5b2cd40], 709)
+
+    def test_l1map_try_collect(self):
+        self.check("RE-010-i3919-exchange-l1map-try-collect", [0x50fa520, 0x50fa820], 1532)
+
+    def test_begin_block_keyset_collect(self):
+        self.check("RE-010-i3919-exchange-begin-block-keyset-collect", [0x22c06b0, 0x26d2df0, 0x294c650], 983)
+
+    def test_serialize_field_pretty(self):
+        self.check("RE-010-i3919-exchange-serialize-field-pretty", sorted([
+            0x282d080, 0x282d220, 0x282d6a0, 0x282d770, 0x293aa60, 0x2b6e9d0, 0x2b6eb70, 0x2b6ec80,
+            0x4e0a690, 0x4e0a760, 0x4e0a980, 0x4e0ab50, 0x4e0b0f0, 0x5670ad0, 0x5671c10]), 3015, code_size=402)
+
+    def test_serialize_entry_option(self):
+        self.check("RE-010-i3919-exchange-serialize-entry-option", [0x464c5b0], 233)
+
+    def test_context_serialize(self):
+        self.check("RE-010-i3919-exchange-context-serialize", [0x421d730, 0x4308110], 1005)
+
+    def test_spot_serialize(self):
+        self.check("RE-010-i3919-exchange-spot-serialize", [0x3bfd020], 800)
+
+    def test_hardfork_serialize(self):
+        self.check("RE-010-i3919-exchange-hardfork-serialize", [0x4200260], 661)
+
+    def test_twapid_deserialize(self):
+        self.check("RE-010-i3919-exchange-twapid-deserialize", [0x2d2be50, 0x38ca900], 34)
+
+    def test_bin_seq_visit(self):
+        self.check("RE-010-i3919-exchange-bin-seq-visit", [0x1829e00, 0x2fafbd0, 0x48032e0], 1524)
+
+    def test_collect_seq_510(self):
+        self.check("RE-010-i3919-exchange-collect-seq-510", [0x2563e90, 0x4615470, 0x503b160], 2472)
+
+    def test_l1map_pairs_entry(self):
+        # Already registered by foundation as node115-jsonentry-variant-507af50 (layout stand-in);
+        # this packet adds type-level evidence only and registers no window.
+        self.check("RE-010-i3919-exchange-l1map-pairs-entry", [0x507af50], 349, registered=False)
+
+    def check(self, name, starts, size, code_size=None, registered=True):
         packet = ITEMS / name
         image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         code = bytes.fromhex((packet / "rebuilt.hex").read_text())
         records = json.loads((packet / "bindings.json").read_text())["records"]
         windows = {w["start"]: w for w in load_registry(
             ROOT, "research/byte-windows.json")["windows"] if w["evidence"].startswith(str(packet.relative_to(ROOT)) + "/")}
-        self.assertEqual(sorted(windows), starts)
+        self.assertEqual(sorted(windows), starts if registered else [])
         total = 0
         for row in records:
             start, end = row["start"], row["end"]
@@ -68,12 +111,13 @@ class ExchangeThreeBodies(unittest.TestCase):
             self.assertTrue(metrics["relocation_qualified"])
             masked = {i for r in row["relocations"] for i in range(r["offset"], r["offset"] + 4)}
             self.assertEqual(masked, {i for b in row["bindings"] for i in range(b["offset"], b["offset"] + 4)})
-            window = windows[start]
-            self.assertEqual(window["end"], end)
-            self.assertEqual(window["component"], "exchange")
-            self.assertEqual(window["source"]["body_sha256"], hashlib.sha256(source).hexdigest())
+            if registered:
+                window = windows[start]
+                self.assertEqual(window["end"], end)
+                self.assertEqual(window["component"], "exchange")
+                self.assertEqual(window["source"]["body_sha256"], hashlib.sha256(source).hexdigest())
             total += end - start
-        self.assertEqual((len(records), total, len(code)), (len(starts), size, size))
+        self.assertEqual((len(records), total, len(code)), (len(starts), size, code_size or size))
 
 
 if __name__ == "__main__":

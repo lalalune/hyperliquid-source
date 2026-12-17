@@ -10,8 +10,17 @@ import test_exchange_three_bodies_115 as shared
 class ExchangeBodies(unittest.TestCase):
     check = shared.ExchangeThreeBodies.check
 
+    def test_token_action(self):
+        self.check("RE-010-node115-exchange-token-action", [0x2c6bbf0], 745)
+
     def test_hash_notice(self):
         self.check("RE-010-node115-exchange-hash-notice", [0x5a6c8f0], 715)
+
+    def test_target_delta(self):
+        self.check("RE-010-node115-exchange-target-delta", [0x36a0fe0], 839)
+
+    def test_accrue(self):
+        self.check("RE-010-node115-exchange-accrue", [0x36a0200], 1709)
 
 
 if __name__ == "__main__":

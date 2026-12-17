@@ -234,7 +234,9 @@ pub struct ValidatorLifecycleState {
     /// Nanosecond remainders set by set_profile_cooldowns.
     pub per_validator_change_cooldown_nanos: u32,
     pub global_change_cooldown_nanos: u32,
-    pub last_global_signer_or_ip_change: Option<JailingTime>,
+    /// State +0x350 (key `lsc`). Starts at the epoch: #115 deserializes an absent key as
+    /// 1970-01-01T00:00:00 and 0x3c3d480 reads it without a presence test.
+    pub last_global_signer_or_ip_change: JailingTime,
     pub validators: BTreeMap<Address, RegisteredValidator>,
     /// Active profiles whose imported +0x288 row is absent. Both inline
     /// timestamps are ignored for these keys until registration restores the row.
@@ -328,6 +330,12 @@ impl ValidatorLifecycleState {
             }
         }
         Ok(())
+    }
+
+    /// Time-map passes of 0x3c35fe0, separate from vote cleanup and
+    /// manual unjail. Retain future deadlines even for unjailed signers.
+    pub fn prune_jail_times(&mut self, now: JailingTime) {
+        crate::jailing::prune_jail_times(now, &mut self.jailed_until, &mut self.last_manual_unjail);
     }
 
     /// Manual action inside 0x3c3c260, after caller admission. The
@@ -657,16 +665,15 @@ impl ValidatorLifecycleState {
             if val_unlock > now {
                 return Err(ValidatorLifecycleError::ValidatorSignerOrIpChangedRecently);
             }
-            if let Some(last_global) = self.last_global_signer_or_ip_change {
-                let global_unlock = last_global.cooldown_deadline(
-                    self.global_change_cooldown_secs,
-                    self.global_change_cooldown_nanos,
-                );
-                if global_unlock > now {
-                    return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
-                }
+            // 0x3c3ebb9/0x3c3ebc3 load +0x350..+0x35c unconditionally.
+            let global_unlock = self.last_global_signer_or_ip_change.cooldown_deadline(
+                self.global_change_cooldown_secs,
+                self.global_change_cooldown_nanos,
+            );
+            if global_unlock > now {
+                return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
             }
-            self.last_global_signer_or_ip_change = Some(now);
+            self.last_global_signer_or_ip_change = now;
         }
 
         if let Some(entry) = self.validators.get_mut(&validator) {
@@ -717,6 +724,27 @@ impl ValidatorLifecycleState {
             return Err(ValidatorLifecycleError::ActionDisabledOnChain);
         }
         self.patch_profile_with_history(now, validator, patch, skip_jail, history)
+    }
+
+    /// Publish a successful profile change to the delegation view. The
+    /// replacement at 0x3c3e9bc and the check at 0x3c35487 share the same
+    /// +0xd0 profile. The separate +0x288 runtime disable flag survives.
+    #[allow(clippy::too_many_arguments)]
+    pub fn submit_profile_change_live(
+        &mut self,
+        live: &mut crate::DelegationState,
+        chain: StakingChain,
+        now: JailingTime,
+        owner: Address,
+        patch: ValidatorProfilePatch,
+        skip_jail: bool,
+        history: &StakeHistory<StakeRow>,
+    ) -> Result<(), ValidatorLifecycleError> {
+        self.submit_profile_change(chain, now, owner, patch, skip_jail, Some(history))?;
+        if let Some(info) = live.validators.get_mut(&owner) {
+            info.profile_disabled = self.validators[&owner].profile.disable_delegations;
+        }
+        Ok(())
     }
 
     /// Reconstructs `0x3c3dacd..0x3c3dadc` unregister zero-delegation check (`0x144`).
@@ -787,6 +815,11 @@ impl ValidatorLifecycleState {
         rows.sort_by_key(|row| row.0);
         keep_last_signer_weight(&mut rows);
         rows.into_iter().collect()
+    }
+
+    /// Vote pass of 0x3c35fe0, before the jail and manual unjail clocks.
+    pub fn prune_jail_votes(&mut self, now: JailingTime) {
+        crate::jailing::prune_jail_votes(now, &mut self.jail_votes);
     }
 
     /// Peer vote at 0x3c3c552 after admission. Supply the selected rows

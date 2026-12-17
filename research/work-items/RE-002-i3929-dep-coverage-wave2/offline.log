@@ -1,0 +1,90 @@
+Raw log of the rebuild of this packet (review follow-up, issue #3906). Host Linux x86-64; commands prefixed with +.
+Before it: cargo +1.95.0 fetch --locked in harness/ (crates.io; Cargo.lock pins each crate checksum).
+Absolute repository path replaced by $REPO, home by ~.
+
+== rebuild ==
++ uname -m
+x86_64
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ grep -A3 -E '^name = "(tokio|memchr|tikv-jemallocator|tikv-jemalloc-sys)"' research/work-items/RE-002-i3929-dep-coverage-wave2/harness/Cargo.lock
+name = "memchr"
+version = "2.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+--
+name = "tikv-jemalloc-sys"
+version = "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cd8aa5b2ab86a2cefa406d889139c162cbb230092f7d1d7cbc1716405d852a3b"
+--
+name = "tikv-jemallocator"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4cec5ff18518d81584f477e9bfdf957f5bb0979b0bac3af4ca30b5b3ae2d2865"
+--
+name = "tokio"
+version = "1.53.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "202caea871b69668250d242070849eb495be178ed697a3e98aebce5bc81a0bed"
++ python3 -O research/work-items/RE-002-i3929-dep-coverage-wave2/census.py --verify --rebuild
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling pin-project-lite v0.2.19
+   Compiling memchr v2.8.4
+   Compiling tokio v1.53.1
+   Compiling cc v1.12.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling hl_i3929_dw2_lib v0.1.0 ($REPO/research/work-items/RE-002-i3929-dep-coverage-wave2/harness/lib_dw2)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_i3929_dw2_bin v0.1.0 ($REPO/research/work-items/RE-002-i3929-dep-coverage-wave2/harness/bin_dw2)
+    Finished `release` profile [optimized] target(s) in 31.55s
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling libc v0.2.191
+   Compiling pin-project-lite v0.2.19
+   Compiling tokio v1.53.1
+   Compiling cc v1.12.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_i3929_dw2_bin_cgu1 v0.1.0 ($REPO/research/work-items/RE-002-i3929-dep-coverage-wave2/harness/bin_cgu1)
+    Finished `release` profile [optimized] target(s) in 18.49s
+VERIFIED: 151 FDEs, 61,394 B (51,342 raw-equal), 0 overlaps, 0 first-party leaks; 0 superseded by same-extent windows.
+
+real	0m58.392s
+user	3m7.715s
+sys	0m22.667s
++ echo verify_rc=0
+verify_rc=0
+
+== provenance: registry tokio-1.53.1 vs repository src/net-utils/vendor/tokio-1.53.1 ==
+++ head -1
+++ ls -d ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.53.1
++ R=~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.53.1
++ V=src/net-utils/vendor/tokio-1.53.1
++ diff -rq ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.53.1/src src/net-utils/vendor/tokio-1.53.1/src
++ wc -l
+0
++ diff ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.53.1/Cargo.toml src/net-utils/vendor/tokio-1.53.1/Cargo.toml
++ grep -c windows
+12
++ diff ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.53.1/Cargo.toml src/net-utils/vendor/tokio-1.53.1/Cargo.toml
++ grep -v windows
++ grep '^[<>]'
++ grep -v '^[<>] *$'
+< version = "0.61"
+< optional = true
+< version = "0.61"
+< features = [
+<     "Win32_Foundation",
+<     "Win32_Security_Authorization",
+< ]

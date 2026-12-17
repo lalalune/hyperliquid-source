@@ -1,0 +1,110 @@
+no-check
+08cec4c88bc783c64eea56c888914eafac44b1293899d1af97a195a83c9202e8  src/net-utils/src/tcp/client.rs
+running 3 tests
+test tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset ... FAILED
+test tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time ... FAILED
+test tcp::client::retry_tests::initial_success_checks_arguments_and_resets_drops_without_a_cutoff ... FAILED
+
+failures:
+
+---- tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset stdout ----
+
+thread 'tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset' (333249) panicked at src/tcp/client/retry_tests.rs:64:5:
+assertion failed: result.is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time stdout ----
+
+thread 'tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time' (333250) panicked at src/tcp/client/retry_tests.rs:32:13:
+assertion `left == right` failed
+  left: 0
+ right: 1
+
+---- tcp::client::retry_tests::initial_success_checks_arguments_and_resets_drops_without_a_cutoff stdout ----
+
+thread 'tcp::client::retry_tests::initial_success_checks_arguments_and_resets_drops_without_a_cutoff' (333248) panicked at src/tcp/client/retry_tests.rs:13:5:
+assertion `left == right` failed
+  left: 0
+ right: 1
+
+
+failures:
+    tcp::client::retry_tests::initial_success_checks_arguments_and_resets_drops_without_a_cutoff
+    tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset
+    tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 126 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+repeat
+df0ad3c1f9f86c965ae8aa8832b84737fba425268542e1953403f1deec80bff4  src/net-utils/src/tcp/client.rs
+running 3 tests
+test tcp::client::retry_tests::initial_success_checks_arguments_and_resets_drops_without_a_cutoff ... ok
+test tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset ... ok
+test tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time ... FAILED
+
+failures:
+
+---- tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time stdout ----
+
+thread 'tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time' (334967) panicked at src/tcp/client/retry_tests.rs:38:33:
+repeat failure checked arguments
+
+
+failures:
+    tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 126 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+late-clock
+57a0cbe9c1a8c577b75c2b64b64926cd3386c35a2bdedebf9c6a3a72dc5329a1  src/net-utils/src/tcp/client.rs
+running 3 tests
+test tcp::client::retry_tests::initial_success_checks_arguments_and_resets_drops_without_a_cutoff ... ok
+test tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset ... ok
+test tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time ... FAILED
+
+failures:
+
+---- tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time stdout ----
+
+thread 'tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time' (336465) panicked at src/tcp/client/retry_tests.rs:32:13:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 126 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+late-reset
+3c3609e7bff8e030d1f8e97e4f1d1bdb13b2fa69d3ebafe3de5225d272e307b3  src/net-utils/src/tcp/client.rs
+running 3 tests
+test tcp::client::retry_tests::initial_success_checks_arguments_and_resets_drops_without_a_cutoff ... ok
+test tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time ... ok
+test tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset ... FAILED
+
+failures:
+
+---- tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset stdout ----
+
+thread 'tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset' (338554) panicked at src/tcp/client/retry_tests.rs:62:61:
+cache poisoned
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset' (338554) panicked at src/tcp/client/retry_tests.rs:65:5:
+assertion `left == right` failed
+  left: None
+ right: Some(Instant { tv_sec: 6502, tv_nsec: 35336047 })
+
+
+failures:
+    tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 126 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

@@ -5,6 +5,7 @@
   b) no serde renames (keys name/description/fallback/outcomes change the length immediates)
   c) Question without its so field (compares Question 0x3c0c1e0)
   d) Question key s instead of so (the length immediate becomes 1)
+  e) no second serialize_entry<f64> caller (compares OutcomeSpec 0x3c050b0)
 Each variant is built in a temporary copy of the crate and compared with the target FDE.
 """
 import re
@@ -65,9 +66,8 @@ def main():
     d = chr(35)
     results = [
         variant("a) u before D",
-                edit("    pub description: String,\n", "",
-                     "    pub fallback: u64,\n", "    pub fallback: u64,\n    " + d + "[serde(rename = \"D\")]\n    pub description: String,\n",
-                     "    " + d + "[serde(rename = \"D\")]\n    " + d + "[serde(rename = \"u\")]", "    " + d + "[serde(rename = \"u\")]"), same, temps),
+                edit("    " + d + "[serde(rename = \"D\")]\n    pub description: String,\n    " + d + "[serde(rename = \"u\")]\n    pub fallback: u64,\n",
+                     "    " + d + "[serde(rename = \"u\")]\n    pub fallback: u64,\n    " + d + "[serde(rename = \"D\")]\n    pub description: String,\n"), same, temps),
         variant("b) no serde renames",
                 edit("    " + d + "[serde(rename = \"N\")]\n", "", "    " + d + "[serde(rename = \"D\")]\n", "",
                      "    " + d + "[serde(rename = \"u\")]\n", "", "    " + d + "[serde(rename = \"o\")]\n", ""), same, temps),
@@ -77,6 +77,10 @@ def main():
         variant("d) Question key s",
                 edit("rename = \"so\"", "rename = \"s\""), same, temps,
                 func="..Question$GT$9serialize", start=0x3C0C1E0),
+        variant("e) no second f64 entry caller",
+                edit("    black_box(<F64Caller as Serialize>::serialize::<&'static mut Pretty<'static>> as fn(&F64Caller, "
+                     "&'static mut Pretty<'static>) -> Result<(), serde_json::Error>);\n", ""), same, temps,
+                func="..OutcomeSpec$GT$9serialize", start=0x3C050B0),
     ]
     if any(results):
         raise SystemExit("a negative variant unexpectedly qualifies")

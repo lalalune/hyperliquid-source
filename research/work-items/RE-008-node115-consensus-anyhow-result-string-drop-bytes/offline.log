@@ -3,9 +3,28 @@ $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-008-node115-consensus-anyhow-result-string-drop-bytes/Cargo.toml   (anyhow 1.0.105 into the cargo registry cache; the build below is --offline)
+    Downloaded anyhow v1.0.105
+$ rm -rf work/re008-anyhow-result-string-drop   (clean CARGO_TARGET_DIR: the build below compiles from the committed source)
 $ python3 -B research/work-items/RE-008-node115-consensus-anyhow-result-string-drop-bytes/rebuild.py --build
-    Finished `release` profile [optimized] target(s) in 0.01s
-    Finished `release` profile [optimized] target(s) in 0.02s
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling anyhow v1.0.105
+   Compiling cc v1.14.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling anyhow-result-string-drop v0.1.0 (/home/user/hl/research/work-items/RE-008-node115-consensus-anyhow-result-string-drop-bytes)
+    Finished `release` profile [optimized] target(s) in 13.77s
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling libc v0.2.191
+   Compiling anyhow v1.0.105
+   Compiling cc v1.14.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling anyhow-result-string-drop v0.1.0 (/home/user/hl/research/work-items/RE-008-node115-consensus-anyhow-result-string-drop-bytes)
+    Finished `release` profile [optimized] target(s) in 16.12s
 {"bytes": 36, "equal_non_relocation_bytes": 32, "non_relocation_bytes": 32, "raw_equal_bytes": 33, "relocation_bytes": 4, "relocation_qualified": true}
 $ python3 -B research/work-items/RE-008-node115-consensus-anyhow-result-string-drop-bytes/rebuild.py
 {"bytes": 36, "equal_non_relocation_bytes": 32, "non_relocation_bytes": 32, "raw_equal_bytes": 33, "relocation_bytes": 4, "relocation_qualified": true}

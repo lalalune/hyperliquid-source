@@ -36,6 +36,7 @@ fn req(
         reduce_only: false,
         timestamp: oid,
         cloid: None,
+        builder: None,
     }
 }
 
@@ -387,4 +388,42 @@ fn trigger_book_oco_peer_isolation_and_deterministic_queries() {
     assert!(fired[0].outcome.is_ok());
     assert_eq!(tb.len(), 1);
     assert!(tb.get(102).is_some());
+}
+
+#[test]
+fn same_price_modify_rejoins_the_tail_even_when_size_decreases() {
+    // #115 0x2c27564 removes the hit. With priority cleared at 0x2c277b1,
+    // 0x23ee9ca appends behind the surviving ordinary order.
+    for priority in [None, Some(7)] {
+        for size in [3, 4, 5] {
+            let mut book = Book::new_with_kind(BookKind::Perp);
+            let mut risk = UnboundedRiskOracle::default();
+            let mut sink = RecordingOverflowSink::default();
+            let old = req(1, 1, Side::Bid, 100, 4, Tif::Alo);
+            let peer = req(2, 2, Side::Bid, 100, 1, Tif::Alo);
+            book.append_resting(&old, old.sz, priority, &mut sink).unwrap();
+            book.append_resting(&peer, peer.sz, None, &mut sink).unwrap();
+            assert_eq!(book.best_order(old.side).unwrap().oid, old.oid);
+
+            let amendment = ModifyOrderRequest {
+                old_oid: old.oid,
+                new_oid: 3,
+                user: old.user,
+                new_side: old.side,
+                new_limit_px: old.limit_px,
+                new_sz: Sz(size),
+                new_tif: old.tif,
+                new_reduce_only: old.reduce_only,
+                timestamp: 3,
+                new_cloid: None,
+            };
+            book.modify_order(amendment, &mut risk, &mut sink).unwrap();
+
+            let fifo: Vec<_> = book.open_orders().iter().map(|o| (o.oid, o.sz)).collect();
+            assert_eq!(fifo, [(2, Sz(1)), (3, Sz(size))], "{priority:?} {size}");
+            assert_eq!(book.order_priority(3), None);
+            assert!(book.get_order(1).is_none());
+            assert_eq!(book.total_sz(), Sz(1 + size));
+        }
+    }
 }

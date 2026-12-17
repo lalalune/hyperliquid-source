@@ -13,7 +13,7 @@
 
 ## Result
 
-**20 windows / 11,903 B, all complete FDEs, 0 non-relocation differences, 10,886 / 11,903 B raw-equal.**
+**22 windows / 14,535 B, all complete FDEs, 0 non-relocation differences, 13,403 / 14,535 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -38,10 +38,12 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x2c2de60` | 509 | `orderref::order_ref` on `ExM` spot books (`+0x3ad8`): oid -> slab index through an indexmap-style `get_index_of` (empty / one-entry compare / Fx hash `0xf1357aea2e62a9c5` rol 20 + out-of-line find `0x26f5c10` + checked entry index), slab slot `0x110` B in range, tag != 2, 20-byte user equal, then callee `0x2bbfd50` (u32 flag, book index, limit_px `+0xb0`, sz `+0xe0`, exchange) with its `Result` reduced to `Option` (error moved, then out-of-line drop `0x2c94f00`) | `books.rs:14:16` bounds check (`0x6437528`); indexmap entry bounds check |
 | `0x3c11290` | 731 | `lib_jem.rs`: `pxctx::ob_ctx_mid` (same live test; midpoint of the two best prices or of the validator px words) | see the price-context mid paragraph below |
 | `0x3d987f0` | 834 | `lib_jem.rs`: `sweep::ob_sweep` (SmallMap value at `+0xf0`, `books[asset % 10000]` word `+0x118`, producer `0x447c620`; on `Some` push the result and a formatted line) | `books.rs:14:16` bounds check; out-of-line `search_tree` `0x35bd660` and VecDeque search `0x45547e0` |
+| `0x22eea60` | 1316 | `lib_jem.rs`: `topord::first_opposite` (owner A): best level of `flip(side)` (`SmallMap` first entry, out-of-line btree `next`), `level.head.unwrap()`, slab slot `unwrap()`, then `BookOrder::clone` (two `Vec` copies, `Option<Linked>`) | `book/mod.rs` `1148:79`, `1149:54`, `1149:64` unwraps; callee `0x2389af0`; GOT `malloc` / `memcpy` / `handle_error` |
+| `0x22eef90` | 1316 | same generic code, owner B instance: twin window reusing the `0x22eea60` body (census `TWINS`, all 15 relocated fields decode to the same destinations) | same callees, GOT slots and Locations |
 
-Denominators: 20 / 180 candidate FDEs; 11,903 / 750,257 candidate bytes (1.59%). Before this packet
-27 of the 180 were registered. At `origin/main @ 94a38c9a5`, counting every registry shard plus this
-packet, 120 of the 180 (722,154 B) have no window. This is a selected-window count,
+Denominators: 22 / 180 candidate FDEs; 14,535 / 750,257 candidate bytes (1.94%). Before this packet
+27 of the 180 were registered. At `origin/main @ b8cd80bb81`, counting every registry shard plus this
+packet, 111 of the 180 (712,275 B) have no window. This is a selected-window count,
 not a census of the order book.
 
 ### Recovered semantics
@@ -213,7 +215,14 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q tests/test_orderbook_fde_rebuild_
 (cd research/work-items/RE-006-node115-orderbook-fde-rebuild && sha256sum -c MANIFEST.sha256)
 # regenerate windows.json + bodies.bin from the sources
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+# candidate FDEs no registered window covers (index list, every shard, this packet)
+python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 20
 ```
+
+`census.occupied_intervals()` reads the index list and every shard of `research/byte-windows.json`.
+Before 2026-12-17 it read only the index list, so 30 extents already registered in shards
+(for example the wave-20 windows at 0x22e7590 / 0x5af0640 / 0x5af06d0) looked uncovered
+(141 vs 111 uncovered candidates on this revision, see `offline.log`).
 
 Toolchain: `rustc 1.95.0 (59807616e 2026-04-14)`, x86-64 Linux, offline, no external crates.
 Pool `jem` (`lib_jem.rs`): node #115 is LTO-linked against jemalloc, so `Vec` allocation appears as
@@ -254,8 +263,31 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 19 / 19 registered windows are relocation-qualified; 1 unmatched attempt is recorded in
+- 22 / 22 registered windows are relocation-qualified; 5 unmatched attempts are recorded in
   `windows.json` for this revision (below).
+- `0x22eea60` / `0x22eef90` (`topord`). Observed: both FDEs pick the side map at `book + 0xa8 + 0x20 * (side ^ 1)`,
+  take its first entry (ring path inline, tree path through `0x2389af0`), unwrap the level head
+  (byte tag) and the slab slot (index below `book + 0x90`, slot word 0 != 2), and copy the 0x110-byte
+  order field by field with two heap copies (`count * 8` from `+0x58`, and `count * 32` from `+0x80`
+  unless `+0x78` is the `Option` niche). The 20 user bytes at `+0xf8` are read before the first
+  `malloc`. Both FDEs call the same callees and load the same three Locations; their callers
+  `0x22f5f50` / `0x22f5ff0` (151 B each, not candidates, not claimed) build the pair (side A, side B)
+  and also rebuild with 0 non-relocation differences in scratch. Order types are those of
+  `RE-006-node115-orderbook-ws-thinlto` (`harness/book/src/order.rs`), which matched the same source in
+  another unit (`0x50bcc80` / `0x50bd240`). Devices: (1) the jem shim now declares `_rjem_malloc`,
+  `_rjem_mallocx` and `_rjem_sdallocx` (tikv-jemalloc-sys prefixed names). With a plain `malloc`
+  declaration LLVM treats the call as the C allocator and sinks the user copy past it
+  (1301 B, 135 changed lines); all 20 earlier windows rebuild unchanged with the new names. (2) The btree
+  `next` placeholder is local (direct `call rel32` as in the target) and passes the iterator through
+  `black_box` so LLVM cannot infer `captures(none)`: the target keeps the dead store of the advanced
+  ring pointer, as for a callee in another codegen unit. An external declaration gives the same
+  code through a GOT call (1317 B). (3) The two copies are one generic function instantiated for
+  two phantom owners, so each copy inlines its own clone instances; a `macro_rules!` copy merges the
+  three unwrap panics (one Location per expansion, 1290 B). MergeFunctions folds the identical B
+  instance, so `census.py` registers `0x22eef90` as a twin of `0x22eea60` only after checking that
+  its target bytes are relocation-qualified against the body and every relocated field decodes to
+  the same destination (see `offline.log`). Inferred: one generic getter in `book/mod.rs` over two
+  book owners. Unknown: the owner types, field names and what the caller does with the pair.
 - `0x2c2de60` devices: the `orderref` error enum is local to its module (same 0x70-byte
   layout and `Ok` niche 0x1a2 as `err::L1Err`, 60 payload variants) and a second user
   (`discard`) keeps its drop glue out of line as in the many-caller target; the oid is copied
@@ -268,6 +300,90 @@ by its `_t<address>` suffix.
   module builds 315 B with 45 changed normalized lines (`census.py --diff 0x2360700`): register
   assignment and block placement of the empty-capacity path only; the loop body, allocation calls
   and unwind cleanup agree. No window is claimed; spellings and flags tried are in `offline.log`.
+- Unmatched, localized only: `0x2415580` (635 B; same shape in `0x5938ac0` ExL and
+  `0x5938d40` ExM, which call one shared callee pair) is an order-entry step: out pointer passed
+  through (no sret), by-value argument record {Option<u64>, &order, &exchange, 16 B, u64, f64,
+  [u8; 20]}, px = opt.unwrap_or(c), bounds-checked `spot_books[order.asset]`, a 0xc8-byte entry
+  record for callee `0x23da5f0`, an eight-reference record for `0x23171a0` and an
+  unwinding drop of the 0xa8-byte result (`0x2437740`). The `ordnew` module builds 623 B
+  with 63 changed normalized lines (previous revisions 623 B / 65 and 627 B / 152)
+  (`census.py --diff 0x2415580`); binding `order.asset` before `order.g` puts the asset load
+  first as in the target (65 -> 63). Observed: the order record
+  is copied per variant (payload copied only for tag 2, the Option<[u8; 16]> payload only for
+  flag 1). Measured on this toolchain: a derived `clone` of a concrete enum is folded to a
+  plain copy in MIR (`--emit=mir`), so the rebuild uses a conversion into a second type
+  (full identity match on the kind, which forwards the tag byte as the target does). The target
+  loads the first two order words as two scalars; two adjacent u64 fields are paired into one
+  16-byte load, so field `b` is pointer-typed in the rebuild (a device). Still different: c/d
+  loads inside both arms in the target, entry store order, out-pointer spill and register choice.
+  Entry store order: the target writes the 0xc8-byte record in the order k, o, user, meta, px,
+  w, v at the offsets o 0, v 0x48, w 0x60, meta 0x98, px 0xa0, k 0xa8, user 0xb4. Measured:
+  struct-literal order does not change the store order, the declaration order does. A
+  repr(Rust) record declared k, o, user, meta, px, w, v gives the target store sequence, but
+  rustc 1.95 then places v and w first (`layout_probe.rs`: fields sorted by niche size, the Vec
+  capacity niche first), 69 lines. Inference, not tested further: the original `o` type carries
+  a niche at least as large as a Vec capacity, or the record is not built as one aggregate.
+  `variants.py ordnew_variants.json` reruns all 14 spellings. No window is claimed; tried spellings are in `offline.log`.
+- Unmatched, localized only: `0x469f430` (991 B, two direct callers `0x3c0933b`/`0x3c09355`
+  and `0x3c4ab2c`/`0x3c4ab46` pass a four-reference record, flag 0/1 and the two halves of
+  one element) reads the best bid and ask of a book: `assets.get(x.asset).unwrap()`, a
+  one-book slice check (else Err 0), `books[b]`, first key of each side (SmallMap at Book+0xa8 /
+  +0xc8: VecDeque of 0x88-B entries, or BTreeMap with `Iter::next` `0x37c5dd0` out of line)
+  as `unsigned_abs`, then optionally both prices through a GOT call returning a 24-byte record
+  (code byte at +0, price at +8, 0 = failure). The `bbo` module builds 975 B with 248 changed
+  normalized lines (`census.py --diff 0x469f430`). Observed: the target has no rax return of
+  its result pointer; a private function called directly reproduces this (LLVM
+  ArgumentPromotion drops sret on internal functions). Still different: the target merges the
+  two conversion failures as flags (or, then cmov of the code) with the result pointer spilled at
+  rsp+0x60 (frame 0x68); the model branches (frame 0x58). No window is claimed; tried spellings
+  are in `offline.log`.
+- Unmatched, localized only: `0x46a6370` (1260 B, `l1/src/book/book/mod.rs`) computes an
+  average fill price of one book side for a notional budget. Observed: it walks the side's
+  SmallMap levels in key order (VecDeque of 0x88-B entries or BTreeMap, `Iter::next`
+  `0x37c5dd0` out of line), key as `unsigned_abs`; for each level it follows the level's head
+  index through the order slab at Book+0x80 (0x110-B slots, dword tag 2 = vacant, next index
+  Option at +0x10, size at +0xe0) and sums sizes. Additions and the budget subtraction call
+  the alert sink (GOT `0x64e4ea8` -> `0x4524e40`, kind 0) and saturate on overflow; their
+  Locations are `l1/src/qtys/mod.rs` 831:1 (size sums), 833:1 (notional sum) and
+  `l1/src/qtys/impl_ntl.rs` 26:1 (budget add/sub), all column 1. An empty level forces the lazy
+  static at `0x64f01c0` (Once at `0x64f01d8`, slot `0x64df9f0`) and returns 0;
+  `px * size` that overflows or is at least `i64::MAX` returns 0. Once notional + level reaches the
+  budget it returns `(ntl + px * q) / (filled + q)` with `q = (budget - ntl) / px`, 0 when the
+  quotient is 0. The ptr/len of the slab and the budget are reloaded per level, so the
+  model gives both structs a `Cell` field (modelling device). The `vwap` module builds 1290 B
+  with 337 changed normalized lines (`census.py --diff 0x46a6370`). Still different:
+  register allocation and the stack frame. The model keeps the return value in a stack slot
+  zeroed at entry, and it splits the in-loop multiply-overflow test into two branches where
+  the target keeps `seto/seta/or`. No window is claimed; tried spellings are in `offline.log`.
+- Unmatched, localized only: `0x2c6ad70` (1589 B, `l1/src/books.rs:14:16`; the same shape on
+  ExL is `0x55f77c0` and on ExM with other callees `0x55f8530`, offsets shifted by 0xb70 on ExL;
+  both not built here). Observed: arguments (result slot, exchange, mode byte, kind byte, a
+  four-reference record user/asset/selector/flag). Unless the mode byte is set or the kind is
+  one of {0, 2, 3, 4, 12, 14}, a start `Instant` is taken; otherwise the GOT helper
+  `0x1562120` (thread-RNG buffer, argument 50) decides. The asset goes through the GOT resolver
+  `0x46aac00` (arguments: asset, exchange +0x7c0, exchange +0x90; `Result` of 0x70 B with the Ok
+  niche 0x1a2, Ok payload dword tag 1 = spot / 0 = perp, word index). A clock read follows. Spot:
+  a byte at +0x42ac set gives error 0x108; else `spot_books[i]` (0x120-B entries, bounds check).
+  Perp: book from `0x276e000(i, exchange)`. Per book: the selector (tag byte, 16 cloid bytes at
+  +1, oid at +8) gives the oid directly or through two out-of-line maps at book +0x38
+  (`0x4716950`, key = 20 user bytes) and entry +0x38 (`0x4716730`, key = cloid); when the flag is
+  set a per-book check (`0x23e5e40` perp / `0x23e58f0` spot, byte result, 2 = Ok) runs; a miss or a
+  failed check gives error 0xc9 (code byte, asset dword); then the per-book cancel (`0x2c31910`
+  perp / `0x2c31ae0` spot, reason 2). The observer `Option<Box<dyn _>>` at +0x4278 gets (user,
+  failed, clock) through vtable slot +0x38; on success the word at +0xb58 is incremented
+  (saturating). The start `Instant` is then subtracted from a new clock read (`0x5c84210`)
+  and the duration is discarded. The `act` module builds 1589 B with 17 non-relocation differing
+  bytes, one instruction placed differently (`census.py --diff 0x2c6ad70`: 2 changed lines). The
+  target loads the observer vtable before computing the `failed` byte (`xor/cmp/setne`), the
+  build computes the byte first. Devices (not recovered source, see the module comments): a
+  three-variant mode enum (gives `test dl,dl`), a second user of the `L1Err` drop glue (keeps
+  `drop_in_place::<L1Err>` out of line so the cleanup pads test the tag as in the target), and a
+  `static mut` with an unreferenced pub writer that makes the perp cancel callee read-only only
+  after the ThinLTO link (the target passes the caller key to `0x2c31910` without a copy, yet
+  reloads the result tag in the shared 0xc9 error block, which needs the copy to outlive
+  post-link GVN). Shared changes: `ExM`/`ExL` gain fields at +0x7c0, +0xb58, +0x4278, +0x42ac
+  (ExM offsets), `Book` has its user map at +0x38, and `L1Err` gains 0xc9 and 0x108. All 22
+  windows rebuild unchanged. No window is claimed; tried spellings are in `offline.log`.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.

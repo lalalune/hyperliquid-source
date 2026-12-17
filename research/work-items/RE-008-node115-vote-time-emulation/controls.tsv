@@ -1,13 +1,19 @@
 id	va	original	patched	mutation	changed_vectors	vector_ids
-C01	0x2e07a20	0f9c	0f92	setl->setb: unsigned date comparison in the pacing gate	1	V08
+C01	0x2e07a20	0f9c	0f92	setl->setb: unsigned date comparison in the pacing gate	2	V08,V59
 C02	0x2e07a31	0f92	0f9c	setb->setl: signed second comparison in the pacing gate	1	V10
-C03	0x2e07a42	73	77	jae->ja: an equal clock no longer passes the pacing gate	6	V01,V02,V06,V15,V16,V46
+C03	0x2e07a42	73	77	jae->ja: an equal clock no longer passes the pacing gate	9	V01,V02,V06,V15,V16,V46,V58,V60,V71
 C04	0x2e07a75	0f86	0f82	jbe->jb: a current round equal to the last voted round passes	1	V11
-C05	0x2e07f2f	77	73	ja->jae: a block at the genesis parent time passes	1	V15
+C05	0x2e07f2f	77	73	ja->jae: an equal time passes the genesis bound and the parent order	4	V15,V48,V55,V69
 C06	0x2e084a4	0f87	0f83	ja->jae: a drift of exactly 3.5 s is rejected	5	V21,V23,V25,V27,V30
-C07	0x2e0854d	0f85	0f84	pacing byte sense inverted for the earliest vote time	20	V01,V02,V06,V07,V08,V16,V21,V23,V25,V27,V30,V32,V34,V35,V36,V37,V38,V39,V40,V42
-C08	0x2e08463	00	01	timeout byte compared with 1	33	V01,V02,V06,V07,V08,V16,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V34,V35,V36,V37,V38,V39,V40,V41,V42,V43,V44,V45,V46
-C09	0x2e084e8	02	01	next leader round is the QC round plus 1	20	V01,V02,V06,V07,V08,V16,V21,V23,V25,V27,V30,V32,V34,V35,V36,V37,V38,V39,V41,V42
-C10	0x1567bfc	7c	7d	jl->jge: every finite drift becomes 0.0	24	V01,V02,V16,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V35,V36,V37,V38,V43,V44,V45,V46
+C07	0x2e0854d	0f85	0f84	pacing byte sense inverted for the earliest vote time	34	V01,V02,V06,V07,V08,V16,V21,V23,V25,V27,V30,V32,V34,V35,V36,V37,V38,V39,V40,V42,V47,V50,V51,V52,V53,V54,V57,V58,V59,V62,V66,V67,V68,V70
+C08	0x2e08463	00	01	timeout byte compared with 1	47	V01,V02,V06,V07,V08,V16,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V34,V35,V36,V37,V38,V39,V40,V41,V42,V43,V44,V45,V46,V47,V50,V51,V52,V53,V54,V57,V58,V59,V62,V66,V67,V68,V70
+C09	0x2e084e8	02	01	next leader round is the QC round plus 1	34	V01,V02,V06,V07,V08,V16,V21,V23,V25,V27,V30,V32,V34,V35,V36,V37,V38,V39,V41,V42,V47,V50,V51,V52,V53,V54,V57,V58,V59,V62,V66,V67,V68,V70
+C10	0x1567bfc	7c	7d	jl->jge: every finite drift becomes 0.0	25	V01,V02,V16,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V35,V36,V37,V38,V43,V44,V45,V46,V50
 C11	0x162a37b	01	00	no forward leap-second adjustment in 0x162a290	2	V30,V31
 C12	0x162a2e3	c3	c4	leap-day table at 0x46bcaa read one entry later	2	V43,V45
+C13	0x2e07f08	400f9ec6	400f96c6	setle->setbe: unsigned date order against the parent	2	V59,V60
+C14	0x2e07f14	400f96c6	400f9ec6	setbe->setle: signed second order in the time comparison	2	V63,V73
+C15	0x2e07f2f	77	7f	ja->jg: signed nanosecond order in the time comparison	2	V64,V74
+C16	0x2e07ead	0f85	0f84	the ring search result read inverted: found parents missing	24	V47,V48,V49,V50,V51,V52,V53,V54,V55,V56,V57,V58,V59,V60,V61,V62,V63,V64,V66,V67,V68,V69,V70,V72
+C17	0x24c5c8f	4d0f4fec	4d0f4cec	cmovg->cmovl: the ring binary search halves the wrong way	3	V67,V68,V69
+C18	0x2e07e93	400f9ec6	400f96c6	setle->setbe: unsigned date in the genesis bound	2	V71,V72

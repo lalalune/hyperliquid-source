@@ -131,8 +131,10 @@ Each mutated image goes through the full analysis. A control must raise or chang
 - The snapshot route's register-flow checks are linear: no instruction inside the listed segments writes the register
   carrying the context or state. They rely on the witnessed branches, not on a full CFG. The encoder's 59 field
   encoders are not followed here.
-- Not established: whether the panicking block had already changed `height` (`+0x28`) or `consensus_time` (`+0x60`) in
-  the engine record before the staking action panicked. That also depends on whether the apply step writes the record in
-  place. If it does, the persisted file reports a block that never completed.
-- Next bounded step: in the rayon closure `0x5443930`, find the stores to record `+0x28` and `+0x60`, and order them
-  against the action dispatch that reaches the link-staking writer.
+- Resolved by [RE-008-node115-apply-block-height-order](../RE-008-node115-apply-block-height-order/README.md): the
+  panicking block has already changed the record. The begin step `0x5483850`, called at `0x5a04fe9` before the action
+  dispatch, writes `height + 1` to `+0x28` and, when the block time is later, the block time to `+0x60` of the live
+  record in place ([RE-008-height-advance-115](../RE-008-height-advance-115/README.md) first mapped the height store).
+  So the save ticks in the window persist the height and time of a block that never completed. (The first version of
+  that packet, `40ef47fa6e`, answered the opposite; review findings 1 to 6 corrected it.)
+- Next bounded step: trace what the gossip handler does with a `0x4fc2330` snapshot taken during the window.

@@ -9,12 +9,14 @@ pub mod contracts;
 pub mod eth_event;
 pub mod finalize_set;
 pub mod finalize_vote;
+pub mod hard_quorum;
 pub mod finalized_withdrawal;
 pub mod raw_signature_tracker;
 pub mod machine;
 pub mod request;
 pub mod state;
 pub mod serialize;
+pub mod small_map;
 pub mod tracker_field;
 pub mod vote_decision;
 

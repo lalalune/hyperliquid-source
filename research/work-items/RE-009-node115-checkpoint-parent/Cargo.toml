@@ -1,0 +1,21 @@
+[package]
+name = "checkpoint-parent"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "parent"
+path = "parent.rs"
+
+[dependencies]
+anyhow = "=1.0.86"
+tikv-jemallocator = "=0.6.0"
+hub-ownership = { path = "../RE-009-node115-db-hub-ownership" }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]

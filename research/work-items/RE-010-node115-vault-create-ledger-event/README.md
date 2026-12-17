@@ -8,10 +8,14 @@
 - Claim status: **observation** for the call census, the delta images, the sinks and receivers, and what
   `Vault::new` (`0x44ae320`) does after the move core. All of these come from interpreting the real bytes.
   The choice of `fee` by the flag byte is an **observation** from the static CFG plus runs of both tails
-  (section 4; corrected after review, see "Review correction").
+  (section 4; corrected after review, see "Review correction"), and the whole-byte reading of the flag test is
+  an **observation** from runs of the real test and `je` for all 256 byte values (section 4, "Review correction 2").
+  The flag's domain is an **observation** from a reference census and a static reaching-definition check under
+  the stated ABI and aliasing assumptions ("Review correction 3"): every #115 entry into the three bodies passes
+  the constant 0, so `fee` is always 10000.0 and the non-zero (fee 0.0) tail is unreachable in #115.
   **Inference**, marked where used: that the frame key listed first in the users vector is the creator, and that
-  the frame word converted to `usdc` is the initial deposit. **Unresolved**: the frame provenance before the
-  entry points, and who drains the recorded rows.
+  the frame word converted to `usdc` is the initial deposit. **Unresolved**: the frame provenance of the amount,
+  vault and users key before the entry points, and who drains the recorded rows.
 - Scope included: the tails of the three bodies that call `Vault::new` through slot `0x64e7b90`, from each of
   the two points where the fee is chosen (the `xorpd` tail and the `movsd [0x459380]` tail) to their sink call;
   the flag test that selects between them, read as an intra-FDE CFG. Also `Vault::new` from the move-core return
@@ -24,7 +28,7 @@
 
 ```sh
 d=research/work-items/RE-010-node115-vault-create-ledger-event
-python3 $d/verify.py          # < 1 s; recomputes everything and must equal records.json byte for byte
+python3 $d/verify.py          # about 7 s; recomputes everything and must equal records.json byte for byte
 (cd $d && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -125,6 +129,13 @@ assumed to return, which can only add paths) and checks, for all three bodies:
   `[rsp+0x18]` (arm). On that path `rsp` moves only by `Vault::new`'s two argument pushes and their
   `add rsp,0x10`.
 
+The test reads the whole byte. `static.fee_branch` records each test instruction with its bytes and its `je`:
+`test r12b,r12b` (`45 84 e4`) in both inner bodies and `cmp byte ptr [rsp+0x18],0` (`80 7c 24 18 00`) in the arm.
+`flag_test_runs` runs those two real instructions for every byte value 0..0xff in each body (768 runs; the inner
+bodies with `r12` = the value, as `movzx r12d` leaves it, the arm with the value at `[rsp+0x18]` in a patterned
+frame) and stops at the first successor of the `je`. In all three bodies only 0 reaches the flag-0 side; the other
+255 values, 1, 2 and 0x80 among them, reach the non-zero side and so the `xorpd` tail (fee 0.0).
+
 The flag-0 tails run with the same frames and hooks as section 3 (`entry = fee_load`; the arm's flag-0 path
 addresses the state through `rbp`, `0x2c3dfdc`/`0x2c3e275`, so that run enters with `rbp` = the state image,
 which the no-fee entry loads from `[rsp+0x30]` itself). All six runs record head `2^63+3`, the same `usdc`,
@@ -135,8 +146,9 @@ as the no-fee runs. The serializer names the same three fields.
 pointed-to byte is the zero stored at `0x2bdd74d` and the arm calls `Vault::new` with `R8B = 0`. The arm's `r8`
 load and its test read the same byte with no store between them (above), so that path takes the flag-0 side: it
 charges `0x2540be400` (10,000 USDC in 1e6 units; `RE-010-node115-vault-dispatch` lists the extra 10,000,000,000
-the direct `0x2c3d6a0` path requires) and builds `fee` = 10000.0 before the discarding sink. Which callers reach
-inner A or inner B, and with which flag value, is not established.
+the direct `0x2c3d6a0` path requires) and builds `fee` = 10000.0 before the discarding sink. "Review correction 3"
+shows that this is the only path into the arm and that inner A and inner B are reached the same way, each with
+the constant 0: all three bodies always take the flag-0 side in #115.
 
 ## Review correction
 
@@ -146,12 +158,136 @@ predecessor of each join, the `movsd [0x459380]` tail. Those runs are unchanged 
 only the non-zero-flag side. The section 3 conclusion, the planned Rust and the controls were corrected; the flag
 test, the CFG checks, the six flag-0 runs and three controls on the choice were added.
 
+## Review correction 2
+
+An evidence review found that the Rust tests used only the flag values 0 and 1, so the mutant
+`fee: if flag & 1 == 0 {..}` passed all 12 tests although the bytes test the whole byte. Confirmed and fixed; the
+model itself (`flag == 0`) was already right and is unchanged:
+
+- `static.fee_branch.<body>` gains `test_insn` (mnemonic, operands, bytes) and `jcc_insn`; `flag_test_runs` holds
+  the 768 real-byte runs of section 4. Existing records are unchanged;
+- two new byte controls show that the runs see a partial-byte test: the arm's `cmp byte [rsp+0x18],0` becomes
+  `test byte [rsp+0x18],1` (`0x2c3deb3` `80 7c` → `f6 44`, `0x2c3deb7` `00` → `01`), which sends the 128 even values,
+  2 and 0x80 included, to the flag-0 side; inner A's `je` becomes `jns` (`0x559b412` `84` → `89`), which sends
+  0..0x7f there;
+- the Rust create tests read `test_insn`, `jcc_insn` and `flag_test_runs`, require a whole-byte zero test, and
+  check `VaultCreate::from_frame` and `create_events` for all 256 flag values against the tail each value's run
+  reaches (2 and 0x80 explicitly on the 0.0 side). The low-bit and top-bit (`flag & 0x7f == 0`) mutants join
+  `rust_mutants.py`; both pass the previous tests and fail the new ones.
+
+On the byte's domain (reframed by "Review correction 3"): `Vault::new` zero-extends its `r8b`
+(`0x44ae4ed movzx edx,r8b`; `rdx` is not written again before `0x44ae577 mov [rsp+0xc8],rdx`) into the +0 word of the
+context it passes to the move core (`0x44ae596 lea rsi,[rsp+0xc8]`), the word `RE-001-node115-vault-create-context`
+calls the raw mode. The move core reads that word (`0x44ae82a mov r15,[rsi]`) and compares it with 1 (`0x44ae82d`)
+and with 2 (`0x44ae911 cmp r15d,2`; `raw_mode` in `src/vaults/src/deposit.rs`). These static facts stay in
+`static.mode_word`, but they say nothing about the flag the create bodies receive: the move core is shared, and its
+other three call sites (`0x5595a4b` in `0x5594f60`, `0x5599395` in `0x55988f0`, `0x2c40022` in `0x2c3f5e0`;
+`RE-010-node115-vault-move-core-callers`) pass context pointers loaded from their own frames (`0x5595a38
+mov rsi,[rsp+0x28]`, `0x2c40012 mov rsi,[rsp+0x20]`). The compares serve those callers. On the `Vault::new` path the
+word is the create flag, which is 0 on every #115 entry.
+
+## Review correction 3
+
+A bytes review found that the flag's domain was left open although the bytes settle it: every entry into the
+three bodies passes the constant 0. Confirmed independently and recorded in `static.flag_domain`:
+
+- **Census** (`flag_census`). One pass over `.text` finds every rel32 `call`/`jmp` (`e8`/`e9`), rel32 `jcc`
+  (`0f 80..8f`) and `[rip+disp32]` operand (0, 1, 2 or 4 immediate bytes after it) that resolves to a body, wrapper,
+  outer function, `Vault::new` or slot `0x64e7b90`. It adds `.rela.dyn` addends of any type and the address as an
+  8-byte value anywhere in the file outside `.rela.dyn`. The complete lists are:
+
+  | body | its references | wrapper (FDE) | its references | outer (FDE) | its references (recorded only) |
+  |---|---|---|---|---|---|
+  | inner A `0x559ac10` | calls `0x559139a`, `0x55913fc` | `0x5591200..0x5591630` | call `0x54a4b9c` | `0x54a45a0..0x54a4ca2` | call `0x532e9fa` |
+  | inner B `0x559e900` | calls `0x558fb7a`, `0x558fbdc` | `0x558f9e0..0x558fe10` | call `0x54a52ac` | `0x54a4cb0..0x54a53b2` | call `0x532e84a` |
+  | arm `0x2c3d6a0` | calls `0x2c3c8fa`, `0x2c3c95b` | `0x2c3c800..0x2c3cb7b` | call `0x2bdd9ac` | `0x2bdd3b0..0x2bddab2` | call `0x283b3ba` |
+
+  No body or wrapper is address-taken (no `[rip]`, relocation or absolute reference). `Vault::new` is named only by
+  the RELATIVE slot `0x64e7b90`, and that slot only by the three bodies' `call [rip]` (`0x2c3dc3e`, `0x559b1b4`,
+  `0x559eea4`).
+- **Constant in the outer function** (`outer_constant`; the three 1794-byte outer functions are clones). Each stores
+  `c6 44 24 07 00 mov byte [rsp+7],0` (`0x54a493d`, `0x54a504d`, `0x2bdd74d`): the only write to that byte in the
+  FDE. It then runs `lea rax,[rsp+7]` (`0x54a4b5b`, `0x54a526b`, `0x2bdd96b`) and `mov [rsp+0x108],rax`
+  (`0x54a4b60`, `0x54a5270`, `0x2bdd970`), the only write to that slot. That slot is closure +0x88 for the closure
+  `lea r8,[rsp+0x80]` (`0x54a4b8c`, `0x54a529c`, `0x2bdd99c`) passed to the wrapper call. The store, the pointer
+  and the closure `lea` lie on every intra-FDE path to the call. `r8` is not written between the `lea` and the
+  call. `rsp` moves only in the prologue and epilogue, and the only rsp-derived address at or below `[rsp+7]` is
+  that `lea`; every other one is `rsp+0x20` or higher.
+- **Wrapper pass-through** (`wrapper_pass`). `0x5591200` and `0x558f9e0` store their incoming `r8` at `[rsp+0x20]`
+  (`0x5591211`, `0x558f9f1`) and reload it as `rsi` right before each body call (`0x5591392`/`0x55913f4`,
+  `0x558fb72`/`0x558fbd4`). `0x2c3c800` keeps it in `r14` (`0x2c3c811`) and passes `mov rsi,r14` (`0x2c3c8f4`,
+  `0x2c3c955`). On every path from the keep to a reload the slot (or `r14`) is neither written nor read. `rsi` is
+  not written between the reload and the call. No rsp-derived address at or below `[rsp+0x20]` exists. Every
+  `rsp` store of the wrapper ends inside its own frame (highest end `0x128` of `0x198`; arm `0xb4` of `0x188`).
+- **Body entry and flag slot** (`body_flag`). Each body runs straight-line code with no call or branch from its
+  entry to `mov rbp,rsi` (arm `r13`), `mov rdi,[rbp+0x88]` and `movzx r15d,byte [rdi]` (arm `edx`). Before that read
+  it writes only its own frame and `[rdx+0x58]` (`rdx` = the incoming state argument). Inner bodies:
+  - `r15` is not written between the read and `mov [rsp+0xb0],r15b` (`0x559ad2d`, `0x559ea1d`). Both sides of the
+    early `test r15b,r15b` (`0x559ad11`) pass through that spill;
+  - the spill lies on every path to the reload `0x559b08e`/`0x559ed7e`. Nothing between them writes `[rsp+0xb0]` or
+    moves `rsp`;
+  - the reload lies on every path to `Vault::new`'s `r8` and to the flag test (`fee_branch` shows `r12` is not
+    written on the way).
+
+  The arm stores the byte at once (`0x2c3d722 mov [rsp+0x18],dl`), and that store lies on every path to its `r8`
+  load and its test. No rsp-derived address at or below the flag slot exists on any path to the slot's reads.
+
+So on every #115 entry the flag is 0. Every body then takes the flag-0 side: it charges `0x2540be400` and stores
+`fee` = 10000.0 from `[0x459380]`. `Vault::new` receives `r8b = 0` (raw mode 0) at all three of its call sites.
+The `xorpd` tails (`0x559b989`, `0x559f679`, `0x2c3e2fb`) and `Vault::new`'s non-zero raw mode are unreachable in
+#115. The runs of those tails, the 768 flag-test runs and the 256-value Rust tests stay as properties of the body
+code; for every value other than 0 they cover an input domain #115 never supplies.
+
+Assumptions, as for any static reaching-definition argument:
+
+- callees follow the SysV ABI: `rbx`, `rbp`, `r12`–`r15` and `rsp` survive calls. This is used for `r15` in the
+  inner bodies and `r14` in `0x2c3c800`;
+- a write through a pointer to a stack object stays inside that object. Here all such pointers start above the
+  checked slot;
+- pointers a function received from its caller (state, output, action) do not point into its frame.
+
+Ten byte-level controls must each fail the check they target (10/10 detected, `flag_domain_controls`):
+
+- the outer stores 1 instead of 0 (`0x54a4941`, `0x54a5051`, `0x2bdd751`);
+- `0x54a4ab9 mov qword [rsp+0x20],0` writes `[rsp+4]` instead (`0x54a4abd`), a second write over the flag byte;
+- `0x5591216 mov [rsp+0x30],rcx` writes `[rsp+0x20]` instead (`0x559121a`), overwriting the kept closure;
+- `0x2c3c814 mov r13,rcx` becomes `mov r14,rcx` (`0x2c3c816`);
+- `0x559aeb1 mov [rsp+0x228],r9` writes `[rsp+0xb0]` instead, between the spill and the reload;
+- `0x559ad16 mov r9,[rsp+8]` becomes `mov r15,[rsp+8]` (`0x559ad18`), between the read and the spill;
+- inner B reads closure +0x80 instead of +0x88 (`0x559e948`);
+- an added RELATIVE relocation names inner A, which makes it address-taken.
+
+The Rust side keeps its model (`fee` = 10000.0 for flag 0, 0.0 otherwise). It labels the 256-value tests as
+body-level properties and adds `vault_create_flag_domain_is_zero_on_every_entry`. That test reads `static.flag_domain`
+and requires the domain `{0}` for every body, the fee tail its run reaches, and `create_events` with flag 0 giving
+`fee` 10000.0.
+
 ## Implementation and comparison
 
-No Rust in this packet. `src/vaults/src/ledger_events.rs` models the transfer events; adding a `VaultCreate`
-variant (head `2^63+3`, `usdc` +0x08, `fee` +0x10 = 10000.0 when the flag byte is 0 and 0.0 otherwise, `vault`
-+0x18, written length 0x2c) and the create-path emission is the next step. Controls change the real code (one
-byte, or two for the `je` displacement), and every control must fail its own check. 7/7 are detected:
+Rust (MIT): [`src/vaults/src/ledger_events.rs`](../../../src/vaults/src/ledger_events.rs) now holds:
+
+- `LedgerDelta::VaultCreate(VaultCreate { usdc, fee, vault })`: head `2^63+3`, `usdc` +0x08, `fee` +0x10, `vault`
+  +0x18, written length 0x2c (`write_image` keeps the rest of the buffer, `from_image` reads it back);
+- `VaultCreate::from_frame(amount, flag, vault)`: `usdc = amount as f64 / 1e6` and `fee` = `VAULT_CREATE_FEE`
+  (10000.0) when the flag byte is 0, 0.0 otherwise;
+- `create_sink_calls`: inner A's one recording sink call at `SITE_CREATE` (`0x559baf2`) for `[creator, vault]`;
+- `create_events`: an accepted move yields the `vaultCreate` alone (no `vaultDeposit`), a rejected one nothing.
+
+`src/vaults/tests/ledger_events_115.rs` replays this `records.json` in three tests: all 12 fee-tail runs of the
+three bodies at the byte level (inner A's also through `create_sink_calls`), each reached by every flag value
+whose `flag_test_runs` entry leads to that tail (all 256 values, after checking that `test_insn` is a whole-byte
+zero test followed by `je`), the `2^63+1025` rounding (`0x42a0c6f7a0b5ed8e`) and the fee bits
+`0x40c3880000000000`, the serializer field offsets of every run, the `Vault::new` Ok tail (the move core's delta
+dropped), `create_events` for all 256 flag values, and the `vault_new_result` CFG facts. The mutants are in
+`RE-010-node115-vault-ledger-events/rust_mutants.py` (ten for creation: fee ignores, inverts, or reads only the low
+bit or the low seven bits of the flag, signed `usdc` conversion, `vault` at +0x10, tag `2^63+4`, users swapped in
+either function, records on a rejected move).
+
+`static.vault_new_result` (`new_result_branch` in `verify.py`) checks, for all three bodies, that `Vault::new`'s
+result word is compared with 1 right after the call (`0x559b1be`, `0x559eeae`, `0x2c3dc48`) and that only the Ok
+side of that `jne` reaches `0x421dc00` and the sink call (static CFG; the Err side is not run).
+
+Controls change the real code (one to three bytes), and every control must fail its own check. 9/9 are detected:
 
 1. inner A head `add rax,3` → `4` (`0x559ba02`);
 2. inner B head `add rax,3` → `4` (`0x559f6f2`);
@@ -160,7 +296,10 @@ byte, or two for the `je` displacement), and every control must fail its own che
 5. inner A flag-0 `jmp` lands on the `xorpd` (`0x559b910` `0x7c` → `0x78`): the run records fee 0.0;
 6. arm flag-0 `jmp` lands on the `xorpd` (`0x2c3e288` `0x91` → `0x79`): the run records fee 0.0;
 7. inner A `je` retargeted to its fall-through (`0x559b413`/`0x559b414` → 0): the CFG check sees the flag-0
-   side reach the `xorpd`.
+   side reach the `xorpd`;
+8. arm flag test made a low-bit test, `test byte [rsp+0x18],1` (`0x2c3deb3`/`0x2c3deb4` `80 7c` → `f6 44`,
+   `0x2c3deb7` `00` → `01`): the flag runs send 128 values to the flag-0 side;
+9. inner A `je` → `jns` (`0x559b412` `84` → `89`): the flag runs send 0..0x7f to the flag-0 side.
 
 The original byte at each site is asserted before patching.
 
@@ -169,19 +308,27 @@ The original byte at each site is asserted before patching.
 - Results:
   - 13 body runs (3 bodies × 2 tails × 2 amounts, and inner A with state dword 0);
   - the flag test and CFG reachability for all three bodies;
+  - 768 flag-test runs (3 bodies × 256 byte values): only 0 takes the flag-0 side;
+  - the flag's domain on #115 is {0} for all three bodies (census plus static reaching definition, under the
+    assumptions in "Review correction 3"), so `fee` is always 10000.0 and the `xorpd` (fee 0.0) tails are
+    unreachable in #115;
   - 2 `Vault::new` tails;
   - 6 serializer runs;
-  - 7/7 controls.
+  - 9/9 controls, and 10/10 flag-domain controls.
 - Not established:
   - what precedes the entry points: where the amount, the vault address and the first users key come from;
-  - a run through the flag test itself: the link from the flag to the tail is the static CFG, and the code
-    between the test and the tails (the charges, the lookups on the non-zero side) is not interpreted;
-  - which callers reach inner A or inner B with which flag value, and what the flag means;
+  - a run from the flag test to the tails: the test and its `je` run for every byte value, but the code between
+    the `je`'s successors and the tails (the charges, the lookups on the non-zero side) is linked by the static
+    CFG only and is not interpreted;
+  - what the flag means in the source: it is a constant 0 in all three outer functions, and the bodies compiled
+    for it keep code for other values that #115 never executes;
+  - who calls the three outer functions beyond their single direct callers (`0x532e9fa`, `0x532e84a`,
+    `0x283b3ba`); this does not affect the constant they store;
   - why the first users key and the amount mean what the inferences above say;
   - the behaviour of the drop glue `0x44e1250`/`0x44e0b60` beyond the call;
   - the consumer of the recorded rows.
 - No progress gate is requested.
 
-Next question: add `VaultCreate` (fee chosen by the flag byte) and the create-path emission to
-`src/vaults/src/ledger_events.rs` and test them against this `records.json`. Then trace where the arm and inner bodies get the `usdc` word, to tie it to the
-`Vault::new` initial-deposit argument.
+Next question: trace where the bodies get the `usdc` word (`[rsp+0xb8]`, arm `[rsp+0x88]`) and the first users
+key (`[rsp+0x210]`, arm `[rsp+0x1e0]`) before the fee tails, to tie them to `Vault::new`'s arguments
+(`RCX` = A, `RSI` = B in `RE-001-node115-vault-create-context`) and its initial-deposit argument.

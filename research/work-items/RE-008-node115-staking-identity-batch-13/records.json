@@ -1,0 +1,324 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "stage_reward",
+   "start": 64382208,
+   "end": 64383581,
+   "source_offset": 0,
+   "source_body_sha256": "263cb2607ca4cf7a03e7d4fa731ef00da8cba8d7e90d678eb4d0baadfc96a663",
+   "target_body_sha256": "85a668860f0d46dd109cb42121333739031b75195a52ac758aed341ed961cb42",
+   "relocations": [
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 387,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 510,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 655,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 780,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 973,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 996,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1004,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1079,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1099,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1123,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1156,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1239,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1247,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1269,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1280,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1345,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1353,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 108,
+     "target": "0x37c2ef0",
+     "role": "B-tree iterator step (contract)"
+    },
+    {
+     "offset": 217,
+     "target": "0x64dfb50",
+     "role": "memcmp, profiles"
+    },
+    {
+     "offset": 387,
+     "target": "0x4554cb0",
+     "role": "ring search, profiles (contract)"
+    },
+    {
+     "offset": 510,
+     "target": "0x64dfb50",
+     "role": "memcmp, active set"
+    },
+    {
+     "offset": 655,
+     "target": "0x4553fd0",
+     "role": "ring search, active set (contract)"
+    },
+    {
+     "offset": 780,
+     "target": "0x64dfb50",
+     "role": "memcmp, jailed set"
+    },
+    {
+     "offset": 973,
+     "target": "0x4590b8",
+     "role": "1.01"
+    },
+    {
+     "offset": 996,
+     "target": "0x451210",
+     "role": "integer to float, exponents"
+    },
+    {
+     "offset": 1004,
+     "target": "0x450170",
+     "role": "integer to float, offsets"
+    },
+    {
+     "offset": 1079,
+     "target": "0x459090",
+     "role": "2^64"
+    },
+    {
+     "offset": 1099,
+     "target": "0x459090",
+     "role": "2^64"
+    },
+    {
+     "offset": 1123,
+     "target": "0x459360",
+     "role": "2^63"
+    },
+    {
+     "offset": 1156,
+     "target": "0x458d58",
+     "role": "largest double below 2^64"
+    },
+    {
+     "offset": 1239,
+     "target": "0x3ccdf00",
+     "role": "staged reward entry (contract)"
+    },
+    {
+     "offset": 1247,
+     "target": "0x3f16c10",
+     "role": "staged reward row (contract)"
+    },
+    {
+     "offset": 1269,
+     "target": "0x6487478",
+     "role": "report location, impl_wei.rs:6"
+    },
+    {
+     "offset": 1280,
+     "target": "0x64e4ea8",
+     "role": "report, 0x4524e40 (contract)"
+    },
+    {
+     "offset": 1345,
+     "target": "0x6487460",
+     "role": "report location, qtys/mod.rs:835"
+    },
+    {
+     "offset": 1353,
+     "target": "0x64e4ea8",
+     "role": "report, 0x4524e40 (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 1373,
+    "raw_equal_bytes": 1300,
+    "relocation_bytes": 76,
+    "non_relocation_bytes": 1297,
+    "equal_non_relocation_bytes": 1297,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     108,
+     109,
+     110,
+     111,
+     217,
+     218,
+     219,
+     220,
+     387,
+     388,
+     389,
+     510,
+     511,
+     512,
+     513,
+     655,
+     656,
+     657,
+     780,
+     781,
+     782,
+     783,
+     973,
+     974,
+     975,
+     976,
+     996,
+     997,
+     998,
+     999,
+     1004,
+     1005,
+     1006,
+     1007,
+     1079,
+     1080,
+     1081,
+     1082,
+     1099,
+     1100,
+     1101,
+     1102,
+     1123,
+     1124,
+     1125,
+     1126,
+     1156,
+     1157,
+     1158,
+     1159,
+     1239,
+     1240,
+     1241,
+     1242,
+     1247,
+     1248,
+     1249,
+     1269,
+     1270,
+     1271,
+     1272,
+     1280,
+     1281,
+     1282,
+     1283,
+     1345,
+     1346,
+     1347,
+     1348,
+     1353,
+     1354,
+     1355,
+     1356
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

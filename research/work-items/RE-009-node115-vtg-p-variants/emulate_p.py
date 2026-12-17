@@ -13,6 +13,11 @@ functions that run on their own bytes. Three run kinds:
 * `helper`: one helper runs on a node of absent children with recording
   descriptors (create and visit are hooks), which shows its item loop, its
   create-when-absent rule and its early returns;
+* `lists`: the same for the two-list runner 0x41ae280 and the three-list
+  runner 0x41adc70, whose argument blocks hold a (pointer, count) pair per
+  list of (data pointer, descriptor) pairs;
+* `option_lists`: one option visitor runs alone on a field image with
+  0x41ae280 hooked, which shows the two lists it builds for Some and None;
 * `p_values`, `slot32`: P create, P visit, helpers and field writers all run;
   the tree is read back from interpreter memory.
 
@@ -34,7 +39,27 @@ VALUE_CREATE = 0x534B5F0      # create of the map value descriptor 0x649c880
 FIELD_CODE = (0x1419D40, 0x14193F0, 0x459CA90, 0x459C7F0, 0x459C960, 0x459C7D0, 0x459C970,
               0x459C800, 0x459CAA0, 0x41F8050, 0x43025F0, 0x41F8040, 0x150D9E0, 0x150D9D0,
               0x46F53E0, 0x46F53D0, 0x15B3FD0, 0x15B3F80, 0x141BCF0, 0x141BD00, 0x459C980)
-REAL = tuple(V.REAL) + (P_VISIT, P_CREATE, NODE_DROP, VALUE_CREATE) + HELPERS + FIELD_CODE
+# The two-list runner: list 0 into child 0, list 1 into child 1 of a branch of
+# two. Option visitors hand it [payload] or [] and [discriminant].
+LIST_RUNNER = 0x41AE280
+# Option visitors whose payload descriptor is mapped and the branch-of-two
+# creates of their descriptors. STRING_CODE: the second copy 0x4507070 of the
+# string visit and the create thunks 0x4507050 and 0x4507060 (both jump to
+# 0x141a020 through the slot 0x64df4f8) that its descriptors name.
+OPTION_VISITS = (0x4512FF0, 0x4514170, 0x4514570, 0x4513670, 0x4514670, 0x4514C70, 0x4512D70, 0x45142F0)
+OPTION_CREATES = (0x45127D0, 0x4512C30, 0x45070A0, 0x450ED50, 0x4512910, 0x4512870)
+STRING_CODE = (0x4507070, 0x4507050, 0x4507060)
+# Map fields: creates (three absent children), the visit thunks that jump to
+# the map visitors (RE-009-node115-tracker-map-traversal), the visitors, the
+# three-list runner they call, the tree iterator of their tree arm and the
+# option visit of the values of 0x64772f0. 0x6493d08: 0x451d0a0 -> 0x3c67a00
+# (create 0x451d040); 0x6494168: 0x451d140 -> 0x3c56810 and 0x6494190:
+# 0x451d1a0 -> 0x3c5f2f0 (create 0x451cfe0).
+THREE_LIST_RUNNER, MAP_ITERATOR = 0x41ADC70, 0x37C3FE0
+MAP_CODE = (0x451D040, 0x451D0A0, 0x3C67A00, 0x451CFE0, 0x451D140, 0x3C56810, 0x451D1A0, 0x3C5F2F0,
+            THREE_LIST_RUNNER, MAP_ITERATOR, 0x4513FF0)
+REAL = (tuple(V.REAL) + (P_VISIT, P_CREATE, NODE_DROP, VALUE_CREATE, LIST_RUNNER) + HELPERS + FIELD_CODE
+        + OPTION_VISITS + OPTION_CREATES + STRING_CODE + MAP_CODE)
 TAG_BASE, DATAFUL = 0x14, 0x4D
 NONE_TAG = 0x86
 P_IMAGE = X.HEAP_BASE + 0xA0000
@@ -42,9 +67,11 @@ DESCRIPTORS = X.HEAP_BASE + 0xA8000   # recording descriptors of the helper runs
 ITEMS = X.HEAP_BASE + 0xA9000         # item list of the helper runs
 NODE = X.HEAP_BASE + 0xAA000          # node and children of the helper runs
 PAYLOADS = X.HEAP_BASE + 0xAB000
+FIELD = X.HEAP_BASE + 0xAF000         # field image of the option visitor runs
 STRINGS = X.HEAP_BASE + 0xB0000       # string field bytes, bump-allocated per run
 INNER_RINGS = X.HEAP_BASE + 0xC0000   # +0xf0 map ring backings, 0x2000 per record
 SET_BACKINGS = X.HEAP_BASE + 0xE0000  # set ring backings of map values, 0x400 each
+MAP_RINGS = X.HEAP_BASE + 0xF0000     # ring backings of map fields, 0x400 each (below E.ARENA)
 CREATE_HOOK, VISIT_HOOK = 0x7700010000, 0x7700011000  # clear of E.COLLECTOR and V.MEMCPY
 RECORD_SIZE, ENTRY_STRIDE = 0x110, 0x130
 
@@ -56,6 +83,9 @@ class PCollector(V.Collector):
         self.trace = []
         self.m.slots[CREATE_HOOK] = self.on_create
         self.m.slots[VISIT_HOOK] = self.on_visit
+        start, end = image.exact_fde(MAP_ITERATOR)
+        for target in self.emu.iterator_slots(start, end).values():
+            self.m.slots[target] = self.emu.on_stop("iterator panic %#x" % target)
 
     def _real(self, entry, args, real=REAL):
         m = self.m
@@ -116,10 +146,9 @@ class PCollector(V.Collector):
         self.trace.append(("visit", ptr, (node - (NODE + 0x100)) // 0x18))
         cpu.regs[X.RAX] = self.visit_results.get(ptr, 4)
 
-    def helper(self, entry, children, items, node_word=None, present=(), results=None):
-        """Run one helper on a node with `children` absent children. `items`
-        is a list of (child, pointer); every item uses a recording descriptor.
-        Returns (result, trace, child words)."""
+    def _hook_node(self, children, node_word, present):
+        """Fresh memory with the recording descriptor and a node of `children`
+        absent children (those in `present` are empty branches)."""
         self._fresh([(NODE, bytes(0x100 + 0x18 * children))])
         mem = self.m.memory
         # descriptor: drop, size, align, visit (+0x18), create (+0x20)
@@ -136,14 +165,76 @@ class PCollector(V.Collector):
         for i in present:
             for k, word in enumerate((0, 8, 0)):
                 mem.write(kids + 0x18 * i + 8 * k, 8, word)
-        for i, (child, ptr) in enumerate(items):
-            for k, word in enumerate((child, ptr, DESCRIPTORS)):
-                mem.write(ITEMS + 0x18 * i + 8 * k, 8, word)
+        return kids
+
+    def _hook_run(self, entry, children, kids, results):
         self.trace = []
         self.visit_results = results or {}
         result = self._real(entry, {X.RDI: NODE, X.RSI: ITEMS}, real=(entry, NODE_DROP))
+        mem = self.m.memory
         words = [tuple(mem.read(kids + 0x18 * i + 8 * k, 8) for k in range(3)) for i in range(children)]
         return result, list(self.trace), words
+
+    def helper(self, entry, children, items, node_word=None, present=(), results=None):
+        """Run one helper on a node with `children` absent children. `items`
+        is a list of (child, pointer); every item uses a recording descriptor.
+        Returns (result, trace, child words)."""
+        kids = self._hook_node(children, node_word, present)
+        mem = self.m.memory
+        for i, (child, ptr) in enumerate(items):
+            for k, word in enumerate((child, ptr, DESCRIPTORS)):
+                mem.write(ITEMS + 0x18 * i + 8 * k, 8, word)
+        return self._hook_run(entry, children, kids, results)
+
+    def lists(self, children, lists, node_word=None, present=(), results=None, entry=LIST_RUNNER):
+        """Run a list runner (0x41ae280 or 0x41adc70) on a node with
+        `children` absent children. `lists` holds the data pointers of each
+        list; every pair uses the recording descriptor. The argument block at
+        rsi is (pairs, count) per list, an empty list being (8, 0). Returns
+        (result, trace, child words)."""
+        kids = self._hook_node(children, node_word, present)
+        mem = self.m.memory
+        words, at = [], ITEMS + 0x10 * len(lists)
+        for ptrs in lists:
+            words += [at if ptrs else 8, len(ptrs)]
+            for ptr in ptrs:
+                mem.write(at, 8, ptr)
+                mem.write(at + 8, 8, DESCRIPTORS)
+                at += 0x10
+        for i, word in enumerate(words):
+            mem.write(ITEMS + 8 * i, 8, word)
+        return self._hook_run(entry, children, kids, results)
+
+    def option_lists(self, visit, image):
+        """Run one option visitor alone on a field image at FIELD with
+        0x41ae280 hooked. Returns the two lists it hands over: list 0 as
+        [(pointer - FIELD, descriptor)] with its pointer word, list 1 as
+        [(pointer, descriptor, qword at pointer)]."""
+        self._fresh([(FIELD, image)])
+        captured = []
+
+        def hook(cpu):
+            mem, at = cpu.memory, cpu.regs[X.RSI]
+            out = []
+            for k in range(2):
+                ptr, count = mem.read(at + 0x10 * k, 8), mem.read(at + 0x10 * k + 8, 8)
+                if count > 4:
+                    raise E.Stop("list count %#x" % count)
+                out.append((ptr, [(mem.read(ptr + 0x10 * i, 8), mem.read(ptr + 0x10 * i + 8, 8)) for i in range(count)]))
+            captured.append((cpu.regs[X.RDI], out))
+            cpu.regs[X.RAX] = 0x5A
+
+        saved = dict(self.m.calls)
+        self.m.calls[LIST_RUNNER] = hook
+        try:
+            result = self._real(visit, {X.RDI: FIELD, X.RSI: V.SCRATCH}, real=(visit,))
+        finally:
+            self.m.calls = saved
+        assert result == 0x5A and len(captured) == 1 and captured[0][0] == V.SCRATCH, (hex(visit), result)
+        (first_ptr, first), (_, second) = captured[0][1]
+        mem = self.m.memory
+        return (first_ptr, [(ptr - FIELD, desc) for ptr, desc in first],
+                [(ptr, desc, mem.read(ptr, 8)) for ptr, desc in second])
 
     # -- P runs -------------------------------------------------------------
 

@@ -1,0 +1,61 @@
+RE-008 #3928 Linux x86-64 #115
+1075379de9dbd6b15b5976437eed3e717a63994f
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+7ff3b0b7e7deae55fb3bb27b6fbe6132281f7cef8eb5be693a2edea455c57f7d  src/node115-staking/Cargo.lock
+5d035179b559fc40b1203e3665734c0d4b2c1e3a841a4e747920337a3c957695  src/node115-staking/src/delegation.rs
+a74f4a27215f003ade8026bac0c9757f56efeae0c33388d538b80d1dec4226d1  src/node115-staking/tests/self_exit.rs
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+Python 3.12.3
+0x4221817 75 0x4221859 matched, inverse rejected
+0x4221837 75 0x4221859 matched, inverse rejected
+0x3c3584d 74 0x3c3586f matched, inverse rejected
+0x3c3585d 74 0x3c3586f matched, inverse rejected
+0x3c35869 0f83 0x3c3598d matched, inverse rejected
+0x3c355d0 74 0x3c355e1 matched, inverse rejected
+0x3d5d7c2 0f84 0x3d5d8d0 matched, inverse rejected
+0x3c3fc78 72 0x3c3fc85 matched, inverse rejected
+running 3 tests
+test full_exit_blocks_redelegation_but_signer_uses_live_profile_over_lagged_stake ... ok
+test removing_only_self_row_blocks_even_when_another_delegation_survives ... ok
+test surviving_self_row_compares_unsigned_and_equality_does_not_disable ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+staking suite summaries 29 passed 111 failed 0 ignored 0
+test_live_binary_verification_and_negative_controls (tests.test_node115_staking_delegation.TestNode115StakingDelegation.test_live_binary_verification_and_negative_controls) ... FAIL
+test_manifest_covers_all_packet_files (tests.test_node115_staking_delegation.TestNode115StakingDelegation.test_manifest_covers_all_packet_files) ... ok
+test_no_pycache_in_packet_dir (tests.test_node115_staking_delegation.TestNode115StakingDelegation.test_no_pycache_in_packet_dir) ... ok
+test_rust_constants_match_verified_records (tests.test_node115_staking_delegation.TestNode115StakingDelegation.test_rust_constants_match_verified_records) ... ok
+
+======================================================================
+FAIL: test_live_binary_verification_and_negative_controls (tests.test_node115_staking_delegation.TestNode115StakingDelegation.test_live_binary_verification_and_negative_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_node115_staking_delegation.py", line 31, in test_live_binary_verification_and_negative_controls
+    summary = mod.verify_all(generate=False)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-008-node115-staking-delegation/verify.py", line 494, in verify_all
+    raise AssertionError("records.json does not match live node #115 binary")
+AssertionError: records.json does not match live node #115 binary
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.157s
+
+FAILED (failures=1)
+---
++++
+@@ -3 +3 @@
+-  "capstone_version": "5.0.7",
++  "capstone_version": "4.0.2",
+fresh facts 16 controls [{'control': 'corrupt_zero_amount_tag_33', 'rejected_by': 'token_delegate_native_and_zero'}, {'control': 'corrupt_mainnet_lockup_86400', 'rejected_by': 'delegate_core_chain_lockup_table'}, {'control': 'corrupt_self_min_tag_145', 'rejected_by': 'undelegate_core_lockup_10e_and_self_min_145'}, {'control': 'corrupt_self_undeleg_disable_flag', 'rejected_by': 'c_staking_self_undeleg_auto_disable'}, {'control': 'corrupt_propose_stake_floor_1e9', 'rejected_by': 'propose_bounds_10f_110_111'}, {'control': 'corrupt_propose_active_limit_2', 'rejected_by': 'propose_limit_113_and_durations'}]
+
+Final replay base 9e7c1d35aaa2625d810055d365f79b1e3e655c1b
+running 3 tests
+test full_exit_blocks_redelegation_but_signer_uses_live_profile_over_lagged_stake ... ok
+test removing_only_self_row_blocks_even_when_another_delegation_survives ... ok
+test surviving_self_row_compares_unsigned_and_equality_does_not_disable ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+staking suite summaries 29 passed 113 failed 0 ignored 0

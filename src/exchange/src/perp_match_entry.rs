@@ -22,12 +22,14 @@ use std::{collections::BTreeMap, time::Duration};
 #[derive(Clone, Debug, Default)]
 pub struct OpenOrderState {
     pub counts: BTreeMap<Address, u64>,
+    /// Secondary order maps, including pending triggers, at user +0x20.
+    pub perp_stored: BTreeMap<(PerpAsset, Address), crate::perp_trigger_cleanup::PerpUserOrders>,
     pub volumes: Volumes,
 }
 
 impl OpenOrderState {
     // 0x2a82220, descriptor kind one, without a preset ID.
-    fn allows_rest(&self, user: Address, reduce_only: bool) -> bool {
+    pub(crate) fn allows_rest(&self, user: Address, reduce_only: bool) -> bool {
         let count = self.counts.get(&user).copied().unwrap_or(0);
         if count < BASE_OPEN_ORDER_CAP || user == [0xff; 20] {
             return true;
@@ -51,7 +53,7 @@ pub struct MatchBands {
     pub secondary: Option<f64>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PerpMatchEntry {
     pub pending: PerpBookOrder,
     /// First opposing price for a cross, otherwise the original limit.
@@ -174,15 +176,15 @@ impl Exchange {
         request: &PlacementRequest<'_, PerpAsset>,
         inputs: PerpPretrade<'_>,
     ) -> Result<PerpInsertion<PerpMatchEntry>, OrderError> {
-        self.with_perp_entry(request, inputs, |_, _| Ok(()))
+        self.with_perp_entry(request, inputs, |_, entry| Ok(entry))
     }
 
-    pub(crate) fn with_perp_entry(
+    pub(crate) fn with_perp_entry<T>(
         &mut self,
         request: &PlacementRequest<'_, PerpAsset>,
         inputs: PerpPretrade<'_>,
-        check: impl FnOnce(&mut Self, &PerpMatchEntry) -> Result<(), OrderError>,
-    ) -> Result<PerpInsertion<PerpMatchEntry>, OrderError> {
+        proceed: impl FnOnce(&mut Self, PerpMatchEntry) -> Result<T, OrderError>,
+    ) -> Result<PerpInsertion<T>, OrderError> {
         self.admit_perp_limit(request, inputs, |ex, pending| {
             let order = pending.order;
             let (bid, ask) = ex.perp_books.bbo(&order.asset);
@@ -209,8 +211,7 @@ impl Exchange {
                     .perp_remainder_entry(entry, Sz(order.lots), false, inputs.context)?
                     .ok_or(OrderError::InvalidLayout)?;
             }
-            check(ex, &entry)?;
-            Ok(entry)
+            proceed(ex, entry)
         })
     }
 }
@@ -241,6 +242,7 @@ mod tests {
         let mut entry = PerpMatchEntry {
             pending: PerpBookOrder {
                 oid: 777,
+                builder: None,
                 order: PerpRiskOrder {
                     asset,
                     user,
@@ -260,23 +262,23 @@ mod tests {
             price: Px(100),
             requested_lots: 15,
         };
-        let decide = |ex: &Exchange, entry, left, filled| {
-            ex.perp_remainder_entry(entry, Sz(left), filled, &context)
+        let decide = |ex: &Exchange, entry: &PerpMatchEntry, left, filled| {
+            ex.perp_remainder_entry(entry.clone(), Sz(left), filled, &context)
         };
         let rejected = |reason| Err(asset.rejection((1_u64 << 63) | reason));
-        assert_eq!(decide(&ex, entry, 10, false), rejected(8));
-        assert_eq!(decide(&ex, entry, 4, false), rejected(8));
-        assert_eq!(decide(&ex, entry, 4, true), Ok(None));
+        assert_eq!(decide(&ex, &entry, 10, false), rejected(8));
+        assert_eq!(decide(&ex, &entry, 4, false), rejected(8));
+        assert_eq!(decide(&ex, &entry, 4, true), Ok(None));
 
         entry.pending.order.immediate = false;
         entry.pending.order.tif = Tif::Gtc;
-        assert_eq!(decide(&ex, entry, 0, true), Ok(None));
+        assert_eq!(decide(&ex, &entry, 0, true), Ok(None));
         ex.open_orders.counts.insert(user, 1000);
-        assert_eq!(decide(&ex, entry, 10, false), rejected(24));
-        assert_eq!(decide(&ex, entry, 4, true), Ok(None));
+        assert_eq!(decide(&ex, &entry, 10, false), rejected(24));
+        assert_eq!(decide(&ex, &entry, 4, true), Ok(None));
         ex.open_orders.counts.insert(user, 999);
         // A missing local input is never a target rejection.
-        assert_eq!(decide(&ex, entry, 4, true), Err(OrderError::InvalidLayout));
+        assert_eq!(decide(&ex, &entry, 4, true), Err(OrderError::InvalidLayout));
 
         let mut house = PerpDexClearinghouse::default();
         house.order_caps.reference_prices.insert(asset, 100);
@@ -298,14 +300,14 @@ mod tests {
                 house,
             )
             .unwrap();
-        let mut expected = entry;
+        let mut expected = entry.clone();
         expected.pending.order.crosses = false;
         expected.pending.order.lots = 4;
         expected.price = Px(125);
-        assert_eq!(decide(&ex, entry, 4, true), Ok(Some(expected)));
-        assert_eq!(decide(&ex, entry, 11, true), Err(OrderError::InvalidLayout));
+        assert_eq!(decide(&ex, &entry, 4, true), Ok(Some(expected)));
+        assert_eq!(decide(&ex, &entry, 11, true), Err(OrderError::InvalidLayout));
         entry.pending.order.price = 126;
-        assert_eq!(decide(&ex, entry, 10, false), rejected(19));
-        assert_eq!(decide(&ex, entry, 4, true), Ok(None));
+        assert_eq!(decide(&ex, &entry, 10, false), rejected(19));
+        assert_eq!(decide(&ex, &entry, 4, true), Ok(None));
     }
 }

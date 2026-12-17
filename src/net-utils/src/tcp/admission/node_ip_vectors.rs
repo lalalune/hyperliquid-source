@@ -1,7 +1,16 @@
 //! Rows of research/work-items/RE-012-node115-server-is-node-ip/vectors.tsv:
 //! the #115 closure 0x4fc4e60 interpreted over flat and tree tables, both
 //! timing paths and the lock variants. Each row's live entries, in table
-//! order, and its query must give the emulated AL.
+//! order, and its query must give the emulated AL. The rows include
+//! loopback queries (127.0.0.2 and 127.0.0.1 absent from the table), a live
+//! 0.0.0.0 value, a 0.0.0.0 query and duplicate values, and hits whose value
+//! equals a loopback, unspecified, private, link-local, broadcast, multicast
+//! or public query. Each of those class addresses also misses when queried
+//! against a table holding only 192.0.2.10, and when it is the only live
+//! value and 192.0.2.10 is queried: the closure has no address-class test in
+//! either direction, and arm 1 exempts only exactly 127.0.0.1 before the call
+//! (0x2afa760). Values equal to the query 192.0.2.10 except in one octet, or
+//! in octets 0 and 2, miss: all 32 bits are compared.
 
 use std::net::Ipv4Addr;
 
@@ -50,5 +59,5 @@ fn lookups_match_the_emulated_closure() {
         );
         seen[usize::from(expected)] += 1;
     }
-    assert_eq!(seen, [19, 21]);
+    assert_eq!(seen, [119, 65]);
 }

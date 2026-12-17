@@ -58,7 +58,7 @@ impl Output {
         self.raw(bytes)
     }
 
-    fn option<T>(
+    fn option<T: ?Sized>(
         &mut self,
         value: Option<&T>,
         write: impl FnOnce(&mut Self, &T) -> Result<(), ReplayEncodeError>,
@@ -171,17 +171,28 @@ fn unix_seconds(value: AdmittedTimestamp) -> Result<i64, ReplayEncodeError> {
 /// Encode the same logical replay prefix returned by the selected decoder.
 /// The output omits transport framing, compression and native owner layout.
 pub fn encode_replay_payload(payload: &ReplayPayload) -> Result<Vec<u8>, ReplayEncodeError> {
-    let mut output = Output(Vec::new());
     match payload {
         ReplayPayload::Block { block, attachments } => {
-            output.scalar(0)?;
-            output.block(block)?;
-            output.option(attachments.as_ref(), |out, rows| out.attachments(rows))?;
+            encode_replay_block(block, attachments.as_deref())
         }
         ReplayPayload::Tx(bytes) => {
+            let mut output = Output(Vec::new());
             output.scalar(1)?;
             output.blob(bytes)?;
+            Ok(output.0)
         }
     }
+}
+
+/// The two #115 connection owners at 0x5a63138 and 0x4fba243 share the
+/// block. The second always writes an absent attachment option.
+pub fn encode_replay_block(
+    block: &Block,
+    attachments: Option<&[Attachment]>,
+) -> Result<Vec<u8>, ReplayEncodeError> {
+    let mut output = Output(Vec::new());
+    output.scalar(0)?;
+    output.block(block)?;
+    output.option(attachments, Output::attachments)?;
     Ok(output.0)
 }

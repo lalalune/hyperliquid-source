@@ -1,0 +1,47 @@
+$ date -u; uname -m
+Thu Dec 17 08:22:11 AM UTC 2026
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-eip712-struct-hashes/build.sh work/i3912/eip712-struct-hashes-build
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 0.15s
+40
+40
+Both offline builds ran under work/i3912/eip712-struct-hashes-build/{1,2}.
+$ python3 research/work-items/RE-005-i3912-eip712-struct-hashes/verify.py --write-map --generate work/i3912/eip712-struct-hashes-build --count work/i3912/eip712-struct-hashes-build/1 --self-test
+build 1: 40/40 printed struct hashes equal the EIP-712 encodeData hash
+build 2: 40/40 printed struct hashes equal the EIP-712 encodeData hash
+type_hash: 40/40 relocation-qualified (already registered by RE-005-i3912-eip712-type-builders)
+struct_hash: 30/40 relocation-qualified
+unmatched struct_hash GovPropose 0x43cfec0..0x43d0732: rebuilt 1982 B vs target 2162 B
+unmatched struct_hash GovVote 0x43d1fd0..0x43d2677: rebuilt 1534 B vs target 1703 B
+unmatched struct_hash ApproveAgent 0x43d3610..0x43d3c6e: rebuilt 1710 B vs target 1630 B
+unmatched struct_hash GovPropose 0x43db810..0x43dbf98: rebuilt 1726 B vs target 1928 B
+unmatched struct_hash UserSetAbstraction 0x44278e0..0x4427f3e: rebuilt 1710 B vs target 1630 B
+unmatched struct_hash SendToEvmWithData 0x4428520..0x44290b4: rebuilt 2723 B vs target 2964 B
+unmatched struct_hash ApproveAgent 0x442b240..0x442b79e: rebuilt 1470 B vs target 1374 B
+unmatched struct_hash SendToEvmWithData 0x44396b0..0x443a16a: rebuilt 2482 B vs target 2746 B
+unmatched struct_hash UserSetAbstraction 0x443b000..0x443b55e: rebuilt 1470 B vs target 1374 B
+unmatched struct_hash GovVote 0x44ffa30..0x45001c5: rebuilt 1790 B vs target 1941 B
+generated 30 records
+work/i3912/eip712-struct-hashes-build/1: type_hash 40/40, struct_hash 30/40 relocation-qualified
+PASS: 30/30 struct-hash FDEs relocation-qualified (47690 B total, 42970/42970 non-reloc B, 1180 relocations bound)
+unmatched struct hashes kept as negative results: 10
+controls: 30/30 single-byte mutations rejected, 30/30 shifted relocation maps rejected
+$ sha256sum records.json rebuilt.bin (before regenerate: 90ca9d7c2217434a119427a10bdd77c79a5535ef83c4eecd0d7bc1c315c8349f 577b31aac1d4e9ca7ee710b6ce1aa9b63d9c7252e1bd3dc19c58413678a0138b )
+90ca9d7c2217434a119427a10bdd77c79a5535ef83c4eecd0d7bc1c315c8349f  research/work-items/RE-005-i3912-eip712-struct-hashes/records.json
+577b31aac1d4e9ca7ee710b6ce1aa9b63d9c7252e1bd3dc19c58413678a0138b  research/work-items/RE-005-i3912-eip712-struct-hashes/rebuilt.bin
+$ python3 research/work-items/RE-005-i3912-eip712-struct-hashes/controls.py work/i3912/eip712-struct-controls
+control chain-in-typed-single-pad: type_hash 40/40, struct_hash 0/40 relocation-qualified
+$ overlaps.py (node115 window overlap scan; empty output = none)
+(end of overlap scan)
+
+== overlap check with the committed scanner (action-wire audit follow-up, 2026-12-17) ==
+The overlaps.py cited above was a box-local copy of the scanner and was never committed. The committed scanner is
+tools/byte_window_overlaps.py (reads research/byte-windows.json and every shard; empty output = no overlap).
+Windows of this packet in the registry now: 30. Lines below are filtered to them with grep -F -e <id> per id.
+$ python3 tools/byte_window_overlaps.py 8dc5bf2951   (commit that added this packet) | grep -F <packet window ids>
+(no overlapping line for this packet)
+$ python3 tools/byte_window_overlaps.py   (registry at 83751fdaf3) | grep -F <packet window ids>
+(no overlapping line for this packet)

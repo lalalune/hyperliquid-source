@@ -231,7 +231,7 @@ def load_occupied_intervals():
     wi_root = ROOT / 'research/work-items'
     own_dir_name = HERE.name
     for p in sorted(wi_root.glob('*/*.json')):
-        if p.parent.name == own_dir_name or p.name == 'licenses.json':
+        if p.parent.name == own_dir_name or p.name in ('licenses.json', 'linked-comparison.json'):
             continue
         try:
             d = json.loads(p.read_text())

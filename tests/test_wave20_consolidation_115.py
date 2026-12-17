@@ -85,6 +85,33 @@ class Wave20Consolidation115(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, 'earlier peer operand'):
             self.mod.check_retained(b'!abcd', [dict(offset=1, width=4)], hashlib.sha256(b'?'+bytes(4)).hexdigest())
 
+    def test_foundation_references_preserve_six_partial_rows(self):
+        merged = self.mod.plan(self.registry)[1]
+        self.mod.foundation_references(merged, {})
+        path = 'research/work-items/RE-001-i3906-foundation-relocations/comparison.json'
+        rows = {w['id']: w for w in merged if w['evidence'] == path}
+        self.assertEqual(len(rows), 6)
+        # Complete active #3906 records at 01575904e0, including their original input pointers.
+        blob = json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()
+        self.assertEqual(hashlib.sha256(blob).hexdigest(),
+                         '73ec10cb29e313c03c99c2d745122d384cf4a81c412dc66c962be2808163f569')
+        self.assertEqual(rows, {w['id']: w for w in self.registry['windows'] if w['id'] in rows})
+
+    def test_assets_preserve_unwind_call_and_prior_candidate(self):
+        merged = self.mod.plan(self.registry)[1]
+        selected = {w['start']: w for w in merged if w['start'] in (0x2c579f0, 0x55ccf60, 0x55cd070)}
+        self.assertEqual(len(selected), 3)
+        prior = copy.deepcopy(selected)
+        self.mod.asset_references(merged, {})
+        live = {w['start']: w for w in self.registry['windows']}
+        for start, row in selected.items():
+            self.assertEqual(row, live[start])
+            self.assertEqual(row['prior_candidate'], prior[start])
+            self.assertEqual(row['source']['length'], 270)
+        prior[0x2c579f0]['source']['body_sha256'] = '0' * 64
+        with self.assertRaises(AssertionError):
+            self.mod.asset_references(list(prior.values()), {})
+
     def test_verify_passes(self):
         self.mod.main(['--verify'])
 
@@ -109,6 +136,9 @@ class Wave20Consolidation115(unittest.TestCase):
                                   ('Rust 1.95.0 Wave 20 map and hex methods', 28, 12221),
                                   ('Rust 1.95.0 Wave 20 owned-value cleanup and sorting', 112, 31507),
                                   ('Rust 1.95.0 Wave 20 teardown callers', 80, 19032),
+                                  ('Rust 1.95.0 Wave 20 neighboring cleanup helpers', 0, 0),
+                                  ('Rust 1.95.0 Wave 20 visitors and Debug references', 0, 0),
+                                  ('Rust 1.95.0 Wave 20 transport cleanup callers', 0, 0),
                                   ('Rust JSON content methods', 2, 391),
                                   ('Rust Tokio task results', 7, 2548),
                                   ('Rust JSON variant ends', 17, 7031),
@@ -147,6 +177,8 @@ class Wave20Consolidation115(unittest.TestCase):
                                   ('Rust 1.95.0 Wave 20 map and hex methods', 4, 1190),
                                   ('Rust 1.95.0 Wave 20 owned-value cleanup and sorting', 34, 8659),
                                   ('Rust 1.95.0 Wave 20 teardown callers', 35, 9496),
+                                  ('Rust 1.95.0 Wave 20 neighboring cleanup helpers', 0, 0),
+                                  ('Rust 1.95.0 Wave 20 transport cleanup callers', 0, 0),
                                   ('Rust Tokio connect and scheduler cleanups', 6, 1517)]:
             peers = [w['prior_candidate'] for w in promoted if w['source_kind'] == kind
                      and 'prior_candidate' in w['prior_candidate']]

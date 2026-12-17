@@ -39,7 +39,7 @@ fn map_sequence_and_binary_project_the_same_fields() {
     assert_eq!(explicit.n_gossip_peers, Some(0));
     assert!(explicit.split_client_blocks && explicit.try_new_peers);
     assert_eq!(explicit.chain, Chain::Mainnet);
-    assert_eq!(explicit.into_runtime().unwrap().n_gossip_peers, 0);
+    assert_eq!(explicit.into_runtime().unwrap().n_gossip_peers, Some(0));
     for chain in [Chain::Local, Chain::Sandbox, Chain::Testnet, Chain::Mainnet] {
         let input = format!(r#"[[],true,"{}",[],null]"#, chain.as_str());
         let decoded = GossipConfigFile::from_json(&input).unwrap();

@@ -1,0 +1,30 @@
+$ python3 verify.py
+twin 0x23cc3b0 raw-equal 441 of 489 same strings False same callees False
+twin 0x2bae5b0 raw-equal 437 of 489 same strings True same callees False
+twin 0x3bef6d0 raw-equal 441 of 489 same strings True same callees False
+twin 0x4493cd0 raw-equal 435 of 489 same strings False same callees False
+twin 0x537dc30 raw-equal 445 of 489 same strings False same callees False
+twin not credited: strings or callees differ (audit rule h)
+node115-fees-skip-zero-quad-rmp-547a880 0x547a880 {'bytes': 489, 'raw_equal_bytes': 441, 'relocation_qualified': True} 14 relocations bound, 489 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 489 bytes relocation-qualified
+[exit 0]
+$ python3 verify.py --build
+built _ZN20hl_node115_stake_rmp3vip1_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..Quad$GT$9serialize17hbfb7f59519b2c6f8E 489 bytes 14 relocations
+negative control (no skip_serializing_if on w and C) Quad::serialize sizes: [462]
+twin 0x23cc3b0 raw-equal 441 of 489 same strings False same callees False
+twin 0x2bae5b0 raw-equal 437 of 489 same strings True same callees False
+twin 0x3bef6d0 raw-equal 441 of 489 same strings True same callees False
+twin 0x4493cd0 raw-equal 435 of 489 same strings False same callees False
+twin 0x537dc30 raw-equal 445 of 489 same strings False same callees False
+twin not credited: strings or callees differ (audit rule h)
+node115-fees-skip-zero-quad-rmp-547a880 0x547a880 {'bytes': 489, 'raw_equal_bytes': 441, 'relocation_qualified': True} 14 relocations bound, 489 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 489 bytes relocation-qualified
+[exit 0]
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum harness/Cargo.lock harness/Cargo.toml harness/src/main.rs
+4bb25f46d17170dc1a4b3e1f3355f5b9c6dde9464b0178b82cfe164b67a59de5  harness/Cargo.lock
+eab6b40a5ff4bb20f0e4144b46f1e7aa9e5c113955de7d9f2bd28ea7097d5508  harness/Cargo.toml
+a158549e0c7910eb3f5e954241a080e421b4f7bf5d7754cba1d511a11682399d  harness/src/main.rs
+$ python3 tools/byte_window_overlaps.py   (from the repository root, after registering the window)
+[exit 0, no output = no overlapping node115 windows]

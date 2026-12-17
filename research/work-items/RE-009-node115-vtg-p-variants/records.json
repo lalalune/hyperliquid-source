@@ -15,7 +15,7 @@
    "create": "0x4512870",
    "create_resolved": "0x4512870",
    "drop": "0x0",
-   "kind": "unmapped",
+   "kind": "opt_u8",
    "size": "0x1",
    "visit": "0x45142f0",
    "visit_resolved": "0x45142f0"
@@ -25,7 +25,7 @@
    "create": "0x4507060",
    "create_resolved": "0x141a020",
    "drop": "0x46ec7c0",
-   "kind": "unmapped",
+   "kind": "string",
    "size": "0x18",
    "visit": "0x4507070",
    "visit_resolved": "0x4507070"
@@ -85,7 +85,7 @@
    "create": "0x45070a0",
    "create_resolved": "0x45070a0",
    "drop": "0x46ea240",
-   "kind": "unmapped",
+   "kind": "opt_string",
    "size": "0x18",
    "visit": "0x4513670",
    "visit_resolved": "0x4513670"
@@ -95,7 +95,7 @@
    "create": "0x450ed50",
    "create_resolved": "0x450ed50",
    "drop": "0x46ea240",
-   "kind": "unmapped",
+   "kind": "opt_string",
    "size": "0x18",
    "visit": "0x4514670",
    "visit_resolved": "0x4514670"
@@ -105,7 +105,7 @@
    "create": "0x45127d0",
    "create_resolved": "0x45127d0",
    "drop": "0x0",
-   "kind": "unmapped",
+   "kind": "opt_u64",
    "size": "0x10",
    "visit": "0x4514c70",
    "visit_resolved": "0x4514c70"
@@ -165,7 +165,7 @@
    "create": "0x45127d0",
    "create_resolved": "0x45127d0",
    "drop": "0x0",
-   "kind": "unmapped",
+   "kind": "opt_u64",
    "size": "0x10",
    "visit": "0x4512ff0",
    "visit_resolved": "0x4512ff0"
@@ -195,7 +195,7 @@
    "create": "0x4512910",
    "create_resolved": "0x4512910",
    "drop": "0x0",
-   "kind": "unmapped",
+   "kind": "opt_raw8",
    "size": "0x8",
    "visit": "0x4512d70",
    "visit_resolved": "0x4512d70"
@@ -215,7 +215,7 @@
    "create": "0x4507050",
    "create_resolved": "0x141a020",
    "drop": "0x46ec7c0",
-   "kind": "unmapped",
+   "kind": "string",
    "size": "0x18",
    "visit": "0x4507070",
    "visit_resolved": "0x4507070"
@@ -295,7 +295,7 @@
    "create": "0x451d040",
    "create_resolved": "0x451d040",
    "drop": "0x46ec020",
-   "kind": "unmapped",
+   "kind": "map_str_str",
    "size": "0x20",
    "visit": "0x451d0a0",
    "visit_resolved": "0x451d0a0"
@@ -315,7 +315,7 @@
    "create": "0x4512c30",
    "create_resolved": "0x4512c30",
    "drop": "0x0",
-   "kind": "unmapped",
+   "kind": "opt_raw4",
    "size": "0x8",
    "visit": "0x4514170",
    "visit_resolved": "0x4514170"
@@ -415,7 +415,7 @@
    "create": "0x45070a0",
    "create_resolved": "0x45070a0",
    "drop": "0x46ea240",
-   "kind": "unmapped",
+   "kind": "opt_string",
    "size": "0x18",
    "visit": "0x4514570",
    "visit_resolved": "0x4514570"
@@ -575,7 +575,7 @@
    "create": "0x451cfe0",
    "create_resolved": "0x451cfe0",
    "drop": "0x46ec1a0",
-   "kind": "unmapped",
+   "kind": "map_str_optstr",
    "size": "0x20",
    "visit": "0x451d140",
    "visit_resolved": "0x451d140"
@@ -585,7 +585,7 @@
    "create": "0x451cfe0",
    "create_resolved": "0x451cfe0",
    "drop": "0x46ec400",
-   "kind": "unmapped",
+   "kind": "map_str_optstr",
    "size": "0x20",
    "visit": "0x451d1a0",
    "visit_resolved": "0x451d1a0"
@@ -623,13 +623,20 @@
  },
  "descriptors_by_kind": {
   "addr20": 5,
+  "map_str_optstr": 2,
+  "map_str_str": 1,
+  "opt_raw4": 1,
+  "opt_raw8": 1,
+  "opt_string": 3,
+  "opt_u64": 2,
+  "opt_u8": 1,
   "raw4": 1,
   "raw8": 1,
-  "string": 3,
+  "string": 5,
   "tagged4": 1,
   "u64": 3,
   "u8": 1,
-  "unmapped": 47
+  "unmapped": 34
  },
  "emulation": {
   "controls": {
@@ -647,7 +654,7 @@
      1
     ]
    },
-   "unmapped_variant_stops": "0x00"
+   "unmapped_variant_stops": "0x02"
   },
   "dispatch_runs": 117,
   "helpers": {
@@ -700,7 +707,157 @@
     "stop_on_result": 3
    }
   },
-  "interpreted_steps": 154295,
+  "interpreted_steps": 331690,
+  "list_runner": {
+   "both lists empty": {
+    "creates": 0,
+    "result": 4,
+    "visits": []
+   },
+   "children present": {
+    "creates": 0,
+    "result": 4,
+    "visits": [
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "empty list 0": {
+    "creates": 1,
+    "result": 4,
+    "visits": [
+     1
+    ]
+   },
+   "leaf node": {
+    "creates": 0,
+    "result": 1,
+    "visits": []
+   },
+   "no children": {
+    "creates": 0,
+    "result": 3,
+    "visits": []
+   },
+   "null data pointer is passed on": {
+    "creates": 2,
+    "result": 4,
+    "visits": [
+     0,
+     1
+    ]
+   },
+   "one child": {
+    "creates": 0,
+    "result": 3,
+    "visits": []
+   },
+   "one element in each list": {
+    "creates": 2,
+    "result": 4,
+    "visits": [
+     0,
+     1
+    ]
+   },
+   "three and two elements": {
+    "creates": 2,
+    "result": 4,
+    "visits": [
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "three children": {
+    "creates": 0,
+    "result": 3,
+    "visits": []
+   },
+   "visit of list 0 element 0 returns 2": {
+    "creates": 1,
+    "result": 2,
+    "visits": [
+     0
+    ]
+   },
+   "visit of list 0 element 1 returns 3": {
+    "creates": 1,
+    "result": 3,
+    "visits": [
+     0,
+     0
+    ]
+   },
+   "visit of list 1 element 0 returns 0": {
+    "creates": 2,
+    "result": 0,
+    "visits": [
+     0,
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  "map_mutation": {
+   "byte": "0x3c67c25",
+   "changed_children": [
+    18
+   ],
+   "new": "0x0",
+   "old": "0x18",
+   "values_child_equals_keys_child": true
+  },
+  "map_tree_runs": [
+   {
+    "entries": 1,
+    "none_values": 0,
+    "shape": "1",
+    "variant": "0x13"
+   },
+   {
+    "entries": 3,
+    "none_values": 0,
+    "shape": "3",
+    "variant": "0x13"
+   },
+   {
+    "entries": 4,
+    "none_values": 0,
+    "shape": "[2, 1]",
+    "variant": "0x13"
+   },
+   {
+    "entries": 8,
+    "none_values": 0,
+    "shape": "[1, 2, 3]",
+    "variant": "0x13"
+   },
+   {
+    "entries": 2,
+    "none_values": 1,
+    "shape": "2",
+    "variant": "0x64"
+   },
+   {
+    "entries": 8,
+    "none_values": 4,
+    "shape": "[1, 2, 3]",
+    "variant": "0x64"
+   },
+   {
+    "entries": 4,
+    "none_values": 2,
+    "shape": "[2, 1]",
+    "variant": "0x6d"
+   }
+  ],
   "mutations": {
    "child of variant 0x09: 9 -> 10": {
     "changed_children": [
@@ -720,8 +877,282 @@
     "old": 1
    }
   },
-  "p_runs": 121,
-  "slot32_runs": 12
+  "option_map_mutation": {
+   "bytes": "0x4513ffc",
+   "changed_children": [
+    141
+   ],
+   "equals_all_none_model": true,
+   "new": "90 90",
+   "old": "71 1b"
+  },
+  "option_mutations": {
+   "jump of 0x4512ffa: jne -> je": {
+    "byte": "0x4512ffa",
+    "changed_children": [
+     52
+    ],
+    "new": "0x74",
+    "old": "0x75",
+    "option_child": [
+     null,
+     "0000000000000000"
+    ]
+   },
+   "payload offset of 0x4512ffc: add rdi, 8 -> 0x10": {
+    "byte": "0x4512fff",
+    "changed_children": [
+     52
+    ],
+    "new": "0x10",
+    "old": "0x8",
+    "option_child": [
+     "abb2b9c0c7ced5dc",
+     "0100000000000000"
+    ]
+   }
+  },
+  "option_runs": 100,
+  "option_words": {
+   "0x648f630": {
+    "none": [
+     "0x2"
+    ],
+    "some": [
+     "0x0",
+     "0x1",
+     "0x3",
+     "0x7f",
+     "0x80",
+     "0xff"
+    ]
+   },
+   "0x648f7c0": {
+    "none": [
+     "0x8000000000000000"
+    ],
+    "some": [
+     "0x0",
+     "0x1",
+     "0x2",
+     "0x3",
+     "0xff",
+     "0x7fffffffffffffff",
+     "0x8000000000000001",
+     "0x8000000000000100",
+     "0xffffffffffffffff"
+    ]
+   },
+   "0x648f7e8": {
+    "none": [
+     "0x8000000000000000"
+    ],
+    "some": [
+     "0x0",
+     "0x1",
+     "0x2",
+     "0x3",
+     "0xff",
+     "0x7fffffffffffffff",
+     "0x8000000000000001",
+     "0x8000000000000100",
+     "0xffffffffffffffff"
+    ]
+   },
+   "0x648f810": {
+    "none": [
+     "0x0",
+     "0x2",
+     "0x3",
+     "0xff",
+     "0x101",
+     "0x7fffffff",
+     "0x80000000",
+     "0xffffffff"
+    ],
+    "some": [
+     "0x1"
+    ]
+   },
+   "0x6491530": {
+    "none": [
+     "0x0",
+     "0x2",
+     "0x3",
+     "0xff",
+     "0x101",
+     "0x7fffffff",
+     "0x80000000",
+     "0xffffffff"
+    ],
+    "some": [
+     "0x1"
+    ]
+   },
+   "0x64939d8": {
+    "none": [
+     "0x0"
+    ],
+    "some": [
+     "0x1",
+     "0x2",
+     "0x3",
+     "0xff",
+     "0x100",
+     "0x7fffffffffffffff",
+     "0x8000000000000000",
+     "0xffffffffffffffff"
+    ]
+   },
+   "0x6493d58": {
+    "none": [
+     "0x0",
+     "0x2",
+     "0x3",
+     "0xff",
+     "0x101",
+     "0x7fffffff",
+     "0x80000000",
+     "0xffffffff"
+    ],
+    "some": [
+     "0x1"
+    ]
+   },
+   "0x6493ee8": {
+    "none": [
+     "0x8000000000000000"
+    ],
+    "some": [
+     "0x0",
+     "0x1",
+     "0x2",
+     "0x3",
+     "0xff",
+     "0x7fffffffffffffff",
+     "0x8000000000000001",
+     "0x8000000000000100",
+     "0xffffffffffffffff"
+    ]
+   },
+   "0x6493fb0": {
+    "none": [
+     "0x3"
+    ],
+    "some": [
+     "0x0",
+     "0x1",
+     "0x2",
+     "0x7f",
+     "0x80",
+     "0xff"
+    ]
+   },
+   "0x64940f0": {
+    "none": [
+     "0x8000000000000014"
+    ],
+    "some": [
+     "0x0",
+     "0x1",
+     "0x2",
+     "0x3",
+     "0xff",
+     "0x7fffffffffffffff",
+     "0x8000000000000000",
+     "0x8000000000000015",
+     "0x8000000000000114",
+     "0xffffffffffffffff"
+    ]
+   },
+   "0x6494208": {
+    "none": [
+     "0x0"
+    ],
+    "some": [
+     "0x1",
+     "0x2",
+     "0x3",
+     "0xff",
+     "0x100",
+     "0x7fffffffffffffff",
+     "0x8000000000000000",
+     "0xffffffffffffffff"
+    ]
+   }
+  },
+  "p_runs": 226,
+  "slot32_runs": 14,
+  "three_list_runner": {
+   "children present": {
+    "creates": 0,
+    "result": 4,
+    "visits": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     2
+    ]
+   },
+   "empty lists 0 and 1 (an empty map)": {
+    "creates": 1,
+    "result": 4,
+    "visits": [
+     2
+    ]
+   },
+   "four children": {
+    "creates": 0,
+    "result": 3,
+    "visits": []
+   },
+   "leaf node": {
+    "creates": 0,
+    "result": 1,
+    "visits": []
+   },
+   "two children": {
+    "creates": 0,
+    "result": 3,
+    "visits": []
+   },
+   "two, three and one elements": {
+    "creates": 3,
+    "result": 4,
+    "visits": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     2
+    ]
+   },
+   "visit of list 1 element 1 returns 3": {
+    "creates": 2,
+    "result": 3,
+    "visits": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "visit of list 2 element 0 returns 0": {
+    "creates": 3,
+    "result": 0,
+    "visits": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     2
+    ]
+   }
+  }
  },
  "field_count": 155,
  "functions": {
@@ -790,6 +1221,46 @@
    "role": "tagged 4-byte visit: [0] 4 bytes, [1] LE64(0)",
    "sha256": "f320aba331e42e458added37ab4ee91157f8d2a587ee0dc62fe558ef73872668"
   },
+  "0x37c3fe0": {
+   "fde_end": "0x37c41f7",
+   "role": "tree iterator of 0x3c67a00",
+   "sha256": "61a2421101549f69626319952b30be43649c7f193e5f0a039d6a4985cd890a38"
+  },
+  "0x3c56810": {
+   "fde_end": "0x3c56bc7",
+   "role": "map visitor (traversal packet): keys, option values (0x64772f0), count to 0x41adc70",
+   "sha256": "80cea5f4dabbe470a925e95409a8efe74ec1f9c9d4f054820906855367cf7d3b"
+  },
+  "0x3c5f2f0": {
+   "fde_end": "0x3c5f6a7",
+   "role": "map visitor (traversal packet): keys, option values (0x6475bb0), count to 0x41adc70",
+   "sha256": "6d6a42827c04541dc36d7387c3b2a052847a7983731b4375013375c85162dd79"
+  },
+  "0x3c67a00": {
+   "fde_end": "0x3c67db7",
+   "role": "map visitor (ring or tree; traversal packet): keys, values, count to 0x41adc70",
+   "sha256": "26ffb3a6b15ccb52adf7e7f7f1144b997feb240446c8d6ed5069dbba94d986db"
+  },
+  "0x3d09a70": {
+   "fde_end": "0x3d09a85",
+   "role": "string drop, third copy of 0x46ec7c0",
+   "sha256": "1a4680cf394aa826a95343f569c58b3053b2911bbfd7e5f3db63f94fea7db9dd"
+  },
+  "0x3d106b0": {
+   "fde_end": "0x3d106ca",
+   "role": "option string drop, second copy of 0x46ea240",
+   "sha256": "aacec9183447f739f17873df8294857cfd422ec3281ec089ddc66f5828be318e"
+  },
+  "0x41adc70": {
+   "fde_end": "0x41ade81",
+   "role": "three-list runner: leaf -> 1, child count other than 3 -> 3; list k into child k",
+   "sha256": "cf9b49208386db0185f55a4c6afee7f6fc7db94edfdeba957228e6e2540eba46"
+  },
+  "0x41ae280": {
+   "fde_end": "0x41ae3db",
+   "role": "two-list runner: leaf -> 1, child count other than 2 -> 3; list 0 into child 0, list 1 into child 1 (create when absent); a visit result other than 4 is returned",
+   "sha256": "1c2714c273caaf7ecc9e78d715eca1b8a6f6b761962b4b7c9e608504c92f2336"
+  },
   "0x41aed60": {
    "fde_end": "0x41aee9a",
    "role": "item-list helper, 2 items",
@@ -825,10 +1296,125 @@
    "role": "collector node drop (returns at once for an absent node)",
    "sha256": "f6731b2e072158d92d445010d97a0fa9bf7844d136de271db49fc4bd37f39116"
   },
+  "0x4507070": {
+   "fde_end": "0x4507093",
+   "role": "string visit, second copy of 0x459c980 (same instructions, calls 0x141a8c0)",
+   "sha256": "83bfbd7d033b279d8e53212f346ba7a7150cc0ff9017239518d055e4b6ed394b"
+  },
+  "0x45070a0": {
+   "fde_end": "0x45070ed",
+   "role": "option create (same body)",
+   "sha256": "5c78e41dea100fde6daf01e982689e971755082c69920aa74ddbf712e25965b5"
+  },
+  "0x450ed50": {
+   "fde_end": "0x450ed9d",
+   "role": "option create (same body)",
+   "sha256": "46deb4b6708999e1c4ee7f1caf3e8e3d54ad56afa1454bd6d8dfe0a5e25761fc"
+  },
+  "0x45127d0": {
+   "fde_end": "0x451281d",
+   "role": "option create: branch of two absent children",
+   "sha256": "b47b71851b61671ca78157b2e542c61924270a8f76d0bc8978be48ef1b5fc1b4"
+  },
+  "0x4512870": {
+   "fde_end": "0x45128bd",
+   "role": "option create (same body)",
+   "sha256": "27be19545d27e0696f5c49173f2870420191cef0ded7c5d9611c287395d47291"
+  },
+  "0x4512910": {
+   "fde_end": "0x451295d",
+   "role": "option create (same body)",
+   "sha256": "79120dcc282ff6de31424337eb5ca85f6f8e7ed0f98a3e87d98f56cdc246467f"
+  },
+  "0x4512c30": {
+   "fde_end": "0x4512c7d",
+   "role": "option create (same body)",
+   "sha256": "242b3a0e4c1f6092063041eae89337c24df2ab1bca807e3a78d5a06a18dff74e"
+  },
+  "0x4512d70": {
+   "fde_end": "0x4512de3",
+   "role": "option visit: qword 0 is None, else the qword at +0 (0x648e5b0)",
+   "sha256": "59fbaf634e193f01f378b99e5ad63a02755506d5ce947e590a750281af27dbb6"
+  },
+  "0x4512ff0": {
+   "fde_end": "0x4513066",
+   "role": "option visit: dword 1 at +0 selects the qword at +8 (0x648e698)",
+   "sha256": "179ffeb279cd17dd56d3cc6ceb3b95f4df98d8bc0bb1dba92248b538c96b572c"
+  },
+  "0x4513670": {
+   "fde_end": "0x45136e4",
+   "role": "option visit: capacity 1 << 63 is None, else the string at +0 (0x648e8a0)",
+   "sha256": "6d026e41a0da7977f36f92a5fa5539a0b20e40caee0fc2fb7bc5826b82cc0aa6"
+  },
+  "0x4513ff0": {
+   "fde_end": "0x4514064",
+   "role": "option string visit of the map values 0x64772f0: eq64 1 << 63, payload 0x648eb20",
+   "sha256": "2620df943302fba1527552f35437ae9e0f8efa0019a15f43ee90537d5ebe406d"
+  },
+  "0x4514170": {
+   "fde_end": "0x45141e6",
+   "role": "option visit: dword 1 at +0 selects the dword at +4 (0x648e3a8)",
+   "sha256": "eb88131c16409f37f0eead19e952d6dba59a40174d4fca71cb1ad586ea583c12"
+  },
+  "0x45142f0": {
+   "fde_end": "0x4514362",
+   "role": "option visit: byte 2 is None, else the byte at +0 (0x648ebe8)",
+   "sha256": "2bf98823fea07b17c82145a3c79e313c43afb5e5326657233d98014723e504f1"
+  },
+  "0x4514570": {
+   "fde_end": "0x45145e4",
+   "role": "option visit: capacity 1 << 63 is None, else the string at +0 (0x648ec60)",
+   "sha256": "b3a2a4e6ff898430f70e0f2b19cedae3d276daed75f640c013090f04fc54bcfc"
+  },
+  "0x4514670": {
+   "fde_end": "0x45146e4",
+   "role": "option visit: capacity 1 << 63 is None, else the string at +0 (0x648ecb0)",
+   "sha256": "8beff2881bd17e321c0686d8038241cc73b7694438cbc9d4b0c7e1c501756212"
+  },
+  "0x4514c70": {
+   "fde_end": "0x4514ce6",
+   "role": "option visit: dword 1 at +0 selects the qword at +8 (0x648ee40)",
+   "sha256": "b032bc981f8ff2e6413ef1b6b8e0c37b8808678fcb9fe852dcd195cb09000fc9"
+  },
+  "0x451cfe0": {
+   "fde_end": "0x451d031",
+   "role": "map field create of 0x6494168 and 0x6494190: branch of three absent children",
+   "sha256": "9fffa73838207aa2f3f3c52f9efa1b6a394dfc791435a4ac68442ba0e1508cb0"
+  },
+  "0x451d040": {
+   "fde_end": "0x451d091",
+   "role": "map field create: branch of three absent children",
+   "sha256": "fabcda6caea89d3acc0b1f05ecc51ef5022fe64f2627290cba2bf9314c0c7903"
+  },
+  "0x451d0a0": {
+   "fde_end": "0x451d0a5",
+   "role": "map field visit: jmp 0x3c67a00",
+   "sha256": "c852d622370c8fc30a6047e96accdd5c965e2a93148360e80afe4759e43af5dd"
+  },
+  "0x451d140": {
+   "fde_end": "0x451d145",
+   "role": "map field visit: jmp 0x3c56810",
+   "sha256": "bc7b26f2d1a911d091c5d098e35ef3528ccd26863ebc3ae975476e7a5a2bb881"
+  },
+  "0x451d1a0": {
+   "fde_end": "0x451d1a5",
+   "role": "map field visit: jmp 0x3c5f2f0",
+   "sha256": "245b06d6dd8d532ed8dc1f68e4bfbd7c4eb2104176c6f425f5ec09f9e84f9d8f"
+  },
+  "0x4534020": {
+   "fde_end": "0x4534035",
+   "role": "string drop, second copy of 0x46ec7c0",
+   "sha256": "7d36b43b7dee538680dcdd532d78d37265dc10ff558f1ada1ac6b204200aab9d"
+  },
   "0x459c980": {
    "fde_end": "0x459c9a3",
    "role": "string visit: 4 only on a leaf, LE64 length then the bytes through 0x141a8c0",
    "sha256": "8bbd35e930e92e768f435c8d787a8dfe4be63ec52b5968a941fd561e0dfdad16"
+  },
+  "0x46ea240": {
+   "fde_end": "0x46ea25a",
+   "role": "option string drop: frees unless the capacity is 0 or 1 << 63",
+   "sha256": "df718fec5237ad2553bfacc8895262702198013ec8135abb23fb8c24498d3112"
   },
   "0x47194f0": {
    "fde_end": "0x4719565",
@@ -1061,6 +1647,306 @@
   [
    "0x141a90d",
    "call qword ptr ->0x64df508"
+  ],
+  [
+   "0x41ae29e",
+   "cmp qword ptr [rdi], rcx"
+  ],
+  [
+   "0x41ae2a7",
+   "mov al, 3"
+  ],
+  [
+   "0x41ae2a9",
+   "cmp qword ptr [rdi + 0x10], 2"
+  ],
+  [
+   "0x41ae2b4",
+   "mov r14, qword ptr [rdi + 8]"
+  ],
+  [
+   "0x41ae2b8",
+   "mov r15, qword ptr [rsi]"
+  ],
+  [
+   "0x41ae2bb",
+   "mov rbx, qword ptr [rsi + 8]"
+  ],
+  [
+   "0x41ae2bf",
+   "mov rax, qword ptr [rsi + 0x10]"
+  ],
+  [
+   "0x41ae2c7",
+   "mov rax, qword ptr [rsi + 0x18]"
+  ],
+  [
+   "0x41ae2d0",
+   "lea rbp, [r14 + 0x18]"
+  ],
+  [
+   "0x41ae2d4",
+   "shl rbx, 4"
+  ],
+  [
+   "0x41ae310",
+   "cmp qword ptr [r14], rax"
+  ],
+  [
+   "0x41ae31d",
+   "call qword ptr [r13 + 0x20]"
+  ],
+  [
+   "0x41ae324",
+   "call ->0x41c70d0"
+  ],
+  [
+   "0x41ae2ea",
+   "call qword ptr [r13 + 0x18]"
+  ],
+  [
+   "0x41ae2f2",
+   "cmp al, 4"
+  ],
+  [
+   "0x41ae392",
+   "cmp qword ptr [rbp], rax"
+  ],
+  [
+   "0x41ae39e",
+   "call qword ptr [rbx + 0x20]"
+  ],
+  [
+   "0x41ae36d",
+   "call qword ptr [rbx + 0x18]"
+  ],
+  [
+   "0x41ae376",
+   "jne ->0x41ae3ad"
+  ],
+  [
+   "0x41ae3ab",
+   "mov al, 4"
+  ],
+  [
+   "0x4512ff7",
+   "cmp dword ptr [rdi], 1"
+  ],
+  [
+   "0x4512ffa",
+   "jne ->0x451302d"
+  ],
+  [
+   "0x4512ffc",
+   "add rdi, 8"
+  ],
+  [
+   "0x4513005",
+   "lea rcx, ->0x648e698"
+  ],
+  [
+   "0x4513024",
+   "lea rcx, ->0x648e5d8"
+  ],
+  [
+   "0x451303f",
+   "lea rcx, ->0x648e5e8"
+  ],
+  [
+   "0x451305c",
+   "call ->0x41ae280"
+  ],
+  [
+   "0x4514177",
+   "cmp dword ptr [rdi], 1"
+  ],
+  [
+   "0x451417c",
+   "add rdi, 4"
+  ],
+  [
+   "0x4514185",
+   "lea rcx, ->0x648e3a8"
+  ],
+  [
+   "0x4514577",
+   "xor ecx, ecx"
+  ],
+  [
+   "0x4514579",
+   "cmp rcx, qword ptr [rdi]"
+  ],
+  [
+   "0x451457c",
+   "jno 0x4514599"
+  ],
+  [
+   "0x451459e",
+   "lea rcx, ->0x648ec60"
+  ],
+  [
+   "0x4512d77",
+   "cmp qword ptr [rdi], 0"
+  ],
+  [
+   "0x4512d7b",
+   "je ->0x4512daa"
+  ],
+  [
+   "0x45142f7",
+   "cmp byte ptr [rdi], 2"
+  ],
+  [
+   "0x45142fa",
+   "jne ->0x4514317"
+  ],
+  [
+   "0x45127e4",
+   "movabs rcx, 0x8000000000000001"
+  ],
+  [
+   "0x45127f5",
+   "mov qword ptr [rbx], 2"
+  ],
+  [
+   "0x46ea246",
+   "neg rax"
+  ],
+  [
+   "0x46ea249",
+   "jo 0x46ea259"
+  ],
+  [
+   "0x41adc8e",
+   "cmp qword ptr [rdi], rcx"
+  ],
+  [
+   "0x41adc97",
+   "mov al, 3"
+  ],
+  [
+   "0x41adc99",
+   "cmp qword ptr [rdi + 0x10], 3"
+  ],
+  [
+   "0x41adca8",
+   "mov rbp, qword ptr [rsi]"
+  ],
+  [
+   "0x41adcc1",
+   "mov rcx, qword ptr [rsi + 0x20]"
+  ],
+  [
+   "0x41adcd8",
+   "lea rbx, [rax + 0x18]"
+  ],
+  [
+   "0x41add34",
+   "call qword ptr [rbx + 0x20]"
+  ],
+  [
+   "0x41adcfa",
+   "call qword ptr [rbx + 0x18]"
+  ],
+  [
+   "0x41add54",
+   "add qword ptr [rsp + 8], 0x30"
+  ],
+  [
+   "0x41addfa",
+   "call qword ptr [r12 + 0x18]"
+  ],
+  [
+   "0x41ade49",
+   "mov al, 4"
+  ],
+  [
+   "0x451d0a0",
+   "jmp ->0x3c67a00"
+  ],
+  [
+   "0x451d044",
+   "mov edi, 0x48"
+  ],
+  [
+   "0x451d069",
+   "mov qword ptr [rbx], 3"
+  ],
+  [
+   "0x3c67a11",
+   "mov rdx, qword ptr [rdi + 0x18]"
+  ],
+  [
+   "0x3c67bae",
+   "lea r14, ->0x6476d28"
+  ],
+  [
+   "0x3c67bb5",
+   "lea r15, ->0x6475bf0"
+  ],
+  [
+   "0x3c67cc4",
+   "lea rax, ->0x6473ff8"
+  ],
+  [
+   "0x3c67d00",
+   "call ->0x41adc70"
+  ],
+  [
+   "0x451d140",
+   "jmp ->0x3c56810"
+  ],
+  [
+   "0x451d1a0",
+   "jmp ->0x3c5f2f0"
+  ],
+  [
+   "0x451cfe4",
+   "mov edi, 0x48"
+  ],
+  [
+   "0x451d009",
+   "mov qword ptr [rbx], 3"
+  ],
+  [
+   "0x3c569be",
+   "lea r14, ->0x6476d28"
+  ],
+  [
+   "0x3c569c5",
+   "lea r15, ->0x64772f0"
+  ],
+  [
+   "0x3c56b10",
+   "call ->0x41adc70"
+  ],
+  [
+   "0x3c5f49e",
+   "lea r14, ->0x6476d28"
+  ],
+  [
+   "0x3c5f4a5",
+   "lea r15, ->0x6475bb0"
+  ],
+  [
+   "0x3c5f5f0",
+   "call ->0x41adc70"
+  ],
+  [
+   "0x4513ff9",
+   "cmp rcx, qword ptr [rdi]"
+  ],
+  [
+   "0x4513ffc",
+   "jno 0x4514019"
+  ],
+  [
+   "0x451401e",
+   "lea rcx, ->0x648eb20"
+  ],
+  [
+   "0x451405a",
+   "call ->0x41ae280"
   ]
  ],
  "jump_table": {
@@ -1078,6 +1964,7 @@
   "normalized_instructions": 100
  },
  "mapped_variants": [
+  "0x00",
   "0x01",
   "0x03",
   "0x04",
@@ -1087,16 +1974,23 @@
   "0x0d",
   "0x0f",
   "0x12",
+  "0x13",
+  "0x14",
+  "0x15",
   "0x17",
   "0x18",
   "0x19",
+  "0x1a",
   "0x1b",
   "0x1c",
   "0x1d",
   "0x1f",
   "0x21",
+  "0x23",
   "0x25",
+  "0x26",
   "0x28",
+  "0x29",
   "0x2a",
   "0x2b",
   "0x2c",
@@ -1107,7 +2001,9 @@
   "0x31",
   "0x32",
   "0x33",
+  "0x34",
   "0x35",
+  "0x36",
   "0x37",
   "0x38",
   "0x39",
@@ -1116,6 +2012,11 @@
   "0x3d",
   "0x3e",
   "0x3f",
+  "0x40",
+  "0x41",
+  "0x42",
+  "0x43",
+  "0x44",
   "0x45",
   "0x49",
   "0x4a",
@@ -1126,19 +2027,236 @@
   "0x53",
   "0x55",
   "0x58",
+  "0x5a",
   "0x5b",
   "0x5f",
+  "0x60",
   "0x61",
   "0x62",
+  "0x64",
+  "0x65",
+  "0x66",
   "0x67",
   "0x69",
+  "0x6b",
   "0x6c",
+  "0x6d",
   "0x6f",
   "0x70",
   "0x71"
  ],
+ "maps": {
+  "0x6493d08": {
+   "count_descriptor": "0x6473ff8",
+   "key_descriptor": "0x6476d28",
+   "key_kind": "string",
+   "kind": "map_str_str",
+   "stride": "0x30",
+   "tree_iterator": "0x37c3fe0",
+   "value_descriptor": "0x6475bf0",
+   "value_kind": "string",
+   "value_offset": "0x18",
+   "visitor": "0x3c67a00"
+  },
+  "0x6494078": {
+   "count_descriptor": "0x6473ff8",
+   "key_descriptor": "0x6476d28",
+   "key_kind": "string",
+   "kind": "unmapped",
+   "stride": "0x48",
+   "tree_iterator": "0x37cc510",
+   "value_descriptor": "0x64778b8",
+   "value_kind": "unmapped",
+   "value_offset": "0x18",
+   "visitor": "0x3c61ff0"
+  },
+  "0x64940a0": {
+   "count_descriptor": "0x6473ff8",
+   "key_descriptor": "0x6477890",
+   "key_kind": "unmapped",
+   "kind": "unmapped",
+   "stride": "0x38",
+   "tree_iterator": "0x37c96c0",
+   "value_descriptor": "0x64778b8",
+   "value_kind": "unmapped",
+   "value_offset": "0x8",
+   "visitor": "0x3c5eb70"
+  },
+  "0x6494168": {
+   "count_descriptor": "0x6473ff8",
+   "key_descriptor": "0x6476d28",
+   "key_kind": "string",
+   "kind": "map_str_optstr",
+   "stride": "0x30",
+   "tree_iterator": "0x37c3fe0",
+   "value_descriptor": "0x64772f0",
+   "value_kind": "opt_string",
+   "value_offset": "0x18",
+   "visitor": "0x3c56810"
+  },
+  "0x6494190": {
+   "count_descriptor": "0x6473ff8",
+   "key_descriptor": "0x6476d28",
+   "key_kind": "string",
+   "kind": "map_str_optstr",
+   "stride": "0x30",
+   "tree_iterator": "0x37c3fe0",
+   "value_descriptor": "0x6475bb0",
+   "value_kind": "opt_string",
+   "value_offset": "0x18",
+   "visitor": "0x3c5f2f0"
+  }
+ },
+ "option_create_instructions": 18,
+ "option_pairs": {
+  "0x648e5d8": {
+   "descriptor": "0x648e1f0",
+   "pointer": "0x459280",
+   "qword": 1
+  },
+  "0x648e5e8": {
+   "descriptor": "0x648e1f0",
+   "pointer": "0x459348",
+   "qword": 0
+  }
+ },
+ "options": {
+  "0x648f630": {
+   "create": "0x4512870",
+   "jump": "0x45142fa",
+   "kind": "opt_u8",
+   "payload_descriptor": "0x648ebe8",
+   "payload_kind": "u8",
+   "payload_offset": "0x0",
+   "rule": "eq8:0x2",
+   "size": "0x1",
+   "test": "0x45142f7",
+   "visit": "0x45142f0"
+  },
+  "0x648f7c0": {
+   "create": "0x45070a0",
+   "jump": "0x451367c",
+   "kind": "opt_string",
+   "payload_descriptor": "0x648e8a0",
+   "payload_kind": "string",
+   "payload_offset": "0x0",
+   "rule": "eq64:0x8000000000000000",
+   "size": "0x18",
+   "test": "0x4513679",
+   "visit": "0x4513670"
+  },
+  "0x648f7e8": {
+   "create": "0x450ed50",
+   "jump": "0x451467c",
+   "kind": "opt_string",
+   "payload_descriptor": "0x648ecb0",
+   "payload_kind": "string",
+   "payload_offset": "0x0",
+   "rule": "eq64:0x8000000000000000",
+   "size": "0x18",
+   "test": "0x4514679",
+   "visit": "0x4514670"
+  },
+  "0x648f810": {
+   "create": "0x45127d0",
+   "jump": "0x4514c7a",
+   "kind": "opt_u64",
+   "payload_descriptor": "0x648ee40",
+   "payload_kind": "u64",
+   "payload_offset": "0x8",
+   "rule": "ne32:0x1",
+   "size": "0x10",
+   "test": "0x4514c77",
+   "visit": "0x4514c70"
+  },
+  "0x6491530": {
+   "create": "0x45127d0",
+   "jump": "0x4512ffa",
+   "kind": "opt_u64",
+   "payload_descriptor": "0x648e698",
+   "payload_kind": "u64",
+   "payload_offset": "0x8",
+   "rule": "ne32:0x1",
+   "size": "0x10",
+   "test": "0x4512ff7",
+   "visit": "0x4512ff0"
+  },
+  "0x64939d8": {
+   "create": "0x4512910",
+   "jump": "0x4512d7b",
+   "kind": "opt_raw8",
+   "payload_descriptor": "0x648e5b0",
+   "payload_kind": "raw8",
+   "payload_offset": "0x0",
+   "rule": "eq64:0x0",
+   "size": "0x8",
+   "test": "0x4512d77",
+   "visit": "0x4512d70"
+  },
+  "0x6493d58": {
+   "create": "0x4512c30",
+   "jump": "0x451417a",
+   "kind": "opt_raw4",
+   "payload_descriptor": "0x648e3a8",
+   "payload_kind": "raw4",
+   "payload_offset": "0x4",
+   "rule": "ne32:0x1",
+   "size": "0x8",
+   "test": "0x4514177",
+   "visit": "0x4514170"
+  },
+  "0x6493ee8": {
+   "create": "0x45070a0",
+   "jump": "0x451457c",
+   "kind": "opt_string",
+   "payload_descriptor": "0x648ec60",
+   "payload_kind": "string",
+   "payload_offset": "0x0",
+   "rule": "eq64:0x8000000000000000",
+   "size": "0x18",
+   "test": "0x4514579",
+   "visit": "0x4514570"
+  },
+  "0x6493fb0": {
+   "create": "0x4512870",
+   "jump": "0x45144fa",
+   "kind": "unmapped",
+   "payload_descriptor": "0x648ec38",
+   "payload_kind": "unmapped",
+   "payload_offset": "0x0",
+   "rule": "eq8:0x3",
+   "size": "0x1",
+   "test": "0x45144f7",
+   "visit": "0x45144f0"
+  },
+  "0x64940f0": {
+   "create": "0x4512af0",
+   "jump": "0x4513a84",
+   "kind": "unmapped",
+   "payload_descriptor": "0x648e990",
+   "payload_kind": "unmapped",
+   "payload_offset": "0x0",
+   "rule": "eq64:0x8000000000000014",
+   "size": "0xb0",
+   "test": "0x4513a81",
+   "visit": "0x4513a70"
+  },
+  "0x6494208": {
+   "create": "0x45127d0",
+   "jump": "0x45145fb",
+   "kind": "unmapped",
+   "payload_descriptor": "0x648ec88",
+   "payload_kind": "unmapped",
+   "payload_offset": "0x0",
+   "rule": "eq64:0x0",
+   "size": "0x10",
+   "test": "0x45145f7",
+   "visit": "0x45145f0"
+  }
+ },
  "pins": {
   "research/work-items/RE-009-node115-tracker-map-traversal/emulate.py": "09fd4ef13010c577504967c7e0601a7b2aa7f00bf434738b1c03403f3913e937",
+  "research/work-items/RE-009-node115-tracker-map-traversal/records.json": "febac22803dd98ff0503d65ec3d11ece82e2702a1fd02293fa41ce4a17842ef2",
   "research/work-items/RE-009-node115-vtg-record-root/emulate_vtg.py": "02a50dab31c0b84c6cdedf57fca565cf710af27d760903b33b4766fed77c7239",
   "research/work-items/RE-009-node115-vtg-record-root/vtg_reference.py": "4f9aceca82c19f29eb40493020e283061ccc8ed315068c5f359be0d8b56e1bf3",
   "tools/x86_115.py": "9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f"

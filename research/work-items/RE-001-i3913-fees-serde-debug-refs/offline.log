@@ -65,3 +65,9 @@
     "fees_relocation_bytes": 2452
   }
 }
+
+== 2026-12-17 follow-up: rebuild.py skips dependency-tagged windows (alloc FDE twins 0x24cda60/0x24cdbc0 from RE-001-node115-foundation-fde-twins are filed under fees with dependency rust-alloc; they raised candidate_windows_inspected 73 -> 75) ==
+$ python3 -m unittest tests.test_fees_i3913_serde_debug_refs_115   (run with offline.log unchanged; an earlier attempt appended to the log during the run and failed the log digest check)
+Ran 2 tests in 13.403s
+
+OK

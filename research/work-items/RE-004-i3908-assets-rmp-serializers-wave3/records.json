@@ -1,0 +1,2510 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-assets-rmp-serializers-wave3",
+  "issue": "#3908",
+  "component": "assets",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "rustc_flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=assets_rmp_w3",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=true",
+    "-C",
+    "codegen-units=1",
+    "--emit=obj"
+  ],
+  "forbid_unsafe_code": true,
+  "double_build_deterministic": true,
+  "unique_compiled_shapes": 11,
+  "window_count": 22,
+  "total_bytes": 11781,
+  "raw_equal_bytes": 10666,
+  "raw_equal_pct": 90.54,
+  "total_relocations": 299,
+  "total_masked_bytes": 1196,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "9318f1e02338d101d9f0254caac4bcbd4518e1ccf734028fca1a6783ef9c88cd",
+  "records": [
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-2758bb0",
+      "label": "l1::spot_meta::SpotGenesis rmp_serde Serialize (named, CGU 1)",
+      "component": "assets",
+      "target": "node115",
+      "start": 41257904,
+      "end": 41258664,
+      "size": 760,
+      "family": "SpotGenesis",
+      "symbol": "ser_spot_genesis_760_named",
+      "target_body_sha256": "d776ada8c86601a1876354119553433151f0e792ada8b924b905d8da4cfcf8b5",
+      "source_offset": 0,
+      "source_body_sha256": "0fc24e2e5968d12160263b2fbcb00fe3c1a471efc997068486d0dc9cb30119c9",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 760,
+        "body_sha256": "0fc24e2e5968d12160263b2fbcb00fe3c1a471efc997068486d0dc9cb30119c9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 604,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 716,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-276b430",
+      "label": "l1::funding::PerpFundingConfig rmp_serde Serialize (CGU 1)",
+      "component": "assets",
+      "target": "node115",
+      "start": 41333808,
+      "end": 41334795,
+      "size": 987,
+      "family": "PerpFundingConfig",
+      "symbol": "ser_perp_funding_cfg_987",
+      "target_body_sha256": "c22231a7397c03cb85ea1d8c25e4f4545c5a0d14d33691f39a0a438b9835956b",
+      "source_offset": 760,
+      "source_body_sha256": "a4e9257f2c665214e7b8a26b030ec0770f28d6d1a9f3019a86e50cfebda3c58c",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 760,
+        "length": 987,
+        "body_sha256": "a4e9257f2c665214e7b8a26b030ec0770f28d6d1a9f3019a86e50cfebda3c58c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 513,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 537,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 574,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 604,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 633,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 646,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 676,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 719,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 741,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 759,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 784,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 802,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 827,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 848,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 25,
+      "masked_bytes": 100,
+      "raw_equal_bytes": 891,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-28979c0",
+      "label": "l1::margin_table::MarginTier rmp_serde Serialize (CGU 1)",
+      "component": "assets",
+      "target": "node115",
+      "start": 42564032,
+      "end": 42564348,
+      "size": 316,
+      "family": "MarginTier",
+      "symbol": "ser_margin_tier_316",
+      "target_body_sha256": "453b7513f423118e6bcda090d549cd59a2cc9607e6b31e6602c7f65857a37ddb",
+      "source_offset": 1747,
+      "source_body_sha256": "e9e42713efa1802e6836c2ead5680221529750b0f65cc88294407c7e2cfbeab5",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 1747,
+        "length": 316,
+        "body_sha256": "e9e42713efa1802e6836c2ead5680221529750b0f65cc88294407c7e2cfbeab5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 9,
+      "masked_bytes": 36,
+      "raw_equal_bytes": 280,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-2923f90",
+      "label": "l1::perp_meta::PerpMeta rmp_serde Serialize (named, CGU 1)",
+      "component": "assets",
+      "target": "node115",
+      "start": 43138960,
+      "end": 43139694,
+      "size": 734,
+      "family": "PerpMeta",
+      "symbol": "ser_perp_meta_734_named",
+      "target_body_sha256": "664d1ee9b3dfd39c7943e3bb436a898889655bacb295e0d835f6c1fb75466bcc",
+      "source_offset": 2063,
+      "source_body_sha256": "80ffde5c09dbcab18682d2fbdac521e5b070109d89c15278cbc791a690f4ab01",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2063,
+        "length": 734,
+        "body_sha256": "80ffde5c09dbcab18682d2fbdac521e5b070109d89c15278cbc791a690f4ab01"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 266,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 566,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 579,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 600,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 659,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 17,
+      "masked_bytes": 68,
+      "raw_equal_bytes": 666,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-2925e40",
+      "label": "l1::spot_meta::SpotInfo rmp_serde Serialize (CGU 1)",
+      "component": "assets",
+      "target": "node115",
+      "start": 43146816,
+      "end": 43147141,
+      "size": 325,
+      "family": "SpotInfo",
+      "symbol": "ser_spot_info_325",
+      "target_body_sha256": "10060b18a968855e0ebc277c4cfe0459d2927d1160abc8fea9edc5e2ee7fcd2a",
+      "source_offset": 2797,
+      "source_body_sha256": "3988953f70411b179e925f72387e77b214d46dbd840d3bce81f641288edff73d",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2797,
+        "length": 325,
+        "body_sha256": "3988953f70411b179e925f72387e77b214d46dbd840d3bce81f641288edff73d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 10,
+      "masked_bytes": 40,
+      "raw_equal_bytes": 285,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-2927600",
+      "label": "l1::spot_meta::TokenSpec rmp_serde Serialize (CGU 1)",
+      "component": "assets",
+      "target": "node115",
+      "start": 43152896,
+      "end": 43153236,
+      "size": 340,
+      "family": "TokenSpec",
+      "symbol": "ser_token_spec_340",
+      "target_body_sha256": "512a067a388c57a9c70251cc63e3147bfa8697ac292ea05dba6d4265e6aee9a6",
+      "source_offset": 3122,
+      "source_body_sha256": "f074d93c4e6c0cc991e71eb09709336dea772792dcf19d866c0fcb62871a5888",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 3122,
+        "length": 340,
+        "body_sha256": "f074d93c4e6c0cc991e71eb09709336dea772792dcf19d866c0fcb62871a5888"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 284,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 297,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-2d3b6c0",
+      "label": "l1::perp_meta::PerpAssetInfo rmp_serde Serialize (CGU 1)",
+      "component": "assets",
+      "target": "node115",
+      "start": 47429312,
+      "end": 47429771,
+      "size": 459,
+      "family": "PerpAssetInfo",
+      "symbol": "ser_perp_asset_info_459",
+      "target_body_sha256": "b627f0c24f14e80fe9503eb17e20d725993beea577118525cee694d512e235ec",
+      "source_offset": 3462,
+      "source_body_sha256": "21ca8c25b55c04274d92473f710d2ea24d069d02434bcbcc8253590e83c9d3fd",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 3462,
+        "length": 459,
+        "body_sha256": "21ca8c25b55c04274d92473f710d2ea24d069d02434bcbcc8253590e83c9d3fd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 14,
+      "masked_bytes": 56,
+      "raw_equal_bytes": 403,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-3bfdf80",
+      "label": "l1::spot_meta::SpotGenesis rmp_serde Serialize (cmp0, CGU 2)",
+      "component": "assets",
+      "target": "node115",
+      "start": 62906240,
+      "end": 62907000,
+      "size": 760,
+      "family": "SpotGenesis",
+      "symbol": "ser_spot_genesis_760_cmp0",
+      "target_body_sha256": "afec47f224e58e3a596f9f791942a1819c6d4c606e75c6821cac48f944d9ab79",
+      "source_offset": 3921,
+      "source_body_sha256": "b66a3872bb401dd113f6b247d3804770ec3026d2b0a74e037ddf8d2e09d319a4",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 3921,
+        "length": 760,
+        "body_sha256": "b66a3872bb401dd113f6b247d3804770ec3026d2b0a74e037ddf8d2e09d319a4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 604,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 725,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-3c405f0",
+      "label": "l1::perp_meta::PerpMeta rmp_serde Serialize (cmp0, CGU 2)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63178224,
+      "end": 63178958,
+      "size": 734,
+      "family": "PerpMeta",
+      "symbol": "ser_perp_meta_734_cmp0",
+      "target_body_sha256": "f309ec6a0af30574732e4f58ae2dae7c11709366626705eb51ce7f9bbe606c14",
+      "source_offset": 4681,
+      "source_body_sha256": "6b7bc0e20c4e8b618fe047743cc54b74fed61f48ec15c18f5fc4ec73f89c0540",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 4681,
+        "length": 734,
+        "body_sha256": "6b7bc0e20c4e8b618fe047743cc54b74fed61f48ec15c18f5fc4ec73f89c0540"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 266,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 566,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 579,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 600,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 659,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 17,
+      "masked_bytes": 68,
+      "raw_equal_bytes": 678,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-3c43780",
+      "label": "l1::spot_meta::SpotInfo rmp_serde Serialize (CGU 2)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63190912,
+      "end": 63191237,
+      "size": 325,
+      "family": "SpotInfo",
+      "symbol": "ser_spot_info_325",
+      "target_body_sha256": "2683c546174f5428f293ab1a2eea32996704758eee76c23508ed77ca0690eecc",
+      "source_offset": 2797,
+      "source_body_sha256": "3988953f70411b179e925f72387e77b214d46dbd840d3bce81f641288edff73d",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2797,
+        "length": 325,
+        "body_sha256": "3988953f70411b179e925f72387e77b214d46dbd840d3bce81f641288edff73d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 10,
+      "masked_bytes": 40,
+      "raw_equal_bytes": 292,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-3c453f0",
+      "label": "l1::spot_meta::TokenSpec rmp_serde Serialize (CGU 2)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63198192,
+      "end": 63198532,
+      "size": 340,
+      "family": "TokenSpec",
+      "symbol": "ser_token_spec_340",
+      "target_body_sha256": "e94a601ca5de9265e3940055f868476e0c06884f545100ffe244729c82b75f92",
+      "source_offset": 3122,
+      "source_body_sha256": "f074d93c4e6c0cc991e71eb09709336dea772792dcf19d866c0fcb62871a5888",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 3122,
+        "length": 340,
+        "body_sha256": "f074d93c4e6c0cc991e71eb09709336dea772792dcf19d866c0fcb62871a5888"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 284,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 304,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-44a5da0",
+      "label": "l1::perp_meta::PerpAssetInfo rmp_serde Serialize (CGU 2)",
+      "component": "assets",
+      "target": "node115",
+      "start": 71982496,
+      "end": 71982955,
+      "size": 459,
+      "family": "PerpAssetInfo",
+      "symbol": "ser_perp_asset_info_459",
+      "target_body_sha256": "a86a39082bb54c2eb49dccbe9f19138e23565fa79e9e9ecacca313ee96be6765",
+      "source_offset": 3462,
+      "source_body_sha256": "21ca8c25b55c04274d92473f710d2ea24d069d02434bcbcc8253590e83c9d3fd",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 3462,
+        "length": 459,
+        "body_sha256": "21ca8c25b55c04274d92473f710d2ea24d069d02434bcbcc8253590e83c9d3fd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 14,
+      "masked_bytes": 56,
+      "raw_equal_bytes": 403,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-469c700",
+      "label": "l1::margin_table::MarginTierSerde rmp_serde Serialize",
+      "component": "assets",
+      "target": "node115",
+      "start": 74041088,
+      "end": 74041365,
+      "size": 277,
+      "family": "MarginTierSerde",
+      "symbol": "ser_margin_tier_serde_277",
+      "target_body_sha256": "8cad8698758128fa13b3a6e464b87d09dc80a3e23f9b94cb8f5f0eefbde7d443",
+      "source_offset": 5415,
+      "source_body_sha256": "ef59951049920f6a839965d1c035903fb5c235a678cf2332020aac99407361b3",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 5415,
+        "length": 277,
+        "body_sha256": "ef59951049920f6a839965d1c035903fb5c235a678cf2332020aac99407361b3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "masked_bytes": 32,
+      "raw_equal_bytes": 245,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-46af5c0",
+      "label": "l1::perp_meta::PerpAssetInfoWithOraclePx rmp_serde Serialize (CGU 1)",
+      "component": "assets",
+      "target": "node115",
+      "start": 74118592,
+      "end": 74119114,
+      "size": 522,
+      "family": "PerpAssetInfoWithOraclePx",
+      "symbol": "ser_perp_asset_info_oracle_522",
+      "target_body_sha256": "6689881db96f9a447d33b36faaeddd74fecf5a5ac5e07bbf943d8a104651b4fb",
+      "source_offset": 5692,
+      "source_body_sha256": "06da418e4c919454ab1652744d12354204e8681eaa8aca2d0de7c0b89d4c879b",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 5692,
+        "length": 522,
+        "body_sha256": "06da418e4c919454ab1652744d12354204e8681eaa8aca2d0de7c0b89d4c879b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 302,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 326,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 362,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 17,
+      "masked_bytes": 68,
+      "raw_equal_bytes": 455,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-4d77b00",
+      "label": "l1::spot_meta::SpotGenesis rmp_serde Serialize (cmp0, CGU 3)",
+      "component": "assets",
+      "target": "node115",
+      "start": 81230592,
+      "end": 81231352,
+      "size": 760,
+      "family": "SpotGenesis",
+      "symbol": "ser_spot_genesis_760_cmp0",
+      "target_body_sha256": "103392b3c2c66c65cd30c8dd7096fe4a0dac8568d135992c4fda4cde8b314c7c",
+      "source_offset": 3921,
+      "source_body_sha256": "b66a3872bb401dd113f6b247d3804770ec3026d2b0a74e037ddf8d2e09d319a4",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 3921,
+        "length": 760,
+        "body_sha256": "b66a3872bb401dd113f6b247d3804770ec3026d2b0a74e037ddf8d2e09d319a4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 604,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 724,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-535fbc0",
+      "label": "l1::margin_table::MarginTier rmp_serde Serialize (CGU 2)",
+      "component": "assets",
+      "target": "node115",
+      "start": 87423936,
+      "end": 87424252,
+      "size": 316,
+      "family": "MarginTier",
+      "symbol": "ser_margin_tier_316",
+      "target_body_sha256": "3fced020b69bddf44ac2810a04376f78821df12bb85a1f9688a05be5dcd39840",
+      "source_offset": 1747,
+      "source_body_sha256": "e9e42713efa1802e6836c2ead5680221529750b0f65cc88294407c7e2cfbeab5",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 1747,
+        "length": 316,
+        "body_sha256": "e9e42713efa1802e6836c2ead5680221529750b0f65cc88294407c7e2cfbeab5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 9,
+      "masked_bytes": 36,
+      "raw_equal_bytes": 285,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-537f8a0",
+      "label": "l1::perp_meta::PerpAssetInfo rmp_serde Serialize (CGU 3)",
+      "component": "assets",
+      "target": "node115",
+      "start": 87554208,
+      "end": 87554667,
+      "size": 459,
+      "family": "PerpAssetInfo",
+      "symbol": "ser_perp_asset_info_459",
+      "target_body_sha256": "98a957709e57ae50aaf11e2e5fd84a5e09a7d777f063c24e2cbe83e7e78cb6f0",
+      "source_offset": 3462,
+      "source_body_sha256": "21ca8c25b55c04274d92473f710d2ea24d069d02434bcbcc8253590e83c9d3fd",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 3462,
+        "length": 459,
+        "body_sha256": "21ca8c25b55c04274d92473f710d2ea24d069d02434bcbcc8253590e83c9d3fd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 14,
+      "masked_bytes": 56,
+      "raw_equal_bytes": 413,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-53a7140",
+      "label": "l1::perp_meta::PerpAssetInfoWithOraclePx rmp_serde Serialize (CGU 2)",
+      "component": "assets",
+      "target": "node115",
+      "start": 87716160,
+      "end": 87716682,
+      "size": 522,
+      "family": "PerpAssetInfoWithOraclePx",
+      "symbol": "ser_perp_asset_info_oracle_522",
+      "target_body_sha256": "9e9eddbd6a07cc220aa6bc47d10c81d9cc8cc73a2f1ec637d8f39e15e9aaaa95",
+      "source_offset": 5692,
+      "source_body_sha256": "06da418e4c919454ab1652744d12354204e8681eaa8aca2d0de7c0b89d4c879b",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 5692,
+        "length": 522,
+        "body_sha256": "06da418e4c919454ab1652744d12354204e8681eaa8aca2d0de7c0b89d4c879b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 302,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 326,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 362,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 17,
+      "masked_bytes": 68,
+      "raw_equal_bytes": 466,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-5a268c0",
+      "label": "l1::perp_meta::PerpMeta rmp_serde Serialize (named, CGU 3)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94529728,
+      "end": 94530462,
+      "size": 734,
+      "family": "PerpMeta",
+      "symbol": "ser_perp_meta_734_named",
+      "target_body_sha256": "41f21ee3c31c4aba3b4425bb0fdc1dbb21ca3eb13366f779c39f6657c011d303",
+      "source_offset": 2063,
+      "source_body_sha256": "80ffde5c09dbcab18682d2fbdac521e5b070109d89c15278cbc791a690f4ab01",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2063,
+        "length": 734,
+        "body_sha256": "80ffde5c09dbcab18682d2fbdac521e5b070109d89c15278cbc791a690f4ab01"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 266,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 566,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 579,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 600,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 659,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 17,
+      "masked_bytes": 68,
+      "raw_equal_bytes": 666,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-5a27f30",
+      "label": "l1::spot_meta::SpotInfo rmp_serde Serialize (CGU 3)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94535472,
+      "end": 94535797,
+      "size": 325,
+      "family": "SpotInfo",
+      "symbol": "ser_spot_info_325",
+      "target_body_sha256": "5d3838a8596e68a4d528308f115fa81d0df44c54e3d191a16fe0f7d9ca7f53da",
+      "source_offset": 2797,
+      "source_body_sha256": "3988953f70411b179e925f72387e77b214d46dbd840d3bce81f641288edff73d",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2797,
+        "length": 325,
+        "body_sha256": "3988953f70411b179e925f72387e77b214d46dbd840d3bce81f641288edff73d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 10,
+      "masked_bytes": 40,
+      "raw_equal_bytes": 285,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-5a297f0",
+      "label": "l1::spot_meta::TokenSpec rmp_serde Serialize (CGU 3)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94541808,
+      "end": 94542148,
+      "size": 340,
+      "family": "TokenSpec",
+      "symbol": "ser_token_spec_340",
+      "target_body_sha256": "5e0e05fea020f5b30421e30e9ed4842ad557b1152787f514d94cec5e89e4b06f",
+      "source_offset": 3122,
+      "source_body_sha256": "f074d93c4e6c0cc991e71eb09709336dea772792dcf19d866c0fcb62871a5888",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 3122,
+        "length": 340,
+        "body_sha256": "f074d93c4e6c0cc991e71eb09709336dea772792dcf19d866c0fcb62871a5888"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 284,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 296,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w3-5b00700",
+      "label": "l1::funding::PerpFundingConfig rmp_serde Serialize (CGU 2)",
+      "component": "assets",
+      "target": "node115",
+      "start": 95422208,
+      "end": 95423195,
+      "size": 987,
+      "family": "PerpFundingConfig",
+      "symbol": "ser_perp_funding_cfg_987",
+      "target_body_sha256": "9ff895f89b27219bb15765536f6036701823917748e71cf554986238049c0ca1",
+      "source_offset": 760,
+      "source_body_sha256": "a4e9257f2c665214e7b8a26b030ec0770f28d6d1a9f3019a86e50cfebda3c58c",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 760,
+        "length": 987,
+        "body_sha256": "a4e9257f2c665214e7b8a26b030ec0770f28d6d1a9f3019a86e50cfebda3c58c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 513,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 537,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 574,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 604,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 633,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 646,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 676,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 719,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 741,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 759,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 784,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 802,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 827,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 848,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 25,
+      "masked_bytes": 100,
+      "raw_equal_bytes": 891,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

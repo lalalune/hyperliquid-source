@@ -8,12 +8,12 @@ This census matches rebuilt functions only against the 31 FDEs listed in the
 [storage residual census](../RE-009-i3910-storage-residual-fdes/README.md)
 (storage-disjoint, unregistered at commit `813e94283`). Restricting the targets
 keeps the census from tagging identical generic instantiations owned by other
-components as `storage`. It registers **6 windows, 411 B** (329 B raw-equal,
-relocation-qualified): the anyhow 1.0.86 window (100 B, dependency
-`vendored-crates`) and 4 small sysroot-generic thunks (53 B, dependency
-`rust-core`) registered earlier, and **one new tokio window, 258 B**
-(0x2ab9190, dependency `vendored-crates`). None of them is storage glue; they
-are library code instantiated in storage call paths.
+components as `storage`. It registers **7 windows, 781 B** (655 B raw-equal,
+relocation-qualified). Six were registered earlier: the anyhow 1.0.86 window
+(100 B), 4 small sysroot-generic thunks (53 B, `rust-core`) and the tokio
+window (258 B). **New in this revision: one alloc window, 370 B** (0x5165970,
+`BTreeMap::from_iter`, dependency `rust-alloc`). None of them is storage
+glue; they are library code instantiated in storage call paths.
 
 ## Observation (from `offline.log`)
 
@@ -25,6 +25,7 @@ are library code instantiated in storage call paths.
 | 0x46dcf90-0x46dcf99 | 9 | 5 | `<&std::io::Error as Debug>::fmt` (small tier) |
 | 0x56161a0-0x56161a9 | 9 | 6 | `<&std::io::Error as Debug>::fmt` (small tier) |
 | 0x2ab9190-0x2ab9292 | 258 | 207 | `drop_in_place<poll_future::Guard<BlockingTask<F>, BlockingSchedule>>` (tokio, TLS-relaxed) |
+| 0x5165970-0x5165ae2 | 370 | 326 | `<BTreeMap<K, V> as FromIterator<(K, V)>>::from_iter` (alloc) |
 
 The four small windows were already listed in the storage residual census and
 are newly registered here (none of the extents was in `research/byte-windows.json`).
@@ -75,7 +76,9 @@ an `Arc` and 960 B of plain data (992 B closure, so the stage gets its own tag a
 is 1000 B) and can panic, so the guard has a landing pad. The harness needs
 `codegen-units = 1`; with the default 16 units `set_stage` stays an outlined 247 B
 function (the target has that form for other types, for example 0x16e2a10) and no
-separate guard drop exists (scratch builds, not logged). The other five windows
+separate guard drop exists (`controls.py`, variant `main-crate-cgu16` in
+`offline.log`: two outlined `set_stage` copies, 247 B and 237 B, and no
+`poll_future` Guard drop symbol; the baseline has the 258 B Guard drop). The other five windows
 are unchanged under `codegen-units = 1`.
 
 Inference and limits: the probe closure type stands in for the target closure.
@@ -85,6 +88,48 @@ The match fixes the layout facts above, not the closure body or its output type
 crate; this body does not distinguish nearby tokio versions. `classify_symbol`
 admits a symbol that names the probe crate only for this one generic prefix
 (`GENERIC_OVER_PROBE_TYPE`).
+
+## BTreeMap from_iter (0x5165970)
+
+Observation (target disassembly, `offline.log` bindings): the caller
+0x4e33ef0 passes a 40 B iterator by pointer: two captured pointers, an
+`array::IntoIter` range 0..2 and the data word 0x100 (keys 0 and 1). The Vec
+collect 0x5b77f30 (16 B elements) calls the fold 0x543e5b0, which for each key
+calls 0x57c6530 (the core L1 open in the residual list) with the key in edx and
+a `&str` read through the second capture, allocates 0x68 B (an `Arc` with an
+88 B value) and stores the key byte at element+0 and the `Arc` at element+8.
+`bulk_push` 0x4ce0120 stores the key byte at leaf+0x64, the value pointer at
+leaf+8, compares keys by byte and on a duplicate key runs `lock dec` on the
+dropped `Arc`. So the map is `BTreeMap<K, Arc<V>>` with K a 1 byte enum (tags 3
+and 4 are the `Peekable` None niches), built from
+`[K::A, K::B].into_iter().map(|k| (k, Arc::new(open(ctx, k, s)))).collect()`.
+
+Method: `harness/btmap` is a second crate with the default 16 codegen units.
+`btmap::ballast` instantiates the same std generics for 16 other types, and
+the value drop (`Db::drop` calls a function that can panic) can unwind.
+An earlier revision of this README said both were required (no unwinding
+drop: 345 B; one module: 376 B; modules without ballast: 847 B). Those numbers
+came from unlogged scratch builds, and the logged controls do not reproduce
+them: `controls.py` (last section of `offline.log`) rebuilds the harness with
+the value drop made non-panicking, with no `Drop` impl, with one module and no
+ballast, with modules and no ballast, and with 16 codegen units in the main
+crate. In every variant the `from_iter` called by `build_map` in the linked
+binary is 370 B with the same masked instruction stream
+(`84-insn/9d9db5646954`) as the baseline. So the ballast and the unwinding
+value drop are not shown to matter for this body; they stay in the harness
+because the census was generated with them.
+The 370 B copy in
+`offline.log` is equal to the target except relocation fields; every
+binding lands on the target function of the same role (Vec collect, bulk_push,
+insertion sort, driftsort, jemalloc, `handle_alloc_error`, the outlined
+`Vec<(K, Arc<V>)>` drop 0x51b2290, `panic_in_cleanup`).
+
+Inference and limits: the probe types stand in for the target key enum and
+value type. The match fixes their layout (1 byte key, 8 byte `Arc`, value drop
+may unwind), not their names. The registry label on 0x51b2290 names a
+different probe type with the same layout; the binding gate checks the address
+and role, not the type name. The callers 0x4e33ef0 (949 B) and 0x57c6530
+(2948 B) remain unreproduced.
 
 ## Small tier gate
 
@@ -110,7 +155,8 @@ logged here.
 
 `harness/` is a standalone bin (anyhow =1.0.86, tikv-jemallocator =0.6.0 as the
 global allocator, tokio =1.53.1 (features `full`), `lto = "thin"`,
-`codegen-units = 1`, `overflow-checks = true`, no unsafe code).
+`codegen-units = 1`, `overflow-checks = true`, no unsafe code), plus the path
+crate `harness/btmap` (`codegen-units = 16`, no dependencies, no unsafe code).
 `census.py` is the RE-009 rocksdb crate census (gates: exact FDE extent,
 at least 48 B, relocation-qualified comparison, no first-party Location,
 relocation-binding gate) with targets restricted to the residual list and
@@ -119,13 +165,26 @@ attribution by crate rule.
 ```sh
 bash research/work-items/RE-009-i3910-storage-residual-rebuilds/check.sh
 python3 tools/register_census_delta.py research/work-items/RE-009-i3910-storage-residual-rebuilds
+python3 -B research/work-items/RE-009-i3910-storage-residual-rebuilds/controls.py   # control builds (optional, about 2 min)
 ```
+
+## Overlap gate
+
+`census.py` refuses any window that another packet already holds. Work-item
+records that only restate one of this census's own registered extents are
+not counted as held: `RE-009-i3910-storage-relocations-wave4/comparison.json`
+lists 0x1696120 and 0x5165970 under this census's window ids, and
+`RE-009-node115-core-hub-collection/records.json` (on main since the #11149
+merge, after this census registered 0x5165970) compares the same 0x5165970
+extent (370 B, 326 raw-equal) with no registry row of its own. Windows
+registered by other packets still count as held. Registry credit for
+0x5165970 stays with this census, once.
 
 ## Unknowns
 
-- 16 of the 31 residual FDEs are still uncovered. The last step of `offline.log`
-  (residual census `--check`, run before this commit registers 0x2ab9190) reports
-  14 covered: the 5 earlier windows of this census and 9 from other packets.
+- 15 of the 31 residual FDEs are still uncovered. The last step of `offline.log`
+  (residual census `--check`, run before this commit registers 0x5165970) reports
+  15 covered: the 6 earlier windows of this census and 9 from other packets.
 - `DebugSet::entries` for `btree_set::Iter<String>` (0x25f8440, 0x41c6d50,
   0x50ede10, 585 B each) is not reproduced. Observation: the target calls an
   outlined `btree_map::Iter<String, SetValZST>::next` (0x2389250, 534 B; it

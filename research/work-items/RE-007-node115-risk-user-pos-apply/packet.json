@@ -1,0 +1,18 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-user-pos-apply",
+ "windows": [
+  {
+   "id": "node115-risk-user-pos-apply-4487db0",
+   "function": "Ch::apply (clearinghouse per-user position event push)",
+   "symbol": [
+    "2Ch",
+    "5apply"
+   ],
+   "start": "0x4487db0",
+   "role": "per-user position event: user state lookup (IndexMap get wrapper 0x4716be0, LazyLock empty default), L1Map<u64,Pos> leverage/szi lookup with default-leverage fallback 0x420adb0, oracle.rs:433 row mark, push of a 0x41-byte record via 0x4483bb0 (extent mismatch: built size differs from 490 B)",
+   "attribution": "Panic location l1/src/clearinghouse/oracle/oracle.rs:433 for the row index; callees 0x4716be0, 0x420adb0, 0x4483bb0, 0x455cb20 (VecDeque binary_search_by) and 0x35be560 (BTree search_tree, called in the target, inlined in the build)."
+  }
+ ]
+}

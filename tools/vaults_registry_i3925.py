@@ -67,3 +67,23 @@ def upsert_windows(new_windows, shard="research/byte-windows/fp-vaults.json", ev
         idx.setdefault("evidence_sha256", {}).update(evidence)
         index_path.write_text(_dump(idx), encoding="utf-8")
     return len(old), len(fresh)
+
+
+def overlaps(index=None):
+    """Pairs of overlapping node115 windows in the materialized registry (index + shards)."""
+    ws = sorted((w["start"], w["end"], w["id"]) for w in load(index)["windows"] if w.get("target") == "node115")
+    out, reach = [], None
+    for w in ws:
+        if reach and w[0] < reach[1]:
+            out.append((reach, w))
+        if not reach or w[1] > reach[1]:
+            reach = w
+    return out
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--overlaps"]:
+    pairs = overlaps()
+    for a, b in pairs:
+        print(a[2], hex(a[0]), hex(a[1]), "overlaps", b[2], hex(b[0]), hex(b[1]))
+    print("node115 window overlaps:", len(pairs))
+    sys.exit(1 if pairs else 0)

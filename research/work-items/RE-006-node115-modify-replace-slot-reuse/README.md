@@ -18,10 +18,13 @@
   kind-2 (insert) and kind-3 (removal) records, and the name of that field from `Book`'s serde
   impls (`0x5913e10` serialize, `0x2fac6e0` sequence deserialize). It also adds a census of the
   insert record's stores, and the resulting `LevelDiffEvent` correction in `src/node115-orderbook`.
+  Section (d) adds the size-modify record: the four record builders `0x5192060`, `0x25da3e0`,
+  `0x5192240` and `0x25da200`, their direct callers, and the RSI source at the three calls in
+  insert_order `0x5901dd0`.
 - Scope excluded: arm Y and the twin/CGU-A copies; callee internals other than those named; the
   meaning of the guarded counts; other writers of `Book.asset` (constructors, clones, map
-  deserializers); the `0x2c8` size-modify record of `0x25da200`; runtime behaviour. No progress
-  gate changes.
+  deserializers); the RSI sources of the `0x2c8` size-modify copies beyond their callers' loads;
+  runtime behaviour. No progress gate changes.
 
 ## Reproduce
 
@@ -38,15 +41,22 @@ its summary byte for byte (`--write` regenerates it). Nothing from the target is
 
 ## Evidence
 
-Coordinates are ELF virtual addresses. `records.json` holds 16 FDE identities, 26 direct calls,
-165 instruction facts, 5 caller censuses, 8 walks, 91 reaching-definition rows, 2 import rows, 10
-frame-slot censuses, 2 incoming-slot censuses, 2 dominator rows, 9 CFG regions with a whole-`.text`
-reachability summary, 4 guards, 10 string literals, 1 reciprocal, 2 relocated `&str` slots, 17
-unreachability rows and 35 corruption controls.
+Coordinates are ELF virtual addresses. `records.json` holds 25 FDE identities, 32 direct calls,
+249 instruction facts, 9 caller censuses, 11 walks, 119 reaching-definition rows, 2 scoped slot
+rows, 2 import rows, 14 frame-slot censuses, 2 incoming-slot censuses, 3 dominator rows, 9 CFG
+regions with a whole-`.text` reachability summary, 4 guards, 10 string literals, 1 reciprocal, 2
+relocated `&str` slots, 21 unreachability rows and 41 corruption controls.
 
 Reaching definitions resolve switch tables (`lea base; movsxd [base+idx*4]; jmp reg`) the same way
 the region and incoming-slot CFG does. insert_order needs this (table jump at `0x59025ae`); any
 other indirect jump is still rejected.
+
+Scoped slot rows (section (d)) are reaching rows for a slot whose whole-body census is too broad
+to review: `[rsp+0x6f0]` in insert_order has 115 frame pointers below it. As in a slot reaching
+row, the explicit stores that reach the use on every path must be exactly the listed definitions.
+The pointer review is restricted to the instructions on some path from a definition to the use,
+and the row records how many there are. Pointers taken elsewhere in the body are assumed not to
+be written through by a callee in that region (see Assumptions).
 
 Stack writes do not rely on Capstone's access flags alone. Capstone 5.0.7 marks the memory
 destination of `movups` as read only, for example `movups xmmword ptr [rsp + 0x78], xmm0` at
@@ -284,6 +294,85 @@ instruction.
 `asset` (u64) at `+0x28`. Neither record has a timestamp field, and the removal record has no size
 field.
 
+### (d) The size-modify record's `+0x28` is the book `asset`
+
+**Four record builders (observation).** `0x5192060` and `0x25da3e0` push `0x2b8`-byte records,
+and `0x5192240` and `0x25da200` push `0x2c8`-byte records (`imul rdi, rbp, size` and `mov edx, size`
+for the copy from `lea rsi, [rsp+0x10]`). All four store `2` at record `+0x0` and `+0x8`, and RSI
+at `+0x28` (`mov [rsp+0x38], rsi`: `0x51920dc`, `0x25da45c`, `0x51922bc`, `0x25da27c`). In
+`0x5192060`, a census of the whole record frame `[rsp+0x10, rsp+0x2c8)` finds exactly ten writes:
+
+- `2` at `+0x0` and `+0x8` (`0x51920ea`, `0x51920bf`);
+- the old size `[rdi+0xe0]` at `+0x10` and the new size (RDX) at `+0x18` (`0x51920c8`, `0x51920cd`);
+- px `[rdi+0xb0]` at `+0x20` (`0x51920d7`);
+- **RSI at `+0x28`** (`0x51920dc`, RSI unchanged from entry);
+- the oid `[rdi+0xf0]` at `+0x30` (`0x51920e1`);
+- the user `[rdi+0xf8]` at `+0x38` and `+0x48` (`0x51920ac`, `0x51920a1`) and the side `[rdi+0xd2]`
+  at `+0x4c` (`0x51920e6`).
+
+The RSI store is the only definition of `+0x28` that reaches the record copy `0x519211d`. The
+frame's three low pointers are the copy source, an unwrap panic after the copy and a landing pad;
+two unreachability rows cover the last two.
+
+**Direct callers (observation, whole-`.text` census).**
+
+| Builder | Record | Callers |
+| --- | --- | --- |
+| `0x5192060` | `0x2b8` | insert_order `0x5901dd0` (`0x59031fd`, `0x5904d05`, `0x5905009`); `0x5909b30` (3) |
+| `0x25da3e0` | `0x2b8` | `0x23ebea0` (3) |
+| `0x5192240` | `0x2c8` | `0x5905cf0` (`0x59073fe`), `0x590da50` (`0x590f15e`) |
+| `0x25da200` | `0x2c8` | `0x23f0a80` (`0x23f20f0`) |
+
+**Journal.** In insert_order `0x5901dd0`, RCX at each of the three calls is a load of the
+incoming journal slot `[rsp+0xed0]` (`0x59031e5`, `0x5904cf5`, `0x5904ff6`; register rows). That
+is the slot that feeds ring append in section (a), so these records go to the journal that
+receives the insert record.
+
+**RSI at `0x5904d05` and `0x5905009` is `[book+0x110]` (observation).**
+
+- `0x5904d05`: RSI = `[rsp+0x60]` (`0x5904ceb`). The only store reaching that load is
+  `mov [rsp+0x60], rax` (`0x5904bcb`); the census's two low pointers are unwrap panics with
+  unreachability rows. RAX there is `mov rax, [rsp+0x6f0]` (`0x5904bc3`).
+- `0x5905009`: RSI = R14 (`0x5904ff0`), and R14 is `mov r14, [rsp+0x6f0]` (`0x5904fa8`).
+- Two scoped slot rows show that `mov [rsp+0x6f0], rdx` (`0x5904867`) is the only store reaching
+  either load. RDX is `mov rdx, [rbp+0x110]` (`0x5904860`). The five RBP definitions reaching it
+  are all `mov rbp, [rsp+8]` (`0x5903b48`, `0x5904022`, `0x590431e`, `0x590461b`, `0x59046bb`),
+  and each of those loads is reached only by `0x5901e33`, the book spill of section (c).
+- Region pointers reviewed in the scoped rows (171 and 363 instructions): the closure state at
+  `rsp+0x300` passed to `0x5b7f350`, the user copy at `rsp+0x670`, the Vec header at `rsp+0xc0`,
+  and the slot itself. `0x59049a6` stores the slot's address at `[rsp+0x330]` in that closure
+  state, and `0x5b7f350` is assumed only to read through it.
+
+**RSI at `0x59031fd` is an asset id from the fill struct (observation, provenance partial).**
+
+- RSI = `[rsp+0xe68]` (`0x59031d8`). The memcpy at `0x59031a8` copies `0x278` bytes from
+  `rsp+0x300` (R12 = `0x590316a`) to `rsp+0xc20`, so the load reads field `+0x248` of that struct.
+  A dominator row and two walks (both sides of the overflow branch `0x59031c5`) show that nothing
+  stores to it between the copy and the load.
+- The struct at `rsp+0x300` is itself a `0x278`-byte copy (`0x590311b`) of the struct at
+  `rsp+0x7b0` (R12 = `0x5902f39`). A walk keeps its `+0x248` field (`[rsp+0x548]`) unchanged to
+  `mul qword [rsp+0x548]` (`0x590312b`). With `movabs rax, 0x346dc5d63886594b` and `shr r13, 0xb`,
+  this is the exact division by 10000 of section (c). The quotient is checked against
+  `[ctx+0x7d0]` and scaled by `0x510` into `[ctx+0x7c8]`, with ctx = `[rsp+0x20]`, the entry R9
+  (`0x5901e2e`, only writer).
+- The book path does the same to `[book+0x110]` at `0x59048cd`..`0x59048fb`: same reciprocal,
+  same ctx slot, same bound, stride and table. The field is used exactly as an asset id.
+- Between the divide and the second copy, `0x5903192` passes the struct's address (RDX = R12) to
+  the callee behind GOT slot `0x64e5ab0`. Whether the field still holds that value at `0x59031a8`
+  is not shown.
+
+**The `0x2c8` builders (observation, partial).** At `0x59073fe` and `0x590f15e`, RSI is
+`[rsp+0x1468]` (`0x59073db`, `0x590f13b`). At `0x23f20f0` it is `[rsp+0x14c8]` (`0x23f20d0`).
+Each is the only RSI definition reaching its call. Further back they are not traced.
+
+**Result.** The size-modify record that insert_order `0x5901dd0` pushes into the book step's
+journal is a `0x2b8`-byte record, the same size as the insert and removal records. Its `+0x28` is
+the book `asset` at two of the three calls and an asset id from the fill struct at the third.
+Apart from the new size (RDX) and RSI, every value in the record frame is a constant or comes from
+the order element, so the record has no timestamp. The
+`0x2c8` record of `0x25da200` has the same layout, with `+0x28` = RSI; its caller's source is not
+resolved.
+
 ## Implementation and comparison
 
 `src/node115-orderbook` models modify as cancel then insert and does not track slab indices, so
@@ -298,16 +387,59 @@ Section (c) corrects the crate's `LevelDiffEvent` (`src/priority_level.rs`):
   is the book `asset`. `timestamp` is replaced by `asset: u64`.
 - `PriorityLevelQueue::insert_resting` and `remove_order` take the book `asset`. `timestamp` still
   feeds the priority ring entry.
-- `OrderSizeModified` (the `0x2c8` record of `0x25da200`) is not examined here and is unchanged.
+- `OrderSizeModified` carried `timestamp`. Section (d) shows that the size-modify record holds no
+  timestamp. Besides constants, the new size (RDX) and fields of the order element, it stores only
+  RSI, at `+0x28`, which is the book `asset`. The field is replaced by `asset: u64`, and
+  `PriorityLevelQueue::modify_order_sz` and `OrderRecord::modify_sz` take the asset instead of a
+  timestamp. The doc comments now cite `0x5192060`, the `0x2b8`
+  builder that insert_order calls. `LEVEL_MODIFY_DIFF_BYTES` (712) keeps its value and is
+  documented as the record size of the `0x2c8` builders.
 
 The only users are the crate's own tests (`rg` over every Rust file).
 `tests/integration.rs`, `tests/priority_expiry.rs` and `tests/modify_price_guard.rs` pass the asset.
-The integration test now asserts the full `OrderInserted` and `OrderRemoved` events. Mutating
-either emitted `asset` (removal `asset ^ 1`, insert `0`) fails that test.
+`priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115` in `tests/integration.rs`
+asserts the full event at each of the three emission sites:
+
+- the `OrderInserted` of the `!= 1` arm (`None`, call `0x59119d1`), steps 1 and 2;
+- the `OrderInserted` of the `== 1` arm (`Some(priority)`, call `0x5911a3f`), steps 3 to 5. Their
+  `insert_before_oid` values are `Some(100)`, `Some(102)` and `Some(102)`: the oid of the range hit
+  or of `level.cursor` (`0x591197d..0x5911a03`), which the shared insert loads from the slot
+  (`0x58df400`) and stores at record `+0x10` (`0x58df49e`);
+- the `OrderRemoved` of step 7.
+
+**Review correction (round 3).** The previous version of this paragraph said that mutating either
+emitted `asset` fails the integration test. Only the `!= 1` arm insert and the removal were
+asserted, so the `== 1` arm insert, which models the arm of review finding 1, was unguarded.
+Single-line mutants of `src/priority_level.rs` (SHA-256 `5e9e995d…221a`), each run with
+`cargo +1.95.0 test --offline` (36 tests) and then restored:
+
+| Mutant | Line | Before the fix | After the fix |
+| --- | --- | --- | --- |
+| `!= 1` arm insert `asset: asset ^ 1` | 236 | fails `integration.rs:528` | fails `integration.rs:528` |
+| `== 1` arm insert `asset: asset ^ 1` | 274 | all 36 pass | fails `integration.rs:585` |
+| `== 1` arm insert `asset: 0` | 274 | all 36 pass | fails `integration.rs:585` |
+| `== 1` arm insert `asset: timestamp` | 274 | all 36 pass | fails `integration.rs:585` |
+| `== 1` arm `insert_before_oid: None` | 273 | all 36 pass | fails `integration.rs:585` |
+| removal `asset: asset ^ 1` | 341 | fails `integration.rs:601` | fails `integration.rs:626` |
+
+The fix adds one assertion of all five `OrderInserted` events after step 5; no model code changes.
+
+After the section (d) change, the same harness on the new `src/priority_level.rs` (SHA-256
+`d0a0488d…e7c5`, 38 tests) kills all nine mutants. The six above fail at the same
+`integration.rs` lines. The three new ones all fail `integration.rs:605`, the size-modify
+assertion with `asset` = 10005: the `OrderSizeModified` push with `asset: asset ^ 1` or
+`asset: 0`, and `modify_order_sz` forwarding `asset ^ 1` to `modify_sz`.
+
+Merge #11149 (`ec8efcfac9`, landed while this was rebased) moved the `OrderInserted` push after a
+shared `link_resting`, so the current file (SHA-256 `c0a97be0…1c19`, 38 tests) has one insert
+push for both arms. On it the same harness kills all seven applicable mutants: the insert's
+`asset ^ 1` and `asset: 0` (`integration.rs:528`), its `insert_before_oid: None` and
+`link_resting` returning `None` for the priority arm (`:585`), the removal's `asset ^ 1` (`:626`),
+and the size-modify `asset ^ 1` and the forwarded `asset ^ 1` (`:605`).
 
 ## Results and limitations
 
-`verification.json` records the result. All facts pass, and each of the 35 corruption controls is
+`verification.json` records the result. All facts pass, and each of the 41 corruption controls is
 rejected by its expected family:
 
 - stores to either incoming slot and a pointer to `rsp+0x700` are rejected by `incoming`;
@@ -343,6 +475,16 @@ rejected by its expected family:
   - an extra record store `mov [rsp+0x50], rax` (`0x58df45e`) is rejected by `frame_slots`.
     Before the census, it passed every family.
 
+- section (d) controls:
+  - an SSE store `movups [rsp+0x6f0], xmm0` at `0x59049a6`, inside the asset spill's region, is
+    rejected by `scoped_slots`, and so is an extra frame pointer `lea rax, [rsp+0x6e8]` at
+    `0x59049c3`;
+  - RSI clobbered before the call `0x5904d05` (`0x5904cf0`) and a second record `+0x28` store in
+    `0x5192060` (`0x51920e1`) are rejected by `reaching`;
+  - a store to the second fill copy's field before the RSI load (`0x59031ba`) is rejected by
+    `paths`;
+  - `0x25da200` storing RDX at record `+0x28` is rejected by `insns`.
+
 **Review correction (finding 1).** The first version of this packet proved the journal only on the
 `!= 1` arm (call `0x59119d1`). Before this fix, the `0x5911a32` overlay and the `0x5911a33` clobber
 both passed all 13 fact families (reproduced by running the families on each overlay). The new
@@ -357,6 +499,10 @@ Assumptions:
 - SysV callee-saved registers are preserved.
 - Writes through a pointer stay inside the object it addresses.
 - Landing pads are entered at the post-prologue depth.
+- In a scoped slot row, no callee in the definition-use region writes the slot through a frame
+  pointer taken outside that region.
+- The closure run by `0x5b7f350` only reads the asset through the slot address captured at
+  `0x59049a6`.
 
 Unresolved:
 
@@ -376,6 +522,13 @@ Unresolved:
   same-size twin `0x2fad290` stores `[rbx+0x110]` at `0x2fadbb7`. Book construction for a new
   asset, clones, and the map deserializers that use the same `Expected` slots are not read. The
   invariant `books[a % 10000].asset == a` is therefore inferred, not shown.
+- **Fill-struct provenance.** RSI at `0x59031fd` is field `+0x248` of a struct built by the calls
+  at `0x5903041` (`0x5588d90`), `0x590306b` (`0x5911dd0`) and `0x5903073` (`0x5948250`). It is
+  divided like an asset id, but that it equals `[book+0x110]` is not shown, and `0x64e5ab0`
+  receives the struct's address before the second copy.
+- **`0x2c8` builders.** Their callers' RSI sources (`[rsp+0x1468]`, `[rsp+0x14c8]`) and the book
+  type that uses the `0x2c8` journals are not traced. The `0x5909b30` and `0x23ebea0` calls of the
+  `0x2b8` builders are only censused.
 - **Element-4 decoder.** `0x38d28a0` is not read; that it decodes a u64 follows only from the
   serializer side.
 
@@ -383,5 +536,5 @@ No gate change is requested.
 
 Next question: does any indirect call in the region callees' closure reach one of the 16
 address-taken ancestors? Ten are stored only in RELATIVE slots (nine in `.data.rel.ro`, `0x5a6e1e0`
-in `.got`), and six only by `lea`. Also: does the `0x2c8` record of `0x25da200`
-(`OrderSizeModified`) carry a timestamp or the asset?
+in `.got`), and six only by `lea`. Also: trace field `+0x248` of the fill struct at `rsp+0x7b0` in
+insert_order back through `0x5588d90` and `0x64e5ab0` to the book or order asset.

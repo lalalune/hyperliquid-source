@@ -1,0 +1,15 @@
+RE-010 #3914 Linux x86-64 #115 python3 research/work-items/RE-010-node115-base-entry-ntl-identity/verify.py --controls
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+{"slot": "0x64e5b68", "indirect_callers": ["0x241acaf", "0x2c25b7f", "0x555b5aa", "0x555c76a", "0x593c6e6", "0x593d376"]}
+{"control": "direct_get", "size": 391, "target_size": 386, "raw_differing_bytes": null}
+[386, 342, 342]
+second run, read-only (records.json and body.bin must not drift):
+{"slot": "0x64e5b68", "indirect_callers": ["0x241acaf", "0x2c25b7f", "0x555b5aa", "0x555c76a", "0x593c6e6", "0x593d376"]}
+[386, 342, 342]
+registry overlap check (python3 overlaps.py; empty output = no overlapping node115 windows):
+unit test:
+Ran 2 tests in 42.413s
+
+OK

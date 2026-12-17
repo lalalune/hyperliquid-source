@@ -72,6 +72,11 @@ class ActionSerializeDispatch115Tests(unittest.TestCase):
         self.assertIn('1260 non-relocation byte flips, 481 +8 relocation shifts, 4 extent truncations, '
                       '372 literal mutations, 1 Location mutation, 91 jump-table swaps', out)
         self.assertIn('0x36ab7f0 already registered as node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0', out)
+        self.assertNotIn('0x36b1600 already registered', out)
+        self.assertIn('registry: 3 windows of this packet registered unchanged (11123 B), evidence pinned; 0x46d72c0 '
+                      'registered as node115-fp-i3912-tagged-arm-reassess-fees-46d72c0 (same extent and digest; its '
+                      "201 B rebuild has this packet's 198 B instructions and call offsets plus one duplicated "
+                      'mov [rbx], rbp tag store)', out)
         self.assertIn('unmatched 0x46d72c0 (201 B): the 198 B rebuild equals 2 other FDE(s)', out)
         self.assertIn('one flipped byte matches none', out)
         self.assertIn('encoding 81a474797065a46e6f6f70 match', out)

@@ -77,6 +77,7 @@ fn aws_name_all_79_variants_roundtrip_and_node115_shifts() {
     assert_eq!(AwsName::from_discriminant(79), None);
     assert_eq!(AwsName::from_discriminant(255), None);
     assert_eq!(format!("{VariantNotFound:?}"), "VariantNotFound");
+    assert_eq!(VariantNotFound.to_string(), "Matching variant not found");
 }
 
 #[test]

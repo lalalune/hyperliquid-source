@@ -1,0 +1,315 @@
+RE-012 | Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline excerpts. See README.md for exact commands, profiles and scope. Omitted build progress and personal paths.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+Offline lockfile additions
+     Locking 11 packages to latest Rust 1.95.0 compatible versions
+      Adding getrandom v0.2.17
+      Adding ppv-lite86 v0.2.21
+      Adding proc-macro2 v1.0.107
+      Adding quote v1.0.47
+      Adding rand v0.8.5 (available: v0.8.8)
+      Adding rand_chacha v0.3.1
+      Adding rand_core v0.6.4
+      Adding syn v2.0.119
+      Adding unicode-ident v1.0.27
+      Adding zerocopy v0.8.66
+      Adding zerocopy-derive v0.8.66
+note: pass `--verbose` to see 2 unchanged dependencies behind latest
+Previous 12-unit replay failed to select the reset at displacement 527
+    ACQUIRE: acquire, COMPUTE: compute, RESET: select(group, reference(count, 527), 0)}
+ValueError: not enough values to unpack (expected 1, got 0)
+Initial order probe before including the packed-word dependency
+error[E0432]: unresolved import `node115_packed_word_step`
+Locked release, controls and order probe a
+    Finished `release` profile [optimized] target(s) in 15.06s
+    Finished `release` profile [optimized] target(s) in 15.06s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 27 calls, 1037 native mutations
+0x4770c30 94 94 (76, 74, [])
+0x47735c0 19 19 (15, 15, [])
+0x476f480 20 20 (16, 16, [])
+0x4770c90 675 675 (612, 608, [])
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 725 extent mismatch
+0x4780430 1039 1056 extent mismatch
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1819, 'raw_equal_bytes': 1639, 'relocation_bytes': 192, 'non_relocation_bytes': 1627, 'equal_non_relocation_bytes': 1627, 'windows': 5, 'raw_equal_windows': 0, 'relocation_qualified_windows': 5}
+records 0x47721f0 824 824 (718, 716, 0) {'redirects': 27, 'unmasked': 716}
+records 0x4772530 1203 1212 extent mismatch 
+records 0x476b250 644 644 (624, 624, 0) {'redirects': 5, 'unmasked': 624}
+records 0x476fe80 81 81 (69, 61, 0) {'redirects': 5, 'unmasked': 61}
+records 0x476ff50 209 209 (175, 173, 0) {'redirects': 9, 'unmasked': 173}
+records 0x47708f0 61 61 (53, 53, 0) {'redirects': 2, 'unmasked': 53}
+supporting 0x47702a0 61 61 (53, 53, 0) {'redirects': 2, 'unmasked': 53}
+supporting 0x141e251 19 19 (15, 15, 0) 
+supporting 0x141e264 21 21 (13, 13, 0) 
+supporting 0x141e3a0 408 408 (364, 364, 0) 
+supporting 0x1548bb0 909 446 extent mismatch 
+supporting 0x1680cab 20 20 (12, 12, 0) 
+supporting 0x4766c60 849 849 (826, 825, 0) 
+supporting 0x476f480 20 20 (16, 16, 0) 
+supporting 0x4770650 144 144 (118, 112, 0) 
+supporting 0x4770c30 94 94 (76, 74, 0) 
+supporting 0x47735c0 19 19 (15, 15, 0) 
+variants 0x47721f0 824 824 (645, 716, 73) 
+variants 0x47721f0 824 834 extent mismatch 
+variants 0x4770c90 675 671 extent mismatch 
+warning: unused import: `timing::sample_one_in`
+warning: unused imports: `ResetTiming` and `reset_timing`
+warning: 2 warnings emitted
+default read result=42 draws=1 minute=1
+default write result=42 draws=1 minute=1
+tracked read result=42 draws=1 minute=1
+tracked write result=42 draws=1 minute=1
+disabled read result=42 draws=0 minute=1
+disabled write result=42 draws=0 minute=1
+warning: unused import: `timing::sample_one_in`
+warning: unused imports: `ResetTiming` and `reset_timing`
+warning: 2 warnings emitted
+negative control rejected a read draw while held
+Locked release, controls and order probe b
+    Finished `release` profile [optimized] target(s) in 12.89s
+    Finished `release` profile [optimized] target(s) in 17.67s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 27 calls, 1037 native mutations
+0x4770c30 94 94 (76, 74, [])
+0x47735c0 19 19 (15, 15, [])
+0x476f480 20 20 (16, 16, [])
+0x4770c90 675 675 (612, 608, [])
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 725 extent mismatch
+0x4780430 1039 1056 extent mismatch
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1819, 'raw_equal_bytes': 1639, 'relocation_bytes': 192, 'non_relocation_bytes': 1627, 'equal_non_relocation_bytes': 1627, 'windows': 5, 'raw_equal_windows': 0, 'relocation_qualified_windows': 5}
+records 0x47721f0 824 824 (718, 716, 0) {'redirects': 27, 'unmasked': 716}
+records 0x4772530 1203 1212 extent mismatch 
+records 0x476b250 644 644 (624, 624, 0) {'redirects': 5, 'unmasked': 624}
+records 0x476fe80 81 81 (69, 61, 0) {'redirects': 5, 'unmasked': 61}
+records 0x476ff50 209 209 (175, 173, 0) {'redirects': 9, 'unmasked': 173}
+records 0x47708f0 61 61 (53, 53, 0) {'redirects': 2, 'unmasked': 53}
+supporting 0x47702a0 61 61 (53, 53, 0) {'redirects': 2, 'unmasked': 53}
+supporting 0x141e251 19 19 (15, 15, 0) 
+supporting 0x141e264 21 21 (13, 13, 0) 
+supporting 0x141e3a0 408 408 (364, 364, 0) 
+supporting 0x1548bb0 909 446 extent mismatch 
+supporting 0x1680cab 20 20 (12, 12, 0) 
+supporting 0x4766c60 849 849 (826, 825, 0) 
+supporting 0x476f480 20 20 (16, 16, 0) 
+supporting 0x4770650 144 144 (118, 112, 0) 
+supporting 0x4770c30 94 94 (76, 74, 0) 
+supporting 0x47735c0 19 19 (15, 15, 0) 
+variants 0x47721f0 824 824 (645, 716, 73) 
+variants 0x47721f0 824 834 extent mismatch 
+variants 0x4770c90 675 671 extent mismatch 
+warning: unused import: `timing::sample_one_in`
+warning: unused imports: `ResetTiming` and `reset_timing`
+warning: 2 warnings emitted
+default read result=42 draws=1 minute=1
+default write result=42 draws=1 minute=1
+tracked read result=42 draws=1 minute=1
+tracked write result=42 draws=1 minute=1
+disabled read result=42 draws=0 minute=1
+disabled write result=42 draws=0 minute=1
+warning: unused import: `timing::sample_one_in`
+warning: unused imports: `ResetTiming` and `reset_timing`
+warning: 2 warnings emitted
+negative control rejected a read draw while held
+IP constructor regression check with new focused and control objects
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1402, 'raw_equal_bytes': 1244, 'relocation_bytes': 160, 'non_relocation_bytes': 1242, 'equal_non_relocation_bytes': 1242, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Protected ranges 12 controls {'redirects': 40, 'unmasked': 1242}
+records 0x47710e0 1402 1402 1242
+supporting 0x47735c0 19 19 15
+supporting 0x141e3a0 408 408 364
+supporting 0x476f480 20 20 16
+supporting 0x4770550 21 21 17
+supporting 0x476fee0 99 99 83
+supporting 0x4771660 239 239 199
+supporting 0x1689420 266 266 258
+supporting 0x1680e80 44 44 40
+supporting 0x141e251 19 19 15
+supporting 0x141e264 21 21 13
+supporting 0x4770730 109 109 89
+supporting 0x4770650 144 144 112
+supporting 0x47702e0 112 112 92
+supporting 0x5ce88c0 30 30 26
+supporting 0x1680cab 20 20 12
+unmatched 0x154c700 1547 581 extent mismatch
+unmatched 0x1548bb0 909 446 extent mismatch
+unmatched 0x15516f0 1790 738 extent mismatch
+variants 0x47710e0 1402 1402 1208
+variants 0x47710e0 1402 1398 extent mismatch
+cargo +1.95.0 test --locked --offline --manifest-path src/net-utils/Cargo.toml
+profiled
+test rw_lock::profiles::tests::capture_and_profile_layout_and_acquisition_flags ... ok
+test rw_lock::profiles::tests::completed_callbacks_leave_acquisition_and_action_profiles_idle ... ok
+test rw_lock::profiles::tests::both_profiles_own_their_maps_and_consume_fresh_action_names ... ok
+test rw_lock::profiles::tests::wrapped_search_uses_both_slices_and_compares_the_whole_key ... ok
+test rw_lock::profiles::tests::global_enable_and_per_access_flags_gate_a_single_discarded_draw ... ok
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 65
+all
+test rw_lock::profiles::tests::capture_and_profile_layout_and_acquisition_flags ... ok
+test rw_lock::profiles::tests::global_enable_and_per_access_flags_gate_a_single_discarded_draw ... ok
+test rw_lock::profiles::tests::both_profiles_own_their_maps_and_consume_fresh_action_names ... ok
+test rw_lock::profiles::tests::completed_callbacks_leave_acquisition_and_action_profiles_idle ... ok
+test rw_lock::profiles::tests::wrapped_search_uses_both_slices_and_compares_the_whole_key ... ok
+test result: ok. 107 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 169
+release
+test rw_lock::profiles::tests::capture_and_profile_layout_and_acquisition_flags ... ok
+test rw_lock::profiles::tests::completed_callbacks_leave_acquisition_and_action_profiles_idle ... ok
+test rw_lock::profiles::tests::global_enable_and_per_access_flags_gate_a_single_discarded_draw ... ok
+test rw_lock::profiles::tests::wrapped_search_uses_both_slices_and_compares_the_whole_key ... ok
+test rw_lock::profiles::tests::both_profiles_own_their_maps_and_consume_fresh_action_names ... ok
+test result: ok. 107 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 169
+default
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 55
+permits
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 67
+both
+test rw_lock::profiles::tests::capture_and_profile_layout_and_acquisition_flags ... ok
+test rw_lock::profiles::tests::both_profiles_own_their_maps_and_consume_fresh_action_names ... ok
+test rw_lock::profiles::tests::global_enable_and_per_access_flags_gate_a_single_discarded_draw ... ok
+test rw_lock::profiles::tests::wrapped_search_uses_both_slices_and_compares_the_whole_key ... ok
+test rw_lock::profiles::tests::completed_callbacks_leave_acquisition_and_action_profiles_idle ... ok
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 126
+tcp
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 118
+python3 -B -m unittest discover -s tests -p 'test_first_party_byte_census_115.py'
+python3 -B -m unittest discover -s tests -p 'test_node115_catalogue.py'
+python3 -B -m unittest discover -s tests -p 'test_*transport*115.py'
+----------------------------------------------------------------------
+Ran 5 tests in 8.603s
+
+OK
+----------------------------------------------------------------------
+Ran 14 tests in 28.639s
+
+OK
+----------------------------------------------------------------------
+Ran 223 tests in 66.842s
+
+OK
+dependency False compared 85 29797 bytes equal raw 0 qualified 85
+mismatch [('0x154ce40', 416, 353), ('0x5ab2680', 2009, 1602), ('0x5ab2e60', 3053, 2968), ('0x5ab5be0', 4348, 3819), ('0x5ab4390', 6077, 5130), ('0x2b788e0', 5454, 5130), ('0x2700010', 1473, 563), ('0x2ce1590', 414, 350), ('0x2b7a290', 4755, 3027), ('0x2700cc0', 901, 689), ('0x58619b0', 383, 689), ('0x4781880', 1673, 435), ('0x4784e90', 1828, 486), ('0x47742b0', 555, 547), ('0x4774080', 555, 547), ('0x4774800', 1103, 1029), ('0x4772530', 1203, 1212)]
+dependency True compared 172 51322 bytes equal raw 5 qualified 172
+mismatch [('0x5c68520', 227, 418), ('0x5c68610', 227, 418), ('0x4781080', 571, 312), ('0x4783c50', 145, 144), ('0x4ecdcc0', 101, 95), ('0x4ece0b0', 72, 66), ('0x477d970', 780, 1039), ('0x5b98500', 1414, 465), ('0x5b6e420', 1249, 1230), ('0x4efdc20', 1341, 1707), ('0x4ef9b70', 1306, 1677), ('0x5a518e0', 145, 144), ('0x5b26b00', 197, 10), ('0x2ab0370', 292, 287), ('0x2abc7e0', 136, 210), ('0x2ca0790', 136, 210), ('0x5a52490', 136, 210), ('0x4780ef0', 136, 210), ('0x4780d00', 360, 450), ('0x4783cf0', 136, 210), ('0x4783970', 360, 450)]
+make doctor
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+make verify before registering these records
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6660 evidence-packet manifests and 48368 entries (0 grandfathered rows reference no committed file).
+make catalogue catalogue-check reproduce
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make test underway at packet creation. Earlier full-suite result in this working tree
+Isolated unittest discovery: 1793 files attempted; 79 failed.

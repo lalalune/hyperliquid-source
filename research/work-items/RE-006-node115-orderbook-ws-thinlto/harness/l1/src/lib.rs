@@ -23,7 +23,9 @@ pub mod with_books;
 #[inline(never)]
 pub fn anchor_all() {
     use std::hint::black_box as b;
-    b(hl_re006_ob_book::top_order::Book::top_orders as fn(&_) -> _);
+    b(hl_re006_ob_top::top_orders as fn(&_) -> _);
+    b(hl_re006_ob_book::side_levels::walk_l as fn(&_, &_, &_, _, &_, _, _, &mut _) -> _);
+    b(hl_re006_ob_book::side_levels::walk_m as fn(&_, &_, &_, _, &_, _, _, &mut _) -> _);
     b(with_books::with_books as fn(&'static [usize], &'static [usize], &'static books::Books) -> _);
     b(order_quote::order_quote_t556c5e0 as fn(&ex::M, u32, usize, &[u8; 20], u64) -> u64);
     b(order_quote::order_quote_t556c780 as fn(&ex::L, u32, usize, &[u8; 20], u64) -> u64);

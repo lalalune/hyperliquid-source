@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-006-i3915-orderbook-extend-filter-wave5",
+  "component": "orderbook",
+  "issue": 3915,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "build": {
+    "toolchain": "rustc 1.95.0",
+    "flags": [
+      "-C",
+      "opt-level=3",
+      "-C",
+      "lto=thin",
+      "-C",
+      "codegen-units=16"
+    ],
+    "forbid_unsafe_code": true
+  },
+  "summary": {
+    "windows": 4,
+    "total_bytes": 1646,
+    "raw_equal_windows_after": 4,
+    "raw_equal_bytes_after": 1646,
+    "non_relocation_diffs_total": 0,
+    "total_relocations": 8,
+    "relocations_placed": 8,
+    "relocations_remaining": 0,
+    "shift8_controls_failed": 8,
+    "bitflip_controls_failed": 4,
+    "va_shift1_controls_failed": 4,
+    "reversibility_verified": 4
+  },
+  "records": [
+    {
+      "id": "node115-i3915-w5-orderbook-233c7d0",
+      "label": "Vec<u64>::extend_desugared over filtered SmallMapIter<u64, Order104> CGU 1 (orderbook #3915, 0x233c7d0)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 36947920,
+      "end": 36948331,
+      "size": 411,
+      "target_body_sha256": "eea705f17aafba0d2bd0bc88524eb5c81606376f49f920872e72e315030a9f97",
+      "unlinked_offset": 0,
+      "unlinked_body_sha256": "31f74c4a7f8631b29b80e4c345284deb46c510a423e409ffc55f62784ad3e61e",
+      "placed_offset": 0,
+      "placed_body_sha256": "eea705f17aafba0d2bd0bc88524eb5c81606376f49f920872e72e315030a9f97",
+      "source_offset": 0,
+      "source_body_sha256": "eea705f17aafba0d2bd0bc88524eb5c81606376f49f920872e72e315030a9f97",
+      "relocations": [],
+      "unlinked_relocations": [
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN34node115_orderbook_extend_filter_w525SmallMapIter$LT$K$C$V$GT$9next_slow17h7c882b12009b8775E"
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h989cdd19076ce746E"
+        }
+      ],
+      "fields": [
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 37289952,
+          "oracle": "registry_non_orderbook_window:node115-w20-sysroot-mono-238ffe0"
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "oracle": "registry_non_orderbook_window:node115-coll-w12-231e050"
+        }
+      ],
+      "remaining_relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 411,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3915-w5-orderbook-5b6dab0",
+      "label": "Vec<u64>::extend_desugared over filtered SmallMapIter<u64, Order104> CGU 2 (orderbook #3915, 0x5b6dab0)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 95869616,
+      "end": 95870027,
+      "size": 411,
+      "target_body_sha256": "aee7979c8706e90776bdd738b3b9e7b483df4396376f2b2c7df35e3b8e8a26c7",
+      "unlinked_offset": 411,
+      "unlinked_body_sha256": "31f74c4a7f8631b29b80e4c345284deb46c510a423e409ffc55f62784ad3e61e",
+      "placed_offset": 411,
+      "placed_body_sha256": "aee7979c8706e90776bdd738b3b9e7b483df4396376f2b2c7df35e3b8e8a26c7",
+      "source_offset": 411,
+      "source_body_sha256": "aee7979c8706e90776bdd738b3b9e7b483df4396376f2b2c7df35e3b8e8a26c7",
+      "relocations": [],
+      "unlinked_relocations": [
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN34node115_orderbook_extend_filter_w525SmallMapIter$LT$K$C$V$GT$9next_slow17h7c882b12009b8775E"
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h989cdd19076ce746E"
+        }
+      ],
+      "fields": [
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 85162000,
+          "oracle": "registry_non_orderbook_window:node115-w20-sysroot-mono-5137810"
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "oracle": "registry_non_orderbook_window:node115-coll-w12-5963a10"
+        }
+      ],
+      "remaining_relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 411,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3915-w5-orderbook-233c2d0",
+      "label": "Vec<u64>::extend_desugared over filtered SmallMapIter<u64, Order88> CGU 1 (orderbook #3915, 0x233c2d0)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 36946640,
+      "end": 36947052,
+      "size": 412,
+      "target_body_sha256": "d485ac9c4d6f9c9bc5ed62484ae160cc25f8aca8977011c13fd6e4e0ad2d19d1",
+      "unlinked_offset": 822,
+      "unlinked_body_sha256": "ff7072379e01f99be0b7d0d616866db7097cc8f3cd748f4da92be6b78ab304a7",
+      "placed_offset": 822,
+      "placed_body_sha256": "d485ac9c4d6f9c9bc5ed62484ae160cc25f8aca8977011c13fd6e4e0ad2d19d1",
+      "source_offset": 822,
+      "source_body_sha256": "d485ac9c4d6f9c9bc5ed62484ae160cc25f8aca8977011c13fd6e4e0ad2d19d1",
+      "relocations": [],
+      "unlinked_relocations": [
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN34node115_orderbook_extend_filter_w525SmallMapIter$LT$K$C$V$GT$9next_slow17hb265dffc8ee2c992E"
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h989cdd19076ce746E"
+        }
+      ],
+      "fields": [
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 37248336,
+          "oracle": "registry_non_orderbook_window:node115-w20-sysroot-mono-2385d50"
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "oracle": "registry_non_orderbook_window:node115-coll-w12-231e050"
+        }
+      ],
+      "remaining_relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 412,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3915-w5-orderbook-5b6d750",
+      "label": "Vec<u64>::extend_desugared over filtered SmallMapIter<u64, Order88> CGU 2 (orderbook #3915, 0x5b6d750)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 95868752,
+      "end": 95869164,
+      "size": 412,
+      "target_body_sha256": "e7f46b7e96745594d57fa6b0013353c1294a2328dba546f2ecfbddce0e255470",
+      "unlinked_offset": 1234,
+      "unlinked_body_sha256": "ff7072379e01f99be0b7d0d616866db7097cc8f3cd748f4da92be6b78ab304a7",
+      "placed_offset": 1234,
+      "placed_body_sha256": "e7f46b7e96745594d57fa6b0013353c1294a2328dba546f2ecfbddce0e255470",
+      "source_offset": 1234,
+      "source_body_sha256": "e7f46b7e96745594d57fa6b0013353c1294a2328dba546f2ecfbddce0e255470",
+      "relocations": [],
+      "unlinked_relocations": [
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN34node115_orderbook_extend_filter_w525SmallMapIter$LT$K$C$V$GT$9next_slow17hb265dffc8ee2c992E"
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h989cdd19076ce746E"
+        }
+      ],
+      "fields": [
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 85170768,
+          "oracle": "registry_non_orderbook_window:node115-w20-sysroot-mono-5139a50"
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "oracle": "registry_non_orderbook_window:node115-coll-w12-5963a10"
+        }
+      ],
+      "remaining_relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 412,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

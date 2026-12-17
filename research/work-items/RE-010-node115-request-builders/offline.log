@@ -1,0 +1,30 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+text_request 0x246ce50..0x246d01b raw 449/459, 3 operands placed
+number_request 0x2c33690..0x2c3387b raw 481/491, 3 operands placed
+name_request 0x2c74a70..0x2c74c59 raw 483/489, 2 operands placed
+number_request 0x55770e0..0x55772cb raw 481/491, 3 operands placed
+number_request 0x55772d0..0x55774bb raw 481/491, 3 operands placed
+name_request 0x560a170..0x560a359 raw 484/489, 2 operands placed
+name_request 0x560a360..0x560a549 raw 484/489, 2 operands placed
+text_request 0x59da5e0..0x59da7ab raw 448/459, 3 operands placed
+text_request 0x59da7b0..0x59da97b raw 448/459, 3 operands placed
+9 FDEs 4317 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_request_builders_115
+test_all_functions (tests.test_action_dispatch_request_builders_115.RequestBuilders.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_request_builders_115.RequestBuilders.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_request_builders_115.RequestBuilders.test_every_body_byte_matters) ... ok
+test_layouts_differ (tests.test_action_dispatch_request_builders_115.RequestBuilders.test_layouts_differ) ... ok
+test_registered_windows (tests.test_action_dispatch_request_builders_115.RequestBuilders.test_registered_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.098s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

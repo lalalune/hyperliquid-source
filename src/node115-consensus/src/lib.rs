@@ -14,7 +14,10 @@
 //!   stale/duplicate guards (`0x2e1da10`);
 //! - [`heartbeat`]: validator heartbeat liveness window (`0x5a71e20` / `0x5a71ee0`,
 //!   180-second lookback `0xb4` and `"validator_latency_ema"` tracking);
+//! - [`override_watch`]: `consensus_override_fraction` watcher (`0x5a794a0`);
 //! - [`proposer`]: deterministic stake-weighted proposer selection (`0x595cb30`);
+//! - [`state_queries`]: proposer, stake and jailed queries of the timer
+//!   (`0x2e1b5a0`, `0x2e11140`, `0x2e19800`);
 //! - [`tc_verify`]: timeout certificate verification (`0x5960390` + `0x564b510`);
 //! - [`timeout_flow`]: first-timer polling selector (`0x2cdca20`) and
 //!   saturating timeout counter (`0x2e098e0` arm `0x8000000000000006`);
@@ -35,6 +38,7 @@ pub mod certificate_decode;
 pub mod commit;
 pub mod heartbeat;
 pub mod liner;
+pub mod override_watch;
 pub mod proposer;
 pub mod round_progression;
 pub mod rpc_block;
@@ -42,6 +46,7 @@ pub mod rpc_prefix;
 pub mod rpc_store;
 pub mod signature_decode;
 pub mod signing;
+pub mod state_queries;
 pub mod tc_dispatch;
 pub mod tc_verify;
 pub mod timeout_flow;

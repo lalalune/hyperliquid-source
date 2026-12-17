@@ -1,0 +1,37 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+agent_enable_abstraction 0x4e2b170..0x4e2b205 raw 146/149, 1 operands placed
+agent_enable_abstraction 0x4e2b210..0x4e2b2a5 raw 146/149, 1 operands placed
+modify 0x5208890..0x520896a raw 215/218, 1 operands placed
+schedule_cancel 0x532fcd0..0x532fd7b raw 168/171, 1 operands placed
+user_set_abstraction 0x5344df0..0x5344f88 raw 402/408, 2 operands placed
+agent_set_abstraction 0x5345130..0x53451c3 raw 144/147, 1 operands placed
+agent_set_abstraction 0x53451d0..0x5345263 raw 144/147, 1 operands placed
+system_approve_builder_fee 0x534b490..0x534b53a raw 167/170, 1 operands placed
+deployer_send_to_evm 0x534bc00..0x534bc8c raw 137/140, 1 operands placed
+system_bole 0x543a9c0..0x543aadc raw 281/284, 1 operands placed
+l1_vote 0x5862560..0x586276e raw 516/526, 3 operands placed
+abci_vote 0x5869400..0x586960e raw 516/526, 3 operands placed
+approve_builder_fee 0x58c12e0..0x58c1410 raw 297/304, 2 operands placed
+user_dex_abstraction 0x58c1c80..0x58c1e1f raw 407/415, 2 operands placed
+user_portfolio_margin 0x58c1fc0..0x58c215e raw 406/414, 2 operands placed
+convert_to_multi_sig 0x58c2a80..0x58c2b94 raw 268/276, 2 operands placed
+16 FDEs 4444 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_recording_copies_3_115
+test_all_functions (tests.test_action_dispatch_recording_copies_3_115.RecordingCopies3.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_recording_copies_3_115.RecordingCopies3.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_recording_copies_3_115.RecordingCopies3.test_every_body_byte_matters) ... ok
+test_registered_windows (tests.test_action_dispatch_recording_copies_3_115.RecordingCopies3.test_registered_windows) ... ok
+test_shared_body_is_rejected (tests.test_action_dispatch_recording_copies_3_115.RecordingCopies3.test_shared_body_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.363s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

@@ -1,5 +1,14 @@
 # RE-002-i3929-wave20-sysroot-peer-relocations
 
+> **Review note (2026-12-17, issue #3906).** Wording correction only; credit unchanged pending the coordinator's
+> placed-operand policy review. The placed relocation operands are *target-predicted*: each value is decoded from the
+> `.text` of other #115 witness functions (S = disp32 + P - A), and a field is kept only when it equals the target
+> field. The statement "Zero target `.text` peeking" below is therefore wrong: witnesses are read from target `.text`
+> and every placed field is accepted only after comparison with the target. These operands are not produced by a link of
+> committed source. Replay: `rebuild.py` run directly against the current registry fails (`ValueError: Serde placement
+> provenance`); the working replay is the unit test, which rebuilds the historical registry snapshot. Both runs are
+> recorded in [review-replay.log](review-replay.log).
+
 - Target: Linux x86-64 `hl-node` release `#115`
   (`artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).

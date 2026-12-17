@@ -865,3 +865,131 @@ fn liquidation_clamp_boundary_2_pow_63_minus_1024_truncates_not_saturates() {
     assert_eq!(remaining, 1_023);
     assert!(!a.saturated);
 }
+
+#[test]
+fn existing_holder_weight_uses_only_wei_above_dust() {
+    use clearinghouse::spot_clearinghouse::{SpotBalance, SpotClearinghouse};
+
+    let mut ch = SpotClearinghouse::new();
+    let small = [1; 20];
+    let large = [2; 20];
+    for (user, total) in [(small, 1_001), (large, 1_003), ([3; 20], 999)] {
+        ch.user_states.entry(user).or_default().insert(
+            1,
+            SpotBalance {
+                total,
+                ..Default::default()
+            },
+        );
+    }
+
+    // #115 0x38db1a0 subtracts floor(supply * 1e-6). Weights 3 and 1
+    // yield 7.5 and 2.5 wei, then 0x3bfd848 gives the first row the spare wei.
+    ch.token_to_max_supply.insert(1, 1_000_999_999);
+    let distribute = |ch: &SpotClearinghouse| ch.distribute_to_existing_token_holders(2, 1, 10, 0);
+    assert_eq!(distribute(&ch), Ok(vec![(large, 8), (small, 2)]));
+
+    // One more supply wei raises the cutoff to 1,001. Equality skips the row.
+    ch.token_to_max_supply.insert(1, 1_001_000_000);
+    assert_eq!(distribute(&ch), Ok(vec![(large, 10)]));
+}
+
+#[test]
+fn existing_holder_weight_skips_only_the_exact_system_address() {
+    use clearinghouse::spot_clearinghouse::{
+        SpotBalance, SpotClearinghouse, HYPERLIQUIDITY_ADDRESS,
+    };
+
+    let mut ch = SpotClearinghouse::new();
+    ch.token_to_max_supply.insert(1, 100_000_000);
+    let mut near = HYPERLIQUIDITY_ADDRESS;
+    near[19] -= 1;
+    for user in [HYPERLIQUIDITY_ADDRESS, near] {
+        ch.user_states.entry(user).or_default().insert(
+            1,
+            SpotBalance {
+                total: 101,
+                ..Default::default()
+            },
+        );
+    }
+    assert_eq!(
+        ch.distribute_to_existing_token_holders(2, 1, 10, 1),
+        Ok(vec![(near, 10)])
+    );
+}
+
+#[test]
+fn reconciliation_credits_the_first_tied_holder_in_either_input_order() {
+    use clearinghouse::spot_clearinghouse::reconcile_pro_rata_distribution;
+
+    let low = [1; 20];
+    let high = [2; 20];
+    for (first, second) in [(high, low), (low, high)] {
+        // Both allocations truncate to zero. With a zero minimum they survive,
+        // and #115 0x3bfd848 credits only the first retained row.
+        assert_eq!(
+            reconcile_pro_rata_distribution(vec![(first, 1), (second, 1)], 1, 0, 0.01),
+            Ok(vec![(first, 1), (second, 0)])
+        );
+    }
+}
+
+#[test]
+fn reconciliation_inserts_past_smaller_weights_but_stops_at_a_tie() {
+    use clearinghouse::spot_clearinghouse::reconcile_pro_rata_distribution;
+
+    let first = [3; 20];
+    let smaller = [2; 20];
+    let last = [1; 20];
+    // #115 0x4370e69 shifts the smaller middle row, leaving the first
+    // weight-2 holder ahead of the other one. Floors 2, 2, 1 leave two wei.
+    let holders = vec![(first, 2), (smaller, 1), (last, 2)];
+    assert_eq!(
+        reconcile_pro_rata_distribution(holders, 7, 1, 0.01),
+        Ok(vec![(first, 4), (last, 2), (smaller, 1)])
+    );
+}
+
+#[test]
+fn existing_holder_weight_rounds_supply_and_ratio_in_binary64() {
+    use clearinghouse::spot_clearinghouse::{SpotBalance, SpotClearinghouse};
+
+    let mut ch = SpotClearinghouse::new();
+    // #115 0x3bfba80 multiplies after conversion to f64. This supply
+    // rounds up to 10^16 before scaling, so the dust is 10^10.
+    ch.token_to_max_supply.insert(1, 9_999_999_999_999_999);
+    let larger = [1; 20];
+    let smaller = [2; 20];
+    for (user, weight) in [(larger, 71), (smaller, 29)] {
+        ch.user_states.entry(user).or_default().insert(
+            1,
+            SpotBalance {
+                total: 10_000_000_000 + weight,
+                ..Default::default()
+            },
+        );
+    }
+    // (29.0 / 100.0) * 100.0 is just under 29. The deficit goes to row 0.
+    assert_eq!(
+        ch.distribute_to_existing_token_holders(2, 1, 100, 0),
+        Ok(vec![(larger, 72), (smaller, 28)])
+    );
+}
+
+#[test]
+fn reconciliation_keeps_equal_runs_across_the_sort_cutoff() {
+    use clearinghouse::spot_clearinghouse::reconcile_pro_rata_distribution;
+
+    for len in [20u8, 21] {
+        // #115 0x3bfda1f selects a different sort at 21. Equal weights
+        // form one unreversed run at 0x3e9ebe0..0x3e9ecb2.
+        let holders: Vec<_> = (1..=len).rev().map(|key| ([key; 20], 1)).collect();
+        let mut expected = holders.clone();
+        expected[0].1 += 1;
+        assert_eq!(
+            reconcile_pro_rata_distribution(holders, u64::from(len) + 1, 1, 0.01),
+            Ok(expected)
+        );
+    }
+}

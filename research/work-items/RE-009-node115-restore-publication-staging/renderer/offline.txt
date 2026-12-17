@@ -1,0 +1,54 @@
+RE-009 #3910 Linux x86-64 node #115
+fc40226ba0f705dcdfd92f2a39bdfda576062904
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+284494519011ecc1a125c468330ba9bffa019b256db1fbd6f92f2144b9499adf  research/work-items/RE-009-node115-restore-directory-copy/files.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --offline --locked --manifest-path src/node115-db/Cargo.toml --target-dir work/renderer/db --test file_publication generated_names_follow_the_native_display_shape -- --exact
+
+running 1 test
+test generated_names_follow_the_native_display_shape ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+cargo +stable test --locked --offline --manifest-path research/work-items/RE-009-node115-restore-publication-staging/renderer/Cargo.toml --target-dir work/renderer/db --test renderer -- --test-threads=1 --nocapture
+Mutation A: quote trimmed destination
+  left: "mv s d"
+ right: "mv s 'd  '"
+    move_text
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Mutation B: copy tag
+  left: "(mv /base/tmp/fu_write_string_to_file_tmp/1970-01-01_00:00:00.000000001_4294967295 'd\u{1}') > ignored 2>&1 && rm ignored"
+ right: "(mv /base/tmp/fu_write_string_to_file_tmp/1970-01-01_00:00:00.000000001_4294967295 'd\u{1}') > /dev/null 2>&1"
+  left: "(mv '/base /tmp/fu_write_string_to_file_tmp/1970-01-01_00:00:00_7' '/home /cp_checkpoint_height') > unused 2>&1 && rm unused"
+ right: "(mv '/base /tmp/fu_write_string_to_file_tmp/1970-01-01_00:00:00_7' '/home /cp_checkpoint_height') > /dev/null 2>&1"
+  left: "(mv s 'd  ') > ignored 2>&1 && rm ignored"
+ right: "(mv s 'd  ') > /dev/null 2>&1"
+    generated_leaf_and_ascii_suffixes
+    height_paths
+    move_text
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Restored proof
+
+running 4 tests
+test generated_leaf_and_ascii_suffixes ... ASCII suffixes after d: 70 plain, 57 quoted, NUL tested separately
+ok
+test height_paths ... "/home " -> "(mv '/base /tmp/fu_write_string_to_file_tmp/1970-01-01_00:00:00_7' '/home /cp_checkpoint_height') > /dev/null 2>&1"
+"/home2>&1 " -> "mv '/base /tmp/fu_write_string_to_file_tmp/1970-01-01_00:00:00_7' '/home2>&1 /cp_checkpoint_height'"
+ok
+test move_text ... "s" "d  " -> "(mv s 'd  ') > /dev/null 2>&1"
+"s " "O'Brien " -> "(mv 's ' \"O'Brien \") > /dev/null 2>&1"
+"s" " \t\u{2003}" -> "(mv s) > /dev/null 2>&1"
+"s" "(d)" -> "(mv s '(d)') > /dev/null 2>&1"
+"s" "2>&1 " -> "mv s '2>&1 '"
+"s" "2>& 1" -> "(mv s '2>& 1') > /dev/null 2>&1"
+"s2>" "&1" -> "(mv 's2>' '&1') > /dev/null 2>&1"
+"/a2>&1/tmp/f" "d" -> "mv '/a2>&1/tmp/f' d"
+"s" "O'Brien2>&1)" -> "mv s \"O'Brien2>&1)\""
+ok
+test quote_error_vs_raw_runner_guard ... "s\0" "d" -> cannot shell-quote string containing nul byte
+"s" "2>&1\0" -> cannot shell-quote string containing nul byte
+"s " "\0 " -> cannot shell-quote string containing nul byte
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

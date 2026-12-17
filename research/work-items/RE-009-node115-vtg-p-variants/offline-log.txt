@@ -1,27 +1,29 @@
 $ python3 -B research/work-items/RE-009-node115-vtg-p-variants/verify.py
 PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-PASS: 114 arms walked, 155 fields, 62 descriptors {'addr20': 5, 'raw4': 1, 'raw8': 1, 'string': 3, 'tagged4': 1, 'u64': 3, 'u8': 1, 'unmapped': 47}; 23 functions, 53 instructions
+PASS: 114 arms walked, 155 fields, 62 descriptors {'addr20': 5, 'map_str_optstr': 2, 'map_str_str': 1, 'opt_raw4': 1, 'opt_raw8': 1, 'opt_string': 3, 'opt_u64': 2, 'opt_u8': 1, 'raw4': 1, 'raw8': 1, 'string': 5, 'tagged4': 1, 'u64': 3, 'u8': 1, 'unmapped': 34}; 54 functions, 128 instructions
 PASS: 117 dispatch runs equal arms.tsv; 6 helpers decoded by emulation
-PASS: 58 mapped variants; 121 P runs and 12 slot 32 runs equal the model
-PASS: controls 4 result codes, unmapped variant 0x00 stops; 2 mutations
-PASS: 69 oracle lines reproduced
+PASS: two-list runner 0x41ae280: 13 recording runs; 11 option visitors (8 mapped) in 100 runs
+PASS: three-list runner 0x41adc70: 8 recording runs; 5 map field descriptors (3 mapped); 7 tree-arm runs
+PASS: 80 mapped variants; 226 P runs and 14 slot 32 runs equal the model
+PASS: controls 4 result codes, unmapped variant 0x02 stops; 2 mutations, 2 option mutations, 2 map mutations
+PASS: 126 oracle lines reproduced
 exit 0
 
 $ cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test vtg_p_root --test vtg_tracker_root
 running 5 tests
 test unmapped_and_malformed_values_are_rejected ... ok
-test controls_change_the_root ... ok
 test variant_table_matches_the_derived_arms ... ok
 test slot32_trackers_with_p_match_the_emulated_oracle ... ok
+test controls_change_the_root ... ok
 test p_subtrees_match_the_emulated_oracle ... ok
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 running 4 tests
 test map_value_sets_keep_their_children_apart ... ok
-test map_values_match_the_emulated_oracle ... ok
 test spelled_rows_equal_the_model_and_alternatives_are_rejected ... ok
+test map_values_match_the_emulated_oracle ... ok
 test slot32_subtrees_match_the_emulated_oracle ... ok
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 exit 0
 
-Full suite: cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml: 166 passed, 0 failed (rustc 1.95.0). cargo clippy --tests: exit 0, no warning in vtg_tracker.rs or vtg_p_root.rs; the 7 lib warnings are in src/state/ and predate this change.
+Full suite: cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml: 166 passed, 0 failed, 1 ignored (rustc 1.95.0). cargo clippy --tests: exit 0, no warning in vtg_tracker.rs or vtg_p_root.rs; the 8 warnings (7 in src/state/, 1 in tests/state_restore_verify.rs) are in files this change does not touch. rustfmt --check --edition 2024 on both changed Rust files: clean.
 Environment: Python 3.12.3, Capstone 5.0.7, rustc 1.95.0 (rust-toolchain.toml), Ubuntu 24.04 x86-64.

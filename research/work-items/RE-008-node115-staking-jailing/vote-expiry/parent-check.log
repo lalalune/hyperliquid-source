@@ -1,0 +1,21 @@
+Capstone 4.0.2
+  "capstone_version": "5.0.7",
+....E
+======================================================================
+ERROR: test_verify_packet_and_negative_controls (tests.test_node115_staking_jailing.TestNode115StakingJailing.test_verify_packet_and_negative_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_node115_staking_jailing.py", line 42, in test_verify_packet_and_negative_controls
+    report = mod.verify_packet(TARGET, packet)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-008-node115-staking-jailing/verify.py", line 217, in verify_packet
+    require(capstone.__version__ == packet["capstone_version"], "Capstone version match")
+  File "research/work-items/RE-008-node115-staking-jailing/verify.py", line 81, in require
+    raise ValueError(label)
+ValueError: Capstone version match
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.460s
+
+FAILED (errors=1)
+exit=1

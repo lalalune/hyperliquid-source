@@ -1,0 +1,29 @@
+$ python3 research/work-items/RE-009-node115-abci-rmp-f64-serialize-field/record.py --out /tmp/f6v --write   (rustc +1.95.0: rustc 1.95.0 (59807616e 2026-04-14), cargo cargo 1.95.0 (f2d3ce0bd 2026-03-21))
+    Finished `release` profile [optimized] target(s) in 0.02s
+    Finished `release` profile [optimized] target(s) in 14.27s
+    Finished `release` profile [optimized] target(s) in 14.02s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x282e400 rmp_f64_serialize_field_282e400 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5a92bdf546763668E 120 {'bytes': 120, 'raw_equal_bytes': 112, 'relocation_bytes': 8, 'non_relocation_bytes': 112, 'equal_non_relocation_bytes': 112, 'raw_equal': False, 'relocation_qualified': True}
+  link 47 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 67 _ZN3rmp6encode3dec9write_f6417h894f5cc7373fe87aE 0x25e85a0
+  call sites [('0x27555ee', ['node115-fp-i3923-abci-large-w5-27551c0']), ('0x27613e9', []), ('0x2761416', [])]
+  census 120 ['0x282e400', '0x2ce71c0', '0x4e0ee30', '0x5678170']
+0x2ce71c0 rmp_f64_serialize_field_2ce71c0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5a92bdf546763668E 120 {'bytes': 120, 'raw_equal_bytes': 112, 'relocation_bytes': 8, 'non_relocation_bytes': 112, 'equal_non_relocation_bytes': 112, 'raw_equal': False, 'relocation_qualified': True}
+  link 47 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 67 _ZN3rmp6encode3dec9write_f6417h894f5cc7373fe87aE 0x25e85a0
+  call sites [('0x2c6c1a1', ['node115-fp-i3923-abci-exloc-w6-2c6bee0']), ('0x2c6c36a', ['node115-fp-i3923-abci-exloc-w6-2c6bee0'])]
+  census 120 ['0x282e400', '0x2ce71c0', '0x4e0ee30', '0x5678170']
+0x4e0ee30 rmp_f64_serialize_field_4e0ee30 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5a92bdf546763668E 120 {'bytes': 120, 'raw_equal_bytes': 114, 'relocation_bytes': 8, 'non_relocation_bytes': 112, 'equal_non_relocation_bytes': 112, 'raw_equal': False, 'relocation_qualified': True}
+  link 47 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 67 _ZN3rmp6encode3dec9write_f6417h894f5cc7373fe87aE 0x4e380c0
+  call sites [('0x4d7536e', ['node115-fp-i3923-abci-large-w5-4d74f40']), ('0x4d7f036', [])]
+  census 120 ['0x282e400', '0x2ce71c0', '0x4e0ee30', '0x5678170']
+0x5678170 rmp_f64_serialize_field_5678170 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5a92bdf546763668E 120 {'bytes': 120, 'raw_equal_bytes': 113, 'relocation_bytes': 8, 'non_relocation_bytes': 112, 'equal_non_relocation_bytes': 112, 'raw_equal': False, 'relocation_qualified': True}
+  link 47 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 67 _ZN3rmp6encode3dec9write_f6417h894f5cc7373fe87aE 0x4e380c0
+  call sites [('0x5480f98', ['node115-fp-i3923-abci-large-w5-5480950']), ('0x548119c', ['node115-fp-i3923-abci-large-w5-5480950']), ('0x5481f48', ['node115-fp-i3923-abci-large-w5-5481900']), ('0x548214c', ['node115-fp-i3923-abci-large-w5-5481900']), ('0x5674aee', []), ('0x5674b1b', [])]
+  census 120 ['0x282e400', '0x2ce71c0', '0x4e0ee30', '0x5678170']
+control same last key oracle_px in every struct, key constant-propagated [126] relocation_qualified False
+control all f64 fields become f32 [120] relocation_qualified False
+bodies.bin b0b6ac08b6aac42de3ac646aba1812091034a5c7f679b832ed7e3ec2a768d416
+compiled.json 2150fa5809a50b602301a73f35b2b72318e492609213701217c59d0926d9ba2c

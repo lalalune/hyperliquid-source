@@ -37,6 +37,7 @@ RUSTC_FLAGS = [
     "-C", "overflow-checks=true",
     "-C", "codegen-units=1",
     "--emit=obj",
+    "--target=x86_64-unknown-linux-gnu",
 ]
 
 
@@ -258,9 +259,13 @@ def build_artifacts() -> tuple[bytes, dict]:
     return bytes(bodies_buf), summary
 
 
+MANIFEST_ENTRIES = ["README.md", "bodies.bin", "l1map_serializers.rs", "records.json", "targets.json", "verify.py",
+                    "offline.log", "rule_h_dups.py", "rule-h-dups.json"]
+
+
 def check_manifest() -> None:
     lines = [ln.strip() for ln in MANIFEST_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    require(len(lines) == 6, "Expected 6 entries in MANIFEST.sha256, got %d" % len(lines))
+    require(len(lines) == len(MANIFEST_ENTRIES), "Expected %d entries in MANIFEST.sha256, got %d" % (len(MANIFEST_ENTRIES), len(lines)))
     for ln in lines:
         digest, fname = ln.split(None, 1)
         fname = fname.strip()
@@ -369,8 +374,7 @@ def verify_stored(rebuild: bool) -> dict:
 
 
 def write_manifest() -> None:
-    entries = ["README.md", "bodies.bin", "l1map_serializers.rs", "records.json", "targets.json", "verify.py"]
-    lines = ["%s  %s" % (sha256_bytes((PACKET_DIR / f).read_bytes()), f) for f in entries]
+    lines = ["%s  %s" % (sha256_bytes((PACKET_DIR / f).read_bytes()), f) for f in MANIFEST_ENTRIES]
     MANIFEST_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

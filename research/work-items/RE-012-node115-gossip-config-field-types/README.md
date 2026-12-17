@@ -98,6 +98,19 @@ Runtime is about 3 s.
     allocation immediates equal the std node arithmetic for a 4-byte key
   - `RootNodeIp` entries print as the recorded `Ip(..)` tuple inside the recorded list delimiters
   - a list-shaped field does not match the records (negative control)
+  - decoded reserved addresses reach the runtime config whole (review fix). The input
+    `["10.0.0.2","9.0.0.7","10.0.0.2"]` is given as named and positional JSON and as named and
+    positional MessagePack. Each form goes through `into_runtime()` and yields the set
+    `{9.0.0.7, 10.0.0.2}`, printed with the recorded delimiters. A startup override file followed
+    by a newer file read through `poll_override_at` keeps every distinct address.
+
+    The expectation rests on two earlier packets. Each entry goes through the ordered insert
+    `0x51d3ca0` ([decoder packet](../RE-012-node115-gossip-config-decoder/README.md)). The tracker
+    stores all `0x48` decoded bytes at `0x57d3148..0x57d3178`
+    ([override cadence packet](../RE-012-node115-gossip-override-cadence/README.md)).
+
+    These tests reject two mutations of `file.rs` that the earlier suite let through: keeping only
+    the first decoded address, and dropping the set.
 
 ## Results and limitations
 
@@ -111,6 +124,12 @@ Runtime is about 3 s.
     packet: omission stays distinct from zero) and prints `None`/`Some(n)`.
   - The `tests/visor_read.rs` Debug string therefore matches #115 only in the reserved field. Each of
     these needs its use sites in #115 checked before the model type changes.
+  - Resolved later by
+    [RE-012-node115-gossip-peer-count-option](../RE-012-node115-gossip-peer-count-option/README.md).
+    That packet checked the use sites: startup stores count tag 0, admission alone applies 8, and
+    reload moves the Option. The model now stores `Vec<RootNodeIp>` and `Option<usize>`, and the
+    `visor_read` string matches all six fields. The two bullets above describe the model at the
+    time of this packet.
 - Not covered: the element formatter `0x16885f0` is identified by shape (4-byte load, width/precision
   test, four octet pointers), not by a symbol. The B-tree iterator and the insertion helper are cited,
   not re-derived.

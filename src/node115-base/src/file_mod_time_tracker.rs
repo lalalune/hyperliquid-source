@@ -1,6 +1,7 @@
 //! File reload path at 0x57d2c90. The caller supplies the value decoder
 //! and the destination for diagnostics.
 use crate::cadence::FlushGate;
+use crate::limited_display::LimitedDisplay;
 use crate::time::{NaiveDateTime, modified_time};
 use std::fmt;
 
@@ -98,10 +99,12 @@ impl<T> TrackedFile<T> {
                 true
             }
             Err(error) => {
-                report(format_args!(
+                // 0x57d2de2 wraps the complete update, including the path.
+                let message = format_args!(
                     "Error updating FileModTimeTracker for {}: {error}",
                     self.path
-                ));
+                );
+                report(format_args!("{}", LimitedDisplay(message)));
                 self.error = Some(error);
                 false
             }
@@ -117,7 +120,7 @@ impl<'a, T> crate::file_value::FileValue<'a, TrackedFile<T>, T> {
             |file| (&file.value, file.last_error()),
             |error| {
                 let message = format_args!("Last load of FileModTimeTracker failed: {error}");
-                report(format_args!("{}", crate::limited_display::LimitedDisplay(message)));
+                report(format_args!("{}", LimitedDisplay(message)));
             },
         )
     }

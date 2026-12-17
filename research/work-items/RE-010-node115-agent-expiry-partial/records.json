@@ -1,0 +1,63 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 19144800,
+    "cie": 17028612,
+    "start": 62817888,
+    "end": 62818692,
+    "lsda": 3107856
+  },
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "status": "partial",
+  "builds": 2,
+  "profile": "[profile.release]\nopt-level = 3\noverflow-checks = true\nlto = \"thin\"\n\n[profile.release.package.hl_l1s_agerase_l1]\ncodegen-units = 3",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "callees": {
+    "0x39094e0": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+    "0x3935f50": "drop_in_place$LT$alloc..collections..btree..set..BTreeSet",
+    "0x3ec5d20": "core11erase_index",
+    "0x3ed26e0": "IndexMapCore$LT$K$C$V$GT$12get_index_of",
+    "0x3ed2e10": "IndexMapCore$LT$K$C$V$GT$15retain_in_order",
+    "0x3ed4360": "IndexMapCore$LT$K$C$V$GT$16swap_remove_full",
+    "0x4715f30": "IndexMap$LT$K$C$V$C$S$GT$11swap_remove",
+    "0x4717440": "IndexMap$LT$K$C$V$C$S$GT$4hash",
+    "0x63f0a50": "@plt"
+  },
+  "got": {
+    "0x64df4a0": "sdallocx",
+    "0x64df4c0": "panic_in_cleanup"
+  },
+  "target_padding_insns": 5,
+  "rebuild_padding_insns": 5,
+  "register_swap": [
+    "rbp",
+    "r13"
+  ],
+  "register_swap_indexes": [
+    34,
+    42,
+    78,
+    83,
+    97,
+    101,
+    106,
+    108
+  ],
+  "target_body_sha256": "c9579cce2952397a8c903b241b51094bcbdf7abfdc28bac7434a1427ee1e38b5",
+  "source_body_sha256": "15d2ede6ca9a81c04f380d69f1f2882098d2f3a779c9b8f0d114e348a714c4d3",
+  "comparison": {
+    "target_bytes": 804,
+    "rebuild_bytes": 804,
+    "instructions": 160,
+    "identical": 152,
+    "register_swap_only": 8,
+    "other": 0
+  }
+}

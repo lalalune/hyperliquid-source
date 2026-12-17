@@ -1,0 +1,21 @@
+running 2 tests
+test unavailable_age_uses_the_other_start_argument ... ok
+test grace_and_staleness_have_opposite_equality_rules ... FAILED
+
+failures:
+
+---- grace_and_staleness_have_opposite_equality_rules stdout ----
+
+thread 'grace_and_staleness_have_opposite_equality_rules' (46904) panicked at tests/production_client_age.rs:19:13:
+assertion `left == right` failed
+  left: Some(Stale)
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    grace_and_staleness_have_opposite_equality_rules
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test production_client_age`

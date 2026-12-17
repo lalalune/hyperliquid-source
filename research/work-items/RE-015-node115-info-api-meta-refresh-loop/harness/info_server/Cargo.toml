@@ -1,0 +1,10 @@
+[package]
+name = "info_server"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/abci_state_info_handler.rs"
+
+[dependencies]
+myinner = { path = "../myinner" }

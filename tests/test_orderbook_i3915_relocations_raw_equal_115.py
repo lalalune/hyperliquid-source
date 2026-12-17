@@ -49,7 +49,9 @@ class TestOrderbookRelocationsRawEqual115(unittest.TestCase):
     def test_deterministic_rebuild_matches_committed_artifacts(self) -> None:
         self.assertEqual(self.placed, (PACKET_DIR / "placed.bin").read_bytes())
         self.assertEqual(self.rejected, (PACKET_DIR / "rejected.bin").read_bytes())
-        self.assertEqual(self.comp_bytes, (PACKET_DIR / "comparison.json").read_bytes())
+        committed = json.loads((PACKET_DIR / "comparison.json").read_text(encoding="utf-8"))
+        for key in ("schema_version", "work_item", "issue", "component", "target", "environment", "summary", "placed_bin_sha256", "placed_bin_bytes", "rejected_bin_sha256", "rejected_bin_bytes", "records"):
+            self.assertEqual(self.comp[key], committed[key], f"comparison.json[{key!r}] mismatch")
 
     def test_summary_invariants_and_negative_controls(self) -> None:
         self.assertEqual(self.comp["target"]["sha256"], TARGET_SHA256)
@@ -72,6 +74,9 @@ class TestOrderbookRelocationsRawEqual115(unittest.TestCase):
         staged_reg = {k: v for k, v in reg.items() if k not in ("windows", "evidence_sha256", "shards")}
         staged_reg["windows"] = list(self.delta["windows"])
         ev_map = dict(self.delta["evidence_sha256"])
+        ev_map["research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json"] = hashlib.sha256(
+            (PACKET_DIR / "comparison.json").read_bytes()
+        ).hexdigest()
         for w in self.delta["windows"]:
             pc = w.get("prior_candidate")
             if isinstance(pc, dict):

@@ -1,0 +1,86 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+target directory j
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+Sorted diagnostics and iteration passed at 0/1/11/12/23/144/1024 plus duplicates and escapes
+0x23377f0 set 181 181 170
+0x25f8440 entries 585 585 533
+0x2389250 next 534 534 518
+0x2d48220 quoted input 20 20 16
+0x2389250 names next 534 502 excluded
+0x23377f0 borrowed set 181 181 excluded
+0x457dcf0 set 181 181 169
+0x41c6d50 entries 585 585 533
+0x37c69d0 next 534 534 518
+0x44dbc00 quoted input 20 20 17
+0x37c69d0 names next 534 502 excluded
+0x457dcf0 borrowed set 181 181 excluded
+0x5431b10 set 181 181 169
+0x50ede10 entries 585 585 532
+0x513d6b0 next 534 534 518
+0x4f0d8d0 quoted input 20 20 16
+0x513d6b0 names next 534 502 excluded
+0x5431b10 borrowed set 181 181 excluded
+0x23203c0 rejected 205 205 189
+0x2d49480 reference 23 23 19
+target directory k
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+Sorted diagnostics and iteration passed at 0/1/11/12/23/144/1024 plus duplicates and escapes
+0x23377f0 set 181 181 170
+0x25f8440 entries 585 585 533
+0x2389250 next 534 534 518
+0x2d48220 quoted input 20 20 16
+0x2389250 names next 534 502 excluded
+0x23377f0 borrowed set 181 181 excluded
+0x457dcf0 set 181 181 169
+0x41c6d50 entries 585 585 533
+0x37c69d0 next 534 534 518
+0x44dbc00 quoted input 20 20 17
+0x37c69d0 names next 534 502 excluded
+0x457dcf0 borrowed set 181 181 excluded
+0x5431b10 set 181 181 169
+0x50ede10 entries 585 585 532
+0x513d6b0 next 534 534 518
+0x4f0d8d0 quoted input 20 20 16
+0x513d6b0 names next 534 502 excluded
+0x5431b10 borrowed set 181 181 excluded
+0x23203c0 rejected 205 205 189
+0x2d49480 reference 23 23 19
+Original vector rebuild
+   Compiling markers v0.1.0 (./research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling checkpoint-scan v0.1.0 (./research/work-items/RE-009-node115-checkpoint-scan-errors)
+    Finished `release` profile [optimized] target(s) in 21.32s
+d2959dc126c00e22f2a1f5ffe13dd896916a18ebbb2dc27c510da6606bba285d  ./work/storage115/j/release/checkpoint-scan
+checkpoint outer dir does not exist <home>/checkpoint
+no checkpoints to load: {}
+no checkpoints to load: {"<home>/checkpoint/18446744073709551616", "<home>/checkpoint/3x"}
+unable to load any current checkpoint from ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"] ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"]
+completed [7, 7, 7, 0]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 22 complete decodes
+1804 mutations rejected
+0x4468c20 exact 518 518 (448, True)
+0x4468e30 scan 2844 2960 extent differs
+0x3d9ea90 debug vector 205 205 (190, True)
+0x44dbc00 debug element 20 20 (17, True)
+0x3d9e9c0 debug vector 205 205 (190, True)
+0x44dbb60 debug element 23 23 (20, True)
+0x457dcf0 directory set 866 181 extent differs
+0x44e56d0 path split 497 497 (477, True)
+0x43030c0 error message 110 110 (96, True)
+0x4303220 error construction 167 167 (143, True)
+0x4230e90 message drop 84 90 extent differs
+0x3f46c90 object_drop 108 114 extent differs
+0x4302f70 object_ref 12 12 (8, True)
+0x4302ff0 object_boxed 11 11 (7, True)
+0x4303060 object_downcast 33 33 (29, True)
+0x3f46d80 object_drop_front 66 72 extent differs
+0x4302fb0 no_backtrace 3 3 (3, True)
+scan 0x4468e30 -> 0x41ca900 table 0x6482698 (3 diagnostics)
+scan 0x25d3f20 -> 0x2600610 table 0x6433888 (3 diagnostics)
+scan 0x59ffa30 -> 0x582a220 table 0x64b0ec0 (3 diagnostics)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 11 shared formatter bodies, 1266 byte mutations rejected

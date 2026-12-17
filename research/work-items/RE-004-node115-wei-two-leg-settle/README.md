@@ -48,3 +48,8 @@ copy, 0x55e16d0 in the second). These are **two new windows** (prefix `node115-r
 
 Toolchain: rustc 1.95.0, opt-level=3, overflow-checks, lto=thin, codegen-units=256 for hl_ws_l1, no external crates.
 Harness source is `forbid(unsafe_code)` clean-room Rust under MIT.
+
+## Commit title correction (audit 2026-12-17)
+
+The landing commit 62c49a41c8 says "byte-for-byte". The evidence (table above, offline.log) is a
+relocation-qualified match: 343/371 (0x2c619b0) and 350/371 (0x55debb0) bytes raw-equal, every differing byte inside a relocation field.

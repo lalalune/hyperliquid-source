@@ -1,0 +1,36 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 4.0.2
+0x2aeb5d8 807b3802 cmp byte ptr [rbx + 0x38], 2
+0x2aeb5dc 0f8428050000 je 0x2aebb0a
+0x2aebb5c c683a800000000 mov byte ptr [rbx + 0xa8], 0
+0x2aebb63 660fd68ba9000000 movq qword ptr [rbx + 0xa9], xmm1
+0x2aebb6b 660f7e93b1000000 movd dword ptr [rbx + 0xb1], xmm2
+0x2aebdfb e83083f7ff call 0x2a64130
+direct -> 0x2a64130
+0x2aebe02 83bc245003000002 cmp dword ptr [rsp + 0x350], 2
+0x2aebe0a 0f84f40b0000 je 0x2aeca04
+0x2aebe8a ff1590b59f03 call qword ptr [rip + 0x39fb590]
+slot 0x64e7420 relative -> 0x5a69e60
+0x2aebf76 0fb6ab210b0000 movzx ebp, byte ptr [rbx + 0xb21]
+0x2aebfc9 4084ed test bpl, bpl
+0x2aebfd1 0f8420260000 je 0x2aee5f7
+0x2aec013 4c8db3300b0000 lea r14, [rbx + 0xb30]
+0x2aec01a 488db424e0030000 lea rsi, [rsp + 0x3e0]
+0x2aec022 4c89f7 mov rdi, r14
+0x2aec025 ff15fdb39f03 call qword ptr [rip + 0x39fb3fd]
+slot 0x64e7428 relative -> 0x51cf360
+0x2aec032 83bb300b000002 cmp dword ptr [rbx + 0xb30], 2
+0x2aec039 0f8392000000 jae 0x2aec0d1
+0x2aec04a e8812784ff call 0x232e7d0
+0x2aec0cf eb11 jmp 0x2aec0e2
+0x2aec0d1 48b80000000000000080 movabs rax, 0x8000000000000000
+0x2aec0db 488983a0160000 mov qword ptr [rbx + 0x16a0], rax
+0x2aec0e2 ff1548b39f03 call qword ptr [rip + 0x39fb348]
+0x2aec151 e80a450000 call 0x2af0660
+direct -> 0x2af0660
+setter +0..+0x24 from reader (decimal) [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 'zero', 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+rejected 0x2aebb5c c683a800000001 sampler enabled
+rejected 0x2aebb63 660fd68baa000000 wrong carry [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 'zero', None, 24, 25, 26, 27, 28, 29, 30, 32, 33, 34, 35]
+rejected 0x2aebb6b 660f7e93b2000000 wrong carry [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 'zero', 24, 25, 26, 27, 28, 29, 30, 31, None, 32, 33, 34]
+rejected 0x2aebf76 0fb6ab200b0000 wrong chain guard
+rejected 0x2aec013 4c8db3380b0000 output pointer
+rejected 0x2aec01a 488db424e8030000 input pointer

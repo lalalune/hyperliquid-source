@@ -657,11 +657,17 @@ impl AbciEngine {
             .map_err(ApplyBlockPipelineError::Admission)?;
         let scope = block_depth::BlockScope::enter(self.root_context_mode);
         if let Some(incoming) = incoming_clock {
-            self.state
+            let clocks = self
+                .state
                 .clocks
                 .as_mut()
-                .ok_or(ApplyBlockPipelineError::MissingRestoredClocks)?
-                .advance_for_replay(incoming);
+                .ok_or(ApplyBlockPipelineError::MissingRestoredClocks)?;
+            if let Some(guard) = &mut self.state.begin_block_logic_guard {
+                guard
+                    .advance(incoming)
+                    .ok_or(ApplyBlockPipelineError::ZeroBeginBlockPeriod)?;
+            }
+            clocks.advance_for_replay(incoming);
         }
         self.state.advance_block(input.block.new_round);
         execute(&mut self.state);
@@ -923,6 +929,8 @@ impl ApplyBlockPipelineInput<'_> {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ApplyBlockPipelineError {
     MissingRestoredClocks,
+    /// Fixture rejection before mutation for an invalid compact DIV operand.
+    ZeroBeginBlockPeriod,
     Precondition(ApplyBlockPreconditionError),
     Admission(BlockAdmissionError),
 }

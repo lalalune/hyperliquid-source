@@ -5,23 +5,28 @@
 //! `cid`, `api_url`, `build_mode`, `time`, `guards`, `short_string`, `bucket_guard`,
 //! `l1_map`, `lock_id`, `log_settings`, and `runtime_utils` modules.
 
-pub mod address_text;
 pub mod accumulator;
+pub mod address_text;
 pub mod api_url;
 pub mod bucket_guard;
 pub mod build_mode;
-pub mod cgroup_v2;
 pub mod cadence;
 pub mod calendar_hour;
+pub mod cgroup_v2;
 pub mod cid;
 pub mod crit_msg;
-pub mod fod_age;
+pub mod curl;
 pub mod daily_liner;
 pub mod data_cache;
+#[cfg(feature = "tokio-supervision")]
+pub mod disk;
 pub mod file_age;
 pub mod file_value;
 pub mod fu;
+pub mod file_read;
+pub mod fod_age;
 pub mod guards;
+pub mod iso_calendar_date;
 pub mod l1_map;
 pub mod lazy_mutex;
 pub mod limited_display;
@@ -30,19 +35,26 @@ pub mod liner_date;
 pub mod listing;
 pub mod lock_id;
 pub mod log_settings;
-pub mod iso_calendar_date;
 pub mod occurrences;
+pub mod posix_recurrence;
+pub mod production;
 pub mod quorum_policy;
 pub mod record_writer;
 pub mod registration;
+pub mod repeat_throttle;
 pub mod restart;
 pub mod rfc2822;
-pub mod posix_recurrence;
-
 pub mod runtime_utils;
 pub mod scheduled;
+#[cfg(feature = "tokio-supervision")]
+pub mod settings;
 pub mod short_string;
+pub mod sleep_retry;
+#[cfg(feature = "tokio-supervision")]
+pub mod supervision;
 pub mod time;
+#[cfg(feature = "tokio-supervision")]
+pub mod worker;
 pub mod wallet_result;
 
 pub use node115_billion_remainder as billion_remainder;

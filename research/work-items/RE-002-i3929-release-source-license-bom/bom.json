@@ -13,25 +13,25 @@
   },
   "ownership_reconciliation": {
     "components_count": 23,
-    "src_top_level_dirs": 338,
-    "src_cargo_top_level_dirs": 338,
+    "src_top_level_dirs": 351,
+    "src_cargo_top_level_dirs": 351,
     "src_bare_rs_dirs": 0,
-    "registered_src_dirs": 338,
+    "registered_src_dirs": 351,
     "unlisted_src_dirs": [],
     "missing_component_src_paths": []
   },
   "manifest_inventory": {
-    "total_cargo_manifests": 596,
-    "top_level_manifests": 338,
-    "nested_subcrate_manifests": 41,
-    "vendored_manifests": 217,
+    "total_cargo_manifests": 641,
+    "top_level_manifests": 351,
+    "nested_subcrate_manifests": 70,
+    "vendored_manifests": 220,
     "first_party_license_counts": {
-      "MIT": 379
+      "MIT": 415
     },
     "vendored_license_counts": {
       "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
       "Apache-2.0": 2,
-      "Apache-2.0 OR MIT": 14,
+      "Apache-2.0 OR MIT": 15,
       "Apache-2.0/MIT": 3,
       "BSD-2-Clause OR Apache-2.0 OR MIT": 1,
       "BSD-3-Clause": 2,
@@ -39,39 +39,39 @@
       "CC0-1.0": 3,
       "CC0-1.0 OR MIT-0 OR Apache-2.0": 1,
       "ISC": 1,
-      "MIT": 44,
+      "MIT": 46,
       "MIT OR Apache-2.0": 128,
       "MIT/Apache-2.0": 10,
       "MIT/Apache-2.0/BSD-3-Clause": 1,
       "Unlicense OR MIT": 4,
       "Zlib": 1
     },
+    "first_party_workspace_roots": [
+      "src/dex-registry/identity/clearinghouses_names/Cargo.toml",
+      "src/global-constants/identity/chain_debug/Cargo.toml",
+      "src/info-api/identity/Cargo.toml",
+      "src/l1-shared/identity/nonce_set_downstream/Cargo.toml",
+      "src/node115-risk-asset-ntl-fold/Cargo.toml",
+      "src/node115-risk-ntl-share/Cargo.toml"
+    ],
     "first_party_missing_explicit_license_count": 0,
     "first_party_missing_explicit_license": [],
     "vendored_missing_license_files": [],
     "vendored_non_permissive_licenses": []
   },
   "hl_node_workspace": {
-    "cargo_toml_sha256": "41925dce14578011fc48559d1f3d0959ae79b2afdb5244c090f3d787ae43c909",
-    "cargo_lock_sha256": "7ed082c50ee470ef2e30f896033cb0c5886f1b3409f25189cc41f81edfbdac52",
-    "direct_dependencies_count": 104,
-    "patched_crates_io_count": 22,
-    "lock_packages_total": 353,
+    "cargo_toml_sha256": "cf697b83a6de86743e2a940bfa3d6d612d3fd4ec7db1d4a33e269986b3d03277",
+    "cargo_lock_sha256": "47027dd82b980438a3dd34f384b83ab79cd86b7a1bc20bc526a9df357489ad49",
+    "direct_dependencies_count": 115,
+    "patched_crates_io_count": 29,
+    "lock_packages_total": 369,
     "lock_external_sources": [],
-    "lock_top_level_first_party_count": 313,
-    "lock_nested_first_party_count": 13,
-    "lock_vendored_third_party_count": 27,
+    "lock_top_level_first_party_count": 319,
+    "lock_nested_first_party_count": 16,
+    "lock_vendored_third_party_count": 34,
     "lock_unresolved_packages": [],
-    "unlinked_top_level_crates_count": 25,
+    "unlinked_top_level_crates_count": 32,
     "unlinked_top_level_crates": [
-      {
-        "path": "src/node115-alt-chain-fields",
-        "name": "node115-alt-chain-fields",
-        "components": [
-          "evm",
-          "staking"
-        ]
-      },
       {
         "path": "src/node115-alt-chain-visitors",
         "name": "node115-alt-chain-visitors",
@@ -82,24 +82,17 @@
         ]
       },
       {
-        "path": "src/node115-alt-trading-action-serialize",
-        "name": "node115-alt-trading-action-serialize",
+        "path": "src/node115-bincode-container-codec",
+        "name": "node115-bincode-container-codec",
         "components": [
-          "action-wire"
+          "serialization"
         ]
       },
       {
-        "path": "src/node115-alt-trading-first-party",
-        "name": "node115-alt-trading-first-party",
+        "path": "src/node115-evm-rpc-expensive-call-limiter",
+        "name": "node115-evm-rpc-expensive-call-limiter",
         "components": [
-          "risk"
-        ]
-      },
-      {
-        "path": "src/node115-entropy-provider",
-        "name": "node115-entropy-provider",
-        "components": [
-          "foundation"
+          "evm-rpc"
         ]
       },
       {
@@ -110,10 +103,10 @@
         ]
       },
       {
-        "path": "src/node115-overflow-event",
-        "name": "node115-overflow-event",
+        "path": "src/node115-risk-asset-ntl-fold",
+        "name": null,
         "components": [
-          "foundation"
+          "risk"
         ]
       },
       {
@@ -166,6 +159,48 @@
         ]
       },
       {
+        "path": "src/node115-risk-mark-collect",
+        "name": "recon",
+        "components": [
+          "risk"
+        ]
+      },
+      {
+        "path": "src/node115-risk-newtype-de",
+        "name": "node115-risk-newtype-de",
+        "components": [
+          "risk"
+        ]
+      },
+      {
+        "path": "src/node115-risk-ntl-share",
+        "name": null,
+        "components": [
+          "risk"
+        ]
+      },
+      {
+        "path": "src/node115-risk-ntl-value-readers",
+        "name": "node115-risk-ntl-value-readers",
+        "components": [
+          "risk"
+        ]
+      },
+      {
+        "path": "src/node115-risk-oracle-scaled-value",
+        "name": "node115-risk-oracle-scaled-value",
+        "components": [
+          "risk"
+        ]
+      },
+      {
+        "path": "src/node115-risk-position-readers",
+        "name": "node115-risk-position-readers",
+        "components": [
+          "risk"
+        ]
+      },
+      {
         "path": "src/node115-risk-question-add",
         "name": "node115-risk-question-add",
         "components": [
@@ -173,8 +208,22 @@
         ]
       },
       {
+        "path": "src/node115-risk-question-json",
+        "name": "node115-risk-question-json",
+        "components": [
+          "risk"
+        ]
+      },
+      {
         "path": "src/node115-risk-question-outcome",
         "name": "node115-risk-question-outcome",
+        "components": [
+          "risk"
+        ]
+      },
+      {
+        "path": "src/node115-risk-question-rmp",
+        "name": "node115-risk-question-rmp",
         "components": [
           "risk"
         ]
@@ -236,10 +285,17 @@
         ]
       },
       {
-        "path": "src/node115-vaults-field-visitors",
-        "name": "node115-vaults-field-visitors",
+        "path": "src/node115-risk-user-pos-apply",
+        "name": "recon",
         "components": [
-          "vaults"
+          "risk"
+        ]
+      },
+      {
+        "path": "src/node115-risk-user-state-ntl",
+        "name": "node115-risk-user-state-ntl",
+        "components": [
+          "risk"
         ]
       }
     ],
@@ -296,7 +352,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "d646663ec1bd4e8e795bd6a386cff9c374880d6237bbfa36bbac08b7f26ce65c"
     },
     {
@@ -392,7 +448,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "c8e45fe04427917e1bbadf4b628353571c9a0f2574971231814bb71dc6a86f1f"
     },
     {
@@ -404,7 +460,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "dd67edbeff9cee46c3ea6411098aeec7363cb4fe865006c8eca321d321332484"
     },
     {
@@ -427,7 +483,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "f37e87f5f3fcc6a07892ebda9c60a00691382c6ef4739f6f259ad1a0bfca1c51"
     },
     {
@@ -439,7 +495,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "51bfaaf202ed4e0de939988262978613eb47ba2ae41a7fe08e810af29e0d554b"
     },
     {
@@ -535,7 +591,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "68899251551903e2e1ba03c927f12e4c19fc8a15e8bd3756610f53f5ec075b48"
     },
     {
@@ -547,7 +603,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "3cf40c83931839b5d0566300b8084043064436f84c5fcfd142e13a4138bc2e7a"
     },
     {
@@ -811,6 +867,29 @@
       ],
       "in_hl_node_lock": true,
       "manifest_sha256": "07e2702b3c79570e297d8bf2a2d9f332e99cd98ab9036a279bf7403be133135b"
+    },
+    {
+      "name": "rustc-hash",
+      "version": "2.1.1",
+      "path": "src/node115-base/vendor/rustc-hash-2.1.1",
+      "license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "110004d0c56ebe79a83b2cbe44b1574a69010a9e4a8581e5215ac14251ef30cc"
+    },
+    {
+      "name": "tracing",
+      "version": "0.1.41",
+      "path": "src/node115-base/vendor/tracing-0.1.41",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "6c23bca19dcda69692ad102f2c395d5f098635cdcd27091c467837251827522f"
     },
     {
       "name": "cc",
@@ -2007,6 +2086,17 @@
       "manifest_sha256": "232a54579c9be3cd89af53cefe049c48f916de496eb0fdbb8566a67bc0100d5f"
     },
     {
+      "name": "tokio",
+      "version": "1.44.2",
+      "path": "src/node115-evm-rpc-expensive-call-limiter/vendor/tokio-1.44.2",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "951fa308c6520e740491577e7d810fbd8b016b84bd1388bf470adfb619e0c516"
+    },
+    {
       "name": "autocfg",
       "version": "1.5.0",
       "path": "src/node115-fees/indexed-credit/vendor/autocfg-1.5.0",
@@ -2831,6 +2921,70 @@
       "spec": "=1.0.154"
     },
     {
+      "manifest": "src/dex-registry/identity/clearinghouses_names/app/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tikv-jemallocator",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": false,
+      "spec": "=0.6.0"
+    },
+    {
+      "manifest": "src/info-api/identity/handlers/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tikv-jemallocator",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": false,
+      "spec": "=0.6.0"
+    },
+    {
+      "manifest": "src/l1-shared/identity/nonce_set_downstream/app/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tikv-jemallocator",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": false,
+      "spec": "=0.6.0"
+    },
+    {
+      "manifest": "src/l1-shared/identity/nonce_set_downstream/l1/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "serde",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": false,
+      "spec": {
+        "version": "=1.0.229",
+        "features": [
+          "derive"
+        ]
+      }
+    },
+    {
+      "manifest": "src/l1-shared/identity/nonce_set_downstream/user/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rmp-serde",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": false,
+      "spec": "1.3"
+    },
+    {
+      "manifest": "src/l1-shared/identity/nonce_set_downstream/user/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "serde",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": false,
+      "spec": {
+        "version": "=1.0.229",
+        "features": [
+          "derive"
+        ]
+      }
+    },
+    {
       "manifest": "src/net-utils/Cargo.toml",
       "section": "dependencies",
       "dependency": "anyhow",
@@ -2860,7 +3014,7 @@
       "section": "dependencies",
       "dependency": "parking_lot",
       "optional": true,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=0.12.3",
@@ -2969,6 +3123,80 @@
       "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "1.0.140"
+    },
+    {
+      "manifest": "src/node115-base/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "futures-util",
+      "optional": true,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=0.3.31",
+        "default-features": false,
+        "features": [
+          "alloc"
+        ],
+        "optional": true
+      }
+    },
+    {
+      "manifest": "src/node115-base/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "parking_lot",
+      "optional": true,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "0.12",
+        "optional": true
+      }
+    },
+    {
+      "manifest": "src/node115-base/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rustc-hash",
+      "optional": true,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=2.1.1",
+        "optional": true
+      }
+    },
+    {
+      "manifest": "src/node115-base/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tokio",
+      "optional": true,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=1.53.1",
+        "default-features": false,
+        "features": [
+          "rt",
+          "sync",
+          "time"
+        ],
+        "optional": true
+      }
+    },
+    {
+      "manifest": "src/node115-base/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tracing",
+      "optional": true,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=0.1.41",
+        "default-features": false,
+        "features": [
+          "std"
+        ],
+        "optional": true
+      }
     },
     {
       "manifest": "src/node115-db/archive-block/Cargo.toml",
@@ -3150,6 +3378,22 @@
       "spec": "=0.21.0"
     },
     {
+      "manifest": "src/node115-evm-rpc-expensive-call-limiter/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tokio",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=1.44.2",
+        "default-features": false,
+        "features": [
+          "sync",
+          "parking_lot"
+        ]
+      }
+    },
+    {
       "manifest": "src/node115-fees/indexed-credit/Cargo.toml",
       "section": "dependencies",
       "dependency": "indexmap",
@@ -3208,7 +3452,7 @@
       "section": "dependencies",
       "dependency": "parking_lot",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.12.3"
     },
@@ -3308,6 +3552,56 @@
       "spec": "=0.6.0"
     },
     {
+      "manifest": "src/node115-risk-mark-collect/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rayon",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=1.10.0"
+    },
+    {
+      "manifest": "src/node115-risk-mark-collect/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rayon-core",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=1.12.1"
+    },
+    {
+      "manifest": "src/node115-risk-mark-collect/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tikv-jemallocator",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=0.6.0"
+    },
+    {
+      "manifest": "src/node115-risk-newtype-de/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rmp-serde",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": "=1.3.0"
+    },
+    {
+      "manifest": "src/node115-risk-newtype-de/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "serde",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=1.0.229",
+        "features": [
+          "derive"
+        ]
+      }
+    },
+    {
       "manifest": "src/node115-risk-question-add/Cargo.toml",
       "section": "dependencies",
       "dependency": "indexmap",
@@ -3326,6 +3620,44 @@
       "spec": "=0.6.0"
     },
     {
+      "manifest": "src/node115-risk-question-json/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "serde",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=1.0.229",
+        "features": [
+          "derive"
+        ]
+      }
+    },
+    {
+      "manifest": "src/node115-risk-question-json/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "serde_json",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=1.0.154",
+        "features": [
+          "raw_value",
+          "unbounded_depth"
+        ]
+      }
+    },
+    {
+      "manifest": "src/node115-risk-question-json/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tikv-jemallocator",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=0.6.0"
+    },
+    {
       "manifest": "src/node115-risk-question-outcome/Cargo.toml",
       "section": "dependencies",
       "dependency": "indexmap",
@@ -3333,6 +3665,47 @@
       "patched_in_hl_node": false,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
+    },
+    {
+      "manifest": "src/node115-risk-question-rmp/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rmp",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": "=0.8.14"
+    },
+    {
+      "manifest": "src/node115-risk-question-rmp/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rmp-serde",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": "=1.3.0"
+    },
+    {
+      "manifest": "src/node115-risk-question-rmp/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "serde",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=1.0.229",
+        "features": [
+          "derive"
+        ]
+      }
+    },
+    {
+      "manifest": "src/node115-risk-question-rmp/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tikv-jemallocator",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=0.6.0"
     },
     {
       "manifest": "src/node115-risk-question-settle/Cargo.toml",
@@ -3439,6 +3812,47 @@
       "spec": "=2.10.0"
     },
     {
+      "manifest": "src/node115-risk-user-pos-apply/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "indexmap",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=2.7.1",
+        "features": [
+          "rayon"
+        ]
+      }
+    },
+    {
+      "manifest": "src/node115-risk-user-pos-apply/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rayon",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=1.10.0"
+    },
+    {
+      "manifest": "src/node115-risk-user-pos-apply/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rayon-core",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=1.12.1"
+    },
+    {
+      "manifest": "src/node115-risk-user-pos-apply/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tikv-jemallocator",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=0.6.0"
+    },
+    {
       "manifest": "src/node115-transient-rollback-branches/physical/Cargo.toml",
       "section": "dependencies",
       "dependency": "foldhash",
@@ -3485,9 +3899,10 @@
         "code": "let sample = include_bytes!(\"../../../artifacts/node/115/node_metadata.json\");"
       }
     ],
-    "forbid_unsafe_code_files": 233,
-    "prod_unsafe_files_count": 19,
+    "forbid_unsafe_code_files": 268,
+    "prod_unsafe_files_count": 20,
     "prod_unsafe_files": [
+      "src/bridge/identity115/support/jemalloc_shim.rs",
       "src/node115-buffer-hash32/src/lib.rs",
       "src/node115-fixed20-record-encoder/src/probe.rs",
       "src/node115-hip3-disabled-record/comparison/resume_bytes.rs",

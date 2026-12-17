@@ -17,16 +17,28 @@ import verify as V  # noqa: E402
 TARGETS = [("g_u32_u8", r"BTreeMap.*FromIterator.*from_iter", 0x38921E0),
            ("g_u64_q8", r"BTreeMap.*FromIterator.*from_iter", 0x388E7C0),
            ("g_u64_q8", r"vec\.\.spec_from_iter", 0x3DB0EA0)]
-BRIDGE_UP_ONLY_END = "pub fn up("
+W_E3_ITEMS = ("pub struct W(", "pub enum E3 ", "pub fn up2(", "pub fn up3(")
+
+
+def without_w_e3(bridge):
+    """Drop W, E3 and their upstream from_iter instances (and the attribute line above each)."""
+    lines = bridge.split("\n")
+    keep = []
+    for line in lines:
+        if line.startswith(W_E3_ITEMS):
+            keep.pop()
+            continue
+        keep.append(line)
+    return "\n".join(keep)
 
 
 def variant(name, cand, bridge):
     if name == "standin_u8_q8":
         cand = cand.replace("use bridge::{W, E3};", "").replace("E3", "u8").replace("W>", "[u64; 8]>").replace("&W", "&[u64; 8]")
-        bridge = bridge[:bridge.index("\n}\n", bridge.index(BRIDGE_UP_ONLY_END)) + 3]
+        bridge = without_w_e3(bridge)
     elif name == "local_types_bool":
         cand = cand.replace("use bridge::{W, E3};", "HASH[derive(Clone)]\npub struct W(Option<u32>, [u64; 7]);\n").replace("E3", "bool")
-        bridge = bridge[:bridge.index("\n}\n", bridge.index(BRIDGE_UP_ONLY_END)) + 3]
+        bridge = without_w_e3(bridge)
     elif name == "upstream_types_bool":
         cand = cand.replace("use bridge::{W, E3};", "use bridge::W;").replace("E3", "bool")
     return cand.replace("HASH", chr(35)), bridge

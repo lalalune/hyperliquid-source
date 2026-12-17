@@ -206,3 +206,107 @@ fn evm_batch_reserves_32_bytes_per_row_and_refunds_before_decoding_each_pair() {
     overflow.extend((1u64 << 59).to_le_bytes());
     assert_eq!(decode(&overflow, u64::MAX), Err(DecodeError::LimitExceeded));
 }
+
+#[test]
+fn abci_map_frame_keeps_wire_extent_separate_from_row_reservation() {
+    // Kind0, empty blob, height 7, Maps, first hash, left count 1025.
+    let mut payload = vec![0, 0, 7, 1];
+    payload.extend([0xaa; 32]);
+    payload.extend([251, 1, 4]);
+    for id in 0..1025u16 {
+        payload.extend([0; 18]);
+        payload.extend(id.to_be_bytes());
+        payload.extend([1, 2, 3, 4, 5, 6, 7, 8, 0]);
+    }
+    payload.push(1);
+    payload.extend([0xbb; 20]);
+    payload.extend([8, 7, 6, 5, 4, 3, 2, 1, 1]);
+    payload.extend([0xcc; 32]);
+    assert_eq!(payload.len(), 29_826);
+
+    // Two u32 tags, blob length, height, first hash, left length, then 96 per row.
+    let budget = 64 + 1025 * 96;
+    assert_eq!(
+        decode_from_slice::<AbciStreamGreeting>(&payload, standard().with_limit_bytes(budget - 1)),
+        Err(DecodeError::LimitExceeded)
+    );
+    let mut wire = (payload.len() as u32).to_be_bytes().to_vec();
+    wire.push(0);
+    wire.extend(payload);
+    wire.extend([0, 0, 0, 1, 0, 5]); // separate Kind5 frame
+    let mut input = Cursor::new(wire);
+    let greeting =
+        read_bincode_frame::<_, AbciStreamGreeting>(&mut input, 29_826, 29_826, Some(budget))
+            .unwrap();
+    assert_eq!(input.position(), 29_831);
+    assert_eq!(
+        read_bincode_frame::<_, AbciStreamGreeting>(&mut input, 1, 1, Some(4)).unwrap(),
+        AbciStreamGreeting::Kind5
+    );
+    let AbciStreamGreeting::Kind0 { hash, .. } = greeting else {
+        panic!("expected Kind0")
+    };
+    let GreetingHash::Maps {
+        left, right, last, ..
+    } = *hash
+    else {
+        panic!("expected Maps")
+    };
+    assert_eq!(left.len(), 1025);
+    assert_eq!(&left[1024].0[18..], &[4, 0]);
+    assert_eq!(left[1024].1.limbs, [1, 2, 3, 4, 5, 6, 7, 8]);
+    assert_eq!(right.len(), 1);
+    assert_eq!(right[0].1.recovery, 1);
+    assert_eq!(last, [0xcc; 32]);
+    // Both #115 collectors start with min(count, 0x2aaa) slots.
+    assert_eq!(left.capacity(), 1025);
+}
+
+#[test]
+fn abci_map_counts_use_the_vector_marker_and_cursor_rules() {
+    use bincode_fork::{Decode, DecoderImpl, IntegerType, SliceReader};
+
+    for right in [false, true] {
+        for (remaining, expected) in [(8, IntegerType::U64), (9, IntegerType::U32)] {
+            let mut payload = vec![0, 0, 7, 1];
+            payload.extend([0; 32]);
+            if right {
+                payload.push(0); // empty left map
+            }
+            payload.extend_from_slice(&[255; 9][..remaining]);
+            let mut decoder = DecoderImpl::new(SliceReader::new(&payload), standard());
+            assert_eq!(
+                AbciStreamGreeting::decode(&mut decoder),
+                Err(DecodeError::InvalidIntegerType {
+                    expected,
+                    found: IntegerType::Reserved,
+                })
+            );
+            assert_eq!(
+                decoder.reader().remaining().len(),
+                if remaining == 8 { 7 } else { 9 }
+            );
+        }
+    }
+}
+
+#[test]
+fn abci_map_row_charges_each_four_limb_group_before_reading_it() {
+    use bincode_fork::{Decode, DecoderImpl, SliceReader};
+
+    let mut payload = vec![0, 0, 7, 1];
+    payload.extend([0; 32]);
+    payload.push(1);
+    payload.extend([0; 20]);
+    // The 96-byte reservation is refunded before the address and signature.
+    for (words, charge) in [(0, 32), (4, 64), (8, 65)] {
+        let mut decoder =
+            DecoderImpl::new(SliceReader::new(&payload), standard().with_limit_bytes(160));
+        assert_eq!(
+            AbciStreamGreeting::decode(&mut decoder),
+            Err(DecodeError::UnexpectedEnd { additional: 1 })
+        );
+        assert_eq!(decoder.bytes_read(), 64 + 20 + charge, "{words} limbs");
+        payload.extend([1; 4]);
+    }
+}

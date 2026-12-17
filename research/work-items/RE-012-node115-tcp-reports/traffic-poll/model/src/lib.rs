@@ -87,30 +87,19 @@ async fn delay(seconds: f64) {
 static TRAFFIC: LazyLock<Mutex<HashMap<Key, Counter>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
-// 0x477d440 receives the raw table iterator built inline by the poll.
-fn rates(map: &HashMap<Key, Counter>) -> Vec<(Key, f64)> {
-    map.iter().map(|(k, c)| (*k, boundary::rate(c))).collect()
-}
 fn order(row: &(Key, f64)) -> u64 {
     let bits = row.1.to_bits();
     if row.1.is_sign_negative() { bits } else { bits ^ (i64::MAX as u64) }
 }
-// The guard is a temporary of the let statement: it unlocks after rows is
-// live, so a failed unlock (0x64e0f38) unwinds through the rows drop.
-fn report() -> Vec<(Key, f64)> {
-    let mut rows = rates(&TRAFFIC.lock());
-    rows.sort_by_key(order);
-    rows
-}
-
-pub struct TrafficRows(Vec<(Key, f64)>);
-
 // 0x476f920: writer in RSI, rows by pointer in RDX and a 12-byte value
-// returned through RDI. The caller ignores it.
+// returned through RDI. The caller ignores it. The stand-in owns and mutates
+// its Vec like a real consumer: if LLVM may infer it read-only, MemCpyOpt
+// passes the caller slot instead of the copy the target makes before the call.
 #[inline(never)]
-fn consume(w: &mut Writer, rows: TrafficRows) -> [u32; 3] {
+fn consume(w: &mut Writer, mut rows: Vec<(Key, f64)>) -> [u32; 3] {
     let stamp = boundary::now();
-    boundary::emit(&mut w.state, &stamp, &rows.0);
+    boundary::emit(&mut w.state, &stamp, &rows);
+    std::hint::black_box(&mut rows);
     stamp
 }
 
@@ -118,8 +107,17 @@ pub fn traffic(mut writer: Writer) -> Box<dyn Future<Output = ()> + Send> {
     Box::new(async move {
         loop {
             delay(30.0).await;
-            let rows = report();
-            consume(&mut writer, TrafficRows(rows));
+            // Lock byte 0x64fdc20; the raw table iterator is built inline and
+            // passed by pointer to from_iter 0x477d440. The guard is a
+            // temporary of the let, so a failed unlock (0x64e0f38) unwinds
+            // through the drop of the live rows.
+            let mut rows: Vec<_> = TRAFFIC
+                .lock()
+                .iter()
+                .map(|(k, c)| (*k, boundary::rate(c)))
+                .collect();
+            rows.sort_by_key(order);
+            consume(&mut writer, rows);
         }
     })
 }

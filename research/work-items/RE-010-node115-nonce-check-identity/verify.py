@@ -4,6 +4,7 @@ Never runs either ELF."""
 import argparse
 import json
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -61,6 +62,23 @@ def target():
     return out
 
 
+def stable(name):
+    """Cargo hashes the clone path of the chrono path dependency into -C metadata, so legacy
+    17h<16 hex>E symbol hashes differ between clones. Record names without them."""
+    return re.sub(r"17h[0-9a-f]{16}E$", "E", name)
+
+
+def cleared(body, rows):
+    """The probe body with its recorded call fields zeroed, as in a relocatable object before linking. The
+    linked values follow the probe's link layout, and that depends on the clone path: the path-dependent
+    symbol hashes decide the order of the probe's two VecDeque::binary_search_by monomorphs (272 B and 284 B).
+    compare() masks these fields, so the recorded body and comparison are the same from every path."""
+    out = bytearray(body)
+    for r in rows:
+        out[r["offset"]:r["offset"] + r["width"]] = bytes(r["width"])
+    return bytes(out)
+
+
 def symbols(data, secs):
     _, tab = section(data, secs, ".symtab")
     _, names = section(data, secs, ".strtab")
@@ -92,7 +110,7 @@ def build(path):
             require(NAMES[dest] in syms[callee][0], "callee kind")
             mine.setdefault(dest, callee)
             require(mine[dest] == callee, "callee identity")
-            frows.append(dict(offset=off + 1, width=4, type=4, addend=-4, symbol=syms[callee][0],
+            frows.append(dict(offset=off + 1, width=4, type=4, addend=-4, symbol=stable(syms[callee][0]),
                               target_va=hex(dest)))
         bodies.append(body)
         rows.append(frows)
@@ -110,6 +128,9 @@ def main():
         second, rows2 = build(Path(tmp) / "second")
         require(bodies == second and [[r["offset"] for r in x] for x in rows] ==
                 [[r["offset"] for r in x] for x in rows2], "build drift")
+    layout = dict((f["name"], [struct.unpack_from("<i", body, r["offset"])[0] for r in frows])
+                  for f, body, frows in zip(FUNCS, bodies, rows) if frows)
+    bodies = [cleared(body, frows) for body, frows in zip(bodies, rows)]
     windows, blob, results = [], b"", []
     for f, body, frows, (tbody, fde) in zip(FUNCS, bodies, rows, captured):
         result = compare(body, tbody, frows)
@@ -139,6 +160,7 @@ def main():
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
+    print(json.dumps(dict(link_layout=layout)))
     print(json.dumps(results))
 
 

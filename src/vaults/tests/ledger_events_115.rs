@@ -1,8 +1,12 @@
 //! Replays `research/work-items/RE-010-node115-vault-ledger-events/records.json`: the sink calls
 //! that node #115's vault body A (`0x5594f60`) made in real-byte runs, the rows `0x51fb310` /
-//! `0x51ca4e0` built from them, and the LedgerDelta serializer's field offsets.
+//! `0x51ca4e0` built from them, and the LedgerDelta serializer's field offsets. Also replays
+//! `RE-010-node115-vault-create-ledger-event/records.json`: the `vaultCreate` the three create bodies
+//! build on both fee tails, the flag test that picks the tail (its instruction and its real-byte runs for all
+//! 256 byte values), `Vault::new`'s Ok tail, and the flag's domain on #115 ({0} on every entry, so only the
+//! 10000.0 tail is reachable; the 256-value tests are body-level properties).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use vaults::deposit::{MoveOutcome, MoveRequest};
 use vaults::ledger_events::*;
@@ -11,6 +15,9 @@ use vaults::Address;
 
 const RECORDS: &str =
     include_str!("../../../research/work-items/RE-010-node115-vault-ledger-events/records.json");
+const CREATE_RECORDS: &str = include_str!(
+    "../../../research/work-items/RE-010-node115-vault-create-ledger-event/records.json"
+);
 
 // ------------------------------------------------------------------ a minimal JSON reader
 #[derive(Clone, Debug, PartialEq)]
@@ -382,7 +389,11 @@ fn context_hash_mode_and_gate_follow_the_real_bytes() {
         let case = rows.at(name);
         assert!(hash_calls(case).is_empty(), "{name}");
         assert_eq!(sinks(case)[0].row.hash, [0; 32], "{name}");
-        assert_eq!(context_hash(tag, MODE, 0x35be86638dd45dc4, b), [0; 32], "{name}");
+        assert_eq!(
+            context_hash(tag, MODE, 0x35be86638dd45dc4, b),
+            [0; 32],
+            "{name}"
+        );
     }
 }
 
@@ -706,4 +717,397 @@ fn recorder_dispatch_index() {
     assert_eq!(RecorderStore::index_of_word(NICHE), 0);
     assert_eq!(RecorderStore::index_of_word(NICHE + 1), 1);
     assert_eq!(RecorderStore::index_of_word(NICHE + 2), 2);
+}
+
+// ------------------------------------------------------------------ vault creation
+/// `CREATOR` in the create packet's verify.py: the frame key listed first in the users vector.
+fn creator() -> Address {
+    span(0x71)
+}
+
+/// State words of the create packet's fixture (`pattern("state-head")` at +0x28 and +8, mode byte 2).
+const CREATE_A: u64 = 0x35be86638dd45dc4;
+const CREATE_B: u64 = 0x890014ba6959c492;
+
+fn create_doc() -> Json {
+    Json::parse(CREATE_RECORDS)
+}
+
+fn byte_register(name: &str) -> bool {
+    matches!(
+        name,
+        "al" | "bl" | "cl" | "dl" | "sil" | "dil" | "bpl" | "spl"
+    ) || name
+        .strip_prefix('r')
+        .and_then(|r| r.strip_suffix('b'))
+        .is_some_and(|n| n.parse::<u8>().is_ok())
+}
+
+/// The byte values whose real-byte run of `body`'s flag test reaches the flag-0 side (the 10000.0 tail).
+///
+/// Review finding (flag 2): the test reads the whole byte. `static.fee_branch` records the instruction
+/// (`test r12b,r12b` in the inner bodies, `cmp byte [rsp+0x18],0` in the arm) and its `je` to the flag-0
+/// side; `flag_test_runs` holds those two real instructions run for all 256 byte values.
+fn flag_zero_side(doc: &Json, body: &str) -> BTreeSet<u8> {
+    let branch = doc.at("static").at("fee_branch").at(body);
+    let insn: Vec<&str> = branch.at("test_insn").arr().iter().map(Json::str).collect();
+    let ops: Vec<&str> = insn[1].split(", ").collect();
+    match insn[0] {
+        // `test` of one byte register with itself: ZF only when all eight bits are 0.
+        "test" => assert!(
+            ops.len() == 2 && ops[0] == ops[1] && byte_register(ops[0]),
+            "{body}: {insn:?}"
+        ),
+        // `cmp byte [m], 0`: ZF only when the byte is 0.
+        "cmp" => assert!(
+            ops.len() == 2 && ops[0].starts_with("byte ptr [") && ops[1] == "0",
+            "{body}: {insn:?}"
+        ),
+        other => panic!("{body}: unexpected flag test {other}"),
+    }
+    let jcc = branch.at("jcc_insn").arr();
+    assert_eq!(jcc[0].str(), "je", "{body}");
+    assert_eq!(jcc[1].str(), branch.at("zero_side").str(), "{body}");
+    let runs = doc.at("flag_test_runs").at(body);
+    assert_eq!(
+        runs.at("from").str(),
+        branch.at("test").arr()[0].str(),
+        "{body}"
+    );
+    assert_eq!(
+        runs.at("zero_side").str(),
+        branch.at("zero_side").str(),
+        "{body}"
+    );
+    assert_eq!(
+        runs.at("nonzero_side").str(),
+        branch.at("nonzero_side").str(),
+        "{body}"
+    );
+    assert_eq!(runs.at("values_run").uint(), 256, "{body}");
+    let zero: BTreeSet<u8> = runs
+        .at("zero_side_values")
+        .arr()
+        .iter()
+        .map(|v| u8::try_from(v.uint()).unwrap())
+        .collect();
+    assert_eq!(
+        runs.at("nonzero_side_count").uint(),
+        256 - zero.len() as u64,
+        "{body}"
+    );
+    zero
+}
+
+/// Body-level property: each body's code for all 256 flag values. Review correction 3 of the create
+/// packet shows #115 only ever passes 0 (`static.flag_domain`), so the xorpd (fee 0.0) tail and every
+/// value other than 0 cover an input domain #115 never supplies; see
+/// `vault_create_flag_domain_is_zero_on_every_entry`.
+#[test]
+fn vault_create_images_match_both_fee_tails_of_all_three_bodies() {
+    let doc = create_doc();
+    let bodies = doc.at("bodies");
+    let hash = context_hash(1, MODE, CREATE_A, CREATE_B);
+    let mut runs = BTreeSet::new();
+    for body in ["inner_a", "inner_b", "arm"] {
+        let zero_side = flag_zero_side(&doc, body);
+        // The review's values: 2 has bit 0 clear, 0x80 only the top bit set; neither is the flag-0 side.
+        assert!(
+            !zero_side.contains(&2) && !zero_side.contains(&0x80),
+            "{body}"
+        );
+        // Every byte value takes the tail its flag-test run reached: "fee/" is the movsd [0x459380] tail
+        // (flag-0 side), "" the xorpd tail.
+        for flag in 0..=u8::MAX {
+            let tail = if zero_side.contains(&flag) {
+                "fee/"
+            } else {
+                ""
+            };
+            for amount in [0x2540be400u64, 0x8000000000000401] {
+                let key = format!("{body}/{tail}{amount:#x}");
+                let run = bodies.at(&key);
+                let sinks = run.at("sinks").arr();
+                assert_eq!(sinks.len(), 1, "{key}");
+                let s = &sinks[0];
+                let delta: [u8; DELTA_LEN] = arr(s.at("delta").str());
+                let stale = hex(run.at("stale_tail").str());
+                let mut buf = [0xee; DELTA_LEN];
+                buf[0x2c..].copy_from_slice(&stale);
+                let event = VaultCreate::from_frame(amount, flag, vault());
+                assert_eq!(
+                    event.fee,
+                    if tail == "fee/" { 10_000.0 } else { 0.0 },
+                    "{key} flag {flag:#x}"
+                );
+                let mut image = buf;
+                LedgerDelta::VaultCreate(event).write_image(&mut image);
+                assert_eq!(
+                    image, delta,
+                    "{key} flag {flag:#x}: head 2^63+3, usdc, fee, vault; tail kept"
+                );
+                assert_eq!(
+                    LedgerDelta::from_image(&delta),
+                    Some(LedgerDelta::VaultCreate(event)),
+                    "{key}"
+                );
+                let keys: Vec<Address> = s
+                    .at("users")
+                    .at("keys")
+                    .arr()
+                    .iter()
+                    .map(|k| arr(k.str()))
+                    .collect();
+                assert_eq!(keys, vec![creator(), vault()], "{key}");
+                assert_eq!(s.at("time").str(), TIME, "{key}");
+                assert_eq!(<[u8; 32]>::try_from(hex(s.at("hash").str())).unwrap(), hash);
+                if body == "inner_a" {
+                    assert_eq!(
+                        (s.at("sink").str(), s.at("receiver").str()),
+                        ("record", "0x7c0")
+                    );
+                    let calls =
+                        create_sink_calls(&buf, creator(), vault(), amount, flag, arr(TIME), hash);
+                    assert_eq!(calls.len(), 1);
+                    assert_eq!(calls[0].site, SITE_CREATE);
+                    assert_eq!(calls[0].row.users, vec![creator(), vault()]);
+                    assert_eq!(calls[0].row.delta, delta, "{key} flag {flag:#x}");
+                } else {
+                    assert_eq!(
+                        (s.at("sink").str(), s.at("receiver").str()),
+                        ("discard", "0xb9b")
+                    );
+                }
+                runs.insert(key);
+            }
+        }
+    }
+    // All 12 tail runs (3 bodies x 2 tails x 2 amounts) are reached by some flag value.
+    assert_eq!(runs.len(), 12);
+    // 2^63 + 1025 rounds once to 2^63 + 2048 before the division by 1e6.
+    let big: [u8; DELTA_LEN] = arr(sinks_of(bodies.at("inner_a/0x8000000000000401"))[0]
+        .at("delta")
+        .str());
+    assert_eq!(
+        u64::from_le_bytes(big[8..16].try_into().unwrap()),
+        0x42a0c6f7a0b5ed8e
+    );
+    assert_eq!(
+        (0x8000000000000401u64 as f64 / 1e6).to_bits(),
+        0x42a0c6f7a0b5ed8e
+    );
+    // The fee bits on the flag-0 tail.
+    let fee: [u8; DELTA_LEN] = arr(sinks_of(bodies.at("arm/fee/0x2540be400"))[0]
+        .at("delta")
+        .str());
+    assert_eq!(
+        u64::from_le_bytes(fee[16..24].try_into().unwrap()),
+        0x40c3880000000000
+    );
+    // State dword 0: no 0x421dc00 call, zero bytes.
+    let zero = sinks_of(bodies.at("inner_a/state_tag_0"))[0]
+        .at("hash")
+        .str();
+    assert_eq!(zero, "00".repeat(32));
+    assert_eq!(context_hash(0, MODE, CREATE_A, CREATE_B), [0; 32]);
+}
+
+fn sinks_of(run: &Json) -> &[Json] {
+    run.at("sinks").arr()
+}
+
+#[test]
+fn vault_create_fields_are_at_the_serializer_offsets() {
+    let doc = create_doc();
+    let event = VaultCreate {
+        usdc: 1.5,
+        fee: 2.5,
+        vault: span(0xa0),
+    };
+    let image = LedgerDelta::VaultCreate(event).image();
+    assert_eq!(head(&image), 0x8000000000000003);
+    assert_eq!(LedgerDelta::VaultCreate(event).written_len(), 0x2c);
+    for (key, run) in match doc.at("bodies") {
+        Json::Obj(m) => m,
+        _ => unreachable!(),
+    } {
+        if key.ends_with("state_tag_0") {
+            continue;
+        }
+        let rows = run.at("serializer").arr();
+        let tag: Vec<&str> = rows[0].arr().iter().map(|v| v.str()).collect();
+        assert_eq!(tag, ["tag", "type", "vaultCreate"], "{key}");
+        for row in &rows[1..] {
+            let row = row.arr();
+            if row[0].str() == "close" {
+                continue;
+            }
+            let at = row[2].uint() as usize;
+            match (row[0].str(), row[1].str()) {
+                ("address", "vault") => assert_eq!(&image[at..at + 20], &event.vault),
+                ("f64", "usdc") => assert_eq!(image[at..at + 8], 1.5f64.to_le_bytes()),
+                ("f64", "fee") => assert_eq!(image[at..at + 8], 2.5f64.to_le_bytes()),
+                other => panic!("{key}: unexpected field {other:?}"),
+            }
+        }
+    }
+}
+
+#[test]
+fn vault_creation_records_vault_create_not_the_move_core_deposit() {
+    let doc = create_doc();
+    // Vault::new's Ok tail: the move core's 0xb0-byte vaultDeposit is copied to rsp+0x238 and
+    // dropped (0x44e1250); only the vault object is copied out, and no sink is called.
+    let ok = doc.at("vault_new").at("ok");
+    let calls: Vec<Vec<String>> = ok
+        .at("calls")
+        .arr()
+        .iter()
+        .map(|c| {
+            c.arr()
+                .iter()
+                .map(|v| match v {
+                    Json::Str(s) => s.clone(),
+                    Json::Num(n) => n.clone(),
+                    Json::Bool(b) => b.to_string(),
+                    other => panic!("{other:?}"),
+                })
+                .collect()
+        })
+        .collect();
+    assert_eq!(
+        calls,
+        vec![
+            vec!["drop_delta", "0x238", "true"],
+            vec!["memcpy", "0x8", "0xc8", "184"]
+        ]
+    );
+    assert_eq!(ok.at("out_word0").uint(), 0);
+    // The same accepted move that a deposit records as vaultDeposit records only vaultCreate here.
+    let req = move_request();
+    let accepted = MoveOutcome::Accepted {
+        amount_usd: 10_000.0,
+        vault: vault(),
+        vault_equity_before: 0,
+        overflows: Vec::new(),
+    };
+    assert!(matches!(
+        deposit_events(&req, &accepted)[0].delta,
+        LedgerDelta::VaultDeposit(_)
+    ));
+    // Every flag byte, with the fee its real flag-test run selects; the three bodies agree. A body-level
+    // property: #115 passes only 0 (vault_create_flag_domain_is_zero_on_every_entry).
+    let zero_side = flag_zero_side(&doc, "inner_a");
+    for body in ["inner_b", "arm"] {
+        assert_eq!(flag_zero_side(&doc, body), zero_side, "{body}");
+    }
+    for flag in 0..=u8::MAX {
+        let fee = if zero_side.contains(&flag) {
+            VAULT_CREATE_FEE
+        } else {
+            0.0
+        };
+        let events = create_events(creator(), vault(), 0x2540be400, flag, &accepted);
+        assert_eq!(
+            events,
+            vec![LedgerEvent {
+                users: vec![creator(), vault()],
+                delta: LedgerDelta::VaultCreate(VaultCreate {
+                    usdc: 10_000.0,
+                    fee,
+                    vault: vault(),
+                }),
+            }],
+            "flag {flag:#x}"
+        );
+    }
+    // Err: only the Ok side of Vault::new's result test reaches the sink call, in all three bodies.
+    let branch = doc.at("static").at("vault_new_result");
+    for body in ["inner_a", "inner_b", "arm"] {
+        assert_eq!(branch.at(body).at("err_reaches_sink"), &Json::Bool(false));
+    }
+    let rejected = MoveOutcome::Rejected { reason: 0x2d };
+    assert!(create_events(creator(), vault(), 0x2540be400, 0, &rejected).is_empty());
+}
+
+/// Review correction 3 of the create packet: every #115 entry into the three create bodies passes flag 0.
+/// `static.flag_domain` records the census (each body's only references are its wrapper's two calls, the
+/// wrapper's only reference is one call in an outer function) and the outer function's
+/// `mov byte [rsp+7],0`, whose address closure +0x88 carries to the body's entry read. So the fee is always
+/// 10000.0 and the xorpd tail is unreachable in #115.
+#[test]
+fn vault_create_flag_domain_is_zero_on_every_entry() {
+    let doc = create_doc();
+    let domain = doc.at("static").at("flag_domain");
+    let accepted = MoveOutcome::Accepted {
+        amount_usd: 10_000.0,
+        vault: vault(),
+        vault_equity_before: 0,
+        overflows: Vec::new(),
+    };
+    for body in ["inner_a", "inner_b", "arm"] {
+        let chain = domain.at("chains").at(body);
+        let outer = chain.at("outer");
+        let store = outer.at("store").arr();
+        assert_eq!(store[1].str(), "byte ptr [rsp + 7], 0", "{body}");
+        assert_eq!(store[2].str(), "c644240700", "{body}: mov byte [rsp+7], imm8 0");
+        assert_eq!(
+            outer.at("writes_to_flag_byte").arr(),
+            &[Json::Str(store[0].str().to_string())],
+            "{body}: the store is the only write to the flag byte"
+        );
+        assert_eq!(outer.at("pointer").arr()[2].str(), "closure +0x88", "{body}");
+        let entry = chain.at("body").at("entry").arr();
+        assert!(
+            entry[1].arr()[1].str().ends_with(" + 0x88]"),
+            "{body}: the body reads the flag through closure +0x88"
+        );
+        let census = domain.at("census").at(body);
+        assert_eq!(census.at("callers").arr().len(), 2, "{body}");
+        assert_eq!(census.at("wrapper_callers").arr().len(), 1, "{body}");
+        let values: BTreeSet<u8> = domain
+            .at("domain")
+            .at(body)
+            .arr()
+            .iter()
+            .map(|v| u8::try_from(v.uint()).unwrap())
+            .collect();
+        assert_eq!(values, BTreeSet::from([0]), "{body}");
+        // The domain is exactly the flag-0 side of the real-byte flag-test runs; every other value only
+        // reaches the xorpd tail, which no #115 entry supplies.
+        assert_eq!(flag_zero_side(&doc, body), values, "{body}");
+        let tail = domain.at("fee_tail").at(body).arr();
+        assert_eq!(
+            tail[0].str(),
+            doc.at("static").at("fee_branch").at(body).at("fee_load").arr()[0].str(),
+            "{body}"
+        );
+        match &tail[1] {
+            Json::Num(n) => assert_eq!(n.parse::<f64>().unwrap(), VAULT_CREATE_FEE, "{body}"),
+            other => panic!("{body}: {other:?}"),
+        }
+        for &flag in &values {
+            assert_eq!(
+                VaultCreate::from_frame(0x2540be400, flag, vault()).fee,
+                VAULT_CREATE_FEE
+            );
+            let events = create_events(creator(), vault(), 0x2540be400, flag, &accepted);
+            assert_eq!(
+                events,
+                vec![LedgerEvent {
+                    users: vec![creator(), vault()],
+                    delta: LedgerDelta::VaultCreate(VaultCreate {
+                        usdc: 10_000.0,
+                        fee: VAULT_CREATE_FEE,
+                        vault: vault(),
+                    }),
+                }],
+                "{body}"
+            );
+        }
+    }
+    // Vault::new is reached only through slot 0x64e7b90, called once from each body, so its r8 (the
+    // flag) is 0 at every call.
+    let new = domain.at("census").at("vault_new");
+    assert_eq!(new.at("slot_calls").arr().len(), 3);
 }

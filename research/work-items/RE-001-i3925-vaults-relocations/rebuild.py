@@ -60,6 +60,7 @@ NEW_WINDOW_PACKET_RELS = (
     "research/work-items/RE-001-i3925-vaults-perp-dex-state-json/",
     "research/work-items/RE-001-i3925-vaults-vault-rmp-serialize/",
     "research/work-items/RE-001-i3925-vaults-vault-field-serializers/",
+    "research/work-items/RE-001-i3925-vaults-mode-enum-json/",
 )
 
 # Schema field/variant lists for the 13 `RE-001-node115-first-party-byte-census` vaults
@@ -257,6 +258,38 @@ def load_original_vaults_window(w: dict) -> dict:
     return cur
 
 
+# Census packets whose unlinked non-`vaults` windows are the Phase 1 witnesses.
+WITNESS_CENSUS_PACKETS = (
+    "RE-001-node115-first-party-byte-census",
+    "RE-001-node115-first-party-serde-thinlto-census",
+    "RE-001-node115-first-party-serde-wave2-census",
+    "RE-001-node115-first-party-serde-wave3-census",
+)
+
+
+def load_census_witness(w: dict) -> dict:
+    """Return the census record behind a non-`vaults` window that a later packet upgraded.
+
+    Later packets (RE-007-alt-serde-visitor-links, RE-010-i3924-action-dispatch-peer-relocations,
+    RE-012-i3927-node-runtime-peer-relocations, ...) replace a census window's evidence with their own and keep
+    the census record under `prior_candidate`. The witness rules read that record's unlinked source and
+    relocation list and take each destination from target `.text`, so an upgrade changes nothing they rely
+    on; without this unwrap the upgrades silently removed witnesses (all region-0/1/2 `rmp_serde`
+    `unknown_variant` ones). Fields a prior record omits (label, start, end, component) are the window's own.
+    """
+
+    def is_census(rec: dict) -> bool:
+        ev = rec.get("evidence")
+        return isinstance(ev, str) and ev.split("/")[-2] in WITNESS_CENSUS_PACKETS
+
+    cur = w
+    while not is_census(cur) and isinstance(cur.get("prior_candidate"), dict):
+        cur = cur["prior_candidate"]
+    if cur is w or not is_census(cur):
+        return w
+    return {**{k: w[k] for k in ("id", "label", "start", "end", "component") if k in w}, **cur}
+
+
 def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, dict]:
     blob, secs, rela = parse_target(root)
     text, rodata, dr = secs[".text"], secs[".rodata"], secs[".data.rel.ro"]
@@ -307,6 +340,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     indexmap_witness_slots: dict[str, set[int]] = {}
 
     for w in wins:
+        w = load_census_witness(w)
         if w["component"] == "vaults" or w.get("comparison_mode", "offset-aligned") != "offset-aligned":
             continue
         rels = get_relocs(w)
@@ -320,12 +354,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         nv_by_tmpl.setdefault(sig, []).append(w)
 
         ev_name = w["evidence"].split("/")[-2]
-        if ev_name in (
-            "RE-001-node115-first-party-byte-census",
-            "RE-001-node115-first-party-serde-thinlto-census",
-            "RE-001-node115-first-party-serde-wave2-census",
-            "RE-001-node115-first-party-serde-wave3-census",
-        ):
+        if ev_name in WITNESS_CENSUS_PACKETS:
             if s < 0x2000000:
                 continue
             doc = load_json_ev(w["evidence"])
