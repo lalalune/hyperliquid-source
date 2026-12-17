@@ -41,6 +41,14 @@ INLINE_CAPACITY = 15
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_pointer(value):
+    # The string pointer is a qword: a plain integer 0 (or
+    # 2**64 wrapping to it) is the null pointer, exactly like
+    # None. The "inline" marker and heap buffers stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _qword(name, value):
     """Read a size/capacity field at native qword width."""
     if not isinstance(value, int) or isinstance(value, bool):
@@ -94,7 +102,7 @@ class StringObj:
 
     def buffer(self):
         """The bytearray the pointer currently names."""
-        if self.ptr is None:
+        if _is_null_pointer(self.ptr):
             return None
         if self.ptr == "inline":
             return self.inline_buf
@@ -111,19 +119,23 @@ class StringObj:
 def move_assign(dst, src):
     """Move src into dst, following 0x5d49a10 branch for branch."""
     if dst is src:
-        if dst.ptr is None:
+        if _is_null_pointer(dst.ptr):
             dst.ptr = "inline"
         buf = dst.buffer()
         dst.size = 0
         buf[0] = 0
         return None
-    src_heap = src.ptr is not None and src.ptr != "inline"
+    # Inline exactly when the pointer names the object's own
+    # inline buffer; a null pointer is not inline, so it takes
+    # the heap (buffer-exchange) arm like any other non-inline
+    # pointer.
+    src_heap = src.ptr != "inline"
     if src_heap:
         old_ptr = dst.ptr
         # Capacity is read only when the old buffer is heap (it is
         # handed to src); inline/null destinations never read it.
         old_cap = (_qword("capacity", dst.capacity)
-                   if old_ptr is not None and old_ptr != "inline"
+                   if not _is_null_pointer(old_ptr) and old_ptr != "inline"
                    else None)
         old_buf = dst.buffer()
         new_buf = src.ptr
@@ -132,7 +144,7 @@ def move_assign(dst, src):
         dst.ptr = new_buf
         dst.size = new_size
         dst.capacity = new_cap
-        if old_ptr is None or old_ptr == "inline":
+        if _is_null_pointer(old_ptr) or old_ptr == "inline":
             src.ptr = "inline"
             src.capacity = None
             src.size = 0
