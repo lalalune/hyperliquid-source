@@ -1,0 +1,19 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+flags --crate-type=bin --edition=2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin
+node115-fp-action-dispatch-timed-wrapper-34-5543ac0 0x5543ac0..0x5544289 1993 B outside-relocations 1929/1929 raw 1943 relocations 16 (signer-and-transfer-handlers, route_34)
+node115-fp-action-dispatch-timed-wrapper-53-5535070 0x5535070..0x55358a7 2103 B outside-relocations 2035/2035 raw 2047 relocations 17 (signer-and-transfer-handlers, route_53)
+node115-fp-action-dispatch-timed-wrapper-54-5533140 0x5533140..0x5533a0a 2250 B outside-relocations 2182/2182 raw 2195 relocations 17 (signer-and-transfer-handlers, route_54)
+node115-fp-action-dispatch-timed-wrapper-62-54f3d20 0x54f3d20..0x54f45d4 2228 B outside-relocations 2160/2160 raw 2173 relocations 17 (fallible-handlers, route_62)
+node115-fp-action-dispatch-timed-wrapper-91-54fb8d0 0x54fb8d0..0x54fc184 2228 B outside-relocations 2160/2160 raw 2173 relocations 17 (fallible-handlers, route_91)
+node115-fp-action-dispatch-recording-wrapper-34-5513620 0x5513620..0x5513de9 1993 B outside-relocations 1929/1929 raw 1941 relocations 16 (signer-and-transfer-handlers, route_34)
+node115-fp-action-dispatch-recording-wrapper-53-551e560 0x551e560..0x551ed97 2103 B outside-relocations 2035/2035 raw 2047 relocations 17 (signer-and-transfer-handlers, route_53)
+node115-fp-action-dispatch-recording-wrapper-54-55318a0 0x55318a0..0x553216a 2250 B outside-relocations 2182/2182 raw 2195 relocations 17 (signer-and-transfer-handlers, route_54)
+node115-fp-action-dispatch-recording-wrapper-62-5505970 0x5505970..0x5506224 2228 B outside-relocations 2160/2160 raw 2173 relocations 17 (fallible-handlers, route_62)
+node115-fp-action-dispatch-recording-wrapper-91-5514d40 0x5514d40..0x55155f4 2228 B outside-relocations 2160/2160 raw 2172 relocations 17 (fallible-handlers, route_91)
+spelling controls (timed copy, tail expression instead of return):
+signer-and-transfer-handlers route_34: 19 bytes differ outside relocations
+signer-and-transfer-handlers route_53: 15 bytes differ outside relocations
+signer-and-transfer-handlers route_54: length 2228 against 2250
+fallible-handlers route_62: 5 bytes differ outside relocations
+fallible-handlers route_91: 5 bytes differ outside relocations
+10 FDEs 21604 bytes: 20932 bytes outside relocations all equal, 672 relocation bytes bound to checked targets; 21059 bytes equal before linking
