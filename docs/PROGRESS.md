@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 216,229 | 418 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 29,866 | 119 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 92,773 | 351 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 67,640 | 225 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 68,057 | 226 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 35,161 | 63 |
 
 Accepted full-scope gates: **69/92**.
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,831,831/83,719,936 bytes (47.57747%). Raw-equal positions: 38,832,911/83,719,936 (46.38431%). Whole ELF reproduced: no.
+Compared .text: 39,832,248/83,719,936 bytes (47.57797%). Raw-equal positions: 38,833,276/83,719,936 (46.38474%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,710 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,711 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -6099,6 +6099,7 @@ Of 135,313 node #115 unwind-index entries, 96,710 start at the address of a comp
 | [evm-rpc ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Error variant (0x16fdf90)](../research/work-items/RE-011-i3922-jsonrpc-result-deserialize/records.json) | `0x16fdf90..0x16fe4d2` | first-party clean-room rebuild | 1,276/1,346 (94.80%) |
 | [evm-rpc drop_in_place::<Result<JsonRpcResult, serde_json::Error>> (copy in the outer visitor CGU; 0x174d1d0 is the registered first copy) (0x1703d20)](../research/work-items/RE-011-i3922-jsonrpc-result-deserialize/records.json) | `0x1703d20..0x1703de4` | first-party clean-room rebuild | 172/196 (87.76%) |
 | [evm-rpc drop_in_place::<JsonRpcError> (0x17048c0)](../research/work-items/RE-011-i3922-jsonrpc-result-deserialize/records.json) | `0x17048c0..0x17048f7` | first-party clean-room rebuild | 47/55 (85.45%) |
+| [evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x174e3c0)](../research/work-items/RE-011-i3922-jsonrpc-result-drop/records.json) | `0x174e3c0..0x174e561` | first-party clean-room rebuild | 365/417 (87.53%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x23c65f0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x23c65f0..0x23c6716` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x3bdd720)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x3bdd720..0x3bdd846` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x4d6b5d0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x4d6b5d0..0x4d6b6f6` | first-party clean-room rebuild | 294/294 (100.00%) |
@@ -94835,7 +94836,7 @@ Of 135,313 node #115 unwind-index entries, 96,710 start at the address of a comp
 | [masked twin of FDE 0x2ca5dd0 (0x5b26680)](../research/work-items/RE-001-node115-upper-twins-ev/comparison.json) | `0x5b26680..0x5b266df` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2ca5dd0; relocation rows from the sibling's own evidence record | 79/95 (83.16%) |
 | [masked twin of FDE 0x2cdc020 (0x5b5bf30)](../research/work-items/RE-001-node115-upper-twins-ev/comparison.json) | `0x5b5bf30..0x5b5c040` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2cdc020; relocation rows from the sibling's own evidence record | 240/272 (88.24%) |
 | [masked twin of FDE 0x15eb8a0 (0x5c4d49b)](../research/work-items/RE-001-node115-upper-twins-ev/comparison.json) | `0x5c4d49b..0x5c4d4b0` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x15eb8a0; relocation rows from the sibling's own evidence record | 13/21 (61.90%) |
-| [consensus drop_in_place of a struct holding a field at +0x70 and a nested struct with a u8-tagged Arc enum (0x5a41a80); caller FDE 0x5a77350 references server.rs](../research/work-items/RE-008-node115-consensus-nested-arc-enum-drop-bytes/records.json) | `0x5a41a80..0x5a41afc` | first-party clean-room rebuild | 93/124 (75.00%) |
+| [consensus drop_in_place of a struct holding a field at +0x70 and a nested struct with a u8-tagged Arc enum (0x5a41a80; .text bytes only, FDE LSDA not compared); caller FDE 0x5a77350 references server.rs](../research/work-items/RE-008-node115-consensus-nested-arc-enum-drop-bytes/records.json) | `0x5a41a80..0x5a41afc` | first-party clean-room rebuild | 93/124 (75.00%) |
 | [spot_cancel::m: cancel one spot order, push the batch marker, commit events (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x2c31ae0..0x2c31c68` | first-party rebuild | 338/392 (86.22%) |
 | [L1Map::iter: price-ordered walk of one book side, tree or ring (second copy) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x2d55a60..0x2d55b28` | first-party rebuild | 200/200 (100.00%) |
 | [L1Map::iter: price-ordered walk of one book side, tree or ring (first copy) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x4da39a0..0x4da3a68` | first-party rebuild | 200/200 (100.00%) |
