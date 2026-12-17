@@ -475,3 +475,68 @@ fn live_redial_expires_during_third_wait_before_discovery() {
     assert!(start.elapsed() >= Duration::from_secs(5));
     assert_eq!(fail(&mut search, &[], vec![]).ip, B);
 }
+
+#[cfg(unix)]
+#[test]
+fn startup_retry_uses_verified_ips_on_the_selected_chain() {
+    use bincode_fork::{decode_from_slice, standard};
+    use node_runtime::{OVERRIDE_GOSSIP_CONFIG_FILENAME, gossip_config::GossipStartup};
+    use std::fs;
+
+    let dir = std::env::temp_dir().join(format!("nv-retry-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+    let now = "2026-01-01T00:00:00".parse().unwrap();
+    for (chain, name) in [(Chain::Mainnet, "Mainnet"), (Chain::Testnet, "Testnet")] {
+        let file = format!(
+            r#"{{"chain":"{name}","root_node_ips":[{{"Ip":"{A}"}}],"try_new_peers":true}}"#
+        );
+        fs::write(&path, file).unwrap();
+        let mut source = GossipStartup::for_non_validator(&dir, chain, None);
+
+        // 0x2dd2b3d chooses storage by unique keys. Both inputs have >64 rows.
+        for unique in [64u8, 65] {
+            let mut wire = vec![1, unique + 2];
+            // Peers rows in wire order: Ip tag, octets, verified, connection_count.
+            // The final revisions reverse both flags. Counts favor rejected IPs.
+            wire.extend([0, 198, 51, 100, 1, 1, 1]);
+            wire.extend([0, 192, 0, 2, 99, 0, 2]);
+            for last in 1..=unique - 3 {
+                wire.extend([0, 203, 0, 113, last, 0, 2]);
+            }
+            wire.extend([0, 198, 51, 100, 2, 1, 1]);
+            wire.extend([0, 198, 51, 100, 1, 0, 2]);
+            wire.extend([0, 192, 0, 2, 99, 1, 0]);
+            let (reply, used) =
+                decode_from_slice::<GossipRpcResponse>(&wire, standard().with_limit_bytes(10_000))
+                    .unwrap();
+            assert_eq!(used, wire.len());
+            let GossipRpcResponse::Peers(rows) = reply else {
+                panic!("expected Peers")
+            };
+            assert_eq!(rows.len(), usize::from(unique));
+
+            // 0x5a866e9 selects verified keys before shuffling. HALF leaves
+            // the two in octet order, zero swaps them. No sockets are opened.
+            for (word, expected) in [(HALF, [192, 0, 2, 99]), (0, [198, 51, 100, 2])] {
+                let mut search = NvStreamCandidates::from_startup_at(&mut source, now);
+                let failure = fail(&mut search, &[], rows.clone());
+                assert_eq!(failure.ip, A);
+                assert_eq!(failure.discovery.unwrap().unwrap(), 2);
+                let mut draw = Some(word);
+                let selected = search
+                    .attempt(
+                        || draw.take().unwrap(),
+                        |_, network, _| Ok(network),
+                        |_| panic!(),
+                    )
+                    .unwrap()
+                    .unwrap();
+                assert!(draw.is_none());
+                assert_eq!(selected, (Ipv4Addr::from(expected), chain));
+            }
+        }
+    }
+    fs::remove_file(path).unwrap();
+    fs::remove_dir(dir).unwrap();
+}
