@@ -410,17 +410,102 @@
   }
  },
  "controls": {
-  "branch_over_begin_call_at_0x5a04fca": "rejected: [begin_dominates_dispatch]",
-  "digest_flip": "rejected: sha256",
-  "height_wraps_instead_of_saturating_0x54838e1": "rejected: [begin_emulation]",
-  "nop_begin_call_0x5a04fe9": "rejected: [witness]",
-  "nop_height_store_0x54838e5": "rejected: [begin_record_stores]",
-  "nop_staging_base_0x59ecc67": "rejected: [witness]",
-  "nop_time_store_0x54838c6": "rejected: [begin_record_stores]",
-  "output_pointer_overwritten_0x5a06009": "rejected: [output_words]",
-  "rbp_redefined_in_staging_loop_0x59ecd1e": "rejected: [serial_staging]",
-  "serial_drop_element_0x38_to_0x30_0x59ed08c": "rejected: [witness]",
-  "vec_empty_ptr_8_to_0x10_0x5b786d2": "rejected: [witness]"
+  "aliased_record_store_in_apply_0x5a04ed7": {
+   "expected": "apply_record_stores",
+   "rejected_by": "apply_record_stores"
+  },
+  "branch_around_height_store_0x54838d3": {
+   "expected": "begin_height_every_return",
+   "rejected_by": "begin_height_every_return"
+  },
+  "branch_over_begin_call_at_0x5a04fca": {
+   "expected": "begin_dominates_dispatch",
+   "rejected_by": "begin_dominates_dispatch"
+  },
+  "catch_row_for_dispatch_call": {
+   "expected": "dispatch_row_not_catch",
+   "rejected_by": "dispatch_row_not_catch"
+  },
+  "digest_flip": {
+   "expected": "sha256",
+   "rejected_by": "sha256"
+  },
+  "dispatch_gets_slot_not_record_0x54897fb": {
+   "expected": "record_slot_args",
+   "rejected_by": "record_slot_args"
+  },
+  "height_wraps_instead_of_saturating_0x54838e1": {
+   "expected": "begin_emulation",
+   "rejected_by": "begin_emulation"
+  },
+  "nop_begin_call_0x5a04fe9": {
+   "expected": "begin_dominates_dispatch",
+   "rejected_by": "begin_dominates_dispatch"
+  },
+  "nop_height_store_0x54838e5": {
+   "expected": "begin_record_stores",
+   "rejected_by": "begin_record_stores"
+  },
+  "nop_staging_base_0x59ecc67": {
+   "expected": "serial_staging_defs",
+   "rejected_by": "serial_staging_defs"
+  },
+  "nop_time_store_0x54838c6": {
+   "expected": "begin_record_stores",
+   "rejected_by": "begin_record_stores"
+  },
+  "output_pointer_from_other_slot_0x5a06001": {
+   "expected": "output_pointer_flow",
+   "rejected_by": "output_pointer_flow"
+  },
+  "output_pointer_overwritten_0x5a06009": {
+   "expected": "output_pointer_defs",
+   "rejected_by": "output_pointer_defs"
+  },
+  "rbp_redefined_in_staging_loop_0x59ecd1e": {
+   "expected": "serial_staging_defs",
+   "rejected_by": "serial_staging_defs"
+  },
+  "record_store_in_dispatch_callee_0x54897fe": {
+   "expected": "dispatch_record_stores",
+   "rejected_by": "dispatch_record_stores"
+  },
+  "save_thread_height_offset_0x4fc48bd": {
+   "expected": "witness",
+   "rejected_by": "witness"
+  },
+  "second_output_pointer_load_0x5a06009": {
+   "expected": "output_pointer_defs",
+   "rejected_by": "output_pointer_defs"
+  },
+  "second_stack_rbp_def_at_loop_head_0x59ecc90": {
+   "expected": "serial_staging_defs",
+   "rejected_by": "serial_staging_defs"
+  },
+  "serial_drop_element_0x38_to_0x30_0x59ed08c": {
+   "expected": "witness",
+   "rejected_by": "witness"
+  },
+  "slot_not_passed_in_struct_0x5486659": {
+   "expected": "slot_callee_0x5486610",
+   "rejected_by": "slot_callee_0x5486610"
+  },
+  "slot_store_in_0x5486610_at_0x5486630": {
+   "expected": "slot_callee_0x5486610",
+   "rejected_by": "slot_callee_0x5486610"
+  },
+  "slot_store_in_serial_wrapper_0x59ec2b4": {
+   "expected": "slot_never_stored",
+   "rejected_by": "slot_never_stored"
+  },
+  "staging_base_from_r13_0x59ecc67": {
+   "expected": "serial_staging_base",
+   "rejected_by": "serial_staging_base"
+  },
+  "vec_empty_ptr_8_to_0x10_0x5b786d2": {
+   "expected": "output_words",
+   "rejected_by": "output_words"
+  }
  },
  "output_words": {
   "layout_a_out+0x60": "16-byte copy of [rsp+0x108] at 0x5a083ee and 0x5a08506 (rbx = first argument)",

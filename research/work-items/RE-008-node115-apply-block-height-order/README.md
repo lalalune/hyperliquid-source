@@ -27,8 +27,13 @@
     (section 4);
   - findings 2 and 5 (commit `e95213d714`): apply's output words `+0x28` and `+0x60` are `Vec` fields, not the new
     height and consensus_time (section 3);
-  - findings 1 and 4 (this commit): the first answer ("No") is reversed. The begin step writes the live record in
-    place before the dispatch.
+  - findings 1 and 4 (commit `cbf2ba856c`): the first answer ("No") is reversed. The begin step writes the live
+    record in place before the dispatch;
+  - finding 7 (this commit): the first version's order check compared a constant list with itself, and every control
+    hit a witness row, so no semantic check was shown to matter. Now the order claims are dominance results on the FDE
+    CFG, the semantic checks run before the witness rows, each control must be rejected by the one check it targets,
+    `verify.py` fails if any named check has no such control, and `mutants.py` removes each check from the source and
+    requires the verifier to fail.
 
 ## Answer
 
@@ -134,8 +139,8 @@ forwards to `0x5a04e40` at `0x5618630`), then reads the live record (`rax = [r13
 The store block `0x59ecd28..0x59ecd72` is not an engine write:
 
 - the only definition of `rbp` that reaches `0x59ecd2d` on the FDE CFG (with landing-pad edges) is
-  `lea rbp, [rsp+0x48]` at `0x59ecc67`, and `0x59ecc67` dominates the block. The register flow resolves every store
-  base in the block to the stack. So the destination is a stack buffer.
+  `lea rbp, [rsp+0x48]` at `0x59ecc67`; no path from the entry reaches the block without it. The register flow
+  resolves every store base in the block to the stack. So the destination is a stack buffer.
 - the source is `r12 = r13 + 8` (`0x59ecc63`), with `r13 = [rsp+0xc0]` (`0x59ecc4d`) and `[rsp+0xc0] = [env+0x30]`
   (`0x59ec24f`, `0x59ec253`), where `env` is the wrapper's `rcx` argument. The block copies `0x78` bytes.
 - then `0x59ecd83` stores `0x8000000000000000` through `rcx = r13` (`0x59ecd76`), the old `[env+0x30]` pointer.
@@ -149,29 +154,45 @@ From the repository root (Python 3.12.3, Capstone 5.0.7):
 
 ```
 python3 research/work-items/RE-008-node115-apply-block-height-order/verify.py
+python3 research/work-items/RE-008-node115-apply-block-height-order/mutants.py   # optional, about 2.5 min
 ```
 
-It recomputes every fact, compares the result with [records.json](records.json) and runs the controls. Run time is
-under 10 s; peak RSS is under 1 GB. `--write` regenerates `records.json`. [offline.log](offline.log) is the recorded
-run. The binary is never executed; the begin step is interpreted, not run.
+`verify.py` recomputes every fact, compares the result with [records.json](records.json) and runs the controls. Run
+time is under 10 s; peak RSS is under 1 GB. `--write` regenerates `records.json`. `mutants.py` deletes one check at a
+time from a copy of `verify.py` and requires each copy to fail. [offline.log](offline.log) records both runs. The binary
+is never executed; the begin step is interpreted, not run.
 
 ## Controls
 
-Each control mutates target bytes in memory (the parsed FDE table is reused; the interpreter gets the same bytes as
-patches) and goes through the full analysis; it must be rejected. `records.json` names the check that rejected it.
+The named checks run first and the witness rows last. Each control mutates target bytes in memory (the parsed FDE
+table is reused; the interpreter gets the same bytes as patches) and must be rejected by the check named here, which
+`records.json` records. `verify.py` also fails if a named check has no control.
 
 | Control | Rejected by |
 | --- | --- |
-| begin call `0x5a04fe9` NOPed | `witness` |
 | `movzx` at `0x5a04fca` turned into `je 0x5a04fee` (a path around the begin call) | `begin_dominates_dispatch` |
+| begin call `0x5a04fe9` NOPed | `begin_dominates_dispatch` |
 | height store `0x54838e5` NOPed | `begin_record_stores` |
 | time store `0x54838c6` NOPed | `begin_record_stores` |
+| `mov rsi,[r13+0x28]` at `0x54838d3` turned into `je 0x54838e9` (a path around the height store) | `begin_height_every_return` |
 | `cmovne rdx, rsi` at `0x54838e1` turned into `mov rdx, rsi` (no saturation) | `begin_emulation` |
-| `mov rcx,[rsp+0x258]` at `0x5a06009` turned into `mov rax,[rsp+0x258]` | `output_words` |
-| empty `Vec` pointer `8` -> `0x10` at `0x5b786d2` | `witness` |
+| apply's height read `0x5a04ed7` turned into a store `mov [rcx+0x28], r8` through the record | `apply_record_stores` |
+| `mov [r12+0x28], r12` planted at `0x54897fe` in the dispatch (a store in a callee) | `dispatch_record_stores` |
+| `mov r12,[rsi]` at `0x54897fb` turned into `mov r12, rsi` (the dispatch keeps the slot, not the record) | `record_slot_args` |
+| dispatch call's LSDA row pointed at action 1, and action 1's filter `-1` made `+1` (a catch row) | `dispatch_row_not_catch` |
+| serial wrapper's `mov rax,[r13+0x450]` at `0x59ec2b4` turned into a store to the slot | `slot_never_stored` |
+| `mov [rsp+0x38], r14` at `0x5486659` stores `rsi` instead (the slot no longer reaches `0x564b5f0`) | `slot_callee_0x5486610` |
+| `mov [r14], r15` planted at `0x5486630` (a store through the slot in `0x5486610`) | `slot_callee_0x5486610` |
+| `mov rcx,[rsp+0x258]` at `0x5a06009` turned into `mov rax,[rsp+0x258]` | `output_pointer_defs` |
+| a second `mov rax,[rsp+0x1b0]` at `0x5a06009` | `output_pointer_defs` |
+| output pointer reloaded from `[rsp+0x1b8]` at `0x5a06001` | `output_pointer_flow` |
+| empty `Vec` pointer `8` -> `0x10` at `0x5b786d2` | `output_words` |
 | serial drop element size `0x38` -> `0x30` at `0x59ed08c` | `witness` |
-| staging base `lea rbp,[rsp+0x48]` NOPed at `0x59ecc67` | `witness` |
-| `mov rbp, rax` planted at `0x59ecd1e` in the staging loop | `serial_staging` |
+| staging base `lea rbp,[rsp+0x48]` NOPed at `0x59ecc67` | `serial_staging_defs` |
+| `mov rbp, rax` planted at `0x59ecd1e` in the staging loop | `serial_staging_defs` |
+| a second `lea rbp,[rsp+0x48]` at the loop head `0x59ecc90` | `serial_staging_defs` |
+| staging base `lea rbp,[r13+0x48]` at `0x59ecc67` | `serial_staging_base` |
+| save-thread height read `+0x28` -> `+0x20` at `0x4fc48bd` | `witness` |
 | one ELF byte flipped | SHA-256 |
 
 ## Limitations and next step
