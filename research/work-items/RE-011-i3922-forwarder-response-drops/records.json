@@ -1,0 +1,340 @@
+{
+ "schema_version": 1,
+ "packet": "RE-011-i3922-forwarder-response-drops",
+ "component": "evm-rpc",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, tikv-jemallocator 0.6.0, hyper 1.6.0, http 1.5.0",
+ "summary": {
+  "windows": 6,
+  "total_bytes": 756,
+  "raw_equal_bytes": 628,
+  "relocation_bytes": 132,
+  "relocation_qualified_windows": 6,
+  "non_relocation_differences": 0
+ },
+ "records": [
+  {
+   "symbol_key": "drop_174d300",
+   "type": "drop_in_place::<Result<Response<Incoming>, hyper::Error>>",
+   "start": 24433408,
+   "end": 24433609,
+   "source_offset": 0,
+   "start_va": "0x174d300",
+   "end_va": "0x174d3c9",
+   "size": 201,
+   "target_body_sha256": "743597f56c78e564ca8c76954014dc5642dd7e50667e9fc6475ef5dcbfdc9aa5",
+   "source_body_sha256": "c665eb5daa0c83aeff28929828a7a2aafa3ba1812f279fcbbc9f491a3794114a",
+   "raw_equal_bytes": 179,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 83,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 110,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 126,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 173,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 189,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 197,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174b581"
+   ],
+   "caller_note": "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e"
+  },
+  {
+   "symbol_key": "drop_in_place$LT$http..response..Response$LT$hyper..body..incoming..Incoming$GT$$GT$",
+   "type": "drop_in_place::<http::Response<hyper::body::Incoming>>",
+   "start": 24440896,
+   "end": 24441024,
+   "source_offset": 201,
+   "start_va": "0x174f040",
+   "end_va": "0x174f0c0",
+   "size": 128,
+   "target_body_sha256": "0dc586e9b9097d6313ad9703afb27bdbc08bb1fda50085a3c4f8e2bbb06b1390",
+   "source_body_sha256": "fe25ec35a4d9987b1feaa13a19cb99f36711c732a0a57e649762fff3d58c07f4",
+   "raw_equal_bytes": 89,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 9,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 26,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 42,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 59,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 78,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 92,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 104,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 112,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 118,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174a97f",
+    "0x174b106",
+    "0x174bb7f",
+    "0x174d37d"
+   ],
+   "caller_note": "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e; tail jmp from 0x174d300"
+  },
+  {
+   "symbol_key": "drop_in_place$LT$futures_channel..oneshot..Receiver$LT$http..header..map..HeaderMap$GT$$GT$",
+   "type": "drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>>",
+   "start": 24441696,
+   "end": 24441883,
+   "source_offset": 329,
+   "start_va": "0x174f360",
+   "end_va": "0x174f41b",
+   "size": 187,
+   "target_body_sha256": "d0a23100699ab20282b121990c620be55e570fade96479a6191556750413564c",
+   "source_body_sha256": "7df0c5c2a47ac9893dc1487c107d3de903d4e12bf15dc1ce3a50bd50d9953059",
+   "raw_equal_bytes": 172,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 143,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 169,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 177,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 183,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174e319"
+   ],
+   "caller_note": "0x174e090..0x174e346 drop_in_place::<Incoming>, tail-called by 0x174f040"
+  },
+  {
+   "symbol_key": "drop_in_place$LT$futures_channel..mpsc..Receiver$LT$core..result..Result$LT$bytes..bytes..Bytes$C$hyper..error..Error$GT$$GT$$GT$",
+   "type": "drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>>",
+   "start": 24433952,
+   "end": 24434042,
+   "source_offset": 516,
+   "start_va": "0x174d520",
+   "end_va": "0x174d57a",
+   "size": 90,
+   "target_body_sha256": "8c9c3e4a098096b2e2131a00ef3314e88e383e0201f35e79156108801d14337f",
+   "source_body_sha256": "26c36daa6e7138a2cd9ec7c5ea2c3f61d122787cb892d21c9c0829bd5d07ae2a",
+   "raw_equal_bytes": 70,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 8,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 38,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 72,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 80,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 86,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174e2c3"
+   ],
+   "caller_note": "0x174e090..0x174e346 drop_in_place::<Incoming>, tail-called by 0x174f040"
+  },
+  {
+   "symbol_key": "drop_in_place$LT$http..extensions..Extensions$GT$",
+   "type": "drop_in_place::<http::Extensions>",
+   "start": 24438304,
+   "end": 24438379,
+   "source_offset": 606,
+   "start_va": "0x174e620",
+   "end_va": "0x174e66b",
+   "size": 75,
+   "target_body_sha256": "f972e2ea168dac195a4ed62aa549b74c69836180f6eb2d36f1fb030b0aa054ca",
+   "source_body_sha256": "b862ee3e13c4b5d7da161b5743a71f91f3d8b5cfe60a11ce1265290fcf377b5c",
+   "raw_equal_bytes": 59,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 13,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 36,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 63,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 71,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174f09b",
+    "0x174deb1"
+   ],
+   "caller_note": "landing pad of 0x174f040; 0x174de10"
+  },
+  {
+   "symbol_key": "drop_in_place$LT$http..extensions..Extensions$GT$",
+   "type": "drop_in_place::<http::Extensions> (second identical copy)",
+   "start": 24438224,
+   "end": 24438299,
+   "source_offset": 681,
+   "start_va": "0x174e5d0",
+   "end_va": "0x174e61b",
+   "size": 75,
+   "target_body_sha256": "4482dfc9126531b0e620d4eb27a80443955d237a3dde39017a3ac2dbb894b00c",
+   "source_body_sha256": "b862ee3e13c4b5d7da161b5743a71f91f3d8b5cfe60a11ce1265290fcf377b5c",
+   "raw_equal_bytes": 59,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 13,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 36,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 63,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 71,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174ec70"
+   ],
+   "caller_note": "0x174ec20, called from 0x174d4f7/0x174d506"
+  }
+ ]
+}
