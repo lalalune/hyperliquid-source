@@ -9,6 +9,8 @@ use std::num::NonZeroI64;
 pub enum CallerStop {
     ContextSnapshot,
     CrossMode,
+    GroupCacheMiss,
+    GroupCacheConversion,
     CrossTree,
     RequirementOverflow,
     AccountIndex,

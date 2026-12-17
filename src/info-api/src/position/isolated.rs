@@ -45,6 +45,25 @@ impl PositionContext {
         default_account: u64,
         mode_zero: impl FnOnce(u64, u64, u64, &[u8; 20]) -> i64,
     ) -> Result<Option<PositionScan>, CallerStop> {
+        self.with_account(
+            position,
+            asset,
+            resolve,
+            account_guard,
+            default_account,
+            |s, d, g, u| Ok(mode_zero(s, d, g, u)),
+        )
+    }
+
+    pub(super) fn with_account<'a>(
+        &self,
+        position: &[u8; 60],
+        asset: u64,
+        resolve: impl Fn(u64) -> Option<&'a [u8]>,
+        account_guard: u32,
+        default_account: u64,
+        mode_zero: impl FnOnce(u64, u64, u64, &[u8; 20]) -> Result<i64, CallerStop>,
+    ) -> Result<Option<PositionScan>, CallerStop> {
         self.with_available(
             position,
             asset,

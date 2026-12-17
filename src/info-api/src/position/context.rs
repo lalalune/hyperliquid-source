@@ -45,9 +45,13 @@ impl PositionContext {
         mode_zero: impl FnOnce(u64, u64, u64, &[u8; 20]) -> i64,
         available: impl FnOnce(u64, &[u8; 20]) -> i64,
     ) -> Result<Option<PositionScan>, CallerStop> {
-        self.with_available(position, asset, &resolve, mode_zero, |_, addr, user, _| {
-            Ok(available(addr, user))
-        })
+        self.with_available(
+            position,
+            asset,
+            &resolve,
+            |s, d, g, u| Ok(mode_zero(s, d, g, u)),
+            |_, addr, user, _| Ok(available(addr, user)),
+        )
     }
 
     pub(super) fn with_available<'a>(
@@ -55,7 +59,7 @@ impl PositionContext {
         position: &[u8; 60],
         asset: u64,
         resolve: &impl Fn(u64) -> Option<&'a [u8]>,
-        mode_zero: impl FnOnce(u64, u64, u64, &[u8; 20]) -> i64,
+        mode_zero: impl FnOnce(u64, u64, u64, &[u8; 20]) -> Result<i64, CallerStop>,
         available: impl FnOnce(&TierStore<'_>, u64, &[u8; 20], u64) -> Result<i64, CallerStop>,
     ) -> Result<Option<PositionScan>, CallerStop> {
         if word(position, 16)? == 0 {
@@ -78,7 +82,7 @@ impl PositionContext {
         } else {
             let index = asset / 10_000;
             if position[..4] == [0; 4] {
-                r8 = mode_zero(state, direct, index, user);
+                r8 = mode_zero(state, direct, index, user)?;
             }
             let table = read(state)?;
             if index >= word(table, 0x1340)? {
