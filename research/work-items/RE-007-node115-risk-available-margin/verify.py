@@ -1,5 +1,5 @@
 """RE-007 static comparison of node 115 0x3beb700 (UserState::available_margin) and its cross-margin
-fold 0x3beb980 and deficit list 0x3beb390 with a clean-room rebuild.
+fold 0x3beb980, deficit list 0x3beb390 and shortfall fold 0x3bebd70 with a clean-room rebuild.
 
 Reads the captured binary as data only and never runs it. Needs rustc 1.95.0 and readelf.
 Usage: python3 verify.py [--write]
@@ -44,6 +44,11 @@ EXTENTS = [
          role="UserState margin deficit list: cross available margin (fold 0x3beb980, subtraction inlined) then "
               "available_margin 0x3beb700 per isolated position, pushing 48-byte records for negative values "
               "(extent mismatch: built size differs from 880 B)"),
+    dict(mark="2am17initial_shortfall17h", start=0x3bebd70, end=0x3bec0f2, calls=["0x3bebed5"],
+         id="node115-risk-available-margin-shortfall-3bebd70", function="probe::am::initial_shortfall",
+         role="UserState initial-margin shortfall: balance plus notional minus notional/leverage for cross "
+              "positions and underwater isolated positions, returning max(0, -total) "
+              "(extent mismatch: built size differs from 898 B)"),
 ]
 BTREE_NEXT = 0x37c5ba0
 START, END = 0x3beb700, 0x3beb972

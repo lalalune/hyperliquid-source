@@ -1,6 +1,6 @@
 # RE-008 node 115: twenty-five global L1Map::entry instances and fourteen callees (users outside the l1map module)
 
-Status: **forty-four functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+Status: **forty-five functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
 rlib `bridge.rs`) reproduces twenty-five complete global `L1Map<K, V>::entry` FDEs and fourteen complete std callees outside
 their relocation fields, with byte-equal LSDAs where the target has one. `candidate.rs` compiles
 the foundation [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) unchanged through
@@ -57,8 +57,9 @@ These windows count for the foundation component. This packet does not close a g
 | `0x24c9eb0..0x24ca030` | 384 | `VecDeque<((IpAddr, u16), u64)>::binary_search_by` called by `0x2db50f0` | 2 | none |
 | `0x1d662d0..0x1d665bb` | 747 | btree `search_tree` for `(IpAddr, u16)` keys called by `0x2db50f0` | 0 | none |
 | `0x23ad430..0x23ad5bf` | 399 | `BTreeMap<(IpAddr, u16), u64>::from_iter(VecDeque)` called by `0x2db50f0` | 9 | 32 B equal |
+| `0x24b7100..0x24b7471` | 881 | `[((IpAddr, u16), u64)]::binary_search_by` (core) called by `0x24c9eb0` | 0 | none |
 
-* Total 34,291 bytes, 0 differences outside relocation fields (`0x4553c50` has no relocations and is raw-equal). No
+* Total 35,172 bytes, 0 differences outside relocation fields (`0x4553c50` and `0x24b7100` have no relocations and are raw-equal). No
   other evidence registered these starts. The callee rows are reached through the resolved relocations of the
   matched entry bodies. The `BTreeMap::from_iter` callees call `driftsort_main` through a GOT slot whose RELATIVE target is checked; `bridge.rs` defines `W` and `E3` and instantiates the same `from_iter` upstream (also for `(IpAddr, u16) -> u64`: without `up_ipp` the `0x23ad430` callee builds 415 B, scratch run not recorded) so the downstream build takes that GOT form.
 * All source symbols are global (`T`). Every relocation resolves consistently: Rust callees to FDE starts, imports to
@@ -122,7 +123,7 @@ These windows count for the foundation component. This packet does not close a g
   native `u16` at +0x12. That is the derived order of `(std::net::IpAddr, u16)` (tag 0 `V4`, tag 1 `V6` octets, then the
   port). The entry copies the 20-byte key with a 16-byte move from +1 and a 4-byte move from +0x10 and uses tag value 2
   as the `Option` niche. The value is `u64` here; `i64` builds the same bytes (scratch sweep, not recorded), so its signedness is
-  not fixed. The three `std` callees are registered with the `rust-alloc` dependency tag. The binary_search_by and
+  not fixed. The four `alloc` callees are registered with the `rust-alloc` dependency tag and the second-level `core::slice::binary_search_by` callee `0x24b7100` (reached through `0x24c9eb0`; `verify.py` follows it as a callee of a callee) with `rust-core`. The binary_search_by and
   search_tree callees are also called from `0x2af9755`..`0x2af9efc` (not analysed). The entry is reached from `0x29f7422`
   and `0x29f7912`; the owning component is not established (a socket-address keyed map).
 * Earlier layouts came from a sweep (prose-only exploration, scratch builds not recorded). Types of the same size,
@@ -138,7 +139,6 @@ These windows count for the foundation component. This packet does not close a g
 
 * The node source types and owners of these maps (`W` and `E3` fix only size, niche and drop shape). The other
   callees listed in offline.log that carry no registered window are not matched here.
-* For `0x2db50f0`: the `Ord` callee `0x24b7100` of its `binary_search_by` is not matched.
 * The original build flags. `candidate.rs` is built as a cdylib with ThinLTO and 16 codegen units.
 
 ## Reproduction

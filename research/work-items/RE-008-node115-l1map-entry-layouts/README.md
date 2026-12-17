@@ -1,7 +1,7 @@
-# RE-008 node 115: seventeen L1Map::entry instances and four callees from layout sweeps
+# RE-008 node 115: twenty-one L1Map::entry instances and four callees from layout sweeps
 
-Status: **twenty-one functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
-rlib `bridge.rs`) reproduces seventeen complete `L1Map<K, V>::entry` FDEs (ten layouts) and four complete std callees
+Status: **twenty-five functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+rlib `bridge.rs`) reproduces twenty-one complete `L1Map<K, V>::entry` FDEs (eleven layouts) and four complete std callees
 of the String-key instance, outside
 their relocation fields, with byte-equal LSDAs where the target has one. The `L1Map` source is
 [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) **verbatim**. verify.py asserts that
@@ -31,12 +31,16 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
 | `0x2dba200..0x2dba5d8` | 984 | same compiled body | 14 | 64 B equal |
 | `0x3cd5840..0x3cd5c18` | 984 | same compiled body | 14 | 64 B equal |
 | `0x3cc8af0..0x3cc8ea9` | 953 | `L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>::entry`, global instance (see below) | 14 | 64 B equal |
+| `0x2db1040..0x2db140a` | 970 | `L1Map<NonZeroI64, R128>::entry`, global instance (see below) | 14 | 64 B equal |
+| `0x2db9e30..0x2dba1fa` | 970 | same compiled body | 14 | 64 B equal |
+| `0x4dc42f0..0x4dc46ba` | 970 | same compiled body | 14 | 64 B equal |
+| `0x4dc52b0..0x4dc567a` | 970 | same compiled body | 14 | 64 B equal |
 | `0x3dd33c0..0x3dd3672` | 690 | `Vec<(String, [u8; 20])>::from_iter` called by `0x3cc9c90` | 16 | 76 B equal |
 | `0x4556ea0..0x4557162` | 706 | `VecDeque<(String, [u8; 20])>::binary_search_by` called by `0x3cc9c90` | 5 | none in target or source |
 | `0x38825b0..0x3882740` | 400 | `BTreeMap<String, [u8; 20]>::from_iter(VecDeque)` called by `0x3cc9c90` | 9 | 28 B equal |
 | `0x392fcf0..0x392fdbb` | 203 | `<BTreeMap<u64, (BTreeSet<u64>, [u64; 8])> as Drop>::drop` called by `0x3cccb60` | 6 | 40 B equal |
 
-* Total 19,496 bytes, 0 differences outside relocation fields in every row. None of the twenty-one starts had a
+* Total 23,376 bytes, 0 differences outside relocation fields in every row. None of the twenty-five starts had a
   registered window before this packet (verify.py asserts that no other evidence registers them).
 * Every relocation resolves consistently within its body. Rust callees go to FDE starts. Imports go to the
   `_Unwind_Resume` PLT stub and to GOT slots: `memcmp` (GLOB_DAT), and `_rjem_sdallocx`, `_rjem_malloc`, `handle_error`
@@ -49,7 +53,7 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
   which this packet does not match. offline.log shows which windows were registered at the recorded run. The
   registration state is reported only; it is not part of records.json, because other packets keep registering. The `0x3cc9c90` callees `0x3dd33c0`, `0x4556ea0` and `0x38825b0` are matched
   here. `0x38825b0` itself calls `0x3dc7ab0`, which is not registered.
-* All entry symbols are local (`t`) in the build, except `ka32_vm72` (`T`, see below). The three callees are global (`T`).
+* All entry symbols are local (`t`) in the build, except `ka32_vm72` and `knz_vr128` (`T`, see below). The three callees are global (`T`).
 
 ## Sweep driver and the 0x3cccb60 addition (review follow-up, issue #3906)
 
@@ -115,6 +119,25 @@ Observations (sweep.log, offline.log):
 Inference: `0x3cc8af0` is a non-internalized instance (called from another codegen unit). The node types are unknown.
 The staking lane matches other global entries in
 [RE-008-node115-l1map-entry-global-layouts](../RE-008-node115-l1map-entry-global-layouts/README.md).
+
+## Global NonZeroI64-key, 128-byte value (four FDEs, issue #3906)
+
+Observations (sweep.log, offline.log):
+
+* `0x2db1040`, `0x2db9e30`, `0x4dc42f0` and `0x4dc52b0` (970 B each) have 136-byte compact rows (`shl 7` plus
+  `rax*8`; leaf `len` at 0x5e2 = 8 + 11 * 136 + 2), a `u64`-sized key compared signed (`setl`/`setg`), and a value
+  whose drop (inside the out-of-line tree `IntoIter` drop `0x2480ed0` for `0x2db1040`) reads a nested `L1Map` at
+  value offset 0x50 whose inner tree leaf `len` is at 0x112 (24-byte rows).
+* Stand-in: key `NonZeroI64`, value `R128` = `repr(C)` (`[u64; 10]`, `L1Map<u64, [u64; 2]>`, `[u64; 2]`).
+  `sweep.py nzbare` (internal) builds 967 bytes, no hit. `nzfar` (one user in another module, global entry) builds
+  970 bytes and hits all four outside relocation fields. `nzi64far` (plain `i64` key, global) builds 957 bytes, no
+  hit: the niche of the key changes the `Entry` layout. Scratch builds before these (not recorded) with `u64` keys
+  and `[u64; 16]` values gave 985/995 bytes; with `u64` and `R128`, 954/957.
+* verify.py asserts the four bodies (0 non-relocation differences, 64-byte LSDA equal) and the global binding.
+
+Inferences: the key is a signed 64-bit type with a niche (a non-zero integer or a newtype of one). The node types
+are unknown. `sweep.py kv` is frozen to its logged 8 x 23 lists, so the keys and values added for these runs do
+not change it.
 
 ## Inferences
 

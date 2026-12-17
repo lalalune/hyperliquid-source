@@ -309,3 +309,20 @@ single 0x5a59590 160 155 extent mismatch
 multi 0x5ab2e60 3053 1899 extent mismatch
 multi 0x5ab6ce0 267 3027 extent mismatch
 multi 0x5ab5be0 4348 3030 extent mismatch
+
+--- 2026-12-17 refresh after bc956880c6 edited src/net-utils/src/tcp/asynchronous.rs
+$ python3 -B replay.py multi single (pre-refresh): ValueError: records.json differs
+only change: records[0].bindings[3,5].source_location tcp/asynchronous.rs line 433 -> 429 (target_location write.rs:15:120 unchanged); rebuilt.hex unchanged
+$ python3 -B replay.py multi single
+multi 0x5a47f20 202 202 189
+multi 0x5a483f0 109 109 99
+multi 0x5a44d30 174 174 148
+multi 0x5a59590 160 160 138
+multi 0x5a47700 141 141 125
+multi 0x5a47a00 119 119 103
+single 0x5ab2e60 3053 2968 extent mismatch
+single 0x5ab5be0 4348 3819 extent mismatch
+single 0x5a59590 160 155 extent mismatch
+multi 0x5ab2e60 3053 1899 extent mismatch
+multi 0x5ab6ce0 267 3027 extent mismatch
+multi 0x5ab5be0 4348 3030 extent mismatch

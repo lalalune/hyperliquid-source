@@ -1,6 +1,6 @@
-# RE-009 · abci: rmp_serde derive(Serialize) body for a struct { mptc: AtomicU64, ptc: AtomicU64 } (0x276ee60, 0x5b065e0; 2 x 276 B)
+# RE-009 · abci: rmp_serde derive(Serialize) body for a struct { mptc: AtomicU64, ptc: AtomicU64 } (0x276ee60, 0x36cb410, 0x5b065e0; 3 x 276 B)
 
-Status: **matches** at relocation qualification, two windows, 552 B. Each copy: 244 of 244 non-relocation bytes equal,
+Status: **matches** at relocation qualification, three windows, 828 B. Each copy: 244 of 244 non-relocation bytes equal,
 eight 4-byte fields (six calls, two key literals) bound. Raw log: [offline.log](offline.log).
 
 ## Observations (node 115)
@@ -27,7 +27,8 @@ structs `Pw0`..`Pw2`. serde serializes an AtomicU64 by a relaxed load and `seria
 
 - Inference: the node fields are atomics (or another interior-mutable 8-byte integer read through serde as u64). Plain
   u64 cannot give the node's load placement in this probe. The struct name is not observed; `Ptc` is a placeholder.
-- Census copy not registered: `0x36cb410` (276 B, caller `0x3d2f66c` outside any registered window).
+- Third copy `0x36cb410` is called from `0x3d2f630` (92 B), called from the unregistered `0x3c13960`, called from abci
+  window `0x422ed40`. record.py walks each caller chain and requires every path to end in an abci window.
 
 ## Reproduce
 

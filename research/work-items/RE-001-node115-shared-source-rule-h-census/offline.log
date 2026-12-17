@@ -1,35 +1,357 @@
 $ git rev-parse HEAD
-d6084ec5e44b7617b97835f81163255cdd14bbff
+e845eea9f4fea49439283781ce7317e0ae946b0e
 exit=0
 
 $ python3 -B research/work-items/RE-001-node115-shared-source-rule-h-census/census.py --out research/work-items/RE-001-node115-shared-source-rule-h-census/census.json
 {
- "disagreeing_groups": 3068,
+ "disagreeing_groups": 3314,
  "lower_bound_windows_outside_largest_class": [
-  9027,
-  6207146
+  9692,
+  6734051
  ],
- "node115_windows": 99356,
- "shared_source_groups": 3560,
+ "node115_windows": 100425,
+ "registered_by_component": {
+  "abci": [
+   1643,
+   594174
+  ],
+  "abci/rust-alloc": [
+   41,
+   25390
+  ],
+  "abci/rust-core": [
+   70,
+   11871
+  ],
+  "abci/rust-std": [
+   11,
+   8912
+  ],
+  "abci/vendored-crates": [
+   58,
+   14210
+  ],
+  "action-dispatch": [
+   353,
+   246038
+  ],
+  "action-dispatch/rust-alloc": [
+   7,
+   4204
+  ],
+  "action-dispatch/rust-core": [
+   16,
+   6013
+  ],
+  "action-dispatch/rust-std": [
+   1,
+   363
+  ],
+  "action-wire": [
+   1949,
+   1336978
+  ],
+  "action-wire/rust-alloc": [
+   10,
+   3109
+  ],
+  "action-wire/rust-core": [
+   69,
+   6883
+  ],
+  "action-wire/rust-std": [
+   1,
+   51
+  ],
+  "action-wire/vendored-crates": [
+   892,
+   410109
+  ],
+  "assets": [
+   391,
+   133486
+  ],
+  "assets/rust-alloc": [
+   7,
+   3017
+  ],
+  "bridge": [
+   229,
+   105673
+  ],
+  "bridge/rust-alloc": [
+   2,
+   1577
+  ],
+  "bridge/rust-core": [
+   3,
+   891
+  ],
+  "bridge/vendored-crates": [
+   25,
+   8506
+  ],
+  "consensus": [
+   576,
+   185104
+  ],
+  "consensus/vendored-crates": [
+   1,
+   340
+  ],
+  "constants": [
+   46,
+   33572
+  ],
+  "constants/rust-alloc": [
+   2,
+   40
+  ],
+  "constants/rust-core": [
+   7,
+   1520
+  ],
+  "constants/rust-std": [
+   2,
+   204
+  ],
+  "constants/vendored-crates": [
+   16,
+   8385
+  ],
+  "dex-registry": [
+   402,
+   210846
+  ],
+  "dex-registry/rust-alloc": [
+   4,
+   2307
+  ],
+  "dex-registry/rust-core": [
+   1,
+   157
+  ],
+  "dex-registry/vendored-crates": [
+   65,
+   31557
+  ],
+  "evm": [
+   264,
+   459808
+  ],
+  "evm-rpc": [
+   49,
+   40577
+  ],
+  "evm-rpc/vendored-crates": [
+   125,
+   17640
+  ],
+  "evm/native-libraries": [
+   6,
+   518
+  ],
+  "evm/rust-alloc": [
+   126,
+   15799
+  ],
+  "evm/rust-core": [
+   30,
+   7407
+  ],
+  "evm/rust-std": [
+   32,
+   2404
+  ],
+  "evm/vendored-crates": [
+   597,
+   60531
+  ],
+  "exchange": [
+   393,
+   115172
+  ],
+  "exchange/rust-alloc": [
+   1,
+   438
+  ],
+  "exchange/rust-core": [
+   1,
+   114
+  ],
+  "fees": [
+   193,
+   63759
+  ],
+  "fees/rust-alloc": [
+   3,
+   306
+  ],
+  "foundation": [
+   3178,
+   3165772
+  ],
+  "foundation/compiler-builtins": [
+   17,
+   2905
+  ],
+  "foundation/native-libraries": [
+   12340,
+   7132134
+  ],
+  "foundation/rust-alloc": [
+   8383,
+   5445112
+  ],
+  "foundation/rust-core": [
+   13930,
+   5564519
+  ],
+  "foundation/rust-std": [
+   1086,
+   465101
+  ],
+  "foundation/vendored-crates": [
+   49095,
+   16661315
+  ],
+  "foundation/zstandard": [
+   2,
+   2418
+  ],
+  "info-api": [
+   354,
+   94453
+  ],
+  "l1-shared": [
+   129,
+   37909
+  ],
+  "l1-shared/rust-alloc": [
+   2,
+   1084
+  ],
+  "node-runtime": [
+   376,
+   94385
+  ],
+  "node-runtime/rust-alloc": [
+   12,
+   4928
+  ],
+  "node-runtime/rust-core": [
+   11,
+   1267
+  ],
+  "node-runtime/rust-std": [
+   4,
+   521
+  ],
+  "node-runtime/vendored-crates": [
+   14,
+   4945
+  ],
+  "orderbook": [
+   476,
+   144563
+  ],
+  "orderbook/rust-alloc": [
+   5,
+   1875
+  ],
+  "orderbook/rust-core": [
+   4,
+   1244
+  ],
+  "risk": [
+   602,
+   164125
+  ],
+  "risk/rust-alloc": [
+   9,
+   2545
+  ],
+  "serialization": [
+   146,
+   41699
+  ],
+  "serialization/rust-core": [
+   1,
+   209
+  ],
+  "serialization/vendored-crates": [
+   11,
+   4488
+  ],
+  "staking": [
+   521,
+   610687
+  ],
+  "storage": [
+   112,
+   49649
+  ],
+  "storage/rust-alloc": [
+   60,
+   31650
+  ],
+  "storage/rust-core": [
+   208,
+   34457
+  ],
+  "storage/vendored-crates": [
+   43,
+   24288
+  ],
+  "transport": [
+   144,
+   88428
+  ],
+  "transport/rust-alloc": [
+   23,
+   15947
+  ],
+  "transport/rust-core": [
+   160,
+   22419
+  ],
+  "transport/rust-std": [
+   22,
+   12401
+  ],
+  "transport/socket2": [
+   2,
+   454
+  ],
+  "transport/vendored-crates": [
+   42,
+   10308
+  ],
+  "vaults": [
+   181,
+   65479
+  ]
+ },
+ "shared_source_groups": 3805,
  "upper_bound_windows_in_disagreeing_groups": [
-  12821,
-  9004616
+  13693,
+  9755426
  ],
  "windows_in_shared_source_groups": [
-  14671,
-  9352827
+  15540,
+  10110459
  ]
 }
 exit=0
 
 $ sha256sum research/work-items/RE-001-node115-shared-source-rule-h-census/census.json
-54d25c990b16ce11acb64a125e7f1215e1c59f19f5d5be7006ecb27f4758183b  research/work-items/RE-001-node115-shared-source-rule-h-census/census.json
+2b059cbf3ee96da89050aecfcd5c3f928066641587f939b70e336f269e8bb86d  research/work-items/RE-001-node115-shared-source-rule-h-census/census.json
 exit=0
 
 $ python3 -B research/work-items/RE-001-node115-shared-source-rule-h-census/breakdown.py
 source RE-002-node115-deps-wave-content [576, 1164754]
+source RE-010-alt-action-serializers [1756, 996083]
 source RE-008-alt-vote-trackers [800, 939946]
-source RE-010-alt-action-serializers [1012, 467921]
 source RE-008-alt-staking-decoders [477, 454070]
 source RE-002-node115-elf-rmp-struct-readers [136, 402217]
 source RE-011-alt-evm-decoders [297, 343476]
@@ -52,41 +374,41 @@ source RE-001-node115-alt-l1map-rows [54, 39808]
 source RE-002-i3929-hyper-fork-tracing-log-census [19, 39514]
 source RE-001-node115-alt-l1map-ops [120, 39218]
 source RE-001-node115-foundation-map-promotion [63, 35078]
-component foundation/vendored-crates [4589, 3420940]
-component foundation [796, 1025282]
-component foundation/rust-core [1590, 350007]
-component foundation/rust-alloc [628, 305104]
-component staking [43, 303165]
-component abci [426, 238591]
-component action-wire [360, 224620]
-component evm [23, 149577]
-component action-wire/vendored-crates [114, 46558]
-component assets [44, 32185]
-component consensus [50, 22958]
-component exchange [21, 18715]
-component foundation/rust-std [82, 16192]
-component info-api [120, 13760]
-component vaults [16, 10113]
-component abci/rust-std [5, 5172]
-component orderbook [19, 3931]
-component fees [8, 2982]
-component abci/rust-core [8, 1844]
-component risk [2, 1694]
-component abci/vendored-crates [5, 1626]
-component action-dispatch [6, 1574]
-component dex-registry/vendored-crates [6, 1530]
-component abci/rust-alloc [5, 1528]
-component l1-shared [3, 1387]
-component evm/vendored-crates [9, 1247]
-component node-runtime/vendored-crates [3, 1192]
-component action-wire/rust-core [28, 937]
-component assets/rust-alloc [2, 872]
-component evm/rust-core [5, 810]
-component orderbook/rust-core [1, 380]
-component storage/rust-core [3, 280]
-component transport/rust-core [2, 268]
-component dex-registry [4, 100]
-component storage/vendored-crates [1, 25]
+component foundation/vendored-crates [4675, 3466773] of registered 16661315 B (20.8%)
+component foundation [796, 1025282] of registered 3165772 B (32.4%)
+component action-wire [532, 482517] of registered 1336978 B (36.1%)
+component foundation/rust-core [1511, 348750] of registered 5564519 B (6.3%)
+component foundation/rust-alloc [628, 305104] of registered 5445112 B (5.6%)
+component staking [43, 303165] of registered 610687 B (49.6%)
+component action-wire/vendored-crates [600, 270990] of registered 410109 B (66.1%)
+component abci [426, 238591] of registered 594174 B (40.2%)
+component evm [23, 149577] of registered 459808 B (32.5%)
+component assets [44, 32185] of registered 133486 B (24.1%)
+component consensus [50, 22958] of registered 185104 B (12.4%)
+component exchange [21, 18715] of registered 115172 B (16.2%)
+component foundation/rust-std [82, 16192] of registered 465101 B (3.5%)
+component info-api [120, 13760] of registered 94453 B (14.6%)
+component vaults [16, 10113] of registered 65479 B (15.4%)
+component abci/rust-std [5, 5172] of registered 8912 B (58.0%)
+component orderbook [19, 3931] of registered 144563 B (2.7%)
+component fees [8, 2982] of registered 63759 B (4.7%)
+component abci/rust-core [8, 1844] of registered 11871 B (15.5%)
+component risk [2, 1694] of registered 164125 B (1.0%)
+component abci/vendored-crates [5, 1626] of registered 14210 B (11.4%)
+component action-dispatch [6, 1574] of registered 246038 B (0.6%)
+component dex-registry/vendored-crates [6, 1530] of registered 31557 B (4.8%)
+component abci/rust-alloc [5, 1528] of registered 25390 B (6.0%)
+component l1-shared [3, 1387] of registered 37909 B (3.7%)
+component evm/vendored-crates [9, 1247] of registered 60531 B (2.1%)
+component node-runtime/vendored-crates [3, 1192] of registered 4945 B (24.1%)
+component action-wire/rust-core [28, 937] of registered 6883 B (13.6%)
+component assets/rust-alloc [2, 872] of registered 3017 B (28.9%)
+component evm/rust-core [5, 810] of registered 7407 B (10.9%)
+component orderbook/rust-core [1, 380] of registered 1244 B (30.5%)
+component storage/rust-core [3, 280] of registered 34457 B (0.8%)
+component transport/rust-core [2, 268] of registered 22419 B (1.2%)
+component dex-registry [4, 100] of registered 210846 B (0.0%)
+component storage/vendored-crates [1, 25] of registered 24288 B (0.1%)
 exit=0
 
 $ python3 -B research/work-items/RE-001-node115-shared-source-rule-h-census/spot.py

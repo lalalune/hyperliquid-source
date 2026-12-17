@@ -1,0 +1,221 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_HOME=<empty> verify.py --rebuild   (records.json reproduced, exit 0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/constants-3909/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/constants-3909/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+{
+ "identity": {
+  "cgu_fdes_relocation_qualified": "40/40",
+  "code_one_to_one": true,
+  "data_bytes": 3984,
+  "data_mismatches": 0,
+  "location_records_node_path_differs": 0
+ },
+ "cgu_fdes": 40,
+ "cgu_fdes_paired": 40,
+ "segments": [
+  {
+   "start": "0x1772f80",
+   "end": "0x1775dd0",
+   "functions": 13,
+   "descents": 0
+  },
+  {
+   "start": "0x1775dd0",
+   "end": "0x1777fb0",
+   "functions": 14,
+   "descents": 0
+  },
+  {
+   "start": "0x1777fb0",
+   "end": "0x1778ad7",
+   "functions": 13,
+   "descents": 0
+  }
+ ],
+ "segments_sorted": "3/3",
+ "inversions_all": 50,
+ "shared_unplaced": 4,
+ "inversions_excluding_shared": 0,
+ "own_in_node_order": "36/36",
+ "positional": {
+  "our_region": [
+   "0x45a40",
+   "0x4b300"
+  ],
+  "harness_fdes_in_region": 40,
+  "relative_offsets_equal": "40/40",
+  "padding_gaps_equal": "39/39",
+  "padding_bytes": 333,
+  "positional_equal": "40/40",
+  "intra_cgu_refs_consistent": "85/85"
+ },
+ "siblings": {
+  "RE-015-node115-constants-cgu-unwind-identity": {
+   "summary": {
+    "fde_pairs": 44,
+    "cfa_equal": 43,
+    "cfa_equal_mod_trailing_nops": 44,
+    "trailing_nop_differences": [
+     "0x1774dd0"
+    ],
+    "pc_range_equal": 44,
+    "lsdas": 19,
+    "lsda_equal": 19,
+    "lsda_bytes": 538,
+    "lsda_presence_mismatch": 0,
+    "cies": 2,
+    "cies_equal_outside_personality": 2
+   },
+   "differing_keys": []
+  },
+  "RE-015-node115-constants-cgu-reference-census": {
+   "summary": {
+    "cgu_windows": 40,
+    "scope_extra_windows": [
+     "0x1778c60"
+    ],
+    "extra_code_targets_body_relocation_qualified": [
+     "0x1778b60",
+     "0x1778bd0"
+    ],
+    "fields": 475,
+    "fields_by_class": {
+     "aws_table": 1,
+     "cgu_code": 85,
+     "extra_code": 6,
+     "got": 211,
+     "plt": 19,
+     "relro_cgu": 32,
+     "relro_other": 1,
+     "rodata_cgu": 83,
+     "rodata_pool": 37
+    },
+    "distinct_targets": 203,
+    "distinct_targets_by_class": {
+     "aws_table": 1,
+     "cgu_code": 26,
+     "extra_code": 3,
+     "got": 38,
+     "plt": 1,
+     "relro_cgu": 21,
+     "relro_other": 1,
+     "rodata_cgu": 81,
+     "rodata_pool": 31
+    },
+    "distinct_targets_ok": 203,
+    "rodata_pool_bytes_equal": 384,
+    "got_slots": 38,
+    "got_function_targets": 29,
+    "got_function_targets_body_relocation_qualified": [
+     "0x64df498",
+     "0x64df4b0",
+     "0x64df4c0",
+     "0x64df520",
+     "0x64df6a0",
+     "0x64df6b8",
+     "0x64df6e8",
+     "0x64df720",
+     "0x64df730",
+     "0x64df830",
+     "0x64df848",
+     "0x64df870",
+     "0x64dfca8",
+     "0x64dfee0",
+     "0x64dffd0",
+     "0x64e0900",
+     "0x64e0930",
+     "0x64e0940",
+     "0x64e0b08",
+     "0x64e1328",
+     "0x64e1338",
+     "0x64e1348",
+     "0x64e1350",
+     "0x64e2410"
+    ],
+    "got_function_targets_unequal_extent": [
+     "0x64df480",
+     "0x64df4a0",
+     "0x64e08f8",
+     "0x64e09c0",
+     "0x64e1340"
+    ],
+    "got_function_targets_equal_unregistered": [
+     "0x64e2410"
+    ],
+    "static_config_ok": true
+   },
+   "differing_keys": []
+  }
+ }
+}
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked    (src/global-constants)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test missing_directories_create_hl_and_default ... ok
+test existing_cham_is_selected ... ok
+test missing_name_resolves_home_again ... ok
+test blocked_hl_panics_with_the_path ... ok
+test chain_guard_forces_the_config_first ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test ignored_strings_decide_whether_the_default_runs ... ok
+test lazy_error_selection ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test aws_name_is_scratch_matches_1568d80_predicate ... ok
+test aws_name_display_applies_formatter_padding_and_precision ... ok
+test config_selectors_cover_every_valid_name ... ok
+test joined_chain_and_spot_mark_codecs ... ok
+test aws_name_unicode_trim_and_rodata_4671d0_table ... ok
+test aws_name_all_79_variants_roundtrip_and_node115_shifts ... ok
+test static_config_json_grammar_and_whitespace_mask ... ok
+test raw_name_bytes_have_no_trim_or_lossy_aliases ... ok
+test missing_name_default_precedes_document_end_check ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --features node-json   (src/global-constants)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test missing_directories_create_hl_and_default ... ok
+test existing_cham_is_selected ... ok
+test blocked_hl_panics_with_the_path ... ok
+test chain_guard_forces_the_config_first ... ok
+test missing_name_resolves_home_again ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test model_agrees_with_serde_json ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test ignored_strings_decide_whether_the_default_runs ... ok
+test lazy_error_selection ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test aws_name_all_79_variants_roundtrip_and_node115_shifts ... ok
+test aws_name_is_scratch_matches_1568d80_predicate ... ok
+test aws_name_unicode_trim_and_rodata_4671d0_table ... ok
+test aws_name_display_applies_formatter_padding_and_precision ... ok
+test joined_chain_and_spot_mark_codecs ... ok
+test static_config_json_grammar_and_whitespace_mask ... ok
+test config_selectors_cover_every_valid_name ... ok
+test raw_name_bytes_have_no_trim_or_lossy_aliases ... ok
+test missing_name_default_precedes_document_end_check ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked   (src/hl-node)
+240 passed, 0 failed

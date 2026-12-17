@@ -19,11 +19,14 @@ HERE = Path('research/work-items/RE-001-node115-foundation-l1map-drop-variants')
 ELF = 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 CANON = 'node115-nested-map-drop-1893f60'
+CANONS = ['node115-nested-map-drop-1893f60', 'node115-nested-map-drop-1886d40']
 SHARD = 'research/byte-windows/foundation-l1map-drop-variants.json'
 PREFIX = 'node115-l1mapdrop-variant-'
 PAIRS = [('u64', '[u64; 11]'), ('u64', '[u64; 2]'), ('u64', '[u64; 3]'), ('[u8; 20]', '[u64; 2]'), ('[u8; 20]', '[u64; 3]')]
 PREFIXES = [8, 16, 20]
-FIXED = ('_rjem_sdallocx',)
+VALUE_PADS = [0, 2]
+FIXED = ('_rjem_sdallocx', '_Unwind_Resume', 'panic_in_cleanup')
+PER_TYPE = ('dying_next', 'into_iter_drop', 'slice_drop')
 
 
 def obj_functions(path, pattern):
@@ -87,9 +90,18 @@ def generate():
              'fn keep<K, V>() {', '    black_box(drop_in_place::<L1Map<K, V>> as *const ());']
     for p in sorted(PREFIXES, reverse=True):
         lines.append('    black_box(drop_in_place::<([u8; %d], L1Map<K, V>)> as *const ());' % p)
-    lines += ['    black_box(<IntoIter<K, V> as Iterator>::next as *const ());', '}', '', 'fn main() {']
+    lines += ['    black_box(<IntoIter<K, V> as Iterator>::next as *const ());', '}', '',
+              '// Droppable carriers with the layout of RE-002-node115-l1map-nested-drops Key/Value; never created.',
+              H + '[repr(C)]', 'struct Table<T> { reserved: [u64; 4], release: fn(&mut T, u64, u64) }',
+              H + '[repr(C)]', 'struct Key { table: &\'static Table<[u64; 2]>, a: u64, b: u64, tail: [u64; 2] }',
+              'impl Drop for Key { ' + H + '[inline] fn drop(&mut self) { (self.table.release)(&mut self.tail, self.a, self.b) } }',
+              H + '[repr(C)]', 'struct Value<const N: usize> { tag: u64, reserved: u64, table: &\'static Table<u64>, a: u64, b: u64, tail: u64, pad: [u64; N] }',
+              'impl<const N: usize> Drop for Value<N> { ' + H + '[inline] fn drop(&mut self) { if self.tag == 0 { (self.table.release)(&mut self.tail, self.a, self.b) } } }',
+              'fn keep_drop<K, V>() {', '    black_box(drop_in_place::<L1Map<K, V>> as *const ());', '    black_box(drop_in_place::<[(K, V)]> as *const ());', '    black_box(drop_in_place::<IntoIter<K, V>> as *const ());', '}', '', 'fn main() {']
     for k, v in PAIRS:
         lines.append('    keep::<%s, %s>();' % (k, v))
+    for n in VALUE_PADS:
+        lines.append('    keep_drop::<Key, Value<%d>>();' % n)
     lines.append('}')
     (HERE / 'harness/bin/src/main.rs').write_text(chr(10).join(lines) + chr(10))
 
@@ -99,6 +111,8 @@ def demangle_type(t):
 
 
 def layout(nm):
+    m = re.search(r'drop_in_place\$LT\$hl_l1mapdrop_bin..l1_map..L1Map\$LT\$hl_l1mapdrop_bin..Key\$C\$hl_l1mapdrop_bin..Value\$LT\$(\d+)_usize', nm)
+    if m: return 0, 'Key', 'Value<%s>' % m.group(1)
     m = re.search(r'LP\$\$u5b\$u8\$u3b\$\$u20\$(\d+)\$u5d\$\$C\$hl_l1mapdrop_bin..l1_map..L1Map\$LT\$(.+?)\$C\$(.+?)\$GT\$\$RP', nm)
     return int(m.group(1)), demangle_type(m.group(2)), demangle_type(m.group(3))
 
@@ -110,13 +124,14 @@ def build():
     fns = {}
     for o in sorted(glob.glob(str(tgt / 'release/deps/hl_l1mapdrop_bin-*.hl_l1mapdrop_bin.*-cgu.*.rcgu.o'))):
         fns.update(obj_functions(o, r'drop_in_place.*LP.*l1_map..L1Map'))
+        fns.update(obj_functions(o, r'drop_in_place.LT.hl_l1mapdrop_bin..l1_map..L1Map.LT.hl_l1mapdrop_bin..Key'))
     blob, recs = b'', []
     for nm in sorted(fns, key=layout):
         body, rels = fns[nm]; p, k, v = layout(nm)
         recs.append({'symbol': nm, 'prefix': p, 'key': k, 'value': v, 'offset': len(blob), 'length': len(body),
                      'body_sha256': hashlib.sha256(body).hexdigest(), 'relocations': rels})
         blob += body
-    assert len(recs) == len(PAIRS) * len(PREFIXES), len(recs)
+    assert len(recs) == len(PAIRS) * len(PREFIXES) + len(VALUE_PADS), len(recs)
     (HERE / 'bodies.bin').write_bytes(blob)
     rustc = subprocess.run(['rustc', '+1.95.0', '-V'], capture_output=True, text=True).stdout.strip()
     meta = {'rustc': rustc, 'profile': 'release, edition 2024, opt-level 3, overflow-checks off, ThinLTO, codegen-units 2, -C save-temps', 'bodies': recs}
@@ -128,6 +143,8 @@ def role(symbol):
     for f in FIXED:
         if f in symbol: return f
     if '10dying_next17h' in symbol: return 'dying_next'
+    if 'RP$$u5d$' in symbol: return 'slice_drop'
+    if 'drop_in_place' in symbol and 'Value' in symbol: return 'into_iter_drop'
     raise ValueError(symbol)
 
 
@@ -135,7 +152,7 @@ def resolve(img, va, r, fde_starts):
     p = va + r['offset']; v, = struct.unpack('<i', img.rd(p, 4)); d = p + v - r['addend']
     out = {'offset': r['offset'], 'kind': r['kind'], 'role': role(r['symbol']), 'va': hex(d)}
     if r['kind'] == 9: out['got_slot'] = hex(d); d = img.relative.get(d); out['va'] = None if d is None else hex(d)
-    if out['role'] == 'dying_next': out['fde_start'] = d in fde_starts
+    if out['role'] in PER_TYPE: out['fde_start'] = d in fde_starts
     return out
 
 
@@ -165,17 +182,21 @@ def match(register):
             res = compare(blob[b['offset']:b['offset'] + n], t, b['relocations'])
             if res['relocation_qualified']: return b, res, t
         return None, None, t
-    cb, _, _ = best(canon['start'], canon['end'] - canon['start']); assert cb is not None
-    binding = fixed([resolve(img, canon['start'], r, fde_starts) for r in cb['relocations']])
-    assert len(binding) == len(FIXED), binding
+    bindings = {}
+    for cid in CANONS:
+        c = next(w for w in node if w['id'] == cid); cn = c['end'] - c['start']
+        cb, _, _ = best(c['start'], cn); assert cb is not None, cid
+        bindings[cn] = fixed([resolve(img, c['start'], r, fde_starts) for r in cb['relocations']])
+    binding = bindings[canon['end'] - canon['start']]
+    assert binding['_rjem_sdallocx'] and all(b['_rjem_sdallocx'] == binding['_rjem_sdallocx'] for b in bindings.values())
     records, controls, rejected = [], [], {}
     for s, e in fdes:
         if e - s not in lengths: continue
         b, res, t = best(s, e - s)
         if b is None: continue
         dests = [resolve(img, s, r, fde_starts) for r in b['relocations']]
-        drops = {d['va'] for d in dests if d['role'] == 'dying_next'}
-        if fixed(dests) != binding or len(drops) != 1 or not all(d.get('fde_start', True) for d in dests):
+        single = all(len({d['va'] for d in dests if d['role'] == k}) <= 1 for k in PER_TYPE)
+        if fixed(dests) != bindings.get(e - s, binding) or not single or not all(d.get('fde_start', True) for d in dests):
             rejected[hex(s)] = 'relocation destination check'; continue
         comp = {k: res[k] for k in ('bytes', 'raw_equal_bytes', 'relocation_bytes', 'non_relocation_bytes',
                                     'equal_non_relocation_bytes', 'raw_equal', 'relocation_qualified')}
@@ -189,18 +210,23 @@ def match(register):
             records.append(rec)
     summary = {'windows': len(records), 'bytes': sum(r['end'] - r['start'] for r in records),
                'raw_equal_bytes': sum(r['comparison']['raw_equal_bytes'] for r in records),
-               'layouts': sorted({'([u8; %d], L1Map<%s, %s>)' % (r['prefix'], r['key'], r['value']) for r in records}),
+               'layouts': sorted({('([u8; %d], L1Map<%s, %s>)' % (r['prefix'], r['key'], r['value'])) if r['key'] != 'Key' else 'L1Map<Key, %s>' % r['value'] for r in records}),
                'compiled_layouts': len(bodies), 'already_registered_controls': len(controls), 'rejected': len(rejected)}
     out = {'schema_version': 1, 'work_item': 'RE-001', 'target': ELF, 'target_sha256': SHA, 'canonical': CANON,
-           'fixed_destinations': binding, 'summary': summary, 'records': records,
+           'fixed_destinations': {str(k): v for k, v in sorted(bindings.items())}, 'summary': summary, 'records': records,
            'already_registered_controls': controls, 'rejected': rejected, 'captured_binary_executed': False}
     (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + chr(10))
     if register:
         ev = str(HERE / 'windows.json'); ws = []
         for i, r in enumerate(records):
             so = r['source_offset']; n = r['end'] - r['start']
-            label = ('core (rustc 1.95.0) drop_in_place::<([u8; %d], node115_base::l1_map::L1Map<K, V>)>, K and V without drop glue '
-                     '[layout-equivalent representative L1Map<%s, %s>; real key/value types and dying_next callee not identified]') % (r['prefix'], r['key'], r['value'])
+            if r['key'] == 'Key':
+                label = ('core (rustc 1.95.0) drop_in_place::<node115_base::l1_map::L1Map<K, V>>, (K, V) of 0x68 bytes with drop glue, '
+                         '[layout-equivalent representative L1Map<Key, %s> with the RE-002-node115-l1map-nested-drops carriers; '
+                         'real key/value types and slice/IntoIter drop callees not identified]') % r['value']
+            else:
+                label = ('core (rustc 1.95.0) drop_in_place::<([u8; %d], node115_base::l1_map::L1Map<K, V>)>, K and V without drop glue '
+                         '[layout-equivalent representative L1Map<%s, %s>; real key/value types and dying_next callee not identified]') % (r['prefix'], r['key'], r['value'])
             ws.append({'id': r['id'], 'label': label, 'component': 'foundation', 'dependency': 'rust-core',
                        'target': 'node115', 'start': r['start'], 'end': r['end'], 'target_body_sha256': r['target_body_sha256'],
                        'source': {'path': str(HERE / 'bodies.bin'), 'encoding': 'binary', 'offset': so, 'length': n,

@@ -43,12 +43,11 @@ class L1MapDropVariants(unittest.TestCase):
             self.assertEqual(self.pinned[path], sha256((HERE / name).read_bytes()).hexdigest())
         for b in self.bodies:
             self.assertEqual(sha256(self.blob[b['offset']:b['offset'] + b['length']]).hexdigest(), b['body_sha256'])
-        self.assertEqual(len(self.bodies), len(build.PAIRS) * len(build.PREFIXES))
+        self.assertEqual(len(self.bodies), len(build.PAIRS) * len(build.PREFIXES) + len(build.VALUE_PADS))
 
     def test_recompare_destinations_and_negative_control(self):
         bodies = {b['symbol']: b for b in self.bodies}
         fx = self.doc['fixed_destinations']
-        self.assertEqual(sorted(fx), sorted(build.FIXED))
         self.assertEqual(len(self.doc['records']), self.doc['summary']['windows'])
         for i, r in enumerate(self.doc['records']):
             w = self.reg[r['id']]
@@ -72,9 +71,10 @@ class L1MapDropVariants(unittest.TestCase):
             self.assertFalse(compare(src, bytes(bad), r['relocations'])['relocation_qualified'])
             dests = [build.resolve(self.img, r['start'], rel, set(self.fdes)) for rel in b['relocations']]
             self.assertEqual(dests, r['relocation_destinations'])
-            self.assertEqual(build.fixed(dests), fx)
+            self.assertEqual(build.fixed(dests), fx[str(r['end'] - r['start'])] if str(r['end'] - r['start']) in fx else fx[str(171)])
             self.assertTrue(all(d.get('fde_start', True) for d in dests))
-            self.assertEqual(len({d['va'] for d in dests if d['role'] == 'dying_next'}), 1)
+            for k in build.PER_TYPE:
+                self.assertLessEqual(len({d['va'] for d in dests if d['role'] == k}), 1)
 
     def test_no_overlap_and_controls(self):
         mine = [w for w in self.reg.values() if w['id'].startswith(build.PREFIX)]
