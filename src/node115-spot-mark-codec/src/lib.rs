@@ -269,3 +269,44 @@ impl DurationField {
         Ok(true)
     }
 }
+
+/// Logical duration storage for the #115 removal and field-write paths.
+/// Flat entries must be unique and sorted by PriceKey, including across wrap.
+pub enum DurationEntries<'a> {
+    Flat(alloc::collections::VecDeque<(PriceKey, PriceErrorDuration<'a>)>),
+    Tree(alloc::collections::BTreeMap<PriceKey, PriceErrorDuration<'a>>),
+}
+
+impl<'a> DurationEntries<'a> {
+    /// The tree conversion test uses the length after lookup, even on a miss.
+    pub fn remove(&mut self, key: PriceKey) -> Option<PriceErrorDuration<'a>> {
+        match self {
+            Self::Flat(rows) => {
+                let index = rows.binary_search_by_key(&key, |row| row.0).ok()?;
+                rows.remove(index).map(|row| row.1)
+            }
+            Self::Tree(tree) => {
+                let removed = tree.remove(&key);
+                if tree.len() < 32 {
+                    *self = Self::Flat(core::mem::take(tree).into_iter().collect());
+                }
+                removed
+            }
+        }
+    }
+
+    /// Append a field in logical order, including after conversion.
+    pub fn append_field(
+        &self,
+        output: &mut alloc::vec::Vec<u8>,
+        field: DurationField,
+        named: bool,
+    ) -> Result<bool, DurationError> {
+        match self {
+            Self::Tree(tree) => field.append_tree(output, tree, named),
+            Self::Flat(rows) => {
+                field.append_entries(output, rows.len(), rows.iter().copied(), named)
+            }
+        }
+    }
+}
