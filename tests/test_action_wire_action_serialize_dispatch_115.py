@@ -37,6 +37,10 @@ class ActionSerializeDispatch115Tests(unittest.TestCase):
         # The 16-CGU rendering of 0x41b1ac0 (222 B) stays recorded as a negative result.
         self.assertEqual([(u['start_va'], u['compiled_bytes']) for u in doc['unmatched']],
                          [('0x46d72c0', 198), ('0x41b1ac0', 222)])
+        # The 198 B ReassessFees stand-in equals the index-64 serializers of two other Action copies.
+        self.assertEqual([(x['start_va'], [c['fde_start'] for c in x['caller_sites']])
+                          for x in doc['unmatched'][0]['same_shape_fdes']],
+                         [('0x2917f90', ['0x2bce570']), ('0x53cd190', ['0x4d84400'])])
         windows = json.loads((PACKET / 'windows.json').read_text(encoding='utf-8'))
         self.assertEqual([w['start'] for w in windows['windows']], [0x36B1600, 0x471C040, 0x41B1AC0])
         self.assertEqual([w['start'] for w in windows['already_registered']], [0x36AB7F0])
@@ -54,6 +58,8 @@ class ActionSerializeDispatch115Tests(unittest.TestCase):
         self.assertIn('1260 non-relocation byte flips, 481 +8 relocation shifts, 4 extent truncations, '
                       '372 literal mutations, 1 Location mutation, 91 jump-table swaps', out)
         self.assertIn('0x36ab7f0 already registered as node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0', out)
+        self.assertIn('unmatched 0x46d72c0 (201 B): the 198 B rebuild equals 2 other FDE(s)', out)
+        self.assertIn('one flipped byte matches none', out)
         self.assertIn('encoding 81a474797065a46e6f6f70 match', out)
         self.assertIn('48 corrupted preimages rejected', out)
         self.assertFalse((PACKET / '__pycache__').exists())

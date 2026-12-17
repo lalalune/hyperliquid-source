@@ -117,7 +117,10 @@ SPECS = [
 # FDEs this source also compiles but does not reproduce; kept as negative results.
 UNMATCHED = [
     {'start': 0x46D72C0, 'end': 0x46D7389, 'symbol': ('..payloads..ReassessFeesAction$GT$9serialize17h',),
-     'note': 'ReassessFees zero-sized payload serializer; the empty-struct stand-in does not reproduce it'},
+     'same_shape': True,
+     'note': ('ReassessFees zero-sized payload serializer; the empty-struct stand-in does not reproduce it, but '
+              'its body (outside relocation fields) equals the index-64 payload serializers of two other '
+              'node #115 Action serializer copies')},
     {'start': 0x41B1AC0, 'end': 0x41B1B9B, 'symbol': ('SerializeMap15serialize_entry',),
      'note': 'serde_core SerializeMap::serialize_entry for rmp_serde MaybeUnknownLengthCompound '
              '(called by 0x471c040); in the 16-CGU build it re-checks the compound state after the '
@@ -547,6 +550,32 @@ def cgu_placement(funcs: list[dict]) -> dict:
                       for f in funcs if v in f['symbol']) for k, v in parts.items()}
 
 
+def same_shape_fdes(node: Node, body: bytes, offsets: list[int]) -> list[dict]:
+    """node #115 FDEs of len(body) equal to body outside the rel32 call fields at offsets."""
+    from capstone import CS_ARCH_X86, CS_MODE_64, Cs
+    masked = {k for off in offsets for k in range(off, off + 4)}
+    keep = [k for k in range(len(body)) if k not in masked]
+    text = node.by_name['.text']
+    shift = text['offset'] - text['address']
+    out = []
+    for start, f in sorted(node.frames.items()):
+        if f['end'] - start != len(body):
+            continue
+        tbody = node.data[start + shift:f['end'] + shift]
+        if any(tbody[k] != body[k] for k in keep):
+            continue
+        calls = {i.address - start: int(i.op_str, 16) for i in Cs(CS_ARCH_X86, CS_MODE_64).disasm(tbody, start)
+                 if i.mnemonic == 'call' and i.size == 5}
+        if not all(off - 1 in calls and calls[off - 1] in node.frames for off in offsets):
+            continue
+        sites = callers(node, start)
+        for x in sites:
+            x['fde_start'] = hex(caller_ok(node, int(x['site_va'], 16), start))
+        out.append({'start_va': hex(start), 'end_va': hex(f['end']),
+                    'callees': [hex(calls[off - 1]) for off in offsets], 'caller_sites': sites})
+    return out
+
+
 def generate(build: Path) -> None:
     node = Node()
     tables = check_tables(node)
@@ -598,10 +627,15 @@ def generate(build: Path) -> None:
         require(node.frames[u['start']]['end'] == u['end'], 'unmatched FDE extent')
         tbody = node.data[u['start'] + shift:u['end'] + shift]
         require(len(fn['body']) != len(tbody), 'unmatched entry now has equal extents')
-        unmatched.append({'start_va': hex(u['start']), 'end_va': hex(u['end']), 'target_bytes': len(tbody),
-                          'target_body_sha256': sha(tbody), 'compiled_symbol': fn['symbol'],
-                          'compiled_bytes': len(fn['body']), 'compiled_body_sha256': sha(fn['body']),
-                          'note': u['note']})
+        entry = {'start_va': hex(u['start']), 'end_va': hex(u['end']), 'target_bytes': len(tbody),
+                 'target_body_sha256': sha(tbody), 'compiled_symbol': fn['symbol'],
+                 'compiled_bytes': len(fn['body']), 'compiled_body_sha256': sha(fn['body']), 'note': u['note']}
+        if u.get('same_shape'):
+            offsets = [r['offset'] for r in fn['relocs']]
+            require(all(r['kind'] == 4 for r in fn['relocs']), 'same-shape check expects call relocations only')
+            entry.update(compiled_hex=fn['body'].hex(), compiled_call_offsets=offsets,
+                         same_shape_fdes=same_shape_fdes(node, fn['body'], offsets))
+        unmatched.append(entry)
     (PACKET / 'rebuilt.bin').write_bytes(bytes(rebuilt))
     write_tsv(PACKET / 'vectors.tsv', VECTOR_COLUMNS, noop_vectors(tables['rows']))
     doc = {
@@ -771,11 +805,22 @@ def verify(build: Path | None) -> None:
     mutated[0]['variant_ident'], mutated[1]['variant_ident'] = rows[1]['variant_ident'], rows[0]['variant_ident']
     require(mutated != rows and gen_source.render(mutated) != gen_source.render(rows),
             'swapped arm table accepted')
+    same_shape = []
     for u in doc['unmatched']:
         start, end = int(u['start_va'], 16), int(u['end_va'], 16)
         require(node.frames[start]['end'] == end and u['target_bytes'] == end - start
                 and sha(node.data[start + shift:end + shift]) == u['target_body_sha256']
                 and u['compiled_bytes'] != u['target_bytes'], 'unmatched record')
+        if 'same_shape_fdes' in u:
+            body = bytes.fromhex(u['compiled_hex'])
+            require(sha(body) == u['compiled_body_sha256'], 'unmatched compiled body')
+            found = same_shape_fdes(node, body, u['compiled_call_offsets'])
+            require(found == u['same_shape_fdes'] and found and start not in {int(x['start_va'], 16) for x in found},
+                    'same-shape FDEs')
+            bad = bytearray(body)
+            bad[next(k for k in range(len(body)) if all(not o <= k < o + 4 for o in u['compiled_call_offsets']))] ^= 1
+            require(not same_shape_fdes(node, bytes(bad), u['compiled_call_offsets']), 'flipped shape accepted')
+            same_shape.append((u, found))
     placement = {}
     if build is not None:
         for name, reps in BUILDS.items():
@@ -823,6 +868,11 @@ def verify(build: Path | None) -> None:
     print(f'windows.json: {len(SPECS) - len(registered)} pending rows')
     for name, where in placement.items():
         print(f'{name} build placement: ' + '; '.join(f'{k} {",".join(v)}' for k, v in where.items()))
+    for u, found in same_shape:
+        print(f'unmatched {u["start_va"]} ({u["target_bytes"]} B): the {u["compiled_bytes"]} B rebuild equals '
+              f'{len(found)} other FDE(s) outside its call fields: ' + ', '.join(
+                  f'{x["start_va"]} (called from {",".join(c["site_va"] + " in " + c["fde_start"] for c in x["caller_sites"])})'
+                  for x in found) + '; one flipped byte matches none')
     print(f'noop vectors: 16 preimages from the rebuilt arm-0 encoding {noop_message(rows).hex()} match '
           f'RE-005-node115-action-signing/noop.tsv connection ids and EIP-712 digests; '
           f'{vector_controls} corrupted preimages rejected')

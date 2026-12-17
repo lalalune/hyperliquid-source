@@ -1,0 +1,31 @@
+#![forbid(unsafe_code)]
+//! Independently authored: pretty JSON serialization of a risk question-book Question.
+use serde::Serialize;
+use std::collections::{BTreeMap, BTreeSet};
+use std::hint::black_box;
+
+#[global_allocator]
+static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
+#[derive(Serialize, Default)]
+pub struct Question {
+    #[serde(rename = "N")]
+    pub name: String,
+    #[serde(rename = "D")]
+    pub description: String,
+    #[serde(rename = "u")]
+    pub fallback: u64,
+    #[serde(rename = "o")]
+    pub outcomes: BTreeSet<u64>,
+    #[serde(skip)]
+    pub settled: BTreeMap<u64, u64>,
+}
+
+type Pretty<'a> = serde_json::Serializer<&'a mut Vec<u8>, serde_json::ser::PrettyFormatter<'a>>;
+
+fn main() {
+    black_box(<Question as Serialize>::serialize::<&'static mut Pretty<'static>> as fn(&Question, &'static mut Pretty<'static>) -> Result<(), serde_json::Error>);
+    let mut out = Vec::new();
+    serde_json::to_writer_pretty(&mut out, &black_box(Question::default())).unwrap();
+    black_box(out);
+}

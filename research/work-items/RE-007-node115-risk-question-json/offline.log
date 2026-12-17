@@ -1,0 +1,185 @@
+RE-007 #3916 node115 risk Question pretty-JSON serializer, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-json/verify.py --write
+RE-007-node115-risk-question-json: 1/1 complete FDEs relocation-qualified (0 raw-equal), 331 target bytes, 285 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-json/verify.py --rebuild --report
+node115-risk-question-json-3c03c10 0x3c03c10..0x3c03d5b status=relocation-qualified built=331 target=331
+  reloc +0x0052 kind=2  addend=-4  built=00000000 target=6675bbfc -> 0x7bb1cc .rodata..Lanon.010ec4fcec0e8e3da805206ecd1fd3c7.1
+  reloc +0x0062 kind=4  addend=-4  built=00000000 target=8af9a500 -> 0x4663600 _ZN10serde_core3ser12SerializeMap15serialize_entry17h0e939183552051c6E
+  reloc +0x007c kind=2  addend=-4  built=00000000 target=d970bbfc -> 0x7bad69 .rodata..Lanon.010ec4fcec0e8e3da805206ecd1fd3c7.2
+  reloc +0x0089 kind=4  addend=-4  built=00000000 target=63f9a500 -> 0x4663600 _ZN10serde_core3ser12SerializeMap15serialize_entry17h0e939183552051c6E
+  reloc +0x009f kind=2  addend=-4  built=00000000 target=a66abbfc -> 0x7ba759 .rodata..Lanon.010ec4fcec0e8e3da805206ecd1fd3c7.3
+  reloc +0x00ac kind=4  addend=-4  built=00000000 target=805aa400 -> 0x4649740 _ZN10serde_core3ser12SerializeMap15serialize_entry17hedbd6a908bb5e14eE
+  reloc +0x00c2 kind=2  addend=-4  built=00000000 target=c45ebbfc -> 0x7b9b9a .rodata..Lanon.010ec4fcec0e8e3da805206ecd1fd3c7.4
+  reloc +0x00d2 kind=4  addend=-4  built=00000000 target=9a0ba400 -> 0x4644880 _ZN10serde_core3ser12SerializeMap15serialize_entry17hbe0f0f89f16eba8cE
+  reloc +0x00ea kind=4  addend=-4  built=00000000 target=82a01200 -> 0x3d2dd80 .text._ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h2b5d86a7a8af680dE
+  reloc +0x0106 kind=9  addend=-4  built=00000000 target=eecd8d02 -> 0x64e0b08 _ZN10serde_json5error5Error6syntax17h8ab899a2233a6c22E
+  reloc +0x012e kind=4  addend=-4  built=00000000 target=ce9b7b00 -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h506c141584465ac6E
+  reloc +0x0141 kind=2  addend=-4  built=00000000 target=8b4a8702 -> 0x64787e0 .data.rel.ro..Lanon.010ec4fcec0e8e3da805206ecd1fd3c7.13
+  reloc +0x0147 kind=9  addend=-4  built=00000000 target=c5b78d02 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+  bytes=331 raw_equal=285 relocation_field=52 non_relocation_differences=[]
+RE-007-node115-risk-question-json: 1/1 complete FDEs relocation-qualified (0 raw-equal), 331 target bytes, 285 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-json/negatives.py
+a) u before D: built 331 B, relocation_qualified=False
+b) no serde renames: built 331 B, relocation_qualified=False
+c) +0x50 field serialized: built 356 B, target 331 B: extent mismatch (not qualified)
+negative variants rejected: 3/3
+exit 0
+
+$ bash research/work-items/RE-007-node115-risk-question-json/cfi.sh > work/risk-question-json-cfi.txt && cat work/risk-question-json-cfi.txt
+built FDE rows (pc ranges are section-relative)
+00000068 0000000000000030 0000006c FDE cie=00000000 pc=0000000000000000..000000000000014b
+   LOC           CFA      rbx   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     c-8   
+0000000000000002 rsp+16   u     u     u     c-8   
+0000000000000004 rsp+24   u     u     u     c-8   
+0000000000000005 rsp+32   u     u     u     c-8   
+0000000000000009 rsp+80   c-32  c-24  c-16  c-8   
+000000000000010e rsp+32   c-32  c-24  c-16  c-8   
+000000000000010f rsp+24   c-32  c-24  c-16  c-8   
+0000000000000111 rsp+16   c-32  c-24  c-16  c-8   
+0000000000000113 rsp+8    c-32  c-24  c-16  c-8   
+0000000000000114 rsp+80   c-32  c-24  c-16  c-8   
+
+target FDE rows
+001a9230 0000000000000030 001a9234 FDE cie=00000000 pc=0000000003c03c10..0000000003c03d5b
+   LOC           CFA      rbx   r14   r15   ra    
+0000000003c03c10 rsp+8    u     u     u     c-8   
+0000000003c03c12 rsp+16   u     u     u     c-8   
+0000000003c03c14 rsp+24   u     u     u     c-8   
+0000000003c03c15 rsp+32   u     u     u     c-8   
+0000000003c03c19 rsp+80   c-32  c-24  c-16  c-8   
+0000000003c03d1e rsp+32   c-32  c-24  c-16  c-8   
+0000000003c03d1f rsp+24   c-32  c-24  c-16  c-8   
+0000000003c03d21 rsp+16   c-32  c-24  c-16  c-8   
+0000000003c03d23 rsp+8    c-32  c-24  c-16  c-8   
+0000000003c03d24 rsp+80   c-32  c-24  c-16  c-8   
+
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-json/cfi_compare.py < work/risk-question-json-cfi.txt
+FDE size 0x14b: 10 rows, equal to target: True
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-json/callers.py 0x3c03c10
+0x3c03c10 call/jmp rel32 sites 1 [('0x4649ebc', '0x4649b80', 1753)]
+0x3c03c10 R_X86_64_RELATIVE pointers 0 []
+exit 0
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x3c03c10 --stop-address=0x3c03d5b artifacts/node/115/hl-node | tail -n +7
+0000000003c03c10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144820>:
+ 3c03c10:	push   r15
+ 3c03c12:	push   r14
+ 3c03c14:	push   rbx
+ 3c03c15:	sub    rsp,0x30
+ 3c03c19:	mov    rax,QWORD PTR [rsi+0x18]
+ 3c03c1d:	cmp    rax,0xffffffffffffffff
+ 3c03c21:	je     3c03d4e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21446e2>
+ 3c03c27:	mov    rbx,rdi
+ 3c03c2a:	mov    r14,QWORD PTR [rsi]
+ 3c03c2d:	inc    rax
+ 3c03c30:	mov    QWORD PTR [rsi+0x18],rax
+ 3c03c34:	mov    BYTE PTR [rsi+0x20],0x0
+ 3c03c38:	mov    rax,QWORD PTR [r14+0x10]
+ 3c03c3c:	cmp    QWORD PTR [r14],rax
+ 3c03c3f:	je     3c03d24 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x214470c>
+ 3c03c45:	mov    rcx,QWORD PTR [r14+0x8]
+ 3c03c49:	mov    BYTE PTR [rcx+rax*1],0x7b
+ 3c03c4d:	inc    rax
+ 3c03c50:	mov    QWORD PTR [r14+0x10],rax
+ 3c03c54:	mov    WORD PTR [rsp],0x100
+ 3c03c5a:	mov    QWORD PTR [rsp+0x8],rsi
+ 3c03c5f:	lea    rsi,[rip+0xfffffffffcbb7566]        # 7bb1cc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558d264>
+ 3c03c66:	mov    rdi,rsp
+ 3c03c69:	mov    edx,0x1
+ 3c03c6e:	mov    rcx,rbx
+ 3c03c71:	call   4663600 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16e4e30>
+ 3c03c76:	test   rax,rax
+ 3c03c79:	jne    3c03d1a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144716>
+ 3c03c7f:	cmp    BYTE PTR [rsp],0x0
+ 3c03c83:	jne    3c03d02 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x214472e>
+ 3c03c85:	lea    rcx,[rbx+0x18]
+ 3c03c89:	lea    rsi,[rip+0xfffffffffcbb70d9]        # 7bad69 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558d6c7>
+ 3c03c90:	mov    rdi,rsp
+ 3c03c93:	mov    edx,0x1
+ 3c03c98:	call   4663600 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16e4e30>
+ 3c03c9d:	test   rax,rax
+ 3c03ca0:	jne    3c03d1a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144716>
+ 3c03ca2:	cmp    BYTE PTR [rsp],0x0
+ 3c03ca6:	jne    3c03d02 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x214472e>
+ 3c03ca8:	lea    rcx,[rbx+0x30]
+ 3c03cac:	lea    rsi,[rip+0xfffffffffcbb6aa6]        # 7ba759 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558dcd7>
+ 3c03cb3:	mov    rdi,rsp
+ 3c03cb6:	mov    edx,0x1
+ 3c03cbb:	call   4649740 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16fecf0>
+ 3c03cc0:	test   rax,rax
+ 3c03cc3:	jne    3c03d1a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144716>
+ 3c03cc5:	cmp    BYTE PTR [rsp],0x0
+ 3c03cc9:	jne    3c03d02 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x214472e>
+ 3c03ccb:	add    rbx,0x38
+ 3c03ccf:	lea    rsi,[rip+0xfffffffffcbb5ec4]        # 7b9b9a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558e896>
+ 3c03cd6:	mov    rdi,rsp
+ 3c03cd9:	mov    edx,0x1
+ 3c03cde:	mov    rcx,rbx
+ 3c03ce1:	call   4644880 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1703bb0>
+ 3c03ce6:	test   rax,rax
+ 3c03ce9:	jne    3c03d1a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144716>
+ 3c03ceb:	movups xmm0,XMMWORD PTR [rsp]
+ 3c03cef:	movaps XMMWORD PTR [rsp+0x10],xmm0
+ 3c03cf4:	lea    rdi,[rsp+0x10]
+ 3c03cf9:	call   3d2dd80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x201a6b0>
+ 3c03cfe:	xor    eax,eax
+ 3c03d00:	jmp    3c03d1a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144716>
+ 3c03d02:	mov    QWORD PTR [rsp+0x10],0xa
+ 3c03d0b:	lea    rdi,[rsp+0x10]
+ 3c03d10:	xor    esi,esi
+ 3c03d12:	xor    edx,edx
+ 3c03d14:	call   QWORD PTR [rip+0x28dcdee]        # 64e0b08 <__register_atfork@plt+0xeef78>
+ 3c03d1a:	add    rsp,0x30
+ 3c03d1e:	pop    rbx
+ 3c03d1f:	pop    r14
+ 3c03d21:	pop    r15
+ 3c03d23:	ret
+ 3c03d24:	mov    edx,0x1
+ 3c03d29:	mov    ecx,0x1
+ 3c03d2e:	mov    r8d,0x1
+ 3c03d34:	mov    rdi,r14
+ 3c03d37:	mov    r15,rsi
+ 3c03d3a:	mov    rsi,rax
+ 3c03d3d:	call   43bd910 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x198ab20>
+ 3c03d42:	mov    rsi,r15
+ 3c03d45:	mov    rax,QWORD PTR [r14+0x10]
+ 3c03d49:	jmp    3c03c45 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21447eb>
+ 3c03d4e:	lea    rdi,[rip+0x2874a8b]        # 64787e0 <__register_atfork@plt+0x86c50>
+ 3c03d55:	call   QWORD PTR [rip+0x28db7c5]        # 64df520 <__register_atfork@plt+0xed990>
+exit 0
+
+$ for f in work/risk-question-json-cfi/release/deps/risk_question_json-*.risk_question_json.*-cgu.*.rcgu.o; do nm -S $f | grep " t .*serialize_entry\| T .*serialize_entry" | awk "{print \$2, \$4}"; done
+00000000000001ee _ZN10serde_core3ser12SerializeMap15serialize_entry17h0e939183552051c6E
+00000000000006ec _ZN10serde_core3ser12SerializeMap15serialize_entry17hbe0f0f89f16eba8cE
+0000000000000263 _ZN10serde_core3ser12SerializeMap15serialize_entry17hedbd6a908bb5e14eE
+exit 0
+
+$ python3 -c "import sys; sys.path.insert(0, 'tools'); from fde_extents import fde_extents; m = {r['start']: r['end'] - r['start'] for r in fde_extents(open('artifacts/node/115/hl-node', 'rb').read())[1]}; [print(hex(a), hex(m[a])) for a in (0x4663600, 0x4649740, 0x4644880, 0x3d2dd80)]"
+0x4663600 0x142
+0x4649740 0xfb
+0x4644880 0x521
+0x3d2dd80 0x14a
+exit 0
