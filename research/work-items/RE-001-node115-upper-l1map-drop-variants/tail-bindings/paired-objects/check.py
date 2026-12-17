@@ -151,6 +151,13 @@ check(len(records) == 16 and len(bindings) == len(set(bindings.values())) == 11,
 files = {HERE/"bodies.bin": bytes(blob), HERE/"records.json": encode(dict(target_sha256=TARGET, records=records)),
          SHARD: encode(dict(schema_version=1, windows=selected))}
 index = json.loads(INDEX.read_bytes())
+# A placed successor retains the full unlinked comparison under prior_candidate.
+# Replaying --emit must not downgrade the active shard.
+if SHARD.exists():
+    active = json.loads(SHARD.read_bytes())["windows"]
+    if any("prior_candidate" in w for w in active):
+        check([w["prior_candidate"] for w in active] == selected, "historical comparison")
+        del files[SHARD]
 for path, data in files.items():
     if EMIT:
         path.write_bytes(data)
