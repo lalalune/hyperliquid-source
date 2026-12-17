@@ -67,3 +67,45 @@ Field names and Rust types are inferred. Lookup, initialization and the
 fold are ABI stand-ins with synthetic test inputs. Their implementations,
 unwinding, data placement and whole-component identity remain open.
 The next lower-half question is how 0x2c343b0 constructs the two tags.
+
+## Caller validation at 0x2c343b0
+
+The earlier [whole registry proof](../RE-007-node115-whole-dex-registry-proof/)
+bound the call site and vector pair. This follow-up resolves the units and
+guard order between 0x2c350f5 and 0x2c35380. It adds
+[transfer.rs](../../../src/dex-registry/src/transfer.rs) to the component
+and checks both instruction ranges in the same verifier. No additional
+window or identity credit. Use the same commands above and disassemble with
+
+```sh
+objdump -d -Mintel --start-address=0x2c350f5 --stop-address=0x2c35380 artifacts/node/115/hl-node
+```
+
+For the 64-bit input n in r12, the amount passed on the stack is **floor(n/100)**.
+At 0x2c350f8 the first shift gives x = floor(n/4). The unsigned multiply
+takes the high word of x times M = 0x28f5c28f5c28f5c3. At 0x2c3530b
+r13 shifts right two more bits. Since 25M = 2^66 + 11 and x < 2^62,
+the extra fraction is less than 1/25. It cannot change floor(x/25).
+Separately, 0x2c35116 multiplies n modulo 2^64 by the inverse of 25.
+Rotation right two gives a value below 0x28f5c28f5c28f5d exactly for
+multiples of 100. In the forward direction n = 100q maps to q. In
+reverse, every accepted q fits below 2^62, so rotation left gives 4q
+and multiplying back by 25 yields 100q without overflow. The verifier
+checks the constants and shifts, 402 boundary values and five mutations.
+
+- On a remainder, 0x2c35167 selects only the first present PDI. Neither
+  present reaches the call with no destination. Otherwise the index is
+  checked inline, with the out-of-range edge to 0x2c3612a. A mode
+  restriction with a non-sentinel kind yields 0x171. Token mismatch
+  yields 0xfa, and even a matching token yields 0x171 here.
+- On exact division, 0x2c35254 checks the source then the destination
+  via 0x446b2f0. Each mode check precedes the token check. Only a
+  present destination reaches predicate 0x421a680 on the copied key.
+  A nonzero byte there yields 0x171. Even equal PDIs reach this test
+  before the callee can bypass the limit. The GOT entries are pinned.
+- The Rust projection takes valid optional indices and a boolean mode.
+  The remainder path tests mode against zero and the aligned path
+  against one. Values outside 0 and 1 are unmodeled. The address
+  predicate is caller supplied. This covers the decision and amount
+  at this call, leaving earlier request transformations, the address
+  predicate body, error cleanup and later transfer effects unresolved.

@@ -80,6 +80,55 @@ def check_fields(body):
         require(destination(body, START, off) == target, f"wrong destination at +{off:#x}")
 
 
+def check_scaling(code, tail):
+    # The high half of (n >> 2) * magic, followed by another shift.
+    magic, inverse, cutoff = (struct.unpack_from("<Q", code, site - 0x2C350F5 + 2)[0]
+                              for site in (0x2C350FC, 0x2C3510C, 0x2C3511E))
+    modulus = 1 << 64
+    require(0 <= 25 * magic - (1 << 66) <= 16, "quotient multiplier")
+    require((25 * inverse) % modulus == 1 and cutoff == (modulus - 1) // 100 + 1,
+            "multiple-of-100 guard")
+    require(code[:7].hex() == "4c89e048c1e802" and tail[:4].hex() == "49c1ed02", "shifts")
+    for n in list(range(201)) + list(range(modulus - 201, modulus)):
+        product = n * inverse % modulus
+        rotated = (product >> 2) | ((product & 3) << 62)
+        require(((n >> 2) * magic >> 66) == n // 100 and (rotated < cutoff) == (n % 100 == 0),
+                "boundary grid")
+
+
+def check_submit(node, fdes, relative):
+    require(fdes[0x2C343B0] == 0x2C36328, "submit extent")
+    early = read(node, 0x2C350F5, 0x2C351EE - 0x2C350F5, ".text")
+    late = read(node, 0x2C35254, 0x2C35380 - 0x2C35254, ".text")
+    require(digest(early) == "4fb4839b0cc8b1202c872bc6e05b056671458fc4e5c272879ec0a9a287ecb9a3"
+            and digest(late) == "f7a8975f2156fd35af4cfbd33fed81b21f96dec232f0ce00a51c46bfff863738",
+            "submit guards")
+    tail = late[0x2C3530B - 0x2C35254:]
+    check_scaling(early, tail)
+    for site in (0x2C350FE, 0x2C3510E, 0x2C35120, 0x2C350FB, 0x2C3530E):
+        left, right = bytearray(early), bytearray(tail)
+        if site < 0x2C351EE:
+            left[site - 0x2C350F5] ^= 1
+        else:
+            right[site - 0x2C3530B] ^= 1
+        try:
+            check_scaling(left, right)
+        except ValueError:
+            continue
+        raise ValueError(f"bad scaling accepted at {site:#x}")
+    print("Submit 0x2c343b0 quotient and divisibility: 402 boundaries, five corruptions rejected")
+    for site, slot, callee in [(0x2C35269, 0x64E5AA8, 0x446B2F0),
+                               (0x2C352B4, 0x64E5AA8, 0x446B2F0),
+                               (0x2C352F4, 0x64E7B70, 0x421A680)]:
+        call = read(node, site, 6, ".text")
+        read(node, slot, 8, ".got")
+        require(call[:2] == b"\xff\x15" and destination(call, site, 2) == slot
+                and relative[slot] == callee and callee in fdes, "submit GOT")
+        print(f"submit {site:#x} -> {slot:#x} -> {callee:#x}")
+    require(early[0x2C351B7 - 0x2C350F5] == 0xE8 and
+            destination(early, 0x2C350F5, 0x2C351B8 - 0x2C350F5) == 0x44E0810, "submit drop")
+
+
 def target_checks(node, fdes):
     require(fdes[START] == END, "wrong FDE")
     caller, site = 0x2C343B0, 0x2C3536B
@@ -92,6 +141,7 @@ def target_checks(node, fdes):
     relative = {r["r_offset"]: r["r_addend"] for r in
                 node.get_section_by_name(".rela.dyn").iter_relocations()
                 if r["r_info_type"] == 8 and r["r_info_sym"] == 0}
+    check_submit(node, fdes, relative)
     for _, kind, va, callee in PINS.values():
         if kind == 9:
             read(node, va, 8, ".got")
