@@ -329,6 +329,16 @@ class Histogram:
         """
         if other.name() != self.name():
             return False
+        # The bucket array is fixed at BUCKET_COUNT entries
+        # (inner+0x28..inner+0x390): a shorter list would otherwise
+        # be discovered by the bucket sum below, after min/max/
+        # count/sum have already moved, and a longer one would be
+        # silently truncated by it. Refuse before any field moves,
+        # like the qword validation that follows.
+        if len(self.buckets) != BUCKET_COUNT or \
+                len(other.buckets) != BUCKET_COUNT:
+            raise ValueError(
+                "bucket list must hold %d entries" % BUCKET_COUNT)
         # Validate both sides' qwords before any field moves.
         o_min = _qword(other.min, "other min")
         o_max = _qword(other.max, "other max")
