@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use action_wire::Address;
 use bridge::Bridge2State;
 use dex_registry::registry::Pdi;
-use exchange::action_dispatch::withdraw::{self, Account, Gate, Refusal, Withdrawal};
+use exchange::action_dispatch::withdraw::{self, AccountReader, Gate, Refusal, Withdrawal};
 
 use crate::l1_validators::L1Validators;
 use crate::trades::Venue;
@@ -36,15 +36,16 @@ pub(crate) fn run(
     Request { destination, amount, time }: &Request,
 ) -> Result<Result<(), u16>, String> {
     let house = &venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?.clearinghouse;
-    let account = Account {
+    let account = AccountReader {
         last_nonce: last_sends.get(&user).copied().unwrap_or(0),
-        withdrawable: usd::withdrawable(house, user)?,
+        withdrawable: || usd::withdrawable(house, user),
     };
     // The times, heights and switches that can close withdrawals are not stored,
     // and neither is the reserve of the bridge. Their defaults refuse nothing.
     let gate = Gate { bridge_balance: bridge.bal, fee, ..Gate::default() };
     let request = withdraw::Request { destination, amount, time: *time };
-    let planned = match withdraw::check(&request, &gate, &account, validators.epoch().as_ref()) {
+    let result = withdraw::check_with_balance(&request, &gate, account, validators.epoch().as_ref())?;
+    let planned = match result {
         Ok(planned) => planned,
         Err(Refusal::NotOpen { .. }) => return Ok(Err(TAG_NOT_OPEN)),
         Err(Refusal::Other(error)) => return usd::tagged(Err(error)),
@@ -104,5 +105,48 @@ mod tests {
             .unwrap();
         assert_eq!((perps.balances[&USER], perps.balances[&TO], bridge.bal), (6_000_000, 1_000_000, 7_000_000));
         assert_eq!(last, [(USER, 7_000)].into());
+    }
+
+    #[test]
+    fn refusal_precedes_a_fallible_withdrawable_read() {
+        use crate::leverage::Choice;
+        use crate::trades::Held;
+
+        // A single cross lot at a positive mark overflows net value at i64::MAX.
+        // The position, leverage and cash all load before the handler runs.
+        let mut perps = PerpLedger::sample();
+        perps.balances.insert(USER, i64::MAX);
+        perps.leverages.insert((USER, 0), Choice { is_cross: true, leverage: 10, margin_table: 89 });
+        perps.trading.as_mut().unwrap().hold(USER, 0, Held { size: 1, ..Held::default() });
+        let mut bridge = Bridge2State::new(ChainName::Testnet, [0; 20]);
+        bridge.bal = 9_000_000;
+        let mut validators = L1Validators::default();
+        validators.unpaid.insert(USER);
+        let mut last = BTreeMap::from([(USER, 5_000)]);
+        perps
+            .with_exchange(&mut Books::new(), |venue, _, _| {
+                let to = crate::engine::format_hex_20(&TO);
+                let house = &venue.dex_registry.get(Pdi(0)).unwrap().clearinghouse;
+                let fault = usd::withdrawable(house, USER).unwrap_err();
+                assert!(fault.contains("NetOverflow"));
+                let mut withdraw = |destination: &str, amount: &str, time, fee| {
+                    let request = Request { destination: destination.into(), amount: amount.into(), time };
+                    run(venue, &mut bridge, &mut validators, &mut last, fee, USER, &request)
+                };
+                assert_eq!(withdraw(&"x".repeat(101), "1", 5, 0), Ok(Err(0x158)));
+                assert_eq!(withdraw(&to, "1", 5, 0), Ok(Err(0x5d)));
+                assert_eq!(withdraw(&to, "0", 6, 0), Ok(Err(0x31)));
+                assert_eq!(withdraw(&to, "10", 6, 0), Ok(Err(0x28)));
+                assert_eq!(withdraw("bad", "1", 6, 0), Ok(Err(0xbb)));
+                assert_eq!(withdraw(&to, "1", 6, 1_000_000), Ok(Err(0x5f)));
+                assert_eq!(withdraw(&to, "1", 6, 999_999), Err(fault));
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(perps.balances[&USER], i64::MAX);
+        assert!(validators.unpaid.contains(&USER));
+        assert!(bridge.pending_withdrawals.is_empty());
+        assert_eq!(bridge.bal, 9_000_000);
+        assert_eq!(last[&USER], 5_000);
     }
 }
