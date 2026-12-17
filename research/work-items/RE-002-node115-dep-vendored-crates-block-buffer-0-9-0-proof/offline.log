@@ -1,0 +1,32 @@
+RE-002 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+finish 0x5c5f540 0x5c5f66a 46258af8802c09ac7672982c3454092a97bba3a07fd7da40489387c43210bed4 71 instructions 6 branches 254 equal 44 relocation bytes
++3a 5c63e10 process
++70 64df750 memset
++99 5c63e10 process
++b4 64df750 memset
++d8 5c63e10 process
++f4 64c2908 139:38<-139:38
++104 64df570 slice_index_fail@16817e0
++10b 64c28f0 214:9<-214:9
++111 64df848 panic_const_sub_overflow@1681e40
++118 64c28d8 132:9<-132:9
++126 64df620 panic_bounds_check@1680cbf
+rejected 0x5c5f541 code difference
+rejected 0x5c5f57a helper edge
+update 0x5c5f670 0x5c5f7a4 0bd9fd242b97dfb96539a55b22f6fa37aa5bda60d1a904d6a908edd1730027fe 75 instructions 7 branches 256 equal 52 relocation bytes
++70 64df508 memcpy
++80 64c2920 59:13<-59:13
++86 64df520 panic_const_add_overflow@1681da0
++98 64df508 memcpy
++b3 5c63e10 process
++cd 5c63e10 process
++f0 64df508 memcpy
++108 64c2938 58:24<-58:24
++116 64df570 slice_index_fail@16817e0
++11d 64c2950 30:9<-24:5
++123 64df520 panic_const_add_overflow@1681da0
++12a 64c28f0 214:9<-214:9
++130 64df848 panic_const_sub_overflow@1681e40
+rejected 0x5c5f671 code difference
+rejected 0x5c5f723 helper edge

@@ -36,7 +36,53 @@ pub struct ReadOutcome {
 /// `readable` is the first 32 bytes at the state's current input pointer. The
 /// bytes are ignored on the short-input and error routes. As in the evidence
 /// packet, invalid pointers, aliasing, and faults are outside this model.
-pub fn read32(mut state: ReaderState, readable: &[u8; 32]) -> ReadOutcome {
+pub fn read32(state: ReaderState, readable: &[u8; 32]) -> ReadOutcome {
+    read_with(state, || *readable)
+}
+
+/// Effect on one byte of the 40-byte caller result at 0x4e182e0.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ByteEffect {
+    Untouched,
+    /// The caller stores this byte, but the leaf did not define its source.
+    UnspecifiedCopy,
+    Known(u8),
+}
+
+/// Project the wrapper onto an actual input slice. The returned offset is
+/// relative to its start. A short slice needs no padding. Unspecified copies
+/// describe machine stores only and must never supply wire data.
+pub fn wrapped_read32(
+    input: &[u8],
+    mode: u32,
+    count: u64,
+    limit: u64,
+) -> (ReaderState, [ByteEffect; 40]) {
+    use ByteEffect::*;
+    let state = ReaderState {
+        mode,
+        pointer_offset: 0,
+        remaining: input.len() as u64,
+        count,
+        limit,
+    };
+    // read_with requests the array only after checking remaining.
+    let result = read_with(state, || *input.first_chunk::<32>().unwrap());
+    let mut out = [Untouched; 40];
+    out[0] = Known(result.tag);
+    if let Some(value) = result.value {
+        out[1..33].copy_from_slice(&value.map(Known));
+    } else if let Some(code) = result.error_code {
+        out[8] = Known(code);
+        out[9..].fill(UnspecifiedCopy);
+        if let Some(missing) = result.additional {
+            out[16..24].copy_from_slice(&missing.to_le_bytes().map(Known));
+        }
+    }
+    (result.state, out)
+}
+
+fn read_with(mut state: ReaderState, load: impl FnOnce() -> [u8; 32]) -> ReadOutcome {
     if state.mode == 1 {
         let Some(next) = state.count.checked_add(32) else {
             return error(state, 2);
@@ -58,8 +104,7 @@ pub fn read32(mut state: ReaderState, readable: &[u8; 32]) -> ReadOutcome {
         };
     }
 
-    let mut value = [0; 32];
-    value.copy_from_slice(readable);
+    let value = load();
     state.pointer_offset = state.pointer_offset.wrapping_add(32);
     state.remaining -= 32;
     ReadOutcome {
@@ -163,5 +208,23 @@ mod tests {
         let result = read32(state(1, 0, 32, 9, 41), &bytes());
         assert_eq!(result.tag, 0);
         assert_eq!(result.state.count, 41);
+    }
+
+    #[test]
+    fn empty_slice_distinguishes_missing_count_from_unspecified_error_bytes() {
+        use ByteEffect::*;
+        let (short, out) = wrapped_read32(&[], 1, 0, 32);
+        assert_eq!(short, state(1, 0, 0, 32, 32));
+        assert_eq!(out[0], Known(1));
+        assert_eq!(out[1..8], [Untouched; 7]);
+        assert_eq!(out[8], Known(0));
+        assert_eq!(out[9..16], [UnspecifiedCopy; 7]);
+        assert_eq!(out[16..24], 32_u64.to_le_bytes().map(Known));
+        assert_eq!(out[24..], [UnspecifiedCopy; 16]);
+
+        let (limited, out) = wrapped_read32(&[], 1, 0, 31);
+        assert_eq!(limited.count, 32);
+        assert_eq!(out[8], Known(2));
+        assert_eq!(out[9..], [UnspecifiedCopy; 31]);
     }
 }

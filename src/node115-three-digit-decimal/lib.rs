@@ -2,8 +2,8 @@
 
 //! Safe logical projection of the node #115 leaf at `0x179b360`.
 //!
-//! The original source name, Rust signature, and caller-level meaning are
-//! unknown. The evidence packet records the target-bound instruction proof.
+//! Includes the seven-byte pseudo-header dispatch leading to this leaf
+//! in the caller at `0x17985c0`. Original Rust signatures are unknown.
 
 /// Returns the value encoded by exactly three ASCII decimal digits, or zero.
 ///
@@ -25,9 +25,77 @@ pub fn parse_three_digit_ascii(input: &[u8]) -> u32 {
     u32::from(first - b'0') * 100 + u32::from(second - b'0') * 10 + u32::from(third - b'0')
 }
 
+/// Result of the seven-byte pseudo-header branch. Method and scheme
+/// require separate value parsers, so their results are left unresolved.
+#[derive(Debug, PartialEq, Eq)]
+pub enum SevenByteHeader {
+    Method,
+    Scheme,
+    Status(u16),
+    InvalidValue,
+    UnknownName,
+}
+
+/// Project the length-seven dispatch at 0x17987cc. Other lengths and
+/// ordinary names take separate paths outside this projection.
+pub fn seven_byte_header(name: &[u8], value: &[u8]) -> Option<SevenByteHeader> {
+    use SevenByteHeader::*;
+    if name.len() != 7 || name[0] != b':' {
+        return None;
+    }
+    Some(match name {
+        b":method" => Method,
+        b":scheme" => Scheme,
+        b":status" => match parse_three_digit_ascii(value) {
+            0 => InvalidValue,
+            code => Status(code as u16), // bounded by 999
+        },
+        _ => UnknownName,
+    })
+}
+
+impl SevenByteHeader {
+    /// Apply only the observed payload and tag writes before cleanup.
+    /// Unresolved branches leave the buffer untouched.
+    pub fn write_fields(&self, out: &mut [u8; 65]) {
+        use SevenByteHeader::*;
+        match self {
+            Method | Scheme => return,
+            Status(code) => out[..2].copy_from_slice(&code.to_le_bytes()),
+            InvalidValue => out[0] = 7,
+            UnknownName => out[0] = 9,
+        }
+        out[64] = if matches!(self, Status(_)) { 7 } else { 8 };
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::parse_three_digit_ascii;
+
+    #[test]
+    fn separates_name_value_and_status_writes() {
+        use super::{SevenByteHeader::*, seven_byte_header};
+        for (name, value, expected, low, high, tag) in [
+            (b":status", &b"100"[..], Status(100), 100, 0, 7),
+            (b":status", b"999", Status(999), 231, 3, 7),
+            (b":status", b"099", InvalidValue, 7, 0xaa, 8),
+            (b":status", b"200 ", InvalidValue, 7, 0xaa, 8),
+            (b":Status", b"200", UnknownName, 9, 0xaa, 8),
+            (b":scheme", b"200", Scheme, 0xaa, 0xaa, 0xaa),
+            (b":method", b"200", Method, 0xaa, 0xaa, 0xaa),
+        ] {
+            let result = seven_byte_header(name, value).unwrap();
+            assert_eq!(result, expected);
+            let mut out = [0xaa; 65];
+            result.write_fields(&mut out);
+            assert_eq!((out[0], out[1], out[64]), (low, high, tag));
+            assert_eq!(out[2..64], [0xaa; 62]);
+        }
+        for name in [&b"status!"[..], b":statu", b":status!"] {
+            assert_eq!(seven_byte_header(name, b"200"), None);
+        }
+    }
 
     #[test]
     fn accepts_every_three_digit_decimal_value() {

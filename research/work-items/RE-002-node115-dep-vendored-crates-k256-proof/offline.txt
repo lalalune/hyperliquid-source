@@ -1,0 +1,33 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x434b63 src/arithmetic/scalar/wide64.rs
+0x435b29 src/arithmetic/field/field_5x52.rs
+0x44db61 src/arithmetic/mul.rs
+vtable 0x6462298 state 0x64f3cd8 precompute 0x2f265e0
+0x2f32c96 4883f802 cmp rax, 2
+0x2f32c9a 0f85fd030000 jne 0x2f3309d
+0x2f330a4 4889fe mov rsi, rdi
+0x2f330a7 e8e40c0000 call 0x2f33d90
+0x2f330ac e9effbffff jmp 0x2f32ca0
+0x5baafee 4889542450 mov qword ptr [rsp + 0x50], rdx
+0x5bab064 488b442450 mov rax, qword ptr [rsp + 0x50]
+0x5bab069 ff5020 call qword ptr [rax + 0x20]
+0x2f33e60 488b81d07b0000 mov rax, qword ptr [rcx + 0x7bd0]
+0x2f33e75 743a je 0x2f33eb1
+0x2f33e82 ffd0 call rax
+0x2f33e96 bac07b0000 mov edx, 0x7bc0
+0x2f33ca0 node115-w3-thinlto-rust-core-2f33ca0 231 object 961e785e0b78c10a99ebef5c0ab3458f8bc390cfa80d7c84bed877ed1939fd29
+ +bd type=9 0x64df508
+ +d1 type=2 0x644e30 0x7dfb43 0x94be42
+ +d8 type=2 0x64622c0 0x6495728 0x64c4bb8
+ +e3 type=9 0x64df6b8
+ prior_equal 223 linked_equal 231 last_copy_diff 6 corrupt_rejected 835df85b8493235aed9983849ace0a7ae497f089abae53cf968ee9a2822154ac
+0x2f33d90 node115-unmined-w19-2f33d90 71 object 0746661615b1660338b048babf312d76383f3cac5e8c9426d964b17c40748d05
+ +33 type=2 0x6462298
+ +3e type=9 0x64e2260
+ prior_equal 63 linked_equal 71 last_copy_diff 0 corrupt_rejected c2b8fe8c309fb70ef72a95bf292c834d7a66d774aea24adfc7d17e0d94a4ff51
+0x2f33de0 node115-w3-thinlto-vendored-crates-2f33de0 234 object 4cb185b9e149a297b806656d030ecdd12360cf396ecf43803a828dcdd121ea26
+ +c0 type=9 0x64df508
+ +d4 type=2 0x644e30 0x7dfb43 0x94be42
+ +db type=2 0x64622c0 0x6495728 0x64c4bb8
+ +e6 type=9 0x64df6b8
+ prior_equal 226 linked_equal 234 last_copy_diff 6 corrupt_rejected 8939db10ab8f1d558422eda2df25250c79a3322bbfb7eaf7e3a8991d275f5cad

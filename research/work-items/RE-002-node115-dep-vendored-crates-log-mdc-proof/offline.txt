@@ -1,0 +1,48 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0xefc7f4 0x47381a0 48 e9a7f7f0b3b819bdd473c37055eddfe7f650daef8a2ab2461a2964c7a5068e8f
+FDE 0x12c3724 0x47385a0 2543 664381319716407a0bb6ba5112c3e48495752fd9e923ffa21af002c3adfe6e45
+FDE 0xefd12c 0x4744490 363 a63e8df74f90feb19a2edfb54c63f81974bac2b7c325c363bc7fe23f9c757f62
+FDE 0x12c4724 0x474a160 524 a2ca8b7c65a4ed7eb69ff5fb090acb7daead9c234e681b0867b3d0c70a1b5d7d
+FDE 0xefe020 0x4752e40 297 9f496b3685107b96b1857348ca49c884ed4d6247f615f4f67aa7c675072d8d9c
+FDE 0x12c58d4 0x4752fe0 37 cbfd9ab75fc46c8c3e3697adb13689b90f5986b5ac1adcd898505f90d7851516
+dispatch 0x7defa0 index 16 -> 0x473874f default +24
+0x473878a call 0x474a160
+0x47381cb jmp 0x4752e40
+0x4752ff1 call 0x47426e0
+0x474a17b je 0x474a354
+0x474a194 jae 0x474a347
+0x474a1b0 je 0x474a2e1
+0x474a1c3 call 0x4744490
+0x474a27f je 0x474a2f6
+0x474a2cf jne 0x474a2e1
+0x474a2f4 jmp 0x474a306
+TLS slot 0x6494600 -> 0x47381a0 FS-0x518; location 0x6495178 /home/ubuntu/hl/code_Mainnet/z_vendor/log-mdc/src/lib.rs 140:22
+log-mdc-0.1.0/src/lib.rs a94d21414c1f4a51209ad204c1776a3d0765002c76c6abcb602a6f09f1e881c7 file 628984ad47bf4057c1f196263341fdb88ab886c7402b36e83e2aefd3651388c0
+log4rs-1.3.0/src/encode/pattern/mod.rs 0816135ae15bd0391cf284eab37e6e3ee0a6ee63d2ceeb659862bd8d0a984ca6 file ea3ae5a4e764a0cbacbb505cc7a849993a86fe8621b91b7950bba00321090969
+rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+rustc +1.95.0 --crate-name log_mdc --crate-type rlib -O lib.rs
+rustc +1.95.0 --crate-type rlib -O -Ccodegen-units=16 --extern log_mdc=liblog_mdc.rlib render.rs
+ar x librender.rlib
+  0x4744490 18 2 .LCPI0_0 -> 0x4522f0
+  0x4744490 31 2 .LCPI0_1 -> 0x4511c0
+  0x4744490 92 4 .text._ZN71_$LT$core..hash..sip..Hasher$LT$S$GT$$u20$as$u20$core..hash..Ha -> 0x4744980
+  0x4744490 115 4 .text._ZN71_$LT$core..hash..sip..Hasher$LT$S$GT$$u20$as$u20$core..hash..Ha -> 0x4744980
+0x4744490 object 9450598f6e53071fdac674cb6a41904b282af7c9590b930ad38210a0ed7b8285 raw equal 351 unmasked equal 347 diff [18, 19, 20, 21, 31, 32, 33, 34, 92, 93, 115, 116]
+  0x474a160 100 4 _ZN4core4hash11BuildHasher8hash_one17h74542de142a26c70E -> 0x4744490
+  0x474a160 151 9 bcmp -> 0x64df9f8
+  0x474a160 445 2 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h78ddf418d53d4f69E -> 0x474fee0
+  0x474a160 457 2 .Lanon.e91c92d31e7ffe445135f588f06b5d89.2 -> 0x43b857
+  0x474a160 490 2 .data.rel.ro..Lanon.e91c92d31e7ffe445135f588f06b5d89.4 -> 0x6495178
+  0x474a160 496 9 _RNvNtCsgEmfK2I1SDS_4core4cell30panic_already_mutably_borrowed -> 0x64e1090
+  0x474a160 503 2 anon.e91c92d31e7ffe445135f588f06b5d89.1.llvm.1987641942399867327 -> 0x6495130
+  0x474a160 509 9 _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error -> 0x64e09a8
+  0x474a160 520 4 _Unwind_Resume -> 0x63f0a50
+0x474a160 object ab6757ee089b3db590bac584075f3243a521a4dbd87dcb1d722290fcd6a34f34 raw equal 490 unmasked equal 488 diff [100, 101, 102, 103, 151, 152, 153, 154, 445, 446, 457, 458, 459, 460, 490, 491, 492, 493, 496, 497, 498, 499, 503, 504, 505, 506, 509, 510, 511, 512, 520, 521, 522, 523]
+rejected flip 0x474a194 non-relocation mismatch
+rejected flip 0x474a1c4 wrong relocation destination
+  0x4752fe0 18 4 _ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop -> 0x47426e0
+  0x4752fe0 25 4 .text.unlikely._RNvXNvNtNtCsjrHSEGnQ3l9_3std3sys12thread_local20abort_on_d -> 0x4752d30
+  0x4752fe0 33 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0
+0x4752fe0 object db5b67e1e82024d7fdc0467c1361f3ca48ddac303285a836305a5a1ba672b2ed raw equal 25 unmasked equal 25 diff [18, 19, 20, 21, 25, 26, 27, 28, 33, 34, 35, 36]
+slow candidates [63, 306] target 297
