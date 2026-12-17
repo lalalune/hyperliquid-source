@@ -2,6 +2,174 @@
  "schema_version": 1,
  "windows": [
   {
+   "id": "node115-i3924-jsvf-4feaa00",
+   "label": "serde_json 1.0.154 value::ser::SerializeStructVariant::serialize_field monomorph, field type H256 (impl-serde raw hex, 66-byte buffer); type is a layout stand-in (0x4feaa00)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 83798528,
+   "end": 83799009,
+   "target_body_sha256": "4898f80b88537fddeb54ae14c0be5292712d8e04d001531c07a9ede57e56ea54",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 410,
+    "length": 481,
+    "body_sha256": "5e3141e820b997ef7312c1b3c88c6a1d4000924376f7ac52bbc658633257de99"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-i3924-jsvf-4feabf0",
+   "label": "serde_json 1.0.154 value::ser::SerializeStructVariant::serialize_field monomorph, field type Result of H160 or a 46-tag enum E (niche tag 0x2e is Ok; Ok/Err newtype variants); type is a layout stand-in (0x4feabf0)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 83799024,
+   "end": 83799507,
+   "target_body_sha256": "b4c35db13c1da128e79e8ee1fa63c717f16b3a5777e759ccc99528ed701fdd80",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 2286,
+    "length": 483,
+    "body_sha256": "4c43218bebab13ebf0cec2a54eb11605b462b2371baec90e6058bee386ff3c32"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+    "pointer": [
+     "records",
+     5,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-i3924-jsvf-4feafc0",
+   "label": "serde_json 1.0.154 value::ser::SerializeStructVariant::serialize_field monomorph, field type String; type is a layout stand-in (0x4feafc0)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 83800000,
+   "end": 83800410,
+   "target_body_sha256": "8a43e50f0d27f5b0dc8cfd53cb77d9f85307aaf0717258c3fa69d33235a605f0",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 410,
+    "body_sha256": "9fe986a003e16c39bbb0a7972b63a3bbf6b53563a8eb7b8d838c149f9200fb6b"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-i3924-jsvf-4feb160",
+   "label": "serde_json 1.0.154 value::ser::SerializeStructVariant::serialize_field monomorph, field type Option of a two-unit-variant enum (Proposer, NextProposer); type is a layout stand-in (0x4feb160)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 83800416,
+   "end": 83800888,
+   "target_body_sha256": "6a92c3c2bd88accb8599b5acf1eb035e73e83eed8c6040f56bc603c244cc07b7",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 891,
+    "length": 472,
+    "body_sha256": "5de49ac81313e9813cddfebf00c42622c30f8ee3acda51f1a3b516ac4949f032"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-i3924-jsvf-4feb340",
+   "label": "serde_json 1.0.154 value::ser::SerializeStructVariant::serialize_field monomorph, field type single newtype-variant enum (Ip) over a 1-aligned payload; type is a layout stand-in (0x4feb340)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 83800896,
+   "end": 83801342,
+   "target_body_sha256": "0424fd1b9069c6471ab22ed1fe7acb163bf5b5f0349ca900e15cbccc760e3f53",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 1363,
+    "length": 446,
+    "body_sha256": "38765952c0e2053b63ac01e3f07619184b482736b6edddabb9a6d0c855c41b2f"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-i3924-jsvf-4feb760",
+   "label": "serde_json 1.0.154 value::ser::SerializeStructVariant::serialize_field monomorph, field type Option of the Ip newtype-variant enum; type is a layout stand-in (0x4feb760)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 83801952,
+   "end": 83802429,
+   "target_body_sha256": "09d80aa4c07533dfc4f3f0ba0eea66a0850edf4e8867910a2ab98dd7bfc3dece",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 1809,
+    "length": 477,
+    "body_sha256": "bf8832891b2b286990c56f8c34ba00cb568eec3d4c3c08d0e010f083e3dda278"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json",
+    "pointer": [
+     "records",
+     4,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
    "id": "node115-fp-action-dispatch-timed-wrapper-62-54f3d20",
    "label": "Action dispatch timed wrapper [62:cdeposit] at 0x54f3d20",
    "component": "action-dispatch",
