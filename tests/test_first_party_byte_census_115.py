@@ -62,7 +62,8 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         rebuilt_ids = {w['id'] for w in json.loads(orderbook.read_text())['windows']}
         for packet in ('RE-011-node115-evm-scaled-precompile-selector-identity',
                        'RE-007-node115-risk-spot-balance-guards',
-                       'RE-011-node115-evm-rpc-field-identifier-expecting-identity'):
+                       'RE-011-node115-evm-rpc-field-identifier-expecting-identity',
+                       'RE-010-node115-l1-shared-hash-byte-matches'):
             records = ROOT / 'research/work-items' / packet / 'records.json'
             rebuilt_ids.update(w['id'] for w in json.loads(records.read_text())['records'])
         assets = ROOT / 'research/work-items/RE-004-i3908-spot-meta-and-px-diff/windows.json'
