@@ -463,6 +463,15 @@ def install_shared(owner):
     return count
 
 
+def _try_again(out, events):
+    # 0x5f0f2b8..0x5f0f30d builds Status(13) in the saved out record.
+    # As on Corruption, the returned message represents the heap
+    # allocation. The model clears its address slot and preserves padding.
+    out[0:6] = bytes((STATUS_TRY_AGAIN, 0, 0, 0, 0, 0))
+    out[8:16] = bytes(8)
+    return ("try_again", TRY_AGAIN_MESSAGE, events)
+
+
 def record_insert(owner, out, part1, part2, keypart, typ,
                   direct=None, protection=None, flag=0,
                   context=None, counters=None, hash64=None):
@@ -476,7 +485,7 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     `context` the stack context pointer or None; `counters`
     the counters struct or None; `hash64` the injected
     64-bit hash (data, length, seed) -> int. Returns
-    (status, events) where status is 'ok', 'corruption' or
+    (status, message, events) where status is 'ok', 'corruption' or
     'try_again' and events lists the phases that ran."""
     if type(out) is not bytearray or len(out) != 16:
         # The status store at the tail (and on the corruption
@@ -536,7 +545,7 @@ def record_insert(owner, out, part1, part2, keypart, typ,
             product, context, bytes(keybuf[:total]))
         events.append("commit:%#x" % callee)
         if outcome != "ok":
-            return ("try_again", TRY_AGAIN_MESSAGE, events)
+            return _try_again(out, events)
         # The caller's counters struct (0x5f0eb0a..0x5f0eb21);
         # this path never touches the owner counter fields.
         if counters is not None:
@@ -555,7 +564,7 @@ def record_insert(owner, out, part1, part2, keypart, typ,
                 product, bytes(keybuf[:total]), value_slot)
             events.append("map:%#x" % callee)
             if outcome != "ok":
-                return ("try_again", TRY_AGAIN_MESSAGE, events)
+                return _try_again(out, events)
         else:
             # The +0xc78 gate is absent or false: the direct
             # arm runs the slot-0x10 check and slot 0x8.
@@ -563,7 +572,7 @@ def record_insert(owner, out, part1, part2, keypart, typ,
                 product, bytes(keybuf[:total]))
             events.append("direct:%#x" % callee)
             if outcome != "ok":
-                return ("try_again", TRY_AGAIN_MESSAGE, events)
+                return _try_again(out, events)
         # The owner counter fields (0x5f0ee09..0x5f0ee46);
         # this path never touches the caller's counters struct.
         owner["a70"] += 1
