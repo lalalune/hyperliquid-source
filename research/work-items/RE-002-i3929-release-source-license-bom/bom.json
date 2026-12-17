@@ -13,94 +13,33 @@
   },
   "ownership_reconciliation": {
     "components_count": 23,
-    "src_top_level_dirs": 309,
-    "src_cargo_top_level_dirs": 273,
-    "src_bare_rs_dirs": 36,
-    "registered_src_dirs": 309,
+    "src_top_level_dirs": 313,
+    "src_cargo_top_level_dirs": 289,
+    "src_bare_rs_dirs": 24,
+    "registered_src_dirs": 313,
     "unlisted_src_dirs": [],
     "missing_component_src_paths": []
   },
   "manifest_inventory": {
-    "total_cargo_manifests": 337,
-    "top_level_manifests": 273,
-    "nested_subcrate_manifests": 37,
-    "vendored_manifests": 27,
+    "total_cargo_manifests": 382,
+    "top_level_manifests": 289,
+    "nested_subcrate_manifests": 39,
+    "vendored_manifests": 54,
     "first_party_license_counts": {
-      "(inherited-repo-MIT)": 60,
-      "MIT": 250
+      "MIT": 328
     },
     "vendored_license_counts": {
       "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
-      "Apache-2.0 OR MIT": 1,
+      "Apache-2.0 OR MIT": 2,
+      "BSD-2-Clause OR Apache-2.0 OR MIT": 1,
       "BSD-3-Clause": 1,
       "CC0-1.0": 2,
-      "MIT": 5,
-      "MIT OR Apache-2.0": 15,
+      "MIT": 9,
+      "MIT OR Apache-2.0": 36,
       "Unlicense OR MIT": 2
     },
-    "first_party_missing_explicit_license_count": 60,
-    "first_party_missing_explicit_license": [
-      "src/node115-abstraction-kind-decoder/Cargo.toml",
-      "src/node115-action-any-reader/Cargo.toml",
-      "src/node115-action-enum-variant-matchers/Cargo.toml",
-      "src/node115-agent-erase-state/Cargo.toml",
-      "src/node115-attachment-reader/Cargo.toml",
-      "src/node115-block-number-text/Cargo.toml",
-      "src/node115-bridge-event-name-decoder/Cargo.toml",
-      "src/node115-builder-approval/Cargo.toml",
-      "src/node115-bulk-path-tree/Cargo.toml",
-      "src/node115-child-reserve-fold/Cargo.toml",
-      "src/node115-cli-validators/Cargo.toml",
-      "src/node115-consensus-batch-floor/Cargo.toml",
-      "src/node115-decimal96-conversion/Cargo.toml",
-      "src/node115-evm-tx-type-names/Cargo.toml",
-      "src/node115-execution-history-selection/Cargo.toml",
-      "src/node115-execution-order/Cargo.toml",
-      "src/node115-fee-trial/Cargo.toml",
-      "src/node115-finite-ratio-clamp/Cargo.toml",
-      "src/node115-funding-settlement-user/Cargo.toml",
-      "src/node115-governance-codec/Cargo.toml",
-      "src/node115-greeting-encoder/Cargo.toml",
-      "src/node115-host-ip-gates/Cargo.toml",
-      "src/node115-leverage-aggregate/Cargo.toml",
-      "src/node115-margin-tree-range/Cargo.toml",
-      "src/node115-mid-market-order-builder/Cargo.toml",
-      "src/node115-modify-window-admission/Cargo.toml",
-      "src/node115-noop-preimage/Cargo.toml",
-      "src/node115-noop-preimage/permutation-adapter/Cargo.toml",
-      "src/node115-oracle-entry-lifecycle/Cargo.toml",
-      "src/node115-oracle-named-admission/Cargo.toml",
-      "src/node115-oracle-nested-keys/Cargo.toml",
-      "src/node115-order-group-admission/Cargo.toml",
-      "src/node115-outcome-payload/Cargo.toml",
-      "src/node115-position-transition/Cargo.toml",
-      "src/node115-post-broadcast-targets/Cargo.toml",
-      "src/node115-price-list-retain/Cargo.toml",
-      "src/node115-read-precompile-result/Cargo.toml",
-      "src/node115-referral-code/Cargo.toml",
-      "src/node115-replica-end-height/Cargo.toml",
-      "src/node115-restart-delay/Cargo.toml",
-      "src/node115-restart-threshold/Cargo.toml",
-      "src/node115-reverse-word256/Cargo.toml",
-      "src/node115-risk-candidate-scan/Cargo.toml",
-      "src/node115-rmp-ring-slices/Cargo.toml",
-      "src/node115-set-referrer/Cargo.toml",
-      "src/node115-signed-action-four-field/Cargo.toml",
-      "src/node115-spot-scalar-conversions/Cargo.toml",
-      "src/node115-startup-admission/Cargo.toml",
-      "src/node115-tcp-bincode-error/Cargo.toml",
-      "src/node115-token-id/permutation-adapter/Cargo.toml",
-      "src/node115-twap-finish/Cargo.toml",
-      "src/node115-twap-limit-price/Cargo.toml",
-      "src/node115-u256-decimal-scale/Cargo.toml",
-      "src/node115-usd-class-transfer/Cargo.toml",
-      "src/node115-validator-unregister/Cargo.toml",
-      "src/node115-vault-address/permutation-adapter/Cargo.toml",
-      "src/node115-vault-create-context/Cargo.toml",
-      "src/node115-vault-identity-guards/Cargo.toml",
-      "src/node115-vault-weight-update/Cargo.toml",
-      "src/node115-vote-eligibility/Cargo.toml"
-    ],
+    "first_party_missing_explicit_license_count": 0,
+    "first_party_missing_explicit_license": [],
     "vendored_missing_license_files": [],
     "vendored_non_permissive_licenses": []
   },
@@ -115,7 +54,7 @@
     "lock_nested_first_party_count": 10,
     "lock_vendored_third_party_count": 27,
     "lock_unresolved_packages": [],
-    "unlinked_top_level_crates_count": 35,
+    "unlinked_top_level_crates_count": 51,
     "unlinked_top_level_crates": [
       {
         "path": "src/node115-abstraction-kind-decoder",
@@ -129,6 +68,20 @@
         "name": "node115-asset-metadata-encoder",
         "components": [
           "serialization"
+        ]
+      },
+      {
+        "path": "src/node115-bole-entry-prefix",
+        "name": "node115-bole-entry-prefix",
+        "components": [
+          "exchange"
+        ]
+      },
+      {
+        "path": "src/node115-book-order-unlink",
+        "name": "node115-book-order-unlink",
+        "components": [
+          "orderbook"
         ]
       },
       {
@@ -157,6 +110,20 @@
         "name": "node115-context-encoder",
         "components": [
           "abci"
+        ]
+      },
+      {
+        "path": "src/node115-evm-rpc-field-identifier-expecting",
+        "name": "node115-evm-rpc-field-identifier-expecting",
+        "components": [
+          "evm-rpc"
+        ]
+      },
+      {
+        "path": "src/node115-evm-scaled-precompile-selector",
+        "name": "node115-evm-scaled-precompile-selector",
+        "components": [
+          "evm"
         ]
       },
       {
@@ -223,6 +190,20 @@
         ]
       },
       {
+        "path": "src/node115-latency-pair",
+        "name": "node115-latency-pair",
+        "components": [
+          "foundation"
+        ]
+      },
+      {
+        "path": "src/node115-liquidity-bucket",
+        "name": "node115-liquidity-bucket",
+        "components": [
+          "foundation"
+        ]
+      },
+      {
         "path": "src/node115-msgpack-number-identifier",
         "name": "node115-msgpack-number-identifier",
         "components": [
@@ -265,10 +246,24 @@
         ]
       },
       {
+        "path": "src/node115-perp-tier-selector",
+        "name": "node115-perp-tier-selector",
+        "components": [
+          "assets"
+        ]
+      },
+      {
         "path": "src/node115-portfolio-split-entries",
         "name": "node115-portfolio-split-entries",
         "components": [
           "risk"
+        ]
+      },
+      {
+        "path": "src/node115-position-integer",
+        "name": "node115-position-integer",
+        "components": [
+          "info-api"
         ]
       },
       {
@@ -307,6 +302,13 @@
         ]
       },
       {
+        "path": "src/node115-risk-spot-balance-guards",
+        "name": "node115-risk-spot-balance-guards",
+        "components": [
+          "risk"
+        ]
+      },
+      {
         "path": "src/node115-rlp-flag-pair",
         "name": "node115-rlp-flag-pair",
         "components": [
@@ -342,10 +344,24 @@
         ]
       },
       {
+        "path": "src/node115-signed-bound-kernel",
+        "name": "node115-signed-bound-kernel",
+        "components": [
+          "assets"
+        ]
+      },
+      {
         "path": "src/node115-slice20-equal",
         "name": "node115-slice20-equal",
         "components": [
           "l1-shared"
+        ]
+      },
+      {
+        "path": "src/node115-sponge-permutation",
+        "name": "node115-sponge-permutation",
+        "components": [
+          "foundation"
         ]
       },
       {
@@ -356,17 +372,50 @@
         ]
       },
       {
+        "path": "src/node115-stake-cursor",
+        "name": "node115-stake-cursor",
+        "components": [
+          "exchange"
+        ]
+      },
+      {
+        "path": "src/node115-staking-field-visitors",
+        "name": "node115-staking-field-visitors",
+        "components": [
+          "staking"
+        ]
+      },
+      {
         "path": "src/node115-sub256-borrow",
         "name": "node115-sub256-borrow",
         "components": [
           "assets"
         ]
+      },
+      {
+        "path": "src/node115-tree-next",
+        "name": "node115-tree-next",
+        "components": [
+          "consensus"
+        ]
+      },
+      {
+        "path": "src/node115-user-admission-prefix",
+        "name": "node115-user-admission-prefix",
+        "components": [
+          "exchange"
+        ]
+      },
+      {
+        "path": "src/node115-varint-size-state",
+        "name": "node115-varint-size-state",
+        "components": [
+          "serialization"
+        ]
       }
     ],
     "bare_rs_dirs_list": [
       "node115-adjacent-last",
-      "node115-bole-entry-prefix",
-      "node115-book-order-unlink",
       "node115-bootstrap-range",
       "node115-decimal96-normalize",
       "node115-exchange-freeze-prelude",
@@ -377,27 +426,17 @@
       "node115-gossip-reload",
       "node115-indirect-triplet-insert",
       "node115-ipv6-groups",
-      "node115-latency-pair",
       "node115-limb-add-family",
-      "node115-liquidity-bucket",
       "node115-margin-row",
       "node115-mixed-tuple-threshold",
       "node115-packed-millis",
-      "node115-perp-tier-selector",
-      "node115-position-integer",
       "node115-quantity-change",
       "node115-quantity-preparation",
       "node115-raw-threshold",
-      "node115-signed-bound-kernel",
       "node115-snapshot-selectors",
-      "node115-sponge-permutation",
       "node115-spot-decimal",
-      "node115-stake-cursor",
       "node115-symbol-prefix",
-      "node115-tree-next",
       "node115-u64-key-hash",
-      "node115-user-admission-prefix",
-      "node115-varint-size-state",
       "node115-weighted-fastfold",
       "node115-wrapped-u64-search"
     ],
@@ -432,6 +471,327 @@
       ],
       "in_hl_node_lock": true,
       "manifest_sha256": "e8aed8f4855cf19e4520ca99729f2dad48f538ccb4e8a87b6c48dd5070b70333"
+    },
+    {
+      "name": "bytes",
+      "version": "1.12.2",
+      "path": "src/net-utils/vendor/bytes-1.12.2",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "a736aa968e78955bf41e5e384d0e5a773e600f6f3de395ae9102c859658bccd7"
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "path": "src/net-utils/vendor/cfg-if-1.0.5",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "d646663ec1bd4e8e795bd6a386cff9c374880d6237bbfa36bbac08b7f26ce65c"
+    },
+    {
+      "name": "crossbeam-deque",
+      "version": "0.8.8",
+      "path": "src/net-utils/vendor/crossbeam-deque-0.8.8",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "d000cd463fb12a575d291905e3e4d125382964542626839eb818ade1e26db9b4"
+    },
+    {
+      "name": "crossbeam-epoch",
+      "version": "0.9.21",
+      "path": "src/net-utils/vendor/crossbeam-epoch-0.9.21",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "630ac9711ae7d4844bd8b60929934e28c945c87a28eab65e320f940efb247805"
+    },
+    {
+      "name": "crossbeam-utils",
+      "version": "0.8.23",
+      "path": "src/net-utils/vendor/crossbeam-utils-0.8.23",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "e7a383373c60dea49a5c0dd2558aebbdae26ba9b07878d4f8fa004a5538e2b80"
+    },
+    {
+      "name": "futures-core",
+      "version": "0.3.34",
+      "path": "src/net-utils/vendor/futures-core-0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "fa88cec6d0c527df4ff51ad034de09d3c552f6174ab8e4aa83cfaeacc36c4c7d"
+    },
+    {
+      "name": "futures-task",
+      "version": "0.3.34",
+      "path": "src/net-utils/vendor/futures-task-0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "7d9159735fa6a29df379bfff623f6cece41584334ca022ebd34ef56152637fa8"
+    },
+    {
+      "name": "futures-util",
+      "version": "0.3.31",
+      "path": "src/net-utils/vendor/futures-util-0.3.31",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "0d575bf9e656379691354d79459fe14d0813f1739e44cc971ccafaac2881dbd8"
+    },
+    {
+      "name": "getrandom",
+      "version": "0.2.17",
+      "path": "src/net-utils/vendor/getrandom-0.2.17",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "576822972e2b27310bba42403fb558a59d211733940f689c7c7937a55cffb9bc"
+    },
+    {
+      "name": "libc",
+      "version": "0.2.191",
+      "path": "src/net-utils/vendor/libc-0.2.191",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "c8e45fe04427917e1bbadf4b628353571c9a0f2574971231814bb71dc6a86f1f"
+    },
+    {
+      "name": "lock_api",
+      "version": "0.4.14",
+      "path": "src/net-utils/vendor/lock_api-0.4.14",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "dd67edbeff9cee46c3ea6411098aeec7363cb4fe865006c8eca321d321332484"
+    },
+    {
+      "name": "mio",
+      "version": "1.2.5",
+      "path": "src/net-utils/vendor/mio-1.2.5",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "c652616b6ed01758640c1ad3fcc538c91e72d4ed7ebb8c495c54372b49208ae3"
+    },
+    {
+      "name": "parking_lot",
+      "version": "0.12.3",
+      "path": "src/net-utils/vendor/parking_lot-0.12.3",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "f37e87f5f3fcc6a07892ebda9c60a00691382c6ef4739f6f259ad1a0bfca1c51"
+    },
+    {
+      "name": "parking_lot_core",
+      "version": "0.9.12",
+      "path": "src/net-utils/vendor/parking_lot_core-0.9.12",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "51bfaaf202ed4e0de939988262978613eb47ba2ae41a7fe08e810af29e0d554b"
+    },
+    {
+      "name": "pin-project-lite",
+      "version": "0.2.19",
+      "path": "src/net-utils/vendor/pin-project-lite-0.2.19",
+      "license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "4ff65ab59960d6ea3eb6d051649ef7a2461d9a528dd6445f1ab555adaa61ae1c"
+    },
+    {
+      "name": "pin-utils",
+      "version": "0.1.1",
+      "path": "src/net-utils/vendor/pin-utils-0.1.1",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "ad7dfbc77b552b1a3d4a796e684b791bc40a8201f28ba9fea717221f1d7d24f1"
+    },
+    {
+      "name": "ppv-lite86",
+      "version": "0.2.21",
+      "path": "src/net-utils/vendor/ppv-lite86-0.2.21",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "aa9337145bd03a6e76fd42c2ee5f07c5c23ff6b2eb73cfc35c3070d76c5bacb8"
+    },
+    {
+      "name": "rand",
+      "version": "0.8.5",
+      "path": "src/net-utils/vendor/rand-0.8.5",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "9bb028fb3b697653beb433ddcf4c1292b3db10ea5ed27a695df6e4e604ba6d4b"
+    },
+    {
+      "name": "rand_chacha",
+      "version": "0.3.1",
+      "path": "src/net-utils/vendor/rand_chacha-0.3.1",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "e2ef45f3c9d6f013da266b76ca1e1f664ad5fa1d526b46580a77fb311c659fd8"
+    },
+    {
+      "name": "rand_core",
+      "version": "0.6.4",
+      "path": "src/net-utils/vendor/rand_core-0.6.4",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "4a6762f8364d1a60f1436f4ba7d710de22465722340d2028101fcbd68e89396f"
+    },
+    {
+      "name": "rayon-core",
+      "version": "1.12.1",
+      "path": "src/net-utils/vendor/rayon-core-1.12.1",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "60f04aab82c6489c779cf19535fddf0ec1a673edc07f523c66c10996806d2fbe"
+    },
+    {
+      "name": "scopeguard",
+      "version": "1.2.0",
+      "path": "src/net-utils/vendor/scopeguard-1.2.0",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "68899251551903e2e1ba03c927f12e4c19fc8a15e8bd3756610f53f5ec075b48"
+    },
+    {
+      "name": "smallvec",
+      "version": "1.16.6",
+      "path": "src/net-utils/vendor/smallvec-1.16.6",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "3cf40c83931839b5d0566300b8084043064436f84c5fcfd142e13a4138bc2e7a"
+    },
+    {
+      "name": "socket2",
+      "version": "0.6.5",
+      "path": "src/net-utils/vendor/socket2-0.6.5",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "7f4596e646bdc941e4503767c3392cf8bd373a4d90ecdcdb7881ad52ad91261d"
+    },
+    {
+      "name": "tokio",
+      "version": "1.53.1",
+      "path": "src/net-utils/vendor/tokio-1.53.1",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "547dc64ff137acf9b4c66d8621f7f87c2cb4ef463ee69b377311dc72cb8fdb5e"
+    },
+    {
+      "name": "tokio-macros",
+      "version": "2.7.2",
+      "path": "src/net-utils/vendor/tokio-macros-2.7.2",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "45090e160854dda1c61bc9d39f62a869be6ede2a9b3554e63917788349193d7c"
+    },
+    {
+      "name": "zerocopy",
+      "version": "0.8.66",
+      "path": "src/net-utils/vendor/zerocopy-0.8.66",
+      "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-BSD",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "67370d8d6e8b151775f4f57a93f9ea42557e41595582eca94fc50253ac688211"
     },
     {
       "name": "autocfg",
@@ -736,6 +1096,7 @@
       "dependency": "rust_decimal",
       "optional": false,
       "patched_in_hl_node": true,
+      "patched_in_manifest": true,
       "spec": {
         "version": "=1.36.0",
         "default-features": false
@@ -747,6 +1108,7 @@
       "dependency": "serde",
       "optional": false,
       "patched_in_hl_node": true,
+      "patched_in_manifest": true,
       "spec": {
         "version": "1.0.228",
         "features": [
@@ -760,6 +1122,7 @@
       "dependency": "serde_json",
       "optional": false,
       "patched_in_hl_node": true,
+      "patched_in_manifest": true,
       "spec": "=1.0.154"
     },
     {
@@ -768,6 +1131,7 @@
       "dependency": "anyhow",
       "optional": true,
       "patched_in_hl_node": false,
+      "patched_in_manifest": true,
       "spec": {
         "version": "=1.0.86",
         "optional": true
@@ -779,6 +1143,7 @@
       "dependency": "futures-util",
       "optional": true,
       "patched_in_hl_node": false,
+      "patched_in_manifest": true,
       "spec": {
         "version": "=0.3.31",
         "default-features": false,
@@ -791,6 +1156,7 @@
       "dependency": "parking_lot",
       "optional": true,
       "patched_in_hl_node": false,
+      "patched_in_manifest": true,
       "spec": {
         "version": "=0.12.3",
         "optional": true
@@ -802,6 +1168,7 @@
       "dependency": "rand",
       "optional": true,
       "patched_in_hl_node": false,
+      "patched_in_manifest": true,
       "spec": {
         "version": "=0.8.5",
         "optional": true
@@ -813,6 +1180,7 @@
       "dependency": "rayon-core",
       "optional": true,
       "patched_in_hl_node": false,
+      "patched_in_manifest": true,
       "spec": {
         "version": "=1.12.1",
         "optional": true
@@ -824,8 +1192,9 @@
       "dependency": "serde",
       "optional": true,
       "patched_in_hl_node": true,
+      "patched_in_manifest": true,
       "spec": {
-        "version": "=1.0.228",
+        "version": ">=1.0.228, <=1.0.229",
         "optional": true
       }
     },
@@ -835,6 +1204,7 @@
       "dependency": "serde_json",
       "optional": true,
       "patched_in_hl_node": true,
+      "patched_in_manifest": true,
       "spec": {
         "version": "=1.0.154",
         "optional": true
@@ -846,6 +1216,7 @@
       "dependency": "tokio",
       "optional": true,
       "patched_in_hl_node": false,
+      "patched_in_manifest": true,
       "spec": {
         "version": ">=1.52.3, <=1.53.1",
         "features": [
@@ -863,6 +1234,7 @@
       "dependency": "tokio",
       "optional": false,
       "patched_in_hl_node": false,
+      "patched_in_manifest": true,
       "spec": {
         "version": ">=1.52.3, <=1.53.1",
         "features": [
@@ -876,6 +1248,7 @@
       "dependency": "alloy-consensus",
       "optional": false,
       "patched_in_hl_node": false,
+      "patched_in_manifest": false,
       "spec": {
         "version": "=2.1.1",
         "default-features": false,
@@ -891,6 +1264,7 @@
       "dependency": "alloy-eips",
       "optional": false,
       "patched_in_hl_node": false,
+      "patched_in_manifest": false,
       "spec": {
         "version": "=2.1.1",
         "default-features": false,
@@ -905,6 +1279,7 @@
       "dependency": "alloy-primitives",
       "optional": false,
       "patched_in_hl_node": false,
+      "patched_in_manifest": false,
       "spec": {
         "version": "=1.7.3",
         "default-features": false,
@@ -919,6 +1294,7 @@
       "dependency": "alloy-serde",
       "optional": false,
       "patched_in_hl_node": false,
+      "patched_in_manifest": false,
       "spec": {
         "version": "=2.6.1",
         "default-features": false
@@ -930,6 +1306,7 @@
       "dependency": "base64",
       "optional": true,
       "patched_in_hl_node": false,
+      "patched_in_manifest": false,
       "spec": {
         "version": "=0.20.0",
         "optional": true
@@ -941,6 +1318,7 @@
       "dependency": "once_cell",
       "optional": false,
       "patched_in_hl_node": false,
+      "patched_in_manifest": false,
       "spec": "=1.21.4"
     },
     {
@@ -949,6 +1327,7 @@
       "dependency": "rmp-serde",
       "optional": false,
       "patched_in_hl_node": true,
+      "patched_in_manifest": false,
       "spec": "=1.3.0"
     },
     {
@@ -957,6 +1336,7 @@
       "dependency": "serde",
       "optional": false,
       "patched_in_hl_node": true,
+      "patched_in_manifest": false,
       "spec": {
         "version": "=1.0.228",
         "features": [
@@ -970,6 +1350,7 @@
       "dependency": "revm-bytecode",
       "optional": false,
       "patched_in_hl_node": false,
+      "patched_in_manifest": false,
       "spec": {
         "version": "=41.0.0",
         "features": [
@@ -983,6 +1364,7 @@
       "dependency": "rmp-serde",
       "optional": false,
       "patched_in_hl_node": true,
+      "patched_in_manifest": false,
       "spec": "=1.3.0"
     },
     {
@@ -991,6 +1373,7 @@
       "dependency": "serde",
       "optional": false,
       "patched_in_hl_node": true,
+      "patched_in_manifest": false,
       "spec": {
         "version": "=1.0.228",
         "features": [
@@ -1004,6 +1387,7 @@
       "dependency": "serde_json",
       "optional": false,
       "patched_in_hl_node": true,
+      "patched_in_manifest": false,
       "spec": {
         "version": "=1.0.157",
         "features": [
@@ -1018,7 +1402,25 @@
       "dependency": "rocksdb",
       "optional": false,
       "patched_in_hl_node": false,
+      "patched_in_manifest": false,
       "spec": "=0.21.0"
+    },
+    {
+      "manifest": "src/node115-transient-rollback-branches/physical/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "hashbrown",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": false,
+      "spec": {
+        "version": "=0.17.2",
+        "default-features": false,
+        "features": [
+          "default-hasher",
+          "inline-more",
+          "raw-entry"
+        ]
+      }
     }
   ],
   "proprietary_isolation": {
@@ -1036,7 +1438,7 @@
         "code": "let sample = include_bytes!(\"../../../artifacts/node/115/node_metadata.json\");"
       }
     ],
-    "forbid_unsafe_code_files": 155,
+    "forbid_unsafe_code_files": 161,
     "prod_unsafe_files_count": 14,
     "prod_unsafe_files": [
       "src/node115-buffer-hash32/src/lib.rs",
