@@ -24,9 +24,11 @@ must equal oracle.tsv, which
 src/dex-registry/tests/set_sub_deployers_action_emulated.rs replays against
 DexRegistry::set_sub_deployers.
 
-Item specs: `refuse*N` stands for N refused items, item k naming action
-k % 23 and user u(k // 23); the other specs list the items as in the insert
-packet. Name specs: `N*100` is 100 bytes of `N`; `""` is the empty name.
+Item specs are space-separated tokens: `refuse*N` stands for N refused items,
+item k (from 0 within the token) naming action k % 23 and user u(k // 23); the
+other tokens list items as in the insert packet (`+action:user`,
+`-action:user`); `-` alone is the empty list. Name specs: `N*100` is 100 bytes
+of `N`; `""` is the empty name.
 
     python3 research/work-items/RE-010-node115-set-sub-deployers-action/verify.py [--write]
 """
@@ -86,6 +88,20 @@ def refuse(n):
     return [(0, k % 23, 'u%d' % (k // 23)) for k in range(n)]
 
 
+def mixed(*parts):
+    """(spec, items) for explicit items followed by refusal runs: a list part
+    is explicit items, an int part is refuse(that many), counted from k = 0."""
+    specs, items = [], []
+    for part in parts:
+        if isinstance(part, int):
+            specs.append('refuse*%d' % part)
+            items += refuse(part)
+        else:
+            specs.append(ins.fmt_items(part))
+            items += part
+    return ' '.join(specs), items
+
+
 def expand(spec):
     if spec == '""':
         return b''
@@ -110,6 +126,12 @@ VECTORS = [
     ('revoke-to-empty', STD, 'Z', 'abc', [(0, 9, 'A')]),
     ('items-100', STD, 'Z', 'abc', ('refuse*100', refuse(100))),
     ('items-101', STD, 'Z', 'abc', ('refuse*101', refuse(101))),
+    # The item bound comes before the apply step even when applying would
+    # matter: the same first item at 100 items grants B, and with 101 items
+    # under the item-bound control it grants B or answers the deployer 0xf0.
+    ('items-100-grant-first', STD, 'Z', 'abc', mixed(B, 99)),
+    ('items-101-grant-first', STD, 'Z', 'abc', mixed(B, 100)),
+    ('items-101-deployer-first', STD, 'Z', 'abc', mixed([(1, 9, 'Z')], 100)),
     ('items-101-stranger', STD, 'B', 'abc', ('refuse*101', refuse(101))),
     ('items-101-unknown-dex', STD, 'Z', 'qqq', ('refuse*101', refuse(101))),
     ('items-101-disabled', std(1), 'Z', 'abc', ('refuse*101', refuse(101))),
