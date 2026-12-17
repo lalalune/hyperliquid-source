@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,975,814/5,036,035 (98.80%) | 7,702/11,793 (65.31%) | 11,793/11,793 (100.00%) |
 | node115 | rust-std | 443,015/455,942 (97.16%) | 559/1,056 (52.94%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 11,558,051/11,862,427 (97.43%) | 34,675/43,231 (80.21%) | 43,231/43,231 (100.00%) |
+| node115 | vendored-crates | 11,564,178/11,869,457 (97.43%) | 34,675/43,256 (80.16%) | 43,256/43,256 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,557,997/83,719,936 bytes (38.88918%). Raw-equal positions: 31,930,551/83,719,936 (38.13972%). Whole ELF reproduced: no.
+Compared .text: 32,565,027/83,719,936 bytes (38.89758%). Raw-equal positions: 31,936,678/83,719,936 (38.14704%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,738 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,763 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -83839,5 +83839,30 @@ Of 135,313 node #115 unwind-index entries, 83,738 start at the address of a comp
 | [Result<String, RiskError>: the part of a question name after the 9-byte prefix "template:" as a new String (Ok tag 0x1a2), else RiskError 0x191 "question is not from a template"; the eager ok_or error is dropped through drop_in_place<RiskError> 0x3d08df0 on success (0x3c0c7c0)](../research/work-items/RE-007-node115-risk-question-template/records.json) | `0x3c0c7c0..0x3c0c8ac` | first-party clean-room rebuild | 209/236 (88.56%) |
 | [action-wire account-abstraction unit enum MessagePack Serialize::serialize (0x3c29fe0)](../research/work-items/RE-005-i3912-tagged-arm-abstraction/records.json) | `0x3c29fe0..0x3c2a05f` | first-party clean-room rebuild | 100/127 (78.74%) |
 | [action-wire tagged Action::AgentSetAbstraction payload MessagePack Serialize::serialize (0x421c8a0)](../research/work-items/RE-005-i3912-tagged-arm-abstraction/records.json) | `0x421c8a0..0x421c9e4` | first-party clean-room rebuild | 296/324 (91.36%) |
+| [alloy-sol-types validated (uint32) decoder (0x3896ec0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3896ec0..0x389701c` | first-party clean-room rebuild | 336/348 (96.55%) |
+| [alloy-sol-types validated (address,uint64) decoder (0x3897020)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897020..0x38971f5` | first-party clean-room rebuild | 451/469 (96.16%) |
+| [alloy-sol-types validated (uint64) decoder (0x3897200)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897200..0x389733e` | first-party clean-room rebuild | 306/318 (96.23%) |
+| [alloy-sol-types type-check failure (uint64,uint8,uint64) (0x38977e0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38977e0..0x38978eb` | first-party clean-room rebuild | 228/267 (85.39%) |
+| [alloy-sol-types type-check failure (address,bool,uint64) (0x38978f0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38978f0..0x38979fb` | first-party clean-room rebuild | 228/267 (85.39%) |
+| [alloy-sol-types type-check failure (address,uint64,uint64) (0x3897a00)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897a00..0x3897b0b` | first-party clean-room rebuild | 228/267 (85.39%) |
+| [alloy-sol-types type-check failure (uint32) (0x3897b10)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897b10..0x3897bf7` | first-party clean-room rebuild | 192/231 (83.12%) |
+| [alloy-sol-types type-check failure (address,uint64) (0x3897c00)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897c00..0x3897cf9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (uint64,address) (0x3897d00)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897d00..0x3897df9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (uint8,uint64,uint64) (0x38982a0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38982a0..0x38983ab` | first-party clean-room rebuild | 228/267 (85.39%) |
+| [alloy-sol-types type-check failure (address) (0x38983b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38983b0..0x3898497` | first-party clean-room rebuild | 192/231 (83.12%) |
+| [alloy-sol-types type-check failure (address,uint16) (0x38984a0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38984a0..0x3898599` | first-party clean-room rebuild | 211/249 (84.74%) |
+| [alloy-sol-types type-check failure (address,uint64,bool) (0x38985a0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38985a0..0x38986ab` | first-party clean-room rebuild | 228/267 (85.39%) |
+| [alloy-sol-types type-check failure (uint32,uint128) (0x38986b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38986b0..0x38987a9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (uint64,bool) (0x38987b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38987b0..0x38988a9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (address,uint32) (0x38988b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38988b0..0x38989a9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (address,uint8) (0x38989b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38989b0..0x3898aa9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (address,address) (0x3898ab0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898ab0..0x3898ba9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (uint8,uint32,uint32,uint64) (0x3898bb0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898bb0..0x3898ccd` | first-party clean-room rebuild | 246/285 (86.32%) |
+| [alloy-sol-types type-check failure (uint32,address) (0x3898cd0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898cd0..0x3898dc9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (address,address,uint32,uint32,uint64,uint64) (0x3898dd0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898dd0..0x3898f29` | first-party clean-room rebuild | 306/345 (88.70%) |
+| [alloy-sol-types type-check failure (uint64) (0x3898f30)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898f30..0x3899017` | first-party clean-room rebuild | 192/231 (83.12%) |
+| [alloy-sol-types type-check failure (uint32,uint64) (0x3899020)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3899020..0x3899119` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (uint32,bool,uint64,uint64,bool,uint8,uint128) (0x3899120)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3899120..0x3899297` | first-party clean-room rebuild | 336/375 (89.60%) |
+| [const-hex 1.14.0 encode_inner (0x4592620)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x4592620..0x4592794` | first-party clean-room rebuild | 329/372 (88.44%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
