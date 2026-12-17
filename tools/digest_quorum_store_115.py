@@ -37,6 +37,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -48,7 +49,7 @@ TAKE, RETAIN, EXTRACT, INSERT, MAP_INSERT = 0x5afa1f0, 0x4de1d80, 0x51515f0, 0x5
 SELECTOR, SECOND_FILL, DISPATCHER, TABLE = 0x54cae80, 0x5afa3b0, 0x538cd30, 0x926a70
 SIXTY, FAR_FUTURE = 0x459718, 0x4679d0
 
-FIXED = {
+FIXED = MappingProxyType({
     # take: threshold = max(0, store+0x78 - 1000)
     0x5afa208: '488b4678',              # mov rax, [rsi+0x78]          (map length)
     0x5afa20c: '31f6',                  # xor esi, esi
@@ -101,18 +102,18 @@ FIXED = {
     0x5392013: 'be01000000',
     0x5392020: 'be02000000',
     0x539202d: 'be03000000',
-}
+})
 REFERENCES = (
     (0x515183b, b'\xf2\x0f\x10\x05', 8, SIXTY),
     (0x51517dc, b'\x48\x8d\x0d', 7, FAR_FUTURE + 4),
     (0x54caeb4, b'\x48\x8d\x0d', 7, TABLE),
     (0x5afa6e4, b'\x4c\x8d\x05', 7, 0x64bc830),
 )
-CALLS = {
+CALLS = MappingProxyType({
     0x5afa260: RETAIN, 0x4de1fc6: EXTRACT, 0x5afa6eb: MAP_INSERT,
     0x54cb058: INSERT, 0x54cb078: SECOND_FILL,
     0x539200b: SELECTOR, 0x5392018: SELECTOR, 0x5392025: SELECTOR, 0x5392032: SELECTOR,
-}
+})
 
 
 def call_target(data, va):
@@ -123,6 +124,16 @@ def call_target(data, va):
 
 
 def bind(data, fdes):
+    # The image is the captured binary and the FDEs its frame extents:
+    # a mutable image could change under the checks, and a torn FDE
+    # record would crash inside frame() instead of being refused.
+    if type(data) is not bytes:
+        raise ValueError('image is not exact bytes')
+    if type(fdes) not in (list, tuple):
+        raise ValueError('fdes is not a list or tuple of records')
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+            raise ValueError('fde record is not an exact start/end record')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -144,7 +155,17 @@ def bind(data, fdes):
             raise ValueError('dispatcher frame changed')
     census = {hex(t): [hex(v) for v in direct_calls(data, t)]
               for t in (RETAIN, EXTRACT, INSERT, SECOND_FILL, SELECTOR, TAKE)}
-    if census[hex(RETAIN)] != ['0x5afa260'] or census[hex(EXTRACT)] != ['0x4de1fc6']:
+    # Pin every census this packet reports, not just retain/extract:
+    # the insert and second fill each have a second caller outside the
+    # selector arms, the selector a fifth caller past the dispatcher,
+    # and the take two callers, none of which CALLS above covers.
+    if census != {
+            hex(RETAIN): ['0x5afa260'],
+            hex(EXTRACT): ['0x4de1fc6'],
+            hex(INSERT): ['0x54ca888', '0x54cb058'],
+            hex(SECOND_FILL): ['0x54ca8a8', '0x54cb078'],
+            hex(SELECTOR): ['0x539200b', '0x5392018', '0x5392025', '0x5392032', '0x54cf27f'],
+            hex(TAKE): ['0x5488dd2', '0x548bf13']}:
         raise ValueError('call census changed')
 
     return {
