@@ -1,0 +1,817 @@
+#!/usr/bin/env python3
+"""RE-001 #3925: interpret node #115 vault gate/core FDEs for the Rust `vaults` crate.
+
+Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+The captured node is never executed. tools/x86_115.py interprets authenticated .eh_frame FDEs read from
+artifacts/node/115/hl-node; the Rust integration tests in src/vaults/tests replay the committed rows.
+
+Sections (each: authenticated FDE, interpreted rows, byte-patch mutation controls):
+  withdraw_gate  0x44ab4a0..0x44abfaf  -> src/vaults/tests/withdraw_gate_115.tsv
+
+    python3 research/work-items/RE-001-node115-vaults-behavior-gates/verify.py           # re-derive and compare
+    python3 research/work-items/RE-001-node115-vaults-behavior-gates/verify.py --write   # regenerate rows
+"""
+import argparse
+import hashlib
+import json
+import math
+import struct
+import sys
+from pathlib import Path
+
+PACKET = Path(__file__).resolve().parent
+ROOT = PACKET.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import x86_115 as x  # noqa: E402
+
+TESTS = ROOT / "src/vaults/tests"
+RESULT = PACKET / "verification.json"
+M32 = (1 << 32) - 1
+M64 = (1 << 64) - 1
+I64_MAX = (1 << 63) - 1
+I64_MIN = -(1 << 63)
+
+
+def sgn(value, bits=64):
+    value &= (1 << bits) - 1
+    return value - (1 << bits) if value >> (bits - 1) else value
+
+
+def f64(bits):
+    return struct.unpack("<d", struct.pack("<Q", bits & M64))[0]
+
+
+def bits64(value):
+    return struct.unpack("<Q", struct.pack("<d", value))[0]
+
+
+def lcg(seed):
+    state = seed & M64
+    while True:
+        state = (state * 6364136223846793005 + 1442695040888963407) & M64
+        yield state
+
+
+def key_u64(n):
+    return int(n).to_bytes(20, "big")
+
+
+def memcmp20(a, b):
+    for x0, y0 in zip(a, b):
+        if x0 != y0:
+            return (x0 - y0) & M64
+    return 0
+
+
+# --------------------------------------------------------------------------- B-tree builder (shared)
+def min_items(height):
+    return 1 if height == 0 else (6 ** height) - 1
+
+
+def max_items(height):
+    return (12 ** (height + 1)) - 1
+
+
+def split_tree(items, height, rng):
+    if height == 0:
+        return (list(items), None)
+    count = len(items)
+    lo_child, hi_child = min_items(height - 1), max_items(height - 1)
+    # Choose number of children c in [2, 12] feasible for count
+    feasible = [c for c in range(2, 13) if c * lo_child + (c - 1) <= count <= c * hi_child + (c - 1)]
+    if not feasible:
+        raise ValueError(f"cannot split {count} items at height {height}")
+    c = feasible[next(rng) % len(feasible)]
+    rem = count - (c - 1)
+    sizes = [lo_child] * c
+    extra = rem - c * lo_child
+    for i in range(c):
+        cap = hi_child - lo_child
+        take = min(extra, cap) if i == c - 1 else min(extra, next(rng) % (cap + 1))
+        sizes[i] += take
+        extra -= take
+    keys, children = [], []
+    pos = 0
+    for i, sz in enumerate(sizes):
+        children.append(split_tree(items[pos:pos + sz], height - 1, rng))
+        pos += sz
+        if i + 1 < c:
+            keys.append(items[pos])
+            pos += 1
+    return (keys, children)
+
+
+# --------------------------------------------------------------------------- Section 1: withdraw_gate (0x44ab4a0)
+WG_START, WG_END = 0x44AB4A0, 0x44ABFAF
+DEQ_START, DEQ_END = 0x45578E0, 0x4557ACC
+FEE_CALL = 0x44A9430
+
+WG_SLOT_OVERFLOW = 0x64E4EA8
+WG_SLOT_DURATION = 0x64E0F70
+WG_SLOT_TIME_ADD = 0x64E0F78
+WG_SLOT_DATE_ADD = 0x64E0AA0
+WG_SLOT_AVAIL = 0x64EAAE0
+WG_SLOT_LATE = 0x64E0B20
+WG_SLOT_LOCK = 0x64E5078
+WG_SLOT_PANIC = 0x64DF830
+WG_SLOT_ONCE = 0x64DF9F0
+WG_SLOT_MEMCMP = 0x64DFB50
+WG_FLAG_WORD = 0x64F01D8
+WG_MARK_BASE = 0x7700000000
+
+WG_OUT = x.HEAP_BASE + 0x100
+WG_SELF = x.HEAP_BASE + 0x1000
+WG_SEARCH = x.HEAP_BASE + 0x1100
+WG_DATE_IN = x.HEAP_BASE + 0x1120
+WG_CTX = x.HEAP_BASE + 0x1140
+WG_RING = x.HEAP_BASE + 0x1400
+WG_ARENA_BASE = x.HEAP_BASE + 0x2400
+WG_USED = 0x98000
+TREE_NICHE = 1 << 63
+WG_SUCCESS_TAG = 0x1A2
+WG_ERROR_TAGS = (0xA, 0xB, 0xC, 0xD, 0xE, 0xF, 0x10, 0x2A, 0x11F)
+
+WG_CONSTANTS = (
+    (0x450E80, 8, bits64(1_000_000.0)),
+    (0x459BA0, 8, bits64(1e-15)),
+    (0x459B00, 8, bits64(1e-8)),
+    (0x459038, 8, bits64(0.05)),
+    (0x4592D8, 8, bits64(0.2)),
+    (0x4592B0, 8, bits64(1.0)),
+    (0x4679D0, 4, 0x7FFFD6DE),  # latest_date
+    (0x4679D4, 4, 86399),       # latest_seconds
+    (0x4679D8, 4, 999999999),   # latest_fraction
+)
+
+WG_HEADER = (
+    "case\tvault_tag\tstore\tvault_key\tself_key\tsearch_key\tchildren\tvault_own_equity\t"
+    "depositors\treq_time\tmode\trequested_amount\tavailable_amount\tmode2\tmin_remaining\t"
+    "locked_amount\tkind_flag\toutcome\terr_code\tkind\tshown_ratio_bits\ttaken\tratio_bits\t"
+    "vault_equity\tsum_overflows"
+)
+
+
+def model_duration(bits):
+    val = f64(bits)
+    if not (0.0 <= val < 18446744073709551616.0):
+        raise x.Panicked("duration")
+    secs = int(val)
+    nanos = int((val - secs) * 1e9 + 0.5)
+    if nanos >= 10 ** 9:
+        secs, nanos = secs + 1, nanos - 10 ** 9
+    return secs, nanos
+
+
+def model_time_add(tsecs, tfrac, secs, nanos):
+    total = tsecs + secs
+    frac = tfrac + nanos
+    if frac >= 10 ** 9:
+        frac -= 10 ** 9
+        total += 1
+    days = total // 86400
+    return total - days * 86400, frac, days * 86400
+
+
+def model_date_add(date, days):
+    result = sgn(date, 32) + sgn(days, 32)
+    return result & M32 if -0x1000000 <= result <= 0x1000000 else 0
+
+
+def compute_unlock(record_date, lock_bits, latest):
+    """Pure contract matching the chrono hooks (Duration + NaiveTime + NaiveDate)."""
+    secs, nanos = model_duration(lock_bits)
+    total = min(secs * 10 ** 9 + nanos, I64_MAX)
+    quot, rem = divmod(total, 10 ** 9)
+    new_secs, new_frac, whole = model_time_add(record_date[1], record_date[2], quot, rem)
+    comp = latest
+    first = (whole + 0xFFDF3B645A1CAC08) & M64
+    second = (whole + 0xFFFF574000000000) & M64
+    if first > 0xFFBE76C8B4395810 and second >= 0xFFFEAE7FFFFEAE81:
+        high = (sgn(whole) * 0x1845C8A0CE512957) >> 64
+        days = ((high >> 63 & 1) + ((high & M64) >> 13)) & M32
+        moved = model_date_add(record_date[0], days)
+        if moved:
+            comp = (moved, new_secs, new_frac)
+    return (sgn(comp[0], 32), comp[1], comp[2])
+
+
+class WithdrawRig(x.Machine):
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.real = frozenset({DEQ_START})
+        self.calls = {FEE_CALL: self.on_fee}
+        hooks = {
+            WG_SLOT_OVERFLOW: self.on_overflow,
+            WG_SLOT_DURATION: self.on_duration,
+            WG_SLOT_TIME_ADD: self.on_time_add,
+            WG_SLOT_DATE_ADD: self.on_date_add,
+            WG_SLOT_AVAIL: self.on_avail,
+            WG_SLOT_LATE: self.on_late,
+            WG_SLOT_LOCK: self.on_lock,
+            WG_SLOT_PANIC: self.on_panic,
+            WG_SLOT_ONCE: self.on_once,
+            WG_SLOT_MEMCMP: self.on_memcmp,
+        }
+        for slot, hook in hooks.items():
+            self.memory.statics[slot] = WG_MARK_BASE + slot
+            self.slots[WG_MARK_BASE + slot] = hook
+        self.latest = (
+            struct.unpack_from("<I", image.blob, image.offset(0x4679D0))[0],
+            struct.unpack_from("<I", image.blob, image.offset(0x4679D4))[0],
+            struct.unpack_from("<I", image.blob, image.offset(0x4679D8))[0],
+        )
+
+    def step_vector(self, row, op):
+        if op == "cmppd" and row.target in (0, 3):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            value = 0
+            for shift in (0, 64):
+                one = x.to_float((left >> shift) & M64)
+                two = x.to_float((right >> shift) & M64)
+                hit = (one == two) if row.target == 0 else (one != one or two != two)
+                if hit:
+                    value |= M64 << shift
+            self.xmm[row.a[1]] = value
+            return
+        super().step_vector(row, op)
+
+    def _alloc(self, size):
+        at = self.arena
+        self.arena += (size + 15) & ~15
+        if self.arena > x.HEAP_BASE + WG_USED:
+            raise x.Halt("withdraw arena exhausted")
+        return at
+
+    def on_fee(self, m):
+        if m.regs[x.RDI] != WG_CTX:
+            raise x.Halt("bad fee ctx")
+        key = bytes(m.memory.bytes_at(m.regs[x.RSI], 20))
+        val = self.fee_map[key]
+        m.regs[x.RAX] = val & M64
+
+    def on_overflow(self, m):
+        self.overflows += 1
+
+    def on_duration(self, m):
+        secs, nanos = model_duration(m.xmm[0] & M64)
+        m.regs[x.RAX], m.regs[x.RDX] = secs, nanos
+        m.keep_rdx = True
+
+    def on_time_add(self, m):
+        out, src = m.regs[x.RDI], m.regs[x.RSI]
+        tsecs, tfrac = m.memory.read(src, 4), m.memory.read(src + 4, 4)
+        new_secs, new_frac, whole = model_time_add(tsecs, tfrac, m.regs[x.RDX], m.regs[x.RCX] & M32)
+        m.memory.write(out, 4, new_secs)
+        m.memory.write(out + 4, 4, new_frac)
+        m.memory.write(out + 8, 8, whole & M64)
+
+    def on_date_add(self, m):
+        m.regs[x.RAX] = model_date_add(m.regs[x.RDI] & M32, m.regs[x.RSI] & M32)
+
+    def on_avail(self, m):
+        if m.regs[x.RDI] != WG_SELF or m.regs[x.RSI] != WG_CTX:
+            raise x.Halt("bad avail args")
+        m.regs[x.RAX] = self.available & M64
+
+    def on_late(self, m):
+        pass
+
+    def on_lock(self, m):
+        if m.regs[x.RDI] != m.memory.read(WG_CTX, 8):
+            raise x.Halt("bad locked ctx word")
+        m.regs[x.RAX] = self.locked & M64
+
+    def on_panic(self, m):
+        raise x.Panicked(f"panic-{m.regs[x.RDI]:#x}")
+
+    def on_once(self, m):
+        pass
+
+    def on_memcmp(self, m):
+        if m.regs[x.RDX] != 20:
+            raise x.Halt("bad memcmp len")
+        a = bytes(m.memory.bytes_at(m.regs[x.RDI], 20))
+        b = bytes(m.memory.bytes_at(m.regs[x.RSI], 20))
+        m.regs[x.RAX] = memcmp20(a, b)
+
+    def _build_set(self, shape, parent, index):
+        keys, children = shape
+        node = self._alloc(0x148)
+        self.memory.write(node, 8, parent)
+        self.memory.write(node + 0xE4, 2, index)
+        self.memory.write(node + 0xE6, 2, len(keys))
+        for pos, k in enumerate(keys):
+            self.memory.put_bytes(node + 8 + 20 * pos, k)
+        if children is not None:
+            for pos, ch in enumerate(children):
+                self.memory.write(node + 0xE8 + 8 * pos, 8, self._build_set(ch, node, pos))
+        return node
+
+    def _build_map(self, shape, records, parent, index):
+        keys, children = shape
+        node = self._alloc(0x360)
+        self.memory.write(node + 0x210, 8, parent)
+        self.memory.write(node + 0x2F4, 2, index)
+        self.memory.write(node + 0x2F6, 2, len(keys))
+        for pos, k in enumerate(keys):
+            self.memory.put_bytes(node + 0x218 + 20 * pos, k)
+            self.memory.put_bytes(node + 0x30 * pos, records[k])
+        if children is not None:
+            for pos, ch in enumerate(children):
+                self.memory.write(node + 0x2F8 + 8 * pos, 8, self._build_map(ch, records, node, pos))
+        return node
+
+    def eval_case(self, case):
+        mem = self.memory
+        mem.reset(WG_USED)
+        self.xmm = [x.POISON | (x.POISON << 64)] * 16
+        mem.put_bytes(WG_OUT, bytes(0x40 * [0xEE]))
+        self.arena = WG_ARENA_BASE
+        self.overflows = 0
+        self.fee_map = {case["vault_key"]: case["vault_own_equity"]}
+        for ck, ce in case["children"]:
+            self.fee_map[ck] = ce
+        self.available = case["available_amount"]
+        self.locked = case["locked_amount"]
+
+        mem.write(WG_SELF + 0x00, 8, case["vault_tag"])
+        child_keys = [ck for ck, _ in case["children"]]
+        if child_keys:
+            ch_h = case.get("set_height", 0 if len(child_keys) <= 11 else 1)
+            shape = split_tree(child_keys, ch_h, lcg(case.get("seed", 1)))
+            root = self._build_set(shape, 0, 0)
+            mem.write(WG_SELF + 0x08, 8, root)
+            mem.write(WG_SELF + 0x10, 8, ch_h)
+            mem.write(WG_SELF + 0x18, 8, len(child_keys))
+        else:
+            mem.write(WG_SELF + 0x08, 8, 0)
+            mem.write(WG_SELF + 0x10, 8, 0)
+            mem.write(WG_SELF + 0x18, 8, 0)
+
+        mem.write(WG_SELF + 0x78, 8, case["lock_bits"])
+        mem.put_bytes(WG_SELF + 0x8C, case["vault_key"])
+        mem.put_bytes(WG_SELF + 0xA0, case["self_key"])
+        mem.write(WG_SELF + 0xB6, 1, case["kind_flag"])
+        mem.put_bytes(WG_SEARCH, case["search_key"])
+        for i, word in enumerate(case["req_time"]):
+            mem.write(WG_DATE_IN + 4 * i, 4, word & M32)
+        mem.write(WG_CTX, 8, 0x0C0FFEE000000000 + (case["locked_amount"] & 0xFFFF))
+        mem.statics[WG_FLAG_WORD] = case.get("log_flag", 0)
+
+        records = {}
+        for dk, frac_bits, dep_time in case["depositors"]:
+            rec = bytearray(0x30)
+            struct.pack_into("<Q", rec, 0, frac_bits & M64)
+            struct.pack_into("<3I", rec, 0x24, dep_time[0] & M32, dep_time[1] & M32, dep_time[2] & M32)
+            records[dk] = bytes(rec)
+
+        entries = sorted(records.items(), key=lambda kv: kv[0])
+        if case["store"] == "deque":
+            cap = max(len(entries) + 3, case.get("cap", 8))
+            head = case.get("head", 0) % cap
+            for idx, (dk, rec) in enumerate(entries):
+                phys = (head + idx) % cap
+                at = WG_RING + 72 * phys
+                mem.put_bytes(at, dk + bytes(4))
+                mem.put_bytes(at + 0x18, rec)
+            mem.write(WG_SELF + 0x50, 8, cap)
+            mem.write(WG_SELF + 0x58, 8, WG_RING)
+            mem.write(WG_SELF + 0x60, 8, head)
+            mem.write(WG_SELF + 0x68, 8, len(entries))
+        else:
+            dkeys = [k for k, _ in entries]
+            if dkeys:
+                mh = case.get("map_height", 0 if len(dkeys) <= 11 else 1)
+                shape = split_tree(dkeys, mh, lcg(case.get("seed", 2) + 7))
+                mroot = self._build_map(shape, records, 0, 0)
+            else:
+                mh, mroot = 0, 0
+            mem.write(WG_SELF + 0x50, 8, TREE_NICHE)
+            mem.write(WG_SELF + 0x58, 8, mroot)
+            mem.write(WG_SELF + 0x60, 8, mh)
+            mem.write(WG_SELF + 0x68, 8, len(entries))
+
+        regs = {
+            x.RDI: WG_OUT,
+            x.RSI: WG_SELF,
+            x.RDX: WG_SEARCH,
+            x.RCX: case["mode"] & M64,
+            x.R8: case["requested_amount"] & M64,
+            x.R9: WG_DATE_IN,
+        }
+        res = self.run(WG_START, regs, stack=(case["mode2"] & M64, case["min_remaining"] & M64, WG_CTX))
+        if res != WG_OUT:
+            raise x.Halt("bad sret return")
+        tag = mem.read(WG_OUT, 2)
+        raw = mem.bytes_at(WG_OUT, 0x40)
+
+        # Compute expected vault equity sum from the same inputs to cross-check
+        total = case["vault_own_equity"]
+        if case["vault_tag"] == 2:
+            for _, ce in case["children"]:
+                g = total + ce
+                if g > I64_MAX:
+                    total = I64_MAX
+                elif g < I64_MIN:
+                    total = I64_MIN
+                else:
+                    total = g
+
+        if tag == WG_SUCCESS_TAG:
+            kind, fbits, taken_u, ratio_u = (
+                int.from_bytes(raw[o:o + 8], "little") for o in (8, 0x10, 0x18, 0x20)
+            )
+            shown = "-" if fbits == x.POISON else "%#018x" % fbits
+            return ("ok", "-", str(kind), shown, str(sgn(taken_u)), "%#018x" % ratio_u, str(total), str(self.overflows))
+        if tag not in WG_ERROR_TAGS:
+            raise x.Halt(f"unexpected tag {tag:#x}")
+        return ("err", hex(tag), "-", "-", "-", "-", str(total), str(self.overflows))
+
+
+def wg_base_case(**kw):
+    vk = key_u64(100)
+    sk = key_u64(200)
+    dk = key_u64(300)
+    c = {
+        "name": "base",
+        "vault_tag": 0,
+        "store": "deque",
+        "vault_key": vk,
+        "self_key": sk,
+        "search_key": dk,
+        "children": [],
+        "vault_own_equity": 100_000_000_000,  # $100,000
+        "depositors": [(dk, bits64(0.5), (1000, 100, 500))],
+        "lock_bits": bits64(86400.0),
+        "req_time": (1001, 100, 500),
+        "mode": 1,
+        "requested_amount": 10_000_000_000,  # $10,000 (ratio = 0.1)
+        "available_amount": 50_000_000_000,
+        "mode2": 0,
+        "min_remaining": 0,
+        "locked_amount": 20_000_000_000,
+        "kind_flag": 0,
+        "log_flag": 0,
+        "head": 0,
+        "cap": 8,
+        "seed": 1,
+    }
+    c.update(kw)
+    return c
+
+
+def withdraw_cases():
+    vk, sk, dk = key_u64(100), key_u64(200), key_u64(300)
+    # 16-byte prefix collision keys
+    pref_a = bytes([0xAA] * 16 + [0x00, 0x00, 0x00, 0x01])
+    pref_b = bytes([0xAA] * 16 + [0x00, 0x00, 0x00, 0x02])
+    cases = [
+        # Error 0xA: non-positive vault equity
+        wg_base_case(name="err_0a_zero", vault_own_equity=0),
+        wg_base_case(name="err_0a_neg", vault_own_equity=-1),
+        wg_base_case(name="err_0a_parent_neg_sum", vault_tag=2, vault_own_equity=10,
+                     children=[(key_u64(1), -20)], store="btree"),
+        wg_base_case(name="err_0a_parent_sat_min", vault_tag=2, vault_own_equity=I64_MIN + 5,
+                     children=[(key_u64(1), -100)], store="btree"),
+        # Error 0xB: missing depositor (both deque and btree, including 16-byte prefix collision)
+        wg_base_case(name="err_0b_deque_empty", depositors=[]),
+        wg_base_case(name="err_0b_btree_empty", store="btree", depositors=[]),
+        wg_base_case(name="err_0b_prefix_collision_deque", search_key=pref_b,
+                     depositors=[(pref_a, bits64(0.5), (1000, 0, 0))]),
+        wg_base_case(name="err_0b_prefix_collision_btree", store="btree", search_key=pref_b,
+                     depositors=[(pref_a, bits64(0.5), (1000, 0, 0))]),
+        # Error 0xC: lockup not expired (days, secs, nanos boundaries + date overflow fallback + duration sat)
+        wg_base_case(name="err_0c_day_short", req_time=(1000, 86399, 999999999)),
+        wg_base_case(name="err_0c_sec_short", req_time=(1001, 99, 999999999)),
+        wg_base_case(name="err_0c_nano_short", req_time=(1001, 100, 499)),
+        wg_base_case(name="ok_exact_unlock", req_time=(1001, 100, 500)),
+        wg_base_case(name="ok_day_carry", depositors=[(dk, bits64(0.5), (1000, 86390, 900_000_000))],
+                     lock_bits=bits64(15.2), req_time=(1001, 6, 100_000_000)),
+        wg_base_case(name="err_0c_day_carry_short", depositors=[(dk, bits64(0.5), (1000, 86390, 900_000_000))],
+                     lock_bits=bits64(15.2), req_time=(1001, 6, 99_999_999)),
+        wg_base_case(name="err_0c_date_overflow_latest", depositors=[(dk, bits64(0.5), (0x00FFFFF0, 100, 0))],
+                     lock_bits=bits64(86400.0 * 100), req_time=(0x01000000, 0, 0)),
+        wg_base_case(name="err_0c_dur_sat_i64max", lock_bits=bits64(1e12), req_time=(1_000_000, 0, 0)),
+        # Tag 1 bypasses lockup (including upper-32 bits non-zero -> tag as u32 == 1)
+        wg_base_case(name="ok_tag1_bypass_lock", vault_tag=1, req_time=(0, 0, 0)),
+        wg_base_case(name="ok_tag1_upper_bits", vault_tag=(5 << 32) | 1, req_time=(0, 0, 0)),
+        # Error 0xE: ratio out of range (ratio > frac, ratio < 1e-8, log_flag=0 and 1, mode=0 and 1)
+        wg_base_case(name="err_0e_ratio_gt_frac", requested_amount=50_000_000_001, log_flag=0),
+        wg_base_case(name="err_0e_ratio_gt_frac_logged", requested_amount=50_000_000_001, log_flag=1),
+        wg_base_case(name="ok_ratio_eq_frac", requested_amount=50_000_000_000),
+        wg_base_case(name="err_0e_ratio_lt_min", requested_amount=999, vault_own_equity=100_000_000_000,
+                     mode=0, available_amount=999, log_flag=1),
+        wg_base_case(name="ok_ratio_eq_min", requested_amount=1_000, vault_own_equity=100_000_000_000,
+                     depositors=[(dk, bits64(1e-7), (1000, 100, 500))], available_amount=1_000),
+        wg_base_case(name="err_0e_mode0_zero_avail", mode=0, available_amount=0, log_flag=1),
+        wg_base_case(name="err_0e_mode2_uses_avail", mode=2, requested_amount=10_000_000_000, available_amount=0),
+        # Error 0x2A: remaining below dust ($5 = 5_000_000)
+        wg_base_case(name="err_2a_dust_1", requested_amount=50_000_000_000 - 1),
+        wg_base_case(name="err_2a_dust_max", requested_amount=50_000_000_000 - 4_999_999),
+        wg_base_case(name="ok_dust_exact_5m", requested_amount=50_000_000_000 - 5_000_000),
+        wg_base_case(name="ok_limit_inf_clamped_zero", vault_own_equity=100_000_000_000,
+                     depositors=[(dk, bits64(1e308), (1000, 100, 500))], requested_amount=10_000_000_000),
+        wg_base_case(name="ok_limit_finite_clamp_hi", vault_own_equity=100_000_000_000,
+                     depositors=[(dk, bits64(1e12), (1000, 100, 500))], requested_amount=10_000_000_000),
+        wg_base_case(name="ok_taken_finite_clamp_hi", vault_own_equity=10,
+                     depositors=[(dk, bits64(1e20), (1000, 100, 500))],
+                     requested_amount=(1 << 64) - 1, available_amount=(1 << 64) - 1, locked_amount=0),
+        wg_base_case(name="ok_leader_diff_finite_clamp_hi", search_key=sk, vault_own_equity=100_000_000_000,
+                     depositors=[(sk, bits64(1e12), (1000, 100, 500))],
+                     requested_amount=10_000_000_000, available_amount=50_000_000_000),
+        # Error 0xD: amount > available
+        wg_base_case(name="err_0d_exceeds_avail", requested_amount=10_000_000_001, available_amount=10_000_000_000),
+        wg_base_case(name="ok_eq_avail", requested_amount=10_000_000_000, available_amount=10_000_000_000),
+        # Leader self-withdrawal checks: 0xF (slack) and 0x10 (min remaining $100)
+        wg_base_case(name="err_0f_leader_slack", search_key=sk,
+                     depositors=[(sk, bits64(0.10), (1000, 100, 500))],
+                     requested_amount=6_000_000_000, available_amount=10_000_000_000),
+        wg_base_case(name="ok_leader_slack_edge", search_key=sk,
+                     depositors=[(sk, bits64(0.3), (1000, 100, 500))],
+                     requested_amount=20_000_000_000, available_amount=30_000_000_000),
+        wg_base_case(name="err_0f_leader_slack_1ulp_below", search_key=sk,
+                     depositors=[(sk, 0x3FE0CCCCC76E6914, (1000, 100, 500))],
+                     requested_amount=50_000_000_000, available_amount=60_000_000_000),
+        wg_base_case(name="ok_leader_slack_1ulp_above", search_key=sk,
+                     depositors=[(sk, 0x3FE0CCCCC76E6915, (1000, 100, 500))],
+                     requested_amount=50_000_000_000, available_amount=60_000_000_000),
+        wg_base_case(name="err_10_leader_min_rem", search_key=sk,
+                     vault_own_equity=1_000_000_000,  # $1000
+                     depositors=[(sk, bits64(0.5), (1000, 100, 500))],
+                     requested_amount=400_000_001, available_amount=500_000_000),  # rem = 99_999_999 < 100M
+        wg_base_case(name="err_10_leader_f64_trunc", search_key=sk,
+                     vault_own_equity=1_000_000_000,
+                     depositors=[(sk, bits64(0.5), (1000, 100, 500))],
+                     requested_amount=400_000_000, available_amount=500_000_000),  # (0.5 - 0.4)*1e9 truncates to 99_999_999
+        wg_base_case(name="ok_leader_min_rem_exact", search_key=sk,
+                     vault_own_equity=800_000_000,
+                     depositors=[(sk, bits64(0.5), (1000, 100, 500))],
+                     requested_amount=300_000_000, available_amount=400_000_000),  # (0.5 - 0.375)*8e8 == 100M exact
+        wg_base_case(name="err_10_leader_inf_diff", search_key=sk,
+                     vault_own_equity=1_000_000_000,
+                     depositors=[(sk, bits64(1e308), (1000, 100, 500))],
+                     requested_amount=100_000_000, available_amount=500_000_000),
+        # Error 0x11F: enforce_min_remaining (mode2 == 1 vs 0 vs 2, signed compare)
+        wg_base_case(name="err_11f_below_min_rem", mode2=1, min_remaining=90_000_000_001),
+        wg_base_case(name="ok_min_rem_exact", mode2=1, min_remaining=90_000_000_000),
+        wg_base_case(name="ok_min_rem_neg_signed", mode2=1, min_remaining=-1000),
+        wg_base_case(name="ok_mode2_eq_2_ignored", mode2=2, min_remaining=I64_MAX),
+        # Tail admitted variants: taken <= locked (b6=0, b6=1), taken > locked (ratio <= 0.2, ratio > 0.2)
+        wg_base_case(name="ok_locked_eq_b6_0", locked_amount=10_000_000_000, kind_flag=0),
+        wg_base_case(name="ok_locked_eq_b6_1", locked_amount=10_000_000_000, kind_flag=1),
+        wg_base_case(name="ok_gt_locked_floor_02", locked_amount=9_999_999_999, requested_amount=10_000_000_000),
+        wg_base_case(name="ok_gt_locked_above_02", locked_amount=9_999_999_999, requested_amount=25_000_000_000),
+        wg_base_case(name="ok_gt_locked_eq_02", locked_amount=9_999_999_999, requested_amount=20_000_000_000),
+        # Parent child-walk B-trees: height 0, 1, 2, overflow saturation up/down
+        wg_base_case(name="ok_parent_h0", vault_tag=2, vault_own_equity=10_000_000_000,
+                     children=[(key_u64(i), 10_000_000_000) for i in range(1, 10)],
+                     set_height=0, store="deque", head=5, cap=16),
+        wg_base_case(name="ok_parent_h1_sat_max", vault_tag=2, vault_own_equity=I64_MAX - 100,
+                     children=[(key_u64(i), 500) for i in range(1, 20)],
+                     set_height=1, store="btree",
+                     depositors=[(key_u64(i * 10), bits64(0.5), (1000, 100, 500)) for i in range(1, 35)],
+                     search_key=key_u64(300), map_height=1,
+                     requested_amount=100_000_000_000_000, available_amount=100_000_000_000_000),
+        wg_base_case(name="ok_parent_h2_and_btree_h2", vault_tag=2, vault_own_equity=1_000_000_000,
+                     children=[(key_u64(i), 1_000_000_000) for i in range(1, 70)],
+                     set_height=2, store="btree",
+                     depositors=[(key_u64(i * 3), bits64(0.4), (1000, 100, 500)) for i in range(1, 70)],
+                     search_key=key_u64(150), map_height=2,
+                     requested_amount=5_000_000_000, available_amount=20_000_000_000),
+        # Deque wrapped-ring binary search edges (first, middle, last, missing low/mid/high)
+        wg_base_case(name="ok_deque_wrap_first", store="deque", head=7, cap=10,
+                     depositors=[(key_u64(i * 10), bits64(0.5), (1000, 100, 500)) for i in range(1, 8)],
+                     search_key=key_u64(10)),
+        wg_base_case(name="ok_deque_wrap_last", store="deque", head=7, cap=10,
+                     depositors=[(key_u64(i * 10), bits64(0.5), (1000, 100, 500)) for i in range(1, 8)],
+                     search_key=key_u64(70)),
+        wg_base_case(name="err_0b_deque_wrap_missing_mid", store="deque", head=7, cap=10,
+                     depositors=[(key_u64(i * 10), bits64(0.5), (1000, 100, 500)) for i in range(1, 8)],
+                     search_key=key_u64(45)),
+    ]
+
+    # Seeded pseudo-random cases across both stores, all tags, modes, edge proportions
+    rng = lcg(0x115_44AB4A0)
+    for idx in range(160):
+        r = lambda: next(rng)
+        store = "deque" if (r() & 1) else "btree"
+        vtag = [0, 0, 1, 2, 2, 3][r() % 6]
+        own_eq = sgn(r()) % 500_000_000_000 if (r() % 8) else (r() % 200_000_000_000)
+        if r() % 10 != 0:
+            own_eq = abs(own_eq) + 1_000_000
+        n_children = (r() % 18) if vtag == 2 else (r() % 3)
+        children = [(key_u64(1000 + i * 7), (sgn(r()) % 50_000_000_000)) for i in range(n_children)]
+        if n_children > 0 and r() % 5 == 0:
+            children[0] = (children[0][0], I64_MAX - 10)
+        n_deps = 1 + (r() % (20 if store == "btree" else 12))
+        dkeys = [key_u64(2000 + i * 11) for i in range(n_deps)]
+        is_self = (r() % 4 == 0)
+        self_k = dkeys[r() % n_deps] if is_self else key_u64(99999)
+        search_k = self_k if is_self else (dkeys[r() % n_deps] if (r() % 8 != 0) else key_u64(88888))
+        depositors = []
+        for k in dkeys:
+            frac = [0.05, 0.1, 0.25, 0.5, 0.8, 1.0, 1e-6][r() % 7]
+            dday = 1000 + (r() % 5)
+            dsec = r() % 86400
+            dnano = r() % 1_000_000_000
+            depositors.append((k, bits64(frac), (dday, dsec, dnano)))
+        lock_secs = [0.0, 20.0, 3600.0, 86400.0][r() % 4]
+        req_day = 1000 + (r() % 8)
+        req_sec = r() % 86400
+        req_nano = r() % 1_000_000_000
+        mode = [0, 1, 1, 1, 2][r() % 5]
+        avail = (r() % 300_000_000_000) + 1000
+        req_amt = (r() % 300_000_000_000) + 1000
+        mode2 = [0, 1, 1, 2][r() % 4]
+        min_rem = (sgn(r()) % 200_000_000_000)
+        locked = (sgn(r()) % 200_000_000_000)
+        b6 = r() & 1
+        cases.append({
+            "name": f"rand_{idx:03d}",
+            "vault_tag": vtag,
+            "store": store,
+            "vault_key": key_u64(500 + idx),
+            "self_key": self_k,
+            "search_key": search_k,
+            "children": children,
+            "vault_own_equity": own_eq,
+            "depositors": depositors,
+            "lock_bits": bits64(lock_secs),
+            "req_time": (req_day, req_sec, req_nano),
+            "mode": mode,
+            "requested_amount": req_amt,
+            "available_amount": avail,
+            "mode2": mode2,
+            "min_remaining": min_rem,
+            "locked_amount": locked,
+            "kind_flag": b6,
+            "log_flag": r() & 1,
+            "head": r() % 16,
+            "cap": n_deps + 4,
+            "seed": idx + 10,
+        })
+    return cases
+
+
+def withdraw_rows(image, patches=None, sink=None):
+    rig = WithdrawRig(image, patches)
+    if sink is not None:
+        sink.append(rig)
+    for case in withdraw_cases():
+        outcome, err_code, kind, shown, taken, ratio_bits, veq, ovf = rig.eval_case(case)
+        ch_str = ",".join(f"{ck.hex()}={ce}" for ck, ce in case["children"]) or "-"
+        dep_parts = []
+        for dk, fbits, dtime in case["depositors"]:
+            u_day, u_sec, u_nano = compute_unlock(dtime, case["lock_bits"], rig.latest)
+            dep_parts.append(f"{dk.hex()}:{fbits:#018x}:{u_day}:{u_sec}:{u_nano}")
+        dep_str = ",".join(dep_parts) or "-"
+        rt = case["req_time"]
+        rt_str = f"{sgn(rt[0], 32)}:{rt[1]}:{rt[2]}"
+        yield "\t".join([
+            case["name"],
+            str(case["vault_tag"]),
+            case["store"],
+            case["vault_key"].hex(),
+            case["self_key"].hex(),
+            case["search_key"].hex(),
+            ch_str,
+            str(case["vault_own_equity"]),
+            dep_str,
+            rt_str,
+            str(case["mode"]),
+            str(case["requested_amount"]),
+            str(case["available_amount"]),
+            str(case["mode2"]),
+            str(case["min_remaining"]),
+            str(case["locked_amount"]),
+            str(case["kind_flag"]),
+            outcome,
+            err_code,
+            kind,
+            shown,
+            taken,
+            ratio_bits,
+            veq,
+            ovf,
+        ])
+
+
+WG_CONTROLS = (
+    (0x44AB4F9, 0x02, 0x03),  # parent vault_tag == 2 check
+    (0x44AB76F, 0x8E, 0x8C),  # base <= 0 (jle -> jl)
+    (0x44AB8CC, 0x01, 0x03),  # vault_tag == 1 lockup bypass
+    (0x44AB969, 0x76, 0x77),  # date carry range (jbe -> ja)
+    (0x44ABA0D, 0x73, 0x77),  # unlock nanos >= (jae -> ja)
+    (0x44ABB9F, 0x87, 0x83),  # ratio > frac (ja -> jae)
+    (0x44ABBB1, 0x87, 0x83),  # MIN_WITHDRAW_RATIO > ratio (ja -> jae)
+    (0x44ABC5C, 0x4C, 0x4B),  # 5_000_000 excess dust threshold immediate
+    (0x44ABC6C, 0x87, 0x83),  # amount > available (ja -> jae)
+    (0x44ABCA7, 0x84, 0x85),  # leader self-withdrawal check (je -> jne)
+    (0x44ABD65, 0x76, 0x77),  # leader slack check (jbe -> ja)
+    (0x44ABE63, 0x8D, 0x8F),  # leader min remaining 100M (jge -> jg)
+    (0x44ABCFD, 0x01, 0x02),  # mode2 == 1 enforce_min_remaining
+    (0x44ABD1C, 0x8C, 0x8E),  # left < min_remaining (jl -> jle)
+    (0x44ABD25, 0x01, 0x03),  # bypass_lock tail tag == 1
+    (0x44ABDA0, 0x7E, 0x7C),  # taken <= locked (jle -> jl)
+    (0x44ABDF5, 0x00, 0x01),  # kind_flag (always_close_on_withdraw) byte compare
+)
+
+
+# --------------------------------------------------------------------------- runner
+def mutate(image, rows_fn, address, original, replacement, baseline):
+    if image.blob[image.offset(address)] != original:
+        raise x.EvidenceError("control byte moved: %#x (got %#x want %#x)" % (
+            address, image.blob[image.offset(address)], original))
+    changed, stopped = 0, False
+    try:
+        for want, got in zip(baseline, rows_fn(image, {address: replacement})):
+            changed += want != got
+    except (x.Halt, x.EvidenceError, x.Panicked):
+        stopped = True
+    if not changed and not stopped:
+        raise x.EvidenceError("control %#x has no effect" % address)
+    return {"va": hex(address), "from": original, "to": replacement, "rows_changed": changed, "stopped": stopped}
+
+
+def section(image, name, start, end, header, rows_fn, controls, table_path, unwind_start=None, extra_fdes=()):
+    if image.exact_fde(start) != (start, end):
+        raise x.EvidenceError("%s FDE moved" % name)
+    for es, ee in extra_fdes:
+        if image.exact_fde(es) != (es, ee):
+            raise x.EvidenceError("%s helper FDE moved: %#x" % (name, es))
+    sink = []
+    machine_rows = list(rows_fn(image, None, sink))
+    seen = set().union(*(m.seen for m in sink))
+    results = [mutate(image, rows_fn, *row, machine_rows) for row in controls]
+    body = [row.va for row in x.decode_range(image, start, end)]
+    reachable = [va for va in body if unwind_start is None or va < unwind_start]
+    missed = [hex(va) for va in reachable if va not in seen]
+    unwind_insns = [hex(va) for va in body if unwind_start is not None and va >= unwind_start]
+    table = header + "\n" + "\n".join(machine_rows) + "\n"
+    offset = image.offset(start)
+    info = {
+        "start": hex(start), "end": hex(end),
+        "instructions": len(body),
+        "reachable_instructions": len(reachable),
+        "executed_reachable": len(reachable) - len(missed),
+        "not_executed": missed,
+        "unwind_landing_pad_instructions": unwind_insns,
+        "body_sha256": hashlib.sha256(image.blob[offset:offset + end - start]).hexdigest(),
+        "controls": results,
+        "rows": {"path": str(table_path.relative_to(ROOT)), "count": len(machine_rows),
+                 "sha256": hashlib.sha256(table.encode()).hexdigest()},
+    }
+    if extra_fdes:
+        info["real_callees"] = []
+        for es, ee in extra_fdes:
+            ebody = [row.va for row in x.decode_range(image, es, ee)]
+            emissed = [hex(va) for va in ebody if va not in seen]
+            info["real_callees"].append({
+                "start": hex(es), "end": hex(ee),
+                "instructions": len(ebody),
+                "executed": len(ebody) - len(emissed),
+                "not_executed": emissed,
+            })
+    return table, info
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    write = parser.parse_args().write
+    image = x.load_image()
+    for va, size, want in WG_CONSTANTS:
+        got = int.from_bytes(image.blob[image.offset(va):image.offset(va) + size], "little")
+        if got != want:
+            raise x.EvidenceError("constant %#x moved: got %#x want %#x" % (va, got, want))
+
+    result = {"target_sha256": x.SHA256, "sections": {}}
+    tables = {}
+    for name, start, end, header, rows_fn, controls, fname, unwind_start, extra in (
+        ("withdraw_gate", WG_START, WG_END, WG_HEADER, withdraw_rows, WG_CONTROLS,
+         "withdraw_gate_115.tsv", None, ((DEQ_START, DEQ_END),)),
+    ):
+        path = TESTS / fname
+        tables[path], info = section(image, name, start, end, header, rows_fn, controls, path, unwind_start, extra)
+        result["sections"][name] = info
+
+    text = json.dumps(result, indent=1) + "\n"
+    if write:
+        for table_path, table in tables.items():
+            table_path.write_text(table)
+        RESULT.write_text(text)
+    else:
+        for table_path, table in tables.items():
+            if table_path.read_text() != table:
+                raise x.EvidenceError("stored rows differ: %s" % table_path)
+        if RESULT.read_text() != text:
+            raise x.EvidenceError("stored result differs")
+    for name, info in result["sections"].items():
+        print("%s: %d rows, %d/%d insns, %d controls (%s..%s)" % (
+            name, info["rows"]["count"], info["executed_reachable"], info["reachable_instructions"],
+            len(info["controls"]), info["start"], info["end"]))
+
+
+if __name__ == "__main__":
+    main()

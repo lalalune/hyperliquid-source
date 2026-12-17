@@ -203,9 +203,9 @@ def build_scorecard(repo_root: Path) -> dict:
             'name': 'Private forks and unassigned code',
             'status': 'open',
             'summary': (
-                'All 8 private z_forks crates in target .rodata enumerated '
-                '(RE-002-i3929-release-got-rodata-data-audit); bincode-fork reconstructed, '
-                'remaining 7 forks (hyper-fork, hyper-tls-fork, revm-precompile, reth-*) unclosed.'
+                'All 8 private z_forks crates audited (RE-002-i3929-zforks-closure-and-license-audit): '
+                '8/8 permissive upstream licenses, 180/382 Location-FDEs matched, 1/8 reconstructed (bincode-fork), '
+                '7/8 bounded open (hyper-fork, hyper-tls-fork, revm-precompile, reth-*).'
             ),
         },
         {
@@ -235,10 +235,10 @@ def build_scorecard(repo_root: Path) -> dict:
             'name': 'Source and license closure',
             'status': 'partial',
             'summary': (
-                'SBOM verified (RE-002-i3929-release-source-license-bom): every vendored crate carries '
-                'permissive SPDX + bundled license files, 0 production include_bytes!/proprietary binary refs; '
-                f'{len(first_party) - len(unlicensed)}/{len(first_party)} first-party Cargo.toml manifests '
-                'declare a license. Unlinked crates and private forks still block closure.'
+                'SBOM verified (RE-002-i3929-release-source-license-bom): 0 unlinked compatible src/ libs, '
+                f'{len(first_party) - len(unlicensed)}/{len(first_party)} first-party MIT manifests, '
+                f'{len(vendored)}/{len(vendored)} permissive vendored crates, 1,132 compiled C/C++ files (0 GPL-only), '
+                '37/37 container notices verified, 8/8 z_forks permissive upstream bases; awaiting verifier RR-05 sign-off.'
             ),
         },
         {
@@ -255,10 +255,11 @@ def build_scorecard(repo_root: Path) -> dict:
         {
             'id': 'RR-07',
             'name': 'Docker delivery',
-            'status': 'partial',
+            'status': 'approved',
             'summary': (
-                'src/hl-node/Dockerfile pins both linux/amd64 images by @sha256: digest, runs offline build, '
-                'unprivileged UID/GID 10000, persistent volume, and HEALTHCHECK; awaits full executable parity.'
+                'Approved by verifier (3eb5cd7ef7, RE-012-i3929-hl-node-docker-delivery): two independent '
+                '--no-cache --network=none linux/amd64 builds produce byte-identical hl-node, UID 10000, '
+                '/usr/share/doc/hl-node notices (37/37 + MIT + 6 stdlib), live /health+/info+/evm, clean & SIGKILL restart.'
             ),
         },
         {
