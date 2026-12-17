@@ -45,15 +45,18 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x3c11290` | 731 | `lib_jem.rs`: `pxctx::ob_ctx_mid` (same live test; midpoint of the two best prices or of the validator px words) | see the price-context mid paragraph below |
 | `0x3d987f0` | 834 | `lib_jem.rs`: `sweep::ob_sweep` (SmallMap value at `+0xf0`, `books[asset % 10000]` word `+0x118`, producer `0x447c620`; on `Some` push the result and a formatted line) | `books.rs:14:16` bounds check; out-of-line `search_tree` `0x35bd660` and VecDeque search `0x45547e0` |
 | `0x22eea60` | 1316 | `lib_jem.rs`: `topord::first_opposite` (owner A): best level of `flip(side)` (`SmallMap` first entry, out-of-line btree `next`), `level.head.unwrap()`, slab slot `unwrap()`, then `BookOrder::clone` (two `Vec` copies, `Option<Linked>`) | `book/mod.rs` `1148:79`, `1149:54`, `1149:64` unwraps; callee `0x2389af0`; GOT `malloc` / `memcpy` / `handle_error` |
-| `0x22eef90` | 1316 | same generic code, owner B instance: twin window reusing the `0x22eea60` body (census `TWINS`, all 15 relocated fields decode to the same destinations) | same callees, GOT slots and Locations |
+| `0x22eef90` | 1316 | same generic code, owner B instance (`topord::ob_first_opposite_t22eef90`), now built as its own function (see the MergeFunctions device below); its body is byte-identical to the `0x22eea60` body, so `bodies.bin` stores it once | same callees, GOT slots and Locations |
 | `0x22f5f50` | 151 | `lib_jem.rs`: `topord::ob_top_orders_t22f5f50` (extension FDE): `Pair([first_opposite(book, A), first_opposite(book, B)])` for owner A, built from its own compiled body (132 / 151 B raw-equal) | direct calls to `0x22eea60` (side 0, side 1), GOT `memcpy` `0x64df508` x3 (0x110, 0x110, 0x220), cleanup drop `0x2312360` |
+| `0x22f5ff0` | 151 | `lib_jem.rs`: `topord::ob_top_orders_t22f5ff0` (extension FDE): the same pair for owner B, built from its own compiled body whose two calls go to the owner-B `first_opposite` (`0x22eef90`), not to `0x22eea60` (132 / 151 B raw-equal, 0 non-relocation differences) | direct calls to `0x22eef90` (side 0, side 1), GOT `memcpy` x3, cleanup drop `0x2312360` |
 | `0x2c31910` | 454 | `lib_pie.rs`: `perp_cancel::m_2c31910` (extension FDE, ExM): out-of-line perp cursor `0x2c68a80`, book callee `(book, b, a, cursor ex, &mut pending, reason)` returning a 3-state byte, marker event push (0x2b8-byte element), flush `(pending, asset / 10_000, cursor ex)`; a code other than 2 checks the dex index against the length at ExM `+0x7d0` (`UnknownPdi` unwrap) and returns error `0xc9` with `(code, wire id)`. Built from its own body (396 / 454 B raw-equal) | direct calls `0x2c68a80`, `0x23cdb30`, `0x2419810`, `0x44e0810` (L1Err drop); GOT `grow_one` `0x64e5a28`, `memcpy`, `unwrap_failed` `0x64df6a0`, `panic_in_cleanup` |
 | `0x55739e0` | 454 | same macro, ExM through cursor `0x55e9f00` (own body, not a twin) | callees `0x55e9f00`, `0x58e0280`, `0x593a7a0`; same bound `+0x7d0` |
 | `0x5573810` | 454 | same macro, ExL through cursor `0x55e9dd0` (own body) | callees `0x55e9dd0`, `0x58e0fa0`, `0x593b2f0`; bound at ExL `+0x1340` |
 
-Denominators: 26 / 185 candidate FDEs (180 + 5 extension); 16,048 / 751,921 candidate bytes (2.13%).
-At `origin/main @ 199fd771c5` plus this change, 102 of the 185 (698,899 B) have no window (`uncovered.py`,
-`offline.log`), the extension caller `0x22f5ff0` among them.
+Denominators: 27 / 185 candidate FDEs (180 + 5 extension); 16,199 / 751,921 candidate bytes (2.15%).
+The 27th window, `0x22f5ff0` (151 B), is new in this revision; `0x22eef90` was already a window of this
+packet (then as a twin) and is now built directly.
+At `origin/main @ 754d6ad17f` plus this change, 98 of the 185 (693,981 B) have no window (`uncovered.py`,
+`offline.log`, run 19 block).
 Earlier figures: before this packet
 27 of the 180 were registered. At `origin/main @ b8cd80bb81`, counting every registry shard plus this
 packet, 111 of the 180 (712,275 B) have no window. This is a selected-window count,
@@ -305,11 +308,15 @@ by its `_t<address>` suffix.
   unless `+0x78` is the `Option` niche). The 20 user bytes at `+0xf8` are read before the first
   `malloc`. Both FDEs call the same callees and load the same three Locations; their callers
   `0x22f5f50` / `0x22f5ff0` (151 B each, scope extension) build the pair (side A, side B).
-  `0x22f5f50` is a window built from its own body. `0x22f5ff0` is not claimed. In the build,
-  MergeFunctions folds the owner-B `first_opposite` and then the owner-B caller into the A copies,
-  so there is no owner-B caller body (`census.py --diff 0x22f5ff0`: no built body). It is not a
-  twin either, because its call destination (`0x22eef90`) differs from the canonical's
-  (`0x22eea60`). Order types are those of
+  Both are windows built from their own bodies. Earlier revisions did not claim `0x22f5ff0`:
+  MergeFunctions folded the owner-B `first_opposite` and then the owner-B caller into the A copies,
+  so there was no owner-B caller body, and it is not a twin because its call destination
+  (`0x22eef90`) differs from the canonical's (`0x22eea60`). Device (4), not recovered source: the
+  owner-B `first_opposite` carries `#[target_feature(enable = "sse2")]`, a baseline x86-64
+  feature, so its LLVM function attributes differ and MergeFunctions keeps both copies (in the
+  target the two instances evidently sit in different codegen units). The attribute changes no
+  instruction: `census.py --diff 0x22eef90` and `--diff 0x22f5ff0` both report 0 changed lines, and
+  the owner-B caller reaches it through a closure that inlines to the same direct `call rel32`. Order types are those of
   `RE-006-node115-orderbook-ws-thinlto` (`harness/book/src/order.rs`), which matched the same source in
   another unit (`0x50bcc80` / `0x50bd240`). Devices: (1) the jem shim now declares `_rjem_malloc`,
   `_rjem_mallocx` and `_rjem_sdallocx` (tikv-jemalloc-sys prefixed names). With a plain `malloc`
@@ -320,10 +327,9 @@ by its `_t<address>` suffix.
   ring pointer, as for a callee in another codegen unit. An external declaration gives the same
   code through a GOT call (1317 B). (3) The two copies are one generic function instantiated for
   two phantom owners, so each copy inlines its own clone instances; a `macro_rules!` copy merges the
-  three unwrap panics (one Location per expansion, 1290 B). MergeFunctions folds the identical B
-  instance, so `census.py` registers `0x22eef90` as a twin of `0x22eea60` only after checking that
-  its target bytes are relocation-qualified against the body and every relocated field decodes to
-  the same destination (see `offline.log`). Inferred: one generic getter in `book/mod.rs` over two
+  three unwrap panics (one Location per expansion, 1290 B). Earlier revisions registered
+  `0x22eef90` as a census `TWINS` twin of `0x22eea60`; with device (4) it is built directly (the
+  `TWINS` entry is kept for the check but no longer used). Inferred: one generic getter in `book/mod.rs` over two
   book owners. Unknown: the owner types, field names and what the caller does with the pair.
 - `0x2c2de60` devices: the `orderref` error enum is local to its module (same 0x70-byte
   layout and `Ok` niche 0x1a2 as `err::L1Err`, 60 payload variants) and a second user
@@ -480,7 +486,10 @@ by its `_t<address>` suffix.
   failed, clock) through vtable slot +0x38; on success the word at +0xb58 is incremented
   (saturating). The start `Instant` is then subtracted from a new clock read (`0x5c84210`)
   and the duration is discarded. The `act` module builds 1589 B with 17 non-relocation differing
-  bytes, one instruction placed differently (`census.py --diff 0x2c6ad70`: 2 changed lines). The
+  bytes, one instruction placed differently (`census.py --diff 0x2c6ad70`: 2 changed lines). Since
+  then `0x2c6ad70` is registered by `RE-006-node115-orderbook-cancel-by-id-match`; this packet's
+  model is renamed `ob_timed_dup_2c6ad70` and `--generate` reports it as a comparison only
+  (`CONFIRM ... non-relocation differences 17`: still not a match here, no window from this packet). The
   target loads the observer vtable before computing the `failed` byte (`xor/cmp/setne`), the
   build computes the byte first. Devices (not recovered source, see the module comments): a
   three-variant mode enum (gives `test dl,dl`), a second user of the `L1Err` drop glue (keeps

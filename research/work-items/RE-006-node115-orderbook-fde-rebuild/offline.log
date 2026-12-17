@@ -1735,3 +1735,23 @@ $ objdump -d --no-show-raw-insn artifacts/node/115/hl-node | grep -E "(call|jmp)
  28d2795:	call   2bee760 <_ZNKSt5ctypeIc
  2913f35:	call   2bee760 <_ZNKSt5ctypeIc
  2bf2e5b:	call   2bee760 <_ZNKSt5ctypeIc
+
+== run 19: owner-B top_orders caller 0x22f5ff0 built from its own body (origin/main @ 754d6ad17f) ==
+Device: #[target_feature(enable = "sse2")] on topord::ob_first_opposite_t22eef90 (MergeFunctions keeps B apart).
+$ python3 census.py --diff 0x22f5ff0
+0x22f5ff0 target 151 B, built _ZN6ob_jem6topord22ob_top_orders_t22f5ff017h2f745c17cb4e30aaE 151 B, 0 changed lines
+
+$ python3 census.py --diff 0x22eef90
+0x22eef90 target 1316 B, built _ZN6ob_jem6topord26ob_first_opposite_t22eef9017h1b06b15f11c9d426E 1316 B, 0 changed lines
+
+$ python3 census.py --generate
+GENERATED 27 windows / 16199 B (14855 raw-equal), 21 unique bodies, 5 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c6ad70 (1589 B, already registered elsewhere): built 1589 B, non-relocation differences 17
+$ python3 census.py --verify --rebuild
+PASS: 27/27 complete-FDE windows relocation-qualified, 16199 B (14855/16199 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 uncovered.py 0 | grep candidates
+candidates 185 uncovered 98 (693981 B)
+$ python3 tools/byte_window_overlaps.py (repo root; no output = no overlaps)
