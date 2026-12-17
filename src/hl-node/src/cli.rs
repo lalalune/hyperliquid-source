@@ -245,6 +245,21 @@ fn required_options_for(sub: Subcommand) -> &'static [&'static str] {
     }
 }
 
+// The long flag dispatcher gets only the name before '=' (0x1631b37,
+// 0x1631e19). Short help and version use separate checks at 0x163048a.
+fn display_action(token: &str, sub: Option<Subcommand>) -> Option<CliAction> {
+    let name = if token.starts_with("--") {
+        token.split_once('=').map_or(token, |(name, _)| name)
+    } else {
+        token
+    };
+    match name {
+        "--help" | "-h" => Some(sub.map_or(CliAction::Help, CliAction::CommandHelp)),
+        "--version" | "-V" => Some(sub.map_or(CliAction::Version, CliAction::CommandVersion)),
+        _ => None,
+    }
+}
+
 pub fn parse_args<I, S>(args: I) -> Result<CliAction, CliError>
 where
     I: IntoIterator<Item = S>,
@@ -266,11 +281,8 @@ where
 
     while idx < items.len() {
         let tok = &items[idx];
-        if tok == "--help" || tok == "-h" {
-            return Ok(subcommand.map_or(CliAction::Help, CliAction::CommandHelp));
-        }
-        if tok == "--version" || tok == "-V" {
-            return Ok(subcommand.map_or(CliAction::Version, CliAction::CommandVersion));
+        if let Some(action) = display_action(tok, subcommand) {
+            return Ok(action);
         }
         // The recursive command parser owns a separate option table (0x1633e56).
         if subcommand.is_none() && tok == "--chain" {
@@ -278,6 +290,11 @@ where
             let raw = items
                 .get(idx)
                 .ok_or_else(|| CliError::MissingOptionValue("chain".to_string()))?;
+            // A separate display flag passes the pending-value classifier
+            // (0x162ce1d..0x162ce55) before chain validation.
+            if let Some(action) = display_action(raw, None) {
+                return Ok(action);
+            }
             chains.push(raw.as_str());
             idx += 1;
             continue;
@@ -350,6 +367,9 @@ where
                         .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?;
                     let captured = !sub.uses_common_run_options()
                         || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
+                    if captured && let Some(action) = display_action(next, subcommand) {
+                        return Ok(action);
+                    }
                     if captured && next.starts_with("--") {
                         missing_value.get_or_insert(name);
                         continue;
