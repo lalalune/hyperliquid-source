@@ -300,7 +300,7 @@ pub enum WithdrawalFinishStop {
 }
 
 /// Finished index at owner +0x1a0. Only initialized fields of each
-/// 48-byte slot are represented. The value is opaque, even on replacement.
+/// 48-byte slot are represented. Only pruning interprets the timestamp.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FinishedWithdrawals {
     // Retain the complete row as the value so entries() can borrow a pair
@@ -371,6 +371,47 @@ impl FinishedWithdrawals {
         (self.head + index) % self.slots.len()
     }
 
+    /// Remove finished withdrawals at or before the cutoff (0x44d7af4).
+    /// As in the native tree iterator, initialized timestamps have a
+    /// nonzero first word. The remaining two words compare unsigned.
+    pub fn prune(&mut self, cutoff: crate::BridgeTime) {
+        let newer = |(_, value): &FinishedRow| {
+            let (words, _) = value.as_chunks::<4>();
+            crate::BridgeTime::new(
+                i32::from_le_bytes(words[0]),
+                u32::from_le_bytes(words[1]),
+                u32::from_le_bytes(words[2]),
+            ) > cutoff
+        };
+
+        if let Some(tree) = &mut self.tree {
+            tree.retain(|_, row| newer(row));
+            // 0x3cea6bc and 0x3cea7db. Collect in key order, with exactly
+            // one slot per survivor and head zero, even for an empty tree.
+            if tree.len() < crate::small_map::TREE_MIN_ROWS {
+                let rows = self.tree.take().unwrap().into_values();
+                self.slots = rows.map(Some).collect();
+                self.len = self.slots.len();
+                self.head = 0;
+            }
+            return;
+        }
+
+        // 0x454fe50 compacts toward the existing head. Inactive native
+        // slots have no represented value, including after a full drain.
+        let mut kept = 0;
+        for i in 0..self.len {
+            let src = self.physical(i);
+            let row = self.slots[src].take().unwrap();
+            if newer(&row) {
+                let dst = self.physical(kept);
+                self.slots[dst] = Some(row);
+                kept += 1;
+            }
+        }
+        self.len = kept;
+    }
+
     /// 0x3ce0ac0. A hit exchanges all twelve bytes. Insertion
     /// writes just the low four zero bytes of the native previous-value
     /// result. Only a miss can promote a flat ring.
@@ -409,8 +450,6 @@ impl FinishedWithdrawals {
                 .collect(),
             );
         }
-        // Tree length never decreases in this insert-only projection,
-        // so the <32 demotion branch cannot be reached.
         if let Some(tree) = &mut self.tree {
             match tree.insert(key.clone(), (key.clone(), value)) {
                 Some((_, old)) => *previous = old,
