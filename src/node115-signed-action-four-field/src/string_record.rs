@@ -45,6 +45,66 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0xaa {
+        // 0x28bd1a0 uses two adjacent String niches for nested options.
+        const NONE: u64 = 1 << 63;
+        let trigger = word(8)?;
+        let details = trigger != NONE + 1;
+        let raw = word(64)?;
+        if raw >= NONE {
+            return None;
+        }
+        let asset = u32::from_le_bytes(record.get(80..84)?.try_into().ok()?);
+        // Decimal quantity has eight fractional places before trimming.
+        let quantity = format!("{}.{:08}", raw / 100_000_000, raw % 100_000_000);
+        let size = quantity.trim_end_matches('0').trim_end_matches('.');
+        let map = mode == ContainerMode::Map;
+        let header = |n: u8| if map { 0x80 | n } else { 0x90 | n };
+        let key = |out: &mut Vec<u8>, name: &[u8]| {
+            if map {
+                write_str(out, name);
+            }
+        };
+        let flag = |out: &mut Vec<u8>, name: &[u8], at: usize| {
+            let b = *record.get(at)?;
+            if b > 1 {
+                return None;
+            }
+            key(out, name);
+            out.push(0xc2 | b);
+            Some(())
+        };
+        let mut out = prefix.to_vec();
+        out.push(header(2 + u8::from(details)));
+        field_str(&mut out, mode, "type", b"twapOrder");
+        key(&mut out, b"twap");
+        out.push(header(6));
+        field_u64(&mut out, mode, "a", asset.into());
+        flag(&mut out, b"b", 84)?;
+        field_str(&mut out, mode, "s", size.as_bytes());
+        flag(&mut out, b"r", 85)?;
+        field_u64(&mut out, mode, "m", word(72)?);
+        flag(&mut out, b"t", 86)?;
+        if details {
+            key(&mut out, b"details");
+            out.push(header(2));
+            key(&mut out, b"t");
+            if trigger == NONE {
+                out.push(0xc0);
+            } else {
+                out.push(header(2));
+                field_str(&mut out, mode, "p", span(8)?);
+                flag(&mut out, b"a", 32)?;
+            }
+            key(&mut out, b"s");
+            if word(40)? == NONE {
+                out.push(0xc0);
+            } else {
+                write_str(&mut out, span(40)?);
+            }
+        }
+        return Some(out);
+    }
     if matches!(action, 0xab..=0xad) {
         // The asset follows an i64, a String, or a u32 respectively.
         let (variant, at, fields) = match action {
@@ -446,6 +506,31 @@ pub(super) fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn twap_order_absent_details_skip_both_poisoned_spans() {
+        let mut r = [0xff; 87];
+        r[..8].copy_from_slice(&0xaau64.to_le_bytes());
+        r[8..16].copy_from_slice(&((1u64 << 63) + 1).to_le_bytes());
+        r[64..].fill(0);
+        r[64..72].copy_from_slice(&1_000_000_000u64.to_le_bytes());
+        let encode =
+            |bytes: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, bytes, 0, &[]);
+        for end in 0..87 {
+            assert!(encode(&r[..end]).is_none());
+        }
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x92\xa9twapOrder\x96\0\xc2\xa210\xc2\0\xc2"
+        );
+        r[8] = 0;
+        assert!(encode(&r).is_none());
+        r[40..48].copy_from_slice(&(1u64 << 63).to_le_bytes());
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x93\xa9twapOrder\x96\0\xc2\xa210\xc2\0\xc2\x92\xc0\xc0"
+        );
+    }
+
     #[test]
     fn vault_fee_omission_and_zero_have_distinct_counts() {
         let mut r = [0; 88];
