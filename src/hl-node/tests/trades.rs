@@ -2,7 +2,9 @@
 //! each action has a signer of its own, as in `block_actions`.
 
 use std::fs;
+use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
+use std::sync::{Arc, RwLock};
 
 use action_wire::Address;
 use action_wire::eip712::ChainSelector;
@@ -14,6 +16,7 @@ use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
 use hl_node::funding::Funding;
 use hl_node::engine::{EngineError, NodeBlock, NodeEngine};
+use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
 use hl_node::perp_ledger::PerpMarket;
 use hl_node::trades::{TradeTerms, Trading};
 use node115_assets::Side;
@@ -167,6 +170,48 @@ fn trades_are_the_same_with_restarts_between_blocks() {
     assert_eq!(trading.volume(&users[1]), 2_000 + 3_060);
     // 0.0006 of all trades: 30, 30.6 and 1.02 USD.
     assert_eq!((trading.fee_value(), perps.balances[&FEES]), (36_972, 36_972));
+}
+
+#[test]
+fn a_position_is_answered_over_http_after_a_restart() {
+    let dir = Dir::new("info");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    let trade = [orders(vec![order(false, 10_000, 1_000)]), orders(vec![order(true, 10_000, 1_000)])];
+    let users = apply(&mut engine, NOW, &trade).unwrap();
+    engine.perps_mut().markets[0].mark_px = 9_000;
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+
+    let config = HttpServerConfig {
+        bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+        serve_info: true,
+        serve_evm_rpc: false,
+    };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(dir.open())), config).unwrap();
+    let ask = |dex: &str| {
+        let user: String = users[1].iter().map(|byte| format!("{byte:02x}")).collect();
+        let body = format!(r#"{{"type":"clearinghouseState","user":"0x{user}"{dex}}}"#);
+        let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+        (reply.status_code, reply.body)
+    };
+    // 10 USD paid for 9, and a fee of 0.005 from 10 USD of cash.
+    let summary = r#"{"accountValue":"8.995","totalNtlPos":"9.0","totalRawUsd":"-0.005","totalMarginUsed":"0.9"}"#;
+    let expected = [
+        r#"{"marginSummary":"#,
+        summary,
+        r#","crossMarginSummary":"#,
+        summary,
+        r#","crossMaintenanceMarginUsed":"0.45","withdrawable":"8.095","assetPositions":[{"type":"oneWay","#,
+        r#""position":{"coin":"ABC","szi":"10.0","leverage":{"type":"cross","value":10},"entryPx":"1.0","#,
+        r#""positionValue":"9.0","unrealizedPnl":"-1.0","returnOnEquity":"-1.0","liquidationPx":"0.0005263158","#,
+        r#""marginUsed":"0.9","maxLeverage":10,"#,
+        r#""cumFunding":{"allTime":"0.0","sinceOpen":"0.0","sinceChange":"0.0"}}}],"time":1735689600000}"#,
+    ];
+    assert_eq!(ask(""), (200, expected.concat()));
+    assert_eq!(ask(r#","dex":"""#), ask(""));
+    assert_eq!(ask(r#","dex":"xyz""#), (500, r#"{"error":"clearinghouseState: unknown dex"}"#.into()));
+    server.stop();
 }
 
 #[test]

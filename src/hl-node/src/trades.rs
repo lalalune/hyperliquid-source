@@ -119,6 +119,16 @@ impl Trading {
         self.positions.get(&(*user, asset.into())).copied().filter(|held| held.size != 0)
     }
 
+    /// What `user` holds in each market, also if the size is 0.
+    pub(crate) fn positions_of(&self, user: &Address) -> impl Iterator<Item = (u64, Held)> {
+        self.positions.range((*user, 0)..=(*user, u64::MAX)).map(|(key, held)| (key.1, *held))
+    }
+
+    #[cfg(test)]
+    pub(crate) fn hold(&mut self, user: Address, asset: u32, held: Held) {
+        self.positions.insert((user, asset.into()), held);
+    }
+
     /// Volume of `user` in units of 0.01 USD.
     pub fn volume(&self, user: &Address) -> u64 {
         self.volumes.get(user).map_or(0, |volume| volume.0)
@@ -706,6 +716,12 @@ mod tests {
         };
         // 9.995 USD with the position at its value, less a fifth of 10 USD:
         // 5 is below the leverage of the account.
+        // `/info` gives the same limit.
+        let shows = |s: &State, amount: &str| {
+            let reply = crate::clearinghouse_state::json(&s.perps, &B, "", NOW).unwrap();
+            assert!(reply.contains(&format!(r#""withdrawable":"{amount}""#)), "{reply}");
+        };
+        shows(&s, "7.995");
         assert_eq!(withdraw(&mut s, "7.995001"), Ok(Err(0x34)));
         assert_eq!(withdraw(&mut s, "7.995"), Ok(Ok(())));
         assert_eq!(withdraw(&mut s, "0.000001"), Ok(Err(0x34)));
@@ -713,6 +729,7 @@ mod tests {
         s.perps.balances.insert(B, -5_000);
         s.perps.markets[0].mark_px = 9_900;
         s.perps.markets[0].oracle_px = 5_000;
+        shows(&s, "7.915");
         assert_eq!(withdraw(&mut s, "7.915001"), Ok(Err(0x34)));
         assert_eq!(withdraw(&mut s, "7.915"), Ok(Ok(())));
         assert_eq!(s.held(B), (1_000, 10_000_000));
