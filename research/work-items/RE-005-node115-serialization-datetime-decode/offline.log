@@ -1,0 +1,32 @@
+== RE-005 0x4ece880 DateTime<Utc> decode, 2026-12-17, rustc 1.95.0 (59807616e 2026-04-14), cargo offline
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-datetime-decode/rebuild.py --rebuild
+  reloc +67 kind 4 varint_decode_i64 -> field 0x5659e00
+  reloc +98 kind 4 mNtB6_6Decode6decode -> field 0x5821150
+  reloc +236 kind 9 from_num_days_from_ce_opt -> field 0x64dfff0 via GOT slot RELATIVE 0x1628f50
+  reloc +470 kind 9 impxNtB9_7Display3fmt -> field 0x64e0bc8 via GOT slot RELATIVE 0x1689590
+  reloc +492 kind 9 impmNtB9_7Display3fmt -> field 0x64e0270 via GOT slot RELATIVE 0x1688a20
+  reloc +504 kind 2 anon. -> field 0x448063, template bytes equal: 30
+  reloc +520 kind 9 format_inner -> field 0x64df6e8 via GOT slot RELATIVE 0x141e3a0
+REBUILD OK: 0x4ece880..0x4eceac3 579 B, 554 raw-equal, 551/551 non-relocation bytes equal, 7 relocations (28 B)
+(exit 0)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-datetime-decode/rebuild.py --check
+  reloc +67 kind 4 varint_decode_i64 -> field 0x5659e00
+  reloc +98 kind 4 mNtB6_6Decode6decode -> field 0x5821150
+  reloc +236 kind 9 from_num_days_from_ce_opt -> field 0x64dfff0 via GOT slot RELATIVE 0x1628f50
+  reloc +470 kind 9 impxNtB9_7Display3fmt -> field 0x64e0bc8 via GOT slot RELATIVE 0x1689590
+  reloc +492 kind 9 impmNtB9_7Display3fmt -> field 0x64e0270 via GOT slot RELATIVE 0x1688a20
+  reloc +504 kind 2 anon. -> field 0x448063, template bytes equal: 30
+  reloc +520 kind 9 format_inner -> field 0x64df6e8 via GOT slot RELATIVE 0x141e3a0
+CHECK OK: 0x4ece880..0x4eceac3 579 B, 554 raw-equal, 551/551 non-relocation bytes equal, 7 relocations (28 B)
+(exit 0)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-datetime-decode/rebuild.py --negative
+NEGATIVE ok_or_else instead of match: 583 B (target 579 B), non-relocation difference offsets: None
+NEGATIVE separate i64 and u32 decodes instead of the (i64, u32) tuple: 512 B (target 579 B), non-relocation difference offsets: None
+NEGATIVE varint_decode_i64 stand-in with one caller (endian argument folded): 577 B (target 579 B), non-relocation difference offsets: None
+(exit 0)
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x26e2c30 --stop-address=0x26e2e73 artifacts/node/115/hl-node | grep call   (579 B twin: different direct callees, not reused)
+ 26e2c72:	call   2935ae0 
+ 26e2c91:	call   2cd79c0 
+ 26e2d1a:	call   QWORD PTR [rip+0x3dfd2d0]        # 64dfff0 
+ 26e2e36:	call   QWORD PTR [rip+0x3dfc8ac]        # 64df6e8 
+DONE

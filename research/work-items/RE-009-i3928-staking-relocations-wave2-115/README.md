@@ -7,8 +7,8 @@ Strictly zero-peeking relocation placement for **99** registered first-party Lin
 - Artifact: `artifacts/node/115/hl-node` (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`)
 - Component: `staking` (`#3928`)
 - Windows upgraded: **99** (`484,962 B`)
-- Relocations placed (zero-peeking): **3431 / 6457** (`3026` remaining)
-- Raw-equal bytes: **`460,078` -> `473,157 B` (`+13,079 B`, `97.57%`)**
+- Relocations placed (zero-peeking): **3424 / 6457** (`3033` remaining)
+- Raw-equal bytes: **`460,078` -> `473,129 B` (`+13,051 B`, `97.56%`)**
 - Newly 100.00% raw-equal windows: **+8**
 
 ## Zero-Peeking Provenance

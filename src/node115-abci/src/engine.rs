@@ -662,12 +662,20 @@ impl AbciEngine {
                 .clocks
                 .as_mut()
                 .ok_or(ApplyBlockPipelineError::MissingRestoredClocks)?;
-            if let Some(guard) = &mut self.state.begin_block_logic_guard {
-                guard
+            let new_bucket = match &mut self.state.begin_block_logic_guard {
+                Some(guard) => guard
                     .advance(incoming)
-                    .ok_or(ApplyBlockPipelineError::ZeroBeginBlockPeriod)?;
-            }
+                    .ok_or(ApplyBlockPipelineError::ZeroBeginBlockPeriod)?,
+                None => false,
+            };
             clocks.advance_for_replay(incoming);
+            // On a new bucket, 0x54bcc64 and 0x54bcce4 compare the stored
+            // signed dates even when the incoming clock did not replace them.
+            if new_bucket && (clocks.previous.date_word as i32) < (clocks.current.date_word as i32) {
+                // The zero stores at 0x54bcd89 and 0x54bcd92 cover +0xb40/+0xb48.
+                self.state.actions.checks = 0;
+                self.state.actions.successful_checks = 0;
+            }
         }
         self.state.advance_block(input.block.new_round);
         execute(&mut self.state);

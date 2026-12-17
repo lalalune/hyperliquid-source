@@ -40,7 +40,24 @@ fn check(
     traffic.record(Direction::In, PEER, 11);
     traffic.record(Direction::Out, OTHER, 17);
     traffic.record(Direction::Out, PEER, 3);
-    let result = write_recorded(&mut writer, &vec![7; size], port, PEER, &mut traffic);
+    let mut stats = Lz4Stats::new();
+    let result = write_recorded(
+        &mut writer,
+        &vec![7; size],
+        port,
+        PEER,
+        &mut traffic,
+        Some(&mut stats),
+    );
+    if port == 4000 {
+        // The compressed failure charges the whole frame to traffic,
+        // but only the selected body to the codec.
+        assert_eq!(stats.outbound.wire_bytes, charge - 5);
+        assert_eq!(stats.outbound.raw_bytes, size as u64);
+        assert_eq!(stats.outbound.compressed_frames, 1);
+    } else {
+        assert_eq!(stats.outbound.wire_bytes, 0);
+    }
     match result {
         Ok((written, compressed)) => {
             assert_eq!(failure, None);

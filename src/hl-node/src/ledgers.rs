@@ -41,6 +41,7 @@ use crate::bridge_ledger;
 use crate::delegation;
 use crate::epochs::EpochTracker;
 use crate::perp_ledger::PerpLedger;
+use crate::trades::Trading;
 use crate::spot_send::TokenIds;
 use crate::validators;
 
@@ -464,6 +465,7 @@ impl Ledgers {
             delegation::encode(&self.delegations),
             validators::encode(&self.validators),
             self.epochs.encode(),
+            Trading::encode(self.perps.trading.as_ref()),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -585,6 +587,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.epochs = EpochTracker::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.trading = Trading::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -777,7 +782,14 @@ mod tests {
 
     /// The state before epochs were stored.
     fn without_epochs() -> Ledgers {
-        Ledgers { epochs: EpochTracker::default(), ..full() }
+        Ledgers { epochs: EpochTracker::default(), ..without_trading() }
+    }
+
+    /// The state before trades were stored.
+    fn without_trading() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.perps.trading = None;
+        ledgers
     }
 
     /// The state before the leverage of accounts was stored.
@@ -911,6 +923,7 @@ mod tests {
             without_delegations(),
             without_validators(),
             without_epochs(),
+            without_trading(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

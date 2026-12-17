@@ -1,0 +1,74 @@
+artifacts/node/115/hl-node: OK
+00000000064e0aa0  0000000000000008 R_X86_64_RELATIVE                         16290d0
+00000000064e0f70  0000000000000008 R_X86_64_RELATIVE                         15ed960
+00000000064e0f78  0000000000000008 R_X86_64_RELATIVE                         162a9a0
+ 450d00 00000000 00752241 00000000 00c07240  .....u"A......r@
+ 454770 00000000 7e187e41 00000000 00c07240  ....~.~A......r@
+ 4679d0 ded6ff7f 7f510100 ffc99a3b 889b1001  .....Q.....;....
+ 3c3bd6d:	39 42 08             	cmp    DWORD PTR [rdx+0x8],eax
+ 3c3bd70:	0f 82 2b 01 00 00    	jb     3c3bea1
+ 3c3bd76:	41 c7 45 08 00 00 00 00 	mov    DWORD PTR [r13+0x8],0x0
+ 3c3bea6:	66 c7 00 41 01       	mov    WORD PTR [rax],0x141
+ 3c3bf30:	e8 3b f8 a8 ff       	call   36cb770
+ 36cb893:	40 fe cd             	dec    bpl
+ 36cb898:	40 80 fd 02          	cmp    bpl,0x2
+ 36cb89c:	0f 92 c0             	setb   al
+ 36cb89f:	48 8d 15 5a 54 d8 fc 	lea    rdx,[rip+0xfffffffffcd8545a]        # 450d00
+ 36cb8a6:	f2 0f 10 04 c2       	movsd  xmm0,QWORD PTR [rdx+rax*8]
+ 36cb8b9:	ff 15 b1 56 e1 02    	call   QWORD PTR [rip+0x2e156b1]        # 64e0f70
+ 36cb8c1:	b9 00 ca 9a 3b       	mov    ecx,0x3b9aca00
+ 36cb8c6:	48 f7 e1             	mul    rcx
+ 36cb8d5:	48 b8 ff ff ff ff ff ff ff 7f 	movabs rax,0x7fffffffffffffff
+ 36cb916:	ff 15 5c 56 e1 02    	call   QWORD PTR [rip+0x2e1565c]        # 64e0f78
+ 36cb93b:	76 5e                	jbe    36cb99b
+ 36cb957:	72 42                	jb     36cb99b
+ 36cb981:	ff 15 19 51 e1 02    	call   QWORD PTR [rip+0x2e15119]        # 64e0aa0
+ 36cb987:	85 c0                	test   eax,eax
+ 36cb989:	74 10                	je     36cb99b
+ 36cb994:	0f 13 44 24 24       	movlps QWORD PTR [rsp+0x24],xmm0
+ 36cb9a3:	4c 8d 2d 26 c0 d9 fc 	lea    r13,[rip+0xfffffffffcd9c026]        # 4679d0
+ 36cb9aa:	49 8b 45 00          	mov    rax,QWORD PTR [r13+0x0]
+ 36cb9b3:	41 8b 45 08          	mov    eax,DWORD PTR [r13+0x8]
+ 36cb9c0:	48 8d 54 24 10       	lea    rdx,[rsp+0x10]
+ 36cb9cb:	e8 50 40 60 00       	call   3ccfa20
+ 36cb9f9:	4c 89 3c 08          	mov    QWORD PTR [rax+rcx*1],r15
+ 3c3f43a:	fe ca                	dec    dl
+ 3c3f43e:	80 fa 02             	cmp    dl,0x2
+ 3c3f441:	0f 92 c0             	setb   al
+ 3c3f444:	48 8d 0d 25 53 81 fc 	lea    rcx,[rip+0xfffffffffc815325]        # 454770
+ 3c3f44b:	f2 0f 10 04 c1       	movsd  xmm0,QWORD PTR [rcx+rax*8]
+ 3c3f45e:	ff 15 0c 1b 8a 02    	call   QWORD PTR [rip+0x28a1b0c]        # 64e0f70
+ 3c3f4bb:	ff 15 b7 1a 8a 02    	call   QWORD PTR [rip+0x28a1ab7]        # 64e0f78
+ 3c3f4e0:	76 5e                	jbe    3c3f540
+ 3c3f4fc:	72 42                	jb     3c3f540
+ 3c3f526:	ff 15 74 15 8a 02    	call   QWORD PTR [rip+0x28a1574]        # 64e0aa0
+ 3c3f52c:	85 c0                	test   eax,eax
+ 3c3f52e:	74 10                	je     3c3f540
+ 3c3f539:	0f 13 44 24 24       	movlps QWORD PTR [rsp+0x24],xmm0
+ 3c3f548:	4c 8d 3d 81 84 82 fc 	lea    r15,[rip+0xfffffffffc828481]        # 4679d0
+ 3c3f54f:	49 8b 07             	mov    rax,QWORD PTR [r15]
+ 3c3f556:	41 8b 47 08          	mov    eax,DWORD PTR [r15+0x8]
+ 3c3f584:	89 48 10             	mov    DWORD PTR [rax+0x10],ecx
+ 3c3f58b:	48 89 48 08          	mov    QWORD PTR [rax+0x8],rcx
+ 162a9a4:	8b 76 04             	mov    esi,DWORD PTR [rsi+0x4]
+ 162a9c9:	81 fe 00 ca 9a 3b    	cmp    esi,0x3b9aca00
+ 162a9cf:	7c 41                	jl     162aa12
+ 162a9d1:	48 85 d2             	test   rdx,rdx
+ 162a9d4:	7f 36                	jg     162aa0c
+ 162aa0c:	81 c6 00 36 65 c4    	add    esi,0xc4653600
+ 162aa12:	49 01 d0             	add    r8,rdx
+ 162aa1b:	01 c6                	add    esi,eax
+ 162aa25:	81 fe ff c9 9a 3b    	cmp    esi,0x3b9ac9ff
+ 162aa2b:	76 20                	jbe    162aa4d
+ 162915b:	31 c0                	xor    eax,eax
+ 162924f:	41 69 d0 90 01 00 00 	imul   edx,r8d,0x190
+ 1629256:	8d 34 17             	lea    esi,[rdi+rdx*1]
+ 1629259:	81 c6 01 00 fc ff    	add    esi,0xfffc0001
+ 162925f:	81 fe 02 00 f8 ff    	cmp    esi,0xfff80002
+ 1629265:	72 b4                	jb     162921b
+ 1629274:	c1 e7 0d             	shl    edi,0xd
+ 1629279:	41 c1 e2 04          	shl    r10d,0x4
+ 3d5c66a:	8b 4e 08             	mov    ecx,DWORD PTR [rsi+0x8]
+ 3d5c66d:	3b 4a 08             	cmp    ecx,DWORD PTR [rdx+0x8]
+ 3d5c670:	0f 92 c1             	setb   cl
+ 3d5c676:	48 01 c8             	add    rax,rcx

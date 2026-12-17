@@ -45,8 +45,19 @@ Two adjustments:
 
 About 49,000 older windows across `dep-*` shards also use
 `RE-002-node115-*-link/linked-code.bin` sources. They predate this commit and
-are under the placed-operand policy review, so they are left unchanged. The open
-PR #11234 uses the same method and was not merged.
+are under the placed-operand policy review, so they are left unchanged. PR #11234 subsequently merged as 1f24c4dd8b.
+
+## PR #11234 recheck on Linux x86-64 node #115
+
+The 387 comparisons in [the ledger](withdrawn-11234.tsv) used destinations
+recovered from #115. At f2a310460f all 387 were dependency rows, including
+95 subsequently reclassified EVM RPC bodies. The tested registry keeps all
+owners and extents. It replaces 368 images with the earlier candidates and
+19 with [unplaced Hyper compiler sections](../RE-002-node115-hashbrown-hyper-upgrades/unplaced.json).
+All 387 are partial. Of their 106,880 bytes, 13,308 differ from #115.
+The ledger names the resulting sources and the withdrawn paths. The earlier
+33-packet withdrawal and its measurements remain separate. The live check
+covers both sets of paths. See [offline verification](offline-11234.log).
 
 Both tests below failed on main before this work and pass now (see offline.log):
 `test_audit_i3929_harness_same_extent_census_115` (occupied overlap at 0x14f0200,
@@ -55,7 +66,7 @@ against `RE-001-node115-foundation-worker/records.json`) and
 
 ## Files
 
-- `ids.json`: the restored, re-added and dropped records, plus the 33 withdrawn packets.
+- `ids.json`: the restored, re-added and dropped records, plus both sets of withdrawn packets.
 - `check.py`: verifies the live registry. It needs no git history.
 - `withdraw.py`: the one-shot tool that made the change. It reads `21befe919`
   and its parent with `git show`, so it needs full history and no test runs it.

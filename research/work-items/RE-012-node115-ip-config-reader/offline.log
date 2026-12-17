@@ -1,0 +1,44 @@
+offline.log for RE-012-node115-ip-config-reader (2026-12-17, transport worker)
+
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ RUSTFLAGS='-C link-arg=-Wl,--emit-relocs' CARGO_TARGET_DIR=work/tr/rcp1 cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-ip-config-reader/Cargo.toml --offline --locked --release
+    Finished `release` profile [optimized] target(s) in 15.43s
+
+$ RUSTFLAGS='-C link-arg=-Wl,--emit-relocs' CARGO_TARGET_DIR=work/tr/rcp2 cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-ip-config-reader/Cargo.toml --offline --locked --release
+    Finished `release` profile [optimized] target(s) in 15.86s
+
+$ python3 -B research/work-items/RE-012-node115-ip-config-reader/check.py work/tr/rcp1 --write
+{"start": "0x47735e0", "bytes": 810, "raw_equal_bytes": 725, "relocation_bytes": 100, "relocation_qualified": true, "relocations": 25, "referent_bijection": true, "call_sites_equal": true, "rodata_shared_prefixes": [17, 2, 3], "jump_tables_equal": []}
+{"start": "0x50dd140", "bytes": 810, "raw_equal_bytes": 724, "relocation_bytes": 100, "relocation_qualified": true, "relocations": 25, "referent_bijection": true, "call_sites_equal": true, "rodata_shared_prefixes": [17, 2, 3], "jump_tables_equal": []}
+{"start": "0x50dd470", "bytes": 115, "raw_equal_bytes": 85, "relocation_bytes": 32, "relocation_qualified": true, "relocations": 8, "referent_bijection": true, "call_sites_equal": true, "rodata_shared_prefixes": [13], "jump_tables_equal": []}
+{"start": "0x50dd570", "bytes": 160, "raw_equal_bytes": 122, "relocation_bytes": 40, "relocation_qualified": true, "relocations": 10, "referent_bijection": true, "call_sites_equal": true, "rodata_shared_prefixes": [23, 0], "jump_tables_equal": [true]}
+$ python3 -B research/work-items/RE-012-node115-ip-config-reader/check.py work/tr/rcp2
+{"start": "0x47735e0", "bytes": 810, "raw_equal_bytes": 725, "relocation_bytes": 100, "relocation_qualified": true, "relocations": 25, "referent_bijection": true, "call_sites_equal": true, "rodata_shared_prefixes": [17, 2, 3], "jump_tables_equal": []}
+{"start": "0x50dd140", "bytes": 810, "raw_equal_bytes": 724, "relocation_bytes": 100, "relocation_qualified": true, "relocations": 25, "referent_bijection": true, "call_sites_equal": true, "rodata_shared_prefixes": [17, 2, 3], "jump_tables_equal": []}
+{"start": "0x50dd470", "bytes": 115, "raw_equal_bytes": 85, "relocation_bytes": 32, "relocation_qualified": true, "relocations": 8, "referent_bijection": true, "call_sites_equal": true, "rodata_shared_prefixes": [13], "jump_tables_equal": []}
+{"start": "0x50dd570", "bytes": 160, "raw_equal_bytes": 122, "relocation_bytes": 40, "relocation_qualified": true, "relocations": 10, "referent_bijection": true, "call_sites_equal": true, "rodata_shared_prefixes": [23, 0], "jump_tables_equal": [true]}
+exit=0
+
+$ python3 -B research/work-items/RE-012-node115-ip-config-reader/variants.py work/tr/rcv
+final: bytes=810 target=810 differing_lines=0
+tail_both: bytes=800 target=810 differing_lines=10
+tail_json: bytes=814 target=810 differing_lines=2
+tail_rmp: bytes=787 target=810 differing_lines=10
+from_slice: bytes=800 target=810 differing_lines=12
+inline_depth: bytes=896 target=810 differing_lines=127
+no_raw_value: bytes=801 target=810 differing_lines=5
+single_user: bytes=896 target=810 differing_lines=127
+
+
+$ python3 -B -m unittest -v tests/test_transport_ip_config_reader_115.py
+test_committed_bytes_are_relocation_qualified (tests.test_transport_ip_config_reader_115.IpConfigReader.test_committed_bytes_are_relocation_qualified) ... ok
+test_manifest (tests.test_transport_ip_config_reader_115.IpConfigReader.test_manifest) ... ok
+test_negative_control_bitflip (tests.test_transport_ip_config_reader_115.IpConfigReader.test_negative_control_bitflip) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.146s
+
+OK
+(run before this log was finalized; rerun after the final manifest gives the same result)

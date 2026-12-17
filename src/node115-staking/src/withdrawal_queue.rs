@@ -9,7 +9,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::delegation::{StakingChain, add_secs_saturating};
+use crate::delegation::StakingChain;
 use crate::jailing::{Address, JailingTime};
 
 /// Exact native error tags emitted by `0x3c3bbd0` and `0x36cb770`.
@@ -103,7 +103,7 @@ impl WithdrawalQueueState {
     pub fn lock_long_term(&mut self, chain: StakingChain, now: JailingTime, user: Address) {
         self.user_balances.entry(user).or_default();
         self.long_term_lockups
-            .insert(user, add_secs_saturating(now, long_term_lock_secs(chain)));
+            .insert(user, now.cooldown_deadline(long_term_lock_secs(chain), 0));
     }
 
     /// Reconstructs `0x3c3bbd0` (`c_staking::queue_withdrawal`) -> `0x36cb770` (`WithdrawalQueue::enqueue`).
@@ -147,7 +147,9 @@ impl WithdrawalQueueState {
                 pending_count: summary.pending_count.saturating_add(1),
             },
         );
-        let maturity = add_secs_saturating(now, withdrawal_delay_secs(chain));
+        // Enqueue and lock_long_term both adjust leap seconds (0x162a9a0)
+        // and use the maximum timestamp at 0x4679d0 if date addition fails.
+        let maturity = now.cooldown_deadline(withdrawal_delay_secs(chain), 0);
         self.queue_by_maturity
             .entry(maturity)
             .or_default()

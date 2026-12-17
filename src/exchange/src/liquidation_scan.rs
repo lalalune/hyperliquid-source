@@ -15,7 +15,7 @@ pub const LEAST_PLANNED_DEBT: u64 = 1_000_000;
 
 /// `0x3876bd3`: whether an account is to be liquidated, and if so, whether `0x36961e0` works
 /// out amounts for it. It does not for a small debt, or for one beyond the last weighted sum.
-fn outcome(value: &AccountValue) -> Option<bool> {
+pub(crate) fn outcome(value: &AccountValue) -> Option<bool> {
     let [_, start, full] = value.weighted;
     if value.borrowed > full {
         Some(false)
