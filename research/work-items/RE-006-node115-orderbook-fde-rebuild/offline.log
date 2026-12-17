@@ -1247,3 +1247,33 @@ $ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py _
 variant=ff_whole: built 986 B, 86 changed lines
 variant=ff_rebuild: built 976 B, 86 changed lines
 variant=ff_rebuild_destr: built 976 B, 86 changed lines
+== run 2026-12-17 n: scope extension 0x22f5f50 / 0x22f5ff0 (origin/main @ 93e7caac37) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 23 windows / 14686 B (13535 raw-equal), 19 unique bodies, 6 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 23/23 complete-FDE windows relocation-qualified, 14686 B (13535/14686 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x22f5ff0
+no built body named for 0x22f5ff0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 3
+candidates 182 uncovered 110 (710304 B)
+0x22f5ff0 151 orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
+0x2415580 635 orderbook:l1/src/books.rs:14:16
++ objdump -d -M intel --start-address=0x22f5f50 --stop-address=0x22f6087 artifacts/node/115/hl-node | grep call
+ 22f5f67:	call   22eea60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a599d0>
+ 22f5f7c:	call   22eea60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a599d0>
+ 22f5f9b:	call   r15
+ 22f5fb3:	call   r15
+ 22f5fc1:	call   r15
+ 22f5fda:	call   2312360 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a360d0>
+ 22f5fe2:	call   63f0a50 <_Unwind_Resume@plt>
+ 22f6007:	call   22eef90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a594a0>
+ 22f601c:	call   22eef90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a594a0>
+ 22f603b:	call   r15
+ 22f6053:	call   r15
+ 22f6061:	call   r15
+ 22f607a:	call   2312360 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a360d0>
+ 22f6082:	call   63f0a50 <_Unwind_Resume@plt>

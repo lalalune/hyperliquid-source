@@ -1083,5 +1083,20 @@
    "size": 315,
    "attribution": "orderbook:l1/src/books.rs:14:16"
   }
+ ],
+ "extension_basis": "Scope extension (run 2026-12-17 n): complete .eh_frame .text FDEs outside the 180 whose only direct calls besides GOT memcpy and the cleanup drop are matched candidate FDEs of this packet; attribution = the called candidate",
+ "extension_fdes": [
+  {
+   "start": "0x22f5f50",
+   "end": "0x22f5fe7",
+   "size": 151,
+   "attribution": "orderbook:caller of 0x22eea60 (l1/src/book/book/mod.rs:1148:79)"
+  },
+  {
+   "start": "0x22f5ff0",
+   "end": "0x22f6087",
+   "size": 151,
+   "attribution": "orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)"
+  }
  ]
 }

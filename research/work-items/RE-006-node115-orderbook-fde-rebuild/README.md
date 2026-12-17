@@ -9,11 +9,14 @@
 - Scope included: complete `.eh_frame` `.text` FDEs listed in `candidates.json` (the 180 FDEs of
   `RE-006-node115-orderbook-closure`: 176 FDEs that reference an `l1/src/book/*`, `l1/src/slab/*` or
   `l1/src/books.rs` panic `Location`, plus 4 audited business FDEs) that had no window in
-  `research/byte-windows.json`. Excluded: everything else; no gate is requested.
+  `research/byte-windows.json`. Scope extension (`extension_fdes` in `candidates.json`): the two
+  151-B callers `0x22f5f50` / `0x22f5ff0`, whose only direct calls besides GOT `memcpy` and the
+  cleanup drop `0x2312360` are candidate FDEs of this packet (`0x22eea60` / `0x22eef90`).
+  Excluded: everything else; no gate is requested.
 
 ## Result
 
-**22 windows / 14,535 B, all complete FDEs, 0 non-relocation differences, 13,403 / 14,535 B raw-equal.**
+**23 windows / 14,686 B, all complete FDEs, 0 non-relocation differences, 13,535 / 14,686 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -40,8 +43,12 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x3d987f0` | 834 | `lib_jem.rs`: `sweep::ob_sweep` (SmallMap value at `+0xf0`, `books[asset % 10000]` word `+0x118`, producer `0x447c620`; on `Some` push the result and a formatted line) | `books.rs:14:16` bounds check; out-of-line `search_tree` `0x35bd660` and VecDeque search `0x45547e0` |
 | `0x22eea60` | 1316 | `lib_jem.rs`: `topord::first_opposite` (owner A): best level of `flip(side)` (`SmallMap` first entry, out-of-line btree `next`), `level.head.unwrap()`, slab slot `unwrap()`, then `BookOrder::clone` (two `Vec` copies, `Option<Linked>`) | `book/mod.rs` `1148:79`, `1149:54`, `1149:64` unwraps; callee `0x2389af0`; GOT `malloc` / `memcpy` / `handle_error` |
 | `0x22eef90` | 1316 | same generic code, owner B instance: twin window reusing the `0x22eea60` body (census `TWINS`, all 15 relocated fields decode to the same destinations) | same callees, GOT slots and Locations |
+| `0x22f5f50` | 151 | `lib_jem.rs`: `topord::ob_top_orders_t22f5f50` (extension FDE): `Pair([first_opposite(book, A), first_opposite(book, B)])` for owner A, built from its own compiled body (132 / 151 B raw-equal) | direct calls to `0x22eea60` (side 0, side 1), GOT `memcpy` `0x64df508` x3 (0x110, 0x110, 0x220), cleanup drop `0x2312360` |
 
-Denominators: 22 / 180 candidate FDEs; 14,535 / 750,257 candidate bytes (1.94%). Before this packet
+Denominators: 23 / 182 candidate FDEs (180 + 2 extension); 14,686 / 750,559 candidate bytes (1.96%).
+At `origin/main @ 93e7caac37` plus this change, 110 of the 182 (710,304 B) have no window (`uncovered.py`,
+`offline.log`), the extension caller `0x22f5ff0` among them.
+Earlier figures: before this packet
 27 of the 180 were registered. At `origin/main @ b8cd80bb81`, counting every registry shard plus this
 packet, 111 of the 180 (712,275 B) have no window. This is a selected-window count,
 not a census of the order book.
@@ -271,8 +278,12 @@ by its `_t<address>` suffix.
   order field by field with two heap copies (`count * 8` from `+0x58`, and `count * 32` from `+0x80`
   unless `+0x78` is the `Option` niche). The 20 user bytes at `+0xf8` are read before the first
   `malloc`. Both FDEs call the same callees and load the same three Locations; their callers
-  `0x22f5f50` / `0x22f5ff0` (151 B each, not candidates, not claimed) build the pair (side A, side B)
-  and also rebuild with 0 non-relocation differences in scratch. Order types are those of
+  `0x22f5f50` / `0x22f5ff0` (151 B each, scope extension) build the pair (side A, side B).
+  `0x22f5f50` is a window built from its own body. `0x22f5ff0` is not claimed. In the build,
+  MergeFunctions folds the owner-B `first_opposite` and then the owner-B caller into the A copies,
+  so there is no owner-B caller body (`census.py --diff 0x22f5ff0`: no built body). It is not a
+  twin either, because its call destination (`0x22eef90`) differs from the canonical's
+  (`0x22eea60`). Order types are those of
   `RE-006-node115-orderbook-ws-thinlto` (`harness/book/src/order.rs`), which matched the same source in
   another unit (`0x50bcc80` / `0x50bd240`). Devices: (1) the jem shim now declares `_rjem_malloc`,
   `_rjem_mallocx` and `_rjem_sdallocx` (tikv-jemalloc-sys prefixed names). With a plain `malloc`
