@@ -941,3 +941,24 @@ fn state_string_rejection_owns_only_valid_text_diagnostics() {
         );
     }
 }
+
+#[test]
+fn binary_checkpoint_rejects_at_first_field_or_missing_element() {
+    use node115_abci::state::restore::CheckpointPrefix::{Binary, Str};
+    for (body, expected) in [
+        (&[][..], "invalid length 0, expected struct AbciStateDe with 1 element"),
+        (&[255, 0x80], "invalid type: integer `255`, expected struct Exchange"),
+    ] {
+        let mut text = String::new();
+        let error = Binary(body).binary_rejection(|s| {
+            text = s;
+            17
+        });
+        assert_eq!(text, expected);
+        assert_eq!(
+            error,
+            Some(DecoderError::Rmp([6, text.capacity() as u64, 17, text.len() as u64]))
+        );
+    }
+    assert_eq!(Str(b"").binary_rejection(|_| panic!()), None);
+}

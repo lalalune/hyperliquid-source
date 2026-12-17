@@ -98,6 +98,19 @@ pub enum CheckpointPrefix<'a> {
 }
 
 impl CheckpointPrefix<'_> {
+    /// 0x2f909a0 receives the entire binary body as a sequence. The
+    /// first field expects Exchange, so even a single byte fails there.
+    pub fn binary_rejection(&self, store: impl FnOnce(String) -> u64) -> Option<DecoderError> {
+        let Self::Binary(body) = self else {
+            return None;
+        };
+        let message = match body.first() {
+            None => "invalid length 0, expected struct AbciStateDe with 1 element".to_owned(),
+            Some(byte) => format!("invalid type: integer `{byte}`, expected struct Exchange"),
+        };
+        Some(DecoderError::owned_rmp(message, store))
+    }
+
     /// The top-level AbciStateDe visitor rejects even valid strings.
     /// Return an offline handle from store for the owned tag-6 diagnostic.
     /// Invalid UTF-8 replaces the temporary byte-array rejection at
@@ -109,9 +122,7 @@ impl CheckpointPrefix<'_> {
         let words = match std::str::from_utf8(bytes) {
             Ok(text) => {
                 let message = format!("invalid type: string {text:?}, expected struct AbciStateDe");
-                let capacity = message.capacity() as u64;
-                let len = message.len() as u64;
-                [6, capacity, store(message), len]
+                return Some(DecoderError::owned_rmp(message, store));
             }
             Err(error) => {
                 let reason = error.error_len().map_or(0, |n| 1 | ((n as u64) << 8));
@@ -429,6 +440,12 @@ const IO_KINDS: [&str; 42] = [
 ];
 
 impl DecoderError {
+    fn owned_rmp(message: String, store: impl FnOnce(String) -> u64) -> Self {
+        let capacity = message.capacity() as u64;
+        let len = message.len() as u64;
+        Self::Rmp([6, capacity, store(message), len])
+    }
+
     /// Resolve markers and inline I/O kinds locally, leaving other I/O and
     /// text handles to the caller. Reject invalid marker and kind records.
     pub fn checkpoint_detail(&self, render: impl FnOnce(RmpArgument) -> String) -> Option<String> {
