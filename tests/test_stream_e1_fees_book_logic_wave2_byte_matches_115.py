@@ -20,6 +20,13 @@ RECORDS_PATH = PACKET_DIR / "records.json"
 MANIFEST_PATH = PACKET_DIR / "MANIFEST.sha256"
 
 
+def setUpModule():
+    # The FDE index is generated, untracked output; a fresh checkout has none.
+    if not (REPO_ROOT / 'work/index/node-115-fde.tsv').is_file():
+        subprocess.run([sys.executable, 'tools/fde_extents.py', '--release', '115'],
+                       cwd=REPO_ROOT, check=True, capture_output=True)
+
+
 class StreamE1FeesBookLogicWave2ByteMatches115Tests(unittest.TestCase):
     def test_verify_self_test_passes(self) -> None:
         proc = subprocess.run(

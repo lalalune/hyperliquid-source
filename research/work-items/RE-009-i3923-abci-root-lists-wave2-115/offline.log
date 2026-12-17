@@ -1,0 +1,52 @@
++ p=research/work-items/RE-009-i3923-abci-root-lists-wave2-115
++ for d in work/build-a work/build-b
++ bash research/work-items/RE-009-i3923-abci-root-lists-wave2-115/build.sh work/build-a
++ for d in work/build-a work/build-b
++ bash research/work-items/RE-009-i3923-abci-root-lists-wave2-115/build.sh work/build-b
++ work/build-a/large-test
+
+running 2 tests
+test tests::items_then_length ... ok
+test tests::keys_then_values_then_table_length ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B research/work-items/RE-009-i3923-abci-root-lists-wave2-115/replay.py work/build-a work/build-b
+RE-009-i3923-abci-root-lists-wave2-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+FDEs of a model length 585 matched earlier 50 models 22 unused [19, 20, 21] matches 26
+bytes 10774 relocation 968 raw equal 9833
+0x3d66e80 400 model 0 leaves [[16, 8], [8, 8]] direct ['0x37b961e']
+0x3d67350 402 model 2 leaves [[22, 1], [8, 8]] direct ['0x4507940']
+0x3d67690 408 model 3 leaves [[1296, 8], [8, 8]] direct ['0x43cfeb0']
+0x3d67b70 402 model 4 leaves [[80, 8], [8, 8]] direct ['0x45079e0']
+0x3d67eb0 402 model 4 leaves [[80, 8], [8, 8]] direct ['0x41f7c30']
+0x3d68050 402 model 5 leaves [[20, 4], [8, 8]] direct ['0x4507a20']
+0x3d681f0 408 model 7 leaves [[288, 8], [8, 8]] direct ['0x3f47000']
+0x3d68520 402 model 6 leaves [[20, 1], [8, 8]] direct ['0x45079b0']
+0x3d686c0 400 model 0 leaves [[16, 8], [8, 8]] direct ['0x4507920']
+0x3d689f0 408 model 8 leaves [[512, 8], [8, 8]] direct ['0x4307630']
+0x3d68b90 432 model 9 leaves [[4, 4], [8, 8]] direct ['0x4507980']
+0x3d68ee0 402 model 2 leaves [[22, 1], [8, 8]] direct ['0x4507a30']
+0x3d69220 402 model 10 leaves [[24, 8], [8, 8]] direct ['0x4507a10']
+0x3d693c0 402 model 1 leaves [[48, 8], [8, 8]] direct ['0x45079a0']
+0x3d69560 402 model 11 leaves [[32, 8], [8, 8]] direct ['0x4507960']
+0x3d69700 402 model 1 leaves [[48, 8], [8, 8]] direct ['0x4507950']
+0x3d69be0 402 model 1 leaves [[48, 8], [8, 8]] direct ['0x4507930']
+0x3d69d80 402 model 12 leaves [[56, 8], [8, 8]] direct ['0x4507970']
+0x3d69f20 400 model 0 leaves [[16, 8], [8, 8]] direct ['0x45079f0']
+0x3d6a250 408 model 13 leaves [[152, 8], [8, 8]] direct ['0x45079d0']
+0x3d6a8d0 402 model 14 leaves [[72, 8], [8, 8]] direct ['0x4507a00']
+0x3d6ada0 416 model 15 leaves [[8, 8], [8, 8]] direct ['0x4507910']
+0x3d6b0e0 402 model 11 leaves [[32, 8], [8, 8]] direct ['0x4507990']
+0x3d6b280 403 model 16 leaves [[21, 1], [8, 8]] direct ['0x45079c0']
+0x3d6b5c0 408 model 17 leaves [[344, 8], [8, 8]] direct ['0x3d1dd70']
+0x46a43e0 655 model 18 leaves [[20, 1], [80, 8], [8, 8]] direct ['0x43d9e5e']
++ python3 -B -m unittest -v tests/test_i3923_root_lists_wave2_115.py
+test_call_sites_reach_the_visitor (tests.test_i3923_root_lists_wave2_115.RootListsWave2Tests.test_call_sites_reach_the_visitor) ... ok
+test_population (tests.test_i3923_root_lists_wave2_115.RootListsWave2Tests.test_population) ... ok
+test_reject_wrong_leaf_sizes_and_bytes (tests.test_i3923_root_lists_wave2_115.RootListsWave2Tests.test_reject_wrong_leaf_sizes_and_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 12.820s
+
+OK

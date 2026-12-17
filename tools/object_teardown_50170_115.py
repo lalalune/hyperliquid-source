@@ -48,8 +48,8 @@ def _read_string(name, string):
     """Snapshot one string member; return its delete op or None.
 
     The shape is read exactly: a plain String whose is_heap flag is a
-    plain bool. A heap string's pointer must be a plain int and its
-    capacity a qword. A short string's pointer and capacity are never
+    plain bool. A heap string's pointer and capacity are both
+    read at qword width. A short string's pointer and capacity are never
     read by the routine, so they stay unread here too.
     """
     if type(string) is not String:
@@ -59,9 +59,7 @@ def _read_string(name, string):
         raise ValueError("%s.is_heap is not a bool: %r" % (name, is_heap))
     if not is_heap:
         return None
-    pointer = string.pointer
-    if type(pointer) is not int:
-        raise ValueError("%s.pointer is not an int: %r" % (name, pointer))
+    pointer = _qword(name + ".pointer", string.pointer)
     size = (_qword(name + ".capacity", string.capacity) + 1) & MASK64
     return ("delete", pointer, size)
 
@@ -69,7 +67,8 @@ def _read_string(name, string):
 def _read_chain(name, node, seen, ops):
     """Snapshot one chain exactly, appending its ops in native order.
 
-    Every node must be a plain Node with a plain-int pointer token,
+    Every node must be a plain Node whose pointer token is read at
+    qword width,
     visited exactly once across both chains (no sharing, no cycles);
     field_18 is passed to the callee as-is, pinned by call shape only.
     """
@@ -79,10 +78,7 @@ def _read_chain(name, node, seen, ops):
         if id(node) in seen:
             raise ValueError("%s chain revisits a node: %r" % (name, node))
         seen.add(id(node))
-        pointer = node.pointer
-        if type(pointer) is not int:
-            raise ValueError(
-                "%s node pointer is not an int: %r" % (name, pointer))
+        pointer = _qword(name + " node pointer", node.pointer)
         field_18 = node.field_18
         str_40 = _read_string(name + ".str_40", node.str_40)
         str_20 = _read_string(name + ".str_20", node.str_20)

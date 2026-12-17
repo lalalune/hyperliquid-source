@@ -1,0 +1,7 @@
+{
+ "landed": ".with_secondary(ACQUIRE_ALERT).alerting_on()",
+ "alert_twice": ".with_alert(ACQUIRE_ALERT).with_alert(ACQUIRE_ALERT)",
+ "secondary_then_alert": ".with_secondary(ACQUIRE_ALERT).with_alert(ACQUIRE_ALERT)",
+ "one_step": ".with_alert(ACQUIRE_ALERT)",
+ "flag_first": ".alerting_on().with_secondary(ACQUIRE_ALERT)"
+}
