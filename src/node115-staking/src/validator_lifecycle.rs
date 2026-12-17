@@ -318,6 +318,24 @@ impl ValidatorLifecycleState {
         initial_wei: u64,
         available_balance: u64,
     ) -> Result<(), ValidatorLifecycleError> {
+        self.register_validator_with_jail_flag(
+            chain, now, validator, profile, initial_wei, available_balance, true,
+        )
+    }
+
+    /// Registration action +0x60 controls jailing independently of the
+    /// delegation flag. The flagless API preserves its previous skip behavior.
+    #[allow(clippy::too_many_arguments)]
+    pub fn register_validator_with_jail_flag(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        validator: Address,
+        profile: ValidatorProfileInput,
+        initial_wei: u64,
+        available_balance: u64,
+        skip_jail: bool,
+    ) -> Result<(), ValidatorLifecycleError> {
         if !self.permissionless && !self.allowlist.contains(&validator) {
             return Err(ValidatorLifecycleError::InvalidValidator);
         }
@@ -359,6 +377,10 @@ impl ValidatorLifecycleState {
                 total_delegated: initial_wei,
             },
         );
+        // 0x3c3f01e follows both the active profile and time row writes.
+        if !skip_jail {
+            self.jail_current_signer(validator);
+        }
         Ok(())
     }
 
