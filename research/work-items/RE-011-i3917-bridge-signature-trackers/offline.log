@@ -1,0 +1,7 @@
+$ python3 verify.py
+[8, 11102, 10538, 10538]
+$ python3 verify.py, with the probe constant MAX changed (2200 to 2201) in a scratch copy
+ValueError: bytes differ at 0x368acd0
+$ python3 verify.py, with one fields.json target address changed in a scratch copy
+ValueError: 0x368b9d0 field 0x64f target address
+unmatched: 0x368d380, target 3933 bytes, probe a368d380 3823 bytes
