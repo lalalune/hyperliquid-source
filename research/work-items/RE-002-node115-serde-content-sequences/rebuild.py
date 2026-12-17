@@ -4,6 +4,7 @@ from collections import defaultdict
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import runpy
 import struct
 import sys
@@ -200,6 +201,29 @@ def collect(build):
                 records=output, withheld=controls), blob
 
 
+def verify_report(archived, replay):
+    """Compare all fields, allowing only a bijection of Rust legacy symbol hashes."""
+    if archived == replay:
+        return
+    reference = json.loads(archived)
+    fresh = json.loads(replay)
+    require((json.dumps(fresh, indent=2) + "\n").encode() == replay, "report encoding")
+    forward, reverse = {}, {}
+    for group in ("records", "withheld"):
+        for old, new in zip(reference[group], fresh[group], strict=True):
+            for layout in LAYOUTS:
+                before = old["probes"][layout]["symbol"]
+                after = new["probes"][layout]["symbol"]
+                a = re.fullmatch(r"(_ZN.+17h)([0-9a-f]{16})E", before)
+                b = re.fullmatch(r"(_ZN.+17h)([0-9a-f]{16})E", after)
+                require(a and b and a[1] == b[1], "legacy symbol stem")
+                require(forward.setdefault(a[2], b[2]) == b[2] and
+                        reverse.setdefault(b[2], a[2]) == a[2], "legacy symbol collision")
+                new["probes"][layout]["symbol"] = before
+    require((json.dumps(fresh, indent=2) + "\n").encode() == archived, "comparison.json")
+    print("Verified Rust legacy symbol hash pairs", len(forward))
+
+
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("build", type=Path)
@@ -211,7 +235,10 @@ def main():
         path = HERE / name
         if options.emit:
             path.write_bytes(data)
-        require(path.read_bytes() == data, name)
+        if name == "comparison.json":
+            verify_report(path.read_bytes(), data)
+        else:
+            require(path.read_bytes() == data, name)
         print(digest(data), name)
     rows = report["records"]
     previous = sum(r["previous"]["comparison"]["raw_equal_bytes"] for r in rows)
