@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 360,217 | 429 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 276,838 | 613 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 208,987 | 638 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 324,213 | 457 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 351,539 | 464 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 171,407 | 241 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 132,932 | 224 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 194,061 | 284 |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 54,512,635/83,719,936 bytes (65.11309%). Raw-equal positions: 52,523,072/83,719,936 (62.73664%). Whole ELF reproduced: no.
+Compared .text: 54,539,961/83,719,936 bytes (65.14573%). Raw-equal positions: 52,547,989/83,719,936 (62.76640%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 110,836 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 110,843 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -95885,6 +95885,13 @@ Of 135,313 node #115 unwind-index entries, 110,836 start at the address of a com
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<<alt_state_decode::oracle_hip3::ReferenceOracleKey as serde_core::de::Deserialize>::deserial (0x48cb080)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x48cb080..0x48cba4d` | first-party clean-room rebuild | 2,350/2,509 (93.66%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::oracle_hip3::OracleUpdates as serde_core::de::Deserialize>::deserialize::_ (0x49a7790)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x49a7790..0x49a92b9` | first-party clean-room rebuild | 6,593/6,953 (94.82%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::oracle_hip3::ReferenceOracleConfigs as serde_core::de::Deserialize>::deser (0x4b7e420)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x4b7e420..0x4b7fd03` | first-party clean-room rebuild | 6,064/6,371 (95.18%) |
+| [assets DeployerState serde_json StrRead first decoder (0x1ecec00)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2a/records.json) | `0x1ecec00..0x1ed02d5` | first-party clean-room rebuild | 5,405/5,845 (92.47%) |
+| [assets PerpMeta serde_json StrRead first decoder (0x1effb60)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2a/records.json) | `0x1effb60..0x1f0189d` | first-party clean-room rebuild | 6,932/7,485 (92.61%) |
+| [assets MarginTableSerde serde_json StrRead first decoder (0x1f14120)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2a/records.json) | `0x1f14120..0x1f14f66` | first-party clean-room rebuild | 3,331/3,654 (91.16%) |
+| [assets SpotInfo serde_json StrRead first decoder (0x1f28660)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2a/records.json) | `0x1f28660..0x1f28d8f` | first-party clean-room rebuild | 1,649/1,839 (89.67%) |
+| [assets PerpAssetInfo serde_json StrRead first decoder (0x1f63990)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2a/records.json) | `0x1f63990..0x1f64648` | first-party clean-room rebuild | 2,903/3,256 (89.16%) |
+| [assets PerpAssetInfo serde_json StrRead second decoder (0x3fdff30)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2a/records.json) | `0x3fdff30..0x3fe0c3e` | first-party clean-room rebuild | 2,987/3,342 (89.38%) |
+| [assets SpotInfo serde_json StrRead second decoder (0x40726e0)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2a/records.json) | `0x40726e0..0x4072e51` | first-party clean-room rebuild | 1,710/1,905 (89.76%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x2864d00)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x2864d00..0x2864e56` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x4446560)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x4446560..0x44466b6` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x5ae4620)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x5ae4620..0x5ae4776` | first-party clean-room rebuild | 342/342 (100.00%) |
