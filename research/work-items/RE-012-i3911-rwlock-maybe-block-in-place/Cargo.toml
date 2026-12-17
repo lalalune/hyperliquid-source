@@ -10,7 +10,7 @@ license = "MIT"
 path = "lib.rs"
 
 [dependencies]
-tokio = { version = "=1.53.1", features = ["full", "parking_lot"] }
+tokio = { version = "=1.53.1", features = ["rt-multi-thread", "sync", "time", "net", "io-util", "parking_lot"] }
 
 [profile.release]
 overflow-checks = true
