@@ -1,0 +1,24 @@
+{
+ "prefix": "node115-vc13-rayon-",
+ "shard": "research/byte-windows/dep-vendored-crates-p13.json",
+ "package": "p13r",
+ "binary": "p13r",
+ "harness": [
+  "p13r"
+ ],
+ "codegen_units": [
+  16,
+  1,
+  2,
+  4
+ ],
+ "versions": {
+  "rayon_core": "1.12.1",
+  "rayon": "1.10.0",
+  "crossbeam_epoch": "0.9.18",
+  "crossbeam_deque": "0.8.8",
+  "std": "rustc 1.95.0",
+  "core": "rustc 1.95.0",
+  "alloc": "rustc 1.95.0"
+ }
+}
