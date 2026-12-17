@@ -22,3 +22,10 @@ impl ApiUrlKind {
         format!("{}{trimmed}", self.base_url())
     }
 }
+
+/// Socket branch of the #115 API URL builder (tags 0 and 1 at 0x154b2a3).
+/// The caller supplies the scheme. Socket display retains the port and writes
+/// a nonzero IPv6 scope as a literal percent sign followed by decimal digits.
+pub fn socket_url_suffix(address: std::net::SocketAddr) -> String {
+    format!("://{address}/")
+}

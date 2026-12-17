@@ -10,9 +10,9 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 705,088 | 1,177 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,881 | 84 |
-| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,025 | 88 |
+| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,689 | 82 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 29,943 | 99 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 114,396 | 306 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 115,876 | 309 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,935 | 126 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 279,746 | 1,029 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 681,744 | 1,445 |
@@ -25,7 +25,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 39,368 | 142 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,316 | 145 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 151,546 | 428 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 159,985 | 437 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 186,479 | 363 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 21,623 | 95 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 57,514 | 179 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,565,027/83,719,936 bytes (38.89758%). Raw-equal positions: 31,936,678/83,719,936 (38.14704%). Whole ELF reproduced: no.
+Compared .text: 32,568,610/83,719,936 bytes (38.90186%). Raw-equal positions: 31,940,689/83,719,936 (38.15183%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,763 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,769 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -3420,6 +3420,9 @@ Of 135,313 node #115 unwind-index entries, 83,763 start at the address of a comp
 | [Consensus Qc::validate (0x595fd20)](../research/work-items/RE-008-node115-consensus-identity-batch-12/records.json) | `0x595fd20..0x596000d` | first-party clean-room rebuild | 697/749 (93.06%) |
 | [Consensus Qc::verify_signatures (0x595f880)](../research/work-items/RE-008-node115-consensus-identity-batch-13/records.json) | `0x595f880..0x595fd17` | first-party clean-room rebuild | 1,140/1,175 (97.02%) |
 | [Consensus L1Map<Address, Signature> equality (0x4e08870)](../research/work-items/RE-008-node115-consensus-identity-batch-13/records.json) | `0x4e08870..0x4e08a19` | first-party clean-room rebuild | 422/425 (99.29%) |
+| [Consensus Vec<Address> from signature keys (0x5acc370)](../research/work-items/RE-008-node115-consensus-identity-batch-14/records.json) | `0x5acc370..0x5acc6c8` | first-party clean-room rebuild | 830/856 (96.96%) |
+| [Consensus BTreeSet<Address> from signature keys (0x53492e0)](../research/work-items/RE-008-node115-consensus-identity-batch-14/records.json) | `0x53492e0..0x534947f` | first-party clean-room rebuild | 381/415 (91.81%) |
+| [Consensus address insertion sort (0x53e5830)](../research/work-items/RE-008-node115-consensus-identity-batch-14/records.json) | `0x53e5830..0x53e5901` | first-party clean-room rebuild | 205/209 (98.09%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild | 142/150 (94.67%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild | 142/150 (94.67%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild | 142/150 (94.67%) |
@@ -7182,6 +7185,15 @@ Of 135,313 node #115 unwind-index entries, 83,763 start at the address of a comp
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::Delegations as serde_core::de::Deserialize>::deserialize::__Visitor> (0x1ad4790)](../research/work-items/RE-008-alt-state-decoders/census.json) | `0x1ad4790..0x1ad6689` | first-party clean-room rebuild | 7,508/7,929 (94.69%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::Delegations as serde_core::de::Deserialize>::deserialize::__Visitor> (0x31fa240)](../research/work-items/RE-008-alt-state-decoders/census.json) | `0x31fa240..0x31fc139` | first-party clean-room rebuild | 7,508/7,929 (94.69%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::Delegations as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4b893c0)](../research/work-items/RE-008-alt-state-decoders/census.json) | `0x4b893c0..0x4b8b2b9` | first-party clean-room rebuild | 7,514/7,929 (94.77%) |
+| [staking is_active_validator complete function (0x36c8430)](../research/work-items/RE-008-node115-staking-identity-batch-3/records.json) | `0x36c8430..0x36c8776` | first-party clean-room rebuild | 829/838 (98.93%) |
+| [staking request_withdrawal complete function (0x3c3bbd0)](../research/work-items/RE-008-node115-staking-identity-batch-4/records.json) | `0x3c3bbd0..0x3c3bf47` | first-party clean-room rebuild | 865/887 (97.52%) |
+| [staking free_balance complete function (0x3c3bf50)](../research/work-items/RE-008-node115-staking-identity-batch-4/records.json) | `0x3c3bf50..0x3c3c252` | first-party clean-room rebuild | 752/770 (97.66%) |
+| [staking delegated_wei complete function (0x4221a90)](../research/work-items/RE-008-node115-staking-identity-batch-5/records.json) | `0x4221a90..0x4221c9b` | first-party clean-room rebuild | 513/523 (98.09%) |
+| [staking checked_sum complete function (0x434f410)](../research/work-items/RE-008-node115-staking-identity-batch-5/records.json) | `0x434f410..0x434f57b` | first-party clean-room rebuild | 359/363 (98.90%) |
+| [staking has_quorum complete function (0x36c7f70)](../research/work-items/RE-008-node115-staking-identity-batch-5/records.json) | `0x36c7f70..0x36c8424` | first-party clean-room rebuild | 1,164/1,204 (96.68%) |
+| [staking epoch_profiles complete function (0x36c7b30)](../research/work-items/RE-008-node115-staking-identity-batch-5/records.json) | `0x36c7b30..0x36c7f6d` | first-party clean-room rebuild | 1,046/1,085 (96.41%) |
+| [staking stake_rows complete function (0x3dd9480)](../research/work-items/RE-008-node115-staking-identity-batch-6/records.json) | `0x3dd9480..0x3dd99d3` | first-party clean-room rebuild | 1,318/1,363 (96.70%) |
+| [staking undelegate complete function (0x4221510)](../research/work-items/RE-008-node115-staking-identity-batch-7/records.json) | `0x4221510..0x4221a8e` | first-party clean-room rebuild | 1,311/1,406 (93.24%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x1500470)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x1500470..0x1500595` | first-party clean-room rebuild | 274/293 (93.52%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x57c41a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x57c41a0..0x57c42c5` | first-party clean-room rebuild | 274/293 (93.52%) |
 | [serde Visitor::expecting (enum EvmDbSerde) (0x25eb7c0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x25eb7c0..0x25eb7d9` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -7251,12 +7263,6 @@ Of 135,313 node #115 unwind-index entries, 83,763 start at the address of a comp
 | [Prepare owned EVM home for restore (0x38b3830)](../research/work-items/RE-009-node115-evm-restore-preflight/records.json) | `0x38b3830..0x38b3ac1` | first-party clean-room rebuild | 522/657 (79.45%) |
 | [Save, select and reopen an exact EVM height (0x3915d30)](../research/work-items/RE-009-node115-exact-evm-restore/records.json) | `0x3915d30..0x391601f` | first-party clean-room rebuild | 658/751 (87.62%) |
 | [Restore selected EVM checkpoint into a registered home (0x44681e0)](../research/work-items/RE-009-node115-restore-mode-dispatch/records.json) | `0x44681e0..0x4468b62` | first-party clean-room rebuild | 1,981/2,434 (81.39%) |
-| [Storage db_hub.rs:51 shard router, 48-byte tree entries (0x3d4c7c0)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x3d4c7c0..0x3d4cbe0` | first-party clean-room rebuild | 912/1,056 (86.36%) |
-| [Storage db_hub.rs:51 shard router, 36-byte tree entries (0x3d4cbe0)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x3d4cbe0..0x3d4d000` | first-party clean-room rebuild | 912/1,056 (86.36%) |
-| [Storage db_hub.rs:51 shard router, 72-byte tree entries (0x3d4d000)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x3d4d000..0x3d4d420` | first-party clean-room rebuild | 912/1,056 (86.36%) |
-| [Storage db_hub.rs:51 shard router, 48-byte tree entries (0x57c58d0)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x57c58d0..0x57c5cf0` | first-party clean-room rebuild | 942/1,056 (89.20%) |
-| [Storage db_hub.rs:51 shard router, 32-byte tree entries (0x57c5cf0)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x57c5cf0..0x57c6110` | first-party clean-room rebuild | 942/1,056 (89.20%) |
-| [Storage db_hub.rs:51 shard router, 48-byte tree entries (0x57c6110)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x57c6110..0x57c6530` | first-party clean-room rebuild | 942/1,056 (89.20%) |
 | [serde Visitor::expecting (enum NodeIp) (0x26a18b0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x26a18b0..0x26a18c9` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x4229080)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x4229080..0x4229099` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x5a2f1f0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x5a2f1f0..0x5a2f209` | Rust transport formatter placement | 25/25 (100.00%) |
@@ -81331,6 +81337,31 @@ Of 135,313 node #115 unwind-index entries, 83,763 start at the address of a comp
 | [<<alt_state_decode::ValidatorState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error> (0x4d466e0)](../research/work-items/RE-008-alt-state-decoders/census.json) | `0x4d466e0..0x4d46764` | sysroot and published-crate rebuild | 113/132 (85.61%) |
 | [<<alt_state_decode::ValidatorState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error> (0x4d46870)](../research/work-items/RE-008-alt-state-decoders/census.json) | `0x4d46870..0x4d468f4` | sysroot and published-crate rebuild | 113/132 (85.61%) |
 | [<<alt_state_decode::ValidatorState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error> (0x4d47040)](../research/work-items/RE-008-alt-state-decoders/census.json) | `0x4d47040..0x4d470c4` | sysroot and published-crate rebuild | 113/132 (85.61%) |
+| [alloy-sol-types validated (uint32) decoder (0x3896ec0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3896ec0..0x389701c` | first-party clean-room rebuild | 336/348 (96.55%) |
+| [alloy-sol-types validated (address,uint64) decoder (0x3897020)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897020..0x38971f5` | first-party clean-room rebuild | 451/469 (96.16%) |
+| [alloy-sol-types validated (uint64) decoder (0x3897200)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897200..0x389733e` | first-party clean-room rebuild | 306/318 (96.23%) |
+| [alloy-sol-types type-check failure (uint64,uint8,uint64) (0x38977e0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38977e0..0x38978eb` | first-party clean-room rebuild | 228/267 (85.39%) |
+| [alloy-sol-types type-check failure (address,bool,uint64) (0x38978f0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38978f0..0x38979fb` | first-party clean-room rebuild | 228/267 (85.39%) |
+| [alloy-sol-types type-check failure (address,uint64,uint64) (0x3897a00)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897a00..0x3897b0b` | first-party clean-room rebuild | 228/267 (85.39%) |
+| [alloy-sol-types type-check failure (uint32) (0x3897b10)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897b10..0x3897bf7` | first-party clean-room rebuild | 192/231 (83.12%) |
+| [alloy-sol-types type-check failure (address,uint64) (0x3897c00)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897c00..0x3897cf9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (uint64,address) (0x3897d00)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897d00..0x3897df9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (uint8,uint64,uint64) (0x38982a0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38982a0..0x38983ab` | first-party clean-room rebuild | 228/267 (85.39%) |
+| [alloy-sol-types type-check failure (address) (0x38983b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38983b0..0x3898497` | first-party clean-room rebuild | 192/231 (83.12%) |
+| [alloy-sol-types type-check failure (address,uint16) (0x38984a0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38984a0..0x3898599` | first-party clean-room rebuild | 211/249 (84.74%) |
+| [alloy-sol-types type-check failure (address,uint64,bool) (0x38985a0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38985a0..0x38986ab` | first-party clean-room rebuild | 228/267 (85.39%) |
+| [alloy-sol-types type-check failure (uint32,uint128) (0x38986b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38986b0..0x38987a9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (uint64,bool) (0x38987b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38987b0..0x38988a9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (address,uint32) (0x38988b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38988b0..0x38989a9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (address,uint8) (0x38989b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38989b0..0x3898aa9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (address,address) (0x3898ab0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898ab0..0x3898ba9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (uint8,uint32,uint32,uint64) (0x3898bb0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898bb0..0x3898ccd` | first-party clean-room rebuild | 246/285 (86.32%) |
+| [alloy-sol-types type-check failure (uint32,address) (0x3898cd0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898cd0..0x3898dc9` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (address,address,uint32,uint32,uint64,uint64) (0x3898dd0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898dd0..0x3898f29` | first-party clean-room rebuild | 306/345 (88.70%) |
+| [alloy-sol-types type-check failure (uint64) (0x3898f30)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898f30..0x3899017` | first-party clean-room rebuild | 192/231 (83.12%) |
+| [alloy-sol-types type-check failure (uint32,uint64) (0x3899020)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3899020..0x3899119` | first-party clean-room rebuild | 210/249 (84.34%) |
+| [alloy-sol-types type-check failure (uint32,bool,uint64,uint64,bool,uint8,uint128) (0x3899120)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3899120..0x3899297` | first-party clean-room rebuild | 336/375 (89.60%) |
+| [const-hex 1.14.0 encode_inner (0x4592620)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x4592620..0x4592794` | first-party clean-room rebuild | 329/372 (88.44%) |
 | [compiler-builtins unsigned128 to binary64](../research/work-items/RE-004-node115-u128-binary64/records.json) | `0x63f00d0..0x63f0154` | published-artifact | 132/132 (100.00%) |
 | [Rust 1.95.0 compiler-builtins __floattidf](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63f0160..0x63f0208` | licensed-source build | 168/168 (100.00%) |
 | [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/fallback.json) | `0x63f0230..0x63f0679` | placed Rust sysroot source build | 1,097/1,097 (100.00%) |
@@ -83839,30 +83870,5 @@ Of 135,313 node #115 unwind-index entries, 83,763 start at the address of a comp
 | [Result<String, RiskError>: the part of a question name after the 9-byte prefix "template:" as a new String (Ok tag 0x1a2), else RiskError 0x191 "question is not from a template"; the eager ok_or error is dropped through drop_in_place<RiskError> 0x3d08df0 on success (0x3c0c7c0)](../research/work-items/RE-007-node115-risk-question-template/records.json) | `0x3c0c7c0..0x3c0c8ac` | first-party clean-room rebuild | 209/236 (88.56%) |
 | [action-wire account-abstraction unit enum MessagePack Serialize::serialize (0x3c29fe0)](../research/work-items/RE-005-i3912-tagged-arm-abstraction/records.json) | `0x3c29fe0..0x3c2a05f` | first-party clean-room rebuild | 100/127 (78.74%) |
 | [action-wire tagged Action::AgentSetAbstraction payload MessagePack Serialize::serialize (0x421c8a0)](../research/work-items/RE-005-i3912-tagged-arm-abstraction/records.json) | `0x421c8a0..0x421c9e4` | first-party clean-room rebuild | 296/324 (91.36%) |
-| [alloy-sol-types validated (uint32) decoder (0x3896ec0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3896ec0..0x389701c` | first-party clean-room rebuild | 336/348 (96.55%) |
-| [alloy-sol-types validated (address,uint64) decoder (0x3897020)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897020..0x38971f5` | first-party clean-room rebuild | 451/469 (96.16%) |
-| [alloy-sol-types validated (uint64) decoder (0x3897200)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897200..0x389733e` | first-party clean-room rebuild | 306/318 (96.23%) |
-| [alloy-sol-types type-check failure (uint64,uint8,uint64) (0x38977e0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38977e0..0x38978eb` | first-party clean-room rebuild | 228/267 (85.39%) |
-| [alloy-sol-types type-check failure (address,bool,uint64) (0x38978f0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38978f0..0x38979fb` | first-party clean-room rebuild | 228/267 (85.39%) |
-| [alloy-sol-types type-check failure (address,uint64,uint64) (0x3897a00)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897a00..0x3897b0b` | first-party clean-room rebuild | 228/267 (85.39%) |
-| [alloy-sol-types type-check failure (uint32) (0x3897b10)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897b10..0x3897bf7` | first-party clean-room rebuild | 192/231 (83.12%) |
-| [alloy-sol-types type-check failure (address,uint64) (0x3897c00)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897c00..0x3897cf9` | first-party clean-room rebuild | 210/249 (84.34%) |
-| [alloy-sol-types type-check failure (uint64,address) (0x3897d00)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3897d00..0x3897df9` | first-party clean-room rebuild | 210/249 (84.34%) |
-| [alloy-sol-types type-check failure (uint8,uint64,uint64) (0x38982a0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38982a0..0x38983ab` | first-party clean-room rebuild | 228/267 (85.39%) |
-| [alloy-sol-types type-check failure (address) (0x38983b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38983b0..0x3898497` | first-party clean-room rebuild | 192/231 (83.12%) |
-| [alloy-sol-types type-check failure (address,uint16) (0x38984a0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38984a0..0x3898599` | first-party clean-room rebuild | 211/249 (84.74%) |
-| [alloy-sol-types type-check failure (address,uint64,bool) (0x38985a0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38985a0..0x38986ab` | first-party clean-room rebuild | 228/267 (85.39%) |
-| [alloy-sol-types type-check failure (uint32,uint128) (0x38986b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38986b0..0x38987a9` | first-party clean-room rebuild | 210/249 (84.34%) |
-| [alloy-sol-types type-check failure (uint64,bool) (0x38987b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38987b0..0x38988a9` | first-party clean-room rebuild | 210/249 (84.34%) |
-| [alloy-sol-types type-check failure (address,uint32) (0x38988b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38988b0..0x38989a9` | first-party clean-room rebuild | 210/249 (84.34%) |
-| [alloy-sol-types type-check failure (address,uint8) (0x38989b0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x38989b0..0x3898aa9` | first-party clean-room rebuild | 210/249 (84.34%) |
-| [alloy-sol-types type-check failure (address,address) (0x3898ab0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898ab0..0x3898ba9` | first-party clean-room rebuild | 210/249 (84.34%) |
-| [alloy-sol-types type-check failure (uint8,uint32,uint32,uint64) (0x3898bb0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898bb0..0x3898ccd` | first-party clean-room rebuild | 246/285 (86.32%) |
-| [alloy-sol-types type-check failure (uint32,address) (0x3898cd0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898cd0..0x3898dc9` | first-party clean-room rebuild | 210/249 (84.34%) |
-| [alloy-sol-types type-check failure (address,address,uint32,uint32,uint64,uint64) (0x3898dd0)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898dd0..0x3898f29` | first-party clean-room rebuild | 306/345 (88.70%) |
-| [alloy-sol-types type-check failure (uint64) (0x3898f30)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3898f30..0x3899017` | first-party clean-room rebuild | 192/231 (83.12%) |
-| [alloy-sol-types type-check failure (uint32,uint64) (0x3899020)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3899020..0x3899119` | first-party clean-room rebuild | 210/249 (84.34%) |
-| [alloy-sol-types type-check failure (uint32,bool,uint64,uint64,bool,uint8,uint128) (0x3899120)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x3899120..0x3899297` | first-party clean-room rebuild | 336/375 (89.60%) |
-| [const-hex 1.14.0 encode_inner (0x4592620)](../research/work-items/RE-011-node115-evm-identity-batch-4/records.json) | `0x4592620..0x4592794` | first-party clean-room rebuild | 329/372 (88.44%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
