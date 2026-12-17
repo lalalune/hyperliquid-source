@@ -1,0 +1,48 @@
+{
+  "crate": "alt_state_decode",
+  "prefix": "node115-alt-decode14-",
+  "records": [
+    {
+      "type": "LocusMisc",
+      "component": "exchange",
+      "names": [
+        "struct LocusMisc"
+      ]
+    },
+    {
+      "type": "Trigger",
+      "component": "orderbook",
+      "names": [
+        "struct Trigger"
+      ]
+    },
+    {
+      "type": "TwapTracker",
+      "component": "orderbook",
+      "names": [
+        "struct TwapTracker"
+      ]
+    }
+  ],
+  "select": {
+    "TwapTracker": [
+      "0x1909810",
+      "0x1c0a6c0",
+      "0x48d49d0",
+      "0x48fa0e0"
+    ],
+    "LocusMisc": [
+      "0x19664b0",
+      "0x328f250",
+      "0x48f2e00"
+    ],
+    "Trigger": [
+      "0x1941ce0",
+      "0x1b20940",
+      "0x321eb00",
+      "0x32ae180",
+      "0x4bc1980",
+      "0x4bfc090"
+    ]
+  }
+}

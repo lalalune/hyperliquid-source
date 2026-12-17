@@ -166,5 +166,17 @@ class SpotEvmOutcome(Packet, unittest.TestCase):
     unsafe_crates = {'b'}  # b/src/main.rs holds the zero-C _rjem_* GlobalAlloc shim; l and u enforce #![forbid(unsafe_code)]
 
 
+class WalkedMapDecoders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-walked-map-decoders'
+    unsafe_crates = {'b'}
+
+    def test_only_selected_functions_are_windows(self):
+        select = json.loads((self.packet / 'plan.json').read_text())['select']
+        named = {int(a, 16): name for name, rows in select.items() for a in rows}
+        for w in self.doc['windows']:
+            self.assertIn(named[w['start']], w['symbol'])
+        self.assertEqual({named[w['start']] for w in self.doc['windows']}, {'TwapTracker', 'LocusMisc'})
+
+
 if __name__ == '__main__':
     unittest.main()
