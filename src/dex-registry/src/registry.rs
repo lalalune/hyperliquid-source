@@ -39,6 +39,15 @@ pub enum AssetRegistrationRoute {
     PrepareNew,
 }
 
+/// Address inputs to 0x2c46270. A delegate remains the caller in RDX,
+/// while RCX points to the registered owner's address.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AssetRegistration {
+    pub route: AssetRegistrationRoute,
+    pub caller: Address,
+    pub deployer: Address,
+}
+
 /// Errors returned by checked DEX registry lookups and registration.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RegistryError {
@@ -184,7 +193,7 @@ impl<C> DexRegistry<C> {
         name: &str,
         payload_word: u64,
         caller: &Address,
-    ) -> Result<AssetRegistrationRoute, RegistryError> {
+    ) -> Result<AssetRegistration, RegistryError> {
         if name.len() > 100 {
             return Err(RegistryError::DexNameTooLong);
         }
@@ -192,14 +201,20 @@ impl<C> DexRegistry<C> {
         if name.is_empty() && self.slots.is_empty() {
             return Err(RegistryError::InvalidMainDexOrder);
         }
-        match (self.pdi_by_name(name), payload_word == 1 << 63) {
+        let (route, deployer) = match (self.pdi_by_name(name), payload_word == 1 << 63) {
             (Some(pdi), true) => {
-                self.authorize_hip3_action(pdi, Hip3DeployAction::RegisterAsset, caller)?;
-                Ok(AssetRegistrationRoute::Existing(pdi))
+                let schema =
+                    self.authorize_hip3_action(pdi, Hip3DeployAction::RegisterAsset, caller)?;
+                (AssetRegistrationRoute::Existing(pdi), schema.deployer)
             }
-            (None, false) => Ok(AssetRegistrationRoute::PrepareNew),
-            _ => Err(RegistryError::DexRegistrationMismatch),
-        }
+            (None, false) => (AssetRegistrationRoute::PrepareNew, *caller),
+            _ => return Err(RegistryError::DexRegistrationMismatch),
+        };
+        Ok(AssetRegistration {
+            route,
+            caller: *caller,
+            deployer,
+        })
     }
 
     fn require_enabled(disabled: DisabledState) -> Result<(), RegistryError> {
