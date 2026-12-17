@@ -89,22 +89,30 @@ class Unmodelled(Exception):
     pass
 
 
-def sections(data):
+def section_rows(data):
+    """Every section header as a validated row dict.
+
+    Flags and type are kept: dropping them (the old name ->
+    (addr, off, size) fold) let a non-alloc debug section or a
+    duplicate name silently decide a runtime mapping.
+    """
     if data[:6] != b'\x7fELF\x02\x01' or len(data) < 64:
         raise EvidenceError('not an ELF64 little-endian file')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize, shnum, shstrndx = struct.unpack_from('<HHH', data, 0x3a)
-    if shentsize < 64 or shstrndx >= shnum or shoff + shentsize * shnum > len(data):
+    if shentsize < 64 or not shnum or shstrndx >= shnum \
+            or shoff + shentsize * shnum > len(data):
         raise EvidenceError('Invalid or unsupported ELF section table')
-    raw = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * shentsize) for i in range(shnum)]
+    raw = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * shentsize)
+           for i in range(shnum)]
+    if raw[shstrndx][1] != 3:  # SHT_STRTAB
+        raise EvidenceError('section name table is not SHT_STRTAB')
     stroff, strsize = raw[shstrndx][4], raw[shstrndx][5]
     if stroff > len(data) or strsize > len(data) - stroff:
         raise EvidenceError('section name table extends past end of file')
     table = data[stroff:stroff + strsize]
-    out = {}
-    for name, typ, _flags, addr, off, size, *_ in raw:
-        if typ == 8:  # SHT_NOBITS has no file bytes.
-            continue
+    rows = []
+    for name, typ, flags, addr, off, size, *_ in raw:
         if name >= len(table):
             raise EvidenceError('section name offset outside .shstrtab')
         end = table.find(b'\0', name)
@@ -114,24 +122,77 @@ def sections(data):
             decoded = table[name:end].decode()
         except UnicodeDecodeError:
             raise EvidenceError('Non-UTF8 section name') from None
-        out[decoded] = (addr, off, size)
+        rows.append({'name': decoded, 'type': typ, 'flags': flags,
+                     'address': addr, 'offset': off, 'size': size})
+    return rows
+
+
+def sections(data):
+    """name -> (address, offset, size) for file-backed sections.
+
+    A duplicate name refuses instead of last-match order
+    deciding which section a caller reads. SHT_NOBITS rows
+    have no file bytes and stay excluded, as before.
+    """
+    out = {}
+    for row in section_rows(data):
+        if row['type'] == 8:  # SHT_NOBITS
+            continue
+        if row['name'] in out:
+            raise EvidenceError(f"duplicate section name {row['name']}")
+        out[row['name']] = (row['address'], row['offset'], row['size'])
     return out
 
 
 class Image:
     def __init__(self, data):
         self.data = data
+        self.rows = section_rows(data)
         self.sec = sections(data)
 
+    def _exact(self, name, typ, flags_mask):
+        """The one section `name` with exact type/flags, in file."""
+        rows = [r for r in self.rows if r['name'] == name]
+        if len(rows) != 1:
+            raise EvidenceError(
+                f'expected exactly one {name}, found {len(rows)}')
+        row = rows[0]
+        if row['type'] != typ or row['flags'] & flags_mask != flags_mask:
+            raise EvidenceError(f'{name} has unexpected type/flags')
+        if row['offset'] + row['size'] > len(self.data):
+            raise EvidenceError(f'{name} runs outside the file')
+        return row
+
+    def _mapped(self, va, size):
+        if type(va) is not int or type(size) is not int \
+                or va < 0 or size < 0:
+            raise EvidenceError('mapping span is not an exact span')
+        # Uniqueness among alloc file-backed sections only: a
+        # non-alloc overlap must not decide or block the runtime
+        # mapping, and an ambiguous alloc overlap must refuse
+        # instead of first-match order.
+        matches = [r for r in self.rows
+                   if r['type'] != 8 and r['flags'] & 0x2
+                   and r['address'] <= va
+                   and va + size <= r['address'] + r['size']]
+        if len(matches) != 1:
+            raise EvidenceError(
+                f'VA {va:#x} is not in exactly one allocated section')
+        row = matches[0]
+        if row['offset'] + row['size'] > len(self.data):
+            raise EvidenceError('mapping section runs outside the file')
+        return row
+
     def off(self, va, size=1):
-        for addr, off, sz in self.sec.values():
-            if addr and addr <= va and va + size <= addr + sz:
-                return off + va - addr
-        raise EvidenceError(f'VA {va:#x} is outside every allocated section')
+        row = self._mapped(va, size)
+        return row['offset'] + va - row['address']
 
     def read(self, va, size):
         o = self.off(va, size)
-        return self.data[o:o + size]
+        raw = self.data[o:o + size]
+        if len(raw) != size:
+            raise EvidenceError('mapping runs outside the file')
+        return raw
 
     def section(self, name):
         try:
@@ -140,59 +201,99 @@ class Image:
             raise EvidenceError(f'missing required section {name}') from None
 
     def text(self):
-        addr, off, size = self.section('.text')
-        return addr, self.data[off:off + size]
+        # Exactly one alloc+exec .text (mask 0x6), fully in file:
+        # a truncated or non-exec .text must refuse instead of
+        # returning a short slice.
+        row = self._exact('.text', 1, 0x6)
+        return row['address'], \
+            self.data[row['offset']:row['offset'] + row['size']]
 
     def in_rodata(self, va, size):
-        addr, _, sz = self.section('.rodata')
-        return addr <= va and va + size <= addr + sz
+        if type(va) is not int or type(size) is not int \
+                or va < 0 or size < 0:
+            raise EvidenceError('span is not an exact span')
+        row = self._exact('.rodata', 1, 0x2)
+        if row['flags'] & 0x4:
+            raise EvidenceError('.rodata is executable')
+        return row['address'] <= va \
+            and va + size <= row['address'] + row['size']
+
+    def _relocations(self):
+        """(.rela.dyn entries, all alloc RELA slots) exact census.
+
+        Alloc SHT_REL/SHT_RELR sections carry runtime bindings
+        this RELA census would silently miss, so they refuse;
+        a duplicate slot in any alloc SHT_RELA section (e.g.
+        .rela.plt) refuses instead of last-match order.
+        Non-alloc debug relocation sections bind nothing.
+        """
+        if any(r['type'] in (9, 19) and r['flags'] & 0x2
+               for r in self.rows):
+            raise EvidenceError('unexpected SHT_REL/SHT_RELR section')
+        rela = self._exact('.rela.dyn', 4, 0x2)
+        entries = []
+        seen = set()
+        for row in self.rows:
+            if row['type'] != 4 or not row['flags'] & 0x2:
+                continue
+            if row['offset'] + row['size'] > len(self.data) \
+                    or row['size'] % 24:
+                raise EvidenceError(
+                    f"{row['name']} truncated or partial entry")
+            for where, info, addend in struct.iter_unpack(
+                    '<QQq',
+                    self.data[row['offset']:row['offset'] + row['size']]):
+                if where in seen:
+                    raise EvidenceError(
+                        f'duplicate relocation slot {where:#x}')
+                seen.add(where)
+                if row is rela:
+                    entries.append((where, info, addend))
+        return entries
 
     def slots(self):
         """GOT contents after load: RELATIVE addends, plus the two libc symbols the helpers use."""
-        _, off, size = self.section('.rela.dyn')
-        if off + size > len(self.data) or size % 24:
-            raise EvidenceError('.rela.dyn truncated')
-        _, sym_off, sym_size = self.section('.dynsym')
-        _, str_off, str_size = self.section('.dynstr')
-        if sym_off + sym_size > len(self.data) or str_off + str_size > len(self.data):
-            raise EvidenceError('dynamic symbol table extends past end of file')
-        got = self.section('.got')
+        entries = self._relocations()
+        sym = self._exact('.dynsym', 11, 0x2)
+        strs = self._exact('.dynstr', 3, 0x2)
+        if sym['size'] % 24:
+            raise EvidenceError('.dynsym partial entry')
+        got = self._exact('.got', 1, 0x3)
         stubs = {b'memset': MEMSET_STUB, b'memcpy': MEMCPY_STUB}
         out = {}
-        for where, info, addend in struct.iter_unpack('<QQq', self.data[off:off + size]):
-            typ, sym = info & 0xffffffff, info >> 32
-            if not got[0] <= where < got[0] + got[2]:
+        for where, info, addend in entries:
+            typ, sym_idx = info & 0xffffffff, info >> 32
+            if not got['address'] <= where < got['address'] + got['size']:
                 continue
             if typ == 8:
                 out[where] = addend & MASK
             elif typ == 6:
-                if sym * 24 + 24 > sym_size:
-                    raise EvidenceError('dynamic symbol index outside .dynsym')
-                n = struct.unpack_from('<I', self.data, sym_off + sym * 24)[0]
-                # The symbol name has to end inside .dynstr. A NUL in the next
-                # section is not this symbol's terminator.
-                if n >= str_size:
-                    raise EvidenceError('dynamic symbol name outside .dynstr')
-                end = self.data.find(b'\0', str_off + n, str_off + str_size)
+                if sym_idx * 24 + 24 > sym['size']:
+                    raise EvidenceError(
+                        'dynamic symbol index outside .dynsym')
+                n = struct.unpack_from(
+                    '<I', self.data, sym['offset'] + sym_idx * 24)[0]
+                # The symbol name has to end inside .dynstr. A NUL
+                # in the next section is not its terminator.
+                if n >= strs['size']:
+                    raise EvidenceError(
+                        'dynamic symbol name outside .dynstr')
+                end = self.data.find(
+                    b'\0', strs['offset'] + n,
+                    strs['offset'] + strs['size'])
                 if end < 0:
                     raise EvidenceError('unterminated dynamic symbol name')
-                name = self.data[str_off + n:end]
+                name = self.data[strs['offset'] + n:end]
                 if name in stubs:
                     out[where] = stubs[name]
         return out
 
     def relative_relocs(self):
-        _, off, size = self.section('.rela.dyn')
-        if off + size > len(self.data) or size % 24:
-            raise EvidenceError('.rela.dyn truncated')
         out = {}
-        for where, info, addend in struct.iter_unpack('<QQq', self.data[off:off + size]):
+        for where, info, addend in self._relocations():
             if info & 0xffffffff == 8:
-                if where in out:
-                    raise EvidenceError(f'duplicate RELATIVE relocation slot {where:#x}')
                 out[where] = addend
         return out
-
 
 def signed(val, bits):
     return val - (1 << bits) if val >> (bits - 1) else val
@@ -559,9 +660,18 @@ class Machine:
             self.pc = ops[0][1]
 
     def cmov(self, cc, ops):
+        # Intel SDM CMOVcc: temp := SRC; DEST := temp only if the condition
+        # holds; otherwise a 32-bit operand in 64-bit mode still clears
+        # DEST[63:32]. A memory source is loaded (and may fault) either way;
+        # a register source's value is unused when the condition is false.
         dst, src = ops
+        val = self.rd(src) if src[0] in ('m', 'a') else None
         if self.CC[cc](self):
-            self.wr(dst, self.rd(src))
+            self.wr(dst, self.rd(src) if val is None else val)
+        elif dst[2] == 4:
+            idx = dst[1]
+            self.regs[idx] &= 0xffffffff
+            self.known[idx] |= MASK & ~0xffffffff
 
     def setcc(self, cc, ops):
         self.wr(ops[0], int(bool(self.CC[cc](self))))
