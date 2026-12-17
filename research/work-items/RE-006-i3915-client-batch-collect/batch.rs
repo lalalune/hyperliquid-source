@@ -1,4 +1,4 @@
-//! RE-006. Compare only the three Vec collection specializations.
+//! RE-006. Compare only the five Vec collection and fold specializations.
 //! Field projections follow the pinned cancel-by-client-ID batch routes.
 use std::hint::black_box;
 
@@ -102,7 +102,7 @@ fn convert(it: std::vec::IntoIter<Request>) -> Vec<Cancel> {
     .collect()
 }
 
-type Outcome = Result<(), L1Err>;
+type Outcome = Option<L1Err>;
 #[derive(Clone, Copy)]
 #[repr(u8)]
 pub enum Origin {
@@ -115,7 +115,7 @@ fn item<const A: usize, const B: usize>(
     state: &mut State<A, B>,
     tag: Origin,
     params: &(&User, &u32, &Id, &u8),
-) -> Outcome {
+) -> Result<(), L1Err> {
     black_box((state, tag, params, A));
     #[cfg(test)]
     if *params.1 == 7 {
@@ -151,7 +151,13 @@ macro_rules! batch {
             Reply::Ok(
                 items
                     .into_iter()
-                    .map(|c| item(state, tag, &(user, &c.asset, &c.id, &mode)).map(|_| ()))
+                    .map(|Cancel { asset, id }| {
+                        let res = item(state, tag, &(user, &asset, &id, &mode));
+                        match res {
+                            Ok(()) => None,
+                            Err(e) => Some(e),
+                        }
+                    })
                     .collect(),
             )
         }
@@ -227,7 +233,7 @@ mod tests {
                 let results = $entry(&mut s, &[key; 20], batch(vec![request(7), request(8)]))
                     .ok()
                     .unwrap();
-                assert!(matches!(&results[..], [Err(L1Err::Last), Ok(())]));
+                assert!(matches!(&results[..], [Some(L1Err::Last), None]));
                 assert_eq!(s.last, s.time);
             }
             assert!($entry(&mut s, &[0; 20], batch(vec![]))

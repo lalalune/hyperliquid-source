@@ -10,9 +10,9 @@ Base `8dd69319b46d5774b6be536a63fc38af3d736f2b`. Orderbook allocation,
 Can both cancel batches select the same conversion specialization but
 different result collectors? The [earlier route evidence](../RE-006-node115-whole-orderbook-proof/README.md)
 established both paths and rebuilt the converter separately. None of the
-three helpers had a registered comparison on the base. This packet
+five helpers had a registered comparison on the base. This packet
 reproduces the converter from its two batch callers and adds both result
-collector comparisons.
+collector comparisons. The extension from commit `08232bd52f` also compares both folds.
 
 | Dispatcher | Batch | Conversion | Result collector | Fold | Single cancellation |
 |---|---|---|---|---|---|
@@ -24,7 +24,18 @@ The verifier decodes calls from FDE starts at dispatcher +0xba, batch
 batch has two calls to Vec SpecFromIterNested. Following their object
 symbols in order selects one shared converter and two distinct collectors.
 The latter have identical unlinked bytes. Swapping the two fold destinations
-fails verification. Both unwind through the same Vec cleanup at 0x5b0c670.
+fails verification. Both unwind through the same Vec cleanup at 0x5b0c670. Following
+the collectors' two fold symbols in turn selects different per-item calls
+at +0x137. Each loop releases 32 times the input capacity on normal and
+unwinding exits.
+
+The earlier Result-to-Result projection produced a 397-byte fold. Separating
+the asset and ID locals and binding the cancellation result before matching
+it as an optional error yields the observed 531 bytes. Both copies compare
+the returned word with 0x1a2. On equality they skip the 110-byte error
+payload copy and retain that tag. On error they copy the payload and tag.
+Option is a compatible representation inferred from this behavior. The
+exact source type remains unknown.
 
 ## Implementation and comparison
 
@@ -38,6 +49,8 @@ order and layouts. They do not execute the node.
 
 | Complete .text FDE | Raw equal | Equal outside RELA | Verified operands |
 |---|---:|---:|---:|
+| 0x5864a40..0x5864c53 | 518/531 | 515/515 | 4/4 |
+| 0x5866670..0x5866883 | 518/531 | 515/515 | 4/4 |
 | 0x5b31050..0x5b311a4 | 325/340 | 320/320 | 5/5 |
 | 0x5b31ea0..0x5b31fb9 | 255/281 | 249/249 | 8/8 |
 | 0x5b320d0..0x5b321e9 | 255/281 | 249/249 | 8/8 |
@@ -47,9 +60,9 @@ retains the raw differences, symbols, ordered destinations and actual
 relocations. Only the four-byte PLT32 and GOTPCREL fields are excluded
 from non-relocation comparison. Each displacement is checked separately
 against a pinned FDE, RELATIVE GOT slot or the _Unwind_Resume PLT and
-JUMP_SLOT. No placed bytes. All three are relocation-qualified only.
+JUMP_SLOT. No placed bytes. All five are relocation-qualified only.
 Controls flip an opcode and every operand, omit one relocation per body
-and swap the fold targets (29 rejections).
+and swap the fold and per-item targets (43 rejections).
 
 ## Reproduce
 
@@ -70,6 +83,6 @@ registry intervals before and after the additions. Replay checks for drift
 and overlaps.
 
 Both first-party batch candidates are 332 bytes versus 343 on #115.
-The fold implementations, error variants, user predicates and per-item
+The exact error variants, user predicates and per-item
 behavior remain outside this comparison. No first-party bytes or gate
 changes. Next, resolve the batch guard and counter code generation.
