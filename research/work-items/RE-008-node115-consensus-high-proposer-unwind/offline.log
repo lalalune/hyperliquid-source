@@ -1,0 +1,35 @@
+$ python3 -B research/work-items/RE-008-node115-consensus-high-proposer-unwind/verify.py --write
+RE-008-node115-consensus-high-proposer-unwind a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+order two empty-home builds agree
+pivots two empty-home builds agree
+0x53ddc30 equal CFA bytes 60 60 sites None rejected 84
+0x53eaec0 equal CFA bytes 72 72 sites None rejected 96
+0x54011a0 padding CFA bytes 72 68 sites [(1465, 6, 1473, 0), (1471, 34, 0, 0)] rejected 119
+0x4e675f0 equal CFA bytes 56 56 sites None rejected 80
+0x4e69260 equal CFA bytes 60 60 sites None rejected 84
+0x53df410 equal CFA bytes 60 60 sites None rejected 84
+0x53df9f0 equal CFA bytes 60 60 sites None rejected 84
+$ python3 -B -m unittest -v tests/test_consensus_high_proposer_unwind_115.py tests/test_unwind_comparison_115.py
+test_no_swapped_landing_pad_or_personality (tests.test_consensus_high_proposer_unwind_115.ProposerUnwind.test_no_swapped_landing_pad_or_personality) ... ok
+test_seven_records (tests.test_consensus_high_proposer_unwind_115.ProposerUnwind.test_seven_records) ... ok
+test_substituted_header_and_range (tests.test_consensus_high_proposer_unwind_115.ProposerUnwind.test_substituted_header_and_range) ... ok
+test_committed_results (tests.test_unwind_comparison_115.UnwindComparison.test_committed_results) ... ok
+test_every_record_decodes (tests.test_unwind_comparison_115.UnwindComparison.test_every_record_decodes) ... ok
+test_header_is_derived_from_the_records (tests.test_unwind_comparison_115.UnwindComparison.test_header_is_derived_from_the_records) ... ok
+test_object_reader_round_trip_and_controls (tests.test_unwind_comparison_115.UnwindComparison.test_object_reader_round_trip_and_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 4.763s
+
+OK
+0x53ddc30 equal CFA bytes 60 60 sites None rejected 84
+0x53eaec0 equal CFA bytes 72 72 sites None rejected 96
+0x53ddc30 equal CFA bytes 60 60 sites None rejected 84
+0x53eaec0 equal CFA bytes 72 72 sites None rejected 96
+0x53ddc30 equal CFA bytes 60 60 sites None rejected 84
+0x53eaec0 equal CFA bytes 72 72 sites None rejected 96
+0x54011a0 padding CFA bytes 72 68 sites [(1465, 6, 1473, 0), (1471, 34, 0, 0)] rejected 119
+0x4e675f0 equal CFA bytes 56 56 sites None rejected 80
+0x4e69260 equal CFA bytes 60 60 sites None rejected 84
+0x53df410 equal CFA bytes 60 60 sites None rejected 84
+0x53df9f0 equal CFA bytes 60 60 sites None rejected 84
