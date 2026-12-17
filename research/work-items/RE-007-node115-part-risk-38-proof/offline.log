@@ -1,0 +1,36 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+10 FDE headers verified
+3f17e53 call 38b5600
+4477dae call 38b5600
+rustc 1.95.0 (59807616e 2026-04-14)
+37c1b60 bpl, byte ptr [rcx - 8] ja vs 0x2f400 bpl, byte ptr [rax + 0x18] jbe
+37c0890 bpl, byte ptr [rcx - 8] jb vs 0x2f0f0 bpl, byte ptr [rax + 0x18] jae
+37c0bf0 byte ptr [rcx - 8], bpl ja vs 0x2fa20 byte ptr [rax + 0x18], bpl jbe
+37c0de0 byte ptr [rcx - 8], bpl jb vs 0x2f710 byte ptr [rax + 0x18], bpl jae
+4550ee0 228 bytes raw equal, two range calls
+45510d0 226 bytes raw equal, two range calls
+parent 873/869 bytes 201/199 instructions jumps=21 graph OK
+0x38b576e..0x38b5969 raw=491/507 outside rel32=491/491
+38b563b 0f95c2 setne dl
+38b575e 0f95c0 setne al
+38b5831 e82ac3f0ff call 0x37c1b60
+38b58fe e88daff0ff call 0x37c0890
+38b5903 84c0 test al, al
+38b5905 742a je 0x38b5931
+38b5907 b002 mov al, 2
+38b5909 eb4c jmp 0x38b5957
+38b5919 7412 je 0x38b592d
+38b5920 e8cbb2f0ff call 0x37c0bf0
+38b5925 84c0 test al, al
+38b5927 0f8511ffffff jne 0x38b583e
+38b592d 31c0 xor eax, eax
+38b592f eb26 jmp 0x38b5957
+38b593f 7504 jne 0x38b5945
+38b5941 b001 mov al, 1
+38b5943 eb12 jmp 0x38b5957
+38b594a e891b4f0ff call 0x37c0de0
+38b5951 b001 mov al, 1
+38b5955 75b0 jne 0x38b5907
+38b5968 c3 ret
+built bit flip corresponding to 38b5908 rejected: instruction graph
+built bit flip corresponding to 38b5832 rejected: built calls

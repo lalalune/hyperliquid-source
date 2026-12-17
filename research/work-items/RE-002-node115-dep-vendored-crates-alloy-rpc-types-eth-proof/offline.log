@@ -1,0 +1,114 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x1075f0c 0x16ef450 0x16ef624 468 e11883ed7e93d188c3dbcf08e7c0d28081f9e142f8458750abf16c968be02d8f
+FDE 0x1131b44 0x26e6df0 0x26e9c27 11831 fecf5b98752773231a5e8adfe7d083ea208e24663df9b6fe369baca155d144c2
+FDE 0x107aee0 0x171fb30 0x1720361 2097 935a3251959ff3522966a83e4ba8577f816bf3c7f8114a499d9174d4513a0cd7
+FDE 0x10ae4c8 0x1d6bdb0 0x1d6bfb0 512 15438223d159078634c918de6d6020d32ab3bba60a8930bfc34791e340474d4c
+0x1720186 mov qword ptr [rsp + 0x2c0], 4
+0x1720192 lea rsi, [rsp + 0x2c0]
+0x172019a lea rdx, [rsp + 0xe8]
+0x17201a5 call 0x16ef450
+0x1d6be42 call 0x26e6df0
+transaction/mod.rs 194 17 0x44f436 0x640b6e0 0x16ef5fc rdi 0x16ef603 0x64df520 0x1681da0
+filter.rs 1072 21 0x4402e6 0x6437298 0x26e9807 rdx 0x26e9818 0x64df620 0x1680cbf
+0x1681da7 0x46eadd b'attempt to add with overflow'
+0x1680cef 0x4400ef b' index out of bounds: the len is '
+0x26e8745 0x5f3eb2 b'exceeded maximum topics len'
+0x26e8732 cmp qword ptr [rsp + 0x388], 4
+0x26e8743 jbe 0x26e87a7
+0x26e874c mov esi, 0x1b
+0x26e8751 call 0x2e322d0
+0x26e90ac cmp r12, 4
+0x26e90b0 je 0x26e9807
+0x26e90b6 lea r15, [r12 + r12*8]
+0x26e980e mov edi, 4
+0x26e9813 mov esi, 4
+0x47d430 0x16ef540 0x16ef4d6 0x16ef4d6 0x16ef4ef 0x16ef4d6
+0x47d444 0x16ef500 0x16ef4ac 0x16ef4ac 0x16ef4dd 0x16ef4ac
+0x47d458 0x16ef579 0x16ef579 0x16ef539 0x16ef550 0x16ef539
+corrupt .rodata 0x47d430 rejected jump table mismatch
+0x16ef47f cmp dword ptr [rdx + 0x20], 1
+0x16ef483 jne 0x16ef4b3
+0x16ef485 mov rcx, qword ptr [r14]
+0x16ef488 mov rax, rcx
+0x16ef48b sub rax, 3
+0x16ef48f mov edx, 3
+0x16ef494 cmovae rdx, rax
+0x16ef498 mov rax, qword ptr [r15 + 0x28]
+0x16ef49c lea rsi, [rip - 0x127205f]
+0x16ef4a3 movsxd rdi, dword ptr [rsi + rdx*4]
+0x16ef4a7 add rdi, rsi
+0x16ef4aa jmp rdi
+0x16ef4ac mov esi, 0x50
+0x16ef4b1 jmp 0x16ef505
+0x16ef4b3 mov rcx, qword ptr [r14]
+0x16ef4b6 mov rax, rcx
+0x16ef4b9 sub rax, 3
+0x16ef4bd mov edx, 3
+0x16ef4c2 cmovae rdx, rax
+0x16ef4c6 lea rax, [rip - 0x127209d]
+0x16ef4cd movsxd rdx, dword ptr [rax + rdx*4]
+0x16ef4d1 add rdx, rax
+0x16ef4d4 jmp rdx
+0x16ef4d6 mov eax, 0x50
+0x16ef4db jmp 0x16ef545
+0x16ef4dd xor esi, esi
+0x16ef4df cmp ecx, 2
+0x16ef4e2 setne sil
+0x16ef4e6 shl esi, 6
+0x16ef4e9 add rsi, 0x50
+0x16ef4ed jmp 0x16ef505
+0x16ef4ef xor eax, eax
+0x16ef4f1 cmp ecx, 2
+0x16ef4f4 setne al
+0x16ef4f7 shl eax, 6
+0x16ef4fa add rax, 0x50
+0x16ef4fe jmp 0x16ef545
+0x16ef500 mov esi, 0x40
+0x16ef505 mov r12, qword ptr [r14 + rsi]
+0x16ef509 mov r13, qword ptr [r14 + rsi + 8]
+0x16ef50e cmp r12, rax
+0x16ef511 mov rsi, r13
+0x16ef514 sbb rsi, 0
+0x16ef518 jae 0x16ef522
+0x16ef51a xor r13d, r13d
+0x16ef51d mov r12, rax
+0x16ef520 jmp 0x16ef582
+0x16ef522 sub r12, rax
+0x16ef525 sbb r13, 0
+0x16ef529 lea rsi, [rip - 0x12720d8]
+0x16ef530 movsxd rdx, dword ptr [rsi + rdx*4]
+0x16ef534 add rdx, rsi
+0x16ef537 jmp rdx
+0x16ef539 mov edx, 0x60
+0x16ef53e jmp 0x16ef55f
+0x16ef540 mov eax, 0x40
+0x16ef545 mov r12, qword ptr [r14 + rax]
+0x16ef549 mov r13, qword ptr [r14 + rax + 8]
+0x16ef54e jmp 0x16ef582
+0x16ef550 xor edx, edx
+0x16ef552 cmp ecx, 2
+0x16ef555 setne dl
+0x16ef558 shl edx, 6
+0x16ef55b add rdx, 0x60
+0x16ef55f mov rcx, qword ptr [r14 + rdx]
+0x16ef563 mov rdx, qword ptr [r14 + rdx + 8]
+0x16ef568 cmp rcx, r12
+0x16ef56b mov rsi, rdx
+0x16ef56e sbb rsi, r13
+0x16ef571 cmovb r13, rdx
+0x16ef575 cmovb r12, rcx
+0x16ef579 add r12, rax
+0x16ef57c adc r13, 0
+0x16ef580 jb 0x16ef5fc
+0x16ef582 lea rdi, [rbx + 0x50]
+0x16ef586 mov edx, 0x1b0
+0x16ef58b mov rsi, r14
+0x16ef58e call qword ptr [rip + 0x4deff74]
+0x16ef5da mov qword ptr [rbx + 0x18], r13
+0x16ef5de mov qword ptr [rbx + 0x10], r12
+GLOB_DAT memcpy 0x64df508
+rustc 1.95.0 (59807616e 2026-04-14)
+projection 131 target frame 468
+0x16ef50e 0x2d cmp mov sbb jae
+0x16ef568 0x5a cmp mov sbb cmovb cmovb add adc jb
+fee boundary cases 768

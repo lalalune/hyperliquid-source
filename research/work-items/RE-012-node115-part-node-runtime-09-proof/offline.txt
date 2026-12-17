@@ -1,0 +1,126 @@
+2f595b75da23335a110a9ba310425353710f28f2
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+Initial test placement
+verify_packets: Packet file digest mismatch: ../../../src/node115-replica-response-json/tests/emulated.rs
+make: *** [Makefile:14: verify] Error 1
+After moving tests
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9807 evidence-packet manifests and 71452 entries (2651 grandfathered rows reference no committed file).
+Base with creation.rs
+error[E0599]: no variant or associated item named `CreateVault` found for enum `ActionResult<'a>` in the current scope
+error[E0599]: no variant or associated item named `CreateSubAccount` found for enum `ActionResult<'a>` in the current scope
+error[E0599]: no variant or associated item named `CreateVault` found for enum `ActionResult<'a>` in the current scope
+error[E0599]: no variant or associated item named `CreateSubAccount` found for enum `ActionResult<'a>` in the current scope
+error: could not compile `node115-replica-response-json` (test "creation") due to 4 previous errors
+    Checking node115-replica-response-json v0.1.0 (/var/tmp/hl115/part-node-runtime-09/tree/src/node115-replica-response-json)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+   Compiling node115-replica-response-json v0.1.0 (/var/tmp/hl115/part-node-runtime-09/tree/src/node115-replica-response-json)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests src/lib.rs (src/node115-replica-response-json/target/debug/deps/node115_replica_response_json-f17c91b3a017970c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/creation.rs (src/node115-replica-response-json/target/debug/deps/creation-2c13b6b09d079ba4)
+
+running 2 tests
+test creation_label_is_independent_of_address ... ok
+test creation_entries_match_emulated_results ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/emulated.rs (src/node115-replica-response-json/target/debug/deps/emulated-b492d1cb991e3220)
+
+running 1 test
+test shared_arms_match_the_emulated_writer ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/entry.rs (src/node115-replica-response-json/target/debug/deps/entry-b021d8bed11b64db)
+
+running 2 tests
+test full_rows_emit_native_entry_fields_and_lowercase_escapes ... ok
+test selected_success_labels_remain_distinct_and_numbers_are_unsigned ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/record.rs (src/node115-replica-response-json/target/debug/deps/record-4116617eb277e976)
+
+running 3 tests
+test null_response_and_empty_bundle_array_remain_explicit ... ok
+test entry_error_leaves_one_prefix_and_bypasses_later_entries ... ok
+test emits_exact_native_line_order_and_separate_unsigned_coordinates ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wire.rs (src/node115-replica-response-json/target/debug/deps/wire-a6c3a184a6d0782a)
+
+running 2 tests
+test child_failure_keeps_prefix_and_skips_later_entries ... ok
+test writes_null_hash_and_ordered_full_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_replica_response_json
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-replica-response-json v0.1.0 (/var/tmp/hl115/part-node-runtime-09/tree/src/node115-replica-response-json)
+    Finished `release` profile [optimized] target(s) in 1.00s
+     Running unittests src/lib.rs (src/node115-replica-response-json/target/release/deps/node115_replica_response_json-2b74c52732c83bc1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/creation.rs (src/node115-replica-response-json/target/release/deps/creation-2e2133c46f33c9be)
+
+running 2 tests
+test creation_entries_match_emulated_results ... ok
+test creation_label_is_independent_of_address ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/emulated.rs (src/node115-replica-response-json/target/release/deps/emulated-9fb28f37d60511b6)
+
+running 1 test
+test shared_arms_match_the_emulated_writer ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/entry.rs (src/node115-replica-response-json/target/release/deps/entry-bb62c9e7f06a4319)
+
+running 2 tests
+test full_rows_emit_native_entry_fields_and_lowercase_escapes ... ok
+test selected_success_labels_remain_distinct_and_numbers_are_unsigned ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/record.rs (src/node115-replica-response-json/target/release/deps/record-570b34addeb8edc6)
+
+running 3 tests
+test emits_exact_native_line_order_and_separate_unsigned_coordinates ... ok
+test null_response_and_empty_bundle_array_remain_explicit ... ok
+test entry_error_leaves_one_prefix_and_bypasses_later_entries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wire.rs (src/node115-replica-response-json/target/release/deps/wire-8e1527bb4a51b62f)
+
+running 2 tests
+test writes_null_hash_and_ordered_full_rows ... ok
+test child_failure_keeps_prefix_and_skips_later_entries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_replica_response_json
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

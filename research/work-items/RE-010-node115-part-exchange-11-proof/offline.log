@@ -1,0 +1,97 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 1225540 [3914680,3914878) 504B 114 instructions c50ccc51047c78f527ba13aa02e1e310e9fbdd430aa4c559e0c76c2d73deec53
+FDE 121f0cc [38da9e0,38daf71) 1425B 355 instructions 151db20525067b7008b9db90b029dbdcfe6a2b1abdad8e12599c8963b1aa552c
+391473f e89c62fcff         call 0x38da9e0
+38da9f1 4989cc             mov r12, rcx
+38da9f7 49be0100000000000080 movabs r14, 0x8000000000000001
+38daaf1 498b1424           mov rdx, qword ptr [r12]
+38daaf5 498b6c2408         mov rbp, qword ptr [r12 + 8]
+38daafa 498d46ff           lea rax, [r14 - 1]
+38daafe 498b4c2418         mov rcx, qword ptr [r12 + 0x18]
+38dab08 498b4c2410         mov rcx, qword ptr [r12 + 0x10]
+38dab0d 48894c2438         mov qword ptr [rsp + 0x38], rcx
+38dab17 4c8b6e18           mov r13, qword ptr [rsi + 0x18]
+38dab2a 4839c2             cmp rdx, rax
+38dab2d 7570               jne 0x38dab9f
+38dab2f 4885ed             test rbp, rbp
+38dab32 0f8483000000       je 0x38dabbb
+38dab38 488b4c2438         mov rcx, qword ptr [rsp + 0x38]
+38dab3d 4889e8             mov rax, rbp
+38dab40 0fb7b06a010000     movzx esi, word ptr [rax + 0x16a]
+38dab47 8d14f500000000     lea edx, [rsi*8]
+38dab4e 4c8d0452           lea r8, [rdx + rdx*2]
+38dab52 48c7c2ffffffff     mov rdx, 0xffffffffffffffff
+38dab59 31ff               xor edi, edi
+38dab5b 0f1f440000         nop dword ptr [rax + rax]
+38dab60 4d89c1             mov r9, r8
+38dab63 4901f9             add r9, rdi
+38dab66 7424               je 0x38dab8c
+38dab68 4c3b6cd010         cmp r13, qword ptr [rax + rdx*8 + 0x10]
+38dab6d 410f97c1           seta r9b
+38dab71 4180d900           sbb r9b, 0
+38dab75 4883c7e8           add rdi, -0x18
+38dab79 48ffc2             inc rdx
+38dab7c 4180f901           cmp r9b, 1
+38dab80 74de               je 0x38dab60
+38dab82 410fb6f1           movzx esi, r9b
+38dab86 85f6               test esi, esi
+38dab88 7437               je 0x38dabc1
+38dab8a eb03               jmp 0x38dab8f
+38dab8c 4889f2             mov rdx, rsi
+38dab8f 4883e901           sub rcx, 1
+38dab93 7226               jb 0x38dabbb
+38dab95 488b84d070010000   mov rax, qword ptr [rax + rdx*8 + 0x170]
+38dab9d eba1               jmp 0x38dab40
+38daba7 e804d9c700         call 0x45584b0
+38dabbb 31c0               xor eax, eax
+38dabbd 31c9               xor ecx, ecx
+38dabbf eb5f               jmp 0x38dac20
+38dabc1 4829f8             sub rax, rdi
+38dabc4 4883c048           add rax, 0x48
+38dabc8 488b08             mov rcx, qword ptr [rax]
+38dabcb 488b4008           mov rax, qword ptr [rax + 8]
+38dabcf 4839c1             cmp rcx, rax
+38dabd2 734c               jae 0x38dac20
+38dac97 4c8b6838           mov r13, qword ptr [rax + 0x38]
+38daca0 488b442440         mov rax, qword ptr [rsp + 0x40]
+38daca5 483b442470         cmp rax, qword ptr [rsp + 0x70]
+38dacaa 7569               jne 0x38dad15
+38dacac 4885ed             test rbp, rbp
+38dacaf 0f847c000000       je 0x38dad31
+38dacb5 0fb78d6a010000     movzx ecx, word ptr [rbp + 0x16a]
+38dacbc 8d04cd00000000     lea eax, [rcx*8]
+38dacc3 488d3440           lea rsi, [rax + rax*2]
+38dacc7 48c7c0ffffffff     mov rax, 0xffffffffffffffff
+38dacce 31d2               xor edx, edx
+38dacd0 4889f7             mov rdi, rsi
+38dacd3 4801d7             add rdi, rdx
+38dacd6 7428               je 0x38dad00
+38dacd8 4c3b6cc510         cmp r13, qword ptr [rbp + rax*8 + 0x10]
+38dacdd 400f97c7           seta dil
+38dace1 4080df00           sbb dil, 0
+38dace5 4883c2e8           add rdx, -0x18
+38dace9 48ffc0             inc rax
+38dacec 4080ff01           cmp dil, 1
+38dacf0 74de               je 0x38dacd0
+38dacf2 400fb6cf           movzx ecx, dil
+38dacf6 81f9ff000000       cmp ecx, 0xff
+38dacfc 753a               jne 0x38dad38
+38dacfe eb03               jmp 0x38dad03
+38dad00 4889c8             mov rax, rcx
+38dad03 48836c243801       sub qword ptr [rsp + 0x38], 1
+38dad09 7226               jb 0x38dad31
+38dad0b 488bacc570010000   mov rbp, qword ptr [rbp + rax*8 + 0x170]
+38dad13 eba0               jmp 0x38dacb5
+38dad1d e88ed7c700         call 0x45584b0
+38dad31 31c0               xor eax, eax
+38dad33 4531e4             xor r12d, r12d
+38dad36 eb66               jmp 0x38dad9e
+38dad38 4829d5             sub rbp, rdx
+38dad3b 4883c548           add rbp, 0x48
+38dad3f 4c8b6500           mov r12, qword ptr [rbp]
+38dad43 488b4508           mov rax, qword ptr [rbp + 8]
+38dad47 4939c4             cmp r12, rax
+38dad4a 7352               jae 0x38dad9e
+both loops count/key/value/stride/held/edge [362, 8, 96, 24, 8, 368]
+Rust OK 11 internal hits, 12 child routes, 12 leaf misses
+corrupt cmp displacement +0x10 -> +0x18 rejected by Rust probe 101  `left == right` failed
