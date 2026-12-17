@@ -617,3 +617,44 @@ pub fn discard_snapshot_payload(
     }
     Some(())
 }
+
+/// Normal return from 0x230af10. The caller supplies a valid, acyclic
+/// record tree with depth bounded by the available call stack.
+fn discard_record(address: u64, effects: &mut impl PayloadEffects) {
+    fn block(field: u64, effects: &mut impl PayloadEffects) {
+        let size = effects.word(field);
+        if size != 0 {
+            let token = effects.word(field.wrapping_add(8));
+            effects.release([token, size, 0]);
+        }
+    }
+    block(address, effects);
+    block(address.wrapping_add(24), effects);
+    let base = effects.word(address.wrapping_add(56));
+    let length = effects.word(address.wrapping_add(64));
+    let mut child = base;
+    for _ in 0..length {
+        discard_record(child, effects);
+        child = child.wrapping_add(168);
+    }
+    let capacity = effects.word(address.wrapping_add(48));
+    if capacity != 0 {
+        effects.release([base, capacity.wrapping_mul(168), 0]);
+    }
+    block(address.wrapping_add(72), effects);
+}
+
+/// Implementation of OutputEffects::discard_field for retained output
+/// and both ring payloads. Unknown targets leave the fixture untouched.
+pub fn discard_snapshot_field(
+    va: u64,
+    address: u64,
+    effects: &mut impl PayloadEffects,
+) -> Option<()> {
+    if va == 0x230af10 {
+        discard_record(address, effects);
+        Some(())
+    } else {
+        discard_snapshot_payload(va, address, effects)
+    }
+}
