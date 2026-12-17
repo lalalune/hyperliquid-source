@@ -12,7 +12,7 @@
 
 ## Reproduce
 
-From the repository root with the locked dependencies cached and `work/` present:
+From the repository root with `work/` present (no crates.io cache is needed):
 
 ```sh
 p=research/work-items/RE-011-node115-l1-block-number-precompile
@@ -82,3 +82,21 @@ ELF virtual addresses; .text file offset is VA - 0x1000.
   exact charge, one gas short, and the admission-only limit; length 2001; u64::MAX value.
 
 No gate is requested: this is one more complete evm function in the identity denominator.
+
+## Offline dependencies (#3929 RR-03)
+
+`[patch.crates-io]` resolves all 68 locked packages from vendored trees: 15 already in
+`src/`, 53 added under `src/node115-l1-block-number-precompile/vendor/` from `cargo vendor`.
+No version changed; the lock went from 68 registry sources to 0. With an empty `CARGO_HOME`
+`replay.py` still places 429/429 with the same SHA-256, and all 7 crate tests pass.
+
+Nine of the 53 publish no license file. Each got the MIT text of its upstream repository at
+the commit in its `.cargo_vcs_info.json`; nothing else in the published trees was edited:
+
+| Crates | Upstream commit |
+| --- | --- |
+| `alloy-primitives`, `alloy-sol-types` 1.7.3 | `alloy-rs/core@87080853083c` |
+| `alloy-sol-macro`, `-expander`, `-input`, `syn-solidity` 1.8.1 | `alloy-rs/core@4860f93cbe3c` |
+| `ruint` 1.21.1 | `alloy-rs/ruint@be3f8050d63d` |
+| `ruint-macro` 1.2.1 | `recmo/uint@89d58efbd4c6` |
+| `valuable` 0.1.1 | `tokio-rs/valuable@9efc29b6e58c` |
