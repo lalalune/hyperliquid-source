@@ -1,0 +1,62 @@
+$ python3 research/work-items/RE-005-node115-serialization-abci-greeting-decode-from-slice/rebuild.py --rebuild
+  reloc +73 kind 4 (local) -> node field points at 0x5821150
+  reloc +111 kind 2 (local) -> node field points at 0x935bfc
+  reloc +135 kind 4 (local) -> node field points at 0x5821250
+  reloc +247 kind 4 (local) -> node field points at 0x5821250
+  reloc +283 kind 4 (local) -> node field points at 0x5821250
+  reloc +315 kind 4 (local) -> node field points at 0x5821250
+  reloc +615 kind 9 memcpy -> node field points at 0x64df508
+  reloc +650 kind 2 (local) -> node field points at 0x936692
+  reloc +663 kind 2 .LCPI0_0 -> node field points at 0x4502cf
+  reloc +674 kind 2 .Lanon.fba4adbb8714370dab5a9d444126f0f7.3 -> node field points at 0x450980
+  reloc +699 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> node field points at 0x64df498
+  reloc +724 kind 9 _rjem_calloc -> node field points at 0x64df598
+  reloc +764 kind 9 memcpy -> node field points at 0x64df508
+  reloc +789 kind 4 (local) -> node field points at 0x5821250
+  reloc +826 kind 4 _RINvXCskE4R78MFThr_3appNtB3_4HashNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBx_11DecoderImplNtBx_11SliceReaderNtBx_13ConfigurationEEB3_ -> node field points at 0x582b520
+  reloc +947 kind 9 _rjem_sdallocx -> node field points at 0x64df4a0
+  reloc +1084 kind 2 (local) -> node field points at 0x64b0f20
+  reloc +1090 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> node field points at 0x64df848
+  reloc +1120 kind 9 _rjem_sdallocx -> node field points at 0x64df4a0
+  reloc +1128 kind 4 _Unwind_Resume -> node field points at 0x63f0a50
+  reloc +1141 kind 4 (local) -> node field points at 0x57e2a70
+  reloc +1149 kind 4 _Unwind_Resume -> node field points at 0x63f0a50
+  reloc +1155 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> node field points at 0x64df4c0
+REBUILD OK: 0x5821aa0..0x5821f27 1159 B, 1080 raw-equal, 1067/1067 non-relocation bytes equal, 23 relocations (92 B)
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-abci-greeting-decode-from-slice/rebuild.py --check
+  reloc +73 kind 4 (local) -> node field points at 0x5821150
+  reloc +111 kind 2 (local) -> node field points at 0x935bfc
+  reloc +135 kind 4 (local) -> node field points at 0x5821250
+  reloc +247 kind 4 (local) -> node field points at 0x5821250
+  reloc +283 kind 4 (local) -> node field points at 0x5821250
+  reloc +315 kind 4 (local) -> node field points at 0x5821250
+  reloc +615 kind 9 memcpy -> node field points at 0x64df508
+  reloc +650 kind 2 (local) -> node field points at 0x936692
+  reloc +663 kind 2 .LCPI0_0 -> node field points at 0x4502cf
+  reloc +674 kind 2 .Lanon.fba4adbb8714370dab5a9d444126f0f7.3 -> node field points at 0x450980
+  reloc +699 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> node field points at 0x64df498
+  reloc +724 kind 9 _rjem_calloc -> node field points at 0x64df598
+  reloc +764 kind 9 memcpy -> node field points at 0x64df508
+  reloc +789 kind 4 (local) -> node field points at 0x5821250
+  reloc +826 kind 4 _RINvXCskE4R78MFThr_3appNtB3_4HashNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBx_11DecoderImplNtBx_11SliceReaderNtBx_13ConfigurationEEB3_ -> node field points at 0x582b520
+  reloc +947 kind 9 _rjem_sdallocx -> node field points at 0x64df4a0
+  reloc +1084 kind 2 (local) -> node field points at 0x64b0f20
+  reloc +1090 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> node field points at 0x64df848
+  reloc +1120 kind 9 _rjem_sdallocx -> node field points at 0x64df4a0
+  reloc +1128 kind 4 _Unwind_Resume -> node field points at 0x63f0a50
+  reloc +1141 kind 4 (local) -> node field points at 0x57e2a70
+  reloc +1149 kind 4 _Unwind_Resume -> node field points at 0x63f0a50
+  reloc +1155 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> node field points at 0x64df4c0
+CHECK OK: 0x5821aa0..0x5821f27 1159 B, 1080 raw-equal, 1067/1067 non-relocation bytes equal, 23 relocations (92 B)
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-abci-greeting-decode-from-slice/rebuild.py --negative
+NEGATIVE codegen-units=1: 1161 B (target 1159 B), non-relocation difference offsets: None
+NEGATIVE read inline(always): 1145 B (target 1159 B), non-relocation difference offsets: None
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-abci-greeting-decode-from-slice/static_data.py
+0x936692 18 B: b'AbciStreamGreeting'
+0x4502d0 2 qwords: (0, 18)
+0x450980 u32 words: (0, 0, 0, 5, 4244438264, 4244438268)
+0x935bfc jump table i32: (82755360, 82755472, 82755463, 82755454, 82755673, 82755676) -> targets ['0x5821b1c', '0x5821b8c', '0x5821b83', '0x5821b7a', '0x5821c55', '0x5821c58']
+exit 0

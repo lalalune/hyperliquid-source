@@ -48,7 +48,8 @@ at a time and prints the structural diff of the best `Slab::link` body. Raw outp
   44 / 0 (positive control: the harness reproduces cgu_b); `E::grow` replaced by a direct
   `add_alert` 72 / 8; `E::at(i)` replaced by `Some(i)` 46 / 2; crate-local ThinLTO
   (`lto = false`) 44 / 0; `opt-level = 2` 126 / 84; `opt-level = 2` for the `l1` package only
-  44 / 0; `opt-level = 2` for the `bin` package only (the crate that runs the ThinLTO step) 126 / 84.
+  44 / 0; `opt-level = 2` for the `bin` package only (the crate that runs the ThinLTO step) 126 / 84; `Slab::link` moved into
+  `insert.rs` next to its only caller 44 / 0.
   None closes the cgu_a pair.
 - Order drop glue (`dropglue.py`, needs cargo): the unchanged harness emits
   `drop_in_place<Order>` as a 62 B body that relocation-qualifies against the cgu_a callee

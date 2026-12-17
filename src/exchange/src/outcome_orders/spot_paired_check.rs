@@ -146,6 +146,7 @@ mod tests {
                 .insert(token as usize, vec![i]);
         }
         let row = InsertOrderRequest {
+            builder: None,
             oid: 8,
             user: [1; 20],
             side: Side::Ask,

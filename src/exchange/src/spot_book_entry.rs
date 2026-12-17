@@ -190,6 +190,7 @@ impl Exchange {
                 reduce_only: row.reduce_only,
                 timestamp: now.unix_millis(),
                 cloid: row.client_id,
+                builder: None,
             },
             priority: request.bid,
             market,

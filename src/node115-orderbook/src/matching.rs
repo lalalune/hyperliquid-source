@@ -27,7 +27,7 @@ use node115_tif_name_codec::Tif;
 
 use crate::relations::OrderRelations;
 use crate::priority_level::{PriorityKey, PriorityLevelQueue};
-use crate::slab::{OrderRecord, OrderSlab, SlabError, SlabIndex};
+use crate::slab::{OrderBuilder, OrderRecord, OrderSlab, SlabError, SlabIndex};
 
 /// `#115` raw result head for post-only (`Alo`) crossing rejection (`0x5902611`).
 pub const BAD_ALO_HEAD: u64 = 0x8000_0000_0000_0006;
@@ -63,8 +63,16 @@ pub trait BookRiskOracle {
     /// Returns the user's current signed position (`*0x64e4e80` in `0x5911f6e`).
     fn signed_position(&self, user: &UserAddress) -> Szi;
 
-    /// Returns the maximum fillable size allowed by margin for `(user, side, px)` (`*0x64e5b20`).
-    fn max_trade_sz(&self, user: &UserAddress, side: Side, px: Px, requested: Sz) -> Sz;
+    /// #115 0x23f56e0 and 0x23f57c5 quote the maker and taker with
+    /// their own optional builders before each margin limit.
+    fn max_trade_sz(
+        &self,
+        user: &UserAddress,
+        side: Side,
+        px: Px,
+        requested: Sz,
+        builder: Option<&OrderBuilder>,
+    ) -> Sz;
 
     /// Optional hook to update position after a trade executes.
     fn on_fill(&mut self, _taker: &UserAddress, _maker: &UserAddress, _taker_side: Side, _px: Px, _sz: Sz) {}
@@ -81,7 +89,14 @@ impl BookRiskOracle for UnboundedRiskOracle {
         self.positions.get(user).copied().unwrap_or(Szi::ZERO)
     }
 
-    fn max_trade_sz(&self, _user: &UserAddress, _side: Side, _px: Px, requested: Sz) -> Sz {
+    fn max_trade_sz(
+        &self,
+        _user: &UserAddress,
+        _side: Side,
+        _px: Px,
+        requested: Sz,
+        _builder: Option<&OrderBuilder>,
+    ) -> Sz {
         requested
     }
 
@@ -141,6 +156,7 @@ pub struct InsertOrderRequest {
     pub reduce_only: bool,
     pub timestamp: u64,
     pub cloid: Option<[u8; 16]>,
+    pub builder: Option<OrderBuilder>,
 }
 
 /// Market kind distinguishing Perpetual vs Spot books (`Book::kind`).
@@ -655,7 +671,13 @@ impl Book {
             let mut trade_sz = Sz(avail_resting.raw().min(remaining.raw()));
 
             // 3. Maker `max_trade_sz` margin clamp (`0x59120c8..0x59120e6`).
-            let maker_max = risk.max_trade_sz(&resting.user, opp_side, best_px, trade_sz);
+            let maker_max = risk.max_trade_sz(
+                &resting.user,
+                opp_side,
+                best_px,
+                trade_sz,
+                resting.builder.as_ref(),
+            );
             if maker_max < trade_sz {
                 cancel_resting_after = Some(RestingCancelReason::InsufficientMargin);
                 trade_sz = maker_max;
@@ -668,7 +690,8 @@ impl Book {
             }
 
             // 4. Taker `max_trade_sz` margin clamp (`0x59121aa..0x59121f1`).
-            let taker_max = risk.max_trade_sz(&req.user, req.side, best_px, trade_sz);
+            let taker_max =
+                risk.max_trade_sz(&req.user, req.side, best_px, trade_sz, req.builder.as_ref());
             if taker_max < trade_sz {
                 trade_sz = taker_max;
                 if trade_sz.is_zero() {
@@ -775,6 +798,7 @@ impl Book {
             timestamp: req.timestamp,
             tif: Some(req.tif),
             cloid: req.cloid,
+            builder: req.builder.clone(),
             prev: None,
             next: None,
             peer_oid: None,
@@ -958,6 +982,7 @@ impl Book {
                     reduce_only: req.new_reduce_only,
                     timestamp: req.timestamp,
                     cloid: req.new_cloid,
+                    builder: None,
                 },
                 risk,
                 sink,

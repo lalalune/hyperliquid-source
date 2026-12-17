@@ -22,7 +22,12 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-START, END, NREL = 0x154d390, 0x154e96a, 90
+FUNCS = dict(
+    contract_addresses=(0x154d390, 0x154e96a, 90, None),
+    outer_fold=(0x155c8d0, 0x155ca52, 6, ("Map<alloc::collections::btree::map::IntoIter<ext::EvmChain", ">::fold")),
+    inner_fold=(0x155cd10, 0x155cec7, 12, ("Map<alloc::collections::btree::map::IntoIter<&str, &str>", ">::fold")),
+)
+START, END, NREL = FUNCS["contract_addresses"][:3]
 FUNC = ".text.contract_addresses"
 UNWIND_RESUME_PLT = 0x63f0a50
 
@@ -54,47 +59,48 @@ def build(crate, out):
            str(crate / "Cargo.toml"), "--target-dir", str(out), "--lib", "--", "-C", "save-temps",
            "-C", "symbol-mangling-version=v0"]
     subprocess.run(cmd, check=True, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    hits = []
+    objs = []
     for obj in sorted((out / "release/deps").glob("arb_probe.arb_probe.*.rcgu.o")):
-        data = obj.read_bytes()
-        secs = sections(data)
-        if any(s["name"] == FUNC for s in secs):
-            hits.append((obj.name, data, secs))
+        if obj.name.endswith(".o.rcgu.o"):
+            continue
+        o = load(obj.read_bytes())
+        o["name"] = obj.name.split(".", 2)[2]
+        objs.append(o)
+    return objs
+
+
+def find_function(objs, pattern):
+    hits = []
+    for o in objs:
+        texts = [n for n in o["tables"] if n.startswith(".text.")]
+        if pattern is None:
+            hits += [(o, n) for n in texts if n == FUNC]
+            continue
+        for n, plain in zip(texts, demangle([n[6:] for n in texts])):
+            plain = stable(plain)
+            if all(p in plain for p in pattern):
+                hits.append((o, n))
     if len(hits) != 1:
-        raise SystemExit("contract_addresses not unique: %d" % len(hits))
-    name, data, secs = hits[0]
-    tables = {s["name"]: data[s["offset"]:s["offset"] + s["size"]] for s in secs}
-    syms = list(struct.iter_unpack("<IBBHQQ", tables[".symtab"]))
-
-    def rela(section):
-        rows = []
-        for off, info, add in struct.iter_unpack("<QQq", tables.get(".rela" + section, b"")):
-            n, _, _, idx, value, _ = syms[info >> 32]
-            rows.append(dict(offset=off, type=info & 0xffffffff, addend=add,
-                             symbol=cstr(tables[".strtab"], n) if n else secs[idx]["name"],
-                             section=secs[idx]["name"] if idx else None, value=value))
-        return rows
-
-    rows = rela(FUNC)
+        raise SystemExit("function %r not unique: %d" % (pattern, len(hits)))
+    o, sec = hits[0]
+    rows = o["rela"](sec)
     for r, plain in zip(rows, demangle([r["symbol"] for r in rows])):
         r["plain"] = plain
-    me = dict(object=name.split(".", 2)[2], body=tables[FUNC], rows=rows, tables=tables, rela=rela)
-    wanted = {r["symbol"] for r in rows if r["section"] is None and r["symbol"].startswith("anon.")}
-    for obj in sorted((out / "release/deps").glob("arb_probe.arb_probe.*.rcgu.o")):
-        other = load(obj.read_bytes())
-        for sym, (sec, value) in other["defined"].items():
+    wanted = set(r["symbol"] for r in rows if r["section"] is None and r["symbol"].startswith("anon."))
+    for other in objs:
+        for sym, (s, value) in other["defined"].items():
             if sym in wanted:
                 for r in rows:
                     if r["symbol"] == sym:
-                        r.update(section=sec, value=value, home=other)
-    return me
+                        r.update(section=s, value=value, home=other)
+    return dict(object=o["name"], body=o["tables"][sec], rows=rows, tables=o["tables"], rela=o["rela"])
 
 
 def load(data):
     secs = sections(data)
-    tables = {s["name"]: data[s["offset"]:s["offset"] + s["size"]] for s in secs}
+    tables = dict((s["name"], data[s["offset"]:s["offset"] + s["size"]]) for s in secs)
     syms = list(struct.iter_unpack("<IBBHQQ", tables[".symtab"]))
-    defined = {}
+    defined = dict()
     for n, info, _, idx, value, _ in syms:
         if n and 0 < idx < len(secs):
             defined[cstr(tables[".strtab"], n)] = (secs[idx]["name"], value)
@@ -227,24 +233,26 @@ def check_field(view, out, r, dest):
     return check_data(view, out, r, dest)
 
 
-def compare(view, target, key, out):
+def compare(view, image, key, out, start, end, nrel):
+    t = view["secs"][".text"]
+    target = image[t["offset"] + start - t["address"]:t["offset"] + end - t["address"]]
     body, rows = out["body"], out["rows"]
     mask = set()
     for r in rows:
         mask.update(range(r["offset"], r["offset"] + 4))
     n = max(len(body), len(target))
     diff = [i for i in range(n) if i >= len(body) or i >= len(target) or (i not in mask and body[i] != target[i])]
-    rec = dict(object=re.sub(r"^[0-9a-f]{16}-", "", out["object"]), bytes=len(body), relocation_fields=len(rows), relocation_bytes=len(mask),
-               non_relocation_differences=len(diff), first_difference=hex(START + diff[0]) if diff else None,
-               unlinked_sha256=sha(body))
+    rec = dict(start=hex(start), end=hex(end), object=re.sub(r"^[0-9a-f]{16}-", "", out["object"]), bytes=len(body),
+               relocation_fields=len(rows), relocation_bytes=len(mask), non_relocation_differences=len(diff),
+               first_difference=hex(start + diff[0]) if diff else None, unlinked_sha256=sha(body))
     if key == "control":
         assert diff, "negative control unexpectedly matched"
         return rec
-    assert not diff and len(body) == len(target) and len(rows) == NREL, "probe mismatch"
-    binding, seen = {}, {}
+    assert not diff and len(body) == len(target) and len(rows) == nrel, ("probe mismatch", hex(start), len(diff))
+    binding, seen = dict(), dict()
     for r in rows:
         assert r["addend"] in (-4, 20), r
-        dest = START + r["offset"] + struct.unpack_from("<i", target, r["offset"])[0] - r["addend"]
+        dest = start + r["offset"] + struct.unpack_from("<i", target, r["offset"])[0] - r["addend"]
         r["check"] = check_field(view, out, r, dest)
         ident = json.dumps(r["plain"] if r["type"] in (4, 9) else [r["symbol"], r["addend"]])
         if not r["check"].startswith("location-equal:"):
@@ -265,32 +273,37 @@ def main():
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == SHA, "wrong target"
     view = target_view(image)
-    assert view["fdes"][START] == END, "FDE extent"
-    t = view["secs"][".text"]
-    target = image[t["offset"] + START - t["address"]:t["offset"] + END - t["address"]]
-    report = dict(sha256=SHA, start=hex(START), end=hex(END),
-                  rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(), builds={})
-    files = {}
+    for name, (start, end, _n, _p) in FUNCS.items():
+        assert view["fdes"][start] == end, ("FDE extent", name)
+    report = dict(sha256=SHA, rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
+                  probe=dict(), control=dict())
+    files = dict()
     (ROOT / "work").mkdir(exist_ok=True)
     for key in ("probe", "control"):
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-            out = build(HERE / key, Path(tmp))
-            report["builds"][key] = compare(view, target, key, out)
-            if key == "probe":
-                files["registry.o.bin"] = out["body"]
+            objs = build(HERE / key, Path(tmp))
+            names = FUNCS if key == "probe" else ["contract_addresses"]
+            for name in names:
+                start, end, nrel, pattern = FUNCS[name]
+                out = find_function(objs, pattern)
+                report[key][name] = compare(view, image, key, out, start, end, nrel)
+                if key == "probe":
+                    files[name + ".o.bin"] = out["body"]
     files["records.json"] = (json.dumps(report, indent=1) + "\n").encode()
     for name, value in files.items():
         if args.write:
             (HERE / name).write_bytes(value)
         assert (HERE / name).read_bytes() == value, name + " drift"
-    p, c = report["builds"]["probe"], report["builds"]["control"]
-    print("probe: %d B, %d RELA fields (%d B), %d non-relocation differences, %d distinct call targets"
-          % (p["bytes"], p["relocation_fields"], p["relocation_bytes"], p["non_relocation_differences"],
-             p["distinct_call_targets"]))
-    print("control: %d B, %d RELA fields, %d non-relocation differences, first at %s"
+    for name, p in report["probe"].items():
+        print("probe %s %s..%s: %d B, %d RELA fields (%d B), %d non-relocation differences, %d distinct call targets"
+              % (name, p["start"], p["end"], p["bytes"], p["relocation_fields"], p["relocation_bytes"],
+                 p["non_relocation_differences"], p["distinct_call_targets"]))
+    c = report["control"]["contract_addresses"]
+    print("control contract_addresses: %d B, %d RELA fields, %d non-relocation differences, first at %s"
           % (c["bytes"], c["relocation_fields"], c["non_relocation_differences"], c["first_difference"]))
-    for r in p["relocations"]:
-        print("  +0x%04x t%d %s -> %s  %s" % (r["offset"], r["type"], r["destination"], r["check"], r["symbol"][:100]))
+    for name, p in report["probe"].items():
+        for r in p["relocations"]:
+            print("  %s +0x%04x t%d %s -> %s  %s" % (name, r["offset"], r["type"], r["destination"], r["check"], r["symbol"][:100]))
 
 
 if __name__ == "__main__":

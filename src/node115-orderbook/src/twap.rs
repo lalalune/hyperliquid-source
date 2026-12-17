@@ -202,6 +202,7 @@ impl TwapEngine {
                     reduce_only: active.reduce_only,
                     timestamp: now_ms,
                     cloid: None,
+                    builder: None,
                 },
                 risk,
                 sink,

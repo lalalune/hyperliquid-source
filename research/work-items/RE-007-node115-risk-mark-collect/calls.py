@@ -48,8 +48,9 @@ def main():
     rel = (blob[pos + 1].astype(np.int64) | blob[pos + 2].astype(np.int64) << 8
            | blob[pos + 3].astype(np.int64) << 16 | blob[pos + 4].astype(np.int64) << 24)
     rel = np.where(rel >= 1 << 31, rel - (1 << 32), rel)
-    hits = pos[text["addr"] + pos + 5 + rel == rec["start"]]
-    print(f"e8 rel32 call sites targeting {rec['start']:#x}: " + ", ".join(f"{text['addr'] + int(h):#x}" for h in hits))
+    for dst in (rec["start"], 0x29F9D30, 0x2951BF0):
+        hits = pos[text["addr"] + pos + 5 + rel == dst]
+        print(f"e8 rel32 call sites targeting {dst:#x}: " + ", ".join(f"{text['addr'] + int(h):#x}" for h in hits))
     helper = 0x29F9D30
     size = target.fde_extent(helper)
     calls = [f"{i.address:#x}->{i.op_str}" for i in md.disasm(target.read(helper, size), helper)

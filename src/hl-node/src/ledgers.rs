@@ -200,6 +200,8 @@ fn order_record(row: OrderRow) -> OrderRecord {
         peer_oid,
         parent_oid,
         child_oids,
+        // OrderRow has no builder. perp_ledger::batch rejects builder input.
+        builder: None,
     }
 }
 
@@ -650,6 +652,7 @@ mod tests {
             peer_oid: Some(27),
             parent_oid: Some(28),
             child_oids: vec![29, 30],
+            builder: None,
         };
         let orders = [
             order(33, Side::Bid, 31, None),

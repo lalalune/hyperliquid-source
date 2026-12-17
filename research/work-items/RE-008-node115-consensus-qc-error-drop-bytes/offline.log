@@ -3,9 +3,25 @@ $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rm -rf work/re008-qc-error-drop   (clean CARGO_TARGET_DIR: the build below compiles from the committed source)
+$ rm -rf work/re008-qc-error-drop   (clean CARGO_TARGET_DIR: the build below compiles from the committed source)
 $ python3 -B research/work-items/RE-008-node115-consensus-qc-error-drop-bytes/rebuild.py --build
-    Finished `release` profile [optimized] target(s) in 0.00s
-    Finished `release` profile [optimized] target(s) in 0.00s
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling cc v1.14.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling qc-error-drop v0.1.0 (/home/user/hl/research/work-items/RE-008-node115-consensus-qc-error-drop-bytes)
+    Finished `release` profile [optimized] target(s) in 14.68s
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling libc v0.2.191
+   Compiling cc v1.14.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling qc-error-drop v0.1.0 (/home/user/hl/research/work-items/RE-008-node115-consensus-qc-error-drop-bytes)
+    Finished `release` profile [optimized] target(s) in 15.01s
 {"bytes": 92, "equal_non_relocation_bytes": 84, "non_relocation_bytes": 84, "raw_equal_bytes": 86, "relocation_bytes": 8, "relocation_qualified": true}
 $ python3 -B research/work-items/RE-008-node115-consensus-qc-error-drop-bytes/rebuild.py
 {"bytes": 92, "equal_non_relocation_bytes": 84, "non_relocation_bytes": 84, "raw_equal_bytes": 86, "relocation_bytes": 8, "relocation_qualified": true}

@@ -60,6 +60,7 @@ fn an_agent_cancels_the_order_of_its_owner_after_a_restart() {
     let mut engine = open();
     engine.credit_spot_user_balance(owner, 0, 0).unwrap();
     let request = InsertOrderRequest {
+        builder: None,
         oid: 1,
         user: owner,
         side: Side::Bid,

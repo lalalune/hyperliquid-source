@@ -302,6 +302,7 @@ fn level(ex: &mut Exchange, side: Side, price: u64) {
                 reduce_only: false,
                 timestamp: 1,
                 cloid: None,
+                builder: None,
             },
             &mut UnboundedRiskOracle::default(),
             &mut NoopOverflowSink,
@@ -1675,6 +1676,7 @@ fn match_size_queries_maker_first_and_preserves_partial_taker_errors() {
     maker.orig_sz = Sz(100);
     let entry = PerpMatchEntry {
         pending: PerpBookOrder {
+            builder: None,
             oid: 123,
             order: PerpRiskOrder {
                 user: ctx.user,
@@ -1879,6 +1881,7 @@ fn fill_margin_uses_side_order_and_checks_both_balances_on_a_copy() {
         maker.cloid = Some([1; 16]);
         let entry = PerpMatchEntry {
             pending: PerpBookOrder {
+                builder: None,
                 oid: 456,
                 order: PerpRiskOrder {
                     user: ctx.user,
@@ -2303,6 +2306,7 @@ fn match_head_preserves_fifo_and_records_the_zero_size_before_removal() {
             .insert_order(
                 asset,
                 InsertOrderRequest {
+                    builder: None,
                     oid,
                     user,
                     side: Side::Ask,
@@ -2321,6 +2325,7 @@ fn match_head_preserves_fifo_and_records_the_zero_size_before_removal() {
     for lots in [2, 1] {
         let entry = PerpMatchEntry {
             pending: PerpBookOrder {
+                builder: None,
                 oid: 120 + lots,
                 order: PerpRiskOrder {
                     user: ctx.user,
@@ -2458,7 +2463,11 @@ fn sweep_includes_limit_and_checks_band_before_each_new_level() {
             bid: 0,
         };
         let entry = PerpMatchEntry {
-            pending: PerpBookOrder { oid: 122, order },
+            pending: PerpBookOrder {
+                oid: 122,
+                order,
+                builder: None,
+            },
             price: Px(50_000),
             requested_lots: 4,
         };
@@ -2667,6 +2676,7 @@ fn append_rest_orders_priority_then_fifo_and_keeps_original_size() {
     let asset = PerpAsset(0);
     let order = |oid, bid| PerpMatchEntry {
         pending: PerpBookOrder {
+            builder: None,
             oid,
             order: PerpRiskOrder {
                 user: ctx.user,
@@ -2724,8 +2734,18 @@ fn append_rest_orders_priority_then_fifo_and_keeps_original_size() {
 
 #[test]
 fn execute_perp_limit_rest_match_and_remainder() {
+    execute_rest_and_remainder(false);
+}
+
+#[test]
+fn perp_sweep_uses_live_builders_through_rest_and_reduction() {
+    execute_rest_and_remainder(true);
+}
+
+fn execute_rest_and_remainder(with_builders: bool) {
     use exchange::{
         action_dispatch::{accounts::AccountState, vault::FeeRoutes},
+        action_wire::user::orders::{Builder, BuilderShare},
         assets::{NoopOverflowSink, Sz},
         dex_registry::registry::Pdi,
         perp_order_ids::PerpInsertion,
@@ -2763,6 +2783,31 @@ fn execute_perp_limit_rest_match_and_remainder() {
                 .or_default()
                 .cross_balance = 100_000_000;
         }
+        let paid = Builder {
+            builder: [7; 20],
+            fee: 13,
+            shares: vec![
+                BuilderShare {
+                    builder: [9; 20],
+                    share: 123,
+                },
+                BuilderShare {
+                    builder: [8; 20],
+                    share: 456,
+                },
+            ],
+        };
+        let zero = Builder {
+            builder: [5; 20],
+            fee: 0,
+            shares: vec![],
+        };
+        // Stale side data must neither replace a live builder nor invent one.
+        let builders = if with_builders {
+            [(100, zero.clone()), (101, paid.clone())].into()
+        } else {
+            Default::default()
+        };
         let mut place = |ex: &mut Exchange, user, side, lots, tif| {
             ctx.user = user;
             let order = PreparedOrder {
@@ -2779,7 +2824,12 @@ fn execute_perp_limit_rest_match_and_remainder() {
                 user,
                 order: &order,
                 bid: 0,
-                builder: None,
+                builder: match (with_builders, ex.next_order_id) {
+                    (true, 100) if !at_limit => Some(&paid),
+                    (true, 103) => Some(&paid),
+                    (true, 101) => Some(&zero),
+                    _ => None,
+                },
             };
             let inputs = PerpPretrade {
                 context: &ctx,
@@ -2793,7 +2843,7 @@ fn execute_perp_limit_rest_match_and_remainder() {
                     PerpExecutionContext {
                         accounts: &mut accounts,
                         mode: 0,
-                        maker_builders: &Default::default(),
+                        maker_builders: &builders,
                     },
                     &mut NoopOverflowSink,
                     |e| panic!("{e:?}"),
@@ -2814,6 +2864,18 @@ fn execute_perp_limit_rest_match_and_remainder() {
         let second = place(&mut ex, taker, Side::Bid, 300, 2);
         assert_eq!(second.entry.pending.oid, 101);
         assert_eq!(second.sweep.progress.traded, Sz(200));
+        if with_builders {
+            let (fill, settled) = &second.sweep.fills[0];
+            assert_eq!(fill.sides[0].builder.as_ref(), Some(&zero));
+            assert_eq!(fill.sides[1].builder.as_ref(), (!at_limit).then_some(&paid));
+            let charges = settled.applied.fees.charges;
+            assert_eq!(charges[0].unwrap().builder_amount, Some(0));
+            // 0x3c15f4e divides first. The product is just below 1300.
+            assert_eq!(
+                charges[1].unwrap().builder_amount,
+                (!at_limit).then_some(1299)
+            );
+        }
         assert_eq!(second.removals[0].order.oid, 100);
         let filled = &second.statuses[0];
         assert_eq!((filled.oid, filled.user, filled.status), (100, maker, 1));
@@ -2883,6 +2945,14 @@ fn execute_perp_limit_rest_match_and_remainder() {
             PerpDisposition::Closed { unfilled: Sz(100) }
         );
         assert_eq!(last.sweep.progress.traded, Sz(100));
+        if with_builders {
+            let (fill, settled) = &last.sweep.fills[0];
+            assert_eq!(fill.sides[0].builder.as_ref(), Some(&zero));
+            assert_eq!(fill.sides[1].builder, None);
+            let charges = settled.applied.fees.charges;
+            assert_eq!(charges[0].unwrap().builder_amount, Some(0));
+            assert_eq!(charges[1].unwrap().builder_amount, None);
+        }
         assert_eq!(ex.next_order_id, 103);
         for user in [maker, taker] {
             assert_eq!(ex.open_orders.counts[&user], 0);
@@ -2912,6 +2982,10 @@ fn execute_perp_limit_rest_match_and_remainder() {
             (103, Sz(100), Sz(200))
         );
         assert_eq!(book.total_sz(), Sz(300));
+        if with_builders {
+            assert_eq!(front.builder.as_ref().unwrap().fee, 13);
+            assert_eq!(book.get_order(104).unwrap().builder, None);
+        }
         let house = &ex.dex_registry.get(Pdi(0)).unwrap().clearinghouse;
         assert_eq!(
             house.margin.leverage_index[&maker].assets[&0].side_quantities,
@@ -2953,6 +3027,7 @@ fn execute_perp_limit_rest_match_and_remainder() {
             (23, false, None, Some(21), vec![]),
         ] {
             let order = InsertOrderRequest {
+                builder: None,
                 user: maker,
                 oid,
                 side: Side::Bid,
@@ -3037,6 +3112,7 @@ fn priority_expiry_before_removal_controls_subsequent_insertions() {
             let append = |ex: &mut Exchange, oid, bid, timestamp| {
                 let entry = PerpMatchEntry {
                     pending: PerpBookOrder {
+                        builder: None,
                         oid,
                         order: PerpRiskOrder {
                             user: ctx.user,
@@ -3378,6 +3454,7 @@ fn perp_removal_counts_once_before_failed_release() {
             reduce_only: false,
             timestamp: 0,
             cloid: None,
+            builder: None,
         };
         ex.perp_books
             .insert_order(asset, order, &mut UnboundedRiskOracle::default(), &mut sink)
@@ -3428,5 +3505,107 @@ fn perp_removal_counts_once_before_failed_release() {
             Err(RestCancelError::Book(CancelError::NotFound))
         );
         assert_eq!(ex.open_orders.counts[&user], 2);
+    }
+}
+
+#[test]
+fn placement_builder_survives_reservation_partial_fill_and_cancel() {
+    use exchange::{
+        action_wire::user::orders::{Builder, BuilderShare},
+        assets::{NoopOverflowSink, Px, Sz},
+        dex_registry::registry::Pdi,
+        orderbook::{slab::OrderBuilder, FillEvent},
+        perp_order_ids::PerpInsertion,
+        perp_pretrade::PerpPretrade,
+        perp_rest_risk::TradeLimits,
+        placement::PlacementRequest,
+        trading::PreparedOrder,
+    };
+    let (mut ex, ctx) = state();
+    let asset = PerpAsset(0);
+    let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
+    house.order_caps.reference_prices.insert(asset, 10000);
+    house.order_caps.reset_interval_ms = std::num::NonZeroU64::new(1000);
+    let order = PreparedOrder {
+        asset,
+        side: Side::Bid,
+        price: 10000,
+        lots: 1000,
+        reduce_only: false,
+        order_type: PreparedType::Limit(2),
+        client_id: None,
+    };
+    let inputs = PerpPretrade {
+        context: &ctx,
+        priority_alo: false,
+        risk_flag: false,
+    };
+    let mut sink = NoopOverflowSink;
+    // #115 0x23f5664 tests the marker, independent of fee and share count.
+    for fee in [Some(13), Some(0), None] {
+        let expected = fee.map(|fee| OrderBuilder {
+            recipient: [7; 20],
+            fee,
+            shares: if fee == 0 {
+                vec![]
+            } else {
+                vec![([9; 20], 123), ([8; 20], 456)]
+            },
+        });
+        let builder = expected.as_ref().map(|b| Builder {
+            builder: b.recipient,
+            fee: b.fee,
+            shares: b
+                .shares
+                .iter()
+                .map(|&(builder, share)| BuilderShare { builder, share })
+                .collect(),
+        });
+        let request = PlacementRequest {
+            index: 0,
+            user: ctx.user,
+            order: &order,
+            bid: 0,
+            builder: builder.as_ref(),
+        };
+        let PerpInsertion::Ready(entry) = ex
+            .stage_perp_limit(
+                &request,
+                inputs,
+                |_, _| {
+                    Ok(TradeLimits {
+                        first: 1000,
+                        second: 1000,
+                    })
+                },
+                |_| panic!(),
+            )
+            .unwrap()
+        else {
+            panic!("expected rest")
+        };
+        drop(builder);
+        let oid = entry.pending.oid;
+        assert_eq!(entry.pending.as_book_request().builder, expected);
+        ex.insert_reserved_perp_rest(&entry, &mut sink).unwrap();
+        drop(entry);
+        let fill = FillEvent {
+            maker: ctx.user,
+            maker_oid: oid,
+            taker: [99; 20],
+            taker_oid: 100,
+            taker_side: Side::Ask,
+            px: Px(10000),
+            sz: Sz(300),
+        };
+        ex.apply_perp_fill(asset, fill, &mut sink, |_| panic!())
+            .unwrap();
+        let live = ex.perp_books.get(&asset).unwrap().get_order(oid).unwrap();
+        assert_eq!(live.sz, Sz(700));
+        assert_eq!(live.builder, expected);
+        let removed = ex
+            .cancel_perp_rest(asset, &ctx.user, oid, &mut sink, |_| panic!())
+            .unwrap();
+        assert_eq!(removed.builder, expected);
     }
 }

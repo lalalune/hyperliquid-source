@@ -20,6 +20,7 @@ pub struct SweepContext<'a, A = AccountState> {
     pub order: &'a OrderContext,
     pub accounts: &'a mut A,
     pub mode: u8,
+    /// Explicit spot inputs. A perpetual sweep uses the orders themselves.
     pub maker_builders: &'a BTreeMap<u64, Builder>,
     pub taker_builder: Option<&'a Builder>,
 }
@@ -79,8 +80,8 @@ impl Exchange {
                 MatchContext {
                     accounts: context.accounts,
                     mode: context.mode,
-                    maker: context.maker_builders.get(&row.oid),
-                    taker: context.taker_builder,
+                    maker: None,
+                    taker: None,
                     time: context.order.now,
                 },
                 sink,

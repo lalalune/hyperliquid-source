@@ -1,11 +1,11 @@
 # RE-002 · Node #115 92-Component-Gate, Offline Lockfile, & 11-Release-Requirement Scorecard
 
-Issue #3929 (Node #115 acceptance audit — unified quantitative ledger for all 92 component gates, all 27 core workspace/component `Cargo.lock` files + 343 top-level `src/` crates, and all 11 release requirements).
+Issue #3929 (Node #115 acceptance audit — unified quantitative ledger for all 92 component gates, all 27 core workspace/component `Cargo.lock` files + 351 top-level `src/` crates, and all 11 release requirements).
 Target: Linux x86-64 hl-node #115, 105,896,032 bytes, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (`artifacts/node/115/hl-node`).
 
 ## Bounded question and result
 
-What is the current live acceptance posture across all 92 component gates (`research/progress.json`), offline `Cargo.lock` containment across all 27 core `hl-node` workspace/component crates and 343 top-level `src/` crates, and all 11 release requirements of #3929?
+What is the current live acceptance posture across all 92 component gates (`research/progress.json`), offline `Cargo.lock` containment across all 27 core `hl-node` workspace/component crates and 351 top-level `src/` crates, and all 11 release requirements of #3929?
 
 Measured directly from the repository by [scorecard_audit.py](scorecard_audit.py) and preserved in [scorecard.json](scorecard.json):
 
@@ -19,13 +19,13 @@ Measured directly from the repository by [scorecard_audit.py](scorecard_audit.py
 | `identity` | 0 / 23 | 23 | 23 / 23 still have `total_function_windows: null` (0 invalid gate flips) |
 | **Total** | **69 / 92** | **23 / 92** | Registry count only; the [December 11 review](../RE-001-node115-progress-review-2026-12-11/README.md#gate-status-finding) rates 10 of the 69 fully supported |
 
-### 2. Offline `Cargo.lock` Containment Audit (27 Core Crates & 343 Top-Level `src/` Crates)
+### 2. Offline `Cargo.lock` Containment Audit (27 Core Crates & 351 Top-Level `src/` Crates)
 
 - **Core `hl-node` workspace + 26 direct component crates (27 total):** 27 / 27 have a committed
   `Cargo.lock` with 0 external `crates.io` sources.
-- **All top-level `src/*/Cargo.toml` crates (343 in this snapshot):** 343 / 343 have a committed `Cargo.lock`
+- **All top-level `src/*/Cargo.toml` crates (351 in this snapshot):** 351 / 351 have a committed `Cargo.lock`
   with 0 external sources.
-- **Nested first-party crates with their own lock (35):** 35 / 35 have 0 external sources. Earlier versions of
+- **Nested first-party crates with their own lock (42):** 42 / 42 have 0 external sources. Earlier versions of
   this scorecard scanned only top-level crates and did not report four that needed crates.io.
 
 #### Closed
@@ -45,6 +45,7 @@ Measured directly from the repository by [scorecard_audit.py](scorecard_audit.py
 | `src/node115-l1-block-number-precompile` | 68 external packages; does not build uncached | 0 external; 429/429 placed and 7 tests pass with an empty `CARGO_HOME` ([packet](../RE-011-node115-l1-block-number-precompile/README.md)) |
 | `src/node115-transient-rollback-branches/physical` | 2 external packages; does not build uncached | 0 external; all 28 replay scripts pass with an empty `CARGO_HOME` ([packet](../RE-011-node115-transient-rollback-branches/README.md)) |
 | `src/node115-db/{rocksdb-checkpoint,checkpoint-hash,archive-block}` | 40, 251 and 309 external packages; do not build uncached | 0 external; 33 tests pass with an empty `CARGO_HOME` ([packet](../RE-009-node115-storage-offline-locks/README.md)) |
+| `node115-base` and five newer crates | 20, 20, 17, 12, 6 and 6 external packages after a merge on December 17; do not build uncached | 0 external ([packet](../RE-002-node115-restored-offline-locks/README.md)) |
 
 `action-dispatch` and `exchange` now use the `[patch.crates-io]` paths that `src/hl-node/Cargo.toml` already used. No
 package was added to the repository for these two. The first-party dependency graph in each lock is unchanged. Seven
@@ -59,9 +60,9 @@ are not claimed to be the versions in the captured binary.
 | --- | --- | --- | --- |
 | RR-01 | First-party implementation | open | 69/92 gates (`0/23` `identity`), 0 unlisted `src/` dirs |
 | RR-02 | Private forks & unassigned code | open | 8/8 `.rodata` `z_forks` enumerated ([RE-002-i3929-release-got-rodata-data-audit](../RE-002-i3929-release-got-rodata-data-audit/README.md)); 7 forks remain unclosed |
-| RR-03 | Public dependencies & system libs | open | 343/343 top-level and 35/35 nested locks offline (217 vendored packages); 4/7 `DT_NEEDED`, 104/131 `z_vendor` crates remain |
+| RR-03 | Public dependencies & system libs | open | 351/351 top-level and 42/42 nested locks offline (220 vendored packages); 4/7 `DT_NEEDED`, 104/131 `z_vendor` crates remain |
 | RR-04 | Data & executable integration | open | 100% `.got`/`.got.plt`/C++ CIE (`4,677/4,677`) audited ([RE-002-i3929-release-relro-vtable-unwind-audit](../RE-002-i3929-release-relro-vtable-unwind-audit/README.md)); Rust `rust_eh_personality` 42.48 MB & `hl-node` `.text` (4.28% of the target in size) remain |
-| RR-05 | Source & license closure | partial | SBOM verified ([RE-002-i3929-release-source-license-bom](../RE-002-i3929-release-source-license-bom/README.md)); 379/379 first-party manifests declare a license; unlinked crates and private forks remain |
+| RR-05 | Source & license closure | partial | SBOM verified ([RE-002-i3929-release-source-license-bom](../RE-002-i3929-release-source-license-bom/README.md)); 415/415 first-party manifests declare a license; unlinked crates and private forks remain |
 | RR-06 | Integrated executable | partial | Offline Rust 1.95.0 + LLD 22.1.2 build & 157/157 tests verified ([RE-002-i3929-release-executable-elf-audit](../RE-002-i3929-release-executable-elf-audit/README.md)); [19 of 1,451 linked first-party functions](../RE-002-node115-integrated-node-linked-bodies/README.md) equal a #115 function outside address operands; awaits async/TLS/RocksDB parity |
 | RR-07 | Docker delivery | partial | Digest-pinned offline Linux/amd64 Dockerfile verified; awaits full executable parity |
 | RR-08 | Network compatibility | open | Loopback TCP sync verified; live Mainnet/Testnet networking disabled & unauthorized |

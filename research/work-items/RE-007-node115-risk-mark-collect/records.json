@@ -39,11 +39,11 @@
  },
  "boundary": "complete .eh_frame FDE extent at each start address",
  "summary": {
-  "windows": 2,
-  "target_bytes": 1455,
+  "windows": 3,
+  "target_bytes": 3073,
   "raw_equal_windows": 0,
   "relocation_qualified_windows": 0,
-  "unmatched_windows": 2,
+  "unmatched_windows": 3,
   "raw_equal_bytes": 0,
   "relocation_bytes": 0,
   "non_relocation_difference_bytes": 0
@@ -84,6 +84,25 @@
    "source_offset": 636,
    "source_body_sha256": "fcd57230bd5aee656fe28c460b58b9cba02dbc05ed7a61f454480a8378b310ff",
    "target_body_sha256": "4fd40ab5ee3d1a4df6325ae4ad10521e91adb60786f49d806477ba2431d9ba84",
+   "status": "unmatched-extent",
+   "relocations": null
+  },
+  {
+   "id": "node115-risk-mark-collect-join-2951bf0",
+   "function": "rayon_core 1.12 join_context::{closure} for the mark-collection helper (both halves call bridge_producer_consumer::helper 0x29f9d30)",
+   "component": "risk",
+   "role": "rayon join_context closure of the per-asset mark collection: runs the left half through helper 0x29f9d30, then the right half inline or via the stolen job (extent mismatch: built size differs from 1618 B)",
+   "attribution": "Direct calls to helper 0x29f9d30 at 0x2951da8 and 0x2951f82; called from helper 0x29f9d30 (0x29f9eb7) and from 0x2a15e17 and 0x2a177e9 (calls.py). The build emits this instance twice (a second copy with an .llvm. suffix); the window compares the unsuffixed copy.",
+   "dependency": null,
+   "start": 43326448,
+   "end": 43328066,
+   "start_hex": "0x2951bf0",
+   "end_hex": "0x2952242",
+   "target_fde_bytes": 1618,
+   "built_bytes": 1218,
+   "source_offset": 1201,
+   "source_body_sha256": "ebd5d2e50c5308f840f90ce4b99ab9c4f980787167410e37f51e8f36ce9d4943",
+   "target_body_sha256": "e4fcd33e3a7ca15a0f44c344d9ed2d089c607771165d5e297a4dcbd270a09135",
    "status": "unmatched-extent",
    "relocations": null
   }

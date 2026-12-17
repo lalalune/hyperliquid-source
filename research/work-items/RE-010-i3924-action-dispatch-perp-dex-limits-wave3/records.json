@@ -1,0 +1,756 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-i3924-action-dispatch-perp-dex-limits-wave3",
+  "issue": 3924,
+  "target_artifact": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc +1.95.0 (clean-room #![forbid(unsafe_code)], 2-crate ext+app, tikv-jemallocator 0.6.0, cgu=16, thin-lto)",
+  "anchors": {
+    "sdallocx_got": "0x64df4a0",
+    "dex_lookup_got": "0x64e6c18",
+    "dex_lookup_va": "0x446b070",
+    "unwind_resume_plt": "0x63f0a50"
+  },
+  "summary": {
+    "fdes_matched": 12,
+    "action_dispatch_fdes": 12,
+    "total_bytes": 7260,
+    "raw_equal_bytes": 7260,
+    "raw_equal_fdes": 12,
+    "non_reloc_mismatch_bytes": 0,
+    "placed_relocations": 72,
+    "surviving_relocations": 0,
+    "bodies_sha256": "3585f07993015b85fd852669ac63600cf5ead76eabfee8460b39532636ad6705"
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": 1,
+    "start_shift_tested": 12,
+    "start_shift_rejected": 12,
+    "reloc_shift_tested": 72,
+    "reloc_shift_rejected": 72,
+    "bitflip_tested": 12,
+    "bitflip_rejected": 12
+  },
+  "records": [
+    {
+      "id": "node115-i3924-perp-dex-limit-28d9220",
+      "component": "action-dispatch",
+      "family": "d_noop_498",
+      "description": "CGU1 NoopAux PerpDex limit setter (+0x41d0 / +0x498)",
+      "start": 42832416,
+      "end": 42833021,
+      "size": 605,
+      "source_offset": 0,
+      "source_body_sha256": "adfeeb420b79ac99c18513cd0903a89183265e935a3499af95852106f2793f85",
+      "target_body_sha256": "adfeeb420b79ac99c18513cd0903a89183265e935a3499af95852106f2793f85",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62939572
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 62970113
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62939236
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62939206
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62939179
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 61961683
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-dex-limit-28d9480",
+      "component": "action-dispatch",
+      "family": "d_noop_480",
+      "description": "CGU1 NoopAux PerpDex limit setter (+0x41b8 / +0x480)",
+      "start": 42833024,
+      "end": 42833629,
+      "size": 605,
+      "source_offset": 605,
+      "source_body_sha256": "d3bb96d4717bf5bbca0641e39d0ee6f034682ebaf776d0bc8856a6e5df41ce8c",
+      "target_body_sha256": "d3bb96d4717bf5bbca0641e39d0ee6f034682ebaf776d0bc8856a6e5df41ce8c",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62938964
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 62969505
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62938628
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62938598
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62938571
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 61961075
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-dex-limit-28d96e0",
+      "component": "action-dispatch",
+      "family": "d_noop_470",
+      "description": "CGU1 NoopAux PerpDex limit setter (+0x41a8 / +0x470)",
+      "start": 42833632,
+      "end": 42834237,
+      "size": 605,
+      "source_offset": 1210,
+      "source_body_sha256": "0631fe7d57cfc02dad7a8881621232dea145863363b80261d870a5f0f569f682",
+      "target_body_sha256": "0631fe7d57cfc02dad7a8881621232dea145863363b80261d870a5f0f569f682",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62938356
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 62968897
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62938020
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62937990
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62937963
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 61960467
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-dex-limit-28d9940",
+      "component": "action-dispatch",
+      "family": "d_noop_478",
+      "description": "CGU1 NoopAux PerpDex limit setter (+0x41b0 / +0x478)",
+      "start": 42834240,
+      "end": 42834845,
+      "size": 605,
+      "source_offset": 1815,
+      "source_body_sha256": "283757738939681195bcac47dc824919cd1d2b678ee48571220b372b2b089d66",
+      "target_body_sha256": "283757738939681195bcac47dc824919cd1d2b678ee48571220b372b2b089d66",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62937748
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 62968289
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62937412
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62937382
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 62937355
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 61959859
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-dex-limit-53a2eb0",
+      "component": "action-dispatch",
+      "family": "d_noop_498",
+      "description": "CGU2 NoopAux PerpDex limit setter (+0x41d0 / +0x498)",
+      "start": 87699120,
+      "end": 87699725,
+      "size": 605,
+      "source_offset": 2420,
+      "source_body_sha256": "db0061bb4bde36fe7b1bf44b4f384ba7aca64cae96942f43ab3ef28832e5834e",
+      "target_body_sha256": "db0061bb4bde36fe7b1bf44b4f384ba7aca64cae96942f43ab3ef28832e5834e",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18072868
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 18103409
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18072532
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18072502
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18072475
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17094979
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-dex-limit-53a3110",
+      "component": "action-dispatch",
+      "family": "d_noop_480",
+      "description": "CGU2 NoopAux PerpDex limit setter (+0x41b8 / +0x480)",
+      "start": 87699728,
+      "end": 87700333,
+      "size": 605,
+      "source_offset": 3025,
+      "source_body_sha256": "751c7ed4eb131db40fd44d7d06b745e4d9e9d79c2122b10cbc67282ed184e616",
+      "target_body_sha256": "751c7ed4eb131db40fd44d7d06b745e4d9e9d79c2122b10cbc67282ed184e616",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18072260
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 18102801
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18071924
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18071894
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18071867
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17094371
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-dex-limit-53a3580",
+      "component": "action-dispatch",
+      "family": "d_noop_470",
+      "description": "CGU2 NoopAux PerpDex limit setter (+0x41a8 / +0x470)",
+      "start": 87700864,
+      "end": 87701469,
+      "size": 605,
+      "source_offset": 3630,
+      "source_body_sha256": "77bde9367ecd59d0b9a954794e3112346e412400d36194dd186a31339637bac2",
+      "target_body_sha256": "77bde9367ecd59d0b9a954794e3112346e412400d36194dd186a31339637bac2",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18071124
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 18101665
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18070788
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18070758
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18070731
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17093235
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-dex-limit-53a37e0",
+      "component": "action-dispatch",
+      "family": "d_live_498",
+      "description": "CGU2 LiveAux PerpDex limit setter (+0x4d40 / +0x498)",
+      "start": 87701472,
+      "end": 87702077,
+      "size": 605,
+      "source_offset": 4235,
+      "source_body_sha256": "deb4f9b369d129b7d8a92348b1b11ecf29e582a6ffaf6a80a299d292047014b0",
+      "target_body_sha256": "deb4f9b369d129b7d8a92348b1b11ecf29e582a6ffaf6a80a299d292047014b0",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18070516
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 18101057
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18070180
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18070150
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18070123
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17092627
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-dex-limit-53a3a40",
+      "component": "action-dispatch",
+      "family": "d_noop_478",
+      "description": "CGU2 NoopAux PerpDex limit setter (+0x41b0 / +0x478)",
+      "start": 87702080,
+      "end": 87702685,
+      "size": 605,
+      "source_offset": 4840,
+      "source_body_sha256": "2e28f90253f4bf7275d1c7810b2df6accf6bc3d105604eee14c017b2869d7338",
+      "target_body_sha256": "2e28f90253f4bf7275d1c7810b2df6accf6bc3d105604eee14c017b2869d7338",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18069908
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 18100449
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18069572
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18069542
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18069515
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17092019
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-dex-limit-53a3ca0",
+      "component": "action-dispatch",
+      "family": "d_live_470",
+      "description": "CGU2 LiveAux PerpDex limit setter (+0x4d18 / +0x470)",
+      "start": 87702688,
+      "end": 87703293,
+      "size": 605,
+      "source_offset": 5445,
+      "source_body_sha256": "6adc47dc0d30dc9613ac8b94eb2488ec6aae4e32a194a4503acae9e7c9c5c6de",
+      "target_body_sha256": "6adc47dc0d30dc9613ac8b94eb2488ec6aae4e32a194a4503acae9e7c9c5c6de",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18069300
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 18099841
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18068964
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18068934
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18068907
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17091411
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-dex-limit-53a3f00",
+      "component": "action-dispatch",
+      "family": "d_live_478",
+      "description": "CGU2 LiveAux PerpDex limit setter (+0x4d20 / +0x478)",
+      "start": 87703296,
+      "end": 87703901,
+      "size": 605,
+      "source_offset": 6050,
+      "source_body_sha256": "91195feaec7aacfd315ab11b9af2b2324708be5488f9162274f2560f92f121ac",
+      "target_body_sha256": "91195feaec7aacfd315ab11b9af2b2324708be5488f9162274f2560f92f121ac",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18068692
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 18099233
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18068356
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18068326
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18068299
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17090803
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-perp-dex-limit-53a4160",
+      "component": "action-dispatch",
+      "family": "d_live_480",
+      "description": "CGU2 LiveAux PerpDex limit setter (+0x4d28 / +0x480)",
+      "start": 87703904,
+      "end": 87704509,
+      "size": 605,
+      "source_offset": 6655,
+      "source_body_sha256": "5c6064e8683c5cc73e964b665a012c2252d203fc2d127fb760df45686f7ea3d9",
+      "target_body_sha256": "5c6064e8683c5cc73e964b665a012c2252d203fc2d127fb760df45686f7ea3d9",
+      "placed_relocations": [
+        {
+          "offset": 200,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18068084
+        },
+        {
+          "offset": 243,
+          "symbol": "node115-fp-w5-dex-registry-446b070@got",
+          "rule": "elf_rela_dyn_registered_witness_got",
+          "target_va": 105802776,
+          "disp32": 18098625
+        },
+        {
+          "offset": 536,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18067748
+        },
+        {
+          "offset": 566,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18067718
+        },
+        {
+          "offset": 593,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 18067691
+        },
+        {
+          "offset": 601,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17090195
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 605,
+      "non_reloc_mismatch_bytes": 0
+    }
+  ]
+}

@@ -86,3 +86,30 @@ $ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --r
   "non-relocation byte difference": 2852
  }
 }
+
+== --component mode, second run (audit lane, #3929), registry at 3b80c35fc1 + this change, 2026-12-17T09:30:20Z ==
+$ make fde-index; python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --register
+{
+ "twins": 565,
+ "bytes": 118181,
+ "raw_equal_bytes": 103306,
+ "raw_equal_windows": 0,
+ "canonical_windows": 155,
+ "relocation_fields": 3881,
+ "relocation_fields_same_destination_as_canonical": 2501,
+ "rejected_candidate_trials": {
+  "non-relocation byte difference": 1001,
+  "text destination is not an FDE start": 4
+ }
+}
+$ overlaps.py
+(no output)
+$ python3 compare previous windows-component.json (HEAD) with this run
+existing twins with a different canonical 73
+component changes 70 [(('assets', 'abci'), 18), (('assets', 'action-wire'), 16), (('orderbook', 'abci'), 11), (('exchange', 'consensus'), 10), (('dex-registry', 'bridge'), 6), (('orderbook', 'action-wire'), 5), (('dex-registry', 'action-wire'), 4)]
+old 393 new 565 dropped 0 added 172
+$ python3 README table/breakdown regeneration
+action-wire 60 / 32,466; evm-rpc 160 / 24,150; abci 101 / 22,867; consensus 122 / 12,766; dex-registry 14 / 7,009; risk 9 / 4,637; transport 10 / 2,990; bridge 16 / 2,645; exchange 16 / 2,407; storage 29 / 2,198; assets 12 / 1,768; orderbook 2 / 936; info-api 5 / 523; vaults 1 / 301; node-runtime 3 / 294; serialization 3 / 174; constants 2 / 50
+same 106 diff 1380 25 10621
+$ python3 -B -m pytest -q tests/test_foundation_fde_twins_115.py
+11 passed in 6.89s

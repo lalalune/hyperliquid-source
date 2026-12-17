@@ -90,6 +90,7 @@ fn place(engine: &mut NodeEngine, user: Address, oid: u64, cloid: Option<[u8; 16
         reduce_only: false,
         timestamp: 1,
         cloid,
+        builder: None,
     };
     let mut risk = UnboundedRiskOracle::default();
     engine.books_mut().insert_order(ASSET, request, &mut risk, &mut NoopOverflowSink).unwrap();

@@ -35,6 +35,17 @@ CONTROLS = [
     ("localhost_exempt_in_predicate", "peer == Ipv4Addr::LOCALHOST || table.into_iter().any(|(_, ip)| *ip == peer)"),
     ("unspecified_peer_matches", "peer.is_unspecified() || table.into_iter().any(|(_, ip)| *ip == peer)"),
     ("exactly_one_match", "table.into_iter().filter(|(_, ip)| *ip == peer).count() == 1"),
+    # Round-3 review: the 58 rows of round 2 had hits only for documentation queries, so these
+    # "never matches" edits survived. The closure answers AL 1 whenever a live value equals the
+    # query, whatever its address class (rows 59..94).
+    ("loopback_peer_never_matches", "!peer.is_loopback() && table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("localhost_never_matches", "peer != Ipv4Addr::LOCALHOST && table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("unspecified_value_never_matches", "table.into_iter().any(|(_, ip)| *ip == peer && !ip.is_unspecified())"),
+    ("private_peer_never_matches", "!peer.is_private() && table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("documentation_peer_only_matches", "peer.is_documentation() && table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("link_local_peer_never_matches", "!peer.is_link_local() && table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("broadcast_peer_never_matches", "!peer.is_broadcast() && table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("multicast_peer_never_matches", "!peer.is_multicast() && table.into_iter().any(|(_, ip)| *ip == peer)"),
 ]
 
 

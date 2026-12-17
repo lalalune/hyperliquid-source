@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Verify node 115 FDE 0x174d1d0, the evm-rpc drop of Result<JsonRpcResult, serde_json::Error>,
+"""Verify node 115 FDEs 0x174d1d0 (the evm-rpc drop of Result<JsonRpcResult, serde_json::Error>) and
+0x174e3c0 (its serde_json::Value drop callee),
 against a clean-room rustc 1.95.0 ThinLTO rebuild (Refs 3922). MIT.
 WINDOWS rows are (start, end, symbol key, type, callers, caller note)."""
 import argparse, glob, hashlib, json, os, subprocess, sys, tempfile
@@ -16,11 +17,15 @@ BIN = "h174d1d0"
 ANCHOR = "drop_174d1d0"
 ANCHORS = ("drop_174d1d0",)
 WINDOW_ANCHOR = {}
-TOOLCHAIN = "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, overflow-checks, tikv-jemallocator 0.6.0, serde 1.0.229, serde_json 1.0.154 (preserve_order, raw_value, unbounded_depth), indexmap 2.7.1, hashbrown 0.15.2, alloy-primitives 1.6.1; module rpc holds the extra Value and io::Error drop users"
+TOOLCHAIN = "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, overflow-checks, tikv-jemallocator 0.6.0, serde 1.0.229, serde_json 1.0.154 (preserve_order, raw_value, unbounded_depth), indexmap 2.10.0, hashbrown 0.15.2 (inline-more, allocator-api2), allocator-api2 0.2.18, alloy-primitives 1.6.1; module rpc holds the extra Value and io::Error drop users"
 CALLER = "untagged JsonRpcResult deserializer FDE 0x1751380..0x17514d6 (drops the first and second failed variant attempts)"
+VALUE = "drop_in_place$LT$serde_json..value..Value$GT$"
 RESULT = "drop_in_place$LT$core..result..Result$LT$h174d1d0..rpc..JsonRpcResult$C$serde_json..error..Error$GT$$GT$"
 WINDOWS = [
     (0x174D1D0, 0x174D294, RESULT, "drop_in_place::<Result<JsonRpcResult, serde_json::Error>>", [0x1751429, 0x1751447], CALLER),
+    (0x174E3C0, 0x174E561, VALUE, "drop_in_place::<serde_json::Value> (copy in this CGU)",
+     [0x174D254, 0x17485B8, 0x17486CC, 0x174897B, 0x1748A76, 0x174AF66, 0x174B013, 0x174BCF9, 0x174DAF7, 0x174DB56],
+     "tail jmp from 0x174d1d0; evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e; 0x174da..0x174db"),
 ]
 # The caller names the enum: lea rdi at 0x175144c and mov esi,0x3d at 0x1751453 pass this message.
 MESSAGE_LEA = 0x175144C

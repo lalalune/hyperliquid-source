@@ -36,6 +36,7 @@ fn req(
         reduce_only: false,
         timestamp: oid,
         cloid: None,
+        builder: None,
     }
 }
 

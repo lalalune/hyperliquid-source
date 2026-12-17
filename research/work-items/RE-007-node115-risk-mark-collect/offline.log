@@ -9,7 +9,8 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node
 $ python3 research/work-items/RE-007-node115-risk-mark-collect/verify.py --rebuild --report
 node115-risk-mark-collect-fold-24e5d00 0x24e5d00..0x24e5f87 status=unmatched-extent built=636 target=647
 node115-risk-mark-collect-helper-29f9d30 0x29f9d30..0x29fa058 status=unmatched-extent built=565 target=808
-RE-007-node115-risk-mark-collect: 0/2 complete FDEs relocation-qualified (0 raw-equal), 1455 target bytes, 0 raw-equal bytes, 0 non-relocation differences, 2 unmatched, 0 negative controls rejected, rebuild identical
+node115-risk-mark-collect-join-2951bf0 0x2951bf0..0x2952242 status=unmatched-extent built=1218 target=1618
+RE-007-node115-risk-mark-collect: 0/3 complete FDEs relocation-qualified (0 raw-equal), 3073 target bytes, 0 raw-equal bytes, 0 non-relocation differences, 3 unmatched, 0 negative controls rejected, rebuild identical
 [exit 0]
 
 $ python3 research/work-items/RE-007-node115-risk-mark-collect/shape.py
@@ -21,6 +22,10 @@ node115-risk-mark-collect-helper-29f9d30
 built=565 target=808 identical_prefix_bytes=17
 instructions built=132 target=192 identical_leading_instructions=7
 direct calls built=5 target=8
+node115-risk-mark-collect-join-2951bf0
+built=1218 target=1618 identical_prefix_bytes=17
+instructions built=263 target=360 identical_leading_instructions=7
+direct calls built=11 target=15
 [exit 0]
 
 $ python3 research/work-items/RE-007-node115-risk-mark-collect/calls.py
@@ -33,6 +38,8 @@ $ python3 research/work-items/RE-007-node115-risk-mark-collect/calls.py
 0x24e5f79 call [GOT 0x64df4a0] -> R_X86_64_RELATIVE 0x635de30
 0x24e5f82 call 0x63f0a50
 e8 rel32 call sites targeting 0x24e5d00: 0x29f9d9f
+e8 rel32 call sites targeting 0x29f9d30: 0x2951da8, 0x2951f82, 0x2a03e16, 0x2a1542a
+e8 rel32 call sites targeting 0x2951bf0: 0x29f9eb7, 0x2a15e17, 0x2a177e9
 caller FDE 0x29f9d30 (808 B) direct calls: 0x29f9d9f->0x24e5d00, 0x29f9daa->0x229ba90, 0x29f9dbd->0x5bbd780, 0x29f9eb7->0x2951bf0, 0x29f9fee->0x295a450, 0x29fa04e->0x295cf20
 [exit 0]
 
@@ -45,6 +52,6 @@ lto=thin codegen-units=256: helper 558 B calls ['consume_iter']; consume_iter bo
 
 $ python3 -m pytest -q tests/test_risk_mark_collect_115.py -k not manifest
 ....                                                                     [100%]
-4 passed, 1 deselected in 14.51s
+4 passed, 1 deselected in 15.58s
 [exit 0]
 

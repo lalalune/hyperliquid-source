@@ -1,5 +1,5 @@
-RE-008 node #115 consensus: QcError drop glue 0x59539d0 (relocation-qualified, 92 B)
-====================================================================================
+RE-008 node #115 consensus: QcError drop glue 0x59539d0 (84/84 non-relocation bytes equal, 92 B relocation-qualified)
+=======================================================================================================
 
 Lane: consensus approach B (issue 3926). One complete .text FDE, newly registered as
 `node115-fp-re008-qc-error-drop-59539d0` in research/byte-windows.json. No other window is claimed.
@@ -49,3 +49,11 @@ Reproduce
     python3 -B -m unittest tests.test_node115_consensus_qc_error_drop_bytes
 
 --build runs cargo (offline, locked) twice under work/; nothing captured is executed.
+
+Correction (review follow-up)
+-----------------------------
+
+The commit that added this packet (3ba6fbfded) was titled "matches 92/92 B relocation-qualified".
+The evidence shows 84/84 non-relocation bytes equal, 86 raw-equal bytes and 8 relocation bytes; it
+does not show 92 equal bytes. The src/main.rs header comment said 45 variants; the enum defines 46
+(0x00..=0x2d). offline.log now records a build from a clean CARGO_TARGET_DIR.

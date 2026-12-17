@@ -295,6 +295,24 @@ by its `_t<address>` suffix.
   two conversion failures as flags (or, then cmov of the code) with the result pointer spilled at
   rsp+0x60 (frame 0x68); the model branches (frame 0x58). No window is claimed; tried spellings
   are in `offline.log`.
+- Unmatched, localized only: `0x46a6370` (1260 B, `l1/src/book/book/mod.rs`) computes an
+  average fill price of one book side for a notional budget. Observed: it walks the side's
+  SmallMap levels in key order (VecDeque of 0x88-B entries or BTreeMap, `Iter::next`
+  `0x37c5dd0` out of line), key as `unsigned_abs`; for each level it follows the level's head
+  index through the order slab at Book+0x80 (0x110-B slots, dword tag 2 = vacant, next index
+  Option at +0x10, size at +0xe0) and sums sizes. Additions and the budget subtraction call
+  the alert sink (GOT `0x64e4ea8` -> `0x4524e40`, kind 0) and saturate on overflow; their
+  Locations are `l1/src/qtys/mod.rs` 831:1 (size sums), 833:1 (notional sum) and
+  `l1/src/qtys/impl_ntl.rs` 26:1 (budget add/sub), all column 1. An empty level forces the lazy
+  static at `0x64f01c0` (Once at `0x64f01d8`, slot `0x64df9f0`) and returns 0;
+  `px * size` that overflows or is at least `i64::MAX` returns 0. Once notional + level reaches the
+  budget it returns `(ntl + px * q) / (filled + q)` with `q = (budget - ntl) / px`, 0 when the
+  quotient is 0. The ptr/len of the slab and the budget are reloaded per level, so the
+  model gives both structs a `Cell` field (modelling device). The `vwap` module builds 1290 B
+  with 337 changed normalized lines (`census.py --diff 0x46a6370`). Still different:
+  register allocation and the stack frame. The model keeps the return value in a stack slot
+  zeroed at entry, and it splits the in-loop multiply-overflow test into two branches where
+  the target keeps `seto/seta/or`. No window is claimed; tried spellings are in `offline.log`.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.

@@ -123,6 +123,7 @@ impl Exchange {
             timestamp: now.unix_millis(),
             tif: Some(tif),
             cloid: row.client_id,
+            builder: None,
             prev: None,
             next: None,
             peer_oid: None,

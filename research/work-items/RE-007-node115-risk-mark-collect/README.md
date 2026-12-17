@@ -1,12 +1,14 @@
-# RE-007: node 115 per-asset mark collection fold 0x24e5d00 and its rayon helper 0x29f9d30 (extent mismatch, partial)
+# RE-007: node 115 per-asset mark collection fold 0x24e5d00, its rayon helper 0x29f9d30 and join closure 0x2951bf0 (extent mismatch, partial)
 
 Target: node 115 (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301),
-complete .eh_frame FDEs 0x24e5d00..0x24e5f87 (647 B) and 0x29f9d30..0x29fa058 (808 B), component risk.
+complete .eh_frame FDEs 0x24e5d00..0x24e5f87 (647 B), 0x29f9d30..0x29fa058 (808 B) and
+0x2951bf0..0x2952242 (1618 B), component risk.
 
 Result: **partial, not a match.** The clean-room rebuild in
-src/node115-risk-mark-collect compiles 0x24e5d00 to 636 B and 0x29f9d30 to 565 B. Both
-windows are registered with comparison_mode extent-mismatch. That adds 1455 target bytes
-(647 + 808) to the measured risk denominator as unmatched. It gives no aligned-byte credit.
+src/node115-risk-mark-collect compiles 0x24e5d00 to 636 B, 0x29f9d30 to 565 B and 0x2951bf0
+to 1218 B. All three windows are registered with comparison_mode extent-mismatch. That adds 3073
+target bytes (647 + 808 + 1618) to the measured risk denominator as unmatched. It gives no
+aligned-byte credit.
 
 ## Observed in the target (calls.py, offline.log)
 
@@ -16,6 +18,8 @@ windows are registered with comparison_mode extent-mismatch. That adds 1455 targ
   element, with an out-pointer in rdi), 0x59621c0 (on the Vec-full path), 0x1680cbf (twice, after
   each bounds check) and 0x635de30 (on the unwind path, with edx = 0). The function ends with a
   direct call to 0x63f0a50.
+- The direct callers of 0x29f9d30 are 0x2951da8 and 0x2951f82 (both inside 0x2951bf0), 0x2a03e16 and
+  0x2a1542a. The direct callers of 0x2951bf0 are 0x29f9eb7 (inside the helper), 0x2a15e17 and 0x2a177e9.
 - The two bounds-panic locations are decoded from the target:
   l1/src/books.rs:14:16 and l1/src/clearinghouse/oracle/oracle.rs:438:18.
 
@@ -61,6 +65,13 @@ inspection, not logged): the build keeps rayon_core::registry::in_worker out of 
 while the target inlines it into the helper. That would explain the larger body and the calls to
 0x5bbd780, 0x2951bf0, 0x295a450 and 0x295cf20. None of the four profiles logged by boundary.py
 gives a helper close to 808 B (533 to 565 B).
+
+The join closure 0x2951bf0 (shape.py): the first 17 bytes (7 instructions) are identical. The build has 263
+instructions and 11 direct calls; the target has 360 and 15. Inferred: it is the
+rayon_core join_context closure of this helper, because it calls the helper twice (the left half,
+then the right half when the job was not stolen). In a scratch build (nm, not logged), the build
+emits this instance twice, once with an .llvm. suffix. The packet compares the unsuffixed copy
+(packet.json exclude). It is not known whether the target has a second copy.
 
 ## Reproduce
 

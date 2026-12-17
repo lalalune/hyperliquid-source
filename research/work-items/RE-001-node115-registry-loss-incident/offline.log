@@ -1,0 +1,182 @@
+$ git log -1 --format=%H %P %ci %s 2b3694743
+2b3694743189024b2a0f69d58fc24540ac697139 36fb4ed411a15fd37d50deff4069b9a08a86d582 1aa5c00fc4a86960df0f751d2dff29942cbefe38 2026-12-17 06:08:37 +0000 Merge remote-tracking branch 'origin/main'
+exit=0
+
+$ git merge-base 2b3694743^1 2b3694743^2
+931325e4161fa77e9ab0091a288504f0baee436a
+exit=0
+
+$ python3 tools/registry_loss.py --merge 2b3694743
+merge 2b3694743 (base 931325e416): lost ids 385; superseded by a same-extent id 0; edits reverted to base 1262
+  lost node115-aw-error-drop-36dae30
+  lost node115-aw-error-drop-36dfe60
+  lost node115-aw-rayon-collect-37bd9c0
+  lost node115-fp-abci-history-record-entry-420b9c0
+  lost node115-fp-elf-root-list-229fea0
+  lost node115-fp-elf-root-list-22a02e0
+  lost node115-fp-elf-root-list-22a0500
+  lost node115-fp-elf-root-list-22a0720
+  lost node115-fp-elf-root-list-22a0940
+  lost node115-fp-elf-root-list-2485ec0
+  lost node115-fp-elf-root-list-2a81f90
+  lost node115-fp-elf-root-list-3d67010
+  lost node115-fp-elf-root-list-3d671b0
+  lost node115-fp-elf-root-list-3d674f0
+  lost node115-fp-elf-root-list-3d67830
+  lost node115-fp-elf-root-list-3d679d0
+  lost node115-fp-elf-root-list-3d67d10
+  lost node115-fp-elf-root-list-3d68390
+  lost node115-fp-elf-root-list-3d68850
+  lost node115-fp-elf-root-list-3d68d40
+exit=1
+
+$ python3 tools/registry_loss.py --merge 2b3694743 --files
+merge 2b3694743 (base 931325e416): lost ids 385; superseded by a same-extent id 0; edits reverted to base 1262
+  lost node115-aw-error-drop-36dae30
+  lost node115-aw-error-drop-36dfe60
+  lost node115-aw-rayon-collect-37bd9c0
+  lost node115-fp-abci-history-record-entry-420b9c0
+  lost node115-fp-elf-root-list-229fea0
+  lost node115-fp-elf-root-list-22a02e0
+  lost node115-fp-elf-root-list-22a0500
+  lost node115-fp-elf-root-list-22a0720
+  lost node115-fp-elf-root-list-22a0940
+  lost node115-fp-elf-root-list-2485ec0
+  lost node115-fp-elf-root-list-2a81f90
+  lost node115-fp-elf-root-list-3d67010
+  lost node115-fp-elf-root-list-3d671b0
+  lost node115-fp-elf-root-list-3d674f0
+  lost node115-fp-elf-root-list-3d67830
+  lost node115-fp-elf-root-list-3d679d0
+  lost node115-fp-elf-root-list-3d67d10
+  lost node115-fp-elf-root-list-3d68390
+  lost node115-fp-elf-root-list-3d68850
+  lost node115-fp-elf-root-list-3d68d40
+merge 2b3694743: files set back to base 662
+  file research/components.json
+  file research/progress.json
+  file research/work-items/RE-001-i3913-fees-relocations-wave2/MANIFEST.sha256
+  file research/work-items/RE-001-i3913-fees-relocations-wave2/README.md
+  file research/work-items/RE-001-i3913-fees-relocations-wave2/comparison.json
+  file research/work-items/RE-001-i3913-fees-relocations-wave2/inputs.json
+  file research/work-items/RE-001-i3913-fees-relocations-wave2/offline.log
+  file research/work-items/RE-001-i3913-fees-relocations-wave2/placed.bin
+  file research/work-items/RE-001-i3913-fees-relocations-wave2/rebuild.py
+  file research/work-items/RE-001-i3913-fees-relocations-wave2/rejected.bin
+  file research/work-items/RE-001-i3920-dex-registry-relocations-wave2/MANIFEST.sha256
+  file research/work-items/RE-001-i3920-dex-registry-relocations-wave2/README.md
+  file research/work-items/RE-001-i3920-dex-registry-relocations-wave2/comparison.json
+  file research/work-items/RE-001-i3920-dex-registry-relocations-wave2/inputs.json
+  file research/work-items/RE-001-i3920-dex-registry-relocations-wave2/offline.log
+  file research/work-items/RE-001-i3920-dex-registry-relocations-wave2/placed.bin
+  file research/work-items/RE-001-i3920-dex-registry-relocations-wave2/rebuild.py
+  file research/work-items/RE-001-i3920-dex-registry-relocations-wave2/rejected.bin
+  file research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/MANIFEST.sha256
+  file research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/README.md
+  file research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/offline.log
+  file research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/register.py
+  file research/work-items/RE-001-i3925-vaults-relocations/MANIFEST.sha256
+  file research/work-items/RE-001-i3925-vaults-relocations/rebuild.py
+  file research/work-items/RE-001-i3925-vaults-ser5-relocations/MANIFEST.sha256
+  file research/work-items/RE-001-i3925-vaults-ser5-relocations/README.md
+  file research/work-items/RE-001-i3925-vaults-ser5-relocations/comparison.json
+  file research/work-items/RE-001-i3925-vaults-ser5-relocations/inputs.json
+  file research/work-items/RE-001-i3925-vaults-ser5-relocations/offline.log
+  file research/work-items/RE-001-i3925-vaults-ser5-relocations/placed.bin
+  file research/work-items/RE-001-i3925-vaults-ser5-relocations/rebuild.py
+  file research/work-items/RE-001-i3925-vaults-ser5-relocations/rejected.bin
+  file research/work-items/RE-001-i3928-core-logic-wave3/MANIFEST.sha256
+  file research/work-items/RE-001-i3928-core-logic-wave3/README.md
+  file research/work-items/RE-001-i3928-core-logic-wave3/bodies.bin
+  file research/work-items/RE-001-i3928-core-logic-wave3/records.json
+  file research/work-items/RE-001-i3928-core-logic-wave3/staking_iter_chain.rs
+  file research/work-items/RE-001-i3928-core-logic-wave3/verify.py
+  file research/work-items/RE-001-node115-built-gate-recheck/MANIFEST.sha256
+  file research/work-items/RE-001-node115-built-gate-recheck/README.md
+exit=1
+
+$ python3 tools/registry_loss.py --merge 78f39166a --files
+merge 78f39166a (base 9df21ce207): lost ids 0; superseded by a same-extent id 0; edits reverted to base 0
+merge 78f39166a: files set back to base 0
+exit=0
+
+$ python3 tools/registry_loss.py 2b3694743^1 HEAD
+2b3694743^1 -> HEAD: 83764 -> 96710 windows; missing 41; changed 9688
+  missing node115-alt-action-serialize-240cae0
+  missing node115-alt-action-serialize-2410ce0
+  missing node115-alt-action-serialize-2631490
+  missing node115-alt-action-serialize-26315e0
+  missing node115-alt-action-serialize-28fe700
+  missing node115-alt-action-serialize-290a520
+  missing node115-alt-action-serialize-290acc0
+  missing node115-alt-action-serialize-2918fd0
+  missing node115-alt-action-serialize-2919540
+  missing node115-alt-action-serialize-292c210
+  missing node115-alt-action-serialize-2d3bfc0
+  missing node115-alt-action-serialize-2d3c720
+  missing node115-alt-action-serialize-3c21f80
+  missing node115-alt-action-serialize-3c24f70
+  missing node115-alt-action-serialize-3c4c3e0
+  missing node115-alt-action-serialize-3ee77f0
+  missing node115-alt-action-serialize-421b980
+  missing node115-alt-action-serialize-44b59e0
+  missing node115-alt-action-serialize-44b6c30
+  missing node115-alt-action-serialize-44c3970
+exit=1
+
+$ git log -1 --format=%H %s a3044740d7
+a3044740d749def9733a3037808afa0c5c6f7279 orderbook: restore level-map and link-cgu-a packets dropped by merge 2b3694743; log ten one-edit L1Map variants (negative results) (#3915)
+exit=0
+
+$ git log -1 --format=%H %s dfd24846cd
+dfd24846cd6c318eed7475d420037ecab7b4bb85 Restore #115 compact Exchange row 26 and verified boundary tests lost in 2b36947431
+exit=0
+
+$ python3 research/work-items/RE-001-node115-registry-loss-incident/check_missing.py 2b3694743^1 9375c263ec^1
+2b3694743^1 -> 9375c263ec^1 missing 0 {'same-extent': 0, 'covered': 0, 'uncovered': 0}
+exit=0
+
+$ python3 research/work-items/RE-001-node115-registry-loss-incident/check_missing.py 2b3694743^1 9375c263ec
+uncovered node115-alt-action-serialize-240cae0 37800672 37801354 -
+uncovered node115-alt-action-serialize-2410ce0 37817568 37818095 -
+uncovered node115-alt-action-serialize-28fe700 42985216 42986337 -
+uncovered node115-alt-action-serialize-290a520 43033888 43034570 -
+uncovered node115-alt-action-serialize-290acc0 43035840 43036470 -
+uncovered node115-alt-action-serialize-2918fd0 43093968 43094559 -
+uncovered node115-alt-action-serialize-2919540 43095360 43096138 -
+uncovered node115-alt-action-serialize-292c210 43172368 43172795 -
+uncovered node115-alt-action-serialize-2d3bfc0 47431616 47432111 -
+uncovered node115-alt-action-serialize-2d3c720 47433504 47434364 -
+uncovered node115-alt-action-serialize-3c21f80 63053696 63054350 -
+uncovered node115-alt-action-serialize-3c24f70 63065968 63066463 -
+uncovered node115-alt-action-serialize-3c4c3e0 63226848 63227275 -
+uncovered node115-alt-action-serialize-421b980 69319040 69319535 -
+uncovered node115-alt-action-serialize-44b59e0 72047072 72048193 -
+uncovered node115-alt-action-serialize-44b6c30 72051760 72052620 -
+uncovered node115-alt-action-serialize-44c3970 72104304 72104986 -
+uncovered node115-alt-action-serialize-44cccf0 72142064 72142591 -
+uncovered node115-alt-action-serialize-46ca4a0 74228896 74229526 -
+uncovered node115-alt-action-serialize-46d5940 74275136 74275818 -
+uncovered node115-alt-action-serialize-46d7bb0 74283952 74284543 -
+uncovered node115-alt-action-serialize-46d8d10 74288400 74289178 -
+uncovered node115-alt-action-serialize-519efe0 85585888 85586383 -
+uncovered node115-alt-action-serialize-519fb40 85588800 85589295 -
+uncovered node115-alt-action-serialize-51a29d0 85600720 85601374 -
+uncovered node115-alt-action-serialize-51a51f0 85610992 85611487 -
+uncovered node115-alt-action-serialize-51ac140 85639488 85639915 -
+uncovered node115-alt-action-serialize-520cef0 86036208 86036498 -
+uncovered node115-alt-action-serialize-53c5550 87840080 87841201 -
+uncovered node115-alt-action-serialize-53c77a0 87848864 87849546 -
+uncovered node115-alt-action-serialize-53c7e50 87850576 87851206 -
+uncovered node115-alt-action-serialize-53cb5f0 87864816 87865498 -
+uncovered node115-alt-action-serialize-53cd6d0 87873232 87873823 -
+uncovered node115-alt-action-serialize-53ce440 87876672 87877450 -
+uncovered node115-alt-action-serialize-53cf060 87879776 87880303 -
+uncovered node115-alt-action-serialize-5920b60 93457248 93458108 -
+2b3694743^1 -> 9375c263ec missing 36 {'same-extent': 0, 'covered': 0, 'uncovered': 36}
+exit=0
+
+$ git log -1 --format=%H %s 9375c263ec
+9375c263ec719a9b3f4af27f211793d039201ec1 RE-010/RE-001 #3929 #3912 #115: fix five reversed enum orders and a mixed-build record in the Action serializers
+exit=0
+

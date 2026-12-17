@@ -69,6 +69,12 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_hardfork_serialize(self):
         self.check("RE-010-i3919-exchange-hardfork-serialize", [0x4200260], 661)
 
+    def test_twapid_deserialize(self):
+        self.check("RE-010-i3919-exchange-twapid-deserialize", [0x2d2be50, 0x38ca900], 34)
+
+    def test_bin_seq_visit(self):
+        self.check("RE-010-i3919-exchange-bin-seq-visit", [0x1829e00, 0x2fafbd0, 0x48032e0], 1524)
+
     def check(self, name, starts, size, code_size=None):
         packet = ITEMS / name
         image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")

@@ -9,7 +9,7 @@ use node115_orderbook::matching::{
     OrderStatus, RestingCancelReason, UnboundedRiskOracle, cancel_oid_hash, would_cross,
 };
 use node115_orderbook::relations::{detach_from_parent, link_peers};
-use node115_orderbook::slab::{Level, OrderRecord, OrderSlab};
+use node115_orderbook::slab::{Level, OrderBuilder, OrderRecord, OrderSlab};
 use node115_orderbook::tif_name_codec::Tif;
 use node115_orderbook::{open_interest_cap, twap_limit_price};
 
@@ -36,6 +36,7 @@ fn order_req(
         reduce_only,
         timestamp: oid * 10,
         cloid: None,
+        builder: None,
     }
 }
 
@@ -140,11 +141,18 @@ fn resting_reduce_only_and_margin_clamping() {
         fn signed_position(&self, user: &node115_fees::UserAddress) -> Szi {
             self.inner.signed_position(user)
         }
-        fn max_trade_sz(&self, user: &node115_fees::UserAddress, side: Side, px: Px, requested: Sz) -> Sz {
+        fn max_trade_sz(
+            &self,
+            user: &node115_fees::UserAddress,
+            side: Side,
+            px: Px,
+            requested: Sz,
+            builder: Option<&OrderBuilder>,
+        ) -> Sz {
             if *user == [9; 20] {
                 Sz(requested.raw().min(self.maker_cap.raw()))
             } else {
-                self.inner.max_trade_sz(user, side, px, requested)
+                self.inner.max_trade_sz(user, side, px, requested, builder)
             }
         }
         fn on_fill(&mut self, t: &node115_fees::UserAddress, m: &node115_fees::UserAddress, s: Side, px: Px, sz: Sz) {
@@ -211,6 +219,7 @@ fn slab_recycling_peer_links_cancel_modify_and_books() {
         peer_oid: None,
         parent_oid: None,
         child_oids: Vec::new(),
+        builder: None,
     };
     let s0 = slab.insert_and_link(mk(1, 10), &mut lvl, None, &mut total, &mut sink).unwrap();
     let s1 = slab.insert_and_link(mk(2, 20), &mut lvl, Some(s0), &mut total, &mut sink).unwrap();
@@ -517,6 +526,7 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
         peer_oid: None,
         parent_oid: None,
         child_oids: Vec::new(),
+        builder: None,
     };
 
     // 1. Non-priority order 100 initializes `level.cursor` (first non-priority).
@@ -1014,4 +1024,47 @@ fn partial_fill_after_saturation_replaces_the_old_size() {
         assert_eq!(book.l2_levels(Side::Ask, 1)[0].sz, Sz(level_remainder));
         assert_eq!(sink.events, vec![UnsignedSub; reports]);
     }
+}
+
+#[test]
+fn maker_and_taker_quote_their_own_builder_across_a_crossing_remainder() {
+    use std::cell::RefCell;
+    #[derive(Default)]
+    struct Quotes(RefCell<Vec<Option<OrderBuilder>>>);
+    impl BookRiskOracle for Quotes {
+        fn signed_position(&self, _: &[u8; 20]) -> Szi {
+            Szi::ZERO
+        }
+        fn max_trade_sz(
+            &self,
+            _: &[u8; 20],
+            _: Side,
+            _: Px,
+            requested: Sz,
+            builder: Option<&OrderBuilder>,
+        ) -> Sz {
+            self.0.borrow_mut().push(builder.cloned());
+            requested
+        }
+    }
+
+    let mut book = Book::new();
+    let mut quotes = Quotes::default();
+    let mut sink = NoopOverflowSink;
+    let zero = Some(OrderBuilder { recipient: user(7), fee: 0, shares: vec![] });
+    let split = Some(OrderBuilder { recipient: user(8), fee: 13, shares: vec![(user(9), 500)] });
+    let mut maker = order_req(1, user(1), Side::Ask, 100, 2, Tif::Gtc, false);
+    maker.builder = zero.clone();
+    book.insert_order(maker, &mut quotes, &mut sink).unwrap();
+    let mut cross = order_req(2, user(2), Side::Bid, 100, 3, Tif::Gtc, false);
+    cross.builder = split.clone();
+    book.insert_order(cross, &mut quotes, &mut sink).unwrap();
+    assert_eq!(quotes.0.take(), [zero, split.clone()]);
+    assert!(book.get_order(1).is_none());
+    assert_eq!(book.get_order(2).unwrap().builder, split);
+
+    let last = order_req(3, user(3), Side::Ask, 100, 1, Tif::Ioc, false);
+    book.insert_order(last, &mut quotes, &mut sink).unwrap();
+    assert_eq!(quotes.0.take(), [split, None]);
+    assert!(book.get_order(2).is_none());
 }
