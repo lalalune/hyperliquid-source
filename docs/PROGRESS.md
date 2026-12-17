@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,843,618 | 2,168 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 33,682 | 164 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 39,292 | 95 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 41,740 | 114 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 43,568 | 115 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 133,471 | 423 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 49,799 | 243 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 644,462 | 1,821 |
@@ -62,7 +62,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TcpClient connect poll (0x5ab2680) | transport | 2,009 | 2,066 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient write poll (0x5ab2e60) | transport | 3,053 | 2,968 | Unmatched; no aligned-byte comparison |
 | node115: TCP traffic reporter poll (0x4781880) | transport | 1,673 | 1,692 | Unmatched; no aligned-byte comparison |
-| node115: TCP LZ4 reporter poll (0x4784e90) | transport | 1,828 | 1,794 | Unmatched; no aligned-byte comparison |
 | node115: TCP write body poll (0x5ab5be0) | transport | 4,348 | 3,819 | Unmatched; no aligned-byte comparison |
 | node115: TCP RPC frame poll (0x5ab4390) | transport | 6,077 | 5,130 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener frame poll (0x2b788e0) | transport | 5,454 | 5,130 | Unmatched; no aligned-byte comparison |
@@ -73,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 37,523,626/83,719,936 bytes (44.82042%). Raw-equal positions: 36,682,221/83,719,936 (43.81540%). Whole ELF reproduced: no.
+Compared .text: 37,525,454/83,719,936 bytes (44.82260%). Raw-equal positions: 36,684,049/83,719,936 (43.81758%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 92,279 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 92,280 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -10373,6 +10372,7 @@ Of 135,313 node #115 unwind-index entries, 92,279 start at the address of a comp
 | [Metered unbounded receive poll (0x2ced6b0)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x2ced6b0..0x2ced915` | first-party rebuild | 613/613 (100.00%) |
 | [Profiled lock access formatter (0x4770c30)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x4770c30..0x4770c8e` | first-party rebuild | 94/94 (100.00%) |
 | [Runtime-bound per-minute lock call counter (0x4770c90)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x4770c90..0x4770f33` | first-party rebuild | 675/675 (100.00%) |
+| [TCP LZ4 reporter poll (0x4784e90)](../research/work-items/RE-012-node115-tcp-reports/lz4-poll/records.json) | `0x4784e90..0x47855b4` | first-party clean-room rebuild (relocations placed) | 1,828/1,828 (100.00%) |
 | [TCP report endpoint tuple serializer (0x4781f10)](../research/work-items/RE-002-node115-tcp-traffic-order-link/linked-comparison.json) | `0x4781f10..0x478223b` | Rust traffic sort and endpoint | 811/811 (100.00%) |
 | [IP config read failure (0x50dd4f0)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x50dd4f0..0x50dd563` | first-party rebuild | 115/115 (100.00%) |
 | [IP config JSON failure (0x50dd610)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x50dd610..0x50dd6d6` | first-party rebuild | 198/198 (100.00%) |
