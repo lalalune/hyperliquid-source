@@ -2,6 +2,7 @@
 //! decoder. This module does not parse arbitrary JSON or operate a transport.
 pub mod collect;
 pub mod member;
+pub mod select;
 pub mod value;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Data {
