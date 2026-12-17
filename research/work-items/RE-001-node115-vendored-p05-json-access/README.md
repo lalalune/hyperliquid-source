@@ -7,7 +7,7 @@ serde 1.0.229, serde_json 1.0.154 and the record types already recovered in othe
 
 ## Result
 
-**75 functions, 48,739 bytes match** (44,264 bytes raw-equal), from 40 compiled bodies. The rest of the list is open.
+**79 functions, 50,013 bytes match** (45,422 bytes raw-equal), from 42 compiled bodies. The rest of the list is open.
 The functions are in [census.json](census.json), the compiled bodies in [bodies.bin](bodies.bin).
 
 ## What made them match
@@ -34,6 +34,10 @@ The functions are in [census.json](census.json), the compiled bodies in [bodies.
   it outlined for later fields, so `Holder2` puts those six element types after forty other fields.
 * Not reproduced: 0x1d6e660 and 0x3eed650, an eight-byte float element read by a separate one-element sequence reader.
   Elements `F(f64, ())` and `(f64,)` were inlined into their parent.
+* Four `MapAccess::next_key` functions read field keys: 0x1d6dab0 and 0x3eebef0 for `Trigger` (`m`/`isMarket`, `p`/`triggerPx`,
+  `t`/`tpsl`), 0x1d6d330 and 0x3eec280 for `HashHardQuorum` (`h`/`l1_hash`, `a`/`hot_user_to_signature`,
+  `b`/`hard_voter_to_signature`). The long names are the aliases compared in the target code. The earlier harness spelled the
+  `Trigger` aliases `is_market` and `trigger_px` and had no `HashHardQuorum` aliases.
 
 ## Observed, inferred, unknown
 
