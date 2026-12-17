@@ -8,9 +8,10 @@ pub struct Lanes(pub [u64; 4]);
 impl core::hash::Hash for Lanes {
     #[inline(always)]
     fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
-        for lane in self.0 {
-            state.write_u64(lane);
-        }
+        state.write_u64(self.0[0]);
+        state.write_u64(self.0[1]);
+        state.write_u64(self.0[2]);
+        state.write_u64(self.0[3]);
     }
 }
 
