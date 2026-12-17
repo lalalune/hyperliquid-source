@@ -1,0 +1,91 @@
+RE-009 node115 restore publication staging: offline validation
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (artifacts/node/115/hl-node, never executed)
+tree: uncommitted change on 3a59f1671fd99b428f448cf3fdce4b5c475e4073
+tools: Python 3.12.3, capstone/numpy 5.0.7 2.3.5, rustc 1.95.0 (59807616e 2026-04-14), Linux 6.8.0-117-generic x86_64
+
+== python3 -B research/work-items/RE-009-node115-restore-publication-staging/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+11 exact FDE extents, 121 instruction and 14 data facts, 823 one-bit mutations rejected, 23 equivalent REX.B encodings
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+records.json matches
+elapsed=43.26 maxrss_kb=981212
+exit=0
+
+== (cd src/node115-db && cargo +1.95.0 test --offline --locked)
+-- tests/file_publication.rs
+test generated_names_follow_the_native_display_shape ... ok
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test the_configured_base_holds_the_staged_files ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+-- tests/restore.rs
+test both_directory_failures_stop_before_publication ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+-- tests/restore_publication.rs
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+-- whole crate: 41 ok result lines, 0 failed result lines, 117 passed, 0 failed; exit=0
+
+== (cd src/node115-db && cargo +1.95.0 test --offline --locked --release)
+-- tests/file_publication.rs
+test generated_names_follow_the_native_display_shape ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test the_configured_base_holds_the_staged_files ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+-- tests/restore.rs
+test both_directory_failures_stop_before_publication ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+-- tests/restore_publication.rs
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+-- whole crate: 41 ok result lines, 0 failed result lines, 117 passed, 0 failed; exit=0
+
+== proof on the base: research/work-items/RE-009-node115-restore-publication-staging/base_proof.rs (legacy entry points only) in a detached worktree of 3a59f1671fd99b428f448cf3fdce4b5c475e4073
+test proof_restore_stages_below_the_home ... FAILED
+test proof_a_directory_at_the_marker_receives_the_staged_file ... FAILED
+Error: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Error: Os { code: 21, kind: IsADirectory, message: "Is a directory" }
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+exit=101
+
+== proof with the change: the same file in src/node115-db/tests (removed afterwards)
+test proof_restore_stages_below_the_home ... ok
+test proof_a_directory_at_the_marker_receives_the_staged_file ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit=0
+
+== make verify catalogue-check
+python3 tools/verify_packets.py
+Verified 7368 evidence-packet manifests and 51875 entries (0 grandfathered rows reference no committed file).
+make verify exit=0
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+make catalogue-check exit=2
+
+== not run: src/node115-db/rocksdb-checkpoint tests and the RE-009 owned/exact restore probes (rocksdb =0.21.0 absent from the offline registry)

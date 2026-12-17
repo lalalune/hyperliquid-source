@@ -1,0 +1,206 @@
+//! Node #115 `base/src/fu.rs` file publication as used by the EVM restore.
+//!
+//! 0x15024a0 writes the bytes to a staged file below the configured base,
+//! prepares the destination's parent and publishes the staged file with an
+//! external `mv` built by 0x1502da0. Neither the file nor a directory is
+//! synced and the node never calls `rename` itself. A failure after the
+//! staged write leaves the staged file in place. 0x1505a50 publishes an
+//! empty file only when the destination is not a regular file.
+//! See research/work-items/RE-009-node115-restore-publication-staging.
+use std::{
+    collections::hash_map::RandomState,
+    fs::{self, DirBuilder},
+    hash::BuildHasher,
+    io,
+    os::unix::fs::DirBuilderExt,
+    path::Path,
+    process::{Command, Stdio},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+/// Relative staging directory from the template at 0x44b7f0.
+pub const STAGING_DIR: &str = "fu_write_string_to_file_tmp";
+
+/// 0x15020f0, also inlined in 0x15024a0, 0x1505a50 and 0x1502f90. The
+/// parent is used only when it is UTF-8, otherwise the whole path. The
+/// directory check precedes recursive creation with mode 0o777.
+pub fn ensure_dirs(path: &Path) -> io::Result<()> {
+    let dir = path
+        .parent()
+        .filter(|parent| parent.to_str().is_some())
+        .unwrap_or(path);
+    if dir.is_dir() {
+        return Ok(());
+    }
+    DirBuilder::new()
+        .recursive(true)
+        .mode(0o777)
+        .create(dir)
+        .map_err(|error| {
+            io::Error::new(
+                error.kind(),
+                format!("ensure_dirs {}: {error}", dir.display()),
+            )
+        })
+}
+
+/// 0x1502f90: `{base}/tmp/{relative}`. Only when that parent cannot be
+/// prepared and the parent of `/tmp/` + the whole primary can, the latter
+/// is returned. Both preparation errors are dropped.
+pub fn staging_path(base: &str, relative: &str) -> String {
+    let primary = format!("{base}/tmp/{relative}");
+    if ensure_dirs(Path::new(&primary)).is_ok() {
+        return primary;
+    }
+    let fallback = format!("/tmp/{primary}");
+    if ensure_dirs(Path::new(&fallback)).is_ok() {
+        fallback
+    } else {
+        primary
+    }
+}
+
+/// Shape of the 0x1501360 name: the UTC date-time display, `_` and the
+/// decimal word, with spaces replaced. The fraction follows the three
+/// precisions of the native time display. See RE-012-generated-name-115.
+pub fn generated_name(unix_seconds: i64, nanos: u32, word: u32) -> String {
+    let days = unix_seconds.div_euclid(86_400);
+    let second = unix_seconds.rem_euclid(86_400);
+    // Civil date from days since 1970-01-01 (proleptic Gregorian).
+    let shifted = days + 719_468;
+    let era = shifted.div_euclid(146_097);
+    let day_of_era = shifted.rem_euclid(146_097);
+    let year_of_era =
+        (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let month_index = (5 * day_of_year + 2) / 153;
+    let day = day_of_year - (153 * month_index + 2) / 5 + 1;
+    let month = if month_index < 10 {
+        month_index + 3
+    } else {
+        month_index - 9
+    };
+    let year = year_of_era + era * 400 + i64::from(month <= 2);
+    let mut name = if (0..=9_999).contains(&year) {
+        format!("{year:04}-{month:02}-{day:02}")
+    } else {
+        format!("{year:+05}-{month:02}-{day:02}")
+    };
+    // The native date-time separator is a space, replaced afterwards.
+    name.push_str(&format!(
+        "_{:02}:{:02}:{:02}",
+        second / 3_600,
+        second / 60 % 60,
+        second % 60
+    ));
+    if nanos == 0 {
+    } else if nanos % 1_000_000 == 0 {
+        name.push_str(&format!(".{:03}", nanos / 1_000_000));
+    } else if nanos % 1_000 == 0 {
+        name.push_str(&format!(".{:06}", nanos / 1_000));
+    } else {
+        name.push_str(&format!(".{nanos:09}"));
+    }
+    format!("{name}_{word}")
+}
+
+/// Default name source: the system clock and a word from a fresh hasher
+/// key. The node draws its word separately; this only keeps names apart.
+pub fn current_name() -> String {
+    let (seconds, nanos) = match SystemTime::now().duration_since(UNIX_EPOCH) {
+        Ok(elapsed) => (elapsed.as_secs() as i64, elapsed.subsec_nanos()),
+        Err(before) => (-(before.duration().as_secs() as i64), 0),
+    };
+    generated_name(seconds, nanos, RandomState::new().hash_one(nanos) as u32)
+}
+
+/// Run a command to completion with its output discarded, as the runner
+/// 0x1535fd0 is asked to by the move's output tag 0. The node renders the
+/// arguments for `/bin/sh -c`; this runs them directly with a null stdin.
+/// The error text for a nonzero status is not the node's.
+pub fn execute(mut command: Command) -> io::Result<()> {
+    let status = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(io::Error::other(format!(
+            "{} exited with {status}",
+            command.get_program().to_string_lossy()
+        )))
+    }
+}
+
+/// The configured base (global 0x64f06c0 + 0x18) and the name source.
+/// 0x16929b0 renders the slow EVM hub from the same base field as
+/// `{base}/hyperliquid_data/evm_db_hub_slow`.
+pub struct Staging<N = fn() -> String> {
+    base: String,
+    name: N,
+}
+
+impl Staging {
+    pub fn new(base: impl Into<String>) -> Self {
+        Self {
+            base: base.into(),
+            name: current_name,
+        }
+    }
+}
+
+impl<N: FnMut() -> String> Staging<N> {
+    /// Replace the clock and word with a caller-supplied sequence.
+    pub fn with_names<M: FnMut() -> String>(self, name: M) -> Staging<M> {
+        Staging {
+            base: self.base,
+            name,
+        }
+    }
+
+    pub fn base(&self) -> &str {
+        &self.base
+    }
+
+    /// 0x15024a0. The publishing `mv` goes to `run`. A failed staged write
+    /// returns before the destination parent is prepared and before any
+    /// command. Later failures keep the staged file.
+    pub fn write_bytes_to_file(
+        &mut self,
+        bytes: &[u8],
+        path: &Path,
+        run: &mut impl FnMut(Command) -> io::Result<()>,
+    ) -> io::Result<()> {
+        let staged = staging_path(&self.base, &format!("{STAGING_DIR}/{}", (self.name)()));
+        // 0x5ca5110 opens for write, create and truncate with mode 0o666.
+        if let Err(error) = fs::write(&staged, bytes) {
+            return Err(io::Error::new(
+                error.kind(),
+                format!("write_bytes_to_file {staged}, {}: {error}", path.display()),
+            ));
+        }
+        ensure_dirs(path)?;
+        // 0x1502da0 needs metadata for the staged path and drops its error.
+        if let Err(error) = fs::metadata(&staged) {
+            return Err(io::Error::new(error.kind(), format!("mv {staged}")));
+        }
+        // Exactly three arguments, without an option terminator.
+        let mut command = Command::new("mv");
+        command.arg(&staged).arg(path);
+        run(command)
+    }
+
+    /// 0x1505a50. A regular file is left alone and yields `None`.
+    pub fn touch(
+        &mut self,
+        path: &Path,
+        run: &mut impl FnMut(Command) -> io::Result<()>,
+    ) -> Option<io::Result<()>> {
+        if path.is_file() {
+            return None;
+        }
+        Some(ensure_dirs(path).and_then(|()| self.write_bytes_to_file(&[], path, run)))
+    }
+}

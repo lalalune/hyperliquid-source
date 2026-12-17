@@ -1,4 +1,4 @@
-use node115_db::db_home::{CheckpointCandidate, CheckpointMode, DbHome};
+use node115_db::db_home::{CheckpointCandidate, CheckpointMode, DbHome, Staging};
 use std::{
     fs, io,
     os::unix::fs::MetadataExt,
@@ -133,11 +133,19 @@ fn both_directory_failures_stop_before_publication() {
 
 #[test]
 fn marker_and_height_errors_do_not_abort_the_sequence() -> io::Result<()> {
+    // Directories at the destinations would receive the moved files, so
+    // both publication commands fail here instead.
     let (_tree, row, home) = fixture(37);
     let dir = home.checkpoint_dir_for_height(37);
-    fs::create_dir_all(dir.join("CHECKPOINT_COMPLETE_EVMSTATE"))?;
-    fs::create_dir(home.root().join("cp_checkpoint_height"))?;
-    let result = home.restore_evm_checkpoint(&row, CheckpointMode::Checkpoint, run)?;
+    let mut staging = Staging::new(home.root().to_str().unwrap());
+    let result = home.restore_evm_checkpoint_staged(
+        &row,
+        CheckpointMode::Checkpoint,
+        &mut staging,
+        run,
+        |_| Err(io::ErrorKind::PermissionDenied.into()),
+        |_| unreachable!("the sidecar copy succeeds"),
+    )?;
     assert!(result.marker.unwrap().is_err());
     assert_eq!(fs::read(dir.join("lt_hashes.json"))?, b"[]");
     assert!(result.height.is_err());
