@@ -1163,7 +1163,7 @@ pub struct VolumeBucketRow {
 
 /// Borrowed table in slot order (bucket i lives at ctrl - 8*(i+1)).
 /// Controls include the trailing 16-byte mirror. Row storage must have
-/// spare capacity for a miss. Allocation and rehash are separate boundaries.
+/// spare capacity for a miss. Dense table replacement remains a separate boundary.
 pub struct VolumeTable<'a> {
     pub controls: &'a mut [u8],
     pub buckets: &'a mut [usize],
@@ -1177,12 +1177,86 @@ pub enum TableStop {
     Layout,
     ProbeBounds(usize),
     Rehash,
+    ReserveBounds(usize),
     ItemOverflow,
     GrowRows,
     EntryBounds(usize),
 }
 
 impl VolumeTable<'_> {
+    fn mark(&mut self, slot: usize, value: u8) {
+        let mask = self.buckets.len() - 1;
+        self.controls[slot] = value;
+        self.controls[(slot.wrapping_sub(16) & mask) + 16] = value;
+    }
+
+    // Reserve and push search only for space. In particular they must
+    // not compare user keys again after the first lookup missed.
+    fn space(&self, hash: u64) -> Result<usize, TableStop> {
+        let n = self.buckets.len();
+        let mask = n - 1;
+        let mut cursor = hash as usize & mask;
+        for step in 1..=n.div_ceil(16) {
+            if let Some(bit) = self.controls[cursor..cursor + 16]
+                .iter()
+                .position(|&b| b >= 128)
+            {
+                let slot = (cursor + bit) & mask;
+                return if self.controls[slot] >= 128 {
+                    Ok(slot)
+                } else {
+                    self.controls[..n]
+                        .iter()
+                        .position(|&b| b >= 128)
+                        .ok_or(TableStop::Layout)
+                };
+            }
+            cursor = (cursor + step * 16) & mask;
+        }
+        Err(TableStop::Layout)
+    }
+
+    // 0x3ee1d10 takes the in-place arm at equality. Deleted marks
+    // now mean pending work. An exchange leaves the source pending.
+    fn reserve_one(&mut self) -> Result<(), TableStop> {
+        let n = self.buckets.len();
+        let mask = n - 1;
+        let capacity = if n <= 8 { mask } else { n - n / 8 };
+        if self.items >= capacity / 2 {
+            return Err(TableStop::Rehash);
+        }
+        for i in 0..n {
+            self.mark(i, if self.controls[i] < 128 { 128 } else { 255 });
+        }
+        for i in 0..n {
+            while self.controls[i] == 128 {
+                let index = self.buckets[i];
+                let hash = self
+                    .rows
+                    .get(index)
+                    .ok_or(TableStop::ReserveBounds(index))?
+                    .hash;
+                let tag = (hash >> 57) as u8;
+                let next = self.space(hash)?;
+                let group = |slot: usize| (slot.wrapping_sub(hash as usize) & mask) / 16;
+                if group(i) == group(next) {
+                    self.mark(i, tag);
+                } else {
+                    let empty = self.controls[next] == 255;
+                    self.mark(next, tag);
+                    if empty {
+                        self.mark(i, 255);
+                        self.buckets[next] = index;
+                    } else {
+                        self.buckets.swap(i, next);
+                    }
+                }
+            }
+        }
+        self.growth = capacity - self.items;
+        Ok(())
+    }
+
     /// Probe, then complete the occupied or vacant entry (0x4717fb0).
     /// Returns the index in the 0x70-byte target vector. A boundary
     /// after a partial write is terminal for this snapshot.
@@ -1222,10 +1296,12 @@ impl VolumeTable<'_> {
                         .position(|&c| c >= 128)
                         .ok_or(TableStop::Layout)?;
                 }
-                let cost = usize::from(self.controls[slot] & 1);
-                self.growth = self.growth.checked_sub(cost).ok_or(TableStop::Rehash)?;
-                self.controls[slot] = tag;
-                self.controls[(slot.wrapping_sub(16) & mask) + 16] = tag;
+                if self.growth == 0 && self.controls[slot] & 1 != 0 {
+                    self.reserve_one()?;
+                    slot = self.space(hash)?;
+                }
+                self.growth -= usize::from(self.controls[slot] & 1);
+                self.mark(slot, tag);
                 let index = self.items;
                 self.items = index.checked_add(1).ok_or(TableStop::ItemOverflow)?;
                 self.buckets[slot] = index;
