@@ -153,23 +153,27 @@ impl Output {
 }
 
 #[derive(Clone)]
+#[repr(C)]
 struct ChunkState {
+    block: [u8; BLOCK_LEN],
     cv: [u32; 8],
     chunk_counter: u64,
-    block: [u8; BLOCK_LEN],
     block_len: u8,
     blocks_compressed: u8,
-    flags: u32,
+    flags: u8,
+    // Only the portable implementation is reconstructed here.
+    platform: u8,
 }
 
 impl ChunkState {
-    fn new(key: [u32; 8], chunk_counter: u64, flags: u32) -> Self {
+    fn new(key: [u32; 8], chunk_counter: u64, flags: u8) -> Self {
         Self {
             cv: key,
             chunk_counter,
             block: [0; BLOCK_LEN],
             block_len: 0,
             blocks_compressed: 0,
+            platform: 0,
             flags,
         }
     }
@@ -195,7 +199,7 @@ impl ChunkState {
                     &words,
                     self.chunk_counter,
                     BLOCK_LEN as u32,
-                    self.flags | self.start_flag(),
+                    u32::from(self.flags) | self.start_flag(),
                 ));
                 self.blocks_compressed += 1;
                 self.block = [0; BLOCK_LEN];
@@ -216,7 +220,7 @@ impl ChunkState {
             block_words: words_from_le_bytes(&self.block),
             counter: self.chunk_counter,
             block_len: u32::from(self.block_len),
-            flags: self.flags | self.start_flag() | CHUNK_END,
+            flags: u32::from(self.flags) | self.start_flag() | CHUNK_END,
         }
     }
 }
@@ -236,12 +240,23 @@ fn parent_output(left_cv: [u32; 8], right_cv: [u32; 8], key: [u32; 8], flags: u3
 
 /// Incremental standard unkeyed BLAKE3 hasher matching node #115 `0x41c5140`.
 #[derive(Clone)]
+#[repr(C)]
 pub struct Blake3Hasher {
     chunk_state: ChunkState,
     key: [u32; 8],
-    cv_stack: [[u32; 8]; 54],
-    cv_stack_len: u8,
-    flags: u32,
+    cv_stack_len: u32,
+    cv_stack: [[u32; 8]; 55],
+}
+
+// Snapshot leaf cleanup at 0x26b1706 clears the active chaining-value
+// count before deallocation. The underlying words are not erased.
+impl Drop for Blake3Hasher {
+    #[inline]
+    fn drop(&mut self) {
+        if self.cv_stack_len != 0 {
+            self.cv_stack_len = 0;
+        }
+    }
 }
 
 impl Default for Blake3Hasher {
@@ -255,9 +270,8 @@ impl Blake3Hasher {
         Self {
             chunk_state: ChunkState::new(IV, 0, 0),
             key: IV,
-            cv_stack: [[0; 8]; 54],
+            cv_stack: [[0; 8]; 55],
             cv_stack_len: 0,
-            flags: 0,
         }
     }
 
@@ -274,7 +288,8 @@ impl Blake3Hasher {
     fn add_chunk_chaining_value(&mut self, mut new_cv: [u32; 8], mut total_chunks: u64) {
         while total_chunks & 1 == 0 {
             let left = self.pop_stack();
-            new_cv = parent_output(left, new_cv, self.key, self.flags).chaining_value();
+            new_cv = parent_output(left, new_cv, self.key, u32::from(self.chunk_state.flags))
+                .chaining_value();
             total_chunks >>= 1;
         }
         self.push_stack(new_cv);
@@ -286,7 +301,7 @@ impl Blake3Hasher {
                 let chunk_cv = self.chunk_state.output().chaining_value();
                 let total_chunks = self.chunk_state.chunk_counter + 1;
                 self.add_chunk_chaining_value(chunk_cv, total_chunks);
-                self.chunk_state = ChunkState::new(self.key, total_chunks, self.flags);
+                self.chunk_state = ChunkState::new(self.key, total_chunks, self.chunk_state.flags);
             }
             let want = CHUNK_LEN - self.chunk_state.len();
             let take = want.min(input.len());
@@ -304,7 +319,7 @@ impl Blake3Hasher {
                 self.cv_stack[parent_nodes_remaining],
                 output.chaining_value(),
                 self.key,
-                self.flags,
+                u32::from(self.chunk_state.flags),
             );
         }
         output
@@ -393,4 +408,23 @@ pub fn format_hex_0x(digest: &[u8; 32]) -> Vec<u8> {
         out.push(HEX[(b & 0x0f) as usize]);
     }
     out
+}
+
+#[cfg(test)]
+mod layout {
+    use super::*;
+    use core::mem::{offset_of, size_of};
+
+    #[test]
+    fn buffered_snapshot_leaf() {
+        assert_eq!(size_of::<ChunkState>(), 0x70);
+        assert_eq!(offset_of!(ChunkState, block_len), 0x68);
+        assert_eq!(offset_of!(ChunkState, blocks_compressed), 0x69);
+        assert_eq!(offset_of!(ChunkState, flags), 0x6a);
+        assert_eq!(offset_of!(ChunkState, platform), 0x6b);
+        assert_eq!(offset_of!(Blake3Hasher, key), 0x70);
+        assert_eq!(offset_of!(Blake3Hasher, cv_stack_len), 0x90);
+        assert_eq!(offset_of!(Blake3Hasher, cv_stack), 0x94);
+        assert_eq!(size_of::<Blake3Hasher>(), 0x778);
+    }
 }

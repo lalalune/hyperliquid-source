@@ -1,0 +1,293 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "4f653e5b1f1e4452e1b6b3ac08fb535d6378fbadc4e5100578f57a6c95d7193a",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "tools": {
+    "capstone": "5.0.7",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+  },
+  "build_options": [
+    "--edition",
+    "2024",
+    "--crate-type",
+    "lib",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "panic=abort",
+    "-C",
+    "relocation-model=static"
+  ],
+  "two_builds_identical": true,
+  "range": [
+    "0x3ddba40",
+    "0x3ddbabe"
+  ],
+  "fde": {
+    "fde": 15087596,
+    "cie": 13266648,
+    "start": 64862784,
+    "end": 64862910,
+    "lsda": null,
+    "index": 70438,
+    "next_index_upper_bound": 64862912,
+    "section": ".text",
+    "fde_raw": "4000000018c91b004c82f7027e00000000420e10420e18420e20420e28410e3083068c058d048e038f02025d0e38420e40490e30440e28420e20420e18420e10420e0800",
+    "cie_raw": "1400000000000000017a5200017810011b0c070890010000"
+  },
+  "compiler_sha256": "9fce4eb000cc5d1e1cc2afdf6b924d07e453cbe8f73d175f22c5f23fe9719794",
+  "target_body_sha256": "e7c51c997d1d28cfe2854dd55e4e4e290bfddf11b6a989f3632ce568f5f81021",
+  "bound_body_sha256": "e7c51c997d1d28cfe2854dd55e4e4e290bfddf11b6a989f3632ce568f5f81021",
+  "compiler_raw_equal": 115,
+  "unmasked_equal": 114,
+  "mask_bytes": 12,
+  "relocation_bound_equal": 126,
+  "relocations": [
+    {
+      "offset": 27,
+      "type": 4,
+      "addend": -4,
+      "symbol": "tls_cell",
+      "destination": "0x5bbd780",
+      "encoded": "211dde01"
+    },
+    {
+      "offset": 49,
+      "type": 2,
+      "addend": -4,
+      "symbol": "REGISTRY",
+      "destination": "0x64e4e70",
+      "encoded": "fb937002"
+    },
+    {
+      "offset": 105,
+      "type": 4,
+      "addend": -4,
+      "symbol": "traverse",
+      "destination": "0x3ebec70",
+      "encoded": "c3310e00"
+    }
+  ],
+  "registry_slot": {
+    "address": "0x64e4e70",
+    "type": "R_X86_64_RELATIVE",
+    "addend": "0x5bbc210"
+  },
+  "helper_frames": [
+    {
+      "fde": 16612340,
+      "cie": 13266648,
+      "start": 96196480,
+      "end": 96196497,
+      "lsda": null,
+      "index": 120449,
+      "next_index_upper_bound": 96196512,
+      "section": ".text",
+      "fde_raw": "10000000200d3300845bbe041100000000000000",
+      "cie_raw": "1400000000000000017a5200017810011b0c070890010000"
+    },
+    {
+      "fde": 15126708,
+      "cie": 13266648,
+      "start": 65793136,
+      "end": 65794063,
+      "lsda": null,
+      "index": 70986,
+      "next_index_upper_bound": 65794064,
+      "section": ".text",
+      "fde_raw": "4c000000e0611c00b41b05039f03000000410e10420e18420e20420e28420e30410e38470e800483078c068d058e048f0386020307010e38410e30420e28420e20420e18420e10410e08410e80040000",
+      "cie_raw": "1400000000000000017a5200017810011b0c070890010000"
+    },
+    {
+      "fde": 20734472,
+      "cie": 17028612,
+      "start": 96190992,
+      "end": 96191234,
+      "lsda": 4175448,
+      "index": 120444,
+      "next_index_upper_bound": 96191248,
+      "section": ".text",
+      "fde_raw": "2c000000088c380000607f04f2000000043f5403ff410e10440e3083026e0e10410e08410e30650e10410e08410e3000",
+      "cie_raw": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000"
+    }
+  ],
+  "xrefs": [
+    {
+      "site": "0x36a5cb2",
+      "destination": "0x457cbf0",
+      "bytes": "e8396fed00"
+    },
+    {
+      "site": "0x457cc9b",
+      "destination": "0x3ddba40",
+      "bytes": "e8a0ed85ff"
+    }
+  ],
+  "controls": {
+    "single_byte_corruptions": 126,
+    "wrong_destinations": 3,
+    "extent_controls": 2,
+    "split_boundary_cases": [
+      {
+        "count": 0,
+        "available": 0,
+        "splits": 0
+      },
+      {
+        "count": 0,
+        "available": 1,
+        "splits": 1
+      },
+      {
+        "count": 0,
+        "available": 6,
+        "splits": 6
+      },
+      {
+        "count": 0,
+        "available": 18446744073709551614,
+        "splits": 18446744073709551614
+      },
+      {
+        "count": 0,
+        "available": 18446744073709551615,
+        "splits": 18446744073709551615
+      },
+      {
+        "count": 1,
+        "available": 0,
+        "splits": 0
+      },
+      {
+        "count": 1,
+        "available": 1,
+        "splits": 1
+      },
+      {
+        "count": 1,
+        "available": 6,
+        "splits": 6
+      },
+      {
+        "count": 1,
+        "available": 18446744073709551614,
+        "splits": 18446744073709551614
+      },
+      {
+        "count": 1,
+        "available": 18446744073709551615,
+        "splits": 18446744073709551615
+      },
+      {
+        "count": 6,
+        "available": 0,
+        "splits": 0
+      },
+      {
+        "count": 6,
+        "available": 1,
+        "splits": 1
+      },
+      {
+        "count": 6,
+        "available": 6,
+        "splits": 6
+      },
+      {
+        "count": 6,
+        "available": 18446744073709551614,
+        "splits": 18446744073709551614
+      },
+      {
+        "count": 6,
+        "available": 18446744073709551615,
+        "splits": 18446744073709551615
+      },
+      {
+        "count": 18446744073709551614,
+        "available": 0,
+        "splits": 0
+      },
+      {
+        "count": 18446744073709551614,
+        "available": 1,
+        "splits": 1
+      },
+      {
+        "count": 18446744073709551614,
+        "available": 6,
+        "splits": 6
+      },
+      {
+        "count": 18446744073709551614,
+        "available": 18446744073709551614,
+        "splits": 18446744073709551614
+      },
+      {
+        "count": 18446744073709551614,
+        "available": 18446744073709551615,
+        "splits": 18446744073709551615
+      },
+      {
+        "count": 18446744073709551615,
+        "available": 0,
+        "splits": 1
+      },
+      {
+        "count": 18446744073709551615,
+        "available": 1,
+        "splits": 1
+      },
+      {
+        "count": 18446744073709551615,
+        "available": 6,
+        "splits": 6
+      },
+      {
+        "count": 18446744073709551615,
+        "available": 18446744073709551614,
+        "splits": 18446744073709551614
+      },
+      {
+        "count": 18446744073709551615,
+        "available": 18446744073709551615,
+        "splits": 18446744073709551615
+      }
+    ]
+  },
+  "outer_bridge": {
+    "range": [
+      "0x457cbf0",
+      "0x457ccac"
+    ],
+    "fde": {
+      "fde": 15555056,
+      "cie": 13266648,
+      "start": 72862704,
+      "end": 72862892,
+      "lsda": null,
+      "index": 83956,
+      "next_index_upper_bound": 72862896,
+      "section": ".text",
+      "fde_raw": "200000001ceb2200f8716a03bc00000000410e10470ec001830202b20e10410e08000000",
+      "cie_raw": "1400000000000000017a5200017810011b0c070890010000"
+    },
+    "compiler_length": 180,
+    "target_length": 188,
+    "compiler_sha256": "5efdef0dc270929d0606200fb43de9fc3085723d236be115be385302a4c8637b",
+    "target_sha256": "13b59900ba5f86484f9d9b97c249414c62daf75ba6ead8eb633a62222fe4327f",
+    "status": "extent-mismatch",
+    "relocations": [
+      {
+        "offset": 164,
+        "type": 4,
+        "addend": -4,
+        "symbol": "drive"
+      }
+    ]
+  },
+  "captured_execution": false,
+  "candidate_execution": false,
+  "whole_function_behavior_proven": false
+}

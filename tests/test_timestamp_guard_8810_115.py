@@ -134,6 +134,18 @@ def main():
     except ValueError:
         check("null describe raises", True)
 
+    # 8b. A null describe result spelled as a qword zero raises
+    # the same ValueError as None (name never called), matching
+    # the obj/factory/field_0x28 pointer spellings.
+    for null_qword in (0, 1 << 64):
+        calls = []
+        try:
+            timestamp_guard(None, "obj", lambda o: null_qword,
+                            name_fn("x", calls), [])
+            check("null qword describe raises", False)
+        except ValueError:
+            check("null qword describe raises", calls == [])
+
     # 9. Empty name: prefix and suffix sit adjacent.
     result, _ = run(None, "obj", obj_with("m", []), name_fn("", []))
     check("empty name message", result.msg == PREFIX + SUFFIX)
