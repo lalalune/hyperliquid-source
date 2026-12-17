@@ -74,3 +74,9 @@ impl Metadata<'_> {
         Ok((divide / factor).checked_mul(other).unwrap_or(0))
     }
 }
+
+/// Success path at 0x22e5239. Source +0x48 is independent of the amount
+/// quotient. Round to binary64 before scaling, including above 2^53.
+pub fn scale_spot_field(raw: u64) -> f64 {
+    (raw as f64) * 60.0
+}
