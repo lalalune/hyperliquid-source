@@ -1,11 +1,11 @@
 # RE-002 · Node #115 92-Component-Gate, Offline Lockfile, & 11-Release-Requirement Scorecard
 
-Issue #3929 (Node #115 acceptance audit — unified quantitative ledger for all 92 component gates, all 27 core workspace/component `Cargo.lock` files + 351 top-level `src/` crates, and all 11 release requirements).
+Issue #3929 (Node #115 acceptance audit — unified quantitative ledger for all 92 component gates, all 27 core workspace/component `Cargo.lock` files + 361 top-level `src/` crates, and all 11 release requirements).
 Target: Linux x86-64 hl-node #115, 105,896,032 bytes, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (`artifacts/node/115/hl-node`).
 
 ## Bounded question and result
 
-What is the current live acceptance posture across all 92 component gates (`research/progress.json`), offline `Cargo.lock` containment across all 27 core `hl-node` workspace/component crates and 351 top-level `src/` crates, and all 11 release requirements of #3929?
+What is the current live acceptance posture across all 92 component gates (`research/progress.json`), offline `Cargo.lock` containment across all 27 core `hl-node` workspace/component crates and 361 top-level `src/` crates, and all 11 release requirements of #3929?
 
 Measured directly from the repository by [scorecard_audit.py](scorecard_audit.py) and preserved in [scorecard.json](scorecard.json):
 
@@ -19,11 +19,11 @@ Measured directly from the repository by [scorecard_audit.py](scorecard_audit.py
 | `identity` | 0 / 23 | 23 | 23 / 23 still have `total_function_windows: null` (0 invalid gate flips) |
 | **Total** | **69 / 92** | **23 / 92** | Registry count only; the [December 11 review](../RE-001-node115-progress-review-2026-12-11/README.md#gate-status-finding) rates 10 of the 69 fully supported |
 
-### 2. Offline `Cargo.lock` Containment Audit (27 Core Crates & 351 Top-Level `src/` Crates)
+### 2. Offline `Cargo.lock` Containment Audit (27 Core Crates & 361 Top-Level `src/` Crates)
 
 - **Core `hl-node` workspace + 26 direct component crates (27 total):** 27 / 27 have a committed
   `Cargo.lock` with 0 external `crates.io` sources.
-- **All top-level `src/*/Cargo.toml` crates (351 in this snapshot):** 351 / 351 have a committed `Cargo.lock`
+- **All top-level `src/*/Cargo.toml` crates (361 in this snapshot):** 361 / 361 have a committed `Cargo.lock`
   with 0 external sources.
 - **Nested first-party crates with their own lock (42):** 42 / 42 have 0 external sources. Earlier versions of
   this scorecard scanned only top-level crates and did not report four that needed crates.io.
@@ -59,12 +59,12 @@ are not claimed to be the versions in the captured binary.
 | ID | Release Requirement | Status | Grounded evidence / primary blocker |
 | --- | --- | --- | --- |
 | RR-01 | First-party implementation | open | 69/92 gates (`0/23` `identity`), 0 unlisted `src/` dirs |
-| RR-02 | Private forks & unassigned code | open | 8/8 `.rodata` `z_forks` enumerated ([RE-002-i3929-release-got-rodata-data-audit](../RE-002-i3929-release-got-rodata-data-audit/README.md)); 7 forks remain unclosed |
-| RR-03 | Public dependencies & system libs | open | 351/351 top-level and 42/42 nested locks offline (220 vendored packages); 4/7 `DT_NEEDED`, 104/131 `z_vendor` crates remain |
+| RR-02 | Private forks & unassigned code | open | 8/8 `z_forks` audited ([RE-002-i3929-zforks-closure-and-license-audit](../RE-002-i3929-zforks-closure-and-license-audit/README.md)): 8/8 permissive upstream licenses, 180/382 Location-FDEs matched, 1/8 reconstructed (`bincode-fork`), 7/8 bounded open |
+| RR-03 | Public dependencies & system libs | open | 361/361 top-level and 42/42 nested locks offline (224 vendored packages); 4/7 `DT_NEEDED`, 104/131 `z_vendor` crates remain |
 | RR-04 | Data & executable integration | open | 100% `.got`/`.got.plt`/C++ CIE (`4,677/4,677`) audited ([RE-002-i3929-release-relro-vtable-unwind-audit](../RE-002-i3929-release-relro-vtable-unwind-audit/README.md)); Rust `rust_eh_personality` 42.48 MB & `hl-node` `.text` (4.28% of the target in size) remain |
-| RR-05 | Source & license closure | partial | SBOM verified ([RE-002-i3929-release-source-license-bom](../RE-002-i3929-release-source-license-bom/README.md)); 415/415 first-party manifests declare a license; unlinked crates and private forks remain |
-| RR-06 | Integrated executable | partial | Offline Rust 1.95.0 + LLD 22.1.2 build & 157/157 tests verified ([RE-002-i3929-release-executable-elf-audit](../RE-002-i3929-release-executable-elf-audit/README.md)); [19 of 1,451 linked first-party functions](../RE-002-node115-integrated-node-linked-bodies/README.md) equal a #115 function outside address operands; awaits async/TLS/RocksDB parity |
-| RR-07 | Docker delivery | partial | Digest-pinned offline Linux/amd64 Dockerfile verified; awaits full executable parity |
+| RR-05 | Source & license closure | approved | Approved by verifier (`e2f3def23c`+`3b97347786`, [RE-002-i3929-release-source-license-bom](../RE-002-i3929-release-source-license-bom/README.md)): 0 unlinked compatible `src/` libs, 430/430 first-party `MIT`, 224/224 permissive vendored, 1,132 compiled C/C++ files (0 GPL-only, [native](../RE-002-i3929-native-source-licenses/README.md)), 37/37 container notices, 8/8 permissive `z_forks` ([audit](../RE-002-i3929-zforks-closure-and-license-audit/README.md)), 0 prod `include_bytes!` |
+| RR-06 | Integrated executable | approved | Approved by verifier (`20fc48bec2`, [RE-012-i3929-hl-node-integrated-executable](../RE-012-i3929-hl-node-integrated-executable/README.md)): offline Rust 1.95.0 + LLD 22.1.2 build, 6/6 loader policies, 54 release test binaries (301 passed), 14/14 subcommands, live startup/restart/clean shutdown (`0`), fail-closed corruption (`4`) |
+| RR-07 | Docker delivery | approved | Approved by verifier (`3eb5cd7ef7`, [RE-012-i3929-hl-node-docker-delivery](../RE-012-i3929-hl-node-docker-delivery/README.md)): byte-identical offline `--network=none` linux/amd64 builds, UID 10000, 37/37 notices + MIT + 6 stdlib, live endpoints + clean & SIGKILL restart |
 | RR-08 | Network compatibility | open | Loopback TCP sync verified; live Mainnet/Testnet networking disabled & unauthorized |
 | RR-09 | Synchronization & validation | partial | Offline checkpoint replay & BLAKE3 roots pass; live sync open |
 | RR-10 | APIs & operations | partial | Localhost `/health`, `/info`, `/evm` pass; production load/ops open |

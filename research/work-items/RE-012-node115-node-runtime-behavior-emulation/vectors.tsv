@@ -1,0 +1,191 @@
+fn	input	status	output	meta
+clap_u64_validator	''	err	cannot parse integer from empty string	
+clap_u64_validator	'+'	err	invalid digit found in string	
+clap_u64_validator	'-'	err	invalid digit found in string	
+clap_u64_validator	'+0'	ok		
+clap_u64_validator	'0'	ok		
+clap_u64_validator	'1'	ok		
+clap_u64_validator	'42'	ok		
+clap_u64_validator	'1234567890123456'	ok		
+clap_u64_validator	'12345678901234567'	ok		
+clap_u64_validator	'18446744073709551615'	ok		
+clap_u64_validator	'18446744073709551616'	err	number too large to fit in target type	
+clap_u64_validator	'+18446744073709551615'	ok		
+clap_u64_validator	'+18446744073709551616'	err	number too large to fit in target type	
+clap_u64_validator	'999999999999999999999'	err	number too large to fit in target type	
+clap_u64_validator	'00000000000000000001'	ok		
+clap_u64_validator	'-1'	err	invalid digit found in string	
+clap_u64_validator	'12a'	err	invalid digit found in string	
+clap_u64_validator	'12345678901234567a'	err	invalid digit found in string	
+clap_u64_validator	'1844674407370955161a'	err	invalid digit found in string	
+clap_u64_validator	' 1'	err	invalid digit found in string	
+clap_u64_validator	'1 '	err	invalid digit found in string	
+clap_u64_validator	'++1'	err	invalid digit found in string	
+clap_bool_validator	'true'	ok		
+clap_bool_validator	'false'	ok		
+clap_bool_validator	''	err	provided string was not `true` or `false`	
+clap_bool_validator	'True'	err	provided string was not `true` or `false`	
+clap_bool_validator	'False'	err	provided string was not `true` or `false`	
+clap_bool_validator	'TRUE'	err	provided string was not `true` or `false`	
+clap_bool_validator	'FALSE'	err	provided string was not `true` or `false`	
+clap_bool_validator	'1'	err	provided string was not `true` or `false`	
+clap_bool_validator	'0'	err	provided string was not `true` or `false`	
+clap_bool_validator	'true '	err	provided string was not `true` or `false`	
+clap_bool_validator	' false'	err	provided string was not `true` or `false`	
+clap_bool_validator	'yes'	err	provided string was not `true` or `false`	
+clap_node_ip_validator	'0.0.0.0'	ok		
+clap_node_ip_validator	'127.0.0.1'	ok		
+clap_node_ip_validator	'255.255.255.255'	ok		
+clap_node_ip_validator	'10.20.30.40'	ok		
+clap_node_ip_validator	'192.168.1.255'	ok		
+clap_node_ip_validator	'1.2.3.4'	ok		
+clap_node_ip_validator	'256.0.0.1'	err	NodeIpParseError	
+clap_node_ip_validator	'1.2.3.256'	err	NodeIpParseError	
+clap_node_ip_validator	'1.2.3'	err	NodeIpParseError	
+clap_node_ip_validator	'1.2.3.4.5'	err	NodeIpParseError	
+clap_node_ip_validator	'01.2.3.4'	err	NodeIpParseError	
+clap_node_ip_validator	'1.2.3.4:4001'	err	NodeIpParseError	
+clap_node_ip_validator	''	err	NodeIpParseError	
+clap_node_ip_validator	'127.0.0.1 '	err	NodeIpParseError	
+clap_node_ip_validator	'123.123.123.1234'	err	NodeIpParseError	
+clap_node_ip_validator	'a.b.c.d'	err	NodeIpParseError	
+clap_node_ip_validator	'::1'	err	NodeIpParseError	
+clap_node_ip_validator	'-1.0.0.0'	err	NodeIpParseError	
+clap_chain_validator	'Mainnet'	ok		
+clap_chain_validator	'Testnet'	ok		
+clap_chain_validator	'Sandbox'	ok		
+clap_chain_validator	'Local'	ok		
+clap_chain_validator	'mainnet'	err	Matching variant not found	
+clap_chain_validator	'testnet'	err	Matching variant not found	
+clap_chain_validator	'sandbox'	err	Matching variant not found	
+clap_chain_validator	'local'	err	Matching variant not found	
+clap_chain_validator	'MAINNET'	err	Matching variant not found	
+clap_chain_validator	'Devnet'	err	Matching variant not found	
+clap_chain_validator	''	err	Matching variant not found	
+clap_chain_validator	'Mainnet '	err	Matching variant not found	
+clap_chain_validator	'Sandbo'	err	Matching variant not found	
+clap_chain_validator	'Local1'	err	Matching variant not found	
+clap_string_validator	''	ok		
+clap_string_validator	'a'	ok		
+clap_string_validator	'hl-node'	ok		
+clap_string_validator	'hello world'	ok		
+node_stream_role_visit_str	'Evm'	ok	Evm	0
+node_stream_role_visit_str	'Broadcaster'	ok	Broadcaster	1
+node_stream_role_visit_str	''	err	unknown_variant:	expected=2
+node_stream_role_visit_str	'evm'	err	unknown_variant:evm	expected=2
+node_stream_role_visit_str	'broadcaster'	err	unknown_variant:broadcaster	expected=2
+node_stream_role_visit_str	'EvM'	err	unknown_variant:EvM	expected=2
+node_stream_role_visit_str	'Broadcaster!'	err	unknown_variant:Broadcaster!	expected=2
+node_stream_role_visit_str	'Evm1'	err	unknown_variant:Evm1	expected=2
+node_stream_role_visit_str	'Broad'	err	unknown_variant:Broad	expected=2
+node_stream_role_visit_str	'Validator'	err	unknown_variant:Validator	expected=2
+node_stream_role_visit_bytes	45766d	ok	Evm	0
+node_stream_role_visit_bytes	42726f6164636173746572	ok	Broadcaster	1
+node_stream_role_visit_bytes		err	unknown_variant:	expected=2
+node_stream_role_visit_bytes	65766d	err	unknown_variant:evm	expected=2
+node_stream_role_visit_bytes	62726f6164636173746572	err	unknown_variant:broadcaster	expected=2
+node_stream_role_visit_bytes	45764d	err	unknown_variant:EvM	expected=2
+node_stream_role_visit_bytes	42726f616463617374657221	err	unknown_variant:Broadcaster!	expected=2
+node_stream_role_visit_bytes	45766d31	err	unknown_variant:Evm1	expected=2
+node_stream_role_visit_bytes	42726f6164	err	unknown_variant:Broad	expected=2
+node_stream_role_visit_bytes	fffefd	err	unknown_variant:���	expected=2
+node_error_display	arm=0:tag=0x2e	ok	Gossip error: {:?}	tmpl=0x431d68
+node_error_display	arm=1:tag=0x2f	ok	Gossip RPC error: {:?}	tmpl=0x4450ac
+node_error_display	arm=2:tag=0x30	ok	Client block invalid parent round: {:?}	tmpl=0x43f583
+node_error_display	arm=3:tag=0x00	ok	Consensus error: {:?}	tmpl=0x44f856
+node_error_display	arm=4:tag=0x32	ok	Could not query client block range {:?}-{:?}	tmpl=0x4450c1
+node_error_display	arm=5:tag=0x33	ok	Peer full	write_str
+node_error_display	arm=6:tag=0x34	ok	Timed out connecting to peer	write_str
+node_error_display	arm=7:tag=0x35	ok	Rate limited by peer	write_str
+node_error_display	arm=8:tag=0x36	ok	Peer no quorum l1 hash	write_str
+node_error_display	arm=9:tag=0x37	ok	Peer inconsistent greeting	write_str
+node_error_display	arm=10:tag=0x38	ok	Abci state not deserializable	write_str
+node_error_display	arm=11:tag=0x39	ok	Could not send client block	write_str
+node_error_display	arm=12:tag=0x3a	ok	L1 hash height mismatch: state={:?} quorum={:?}	tmpl=0x43d210
+node_error_display	arm=13:tag=0x3b	ok	L1 hash mismatch computed={:?} quorum={:?}	tmpl=0x433cbd
+node_error_display	arm=14:tag=0x3c	ok	Abci digest mismatch computed={:?} quorum={:?}	tmpl=0x432ea8
+node_error_display	arm=15:tag=0x3d	ok	L1 hash no quorum	write_str
+node_error_display	arm=16:tag=0x3e	ok	Evm Kvs read error: {:?}	tmpl=0x43f5a9
+node_error_display	arm=17:tag=0x3f	ok	Evm Kvs write error: {:?}	tmpl=0x449260
+node_error_display	arm=18:tag=0x40	ok	Missing config file: {:?}	tmpl=0x4450ea
+node_error_display	arm=19:tag=0x41	ok	Invalid config file ({:?}): {:?}	tmpl=0x44bf5f
+node_error_display	arm=20:tag=0x42	ok	Thread join error	write_str
+node_error_display	arm=21:tag=0x43	ok	Incorrect chain	write_str
+node_error_debug_cgu1	arm=0:tag=0x2e	ok	Gossip()	sub:0x4f0d8d0
+node_error_debug_cgu1	arm=1:tag=0x2f	ok	GossipRpc()	sub:0x4f0d8d0
+node_error_debug_cgu1	arm=2:tag=0x30	ok	ClientBlockParentRound()	sub:0x53d4fc0
+node_error_debug_cgu1	arm=3:tag=0x00	ok	Consensus()	sub:0x5a2c270
+node_error_debug_cgu1	arm=4:tag=0x32	ok	QueryClientBlocks(..)	tuple2
+node_error_debug_cgu1	arm=5:tag=0x33	ok	PeerFull	n_tokens=1
+node_error_debug_cgu1	arm=6:tag=0x34	ok	PeerTimeout	n_tokens=1
+node_error_debug_cgu1	arm=7:tag=0x35	ok	PeerRateLimit	n_tokens=1
+node_error_debug_cgu1	arm=8:tag=0x36	ok	PeerNoQuorumL1Hash	n_tokens=1
+node_error_debug_cgu1	arm=9:tag=0x37	ok	PeerInconsistentGreeting	n_tokens=1
+node_error_debug_cgu1	arm=10:tag=0x38	ok	AbciStateDeserialize	n_tokens=1
+node_error_debug_cgu1	arm=11:tag=0x39	ok	NvStreamClientBlockSend	n_tokens=1
+node_error_debug_cgu1	arm=12:tag=0x3a	ok	L1HashHeightMismatch(..)	tuple2
+node_error_debug_cgu1	arm=13:tag=0x3b	ok	L1HashMismatch(..)	tuple2
+node_error_debug_cgu1	arm=14:tag=0x3c	ok	AbciDigestMismatch(..)	tuple2
+node_error_debug_cgu1	arm=15:tag=0x3d	ok	L1HashNoQuorum	n_tokens=1
+node_error_debug_cgu1	arm=16:tag=0x3e	ok	EvmKvsRead()	sub:0x4f0d8d0
+node_error_debug_cgu1	arm=17:tag=0x3f	ok	EvmKvsWrite()	sub:0x4f0d8d0
+node_error_debug_cgu1	arm=18:tag=0x40	ok	MissingConfigFln()	sub:0x4f0d8d0
+node_error_debug_cgu1	arm=19:tag=0x41	ok	InvalidConfigFln	fln,err
+node_error_debug_cgu1	arm=20:tag=0x42	ok	ThreadJoin	n_tokens=1
+node_error_debug_cgu1	arm=21:tag=0x43	ok	Chain	n_tokens=1
+node_error_debug_cgu2	arm=0:tag=0x2e	ok	Gossip()	sub:0x4f0d8d0
+node_error_debug_cgu2	arm=1:tag=0x2f	ok	GossipRpc()	sub:0x4f0d8d0
+node_error_debug_cgu2	arm=2:tag=0x30	ok	ClientBlockParentRound()	sub:0x53d4fc0
+node_error_debug_cgu2	arm=3:tag=0x00	ok	Consensus()	sub:0x5a2c270
+node_error_debug_cgu2	arm=4:tag=0x32	ok	QueryClientBlocks(..)	tuple2
+node_error_debug_cgu2	arm=5:tag=0x33	ok	PeerFull	n_tokens=1
+node_error_debug_cgu2	arm=6:tag=0x34	ok	PeerTimeout	n_tokens=1
+node_error_debug_cgu2	arm=7:tag=0x35	ok	PeerRateLimit	n_tokens=1
+node_error_debug_cgu2	arm=8:tag=0x36	ok	PeerNoQuorumL1Hash	n_tokens=1
+node_error_debug_cgu2	arm=9:tag=0x37	ok	PeerInconsistentGreeting	n_tokens=1
+node_error_debug_cgu2	arm=10:tag=0x38	ok	AbciStateDeserialize	n_tokens=1
+node_error_debug_cgu2	arm=11:tag=0x39	ok	NvStreamClientBlockSend	n_tokens=1
+node_error_debug_cgu2	arm=12:tag=0x3a	ok	L1HashHeightMismatch(..)	tuple2
+node_error_debug_cgu2	arm=13:tag=0x3b	ok	L1HashMismatch(..)	tuple2
+node_error_debug_cgu2	arm=14:tag=0x3c	ok	AbciDigestMismatch(..)	tuple2
+node_error_debug_cgu2	arm=15:tag=0x3d	ok	L1HashNoQuorum	n_tokens=1
+node_error_debug_cgu2	arm=16:tag=0x3e	ok	EvmKvsRead()	sub:0x4f0d8d0
+node_error_debug_cgu2	arm=17:tag=0x3f	ok	EvmKvsWrite()	sub:0x4f0d8d0
+node_error_debug_cgu2	arm=18:tag=0x40	ok	MissingConfigFln()	sub:0x4f0d8d0
+node_error_debug_cgu2	arm=19:tag=0x41	ok	InvalidConfigFln	fln,err
+node_error_debug_cgu2	arm=20:tag=0x42	ok	ThreadJoin	n_tokens=1
+node_error_debug_cgu2	arm=21:tag=0x43	ok	Chain	n_tokens=1
+gossip_config_inner_debug	fields	ok	GossipConfigInner	root_node_ips,try_new_peers,chain,reserved_peer_ips,n_gossip_peers,split_client_blocks
+gossip_status_debug_c1	struct4	ok	GossipStatus	hardfork_height,latest_height,hardfork,latest_consensus_round
+gossip_status_debug_c2	struct4	ok	GossipStatus	hardfork_height,latest_height,hardfork,latest_consensus_round
+node_port_switch	0	ok	4001	u16_tables=4001
+node_port_switch	1	ok	4002	u16_tables=4002
+node_port_switch	2	ok	4003	u16_tables=4003
+node_port_switch	3	ok	4004	u16_tables=4004
+node_port_switch	4	ok	4005	u16_tables=4005
+node_port_switch	5	ok	3998	u16_tables=3998
+node_port_switch	6	ok	3999	u16_tables=3999
+clap_user_validator	'0x0000000000000000000000000000000000000000'	ok		
+clap_user_validator	'0xdeadbeef0123456789abcdef0123456789abcdef'	ok		
+clap_user_validator	'0xDEADBEEF0123456789ABCDEF0123456789ABCDEF'	ok		
+clap_user_validator	'0000000000000000000000000000000000000000'	ok		
+clap_user_validator	'0x1234'	err	CoreError(tag=0xb3)	
+clap_user_validator	'0x00000000000000000000000000000000000000001'	ok		
+clap_user_validator	'0xzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'	err	CoreError(tag=0xb3)	
+clap_user_validator	'0x000000000000000000000000000000000000000g'	err	CoreError(tag=0xb3)	
+clap_user_validator	'not-an-address'	err	CoreError(tag=0xb3)	
+clap_user_validator	''	err	CoreError(tag=0xb3)	
+clap_address_validator	'0x0000000000000000000000000000000000000000'	ok		
+clap_address_validator	'0xdeadbeef0123456789abcdef0123456789abcdef'	ok		
+clap_address_validator	'0xDEADBEEF0123456789ABCDEF0123456789ABCDEF'	ok		
+clap_address_validator	'0000000000000000000000000000000000000000'	ok		
+clap_address_validator	'0x1234'	err	InvalidAddress	
+clap_address_validator	'0x00000000000000000000000000000000000000001'	ok		
+clap_address_validator	'0xzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'	err	InvalidAddress	
+clap_address_validator	'0x000000000000000000000000000000000000000g'	err	InvalidAddress	
+clap_address_validator	'not-an-address'	err	InvalidAddress	
+clap_address_validator	''	err	InvalidAddress	
+str_to_owned	''	ok		cap=0,len=0
+str_to_owned	'a'	ok	a	cap=1,len=1
+str_to_owned	'run-non-validator'	ok	run-non-validator	cap=17,len=17
+str_to_owned	'hl-node-115'	ok	hl-node-115	cap=11,len=11

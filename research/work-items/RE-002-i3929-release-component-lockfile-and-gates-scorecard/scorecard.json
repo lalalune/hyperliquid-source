@@ -19,7 +19,7 @@
     "missing_in_progress": [],
     "extra_in_progress": [],
     "missing_evidence_files": [],
-    "null_total_function_windows_count": 23,
+    "null_total_function_windows_count": 22,
     "invalid_identity_gates_without_denominator": [],
     "per_component": {
       "foundation": {
@@ -41,7 +41,7 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 66,
+        "evidence_count": 114,
         "total_function_windows": null
       },
       "storage": {
@@ -261,7 +261,7 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 17,
+        "evidence_count": 18,
         "total_function_windows": null
       },
       "constants": {
@@ -272,8 +272,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 22,
-        "total_function_windows": null
+        "evidence_count": 50,
+        "total_function_windows": 47
       }
     }
   },
@@ -286,7 +286,7 @@
       {
         "crate": "src/hl-node",
         "has_lock": true,
-        "packages": 369,
+        "packages": 385,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -300,7 +300,7 @@
       {
         "crate": "src/global-constants",
         "has_lock": true,
-        "packages": 3,
+        "packages": 15,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -475,9 +475,9 @@
     ]
   },
   "all_top_level_src_locks": {
-    "top_level_cargo_crates": 351,
-    "with_lockfile": 351,
-    "zero_external_sources": 351,
+    "top_level_cargo_crates": 361,
+    "with_lockfile": 361,
+    "zero_external_sources": 361,
     "without_lockfile_count": 0,
     "without_lockfile": [],
     "with_external_sources_count": 0,
@@ -528,6 +528,8 @@
     "node115-agent-erase-state",
     "node115-alt-chain-fields",
     "node115-alt-chain-visitors",
+    "node115-alt-trading-action-deserialize",
+    "node115-alt-trading-action-deserialize/u256",
     "node115-alt-trading-action-serialize",
     "node115-alt-trading-first-party",
     "node115-asset-metadata-encoder",
@@ -603,6 +605,7 @@
     "node115-evm-scaled-precompile-selector",
     "node115-evm-tx-type-names",
     "node115-exchange-freeze-prelude",
+    "node115-exchange-outcome-deploy-limit",
     "node115-execution-history-selection",
     "node115-execution-order",
     "node115-execution-projection",
@@ -774,13 +777,24 @@
     "node115-risk-asset-ntl-fold/bin",
     "node115-risk-asset-ntl-fold/fold",
     "node115-risk-asset-ntl-fold/l1map",
+    "node115-risk-available-margin",
+    "node115-risk-average-samples",
+    "node115-risk-average-samples/bin",
+    "node115-risk-average-samples/l1",
     "node115-risk-book-chain",
     "node115-risk-book-counter",
     "node115-risk-book-lookups",
     "node115-risk-book-status",
     "node115-risk-candidate-scan",
+    "node115-risk-deficit-collect",
+    "node115-risk-deficit-consume",
     "node115-risk-indexmap-get-or-err",
     "node115-risk-indexmap-lookups",
+    "node115-risk-leverage-default",
+    "node115-risk-leverage-update",
+    "node115-risk-leverage-update/bin",
+    "node115-risk-leverage-update/l1",
+    "node115-risk-leverage-update/sink",
     "node115-risk-margin-table",
     "node115-risk-mark-collect",
     "node115-risk-mark-collect/px",
@@ -796,11 +810,14 @@
     "node115-risk-position-readers",
     "node115-risk-position-readers/opaque",
     "node115-risk-question-add",
+    "node115-risk-question-entry",
     "node115-risk-question-json",
     "node115-risk-question-outcome",
     "node115-risk-question-rmp",
     "node115-risk-question-settle",
     "node115-risk-question-template",
+    "node115-risk-rank-collect",
+    "node115-risk-rank-collect/rows",
     "node115-risk-spot-balance-guards",
     "node115-risk-spot-balance-guards/opaque",
     "node115-risk-spot-hold-release",
@@ -941,6 +958,7 @@
     "node115-agent-erase-state",
     "node115-alt-chain-fields",
     "node115-alt-chain-visitors",
+    "node115-alt-trading-action-deserialize",
     "node115-alt-trading-action-serialize",
     "node115-alt-trading-first-party",
     "node115-asset-metadata-encoder",
@@ -1014,6 +1032,7 @@
     "node115-evm-scaled-precompile-selector",
     "node115-evm-tx-type-names",
     "node115-exchange-freeze-prelude",
+    "node115-exchange-outcome-deploy-limit",
     "node115-execution-history-selection",
     "node115-execution-order",
     "node115-execution-projection",
@@ -1181,13 +1200,19 @@
     "node115-reverse-word256",
     "node115-ring-span",
     "node115-risk-asset-ntl-fold",
+    "node115-risk-available-margin",
+    "node115-risk-average-samples",
     "node115-risk-book-chain",
     "node115-risk-book-counter",
     "node115-risk-book-lookups",
     "node115-risk-book-status",
     "node115-risk-candidate-scan",
+    "node115-risk-deficit-collect",
+    "node115-risk-deficit-consume",
     "node115-risk-indexmap-get-or-err",
     "node115-risk-indexmap-lookups",
+    "node115-risk-leverage-default",
+    "node115-risk-leverage-update",
     "node115-risk-margin-table",
     "node115-risk-mark-collect",
     "node115-risk-newtype-de",
@@ -1196,11 +1221,13 @@
     "node115-risk-oracle-scaled-value",
     "node115-risk-position-readers",
     "node115-risk-question-add",
+    "node115-risk-question-entry",
     "node115-risk-question-json",
     "node115-risk-question-outcome",
     "node115-risk-question-rmp",
     "node115-risk-question-settle",
     "node115-risk-question-template",
+    "node115-risk-rank-collect",
     "node115-risk-spot-balance-guards",
     "node115-risk-spot-balance-guards/opaque",
     "node115-risk-spot-hold-release",
@@ -1311,19 +1338,19 @@
       "id": "RR-01",
       "name": "First-party implementation",
       "status": "open",
-      "summary": "69/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 0/23 identity); 351/351 src/ dirs owned in research/components.json."
+      "summary": "69/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 0/23 identity); 361/361 src/ dirs owned in research/components.json."
     },
     {
       "id": "RR-02",
       "name": "Private forks and unassigned code",
       "status": "open",
-      "summary": "All 8 private z_forks crates in target .rodata enumerated (RE-002-i3929-release-got-rodata-data-audit); bincode-fork reconstructed, remaining 7 forks (hyper-fork, hyper-tls-fork, revm-precompile, reth-*) unclosed."
+      "summary": "All 8 private z_forks crates audited (RE-002-i3929-zforks-closure-and-license-audit): 8/8 permissive upstream licenses, 180/382 Location-FDEs matched, 1/8 reconstructed (bincode-fork), 7/8 bounded open (hyper-fork, hyper-tls-fork, revm-precompile, reth-*)."
     },
     {
       "id": "RR-03",
       "name": "Public dependencies and system libraries",
       "status": "open",
-      "summary": "src/hl-node/Cargo.lock has 0 external sources (220 vendored manifests in src/); 27/27 core component lockfiles offline, external crates.io lock entries remain in: none; 4/7 DT_NEEDED libs (libstdc++, libssl, libcrypto, libm) and 104/131 target z_vendor crates remain outside hl-node."
+      "summary": "src/hl-node/Cargo.lock has 0 external sources (224 vendored manifests in src/); 27/27 core component lockfiles offline, external crates.io lock entries remain in: none; 4/7 DT_NEEDED libs (libstdc++, libssl, libcrypto, libm) and 104/131 target z_vendor crates remain outside hl-node."
     },
     {
       "id": "RR-04",
@@ -1334,20 +1361,20 @@
     {
       "id": "RR-05",
       "name": "Source and license closure",
-      "status": "partial",
-      "summary": "SBOM verified (RE-002-i3929-release-source-license-bom): every vendored crate carries permissive SPDX + bundled license files, 0 production include_bytes!/proprietary binary refs; 415/421 first-party Cargo.toml manifests declare a license. Unlinked crates and private forks still block closure."
+      "status": "approved",
+      "summary": "Approved by verifier (e2f3def23c+3b97347786, RE-002-i3929-release-source-license-bom): 0 unlinked compatible src/ libs, 430/438 first-party MIT manifests, 224/224 permissive vendored crates, 1,132 compiled C/C++ files (0 GPL-only), 37/37 container notices verified, 8/8 z_forks permissive upstream bases; 0 production include_bytes!/binary refs."
     },
     {
       "id": "RR-06",
       "name": "Integrated executable",
-      "status": "partial",
-      "summary": "src/hl-node builds offline with exact Rust 1.95.0 (59807616e) + LLD 22.1.2 stamps and 6/6 loader security policies; 157/157 tests pass across 40 binaries; 19 of 1,451 linked first-party functions equal a #115 function outside address operands (RE-002-node115-integrated-node-linked-bodies); lacks live async/TLS/RocksDB parity."
+      "status": "approved",
+      "summary": "Approved by verifier (20fc48bec2, RE-012-i3929-hl-node-integrated-executable): offline Rust 1.95.0 + LLD 22.1.2 build, 6/6 loader policies, 54 release test binaries (301 passed), 14/14 subcommands, live startup/restart/POST /shutdown (0), corrupt lt_hashes.json fail-closed (4)."
     },
     {
       "id": "RR-07",
       "name": "Docker delivery",
-      "status": "partial",
-      "summary": "src/hl-node/Dockerfile pins both linux/amd64 images by @sha256: digest, runs offline build, unprivileged UID/GID 10000, persistent volume, and HEALTHCHECK; awaits full executable parity."
+      "status": "approved",
+      "summary": "Approved by verifier (3eb5cd7ef7, RE-012-i3929-hl-node-docker-delivery): two independent --no-cache --network=none linux/amd64 builds produce byte-identical hl-node, UID 10000, /usr/share/doc/hl-node notices (37/37 + MIT + 6 stdlib), live /health+/info+/evm, clean & SIGKILL restart."
     },
     {
       "id": "RR-08",

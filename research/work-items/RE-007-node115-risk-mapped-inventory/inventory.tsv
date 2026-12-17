@@ -1,0 +1,813 @@
+start_va	end_va	size	sources	subdomain	byte_window_status	in_loc_census	window_id	e8_internal	e8_outbound	label_or_role
+0x184dec0	0x184df75	181	registered_risk	serde_rmp_wire	registered	0	node115-fp-wst-w1-risk-184dec0	0	2	OracleSnapshot::visit_seq (.text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..CancelAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h5a9232d5de37713cE)
+0x1850400	0x18505f5	501	registered_risk	serde_rmp_wire	registered	0	node115-fp-wst-w1-risk-1850400	0	3	RawMarginTable::visit_seq (.text._ZN194_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..RawMarginTable$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h0814fecead06e31aE)
+0x1910830	0x19119f0	4544	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-1910830	0	14	<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::RateCurve as serde_core::de::Deser (0x1910830)
+0x1bb6b90	0x1bb810b	5499	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-1bb6b90	0	18	<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::Position as serde_core::de::Deseri (0x1bb6b90)
+0x22e3810	0x22e3a17	519	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-22e3810	0	1	risk enum serialize Fam55 (0x22e3810)
+0x22e3a20	0x22e3b57	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-22e3a20	0	2	risk enum serialize Fam55 (0x22e3a20)
+0x22e3b60	0x22e3e00	672	risk_bracketed	other_risk	uncompared	0		0	6	
+0x22e3e00	0x22e4157	855	risk_bracketed	other_risk	uncompared	0		0	3	
+0x22e4160	0x22e44b7	855	risk_bracketed	other_risk	uncompared	0		0	3	
+0x22e44c0	0x22e4810	848	risk_bracketed	other_risk	uncompared	0		0	1	
+0x22e4810	0x22e4c7f	1135	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-risk-asset-decimals-22e4810	0	3	#115 oracle and book prices of one asset as decimals, View::prices
+0x22e5380	0x22e5694	788	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	1	src/clearinghouse
+0x22e6390	0x22e6785	1013	closure_loc	spot_clearinghouse_and_outcomes	uncompared	1		1	7	
+0x22e7620	0x22e7ace	1198	closure_loc	spot_clearinghouse_and_outcomes	uncompared	1		0	6	
+0x22e7ad0	0x22e7f7e	1198	closure_loc	spot_clearinghouse_and_outcomes	uncompared	1		0	6	
+0x22f5ae0	0x22f5af9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-w3-exp-238-tuple-struct-oraclekindmap-22f5ae0	0	0	serde Visitor::expecting (tuple struct OracleKindMap) (0x22f5ae0)
+0x22f5b60	0x22f5b79	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-w3-exp-007-enum-oraclekind-22f5b60	0	0	serde Visitor::expecting (enum OracleKind) (0x22f5b60)
+0x22f5ba0	0x22f5bb9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-115-struct-spotclearinghouse-22f5ba0	0	0	serde Visitor::expecting (struct SpotClearinghouse) (0x22f5ba0)
+0x22ff590	0x22ff5f5	101	registered_risk	other_risk	registered	0	node115-i3916-w1-risk-22ff590	0	1	drop_in_place::<Vec<Item632>> CGU 1 (risk #3916, 0x22ff590)
+0x23795c0	0x2379b6b	1451	closure_loc	oracle_and_pricing	uncompared	1		0	4	
+0x23cc620	0x23cc76f	335	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-23cc620	0	3	risk struct serialize BoleRateCurve (0x23cc620)
+0x23ccbc0	0x23ccd0e	334	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-23ccbc0	0	3	risk struct serialize BoleRateCurve (0x23ccbc0)
+0x2420040	0x2420059	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-074-struct-liquidationcounters-2420040	0	0	serde Visitor::expecting (struct LiquidationCounters) (0x2420040)
+0x2420180	0x2420199	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-098-struct-positionmap-2420180	0	0	serde Visitor::expecting (struct PositionMap) (0x2420180)
+0x2420530	0x2420549	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-157-struct-userstateserde-2420530	0	0	serde Visitor::expecting (struct UserStateSerde) (0x2420530)
+0x2420ac0	0x2420ad9	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-2420ac0	0	0	serde Visitor::expecting (struct UserState) (0x2420ac0)
+0x2422fe0	0x24231c9	489	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-mark-insert-2422fe0	1	2	Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x7c0
+0x24a7e50	0x24a7e69	25	registered_risk	spot_clearinghouse_and_outcomes	registered	0	node115-fp-w3-exp-239-tuple-struct-outcomedeployer-24a7e50	0	0	serde Visitor::expecting (tuple struct OutcomeDeployer) (0x24a7e50)
+0x24c4720	0x24c4802	226	registered_risk	margin_tables_and_folds	registered	0	node115-fde-deptwin-24c4720	0	0	alloc (rustc 1.95.0) VecDeque<(u64, 32-byte row)>::partition_point(|(k, _)| k < key) instantiated by the margin-table range (0x45510d0) [FDE twin of 0x45510d0; relocation destinations unverified]
+0x24e5d00	0x24e5f87	647	registered_risk,closure_loc,src_cited	oracle_and_pricing	extent-mismatch	1	node115-risk-mark-collect-fold-24e5d00	0	0	per-asset mark collection fold: skip assets in a BTreeSet<u64>, index the 288-byte book row (l1/src/books.rs:14:16) and the oracle row (oracle.rs:438:18), out-of-line pricing call (GOT 0x44d9060), push (asset, Computed(f64) | Oracle(u64)) into the folder Vec (extent mismatch: built size differs from 647 B) (0x24e5d00)
+0x25d16b0	0x25d185c	428	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-25d16b0	0	1	risk risk struct visit_bytes [user, defaultLiquidator, request] (0x25d16b0)
+0x25d1860	0x25d19fe	414	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde3-risk-25d1860	0	1	risk risk struct visit_bytes [user, defaultLiquidator, request] (0x25d1860)
+0x25d1ad0	0x25d1bc6	246	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-25d1ad0	0	1	risk risk enum visit_bytes [Cross, Isolated] (0x25d1ad0)
+0x25d1bd0	0x25d1cd4	260	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-25d1bd0	0	1	risk risk enum visit_bytes [Cross, Isolated] (0x25d1bd0)
+0x25d1f40	0x25d205b	283	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-25d1f40	0	1	risk risk enum visit_bytes [C, Cross, I, ... (4 total)] (0x25d1f40)
+0x25d2060	0x25d20d6	118	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde3-risk-25d2060	0	1	risk risk enum visit_str [C, Cross, I, ... (4 total)] (0x25d2060)
+0x25d3460	0x25d35b4	340	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-25d3460	0	1	risk risk struct visit_bytes [asset, isCross, leverage] (0x25d3460)
+0x25d35c0	0x25d3706	326	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde3-risk-25d35c0	0	1	risk risk struct visit_bytes [asset, isCross, leverage] (0x25d35c0)
+0x25d3850	0x25d395b	267	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde3-risk-25d3850	0	1	risk risk struct visit_bytes [asset, isBuy, ntli] (0x25d3850)
+0x25d3960	0x25d3a79	281	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-25d3960	0	1	risk risk struct visit_bytes [asset, isBuy, ntli] (0x25d3960)
+0x25d3a80	0x25d3c9c	540	registered_risk,src_cited	spot_clearinghouse_and_outcomes	registered	0	node115-fp-serde2-risk-25d3a80	0	1	risk risk enum visit_bytes [StandaloneOutcome, Question, QuestionOutcome] (0x25d3a80)
+0x25d3ca0	0x25d3d42	162	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-fp-outcome-kind-rmp-25d3ca0	0	1	l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)
+0x25eb3f0	0x25eb409	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-25eb3f0	0	0	risk Visitor::expecting(struct UpdateUserLeverageAction) (0x25eb3f0)
+0x25eb430	0x25eb449	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-224-tuple-struct-boletoken-25eb430	0	0	serde Visitor::expecting (tuple struct BoleToken) (0x25eb430)
+0x25eb510	0x25eb529	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-w3-exp-011-enum-referenceoraclekey-25eb510	0	0	serde Visitor::expecting (enum ReferenceOracleKey) (0x25eb510)
+0x25eb590	0x25eb5a9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-004-enum-leverage-25eb590	0	0	serde Visitor::expecting (enum Leverage) (0x25eb590)
+0x25eb7a0	0x25eb7b9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-25eb7a0	0	0	risk Visitor::expecting(struct LiquidateAction) (0x25eb7a0)
+0x25eb9e0	0x25eb9f9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-25eb9e0	0	0	risk Visitor::expecting(tuple variant ReferenceOracleKey::Perp) (0x25eb9e0)
+0x25ebab0	0x25ebac9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-243-tuple-struct-rawleverage-25ebab0	0	0	serde Visitor::expecting (tuple struct RawLeverage) (0x25ebab0)
+0x25ebb90	0x25ebba9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-25ebb90	0	0	risk Visitor::expecting(struct ReferenceOracle) (0x25ebb90)
+0x25ebc80	0x25ebc99	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-25ebc80	0	0	risk Visitor::expecting(struct variant Leverage::Isolated) (0x25ebc80)
+0x2690e20	0x2690faf	399	registered_risk	borrow_lend_and_questions	registered	0	node115-fp-serde3-risk-2690e20	0	1	risk risk enum visit_bytes [borrow, supply, repay, ... (4 total)] (0x2690e20)
+0x2690fb0	0x269114d	413	registered_risk	borrow_lend_and_questions	registered	0	node115-fp-serde2-risk-2690fb0	0	1	risk risk enum visit_bytes [borrow, supply, repay, ... (4 total)] (0x2690fb0)
+0x2691150	0x2691202	178	registered_risk	serde_rmp_wire	registered	0	node115-fp-borrow-lend-op-json-2691150	0	1	l1/bole Operation JSON visit_str (0x2691150)
+0x2691210	0x26912ac	156	registered_risk	serde_rmp_wire	registered	0	node115-fp-borrow-lend-op-rmp-2691210	0	1	l1/bole Operation RMP visit_str (0x2691210)
+0x269b490	0x269b61a	394	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-269b490	0	2	risk enum serialize Fam58 (0x269b490)
+0x269b620	0x269b7aa	394	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-269b620	0	2	risk enum serialize Fam58 (0x269b620)
+0x269b7b0	0x269ba62	690	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-269b7b0	0	1	risk enum serialize Fam58 (0x269b7b0)
+0x2705070	0x270527b	523	registered_risk,closure_loc,src_cited	clearinghouse_positions_and_liquidation	registered	1	node115-risk-row-requests-2705070	0	1	Batched row requests, IntoIter::fold
+0x2744d70	0x2744f62	498	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-2744d70	0	1	risk risk struct visit_bytes [pxs, externalPerpPxs, usdtUsdcPx, ... (4 total)] (0x2744d70)
+0x2744f70	0x2745170	512	registered_risk	other_risk	registered	0	node115-fp-serde-2744f70	0	1	risk struct visit_bytes [pxs, externalPerpPxs, usdtUsdcPx, ... (4 total)] (0x2744f70)
+0x2745170	0x274522d	189	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-field-set-oracle-action-rmp-2745170	0	1	l1/clearinghouse SetOracleAction fields (4f) RMP visit_str (0x2745170)
+0x2745230	0x2745304	212	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-field-set-oracle-action-json-2745230	0	1	l1/clearinghouse SetOracleAction fields (4f) JSON visit_str (0x2745230)
+0x27485d0	0x27486e8	280	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-27485d0	0	1	risk risk enum visit_bytes [usdtUsdcPx, nativePx] (0x27485d0)
+0x27486f0	0x2748816	294	registered_risk	other_risk	registered	0	node115-fp-serde-27486f0	0	1	risk enum visit_bytes [usdtUsdcPx, nativePx] (0x27486f0)
+0x2749f20	0x2749fed	205	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-2749f20	0	1	risk risk enum visit_bytes [e, a, d] (0x2749f20) visit_bytes (0x2749f20)
+0x2749ff0	0x274a03e	78	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-2749ff0	0	1	risk risk enum visit_str [e, a, d] (0x2749ff0) visit_str (0x2749ff0)
+0x274a040	0x274a166	294	registered_risk	other_risk	registered	0	node115-fp-serde-274a040	0	1	risk enum visit_bytes [usdtUsdcPx, nativePx] (0x274a040)
+0x274a170	0x274a288	280	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-274a170	0	1	risk risk enum visit_bytes [usdtUsdcPx, nativePx] (0x274a170)
+0x274a290	0x274a2f5	101	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-enum-spot-px-kind-rmp-274a290	0	1	l1/clearinghouse SpotPxKind (2-variant) RMP visit_str (0x274a290)
+0x274a300	0x274a4f0	496	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde3-risk-274a300	0	1	risk risk struct visit_bytes [oraclePxs, externalPerpPxs, scalarUpdates] (0x274a300)
+0x274a4f0	0x274a6ee	510	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde2-risk-274a4f0	0	1	risk risk struct visit_bytes [oraclePxs, externalPerpPxs, scalarUpdates] (0x274a4f0)
+0x274e340	0x274e598	600	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser4-risk-274e340	0	9	risk struct serialize ClearinghouseUserStates (0x274e340)
+0x274e5a0	0x274e8f2	850	risk_bracketed	other_risk	uncompared	0		0	9	
+0x274e900	0x274edef	1263	risk_bracketed	other_risk	uncompared	0		0	8	
+0x274edf0	0x274f1f3	1027	risk_bracketed	other_risk	uncompared	0		0	9	
+0x274f200	0x274f29c	156	risk_bracketed	other_risk	uncompared	0		0	1	
+0x274f2a0	0x274f2f5	85	risk_bracketed	other_risk	uncompared	0		0	1	
+0x274f300	0x274f5b2	690	risk_bracketed	other_risk	uncompared	0		0	2	
+0x274f5c0	0x274f71a	346	risk_bracketed	other_risk	uncompared	0		0	4	
+0x274f720	0x274f948	552	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-274f720	0	4	risk struct serialize MarginTierSnake (0x274f720)
+0x2750910	0x2750e12	1282	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser5-risk-2750910	2	14	risk struct serialize Clearinghouse (0x2750910)
+0x2751c50	0x2751d2e	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2751c50	0	2	risk enum serialize Fam22 (0x2751c50)
+0x2751d30	0x2751e9c	364	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2751d30	0	1	risk enum serialize Fam22 (0x2751d30)
+0x2758eb0	0x275914d	669	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-2758eb0	0	6	risk struct serialize SpotClearinghouseBalances (0x2758eb0)
+0x27693a0	0x27695dd	573	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-27693a0	0	2	risk struct serialize UsdtUsdcNativePx (0x27693a0)
+0x27695e0	0x27696fc	284	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-27695e0	0	2	risk struct serialize UsdtUsdcNativePx (0x27695e0)
+0x276b180	0x276b430	688	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser5-risk-276b180	0	10	risk struct serialize FundingTrackerA (0x276b180)
+0x276d4d0	0x276dff9	2857	closure_loc	oracle_and_pricing	uncompared	1		2	6	
+0x2773110	0x2773129	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-2773110	0	0	risk Visitor::expecting(struct ReferenceOracleConfigs) (0x2773110)
+0x2773210	0x2773229	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-2773210	0	0	risk Visitor::expecting(struct FundingTracker) (0x2773210)
+0x27734d0	0x27734e9	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-27734d0	0	0	risk Visitor::expecting(struct UserBalance) (0x27734d0)
+0x2773730	0x2773749	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-2773730	0	0	risk Visitor::expecting(struct MarginTableSerde) (0x2773730)
+0x2773970	0x2773989	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-2773970	0	0	risk Visitor::expecting(tuple struct PortfolioMarginReturns) (0x2773970)
+0x27739d0	0x27739e9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-27739d0	0	0	risk Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x27739d0)
+0x2773bf0	0x2773c09	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-2773bf0	0	0	risk Visitor::expecting(struct MarginTierSerde) (0x2773bf0)
+0x2773c70	0x2773c89	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-2773c70	0	0	risk Visitor::expecting(tuple struct Clearinghouses) (0x2773c70)
+0x2773cb0	0x2773cc9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-2773cb0	0	0	risk Visitor::expecting(enum ReferenceOracleScalar) (0x2773cb0)
+0x2773d10	0x2773d29	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-2773d10	0	0	risk Visitor::expecting(enum ReferenceOracleMode) (0x2773d10)
+0x2773db0	0x2773dc9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-034-struct-clearinghouse-2773db0	0	0	serde Visitor::expecting (struct Clearinghouse) (0x2773db0)
+0x2773e10	0x2773e29	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-2773e10	0	0	risk Visitor::expecting(struct ReferenceOracleConfig) (0x2773e10)
+0x2773eb0	0x2773ec9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-2773eb0	0	0	risk Visitor::expecting(struct ReferenceOracleConfigChange) (0x2773eb0)
+0x2773ed0	0x2773ee9	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-2773ed0	0	0	serde Visitor::expecting (struct UserState) (0x2773ed0)
+0x2774070	0x2774089	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-2774070	0	0	risk Visitor::expecting(struct ScalarUpdates) (0x2774070)
+0x2774090	0x27740a9	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-2774090	0	0	risk Visitor::expecting(struct UserStates) (0x2774090)
+0x2774760	0x277498f	559	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-risk-oracle-decimal-2774760	0	3	Oracle prices as decimals, FnMut::call_mut
+0x2775be0	0x2775c99	185	registered_risk	other_risk	registered	0	node115-i3916-w5-risk-2775be0	0	0	core::ptr::drop_in_place::<RiskPair632> (risk #3916, 0x2775be0)
+0x2777f20	0x2777f85	101	registered_risk	other_risk	registered	0	node115-i3916-w1-risk-2777f20	0	1	drop_in_place::<Vec<Item632>> CGU 2 (risk #3916, 0x2777f20)
+0x2868660	0x28687e8	392	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-2868660	0	1	risk risk enum visit_bytes [normal, noCross, strictIsolated] (0x2868660)
+0x28687f0	0x2868986	406	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-28687f0	0	1	risk risk enum visit_bytes [normal, noCross, strictIsolated] (0x28687f0)
+0x2868990	0x2868a20	144	registered_risk	serde_rmp_wire	registered	0	node115-fp-margin-mode-rmp-2868990	0	1	l1/clearinghouse MarginMode RMP visit_str (0x2868990)
+0x28691a0	0x28692ea	330	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-28691a0	0	1	risk risk struct visit_bytes [operation, token, amount] (0x28691a0)
+0x28692f0	0x2869448	344	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-28692f0	0	1	risk risk struct visit_bytes [operation, token, amount] (0x28692f0)
+0x2869450	0x28694d9	137	registered_risk	serde_rmp_wire	registered	0	node115-fp-borrow-lend-field-rmp-2869450	0	1	l1/bole BorrowLendField RMP visit_str (0x2869450)
+0x286c9d0	0x286cc52	642	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-286c9d0	0	1	risk risk struct visit_bytes [e, r, b, btp, ... (18 total)] (0x286c9d0) visit_bytes (0x286c9d0)
+0x286cc60	0x286cef0	656	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-286cc60	0	1	risk risk enum visit_bytes [e, r, b, btp, ... (18 total)] (0x286cc60) visit_bytes (0x286cc60)
+0x286cef0	0x286d0b4	452	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-286cef0	0	1	risk risk enum visit_str [e, r, b, btp, ... (18 total)] (0x286cef0) visit_str (0x286cef0)
+0x287d1b0	0x287d2d8	296	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-287d1b0	0	1	risk risk struct visit_bytes [operation, token, wei] (0x287d1b0)
+0x287d2e0	0x287d416	310	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-287d2e0	0	1	risk risk struct visit_bytes [operation, token, wei] (0x287d2e0)
+0x287fb20	0x287fc1c	252	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde3-risk-287fb20	0	1	risk risk enum visit_bytes [proxy, setOracle] (0x287fb20)
+0x287fc20	0x287fd2a	266	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde3-risk-287fc20	0	1	risk risk enum visit_bytes [proxy, setOracle] (0x287fc20)
+0x2880720	0x28807db	187	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-2880720	0	1	risk risk enum visit_bytes [G, P] (0x2880720) visit_bytes (0x2880720)
+0x28807e0	0x2880820	64	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-28807e0	0	1	risk risk enum visit_str [G, P] (0x28807e0) visit_str (0x28807e0)
+0x2880820	0x2880921	257	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-2880820	0	1	risk risk enum visit_bytes [l, L, i, d, ... (6 total)] (0x2880820) visit_bytes (0x2880820)
+0x2880930	0x2880a23	243	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-2880930	0	1	risk risk enum visit_bytes [l, L, i, d, ... (6 total)] (0x2880930) visit_bytes (0x2880930)
+0x2880a30	0x2880aa2	114	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-2880a30	0	1	risk risk enum visit_str [l, L, i, d, ... (6 total)] (0x2880a30) visit_str (0x2880a30)
+0x2882620	0x28826f5	213	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-2882620	0	1	risk risk struct visit_bytes [d, v, l, a] (0x2882620) visit_bytes (0x2882620)
+0x2882700	0x28827e3	227	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-2882700	0	1	risk risk enum visit_bytes [d, v, l, a] (0x2882700) visit_bytes (0x2882700)
+0x28827f0	0x2882850	96	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-28827f0	0	1	risk risk enum visit_str [d, v, l, a] (0x28827f0) visit_str (0x28827f0)
+0x2883a20	0x2883b03	227	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-2883a20	0	1	risk risk enum visit_bytes [d, s, i, m] (0x2883a20) visit_bytes (0x2883a20)
+0x2883b10	0x2883be5	213	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-2883b10	0	1	risk risk enum visit_bytes [d, s, i, m] (0x2883b10) visit_bytes (0x2883b10)
+0x2883bf0	0x2883c50	96	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-2883bf0	0	1	risk risk enum visit_str [d, s, i, m] (0x2883bf0) visit_str (0x2883bf0)
+0x2886120	0x2886250	304	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-2886120	0	1	risk risk enum visit_bytes [d, D, r, w, ... (9 total)] (0x2886120) visit_bytes (0x2886120)
+0x2886250	0x2886372	290	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-2886250	0	1	risk risk struct visit_bytes [d, D, r, w, ... (9 total)] (0x2886250) visit_bytes (0x2886250)
+0x2886380	0x2886409	137	registered_risk	serde_rmp_wire	registered	0	node115-fp-w4-2886380	0	1	risk Clearinghouse/Bole 9-tag compact JSON visit_str (0x2886380)
+0x2886410	0x288649d	141	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-2886410	0	1	risk risk enum visit_str [d, D, r, w, ... (9 total)] (0x2886410) visit_str (0x2886410)
+0x288bbf0	0x288bce4	244	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-288bbf0	0	1	risk risk struct visit_bytes [m, n, r, k, ... (5 total)] (0x288bbf0) visit_bytes (0x288bbf0)
+0x288bcf0	0x288bdd2	226	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-288bcf0	0	1	risk risk enum visit_bytes [m, n, r, k, ... (5 total)] (0x288bcf0) visit_bytes (0x288bcf0)
+0x288bde0	0x288be49	105	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-288bde0	0	1	risk risk enum visit_str [m, n, r, k, ... (5 total)] (0x288bde0) visit_str (0x288bde0)
+0x288ca90	0x288cb5c	204	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-288ca90	0	1	risk risk struct visit_bytes [riskFreeRate] (0x288ca90)
+0x288cb60	0x288cc46	230	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-288cb60	0	1	risk risk struct visit_bytes [riskFreeRate] (0x288cb60)
+0x288e390	0x288e494	260	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-288e390	0	1	risk risk struct visit_bytes [asset, leverage] (0x288e390)
+0x288e4a0	0x288e596	246	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde3-risk-288e4a0	0	1	risk risk struct visit_bytes [asset, leverage] (0x288e4a0)
+0x288f220	0x288f3b2	402	registered_risk	other_risk	registered	0	node115-fp-serde-288f220	0	1	risk struct visit_bytes [pmdl, pmln, pmbm, ... (7 total)] (0x288f220)
+0x288f3c0	0x288f544	388	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-288f3c0	0	1	risk risk struct visit_bytes [pmdl, pmln, pmbm, ... (7 total)] (0x288f3c0)
+0x288f630	0x288f6fe	206	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-field-portfolio-margin-limits-rmp-288f630	0	1	l1/clearinghouse PortfolioMarginLimits fields (7f) RMP visit_str (0x288f630)
+0x288f700	0x288f7e4	228	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-field-portfolio-margin-limits-json-288f700	0	1	l1/clearinghouse PortfolioMarginLimits fields (7f) JSON visit_str (0x288f700)
+0x2890ee0	0x2890f9b	187	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-2890ee0	0	1	risk risk enum visit_bytes [n, p] (0x2890ee0) visit_bytes (0x2890ee0)
+0x2890fa0	0x2890fe0	64	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-2890fa0	0	1	risk risk enum visit_str [n, p] (0x2890fa0) visit_str (0x2890fa0)
+0x2897710	0x289782c	284	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-2897710	0	3	risk struct serialize MarginTierBound (0x2897710)
+0x2897ed0	0x289810d	573	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-2897ed0	0	3	risk struct serialize MarginTierBound (0x2897ed0)
+0x2898530	0x28987d5	677	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-2898530	0	4	risk struct serialize MarginTableDescK2 (0x2898530)
+0x28987e0	0x28988fc	284	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-28987e0	0	3	risk struct serialize MarginTableDesc (0x28987e0)
+0x291c950	0x291cbf3	675	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-291c950	1	5	risk struct serialize BoleOpReqK2 (0x291c950)
+0x291d160	0x291d2a3	323	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-291d160	0	4	risk struct serialize BorrowLendOpReq (0x291d160)
+0x2924bf0	0x2924c7c	140	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2924bf0	0	1	risk enum serialize Fam16 (0x2924bf0)
+0x2924c80	0x2924db7	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2924c80	0	2	risk enum serialize Fam16 (0x2924c80)
+0x2924dc0	0x2924fe4	548	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2924dc0	0	1	risk enum serialize Fam16 (0x2924dc0)
+0x2924ff0	0x2925127	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2924ff0	0	2	risk enum serialize Fam16 (0x2924ff0)
+0x2929480	0x292955e	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2929480	0	2	risk enum serialize ToggleStateEnFirst (0x2929480)
+0x2929560	0x29296c6	358	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2929560	0	1	risk enum serialize ToggleStateEnFirst (0x2929560)
+0x292c810	0x292c829	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-292c810	0	0	risk Visitor::expecting(enum MarginMode) (0x292c810)
+0x292cd10	0x292cd29	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-292cd10	0	0	serde Visitor::expecting (struct UserState) (0x292cd10)
+0x292d010	0x292d029	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-292d010	0	0	risk Visitor::expecting(struct UnvalidatedReferenceOracleConfigChange) (0x292d010)
+0x292d390	0x292d3a9	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-292d390	0	0	serde Visitor::expecting (struct UserState) (0x292d390)
+0x292d5b0	0x292d5c9	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-292d5b0	0	0	risk Visitor::expecting(struct RawMarginTier) (0x292d5b0)
+0x292dc90	0x292dca9	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-292dc90	0	0	risk Visitor::expecting(struct RawMarginTable) (0x292dc90)
+0x292de10	0x292de29	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-292de10	0	0	risk Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x292de10)
+0x294ab40	0x294aca2	354	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	1	src/clearinghouse
+0x294e1d0	0x294e4bd	749	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-i3916-w6-risk-294e1d0	0	2	<SmallMapIter<u64, Pos64> as Iterator>::find_map liquidation order pricing (checked, risk #3916, 0x294e1d0)
+0x2951bf0	0x2952242	1618	registered_risk	oracle_and_pricing	extent-mismatch	0	node115-risk-mark-collect-join-2951bf0	1	6	rayon join_context closure of the per-asset mark collection: runs the left half through helper 0x29f9d30, then the right half inline or via the stolen job (extent mismatch: built size differs from 1618 B) (0x2951bf0)
+0x297c430	0x297c65c	556	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		1	0	src/clearinghouse
+0x299fff0	0x29a0134	324	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde-299fff0	0	1	risk enum visit_bytes [Oracle, ReferenceOracle] (0x299fff0)
+0x29a0140	0x29a01ae	110	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-enum-oracle-source-kind-rmp-29a0140	0	1	l1/clearinghouse OracleSourceKind (2-variant) RMP visit_str (0x29a0140)
+0x29a0dd0	0x29a0eae	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-29a0dd0	0	2	risk enum serialize Fam54 (0x29a0dd0)
+0x29b0370	0x29b0389	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-29b0370	0	0	risk Visitor::expecting(struct OracleUpdates) (0x29b0370)
+0x29b0630	0x29b0649	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-29b0630	0	0	risk Visitor::expecting(tuple struct MaxLeverage) (0x29b0630)
+0x29f9d30	0x29fa058	808	registered_risk	oracle_and_pricing	extent-mismatch	0	node115-risk-mark-collect-helper-29f9d30	2	4	rayon bridge helper for the per-asset mark collection: sequential leaf calls consume_iter 0x24e5d00 then ListVecFolder::complete 0x229ba90; split path joins through 0x2951bf0 / in_worker_cross 0x295cf20 (extent mismatch: built size differs from 808 B) (0x29f9d30)
+0x2a15d80	0x2a15faa	554	registered_risk	oracle_and_pricing	extent-mismatch	0	node115-risk-mark-collect-cross-exec-2a15d80	1	2	rayon StackJob execute (SpinLatch, cross-registry path) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 554 B) (0x2a15d80)
+0x2a17750	0x2a17900	432	registered_risk	oracle_and_pricing	extent-mismatch	0	node115-risk-mark-collect-cold-exec-2a17750	1	2	rayon StackJob execute (LockLatch, cold path from a non-worker thread) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 432 B) (0x2a17750)
+0x2ba3370	0x2ba34ec	380	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-2ba3370	0	1	risk risk enum visit_bytes [disabled, reduceOnly, enabled] (0x2ba3370)
+0x2ba34f0	0x2ba367a	394	registered_risk	other_risk	registered	0	node115-fp-serde-2ba34f0	0	1	risk enum visit_bytes [disabled, reduceOnly, enabled] (0x2ba34f0)
+0x2ba3680	0x2ba3707	135	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-enum-asset-trading-mode-rmp-2ba3680	0	1	l1/clearinghouse AssetTradingMode (3-variant) RMP visit_str (0x2ba3680)
+0x2bc5bf0	0x2bc5e09	537	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2bc5bf0	0	1	risk enum serialize Fam17 (0x2bc5bf0)
+0x2bc5e10	0x2bc5f47	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2bc5e10	0	2	risk enum serialize Fam17 (0x2bc5e10)
+0x2bc5f50	0x2bc6087	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2bc5f50	0	2	risk enum serialize Fam17 (0x2bc5f50)
+0x2c440c0	0x2c448ff	2111	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		1	5	src/clearinghouse
+0x2c7cd20	0x2c7cd39	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-2c7cd20	0	0	serde Visitor::expecting (struct UserState) (0x2c7cd20)
+0x2c7ce70	0x2c7ce89	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-2c7ce70	0	0	risk Visitor::expecting(struct BackstopLiquidatorTokenParams) (0x2c7ce70)
+0x2c7d0d0	0x2c7d0e9	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-2c7d0d0	0	0	serde Visitor::expecting (struct UserState) (0x2c7d0d0)
+0x2c7d230	0x2c7d249	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-2c7d230	0	0	risk Visitor::expecting(struct BackstopLiquidator) (0x2c7d230)
+0x2c7d590	0x2c7d5a9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-2c7d590	0	0	risk Visitor::expecting(enum Hip3BackstopLiquidatorMode) (0x2c7d590)
+0x2d17430	0x2d176d5	677	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-2d17430	0	4	risk struct serialize OracleErrorGuard (0x2d17430)
+0x2d180d0	0x2d181ae	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-wst-w1-risk-2d180d0	0	4	OraclePxs::serialize (.text._ZN24hl_node115_fp_wst_w1_lib1_97_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..EvmRawTxAction$GT$9serialize17h0ba2f7e327134ee3E)
+0x2d18b90	0x2d18e74	740	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser5-risk-2d18b90	1	10	risk struct serialize OracleTracker (0x2d18b90)
+0x2d357d0	0x2d35a74	676	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	1	src/clearinghouse
+0x2d35a80	0x2d3685c	3548	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		3	13	src/clearinghouse
+0x2d4a140	0x2d4a159	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-2d4a140	0	0	risk Visitor::expecting(struct PerpData) (0x2d4a140)
+0x2d4a200	0x2d4a219	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-2d4a200	0	0	risk Visitor::expecting(tuple struct MarginTableId) (0x2d4a200)
+0x2d4a380	0x2d4a399	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-2d4a380	0	0	risk Visitor::expecting(tuple struct PxEmaTracker) (0x2d4a380)
+0x2d4a420	0x2d4a439	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-2d4a420	0	0	risk Visitor::expecting(struct Position) (0x2d4a420)
+0x2d4a530	0x2d4a549	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-2d4a530	0	0	risk Visitor::expecting(struct OraclePx) (0x2d4a530)
+0x2d4a570	0x2d4a589	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-2d4a570	0	0	risk Visitor::expecting(struct MidToSpotOracleEmaTracker) (0x2d4a570)
+0x2d4a5b0	0x2d4a5c9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-2d4a5b0	0	0	risk Visitor::expecting(struct OracleSnapshot) (0x2d4a5b0)
+0x2d4a650	0x2d4a669	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-2d4a650	0	0	risk Visitor::expecting(struct UserData) (0x2d4a650)
+0x2d4a7f0	0x2d4a809	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-2d4a7f0	0	0	risk Visitor::expecting(struct CumFunding) (0x2d4a7f0)
+0x2d4a850	0x2d4a869	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-2d4a850	0	0	risk Visitor::expecting(struct Oracle) (0x2d4a850)
+0x2ed5b30	0x2ed62d8	1960	closure_loc	oracle_and_pricing	uncompared	1		0	3	
+0x2edeef0	0x2edf07f	399	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2edeef0	0	2	risk enum serialize BoleHealthStatus (0x2edeef0)
+0x2edfbb0	0x2edfce7	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2edfbb0	0	2	risk enum serialize Fam16 (0x2edfbb0)
+0x2f06b30	0x2f06d96	614	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser4-risk-2f06b30	0	8	risk struct serialize ApiPosition (0x2f06b30)
+0x2f0f940	0x2f0fa5c	284	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-2f0f940	0	2	risk struct serialize BorrowSupplyPair (0x2f0f940)
+0x2f0fc70	0x2f0fd8c	284	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2f0fc70	0	2	risk struct serialize BasisValue (0x2f0fc70)
+0x2f0fd90	0x2f0fed3	323	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-2f0fd90	0	4	risk struct serialize BoleAccountHealth (0x2f0fd90)
+0x2f13a70	0x2f13b8c	284	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-2f13a70	0	3	risk struct serialize MarginTierBound (0x2f13a70)
+0x2f13b90	0x2f13cac	284	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-2f13b90	0	3	risk struct serialize MarginTableDesc (0x2f13b90)
+0x2f13cb0	0x2f13dff	335	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-2f13cb0	0	3	risk struct serialize MarginSummary (0x2f13cb0)
+0x2f13fb0	0x2f14148	408	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser4-risk-2f13fb0	0	6	risk struct serialize ClearinghouseStateApi (0x2f13fb0)
+0x2f14150	0x2f1429f	335	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-2f14150	0	4	risk struct serialize BorrowLendReserveApi (0x2f14150)
+0x2f181c0	0x2f182db	283	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-2f181c0	0	2	risk struct serialize Hip3BackstopFlags (0x2f181c0)
+0x2fd4880	0x2fd4935	181	registered_risk	serde_rmp_wire	registered	0	node115-fp-wst-w1-risk-2fd4880	0	2	OracleSnapshot::visit_seq (.text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..CancelAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h5a9232d5de37713cE)
+0x2fd7060	0x2fd7255	501	registered_risk	serde_rmp_wire	registered	0	node115-fp-wst-w1-risk-2fd7060	0	3	RawMarginTable::visit_seq (.text._ZN194_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..RawMarginTable$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h0814fecead06e31aE)
+0x3098940	0x3099b00	4544	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-3098940	0	14	<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::RateCurve as serde_core::de::Deser (0x3098940)
+0x3184540	0x3185c9b	5979	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-3184540	0	17	<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::PositionMap as serde_core::de::Des (0x3184540)
+0x32d3c90	0x32d520b	5499	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-32d3c90	3	15	<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::Position as serde_core::de::Deseri (0x32d3c90)
+0x35c3200	0x35c3316	278	registered_risk,src_cited	margin_tables_and_folds	registered	0	node115-risk-deficit-collect-extend-35c3200	0	1	rayon 1.10.0 ListVecFolder<Deficit>::consume_iter::<Vec<Deficit>> (vec.extend(iter); self) for the 48-byte Deficit rows of UserState::margin_deficits (0x35c3200)
+0x3667610	0x366771a	266	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde3-risk-3667610	0	1	risk risk enum visit_bytes [proxy, setOracle] (0x3667610)
+0x3667720	0x366781c	252	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde3-risk-3667720	0	1	risk risk enum visit_bytes [proxy, setOracle] (0x3667720)
+0x366a040	0x366a10c	204	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-366a040	0	1	risk risk struct visit_bytes [riskFreeRate] (0x366a040)
+0x366a110	0x366a1f6	230	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-366a110	0	1	risk risk struct visit_bytes [riskFreeRate] (0x366a110)
+0x366a360	0x366a4a4	324	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde-366a360	0	1	risk enum visit_bytes [Oracle, ReferenceOracle] (0x366a360)
+0x366a4b0	0x366a51e	110	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-enum-oracle-source-kind-rmp-366a4b0	0	1	l1/clearinghouse OracleSourceKind (2-variant) RMP visit_str (0x366a4b0)
+0x366c890	0x366c96e	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-366c890	0	2	risk enum serialize Fam54 (0x366c890)
+0x366f900	0x366fbe4	740	closure_loc,src_cited	oracle_and_pricing	uncompared	1		1	5	ReferenceOracle::evaluate
+0x3692f30	0x3693028	248	registered_risk	other_risk	registered	0	node115-fp-w9-risk-3692f30	0	1	risk BoleUserState::leg_shares (l1/src/bole/user_state.rs) (RE-007-node115-risk-exchange-vaults-logic-wave2-byte-matches)
+0x369a480	0x369b35d	3805	closure_loc	oracle_and_pricing	uncompared	1		0	8	
+0x36cceb0	0x36ccec9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-36cceb0	0	0	risk Visitor::expecting(struct ReferenceOracle) (0x36cceb0)
+0x36cd030	0x36cd049	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-w3-exp-011-enum-referenceoraclekey-36cd030	0	0	serde Visitor::expecting (enum ReferenceOracleKey) (0x36cd030)
+0x36cd110	0x36cd129	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-36cd110	0	0	risk Visitor::expecting(struct OracleUpdates) (0x36cd110)
+0x36cd130	0x36cd149	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-36cd130	0	0	risk Visitor::expecting(enum OracleUpdatesLabel) (0x36cd130)
+0x36cd2f0	0x36cd309	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-36cd2f0	0	0	risk Visitor::expecting(tuple variant ReferenceOracleKey::Perp) (0x36cd2f0)
+0x36cd350	0x36cd369	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-36cd350	0	0	risk Visitor::expecting(struct BackstopLiquidator) (0x36cd350)
+0x36cd450	0x36cd469	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-36cd450	0	0	risk Visitor::expecting(struct BackstopLiquidatorTokenParams) (0x36cd450)
+0x36cd4b0	0x36cd4c9	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-36cd4b0	0	0	serde Visitor::expecting (struct UserState) (0x36cd4b0)
+0x37c0740	0x37c088b	331	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	0	src/clearinghouse
+0x37c0890	0x37c0a71	481	registered_risk,closure_loc	margin_tables_and_folds	registered	1	node115-alt-margin-compare-37c0890	1	1	Margin table leverage comparison, search for a < b (own tiers)
+0x37c0a80	0x37c0be6	358	risk_bracketed	other_risk	uncompared	0		0	1	
+0x37c0bf0	0x37c0dd1	481	registered_risk,closure_loc	margin_tables_and_folds	registered	1	node115-risk-leverage-fold-37c0bf0	1	1	Leverage limit comparison fold, right rows, any higher
+0x37c0de0	0x37c0fc1	481	registered_risk,closure_loc	margin_tables_and_folds	registered	1	node115-risk-leverage-fold-37c0de0	1	1	Leverage limit comparison fold, right rows, any lower
+0x37c0fd0	0x37c132d	861	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-risk-asset-notional-37c0fd0	0	1	open interest, mapped try_fold
+0x37c1330	0x37c1473	323	risk_bracketed	other_risk	uncompared	0		0	0	
+0x37c1480	0x37c16e8	616	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-asset-ntl-fold-37c1480	0	1	open interest, cached try_fold
+0x37c1b60	0x37c1d41	481	registered_risk,closure_loc,src_cited	margin_tables_and_folds	registered	1	node115-alt-margin-compare-37c1b60	1	1	Margin table leverage comparison, search for a > b (own tiers)
+0x37c20f0	0x37c25f6	1286	closure_loc	oracle_and_pricing	uncompared	1		0	2	
+0x3896d80	0x3896ebb	315	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		1	1	src/clearinghouse
+0x38b4cb0	0x38b4e11	353	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	2	src/clearinghouse
+0x38b4e20	0x38b4f7a	346	registered_risk,closure_loc,src_cited	margin_tables_and_folds	registered	1	node115-risk-first-tier-38b4e20	0	0	Margin table first tier (wrapped deque or BTreeMap)
+0x38b4f80	0x38b52ff	895	risk_bracketed	other_risk	uncompared	0		0	0	
+0x38b5300	0x38b54a9	425	registered_risk,closure_loc,src_cited	margin_tables_and_folds	registered	1	node115-risk-backstop-margin-38b5300	1	0	Backstop margin from inclusive tier range
+0x38b54b0	0x38b55f3	323	registered_risk,closure_loc,src_cited	margin_tables_and_folds	registered	1	node115-risk-maintenance-margin-38b54b0	1	0	Maintenance margin from inclusive tier range
+0x38b5600	0x38b5969	873	src_cited,risk_bracketed	clearinghouse_positions_and_liquidation	uncompared	0		4	0	src/clearinghouse,src/node115-alt-trading-first-party
+0x38b5970	0x38b5d73	1027	risk_bracketed	other_risk	uncompared	0		0	9	
+0x38b5d80	0x38b60d2	850	risk_bracketed	other_risk	uncompared	0		0	9	
+0x38b60e0	0x38b65cf	1263	risk_bracketed	other_risk	uncompared	0		0	8	
+0x38b65d0	0x38b666c	156	risk_bracketed	other_risk	uncompared	0		0	1	
+0x38b6670	0x38b66c5	85	risk_bracketed	other_risk	uncompared	0		0	1	
+0x38b66d0	0x38b6982	690	risk_bracketed	other_risk	uncompared	0		0	2	
+0x38b6990	0x38b6bb8	552	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-38b6990	0	4	risk struct serialize MarginTierSnake (0x38b6990)
+0x38b6bc0	0x38b6d1a	346	risk_bracketed	other_risk	uncompared	0		0	4	
+0x38b6d20	0x38b6fc5	677	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-38b6d20	0	4	risk struct serialize OracleErrorGuard (0x38b6d20)
+0x38b88b0	0x38b898e	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-wst-w1-risk-38b88b0	0	4	OraclePxs::serialize (.text._ZN24hl_node115_fp_wst_w1_lib1_97_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..EvmRawTxAction$GT$9serialize17h0ba2f7e327134ee3E)
+0x38b8990	0x38b8b96	518	risk_bracketed	other_risk	uncompared	0		0	2	
+0x38b8ba0	0x38b8edb	827	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser4-risk-38b8ba0	1	10	risk struct serialize OracleState (0x38b8ba0)
+0x38b9f40	0x38ba5c9	1673	closure_loc	oracle_and_pricing	uncompared	1		0	2	
+0x38ba5d0	0x38bb164	2964	closure_loc	oracle_and_pricing	uncompared	1		1	6	
+0x38bb870	0x38bbd6c	1276	closure_loc	oracle_and_pricing	uncompared	1		0	4	
+0x38db6e0	0x38db6f9	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-157-struct-userstateserde-38db6e0	0	0	serde Visitor::expecting (struct UserStateSerde) (0x38db6e0)
+0x38db800	0x38db819	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-38db800	0	0	risk Visitor::expecting(struct MidToSpotOracleEmaTracker) (0x38db800)
+0x38dba00	0x38dba19	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-38dba00	0	0	risk Visitor::expecting(struct OraclePx) (0x38dba00)
+0x38dbb00	0x38dbb19	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-38dbb00	0	0	risk Visitor::expecting(struct MarginTierSerde) (0x38dbb00)
+0x38dbc40	0x38dbc59	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-38dbc40	0	0	risk Visitor::expecting(struct OracleSnapshot) (0x38dbc40)
+0x38dbc80	0x38dbc99	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-38dbc80	0	0	risk Visitor::expecting(struct MarginTableSerde) (0x38dbc80)
+0x38dbce0	0x38dbcf9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-38dbce0	0	0	risk Visitor::expecting(struct Oracle) (0x38dbce0)
+0x38dfb50	0x38e00fa	1450	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		1	4	src/clearinghouse
+0x3913ec0	0x391403f	383	registered_risk,src_cited	clearinghouse_positions_and_liquidation	registered	0	node115-risk-rank-collect-fold-3913ec0	1	1	rayon 1.10.0 FilterMapFolder<ListVecFolder<(f64, User)>, F>::consume_iter over Vec<&User> items, F = the rank closure (IndexMap lookup 0x4716be0, then position rank 0x446b840) inlined (0x3913ec0)
+0x3914420	0x3914673	595	src_cited	margin_tables_and_folds	uncompared	0		1	2	src/node115-risk-deficit-consume
+0x3bcf6b0	0x3bcf846	406	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-3bcf6b0	0	1	risk risk enum visit_bytes [normal, noCross, strictIsolated] (0x3bcf6b0)
+0x3bcf850	0x3bcf9d8	392	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-3bcf850	0	1	risk risk enum visit_bytes [normal, noCross, strictIsolated] (0x3bcf850)
+0x3bcf9e0	0x3bcfa70	144	registered_risk	serde_rmp_wire	registered	0	node115-fp-margin-mode-rmp-3bcf9e0	0	1	l1/clearinghouse MarginMode RMP visit_str (0x3bcf9e0)
+0x3bd6550	0x3bd6750	512	registered_risk	other_risk	registered	0	node115-fp-serde-3bd6550	0	1	risk struct visit_bytes [pxs, externalPerpPxs, usdtUsdcPx, ... (4 total)] (0x3bd6550)
+0x3bd6750	0x3bd6942	498	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-3bd6750	0	1	risk risk struct visit_bytes [pxs, externalPerpPxs, usdtUsdcPx, ... (4 total)] (0x3bd6750)
+0x3bd6950	0x3bd6a0d	189	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-field-set-oracle-action-rmp-3bd6950	0	1	l1/clearinghouse SetOracleAction fields (4f) RMP visit_str (0x3bd6950)
+0x3bd6a10	0x3bd6ae4	212	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-field-set-oracle-action-json-3bd6a10	0	1	l1/clearinghouse SetOracleAction fields (4f) JSON visit_str (0x3bd6a10)
+0x3bdd8f0	0x3bdd909	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-3bdd8f0	0	0	risk Visitor::expecting(struct UpdateUserLeverageAction) (0x3bdd8f0)
+0x3bdd910	0x3bdda64	340	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-3bdd910	0	1	risk risk struct visit_bytes [asset, isCross, leverage] (0x3bdd910)
+0x3bdda70	0x3bddbb6	326	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde3-risk-3bdda70	0	1	risk risk struct visit_bytes [asset, isCross, leverage] (0x3bdda70)
+0x3bdde30	0x3bddf49	281	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-3bdde30	0	1	risk risk struct visit_bytes [asset, isBuy, ntli] (0x3bdde30)
+0x3bddf50	0x3bde05b	267	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde3-risk-3bddf50	0	1	risk risk struct visit_bytes [asset, isBuy, ntli] (0x3bddf50)
+0x3bde060	0x3bde2fa	666	risk_bracketed	other_risk	uncompared	0		0	0	
+0x3bde300	0x3bde59a	666	risk_bracketed	other_risk	uncompared	0		0	0	
+0x3bde5a0	0x3bdedda	2106	risk_bracketed	other_risk	uncompared	0		0	0	
+0x3bdede0	0x3bdf04a	618	risk_bracketed	other_risk	uncompared	0		0	0	
+0x3bdf050	0x3bdf2ba	618	risk_bracketed	other_risk	uncompared	0		0	0	
+0x3bdf2c0	0x3bdf2d9	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-3bdf2c0	0	0	risk Visitor::expecting(struct ScalarUpdates) (0x3bdf2c0)
+0x3bdfa90	0x3bdfaa9	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-3bdfa90	0	0	risk Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x3bdfa90)
+0x3bdfab0	0x3bdfbd6	294	registered_risk	other_risk	registered	0	node115-fp-serde-3bdfab0	0	1	risk enum visit_bytes [usdtUsdcPx, nativePx] (0x3bdfab0)
+0x3bdfbe0	0x3bdfcf8	280	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-3bdfbe0	0	1	risk risk enum visit_bytes [usdtUsdcPx, nativePx] (0x3bdfbe0)
+0x3be0b30	0x3be0c34	260	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-3be0b30	0	1	risk risk struct visit_bytes [asset, leverage] (0x3be0b30)
+0x3be0c40	0x3be0d36	246	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde3-risk-3be0c40	0	1	risk risk struct visit_bytes [asset, leverage] (0x3be0c40)
+0x3be0d40	0x3be0dbe	126	risk_bracketed	other_risk	uncompared	0		0	1	
+0x3be0dc0	0x3be0dd9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-3be0dc0	0	0	risk Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x3be0dc0)
+0x3be0de0	0x3be0fde	510	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde2-risk-3be0de0	0	1	risk risk struct visit_bytes [oraclePxs, externalPerpPxs, scalarUpdates] (0x3be0de0)
+0x3be0fe0	0x3be11d0	496	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde3-risk-3be0fe0	0	1	risk risk struct visit_bytes [oraclePxs, externalPerpPxs, scalarUpdates] (0x3be0fe0)
+0x3beb390	0x3beb700	880	registered_risk,src_cited	margin_tables_and_folds	registered	0	node115-risk-available-margin-deficits-3beb390	0	1	Margin deficits of the cross account and each isolated position, deficits
+0x3beb700	0x3beb972	626	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-available-margin-3beb700	0	1	Value above the margin requirement, available
+0x3beb980	0x3bebd62	994	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-available-margin-cross-3beb980	0	1	Margin totals over positions, totals
+0x3bebd70	0x3bec0f2	898	registered_risk,closure_loc,src_cited	oracle_and_pricing	extent-mismatch	1	node115-risk-available-margin-shortfall-3bebd70	0	1	UserState initial-margin shortfall: balance plus notional minus notional/leverage for cross positions and underwater isolated positions, returning max(0, -total) (extent mismatch: built size differs from 898 B) (0x3bebd70)
+0x3bf2be0	0x3bf442e	6222	closure_loc,src_cited	spot_clearinghouse_and_outcomes	uncompared	1		1	16	SpotClearinghouse::impl_outcome
+0x3bf4430	0x3bf48df	1199	src_cited	spot_clearinghouse_and_outcomes	uncompared	0		1	7	src/node115-risk-spot-balance-guards
+0x3bf48e0	0x3bf4948	104	registered_risk	spot_clearinghouse_and_outcomes	registered	0	node115-fp-w7-risk-3bf48e0	0	1	risk SpotClearinghouse::check_zero_balances (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)
+0x3bf4950	0x3bf4af8	424	registered_risk,src_cited	spot_clearinghouse_and_outcomes	registered	0	node115-risk-spot-available-covering-3bf4950	0	2	SpotClearinghouse available-wei (total minus hold) covering guard (0x3bf4950)
+0x3bf4b00	0x3bf4c25	293	registered_risk,src_cited	spot_clearinghouse_and_outcomes	registered	0	node115-risk-spot-try-add-hold-3bf4b00	1	4	SpotClearinghouse hold reservation (raise hold_wei while hold+wei fits total_wei) (0x3bf4b00)
+0x3bf4c30	0x3bf4ca2	114	registered_risk	spot_clearinghouse_and_outcomes	registered	0	node115-fp-w7-risk-3bf4c30	0	1	risk SpotClearinghouse::user_state (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)
+0x3bf4cb0	0x3bf4f9f	751	src_cited,risk_bracketed	spot_clearinghouse_and_outcomes	uncompared	0		0	2	src/node115-risk-spot-value
+0x3bf4fa0	0x3bf511a	378	registered_risk,src_cited	spot_clearinghouse_and_outcomes	registered	0	node115-risk-spot-hold-fits-total-3bf4fa0	0	2	SpotClearinghouse hold-plus-wei within total guard (0x3bf4fa0)
+0x3bf5120	0x3bf5fb3	3731	closure_biz,src_cited,risk_bracketed	spot_clearinghouse_and_outcomes	uncompared	0		1	14	SpotClearinghouse::validate_genesis_supply_and_hyperliquidity
+0x3bf5fc0	0x3bf61ca	522	risk_bracketed	other_risk	uncompared	0		0	3	
+0x3bf61d0	0x3bf6514	836	src_cited,risk_bracketed	spot_clearinghouse_and_outcomes	uncompared	0		0	3	src/node115-risk-spot-value
+0x3bf6520	0x3bf6945	1061	risk_bracketed	other_risk	uncompared	0		0	8	
+0x3bf6950	0x3bf9359	10761	risk_bracketed	other_risk	uncompared	0		1	60	
+0x3bf9360	0x3bf958b	555	risk_bracketed	other_risk	uncompared	0		0	5	
+0x3bf9590	0x3bf9d0e	1918	risk_bracketed	other_risk	uncompared	0		0	9	
+0x3bf9d10	0x3bfa109	1017	risk_bracketed	other_risk	uncompared	0		0	3	
+0x3bfa110	0x3bfa26e	350	registered_risk,src_cited	spot_clearinghouse_and_outcomes	registered	0	node115-risk-spot-keyed-refresh-3bfa110	2	1	SpotClearinghouse keyed refresh (rebuild the u32-keyed map at +0x4d0, then a parallel sweep over user states) (0x3bfa110)
+0x3bfa270	0x3bfa338	200	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w8-risk-3bfa270	0	0	risk SpotClearinghouse::capped_usdc_ntl (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)
+0x3bfa340	0x3bfa3f4	180	registered_risk	spot_clearinghouse_and_outcomes	registered	0	node115-fp-w7-risk-3bfa340	0	3	risk SpotClearinghouse::burn_user_token (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)
+0x3bfa400	0x3bfa80f	1039	closure_biz,src_cited,risk_bracketed	spot_clearinghouse_and_outcomes	uncompared	0		0	3	SpotClearinghouse::validate_token_genesis_update
+0x3bfa810	0x3bfa90d	253	registered_risk,closure_biz,src_cited	spot_clearinghouse_and_outcomes	registered	0	node115-fp-w7-risk-3bfa810	0	1	risk SpotClearinghouse::validate_token_before_genesis (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)
+0x3bfaec0	0x3bfb644	1924	closure_loc	spot_clearinghouse_and_outcomes	uncompared	1		2	10	
+0x3bfb650	0x3bfbeee	2206	closure_biz,src_cited	clearinghouse_positions_and_liquidation	uncompared	0		2	10	SpotClearinghouse::distribute_pro_rata
+0x3bfc7e0	0x3bfcf57	1911	closure_loc	spot_clearinghouse_and_outcomes	uncompared	1		0	12	
+0x3bfcf60	0x3bfd012	178	registered_risk	spot_clearinghouse_and_outcomes	registered	0	node115-fp-w7-risk-3bfcf60	0	2	risk SpotClearinghouse::has_user_state (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)
+0x3bfd3c0	0x3bfdb3c	1916	closure_biz,src_cited	clearinghouse_positions_and_liquidation	uncompared	0		1	2	SpotClearinghouse::apply_distribution_deltas
+0x3bfe280	0x3bfe51d	669	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-3bfe280	0	6	risk struct serialize SpotClearinghouseBalances (0x3bfe280)
+0x3c003c0	0x3c007fd	1085	src_cited	spot_clearinghouse_and_outcomes	uncompared	0		0	7	src/node115-risk-spot-hold-release
+0x3c00800	0x3c008fd	253	registered_risk	spot_clearinghouse_and_outcomes	registered	0	node115-fp-w9-risk-3c00800	0	1	risk SpotUserState::balance (l1/src/spot_clearinghouse/user_state.rs) (RE-007-node115-risk-exchange-vaults-logic-wave2-byte-matches)
+0x3c033f0	0x3c03696	678	src_cited	borrow_lend_and_questions	uncompared	0		1	5	src/node115-risk-question-entry
+0x3c03730	0x3c038f1	449	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-rmp-3c03730	0	5	serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N (String +0x0 via write_str), D (String +0x18), u (+0x30 via serialize_u64 0x3d517e0, read after the key write), o (+0x38 collect_seq) (0x3c03730)
+0x3c03900	0x3c03c0d	781	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-rmp-3c03900	0	4	serde-derived Serialize of the 4-key struct (QuestionSpec) into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4138f30 (0x3c03900)
+0x3c03c10	0x3c03d5b	331	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-json-3c03c10	0	5	serde-derived Serialize for the risk question-book Question into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, then keys N (name String +0x0), D (description String +0x18), u (u64 +0x30), o (collection +0x38) through the registered serialize_entry monomorphs 0x4663600 (x2), 0x4649740 and the unregistered 0x4644880, then SerializeStruct::end 0x3d2dd80 (0x3c03c10)
+0x3c048f0	0x3c04998	168	registered_risk,src_cited	book_and_collection_helpers	registered	0	node115-risk-indexmap-value-of-3c048f0	0	2	IndexMap<u64, u64>::get(&key).copied() returning Option<u64> (0x3c048f0)
+0x3c049a0	0x3c049f6	86	risk_bracketed	other_risk	uncompared	0		0	1	
+0x3c04a00	0x3c04a11	17	registered_risk	serde_rmp_wire	registered	0	node115-risk-newtype-de-3c04a00	0	0	"serde-derived <Outcome as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct(""Outcome"", 7) of the registered rmp-serde monomorph 0x2f48380 (0x3c04a00)"
+0x3c050b0	0x3c0522c	380	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-json-3c050b0	0	6	serde-derived Serialize of a 5-key struct (rebuilt as OutcomeSpec) into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: s (+0x0, 0x40-byte pair of the 2-key t/n struct, serialize_entry 0x464ccd0), n (String +0x40) and d (String +0x58) through 0x4663600, D (+0x78, Option of a byte-aligned newtype, 0x46474b0), f (f64 +0x70, 0x4643ed0), then SerializeStruct::end 0x3d2dd80 (0x3c050b0)
+0x3c05340	0x3c05351	17	registered_risk	serde_rmp_wire	registered	0	node115-risk-newtype-de-3c05340	0	0	"serde-derived <SettledOutcome as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct(""SettledOutcome"", 14) of the registered rmp-serde monomorph 0x2f48380 (0x3c05340)"
+0x3c05360	0x3c0559d	573	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-json-3c05360	0	3	serde-derived Serialize of the 0x20-byte 2-key struct (rebuilt as TaggedName) into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: key t (+0x18 field, serialize_entry 0x4646890) and key n (String +0x0, serialize_entry 0x4663600), then the object end inline (0x3c05360)
+0x3c055a0	0x3c0579b	507	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-rmp-3c055a0	0	3	serde-derived Serialize of the 2-key struct (TaggedName) into the buffering rmp_serde::Serializer<Vec<u8>> of rmp-serde MaybeUnknownLengthCompound: header byte from the flag at +0x1b, keys t and n inline as 0xa1 + letter, +0x18 field through write_uint 0x3d51450, String through write_str 0x41c6610 (0x3c055a0)
+0x3c057a0	0x3c058b0	272	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-rmp-3c057a0	0	4	serde-derived rmp-serde Serialize of a 0x20-byte 2-field struct (rebuilt as TaggedName): array or map length 2, then key t with the +0x18 u64-like field (write_uint 0x3d517e0, read after the key write) and key n with the String at +0x0 (write_str 0x41c6110) (0x3c057a0)
+0x3c068c0	0x3c0697f	191	registered_risk,src_cited	book_and_collection_helpers	registered	0	node115-risk-indexmap-row-or-err-3c068c0	0	2	IndexMap<u64, V>::get(&key).ok_or(E 0x04) returning Result<&V, E> (u8 error) (0x3c068c0)
+0x3c06980	0x3c06b46	454	registered_risk,src_cited	book_and_collection_helpers	registered	0	node115-risk-book-counter-quote-3c06980	0	3	slots[idx].key -> ids -> rows; other side of the row (u64 +0x18 or +0x38) indexes a 0x158-byte token vec; single-entry px vec and 1e8 room check; Result<(px, NonZero room), u8 code> (0x3c06980)
+0x3c06b50	0x3c06c08	184	registered_risk,src_cited	book_and_collection_helpers	registered	0	node115-risk-indexmap-asset-or-err-3c06b50	0	2	IndexMap<u64, V>::get(&key).ok_or(E 0x18) returning Result<&V, E> (u8 error) (0x3c06b50)
+0x3c06c10	0x3c06c95	133	registered_risk,src_cited	book_and_collection_helpers	registered	0	node115-risk-indexmap-require-row-3c06c10	0	2	IndexMap<u64, V> contains_key check returning Result<(), E> (Ok tag 0x1a2, Err tag 0xfc) (0x3c06c10)
+0x3c06ca0	0x3c07523	2179	risk_bracketed	other_risk	uncompared	0		0	7	
+0x3c07530	0x3c075f3	195	registered_risk,src_cited	book_and_collection_helpers	registered	0	node115-risk-book-row-px-3c07530	0	2	row lookup (IndexMap<u64, Row> at self+0x90, error 0x04) mapped to the f64 at Row+0x70, Result<f64, E> (0x3c07530)
+0x3c087b0	0x3c08902	338	registered_risk,src_cited	book_and_collection_helpers	registered	0	node115-risk-book-side-of-3c087b0	0	3	id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (0x3c087b0)
+0x3c08910	0x3c08a5f	335	risk_bracketed	other_risk	uncompared	0		0	2	
+0x3c08a60	0x3c08cfe	670	risk_bracketed	other_risk	uncompared	0		0	5	
+0x3c08d00	0x3c08e45	325	risk_bracketed	other_risk	uncompared	0		0	2	
+0x3c08e50	0x3c090da	650	registered_risk	spot_clearinghouse_and_outcomes	registered	0	node115-risk-question-settle-3c08e50	0	4	Result<Option<u64>, RiskError>: outcome id -> question id in the u64 map at +0x48 (unknown: Ok(None)), question in the 0x78-bucket map at +0xd8 (else 0x193/8); settling the fallback outcome (+0x30) is refused, px 0.0 gives Ok(None), px other than 1.0 is refused, and px 1.0 needs the fallback plus the question outcome set (BTreeSet at +0x38) to collect to exactly 2 ids, giving Ok(Some(fallback)) (0x3c08e50)
+0x3c090e0	0x3c093c6	742	risk_bracketed	other_risk	uncompared	0		0	4	
+0x3c093d0	0x3c0958e	446	registered_risk,src_cited	spot_clearinghouse_and_outcomes	registered	0	node115-risk-question-add-outcome-3c093d0	1	4	Result<Question, u8 code>: question looked up with get_mut in the 0x78-bucket map at +0xd8 (else code 0x18), outcome id inserted into its BTreeSet<u64> at +0x38 (inline search, VacantEntry::insert 0x370ec10), outcome -> question inserted into the u64 map at +0x48 (insert_full 0x3ecf4e0), Ok(question.clone()) through 0x3d37ae0 (0x3c093d0)
+0x3c09590	0x3c098dc	844	risk_bracketed	other_risk	uncompared	0		1	6	
+0x3c098e0	0x3c09aed	525	risk_bracketed	other_risk	uncompared	0		0	5	
+0x3c09af0	0x3c09c8a	410	registered_risk,src_cited	book_and_collection_helpers	registered	0	node115-risk-book-chain-linked-3c09af0	0	3	bool: ids[key] -> a, ids2[a] -> b, assets[b] exists and its u64 at +0x30 equals a (0x3c09af0)
+0x3c0a5b0	0x3c0a782	466	registered_risk	spot_clearinghouse_and_outcomes	registered	0	node115-risk-question-outcome-3c0a5b0	0	4	"Result<&Question, RiskError>: question in the 0x78-bucket map (else 0x193/8), at most 99 outcomes (else 0x191 ""too many outcomes for question""), its row in the 0xa0-bucket map, both row sides through 0x46dfab0 must resolve to the same slot value equal to the outcome argument (else 0x193/8 or 0x191 ""outcome not compatible with question"") (0x3c0a5b0)"
+0x3c0bdb0	0x3c0bf39	393	registered_risk	book_and_collection_helpers	registered	0	node115-i3914-l1-shared-system-full-balance-3c0bdb0	0	2	Spot token system-address balance test: address 0x32||0x00*11||token BE, IndexMap user state with LazyLock default, VecDeque/BTreeMap token map, total==u64::MAX && hold==0
+0x3c0bf40	0x3c0bf51	17	registered_risk	serde_rmp_wire	registered	0	node115-risk-newtype-de-3c0bf40	0	0	"serde-derived <Question as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct(""Question"", 8) of the registered rmp-serde monomorph 0x2f48380 (0x3c0bf40)"
+0x3c0bfe0	0x3c0c1db	507	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-rmp-3c0bfe0	0	6	serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N, D, u, o (+0x38 collect_seq 0x417c7e0), so (+0x50 collect_seq 0x4175b60) (0x3c0bfe0)
+0x3c0c1e0	0x3c0c356	374	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-json-3c0c1e0	0	6	serde-derived Serialize for the risk question-book Question into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: keys N, D, u, o as in 0x3c03c10 plus s (+0x50 set, serialize_entry 0x4666160), then SerializeStruct::end 0x3d2dd80 (0x3c0c1e0)
+0x3c0c360	0x3c0c6ab	843	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-rmp-3c0c360	0	5	serde-derived Serialize of Question into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4151ca0 and so through 0x4138f30 (0x3c0c360)
+0x3c0c7c0	0x3c0c8ac	236	registered_risk,src_cited	borrow_lend_and_questions	registered	0	node115-risk-question-template-3c0c7c0	1	0	"Result<String, RiskError>: the part of a question name after the 9-byte prefix ""template:"" as a new String (Ok tag 0x1a2), else RiskError 0x191 ""question is not from a template""; the eager ok_or error is dropped through drop_in_place<RiskError> 0x3d08df0 on success (0x3c0c7c0)"
+0x3c0c8b0	0x3c0daee	4670	closure_loc,risk_bracketed	spot_clearinghouse_and_outcomes	uncompared	1		3	15	
+0x3c0daf0	0x3c0dc2d	317	registered_risk,src_cited	spot_clearinghouse_and_outcomes	registered	0	node115-risk-spot-hold-release-3c0daf0	1	5	SpotClearinghouse hold release (hold -= wei, floor 0 with reporter) (0x3c0daf0)
+0x3c0de20	0x3c0de96	118	registered_risk,src_cited	spot_clearinghouse_and_outcomes	registered	0	node115-risk-spot-try-hold-3c0de20	0	0	spot order hold: spot token/wei then hold raise, niche status 0x8000000000000012/0x800000000000001b (0x3c0de20)
+0x3c0e500	0x3c0f56d	4205	closure_loc	spot_clearinghouse_and_outcomes	uncompared	1		2	12	
+0x3c0f670	0x3c0f83e	462	registered_risk,src_cited	book_and_collection_helpers	registered	0	node115-risk-book-status-3c0f670	0	3	u8 status of slots[idx].key: 1 if in the BTreeSet<u64> at +0x210, else 0 if missing from the embedded book ids map, else 2 if the rows map has the id, else 1 (0x3c0f670)
+0x3c118e0	0x3c11a62	386	registered_risk	spot_clearinghouse_and_outcomes	registered	0	node115-i3914-l1-shared-base-entry-ntl-3c118e0	0	2	Spot base-token entry notional read for one user: spot_infos[spot] base token, IndexMap user state with LazyLock default, VecDeque/BTreeMap token map, balance +0x10 word
+0x3c23a80	0x3c23cbd	573	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-3c23a80	0	2	risk struct serialize UsdtUsdcNativePx (0x3c23a80)
+0x3c410d0	0x3c41207	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-3c410d0	0	2	risk enum serialize Fam16 (0x3c410d0)
+0x3c41210	0x3c41434	548	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-3c41210	0	1	risk enum serialize Fam16 (0x3c41210)
+0x3c41440	0x3c414cc	140	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-3c41440	0	1	risk enum serialize Fam16 (0x3c41440)
+0x3c41b70	0x3c41fcf	1119	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	10	src/clearinghouse
+0x3c42130	0x3c4265d	1325	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		3	1	src/clearinghouse
+0x3c42880	0x3c43141	2241	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		1	10	src/clearinghouse
+0x3c43150	0x3c432f4	420	registered_risk,closure_biz,src_cited	margin_tables_and_folds	registered	0	node115-risk-margin-resolver-3c43150	1	0	Borrowed built-in or custom margin table resolution
+0x3c46a00	0x3c46ade	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-3c46a00	0	2	risk enum serialize ToggleStateEnFirst (0x3c46a00)
+0x3c46ae0	0x3c46c46	358	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-3c46ae0	0	1	risk enum serialize ToggleStateEnFirst (0x3c46ae0)
+0x3c4cda0	0x3c4ce79	217	registered_risk	debug_display_fmt	registered	0	node115-fp-w5-risk-3c4cda0	0	0	risk position_index_ref_fmt_3c4cda0 (RE-007-node115-stream-e2-debug-byte-matches)
+0x3c4d010	0x3c4d029	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-3c4d010	0	0	risk Visitor::expecting(tuple struct PortfolioMarginReturns) (0x3c4d010)
+0x3c4d110	0x3c4d129	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-074-struct-liquidationcounters-3c4d110	0	0	serde Visitor::expecting (struct LiquidationCounters) (0x3c4d110)
+0x3c4d170	0x3c4d189	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-3c4d170	0	0	serde Visitor::expecting (struct UserState) (0x3c4d170)
+0x3c4d2f0	0x3c4d309	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-115-struct-spotclearinghouse-3c4d2f0	0	0	serde Visitor::expecting (struct SpotClearinghouse) (0x3c4d2f0)
+0x3c4d4d0	0x3c4d4e9	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-3c4d4d0	0	0	risk Visitor::expecting(enum MarginMode) (0x3c4d4d0)
+0x3c4d590	0x3c4d5a9	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-3c4d590	0	0	risk Visitor::expecting(struct UserBalance) (0x3c4d590)
+0x3cc5bd0	0x3cc5cf6	294	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		1	3	src/clearinghouse
+0x3cc5d00	0x3cc5ee1	481	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	3	src/node115-notional-collector
+0x3cd80d0	0x3cd8292	450	src_cited	margin_tables_and_folds	uncompared	0		2	1	src/clearinghouse,src/node115-margin-range
+0x3ce7650	0x3ce793b	747	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	5	src/clearinghouse
+0x3ceb880	0x3cebea4	1572	src_cited	spot_clearinghouse_and_outcomes	uncompared	0		0	5	src/node115-risk-spot-keyed-refresh
+0x3d08df0	0x3d0913a	842	src_cited	spot_clearinghouse_and_outcomes	uncompared	0		0	1	src/node115-risk-spot-hold-reserve
+0x3d16b20	0x3d16b84	100	registered_risk	other_risk	registered	0	node115-i3916-w1-risk-3d16b20	0	0	Vec<(String, u64)>::push (risk #3916, 0x3d16b20)
+0x3d37ae0	0x3d37ce0	512	registered_risk,src_cited	book_and_collection_helpers	registered	0	node115-risk-question-clone-3d37ae0	0	3	derived Clone for the 0x68-byte question value: two Strings (+0x0, +0x18; jemalloc malloc + memcpy), the u64 at +0x30, and two BTreeSets (+0x38, +0x50) through two different clone_subtree instances (0x39247e0, 0x3924af0); .text FDE extent only, its LSDA (0x3047a0) is not compared (0x3d37ae0)
+0x3d43d70	0x3d43f0d	413	registered_risk	borrow_lend_and_questions	registered	0	node115-fp-serde2-risk-3d43d70	0	1	risk risk enum visit_bytes [borrow, supply, repay, ... (4 total)] (0x3d43d70)
+0x3d43f10	0x3d4409f	399	registered_risk	borrow_lend_and_questions	registered	0	node115-fp-serde3-risk-3d43f10	0	1	risk risk enum visit_bytes [borrow, supply, repay, ... (4 total)] (0x3d43f10)
+0x3d440a0	0x3d4413c	156	registered_risk	serde_rmp_wire	registered	0	node115-fp-borrow-lend-op-rmp-3d440a0	0	1	l1/bole Operation RMP visit_str (0x3d440a0)
+0x3d44140	0x3d441f2	178	registered_risk	serde_rmp_wire	registered	0	node115-fp-borrow-lend-op-json-3d44140	0	1	l1/bole Operation JSON visit_str (0x3d44140)
+0x3d47b50	0x3d47ca1	337	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-3d47b50	0	1	risk risk enum visit_bytes [Spot, Mark, ExternalPerp] (0x3d47b50)
+0x3d4d420	0x3d4d627	519	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-3d4d420	0	1	risk enum serialize Fam55 (0x3d4d420)
+0x3d4d630	0x3d4d767	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-3d4d630	0	2	risk enum serialize Fam55 (0x3d4d630)
+0x3d4e560	0x3d4e8ff	927	closure_loc,src_cited	spot_clearinghouse_and_outcomes	uncompared	1		0	2	SpotFillDeltaAccumulator::record_fill
+0x3d4ebc0	0x3d4ee72	690	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-3d4ebc0	0	1	risk enum serialize Fam58 (0x3d4ebc0)
+0x3d4ee80	0x3d4f00a	394	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-3d4ee80	0	2	risk enum serialize Fam58 (0x3d4ee80)
+0x3d527d0	0x3d527e9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-w3-exp-238-tuple-struct-oraclekindmap-3d527d0	0	0	serde Visitor::expecting (tuple struct OracleKindMap) (0x3d527d0)
+0x3d52920	0x3d52939	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-w3-exp-007-enum-oraclekind-3d52920	0	0	serde Visitor::expecting (enum OracleKind) (0x3d52920)
+0x3d5e540	0x3d5e817	727	closure_loc,src_cited	spot_clearinghouse_and_outcomes	uncompared	1		0	1	SpotClearinghouse::existing_token_balances
+0x3d66320	0x3d6636e	78	registered_risk	debug_display_fmt	registered	0	node115-fp-w4-3d66320	0	0	risk OracleKind::fmt Display (0x3d66320)
+0x3d9a120	0x3d9a219	249	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	0	src/clearinghouse
+0x3db4e40	0x3db50ed	685	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-oracle-kind-rows-3db4e40	0	1	#115 unset rows, one per oracle kind, Vec::from_iter
+0x3db8470	0x3db8983	1299	closure_loc	oracle_and_pricing	uncompared	1		1	2	
+0x3ddbb40	0x3ddbc7e	318	src_cited	spot_clearinghouse_and_outcomes	uncompared	0		0	3	src/node115-risk-spot-keyed-refresh
+0x3ebd810	0x3ebda3a	554	registered_risk,src_cited	clearinghouse_positions_and_liquidation	registered	0	node115-risk-rank-collect-helper-3ebd810	1	3	rayon 1.10.0 bridge_producer_consumer::helper<DrainProducer<&User>, FilterMapConsumer<ListVecConsumer, F>> for the rank collection (split via join_context, else fold_with -> 0x3913ec0 and ListVecFolder::complete 0x35c3940) (0x3ebd810)
+0x3ed6a50	0x3ed6c50	512	registered_risk	other_risk	registered	0	node115-upper-twin-3ed6a50	0	3	masked twin of FDE 0x3d37ae0 (0x3ed6a50)
+0x3f10c10	0x3f10ecf	703	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	8	src/node115-portfolio-split-entries
+0x41fe720	0x41fe83b	283	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-41fe720	0	1	risk risk enum visit_bytes [C, Cross, I, ... (4 total)] (0x41fe720)
+0x41fe840	0x41fe8b6	118	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde3-risk-41fe840	0	1	risk risk enum visit_str [C, Cross, I, ... (4 total)] (0x41fe840)
+0x41ffcd0	0x41ffd9d	205	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-41ffcd0	0	1	risk risk enum visit_bytes [e, a, d] (0x41ffcd0) visit_bytes (0x41ffcd0)
+0x41ffda0	0x41ffdee	78	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-41ffda0	0	1	risk risk enum visit_str [e, a, d] (0x41ffda0) visit_str (0x41ffda0)
+0x41ffdf0	0x41fff08	280	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-41ffdf0	0	1	risk risk enum visit_bytes [usdtUsdcPx, nativePx] (0x41ffdf0)
+0x41fff10	0x4200036	294	registered_risk	other_risk	registered	0	node115-fp-serde-41fff10	0	1	risk enum visit_bytes [usdtUsdcPx, nativePx] (0x41fff10)
+0x4200040	0x42000a5	101	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-enum-spot-px-kind-rmp-4200040	0	1	l1/clearinghouse SpotPxKind (2-variant) RMP visit_str (0x4200040)
+0x4201dd0	0x42020ec	796	closure_loc	clearinghouse_positions_and_liquidation	uncompared	1		1	5	
+0x4203320	0x42038d3	1459	closure_loc	clearinghouse_positions_and_liquidation	uncompared	1		1	5	
+0x42040f0	0x42044cc	988	closure_loc	clearinghouse_positions_and_liquidation	uncompared	1		1	6	
+0x4204b80	0x4204efa	890	closure_loc	clearinghouse_positions_and_liquidation	uncompared	1		1	5	
+0x4205370	0x4205dde	2670	closure_loc	oracle_and_pricing	uncompared	1		0	2	
+0x4205f50	0x42065c8	1656	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		1	8	src/node115-position-transition
+0x4207950	0x4207a2e	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-4207950	0	2	risk enum serialize Fam22 (0x4207950)
+0x4207a30	0x4207b9c	364	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-4207a30	0	1	risk enum serialize Fam22 (0x4207a30)
+0x42287a0	0x42288a0	256	registered_risk	debug_display_fmt	registered	0	node115-fp-w5-risk-42287a0	0	0	risk liquidatable_ref2_fmt_42287a0 (RE-007-node115-stream-e2-debug-byte-matches)
+0x4228bf0	0x4228d18	296	registered_risk	debug_display_fmt	registered	0	node115-fp-w5-risk-4228bf0	0	1	risk raw_leverage_ref_fmt_4228bf0 (RE-007-node115-stream-e2-debug-byte-matches)
+0x42290c0	0x42290d9	25	registered_risk	spot_clearinghouse_and_outcomes	registered	0	node115-fp-w3-exp-239-tuple-struct-outcomedeployer-42290c0	0	0	serde Visitor::expecting (tuple struct OutcomeDeployer) (0x42290c0)
+0x4229180	0x4229199	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-4229180	0	0	risk Visitor::expecting(enum ReferenceOracleMode) (0x4229180)
+0x42291a0	0x42291b9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-42291a0	0	0	risk Visitor::expecting(struct ReferenceOracleConfigChange) (0x42291a0)
+0x42291c0	0x42291d9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-42291c0	0	0	risk Visitor::expecting(struct ReferenceOracleConfigs) (0x42291c0)
+0x4229220	0x4229239	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-004-enum-leverage-4229220	0	0	serde Visitor::expecting (enum Leverage) (0x4229220)
+0x4229440	0x4229459	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-4229440	0	0	risk Visitor::expecting(struct variant Leverage::Isolated) (0x4229440)
+0x42294c0	0x42294d9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-42294c0	0	0	risk Visitor::expecting(struct ReferenceOracleConfig) (0x42294c0)
+0x42294e0	0x42294f9	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-42294e0	0	0	serde Visitor::expecting (struct UserState) (0x42294e0)
+0x4229520	0x4229539	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-224-tuple-struct-boletoken-4229520	0	0	serde Visitor::expecting (tuple struct BoleToken) (0x4229520)
+0x42295f0	0x4229609	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-243-tuple-struct-rawleverage-42295f0	0	0	serde Visitor::expecting (tuple struct RawLeverage) (0x42295f0)
+0x42298b0	0x42298c9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-42298b0	0	0	risk Visitor::expecting(enum ReferenceOracleScalar) (0x42298b0)
+0x42298f0	0x4229909	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-098-struct-positionmap-42298f0	0	0	serde Visitor::expecting (struct PositionMap) (0x42298f0)
+0x4305a20	0x4305af6	214	registered_risk	debug_display_fmt	registered	0	node115-fp-w5-risk-4305a20	0	0	risk position_index_fmt_4305a20 (RE-007-node115-stream-e2-debug-byte-matches)
+0x43e00a0	0x43e0118	120	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-43e00a0	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_bool::<rmp_serde[47f5390e286b2be]::decode::Error> (0x43e00a0)
+0x43e4f20	0x43e4f93	115	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-43e4f20	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_unit::<rmp_serde[47f5390e286b2be]::decode::Error> (0x43e4f20)
+0x43e8aa0	0x43e8b1d	125	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-43e8aa0	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde[47f5390e286b2be]::decode::Error> (0x43e8aa0)
+0x43ed120	0x43ed193	115	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-43ed120	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_newtype_struct::<rmp_serde[47f5390e286b2be]::decode::E (0x43ed120)
+0x43f5770	0x43f57ec	124	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-43f5770	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_i8::<rmp_serde[47f5390e286b2be]::decode::Error> (0x43f5770)
+0x43f8c70	0x43f8cec	124	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-43f8c70	0	1	<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::<serde_core::de::value::U8Deserializer<rmp_serde[47f5390e286b2be]::decode::Error>> (0x43f8c70)
+0x43fd660	0x43fd6dd	125	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-43fd660	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_f32::<rmp_serde[47f5390e286b2be]::decode::Error> (0x43fd660)
+0x4403810	0x4403889	121	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-4403810	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_f64::<rmp_serde[47f5390e286b2be]::decode::Error> (0x4403810)
+0x44063c0	0x440643c	124	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-44063c0	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_i16::<rmp_serde[47f5390e286b2be]::decode::Error> (0x44063c0)
+0x440e8f0	0x440e96b	123	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-440e8f0	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_i32::<rmp_serde[47f5390e286b2be]::decode::Error> (0x440e8f0)
+0x4414230	0x44142a8	120	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-4414230	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_i64::<rmp_serde[47f5390e286b2be]::decode::Error> (0x4414230)
+0x441e000	0x441e07d	125	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-441e000	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_str::<rmp_serde[47f5390e286b2be]::decode::Error> (0x441e000)
+0x4420880	0x44208fb	123	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-4420880	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_u16::<rmp_serde[47f5390e286b2be]::decode::Error> (0x4420880)
+0x4422420	0x442249a	122	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-4422420	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_u32::<rmp_serde[47f5390e286b2be]::decode::Error> (0x4422420)
+0x44246b0	0x4424728	120	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-44246b0	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_u64::<rmp_serde[47f5390e286b2be]::decode::Error> (0x44246b0)
+0x442db80	0x442dc10	144	registered_risk,src_cited	margin_tables_and_folds	registered	0	node115-risk-deficit-consume-442db80	2	0	rayon 1.10.0 FlatMapIterFolder<ListVecFolder<Deficit>, F>::consume with F = |(user, state)| state.margin_deficits(user, p.req, p.cap, o, st) (0x442db80)
+0x444ceb0	0x444d03a	394	registered_risk	other_risk	registered	0	node115-fp-serde-444ceb0	0	1	risk enum visit_bytes [disabled, reduceOnly, enabled] (0x444ceb0)
+0x444d040	0x444d1bc	380	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-444d040	0	1	risk risk enum visit_bytes [disabled, reduceOnly, enabled] (0x444d040)
+0x444d1c0	0x444d247	135	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-enum-asset-trading-mode-rmp-444d1c0	0	1	l1/clearinghouse AssetTradingMode (3-variant) RMP visit_str (0x444d1c0)
+0x44647c0	0x44649dc	540	registered_risk,src_cited	spot_clearinghouse_and_outcomes	registered	0	node115-fp-serde2-risk-44647c0	0	1	risk risk enum visit_bytes [StandaloneOutcome, Question, QuestionOutcome] (0x44647c0)
+0x44649e0	0x4464a82	162	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-fp-outcome-kind-rmp-44649e0	0	1	l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)
+0x446b840	0x446bc30	1008	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-position-rank-446b840	0	2	position rank, rank
+0x446bcd0	0x446bdcd	253	registered_risk,src_cited	clearinghouse_positions_and_liquidation	registered	0	node115-risk-position-query-446bcd0	0	3	position query, size
+0x446bf60	0x446c1fa	666	closure_loc	oracle_and_pricing	uncompared	1		1	2	
+0x446c200	0x4472001	24065	closure_loc	oracle_and_pricing	uncompared	1		3	42	
+0x4472010	0x4472b92	2946	closure_loc	oracle_and_pricing	uncompared	1		1	10	
+0x4473440	0x4473d07	2247	closure_loc	oracle_and_pricing	uncompared	1		2	7	
+0x4473d10	0x44770e5	13269	closure_loc,src_cited	oracle_and_pricing	uncompared	1		6	42	src/node115-risk-deficit-consume
+0x447adf0	0x447c3a4	5556	closure_loc	oracle_and_pricing	uncompared	1		0	11	
+0x447c3b0	0x447c612	610	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	2	src/node115-risk-ntl-value-readers
+0x447c7d0	0x447d1cc	2556	closure_loc	oracle_and_pricing	uncompared	1		1	11	Clearinghouse::update_leverage_gate
+0x447d1d0	0x447d75b	1419	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		1	9	src/clearinghouse
+0x447e7c0	0x447e804	68	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w9-risk-447e7c0	0	1	risk Clearinghouse::user_field48 (l1/src/clearinghouse/clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-wave2-byte-matches)
+0x447e810	0x447ebee	990	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-add-margin-447e810	0	3	margin addition, add_margin
+0x447ebf0	0x447ede4	500	risk_bracketed	other_risk	uncompared	0		0	4	
+0x447edf0	0x447f948	2904	risk_bracketed	other_risk	uncompared	0		0	16	
+0x447f950	0x447fab8	360	registered_risk,src_cited	oracle_and_pricing	registered	0	node115-risk-average-samples-447f950	0	3	oracle price-average batch: for each (asset, px) of a consumed Vec<(u64, u64)>, skip assets in a BTreeSet<u64> at +0x4c8, else L1Map entry(asset).or_default() at +0x238 and update(now, px, asset, &meta) (0x447f950)
+0x447fac0	0x447fe8e	974	risk_bracketed	other_risk	uncompared	0		0	1	
+0x447fe90	0x44810cf	4671	closure_loc,risk_bracketed	oracle_and_pricing	uncompared	1		1	7	
+0x44810d0	0x44811ce	254	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-risk-asset-notional-44810d0	1	2	open interest, open_interest
+0x44811d0	0x44812b0	224	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w7-risk-44811d0	0	0	risk Clearinghouse::scale_u64_by_rate (l1/src/clearinghouse/clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)
+0x44812b0	0x4481374	196	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w7-risk-44812b0	0	0	risk Clearinghouse::scale_i64_by_rate (l1/src/clearinghouse/clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)
+0x4482950	0x44830f3	1955	closure_loc	clearinghouse_positions_and_liquidation	uncompared	1		1	9	
+0x44831a0	0x44834f3	851	registered_risk,src_cited	margin_tables_and_folds	extent-mismatch	0	node115-risk-leverage-update-44831a0	0	3	Per-user position leverage update: look up the user (20-byte key) and the asset position, return when the leverage is unchanged, otherwise store it and move the margin aggregate of the user from old to new margin (saturating, reported) (extent mismatch: built size differs from 851 B) (0x44831a0)
+0x4485840	0x448599f	351	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-oracle-notional-4485840	0	1	Signed size times local oracle mark (full asset key)
+0x44859a0	0x448678d	3565	closure_loc,risk_bracketed	clearinghouse_positions_and_liquidation	uncompared	1		2	9	
+0x4486790	0x44868e7	343	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-netting-margin-4486790	1	0	Paired pre-settlement margin checks for child netting
+0x44868f0	0x4487597	3239	closure_loc,risk_bracketed	oracle_and_pricing	uncompared	1		1	4	
+0x44875a0	0x4487901	865	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-risk-rest-order-44875a0	0	5	resting perp order, rest
+0x4487910	0x4487da8	1176	src_cited,risk_bracketed	clearinghouse_positions_and_liquidation	uncompared	0		1	5	src/node115-position-transition
+0x4487db0	0x4487f9a	490	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-risk-user-pos-apply-4487db0	0	5	resting perp order, release
+0x4487fa0	0x44881ad	525	risk_bracketed	other_risk	uncompared	0		0	3	
+0x44881b0	0x44882ff	335	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-risk-position-query-44881b0	0	3	position query, is_exactly
+0x4488300	0x44883e3	227	registered_risk	oracle_and_pricing	registered	0	node115-fp-w7-risk-4488300	0	0	risk Clearinghouse::check_oracle_price_deviation (l1/src/clearinghouse/clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)
+0x44883f0	0x448881f	1071	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-risk-asset-notional-44883f0	1	1	open interest, at_cap
+0x4488820	0x44889e4	452	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-risk-position-query-4488820	0	3	position query, check_cross
+0x44889f0	0x4488dfb	1035	risk_bracketed	other_risk	uncompared	0		0	0	
+0x4488e00	0x44895ee	2030	closure_loc,risk_bracketed	oracle_and_pricing	uncompared	1		0	1	
+0x44895f0	0x44896ed	253	registered_risk,src_cited	clearinghouse_positions_and_liquidation	registered	0	node115-risk-position-query-44895f0	0	3	position query, size
+0x44896f0	0x448a362	3186	risk_bracketed	other_risk	uncompared	0		0	14	
+0x448a370	0x448a475	261	registered_risk,src_cited	clearinghouse_positions_and_liquidation	registered	0	node115-risk-position-query-448a370	0	3	position query, word_30
+0x448a480	0x448aa2b	1451	risk_bracketed	other_risk	uncompared	0		0	7	
+0x448aa30	0x448ae1a	1002	risk_bracketed	other_risk	uncompared	0		0	6	
+0x448ae20	0x448b388	1384	risk_bracketed	other_risk	uncompared	0		1	6	
+0x448b390	0x448b40c	124	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-448b390	0	1	<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::<serde_core::de::value::U8Deserializer<rmp_serde[47f5390e286b2be]::decode::Error>> (0x448b390)
+0x448b410	0x448b7f8	1000	risk_bracketed	other_risk	uncompared	0		0	3	
+0x448b800	0x448b967	359	registered_risk,closure_loc,src_cited	margin_tables_and_folds	registered	1	node115-risk-position-summary-448b800	0	0	Five-way position margin summary and isolated account value
+0x448b970	0x448b9cd	93	registered_risk,src_cited	clearinghouse_positions_and_liquidation	registered	0	node115-risk-leverage-default-448b970	0	1	Per-asset user entry is default: fields +0x10 and +0x30 zero and the two-variant leverage at +0 equal to the perp default leverage (0x420adb0) (0x448b970)
+0x448b9d0	0x448bc2c	604	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	0	src/node115-position-transition
+0x4491020	0x4491226	518	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-entry-4491020	0	2	serde-derived Serialize of a one-field struct into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, key ntt (0x7d26bd, 3 bytes) with the field at +0x0 through serialize_entry 0x465f2b0, then the object end inline (0x4491020)
+0x44942a0	0x44943ee	334	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-44942a0	0	3	risk struct serialize BoleRateCurve (0x44942a0)
+0x44a2560	0x44a2697	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-44a2560	0	2	risk enum serialize Fam17 (0x44a2560)
+0x44a26a0	0x44a28b9	537	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-44a26a0	0	1	risk enum serialize Fam17 (0x44a26a0)
+0x44d9060	0x44d9504	1188	src_cited	oracle_and_pricing	uncompared	0		0	3	src/node115-risk-mark-collect
+0x44d9e40	0x44da07b	571	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser5-risk-44d9e40	0	9	risk struct serialize FundingTrackerB (0x44d9e40)
+0x44db9d0	0x44dbaad	221	registered_risk	debug_display_fmt	registered	0	node115-fp-w5-risk-44db9d0	0	0	risk adl_requirement_ref_fmt_44db9d0 (RE-007-node115-stream-e2-debug-byte-matches)
+0x44dbc30	0x44dbcef	191	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-44dbc30	0	0	risk <&&Position as Debug>::fmt (0x44dbc30)
+0x44dc030	0x44dc049	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-44dc030	0	0	risk Visitor::expecting(struct PerpData) (0x44dc030)
+0x44dc1f0	0x44dc209	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-44dc1f0	0	0	risk Visitor::expecting(enum Hip3CrossMarginTradingMode) (0x44dc1f0)
+0x44dc210	0x44dc229	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-44dc210	0	0	risk Visitor::expecting(tuple struct Clearinghouses) (0x44dc210)
+0x44dc310	0x44dc329	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-034-struct-clearinghouse-44dc310	0	0	serde Visitor::expecting (struct Clearinghouse) (0x44dc310)
+0x44dc490	0x44dc4a9	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-44dc490	0	0	risk Visitor::expecting(struct UserData) (0x44dc490)
+0x44dc650	0x44dc669	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-44dc650	0	0	risk Visitor::expecting(struct FundingTracker) (0x44dc650)
+0x44dc730	0x44dc749	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-44dc730	0	0	risk Visitor::expecting(struct Position) (0x44dc730)
+0x44dc750	0x44dc769	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-44dc750	0	0	risk Visitor::expecting(enum Hip3BackstopLiquidatorMode) (0x44dc750)
+0x44dc7d0	0x44dc7e9	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-44dc7d0	0	0	risk Visitor::expecting(struct UserStates) (0x44dc7d0)
+0x44dc910	0x44dc929	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-44dc910	0	0	risk Visitor::expecting(tuple struct MaxLeverage) (0x44dc910)
+0x44dc950	0x44dc969	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-44dc950	0	0	serde Visitor::expecting (struct UserState) (0x44dc950)
+0x44dcb50	0x44dcb69	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-44dcb50	0	0	risk Visitor::expecting(struct CumFunding) (0x44dcb50)
+0x44dcbf0	0x44dcc09	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-44dcbf0	0	0	risk Visitor::expecting(tuple struct MarginTableId) (0x44dcbf0)
+0x44dcf80	0x44dd1a4	548	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-ntl-share-44dcf80	0	0	clearinghouse notional share: ntl = px*sz with unwrap at clearinghouse.rs:179, scale*|ntl|/total clamped to i64, saturating Ntl subtractions reported at impl_ntl.rs:70 (0x44dcf80)
+0x44e0810	0x44e0b5a	842	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	1	src/clearinghouse
+0x44e7cc0	0x44e7eb3	499	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-wst-w1-risk-44e7cc0	1	0	Leverage::fmt (.text._ZN71_$LT$hl_node115_fp_wst_w1_lib..Leverage$u20$as$u20$core..fmt..Debug$GT$3fmt17h41f1b9198372fba3E)
+0x44e85c0	0x44e86c4	260	registered_risk	debug_display_fmt	registered	0	node115-fp-w5-risk-44e85c0	0	0	risk cum_funding_fmt_44e85c0 (RE-007-node115-stream-e2-debug-byte-matches)
+0x44e87a0	0x44e88c5	293	registered_risk	debug_display_fmt	registered	0	node115-fp-w5-risk-44e87a0	0	1	risk raw_leverage_fmt_44e87a0 (RE-007-node115-stream-e2-debug-byte-matches)
+0x44eaf00	0x44eb025	293	registered_risk	debug_display_fmt	registered	0	node115-fp-w5-risk-44eaf00	0	1	risk margin_table_id_fmt_44eaf00 (RE-007-node115-stream-e2-debug-byte-matches)
+0x452a160	0x452a179	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-452a160	0	0	risk Visitor::expecting(tuple struct PxEmaTracker) (0x452a160)
+0x4550ee0	0x4550fc4	228	registered_risk,src_cited	margin_tables_and_folds	registered	0	node115-risk-margin-count-through-4550ee0	0	0	alloc (rustc 1.95.0) VecDeque<(u64, 32-byte row)>::partition_point(|(k, _)| k <= key) instantiated by the margin-table range (0x4550ee0)
+0x45510d0	0x45511b2	226	registered_risk,src_cited	margin_tables_and_folds	registered	0	node115-risk-margin-count-below-45510d0	0	0	alloc (rustc 1.95.0) VecDeque<(u64, 32-byte row)>::partition_point(|(k, _)| k < key) instantiated by the margin-table range (0x45510d0)
+0x4556c50	0x4556d6b	283	registered_risk,src_cited	margin_tables_and_folds	registered	0	node115-risk-margin-search-4556c50	0	0	alloc VecDeque::binary_search_by for custom margin table IDs
+0x4648350	0x4648ab7	1895	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-entry-4648350	0	4	serialize_entry::<str, pair list> with 24-byte elements written as [u64 at +0x8, u64 at +0x10] (keys through the second itoa copy 0x4301950, values through 0x3d169d0); reached through the key-folded serialize_field 0x3d2bb00 (3-byte key at 0x7ba9d3) from the question/outcome book serializer 0x3c0b390 (0x4648350)
+0x4649b80	0x464a259	1753	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-entry-4649b80	1	3	SerializeMap::serialize_entry::<str, Vec<pair>> for serde_json Compound<&mut Vec<u8>, PrettyFormatter>: serialize_key 0x4713ba0, then a pretty JSON array of 0x60-byte elements, each written as the pair [u64 at +0x58 (itoa u64 write 0x3d169d0), 4-key question struct at +0x0 (call 0x3c03c10)] (0x4649b80)
+0x464fb00	0x46501d9	1753	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-entry-464fb00	1	3	Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0xa0-byte elements: [u64 at +0x98, 5-key OutcomeSpec-shaped serializer at +0x0 (call 0x3c050b0)] (0x464fb00)
+0x4658ca0	0x465905b	955	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-entry-4658ca0	0	3	serialize_entry::<str, ring buffer of u64> for field sqp of SettledOutcomeHistory (+0xd8): the contiguous tail from the head, then the wrapped prefix, each u64 through 0x3d169d0 (0x4658ca0)
+0x465a9e0	0x465ad9b	955	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-entry-465a9e0	0	3	serialize_entry::<str, ring buffer of u64> for field sqpq of SettledOutcomeHistory (+0xf8): the contiguous tail from the head, then the wrapped prefix, each u64 through 0x3d169d0 (0x465a9e0)
+0x465cac0	0x465d199	1753	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-entry-465cac0	1	3	Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0xc0-byte elements: [u64 at +0xb8, 3-key o/f/d serializer, not registered (parked: 678 B target vs 558 B rebuild) at +0x0 (call 0x3c033f0)] (0x465cac0)
+0x465e1c0	0x465e927	1895	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-entry-465e1c0	0	3	serialize_entry::<str, pair list> for field sotq of SettledOutcomeHistory (0x3c03df0): 24-byte elements written as [u64 at +0x8, u64 at +0x10], both through the itoa u64 writer 0x3d169d0; the qword at +0x0 is not read (0x465e1c0)
+0x466e1a0	0x466e879	1753	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-risk-question-entry-466e1a0	1	3	Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0x78-byte elements: [u64 at +0x70, 5-key Question serializer at +0x0 (call 0x3c0c1e0)] (0x466e1a0)
+0x467f8d0	0x467fa28	344	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-467f8d0	0	1	risk risk struct visit_bytes [operation, token, amount] (0x467f8d0)
+0x467fa30	0x467fb7a	330	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-467fa30	0	1	risk risk struct visit_bytes [operation, token, amount] (0x467fa30)
+0x467fba0	0x467fc29	137	registered_risk	serde_rmp_wire	registered	0	node115-fp-borrow-lend-field-rmp-467fba0	0	1	l1/bole BorrowLendField RMP visit_str (0x467fba0)
+0x4682760	0x4682779	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-4682760	0	0	risk Visitor::expecting(struct LiquidateAction) (0x4682760)
+0x4682ab0	0x4682d32	642	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4682ab0	0	1	risk risk struct visit_bytes [e, r, b, btp, ... (18 total)] (0x4682ab0) visit_bytes (0x4682ab0)
+0x4682d40	0x4682fd0	656	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4682d40	0	1	risk risk enum visit_bytes [e, r, b, btp, ... (18 total)] (0x4682d40) visit_bytes (0x4682d40)
+0x46831b0	0x4683374	452	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-46831b0	0	1	risk risk enum visit_str [e, r, b, btp, ... (18 total)] (0x46831b0) visit_str (0x46831b0)
+0x46844c0	0x468465e	414	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde3-risk-46844c0	0	1	risk risk struct visit_bytes [user, defaultLiquidator, request] (0x46844c0)
+0x4684660	0x468480c	428	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-4684660	0	1	risk risk struct visit_bytes [user, defaultLiquidator, request] (0x4684660)
+0x468b560	0x468b656	246	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-468b560	0	1	risk risk enum visit_bytes [Cross, Isolated] (0x468b560)
+0x468b660	0x468b764	260	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-468b660	0	1	risk risk enum visit_bytes [Cross, Isolated] (0x468b660)
+0x468def0	0x468e018	296	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-468def0	0	1	risk risk struct visit_bytes [operation, token, wei] (0x468def0)
+0x468e020	0x468e156	310	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-468e020	0	1	risk risk struct visit_bytes [operation, token, wei] (0x468e020)
+0x4690a70	0x4690b2b	187	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4690a70	0	1	risk risk enum visit_bytes [G, P] (0x4690a70) visit_bytes (0x4690a70)
+0x4690b30	0x4690b70	64	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-4690b30	0	1	risk risk enum visit_str [G, P] (0x4690b30) visit_str (0x4690b30)
+0x4690b70	0x4690c63	243	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4690b70	0	1	risk risk enum visit_bytes [l, L, i, d, ... (6 total)] (0x4690b70) visit_bytes (0x4690b70)
+0x4690c70	0x4690d71	257	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4690c70	0	1	risk risk enum visit_bytes [l, L, i, d, ... (6 total)] (0x4690c70) visit_bytes (0x4690c70)
+0x4690d80	0x4690df2	114	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-4690d80	0	1	risk risk enum visit_str [l, L, i, d, ... (6 total)] (0x4690d80) visit_str (0x4690d80)
+0x4691b40	0x4691c23	227	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4691b40	0	1	risk risk enum visit_bytes [d, v, l, a] (0x4691b40) visit_bytes (0x4691b40)
+0x4691c30	0x4691d05	213	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4691c30	0	1	risk risk struct visit_bytes [d, v, l, a] (0x4691c30) visit_bytes (0x4691c30)
+0x4691d10	0x4691d70	96	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-4691d10	0	1	risk risk enum visit_str [d, v, l, a] (0x4691d10) visit_str (0x4691d10)
+0x46929f0	0x4692ad3	227	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-46929f0	0	1	risk risk enum visit_bytes [d, s, i, m] (0x46929f0) visit_bytes (0x46929f0)
+0x4692ae0	0x4692bb5	213	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4692ae0	0	1	risk risk enum visit_bytes [d, s, i, m] (0x4692ae0) visit_bytes (0x4692ae0)
+0x4692bc0	0x4692c20	96	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-4692bc0	0	1	risk risk enum visit_str [d, s, i, m] (0x4692bc0) visit_str (0x4692bc0)
+0x4693310	0x4693432	290	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4693310	0	1	risk risk struct visit_bytes [d, D, r, w, ... (9 total)] (0x4693310) visit_bytes (0x4693310)
+0x4693440	0x4693570	304	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4693440	0	1	risk risk enum visit_bytes [d, D, r, w, ... (9 total)] (0x4693440) visit_bytes (0x4693440)
+0x4693570	0x46935fd	141	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-4693570	0	1	risk risk enum visit_str [d, D, r, w, ... (9 total)] (0x4693570) visit_str (0x4693570)
+0x4693600	0x4693689	137	registered_risk	serde_rmp_wire	registered	0	node115-fp-w4-4693600	0	1	risk Clearinghouse/Bole 9-tag compact JSON visit_str (0x4693600)
+0x4695d60	0x4695e54	244	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4695d60	0	1	risk risk struct visit_bytes [m, n, r, k, ... (5 total)] (0x4695d60) visit_bytes (0x4695d60)
+0x4695e60	0x4695f42	226	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4695e60	0	1	risk risk enum visit_bytes [m, n, r, k, ... (5 total)] (0x4695e60) visit_bytes (0x4695e60)
+0x4695f50	0x4695fb9	105	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-4695f50	0	1	risk risk enum visit_str [m, n, r, k, ... (5 total)] (0x4695f50) visit_str (0x4695f50)
+0x4698600	0x4698792	402	registered_risk	other_risk	registered	0	node115-fp-serde-4698600	0	1	risk struct visit_bytes [pmdl, pmln, pmbm, ... (7 total)] (0x4698600)
+0x46989d0	0x4698b54	388	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-46989d0	0	1	risk risk struct visit_bytes [pmdl, pmln, pmbm, ... (7 total)] (0x46989d0)
+0x4698f20	0x4698fee	206	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-field-portfolio-margin-limits-rmp-4698f20	0	1	l1/clearinghouse PortfolioMarginLimits fields (7f) RMP visit_str (0x4698f20)
+0x4699160	0x4699244	228	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-field-portfolio-margin-limits-json-4699160	0	1	l1/clearinghouse PortfolioMarginLimits fields (7f) JSON visit_str (0x4699160)
+0x46996b0	0x469976b	187	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-46996b0	0	1	risk risk enum visit_bytes [n, p] (0x46996b0) visit_bytes (0x46996b0)
+0x4699770	0x46997b0	64	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-4699770	0	1	risk risk enum visit_str [n, p] (0x4699770) visit_str (0x4699770)
+0x469b990	0x469bc9f	783	closure_loc,src_cited	margin_tables_and_folds	uncompared	1		0	3	Position::margin_test
+0x469be20	0x469c4f4	1748	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		0	3	src/clearinghouse
+0x46ddcd0	0x46ddce9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-46ddcd0	0	0	risk Visitor::expecting(struct UnvalidatedReferenceOracleConfigChange) (0x46ddcd0)
+0x46de250	0x46de269	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-46de250	0	0	risk Visitor::expecting(struct RawMarginTier) (0x46de250)
+0x46de270	0x46de289	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-46de270	0	0	risk Visitor::expecting(struct RawMarginTable) (0x46de270)
+0x4825500	0x48255b5	181	registered_risk	serde_rmp_wire	registered	0	node115-fp-wst-w1-risk-4825500	0	2	OracleSnapshot::visit_seq (.text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..CancelAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h5a9232d5de37713cE)
+0x4827c70	0x4827e65	501	registered_risk	serde_rmp_wire	registered	0	node115-fp-wst-w1-risk-4827c70	0	3	RawMarginTable::visit_seq (.text._ZN194_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..RawMarginTable$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h0814fecead06e31aE)
+0x49394a0	0x493aa1b	5499	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-49394a0	3	15	<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::Position as serde_core::de::Deseri (0x49394a0)
+0x4b3ae10	0x4b3bfd0	4544	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-4b3ae10	0	14	<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::RateCurve as serde_core::de::Deser (0x4b3ae10)
+0x4d53900	0x4d53a4f	335	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-4d53900	0	3	risk struct serialize MarginSummary (0x4d53900)
+0x4d53a50	0x4d54042	1522	risk_bracketed	other_risk	uncompared	0		0	4	
+0x4d54050	0x4d541e8	408	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser4-risk-4d54050	0	6	risk struct serialize ClearinghouseStateApi (0x4d54050)
+0x4d6ceb0	0x4d6cf7d	205	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-4d6ceb0	0	1	risk risk enum visit_bytes [e, a, d] (0x4d6ceb0) visit_bytes (0x4d6ceb0)
+0x4d6cf80	0x4d6cfce	78	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-4d6cf80	0	1	risk risk enum visit_str [e, a, d] (0x4d6cf80) visit_str (0x4d6cf80)
+0x4d6cfd0	0x4d6d0f6	294	registered_risk	other_risk	registered	0	node115-fp-serde-4d6cfd0	0	1	risk enum visit_bytes [usdtUsdcPx, nativePx] (0x4d6cfd0)
+0x4d6d100	0x4d6d165	101	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-enum-spot-px-kind-rmp-4d6d100	0	1	l1/clearinghouse SpotPxKind (2-variant) RMP visit_str (0x4d6d100)
+0x4d72120	0x4d72348	552	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-4d72120	0	4	risk struct serialize MarginTierSnake (0x4d72120)
+0x4d72350	0x4d724aa	346	risk_bracketed	other_risk	uncompared	0		0	4	
+0x4d724b0	0x4d72762	690	risk_bracketed	other_risk	uncompared	0		0	2	
+0x4d72770	0x4d72953	483	risk_bracketed	other_risk	uncompared	0		0	1	
+0x4d72960	0x4d72a8d	301	risk_bracketed	other_risk	uncompared	0		0	2	
+0x4d72a90	0x4d72c85	501	risk_bracketed	other_risk	uncompared	0		1	6	
+0x4d72c90	0x4d72dfc	364	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-4d72c90	0	1	risk enum serialize Fam22 (0x4d72c90)
+0x4d72e00	0x4d72ede	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-4d72e00	0	2	risk enum serialize Fam22 (0x4d72e00)
+0x4d77860	0x4d77afd	669	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-4d77860	0	6	risk struct serialize SpotClearinghouseBalances (0x4d77860)
+0x4d9bec0	0x4d9bed9	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-4d9bec0	0	0	serde Visitor::expecting (struct UserState) (0x4d9bec0)
+0x4d9bf00	0x4d9bf19	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-074-struct-liquidationcounters-4d9bf00	0	0	serde Visitor::expecting (struct LiquidationCounters) (0x4d9bf00)
+0x4d9bf80	0x4d9bf99	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-4d9bf80	0	0	risk Visitor::expecting(struct ReferenceOracleConfigs) (0x4d9bf80)
+0x4d9c000	0x4d9c019	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-4d9c000	0	0	risk Visitor::expecting(tuple struct PortfolioMarginReturns) (0x4d9c000)
+0x4d9c390	0x4d9c3a9	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-4d9c390	0	0	risk Visitor::expecting(struct MarginTableSerde) (0x4d9c390)
+0x4d9c4d0	0x4d9c4e9	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-4d9c4d0	0	0	risk Visitor::expecting(struct UserBalance) (0x4d9c4d0)
+0x4d9c610	0x4d9c629	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-4d9c610	0	0	serde Visitor::expecting (struct UserState) (0x4d9c610)
+0x4d9c690	0x4d9c6a9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-4d9c690	0	0	risk Visitor::expecting(enum ReferenceOracleMode) (0x4d9c690)
+0x4d9c6b0	0x4d9c6c9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-4d9c6b0	0	0	risk Visitor::expecting(struct ReferenceOracleConfigChange) (0x4d9c6b0)
+0x4d9c6d0	0x4d9c6e9	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-4d9c6d0	0	0	risk Visitor::expecting(struct MarginTierSerde) (0x4d9c6d0)
+0x4d9c860	0x4d9c879	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-4d9c860	0	0	risk Visitor::expecting(enum ReferenceOracleScalar) (0x4d9c860)
+0x4d9c8e0	0x4d9c8f9	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-224-tuple-struct-boletoken-4d9c8e0	0	0	serde Visitor::expecting (tuple struct BoleToken) (0x4d9c8e0)
+0x4d9c9e0	0x4d9c9f9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-4d9c9e0	0	0	risk Visitor::expecting(struct ReferenceOracleConfig) (0x4d9c9e0)
+0x4da3d30	0x4da3f19	489	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-mark-insert-4da3d30	1	2	Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x7c0
+0x4da45a0	0x4da4789	489	registered_risk,closure_loc,src_cited	oracle_and_pricing	registered	1	node115-risk-mark-insert-4da45a0	1	2	Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x1330
+0x50d8d90	0x50d8da9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-50d8d90	0	0	risk Visitor::expecting(tuple variant ReferenceOracleKey::Perp) (0x50d8d90)
+0x50d9580	0x50d9599	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-50d9580	0	0	risk Visitor::expecting(struct ReferenceOracle) (0x50d9580)
+0x50d9640	0x50d9659	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-w3-exp-011-enum-referenceoraclekey-50d9640	0	0	serde Visitor::expecting (enum ReferenceOracleKey) (0x50d9640)
+0x514ce10	0x514d076	614	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser4-risk-514ce10	0	8	risk struct serialize ApiPosition (0x514ce10)
+0x5173f20	0x51740cc	428	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-5173f20	0	1	risk risk struct visit_bytes [user, defaultLiquidator, request] (0x5173f20)
+0x51740d0	0x51741d4	260	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-51740d0	0	1	risk risk enum visit_bytes [Cross, Isolated] (0x51740d0)
+0x51751e0	0x51752ea	266	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde3-risk-51751e0	0	1	risk risk enum visit_bytes [proxy, setOracle] (0x51751e0)
+0x5176ca0	0x5176d86	230	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-5176ca0	0	1	risk risk struct visit_bytes [riskFreeRate] (0x5176ca0)
+0x5176d90	0x5176ee4	340	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-5176d90	0	1	risk risk struct visit_bytes [asset, isCross, leverage] (0x5176d90)
+0x5176ef0	0x5177009	281	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-5176ef0	0	1	risk risk struct visit_bytes [asset, isBuy, ntli] (0x5176ef0)
+0x5177170	0x51772b4	324	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde-5177170	0	1	risk enum visit_bytes [Oracle, ReferenceOracle] (0x5177170)
+0x51772c0	0x517732e	110	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-enum-oracle-source-kind-rmp-51772c0	0	1	l1/clearinghouse OracleSourceKind (2-variant) RMP visit_str (0x51772c0)
+0x5177330	0x5177434	260	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-serde2-risk-5177330	0	1	risk risk struct visit_bytes [asset, leverage] (0x5177330)
+0x517e8e0	0x517eb85	677	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-517e8e0	0	4	risk struct serialize OracleErrorGuard (0x517e8e0)
+0x517f110	0x517f1ee	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-517f110	0	2	risk enum serialize Fam54 (0x517f110)
+0x517fb30	0x517fc76	326	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-517fb30	0	3	risk struct serialize OracleDailyPx (0x517fb30)
+0x517fc80	0x517fdc6	326	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-517fc80	0	2	risk struct serialize OraclePxMaps (0x517fc80)
+0x517fdd0	0x517feae	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-wst-w1-risk-517fdd0	0	4	OraclePxs::serialize (.text._ZN24hl_node115_fp_wst_w1_lib1_97_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..EvmRawTxAction$GT$9serialize17h0ba2f7e327134ee3E)
+0x5180740	0x5180a24	740	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser5-risk-5180740	1	10	risk struct serialize OracleTracker (0x5180740)
+0x5181da0	0x51821a5	1029	src_cited	oracle_and_pricing	uncompared	0		0	0	src/node115-oracle-nested-keys
+0x51821b0	0x518263f	1167	src_cited	oracle_and_pricing	uncompared	0		0	0	src/node115-oracle-nested-keys
+0x5182640	0x5182b58	1304	src_cited	oracle_and_pricing	uncompared	0		0	0	src/node115-oracle-nested-keys
+0x5182b60	0x5183012	1202	src_cited	oracle_and_pricing	uncompared	0		0	0	src/node115-oracle-nested-keys
+0x51ad3d0	0x51ad3e9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-51ad3d0	0	0	risk Visitor::expecting(struct OracleUpdates) (0x51ad3d0)
+0x51ad3f0	0x51ad409	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-51ad3f0	0	0	risk Visitor::expecting(enum OracleUpdatesLabel) (0x51ad3f0)
+0x51ad450	0x51ad469	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-51ad450	0	0	risk Visitor::expecting(struct MidToSpotOracleEmaTracker) (0x51ad450)
+0x51ad470	0x51ad489	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-51ad470	0	0	risk Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x51ad470)
+0x51ad510	0x51ad529	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-51ad510	0	0	risk Visitor::expecting(struct UpdateUserLeverageAction) (0x51ad510)
+0x51ad6e0	0x51ad6f9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-098-struct-positionmap-51ad6e0	0	0	serde Visitor::expecting (struct PositionMap) (0x51ad6e0)
+0x51ad720	0x51ad739	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-51ad720	0	0	risk Visitor::expecting(struct OracleSnapshot) (0x51ad720)
+0x51ad7a0	0x51ad7b9	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-51ad7a0	0	0	risk Visitor::expecting(struct Oracle) (0x51ad7a0)
+0x51ad7e0	0x51ad7f9	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-51ad7e0	0	0	risk Visitor::expecting(struct UserData) (0x51ad7e0)
+0x51ad9e0	0x51ad9f9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-51ad9e0	0	0	risk Visitor::expecting(struct LiquidateAction) (0x51ad9e0)
+0x51adb50	0x51adb69	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-51adb50	0	0	risk Visitor::expecting(struct PerpData) (0x51adb50)
+0x51adc10	0x51adc29	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-51adc10	0	0	risk Visitor::expecting(struct OraclePx) (0x51adc10)
+0x51cbac0	0x51cbc3d	381	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-51cbac0	0	5	risk struct serialize FundingPaymentEvent (0x51cbac0)
+0x51cccc0	0x51cce2d	365	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser4-risk-51cccc0	0	5	risk struct serialize OracleUpdateAuxEvent (0x51cccc0)
+0x534be30	0x534bf88	344	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-534be30	0	1	risk risk struct visit_bytes [operation, token, amount] (0x534be30)
+0x534bf90	0x534c019	137	registered_risk	serde_rmp_wire	registered	0	node115-fp-borrow-lend-field-rmp-534bf90	0	1	l1/bole BorrowLendField RMP visit_str (0x534bf90)
+0x534dbc0	0x534de50	656	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-534dbc0	0	1	risk risk enum visit_bytes [e, r, b, btp, ... (18 total)] (0x534dbc0) visit_bytes (0x534dbc0)
+0x534de50	0x534e014	452	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-534de50	0	1	risk risk enum visit_str [e, r, b, btp, ... (18 total)] (0x534de50) visit_str (0x534de50)
+0x5354620	0x5354820	512	registered_risk	other_risk	registered	0	node115-fp-serde-5354620	0	1	risk struct visit_bytes [pxs, externalPerpPxs, usdtUsdcPx, ... (4 total)] (0x5354620)
+0x5354820	0x53548dd	189	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-field-set-oracle-action-rmp-5354820	0	1	l1/clearinghouse SetOracleAction fields (4f) RMP visit_str (0x5354820)
+0x5357500	0x5357636	310	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-5357500	0	1	risk risk struct visit_bytes [operation, token, wei] (0x5357500)
+0x5358a30	0x5358aeb	187	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-5358a30	0	1	risk risk enum visit_bytes [G, P] (0x5358a30) visit_bytes (0x5358a30)
+0x5358af0	0x5358b30	64	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-5358af0	0	1	risk risk enum visit_str [G, P] (0x5358af0) visit_str (0x5358af0)
+0x5358b30	0x5358c31	257	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-5358b30	0	1	risk risk enum visit_bytes [l, L, i, d, ... (6 total)] (0x5358b30) visit_bytes (0x5358b30)
+0x5358c40	0x5358cb2	114	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-5358c40	0	1	risk risk enum visit_str [l, L, i, d, ... (6 total)] (0x5358c40) visit_str (0x5358c40)
+0x5359670	0x5359753	227	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-5359670	0	1	risk risk enum visit_bytes [d, v, l, a] (0x5359670) visit_bytes (0x5359670)
+0x5359760	0x53597c0	96	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-5359760	0	1	risk risk enum visit_str [d, v, l, a] (0x5359760) visit_str (0x5359760)
+0x5359b10	0x5359bf3	227	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-5359b10	0	1	risk risk enum visit_bytes [d, s, i, m] (0x5359b10) visit_bytes (0x5359b10)
+0x5359c00	0x5359c60	96	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-5359c00	0	1	risk risk enum visit_str [d, s, i, m] (0x5359c00) visit_str (0x5359c00)
+0x535a930	0x535aa60	304	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-535a930	0	1	risk risk enum visit_bytes [d, D, r, w, ... (9 total)] (0x535a930) visit_bytes (0x535a930)
+0x535aa60	0x535aaed	141	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-535aa60	0	1	risk risk enum visit_str [d, D, r, w, ... (9 total)] (0x535aa60) visit_str (0x535aa60)
+0x535baf0	0x535bbe4	244	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-535baf0	0	1	risk risk struct visit_bytes [m, n, r, k, ... (5 total)] (0x535baf0) visit_bytes (0x535baf0)
+0x535bbf0	0x535bc59	105	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-535bbf0	0	1	risk risk enum visit_str [m, n, r, k, ... (5 total)] (0x535bbf0) visit_str (0x535bbf0)
+0x535bd80	0x535bed1	337	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-535bd80	0	1	risk risk enum visit_bytes [Spot, Mark, ExternalPerp] (0x535bd80)
+0x535d010	0x535d136	294	registered_risk	other_risk	registered	0	node115-fp-serde-535d010	0	1	risk enum visit_bytes [usdtUsdcPx, nativePx] (0x535d010)
+0x535d680	0x535d812	402	registered_risk	other_risk	registered	0	node115-fp-serde-535d680	0	1	risk struct visit_bytes [pmdl, pmln, pmbm, ... (7 total)] (0x535d680)
+0x535dc20	0x535dcee	206	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-field-portfolio-margin-limits-rmp-535dc20	0	1	l1/clearinghouse PortfolioMarginLimits fields (7f) RMP visit_str (0x535dc20)
+0x535e720	0x535e91e	510	registered_risk	oracle_and_pricing	registered	0	node115-fp-serde2-risk-535e720	0	1	risk risk struct visit_bytes [oraclePxs, externalPerpPxs, scalarUpdates] (0x535e720)
+0x535e920	0x535e9db	187	registered_risk	other_risk	registered	0	node115-fp-serde4-risk-535e920	0	1	risk risk enum visit_bytes [n, p] (0x535e920) visit_bytes (0x535e920)
+0x535e9e0	0x535ea20	64	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde4-risk-535e9e0	0	1	risk risk enum visit_str [n, p] (0x535e9e0) visit_str (0x535e9e0)
+0x535f910	0x535fa2c	284	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-535f910	0	3	risk struct serialize MarginTierBound (0x535f910)
+0x535fa30	0x535fbb2	386	risk_bracketed	other_risk	uncompared	0		0	4	
+0x535fbc0	0x535fcfc	316	risk_bracketed	other_risk	uncompared	0		0	5	
+0x535fd00	0x535ff3d	573	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-535fd00	0	3	risk struct serialize MarginTierBound (0x535fd00)
+0x5360650	0x536076c	284	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-5360650	0	3	risk struct serialize MarginTableDesc (0x5360650)
+0x5360770	0x5360a15	677	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-5360770	0	4	risk struct serialize MarginTableDescK2 (0x5360770)
+0x5360f50	0x5361087	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-5360f50	0	2	risk enum serialize Fam55 (0x5360f50)
+0x5361090	0x5361297	519	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-5361090	0	1	risk enum serialize Fam55 (0x5361090)
+0x5361cb0	0x536211f	1135	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-risk-asset-decimals-5361cb0	0	3	#115 oracle and book prices of one asset as decimals, View::prices
+0x537e6a0	0x537e7ee	334	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-537e6a0	0	3	risk struct serialize BoleRateCurve (0x537e6a0)
+0x537e7f0	0x537e93f	335	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-537e7f0	0	3	risk struct serialize BoleRateCurve (0x537e7f0)
+0x53d0e10	0x53d0f2c	284	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-53d0e10	0	2	risk struct serialize UsdtUsdcNativePx (0x53d0e10)
+0x53d0f30	0x53d116d	573	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-53d0f30	0	2	risk struct serialize UsdtUsdcNativePx (0x53d0f30)
+0x53d27a0	0x53d2a43	675	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser3-risk-53d27a0	1	5	risk struct serialize BoleOpReqK2 (0x53d27a0)
+0x53d2e10	0x53d2f53	323	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser2-risk-53d2e10	0	4	risk struct serialize BorrowLendOpReq (0x53d2e10)
+0x53d5c10	0x53d5c29	25	registered_risk	spot_clearinghouse_and_outcomes	registered	0	node115-fp-w3-exp-239-tuple-struct-outcomedeployer-53d5c10	0	0	serde Visitor::expecting (tuple struct OutcomeDeployer) (0x53d5c10)
+0x53d5d90	0x53d5da9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-53d5d90	0	0	risk Visitor::expecting(struct BackstopLiquidatorTokenParams) (0x53d5d90)
+0x53d5f10	0x53d5f29	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-w3-exp-238-tuple-struct-oraclekindmap-53d5f10	0	0	serde Visitor::expecting (tuple struct OracleKindMap) (0x53d5f10)
+0x53d6030	0x53d6049	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-53d6030	0	0	risk Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x53d6030)
+0x53d6070	0x53d6089	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-w3-exp-007-enum-oraclekind-53d6070	0	0	serde Visitor::expecting (enum OracleKind) (0x53d6070)
+0x53d6610	0x53d6629	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-53d6610	0	0	risk Visitor::expecting(struct RawMarginTable) (0x53d6610)
+0x53d66d0	0x53d66e9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-53d66d0	0	0	risk Visitor::expecting(struct BackstopLiquidator) (0x53d66d0)
+0x53d68b0	0x53d68c9	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-53d68b0	0	0	risk Visitor::expecting(struct ScalarUpdates) (0x53d68b0)
+0x53d6a30	0x53d6a49	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-53d6a30	0	0	risk Visitor::expecting(struct RawMarginTier) (0x53d6a30)
+0x53d6a50	0x53d6a69	25	registered_risk	oracle_and_pricing	registered	0	node115-fp-dbg-w1-risk-53d6a50	0	0	risk Visitor::expecting(struct UnvalidatedReferenceOracleConfigChange) (0x53d6a50)
+0x543e990	0x543ec78	744	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-i3916-w6-risk-543e990	0	2	<SmallMapIter<u64, Pos64> as Iterator>::find_map liquidation order pricing (saturating, risk #3916, 0x543e990)
+0x545ea10	0x545eaee	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-545ea10	0	2	risk enum serialize LiquidationMethodMktFirst (0x545ea10)
+0x5470070	0x54701fa	394	registered_risk	other_risk	registered	0	node115-fp-serde-5470070	0	1	risk enum visit_bytes [disabled, reduceOnly, enabled] (0x5470070)
+0x5470200	0x5470287	135	registered_risk	serde_rmp_wire	registered	0	node115-fp-w3-enum-asset-trading-mode-rmp-5470200	0	1	l1/clearinghouse AssetTradingMode (3-variant) RMP visit_str (0x5470200)
+0x54797f0	0x5479a0c	540	registered_risk,src_cited	spot_clearinghouse_and_outcomes	registered	0	node115-fp-serde2-risk-54797f0	0	1	risk risk enum visit_bytes [StandaloneOutcome, Question, QuestionOutcome] (0x54797f0)
+0x5479a10	0x5479ab2	162	registered_risk,src_cited	serde_rmp_wire	registered	0	node115-fp-outcome-kind-rmp-5479a10	0	1	l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)
+0x54a0640	0x54a0777	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-54a0640	0	2	risk enum serialize Fam17 (0x54a0640)
+0x54a0780	0x54a08b7	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-54a0780	0	2	risk enum serialize Fam17 (0x54a0780)
+0x54a08c0	0x54a0ad9	537	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-54a08c0	0	1	risk enum serialize Fam17 (0x54a08c0)
+0x55a5f10	0x55a674f	2111	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		1	5	src/clearinghouse
+0x55a6750	0x55a6f8f	2111	src_cited	clearinghouse_positions_and_liquidation	uncompared	0		1	5	src/clearinghouse
+0x5616750	0x5616769	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-5616750	0	0	risk Visitor::expecting(enum Hip3BackstopLiquidatorMode) (0x5616750)
+0x56167f0	0x5616809	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-56167f0	0	0	serde Visitor::expecting (struct UserState) (0x56167f0)
+0x56168d0	0x56168e9	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-56168d0	0	0	serde Visitor::expecting (struct UserState) (0x56168d0)
+0x5616990	0x56169a9	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-156-struct-userstate-5616990	0	0	serde Visitor::expecting (struct UserState) (0x5616990)
+0x57c35c0	0x57c375d	413	registered_risk	borrow_lend_and_questions	registered	0	node115-fp-serde2-risk-57c35c0	0	1	risk risk enum visit_bytes [borrow, supply, repay, ... (4 total)] (0x57c35c0)
+0x57c3760	0x57c37fc	156	registered_risk	serde_rmp_wire	registered	0	node115-fp-borrow-lend-op-rmp-57c3760	0	1	l1/bole Operation RMP visit_str (0x57c3760)
+0x57cc180	0x57cc432	690	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-57cc180	0	1	risk enum serialize Fam58 (0x57cc180)
+0x57cc440	0x57cc5ca	394	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-57cc440	0	2	risk enum serialize Fam58 (0x57cc440)
+0x57cc5d0	0x57cc75a	394	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-57cc5d0	0	2	risk enum serialize Fam58 (0x57cc5d0)
+0x57d1b70	0x57d1b89	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-57d1b70	0	0	risk Visitor::expecting(tuple struct PxEmaTracker) (0x57d1b70)
+0x57d68c0	0x57d6aef	559	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-risk-oracle-decimal-57d68c0	0	3	Oracle prices as decimals, FnMut::call_mut
+0x57f2d30	0x57f2e12	226	registered_risk	other_risk	registered	0	node115-upper-twin-57f2d30	0	0	masked twin of FDE 0x45510d0 (0x57f2d30)
+0x5866890	0x5866a9b	523	registered_risk,closure_loc,src_cited	clearinghouse_positions_and_liquidation	registered	1	node115-risk-row-requests-5866890	0	1	Batched row requests, IntoIter::fold
+0x5866aa0	0x5866cab	523	registered_risk,closure_loc,src_cited	clearinghouse_positions_and_liquidation	registered	1	node115-risk-row-requests-5866aa0	0	1	Batched row requests, IntoIter::fold
+0x5942010	0x5942029	25	registered_risk	other_risk	registered	0	node115-fp-w3-exp-157-struct-userstateserde-5942010	0	0	serde Visitor::expecting (struct UserStateSerde) (0x5942010)
+0x59630a0	0x5963104	100	src_cited	oracle_and_pricing	uncompared	0		0	1	src/node115-oracle-nested-keys
+0x59cf230	0x59cf33a	266	registered_risk	other_risk	registered	0	node115-i3916-w5-risk-59cf230	0	0	core::ptr::drop_in_place::<IntoIter<RiskPair632>> (risk #3916, 0x59cf230)
+0x59fdd20	0x59fdeb6	406	registered_risk	other_risk	registered	0	node115-fp-serde2-risk-59fdd20	0	1	risk risk enum visit_bytes [normal, noCross, strictIsolated] (0x59fdd20)
+0x59fdec0	0x59fdf50	144	registered_risk	serde_rmp_wire	registered	0	node115-fp-margin-mode-rmp-59fdec0	0	1	l1/clearinghouse MarginMode RMP visit_str (0x59fdec0)
+0x5a10250	0x5a1055b	779	src_cited	oracle_and_pricing	uncompared	0		1	4	src/node115-oracle-nested-keys
+0x5a10560	0x5a1086b	779	src_cited	oracle_and_pricing	uncompared	0		1	4	src/node115-oracle-nested-keys
+0x5a11970	0x5a11b7a	522	src_cited	oracle_and_pricing	uncompared	0		0	4	src/node115-oracle-nested-keys
+0x5a11b80	0x5a11d8a	522	src_cited	oracle_and_pricing	uncompared	0		0	4	src/node115-oracle-nested-keys
+0x5a164d0	0x5a16b0a	1594	src_cited	oracle_and_pricing	uncompared	0		1	5	src/node115-oracle-nested-keys
+0x5a273a0	0x5a274d7	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-5a273a0	0	2	risk enum serialize Fam16 (0x5a273a0)
+0x5a274e0	0x5a2756c	140	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-5a274e0	0	1	risk enum serialize Fam16 (0x5a274e0)
+0x5a27570	0x5a27794	548	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-5a27570	0	1	risk enum serialize Fam16 (0x5a27570)
+0x5a277a0	0x5a278d7	311	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-5a277a0	0	2	risk enum serialize Fam16 (0x5a277a0)
+0x5a2b560	0x5a2b63e	222	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-5a2b560	0	2	risk enum serialize ToggleStateEnFirst (0x5a2b560)
+0x5a2b640	0x5a2b7a6	358	registered_risk	serde_rmp_wire	registered	0	node115-fp-ser-risk-5a2b640	0	1	risk enum serialize ToggleStateEnFirst (0x5a2b640)
+0x5a2f310	0x5a2f329	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-5a2f310	0	0	risk Visitor::expecting(enum MarginMode) (0x5a2f310)
+0x5a2f530	0x5a2f549	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-5a2f530	0	0	risk Visitor::expecting(tuple struct MaxLeverage) (0x5a2f530)
+0x5abca40	0x5abcabd	125	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-5abca40	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde[47f5390e286b2be]::decode::Error> (0x5abca40)
+0x5ac0100	0x5ac0173	115	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-5ac0100	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_newtype_struct::<rmp_serde[47f5390e286b2be]::decode::E (0x5ac0100)
+0x5ac8ac0	0x5ac8b3d	125	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-5ac8ac0	0	1	<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_str::<rmp_serde[47f5390e286b2be]::decode::Error> (0x5ac8ac0)
+0x5acec10	0x5acf069	1113	src_cited	oracle_and_pricing	uncompared	0		0	2	src/node115-oracle-nested-keys
+0x5acf070	0x5acf4c9	1113	src_cited	oracle_and_pricing	uncompared	0		0	2	src/node115-oracle-nested-keys
+0x5ae79c0	0x5ae7adb	283	registered_risk	other_risk	registered	0	node115-fp-serde3-risk-5ae79c0	0	1	risk risk enum visit_bytes [C, Cross, I, ... (4 total)] (0x5ae79c0)
+0x5ae7ae0	0x5ae7b56	118	registered_risk	serde_rmp_wire	registered	0	node115-fp-serde3-risk-5ae7ae0	0	1	risk risk enum visit_str [C, Cross, I, ... (4 total)] (0x5ae7ae0)
+0x5aef770	0x5aef7ec	124	registered_risk	serde_rmp_wire	registered	0	node115-alt-decode8-5aef770	0	1	<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::<serde_core::de::value::U8Deserializer<rmp_serde[47f5390e286b2be]::decode::Error>> (0x5aef770)
+0x5aefb10	0x5aefea7	919	closure_loc	spot_clearinghouse_and_outcomes	uncompared	1		1	6	
+0x5af0760	0x5af0bd1	1137	closure_loc	spot_clearinghouse_and_outcomes	uncompared	1		0	7	
+0x5af0be0	0x5af1051	1137	closure_loc	spot_clearinghouse_and_outcomes	uncompared	1		0	7	
+0x5af1060	0x5af14d1	1137	closure_loc	spot_clearinghouse_and_outcomes	uncompared	1		0	7	
+0x5af14e0	0x5af1951	1137	closure_loc	spot_clearinghouse_and_outcomes	uncompared	1		0	7	
+0x5b02270	0x5b0303c	3532	closure_loc	oracle_and_pricing	uncompared	1		2	5	
+0x5b08f70	0x5b08f89	25	registered_risk	margin_tables_and_folds	registered	0	node115-fp-dbg-w1-risk-5b08f70	0	0	risk Visitor::expecting(tuple struct MarginTableId) (0x5b08f70)
+0x5b09070	0x5b09089	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-034-struct-clearinghouse-5b09070	0	0	serde Visitor::expecting (struct Clearinghouse) (0x5b09070)
+0x5b090f0	0x5b09109	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-5b090f0	0	0	risk Visitor::expecting(struct Position) (0x5b090f0)
+0x5b09210	0x5b09229	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-243-tuple-struct-rawleverage-5b09210	0	0	serde Visitor::expecting (tuple struct RawLeverage) (0x5b09210)
+0x5b09370	0x5b09389	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-dbg-w1-risk-5b09370	0	0	risk Visitor::expecting(struct variant Leverage::Isolated) (0x5b09370)
+0x5b09390	0x5b093a9	25	risk_bracketed	other_risk	uncompared	0		0	0	
+0x5b093b0	0x5b093c9	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-5b093b0	0	0	risk Visitor::expecting(struct FundingTracker) (0x5b093b0)
+0x5b095f0	0x5b09609	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-5b095f0	0	0	risk Visitor::expecting(struct CumFunding) (0x5b095f0)
+0x5b09630	0x5b09649	25	registered_risk	other_risk	registered	0	node115-fp-dbg-w1-risk-5b09630	0	0	risk Visitor::expecting(struct UserStates) (0x5b09630)
+0x5b096b0	0x5b096c9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-115-struct-spotclearinghouse-5b096b0	0	0	serde Visitor::expecting (struct SpotClearinghouse) (0x5b096b0)
+0x5b097d0	0x5b097e9	25	registered_risk	clearinghouse_positions_and_liquidation	registered	0	node115-fp-w3-exp-004-enum-leverage-5b097d0	0	0	serde Visitor::expecting (enum Leverage) (0x5b097d0)
+0x5b10160	0x5b101c5	101	registered_risk	other_risk	registered	0	node115-i3916-w1-risk-5b10160	0	1	drop_in_place::<Vec<Item632>> CGU 3 (risk #3916, 0x5b10160)
+0x5b2f3b0	0x5b2f4e5	309	registered_risk	other_risk	registered	0	node115-risk-row-collect-5b2f3b0	1	1	Batched row requests, Vec::from_iter
+0x5b30ad0	0x5b30c05	309	registered_risk	other_risk	registered	0	node115-risk-row-collect-5b30ad0	1	1	Batched row requests, Vec::from_iter
+0x5b73430	0x5b7383e	1038	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-risk-oracle-decimal-5b73430	1	3	Oracle prices as decimals, Vec::from_iter
+0x5b810d0	0x5b816d9	1545	closure_loc	oracle_and_pricing	uncompared	1		0	3	
+0x5b90730	0x5b908a1	369	registered_risk	other_risk	registered	0	node115-risk-filter-collect-5b90730	1	1	Filtered iterator vector collector (0x5b90730)
+0x5b918f0	0x5b91a61	369	registered_risk	other_risk	registered	0	node115-risk-filter-collect-5b918f0	1	1	Filtered iterator vector collector (0x5b918f0)
+0x5b99870	0x5b99c7e	1038	registered_risk,closure_loc	oracle_and_pricing	registered	1	node115-risk-oracle-decimal-5b99870	1	3	Oracle prices as decimals, Vec::from_iter
