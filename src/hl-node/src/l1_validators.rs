@@ -138,7 +138,8 @@ impl L1Validators {
         let store = self.store.as_ref().ok_or(TAG_MISSING_EPOCH)?;
         let epoch = store.selected_epoch;
         let snapshot = store.history.get(&epoch).ok_or(TAG_MISSING_EPOCH)?;
-        let validators = snapshot.members.values().map(|member| ValidatorStake {
+        let validators = snapshot.members.iter().map(|(&key, member)| ValidatorStake {
+            key,
             hot_address: member.signer,
             cold_address: member.signer,
             power: member.other,

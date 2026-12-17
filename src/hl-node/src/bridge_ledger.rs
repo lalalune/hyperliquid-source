@@ -6,8 +6,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bridge::deposit_votes::{DepositEntry, DepositVoters};
 use bridge::{
-    Bridge2State, BridgeRequest, BridgeRequestKey, BridgeTime, DepositVotePayload, EthEventKey,
-    FinishedDeposit, Node115BridgeEvent, PendingWithdrawal, canonical_bridge2_address,
+    Bridge2State, BridgeRequest, BridgeRequestKey, BridgeTime, DepositVotePayload, EpochVotes,
+    EthEventKey, FinishedDeposit, Node115BridgeEvent, PendingWithdrawal, SignatureRound,
+    ValidatorKey, canonical_bridge2_address,
 };
 use global_constants::ChainName;
 
@@ -18,12 +19,13 @@ type Time = (i32, (u32, u32));
 /// Block, time word and event tag, then log index and transaction hash.
 type EventRow = ((u64, (u64, u8)), (u64, [u8; 32]));
 type Key = (Address, u64);
-type Signatures = Vec<(Address, [u8; 65])>;
-type Voters = Vec<Address>;
+type Signatures = Vec<(ValidatorKey, [u8; 65])>;
+type ValidatorVoters = Vec<ValidatorKey>;
+type Members = Vec<Address>;
 /// A withdrawal and its voters per transaction hash.
-type FinalizedRow = (Key, Vec<([u8; 32], Voters)>);
+type FinalizedRow = (Key, Vec<([u8; 32], ValidatorVoters)>);
 /// Event, the decided report if any, and the validators and members per report.
-type EntryRow = (EventRow, (Vec<Key>, Vec<(Key, (Voters, Voters))>));
+type EntryRow = (EventRow, (Vec<Key>, Vec<(Key, (ValidatorVoters, Members))>));
 
 pub(crate) fn empty(chain: ChainName) -> Bridge2State {
     Bridge2State::new(chain, canonical_bridge2_address(chain).unwrap_or([0; 20]))
@@ -70,11 +72,11 @@ fn payload((user, usd): Key) -> DepositVotePayload {
     DepositVotePayload { user, usd }
 }
 
-fn signatures(map: &BTreeMap<Address, [u8; 65]>) -> Signatures {
+fn signatures(map: &BTreeMap<ValidatorKey, [u8; 65]>) -> Signatures {
     map.iter().map(|(user, sig)| (*user, *sig)).collect()
 }
 
-fn voters(set: &BTreeSet<Address>) -> Voters {
+fn voters<const N: usize>(set: &BTreeSet<[u8; N]>) -> Vec<[u8; N]> {
     set.iter().copied().collect()
 }
 
@@ -143,7 +145,7 @@ pub(crate) fn encode(state: &Bridge2State) -> Vec<u8> {
         state
             .validator_set_signatures
             .iter()
-            .map(|(epoch, sigs)| (*epoch, signatures(sigs)))
+            .map(|(epoch, round)| (*epoch, (round.decided, signatures(&round.signatures))))
             .collect::<Vec<_>>(),
     );
     put(
@@ -151,11 +153,11 @@ pub(crate) fn encode(state: &Bridge2State) -> Vec<u8> {
         state
             .validator_set_finalized_votes
             .iter()
-            .map(|(epoch, by)| (*epoch, voters(by)))
+            .map(|(epoch, entry)| (*epoch, (entry.decided, voters(&entry.voters))))
             .collect::<Vec<_>>(),
     );
     put(&mut out, (state.bal, state.last_pruned_deposit_block_number));
-    put(&mut out, (state.current_validator_epoch, state.oaw));
+    put(&mut out, state.oaw);
     out
 }
 
@@ -198,15 +200,19 @@ pub(crate) fn decode(chain: ChainName, input: &mut &[u8]) -> Result<Bridge2State
         .into_iter()
         .map(|(k, at)| (request_key(k), bridge_time(at)))
         .collect();
-    state.validator_set_signatures = take::<Vec<(u64, Signatures)>>(input)?
+    state.validator_set_signatures = take::<Vec<(u64, (bool, Signatures))>>(input)?
         .into_iter()
-        .map(|(epoch, sigs)| (epoch, sigs.into_iter().collect()))
+        .map(|(epoch, (decided, sigs))| {
+            (epoch, SignatureRound { decided, signatures: sigs.into_iter().collect() })
+        })
         .collect();
-    state.validator_set_finalized_votes = take::<Vec<(u64, Voters)>>(input)?
+    state.validator_set_finalized_votes = take::<Vec<(u64, (bool, ValidatorVoters))>>(input)?
         .into_iter()
-        .map(|(epoch, by)| (epoch, by.into_iter().collect()))
+        .map(|(epoch, (decided, by))| {
+            (epoch, EpochVotes { decided, voters: by.into_iter().collect() })
+        })
         .collect();
     (state.bal, state.last_pruned_deposit_block_number) = take(input)?;
-    (state.current_validator_epoch, state.oaw) = take(input)?;
+    state.oaw = take(input)?;
     Ok(state)
 }

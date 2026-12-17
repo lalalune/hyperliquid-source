@@ -301,6 +301,34 @@ def build_bom(repo_root: Path) -> dict:
         key=lambda row: row['path'],
     )
 
+
+    def _classify_unlinked(row):
+        crate_dir = repo_root / row['path']
+        cargo_toml = crate_dir / 'Cargo.toml'
+        if not cargo_toml.is_file():
+            return 'no_cargo_toml'
+        text = cargo_toml.read_text(encoding='utf-8', errors='replace')
+        has_lib = (crate_dir / 'src' / 'lib.rs').is_file() or bool(
+            re.search(r'^\[lib\]', text, re.MULTILINE)
+        )
+        if not has_lib:
+            return 'binary_only_probe'
+        m_lib = re.search(r'^\[lib\][\s\S]*?^name\s*=\s*"([^"]+)"', text, re.MULTILINE)
+        if m_lib and m_lib.group(1) == 'bincode_fork':
+            return 'symbol_name_collision_probe'
+        if re.search(r'tokio\s*=\s*\{[^}]*"=1\.44\.2"', text) or 'crate-type = ["cdylib"' in text:
+            return 'incompatible_pinned_probe'
+        return 'unlinked_compatible_library'
+
+    unlinked_by_reason = {}
+    for row in unlinked_top_crates:
+        reason = _classify_unlinked(row)
+        row['reason'] = reason
+        unlinked_by_reason[reason] = unlinked_by_reason.get(reason, 0) + 1
+    unlinked_compatible_libraries = [
+        row['path'] for row in unlinked_top_crates if row['reason'] == 'unlinked_compatible_library'
+    ]
+
     # Proprietary binary transplantation & unsafe audit across first-party src/
     prod_include_hits = []
     prod_artifact_refs = []
@@ -423,6 +451,8 @@ def build_bom(repo_root: Path) -> dict:
             'lock_unresolved_packages': hl_node_locked_unresolved,
             'unlinked_top_level_crates_count': len(unlinked_top_crates),
             'unlinked_top_level_crates': unlinked_top_crates,
+            'unlinked_top_level_crates_by_reason': dict(sorted(unlinked_by_reason.items())),
+            'unlinked_compatible_library_crates': unlinked_compatible_libraries,
             'bare_rs_dirs_list': bare_rs_dirs,
             'dockerfile_sha256': sha256_file(dockerfile),
             'dockerfile_froms': dockerfile_froms,
