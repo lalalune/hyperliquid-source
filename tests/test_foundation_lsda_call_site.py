@@ -98,5 +98,27 @@ class LsdaCallSiteTest(unittest.TestCase):
             self.assertEqual(lsda.main(['--target', TARGET, '--packet', work]), 1)
 
 
+
+class CompareRecordedTest(unittest.TestCase):
+    """Synthetic controls; no pinned target needed."""
+
+    def test_derived_field_missing_from_record_is_reported(self):
+        # Dropping a derived field from evidence.json must not verify:
+        # compare_recorded binds the whole derived record, not only the
+        # keys the packet chose to keep.
+        recorded = {'target': {'sha256': 'abc'}, 'lsda': {'va': '0x1'}}
+        derived = {'target': {'sha256': 'abc', 'size': 123},
+                   'lsda': {'va': '0x1', 'call_sites': [{'index': 0}]},
+                   'cie': {'record_offset': '0x0'}}
+        self.assertEqual(lsda.compare_recorded(recorded, derived), [
+            '/cie: derived but not recorded',
+            '/lsda/call_sites: derived but not recorded',
+            '/target/size: derived but not recorded',
+        ])
+
+    def test_identical_records_compare_clean(self):
+        record = {'target': {'sha256': 'abc', 'size': 123}, 'sites': [1, 2]}
+        self.assertEqual(lsda.compare_recorded(record, dict(record)), [])
+
 if __name__ == '__main__':
     unittest.main()
