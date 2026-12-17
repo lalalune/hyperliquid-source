@@ -166,5 +166,42 @@ class GateCheckersPacketTest(unittest.TestCase):
             gc.analyze(bytes(data))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = gc
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        for make in (lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0, LyingBytes(b'x'), 1),
+                     lambda: m.read(0, b'x', 1.0),
+                     lambda: m.read_string(0, 'x', 1),
+                     lambda: m.section_name(True, b'x'),
+                     lambda: m.check(1, 'x'),
+                     lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.owners('x'),
+                     lambda: m.frame_lines(LyingBytes(b'x')),
+                     lambda: m.exports(b'x', AliasStr('gate_c')),
+                     lambda: m.rela_entries('x'),
+                     lambda: m.dynsym_name(b'x', True),
+                     lambda: m.slots_census(LyingBytes(b'x')),
+                     lambda: m.table_entries(b'x', True, 0, 1),
+                     lambda: m.table_entries(b'x', 0, 0.0, 1),
+                     lambda: m.table_entries(b'x', 0, 0, 1, count=True),
+                     lambda: m.tables_census('x'),
+                     lambda: m.gate_census(LyingBytes(b'x')),
+                     lambda: m.norm_stream(b'x', AliasStr('gate_c')),
+                     lambda: m.clone_equivalence('x'),
+                     lambda: m.pins_census(LyingBytes(b'x')),
+                     lambda: m.strings_census('x'),
+                     lambda: m.derive(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.generate(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.check(True, 'x')
+        self.assertEqual(len(m.sha(b'x')), 64)
+
+
 if __name__ == '__main__':
     unittest.main()
