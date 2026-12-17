@@ -20,4 +20,3 @@ pub fn evm_state_storage_key(
     key[2..].copy_from_slice(&storage_key_suffix(address, limbs));
     key
 }
-
