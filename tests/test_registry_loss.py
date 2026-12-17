@@ -56,6 +56,16 @@ class RegistryLoss(unittest.TestCase):
         self.assertEqual(rl.file_loss(base, [gone, theirs], {"a.py": "2", "b.py": "3", "new.json": "1"}), [])
         self.assertEqual(rl.file_loss(base, [ours, theirs], {"a.py": "2", "b.py": "1", "new.json": "1"}), ["b.py"])
 
+    def test_file_loss_registry_skip_is_not_a_bare_prefix(self):
+        base = {"research/byte-windows.json": "1",
+                "research/byte-windows/fp-x.json": "1",
+                "research/byte-windows-notes.md": "1",
+                "research/byte-windows2/x.json": "1"}
+        ours = {path: "2" for path in base}
+        self.assertEqual(rl.file_loss(base, [ours], dict(base)),
+                         ["research/byte-windows-notes.md",
+                          "research/byte-windows2/x.json"])
+
 
 if __name__ == "__main__":
     unittest.main()
