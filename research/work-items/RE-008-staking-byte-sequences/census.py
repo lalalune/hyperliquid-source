@@ -24,6 +24,8 @@ CASES = [
     (0x1863120, 0x1a6c5e0, 0x1a6d66b, "CValidatorProfile", 6),
     (0x2f8c880, 0x3245da0, 0x3246ec1, "ValidatorState", 3),
     (0x2fea4a0, 0x31995c0, 0x319a64b, "CValidatorProfile", 6),
+    (0x2fead60, 0x334ed60, 0x334fa8d, "PendingWithdrawals", 2),
+    (0x2fc03c0, 0x32f4c10, 0x32f5735, "EpochTracker", 5),
 ]
 
 
@@ -78,7 +80,7 @@ def unwind(t, a, obj, section):
     return dict(fde=hex(fde), cfi=built[21:].hex(), lsda=hex(lsda), table=table.hex())
 
 
-def collect(t, folder):
+def collect(t, folder, epoch=False):
     wanted = {t.fde[a] - a: name for a, _, _, name, _ in CASES}
     found = {}
     for path in sorted(folder.glob("alt_state_decode_bin-*.alt_state_decode-*.rcgu.o.rcgu.o")):
@@ -88,7 +90,13 @@ def collect(t, folder):
         for fn in obj.funcs:
             sym, b, _, _, pos = fn
             name = wanted.get(len(b))
+            if (name == "EpochTracker") != epoch:
+                continue
+            if epoch and "H160" in sym:
+                name = "H160"
             if not name or name not in sym or "visit_seq" not in sym or "SeqDeserializer" not in sym:
+                continue
+            if name == "EpochTracker" and "CSigner" not in sym:
                 continue
             assert name not in found and pos == 0 and "Copied" in sym and "rmp_serde" in sym
             found[name] = (obj, fn)
@@ -161,6 +169,7 @@ def compare(t, case, obj, fn, helpers):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("objects", type=Path)
+    parser.add_argument("global_objects", type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     if not __debug__:
@@ -170,11 +179,18 @@ def main():
     helpers = {w["start"] for w in state.byte_progress.load_registry(ROOT, "research/byte-windows.json")["windows"]
                if w["target"] == "node115" and w["start"] in t.fde and t.fde[w["start"]] == w["end"]}
     funcs = collect(t, args.objects)
+    funcs.update(collect(t, args.global_objects, epoch=True))
     bindings = {}
     records, bodies, offsets = [], bytearray(), {}
     for case in CASES:
         obj, fn = funcs[case[3]]
         row = compare(t, case, obj, fn, helpers)
+        if case[3] == "EpochTracker":
+            alt_obj, alt_fn = funcs["H160"]
+            alternative = compare(t, case, alt_obj, alt_fn, helpers)
+            assert alt_fn[1] == fn[1] and alternative["relocations"] == row["relocations"]
+            row["alternative_symbol"] = alternative["symbol"]
+            print("CSigner and H160 equal, counted once")
         for _, kind, dest, _, label in row["references"]:
             if kind in ("callee", "got", "plt"):
                 # Separate replicated decoder clusters may use different helper instances.
