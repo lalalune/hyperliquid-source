@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "timestamp_utc": "2026-12-17T18:13:03Z",
+  "timestamp_utc": "2026-12-17T19:13:15Z",
   "target": {
     "release": 115,
     "path": "artifacts/node/115/hl-node",
@@ -9,24 +9,24 @@
     "file_bytes": 105896032
   },
   "git": {
-    "head": "8c68eca75ee3f0f2d79c5262a36ab81461b2bc70",
-    "head_short": "8c68eca75",
+    "head": "320be49190cb31477e6e0f7acb0b37e03c8b7ecd",
+    "head_short": "320be4919",
     "swarm_baseline": "c3d6659cd",
-    "commits_since_baseline": 4918,
-    "commits_last_hour": 131,
+    "commits_since_baseline": 5000,
+    "commits_last_hour": 75,
     "recent_commits": [
-      "8c68eca75e Merge pull request #11321 from kholid749/fix-range-tombstone-cache-null-qword",
-      "b54225f3b2 Merge pull request #11319 from sSenkuuu/fix/shared-handle-null-qword-0045",
-      "fb6498f463 RE-005: blinded zero-peeking relocation placement for 72 serialization windows (+28,961 B raw-equal, Wave 2) (#3907)",
-      "fd2ada23af Merge pull request #11317 from manuelinee/fix/batch-lookup-run-batch-shapes-r0036",
-      "e78688281e Merge remote-tracking branch 'origin/main' into HEAD",
-      "5ec582bc5c rescue(#3920/#3926/#3922/#3913): dex-registry 257w unwind + consensus b32 (+6w/3.5KB) + evm-rpc b11 (+1w/3.4KB) + fees w4 (+2w/1.3KB)",
-      "7bf0884888 RE-010: add alt-trading-state-json-trackers-and-value Wave 2 (+198 #115 FDEs, +155,181 B)",
-      "e9420b4714 RE-008 #3928: carry the #115 exact-key reference into the staged staking reward rate",
-      "ed53df9ee6 RE-008 #3928: carry the #115 exact-key reference into the staged staking reward rate",
-      "13feca129e fix(range-tombstone-cache): read null tree, cleanable, buffer, control-block, slice and slot-cache pointers as null qwords, not only None",
-      "a7a0a9b813 Merge pull request #11313 from 0xQueenQ/re001/drop-objects-115",
-      "84f865af05 fix(shared-handle-copy): read the selector and copied control pointers as null qwords, not only None, in the 0x5d50400 model"
+      "320be49190 RE-008 #3908 #3918 #3919 #3925: SpotMeta/Aqav2/LogData/Outcome decoders Wave 13 multi-CGU (+292w / +320,550 B, 0 registry deps)",
+      "9289ca77bb RE-001 #3906: reload the #115 take slot after fill and release the saved guard on unwind",
+      "61299757de Merge PR #11338: preserve #115 capacity reads for non-embedded fields and check both list links (#3906)",
+      "31eff351d1 RE-005 #3912 Resolve 678 Action calls from independent node #115 serializer families",
+      "d8060296d1 Merge pull request #11336 from manuelinee/fix/take-record-null-out-source-r0136",
+      "b2b359fc70 Merge pull request #11337 from manuelinee/fix/record-copy-null-qwords-r0136",
+      "efb23fd277 RE-011 #3917: defer #115 Withdraw3 balance reads until the fee and request checks pass",
+      "4603c6b20b RE-011 #3917: defer #115 Withdraw3 balance reads until the fee and request checks pass",
+      "520c442c84 RE-007 (#3916): close 0x3bebd70 initial_shortfall extent mismatch (898/898 B, 0 non-reloc diffs, risk 6->5 mm)",
+      "c699661226 RE-001 #3906: check #115 output presence before lookup and retain the candidate at null links",
+      "cc14afd86d RE-002 #3918: verify three archived #115 decoder overlaps against their live EVM owners",
+      "a7beb39bde RE-002 #3918: verify three archived #115 decoder overlaps against their live EVM owners"
     ]
   },
   "milestones": {
@@ -50,195 +50,200 @@
     "whole_elf_reproduced": false
   },
   "coverage": {
-    "text_compared_bytes": 54554288,
-    "text_compared_pct": 65.16284,
-    "text_raw_equal_bytes": 52562822,
-    "text_raw_equal_pct": 62.78412,
-    "whole_elf_compared_pct": 51.51684,
-    "whole_elf_raw_equal_pct": 49.63625,
-    "first_party_compared_bytes": 12721167,
-    "first_party_compared_pct": 15.19491,
-    "first_party_raw_equal_bytes": 12025352,
-    "first_party_raw_equal_pct": 14.36379,
-    "total_windows": 110885,
-    "raw_equal_windows": 68553,
-    "relocation_qualified_windows": 110120,
-    "first_party_windows": 16720,
-    "first_party_raw_equal_windows": 4211,
-    "unwind_starts_matched": 110872,
+    "text_compared_bytes": 55151331,
+    "text_compared_pct": 65.87598,
+    "text_raw_equal_bytes": 53130094,
+    "text_raw_equal_pct": 63.4617,
+    "whole_elf_compared_pct": 52.08064,
+    "whole_elf_raw_equal_pct": 50.17194,
+    "first_party_compared_bytes": 12960403,
+    "first_party_compared_pct": 15.48067,
+    "first_party_raw_equal_bytes": 12261257,
+    "first_party_raw_equal_pct": 14.64556,
+    "total_windows": 111592,
+    "raw_equal_windows": 68559,
+    "relocation_qualified_windows": 110843,
+    "first_party_windows": 16969,
+    "first_party_raw_equal_windows": 4214,
+    "unwind_starts_matched": 111579,
     "unwind_starts_total": 135313,
-    "unwind_starts_pct": 81.93743,
-    "extent_mismatches": 15,
+    "unwind_starts_pct": 82.45993,
+    "extent_mismatches": 14,
     "progress_raw_equal_bodies": 3120,
     "progress_normalized_only_bodies": 7064
   },
   "deltas_vs_swarm_baseline": {
     "baseline_commit": "c3d6659cd",
-    "text_compared_bytes": 24351822,
-    "text_raw_equal_bytes": 22826189,
-    "first_party_compared_bytes": 10863558,
-    "first_party_raw_equal_bytes": 10278918,
-    "total_windows": 32413,
-    "raw_equal_windows": 9347,
-    "first_party_windows": 11393,
-    "first_party_raw_equal_windows": 3523,
-    "unwind_starts_matched": 32413,
-    "extent_mismatches": -17,
+    "text_compared_bytes": 24948865,
+    "text_raw_equal_bytes": 23393461,
+    "first_party_compared_bytes": 11102794,
+    "first_party_raw_equal_bytes": 10514823,
+    "total_windows": 33120,
+    "raw_equal_windows": 9353,
+    "first_party_windows": 11642,
+    "first_party_raw_equal_windows": 3526,
+    "unwind_starts_matched": 33120,
+    "extent_mismatches": -18,
     "progress_raw_equal_bodies": 3108,
     "open_prs": -55
   },
   "github": {
-    "fetched_at": "2026-12-17T18:12:15Z",
+    "fetched_at": "2026-12-17T19:12:15Z",
     "repo": "lalalune/hyperliquid-source",
     "open_issues": 22,
     "open_prs": 2,
-    "merged_last_hour": 15,
+    "merged_last_hour": 16,
     "merged_last_hour_prs": [
       {
-        "mergedAt": "2026-12-17T18:11:56Z",
-        "number": 11321,
-        "title": "fix(range-tombstone-cache): read null tree, cleanable, buffer, control-block, slice and slot-cache pointers as null qwords, not only None"
+        "mergedAt": "2026-12-17T19:01:13Z",
+        "number": 11340,
+        "title": "RE-002 #3929: recover 179 node #115 Rust comparisons from two fork probes and the JSON reader builds"
       },
       {
-        "mergedAt": "2026-12-17T18:10:56Z",
-        "number": 11319,
-        "title": "fix(shared-handle-copy): read the selector and copied control pointers as null qwords, not only None, in the 0x5d50400 model"
+        "mergedAt": "2026-12-17T18:58:46Z",
+        "number": 11339,
+        "title": "RE-001: preserve Cleanable state and skip null releases"
       },
       {
-        "mergedAt": "2026-12-17T18:09:10Z",
-        "number": 11317,
-        "title": "fix(batch-lookup): refuse malformed run_batch shapes instead of silently skipping or miscounting"
+        "mergedAt": "2026-12-17T19:05:25Z",
+        "number": 11337,
+        "title": "fix(record-copy): read wide-zero dest/source/text as the null qwords in the 0x5d4fce0 model"
       },
       {
-        "mergedAt": "2026-12-17T17:48:02Z",
-        "number": 11315,
-        "title": "fix(stats-snapshot-insert): read null slot, source, old-node, header and message pointers as null qwords, not only None"
+        "mergedAt": "2026-12-17T19:05:54Z",
+        "number": 11336,
+        "title": "fix(take-record): read wide-zero out/source as the null qwords in the 0x5d4e420 model"
       },
       {
-        "mergedAt": "2026-12-17T17:57:11Z",
-        "number": 11314,
-        "title": "RE-002 #3929: verify node #115 slice equality, collection drops and MessagePack dispatch"
+        "mergedAt": "2026-12-17T18:59:12Z",
+        "number": 11334,
+        "title": "fix(keyed-lookup): read the node pointer as a null qword, not only None, in the 0x606c680 model"
       },
       {
-        "mergedAt": "2026-12-17T18:02:21Z",
-        "number": 11313,
-        "title": "RE-001: register 16 node115 drop wrappers with compiler-linked tree witnesses"
+        "mergedAt": "2026-12-17T18:55:15Z",
+        "number": 11333,
+        "title": "RE-001: verify 17 node115 Rust buffer drops and all 68 conditional skip targets"
       },
       {
-        "mergedAt": "2026-12-17T17:39:25Z",
-        "number": 11312,
-        "title": "RE-008: trace ring-backed staking call input"
+        "mergedAt": "2026-12-17T18:47:08Z",
+        "number": 11332,
+        "title": "RE-001: verify 14 node115 buffer drops against unplaced Rust compiler sections"
       },
       {
-        "mergedAt": "2026-12-17T17:54:22Z",
-        "number": 11311,
-        "title": "RE-001 #3906: distinguish the two node #115 L1Map replacements and their child calls"
+        "mergedAt": "2026-12-17T18:44:12Z",
+        "number": 11331,
+        "title": "fix(stats-emit): read the object pointer as a null qword, not only None, in the 0x5d52020 model"
       },
       {
-        "mergedAt": "2026-12-17T17:26:31Z",
-        "number": 11310,
-        "title": "fix(lazy-init-callback): read the inner pointer as a null qword, not only None, in the 0x605e860 model"
+        "mergedAt": "2026-12-17T18:42:03Z",
+        "number": 11330,
+        "title": "fix(fallback-lookup): read the object pointer as a null qword, not only None, in the 0x5d52b60 model"
       },
       {
-        "mergedAt": "2026-12-17T17:39:25Z",
-        "number": 11309,
-        "title": "RE-008: connect staking call output to a cleanup operand"
+        "mergedAt": "2026-12-17T18:52:45Z",
+        "number": 11329,
+        "title": "fix(fragmented-tombstone-iterator): read null fragment-list, upper-bound and shared-ptr pointers as null qwords, not only None"
       },
       {
-        "mergedAt": "2026-12-17T17:22:24Z",
-        "number": 11308,
-        "title": "fix(refresh-50a70): read null destination, source and old/produce pointers as null qwords, not only None"
+        "mergedAt": "2026-12-17T18:48:58Z",
+        "number": 11328,
+        "title": "RE-001 #3906: reproduce two node #115 L1Map removals and distinguish their callers"
       },
       {
-        "mergedAt": "2026-12-17T17:36:40Z",
-        "number": 11307,
-        "title": "Refuse subclass key/chunk inputs in record_pushback_115"
+        "mergedAt": "2026-12-17T18:32:39Z",
+        "number": 11327,
+        "title": "RE-001 #3906: reproduce 11 node #115 tree drops and keep predicted locations separate"
       },
       {
-        "mergedAt": "2026-12-17T17:36:36Z",
-        "number": 11306,
-        "title": "Refuse subclass inputs that bypass bound in delimited_key_parse_eb60_115"
+        "mergedAt": "2026-12-17T18:40:24Z",
+        "number": 11326,
+        "title": "RE-001: restore the 16 unplaced drop wrappers and keep address predictions diagnostic"
       },
       {
-        "mergedAt": "2026-12-17T17:36:32Z",
-        "number": 11305,
-        "title": "Refuse non-exact hw before mutating in shared_table_resize_115"
+        "mergedAt": "2026-12-17T18:27:13Z",
+        "number": 11325,
+        "title": "RE-002 #3929: reproduce 17 node #115 Rust reader and Hyper cleanup functions outside relocations"
       },
       {
-        "mergedAt": "2026-12-17T17:27:12Z",
-        "number": 11304,
-        "title": "RE-001: bind ABCI caller to L1Map cleanup tails"
+        "mergedAt": "2026-12-17T18:19:58Z",
+        "number": 11320,
+        "title": "RE-001: reproduce 11 node115 tree drop schedules and resolve three Rust Locations"
+      },
+      {
+        "mergedAt": "2026-12-17T18:12:49Z",
+        "number": 11316,
+        "title": "fix(keyed-lookup): read the node +0x68 key pointer as a null qword, not only None, in the 0x606c680 model"
       }
     ],
     "recent_merged_prs": [
       {
-        "mergedAt": "2026-12-17T18:11:56Z",
-        "number": 11321,
-        "title": "fix(range-tombstone-cache): read null tree, cleanable, buffer, control-block, slice and slot-cache pointers as null qwords, not only None"
+        "mergedAt": "2026-12-17T19:01:13Z",
+        "number": 11340,
+        "title": "RE-002 #3929: recover 179 node #115 Rust comparisons from two fork probes and the JSON reader builds"
       },
       {
-        "mergedAt": "2026-12-17T18:10:56Z",
-        "number": 11319,
-        "title": "fix(shared-handle-copy): read the selector and copied control pointers as null qwords, not only None, in the 0x5d50400 model"
+        "mergedAt": "2026-12-17T18:58:46Z",
+        "number": 11339,
+        "title": "RE-001: preserve Cleanable state and skip null releases"
       },
       {
-        "mergedAt": "2026-12-17T18:09:10Z",
-        "number": 11317,
-        "title": "fix(batch-lookup): refuse malformed run_batch shapes instead of silently skipping or miscounting"
+        "mergedAt": "2026-12-17T19:05:25Z",
+        "number": 11337,
+        "title": "fix(record-copy): read wide-zero dest/source/text as the null qwords in the 0x5d4fce0 model"
       },
       {
-        "mergedAt": "2026-12-17T17:48:02Z",
-        "number": 11315,
-        "title": "fix(stats-snapshot-insert): read null slot, source, old-node, header and message pointers as null qwords, not only None"
+        "mergedAt": "2026-12-17T19:05:54Z",
+        "number": 11336,
+        "title": "fix(take-record): read wide-zero out/source as the null qwords in the 0x5d4e420 model"
       },
       {
-        "mergedAt": "2026-12-17T17:57:11Z",
-        "number": 11314,
-        "title": "RE-002 #3929: verify node #115 slice equality, collection drops and MessagePack dispatch"
+        "mergedAt": "2026-12-17T18:59:12Z",
+        "number": 11334,
+        "title": "fix(keyed-lookup): read the node pointer as a null qword, not only None, in the 0x606c680 model"
       },
       {
-        "mergedAt": "2026-12-17T18:02:21Z",
-        "number": 11313,
-        "title": "RE-001: register 16 node115 drop wrappers with compiler-linked tree witnesses"
+        "mergedAt": "2026-12-17T18:55:15Z",
+        "number": 11333,
+        "title": "RE-001: verify 17 node115 Rust buffer drops and all 68 conditional skip targets"
       },
       {
-        "mergedAt": "2026-12-17T17:39:25Z",
-        "number": 11312,
-        "title": "RE-008: trace ring-backed staking call input"
+        "mergedAt": "2026-12-17T18:47:08Z",
+        "number": 11332,
+        "title": "RE-001: verify 14 node115 buffer drops against unplaced Rust compiler sections"
       },
       {
-        "mergedAt": "2026-12-17T17:54:22Z",
-        "number": 11311,
-        "title": "RE-001 #3906: distinguish the two node #115 L1Map replacements and their child calls"
+        "mergedAt": "2026-12-17T18:44:12Z",
+        "number": 11331,
+        "title": "fix(stats-emit): read the object pointer as a null qword, not only None, in the 0x5d52020 model"
       },
       {
-        "mergedAt": "2026-12-17T17:26:31Z",
-        "number": 11310,
-        "title": "fix(lazy-init-callback): read the inner pointer as a null qword, not only None, in the 0x605e860 model"
+        "mergedAt": "2026-12-17T18:42:03Z",
+        "number": 11330,
+        "title": "fix(fallback-lookup): read the object pointer as a null qword, not only None, in the 0x5d52b60 model"
       },
       {
-        "mergedAt": "2026-12-17T17:39:25Z",
-        "number": 11309,
-        "title": "RE-008: connect staking call output to a cleanup operand"
+        "mergedAt": "2026-12-17T18:52:45Z",
+        "number": 11329,
+        "title": "fix(fragmented-tombstone-iterator): read null fragment-list, upper-bound and shared-ptr pointers as null qwords, not only None"
       }
     ],
     "open_pr_list": [
       {
         "isDraft": false,
-        "number": 11320,
-        "title": "RE-001: reproduce 11 node115 tree drop schedules and resolve three Rust Locations"
+        "number": 11343,
+        "title": "RE-002 #3929: match 26 node #115 dispatch functions byte for byte and reproduce 74 Rust bodies outside relocations"
       },
       {
         "isDraft": false,
-        "number": 11316,
-        "title": "fix(keyed-lookup): read the node +0x68 key pointer as a null qword, not only None, in the 0x606c680 model"
+        "number": 11342,
+        "title": "fix(optiontypeinfo-systemclock): read null state, shared-ptr, member/manager, slot/control and error pointers as null qwords, not only None"
       }
     ]
   },
   "fleet": {
-    "active_workers": 6,
+    "active_workers": 3,
     "boxes_32gb": 0,
-    "summary": "Boat hit usage_depleted (-$62.64) at 17:51Z (all 17 snapshots preserved & being rescued via Snapshot Read API; 6-worker Mac-safe Linux x86-64 cross-compile fallback active; hourly Boat auto-resume watcher armed); 22 open issues (-1), 2 open PRs (15 merged/1h); 75/102 (73.53%) honest milestones; serialization S3 landed (+72 windows / 81.5% raw-equal toward 2nd 4/4)"
+    "summary": "Boat usage_depleted (-$62.64, hourly auto-resume watcher armed); 2-3 surgical Mac-safe Linux x86-64 cross-compile workers active conserving Gemini quota (10% left until 21:18:37 UTC 100% reset); all 6 #587 snapshot rescues (+340+ KB) landed; foundation >5.04 MB FP, serialization down to 10 FDEs for 4/4, risk 6->5 mm (repo 14 mm); 22 open issues, 2 open PRs (16 merged/1h)"
   },
   "modules": [
     {
@@ -252,10 +257,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 4949630,
-      "fp_raw_bytes": 4666569,
-      "fp_raw_pct": 94.28,
-      "fp_windows": 4761,
+      "fp_compared_bytes": 5087635,
+      "fp_raw_bytes": 4793970,
+      "fp_raw_pct": 94.23,
+      "fp_windows": 4971,
       "fp_raw_windows": 276,
       "raw_equal_bodies": 172,
       "normalized_only_bodies": 1353,
@@ -272,10 +277,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 56539,
-      "fp_raw_bytes": 55440,
-      "fp_raw_pct": 98.06,
-      "fp_windows": 168,
+      "fp_compared_bytes": 59262,
+      "fp_raw_bytes": 58016,
+      "fp_raw_pct": 97.9,
+      "fp_windows": 172,
       "fp_raw_windows": 133,
       "raw_equal_bodies": 82,
       "normalized_only_bodies": 48,
@@ -352,11 +357,11 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 132148,
-      "fp_raw_bytes": 125861,
-      "fp_raw_pct": 95.24,
-      "fp_windows": 466,
-      "fp_raw_windows": 162,
+      "fp_compared_bytes": 141686,
+      "fp_raw_bytes": 134668,
+      "fp_raw_pct": 95.05,
+      "fp_windows": 477,
+      "fp_raw_windows": 163,
       "raw_equal_bodies": 34,
       "normalized_only_bodies": 120,
       "extent_mismatches": 2
@@ -392,11 +397,11 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 2329256,
-      "fp_raw_bytes": 2153513,
-      "fp_raw_pct": 92.45,
-      "fp_windows": 3093,
-      "fp_raw_windows": 557,
+      "fp_compared_bytes": 2330738,
+      "fp_raw_bytes": 2168203,
+      "fp_raw_pct": 93.03,
+      "fp_windows": 3095,
+      "fp_raw_windows": 559,
       "raw_equal_bodies": 448,
       "normalized_only_bodies": 1781,
       "extent_mismatches": 0
@@ -432,10 +437,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 360217,
-      "fp_raw_bytes": 340219,
-      "fp_raw_pct": 94.45,
-      "fp_windows": 429,
+      "fp_compared_bytes": 383549,
+      "fp_raw_bytes": 362103,
+      "fp_raw_pct": 94.41,
+      "fp_windows": 431,
       "fp_raw_windows": 212,
       "raw_equal_bodies": 133,
       "normalized_only_bodies": 187,
@@ -472,14 +477,14 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 208987,
-      "fp_raw_bytes": 200854,
-      "fp_raw_pct": 96.11,
-      "fp_windows": 638,
+      "fp_compared_bytes": 217059,
+      "fp_raw_bytes": 208165,
+      "fp_raw_pct": 95.9,
+      "fp_windows": 651,
       "fp_raw_windows": 363,
       "raw_equal_bodies": 360,
       "normalized_only_bodies": 210,
-      "extent_mismatches": 6
+      "extent_mismatches": 5
     },
     {
       "component": "assets",
@@ -492,10 +497,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 351539,
-      "fp_raw_bytes": 328670,
-      "fp_raw_pct": 93.49,
-      "fp_windows": 464,
+      "fp_compared_bytes": 400195,
+      "fp_raw_bytes": 374848,
+      "fp_raw_pct": 93.67,
+      "fp_windows": 469,
       "fp_raw_windows": 111,
       "raw_equal_bodies": 3,
       "normalized_only_bodies": 338,
@@ -532,10 +537,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 132932,
-      "fp_raw_bytes": 125457,
-      "fp_raw_pct": 94.38,
-      "fp_windows": 224,
+      "fp_compared_bytes": 133285,
+      "fp_raw_bytes": 125776,
+      "fp_raw_pct": 94.37,
+      "fp_windows": 225,
       "fp_raw_windows": 126,
       "raw_equal_bodies": 126,
       "normalized_only_bodies": 26,
@@ -572,10 +577,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 465133,
-      "fp_raw_bytes": 447221,
-      "fp_raw_pct": 96.15,
-      "fp_windows": 275,
+      "fp_compared_bytes": 472208,
+      "fp_raw_bytes": 453960,
+      "fp_raw_pct": 96.14,
+      "fp_windows": 276,
       "fp_raw_windows": 148,
       "raw_equal_bodies": 144,
       "normalized_only_bodies": 58,
