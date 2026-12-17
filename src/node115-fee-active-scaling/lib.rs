@@ -690,6 +690,19 @@ impl FillMarket<'_> {
         base: u64,
         probe: &mut impl FillProbe,
     ) -> Result<(FillAmount, Option<FillRoute<'a>>), FillStop> {
+        let (amount, _, route) =
+            self.prepare_classified(pair, select_second, index, base, probe)?;
+        Ok((amount, route))
+    }
+
+    fn prepare_classified<'a>(
+        &self,
+        pair: &'a [[u8; 0x128]; 2],
+        select_second: u8,
+        index: u64,
+        base: u64,
+        probe: &mut impl FillProbe,
+    ) -> Result<(FillAmount, bool, Option<FillRoute<'a>>), FillStop> {
         let row = self
             .table
             .get(index as usize)
@@ -710,11 +723,19 @@ impl FillMarket<'_> {
             2
         };
         let amount = fill_amount(base, mode, self.factor).ok_or(FillStop::SignedConversion)?;
-        let route = self
+        let current_only = self
             .classification
-            .route(pair, select_second, self.table, index, probe)
+            .current_only(key, probe)
             .map_err(FillStop::Classification)?;
-        Ok((amount, route))
+        let route = fill_route(
+            pair,
+            select_second,
+            u8::from(current_only),
+            self.table,
+            index,
+        )
+        .map_err(FillStop::Classification)?;
+        Ok((amount, current_only, route))
     }
 }
 
@@ -843,25 +864,37 @@ impl<'a> FillInput<'a> {
         ledger: &mut L,
         overflow: impl FnMut(&[u8; 20], u64) -> Result<(), L::Stop>,
         (allocate, copy_rows): (impl FnOnce(u64) -> u64, impl FnOnce(u64, u64, u64)),
-    ) -> Result<(FillAmount, Option<FillCall<'a>>), DispatchStop<L::Stop>> {
+    ) -> Result<(FillVolume<'a>, Option<FillCall<'a>>), DispatchStop<L::Stop>> {
         let raw = pricing
             .price_fill(&self.header, market.table)
             .map_err(DispatchStop::Pricing)?;
-        let (amount, route) = market
-            .prepare(self.pair, self.select_second, self.header.index, raw, probe)
+        let (amount, current_only, route) = market
+            .prepare_classified(self.pair, self.select_second, self.header.index, raw, probe)
             .map_err(DispatchStop::Preparation)?;
+        let selected = usize::from(self.select_second != 0);
+        let user = |i: usize| self.pair[i][256..276].try_into().unwrap();
+        // A kind-2 skip loses the route, but still reaches the
+        // single-user volume loop when classification set the flag.
+        let both = route.as_ref().is_some_and(|r| r.peer.is_some());
+        let volume = FillVolume {
+            scaled: amount.scaled,
+            credit: amount.credit,
+            raw_credit: raw / 1_000_000,
+            select_second: self.select_second,
+            current: (current_only || both).then(|| user(selected)),
+            peer: both.then(|| user(1 - selected)),
+            aggregate: both || (current_only && selected != 0),
+        };
         let Some(route) = route else {
-            return Ok((amount, None));
+            return Ok((volume, None));
         };
         let key = route.key;
-        let user = self.pair[usize::from(self.select_second != 0)][256..276]
-            .try_into()
-            .unwrap();
+        let user = user(selected);
         let distribution = route
             .credit_then_distribute(ledger, amount.credit, overflow, allocate, copy_rows)
             .map_err(DispatchStop::CreditOrClone)?;
         Ok((
-            amount,
+            volume,
             distribution.map(|distribution| FillCall {
                 context: self.context,
                 user,
@@ -869,5 +902,80 @@ impl<'a> FillInput<'a> {
                 distribution,
             }),
         ))
+    }
+}
+
+/// Continuation at 0x3c10bed after normal distribution and release,
+/// or directly on bypass. Assumes the fill record was not modified.
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillVolume<'a> {
+    pub scaled: u64,
+    pub credit: u64,
+    pub raw_credit: u64,
+    select_second: u8,
+    current: Option<&'a [u8; 20]>,
+    peer: Option<&'a [u8; 20]>,
+    aggregate: bool,
+}
+
+/// Distinct map lookups in the volume tail. Totals are [scaled, raw].
+/// Per-key words are indexed by the match byte at record offset 20.
+pub trait VolumeLedger {
+    type Stop;
+    fn user_totals(&mut self, user: &[u8; 20]) -> Result<&mut [u64; 2], Self::Stop>;
+    fn by_key(&mut self, user: &[u8; 20], key: u32) -> Result<&mut [u64; 2], Self::Stop>;
+    fn aggregate(&mut self, key: u32) -> Result<&mut [u64; 2], Self::Stop>;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VolumeWord {
+    UserScaled,
+    UserRaw,
+    Key(usize),
+    AggregateScaled,
+    AggregateRaw,
+}
+
+impl FillVolume<'_> {
+    /// Key and match byte come from fill offsets 0x278 and 0x284.
+    /// Returning diagnostics saturate one word. A stop preserves every
+    /// preceding write, even within the same user or aggregate pair.
+    pub fn apply<L: VolumeLedger>(
+        &self,
+        key: u32,
+        marker: u8,
+        ledger: &mut L,
+        mut overflow: impl FnMut(VolumeWord, u64) -> Result<(), L::Stop>,
+    ) -> Result<(), L::Stop> {
+        let mut add = |word: &mut u64, delta: u64, kind| {
+            *word = match word.checked_add(delta) {
+                Some(n) => n,
+                None => {
+                    overflow(kind, *word)?;
+                    u64::MAX
+                }
+            };
+            Ok(())
+        };
+        let matched = marker == self.select_second;
+        for (user, lane) in [(self.current, matched), (self.peer, !matched)] {
+            let Some(user) = user else { continue };
+            let totals = ledger.user_totals(user)?;
+            if self.scaled >= 1_000_000 {
+                add(&mut totals[0], self.credit, VolumeWord::UserScaled)?;
+            }
+            add(&mut totals[1], self.raw_credit, VolumeWord::UserRaw)?;
+            if self.scaled >= 1_000_000 {
+                let pair = ledger.by_key(user, key)?;
+                let index = usize::from(lane);
+                add(&mut pair[index], self.credit, VolumeWord::Key(index))?;
+            }
+        }
+        if self.aggregate {
+            let totals = ledger.aggregate(key)?;
+            add(&mut totals[0], self.credit, VolumeWord::AggregateScaled)?;
+            add(&mut totals[1], self.raw_credit, VolumeWord::AggregateRaw)?;
+        }
+        Ok(())
     }
 }
