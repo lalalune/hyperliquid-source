@@ -1,0 +1,61 @@
+35c3610	4156	push r14
+35c3612	53	push rbx
+35c3613	4883ec48	sub rsp, 0x48
+35c3617	4989f6	mov r14, rsi
+35c361a	4889fb	mov rbx, rdi
+35c361d	0f57c0	xorps xmm0, xmm0
+35c3620	0f290424	movaps xmmword ptr [rsp], xmm0
+35c3624	48c744241000000000	mov qword ptr [rsp + 0x10], 0
+35c362d	48837e1000	cmp qword ptr [rsi + 0x10], 0
+35c3632	7469	je 0x35c369d
+35c3634	0f11442438	movups xmmword ptr [rsp + 0x38], xmm0
+35c3639	410f1006	movups xmm0, xmmword ptr [r14]
+35c363d	0f29442420	movaps xmmword ptr [rsp + 0x20], xmm0
+35c3642	498b4610	mov rax, qword ptr [r14 + 0x10]
+35c3646	4889442430	mov qword ptr [rsp + 0x30], rax
+35c364b	bf28000000	mov edi, 0x28
+35c3650	ff152abef102	call qword ptr [rip + 0x2f1be2a]
+35c3656	4885c0	test rax, rax
+35c3659	7470	je 0x35c36cb
+35c365b	498b4e10	mov rcx, qword ptr [r14 + 0x10]
+35c365f	48894810	mov qword ptr [rax + 0x10], rcx
+35c3663	410f1006	movups xmm0, xmmword ptr [r14]
+35c3667	0f1100	movups xmmword ptr [rax], xmm0
+35c366a	0f57c0	xorps xmm0, xmm0
+35c366d	0f114018	movups xmmword ptr [rax + 0x18], xmm0
+35c3671	48890424	mov qword ptr [rsp], rax
+35c3675	4889442408	mov qword ptr [rsp + 8], rax
+35c367a	48c744241001000000	mov qword ptr [rsp + 0x10], 1
+35c3683	488b0424	mov rax, qword ptr [rsp]
+35c3687	488903	mov qword ptr [rbx], rax
+35c368a	488b442408	mov rax, qword ptr [rsp + 8]
+35c368f	48894308	mov qword ptr [rbx + 8], rax
+35c3693	48c7431001000000	mov qword ptr [rbx + 0x10], 1
+35c369b	eb23	jmp 0x35c36c0
+35c369d	0f1103	movups xmmword ptr [rbx], xmm0
+35c36a0	48c7431000000000	mov qword ptr [rbx + 0x10], 0
+35c36a8	498b06	mov rax, qword ptr [r14]
+35c36ab	4885c0	test rax, rax
+35c36ae	7410	je 0x35c36c0
+35c36b0	498b7e08	mov rdi, qword ptr [r14 + 8]
+35c36b4	486bf068	imul rsi, rax, 0x68
+35c36b8	31d2	xor edx, edx
+35c36ba	ff15e0bdf102	call qword ptr [rip + 0x2f1bde0]
+35c36c0	4889d8	mov rax, rbx
+35c36c3	4883c448	add rsp, 0x48
+35c36c7	5b	pop rbx
+35c36c8	415e	pop r14
+35c36ca	c3	ret
+35c36cb	bf08000000	mov edi, 8
+35c36d0	be28000000	mov esi, 0x28
+35c36d5	ff15b5bdf102	call qword ptr [rip + 0x2f1bdb5]
+35c36db	0f0b	ud2
+35c36dd	4889c3	mov rbx, rax
+35c36e0	488d7c2420	lea rdi, [rsp + 0x20]
+35c36e5	e86606f700	call 0x4533d50
+35c36ea	4889e7	mov rdi, rsp
+35c36ed	e83ee7fc00	call 0x4591e30
+35c36f2	4889df	mov rdi, rbx
+35c36f5	e856d3e202	call 0x63f0a50
+35c36fa	ff15c0bdf102	call qword ptr [rip + 0x2f1bdc0]
+35c3700	ff15babdf102	call qword ptr [rip + 0x2f1bdba]
