@@ -51,6 +51,21 @@ Normalization mask: only the 4-byte relocation fields listed per record in `wind
 - Component and dependency attribution is inherited from the canonical window. Caller-based ownership of each twin is not established, and a shared generic helper counted here is not foundation completion.
 - No gate is requested. The foundation `identity` gate remains false.
 
+## Destination check (negative result)
+
+`python3 research/work-items/RE-001-node115-foundation-fde-twins/destcheck.py` classifies every relocation field whose destination differs from the canonical's. Result at 1,181 twins (986 with a differing destination):
+
+| Differing destination | Fields |
+| --- | ---: |
+| `.text`, both destinations registered, different source bodies | 938 |
+| `.text`, neither destination registered | 589 |
+| non-`.text` (data, rodata, GOT) | 499 |
+| `.text`, twin destination unregistered | 233 |
+| `.text`, both registered with the same source body | 102 |
+| `.text`, canonical destination unregistered | 38 |
+
+Only 28 twins have every differing `.text` destination in a window with the same source body as the canonical's callee. The rest call distinct registered functions, so these twins are separate monomorphizations, and the canonical's source does not identify their callees. Function-level relocation identity stays unverified for those twins.
+
 ## Next question
 
-For the 986 twins with differing destinations, resolve each differing destination to a registered window, or record it as an unregistered FDE, so that relocation identity can be upgraded from section-level to function-level.
+Open: the 822 unregistered `.text` destinations above are candidate windows. For the 986 twins with differing destinations, resolve each differing destination to a registered window, or record it as an unregistered FDE, so that relocation identity can be upgraded from section-level to function-level.
