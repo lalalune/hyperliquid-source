@@ -147,7 +147,9 @@ def functions(obj: bytes):
 
 
 def pick(funcs, name):
-    hits = [k for k in funcs if re.search(r"\d+" + re.escape(name) + r"17h[0-9a-f]{16}E$", k)]
+    # A plain name must be a whole path segment; a name with '$' (a mangled impl path) is a suffix.
+    prefix = "" if "$" in name else r"\d+"
+    hits = [k for k in funcs if re.search(prefix + re.escape(name) + r"17h[0-9a-f]{16}E$", k)]
     if len(hits) != 1:
         raise ValueError(f"expected one symbol for {name}, found {hits}")
     return funcs[hits[0]]

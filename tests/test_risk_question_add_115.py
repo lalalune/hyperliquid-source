@@ -9,9 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-question-add"
-EXPECTED = ("1/1 complete FDEs relocation-qualified (0 raw-equal), 446 target bytes, "
-            "419 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
-            "3 negative controls rejected")
+EXPECTED = ("2/2 complete FDEs relocation-qualified (0 raw-equal), 958 target bytes, "
+            "863 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
+            "6 negative controls rejected")
 
 
 def run(*args):
@@ -43,7 +43,8 @@ class RiskQuestionAdd115Test(unittest.TestCase):
         self.assertEqual(doc["target"]["sha256"],
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual([(r["start"], r["end"], r["status"]) for r in doc["records"]],
-                         [(0x3C093D0, 0x3C0958E, "relocation-qualified")])
+                         [(0x3C093D0, 0x3C0958E, "relocation-qualified"),
+                          (0x3D37AE0, 0x3D37CE0, "relocation-qualified")])
         self.assertTrue(all(r["component"] == "risk" for r in doc["records"]))
 
     def test_corrupted_body_is_rejected(self):
