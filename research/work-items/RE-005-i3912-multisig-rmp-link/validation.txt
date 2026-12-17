@@ -1,0 +1,40 @@
+RE-005 #3912 Linux x86-64 offline replay and placement
+f41a7d36d4e8e6931162d3fd647294855c102d21
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+action
+Both offline builds and behavioral checks passed in two output directories.
+PASS: 5/5 FDEs relocation-qualified (1973 B total, 1741/1741 non-reloc B, 58 relocations verified); negative controls rejected: 1741 non-reloc byte flips, 58 +8B relocation shifts, 5 extent truncations, 16 rodata literal mutations.
+tagged
+Both offline builds and behavioral checks passed in two output directories.
+PASS: 1/1 FDEs relocation-qualified (467 B total, 419/419 non-reloc B, 12 relocations verified); negative controls rejected: 419 non-reloc byte flips, 12 +8B relocation shifts, 1 extent truncations, 3 rodata literal mutations.
+Four function sections and all their compiler fields reproduced twice.
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+signature 0x2dd2be0 345 -> 389 raw bytes, rejected shifts 11
+tagged 0x3c26bf0 428 -> 467 raw bytes, rejected shifts 12
+bare 0x3c27530 304 -> 337 raw bytes, rejected shifts 10
+payload 0x3d2fb50 417 -> 469 raw bytes, rejected shifts 15
+40 wrapper calls, 3973 capacity probes including four exact fits per mode
+test_original_signature_against_both_other_writers (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_original_signature_against_both_other_writers) ... ok
+test_parent_binding_and_conflicting_string_writers (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_parent_binding_and_conflicting_string_writers) ... ok
+test_placements (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_placements) ... ok
+test_three_tagged_routes_and_bare_signing_path (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_three_tagged_routes_and_bare_signing_path) ... ok
+test_manifest_and_clean_source (tests.test_action_wire_i3912_multisig_rmp_serializers_115.TestActionWireI3912MultisigRmpSerializers115.test_manifest_and_clean_source) ... ok
+test_verify_self_test_and_records (tests.test_action_wire_i3912_multisig_rmp_serializers_115.TestActionWireI3912MultisigRmpSerializers115.test_verify_self_test_and_records) ... ok
+test_manifest_and_clean_source (tests.test_action_wire_i3912_multisig_tagged_rmp_115.TestActionWireI3912MultisigTaggedRmp115.test_manifest_and_clean_source) ... ok
+test_verify_self_test_and_records (tests.test_action_wire_i3912_multisig_tagged_rmp_115.TestActionWireI3912MultisigTaggedRmp115.test_verify_self_test_and_records) ... ok
+test_corrupted_or_duplicate_peers (tests.test_action_wire_signature_rmp_link_115.SignaturePlacement.test_corrupted_or_duplicate_peers) ... ok
+test_replay_and_field_scope (tests.test_action_wire_signature_rmp_link_115.SignaturePlacement.test_replay_and_field_scope) ... ok
+test_third_copy_has_no_agreement (tests.test_action_wire_signature_rmp_link_115.SignaturePlacement.test_third_copy_has_no_agreement) ... ok
+test_distinct_sources_and_bindings (tests.test_action_wire_signature_rmp_callees_115.SignatureWriters.test_distinct_sources_and_bindings) ... ok
+test_every_recovery_byte (tests.test_action_wire_signature_rmp_callees_115.SignatureWriters.test_every_recovery_byte) ... ok
+test_growth_and_error_discriminants (tests.test_action_wire_signature_rmp_callees_115.SignatureWriters.test_growth_and_error_discriminants) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 25.848s
+
+OK
+test wrapper_and_signing_field_boundaries ... ok
+98 Rust tests passed, 0 failed, 0 ignored
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
