@@ -61,7 +61,10 @@ diff_types!(InnerDiff2b0, OuterDiff2b8, 0x2a0, 0x2b8, force_push_2b8);
 /// whose second word is non-zero (100_000_000 - x with x < 100_000_000), so the result uses the
 /// niche layout: error byte at +0, zero discriminant word at +8.
 #[derive(Clone, Copy)]
-pub enum ConvErr { E0, E1, E2, E3, E4, E5, E6, E7, E8, E9 }
+pub enum ConvErr {
+    E0, E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15,
+    E16, E17, E18, E19, E20, E21, E22, E23, E24, E25, E26, E27, E28, E29, E30,
+}
 
 /// Placeholder body; only the call boundary and the result layout are modelled.
 #[inline(never)]
@@ -93,6 +96,24 @@ pub enum SpotEv2c8 {
 }
 
 const _: [(); 0x2c8] = [(); core::mem::size_of::<SpotEv2c8>()];
+
+/// 0x2b8-byte book event as seen by the perp cancel op (`0x2c31910`): same shape as
+/// `SpotEv2c8` with a 0x10-byte shorter payload variant.
+#[repr(C, u64)]
+pub enum SpotEv2b8 {
+    A(UnwindDrop) = 0,
+    B(UnwindDrop) = 1,
+    C([u8; 0x2a8], UnwindDrop) = 2,
+    Marker(SpotNiche) = 3,
+}
+
+const _: [(); 0x2b8] = [(); core::mem::size_of::<SpotEv2b8>()];
+
+/// Instantiates `RawVec::<_>::grow_one` for the 0x2b8-byte marker event type in this crate.
+#[inline(never)]
+pub fn force_push_spot2b8(v: &mut Vec<SpotEv2b8>, x: SpotEv2b8) {
+    v.push(x);
+}
 
 /// Instantiates `RawVec::<_>::grow_one` for the spot event type in this crate.
 #[inline(never)]

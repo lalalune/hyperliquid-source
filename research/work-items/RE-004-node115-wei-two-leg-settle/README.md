@@ -10,6 +10,10 @@ Issue: 3908 (assets / fixed-point quantities, RE-004). Target: Linux x86-64 node
 | 0x2c619b0..0x2c61b23 | 371 B | 343 B | yes |
 | 0x55debb0..0x55ded23 | 371 B | 350 B | yes |
 
+**Retired (rule h):** the 0x55debb0 window left the registry in RE-004-node115-rule-h-retire. The direct call
+reaches 0x55e16d0 (8,338 B), a different function from 0x2c62820 (8,258 B) called by the first copy, so the
+shared source does not build that body. Only 0x2c619b0 stays credited.
+
 One compiled body (harness symbol `wr::Eng::settle`) matches both complete .eh_frame FDEs. Only relocation
 fields differ: the 0xf8 memcpy GOT call, the cross-crate `filled` GOT call 0x64e7e60, the alert GOT call
 0x64e4ea8, the alert Location 0x6487478, and the direct call to the local quote callee (0x2c62820 in the first

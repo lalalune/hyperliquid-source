@@ -1,0 +1,344 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-b17-balance-row-and-token-extras",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_i3908_b17_l1] codegen-units=256; tikv-jemallocator 0.6.0 global allocator from src/node115-risk-spot-keyed-refresh/vendor; RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 2,
+    "unique_bodies": 2,
+    "bytes": 812,
+    "raw_equal_bytes": 721,
+    "relocation_bytes": 92,
+    "non_relocation_bytes": 720,
+    "bodies_bin_sha256": "f9b428c75c72c50bfa278fb7e995a2297a98887050b4cbde24f0fa782a9feb4c"
+  },
+  "windows": [
+    {
+      "id": "node115-fp-i3908-b17-assets-294cb00",
+      "label": "extras::next_extra (RE-004 i3908-b17 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 43305728,
+      "end": 43306079,
+      "target_body_sha256": "3c076755f10f5001fe95e0b249de19d0f089162697b211123e8d7befe43547ff",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "7cc0517d79bc826c85c21311120c70793487e714fd0a78377a222d0ee1cac8cb"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b17-balance-row-and-token-extras)",
+      "evidence": "research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b17-assets-2f0e5a0",
+      "label": "balance::shown (RE-004 i3908-b17 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 49341856,
+      "end": 49342317,
+      "target_body_sha256": "a09f12ccb5b3c833d2b172c627efe1d585c7f0bfbb4ac64e6e3077f3b8fa6778",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/bodies.bin",
+        "encoding": "binary",
+        "offset": 351,
+        "body_sha256": "378414e08d8ab51817c8c5a5bab24b8426bb9e88dd806ffc5fcc478ebca12e0a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b17-balance-row-and-token-extras)",
+      "evidence": "research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/windows.json",
+        "pointer": [
+          "relocations",
+          1
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 35,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 132,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 219,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 341,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 347,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 48,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 115,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 127,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 141,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 157,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 169,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 210,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 228,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 241,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 249,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 266,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 273,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 281,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 301,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 404,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 410,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 449,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 457,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-fp-i3908-b17-assets-294cb00",
+      "start_hex": "0x294cb00",
+      "end_hex": "0x294cc5f",
+      "lead": "l1/src/spot_meta.rs:119:33",
+      "compiled_symbol": "_ZN15hl_i3908_b17_l16extras18next_extra_294cb0017h8e673291dcc90795E",
+      "bytes": 351,
+      "raw_equal_bytes": 331,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 331,
+      "relocation_count": 5,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        35,
+        36,
+        37,
+        38,
+        132,
+        133,
+        134,
+        135,
+        219,
+        220,
+        221,
+        222,
+        341,
+        342,
+        343,
+        344,
+        347,
+        348,
+        349,
+        350
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b17-assets-2f0e5a0",
+      "start_hex": "0x2f0e5a0",
+      "end_hex": "0x2f0e76d",
+      "lead": "l1/src/spot_meta.rs:119:33",
+      "compiled_symbol": "_ZN15hl_i3908_b17_l17balance13shown_2f0e5a017h14c0e9a964d5a63bE",
+      "bytes": 461,
+      "raw_equal_bytes": 390,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 389,
+      "relocation_count": 18,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        48,
+        49,
+        50,
+        51,
+        115,
+        116,
+        117,
+        118,
+        127,
+        128,
+        129,
+        130,
+        141,
+        142,
+        143,
+        144,
+        157,
+        158,
+        159,
+        169,
+        170,
+        171,
+        172,
+        210,
+        211,
+        212,
+        213,
+        228,
+        229,
+        230,
+        231,
+        241,
+        242,
+        243,
+        244,
+        249,
+        250,
+        251,
+        252,
+        266,
+        267,
+        268,
+        269,
+        273,
+        274,
+        275,
+        276,
+        281,
+        282,
+        283,
+        284,
+        301,
+        302,
+        303,
+        304,
+        404,
+        405,
+        406,
+        407,
+        410,
+        411,
+        412,
+        413,
+        449,
+        450,
+        451,
+        452,
+        457,
+        458,
+        459,
+        460
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

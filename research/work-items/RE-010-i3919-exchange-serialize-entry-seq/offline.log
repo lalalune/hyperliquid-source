@@ -1,0 +1,9 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 verify.py   (two clean builds, compare, byte and symbol controls, call sites; archives must match)
+0x5086890 151 bytes, 127 / 127 outside 6 operands, {'instruction mismatch': 127, 'linked operand': 24, 'source symbol': 6}
+  call sites ['0x55e8b17', '0x55e96e5', '0x55e9b75', '0x55fc5f3', '0x55fd093', '0x5af04bf'] in ['node115-fp-ser4-exchange-55e88c0', 'node115-fp-ser4-exchange-55e9430', 'node115-fp-ser4-exchange-55e98c0', 'unregistered FDE 0x55fc350', 'unregistered FDE 0x55fcdf0', 'unregistered FDE 0x5af02c0']
+two builds agree; 1 records, 151 bytes
+exit=0
+$ python3 tools/byte_window_overlaps.py   (after registering 0x5086890; prints nothing when no node115 windows overlap)
+exit=0

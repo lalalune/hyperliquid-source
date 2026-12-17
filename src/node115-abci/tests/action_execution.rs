@@ -109,3 +109,46 @@ fn precheck_and_item_increment_both_saturating_counters_independently() {
         assert_eq!(counters.index, start.saturating_add(1));
     }
 }
+
+#[test]
+fn reply_keys_follow_group_admission_and_input_tag_even_on_handler_errors() {
+    let mut rows = [action(1), action(2), action(3), action(4)];
+    rows[0].inline = std::array::from_fn(|i| i as u8);
+    rows[1].tag = 0x1a1;
+    rows[2].inline = [0; 20];
+    for (predicate, group_tag) in [(false, 0x1a2), (true, 0x1a1), (true, 0x1a2)] {
+        let result = ActionState::default().execute_group(
+            predicate,
+            &rows,
+            &ActionMembership {
+                descriptor_keys: [[13; 20], [14; 20]].into(),
+                ..Default::default()
+            },
+            |_| 0,
+            |_, item| match item {
+                None => group_tag,
+                Some(3) => 0xc6,
+                Some(4) => 0x1a2,
+                _ => panic!("unexpected item check"),
+            },
+            |_, &item| item,
+        );
+        if predicate && group_tag == 0x1a2 {
+            assert_eq!(
+                result.items,
+                [
+                    ItemResult::Rejected(0x36),
+                    ItemResult::InputVariant(0x1a1),
+                    ItemResult::InnerRejected(0xc6),
+                    ItemResult::Continued(4),
+                ]
+            );
+            assert_eq!(
+                result.reply_keys,
+                [Some(rows[0].inline), None, Some([0; 20]), Some([4; 20])]
+            );
+        } else {
+            assert_eq!(result.reply_keys, [None; 4]);
+        }
+    }
+}

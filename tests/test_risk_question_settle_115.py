@@ -44,7 +44,7 @@ class RiskQuestionSettle115Test(unittest.TestCase):
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual([(r["start"], r["end"], r["status"]) for r in doc["records"]],
                          [(0x3C08E50, 0x3C090DA, "relocation-qualified")])
-        self.assertTrue(all(r["component"] == "risk" for r in doc["records"]))
+        self.assertTrue(all(r["component"] == "exchange" for r in doc["records"]))
 
     def test_corrupted_body_is_rejected(self):
         bodies = PACKET / "bodies.bin"

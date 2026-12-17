@@ -154,6 +154,34 @@ pub fn admit_sub_account(
     })
 }
 
+// Both paths enter the same forward scan at 0x366b120 after the master lookup.
+fn child_index(rows: &[ExistingSubAccount], child: Address) -> Option<usize> {
+    rows.iter().position(|row| row.address == child)
+}
+
+/// Action 31 with no replacement label (node #115, 0x366b0ef). Supply the
+/// lookup result for this master, with None for an absent master. On failure
+/// return only the initialized result prefix, not a serialized wire error.
+pub fn check_sub_account_membership(
+    master: Address,
+    rows_for_master: Option<&[ExistingSubAccount]>,
+    child: Address,
+) -> Result<u16, [u8; 42]> {
+    if rows_for_master
+        .and_then(|rows| child_index(rows, child))
+        .is_some()
+    {
+        return Ok(TAG_SUCCESS);
+    }
+
+    // Both 0x366b201 and 0x366b248 store master at +2 and child at +0x16.
+    let mut prefix = [0; 42];
+    prefix[..2].copy_from_slice(&TAG_ERR_SUB_ACCOUNT_NOT_FOUND.to_le_bytes());
+    prefix[2..22].copy_from_slice(&master);
+    prefix[22..].copy_from_slice(&child);
+    Err(prefix)
+}
+
 /// Reconstructs `SubAccountTracker::modify_sub_account` (`0x366b0d0..0x366b350`).
 ///
 /// Enforces outer name bound (`<= 100` bytes -> `0x158`), delegates to the
@@ -173,9 +201,9 @@ pub fn modify_sub_account(
     }
     let existing_labels: Vec<&str> = sub_accounts.iter().map(|s| s.label.as_str()).collect();
     validate_sub_account_label(new_label, &existing_labels)?;
-    let Some(entry) = sub_accounts.iter_mut().find(|s| s.address == sub_account) else {
+    let Some(index) = child_index(sub_accounts, sub_account) else {
         return Err(SubAccountReject::SubAccountNotFound);
     };
-    entry.label = new_label.to_string();
+    sub_accounts[index].label = new_label.to_string();
     Ok(TAG_SUCCESS)
 }

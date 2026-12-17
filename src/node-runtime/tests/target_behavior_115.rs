@@ -184,7 +184,7 @@ fn cli_enforces_node115_chain_position_validators_and_adversarial_inputs() {
 }
 
 #[test]
-fn gossip_config_rejects_empty_roots_and_gates_reloads_on_three_word_mtime_tuple() {
+fn gossip_config_requires_initial_roots_and_gates_reloads_on_three_word_mtime_tuple() {
     assert_eq!(OVERRIDE_GOSSIP_CONFIG_FILENAME, "override_gossip_config.json");
 
     let empty = GossipConfigInner {
@@ -203,28 +203,27 @@ fn gossip_config_rejects_empty_roots_and_gates_reloads_on_three_word_mtime_tuple
         GossipConfigInner::DEFAULT_GOSSIP_PEERS
     );
 
-    // Metadata gate opens iff the 3-word stamp strictly changed
+    // Metadata gate opens only for a strictly newer stamp
     assert!(!metadata_gate_opens([100, 200, 300], [100, 200, 300]));
     assert!(metadata_gate_opens([101, 200, 300], [100, 200, 300]));
     assert!(metadata_gate_opens([100, 201, 300], [100, 200, 300]));
     assert!(metadata_gate_opens([100, 200, 301], [100, 200, 300]));
 
     let mut reloader = GossipConfigReloader::new(cfg.clone(), [10, 20, 30]).unwrap();
-    // Same stamp -> no-op reload even if candidate has invalid empty roots
+    // Same stamp skips replacement regardless of the new roots
     assert!(!reloader.try_reload([10, 20, 30], empty.clone()).unwrap());
-    // Changed stamp with invalid empty roots -> error and original config & stamp preserved
-    assert!(reloader.try_reload([11, 20, 30], empty).is_err());
-    assert_eq!(reloader.current().root_node_ips, cfg.root_node_ips);
-    assert_eq!(reloader.cached_stamp(), [10, 20, 30]);
-    // Changed stamp with valid new config -> accepted and stamp advanced
+    // 0x57d311e replaces all fields without repeating the initial root check.
+    assert!(reloader.try_reload([11, 20, 30], empty.clone()).unwrap());
+    assert_eq!(reloader.current(), &empty);
+    assert_eq!(reloader.cached_stamp(), [11, 20, 30]);
     let updated = GossipConfigInner::default_for_chain(
         Chain::Testnet,
         vec![Ipv4Addr::new(10, 0, 0, 9)],
     )
     .unwrap();
-    assert!(reloader.try_reload([11, 20, 30], updated.clone()).unwrap());
+    assert!(reloader.try_reload([11, 20, 31], updated.clone()).unwrap());
     assert_eq!(reloader.current().root_node_ips, updated.root_node_ips);
-    assert_eq!(reloader.cached_stamp(), [11, 20, 30]);
+    assert_eq!(reloader.cached_stamp(), [11, 20, 31]);
 }
 
 #[test]

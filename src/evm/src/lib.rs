@@ -6,6 +6,7 @@
 
 pub mod address_reads;
 pub mod archive;
+pub mod deposit_logs;
 pub mod fork_state;
 pub mod gas;
 pub mod lt_hash;

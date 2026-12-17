@@ -304,9 +304,17 @@ fn live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant() {
         vec![0xfb, 3],
         vec![3; 1001],
     ] {
+        // Inspect the one-stream error before the connector redials.
+        let (frame, _) = net_utils::tcp::encode_frame(&body, 4001).unwrap();
+        let (stream, _peer) = scripted_peer(&frame);
+        let greeting = net_utils::gossip::TcpGreeting {
+            send_abci: false,
+            broadcast_group: BroadcastGroup::SplitClientBlocks,
+            id: TcpId::Live,
+        };
         assert!(matches!(
-            exchange(body).unwrap_err().error,
-            NodeError::Gossip(_)
+            NvStreamCandidates::greet_live(stream, greeting),
+            Err(NodeError::Gossip(_))
         ));
     }
     assert!(exchange(vec![3; 1000]).is_ok());
@@ -329,10 +337,11 @@ fn live_greeting_stalled_body_exhausts_connector_budget() {
     let (frame, _) = net_utils::tcp::encode_frame(&[3], 4001).unwrap();
     peer.write_all(&frame[..5]).unwrap();
     let mut search = NvStreamCandidates::new(&config(vec![local]));
+    let mut socket = Some(socket);
     let failure = search
         .attempt_live(
             || panic!(),
-            |_, _| Ok(FramedTcpStream::new(socket, 1_000, 1_000).unwrap()),
+            |_, _| Ok(FramedTcpStream::new(socket.take().unwrap(), 1_000, 1_000).unwrap()),
             |_| Ok(vec![]),
         )
         .unwrap()
@@ -375,4 +384,159 @@ fn expired_exchange_writes_nothing_and_success_restores_socket_limits() {
         net_utils::tcp::read_bincode_frame(&mut peer, 1_000, 1_000, Some(1_000)).unwrap();
     assert_eq!(first, greeting);
     assert_eq!(limits(), original);
+}
+
+// Supply a raw frame (possibly cut short) then EOF, keeping the peer's
+// read half open so we can check which greeting each dial wrote.
+fn scripted_peer(bytes: &[u8]) -> (net_utils::FramedTcpStream, std::net::TcpStream) {
+    use std::{
+        io::Write,
+        net::{Shutdown, TcpStream},
+    };
+    let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let socket = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let (mut peer, _) = listener.accept().unwrap();
+    peer.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
+    peer.write_all(bytes).unwrap();
+    peer.shutdown(Shutdown::Write).unwrap();
+    (
+        net_utils::FramedTcpStream::new(socket, 10_000, 10_000).unwrap(),
+        peer,
+    )
+}
+
+#[test]
+fn live_redial_interrupted_then_invalid_then_accepted() {
+    use net_utils::gossip::TcpGreeting;
+    use std::{io::Read, time::Instant};
+
+    let frame = |body: &[u8]| net_utils::tcp::encode_frame(body, 4001).unwrap().0;
+    let accept = frame(&[3]);
+    let invalid = frame(&[6]);
+    let mut replies = [&accept[..5], &invalid[..], &accept[..]].into_iter();
+    let mut peers = Vec::new();
+    let mut search = NvStreamCandidates::new(&config(vec![A, B]));
+    let mut previous = None;
+    let (ip, _stream) = search
+        .attempt_live(
+            || HALF,
+            |ip, chain| {
+                assert_eq!((ip, chain), (A, Chain::Testnet));
+                if let Some(start) = previous {
+                    assert!(Instant::now().duration_since(start) >= Duration::from_secs(2));
+                }
+                previous = Some(Instant::now());
+                let (socket, peer) = scripted_peer(replies.next().unwrap());
+                peers.push(peer);
+                Ok(socket)
+            },
+            |_| panic!("discovery during same-peer retry"),
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(ip, A);
+    assert_eq!(peers.len(), 3);
+    for (index, mut peer) in peers.into_iter().enumerate() {
+        let greeting: TcpGreeting =
+            net_utils::tcp::read_bincode_frame(&mut peer, 1_000, 1_000, Some(1_000)).unwrap();
+        assert!(!greeting.send_abci);
+        assert_eq!(greeting.id, TcpId::Live);
+        if index < 2 {
+            assert_eq!(peer.read(&mut [0]).unwrap(), 0);
+        }
+    }
+}
+
+#[test]
+fn live_redial_expires_during_third_wait_before_discovery() {
+    let start = std::time::Instant::now();
+    let mut search = NvStreamCandidates::new(&config(vec![A, B]));
+    let mut dials = 0;
+    let mut queries = 0;
+    let failure = search
+        .attempt_live(
+            || HALF,
+            |ip, chain| {
+                assert_eq!((ip, chain), (A, Chain::Testnet));
+                dials += 1;
+                assert!(dials <= 3);
+                Err(NodeError::Gossip("dial interrupted".into()))
+            },
+            |ip| {
+                assert_eq!(ip, A);
+                queries += 1;
+                Ok(vec![])
+            },
+        )
+        .unwrap()
+        .unwrap_err();
+    assert_eq!(failure.error, NodeError::PeerTimeout);
+    assert_eq!((dials, queries), (3, 1));
+    assert!(start.elapsed() >= Duration::from_secs(5));
+    assert_eq!(fail(&mut search, &[], vec![]).ip, B);
+}
+
+#[cfg(unix)]
+#[test]
+fn startup_retry_uses_verified_ips_on_the_selected_chain() {
+    use bincode_fork::{decode_from_slice, standard};
+    use node_runtime::{OVERRIDE_GOSSIP_CONFIG_FILENAME, gossip_config::GossipStartup};
+    use std::fs;
+
+    let dir = std::env::temp_dir().join(format!("nv-retry-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+    let now = "2026-01-01T00:00:00".parse().unwrap();
+    for (chain, name) in [(Chain::Mainnet, "Mainnet"), (Chain::Testnet, "Testnet")] {
+        let file = format!(
+            r#"{{"chain":"{name}","root_node_ips":[{{"Ip":"{A}"}}],"try_new_peers":true}}"#
+        );
+        fs::write(&path, file).unwrap();
+        let mut source = GossipStartup::for_non_validator(&dir, chain, None);
+
+        // 0x2dd2b3d chooses storage by unique keys. Both inputs have >64 rows.
+        for unique in [64u8, 65] {
+            let mut wire = vec![1, unique + 2];
+            // Peers rows in wire order: Ip tag, octets, verified, connection_count.
+            // The final revisions reverse both flags. Counts favor rejected IPs.
+            wire.extend([0, 198, 51, 100, 1, 1, 1]);
+            wire.extend([0, 192, 0, 2, 99, 0, 2]);
+            for last in 1..=unique - 3 {
+                wire.extend([0, 203, 0, 113, last, 0, 2]);
+            }
+            wire.extend([0, 198, 51, 100, 2, 1, 1]);
+            wire.extend([0, 198, 51, 100, 1, 0, 2]);
+            wire.extend([0, 192, 0, 2, 99, 1, 0]);
+            let (reply, used) =
+                decode_from_slice::<GossipRpcResponse>(&wire, standard().with_limit_bytes(10_000))
+                    .unwrap();
+            assert_eq!(used, wire.len());
+            let GossipRpcResponse::Peers(rows) = reply else {
+                panic!("expected Peers")
+            };
+            assert_eq!(rows.len(), usize::from(unique));
+
+            // 0x5a866e9 selects verified keys before shuffling. HALF leaves
+            // the two in octet order, zero swaps them. No sockets are opened.
+            for (word, expected) in [(HALF, [192, 0, 2, 99]), (0, [198, 51, 100, 2])] {
+                let mut search = NvStreamCandidates::from_startup_at(&mut source, now);
+                let failure = fail(&mut search, &[], rows.clone());
+                assert_eq!(failure.ip, A);
+                assert_eq!(failure.discovery.unwrap().unwrap(), 2);
+                let mut draw = Some(word);
+                let selected = search
+                    .attempt(
+                        || draw.take().unwrap(),
+                        |_, network, _| Ok(network),
+                        |_| panic!(),
+                    )
+                    .unwrap()
+                    .unwrap();
+                assert!(draw.is_none());
+                assert_eq!(selected, (Ipv4Addr::from(expected), chain));
+            }
+        }
+    }
+    fs::remove_file(path).unwrap();
+    fs::remove_dir(dir).unwrap();
 }

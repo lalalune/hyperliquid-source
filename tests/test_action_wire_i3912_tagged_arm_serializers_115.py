@@ -83,6 +83,12 @@ class TestActionWireI3912TaggedArmSerializers115(unittest.TestCase):
             self.assertNotIn("dependency", w)
             self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
             self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
+            # Wave 1 retains the unplaced build under the same node #115 window.
+            while w["evidence"] != rec_rel:
+                prior = w["prior_candidate"]
+                for key in ("id", "component", "target", "start", "end", "target_body_sha256"):
+                    self.assertEqual(prior[key], w[key])
+                w = prior
             self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
 
 

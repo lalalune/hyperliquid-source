@@ -1,0 +1,24 @@
+# work item: RE-015-node115-info-api-identity-batch-11
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-015-node115-info-api-identity-batch-11/verify.py --rebuild --self-test
+rebuild: identical body and record
+rejected: target digest
+rejected: flipped body
+rejected: rehashed instruction change
+rejected: dropped relocation
+rejected: moved relocation
+rejected: changed relocation kind
+rejected: shortened extent
+rejected: changed source
+rejected: missing record
+rejected: one symbol for both dex query families
+rejected: one symbol for both one-number and no-argument queries
+rejected: one symbol for two vtables
+rejected: changed future size
+rejected: changed state jump
+rejected: changed request jump
+rejected: changed constant
+rejected: changed landing pad
+rejected: dropped call site
+18 negative controls rejected
+PASS: 1 FDE, 15481 B compared, 14703 raw-equal, 976 relocation bytes, 0 other differences; 244 relocations, 91 destinations, 111 jump-table entries, 166 call sites

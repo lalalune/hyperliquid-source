@@ -1,0 +1,24 @@
+     Running tests/perp_size.rs (work/target/re004-perp-size/debug/deps/perp_size-36923d582bcc8aca)
+
+running 3 tests
+test only_zero_bypasses_namespace_and_row_checks ... ok
+test size_indexes_the_full_byte_while_price_checks_six_minus_decimals ... FAILED
+test unsigned_rounding_at_halfway_and_across_the_u64_ceiling ... ok
+
+failures:
+
+---- size_indexes_the_full_byte_while_price_checks_six_minus_decimals stdout ----
+
+thread 'size_indexes_the_full_byte_while_price_checks_six_minus_decimals' (55894) panicked at tests/perp_size.rs:31:9:
+assertion `left == right` failed: decimals=7, raw=10000000
+  left: Err(InvalidPerpSzDecimals(7))
+ right: Ok(4607182418800017408)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    size_indexes_the_full_byte_while_price_checks_six_minus_decimals
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test perp_size`

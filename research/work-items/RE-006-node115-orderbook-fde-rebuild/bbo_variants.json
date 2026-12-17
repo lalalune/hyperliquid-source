@@ -1,0 +1,330 @@
+{
+ "addr": "0x469f430",
+ "file": "lib_jem.rs",
+ "variants": [
+  [
+   "base",
+   []
+  ],
+  [
+   "cond_match",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n",
+     "        if match *env.only { Some(v) => v != b, None => flag } {\n"
+    ]
+   ]
+  ],
+  [
+   "cond_ifelse",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n",
+     "        if if let Some(v) = *env.only { v != b } else { flag } {\n"
+    ]
+   ]
+  ],
+  [
+   "err_q",
+   [
+    [
+     "            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n",
+     "            let nb = nb?;\n            let na = na?;\n            Ok((na, nb))\n"
+    ]
+   ]
+  ],
+  [
+   "err_split",
+   [
+    [
+     "            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n",
+     "            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) => Err(e),\n                (_, Err(e)) => Err(e),\n            }\n"
+    ]
+   ]
+  ],
+  [
+   "conv_match",
+   [
+    [
+     "            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n",
+     "            let nb = match bid { Some(p) => { let r = conv(env.cv, b, p, env.assets); match r.px { Some(x) => Ok(Some(x)), None => Err(r.code) } } None => Ok(None) };\n            let na = match ask { Some(p) => { let r = conv(env.cv, b, p, env.assets); match r.px { Some(x) => Ok(Some(x)), None => Err(r.code) } } None => Ok(None) };\n"
+    ]
+   ]
+  ],
+  [
+   "conv_and_then",
+   [
+    [
+     "            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n",
+     "            let nb = bid.map_or(Ok(None), |p| { let r = conv(env.cv, b, p, env.assets); r.px.map(Some).ok_or(r.code) });\n            let na = ask.map_or(Ok(None), |p| { let r = conv(env.cv, b, p, env.assets); r.px.map(Some).ok_or(r.code) });\n"
+    ]
+   ]
+  ],
+  [
+   "res_map",
+   [
+    [
+     "    #[repr(C)]\n    pub struct ConvOut { pub code: E, pub px: Option<NonZeroU64>, pub extra: u64 }\n",
+     "    pub type ConvOut = Result<(u64, NonZeroU64), E>;\n"
+    ],
+    [
+     "        safe fn conv(cv: &Cv, book: usize, px: NonZeroU64, assets: &Assets) -> ConvOut;\n",
+     "        safe fn conv(cv: &Cv, book: usize, px: NonZeroU64, assets: &Assets) -> ConvOut;\n"
+    ],
+    [
+     "            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n",
+     "            let nb = bid.map(|p| conv(env.cv, b, p, env.assets).map(|(_, x)| x)).transpose();\n            let na = ask.map(|p| conv(env.cv, b, p, env.assets).map(|(_, x)| x)).transpose();\n"
+    ]
+   ]
+  ],
+  [
+   "res_map_q",
+   [
+    [
+     "    #[repr(C)]\n    pub struct ConvOut { pub code: E, pub px: Option<NonZeroU64>, pub extra: u64 }\n",
+     "    pub type ConvOut = Result<(u64, NonZeroU64), E>;\n"
+    ],
+    [
+     "        safe fn conv(cv: &Cv, book: usize, px: NonZeroU64, assets: &Assets) -> ConvOut;\n",
+     "        safe fn conv(cv: &Cv, book: usize, px: NonZeroU64, assets: &Assets) -> ConvOut;\n"
+    ],
+    [
+     "            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n",
+     "            let nb = bid.map(|p| conv(env.cv, b, p, env.assets).map(|(_, x)| x)).transpose();\n            let na = ask.map(|p| conv(env.cv, b, p, env.assets).map(|(_, x)| x)).transpose();\n"
+    ],
+    [
+     "            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n",
+     "            let nb = nb?;\n            let na = na?;\n            Ok((na, nb))\n"
+    ]
+   ]
+  ],
+  [
+   "res_match",
+   [
+    [
+     "    #[repr(C)]\n    pub struct ConvOut { pub code: E, pub px: Option<NonZeroU64>, pub extra: u64 }\n",
+     "    pub type ConvOut = Result<(u64, NonZeroU64), E>;\n"
+    ],
+    [
+     "        safe fn conv(cv: &Cv, book: usize, px: NonZeroU64, assets: &Assets) -> ConvOut;\n",
+     "        safe fn conv(cv: &Cv, book: usize, px: NonZeroU64, assets: &Assets) -> ConvOut;\n"
+    ],
+    [
+     "            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n",
+     "            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); match r { Ok((_, x)) => Ok(x), Err(e) => Err(e) } }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); match r { Ok((_, x)) => Ok(x), Err(e) => Err(e) } }).transpose();\n"
+    ]
+   ]
+  ],
+  [
+   "res_match_q",
+   [
+    [
+     "    #[repr(C)]\n    pub struct ConvOut { pub code: E, pub px: Option<NonZeroU64>, pub extra: u64 }\n",
+     "    pub type ConvOut = Result<(u64, NonZeroU64), E>;\n"
+    ],
+    [
+     "        safe fn conv(cv: &Cv, book: usize, px: NonZeroU64, assets: &Assets) -> ConvOut;\n",
+     "        safe fn conv(cv: &Cv, book: usize, px: NonZeroU64, assets: &Assets) -> ConvOut;\n"
+    ],
+    [
+     "            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n",
+     "            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); match r { Ok((_, x)) => Ok(x), Err(e) => Err(e) } }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); match r { Ok((_, x)) => Ok(x), Err(e) => Err(e) } }).transpose();\n"
+    ],
+    [
+     "            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n",
+     "            let nb = nb?;\n            let na = na?;\n            Ok((na, nb))\n"
+    ]
+   ]
+  ],
+  [
+   "res_map_tq",
+   [
+    [
+     "    #[repr(C)]\n    pub struct ConvOut { pub code: E, pub px: Option<NonZeroU64>, pub extra: u64 }\n",
+     "    pub type ConvOut = Result<(u64, NonZeroU64), E>;\n"
+    ],
+    [
+     "        safe fn conv(cv: &Cv, book: usize, px: NonZeroU64, assets: &Assets) -> ConvOut;\n",
+     "        safe fn conv(cv: &Cv, book: usize, px: NonZeroU64, assets: &Assets) -> ConvOut;\n"
+    ],
+    [
+     "            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n",
+     "            let nb = bid.map(|p| conv(env.cv, b, p, env.assets).map(|(_, x)| x)).transpose();\n            let na = ask.map(|p| conv(env.cv, b, p, env.assets).map(|(_, x)| x)).transpose();\n"
+    ],
+    [
+     "            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n",
+     "            let (nb, na) = (nb?, na?);\n            Ok((na, nb))\n"
+    ]
+   ]
+  ],
+  [
+   "join_tuple",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n        } else {\n            Ok((bid, ask))\n        }\n",
+     "        let (x, y) = if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) { (Ok(nb), Ok(na)) => (na, nb), (Err(e), _) | (_, Err(e)) => return Err(e) }\n        } else { (bid, ask) };\n        Ok((x, y))\n"
+    ]
+   ]
+  ],
+  [
+   "join_res",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n        } else {\n            Ok((bid, ask))\n        }\n",
+     "        let r = if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) { (Ok(nb), Ok(na)) => Ok((na, nb)), (Err(e), _) | (_, Err(e)) => Err(e) }\n        } else { Ok((bid, ask)) };\n        r\n"
+    ]
+   ]
+  ],
+  [
+   "join_q_rev",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n        } else {\n            Ok((bid, ask))\n        }\n",
+     "        let (x, y) = if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            (na?, nb?)\n        } else { (bid, ask) };\n        Ok((x, y))\n"
+    ]
+   ]
+  ],
+  [
+   "join_q",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n        } else {\n            Ok((bid, ask))\n        }\n",
+     "        let (x, y) = if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let nb = nb?;\n            let na = na?;\n            (na, nb)\n        } else { (bid, ask) };\n        Ok((x, y))\n"
+    ]
+   ]
+  ],
+  [
+   "join_split",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n        } else {\n            Ok((bid, ask))\n        }\n",
+     "        let (x, y) = if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) { (Ok(nb), Ok(na)) => (na, nb), (Err(e), _) => return Err(e), (_, Err(e)) => return Err(e) }\n        } else { (bid, ask) };\n        Ok((x, y))\n"
+    ]
+   ]
+  ],
+  [
+   "k_andthen",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n        } else {\n            Ok((bid, ask))\n        }\n",
+     "        let (x, y) = if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            nb.and_then(|nb| na.map(|na| (na, nb)))?\n        } else { (bid, ask) };\n        Ok((x, y))\n"
+    ]
+   ]
+  ],
+  [
+   "k_okok_last",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n        } else {\n            Ok((bid, ask))\n        }\n",
+     "        let (x, y) = if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) { (Err(e), _) | (_, Err(e)) => return Err(e), (Ok(nb), Ok(na)) => (na, nb) }\n        } else { (bid, ask) };\n        Ok((x, y))\n"
+    ]
+   ]
+  ],
+  [
+   "k_and_ok",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n        } else {\n            Ok((bid, ask))\n        }\n",
+     "        let (x, y) = if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = nb.and_then(|_| na)?;\n            (na, nb.unwrap_or(None))\n        } else { (bid, ask) };\n        Ok((x, y))\n"
+    ]
+   ]
+  ],
+  [
+   "k_ret_res",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n        } else {\n            Ok((bid, ask))\n        }\n",
+     "        let (x, y) = if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match nb.and_then(|nb| na.map(|na| (na, nb))) { Ok(t) => t, Err(e) => return Err(e) }\n        } else { (bid, ask) };\n        Ok((x, y))\n"
+    ]
+   ]
+  ],
+  [
+   "k_ok_wrap",
+   [
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n        } else {\n            Ok((bid, ask))\n        }\n",
+     "        if env.only.map_or(flag, |v| v != b) {\n            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();\n            nb.and_then(|nb| na.map(|na| (na, nb)))\n        } else {\n            Ok((bid, ask))\n        }\n"
+    ]
+   ]
+  ],
+  [
+   "u8_eq1",
+   [
+    [
+     "    fn ob_bbo_t469f430(env: &Env, flag: bool, x: &X)",
+     "    fn ob_bbo_t469f430(env: &Env, flag: u8, x: &X)"
+    ],
+    [
+     "    pub fn drive(env: &Env, flag: bool, x: &X) { let r = ob_bbo_t469f430(env, flag, x);",
+     "    pub fn drive(env: &Env, flag: u8, x: &X) { let r = ob_bbo_t469f430(env, flag, x);"
+    ],
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n",
+     "        if env.only.map_or(flag == 1, |v| v != b) {\n"
+    ],
+    [
+     "            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n",
+     "            let nb = nb?;\n            let na = na?;\n            Ok((na, nb))\n"
+    ],
+    [
+     "    fn(&bbo::Env, bool, &bbo::X),\n",
+     "    fn(&bbo::Env, u8, &bbo::X),\n"
+    ]
+   ]
+  ],
+  [
+   "u8_sel_eq1",
+   [
+    [
+     "    fn ob_bbo_t469f430(env: &Env, flag: bool, x: &X)",
+     "    fn ob_bbo_t469f430(env: &Env, flag: u8, x: &X)"
+    ],
+    [
+     "    pub fn drive(env: &Env, flag: bool, x: &X) { let r = ob_bbo_t469f430(env, flag, x);",
+     "    pub fn drive(env: &Env, flag: u8, x: &X) { let r = ob_bbo_t469f430(env, flag, x);"
+    ],
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n",
+     "        if env.only.map_or(flag, |v| (v != b) as u8) == 1 {\n"
+    ],
+    [
+     "            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n",
+     "            let nb = nb?;\n            let na = na?;\n            Ok((na, nb))\n"
+    ],
+    [
+     "    fn(&bbo::Env, bool, &bbo::X),\n",
+     "    fn(&bbo::Env, u8, &bbo::X),\n"
+    ]
+   ]
+  ],
+  [
+   "md_matches",
+   [
+    [
+     "    fn ob_bbo_t469f430(env: &Env, flag: bool, x: &X)",
+     "    fn ob_bbo_t469f430(env: &Env, flag: Md, x: &X)"
+    ],
+    [
+     "    pub fn drive(env: &Env, flag: bool, x: &X) { let r = ob_bbo_t469f430(env, flag, x);",
+     "    pub fn drive(env: &Env, flag: Md, x: &X) { let r = ob_bbo_t469f430(env, flag, x);"
+    ],
+    [
+     "        if env.only.map_or(flag, |v| v != b) {\n",
+     "        if env.only.map_or(flag == Md::B, |v| v != b) {\n"
+    ],
+    [
+     "            match (nb, na) {\n                (Ok(nb), Ok(na)) => Ok((na, nb)),\n                (Err(e), _) | (_, Err(e)) => Err(e),\n            }\n",
+     "            let nb = nb?;\n            let na = na?;\n            Ok((na, nb))\n"
+    ],
+    [
+     "    pub struct Cv(pub u64);\n",
+     "    pub struct Cv(pub u64);\n    #[derive(Clone, Copy, PartialEq, Eq)]\n    #[repr(u8)]\n    pub enum Md { A, B, C }\n"
+    ],
+    [
+     "    fn(&bbo::Env, bool, &bbo::X),\n",
+     "    fn(&bbo::Env, bbo::Md, &bbo::X),\n"
+    ]
+   ]
+  ]
+ ]
+}

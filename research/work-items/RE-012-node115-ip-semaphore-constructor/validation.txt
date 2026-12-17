@@ -82,3 +82,8 @@ $ python3 -B research/work-items/RE-012-node115-timed-attempt/check.py $d
 comparison: {"bytes": 825, "equal_non_relocation_bytes": 705, "non_relocation_bytes": 705, "raw_equal": false, "raw_equal_bytes": 705, "relocation_bytes": 120, "relocation_qualified": true}
 $ git status --short (after check.py --write for all three)
 (no output: records unchanged)
+
+--- later change: LockSite::run builds the request (lock-site wrapper closed) ---
+The lines above record the snapshot step. After the LockSite::run change the wrapper
+line reads relocation-qualified; the fresh-build log of all four checkers is
+research/work-items/RE-012-node115-lock-site-wrapper/offline.log.

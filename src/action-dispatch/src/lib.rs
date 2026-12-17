@@ -40,6 +40,7 @@ pub mod trailing_stop;
 pub mod transfers;
 pub mod twap_order;
 pub mod vault;
+pub mod withdraw;
 pub mod withdrawal_signing;
 
 pub use action_wire;

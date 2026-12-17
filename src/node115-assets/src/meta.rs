@@ -32,7 +32,7 @@ pub use fixed_tick::FixedTickIndex;
 mod token_hash;
 
 use crate::pdi::{Pdi, PerpAsset, SpotAsset, Token};
-use crate::qtys::{MAX_PERP_SZ_DECIMALS, POW10_F64, Px, SPOT_PRICE_DIVISORS};
+use crate::qtys::{DECIMAL_DIVISORS, MAX_PERP_SZ_DECIMALS, POW10_F64, Px};
 
 /// Maximum deployer trading fee share in `1e-5` units (`100_000 == 100%`, `#115` `0x2c5888d`).
 pub const MAX_DEPLOYER_TRADING_FEE_SHARE_E5: u64 = 100_000;
@@ -168,8 +168,7 @@ impl PerpMeta {
         Err(PerpNameLookupError::UnknownName(suffix.to_owned()))
     }
 
-    /// Lookup `sz_decimals` for `asset` with the exact `#115` `0x22e485d..0x22e4890` checks.
-    pub fn sz_decimals(&self, asset: PerpAsset) -> Result<u8, MetaError> {
+    fn raw_sz_decimals(&self, asset: PerpAsset) -> Result<u8, MetaError> {
         let (pdi, local) = asset.split();
         if pdi != self.pdi {
             return Err(MetaError::PdiMismatch {
@@ -185,10 +184,16 @@ impl PerpMeta {
             index: local,
             len: self.universe.len(),
         })?;
-        if row.sz_decimals > MAX_PERP_SZ_DECIMALS {
-            return Err(MetaError::InvalidPerpSzDecimals(row.sz_decimals));
-        }
         Ok(row.sz_decimals)
+    }
+
+    /// Lookup size precision with the price-scale checks at #115 0x22e485d..0x22e4890.
+    pub fn sz_decimals(&self, asset: PerpAsset) -> Result<u8, MetaError> {
+        let decimals = self.raw_sz_decimals(asset)?;
+        if decimals > MAX_PERP_SZ_DECIMALS {
+            return Err(MetaError::InvalidPerpSzDecimals(decimals));
+        }
+        Ok(decimals)
     }
 
     /// Return price decimals `6 - sz_decimals` matching `#115` `0x3d19800`
@@ -205,10 +210,11 @@ impl PerpMeta {
         Ok((px.raw() as f64) / POW10_F64[px_dec])
     }
 
-    /// Convert raw fixed-point perp size to `f64` (`raw_sz as f64 / POW10_F64[sz_decimals]`).
+    /// Convert raw perp size using the full byte-indexed divisor table.
     pub fn sz_to_f64(&self, asset: PerpAsset, raw_sz: u64) -> Result<f64, MetaError> {
-        let sz_dec = self.sz_decimals(asset)?;
-        Ok((raw_sz as f64) / POW10_F64[usize::from(sz_dec)])
+        // #115 0x50beb6f..0x50beb9c uses the row byte directly, without 6 - sz_dec.
+        let sz_dec = self.raw_sz_decimals(asset)?;
+        Ok((raw_sz as f64) / DECIMAL_DIVISORS[usize::from(sz_dec)])
     }
 
     /// Zero-short-circuiting size conversion matching `#115` `0x50beb30` (`test rdi, rdi; je`):
@@ -332,13 +338,13 @@ impl SpotMeta {
             0.0
         } else {
             let exp = self.pair_price_decimals(pair)?;
-            (first_raw as f64) / SPOT_PRICE_DIVISORS[usize::from(exp)]
+            (first_raw as f64) / DECIMAL_DIVISORS[usize::from(exp)]
         };
         let second = if second_raw == 0 {
             0.0
         } else {
             let exp = self.pair_price_decimals(pair)?;
-            (second_raw as f64) / SPOT_PRICE_DIVISORS[usize::from(exp)]
+            (second_raw as f64) / DECIMAL_DIVISORS[usize::from(exp)]
         };
         Ok((first, second))
     }
@@ -374,7 +380,7 @@ impl SpotMeta {
     /// Single-price spot conversion matching `#115` `0x50be9e0` (`l1/src/spot_meta.rs:119,590,1055`).
     pub fn px_to_f64(&self, pair: SpotAsset, px: Px) -> Result<f64, MetaError> {
         let exp = self.pair_price_decimals(pair)?;
-        Ok((px.raw() as f64) / SPOT_PRICE_DIVISORS[usize::from(exp)])
+        Ok((px.raw() as f64) / DECIMAL_DIVISORS[usize::from(exp)])
     }
 
     /// First listed spot market for `base_token`, matching `#115` `0x3c47660`

@@ -12,6 +12,9 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare, load_registry
 
 HERE = ROOT / 'research/work-items/RE-001-node115-foundation-tokio-cell-variants'
+WAVE3 = HERE.parent / 'RE-001-i3906-foundation-relocations-wave3'
+# The four shutdown placements have their own record indices in comparison.json.
+PLACEMENTS = {0x1488e60: 5, 0x1489190: 6, 0x1489c10: 7, 0x1489e20: 8}
 ELF = ROOT / 'artifacts/node/115/hl-node'
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TEXT_VA, TEXT_OFF = 0x1419300, 0x1418300
@@ -24,6 +27,8 @@ class TokioCellVariants(unittest.TestCase):
         cls.doc = json.loads((HERE / 'windows.json').read_text())
         cls.bodies = json.loads((HERE / 'bodies.json').read_text())['bodies']
         cls.blob = (HERE / 'bodies.bin').read_bytes()
+        cls.wave = json.loads((WAVE3 / 'comparison.json').read_bytes())
+        cls.placed = (WAVE3 / 'placed.bin').read_bytes()
         reg = load_registry(ROOT)
         cls.reg = {w['id']: w for w in reg['windows']}
         cls.pinned = reg['evidence_sha256']
@@ -49,9 +54,10 @@ class TokioCellVariants(unittest.TestCase):
     def test_pins(self):
         self.assertEqual(sha256(self.elf).hexdigest(), TARGET)
         self.assertFalse(self.doc['captured_binary_executed'])
-        for name in ('windows.json', 'bodies.bin'):
-            path = str(HERE.relative_to(ROOT) / name)
-            self.assertEqual(self.pinned[path], sha256((HERE / name).read_bytes()).hexdigest())
+        self.assertEqual(self.doc['target_sha256'], TARGET)
+        self.assertEqual(self.wave['target_sha256'], TARGET)
+        for path in (HERE / 'windows.json', HERE / 'bodies.bin', WAVE3 / 'comparison.json', WAVE3 / 'placed.bin'):
+            self.assertEqual(self.pinned[str(path.relative_to(ROOT))], sha256(path.read_bytes()).hexdigest())
         for b in self.bodies:
             self.assertEqual(sha256(self.src(b)).hexdigest(), b['body_sha256'])
 
@@ -63,16 +69,55 @@ class TokioCellVariants(unittest.TestCase):
                                 for b in self.bodies), wid)
         self.assertEqual(len(self.doc['registered_reproduced']), self.doc['summary']['registered_windows_reproduced'])
 
+    def check_owner(self, w, r, index, evidence, archive):
+        for key in ('id', 'start', 'end', 'target_body_sha256'):
+            self.assertEqual(w[key], r[key])
+        self.assertEqual((w['target'], w['component'], w['dependency']), ('node115', 'foundation', 'vendored-crates'))
+        self.assertEqual(w['evidence'], str(evidence.relative_to(ROOT)))
+        self.assertEqual(w['relocations'], {'path': w['evidence'], 'pointer': ['records', index, 'relocations']})
+        self.assertEqual(w['source'], {
+            'path': str(archive.relative_to(ROOT)), 'encoding': 'binary', 'offset': r['source_offset'],
+            'length': r['end'] - r['start'], 'body_sha256': r['source_body_sha256'],
+        })
+
+    def check_placement(self, w, r, source, target):
+        j = PLACEMENTS[r['start']]
+        placed = self.wave['records'][j]
+        self.check_owner(w, placed, j, WAVE3 / 'comparison.json', WAVE3 / 'placed.bin')
+        for key in ('id', 'start', 'end', 'target_body_sha256'):
+            self.assertEqual(placed[key], r[key])
+        off = placed['source_offset']
+        body = self.placed[off:off + placed['length']]
+        self.assertEqual(sha256(body).hexdigest(), placed['source_body_sha256'])
+        # Only placed fields may change from the object. They must now match
+        # the target without masking, leaving just the surviving relocations.
+        remaining = placed['relocations']
+        changed = [x for x in r['relocations'] if x not in remaining]
+        self.assertEqual(remaining, [x for x in r['relocations'] if x not in changed])
+        self.assertEqual(len(changed), placed['placed_reloc_count'])
+        self.assertEqual(len(remaining), placed['surviving_reloc_count'])
+        self.assertTrue(compare(source, body, changed)['relocation_qualified'])
+        result = compare(body, target, remaining)
+        self.assertTrue(result['relocation_qualified'])
+        self.assertEqual(result['raw_equal_bytes'], placed['raw_equal_bytes'])
+        self.assertEqual(placed['baseline_raw_equal_bytes'], r['comparison']['raw_equal_bytes'])
+        bad = bytearray(body)
+        bad[changed[0]['offset']] ^= 1
+        self.assertFalse(compare(bytes(bad), target, remaining)['relocation_qualified'])
+
     def test_recompare_bindings_and_negative_control(self):
         self.assertEqual(len(self.doc['records']), self.doc['summary']['windows'])
         by_symbol = {b['symbol']: b for b in self.bodies}
         total = 0
         for i, r in enumerate(self.doc['records']):
             w = self.reg[r['id']]
-            self.assertEqual((w['start'], w['end'], w['component']), (r['start'], r['end'], 'foundation'))
-            self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])
             b = by_symbol[r['body']]
             target = self.rd(r['start'], r['end'] - r['start'])
+            if r['start'] in PLACEMENTS:
+                self.check_placement(w, r, self.src(b), target)
+                w = w['prior_candidate']
+            self.check_owner(w, r, i, HERE / 'windows.json', HERE / 'bodies.bin')
+            self.assertEqual((b['offset'], b['body_sha256']), (r['source_offset'], r['source_body_sha256']))
             self.assertEqual(sha256(target).hexdigest(), w['target_body_sha256'])
             res = compare(self.src(b), target, r['relocations'])
             self.assertTrue(res['relocation_qualified'], r['id'])

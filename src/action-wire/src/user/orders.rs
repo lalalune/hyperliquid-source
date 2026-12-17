@@ -260,6 +260,28 @@ impl WriteValue for Order {
         Ok(())
     }
 }
+
+// Nested order map key dispatch at #115 VA 0x205c163. Keep each fixstr
+// pair together for both reading and checking against the canonical writer.
+#[derive(Clone, Copy)]
+pub(super) enum OrderKey {
+    Asset,
+    IsBuy,
+    Price,
+    Size,
+}
+
+impl OrderKey {
+    pub(super) fn spellings(self) -> (&'static [u8], &'static [u8]) {
+        match self {
+            Self::Asset => (b"\xa1a", b"\xa5asset"),
+            Self::IsBuy => (b"\xa1b", b"\xa5isBuy"),
+            Self::Price => (b"\xa1p", b"\xa7limitPx"),
+            Self::Size => (b"\xa1s", b"\xa2sz"),
+        }
+    }
+}
+
 impl Decode<'_> for Order {
     fn read(r: &mut Reader<'_>) -> Option<Self> {
         let n = r.structure()?;
@@ -267,10 +289,10 @@ impl Decode<'_> for Order {
             return None;
         }
         Some(Self {
-            asset: r.field("a")?,
-            is_buy: r.field("b")?,
-            price: r.order_price()?,
-            size: r.field("s")?,
+            asset: r.order_field(OrderKey::Asset)?,
+            is_buy: r.order_field(OrderKey::IsBuy)?,
+            price: r.order_field(OrderKey::Price)?,
+            size: r.order_field(OrderKey::Size)?,
             reduce_only: r.field("r")?,
             order_type: r.field("t")?,
             cloid: if n == 7 { Some(r.field("c")?) } else { None },
@@ -504,12 +526,12 @@ impl<'a> OrderAction<'a> {
         Ok(w.bytes)
     }
 
-    /// Accept the nested order price alias observed at #115 VA 0x205c2e8.
+    /// Accept nested order aliases asset, isBuy, limitPx and sz.
     /// Named signing bodies still require the writer's short key.
     pub fn decode(bytes: &'a [u8]) -> Option<Self> {
         let mut r = Reader::body(bytes, None);
         let index = r.header()?.0.index;
-        r.limit_px_keys = Some(Vec::new());
+        r.order_aliases = Some(Vec::new());
         Self::read(index, &mut r, bytes)
     }
 
@@ -568,11 +590,12 @@ impl<'a> OrderAction<'a> {
         let encoded = value.encode(r.mode).ok()?;
         let mut canonical = encoded.as_slice();
         let mut input = bytes;
-        if let Some(keys) = &r.limit_px_keys {
-            for &remaining in keys {
+        if let Some(keys) = &r.order_aliases {
+            for &(remaining, alias) in keys {
+                let (short, long) = alias.spellings();
                 let (prefix, key) = input.split_at_checked(input.len().checked_sub(remaining)?)?;
-                canonical = canonical.strip_prefix(prefix)?.strip_prefix(b"\xa1p")?;
-                input = key.strip_prefix(b"\xa7limitPx")?;
+                canonical = canonical.strip_prefix(prefix)?.strip_prefix(short)?;
+                input = key.strip_prefix(long)?;
             }
         }
         (canonical == input).then_some(value)

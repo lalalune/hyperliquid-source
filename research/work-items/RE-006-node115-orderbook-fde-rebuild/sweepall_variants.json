@@ -1,0 +1,19 @@
+{
+ "addr": "0x366ce20",
+ "file": "lib_jem.rs",
+ "variants": [
+  [
+   "committed",
+   []
+  ],
+  [
+   "env_built_in_closure",
+   [
+    [
+     "        let mut env = Env { ctx, flag: &flag, out, tag };\n        list.retain(|&(a, x)| ob_sweep_t3d987f0(&mut env, a, x));\n",
+     "        list.retain(|&(a, x)| ob_sweep_t3d987f0(&mut Env { ctx, flag: &flag, out: &mut *out, tag }, a, x));\n"
+    ]
+   ]
+  ]
+ ]
+}

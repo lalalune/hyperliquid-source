@@ -48,6 +48,19 @@ def _flag_byte(value):
     return value & 0xFF
 
 
+def _watched_is_null(value):
+    # The watched field at H+0x1508 is a qword pointer: the wait
+    # test is against the null qword, so an integer spelling of
+    # that qword (0, or 2**64 wrapping to it, or False as in
+    # _flag_byte) is the cleared field, not a live pointer to
+    # wait on forever. Opaque non-integer tokens stay live.
+    if value is None:
+        return True
+    if type(value) is bool:
+        return not value
+    return type(value) is int and value & 0xFFFFFFFFFFFFFFFF == 0
+
+
 def _signed32(value):
     """The signed 32-bit value held in %eax / passed in %edi."""
     if type(value) is not int:
@@ -105,7 +118,7 @@ class DrainWait:
         # Wait path: tested whether or not the drain cycle ran.
         if not _flag_byte(holder.flag_wait):
             return None
-        if holder.watched is None:
+        if _watched_is_null(holder.watched):
             return None
         errno = _signed32(self.on_mutex_lock())
         self.trace.append(("mutex_lock", MUTEX_OFFSET, errno))
@@ -115,7 +128,7 @@ class DrainWait:
             self.trace.append(("throw_system_error", errno))
             raise SystemError(errno)
         try:
-            while holder.watched is not None:
+            while not _watched_is_null(holder.watched):
                 self.trace.append(("condvar_wait", CONDVAR_OFFSET))
                 self.on_wait()
         except Exception:

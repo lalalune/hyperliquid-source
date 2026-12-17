@@ -4,6 +4,7 @@
 //! `0x5a2d540..0x5a2d788` (`ClientBlocksError`), `0x5aabd20..0x5aabf7a` (`GossipStatus`),
 //! and `0x5aaa460..0x5aaa628` (`Peers` record).
 
+use bincode_fork::de::GossipStatusWire;
 use bincode_fork::wire_compat::gossip_address_vector::Record as PeerRecord;
 use bincode_fork::{
     AllowedEnumVariants, ByteVec, Decode, DecodeError, DecoderImpl, Encode, EncodeError,
@@ -133,14 +134,15 @@ impl Encode for GossipStatus {
 
 impl Decode for GossipStatus {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        let hardfork_height = decoder.read_u64()?;
-        let latest_height = decoder.read_u64()?;
-        let hardfork = Hardfork::decode(decoder)?;
-        let latest_consensus_round = Option::<u64>::decode(decoder)?;
+        // The inner option has its own Round error context at #115 0x5aabf16.
+        let GossipStatusWire {
+            fields: [hardfork_height, latest_height, version, round],
+            round: latest_consensus_round,
+        } = GossipStatusWire::decode(decoder)?;
         Ok(Self {
             hardfork_height,
             latest_height,
-            hardfork,
+            hardfork: Hardfork { version, round },
             latest_consensus_round,
         })
     }
@@ -362,7 +364,17 @@ impl Decode for GossipRpcResponse {
                 });
                 Ok(Self::Peers(peers))
             }
-            2 => Ok(Self::GossipStatus(Option::<GossipStatus>::decode(decoder)?)),
+            // #115 0x5aac85e consumes one byte. Only the outer rejection
+            // at 0x5aaca7f uses the GossipStatus type name.
+            2 => match decoder.read_u8()? {
+                0 => Ok(Self::GossipStatus(None)),
+                1 => GossipStatus::decode(decoder).map(|status| Self::GossipStatus(Some(status))),
+                found => Err(DecodeError::UnexpectedVariant {
+                    type_name: "core::option::Option<node::gossip_rpc::GossipStatus>",
+                    allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+                    found: found.into(),
+                }),
+            },
             other => Err(DecodeError::UnexpectedVariant {
                 type_name: "GossipRpcResponse",
                 allowed: &GOSSIP_RESP_VARIANTS,

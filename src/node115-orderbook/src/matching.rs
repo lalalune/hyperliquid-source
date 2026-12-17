@@ -177,6 +177,9 @@ pub enum InsertError {
     DuplicateCloid([u8; 16]),
     BadAloPx { bbo: (Option<Px>, Option<Px>) },
     IocCancel,
+    /// No fill before a strict taker bound. The oracle exposes only the
+    /// first limit, so the two raw rejection reasons cannot be distinguished.
+    TakerLimit,
     TooManyOpenOrders,
     OpenInterestCapExceeded,
     Slab(SlabError),
@@ -188,6 +191,8 @@ pub enum OrderStatus {
     Filled,
     Resting { oid: u64, remaining: Sz },
     IocRemainderCancelled { filled: Sz, cancelled: Sz },
+    /// A strict taker bound closed the order after at least one fill.
+    TakerLimit { filled: Sz, cancelled: Sz },
 }
 
 /// Full outcome of `Book::insert_order`.
@@ -564,23 +569,34 @@ impl Book {
         if req.limit_px.raw() == 0 {
             return Err(InsertError::ZeroPrice);
         }
-        if req.limit_px.raw() > MAX_ORDER_CAP || req.sz.raw() > MAX_ORDER_CAP {
+        if req.sz.raw() > MAX_ORDER_CAP {
             return Err(InsertError::ExceedsMaxCap);
         }
+        // The target orders TIF errors before the price cap. Keep the prior
+        // cap result for simultaneous ID or open-interest failures, whose
+        // precedence has not been established.
+        let over_price_cap = req.limit_px.raw() > MAX_ORDER_CAP;
+        let price_cap_or = |reason| {
+            if over_price_cap {
+                InsertError::ExceedsMaxCap
+            } else {
+                reason
+            }
+        };
         if self.oid_to_slot.contains_key(&req.oid) {
-            return Err(InsertError::DuplicateOid(req.oid));
+            return Err(price_cap_or(InsertError::DuplicateOid(req.oid)));
         }
         if let Some(cloid) = req.cloid
             && self.cloid_tracker.contains_key(&(req.user, cloid))
         {
-            return Err(InsertError::DuplicateCloid(cloid));
+            return Err(price_cap_or(InsertError::DuplicateCloid(cloid)));
         }
         if self.kind == BookKind::Perp
             && !req.reduce_only
             && let Some(oi_cap) = self.max_open_interest
             && self.current_open_interest.raw() >= oi_cap.raw()
         {
-            return Err(InsertError::OpenInterestCapExceeded);
+            return Err(price_cap_or(InsertError::OpenInterestCapExceeded));
         }
 
         let opp_side = req.side.opposite();
@@ -603,32 +619,34 @@ impl Book {
             Tif::Gtc => false,
         };
 
+        // #115 returns the TIF errors at 0x59025bd and 0x5902611 before
+        // comparing the same limit used for crossing against 10^15 at 0x590265a.
+        if over_price_cap {
+            return Err(InsertError::ExceedsMaxCap);
+        }
+
         let mut remaining = req.sz;
         let mut fills = Vec::new();
         let mut cancelled_resting = Vec::new();
 
-        // Match against opposite side in strict price-time priority (`0x5911dd0`).
-        while !remaining.is_zero() {
-            let Some((&best_key, _)) = self.half(opp_side).iter().next() else {
-                break;
-            };
-            let best_px = Px(best_key.unsigned_abs());
+        // #115 0x59035ff..0x590361d follows still-linked makers. Queue
+        // removals until we know the sweep won't reject without a fill.
+        let mut removals = Vec::new();
+        let mut maker = self.best_order(opp_side).cloned();
+        let mut taker_limited = false;
+        while let Some(resting) = maker {
+            let best_px = resting.limit_px;
             if !would_cross(req.side, req.limit_px, Some(best_px)) {
                 break;
             }
-            let Some(head_slot) = self.half(opp_side).get(&best_key).and_then(|q| q.level.head) else {
-                self.half_mut(opp_side).remove(&best_key);
-                continue;
-            };
-            let resting = self.slab.get(head_slot).expect("head slot occupied").clone();
+            maker = self.next_resting_order(&resting, false).cloned();
 
             // 1. Self-trade prevention (`0x5911e73` identical user OR `0x5911eb8` mutual HLP vault).
             let self_trade = resting.user == req.user
                 || (is_privileged_open_order_address(&req.user)
                     && is_privileged_open_order_address(&resting.user));
             if self_trade {
-                self.unlink_resting_slot(opp_side, best_key, head_slot, &resting, sink)
-                    .map_err(InsertError::Slab)?;
+                removals.push(resting.oid);
                 cancelled_resting.push((resting.oid, RestingCancelReason::SelfTrade));
                 continue;
             }
@@ -646,8 +664,7 @@ impl Book {
                 //   so `szi > 0` => `(false ^ true) = true` -> cancel!
                 let wrong_polarity = pos.raw() == 0 || ((pos.raw() <= 0) ^ (req.side.as_u8() != 0));
                 if wrong_polarity {
-                    self.unlink_resting_slot(opp_side, best_key, head_slot, &resting, sink)
-                        .map_err(InsertError::Slab)?;
+                    removals.push(resting.oid);
                     cancelled_resting.push((resting.oid, RestingCancelReason::ReduceOnly));
                     continue;
                 }
@@ -662,8 +679,7 @@ impl Book {
             };
 
             if avail_resting.is_zero() {
-                self.unlink_resting_slot(opp_side, best_key, head_slot, &resting, sink)
-                    .map_err(InsertError::Slab)?;
+                removals.push(resting.oid);
                 cancelled_resting.push((resting.oid, RestingCancelReason::ReduceOnly));
                 continue;
             }
@@ -682,8 +698,7 @@ impl Book {
                 cancel_resting_after = Some(RestingCancelReason::InsufficientMargin);
                 trade_sz = maker_max;
                 if trade_sz.is_zero() {
-                    self.unlink_resting_slot(opp_side, best_key, head_slot, &resting, sink)
-                        .map_err(InsertError::Slab)?;
+                    removals.push(resting.oid);
                     cancelled_resting.push((resting.oid, RestingCancelReason::InsufficientMargin));
                     continue;
                 }
@@ -693,14 +708,27 @@ impl Book {
             let taker_max =
                 risk.max_trade_sz(&req.user, req.side, best_px, trade_sz, req.builder.as_ref());
             if taker_max < trade_sz {
+                // 0x59121dd replaces the live remainder before 0x590320a
+                // subtracts the fill. Never quote or rest the clipped excess.
+                taker_limited = true;
                 trade_sz = taker_max;
                 if trade_sz.is_zero() {
+                    if fills.is_empty() {
+                        return Err(InsertError::TakerLimit);
+                    }
+                    // The maker tag is dispatched even on the no-fill arm
+                    // at 0x59030eb, before the prior-fill check.
+                    if let Some(reason) = cancel_resting_after {
+                        removals.push(resting.oid);
+                        cancelled_resting.push((resting.oid, reason));
+                    }
                     break;
                 }
             }
 
             // Execute fill at resting order's limit price (`best_px`).
-            self.last_trade_px = Some(best_px);
+            self.record_resting_fill(resting.oid, trade_sz, sink)
+                .expect("live maker on the matched level");
             fills.push(FillEvent {
                 taker: req.user,
                 maker: resting.user,
@@ -714,22 +742,33 @@ impl Book {
             remaining = Sz(remaining.raw() - trade_sz.raw());
 
             if trade_sz == resting.sz || cancel_resting_after.is_some() {
-                self.unlink_resting_slot(opp_side, best_key, head_slot, &resting, sink)
-                    .map_err(InsertError::Slab)?;
+                removals.push(resting.oid);
                 if let Some(reason) = cancel_resting_after {
                     cancelled_resting.push((resting.oid, reason));
                 }
-            } else {
-                let mut total = self.total_book_sz;
-                let half = match opp_side {
-                    Side::Bid => &mut self.bids,
-                    Side::Ask => &mut self.asks,
-                };
-                let lvl = half.get_mut(&best_key).expect("level exists");
-                self.slab
-                    .reduce_order_sz(head_slot, trade_sz, &mut lvl.level, &mut total, sink);
-                self.total_book_sz = total;
             }
+            if taker_limited || remaining.is_zero() {
+                break;
+            }
+        }
+
+        for oid in removals {
+            let slot = self.oid_to_slot[&oid].index;
+            let resting = self.slab.get(slot).expect("queued maker still linked").clone();
+            let key = opp_side.signed_price_key(resting.limit_px.raw());
+            self.unlink_resting_slot(opp_side, key, slot, &resting, sink)
+                .map_err(InsertError::Slab)?;
+        }
+
+        if taker_limited {
+            return Ok(InsertOutcome {
+                status: OrderStatus::TakerLimit {
+                    filled: Sz(req.sz.raw() - remaining.raw()),
+                    cancelled: remaining,
+                },
+                fills,
+                cancelled_resting,
+            });
         }
 
         // Rest or cancel unfilled remainder based on TIF.
