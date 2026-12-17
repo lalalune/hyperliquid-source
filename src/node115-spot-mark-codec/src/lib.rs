@@ -176,3 +176,64 @@ impl PriceErrorDuration<'_> {
         Ok(())
     }
 }
+
+/// Duration collections reached from the two #115 price fields.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DurationField {
+    Pxdg,
+    Mpcg,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DurationError {
+    InvalidRing,
+    LengthOverflow,
+}
+
+impl DurationField {
+    /// Append the field only, without the enclosing object header. Returns
+    /// whether the parent should count it. Slots are in physical order, with
+    /// initialized placeholders allowed outside the occupied interval.
+    pub fn append_ring(
+        self,
+        output: &mut alloc::vec::Vec<u8>,
+        slots: &[(PriceKey, PriceErrorDuration<'_>)],
+        head: usize,
+        len: usize,
+        named: bool,
+    ) -> Result<bool, DurationError> {
+        if len > slots.len() || head >= slots.len().max(1) {
+            return Err(DurationError::InvalidRing);
+        }
+        if len == 0 && self == Self::Pxdg {
+            return Ok(false);
+        }
+        let count = u32::try_from(len).map_err(|_| DurationError::LengthOverflow)?;
+        let start = output.len();
+        if named {
+            output.extend_from_slice(match self {
+                Self::Pxdg => b"\xa4pxdg",
+                Self::Mpcg => b"\xa4mpcg",
+            });
+        }
+        match count {
+            0..=15 => output.push(0x90 | count as u8),
+            16..=65535 => {
+                output.push(0xdc);
+                output.extend_from_slice(&(count as u16).to_be_bytes());
+            }
+            _ => {
+                output.push(0xdd);
+                output.extend_from_slice(&count.to_be_bytes());
+            }
+        }
+        let (prefix, tail) = slots.split_at(head);
+        for &(key, value) in tail.iter().chain(prefix).take(len) {
+            if value.append_entry(output, key, named).is_err() {
+                output.truncate(start);
+                return Err(DurationError::LengthOverflow);
+            }
+        }
+        Ok(true)
+    }
+}
