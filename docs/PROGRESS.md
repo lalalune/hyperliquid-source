@@ -23,7 +23,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 433,887 | 471 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 172,681 | 243 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 133,285 | 225 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 192,097 | 280 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 193,109 | 281 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 472,208 | 276 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 639,920 | 550 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 484,274 | 476 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,219,005/83,719,936 bytes (65.95682%). Raw-equal positions: 53,192,479/83,719,936 (63.53622%). Whole ELF reproduced: no.
+Compared .text: 55,220,017/83,719,936 bytes (65.95803%). Raw-equal positions: 53,193,455/83,719,936 (63.53738%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,758 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,759 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -97150,6 +97150,7 @@ Of 135,313 node #115 unwind-index entries, 111,758 start at the address of a com
 | [<T as fmt::Display>::fmt forwarding to Debug (0x46ef6d0)](../research/work-items/RE-011-node115-bridge-identity-batch-25/records.json) | `0x46ef6d0..0x46ef70a` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 46/58 (79.31%) |
 | [freeze height range check (LazyLock + saturating_add(50_000)) (0x54c9b80)](../research/work-items/RE-011-node115-bridge-identity-batch-25/records.json) | `0x54c9b80..0x54c9c6b` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 213/235 (90.64%) |
 | [Bridge2 finished deposit report membership (0x3f0e280)](../research/work-items/RE-011-i3917-bridge-deposit-report/records.json) | `0x3f0e280..0x3f0e377` | first-party clean-room rebuild (Rust 1.95.0, offline locked) | 233/247 (94.33%) |
+| [Bridge deposit member quorum over the full electorate (0x41f7c40)](../research/work-items/RE-011-i3917-bridge-member-quorum/records.json) | `0x41f7c40..0x41f8034` | first-party clean-room rebuild (Rust 1.95.0, offline locked) | 976/1,012 (96.44%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
