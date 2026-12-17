@@ -1,0 +1,12 @@
+make doctor verify > work/worker38-doctor-verify.log 2>&1: PASS
+make reproduce > work/worker38-reproduce.log 2>&1: PASS
+python3 -B research/work-items/RE-010-i3920-dex-registry-rebuild-approval-boundary/replay.py: PASS (offline.log)
+python3 -B work/approval-isolated-a/research/work-items/RE-010-i3920-dex-registry-rebuild-approval-boundary/replay.py: PASS
+python3 -B work/approval-deep/isolated-b/research/work-items/RE-010-i3920-dex-registry-rebuild-approval-boundary/replay.py: PASS
+Both isolated copies contain only this packet. Full artifact unavailable there, reported explicitly; retained target slices authenticated by manifest. No target execution.
+cmp work/approval-isolated-a.log work/approval-isolated-b.log: PASS
+Initial test compile: E0061 missing reducing argument in bounds fixture, corrected.
+Initial compiler projection: 419 bytes, extra integer overflow calls; retained negative in observations.json.
+Final compiler projection: 336 versus 433 bytes, unmatched; native cleanup omitted.
+Full suite and catalogue are coordinator-owned, not run here.
+git diff --cached --check: initial disassembly trailing spaces corrected; final check PASS.
