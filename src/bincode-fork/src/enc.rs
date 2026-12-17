@@ -799,12 +799,34 @@ impl Encode for crate::de::GossipStatusWire {
 /// Borrowed response branches supported by both #115 writer passes.
 #[derive(Clone, Copy)]
 pub enum GossipResponseRef<'a> {
+    ClientBlocksError(&'a crate::de::ClientBlocksErrorWire),
     Status(Option<&'a crate::de::GossipStatusWire>),
 }
 
 impl Encode for GossipResponseRef<'_> {
     fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
         match self {
+            Self::ClientBlocksError(error) => {
+                use crate::de::ClientBlocksErrorWire::{Pair, Unit};
+
+                // Tables 0x939ef0 and 0x939f0c agree. Reject shapes that
+                // cannot represent a target variant before writing the prefix.
+                let (tag, fields) = match error {
+                    Unit(tag @ (0 | 2..=4)) => (*tag, None),
+                    Pair {
+                        index: tag @ (1 | 5 | 6),
+                        fields,
+                    } => (*tag, Some(fields)),
+                    _ => return Err(EncodeError::Other("invalid ClientBlocksError shape")),
+                };
+                encoder.write_u32(0)?;
+                encoder.write_u32(1)?;
+                encoder.write_u32(tag)?;
+                if let Some(fields) = fields {
+                    fields.encode(encoder)?;
+                }
+                Ok(())
+            }
             Self::Status(status) => {
                 encoder.write_u32(2)?;
                 status.encode(encoder)
