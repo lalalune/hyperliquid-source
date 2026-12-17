@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,708,498/5,811,275 (98.23%) | 5,520/9,197 (60.02%) | 9,112/9,197 (99.08%) |
-| node115 | rust-core | 5,947,540/6,073,406 (97.93%) | 9,558/16,210 (58.96%) | 15,974/16,210 (98.54%) |
+| node115 | rust-core | 5,948,190/6,074,160 (97.93%) | 9,558/16,224 (58.91%) | 15,988/16,224 (98.55%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 21,264,589/22,313,690 (95.30%) | 36,302/54,977 (66.03%) | 54,559/54,977 (99.24%) |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 54,676,194/83,719,936 bytes (65.30845%). Raw-equal positions: 52,675,582/83,719,936 (62.91880%). Whole ELF reproduced: no.
+Compared .text: 54,676,948/83,719,936 bytes (65.30935%). Raw-equal positions: 52,676,232/83,719,936 (62.91958%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,048 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,062 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -106685,6 +106685,20 @@ Of 135,313 node #115 unwind-index entries, 111,048 start at the address of a com
 | [gossip config file field visitor visit_bytes (0x5473200)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x5473200..0x547352a` | function of the linked src/hl-node executable | 806/810 (99.51%) |
 | [&T Display (0x5c3ed40)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x5c3ed40..0x5c3edc9` | function of the linked src/hl-node executable | 114/137 (83.21%) |
 | [arrayvec CapacityError Debug (0x5c45d20)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x5c45d20..0x5c45d5a` | function of the linked src/hl-node executable | 46/58 (79.31%) |
+| [Two Rust buffer drops at 0x23092a0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x23092a0..0x23092df` | rustc 1.95.0 ThinLTO unplaced compiler section | 55/63 (87.30%) |
+| [Two Rust buffer drops at 0x230d020 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x230d020..0x230d051` | rustc 1.95.0 ThinLTO unplaced compiler section | 41/49 (83.67%) |
+| [Two Rust buffer drops at 0x2782670 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x2782670..0x27826a8` | rustc 1.95.0 ThinLTO unplaced compiler section | 48/56 (85.71%) |
+| [Two Rust buffer drops at 0x2ee75d0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x2ee75d0..0x2ee7605` | rustc 1.95.0 ThinLTO unplaced compiler section | 45/53 (84.91%) |
+| [Two Rust buffer drops at 0x302b940 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x302b940..0x302b978` | rustc 1.95.0 ThinLTO unplaced compiler section | 48/56 (85.71%) |
+| [Two Rust buffer drops at 0x38fa050 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x38fa050..0x38fa088` | rustc 1.95.0 ThinLTO unplaced compiler section | 48/56 (85.71%) |
+| [Two Rust buffer drops at 0x38fbf20 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x38fbf20..0x38fbf58` | rustc 1.95.0 ThinLTO unplaced compiler section | 48/56 (85.71%) |
+| [Two Rust buffer drops at 0x3d0f000 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x3d0f000..0x3d0f038` | rustc 1.95.0 ThinLTO unplaced compiler section | 48/56 (85.71%) |
+| [Two Rust buffer drops at 0x43565d0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x43565d0..0x4356608` | rustc 1.95.0 ThinLTO unplaced compiler section | 48/56 (85.71%) |
+| [Two Rust buffer drops at 0x4dfa0b0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x4dfa0b0..0x4dfa0e8` | rustc 1.95.0 ThinLTO unplaced compiler section | 48/56 (85.71%) |
+| [Two Rust buffer drops at 0x594d920 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x594d920..0x594d950` | rustc 1.95.0 ThinLTO unplaced compiler section | 42/48 (87.50%) |
+| [Two Rust buffer drops at 0x594f2a0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x594f2a0..0x594f2d0` | rustc 1.95.0 ThinLTO unplaced compiler section | 42/48 (87.50%) |
+| [Two Rust buffer drops at 0x5954580 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x5954580..0x59545b1` | rustc 1.95.0 ThinLTO unplaced compiler section | 43/49 (87.76%) |
+| [Two Rust buffer drops at 0x5957340 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-pairs/records.json) | `0x5957340..0x5957374` | rustc 1.95.0 ThinLTO unplaced compiler section | 46/52 (88.46%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
