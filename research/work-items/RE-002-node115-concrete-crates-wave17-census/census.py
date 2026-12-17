@@ -222,8 +222,21 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
+        # The alternate serializer exports every comparison but only
+        # registers unoccupied ranges. Verify its archived input before
+        # treating a byte-identical Wave 17 body as a repeat.
+        is_serializer = p == wi_root / 'RE-010-alt-action-serializers/comparison.json'
+        serializer = None
+        if (is_serializer
+                and isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256):
+            bodies = p.with_name('bodies.bin')
+            pins = bw['evidence_sha256']
+            if sha(p.read_bytes()) == pins.get(str(p.relative_to(ROOT))) and bodies.is_file():
+                data = bodies.read_bytes()
+                if sha(data) == pins.get(str(bodies.relative_to(ROOT))):
+                    serializer = data
         for w in rows:
-            if is_target_disassembly(w) or repeats_body(owned, d, w):
+            if not is_serializer and (is_target_disassembly(w) or repeats_body(owned, d, w)):
                 continue
             s = w.get('start', w.get('start_va'))
             e = w.get('end', w.get('end_va'))
@@ -245,7 +258,12 @@ def load_occupied_intervals():
                 if (owner and isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
                         and w.get('id') in (None, owner['id'])
                         and same_source(owner, w.get('source_body_sha256'))):
-                    continue
+                    if not is_serializer:
+                        continue
+                    off = w.get('source_offset')
+                    if (serializer is not None and type(off) is int and 0 <= off <= len(serializer) - (e-s)
+                            and sha(serializer[off:off+e-s]) == w['source_body_sha256']):
+                        continue
                 intervals.append((s, e))
     intervals.sort()
     merged = []
