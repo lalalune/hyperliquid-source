@@ -1,0 +1,30 @@
+Python 3.12.3 Capstone 5.0.7 numpy 2.3.5
+PASS: 2 FDEs; 1 GOT caller; no direct callers; dead flag read; 65536 tag pairs; 12 rejected mutations; static only
+pyelftools 0.33
+
+COMMAND: make -j2 doctor verify
+Exit: 0
+Verbose log SHA256: 1ac9be6741d0f47b73dc2349e9d310faeea0be3187a2fb5271af77b8c1c90397
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9655 evidence-packet manifests and 70564 entries (1 grandfathered rows reference no committed file).
+
+COMMAND: make -j2 reproduce
+Exit: 0
+Verbose log SHA256: 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Source HEAD: 700cb242251071ab2bf41a79a9d830717e1846d3
+Fetched origin/main: a3b36188d87ce1d2586de20425b261b58850664f
+No overlap at new packet path in git diff --name-only HEAD origin/main.
+No target execution. No compiler comparison. No masks. No gates or denominator changes.
