@@ -340,20 +340,51 @@ impl SpotBook {
     /// Missing bytes or inconsistent traversed fields give None.
     pub fn from_snapshot(image: &[u8], base: u64, books: u64, spot: usize) -> Option<Self> {
         base.checked_add(image.len().checked_sub(1)? as u64)?;
-        let offset = |ptr: u64| usize::try_from(ptr.checked_sub(base)?).ok();
-        let bytes = |at: usize, len: usize| image.get(at..at.checked_add(len)?);
-        let word = |at| Some(u64::from_le_bytes(bytes(at, 8)?.try_into().ok()?));
-        let vector = offset(books)?;
-        bytes(vector, 24)?;
-        if spot >= word(vector + 16)? as usize {
+        let vector = SnapshotBooks { image, base, books };
+        // This public decoder still requires a complete record.
+        image.get(vector.offset(spot)?..)?.get(..0x120)?;
+        vector.book(spot)
+    }
+}
+
+struct SnapshotBooks<'a> {
+    image: &'a [u8],
+    base: u64,
+    books: u64,
+}
+
+impl SnapshotBooks<'_> {
+    fn word(&self, at: usize) -> Option<u64> {
+        Some(u64::from_le_bytes(
+            self.image.get(at..)?.get(..8)?.try_into().ok()?,
+        ))
+    }
+
+    fn offset(&self, spot: usize) -> Option<usize> {
+        let vector = usize::try_from(self.books.checked_sub(self.base)?).ok()?;
+        self.image.get(vector..)?.get(..24)?;
+        if spot >= self.word(vector + 16)? as usize {
             return None;
         }
-        let data = word(vector + 8)?;
+        let data = self.word(vector + 8)?;
         if data == 0 {
             return None;
         }
-        let book = offset(data)?.checked_add(spot.checked_mul(0x120)?)?;
-        bytes(book, 0x120)?;
+        usize::try_from(data.checked_sub(self.base)?)
+            .ok()?
+            .checked_add(spot.checked_mul(0x120)?)
+    }
+
+    fn last(&self, spot: usize) -> Option<u64> {
+        self.word(self.offset(spot)?.checked_add(0x108)?)
+    }
+
+    fn levels(&self, spot: usize) -> Option<[i64; 2]> {
+        let book = self.offset(spot)?;
+        self.image.get(book..)?.get(..0xe8)?;
+        let offset = |ptr: u64| usize::try_from(ptr.checked_sub(self.base)?).ok();
+        let bytes = |at: usize, len: usize| self.image.get(at..at.checked_add(len)?);
+        let word = |at| self.word(at);
         let first = |side: usize| -> Option<i64> {
             let capacity = word(side)?;
             let count = word(side + 24)?;
@@ -392,9 +423,13 @@ impl SpotBook {
             }
             Some(word(at)? as i64)
         };
-        Some(Self {
-            first_levels: [first(book + 0xa8)?, first(book + 0xc8)?],
-            last_price: word(book + 0x108)?,
+        Some([first(book + 0xa8)?, first(book + 0xc8)?])
+    }
+
+    fn book(&self, spot: usize) -> Option<SpotBook> {
+        Some(SpotBook {
+            first_levels: self.levels(spot)?,
+            last_price: self.last(spot)?,
         })
     }
 }
@@ -497,10 +532,12 @@ impl SpotReadState<'_> {
     ) -> Option<u64> {
         let local = *books.get(spot)?;
         if !excluded {
-            if let Ok(price) = self
-                .pricing()
-                .paired_price(spot, token, |i| books.get(i).copied())
-            {
+            if let Ok(price) = self.pricing().paired_price(
+                spot,
+                token,
+                |i| Some(books.get(i)?.first_levels),
+                |i| Some(books.get(i)?.last_price),
+            ) {
                 return Some(price);
             }
         }
@@ -518,7 +555,8 @@ impl SpotPricing<'_> {
         &self,
         spot: usize,
         token: &u64,
-        mut get: impl FnMut(usize) -> Option<SpotBook>,
+        get_levels: impl Fn(usize) -> Option<[i64; 2]>,
+        get_last: impl Fn(usize) -> Option<u64>,
     ) -> Result<u64, PriceFailure> {
         use PriceFailure::{Local, Unavailable};
         let id = self.rows.reverse(*token).ok_or(Unavailable)?.ok_or(Local)?;
@@ -529,8 +567,7 @@ impl SpotPricing<'_> {
             let Some(index) = self.rows.singleton(id)? else {
                 return Some(Err(0));
             };
-            let book = get(index)?;
-            let mut sides = book.first_levels.map(i64::unsigned_abs);
+            let mut sides = get_levels(index)?.map(i64::unsigned_abs);
             if index != spot {
                 // 0x469f757 and 0x469f789 convert in input order. The
                 // first error wins, and successful outputs exchange sides.
@@ -546,7 +583,7 @@ impl SpotPricing<'_> {
                     (Err(code), _) | (_, Err(code)) => return Some(Err(code)),
                 }
             }
-            Some(Ok((index, book.last_price, sides)))
+            Some(Ok((index, sides)))
         });
         let [first, second] = [first.ok_or(Unavailable)?, second.ok_or(Unavailable)?];
         let entries = [first.map_err(|_| Local)?, second.map_err(|_| Local)?];
@@ -557,7 +594,8 @@ impl SpotPricing<'_> {
         }
         let mut levels = [0; 2];
         let mut stored = [0; 2];
-        for (i, (index, last, sides)) in entries.into_iter().enumerate() {
+        for (i, (index, sides)) in entries.into_iter().enumerate() {
+            let last = get_last(index).ok_or(Unavailable)?;
             stored[i] = if index == spot {
                 last
             } else {
@@ -834,7 +872,12 @@ impl SpotSnapshot<'_> {
         self.execute_with_price(asset, input.len(), gas_limit, |spot, paired| match paired {
             Some((state, token)) => {
                 let local = books.get(spot)?;
-                match state.paired_price(spot, &token, |i| books.get(i).copied()) {
+                match state.paired_price(
+                    spot,
+                    &token,
+                    |i| Some(books.get(i)?.first_levels),
+                    |i| Some(books.get(i)?.last_price),
+                ) {
                     Ok(price) => Some(price),
                     Err(PriceFailure::Local) => Some(local.fallback_price()),
                     Err(PriceFailure::Unavailable) => None,
@@ -870,15 +913,15 @@ impl SpotSnapshot<'_> {
             if books == 0 {
                 return None;
             }
-            let load = |index| SpotBook::from_snapshot(image, base, books, index);
+            let vector = SnapshotBooks { image, base, books };
             if let Some((state, token)) = paired {
-                match state.paired_price(spot, &token, load) {
+                match state.paired_price(spot, &token, |i| vector.levels(i), |i| vector.last(i)) {
                     Ok(price) => return Some(price),
                     Err(PriceFailure::Unavailable) => return None,
                     Err(PriceFailure::Local) => {}
                 }
             }
-            Some(load(spot)?.fallback_price())
+            Some(vector.book(spot)?.fallback_price())
         })
     }
 
