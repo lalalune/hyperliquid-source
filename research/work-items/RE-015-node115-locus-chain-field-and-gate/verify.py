@@ -429,20 +429,123 @@ def locus_checks(img):
     check('locus_map.memcpy_slot', img.glob.get(0x64df508) == 'memcpy', img.glob.get(0x64df508))
 
 
-def gate_checks(img):
-    twins = {
-        0x2aeaef0: dict(copy_from=0x2aeaf5e, copy_to=0x2aeaf62, cmp=0x2aeb90a),
-        0x2cb6500: dict(copy_from=0x2cb656e, copy_to=0x2cb6572, cmp=0x2cb6f2a),
-    }
-    for start, a in twins.items():
-        fb = img.fde_of(start)
-        gi = img.insns(fb)
+WINDOW = (0x64fdbb0, 0x64fdbd0)   # gated set {0x64fdbb0, 0x64fdbb8, 0x64fdbc0} and its Once state 0x64fdbc8
+TWINS = {
+    # entry dispatch byte +0x71 through a rel32 table; state-0 arm copies +0x70 -> +0x72
+    0x2aeaef0: dict(end=0x2af0654, table=0x6041ec, cmp=0x2aeb90a),
+    0x2cb6500: dict(end=0x2cbbbdf, table=0x60bb44, cmp=0x2cb6f2a),
+}
+
+
+def rip_census(img, lo, hi):
+    """Binary-wide census of RIP-relative operands that resolve into [lo, hi), plus RELATIVE relocations
+    whose addend falls there. Candidate disp32 fields follow a mod=00/rm=101 ModRM byte; each one must be
+    confirmed by decoding its FDE, and a candidate position that no decoded instruction confirms is
+    reported rather than dropped."""
+    t = img.sec('.text')
+    tb = img.data[t['offset']:t['offset'] + t['size']]
+    cand = {}
+    for m in re.finditer(rb'[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', tb):
+        p = m.end()
+        if p + 4 > len(tb):
+            break
+        nxt = t['address'] + p + 4 + struct.unpack_from('<i', tb, p)[0]
+        for adj in (0, 1, 2, 4):
+            if lo <= nxt + adj < hi:
+                cand.setdefault(t['address'] + p, set()).add(nxt + adj)
+    refs, unconfirmed, cache = {}, [], {}
+    for dva, targets in sorted(cand.items()):
+        fde = img.fde_of(dva)
+        hit = None
+        if fde is not None:
+            if fde not in cache:
+                cache[fde] = img.dis(*fde)
+            for i in cache[fde]:
+                if i.address < dva < i.address + i.size and img.ript(i) in targets:
+                    hit = i
+                    break
+        if hit is None:
+            unconfirmed.append(dva)
+        else:
+            refs[hit.address] = (img.ript(hit), norm(hit), fde)
+    relocs = sorted(o for o, a in img.rel.items() if lo <= a < hi)
+    return refs, unconfirmed, relocs
+
+
+def gate_layout(img, start, a, ins, refs):
+    """Derive the gated block G (fall-through of the jne after the cmp up to the end of the last set load)
+    and the cold Once block K (target of the Once-state jne inside G up to its jump back into G)."""
+    C = a['cmp']
+    J = C + ins[C].size
+    F = J + ins[J].size
+    loads = sorted(r for r, (tgt, _, _) in refs.items() if F <= r < F + 0x100)
+    G = (F, loads[-1] + ins[loads[-1]].size) if loads else (F, F)
+    once = [r for r in loads if refs[r][0] == 0x64fdbc8]
+    K = None
+    if once:
+        k = sorted(ins).index(once[0])
+        test, jcc = [ins[x] for x in sorted(ins)[k + 1:k + 3]]
+        if norm(test) == 'test eax, eax' and jcc.mnemonic == 'jne':
+            ks = jcc.operands[0].imm
+            ke = next((x + ins[x].size for x in sorted(ins) if x >= ks and ins[x].mnemonic == 'jmp'), None)
+            K = (ks, ke)
+    return C, J, F, G, K, loads
+
+
+def gate_checks(img, census=None):
+    census = census or rip_census(img, *WINDOW)
+    refs, unconfirmed, relocs = census
+    blocks = []
+    for start, a in TWINS.items():
         tag = hex(start)
-        check(f'gate.{tag}.copy_from', at(gi, a['copy_from'], 'movzx eax, byte ptr [rbx + 0x70]'))
-        check(f'gate.{tag}.copy_to', at(gi, a['copy_to'], 'mov byte ptr [rbx + 0x72], al'))
-        check(f'gate.{tag}.cmp3', at(gi, a['cmp'], 'cmp byte ptr [rbx + 0x72], 3'), norm(gi.get(a['cmp'])))
-        refs = [i.address for i in gi.values() if img.ript(i) == 0x64fdbb0]
-        check(f'gate.{tag}.reads_64fdbb0', len(refs) >= 1, f'{len(refs)} refs')
+        fde = img.fde_of(start)
+        check(f'gate.{tag}.fde', fde == (start, a['end']), str(fde))
+        ins, succ = cfg(img, fde)
+        order = sorted(ins)
+        # state 0 of the entry dispatch is the arm that copies +0x70 -> +0x72
+        disp = [x for x in order[:40] if norm(ins[x]) == 'movzx eax, byte ptr [rdi + 0x71]']
+        jt = [x for x in order[:48] if ins[x].mnemonic == 'jmp' and ins[x].operands[0].type == x86.X86_OP_REG]
+        table, targets = jump_table(img, fde, ins, order, jt[0]) if jt else (None, [])
+        arm = targets[0] if targets else None
+        nxt = order[order.index(arm) + 1] if arm in ins else None
+        check(f'gate.{tag}.state0_copy',
+              len(disp) == 1 and table == a['table'] and any(norm(ins[x]) == 'mov rbx, rdi' for x in order[:disp[0]] if disp)
+              and at(ins, arm, 'movzx eax, byte ptr [rbx + 0x70]') and at(ins, nxt, 'mov byte ptr [rbx + 0x72], al'),
+              f'table {table and hex(table)} entry0 {arm and hex(arm)}')
+        C, J, F, G, K, loads = gate_layout(img, start, a, ins, refs)
+        raw = img.data[img.off(C):img.off(C) + 4]
+        check(f'gate.{tag}.cmp3', raw == bytes.fromhex('807b7203') and at(ins, C, 'cmp byte ptr [rbx + 0x72], 3'),
+              raw.hex())
+        j = ins.get(J)
+        T = j.operands[0].imm if j is not None and j.mnemonic.startswith('j') and j.operands[0].type == x86.X86_OP_IMM else None
+        inside = lambda v: G[0] <= v < G[1] or (K is not None and K[0] <= v < K[1])  # noqa: E731
+        check(f'gate.{tag}.polarity',
+              j is not None and img.data[img.off(J):img.off(J) + 2] == b'\x0f\x85' and j.mnemonic == 'jne'
+              and F == J + 6 and T is not None and not inside(T),
+              f'{norm(j)}; fall-through {F:#x} reads the set, taken edge skips it')
+        loaded = sorted(refs[r][0] for r in loads)
+        check(f'gate.{tag}.set_loads_in_G',
+              loaded == [0x64fdbb0, 0x64fdbb8, 0x64fdbc0, 0x64fdbc8] and all(G[0] <= r < G[1] for r in loads),
+              f'G=[{G[0]:#x},{G[1]:#x}) loads {[hex(x) for x in loaded]}')
+        kref = sorted((refs[r][0], refs[r][1].split()[0]) for r in refs if K and K[0] <= r < K[1])
+        kj = ins.get(K[1] - 5) if K else None
+        check(f'gate.{tag}.cold_once_block',
+              K is not None and kref == [(0x64fdbb0, 'lea'), (0x64fdbc8, 'lea')] and kj is not None
+              and kj.mnemonic == 'jmp' and G[0] <= kj.operands[0].imm < G[1]
+              and any(img.ript(ins[x]) == 0x64df9f0 for x in ins if K[0] <= x < K[1])
+              and ins[order[order.index(K[0]) - 1]].mnemonic in ('jmp', 'ret', 'ud2'),
+              f'K=[{K[0]:#x},{K[1]:#x})' if K else 'missing')
+        roots = [fde[0]] + img.landing_pads(fde)
+        entries = sorted({(u, v) for u, vs in succ.items() for v in vs if inside(v) and not inside(u)})
+        check(f'gate.{tag}.sole_entry',
+              entries == [(J, F)] and not any(inside(r) for r in roots),
+              f'{[(hex(u), hex(v)) for u, v in entries]}; {len(roots) - 1} landing pads')
+        blocks.append((fde, G, K))
+    in_blocks = lambda r: any(G[0] <= r < G[1] or (K and K[0] <= r < K[1]) for _, G, K in blocks)  # noqa: E731
+    stray = sorted(hex(r) for r in refs if not in_blocks(r))
+    check('census.window', len(refs) == 12 and not stray and not unconfirmed and not relocs,
+          f'{len(refs)} RIP refs into [{WINDOW[0]:#x},{WINDOW[1]:#x}); outside G/K {stray}; '
+          f'unconfirmed {[hex(u) for u in unconfirmed]}; relocs {relocs}')
 
 
 def run_checks(img):
@@ -452,14 +555,59 @@ def run_checks(img):
     return list(RESULTS)
 
 
+def mutate(img, patches):
+    d = bytearray(img.data)
+    for va, b in patches:
+        o = img.off(va)
+        d[o:o + len(b)] = b
+    return Image(bytes(d), base=img)
+
+
+def controls(img):
+    """Negative controls: each mutated in-memory copy must fail the named check."""
+    ga = TWINS[0x2aeaef0]
+    C, J = ga['cmp'], ga['cmp'] + 4
+    fde = img.fde_of(0x2aeaef0)
+    ins = img.insns(fde)
+    refs = rip_census(img, *WINDOW)[0]
+    _, _, F, G, K, _ = gate_layout(img, 0x2aeaef0, ga, ins, refs)
+    # an e9 jmp after K and outside G/K, redirected into the middle of G
+    far = next(x for x in sorted(ins) if x >= K[1] and img.data[img.off(x)] == 0xe9)
+    inject = 0x2aeb936
+    e3 = struct.unpack_from('<i', img.data, img.off(ga['table']) + 12)[0]
+    extra = 0x467f876  # mov rax, qword ptr [rip + d] (7 bytes) in an unrelated FDE
+    return [
+        ('M1 nop the jne after the gate cmp', [(J, b'\x90' * 6)], 'gate.0x2aeaef0.polarity'),
+        ('M2 gate immediate 3 -> 2', [(C + 3, b'\x02')], 'gate.0x2aeaef0.cmp3'),
+        ('M3 state-0 table entry -> state-3 arm', [(ga['table'], struct.pack('<i', e3))], 'gate.0x2aeaef0.state0_copy'),
+        ('M4 invert the gate jcc (jne -> je)', [(J + 1, b'\x84')], 'gate.0x2aeaef0.polarity'),
+        ('M5 add a set reader in 0x467f840', [(extra + 3, struct.pack('<i', WINDOW[0] - (extra + 7)))], 'census.window'),
+        (f'M6 redirect jmp {far:#x} into G', [(far + 1, struct.pack('<i', inject - (far + 5)))], 'gate.0x2aeaef0.sole_entry'),
+        ('M7 bypass to the Locus final assembly', [(0x2fc2219, b'\xe9' + struct.pack('<i', 0x2fc302f - 0x2fc221e))],
+         'locus_seq.final_needs_elem0_success'),
+    ]
+
+
 def main():
     img = Image(load())
     results = run_checks(img)
     ok = all(c for _, c, _ in results)
     for name, c, detail in results:
         print(f'{"PASS" if c else "FAIL"}  {name}  {detail}')
-    print(f'\n{sum(c for _, c, _ in results)}/{len(results)} checks passed')
-    sys.exit(0 if ok else 1)
+    print(f'\n{sum(c for _, c, _ in results)}/{len(results)} checks passed on the authenticated image')
+    caught = 0
+    cases = controls(img)
+    for label, patches, expect in cases:
+        try:
+            failing = {n for n, c, _ in run_checks(mutate(img, patches)) if not c}
+        except Exception as exc:  # a mutation that breaks decoding is also a detected failure
+            failing = {expect}
+            label += f' (raised {type(exc).__name__})'
+        hit = expect in failing
+        caught += hit
+        print(f'{"CAUGHT" if hit else "MISSED"}  {label}: expected {expect} to fail; failing {sorted(failing)}')
+    print(f'{caught}/{len(cases)} negative controls caught')
+    sys.exit(0 if ok and caught == len(cases) else 1)
 
 
 if __name__ == '__main__':

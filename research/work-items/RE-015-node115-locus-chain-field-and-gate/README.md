@@ -48,7 +48,18 @@ edges, jump tables resolved from their `lea`/`movsxd`/`add`/`jmp` pattern (entri
 land on an instruction start inside the FDE, which can only add edges), and the function entry plus
 every LSDA landing pad as roots. Calls fall through, except in the one dominance check below, where
 a call whose callee body has no `ret`, no indirect jump and no jump out of its FDE loses its
-fall-through edge. All 50 checks pass.
+fall-through edge. All 57 checks pass on the authenticated image.
+
+`verify.py` then runs the same checks on seven mutated in-memory copies of the image (the digest
+gate applies only to the file read; the copies reuse its section, FDE, LSDA and relocation tables)
+and requires each to fail the named check: M1 replaces the `jne` after the gate `cmp` with `nop`s
+(`gate.0x2aeaef0.polarity`); M2 changes the gate immediate 3 to 2 (`gate.0x2aeaef0.cmp3`); M3
+points dispatch-table entry 0 at the state-3 arm (`gate.0x2aeaef0.state0_copy`); M4 inverts the
+`jne` into `je` (`gate.0x2aeaef0.polarity`); M5 retargets an unrelated RIP-relative load in
+`0x467f840` at `0x64fdbb0` (`census.window`); M6 redirects a `jmp` elsewhere in `0x2aeaef0` into
+the gated block (`gate.0x2aeaef0.sole_entry`); M7 replaces the `invalid_length(0)` call in
+`0x2fc21d0` with a jump to the Locus final assembly (`locus_seq.final_needs_elem0_success`). All 7
+are caught. A run takes about 12 s.
 
 ## Observations (binary facts)
 
@@ -106,10 +117,27 @@ wrong. `0x2fc21d0` is a `struct Locus with 16 elements` visitor that can only re
   dispatch arm copies the future's byte `+0x70` to `+0x72`:
   `movzx eax, byte [rbx+0x70]` (`0x2aeaf5e` / `0x2cb656e`) then
   `mov byte [rbx+0x72], al` (`0x2aeaf62` / `0x2cb6572`).
-- The gated static `0x64fdbb0` is read only under `cmp byte ptr [rbx + 0x72], 3`
-  (`0x2aeb90a` / `0x2cb6f2a`); on the equal path the set pointer/length are loaded from
-  `0x64fdbb0`/`0x64fdbc0` after its `Once` guard `0x64fdbc8`. The byte is also spliced into a key as
-  `(chain << 0x18) | 1` at `0x2aeb17c`, i.e. it is used as a full `0..3` discriminant, not a bool.
+- **State 0 makes the copy.** Each body keeps `rbx = rdi` and dispatches on the byte `[rdi+0x71]`
+  through a rel32 table (`0x6041ec` / `0x60bb44`). Entry 0 of each table is the copy arm above
+  (`0x2aeaf5e` / `0x2cb656e`).
+- **Polarity.** The gate is `cmp byte ptr [rbx + 0x72], 3` (bytes `80 7b 72 03`, `0x2aeb90a` /
+  `0x2cb6f2a`), immediately followed by `jne` rel32 (`0f 85`, to `0x2aebaae` / `0x2cb70ce`). The
+  fall-through block G (`[0x2aeb914, 0x2aeb958)` / `[0x2cb6f34, 0x2cb6f78)`) loads the `Once` state
+  `0x64fdbc8` and the set words `0x64fdbb0`, `0x64fdbb8` and `0x64fdbc0`; the `jne` target lies
+  outside G. So the set is read only when the byte equals 3.
+- **No other way in.** When the `Once` state is non-zero, G branches to a cold block K
+  (`[0x2aee7a9, 0x2aee7fa)` / `[0x2cb9d0e, 0x2cb9d5f)`). K captures `&0x64fdbb0` and `&0x64fdbc8`
+  with `lea`, calls the `Once` slow path through slot `0x64df9f0` and jumps back into G. The
+  instruction before K is an unconditional transfer. In each body's graph (all direct edges, all
+  resolved jump tables, entry plus 168 / 169 landing pads as roots) the only edge from outside G∪K
+  into G∪K is the `jne` fall-through, and no root lies in G∪K.
+- **No other reader.** A binary-wide census of RIP-relative operands that resolve into
+  `[0x64fdbb0, 0x64fdbd0)` finds exactly 12, six per body, all inside G or K. Every candidate
+  displacement is confirmed by decoding its FDE, and no RELATIVE relocation has an addend in that
+  window. (Not covered: an access that reaches the window through a register based on a
+  neighbouring symbol.)
+- The byte is also spliced into a key as `(chain << 0x18) | 1` at `0x2aeb17c`, i.e. it is used as a
+  full `0..3` discriminant, not a bool.
 
 ### 3. There IS a startup comparison of the state chain byte (cross-lane)
 
