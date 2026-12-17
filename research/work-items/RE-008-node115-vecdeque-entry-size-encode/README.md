@@ -2,12 +2,13 @@ RE-008 node #115: bincode-fork VecDeque encode instances 0x5828000 and 0x58272e0
 ========================================================================================================================================
 
 Lane: consensus (issue 3926). Two complete .text FDEs, both with `dependency: vendored-crates` because the bodies are the unchanged
-bincode 2.0.1 `impl Encode for VecDeque<T>` monomorphized for consensus element types (not first-party credit):
+bincode 2.0.1 `impl Encode for VecDeque<T>` monomorphized for node element types (not first-party credit):
 
 * 0x5828000..0x5828154 (340 B), SizeWriter encoder, registered in e945854928 as
   `node115-re008-vecdeque-entry-size-encode-5828000`; this revision rebinds its source digest.
 * 0x58272e0..0x58273f8 (280 B), VecWriter encoder, newly registered as
-  `node115-re008-vecdeque-item24-vec-encode-58272e0`.
+  `node115-re008-vecdeque-item24-vec-encode-58272e0`, component node-runtime: its element encode and its
+  caller are registered node/src/gossip_rpc.rs functions (see below).
 
 The varint callees 0x5822b90 and 0x5822910 were already registered by another packet.
 
@@ -24,7 +25,8 @@ Single-bit mutations of every byte flip the result exactly on the relocation-fie
 Relocation fields of 0x5828000 (decoded from node #115, then checked against the build):
 
 * +40 call 0x5822b90, `varint_encode_u64` for SizeWriter (already registered by another packet).
-* +241 call 0x4eca960, a complete FDE that encodes the 12-byte field at +0x14 (identity: see inferences).
+* +241 call 0x4eca960, a complete FDE that encodes the 12-byte field at +0x14, already registered as
+  `node115-fp-i3926-consensus-time-size-4eca960` (consensus packed-time SizeWriter encoder).
 * +330 PC32 to the `core::panic::Location` 0x64b0ef0: file `z_forks/bincode-fork/src/enc/write.rs`, line 78,
   column 9, equal in the build and #115. In bincode 2.0.1 that line is `self.bytes_written += bytes.len();`
   in `SizeWriter::write`.
@@ -33,8 +35,11 @@ Relocation fields of 0x5828000 (decoded from node #115, then checked against the
   of the same shape; which of the two names the #115 function carries is not established here.
 
 Relocation fields of 0x58272e0: +40 call 0x5822910, `varint_encode_u64` for the Vec writer (already
-registered); +200 call 0x5aaa630, a complete FDE encoding one 24-byte element (identity not established).
-Its only caller is the direct call at 0x5aaa95f inside FDE 0x5aaa810.
+registered); +200 call 0x5aaa630, a complete FDE already registered as
+`node115-fp-w9-node-runtime-5aaa630`, `<(NodeIp, PeerInfo) as bincode_fork::Encode>::encode`. Its only
+caller is the direct call at 0x5aaa95f inside 0x5aaa810, registered as
+`<&GossipRpcResponse as bincode_fork::Encode>::encode`. So this instance is
+`<VecDeque<(NodeIp, PeerInfo)> as Encode>::encode` (the harness uses a 24-byte stand-in element).
 
 The only caller of 0x5828000 is the direct call at 0x4e09f0c inside FDE 0x4e09dd0, a larger struct encode that also calls
 set_size 0x542d860 and 0x5201840.
@@ -67,7 +72,7 @@ Unknowns
 --------
 
 * What the 16-byte EncoderImpl prefix holds.
-* The real element type names, the 24-byte element behind 0x5aaa630, and the callers 0x4e09dd0 and 0x5aaa810.
+* The real names of the 0x5828000 element and of its caller 0x4e09dd0.
 * The nearby 0x5826990 (385 B, Vec writer, calls 0x4eca830 and 0x5963a10) is not compared here.
 
 Run

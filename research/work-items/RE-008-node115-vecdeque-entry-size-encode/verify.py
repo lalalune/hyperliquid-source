@@ -209,7 +209,9 @@ def destination(target, slots, actual, elf, r, t):
         check(dest == t["varint"] and len(rows) == 1, (hex(dest), rows))
         return dest, "call %x varint_encode_u64 (already registered as %s)" % (dest, rows[0]["id"])
     check(dest == t["element_va"] and t["element"] in sym, (sym, hex(dest)))
-    return dest, "call %x (complete FDE; %s)" % (dest, t["element_note"])
+    rows = registered(dest)
+    check(len(rows) == 1, (hex(dest), rows))
+    return dest, "call %x (complete FDE, already registered as %s: %s)" % (dest, rows[0]["id"], rows[0]["label"][:90])
 
 
 def target_elf():
