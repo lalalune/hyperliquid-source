@@ -1,0 +1,23 @@
+   Compiling node115-vault-address-permutation-adapter v0.1.0 (<repo>/work/lock-control/node115-vault-address/permutation-adapter)
+   Compiling node115-event-context-permutation v0.1.0 (<repo>/work/lock-control/node115-event-context-id/permutation-adapter)
+   Compiling node115-vault-create-context v0.1.0 (<repo>/work/lock-control/node115-vault-create-context)
+   Compiling node115-vault-identity-guards v0.1.0 (<repo>/work/lock-control/node115-vault-identity-guards)
+   Compiling node115-vault-redistribution v0.1.0 (<repo>/work/lock-control/node115-vault-redistribution)
+   Compiling node115-vault-weight-update v0.1.0 (<repo>/work/lock-control/node115-vault-weight-update)
+   Compiling node115-event-context-id v0.1.0 (<repo>/work/lock-control/node115-event-context-id)
+   Compiling node115-vault-address v0.1.0 (<repo>/work/lock-control/node115-vault-address)
+   Compiling vaults v0.1.0 (<repo>/work/lock-control/vaults)
+error[E0599]: no associated function or constant named `from_deposit` found for struct `WithdrawDepositor` in the current scope
+  --> tests/deposit_lock_115.rs:88:55
+   |
+88 |     let read = |state: &MoveState| WithdrawDepositor::from_deposit(&state.entries[&user], 20.0);
+   |                                                       ^^^^^^^^^^^^ associated function or constant not found in `WithdrawDepositor`
+
+error[E0599]: no associated function or constant named `from_deposit` found for struct `WithdrawDepositor` in the current scope
+   --> tests/deposit_lock_115.rs:132:28
+    |
+132 |         WithdrawDepositor::from_deposit(
+    |                            ^^^^^^^^^^^^ associated function or constant not found in `WithdrawDepositor`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `vaults` (test "deposit_lock_115") due to 2 previous errors

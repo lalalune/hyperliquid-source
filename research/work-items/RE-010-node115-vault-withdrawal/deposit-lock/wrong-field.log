@@ -1,0 +1,33 @@
+   Compiling vaults v0.1.0 (<repo>/work/lock-control/vaults)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.95s
+     Running tests/deposit_lock_115.rs (work/lock-control/target/debug/deps/deposit_lock_115-2174340f79dae80b)
+
+running 2 tests
+test accepted_top_up_relocks_the_whole_position_but_a_rejection_does_not ... FAILED
+test lock_duration_rounding_and_both_saturation_steps ... FAILED
+
+failures:
+
+---- accepted_top_up_relocks_the_whole_position_but_a_rejection_does_not stdout ----
+
+thread 'accepted_top_up_relocks_the_whole_position_but_a_rejection_does_not' (56348) panicked at tests/deposit_lock_115.rs:89:5:
+assertion `left == right` failed
+  left: GateDateTime { date_days: 719163, seconds: 20, nanos: 0 }
+ right: GateDateTime { date_days: 719163, seconds: 120, nanos: 3 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- lock_duration_rounding_and_both_saturation_steps stdout ----
+
+thread 'lock_duration_rounding_and_both_saturation_steps' (56349) panicked at tests/deposit_lock_115.rs:157:5:
+assertion `left == right` failed
+  left: GateDateTime { date_days: 719163, seconds: 0, nanos: 250000000 }
+ right: GateDateTime { date_days: 719163, seconds: 59, nanos: 1750000000 }
+
+
+failures:
+    accepted_top_up_relocks_the_whole_position_but_a_rejection_does_not
+    lock_duration_rounding_and_both_saturation_steps
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test deposit_lock_115`
