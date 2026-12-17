@@ -1,0 +1,110 @@
+RE-001 #3906 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ GNU objdump (GNU Binutils for Ubuntu) 2.42
+Capstone 5.0.7
+00012050 0000000000000028 00012054 FDE cie=00000000 pc=00000000015961f0..000000000159632c
+sha256 0d040ace572d42a6054f9529e2a8b1b0a588d6ffce6cfbb47ef517e1d78f9c3f
+15961f0 4156 push r14
+15961f2 53 push rbx
+15961f3 4883ec38 sub rsp, 0x38
+15961f7 4989f6 mov r14, rsi
+15961fa 4889fb mov rbx, rdi
+15961fd 488b4e20 mov rcx, qword ptr [rsi + 0x20]
+1596201 488b4628 mov rax, qword ptr [rsi + 0x28]
+1596205 4839c8 cmp rax, rcx
+1596208 734c jae 0x1596256
+159620a 498d7618 lea rsi, [r14 + 0x18]
+159620e 498b5618 mov rdx, qword ptr [r14 + 0x18]
+1596212 48ffc0 inc rax
+1596215 48f7d9 neg rcx
+1596218 48bf0026000001000000 movabs rdi, 0x100002600
+1596222 66666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+1596230 440fb64402ff movzx r8d, byte ptr [rdx + rax - 1]
+1596236 4983f820 cmp r8, 0x20
+159623a 773c ja 0x1596278
+159623c 4c0fa3c7 bt rdi, r8
+1596240 7336 jae 0x1596278
+1596242 49894628 mov qword ptr [r14 + 0x28], rax
+1596246 4c8d0401 lea r8, [rcx + rax]
+159624a 49ffc0 inc r8
+159624d 48ffc0 inc rax
+1596250 4983f801 cmp r8, 1
+1596254 75da jne 0x1596230
+1596256 48c744242005000000 mov qword ptr [rsp + 0x20], 5
+159625f 488d742420 lea rsi, [rsp + 0x20]
+1596264 4c89f7 mov rdi, r14
+1596267 e824f1fdff call 0x1575390
+159626c 48894308 mov qword ptr [rbx + 8], rax
+1596270 c70301000000 mov dword ptr [rbx], 1
+1596276 eb6b jmp 0x15962e3
+1596278 4180f822 cmp r8b, 0x22
+159627c 7570 jne 0x15962ee
+159627e 4885c0 test rax, rax
+1596281 0f8498000000 je 0x159631f
+1596287 49894628 mov qword ptr [r14 + 0x28], rax
+159628b 49c7461000000000 mov qword ptr [r14 + 0x10], 0
+1596293 488d7c2420 lea rdi, [rsp + 0x20]
+1596298 4c89f2 mov rdx, r14
+159629b ff1557a6f404 call qword ptr [rip + 0x4f4a657]
+15962a1 837c242002 cmp dword ptr [rsp + 0x20], 2
+15962a6 488b742428 mov rsi, qword ptr [rsp + 0x28]
+15962ab 750c jne 0x15962b9
+15962ad 48897308 mov qword ptr [rbx + 8], rsi
+15962b1 c70301000000 mov dword ptr [rbx], 1
+15962b7 eb2a jmp 0x15962e3
+15962b9 488b542430 mov rdx, qword ptr [rsp + 0x30]
+15962be 488d7c2410 lea rdi, [rsp + 0x10]
+15962c3 e8f8aefdff call 0x15711c0
+15962c8 837c241001 cmp dword ptr [rsp + 0x10], 1
+15962cd 7438 je 0x1596307
+15962cf 8b44241c mov eax, dword ptr [rsp + 0x1c]
+15962d3 89430c mov dword ptr [rbx + 0xc], eax
+15962d6 488b442414 mov rax, qword ptr [rsp + 0x14]
+15962db 48894304 mov qword ptr [rbx + 4], rax
+15962df 31c0 xor eax, eax
+15962e1 8903 mov dword ptr [rbx], eax
+15962e3 4889d8 mov rax, rbx
+15962e6 4883c438 add rsp, 0x38
+15962ea 5b pop rbx
+15962eb 415e pop r14
+15962ed c3 ret
+15962ee 488d15ab91e604 lea rdx, [rip + 0x4e691ab]
+15962f5 488d74240f lea rsi, [rsp + 0xf]
+15962fa 4c89f7 mov rdi, r14
+15962fd e8ae00feff call 0x15763b0
+1596302 4889c7 mov rdi, rax
+1596305 eb05 jmp 0x159630c
+1596307 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+159630c 4c89f6 mov rsi, r14
+159630f e8fc6a0000 call 0x159ce10
+1596314 48894308 mov qword ptr [rbx + 8], rax
+1596318 b801000000 mov eax, 1
+159631d ebc2 jmp 0x15962e1
+159631f 488d3d3a8fe604 lea rdi, [rip + 0x4e68f3a]
+1596326 ff15f491f404 call qword ptr [rip + 0x4f491f4]
+00000000063ff4b8  0000000000000008 R_X86_64_RELATIVE                         1560950
+00010c4c 0000000000000010 00010c50 FDE cie=00000000 pc=0000000001560950..0000000001560969
+sha256 bc21d6a95469f61f621e71d8d020f7395e05e30795781c18671fff68fb5ac5ea
+1560950 488b3e mov rdi, qword ptr [rsi]
+1560953 488b4608 mov rax, qword ptr [rsi + 8]
+1560957 488b4018 mov rax, qword ptr [rax + 0x18]
+156095b 488d35fe72effe lea rsi, [rip - 0x1108d02]
+1560962 ba20000000 mov edx, 0x20
+1560967 ffe0 jmp rax
+0x457c60 b'a formatted date and time string'
+non-LTO 4889f7488d3500000000ba20000000ff2500000000 ['OFFSET           TYPE              VALUE', '0000000000000006 R_X86_64_PC32     .Lanon.02b9c5b74a42dfb98fadf7a29ff38579.0-0x0000000000000004', '0000000000000011 R_X86_64_GOTPCREL  _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter9write_str-0x0000000000000004', '', '']
+0000000000000000 0000000000000019 T foundation_expected_stamp
+000000000000000e R_X86_64_PC32     .Lanon.02b9c5b74a42dfb98fadf7a29ff38579.0-0x0000000000000004
+
+RELOCATION RECORDS FOR [.data.rel.ro..Lanon.7df59de5deac53c4b4794b2118e19a42.12]:
+OFFSET           TYPE              VALUE
+0000000000000018 R_X86_64_64       foundation_expected_stamp
+vtable 0000000000000000000000000000000001000000000000000000000000000000
+shifted literal and opcode corruption rejected
+dynamic Expected display and failed writer passed
