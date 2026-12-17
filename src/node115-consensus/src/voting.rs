@@ -15,7 +15,7 @@ use crate::round_progression::{
 /// Maximum cumulative tx-batch bytes per block enforced at `0x2e082e3` (`cmp rbp, 0x4c4b40`).
 pub const MAX_BLOCK_TX_BYTES: u64 = 5_000_000;
 
-/// Maximum future block timestamp drift (`block.time - now <= 3.5s`) at `.rodata 0x459518`.
+/// Absolute timestamp limit in both directions (legacy constant names) at `.rodata 0x459518`.
 pub const MAX_FUTURE_BLOCK_DRIFT_SECS_BITS: u64 = 0x400c_0000_0000_0000; // 3.5 s
 pub const MAX_FUTURE_BLOCK_DRIFT_NANOS: u64 = 3_500_000_000;
 
@@ -94,6 +94,7 @@ pub enum TryVoteOutcome<PE> {
     NotInActiveStakeSet,
     AlreadyTimedOutInRound,
     BlockTooFarInFuture { drift_nanos: u64 },
+    BlockTooFarInPast { drift_nanos: u64 },
     NextLeaderLookupFailed(PE),
 }
 
@@ -267,10 +268,14 @@ impl HotStuffVoteState {
         if round_state.timed_out_this_round {
             return TryVoteOutcome::AlreadyTimedOutInRound;
         }
-        if let Some(drift_nanos) = block.timestamp_nanos.checked_sub(now_nanos)
-            && drift_nanos > MAX_FUTURE_BLOCK_DRIFT_NANOS
-        {
-            return TryVoteOutcome::BlockTooFarInFuture { drift_nanos };
+        // 0x1567c04 clears the sign before the strict comparison at 0x2e0849c.
+        let drift_nanos = block.timestamp_nanos.abs_diff(now_nanos);
+        if drift_nanos > MAX_FUTURE_BLOCK_DRIFT_NANOS {
+            return if block.timestamp_nanos < now_nanos {
+                TryVoteOutcome::BlockTooFarInPast { drift_nanos }
+            } else {
+                TryVoteOutcome::BlockTooFarInFuture { drift_nanos }
+            };
         }
 
         let next_leader_round = block.parent_round.saturating_add(2);
