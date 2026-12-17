@@ -4,57 +4,61 @@ Python 3.12.3
 rustc 1.95.0 (59807616e 2026-04-14)
 cargo 1.95.0 (f2d3ce0bd 2026-03-21)
 ## python3 research/work-items/RE-010-node115-delegate-commit/verify.py
-control debit_borrow_taken       0x4221feb 0x73 -> 0x72: 23 rows changed
-control debit_adds               0x4221fe9 0x29 -> 0x01: 23 rows changed
-control delegation_subtracts     0x422230a 0x01 -> 0x29: 6 rows changed
-control no_lockup_test_inverted  0x42220d5 0x84 -> 0x85: 5 rows changed
-control total_subtracts          0x422250a 0x01 -> 0x29: 23 rows changed
-control epoch_test_inverted      0x4222663 0x85 -> 0x84: 6 rows changed
+control debit_borrow_taken       0x4221feb 0x73 -> 0x72: 26 rows changed
+control debit_adds               0x4221fe9 0x29 -> 0x01: 26 rows changed
+control delegation_subtracts     0x422230a 0x01 -> 0x29: 9 rows changed
+control no_lockup_test_inverted  0x42220d5 0x84 -> 0x85: 8 rows changed
+control total_subtracts          0x422250a 0x01 -> 0x29: 26 rows changed
+control epoch_test_inverted      0x4222663 0x85 -> 0x84: 9 rows changed
 control new_record_minimum       0x422259c 0x00 -> 0x01: 17 rows changed
-control success_tag              0x42226d0 0xa2 -> 0x0b: 23 rows changed
-control active_overflow_stores   0x4225b54 0x72 -> 0x73: 23 rows changed
+control success_tag              0x42226d0 0xa2 -> 0x0b: 26 rows changed
+control active_overflow_stores   0x4225b54 0x72 -> 0x73: 26 rows changed
 control new_row_date_max_elsewhere 0x422222b 0xa1 -> 0xb1: 1 rows changed
 control existing_row_date_max_elsewhere 0x4222456 0x76 -> 0x86: 1 rows changed
 control grow_to_eight            0x43bc3e7 0x04 -> 0x08: 4 rows changed
+control existing_row_base_is_row 0x4222354 0424 -> 4508: 7 rows changed
 whole-heap control: heap writes outside the compared regions at 0x600017090, 0x600017091, 0x600017092, 0x600017093, 0x600017094, 0x600017095, 0x600017096, 0x600017097
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-FDE extents 42, witnesses 99, call sites 15, Locations 3, 1402 instructions decoded
+FDE extents 42, witnesses 104, call sites 15, Locations 3, 1402 instructions decoded
 after 0x4221f9a: 407 reachable instructions, one ret 0x42226e9, 16-bit instructions 0x42226ce and 0x42226d2 only, 11 direct calls, 11 slot calls through 0x64df770, 0x64e0aa0, 0x64e0f70, 0x64e0f78, 0x64e4ea8
 branches past the ret: 0x42226ea, 0x4222712, 0x422272b
 panic 0x4222712 ('Out of bounds access', base/src/l1_map/entry.rs:64:17) from 0x42222d5, 0x42224d5, 0x4222626, 0x42226c4
 0x3c35961..0x3c359a6: straight line, call 0x4225a30, movw $0x1a2,(%rbx), ret
-scenarios 23, all 0x1a2 with one debit store at the +0x228 row value; reporter called in delegation_saturates, total_saturates, record_saturates, contract_balance_below_amount
+scenarios 26, all 0x1a2 with one debit store at the +0x228 row value; reporter called in delegation_saturates, total_saturates, record_saturates, contract_balance_below_amount
 allocator and drop calls: active_overflow drop:0xc3; no_user_row alloc:0xc0; no_validator_row alloc:0xc0; no_outer_rows alloc:0xc0,alloc:0xc0; no_outer_rows_no_lockup alloc:0xc0,alloc:0xc0
-controls detected 12/12
+controls detected 13/13
 commit.tsv matches
 rc=0
 ## cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test delegate_commit
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
      Running tests/delegate_commit.rs (src/node115-staking/target/debug/deps/delegate_commit-9d58411dbb5f3967)
 running 1 test
 test delegations_that_pass_the_balance_test_commit_without_refusal ... ok
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 rc=0
 ## bash research/work-items/RE-010-node115-delegate-commit/mutants.sh
-mutant total_refuses_overflow: killed (tests/delegate_commit.rs:453; assertion `left == right` failed: total_saturates: the target returns 0x1a2)
-mutant delegation_refuses_overflow: killed (tests/delegate_commit.rs:453; assertion `left == right` failed: delegation_saturates: the target returns 0x1a2)
-mutant debit_from_available: killed (tests/delegate_commit.rs:454; assertion `left == right` failed: pending_left: balance)
-mutant no_lockup_relocks: killed (tests/delegate_commit.rs:455; assertion `left == right` failed: existing_no_lockup: delegations)
-mutant epoch_minimum_not_rolled: killed (tests/delegate_commit.rs:463; assertion `left == right` failed: existing_next_epoch: records)
-mutant new_record_minimum: killed (tests/delegate_commit.rs:463; assertion `left == right` failed: new_lockup: records)
-mutant debit_clears_pending: killed (tests/delegate_commit.rs:471; assertion `left == right` failed: pending_left: pending)
-mutant delegate_sets_disable_flag: killed (tests/delegate_commit.rs:475; assertion `left == right` failed: new_lockup: validator flags)
-mutant lockup_relocks_all_user_rows: killed (tests/delegate_commit.rs:455; assertion `left == right` failed: new_lockup: delegations)
-mutant lockup_without_date_maximum: killed (tests/delegate_commit.rs:455; assertion `left == right` failed: existing_date_max: delegations)
-mutant new_row_lockup_without_date_maximum: killed (tests/delegate_commit.rs:455; assertion `left == right` failed: lockup_date_max: delegations)
-mutant absent_user_row_refused: killed (tests/delegate_commit.rs:453; assertion `left == right` failed: no_user_row: the target returns 0x1a2)
-mutant absent_total_starts_at_amount: killed (tests/delegate_commit.rs:459; assertion `left == right` failed: no_validator_row: total)
-mutant active_overflow_saturates: killed (tests/delegate_commit.rs:467; assertion `left == right` failed: active_overflow: active stake)
-table names_pending: killed (tests/delegate_commit.rs:397; assertion `left == right` failed: pending_left: the target's changed bytes are not the fields the table updates)
-table names_other_row: killed (tests/delegate_commit.rs:397; assertion `left == right` failed: existing_lockup: the target's changed bytes are not the fields the table updates)
-table drops_locked_until: killed (tests/delegate_commit.rs:397; assertion `left == right` failed: existing_lockup: the target's changed bytes are not the fields the table updates)
-table drops_new_user_row: killed (tests/delegate_commit.rs:397; assertion `left == right` failed: no_user_row: the target's changed bytes are not the fields the table updates)
-table names_active_on_overflow: killed (tests/delegate_commit.rs:397; assertion `left == right` failed: active_overflow: the target's changed bytes are not the fields the table updates)
+mutant total_refuses_overflow: killed (tests/delegate_commit.rs:457; assertion `left == right` failed: total_saturates: the target returns 0x1a2)
+mutant delegation_refuses_overflow: killed (tests/delegate_commit.rs:457; assertion `left == right` failed: delegation_saturates: the target returns 0x1a2)
+mutant debit_from_available: killed (tests/delegate_commit.rs:458; assertion `left == right` failed: pending_left: balance)
+mutant no_lockup_relocks: killed (tests/delegate_commit.rs:459; assertion `left == right` failed: existing_no_lockup: delegations)
+mutant epoch_minimum_not_rolled: killed (tests/delegate_commit.rs:467; assertion `left == right` failed: existing_next_epoch: records)
+mutant new_record_minimum: killed (tests/delegate_commit.rs:467; assertion `left == right` failed: new_lockup: records)
+mutant debit_clears_pending: killed (tests/delegate_commit.rs:475; assertion `left == right` failed: pending_left: pending)
+mutant delegate_sets_disable_flag: killed (tests/delegate_commit.rs:479; assertion `left == right` failed: new_lockup: validator flags)
+mutant lockup_relocks_all_user_rows: killed (tests/delegate_commit.rs:459; assertion `left == right` failed: new_lockup: delegations)
+mutant lockup_without_date_maximum: killed (tests/delegate_commit.rs:459; assertion `left == right` failed: existing_date_max: delegations)
+mutant new_row_lockup_without_date_maximum: killed (tests/delegate_commit.rs:459; assertion `left == right` failed: lockup_date_max: delegations)
+mutant lockup_stacks_from_unexpired: killed (tests/delegate_commit.rs:459; assertion `left == right` failed: existing_lock_unexpired: delegations)
+mutant lockup_never_shortens: killed (tests/delegate_commit.rs:459; assertion `left == right` failed: existing_lock_past_lockup: delegations)
+mutant no_lockup_releases_lock: killed (tests/delegate_commit.rs:459; assertion `left == right` failed: existing_no_lockup_unexpired: delegations)
+mutant absent_user_row_refused: killed (tests/delegate_commit.rs:457; assertion `left == right` failed: no_user_row: the target returns 0x1a2)
+mutant absent_total_starts_at_amount: killed (tests/delegate_commit.rs:463; assertion `left == right` failed: no_validator_row: total)
+mutant active_overflow_saturates: killed (tests/delegate_commit.rs:471; assertion `left == right` failed: active_overflow: active stake)
+table names_pending: killed (tests/delegate_commit.rs:401; assertion `left == right` failed: pending_left: the target's changed bytes are not the fields the table updates)
+table names_other_row: killed (tests/delegate_commit.rs:401; assertion `left == right` failed: existing_lockup: the target's changed bytes are not the fields the table updates)
+table drops_locked_until: killed (tests/delegate_commit.rs:401; assertion `left == right` failed: existing_lockup: the target's changed bytes are not the fields the table updates)
+table drops_new_user_row: killed (tests/delegate_commit.rs:401; assertion `left == right` failed: no_user_row: the target's changed bytes are not the fields the table updates)
+table names_active_on_overflow: killed (tests/delegate_commit.rs:401; assertion `left == right` failed: active_overflow: the target's changed bytes are not the fields the table updates)
 delegation.rs and commit.tsv restored
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 rc=0
