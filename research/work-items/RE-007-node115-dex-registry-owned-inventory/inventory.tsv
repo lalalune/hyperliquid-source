@@ -1,0 +1,835 @@
+start	end	size	class	dex_locations	registered_components	other_components	batch3_role	label
+0x159b5b0	0x159b701	337	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x227e5c0) [FDE twin of 0x227e5c0; relocation destinations unverified]
+0x17fcbe0	0x17fceb5	725	owned	-	dex-registry	-	-	<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::ite (0x17fcbe0) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x17fd2a0	0x17fda09	1897	owned	-	dex-registry	-	-	<<alt_state_decode::dex::Hip3Schema as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::it (0x17fd2a0)
+0x1801820	0x1801a2f	527	owned	-	dex-registry	-	-	<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core: (0x1801820)
+0x1807e20	0x1807fee	462	owned	-	dex-registry	-	-	<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserialize (0x1807e20)
+0x18650d0	0x186556e	1182	owned	-	dex-registry	-	-	<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor as serde_core::de::Visitor>::visit_s (0x18650d0)
+0x18831b0	0x18831de	46	owned	-	dex-registry	-	-	dex-registry serde helper (0x26aab90) [FDE twin of 0x26aab90; every relocation destination equals the canonical one]
+0x18e3840	0x18e4b2f	4847	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFee as serde_core::de::Deserialize>::deserialize::__Visit (0x18e3840)
+0x193bac0	0x193d04f	5519	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deserialize>::deserialize::__Visitor (0x193bac0)
+0x19dd630	0x19deee2	6322	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor> (0x19dd630) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x1a568d0	0x1a5901f	10063	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor a (0x1a568d0)
+0x1af49d0	0x1af7887	11959	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3Schema as serde_core::de::Deserialize>::deserialize::__Visitor> (0x1af49d0)
+0x1c27300	0x1c28a5c	5980	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3BackstopLiquidatorState as serde_core::de::Deserialize>::deserial (0x1c27300) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x1c369b0	0x1c37f93	5603	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__ (0x1c369b0)
+0x1d9bc50	0x1d9bc7e	46	owned	-	dex-registry	-	-	dex-registry serde helper (0x26aab90) [FDE twin of 0x26aab90; every relocation destination equals the canonical one]
+0x1e0e260	0x1e0fcd5	6773	owned	-	dex-registry	-	-	<serde_json::de::VariantAccess<serde_json::read::StrRead> as serde_core::de::VariantAccess>::struct_variant::<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::d (0x1e0e260)
+0x1e53280	0x1e53df8	2936	owned	-	dex-registry	-	-	<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3State as serde_core::de::Deserializ (0x1e53280)
+0x1f4c070	0x1f4cb7d	2829	owned	-	dex-registry	-	-	<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3BackstopLiquidatorState as serde_co (0x1f4c070)
+0x1f4db60	0x1f4e2cd	1901	owned	-	dex-registry	-	-	<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de: (0x1f4db60)
+0x1f69af0	0x1f6bc1a	8490	owned	-	dex-registry	-	-	<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3Schema as serde_core::de::Deseriali (0x1f69af0)
+0x1f96370	0x1f9709c	3372	owned	-	dex-registry	-	-	<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deseri (0x1f96370)
+0x1f9ba40	0x1f9c14b	1803	owned	-	dex-registry	-	-	<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3DeployerFee as serde_core::de::Dese (0x1f9ba40)
+0x21f3d10	0x21f3e23	275	dependency-helper	-	dex-registry	-	-	_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x21f3d10)
+0x21f4640	0x21f4697	87	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x21f4640)
+0x21f4f80	0x21f5093	275	dependency-helper	-	dex-registry	-	-	_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x21f4f80)
+0x21f50a0	0x21f50f7	87	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x21f50a0)
+0x21f5480	0x21f5593	275	dependency-helper	-	dex-registry	-	-	_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x21f5480)
+0x21f6610	0x21f6723	275	dependency-helper	-	dex-registry	-	-	_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x21f6610)
+0x220ad20	0x220afa4	644	dependency-helper	-	dex-registry	-	-	_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seqE reached from HIP-3 encoders (0x220ad20)
+0x221cc90	0x221d1eb	1371	dependency-helper	-	dex-registry	-	-	serde library association loop helper
+0x2248530	0x22487b4	644	dependency-helper	-	dex-registry	-	-	_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seqE reached from HIP-3 encoders (0x220ad20) [FDE twin of 0x220ad20; relocation destinations unverified]
+0x224b690	0x224bd53	1731	dependency-helper	-	dex-registry	-	-	serde library association loop helper
+0x226a510	0x226a57f	111	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x226a510)
+0x226a580	0x226a5ef	111	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x226a510) [FDE twin of 0x226a510; relocation destinations unverified]
+0x226a5f0	0x226a65f	111	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x226a510) [FDE twin of 0x226a510; relocation destinations unverified]
+0x226a660	0x226a6cf	111	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x226a660)
+0x226cf70	0x226d01c	172	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x226cf70)
+0x226f130	0x226f1dc	172	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x226f130)
+0x227e5c0	0x227e711	337	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x227e5c0)
+0x227e720	0x227e833	275	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x227e720)
+0x227e960	0x227eab1	337	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x227e960)
+0x22896e0	0x22898f8	536	dependency-helper	-	dex-registry	-	-	serde library association loop helper
+0x2291710	0x22919c2	690	dependency-helper	-	dex-registry	-	-	serde library association loop helper
+0x22927f0	0x22929b5	453	owned	-	dex-registry	-	-	HIP-3 sub_deployers pair element writer (0x22927f0)
+0x2299050	0x229916f	287	owned	-	dex-registry	-	-	HIP-3 sub_deployers address tuple stage (0x2299050)
+0x22b40c0	0x22b45b3	1267	unattributed	0x6483e20	-	-	unresolved	-
+0x22e56a0	0x22e5c8e	1518	caller:other-first-party	0x6483e08,0x648b990	-	assets,risk	mixed-l1	-
+0x2311360	0x23113fd	157	dependency-helper	-	dex-registry	-	-	Registry drop of 72-byte annotation payload (0x2311360)
+0x2319d50	0x2319fd8	648	dependency-helper	-	dex-registry	-	-	Registry reduction of equal labels in 96-byte rows (0x2319d50)
+0x231ab80	0x231ad72	498	dependency-helper	-	dex-registry	-	-	Registry reduction of equal labels in 48-byte rows (0x231ab80)
+0x233a610	0x233a66c	92	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x2cea800) [FDE twin of 0x2cea800; relocation destinations unverified]
+0x233acc0	0x233ad1c	92	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x2cea800) [FDE twin of 0x2cea800; relocation destinations unverified]
+0x2382fa0	0x2383651	1713	unattributed	0x648b990	-	-	unresolved	-
+0x23ce3e0	0x23d05fa	8730	caller:other-first-party	0x648b990	-	assets,foundation,orderbook	mixed-l1	-
+0x23e0ef0	0x23e33aa	9402	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x23e3b40	0x23e3f33	1011	unattributed	0x648b990	-	-	unresolved	-
+0x23e3f40	0x23e4333	1011	unattributed	0x648b990	-	-	unresolved	-
+0x23ea310	0x23ebe9f	7055	unattributed	0x648b990	-	-	unresolved	-
+0x23ebea0	0x23f0a75	19413	caller:other-first-party	0x648b990,0x648b9a8	-	assets,foundation,orderbook	mixed-l1	-
+0x23f5460	0x23f64bc	4188	caller:other-first-party	0x648b990	-	orderbook	mixed-l1	-
+0x23fcd50	0x23fd47e	1838	unattributed	0x648b990	-	-	unresolved	-
+0x23fdb60	0x23fea14	3764	caller:other-first-party	0x648b990	-	risk	mixed-l1	-
+0x2419810	0x241a3c0	2992	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x2422fe0	0x24231c9	489	caller:other-first-party	0x648b990	risk	foundation,risk	mixed-l1	-
+0x2568cb0	0x256946e	1982	dependency-helper	-	dex-registry	-	-	_ZN10serde_core3ser10Serializer11collect_seqE reached from HIP-3 encoders (0x2568cb0)
+0x258f2f0	0x258f3ee	254	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x25b0940) [FDE twin of 0x25b0940; relocation destinations unverified]
+0x25a1870	0x25a19df	367	dependency-helper	-	dex-registry	-	-	_ZN10serde_core3ser12SerializeMap15serialize_entryE reached from HIP-3 encoders (0x25a1870)
+0x25b0940	0x25b0a3e	254	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x25b0940)
+0x25d2cf0	0x25d2f89	665	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [dateTime, date, string, ... (7 total)] (0x25d2cf0)
+0x25d2f90	0x25d3237	679	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [dateTime, date, string, ... (7 total)] (0x25d2f90)
+0x25d3240	0x25d333c	252	owned	-	dex-registry	-	-	l1/dex_registry OutcomeFieldType (7-variant) RMP visit_str (0x25d3240)
+0x25d3340	0x25d3456	278	owned	-	dex-registry	-	-	l1/dex_registry OutcomeFieldType (7-variant) JSON visit_str (0x25d3340)
+0x25d74e0	0x25d758a	170	owned	-	dex-registry	-	-	dex-registry enum serialize Fam43 (0x25d74e0)
+0x25d7590	0x25d7a26	1174	owned	-	dex-registry	-	-	dex-registry enum serialize Fam43 (0x25d7590)
+0x262aa00	0x262bb67	4455	unattributed	0x648b990	-	-	unresolved	-
+0x269ffd0	0x26a00a4	212	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [venueName] (0x269ffd0)
+0x26a00b0	0x26a016a	186	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [venueName] (0x26a00b0)
+0x26aab90	0x26aabbe	46	owned	-	dex-registry	-	-	dex-registry serde helper (0x26aab90)
+0x2703230	0x27039e1	1969	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x273f660	0x273fd18	1720	unattributed	0x648b990	-	-	unresolved	-
+0x2748820	0x2748e06	1510	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x2748820)
+0x2748e10	0x2749404	1524	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x2748e10)
+0x2749410	0x2749527	279	owned	-	dex-registry	-	-	l1/dex_registry OutcomeTemplateAction (5-variant) JSON visit_str (0x2749410)
+0x2749530	0x2749646	278	owned	-	dex-registry	-	-	l1/dex_registry OutcomeTemplateAction (5-variant) RMP visit_str (0x2749530)
+0x2752560	0x2752803	675	owned	-	dex-registry	-	-	dex-registry struct serialize PerpDexKeyTracker (0x2752560)
+0x2753750	0x2753838	232	owned	0x6483e08	dex-registry	orderbook	exchange-or-books	dex-registry dex_ex_perp3ac0_book_summary_232 (RE-007-node115-dex-registry-logic-byte-matches)
+0x2753a70	0x2753afb	139	owned	0x648b990	dex-registry	-	exchange-or-books	dex-registry dex_ex_ch7c0_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)
+0x2753b00	0x2753b8b	139	owned	0x6483e08	dex-registry	-	exchange-or-books	dex-registry dex_ex_perp3ac0_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)
+0x2753b90	0x2753ec4	820	caller:other-first-party	0x6483e08,0x648b990	-	risk	mixed-l1	-
+0x2753ed0	0x2753f90	192	owned	0x6483e20	dex-registry	orderbook	exchange-or-books	dex-registry dex_ex_perp3ac0_book_get_192 (RE-007-node115-dex-registry-logic-byte-matches)
+0x275bd60	0x275bf40	480	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x275bd60)
+0x275bf40	0x275c00b	203	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x275bf40)
+0x275c010	0x275c1f0	480	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x275c010)
+0x275c1f0	0x275c465	629	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x275c1f0)
+0x2767d10	0x27680b6	934	unattributed	0x648b9a8	-	-	unresolved	-
+0x276d060	0x276d0e5	133	owned	0x648b9a8	dex-registry	-	by-asset	dex-registry dex_clearinghouses_by_asset_133 (RE-007-node115-dex-registry-logic-byte-matches)
+0x276e000	0x276e0c6	198	owned	0x6483e08	dex-registry	orderbook	exchange-or-books	dex-registry dex_ex_perp3ac0_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)
+0x276e0d0	0x276e196	198	owned	0x6483e08	dex-registry	orderbook	exchange-or-books	dex-registry dex_ex_perp4630_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)
+0x276e1a0	0x276e266	198	owned	0x6483e08	dex-registry	orderbook	exchange-or-books	dex-registry dex_ex_perp1fa0_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)
+0x276e270	0x276e8b2	1602	caller:other-first-party	0x648b990	-	assets,risk	mixed-l1	-
+0x2773750	0x2773769	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct DeployerState) (0x2773750)
+0x2773950	0x2773969	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3BackstopLiquidatorState) (0x2773950)
+0x2830710	0x2831201	2801	unattributed	0x648b990	-	-	unresolved	-
+0x285d440	0x285e103	3267	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x28795e0	0x287a162	2946	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [registerAsset, registerAsset2, setOracle, ... (18 total)] (0x28795e0)
+0x287a170	0x287ace4	2932	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [registerAsset, registerAsset2, setOracle, ... (18 total)] (0x287a170)
+0x287acf0	0x287b078	904	owned	-	dex-registry	-	-	l1/dex_registry PerpDeployActionV2 (18-variant) JSON visit_str (0x287acf0)
+0x287b080	0x287b3ea	874	owned	-	dex-registry	-	-	l1/dex_registry PerpDeployActionV2 (18-variant) RMP visit_str (0x287b080)
+0x28813f0	0x288166e	638	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [splitOutcome, mergeOutcome, mergeQuestion, ... (4 total)] (0x28813f0)
+0x2881670	0x28818fc	652	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [splitOutcome, mergeOutcome, mergeQuestion, ... (4 total)] (0x2881670)
+0x2881900	0x28819e1	225	owned	-	dex-registry	-	-	l1/dex_registry OutcomeTokenOp (4-variant) JSON visit_str (0x2881900)
+0x28819f0	0x2881abb	203	owned	-	dex-registry	-	-	l1/dex_registry OutcomeTokenOp (4-variant) RMP visit_str (0x28819f0)
+0x2881f60	0x28821da	634	owned	-	dex-registry	-	-	dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x2881f60)
+0x28821e0	0x288244c	620	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x28821e0)
+0x2882450	0x2882540	240	owned	-	dex-registry	-	-	l1/dex_registry RegisterPerpAsset fields (5f) JSON visit_str (0x2882450)
+0x2882540	0x288261a	218	owned	-	dex-registry	-	-	l1/dex_registry RegisterPerpAsset fields (5f) RMP visit_str (0x2882540)
+0x2882850	0x2882aaf	607	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x2882850)
+0x2882ab0	0x2882d1d	621	owned	-	dex-registry	-	-	dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x2882ab0)
+0x2882d20	0x2882dff	223	owned	-	dex-registry	-	-	l1/dex_registry RegisterPerpAsset2 fields (5f) RMP visit_str (0x2882d20)
+0x2882e00	0x2882ef5	245	owned	-	dex-registry	-	-	l1/dex_registry RegisterPerpAsset2 fields (5f) JSON visit_str (0x2882e00)
+0x2886700	0x28874bc	3516	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x2886700)
+0x28874c0	0x288828a	3530	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x28874c0)
+0x2888290	0x2888553	707	owned	-	dex-registry	-	-	l1/dex_registry OutcomeDeployAction (13-variant) JSON visit_str (0x2888290)
+0x2888560	0x2888837	727	owned	-	dex-registry	-	-	l1/dex_registry OutcomeDeployAction (13-variant) RMP visit_str (0x2888560)
+0x2889450	0x288965e	526	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x2889450)
+0x2889660	0x288987c	540	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x2889660)
+0x2889880	0x2889922	162	owned	-	dex-registry	-	-	l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x2889880)
+0x288d640	0x288d751	273	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x288d640)
+0x288d760	0x288d87f	287	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x288d760)
+0x28946b0	0x2894f94	2276	caller:other-first-party	0x648b990	-	assets,risk	mixed-l1	-
+0x28cd7a0	0x28d8ac4	45860	caller:other-first-party	0x6483e20,0x648b990,0x648b9a8	-	action-wire,assets	mixed-l1	-
+0x28ffcd0	0x28ffe3d	365	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeMetaDetails (0x28ffcd0)
+0x28ffe40	0x2900031	497	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeMetaDetails (0x28ffe40)
+0x2901190	0x29012df	335	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateMeta (0x2901190)
+0x29012e0	0x2901511	561	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateMeta (0x29012e0)
+0x29082d0	0x2908416	326	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateFee (0x29082d0)
+0x2908420	0x2908648	552	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateFee (0x2908420)
+0x29086e0	0x2908826	326	owned	-	dex-registry	-	-	dex-registry struct serialize QuoteOutcomeDesc3 (0x29086e0)
+0x2908830	0x2908b2e	766	owned	-	dex-registry	-	-	dex-registry struct serialize QuoteOutcomeDesc3A (0x2908830)
+0x29098c0	0x2909afd	573	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateKeyword (0x29098c0)
+0x2909c40	0x2909d5c	284	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateKeyword (0x2909c40)
+0x2925130	0x2925400	720	owned	-	dex-registry	-	-	<alt_state_decode::dex::GrowthMode as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> (0x2925130)
+0x292c710	0x292c729	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(enum GrowthMode) (0x292c710)
+0x292ced0	0x292cee9	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3SchemaInput) (0x292ced0)
+0x292d7d0	0x292d7e9	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct PerpDex) (0x292d7d0)
+0x292d8f0	0x292d909	25	owned	-	dex-registry	-	-	serde Visitor::expecting (tuple struct PerpDexs) (0x292d8f0)
+0x292dbd0	0x292dbe9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x292dbd0)
+0x2947ff0	0x29486f9	1801	unattributed	0x648b990	-	-	unresolved	-
+0x294b8d0	0x294ba67	407	owned	0x6483e08	dex-registry	-	unresolved	l1/dex_registry per-perp Map::fold into Vec<Option<_>> with pdi lookup ok_or(0x156).unwrap() (0x294b8d0)
+0x294c250	0x294c417	455	unattributed	0x648b990	-	-	unresolved	-
+0x297bfa0	0x297c428	1160	unattributed	0x6483e08	-	-	unresolved	-
+0x29debe0	0x29deddd	509	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry address price/time helper: clearinghouse 0 (Err 0x156 panics), GOT price query with (clearinghouse, &state+0x80, &state+0x670); 0 -> None, else Some(price/1e6 as f64, max(timestamp_millis of GOT time lookup, 0) as u64, address) (state +0x1330) (0x29debe0)
+0x2a82ea0	0x2a83955	2741	caller:other-first-party	0x648b990,0x648b9a8	-	assets	mixed-l1	-
+0x2a83ae0	0x2a83e48	872	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x2a83ef0	0x2a8498e	2718	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x2a84e60	0x2a8829e	13374	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x2a88650	0x2a88a1b	971	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x2a88a20	0x2a88aea	202	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry pdi -> clearinghouse lookup and tail dispatch to 0x2a88650 (0x2a88a20)
+0x2a88c90	0x2a890cf	1087	unattributed	0x648b990	-	-	unresolved	-
+0x2a8b2e0	0x2a8b36b	139	owned	0x648b990	dex-registry	-	exchange-or-books	dex-registry dex_ex_ch7c0_rev_139 (RE-007-node115-dex-registry-logic-byte-matches)
+0x2a8b370	0x2a8b3fb	139	owned	0x648b9a8	dex-registry	-	exchange-or-books	dex-registry dex_ex_ch7c0_rev_139 (RE-007-node115-dex-registry-logic-byte-matches)
+0x2b7bf40	0x2b7c1f6	694	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x2b7bf40)
+0x2b7ca30	0x2b7cdad	893	unattributed	0x648b990	-	-	unresolved	-
+0x2b7d0a0	0x2b7ee4f	7599	unattributed	0x6483e08,0x648b990	-	-	unresolved	-
+0x2b80e80	0x2b8164b	1995	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x2b94ca0	0x2b94d7f	223	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [Main, Hip3] (0x2b94ca0)
+0x2b94d80	0x2b94dc3	67	owned	-	dex-registry	-	-	l1/dex_registry Main/Hip3 RMP visit_str (0x2b94d80)
+0x2b95310	0x2b954e8	472	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [Na, UserDisabled, ValidatorDisabled, ... (4 total)] (0x2b95310)
+0x2b954f0	0x2b955b7	199	owned	-	dex-registry	-	-	l1/dex_registry DisabledState JSON visit_str (0x2b954f0)
+0x2b955c0	0x2b95670	176	owned	-	dex-registry	-	-	l1/dex_registry DisabledState RMP visit_str (0x2b955c0)
+0x2ba3710	0x2ba3b92	1154	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [modifyApproval, modifyBackstopLiquidatorApproval, setReduceOnly, ... (8 total)] (0x2ba3710)
+0x2ba3ba0	0x2ba4030	1168	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [modifyApproval, modifyBackstopLiquidatorApproval, setReduceOnly, ... (8 total)] (0x2ba3ba0)
+0x2ba4030	0x2ba41b5	389	owned	-	dex-registry	-	-	l1/dex_registry Hip3Star (8-variant) JSON visit_str (0x2ba4030)
+0x2ba41c0	0x2ba432e	366	owned	-	dex-registry	-	-	l1/dex_registry Hip3Star (8-variant) RMP visit_str (0x2ba41c0)
+0x2bac580	0x2bac949	969	owned	-	dex-registry	-	-	<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__FieldVisitor as serde_core::de::Visitor>::vi (0x2bac580)
+0x2badc30	0x2bade45	533	owned	-	dex-registry	-	-	dex-registry struct serialize DeployGasAuction (0x2badc30)
+0x2bc0050	0x2bc03bd	877	unattributed	0x648b990	-	-	unresolved	-
+0x2bc03c0	0x2bc0699	729	owned	-	dex-registry	-	-	HIP-3 Hip3State serde encoder (0x2bc03c0)
+0x2bc06a0	0x2bc08f9	601	owned	-	dex-registry	-	-	HIP-3 Hip3State serde encoder (0x2bc06a0)
+0x2bc0900	0x2bc0d26	1062	owned	-	dex-registry	-	-	HIP-3 Hip3State serde encoder (0x2bc0900)
+0x2bc0db0	0x2bc0fde	558	owned	-	dex-registry	-	-	HIP-3 Hip3Limits serde encoder (0x2bc0db0)
+0x2bc0fe0	0x2bc118a	426	owned	-	dex-registry	-	-	dex-registry struct serialize PerpDexLimits (0x2bc0fe0)
+0x2bc1190	0x2bc151e	910	owned	-	dex-registry	-	-	HIP-3 Hip3Limits serde encoder (0x2bc1190)
+0x2bc1520	0x2bc17b8	664	owned	-	dex-registry	-	-	HIP-3 Hip3Schema serde encoder (0x2bc1520)
+0x2bc17c0	0x2bc1bd5	1045	owned	-	dex-registry	-	-	HIP-3 Hip3Schema serde encoder (0x2bc17c0)
+0x2bc1be0	0x2bc1e35	597	owned	-	dex-registry	-	-	HIP-3 Hip3Schema serde encoder (0x2bc1be0)
+0x2bc1e40	0x2bc2297	1111	owned	-	dex-registry	-	-	HIP-3 DexMetadata serde encoder (0x2bc1e40)
+0x2bc22a0	0x2bc26f6	1110	owned	-	dex-registry	-	-	HIP-3 DexMetadata serde encoder (0x2bc22a0)
+0x2bc2700	0x2bc2e34	1844	owned	-	dex-registry	-	-	HIP-3 DexMetadata serde encoder (0x2bc2700)
+0x2bc3330	0x2bc33b1	129	owned	-	dex-registry	-	-	<alt_state_decode::dex::Hip3Deployer as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> (0x2bc3330)
+0x2bc33c0	0x2bc3799	985	owned	-	dex-registry	-	-	HIP-3 Hip3StarState serde encoder (0x2bc33c0)
+0x2bc37a0	0x2bc3c2f	1167	owned	-	dex-registry	-	-	HIP-3 Hip3StarState serde encoder (0x2bc37a0)
+0x2bc3c30	0x2bc3fda	938	owned	-	dex-registry	-	-	HIP-3 AdmissionSets serde encoder (0x2bc3c30)
+0x2bc3fe0	0x2bc4285	677	owned	-	dex-registry	-	-	dex-registry struct serialize Hip3DeployerFeeMetrics (0x2bc3fe0)
+0x2bc4310	0x2bc449f	399	owned	-	dex-registry	-	-	dex-registry enum serialize Fam71 (0x2bc4310)
+0x2bc47f0	0x2bc4a3e	590	owned	-	dex-registry	-	-	HIP-3 DeployerFeeState serde encoder (0x2bc47f0)
+0x2bc4a40	0x2bc4ced	685	owned	-	dex-registry	-	-	dex-registry struct serialize Hip3DeployerFeeState (0x2bc4a40)
+0x2bc4cf0	0x2bc50b3	963	owned	-	dex-registry	-	-	HIP-3 DeployerFeeState serde encoder (0x2bc4cf0)
+0x2bc6090	0x2bc6143	179	owned	-	dex-registry	-	-	dex-registry enum serialize Fam36 (0x2bc6090)
+0x2bc6150	0x2bc669d	1357	owned	-	dex-registry	-	-	dex-registry enum serialize Fam36 (0x2bc6150)
+0x2bc7610	0x2bc8160	2896	owned	-	dex-registry	-	-	HIP-3 Hip3DeployAction serde encoder (0x2bc7610)
+0x2bc8160	0x2bc8a48	2280	owned	-	dex-registry	-	-	HIP-3 Hip3DeployAction serde encoder (0x2bc8160)
+0x2bc8a50	0x2bc8d61	785	owned	-	dex-registry	-	-	HIP-3 deploy-action encoder (0x2bc8a50)
+0x2bdd3b0	0x2bddab2	1794	unattributed	0x648b990	-	-	unresolved	-
+0x2bddac0	0x2bde423	2403	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x2bde720	0x2bdf20a	2794	unattributed	0x648b9a8	-	-	unresolved	-
+0x2bdf8f0	0x2beafa1	46769	caller:other-first-party	0x6483e20,0x648b978,0x648b990,0x648b9a8	-	assets,exchange,foundation,orderbook,risk	mixed-l1	-
+0x2bee530	0x2bee664	308	owned	0x648b9a8	dex-registry	-	exchange-or-books	l1/dex_registry Exchange(+0x7c8)::check_hip3_clearinghouse_asset copy 1 (0x2bee530)
+0x2bee760	0x2beecce	1390	caller:other-first-party	0x6483e20,0x648b9a8	-	orderbook	mixed-l1	-
+0x2bef4a0	0x2bef7a9	777	unattributed	0x648b990	-	-	unresolved	-
+0x2bf1e90	0x2bf2a54	3012	unattributed	0x648b990	-	-	unresolved	-
+0x2bf2c70	0x2bf2ec2	594	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry generic time gate: pdi lookup, kind 1/2 ? 300 s : 3600 s, last + delta (saturating at NaiveDateTime::MAX) > now -> Err(0x7d), else follow-up call (state +0x7c0) (0x2bf2c70)
+0x2bf2ed0	0x2bf8ad4	23556	caller:other-first-party	0x6483e08,0x6483e20,0x648b990,0x648b9a8	-	assets,exchange,orderbook	mixed-l1	-
+0x2bf8ae0	0x2bf8d64	644	owned	0x6483e20	dex-registry	-	unresolved	l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x3ac0 (Err 0x156 unwrap), fill an empty Vec from record +0x188 (direct callee) and pass it with the value to a second direct callee, then fill a Vec from state +0x3ce8 and pass it to a third direct callee (0x2bf8ae0)
+0x2bf8d70	0x2bf965b	2283	caller:other-first-party	0x6483e20,0x648b990,0x648b9a8	-	exchange,orderbook,risk	mixed-l1	-
+0x2bf9660	0x2bf990c	684	owned	0x6483e20	dex-registry	-	unresolved	l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x3ac0 (Err 0x156 unwrap), per 0x120-byte item fill an empty Vec (direct callee) and pass it with item +0x110 / 10000 to a second direct callee (0x2bf9660)
+0x2bf9910	0x2bf9e1a	1290	unattributed	0x6483e20	-	-	unresolved	-
+0x2bf9e20	0x2bfa911	2801	caller:other-first-party	0x648b9a8	-	assets	mixed-l1	-
+0x2bfa920	0x2bfad52	1074	unattributed	0x648b990	-	-	unresolved	-
+0x2bfbe20	0x2bfc4d2	1714	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x2c007e0	0x2c00d1f	1343	unattributed	0x648b9a8	-	-	unresolved	-
+0x2c00e90	0x2c01378	1256	caller:other-first-party	0x648b9a8	-	assets	mixed-l1	-
+0x2c02dd0	0x2c03083	691	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry action step: reject amount >= 922337203685477580 (Err 0x154), bridge vote step 0x44d7b10 (GOT) returning Result<Option<[u8; 32]>>, first clearinghouse (Err 0x156 unwrap), 0xb0-byte event (amount / 1e6, request +0x20, clearinghouse +0x4c0 / 1e6) with vec![user] to the sink at state +0xb9b (GOT 0x3fbb2a0) (0x2c02dd0)
+0x2c03530	0x2c0379e	622	unattributed	0x648b990	-	-	unresolved	-
+0x2c26ca0	0x2c289a7	7431	caller:other-first-party	0x648b990	-	orderbook	mixed-l1	-
+0x2c28f20	0x2c2c46b	13643	caller:other-first-party	0x648b9a8	-	orderbook	mixed-l1	-
+0x2c2c5c0	0x2c2cb35	1397	caller:other-first-party	0x6483e20,0x648b9a8	orderbook	orderbook	mixed-l1	-
+0x2c2cf50	0x2c2d6e6	1942	caller:other-first-party	0x648b990,0x648b9a8	-	exchange	mixed-l1	-
+0x2c2d6f0	0x2c2de60	1904	caller:other-first-party	0x648b990,0x648b9a8	-	exchange	mixed-l1	-
+0x2c2e230	0x2c2e7d2	1442	unattributed	0x648b9a8	-	-	unresolved	-
+0x2c2ebc0	0x2c2f012	1106	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x2c2f020	0x2c2f7c2	1954	unattributed	0x6483e20,0x648b990	-	-	unresolved	-
+0x2c2f930	0x2c30093	1891	caller:other-first-party	0x648b990,0x648b9a8	-	exchange	mixed-l1	-
+0x2c300a0	0x2c3190e	6254	caller:other-first-party	0x6483e20,0x648b990,0x648b9a8	-	assets,exchange,orderbook	mixed-l1	-
+0x2c31910	0x2c31ad6	454	caller:registered-elsewhere	0x648b990	orderbook	-	unresolved	-
+0x2c32960	0x2c3323d	2269	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x2c343b0	0x2c36328	8056	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x2c36770	0x2c36937	455	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry generic pdi lookup + name len <= 100 guard + resolve? + submit (state with clearinghouses at +0x7c0) (0x2c36770)
+0x2c37ee0	0x2c38bbe	3294	caller:other-first-party	0x648b990	-	assets,exchange	mixed-l1	-
+0x2c39080	0x2c39aa6	2598	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x2c39ab0	0x2c3a00e	1374	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x2c3a010	0x2c3a5e0	1488	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x2c3a5e0	0x2c3adeb	2059	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x2c3adf0	0x2c3b46f	1663	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x2c3b470	0x2c3bd48	2264	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x2c3bd50	0x2c3c2ae	1374	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x2c3c2b0	0x2c3c7fc	1356	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x2c3c800	0x2c3cb7b	891	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x2c3cb80	0x2c3cf30	944	caller:other-first-party	0x6483e20	-	orderbook	mixed-l1	-
+0x2c3cf30	0x2c3d2d8	936	caller:other-first-party	0x6483e20	-	orderbook	mixed-l1	-
+0x2c3d6a0	0x2c3e8ae	4622	caller:other-first-party	0x648b990,0x648b9a8	-	assets,exchange,foundation	mixed-l1	-
+0x2c3f390	0x2c3f5d9	585	caller:other-first-party	0x6483e20	orderbook	orderbook	mixed-l1	-
+0x2c41710	0x2c4235d	3149	caller:other-first-party	0x648b990,0x648b9a8	-	assets	mixed-l1	-
+0x2c42360	0x2c425c3	611	owned	0x648b9a8	dex-registry	-	unresolved	l1/dex_registry asset flag update: for each (asset, flag) of a moved VecDeque/BTreeMap collection, clearinghouse asset/10000 (Err 0x156 panics), entry asset%10000 when the clearinghouse index matches gets flag at +0x1c, else Err 0x64 dropped (0x2c42360)
+0x2c425d0	0x2c4352e	3934	unattributed	0x648b9a8	-	-	unresolved	-
+0x2c43530	0x2c43ef0	2496	unattributed	0x6483e20	-	-	unresolved	-
+0x2c43ef0	0x2c440b8	456	owned	0x648b9a8	dex-registry	-	unresolved	dex-registry node115-i3920-dexreg-apply-items-st1-2c43ef0 (0x2c43ef0)
+0x2c44900	0x2c44c42	834	unattributed	0x648b9a8	-	-	unresolved	-
+0x2c44c50	0x2c46074	5156	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x2c472c0	0x2c47651	913	unattributed	0x6483e20	-	-	unresolved	-
+0x2c4d2f0	0x2c4e2b8	4040	unattributed	0x648b990	-	-	unresolved	-
+0x2c4fe30	0x2c506e1	2225	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x2c509b0	0x2c51aa8	4344	caller:other-first-party	0x6483e08	-	assets,orderbook	mixed-l1	-
+0x2c54de0	0x2c5503a	602	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry generic request forward: optional pair or (0, state +0x80 value), membership check (GOT) and zero-address test give Option<address>, state time +0x60, clearinghouse 0 (Err 0x156 panics), 0x71-byte request passed with &state+0x90 to a GOT callee (state +0x7c0) (0x2c54de0)
+0x2c57090	0x2c579ef	2399	caller:other-first-party	0x648b990	-	assets,exchange,orderbook	mixed-l1	-
+0x2c65980	0x2c66554	3028	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x2c68a80	0x2c68ba3	291	caller:other-first-party	0x6483e20	orderbook	orderbook	exchange-or-books	-
+0x2c69040	0x2c6921f	479	owned	0x648b990	dex-registry	-	unresolved	dex-registry node115-i3920-dexreg-fee-gate-st1-2c69040 (0x2c69040)
+0x2c69b70	0x2c69d35	453	unattributed	0x648b9a8	-	-	unresolved	-
+0x2c69d40	0x2c6a63c	2300	unattributed	0x648b990	-	-	unresolved	-
+0x2c6a640	0x2c6ad6a	1834	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x2c6ecb0	0x2c6edb5	261	caller:other-first-party	0x648b990	orderbook	orderbook	exchange-or-books	-
+0x2c6edc0	0x2c6eec5	261	caller:other-first-party	0x648b990	orderbook	orderbook	exchange-or-books	-
+0x2c6eed0	0x2c6f0a3	467	caller:other-first-party	0x648b990	assets	assets	mixed-l1	-
+0x2c6f0b0	0x2c6f283	467	caller:other-first-party	0x648b990	assets	assets	mixed-l1	-
+0x2c6f300	0x2c6f7c0	1216	unattributed	0x6483e08,0x648b990	-	-	unresolved	-
+0x2c774c0	0x2c77640	384	owned	0x648b978	dex-registry	-	account-scan	l1/dex_registry zipped (perp_dexes, clearinghouses) user-state scan closure (0x2c774c0)
+0x2c7cc40	0x2c7cc59	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct variant MainOrHip3::Main) (0x2c7cc40)
+0x2c7cce0	0x2c7ccf9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3ApprovedUserState) (0x2c7cce0)
+0x2c7ce10	0x2c7ce29	25	owned	-	dex-registry	-	-	serde Visitor::expecting (enum MainOrHip3) (0x2c7ce10)
+0x2c7ce50	0x2c7ce69	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3DeployerFeeState) (0x2c7ce50)
+0x2c7ceb0	0x2c7cec9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(enum DexDisabledState) (0x2c7ceb0)
+0x2c7ced0	0x2c7cee9	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3DeployerFee) (0x2c7ced0)
+0x2c7cf10	0x2c7cf29	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(enum Hip3SubDeployerActionVariant) (0x2c7cf10)
+0x2c7cf90	0x2c7cfa9	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3BackstopLiquidatorParams) (0x2c7cf90)
+0x2c7cff0	0x2c7d009	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3Limits) (0x2c7cff0)
+0x2c7d030	0x2c7d049	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3State) (0x2c7d030)
+0x2c7d0b0	0x2c7d0c9	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct variant MainOrHip3::Hip3) (0x2c7d0b0)
+0x2c7d2b0	0x2c7d2c9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3StarState) (0x2c7d2b0)
+0x2c7d3d0	0x2c7d3e9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(tuple struct Hip3Deployer) (0x2c7d3d0)
+0x2c7d4b0	0x2c7d4c9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3Schema) (0x2c7d4b0)
+0x2c7fd80	0x2c80666	2278	caller:other-first-party	0x648b990	-	assets,info-api,risk	mixed-l1	-
+0x2ce6f90	0x2ce7055	197	owned	-	dex-registry	-	-	HIP-3 sub_deployers field writer (0x2ce6f90)
+0x2ce9520	0x2ce9638	280	dependency-helper	-	dex-registry	-	-	_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fieldE reached from HIP-3 encoders (0x2ce9520)
+0x2ce96a0	0x2ce983f	415	owned	-	dex-registry	-	-	HIP-3 max_n_users_with_positions field writer (0x2ce96a0)
+0x2cea800	0x2cea85c	92	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x2cea800)
+0x2cea920	0x2ceaa1c	252	owned	-	dex-registry	-	-	HIP-3 max_n_users_with_positions field writer (0x2cea920)
+0x2cf9fd0	0x2cfa1d2	514	owned	0x648b978	dex-registry	-	exchange-collect	Paired DEX registry scan and 48-byte row collection (0x2cf9fd0)
+0x2cfa1e0	0x2cfa3e2	514	owned	0x648b978	dex-registry	-	exchange-collect	Paired DEX registry scan and 96-byte row collection (0x2cfa1e0)
+0x2d1b8c0	0x2d1ba03	323	owned	-	dex-registry	-	-	dex-registry struct serialize SubDeployerAllow (0x2d1b8c0)
+0x2d2fa80	0x2d301ac	1836	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x2d32de0	0x2d3319b	955	unattributed	0x648b990	-	-	unresolved	-
+0x2d331a0	0x2d33e4c	3244	unattributed	0x648b990	-	-	unresolved	-
+0x2d3a160	0x2d3ab3b	2523	caller:other-first-party	0x6483e08,0x648b990	-	risk	mixed-l1	-
+0x2d4a080	0x2d4a099	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(tuple struct SubDeployers) (0x2d4a080)
+0x2d4a0a0	0x2d4a0b9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x2d4a0a0)
+0x2d4a6b0	0x2d4a6c9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x2d4a6b0)
+0x2d562f0	0x2d563ca	218	owned	-	dex-registry	-	-	HIP-3 association serde encoder (0x2d562f0)
+0x2d578d0	0x2d579aa	218	owned	-	dex-registry	-	-	HIP-3 association writer
+0x2dd34f0	0x2dd3fa6	2742	caller:other-first-party	0x648b990	-	assets,orderbook	mixed-l1	-
+0x2ed83c0	0x2ed8506	326	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeVoteEntry (0x2ed83c0)
+0x2eded10	0x2edeef0	480	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x2eded10)
+0x2edf260	0x2edf977	1815	owned	-	dex-registry	-	-	HIP-3 deploy-action encoder (0x2edf260)
+0x2ee2640	0x2ee27aa	362	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateApi (0x2ee2640)
+0x2ee2ce0	0x2ee2f5d	637	owned	-	dex-registry	-	-	dex-registry enum serialize Fam43 (0x2ee2ce0)
+0x2f05cc0	0x2f05e3d	381	owned	-	dex-registry	-	-	dex-registry struct serialize GasAuctionApi (0x2f05cc0)
+0x2f05e40	0x2f05f59	281	owned	-	dex-registry	-	-	dex-registry struct serialize DeployStatesAuction (0x2f05e40)
+0x2f10ab0	0x2f10c1d	365	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeMetaDetails (0x2f10ab0)
+0x2f10c20	0x2f10d6f	335	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateMeta (0x2f10c20)
+0x2f12730	0x2f12876	326	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateFee (0x2f12730)
+0x2f12880	0x2f129c6	326	owned	-	dex-registry	-	-	dex-registry struct serialize QuoteOutcomeDesc3 (0x2f12880)
+0x2f129d0	0x2f12aec	284	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateKeyword (0x2f129d0)
+0x2f134b0	0x2f135cc	284	owned	-	dex-registry	-	-	dex-registry struct serialize UserPerpDexStates (0x2f134b0)
+0x2f151b0	0x2f1540b	603	owned	-	dex-registry	-	-	dex-registry struct serialize PerpDexMetaApi (0x2f151b0)
+0x2f15410	0x2f1555c	332	owned	-	dex-registry	-	-	dex-registry struct serialize PerpDexLimitsApi (0x2f15410)
+0x2f15640	0x2f15783	323	owned	-	dex-registry	-	-	dex-registry struct serialize SubDeployerAllow (0x2f15640)
+0x2f164a0	0x2f16638	408	owned	-	dex-registry	-	-	dex-registry struct serialize SettledQuestionApi (0x2f164a0)
+0x2f16880	0x2f169fd	381	owned	-	dex-registry	-	-	dex-registry struct serialize QuestionMetaApi (0x2f16880)
+0x2f16fa0	0x2f170e6	326	owned	-	dex-registry	-	-	dex-registry struct serialize QuestionMeta (0x2f16fa0)
+0x2f170f0	0x2f1720c	284	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeDeployerLimits (0x2f170f0)
+0x2f80f30	0x2f81205	725	owned	-	dex-registry	-	-	<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::ite (0x2f80f30) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x2f8c6b0	0x2f8c87e	462	owned	-	dex-registry	-	-	<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserialize (0x2f8c6b0)
+0x30b95a0	0x30bab83	5603	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__ (0x30b95a0)
+0x30d6480	0x30d7d32	6322	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor> (0x30d6480) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x31f61b0	0x31f749f	4847	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFee as serde_core::de::Deserialize>::deserialize::__Visit (0x31f61b0)
+0x3205ae0	0x32075a7	6855	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deserialize>::deserialize::__Visitor (0x3205ae0)
+0x335c000	0x335d75c	5980	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3BackstopLiquidatorState as serde_core::de::Deserialize>::deserial (0x335c000) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x33900c0	0x339306d	12205	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor a (0x33900c0)
+0x35bf6c0	0x35bf830	368	dependency-helper	-	dex-registry	-	-	alloc BTreeMap<Hip3DeployActionVariant, BTreeSet<User>> search_tree (0x35bf6c0)
+0x36647f0	0x3664809	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3SchemaInput) (0x36647f0)
+0x3665700	0x3666282	2946	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [registerAsset, registerAsset2, setOracle, ... (18 total)] (0x3665700)
+0x3666290	0x3666e04	2932	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [registerAsset, registerAsset2, setOracle, ... (18 total)] (0x3666290)
+0x3666e10	0x366717a	874	owned	-	dex-registry	-	-	l1/dex_registry PerpDeployActionV2 (18-variant) RMP visit_str (0x3666e10)
+0x3667180	0x3667508	904	owned	-	dex-registry	-	-	l1/dex_registry PerpDeployActionV2 (18-variant) JSON visit_str (0x3667180)
+0x38b3f90	0x38b4546	1462	unattributed	0x6483e20,0x648b990,0x648b9a8	-	-	unresolved	-
+0x38b4700	0x38b4a38	824	owned	0x6483e20,0x648b9a8	dex-registry	-	unresolved	l1/dex_registry clearinghouse slot apply: by-value slot (new boxed perp dex + clearinghouse, or existing index with registry; Err 0x156 unwraps), GOT 0x469be20 (owned argument, clearinghouse +0x58) -> 0x40-byte value, GOT 0x3c42880 (clearinghouse, value), errors returned with a new slot dropped (perp dex drop, clearinghouse drop, sized free 0x710), else slot returned (0x38b4700)
+0x38b4a40	0x38b4be5	421	owned	0x6483e20,0x648b9a8	dex-registry	-	unresolved	l1/dex_registry clearinghouse slot step: by-value slot (new boxed perp dex + clearinghouse, or existing index with registry; Err 0x156 unwraps), i64::MIN at clearinghouse +0x378 -> Err 0x156 (new slot dropped: perp dex drop, clearinghouse drop, sized free 0x710), else store at +0x448, flag +0x469, return slot (0x38b4a40)
+0x38bebf0	0x38bee7b	651	caller:registered-elsewhere	0x648b990	evm	-	unresolved	-
+0x38df640	0x38dfb4b	1291	caller:registered-elsewhere	0x648b990	evm	-	unresolved	-
+0x38e0100	0x38e0693	1427	caller:other-first-party	0x6483e08	evm	orderbook	mixed-l1	-
+0x38e06a0	0x38e1051	2481	unattributed	0x648b990	-	-	unresolved	-
+0x38e2e10	0x38e35f0	2016	unattributed	0x648b990	-	-	unresolved	-
+0x38e5070	0x38e5cf5	3205	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x38e76f0	0x38e7c86	1430	caller:other-first-party	0x648b990	evm	risk	mixed-l1	-
+0x38e8e40	0x38e93d5	1429	caller:other-first-party	0x648b990	evm	risk	mixed-l1	-
+0x3bdfd00	0x3be02e6	1510	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x3bdfd00)
+0x3be02f0	0x3be08e4	1524	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x3be02f0)
+0x3be08f0	0x3be0a07	279	owned	-	dex-registry	-	-	l1/dex_registry OutcomeTemplateAction (5-variant) JSON visit_str (0x3be08f0)
+0x3be0a10	0x3be0b26	278	owned	-	dex-registry	-	-	l1/dex_registry OutcomeTemplateAction (5-variant) RMP visit_str (0x3be0a10)
+0x3be5e80	0x3be6095	533	owned	-	dex-registry	-	-	dex-registry struct serialize DeployGasAuction (0x3be5e80)
+0x3c0b800	0x3c0b9e0	480	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x3c0b800)
+0x3c0b9e0	0x3c0baab	203	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x3c0b9e0)
+0x3c0bab0	0x3c0bd25	629	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x3c0bab0)
+0x3c41550	0x3c41820	720	owned	-	dex-registry	-	-	<alt_state_decode::dex::GrowthMode as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> (0x3c41550)
+0x3c4d5d0	0x3c4d5e9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(enum GrowthMode) (0x3c4d5d0)
+0x3c4d690	0x3c4d6a9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct DeployerState) (0x3c4d690)
+0x3c6f250	0x3c6f32a	218	owned	-	dex-registry	-	-	HIP-3 association serde encoder (0x3c6f250)
+0x401ddd0	0x401e9c0	3056	owned	-	dex-registry	-	-	<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3State as serde_core::de::Deserializ (0x401ddd0)
+0x40a08a0	0x40a13f3	2899	owned	-	dex-registry	-	-	<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3BackstopLiquidatorState as serde_co (0x40a08a0)
+0x40b0d80	0x40b14e8	1896	owned	-	dex-registry	-	-	<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3DeployerFee as serde_core::de::Dese (0x40b0d80)
+0x40d9a10	0x40da1e7	2007	owned	-	dex-registry	-	-	<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de: (0x40d9a10)
+0x4141c40	0x4142303	1731	dependency-helper	-	dex-registry	-	-	serde library association loop helper
+0x416c600	0x416c884	644	dependency-helper	-	dex-registry	-	-	_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seqE reached from HIP-3 encoders (0x416c600)
+0x4199d50	0x4199dbf	111	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x4199d50)
+0x4199dc0	0x4199e2f	111	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x4199dc0)
+0x41b0a80	0x41b0bd1	337	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x41b0a80)
+0x41b0e20	0x41b0f71	337	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x41b0e20)
+0x41bf3a0	0x41bf652	690	dependency-helper	-	dex-registry	-	-	serde library association loop helper
+0x41c2c30	0x41c2df5	453	owned	-	dex-registry	-	-	HIP-3 sub_deployers pair element writer (0x41c2c30)
+0x41d3d00	0x41d3e1f	287	owned	-	dex-registry	-	-	HIP-3 sub_deployers address tuple stage (0x41d3d00)
+0x4201750	0x42017c1	113	owned	0x6483e08	dex-registry	-	standalone-index	dex-registry dex_perp_dexes_get_113 (RE-007-node115-dex-registry-logic-byte-matches)
+0x42017d0	0x4201841	113	owned	0x6483e20	dex-registry	-	standalone-index	dex-registry dex_perp_dexes_get_113 (RE-007-node115-dex-registry-logic-byte-matches)
+0x4207c20	0x4207ec3	675	owned	-	dex-registry	-	-	dex-registry struct serialize PerpDexKeyTracker (0x4207c20)
+0x4228f70	0x4228f89	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct PerpDex) (0x4228f70)
+0x4229060	0x4229079	25	owned	-	dex-registry	-	-	serde Visitor::expecting (tuple struct PerpDexs) (0x4229060)
+0x434fae0	0x434fc29	329	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry name len guard + get_by_name? + pdi -> clearinghouse lookup + state predicate (0x434fae0)
+0x4351400	0x4351419	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3BackstopLiquidatorState) (0x4351400)
+0x4440120	0x44401ff	223	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [Main, Hip3] (0x4440120)
+0x4440220	0x4440263	67	owned	-	dex-registry	-	-	l1/dex_registry Main/Hip3 RMP visit_str (0x4440220)
+0x4446b40	0x4446d18	472	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [Na, UserDisabled, ValidatorDisabled, ... (4 total)] (0x4446b40)
+0x4446d20	0x4446dd0	176	owned	-	dex-registry	-	-	l1/dex_registry DisabledState RMP visit_str (0x4446d20)
+0x4446dd0	0x4446e97	199	owned	-	dex-registry	-	-	l1/dex_registry DisabledState JSON visit_str (0x4446dd0)
+0x444d250	0x444d6e0	1168	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [modifyApproval, modifyBackstopLiquidatorApproval, setReduceOnly, ... (8 total)] (0x444d250)
+0x444d6e0	0x444db62	1154	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [modifyApproval, modifyBackstopLiquidatorApproval, setReduceOnly, ... (8 total)] (0x444d6e0)
+0x444db70	0x444dcde	366	owned	-	dex-registry	-	-	l1/dex_registry Hip3Star (8-variant) RMP visit_str (0x444db70)
+0x444dce0	0x444de65	389	owned	-	dex-registry	-	-	l1/dex_registry Hip3Star (8-variant) JSON visit_str (0x444dce0)
+0x445a030	0x445adec	3516	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x445a030)
+0x445adf0	0x445bbba	3530	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x445adf0)
+0x445bbc0	0x445be97	727	owned	-	dex-registry	-	-	l1/dex_registry OutcomeDeployAction (13-variant) RMP visit_str (0x445bbc0)
+0x445bea0	0x445c163	707	owned	-	dex-registry	-	-	l1/dex_registry OutcomeDeployAction (13-variant) JSON visit_str (0x445bea0)
+0x445c430	0x445c63e	526	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x445c430)
+0x445c640	0x445c85c	540	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x445c640)
+0x445c860	0x445c902	162	owned	-	dex-registry	-	-	l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x445c860)
+0x4461d50	0x4461ff7	679	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [dateTime, date, string, ... (7 total)] (0x4461d50)
+0x4462000	0x4462299	665	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [dateTime, date, string, ... (7 total)] (0x4462000)
+0x44622a0	0x44623b6	278	owned	-	dex-registry	-	-	l1/dex_registry OutcomeFieldType (7-variant) JSON visit_str (0x44622a0)
+0x44623c0	0x44624bc	252	owned	-	dex-registry	-	-	l1/dex_registry OutcomeFieldType (7-variant) RMP visit_str (0x44623c0)
+0x446a860	0x446a8d2	114	owned	-	dex-registry	-	-	dex-registry perp DEX name validation error message constructor (0x446a860)
+0x446aef0	0x446af68	120	owned	-	dex-registry	-	-	DEX name prefix lookup by symbol (0x446aef0)
+0x446af70	0x446b06e	254	owned	0x648b990	dex-registry	-	standalone-name	dex-registry dex_clearinghouses_get_by_name_254 (RE-007-node115-dex-registry-logic-byte-matches)
+0x446b070	0x446b16e	254	owned	0x648b9a8	dex-registry	-	standalone-name	dex-registry dex_clearinghouses_get_by_name_254 (RE-007-node115-dex-registry-logic-byte-matches)
+0x446b170	0x446b2e5	373	owned	-	dex-registry	-	-	dex-registry one-DEX-per-deployer check over live HIP-3 clearinghouses (0x446b170)
+0x446b2f0	0x446b361	113	owned	0x648b990	dex-registry	-	standalone-index	dex-registry dex_clearinghouses_get_113 (RE-007-node115-dex-registry-logic-byte-matches)
+0x446b370	0x446b3e1	113	owned	0x648b990	dex-registry	-	standalone-index	dex-registry dex_clearinghouses_get_113 (RE-007-node115-dex-registry-logic-byte-matches)
+0x446b3f0	0x446b461	113	owned	0x648b9a8	dex-registry	-	standalone-index	dex-registry dex_clearinghouses_get_113 (RE-007-node115-dex-registry-logic-byte-matches)
+0x448ef80	0x448f02a	170	owned	-	dex-registry	-	-	dex-registry enum serialize Fam43 (0x448ef80)
+0x448f030	0x448f2ad	637	owned	-	dex-registry	-	-	dex-registry enum serialize Fam43 (0x448f030)
+0x448f2b0	0x448f746	1174	owned	-	dex-registry	-	-	dex-registry enum serialize Fam43 (0x448f2b0)
+0x449d950	0x449dbb4	612	owned	-	dex-registry	-	-	HIP-3 Hip3State serde encoder (0x449d950)
+0x449dbc0	0x449dfd9	1049	owned	-	dex-registry	-	-	HIP-3 Hip3State serde encoder (0x449dbc0)
+0x449dfe0	0x449e2b9	729	owned	-	dex-registry	-	-	HIP-3 Hip3State serde encoder (0x449dfe0)
+0x449e340	0x449e4d7	407	owned	-	dex-registry	-	-	dex-registry struct serialize PerpDexLimitsLite (0x449e340)
+0x449e4e0	0x449e6fe	542	owned	-	dex-registry	-	-	HIP-3 Hip3Limits serde encoder (0x449e4e0)
+0x449e700	0x449ea8e	910	owned	-	dex-registry	-	-	HIP-3 Hip3Limits serde encoder (0x449e700)
+0x449ea90	0x449ece5	597	owned	-	dex-registry	-	-	HIP-3 Hip3Schema serde encoder (0x449ea90)
+0x449ecf0	0x449ef88	664	owned	-	dex-registry	-	-	HIP-3 Hip3Schema serde encoder (0x449ecf0)
+0x449ef90	0x449f3a5	1045	owned	-	dex-registry	-	-	HIP-3 Hip3Schema serde encoder (0x449ef90)
+0x449fdd0	0x44a025f	1167	owned	-	dex-registry	-	-	HIP-3 Hip3StarState serde encoder (0x449fdd0)
+0x44a0260	0x44a0639	985	owned	-	dex-registry	-	-	HIP-3 Hip3StarState serde encoder (0x44a0260)
+0x44a0640	0x44a09ea	938	owned	-	dex-registry	-	-	HIP-3 AdmissionSets serde encoder (0x44a0640)
+0x44a09f0	0x44a0c95	677	owned	-	dex-registry	-	-	dex-registry struct serialize Hip3DeployerFeeMetrics (0x44a09f0)
+0x44a0ca0	0x44a0e2f	399	owned	-	dex-registry	-	-	dex-registry enum serialize Fam71 (0x44a0ca0)
+0x44a0eb0	0x44a115c	684	owned	-	dex-registry	-	-	HIP-3 DisabledState JSON decoder (0x44a0eb0)
+0x44a1160	0x44a140d	685	owned	-	dex-registry	-	-	dex-registry struct serialize Hip3DeployerFeeState (0x44a1160)
+0x44a1660	0x44a1a28	968	owned	-	dex-registry	-	-	HIP-3 DeployerFeeState serde encoder (0x44a1660)
+0x44a28c0	0x44a2973	179	owned	-	dex-registry	-	-	dex-registry enum serialize Fam36 (0x44a28c0)
+0x44a2980	0x44a2ecd	1357	owned	-	dex-registry	-	-	dex-registry enum serialize Fam36 (0x44a2980)
+0x44a2ed0	0x44a31a0	720	owned	-	dex-registry	-	-	HIP-3 ShortMode JSON decoder (0x44a2ed0)
+0x44a32a0	0x44a3570	720	owned	-	dex-registry	-	-	HIP-3 TradingMode JSON decoder (0x44a32a0)
+0x44a3570	0x44a389f	815	owned	-	dex-registry	-	-	HIP-3 StarAction JSON decoder (0x44a3570)
+0x44a3da0	0x44a48f0	2896	owned	-	dex-registry	-	-	HIP-3 Hip3DeployAction serde encoder (0x44a3da0)
+0x44a4d60	0x44a5071	785	owned	-	dex-registry	-	-	HIP-3 Hip3DeployAction serde encoder (0x44a4d60)
+0x44a5080	0x44a5968	2280	owned	-	dex-registry	-	-	HIP-3 deploy-action encoder (0x44a5080)
+0x44b8750	0x44b8941	497	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeMetaDetails (0x44b8750)
+0x44b9c50	0x44b9e81	561	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateMeta (0x44b9c50)
+0x44bef60	0x44bf188	552	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateFee (0x44bef60)
+0x44bf220	0x44bf4c0	672	owned	-	dex-registry	-	-	dex-registry struct serialize QuoteOutcomeDesc3B (0x44bf220)
+0x44c0250	0x44c048d	573	owned	-	dex-registry	-	-	dex-registry struct serialize OutcomeTemplateKeyword (0x44c0250)
+0x44db1d0	0x44db28a	186	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [venueName] (0x44db1d0)
+0x44db290	0x44db364	212	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [venueName] (0x44db290)
+0x44dc090	0x44dc0a9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(enum DexDisabledState) (0x44dc090)
+0x44dc150	0x44dc169	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(tuple struct Hip3Deployer) (0x44dc150)
+0x44dc230	0x44dc249	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3State) (0x44dc230)
+0x44dc250	0x44dc269	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(enum Hip3SubDeployerActionVariant) (0x44dc250)
+0x44dc2f0	0x44dc309	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3Limits) (0x44dc2f0)
+0x44dc330	0x44dc349	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct variant MainOrHip3::Main) (0x44dc330)
+0x44dc3f0	0x44dc409	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3ApprovedUserState) (0x44dc3f0)
+0x44dc550	0x44dc569	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3DeployerFeeState) (0x44dc550)
+0x44dc610	0x44dc629	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3BackstopLiquidatorParams) (0x44dc610)
+0x44dc7f0	0x44dc809	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3Schema) (0x44dc7f0)
+0x44dc970	0x44dc989	25	owned	-	dex-registry	-	-	serde Visitor::expecting (enum MainOrHip3) (0x44dc970)
+0x44dcbb0	0x44dcbc9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3StarState) (0x44dcbb0)
+0x44dcc30	0x44dcc49	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct variant MainOrHip3::Hip3) (0x44dcc30)
+0x44dcd30	0x44dcd49	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3DeployerFee) (0x44dcd30)
+0x44f7850	0x44f78e1	145	owned	-	dex-registry	-	-	dex-registry serde helper (0x44f7850)
+0x44f7950	0x44f7aef	415	owned	-	dex-registry	-	-	HIP-3 max_n_users_with_positions field writer (0x44f7950)
+0x44f8ed0	0x44f8f95	197	owned	-	dex-registry	-	-	HIP-3 sub_deployers field writer (0x44f8ed0)
+0x44f9180	0x44f91dc	92	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x44f9180)
+0x44fa830	0x44fa948	280	dependency-helper	-	dex-registry	-	-	_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fieldE reached from HIP-3 encoders (0x44fa830)
+0x44fbf10	0x44fc00c	252	owned	-	dex-registry	-	-	HIP-3 max_n_users_with_positions field writer (0x44fbf10)
+0x4527670	0x4527821	433	unattributed	0x648b990	-	-	unresolved	-
+0x4552d70	0x4553089	793	dependency-helper	-	dex-registry	-	-	alloc VecDeque<(Hip3DeployActionVariant, BTreeSet<User>)> binary_search_by (0x4552d70)
+0x4631c00	0x46323be	1982	dependency-helper	-	dex-registry	-	-	_ZN10serde_core3ser10Serializer11collect_seqE reached from HIP-3 encoders (0x4631c00)
+0x46576f0	0x46577ee	254	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x46576f0)
+0x46630e0	0x466324f	367	dependency-helper	-	dex-registry	-	-	_ZN10serde_core3ser12SerializeMap15serialize_entryE reached from HIP-3 encoders (0x46630e0)
+0x4691480	0x46916fa	634	owned	-	dex-registry	-	-	dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x4691480)
+0x4691700	0x469196c	620	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x4691700)
+0x4691970	0x4691a4a	218	owned	-	dex-registry	-	-	l1/dex_registry RegisterPerpAsset fields (5f) RMP visit_str (0x4691970)
+0x4691a50	0x4691b40	240	owned	-	dex-registry	-	-	l1/dex_registry RegisterPerpAsset fields (5f) JSON visit_str (0x4691a50)
+0x4691f40	0x46921ad	621	owned	-	dex-registry	-	-	dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x4691f40)
+0x46921b0	0x469240f	607	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x46921b0)
+0x4692410	0x46924ef	223	owned	-	dex-registry	-	-	l1/dex_registry RegisterPerpAsset2 fields (5f) RMP visit_str (0x4692410)
+0x46924f0	0x46925e5	245	owned	-	dex-registry	-	-	l1/dex_registry RegisterPerpAsset2 fields (5f) JSON visit_str (0x46924f0)
+0x46976d0	0x46976e9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x46976d0)
+0x4697730	0x469784f	287	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x4697730)
+0x4697850	0x4697961	273	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x4697850)
+0x469e170	0x469e2d2	354	owned	-	dex-registry	-	-	HIP-3 explicit sub-deployer selector and address membership (0x469e170)
+0x46ddcb0	0x46ddcc9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(tuple struct SubDeployers) (0x46ddcb0)
+0x46ddfd0	0x46ddfe9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x46ddfd0)
+0x46ddff0	0x46de009	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x46ddff0)
+0x47d3dc0	0x47d4095	725	owned	-	dex-registry	-	-	<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::ite (0x47d3dc0) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x47d4480	0x47d4be9	1897	owned	-	dex-registry	-	-	<<alt_state_decode::dex::Hip3Schema as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::it (0x47d4480)
+0x47d8ad0	0x47d8cdf	527	owned	-	dex-registry	-	-	<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core: (0x47d8ad0)
+0x47df3f0	0x47df5be	462	owned	-	dex-registry	-	-	<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserialize (0x47df3f0)
+0x483a150	0x483a5ee	1182	owned	-	dex-registry	-	-	<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor as serde_core::de::Visitor>::visit_s (0x483a150)
+0x48c3810	0x48c4f6c	5980	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3BackstopLiquidatorState as serde_core::de::Deserialize>::deserial (0x48c3810) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x48e4bc0	0x48e5eaf	4847	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFee as serde_core::de::Deserialize>::deserialize::__Visit (0x48e4bc0)
+0x49545d0	0x4955b5f	5519	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deserialize>::deserialize::__Visitor (0x49545d0)
+0x4956f90	0x49596df	10063	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor a (0x4956f90)
+0x49bca60	0x49bf917	11959	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3Schema as serde_core::de::Deserialize>::deserialize::__Visitor> (0x49bca60)
+0x4ac9920	0x4acb1d2	6322	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4ac9920) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x4b99790	0x4b9ad73	5603	owned	-	dex-registry	-	-	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__ (0x4b99790)
+0x4d6c110	0x4d6c704	1524	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x4d6c110)
+0x4d6c710	0x4d6c826	278	owned	-	dex-registry	-	-	l1/dex_registry OutcomeTemplateAction (5-variant) RMP visit_str (0x4d6c710)
+0x4d73520	0x4d737c3	675	owned	-	dex-registry	-	-	dex-registry struct serialize PerpDexKeyTracker (0x4d73520)
+0x4d7c850	0x4d7ca30	480	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x4d7c850)
+0x4d7ca30	0x4d7cafb	203	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x4d7ca30)
+0x4d7cb00	0x4d7cd75	629	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x4d7cb00)
+0x4d7cd80	0x4d7cf60	480	owned	-	dex-registry	-	-	dex-registry enum serialize Fam33 (0x4d7cd80)
+0x4d9c330	0x4d9c349	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct DeployerState) (0x4d9c330)
+0x4da3d30	0x4da3f19	489	caller:other-first-party	0x648b990	risk	foundation,risk	mixed-l1	-
+0x4da45a0	0x4da4789	489	caller:other-first-party	0x648b990	risk	foundation,risk	mixed-l1	-
+0x4da9790	0x4da986a	218	owned	-	dex-registry	-	-	HIP-3 association serde encoder (0x4da9790)
+0x4e4f3b0	0x4e4f3de	46	owned	-	dex-registry	-	-	dex-registry serde helper (0x4e4f3b0)
+0x5001c10	0x50023ce	1982	dependency-helper	-	dex-registry	-	-	_ZN10serde_core3ser10Serializer11collect_seqE reached from HIP-3 encoders (0x5001c10)
+0x5069810	0x506990e	254	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x5069810)
+0x509e080	0x509e1ef	367	dependency-helper	-	dex-registry	-	-	_ZN10serde_core3ser12SerializeMap15serialize_entryE reached from HIP-3 encoders (0x509e080)
+0x50b8080	0x50b8e4a	3530	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x50b8080)
+0x50b8e50	0x50b9127	727	owned	-	dex-registry	-	-	l1/dex_registry OutcomeDeployAction (13-variant) RMP visit_str (0x50b8e50)
+0x50b98d0	0x50b9aec	540	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x50b98d0)
+0x50b9af0	0x50b9b92	162	owned	-	dex-registry	-	-	l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x50b9af0)
+0x514a080	0x514ac47	3015	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x514ac50	0x514b817	3015	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x514d080	0x514d953	2259	caller:other-first-party	0x648b990	info-api	assets,info-api,risk	mixed-l1	-
+0x51741e0	0x5174d62	2946	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [registerAsset, registerAsset2, setOracle, ... (18 total)] (0x51741e0)
+0x5174d70	0x51750da	874	owned	-	dex-registry	-	-	l1/dex_registry PerpDeployActionV2 (18-variant) RMP visit_str (0x5174d70)
+0x517a670	0x517af4d	2269	caller:other-first-party	0x648b990	-	assets,risk	mixed-l1	-
+0x517b760	0x517c03d	2269	caller:other-first-party	0x648b990	-	assets,risk	mixed-l1	-
+0x51adb70	0x51adb89	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3SchemaInput) (0x51adb70)
+0x51f9c70	0x51fa79a	2858	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x523d6b0	0x523e70c	4188	unattributed	0x648b990	-	-	unresolved	-
+0x523e710	0x523f76c	4188	unattributed	0x648b990	-	-	unresolved	-
+0x52564e0	0x5256bcf	1775	unattributed	0x648b990	-	-	unresolved	-
+0x5256bd0	0x52572bf	1775	unattributed	0x648b990	-	-	unresolved	-
+0x526fb90	0x526fca3	275	dependency-helper	-	dex-registry	-	-	_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x526fb90)
+0x52706f0	0x5270747	87	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x52706f0)
+0x5270830	0x5270943	275	dependency-helper	-	dex-registry	-	-	_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x5270830)
+0x5270c20	0x5270d33	275	dependency-helper	-	dex-registry	-	-	_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x5270c20)
+0x52711a0	0x52712b3	275	dependency-helper	-	dex-registry	-	-	_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x52711a0)
+0x5271670	0x52716c7	87	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x5271670)
+0x528f9b0	0x528ffec	1596	dependency-helper	-	dex-registry	-	-	serde library association loop helper
+0x5292440	0x52926c4	644	dependency-helper	-	dex-registry	-	-	_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seqE reached from HIP-3 encoders (0x5292440)
+0x52c3df0	0x52c45af	1983	dependency-helper	-	dex-registry	-	-	serde library association loop helper
+0x52f9680	0x52f972c	172	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x52f9680)
+0x52fd6d0	0x52fd77c	172	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x52fd6d0)
+0x5306260	0x530648f	559	dependency-helper	-	dex-registry	-	-	serde library association loop helper
+0x5307050	0x5307163	275	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x5307050)
+0x5307170	0x53072c1	337	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x5307170)
+0x5307510	0x5307661	337	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x5307510)
+0x5312380	0x5312545	453	owned	-	dex-registry	-	-	HIP-3 sub_deployers pair element writer (0x5312380)
+0x5315010	0x53152c2	690	dependency-helper	-	dex-registry	-	-	serde library association loop helper
+0x5316400	0x5316618	536	dependency-helper	-	dex-registry	-	-	serde library association loop helper
+0x53207f0	0x532090f	287	owned	-	dex-registry	-	-	HIP-3 sub_deployers address tuple stage (0x53207f0)
+0x5349ff0	0x534a626	1590	unattributed	0x648b990	-	-	unresolved	-
+0x534a630	0x534ac66	1590	unattributed	0x648b990	-	-	unresolved	-
+0x5359310	0x535958a	634	owned	-	dex-registry	-	-	dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x5359310)
+0x5359590	0x535966a	218	owned	-	dex-registry	-	-	l1/dex_registry RegisterPerpAsset fields (5f) RMP visit_str (0x5359590)
+0x53597c0	0x5359a2d	621	owned	-	dex-registry	-	-	dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x53597c0)
+0x5359a30	0x5359b0f	223	owned	-	dex-registry	-	-	l1/dex_registry RegisterPerpAsset2 fields (5f) RMP visit_str (0x5359a30)
+0x535c8c0	0x535c9df	287	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x535c8c0)
+0x5362880	0x53629c3	323	owned	-	dex-registry	-	-	dex-registry struct serialize SubDeployerAllow (0x5362880)
+0x53811a0	0x5381546	934	unattributed	0x648b9a8	-	-	unresolved	-
+0x5381550	0x53818f6	934	unattributed	0x648b9a8	-	-	unresolved	-
+0x538cd30	0x5397b4d	44573	caller:other-first-party	0x6483e20,0x648b990,0x648b9a8	-	action-wire,assets	mixed-l1	-
+0x5397b50	0x53a296d	44573	caller:other-first-party	0x6483e20,0x648b990,0x648b9a8	-	action-wire,assets	mixed-l1	-
+0x53d57f0	0x53d5809	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct PerpDex) (0x53d57f0)
+0x53d5930	0x53d5949	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(tuple struct SubDeployers) (0x53d5930)
+0x53d5e90	0x53d5ea9	25	owned	-	dex-registry	-	-	serde Visitor::expecting (tuple struct PerpDexs) (0x53d5e90)
+0x53d5ef0	0x53d5f09	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x53d5ef0)
+0x53d6050	0x53d6069	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3BackstopLiquidatorState) (0x53d6050)
+0x53d6330	0x53d6349	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x53d6330)
+0x53d6790	0x53d67a9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x53d6790)
+0x5434da0	0x5435891	2801	unattributed	0x648b990	-	-	unresolved	-
+0x54358a0	0x5436391	2801	unattributed	0x648b990	-	-	unresolved	-
+0x543f7c0	0x543f987	455	unattributed	0x648b990	-	-	unresolved	-
+0x54413e0	0x54415a7	455	unattributed	0x648b990	-	-	unresolved	-
+0x5469e30	0x5469f0f	223	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [Main, Hip3] (0x5469e30)
+0x5469f10	0x5469f53	67	owned	-	dex-registry	-	-	l1/dex_registry Main/Hip3 RMP visit_str (0x5469f10)
+0x546a1a0	0x546a378	472	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [Na, UserDisabled, ValidatorDisabled, ... (4 total)] (0x546a1a0)
+0x546a380	0x546a430	176	owned	-	dex-registry	-	-	l1/dex_registry DisabledState RMP visit_str (0x546a380)
+0x5470290	0x5470720	1168	owned	-	dex-registry	-	-	dex-registry dex-registry enum visit_bytes [modifyApproval, modifyBackstopLiquidatorApproval, setReduceOnly, ... (8 total)] (0x5470290)
+0x5470720	0x547088e	366	owned	-	dex-registry	-	-	l1/dex_registry Hip3Star (8-variant) RMP visit_str (0x5470720)
+0x5478b20	0x5478dc7	679	owned	-	dex-registry	-	-	dex-registry enum visit_bytes [dateTime, date, string, ... (7 total)] (0x5478b20)
+0x5478dd0	0x5478ecc	252	owned	-	dex-registry	-	-	l1/dex_registry OutcomeFieldType (7-variant) RMP visit_str (0x5478dd0)
+0x5479010	0x54793d9	969	owned	-	dex-registry	-	-	<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__FieldVisitor as serde_core::de::Visitor>::vi (0x5479010)
+0x547b330	0x547b3da	170	owned	-	dex-registry	-	-	dex-registry enum serialize Fam43 (0x547b330)
+0x547b3e0	0x547b65d	637	owned	-	dex-registry	-	-	dex-registry enum serialize Fam43 (0x547b3e0)
+0x547b660	0x547baf6	1174	owned	-	dex-registry	-	-	dex-registry enum serialize Fam43 (0x547b660)
+0x547bb00	0x547bd7d	637	owned	-	dex-registry	-	-	dex-registry enum serialize Fam43 (0x547bb00)
+0x549b410	0x549b669	601	owned	-	dex-registry	-	-	HIP-3 Hip3State serde encoder (0x549b410)
+0x549b670	0x549b949	729	owned	-	dex-registry	-	-	HIP-3 Hip3State serde encoder (0x549b670)
+0x549b950	0x549bd76	1062	owned	-	dex-registry	-	-	HIP-3 Hip3State serde encoder (0x549b950)
+0x549be00	0x549c19e	926	owned	-	dex-registry	-	-	HIP-3 Hip3Limits serde encoder (0x549be00)
+0x549c1a0	0x549c34a	426	owned	-	dex-registry	-	-	dex-registry struct serialize PerpDexLimits (0x549c1a0)
+0x549c350	0x549c57e	558	owned	-	dex-registry	-	-	HIP-3 Hip3Limits serde encoder (0x549c350)
+0x549c580	0x549c996	1046	owned	-	dex-registry	-	-	HIP-3 Hip3Schema serde encoder (0x549c580)
+0x549c9a0	0x549cc37	663	owned	-	dex-registry	-	-	HIP-3 Hip3Schema serde encoder (0x549c9a0)
+0x549cc40	0x549ce95	597	owned	-	dex-registry	-	-	HIP-3 Hip3Schema serde encoder (0x549cc40)
+0x549cea0	0x549d300	1120	owned	-	dex-registry	-	-	HIP-3 DexMetadata serde encoder (0x549cea0)
+0x549d300	0x549d757	1111	owned	-	dex-registry	-	-	HIP-3 DexMetadata serde encoder (0x549d300)
+0x549d760	0x549de94	1844	owned	-	dex-registry	-	-	HIP-3 DexMetadata serde encoder (0x549d760)
+0x549e0e0	0x549e4b9	985	owned	-	dex-registry	-	-	HIP-3 Hip3StarState serde encoder (0x549e0e0)
+0x549e4c0	0x549e86a	938	owned	-	dex-registry	-	-	HIP-3 AdmissionSets serde encoder (0x549e4c0)
+0x549e870	0x549ecff	1167	owned	-	dex-registry	-	-	HIP-3 Hip3StarState serde encoder (0x549e870)
+0x549ed00	0x549efa5	677	owned	-	dex-registry	-	-	dex-registry struct serialize Hip3DeployerFeeMetrics (0x549ed00)
+0x549f030	0x549f1bf	399	owned	-	dex-registry	-	-	dex-registry enum serialize Fam71 (0x549f030)
+0x549f240	0x549f4ed	685	owned	-	dex-registry	-	-	dex-registry struct serialize Hip3DeployerFeeState (0x549f240)
+0x549f4f0	0x549f73e	590	owned	-	dex-registry	-	-	HIP-3 DeployerFeeState serde encoder (0x549f4f0)
+0x549f740	0x549fb03	963	owned	-	dex-registry	-	-	HIP-3 DeployerFeeState serde encoder (0x549f740)
+0x54a0ae0	0x54a102d	1357	owned	-	dex-registry	-	-	dex-registry enum serialize Fam36 (0x54a0ae0)
+0x54a1030	0x54a10e3	179	owned	-	dex-registry	-	-	dex-registry enum serialize Fam36 (0x54a1030)
+0x54a17b0	0x54a2098	2280	owned	-	dex-registry	-	-	HIP-3 Hip3DeployAction serde encoder (0x54a17b0)
+0x54a20a0	0x54a2bf0	2896	owned	-	dex-registry	-	-	HIP-3 Hip3DeployAction serde encoder (0x54a20a0)
+0x54a2bf0	0x54a2f01	785	owned	-	dex-registry	-	-	HIP-3 Hip3DeployAction serde encoder (0x54a2bf0)
+0x54a45a0	0x54a4ca2	1794	unattributed	0x648b990	-	-	unresolved	-
+0x54a4cb0	0x54a53b2	1794	unattributed	0x648b990	-	-	unresolved	-
+0x54a53c0	0x54a5ff3	3123	caller:other-first-party	0x648b990,0x648b9a8	-	assets	mixed-l1	-
+0x54a6000	0x54a6c33	3123	caller:other-first-party	0x648b990,0x648b9a8	-	assets	mixed-l1	-
+0x54a7160	0x54a7c6a	2826	unattributed	0x648b9a8	-	-	unresolved	-
+0x54a7c70	0x54a877a	2826	unattributed	0x648b9a8	-	-	unresolved	-
+0x54a9c70	0x54b66a2	51762	caller:other-first-party	0x6483e20,0x648b978,0x648b990,0x648b9a8	-	assets,exchange,foundation,orderbook,risk	mixed-l1	-
+0x54b66b0	0x54c2ae8	50232	caller:other-first-party	0x6483e20,0x648b978,0x648b990,0x648b9a8	-	assets,exchange,foundation,orderbook,risk	mixed-l1	-
+0x54c9810	0x54c9944	308	owned	0x648b9a8	dex-registry	-	exchange-or-books	l1/dex_registry Exchange(+0x1338)::check_hip3_clearinghouse_asset (0x54c9810)
+0x54c9950	0x54c9a84	308	owned	0x648b9a8	dex-registry	-	exchange-or-books	l1/dex_registry Exchange(+0x7c8)::check_hip3_clearinghouse_asset copy 2 (0x54c9950)
+0x54c9c70	0x54ca181	1297	caller:other-first-party	0x6483e20,0x648b9a8	orderbook	orderbook	mixed-l1	-
+0x54ca190	0x54ca6a1	1297	caller:other-first-party	0x6483e20,0x648b9a8	orderbook	orderbook	mixed-l1	-
+0x54cb650	0x54cb959	777	unattributed	0x648b990	-	-	unresolved	-
+0x54cb960	0x54cbc69	777	unattributed	0x648b990	-	-	unresolved	-
+0x54cd990	0x54ce59c	3084	unattributed	0x648b990	-	-	unresolved	-
+0x54ce5a0	0x54cf1ac	3084	unattributed	0x648b990	-	-	unresolved	-
+0x54cf5d0	0x54cf822	594	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry generic time gate: pdi lookup, kind 1/2 ? 300 s : 3600 s, last + delta (saturating at NaiveDateTime::MAX) > now -> Err(0x7d), else follow-up call (state +0x7c0, second CGU copy) (0x54cf5d0)
+0x54cf830	0x54cfa82	594	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry generic time gate: pdi lookup, kind 1/2 ? 300 s : 3600 s, last + delta (saturating at NaiveDateTime::MAX) > now -> Err(0x7d), else follow-up call (state +0x1330) (0x54cf830)
+0x54cfa90	0x54d57a4	23828	caller:other-first-party	0x6483e08,0x6483e20,0x648b990,0x648b9a8	-	assets,exchange,orderbook	mixed-l1	-
+0x54d57b0	0x54db474	23748	caller:other-first-party	0x6483e08,0x6483e20,0x648b990,0x648b9a8	-	assets,exchange,orderbook	mixed-l1	-
+0x54db480	0x54db704	644	unattributed	0x6483e20	-	-	unresolved	-
+0x54db710	0x54db994	644	owned	0x6483e20	dex-registry	-	unresolved	l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x4630 (Err 0x156 unwrap), fill an empty Vec from record +0x188 (direct callee) and pass it with the value to a second direct callee, then fill a Vec from state +0x4858 and pass it to a third direct callee (0x54db710)
+0x54db9a0	0x54dc208	2152	caller:other-first-party	0x6483e20,0x648b990,0x648b9a8	-	exchange,orderbook,risk	mixed-l1	-
+0x54dc210	0x54dca78	2152	caller:other-first-party	0x6483e20,0x648b990,0x648b9a8	-	exchange,orderbook,risk	mixed-l1	-
+0x54dca80	0x54dcd2c	684	owned	0x6483e20	dex-registry	-	unresolved	l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x4630 (Err 0x156 unwrap), per 0x120-byte item fill an empty Vec (direct callee) and pass it with item +0x110 / 10000 to a second direct callee (0x54dca80)
+0x54dcd30	0x54dcfdc	684	unattributed	0x6483e20	-	-	unresolved	-
+0x54dcfe0	0x54dd4ea	1290	unattributed	0x6483e20	-	-	unresolved	-
+0x54dd4f0	0x54dd9fa	1290	unattributed	0x6483e20	-	-	unresolved	-
+0x54dda00	0x54de4f1	2801	caller:other-first-party	0x648b9a8	-	assets	mixed-l1	-
+0x54de500	0x54deff1	2801	caller:other-first-party	0x648b9a8	-	assets	mixed-l1	-
+0x54df000	0x54df482	1154	unattributed	0x648b990	-	-	unresolved	-
+0x54df490	0x54df912	1154	unattributed	0x648b990	-	-	unresolved	-
+0x54df920	0x54e03d3	2739	caller:other-first-party	0x648b990,0x648b9a8	-	assets	mixed-l1	-
+0x54e03e0	0x54e0eb8	2776	caller:other-first-party	0x648b990,0x648b9a8	-	assets	mixed-l1	-
+0x54e3740	0x54e3efc	1980	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x54e3f00	0x54e46bc	1980	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x54ece10	0x54ed5e4	2004	caller:other-first-party	0x648b9a8	-	assets	mixed-l1	-
+0x54ed5f0	0x54edd8e	1950	caller:other-first-party	0x648b9a8	-	assets	mixed-l1	-
+0x54ee070	0x54ee685	1557	caller:other-first-party	0x648b9a8	-	assets	mixed-l1	-
+0x54ee690	0x54eecac	1564	caller:other-first-party	0x648b9a8	-	assets	mixed-l1	-
+0x54f2840	0x54f2b09	713	caller:registered-elsewhere	0x648b990	action-dispatch	-	unresolved	-
+0x54f2b10	0x54f2dc3	691	caller:registered-elsewhere	0x648b990	action-dispatch	-	unresolved	-
+0x54f3710	0x54f397e	622	unattributed	0x648b990	-	-	unresolved	-
+0x555d440	0x555f0c1	7297	caller:other-first-party	0x648b990	-	orderbook	mixed-l1	-
+0x555f0d0	0x5560d51	7297	caller:other-first-party	0x648b990	-	orderbook	mixed-l1	-
+0x5561980	0x55650a3	14115	caller:other-first-party	0x648b9a8	-	orderbook	mixed-l1	-
+0x55650b0	0x55687d3	14115	caller:other-first-party	0x648b9a8	-	orderbook	mixed-l1	-
+0x5568a80	0x5568ff5	1397	caller:other-first-party	0x6483e20,0x648b9a8	orderbook	orderbook	mixed-l1	-
+0x5569000	0x5569575	1397	caller:other-first-party	0x6483e20,0x648b9a8	orderbook	orderbook	mixed-l1	-
+0x556a2a0	0x556ab14	2164	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x556ab20	0x556b394	2164	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x556b3a0	0x556bbf5	2133	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x556bc00	0x556c455	2133	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x556caa0	0x556d0a2	1538	unattributed	0x648b9a8	-	-	unresolved	-
+0x556d0b0	0x556d6b2	1538	unattributed	0x648b9a8	-	-	unresolved	-
+0x556daa0	0x556def2	1106	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x556df00	0x556e352	1106	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x556e360	0x556eb02	1954	unattributed	0x6483e20,0x648b990	-	-	unresolved	-
+0x556eb10	0x556f2b2	1954	unattributed	0x6483e20,0x648b990	-	-	unresolved	-
+0x556f580	0x556fdec	2156	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x556fdf0	0x557065c	2156	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x5570660	0x5571e6f	6159	caller:other-first-party	0x6483e20,0x648b990,0x648b9a8	-	assets,exchange,orderbook	mixed-l1	-
+0x5571e70	0x557367a	6154	caller:other-first-party	0x6483e20,0x648b990,0x648b9a8	-	assets,exchange,orderbook	mixed-l1	-
+0x5573810	0x55739d6	454	caller:registered-elsewhere	0x648b990	orderbook	-	unresolved	-
+0x55739e0	0x5573ba6	454	caller:registered-elsewhere	0x648b990	orderbook	-	unresolved	-
+0x5575680	0x5575f5d	2269	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x5575f60	0x557683d	2269	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x55788e0	0x557ac36	9046	unattributed	0x648b990	-	-	unresolved	-
+0x557ac40	0x557cf96	9046	unattributed	0x648b990	-	-	unresolved	-
+0x557d820	0x557d9e7	455	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry generic pdi lookup + name len <= 100 guard + resolve? + submit (state with clearinghouses at +0x1330) (0x557d820)
+0x557d9f0	0x557dbb7	455	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry generic pdi lookup + name len <= 100 guard + resolve? + submit (state with clearinghouses at +0x7c0, second codegen-unit copy) (0x557d9f0)
+0x55806e0	0x5580d07	1575	unattributed	0x648b990	-	-	unresolved	-
+0x5580d10	0x55817d9	2761	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x5582180	0x5585283	12547	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x5585290	0x5588393	12547	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x5588940	0x5588d84	1092	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x55890d0	0x558950f	1087	unattributed	0x648b990	-	-	unresolved	-
+0x5589510	0x558994f	1087	unattributed	0x648b990	-	-	unresolved	-
+0x5589950	0x558a5fb	3243	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x558a600	0x558b2d3	3283	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x558bb80	0x558c4ed	2413	unattributed	0x648b990	-	-	unresolved	-
+0x558c4f0	0x558cc82	1938	unattributed	0x648b990	-	-	unresolved	-
+0x558cc90	0x558d4b5	2085	unattributed	0x648b990	-	-	unresolved	-
+0x558d4c0	0x558e025	2917	unattributed	0x648b990	-	-	unresolved	-
+0x558e030	0x558e677	1607	unattributed	0x648b990	-	-	unresolved	-
+0x558e680	0x558ee12	1938	unattributed	0x648b990	-	-	unresolved	-
+0x558ee20	0x558f38b	1387	unattributed	0x648b990	-	-	unresolved	-
+0x558f390	0x558f9d7	1607	unattributed	0x648b990	-	-	unresolved	-
+0x558f9e0	0x558fe10	1072	unattributed	0x648b990	-	-	unresolved	-
+0x558fe10	0x559037b	1387	unattributed	0x648b990	-	-	unresolved	-
+0x5590380	0x5590ba5	2085	unattributed	0x648b990	-	-	unresolved	-
+0x5590bb0	0x55911f7	1607	unattributed	0x648b990	-	-	unresolved	-
+0x5591200	0x5591630	1072	unattributed	0x648b990	-	-	unresolved	-
+0x5591630	0x5591cd3	1699	unattributed	0x648b990	-	-	unresolved	-
+0x5591ce0	0x559264d	2413	unattributed	0x648b990	-	-	unresolved	-
+0x5592650	0x55931b5	2917	unattributed	0x648b990	-	-	unresolved	-
+0x55931c0	0x5593807	1607	unattributed	0x648b990	-	-	unresolved	-
+0x5593810	0x5593eb3	1699	unattributed	0x648b990	-	-	unresolved	-
+0x5593ec0	0x5594109	585	caller:other-first-party	0x6483e20	orderbook	orderbook	mixed-l1	-
+0x5594110	0x5594f5f	3663	caller:other-first-party	0x648b990,0x648b9a8	-	assets	mixed-l1	-
+0x5598040	0x55983e8	936	caller:other-first-party	0x6483e20	-	orderbook	mixed-l1	-
+0x559ac10	0x559c260	5712	caller:other-first-party	0x648b990,0x648b9a8	-	assets,exchange,foundation	mixed-l1	-
+0x559c760	0x559cb10	944	caller:other-first-party	0x6483e20	-	orderbook	mixed-l1	-
+0x559cb10	0x559cd59	585	caller:other-first-party	0x6483e20	orderbook	orderbook	mixed-l1	-
+0x559cd60	0x559d108	936	caller:other-first-party	0x6483e20	-	orderbook	mixed-l1	-
+0x559d110	0x559d4c0	944	caller:other-first-party	0x6483e20	-	orderbook	mixed-l1	-
+0x559d4c0	0x559e31c	3676	caller:other-first-party	0x648b990,0x648b9a8	-	assets	mixed-l1	-
+0x559e900	0x559ff73	5747	caller:other-first-party	0x648b990,0x648b9a8	-	assets,exchange,foundation	mixed-l1	-
+0x55a27e0	0x55a2a43	611	owned	0x648b9a8	dex-registry	-	unresolved	l1/dex_registry asset flag update: for each (asset, flag) of a moved VecDeque/BTreeMap collection, clearinghouse asset/10000 (Err 0x156 panics), entry asset%10000 when the clearinghouse index matches gets flag at +0x1c, else Err 0x64 dropped (second CGU copy) (0x55a27e0)
+0x55a2a50	0x55a391e	3790	unattributed	0x648b9a8	-	-	unresolved	-
+0x55a3920	0x55a47ee	3790	unattributed	0x648b9a8	-	-	unresolved	-
+0x55a47f0	0x55a51b0	2496	unattributed	0x6483e20	-	-	unresolved	-
+0x55a51b0	0x55a5b70	2496	unattributed	0x6483e20	-	-	unresolved	-
+0x55a5b70	0x55a5d38	456	owned	0x648b9a8	dex-registry	-	unresolved	dex-registry node115-i3920-dexreg-apply-items-st1-55a5b70 (0x55a5b70)
+0x55a5d40	0x55a5f08	456	owned	0x648b9a8	dex-registry	-	unresolved	dex-registry node115-i3920-dexreg-apply-items-st2-55a5d40 (0x55a5d40)
+0x55a6f90	0x55a72d2	834	unattributed	0x648b9a8	-	-	unresolved	-
+0x55a72e0	0x55a8816	5430	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x55a8820	0x55a9d56	5430	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x55ac2e0	0x55ac671	913	unattributed	0x6483e20	-	-	unresolved	-
+0x55ac680	0x55aca11	913	unattributed	0x6483e20	-	-	unresolved	-
+0x55b8420	0x55b93e8	4040	unattributed	0x648b990	-	-	unresolved	-
+0x55b93f0	0x55ba3b8	4040	unattributed	0x648b990	-	-	unresolved	-
+0x55bd810	0x55be0c1	2225	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x55be0d0	0x55be981	2225	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x55bef10	0x55c0008	4344	caller:other-first-party	0x6483e08	-	assets,orderbook	mixed-l1	-
+0x55c0010	0x55c1108	4344	caller:other-first-party	0x6483e08	-	assets,orderbook	mixed-l1	-
+0x55c7640	0x55c789a	602	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry generic request forward: optional pair or (0, state +0x80 value), membership check (GOT) and zero-address test give Option<address>, state time +0x60, clearinghouse 0 (Err 0x156 panics), 0x71-byte request passed with &state+0x90 to a GOT callee (state +0x1330) (0x55c7640)
+0x55c78a0	0x55c7afa	602	owned	0x648b990	dex-registry	-	unresolved	l1/dex_registry generic request forward: optional pair or (0, state +0x80 value), membership check (GOT) and zero-address test give Option<address>, state time +0x60, clearinghouse 0 (Err 0x156 panics), 0x71-byte request passed with &state+0x90 to a GOT callee (state +0x7c0, second CGU copy) (0x55c78a0)
+0x55cbcc0	0x55cc60f	2383	caller:other-first-party	0x648b990	-	assets,exchange,orderbook	mixed-l1	-
+0x55cc610	0x55ccf5f	2383	caller:other-first-party	0x648b990	-	assets,exchange,orderbook	mixed-l1	-
+0x55e3770	0x55e4ad0	4960	caller:other-first-party	0x648b990	-	assets,exchange	mixed-l1	-
+0x55e4ad0	0x55e57d0	3328	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x55e9310	0x55e939b	139	owned	0x648b990	dex-registry	-	exchange-or-books	dex-registry dex_ex_ch1330_rev_139 (RE-007-node115-dex-registry-logic-byte-matches)
+0x55e93a0	0x55e942b	139	owned	0x648b990	dex-registry	-	exchange-or-books	dex-registry dex_ex_ch7c0_rev_139 (RE-007-node115-dex-registry-logic-byte-matches)
+0x55e9dd0	0x55e9ef3	291	caller:other-first-party	0x6483e20	orderbook	orderbook	exchange-or-books	-
+0x55e9f00	0x55ea023	291	caller:other-first-party	0x6483e20	orderbook	orderbook	exchange-or-books	-
+0x55f43a0	0x55f457f	479	owned	0x648b990	dex-registry	-	unresolved	dex-registry node115-i3920-dexreg-fee-gate-st1-55f43a0 (0x55f43a0)
+0x55f4580	0x55f475f	479	owned	0x648b990	dex-registry	-	unresolved	dex-registry node115-i3920-dexreg-fee-gate-st2-55f4580 (0x55f4580)
+0x55f5af0	0x55f5cb5	453	unattributed	0x648b9a8	-	-	unresolved	-
+0x55f5cc0	0x55f5e85	453	unattributed	0x648b9a8	-	-	unresolved	-
+0x55f5e90	0x55f678c	2300	unattributed	0x648b990	-	-	unresolved	-
+0x55f6790	0x55f708c	2300	unattributed	0x648b990	-	-	unresolved	-
+0x55f7090	0x55f77ba	1834	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x55f7e00	0x55f852a	1834	caller:other-first-party	0x648b990	-	exchange	mixed-l1	-
+0x560f890	0x560fa10	384	owned	0x648b978	dex-registry	-	account-scan	l1/dex_registry zipped (perp_dexes, clearinghouses) user-state scan closure (0x560f890)
+0x5616710	0x5616729	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3State) (0x5616710)
+0x5616770	0x5616789	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3Schema) (0x5616770)
+0x56167b0	0x56167c9	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3BackstopLiquidatorParams) (0x56167b0)
+0x5616870	0x5616889	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3StarState) (0x5616870)
+0x56168b0	0x56168c9	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct variant MainOrHip3::Main) (0x56168b0)
+0x56169b0	0x56169c9	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3DeployerFee) (0x56169b0)
+0x5616a10	0x5616a29	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(enum DexDisabledState) (0x5616a10)
+0x5616a50	0x5616a69	25	owned	-	dex-registry	-	-	serde Visitor::expecting (enum MainOrHip3) (0x5616a50)
+0x5616b10	0x5616b29	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3Limits) (0x5616b10)
+0x5616bb0	0x5616bc9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(enum Hip3SubDeployerActionVariant) (0x5616bb0)
+0x5616bd0	0x5616be9	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct Hip3DeployerFeeState) (0x5616bd0)
+0x5616c30	0x5616c49	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(tuple struct Hip3Deployer) (0x5616c30)
+0x5616d70	0x5616d89	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(struct Hip3ApprovedUserState) (0x5616d70)
+0x5616db0	0x5616dc9	25	owned	-	dex-registry	-	-	serde Visitor::expecting (struct variant MainOrHip3::Hip3) (0x5616db0)
+0x56746c0	0x5674785	197	owned	-	dex-registry	-	-	HIP-3 sub_deployers field writer (0x56746c0)
+0x5676d60	0x5676eff	415	owned	-	dex-registry	-	-	HIP-3 max_n_users_with_positions field writer (0x5676d60)
+0x5677280	0x5677398	280	dependency-helper	-	dex-registry	-	-	_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fieldE reached from HIP-3 encoders (0x5677280)
+0x5678cd0	0x5678d2c	92	dependency-helper	-	dex-registry	-	-	serde library helper called by dex-registry encoders (0x5678cd0)
+0x57c9f60	0x57ca54e	1518	caller:other-first-party	0x6483e08,0x648b990	-	assets,risk	mixed-l1	-
+0x57caf30	0x57cb51e	1518	caller:other-first-party	0x6483e08,0x648b990	-	assets,risk	mixed-l1	-
+0x57ccb40	0x57ccefd	957	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x57ccf00	0x57cd2bd	957	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x5862ea0	0x58636d2	2098	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x5864200	0x5864a32	2098	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x58e2a80	0x58e36c0	3136	caller:other-first-party	0x648b990,0x648b9a8	-	orderbook	mixed-l1	-
+0x58e36c0	0x58e4300	3136	caller:other-first-party	0x648b990,0x648b9a8	-	orderbook	mixed-l1	-
+0x58ef750	0x58f1c1f	9423	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x58f1c20	0x58f40ef	9423	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x58f4c70	0x58f505e	1006	unattributed	0x648b990	-	-	unresolved	-
+0x58f5060	0x58f544e	1006	unattributed	0x648b990	-	-	unresolved	-
+0x58f5450	0x58f583e	1006	unattributed	0x648b990	-	-	unresolved	-
+0x58f5840	0x58f5c2e	1006	unattributed	0x648b990	-	-	unresolved	-
+0x58fc770	0x58fe4cb	7515	unattributed	0x648b990	-	-	unresolved	-
+0x5900070	0x5901dcb	7515	unattributed	0x648b990	-	-	unresolved	-
+0x5901dd0	0x5905ce9	16153	caller:other-first-party	0x648b990,0x648b9a8	-	assets,orderbook	mixed-l1	-
+0x5909b30	0x590da49	16153	caller:other-first-party	0x648b990,0x648b9a8	-	assets,orderbook	mixed-l1	-
+0x5911dd0	0x591273f	2415	caller:other-first-party	0x648b990	-	orderbook	mixed-l1	-
+0x5912740	0x59130af	2415	caller:other-first-party	0x648b990	-	orderbook	mixed-l1	-
+0x5919780	0x5919fbd	2109	unattributed	0x648b990	-	-	unresolved	-
+0x5919fc0	0x591a7fd	2109	unattributed	0x648b990	-	-	unresolved	-
+0x591b240	0x591c1d3	3987	caller:other-first-party	0x648b990	-	risk	mixed-l1	-
+0x591c1e0	0x591d173	3987	caller:other-first-party	0x648b990	-	risk	mixed-l1	-
+0x5938fc0	0x5939602	1602	caller:other-first-party	0x648b990	-	assets,risk	mixed-l1	-
+0x593a150	0x593a792	1602	caller:other-first-party	0x648b990	-	assets,risk	mixed-l1	-
+0x593a7a0	0x593b2e3	2883	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x593b2f0	0x593be33	2883	unattributed	0x648b990,0x648b9a8	-	-	unresolved	-
+0x5a018c0	0x5a01abf	511	owned	-	dex-registry	-	-	dex-registry struct serialize DeployGasAuctionLite (0x5a018c0)
+0x5a11d90	0x5a124cc	1852	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x5a131d0	0x5a1390c	1852	caller:other-first-party	0x648b990	-	assets	mixed-l1	-
+0x5a17dd0	0x5a1818b	955	unattributed	0x648b990	-	-	unresolved	-
+0x5a18190	0x5a1854b	955	unattributed	0x648b990	-	-	unresolved	-
+0x5a18b30	0x5a197dc	3244	unattributed	0x648b990	-	-	unresolved	-
+0x5a197e0	0x5a1a48c	3244	unattributed	0x648b990	-	-	unresolved	-
+0x5a21510	0x5a21ed0	2496	caller:other-first-party	0x6483e08,0x648b990	-	risk	mixed-l1	-
+0x5a21ed0	0x5a22890	2496	caller:other-first-party	0x6483e08,0x648b990	-	risk	mixed-l1	-
+0x5a2bf10	0x5a2bfe4	212	owned	-	dex-registry	-	-	dex-registry dex-registry struct visit_bytes [venueName] (0x5a2bf10)
+0x5a2f2b0	0x5a2f2c9	25	owned	-	dex-registry	-	-	dex-registry Visitor::expecting(enum GrowthMode) (0x5a2f2b0)
+0x5a305e0	0x5a31262	3202	caller:other-first-party	0x648b990	-	assets,orderbook	mixed-l1	-
+0x5a33760	0x5a343e2	3202	caller:other-first-party	0x648b990	-	assets,orderbook	mixed-l1	-
+0x5ace710	0x5acec03	1267	unattributed	0x6483e20	-	-	unresolved	-
+0x5acf840	0x5acfd33	1267	unattributed	0x6483e20	-	-	unresolved	-
+0x5aed090	0x5aed178	232	owned	0x6483e08	dex-registry	orderbook	exchange-or-books	dex-registry dex_ex_perp4630_book_summary_232 (RE-007-node115-dex-registry-logic-byte-matches)
+0x5aed180	0x5aed268	232	owned	0x6483e08	dex-registry	orderbook	exchange-or-books	dex-registry dex_ex_perp3ac0_book_summary_232 (RE-007-node115-dex-registry-logic-byte-matches)
+0x5aed6d0	0x5aed75b	139	owned	0x648b990	dex-registry	-	exchange-or-books	dex-registry dex_ex_ch7c0_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)
+0x5aed760	0x5aed7eb	139	owned	0x648b990	dex-registry	-	exchange-or-books	dex-registry dex_ex_ch1330_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)
+0x5aed7f0	0x5aed87b	139	owned	0x6483e08	dex-registry	-	exchange-or-books	dex-registry dex_ex_perp4630_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)
+0x5aed880	0x5aed90b	139	owned	0x6483e08	dex-registry	-	exchange-or-books	dex-registry dex_ex_perp3ac0_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)
+0x5aed910	0x5aedc44	820	caller:other-first-party	0x6483e08,0x648b990	-	risk	mixed-l1	-
+0x5aedc50	0x5aedf84	820	caller:other-first-party	0x6483e08,0x648b990	-	risk	mixed-l1	-
+0x5aedf90	0x5aee050	192	owned	0x6483e20	dex-registry	orderbook	exchange-or-books	dex-registry dex_ex_perp3ac0_book_get_192 (RE-007-node115-dex-registry-logic-byte-matches)
+0x5aee050	0x5aee110	192	owned	0x6483e20	dex-registry	orderbook	exchange-or-books	dex-registry dex_ex_perp4630_book_get_192 (RE-007-node115-dex-registry-logic-byte-matches)
+0x5b00e50	0x5b00ed5	133	owned	0x648b990	dex-registry	-	by-asset	dex-registry dex_clearinghouses_by_asset_133 (RE-007-node115-dex-registry-logic-byte-matches)
+0x5b00ee0	0x5b00f65	133	owned	0x648b9a8	dex-registry	-	by-asset	dex-registry dex_clearinghouses_by_asset_133 (RE-007-node115-dex-registry-logic-byte-matches)
+0x5b03a10	0x5b03ad6	198	owned	0x6483e08	dex-registry	orderbook	exchange-or-books	dex-registry dex_ex_perp4630_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)
+0x5b03ae0	0x5b03ba6	198	owned	0x6483e08	dex-registry	orderbook	exchange-or-books	dex-registry dex_ex_perp3ac0_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)

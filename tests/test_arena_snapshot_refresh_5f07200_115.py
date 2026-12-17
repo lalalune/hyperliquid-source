@@ -133,6 +133,25 @@ def test_malformed_object_refused_before_any_copy():
             raise AssertionError("malformed object accepted: %r" % (bad,))
 
 
+def test_bytearray_subclass_refused_before_any_copy():
+    class LyingLength(bytearray):
+        def __len__(self):
+            return OBJECT_MIN_SIZE
+
+    # Real buffer ends at 0x960: the first copy fits, the second
+    # would raise struct.error after the first already landed.
+    obj = LyingLength(0x960)
+    struct.pack_into("<Q", obj, MEMBER_REMAINING, 0x1122334455667788)
+    before = bytes(obj)
+    try:
+        snapshot_refresh(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bytearray subclass accepted")
+    assert bytes(obj) == before
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

@@ -133,7 +133,13 @@ def record_reset(obj, record, build, emit, events):
     record["word_0x04"] = 0
     record["ptr_0x08"] = 0
     events.append("record zeroed (+0x00 dword, +0x04 word, +0x08 qword)")
-    if old_pointer is not None:
+    # The saved +0x08 slot is a qword pointer: a plain integer 0
+    # (the very value the reset writes there) or a wide spelling
+    # wrapping to it is the null the binary tests before delete[],
+    # not only None; opaque non-integer tokens stay live.
+    if old_pointer is not None and not (
+            type(old_pointer) is int
+            and old_pointer & MASK64 == 0):
         events.append("delete[] saved +0x08 pointer")
     else:
         events.append("saved +0x08 pointer null: no delete[]")
