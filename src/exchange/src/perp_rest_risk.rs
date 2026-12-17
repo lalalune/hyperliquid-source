@@ -12,7 +12,15 @@ use crate::{
 use clearinghouse::leverage_aggregate::{Row, User};
 use dex_registry::registry::Pdi;
 use node115_assets::{OverflowSink, PerpAsset, Px, Side, Sz};
-use node115_orderbook::{CancelError, OrderRecord};
+use node115_orderbook::{
+    would_cross, CancelError, InsertError, OrderRecord, OrderRelations, UnboundedRiskOracle,
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RestInsertError {
+    InvalidEntry,
+    Book(InsertError),
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RestCancelError {
@@ -153,6 +161,47 @@ impl Exchange {
             lots: Sz(entry.requested_lots),
         };
         self.update_rest(delta, Some((entry, context, limits)), report)
+    }
+
+    /// Append a non-crossing entry after stage_perp_limit has reserved
+    /// its margin. Errors leave that reservation with the caller.
+    pub fn insert_reserved_perp_rest(
+        &mut self,
+        entry: &PerpMatchEntry,
+        sink: &mut impl OverflowSink,
+    ) -> Result<(), RestInsertError> {
+        let pending = entry.pending;
+        let order = pending.order;
+        let opposite = self
+            .perp_books
+            .get(&order.asset)
+            .and_then(|book| book.best_px(order.side.opposite()));
+        if order.crosses
+            || order.immediate
+            || order.price != entry.price.0
+            || entry.requested_lots < order.lots
+            || entry.requested_lots > i64::MAX as u64
+            || would_cross(order.side, entry.price, opposite)
+        {
+            return Err(RestInsertError::InvalidEntry);
+        }
+
+        // The price check above excludes the matching loop, so insertion
+        // cannot consult a fill oracle or consume any opposing liquidity.
+        let book = self.perp_books.entry_or_default(order.asset);
+        book.insert_order(
+            pending.as_book_request(),
+            &mut UnboundedRiskOracle::default(),
+            sink,
+        )
+        .map_err(RestInsertError::Book)?;
+        // 0x23ee1e8..0x23ee200 sets +0xe0 and +0xe8 independently.
+        // Only the live size contributes to level and book totals.
+        let record = book
+            .find_order_mut(&order.user, pending.oid)
+            .expect("successful non-crossing insertion must rest");
+        record.orig_sz = Sz(entry.requested_lots);
+        Ok(())
     }
 
     /// Book and ledger effects of an ordinary perpetual cancellation.
