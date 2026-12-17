@@ -31,8 +31,8 @@ the total with the validator's last delegator.
 
 After the fallback to `NaiveDateTime::MAX` at `0x4679d0`, the node copies the
 12-byte time with its first 8 bytes first. Batch 10 reproduces this order in
-the withdrawal queue insert `0x36cb770`, and explains it. The delegate function
-`0x4221f40` is still open.
+the withdrawal queue insert `0x36cb770`, and explains it. Batch 11
+matches the delegate function `0x4221f40`, which was also blocked by it.
 
 ## Not claimed
 
