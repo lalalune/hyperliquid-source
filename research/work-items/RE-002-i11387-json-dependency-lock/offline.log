@@ -1,0 +1,24 @@
+Linux x86-64; rustc/cargo 1.95.0; Python 3.12.3; Capstone 5.0.7.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 verified.
+Base revision 8ef6b64b6ac257b27f91697208fafb7a5a3ffd01.
+All Cargo commands used an empty CARGO_HOME plus --offline --locked.
+The final base already contains the direct-path bytes 1.11.1 resolver fix; no local build unblock was applied.
+
+BASE release build: PASS.
+BASE linked_bodies measure: 23 recorded first-party placements replayed; library masked=1676 consistent=337; native masked=60 consistent=52.
+AFTER cargo test src/hl-node/Cargo.toml: PASS, 397 passed / 0 failed across 59 reporting test binaries.
+AFTER cargo test src/node-runtime/Cargo.toml: PASS, 273 passed / 0 failed across 65 reporting test binaries.
+AFTER cargo test src/action-dispatch/Cargo.toml: PASS, 306 passed / 0 failed across 40 reporting test binaries.
+AFTER cargo test src/net-utils/Cargo.toml: PASS, 101 passed / 0 failed across 24 reporting test binaries.
+AFTER cargo test src/global-constants/Cargo.toml: PASS, 19 passed / 0 failed across 8 reporting test binaries.
+AFTER cargo test src/node115-alt-trading-action-deserialize/Cargo.toml: PASS, 6 passed / 0 failed across 2 reporting test binaries.
+AFTER release build: PASS.
+AFTER linked_bodies measure: 25 recorded first-party placements replayed; library masked=1691 consistent=338; native masked=60 consistent=52.
+NONREGRESSION library masked: 1676 -> 1691.
+NONREGRESSION library consistent: 337 -> 338.
+NONREGRESSION native masked: 60 -> 60.
+NONREGRESSION native consistent: 52 -> 52.
+SELF-MATCH after release: 7515 bodies, 0 lost, 0 not decoded.
+No captured executable was run. No public node network, signing or keys were used.
+Packet verification: PASS; 5/5 corruption controls rejected.
+Focused packet, RR-03 and linked-body unit tests: PASS; 10 tests.

@@ -6,7 +6,7 @@ Binary-grounded **RR-03** (Public dependencies and system libraries) closure aud
 
 - **RR-03 status:** `open` (honest bounded closure — zero premature claims).
 - **Target binary:** `artifacts/node/115/hl-node` (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
-- **Offline lockfile closure:** `src/hl-node/Cargo.lock` locks `385` packages with `0` external sources; `361/361` top-level `src/*/Cargo.lock` files have `0` external `crates.io`/`git+` sources.
+- **Offline lockfile closure:** `src/hl-node/Cargo.lock` locks `386` packages with `0` external sources; `361/361` top-level `src/*/Cargo.lock` files have `0` external `crates.io`/`git+` sources.
 - **`z_vendor` 131-crate partition:** `29/131` in `src/hl-node/Cargo.lock` · `31/131` already vendored in `src/*/vendor/` outside `hl-node` · `71/131` open (not yet vendored in `src/`).
 - **System libraries (`DT_NEEDED` & `VERNEED`):** `7/7` `#115` `DT_NEEDED` libraries and `53/53` `VERNEED` version tags are verified present and ABI-satisfied on Ubuntu 24.04 (`RR-07` runtime base); `3/7` are linked by current `src/hl-node` (`4` remaining: `libstdc++.so.6`, `libssl.so.3`, `libcrypto.so.3`, `libm.so.6`).
 

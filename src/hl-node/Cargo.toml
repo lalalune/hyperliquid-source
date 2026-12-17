@@ -40,7 +40,7 @@ node115-quantity-source = { path = "../node115-quantity-source" }
 node115-staking = { path = "../node115-staking" }
 node115-startup-output = { path = "../node115-startup-output" }
 serde = { path = "../node-runtime/vendor/serde-1.0.229", features = ["derive"] }
-serde_json = { path = "../node-runtime/vendor/serde_json-1.0.154" }
+serde_json = { path = "../global-constants/vendor/serde_json-1.0.152" }
 vaults = { path = "../vaults" }
 node115-abstraction-kind-decoder = { path = "../node115-abstraction-kind-decoder" }
 node115-bulk-path-tree = { path = "../node115-bulk-path-tree" }
@@ -138,8 +138,8 @@ panic = "unwind"
 [patch.crates-io]
 autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
 byteorder = { path = "../node-runtime/vendor/byteorder-1.5.0" }
-itoa = { path = "../node-runtime/vendor/itoa-1.0.19" }
-memchr = { path = "../node-runtime/vendor/memchr-2.8.3" }
+itoa = { path = "../node115-risk-question-entry/vendor/itoa-1.0.11" }
+memchr = { path = "../global-constants/vendor/memchr-2.8.2" }
 num-traits = { path = "../node-runtime/vendor/num-traits-0.2.19" }
 proc-macro2 = { path = "../node-runtime/vendor/proc-macro2-1.0.107" }
 quote = { path = "../node-runtime/vendor/quote-1.0.47" }
@@ -148,7 +148,7 @@ rmp-serde = { path = "../node-runtime/vendor/rmp-serde-1.3.0" }
 serde = { path = "../node-runtime/vendor/serde-1.0.229" }
 serde_core = { path = "../node-runtime/vendor/serde_core-1.0.229" }
 serde_derive = { path = "../node-runtime/vendor/serde_derive-1.0.229" }
-serde_json = { path = "../node-runtime/vendor/serde_json-1.0.154" }
+serde_json = { path = "../global-constants/vendor/serde_json-1.0.152" }
 syn = { path = "../node-runtime/vendor/syn-3.0.10" }
 unicode-ident = { path = "../node-runtime/vendor/unicode-ident-1.0.27" }
 zmij = { path = "../node-runtime/vendor/zmij-1.0.23" }
