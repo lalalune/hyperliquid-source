@@ -58,6 +58,11 @@ def prepare(outer, move, init):
     inner = outer["inner"]
     if _signed_count(inner["refcount"]) == 1:
         return inner
+    # Refuse a non-callable move/init before either runs: init is
+    # called only after move and the outer["inner"] swap, so a bad
+    # init otherwise lands the swap and strands the old refcount.
+    if not callable(move) or not callable(init):
+        raise ValueError("move and init must be callable")
     new = move(outer, inner)
     outer["inner"] = new  # 0x5f13fcf precedes the init call.
     init(new)
@@ -95,6 +100,12 @@ def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
     any other value is left unchanged (the binary's cmpxchg stack
     byte is dead and is not modelled).
     """
+    # Refuse non-callable callbacks before the flag store: a bad
+    # drain/refresh is otherwise discovered only after prepare
+    # (and drain) mutations have already landed.
+    if not (callable(prepare_fn) and callable(drain_fn)
+            and callable(refresh_fn)):
+        raise ValueError("driver callbacks must be callable")
     outer["flag"] = _flag_byte(outer["flag"])
     prepare_fn(outer)
     inner = outer["inner"]
