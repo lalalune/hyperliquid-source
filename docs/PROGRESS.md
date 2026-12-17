@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 874,621 | 1,577 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 241,775 | 344 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 113,200 | 399 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,605 | 467 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 140,727 | 469 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 154,508 | 589 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,164 | 399 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 55,275 | 179 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,853,929/83,719,936 bytes (47.60387%). Raw-equal positions: 38,846,704/83,719,936 (46.40078%). Whole ELF reproduced: no.
+Compared .text: 39,856,051/83,719,936 bytes (47.60640%). Raw-equal positions: 38,848,654/83,719,936 (46.40311%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,633 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,635 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -9885,6 +9885,8 @@ Of 135,313 node #115 unwind-index entries, 96,633 start at the address of a comp
 | [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9f00..0x55ea023` | first-party rebuild | 252/291 (86.60%) |
 | [serde Visitor::expecting (enum Entry), masked twin of FDE 0x46ddb50 (0x42296f0)](../research/work-items/RE-001-node115-upper-twins-2/comparison.json) | `0x42296f0..0x4229709` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x46ddb50 | 21/25 (84.00%) |
 | [serde Visitor::expecting (enum Entry), masked twin of FDE 0x46ddb50 (0x5942650)](../research/work-items/RE-001-node115-upper-twins-2/comparison.json) | `0x5942650..0x5942669` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x46ddb50 | 21/25 (84.00%) |
+| [Slab::link: put an order into its level queue, emit the New diff (0x2b8-byte events, cgu_a) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-link-cgu-a-match/README.md) | `0x23cd2d0..0x23cd6f5` | first-party rebuild | 975/1,061 (91.89%) |
+| [Slab::link: put an order into its level queue, emit the New diff (0x2c8-byte events, cgu_a) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-link-cgu-a-match/README.md) | `0x23cd700..0x23cdb25` | first-party rebuild | 975/1,061 (91.89%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |
@@ -96726,7 +96728,7 @@ Of 135,313 node #115 unwind-index entries, 96,633 start at the address of a comp
 | [Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911b30..0x5911dc7` | first-party rebuild | 601/663 (90.65%) |
 | [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
 | [rand 0.8.5 thread_rng().next_u32() / random::<u32>() draw, reached through slot 0x64e8730 (0x5a70e20)](../research/work-items/RE-001-node115-thread-rng-draw-u32/records.json) | `0x5a70e20..0x5a70f2d` | Rust rand, rand_core and runtime helpers | 227/269 (84.39%) |
-| [bincode-fork <VecDeque<T> as Encode>::encode with a VecWriter encoder, T = 24-byte element whose encode 0x5aaa630 stays out of line (0x58272e0); single caller 0x5aaa95f](../research/work-items/RE-008-node115-vecdeque-entry-size-encode/records.json) | `0x58272e0..0x58273f8` | vendored-crate rebuild (bincode 2.0.1 + EncoderImpl layout and inline-varint patches) | 274/280 (97.86%) |
+| [bincode-fork <VecDeque<(NodeIp, PeerInfo)> as Encode>::encode with a VecWriter encoder (0x58272e0); element encode 0x5aaa630 out of line; single caller 0x5aaa95f in <&GossipRpcResponse as Encode>::encode 0x5aaa810](../research/work-items/RE-008-node115-vecdeque-entry-size-encode/records.json) | `0x58272e0..0x58273f8` | vendored-crate rebuild (bincode 2.0.1 + EncoderImpl layout and inline-varint patches) | 274/280 (97.86%) |
 | [action-wire BridgeDeposit::serialize for the L1ValidatorVoteBridgeDeposit arm (rmp, 0x46ccda0)](../research/work-items/RE-005-i3912-bridge-deposit-struct/records.json) | `0x46ccda0..0x46ccf35` | first-party clean-room rebuild | 357/405 (88.15%) |
 | [consensus drop_in_place of a struct { field with drop 0x2abbcc0, String, Vec<u8> wrapper with an upstream Drop impl (0x1570bf0) } (0x2ab4880); twin of 0x2c9a120](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2ab4880..0x2ab4921` | first-party clean-room rebuild | 121/161 (75.16%) |
 | [consensus drop_in_place of a struct { field with drop 0x2c9f2c0, String, Vec<u8> wrapper with an upstream Drop impl (0x1570bf0) } (0x2c9a120); twin of 0x2ab4880](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2c9a120..0x2c9a1c1` | first-party clean-room rebuild | 121/161 (75.16%) |
