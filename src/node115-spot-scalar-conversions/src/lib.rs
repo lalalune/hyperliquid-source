@@ -118,11 +118,11 @@ pub fn batch_scalars(
     pairs: &[[u64; 2]],
     tokens: &[Decimals],
 ) -> Result<Option<BatchScalars>, Stop> {
-    if u16::from_le_bytes([record[0], record[1]]) != 0x1a2 || record[16] == 2 {
+    let Some(pair) = batch_pair(record) else {
         return Ok(None);
-    }
+    };
     let word = |offset: usize| u64::from_le_bytes(record[offset..offset + 8].try_into().unwrap());
-    let [base, quote] = *pairs.get(word(24) as usize).ok_or(Stop::PairIndex)?;
+    let [base, quote] = *pairs.get(pair as usize).ok_or(Stop::PairIndex)?;
     let token = |i: u64| tokens.get(i as usize).ok_or(Stop::TokenIndex);
     let quantity = word(32);
     let amount = if quantity == 0 {
@@ -145,4 +145,48 @@ pub fn batch_scalars(
         side: record[16] & 1,
         interval: interval(f64::from_bits(word(40))),
     }))
+}
+
+/// Empty or singleton tables at metadata +0x48, projected onto the
+/// fields consulted by the lookup at 0x3c087b0.
+#[derive(Clone, Copy, Debug)]
+pub struct AssetLinks {
+    /// First row fields +8 and +16 (base token and linked identifier).
+    pub token: Option<[u64; 2]>,
+    /// Second row fields +0x98, +0x18 and +0x38 (identifier and sides).
+    pub sides: Option<[u64; 3]>,
+}
+
+/// Normal-return key at output +0x10 of the same route as batch_scalars.
+/// Requires both lookup tables to have at most one row. The key is
+/// prepared before decimal validation and is independent of the quote.
+pub fn batch_asset_key(
+    record: &[u8; 64],
+    pairs: &[[u64; 2]],
+    links: AssetLinks,
+) -> Result<Option<String>, Stop> {
+    let Some(pair) = batch_pair(record) else {
+        return Ok(None);
+    };
+    let [base, _] = *pairs.get(pair as usize).ok_or(Stop::PairIndex)?;
+    const OFFSET: u64 = 100_000_000;
+    let mut index = pair;
+    if let (Some([key, value]), Some([id, first, second])) = (links.token, links.sides)
+        && key == base
+        && value == id
+        && (base == first || base == second)
+    {
+        let side = u64::from(base != first);
+        index = value.saturating_mul(10).saturating_add(OFFSET + side);
+    }
+    Ok(Some(match index {
+        0 => "PURR/USDC".into(),
+        1..OFFSET => format!("@{index}"),
+        _ => format!("#{}", index - OFFSET),
+    }))
+}
+
+fn batch_pair(record: &[u8; 64]) -> Option<u64> {
+    (record[..2] == 0x1a2u16.to_le_bytes() && record[16] != 2)
+        .then(|| u64::from_le_bytes(record[24..32].try_into().unwrap()))
 }
