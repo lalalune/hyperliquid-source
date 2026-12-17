@@ -1,6 +1,9 @@
 //! Pending tree threshold construction and decisions (0x51520f0).
 use crate::{Digest, ReferenceRow, Registry, ReplayHandoff, TrackerProjection, replay_handoff};
-use alloc::{collections::BTreeMap, vec::Vec};
+use alloc::{
+    collections::{BTreeMap, VecDeque},
+    vec::Vec,
+};
 
 /// Native comparison order. The first word alone compares as signed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -509,6 +512,41 @@ impl PendingProducer {
         keys: impl IntoIterator<Item = u64>,
         force: impl Fn(),
     ) -> Option<usize> {
+        self.apply_and_prune(state_key, now, keys, force, |cutoff| {
+            *heights = heights.split_off(&cutoff);
+        })
+    }
+
+    /// Retain the flat history descriptor across a completed selection batch.
+    /// Supply a valid ascending ring and resolved live keys in producer order.
+    /// Rows carry opaque data only. Native prefix destruction is external.
+    pub fn apply_flat_selected(
+        &mut self,
+        history: &mut VecDeque<HistoryRow>,
+        state_key: u64,
+        now: Clock,
+        keys: impl IntoIterator<Item = u64>,
+    ) -> Option<usize> {
+        self.apply_and_prune(
+            state_key,
+            now,
+            keys,
+            || {},
+            |cutoff| {
+                let rank = history_rank(history, &cutoff);
+                *history = history.split_off(rank);
+            },
+        )
+    }
+
+    fn apply_and_prune(
+        &mut self,
+        state_key: u64,
+        now: Clock,
+        keys: impl IntoIterator<Item = u64>,
+        force: impl Fn(),
+        mut retain: impl FnMut(u64),
+    ) -> Option<usize> {
         let mut count = 0;
         for key in keys {
             let previous = self.watermark;
@@ -525,8 +563,7 @@ impl PendingProducer {
             // 0x5afa4e1 uses this row's key even when the maximum is higher.
             // Only the >= suffix replaces tracker +0x18. The removed
             // prefix's auxiliary return vector is discarded by the caller.
-            let cutoff = key.saturating_sub(50_000);
-            *heights = heights.split_off(&cutoff);
+            retain(key.saturating_sub(50_000));
             count += 1;
         }
         Some(count)
@@ -566,4 +603,15 @@ impl PendingProducer {
         }
         Some([0xa2, 1, u8::from(live)])
     }
+}
+
+/// Physical 80-byte history row used by the flat branch at 0x4de4614.
+/// The nine words model the copied extent, without dereferencing any fields.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(C)]
+pub struct HistoryRow(pub u64, pub [u64; 9]);
+
+#[inline(never)]
+fn history_rank(rows: &VecDeque<HistoryRow>, key: &u64) -> usize {
+    rows.partition_point(|row| row.0 < *key)
 }
