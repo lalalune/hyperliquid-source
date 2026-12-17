@@ -47,12 +47,15 @@ impl Exchange {
                 .ok_or(OrderError::InvalidLayout)?,
             None => 0.,
         };
-        Ok(SpotFeeScale::Outcome {
-            multiplier: metadata
-                .outcome_fee_multiplier
-                .ok_or(OrderError::InvalidLayout)?,
-            share,
-        })
+        let multiplier = metadata
+            .outcome_fee_multiplier
+            .ok_or(OrderError::InvalidLayout)?;
+        // A negative or non-finite scale does not price a fee: the quote
+        // turns it into a rebate or a zero fee instead of refusing.
+        if !multiplier.is_finite() || multiplier < 0. || !share.is_finite() || share < 0. {
+            return Err(OrderError::InvalidLayout);
+        }
+        Ok(SpotFeeScale::Outcome { multiplier, share })
     }
 
     /// 0x3c11de0. The fill caller supplies the actual amount for the side.
