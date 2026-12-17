@@ -4,17 +4,17 @@
   "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
  },
  "window_set": {
-  "windows": 74,
-  "bytes": 46521,
-  "distinct_extents": 74,
+  "windows": 70,
+  "bytes": 45624,
+  "distinct_extents": 70,
   "not_complete_fde": [],
   "body_hash_mismatch": [],
   "duplicate_extents": [],
   "overlaps": [],
-  "first_party": 47,
-  "first_party_bytes": 36372,
-  "first_party_raw_equal": 43,
-  "first_party_normalized_only": 4,
+  "first_party": 43,
+  "first_party_bytes": 35475,
+  "first_party_raw_equal": 38,
+  "first_party_normalized_only": 5,
   "dependency_lane": 27,
   "dependency_lane_bytes": 10149,
   "dependency_lane_raw_equal": 27,
@@ -24,13 +24,14 @@
    "rust-std": 2,
    "vendored-crates": 16
   },
-  "raw_equal": 70,
-  "normalized_only": 4,
+  "raw_equal": 65,
+  "normalized_only": 5,
   "normalized_only_ids": [
    "0x14be160",
    "0x14be630",
    "0x14c2880",
-   "0x154aa00"
+   "0x564d360",
+   "0x57d15b0"
   ],
   "all_relocation_qualified": true
  },
@@ -55,13 +56,262 @@
  },
  "own_anchor_census": {
   "own_anchor_fdes": 9,
-  "in_window_set": 8,
+  "in_window_set": 7,
   "disposed": [
+   "0x15474d0",
    "0x2e11b00"
   ],
   "unaccounted": []
  },
+ "text_anchor_census": {
+  "anchors": [
+   {
+    "text": "variant index 0 <= i < 79",
+    "va": "0x464893",
+    "referenced_by": [
+     "0x14c1cb0"
+    ]
+   },
+   {
+    "text": "enum Chain",
+    "va": "0x482104",
+    "referenced_by": [
+     "0x46ddb50",
+     "0x57d1bb0"
+    ]
+   },
+   {
+    "text": "struct StaticConfig",
+    "va": "0x482120",
+    "referenced_by": [
+     "0x17785d0"
+    ]
+   },
+   {
+    "pool": "Chain",
+    "va": "0x63f8748",
+    "referenced_by": [
+     "0x14bde70",
+     "0x14be010",
+     "0x14be0b0"
+    ]
+   },
+   {
+    "pool": "AwsName",
+    "va": "0x63f8788",
+    "referenced_by": [
+     "0x14bf120",
+     "0x14c07c0",
+     "0x14c12b0"
+    ]
+   },
+   {
+    "pointer_array": "Chain",
+    "va": "0x63fa528",
+    "referenced_by": [
+     "0x14c2880"
+    ]
+   },
+   {
+    "pool": "AwsName",
+    "va": "0x6410ce8",
+    "referenced_by": [
+     "0x1774100"
+    ]
+   },
+   {
+    "pool": "Chain",
+    "va": "0x6437328",
+    "referenced_by": [
+     "0x26909a0",
+     "0x2690b40",
+     "0x2690cd0",
+     "0x2690d70"
+    ]
+   },
+   {
+    "pointer_array": "Chain",
+    "va": "0x6479890",
+    "referenced_by": [
+     "0x3bc9b20"
+    ]
+   },
+   {
+    "pointer_array": "Chain",
+    "va": "0x648e198",
+    "referenced_by": [
+     "0x43ce420",
+     "0x43ceec0",
+     "0x43cfec0",
+     "0x43d1670",
+     "0x43d1fd0",
+     "0x43d2b20",
+     "0x43d3610",
+     "0x43d4360",
+     "0x43d5340",
+     "0x43d5b60",
+     "0x43d6b60",
+     "0x43d7c40",
+     "0x43d83c0",
+     "0x43d9000",
+     "0x43da2a0",
+     "0x43dad60",
+     "0x43db810",
+     "0x4426e90",
+     "0x44278e0",
+     "0x4428520",
+     "0x44297f0",
+     "0x442a240",
+     "0x442b240",
+     "0x442baa0",
+     "0x442c450",
+     "0x4436d70",
+     "0x44377a0",
+     "0x4438050",
+     "0x44389c0",
+     "0x44396b0",
+     "0x443a790",
+     "0x443b000",
+     "0x443b950",
+     "0x443c780",
+     "0x443d650",
+     "0x44ffa30",
+     "0x4500670",
+     "0x4501a30",
+     "0x4502910",
+     "0x4503770"
+    ]
+   },
+   {
+    "pool": "Chain",
+    "va": "0x64915a8",
+    "referenced_by": [
+     "0x46822e0",
+     "0x4682470",
+     "0x4682610",
+     "0x46826b0"
+    ]
+   },
+   {
+    "pointer_array": "Chain",
+    "va": "0x64ab968",
+    "referenced_by": [
+     "0x564d360"
+    ]
+   },
+   {
+    "pool": "Chain",
+    "va": "0x64b0908",
+    "referenced_by": [
+     "0x57c32d0",
+     "0x57c3470",
+     "0x57c3520"
+    ]
+   },
+   {
+    "pointer_array": "Chain",
+    "va": "0x64b1120",
+    "referenced_by": [
+     "0x57d15b0"
+    ]
+   }
+  ],
+  "fdes": 66,
+  "in_window_set": 24,
+  "registered_consumers": {
+   "action-wire": [
+    "0x3bc9b20",
+    "0x43ce420",
+    "0x43ceec0",
+    "0x43cfec0",
+    "0x43d1670",
+    "0x43d1fd0",
+    "0x43d2b20",
+    "0x43d3610",
+    "0x43d4360",
+    "0x43d5340",
+    "0x43d5b60",
+    "0x43d6b60",
+    "0x43d7c40",
+    "0x43d83c0",
+    "0x43d9000",
+    "0x43da2a0",
+    "0x43dad60",
+    "0x43db810",
+    "0x4426e90",
+    "0x44278e0",
+    "0x4428520",
+    "0x44297f0",
+    "0x442a240",
+    "0x442b240",
+    "0x442baa0",
+    "0x442c450",
+    "0x4436d70",
+    "0x44377a0",
+    "0x4438050",
+    "0x44389c0",
+    "0x44396b0",
+    "0x443a790",
+    "0x443b000",
+    "0x443b950",
+    "0x443c780",
+    "0x443d650",
+    "0x44ffa30",
+    "0x4500670",
+    "0x4501a30",
+    "0x4502910",
+    "0x4503770"
+   ]
+  },
+  "unaccounted": [
+   "0x14c1cb0"
+  ]
+ },
  "dispositions": [
+  {
+   "start": "0x15474d0",
+   "end": "0x1547529",
+   "bytes": 89,
+   "reason": "base crate (foundation): f64 factor selected by the configured AwsName, emitted among base/src functions",
+   "own_anchor_operands": {
+    "f64_table": 1
+   },
+   "static_config_force_operands": 2,
+   "static_config_operands": 1,
+   "aws_name_rs_213_29_sites": [],
+   "direct_calls_into_window_set": [],
+   "registered_components": [
+    "foundation"
+   ]
+  },
+  {
+   "start": "0x154aa00",
+   "end": "0x154abe3",
+   "bytes": 483,
+   "reason": "base crate (foundation): api_secrets replica-bucket lookup, called from node/src/aux.rs",
+   "own_anchor_operands": {},
+   "static_config_force_operands": 2,
+   "static_config_operands": 1,
+   "aws_name_rs_213_29_sites": [],
+   "direct_calls_into_window_set": [],
+   "registered_components": [
+    "foundation"
+   ]
+  },
+  {
+   "start": "0x1568d80",
+   "end": "0x1568dd6",
+   "bytes": 86,
+   "reason": "base crate (foundation): LazyLock initializer between base/src/api_secrets.rs and base/src/build_mode.rs",
+   "own_anchor_operands": {},
+   "static_config_force_operands": 2,
+   "static_config_operands": 1,
+   "aws_name_rs_213_29_sites": [],
+   "direct_calls_into_window_set": [],
+   "registered_components": [
+    "foundation"
+   ]
+  },
   {
    "start": "0x2c7ee90",
    "end": "0x2c7f0f5",
@@ -120,25 +370,25 @@
   }
  ],
  "masked_twins": {
-  "windows_scanned": 71,
+  "windows_scanned": 67,
   "twin_pairs_by_registered_component": {
-   "(unregistered)": 27,
+   "(unregistered)": 36,
    "abci": 4,
    "action-wire": 12,
    "assets": 24,
-   "consensus": 7,
+   "consensus": 8,
    "dex-registry": 6,
    "evm": 28,
    "evm-rpc": 4,
    "exchange": 30,
    "fees": 15,
-   "foundation": 366,
-   "in_window_set": 68,
+   "foundation": 383,
+   "in_window_set": 64,
    "l1-shared": 9,
    "node-runtime": 11,
    "orderbook": 37,
    "risk": 24,
-   "serialization": 2,
+   "serialization": 4,
    "staking": 24,
    "storage": 5,
    "transport": 4,
@@ -275,14 +525,6 @@
    },
    {
     "window": "0x14c2880",
-    "twin": "0x57d15b0",
-    "bytes": 47,
-    "fields": 2,
-    "fields_with_different_destination": 1,
-    "same_destination_twin": false
-   },
-   {
-    "window": "0x14c2880",
     "twin": "0x5a2e0b0",
     "bytes": 47,
     "fields": 2,
@@ -298,67 +540,147 @@
     "same_destination_twin": false
    },
    {
-    "window": "0x1774c60",
-    "twin": "0x5c4d33b",
-    "bytes": 25,
-    "fields": 1,
-    "fields_with_different_destination": 1,
+    "window": "0x57d15b0",
+    "twin": "0x15a0230",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
     "same_destination_twin": false
    },
    {
-    "window": "0x1774e40",
-    "twin": "0x2a8dff0",
-    "bytes": 25,
-    "fields": 1,
-    "fields_with_different_destination": 1,
+    "window": "0x57d15b0",
+    "twin": "0x15ea2a0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
     "same_destination_twin": false
    },
    {
-    "window": "0x1774e40",
-    "twin": "0x46dd930",
-    "bytes": 25,
-    "fields": 1,
-    "fields_with_different_destination": 1,
+    "window": "0x57d15b0",
+    "twin": "0x16c67c0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
     "same_destination_twin": false
    },
    {
-    "window": "0x1774e40",
-    "twin": "0x4e395c0",
-    "bytes": 25,
-    "fields": 1,
-    "fields_with_different_destination": 1,
+    "window": "0x57d15b0",
+    "twin": "0x16c6e70",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
     "same_destination_twin": false
    },
    {
-    "window": "0x1774e40",
-    "twin": "0x564a6f0",
-    "bytes": 25,
-    "fields": 1,
-    "fields_with_different_destination": 1,
+    "window": "0x57d15b0",
+    "twin": "0x16f0f60",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
     "same_destination_twin": false
    },
    {
-    "window": "0x17785b0",
-    "twin": "0x159d5e0",
-    "bytes": 25,
-    "fields": 1,
-    "fields_with_different_destination": 1,
+    "window": "0x57d15b0",
+    "twin": "0x177dc70",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
     "same_destination_twin": false
    },
    {
-    "window": "0x46ddb50",
-    "twin": "0x24202c0",
-    "bytes": 25,
-    "fields": 1,
-    "fields_with_different_destination": 1,
+    "window": "0x57d15b0",
+    "twin": "0x17aab70",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
     "same_destination_twin": false
    },
    {
-    "window": "0x57d1bb0",
-    "twin": "0x24202c0",
-    "bytes": 25,
-    "fields": 1,
-    "fields_with_different_destination": 1,
+    "window": "0x57d15b0",
+    "twin": "0x24a63b0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x57d15b0",
+    "twin": "0x24a7840",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x57d15b0",
+    "twin": "0x25eacf0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x57d15b0",
+    "twin": "0x29af600",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x57d15b0",
+    "twin": "0x2a8d920",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x57d15b0",
+    "twin": "0x2c7c710",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x57d15b0",
+    "twin": "0x2e4eed0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x57d15b0",
+    "twin": "0x44db560",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x57d15b0",
+    "twin": "0x51ad190",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x57d15b0",
+    "twin": "0x5a2e0b0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x57d15b0",
+    "twin": "0x5bdb080",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
     "same_destination_twin": false
    }
   ],

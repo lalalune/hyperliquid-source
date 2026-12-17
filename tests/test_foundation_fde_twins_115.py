@@ -16,6 +16,9 @@ HERE = ROOT / 'research/work-items/RE-001-node115-foundation-fde-twins'
 ELF = ROOT / 'artifacts/node/115/hl-node'
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
+# Twins whose relocated operands name other code; the extent now has its own compiled window.
+REOWNED = {'node115-fde-twin-564d360': 'node115-constants-chain-debug-564d360'}
+
 
 class FoundationFdeTwins(unittest.TestCase):
     RECORDS, PREFIX = 'windows.json', 'node115-fde-twin-'
@@ -109,6 +112,12 @@ class FoundationFdeTwins(unittest.TestCase):
         # The earlier audit lists the 19 former associations. Replay every active row.
         self.assertFalse([r['id'] for r in self.doc['records'] if r['canonical'] not in self.reg])
         for i, r in enumerate(self.doc['records']):
+            if r['id'] in REOWNED:
+                new = self.reg[REOWNED[r['id']]]
+                self.assertNotIn(r['id'], self.reg)
+                self.assertEqual((new['start'], new['end']), (r['start'], r['end']))
+                total += r['end'] - r['start']
+                continue
             canon = self.chain(self.reg[r['canonical']])
             w = self.unlinked(self.reg[r['id']], lambda src: src in canon)
             c = self.unlinked(self.reg[r['canonical']], w['source'])
