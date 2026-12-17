@@ -234,3 +234,105 @@ impl Converted {
         slot
     }
 }
+
+/// Cold exits and invalid premises are distinct from an order rejection.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RouteError {
+    DexBounds,
+    MarkBounds,
+    UnknownSelector,
+}
+
+/// Initialized fields of the input at rsp+0xf0 passed to 0x5b00f70.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PriceCheck {
+    pub upper: u64,
+    pub basis: u64,
+    pub asset: u64,
+    pub lots: u64,
+    pub weight: u64,
+    pub user: [u8; 20],
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PriceRoute {
+    Reject(Image),
+    Trigger {
+        mark: u64,
+    },
+    Limit {
+        reference: u64,
+        check: Option<PriceCheck>,
+    },
+}
+
+impl Converted {
+    /// After after_lookup succeeds. Supply the selected market's mark
+    /// rows and the separate DEX vector length. Only selectors 0..=4
+    /// have established targets in this limit jump table.
+    pub fn price_route(
+        &self,
+        row: &InputRow,
+        user: [u8; 20],
+        dex_count: u64,
+        marks: &[[u8; 96]],
+        mut destination: Image,
+    ) -> Result<PriceRoute, RouteError> {
+        if self.asset / 10_000 >= dex_count {
+            return Err(RouteError::DexBounds);
+        }
+        let entry = marks
+            .get((self.asset % 10_000) as usize)
+            .ok_or(RouteError::MarkBounds)?;
+        let mark = u64::from_le_bytes(entry[32..40].try_into().unwrap());
+        if row[9] != 2 {
+            return Ok(PriceRoute::Trigger { mark });
+        }
+        let weight = match row[0] {
+            0 | 2 => 10,
+            1 | 3 => 1,
+            4 => {
+                destination[..2].copy_from_slice(&0x85u16.to_le_bytes());
+                return Ok(PriceRoute::Reject(destination));
+            }
+            _ => return Err(RouteError::UnknownSelector),
+        };
+        let check = (self.lots != 0).then_some(PriceCheck {
+            upper: self.price.max(mark),
+            basis: self.price,
+            asset: self.asset,
+            lots: self.lots,
+            weight,
+            user,
+        });
+        Ok(PriceRoute::Limit {
+            reference: mark,
+            check,
+        })
+    }
+}
+
+#[test]
+fn mark_precedes_selector_and_check() {
+    let mut row = [0; 56];
+    row[9] = 2;
+    row[0] = 4;
+    row[16] = 100;
+    let order = Converted::scale(&row, 10_000, 0).unwrap();
+    let route = |row: &InputRow, count, marks: &[[u8; 96]]| {
+        order.price_route(row, [0; 20], count, marks, [0xaa; 112])
+    };
+    assert_eq!(route(&row, 1, &[]), Err(RouteError::DexBounds));
+    assert_eq!(route(&row, 2, &[]), Err(RouteError::MarkBounds));
+    let mut error = [0xaa; 112];
+    error[..2].copy_from_slice(&[0x85, 0]);
+    assert_eq!(route(&row, 2, &[[0; 96]]), Ok(PriceRoute::Reject(error)));
+    row[0] = 3;
+    assert_eq!(
+        route(&row, 2, &[[0; 96]]),
+        Ok(PriceRoute::Limit {
+            reference: 0,
+            check: None
+        })
+    );
+}
