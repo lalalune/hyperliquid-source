@@ -33,7 +33,16 @@ fn spec(text: &str) -> VtgP {
     let fields = if fields.is_empty() {
         Vec::new()
     } else {
-        fields.split(',').map(unhex).collect()
+        fields
+            .split(',')
+            .map(|field| {
+                if field == "_" {
+                    Vec::new()
+                } else {
+                    unhex(field)
+                }
+            })
+            .collect()
     };
     VtgP::new(parse_hex(variant) as u8, fields).unwrap()
 }
@@ -110,6 +119,7 @@ fn variant_table_matches_the_derived_arms() {
         ("raw4", PFieldKind::Raw4),
         ("addr20", PFieldKind::Address),
         ("tagged4", PFieldKind::Tagged4),
+        ("string", PFieldKind::Bytes),
         ("unmapped", PFieldKind::Unmapped),
     ];
     let lines: Vec<_> = ARMS.lines().skip(1).collect();
@@ -146,6 +156,8 @@ fn variant_table_matches_the_derived_arms() {
             );
             if let Some(width) = kind.width() {
                 assert_eq!(parse_hex(parts[3]), width);
+            } else if kind == PFieldKind::Bytes {
+                assert_eq!(parse_hex(parts[3]), 0x18, "capacity, pointer, length");
             }
             used.push(parse_hex(child));
         }
@@ -157,7 +169,7 @@ fn variant_table_matches_the_derived_arms() {
 #[test]
 fn p_subtrees_match_the_emulated_oracle() {
     let rows = rows("p");
-    assert_eq!(rows.len(), 53);
+    assert_eq!(rows.len(), 63);
     for row in rows {
         let values: Vec<_> = row[1].split(';').map(spec).collect();
         check(&reduce_p_values(&values), row[2], row[3], row[1]);
@@ -167,7 +179,7 @@ fn p_subtrees_match_the_emulated_oracle() {
 #[test]
 fn slot32_trackers_with_p_match_the_emulated_oracle() {
     let rows = rows("slot32");
-    assert_eq!(rows.len(), 5);
+    assert_eq!(rows.len(), 6);
     for row in rows {
         let name = if row[1] == "-" {
             Vec::new()
@@ -217,6 +229,8 @@ fn unmapped_and_malformed_values_are_rejected() {
         })
     );
     assert!(VtgP::new(0x12, vec![]).is_ok());
+    // Byte strings take any length, including none.
+    assert!(VtgP::new(0x2a, vec![vec![0; 8], vec![], vec![7; 300]]).is_ok());
 }
 
 #[test]
@@ -234,6 +248,15 @@ fn controls_change_the_root() {
         root(&reduce_p_values(&[VtgP::new(0x19, fields).unwrap()])),
         base_root
     );
+    // The LE64 length prefix keeps two byte strings apart in one child:
+    // "ab" then "c" differs from "a" then "bc" (variant 0x03, child 3).
+    let strings = |a: &[u8], b: &[u8]| {
+        root(&reduce_p_values(&[
+            VtgP::new(0x03, vec![a.to_vec()]).unwrap(),
+            VtgP::new(0x03, vec![b.to_vec()]).unwrap(),
+        ]))
+    };
+    assert_ne!(strings(b"ab", b"c"), strings(b"a", b"bc"));
     // Visit order of two values matters (children accumulate in order).
     let other = spec("19:d6e3f0fd0a1724313e4b5865727f8c99a6b3c0cd,e7");
     assert_ne!(

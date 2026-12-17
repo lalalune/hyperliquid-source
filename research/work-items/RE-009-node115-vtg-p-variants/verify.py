@@ -67,10 +67,13 @@ FUNCTIONS = {
     0x141B9B0: "20-byte writer", 0x15B3FD0: "tagged 4-byte visit: [0] 4 bytes, [1] LE64(0)",
     0x15B3F80: "tagged 4-byte create: branch of two absent children",
     0x14193F0: "leaf create", 0x14196D0: "leaf create", 0x141A020: "leaf create", 0x1419A60: "leaf create",
+    0x459C980: "string visit: 4 only on a leaf, LE64 length then the bytes through 0x141a8c0",
+    0x141A8C0: "string writer: LE64 length, then memcpy of the bytes",
 }
 KIND_BY_VISIT = {0x1419D40: "u8", 0x14199B0: "u64", 0x141B3C0: "raw8", 0x1419C90: "raw4",
-                 0x141B9B0: "addr20", 0x15B3FD0: "tagged4"}
-WIDTH = {"u8": 1, "u64": 8, "raw8": 8, "raw4": 4, "addr20": 0x14, "tagged4": 4}
+                 0x141B9B0: "addr20", 0x15B3FD0: "tagged4", 0x459C980: "string"}
+WIDTH = {"u8": 1, "u64": 8, "raw8": 8, "raw4": 4, "addr20": 0x14, "tagged4": 4, "string": 0x18}
+STRING_DROP = 0x46EC7C0
 LEAF_CREATES = (0x14193F0, 0x14196D0, 0x141A020, 0x1419A60)
 HELPER_ITEMS = {0x41AF890: 1, 0x41AED60: 2, 0x41AF100: 3, 0x41AEEA0: 4, 0x41B0670: 5, 0x41AF2D0: 9}
 # (address, instruction text); `->0x...` checks a rip-relative or direct target.
@@ -97,6 +100,10 @@ INSTRUCTIONS = [
     (0x15B4040, "call qword ptr ->0x64df5f0"), (0x15B404C, "cmp r12, 1"),
     (0x15B4066, "call qword ptr ->0x64df560"), (0x15B4086, "call qword ptr ->0x64df538"),
     (0x15B3F84, "mov edi, 0x30"), (0x15B3FA5, "mov qword ptr [rbx], 2"),
+    (0x459C982, "cmp rax, qword ptr [rsi]"), (0x459C98C, "mov rsi, qword ptr [rdi + 8]"),
+    (0x459C990, "mov rdx, qword ptr [rdi + 0x10]"), (0x459C997, "call ->0x141a8c0"),
+    (0x141A8C9, "mov rbx, rdx"), (0x141A8E8, "mov qword ptr [rcx + rax], rbx"),
+    (0x141A90D, "call qword ptr ->0x64df508"),
 ]
 SLOTS = {0x64DF5E8: 0x141BCF0, 0x64DF5F0: 0x141BD00, 0x64DF560: 0x14196D0, 0x64DF538: 0x14199B0,
          0x64DF530: 0x14199B0, 0x64DF550: 0x14196D0, 0x64DF5D0: 0x141B3C0, 0x64DF4F8: 0x141A020,
@@ -229,7 +236,8 @@ class Static:
         kind = KIND_BY_VISIT.get(visit, "unmapped")
         if kind == "unmapped":
             return kind
-        assert desc["size"] == WIDTH[kind] and desc["drop"] == 0, (kind, desc)
+        assert desc["size"] == WIDTH[kind], (kind, desc)
+        assert desc["drop"] == (STRING_DROP if kind == "string" else 0), (kind, desc)
         if kind == "tagged4":
             assert create == 0x15B3F80, hex(create)
         else:
@@ -373,20 +381,35 @@ def helper_runs(col):
     return out
 
 
+class Encoder:
+    """P images of specs; string bytes are bump-allocated from P.STRINGS."""
+
+    def __init__(self):
+        self.at = P.STRINGS
+
+    def __call__(self, spec, filler=0):
+        image, fill = R.p_bytes(spec, filler, self.at)
+        if fill:
+            self.at = (fill[-1][0] + len(fill[-1][1]) + 16) & ~15
+            assert self.at < P.INNER_RINGS
+        return image, fill
+
+
 def mapped_runs(col):
     runs = 0
     for variant in R.mapped_variants():
         spec = R.p_spec(variant)
         for filler in (0, 5):
-            results, tree, kept = col.p_values([R.p_bytes(spec, filler)])
+            results, tree, kept = col.p_values([Encoder()(spec, filler)])
             assert results == [V.OK] and not col.leaks(kept), (hex(variant), results)
-            assert tree == R.p_tree([R.p_bytes(spec)]), hex(variant)
+            assert tree == R.p_tree([spec]), hex(variant)
             runs += 1
     for case in R.ACCUMULATIONS:
-        images = [R.p_bytes(R.p_spec(v, s), s) for v, s in case]
-        results, tree, kept = col.p_values(images)
-        assert results == [V.OK] * len(images) and not col.leaks(kept)
-        assert tree == R.p_tree(images), case
+        specs = [R.p_spec(v, s) for v, s in case]
+        encode = Encoder()
+        results, tree, kept = col.p_values([encode(spec, s) for spec, (_, s) in zip(specs, case)])
+        assert results == [V.OK] * len(specs) and not col.leaks(kept)
+        assert tree == R.p_tree(specs), case
         runs += 1
     return runs
 
@@ -396,8 +419,12 @@ def slot32_runs(col, layout):
     for case in R.SLOT32_CASES:
         records = R.slot32_records(case)
         expected = R.slot32_tree(case[0].encode(), records)
-        arms = [P.ring_records(records)]
-        arms.append(P.tree_records(records, len(records), layout))
+        encode = Encoder()
+        encoded = [((R.none_bytes(r), []) if option is None else encode(option, r),
+                    [(encode(key, 7 + e), keys32, keys20) for e, (key, keys32, keys20) in enumerate(entries)])
+                   for r, (option, entries) in enumerate(records)]
+        arms = [P.ring_records(encoded)]
+        arms.append(P.tree_records(encoded, len(encoded), layout))
         for words, fill in arms:
             result, tree, kept = col.slot32(case[0].encode(), words, fill)
             assert result == V.OK and not col.leaks(kept), (case, result)
@@ -409,11 +436,12 @@ def slot32_runs(col, layout):
 def controls(col):
     out = {}
     image = R.p_bytes(R.p_spec(0x09))
+    unit = R.p_bytes(R.p_spec(0x12))
     codes = {
         "P visit on a leaf (variant 0x09)": col.p_values([image], "leaf")[0],
         "P visit on 3 children (variant 0x09, child 9)": col.p_values([image], 3)[0],
-        "P visit on 0 children (unit variant 0x12)": col.p_values([R.p_bytes(R.p_spec(0x12))], 0)[0],
-        "P visit on 10 children (unit variant 0x12, child 155)": col.p_values([R.p_bytes(R.p_spec(0x12))], 10)[0],
+        "P visit on 0 children (unit variant 0x12)": col.p_values([unit], 0)[0],
+        "P visit on 10 children (unit variant 0x12, child 155)": col.p_values([unit], 10)[0],
     }
     expected = {
         "P visit on a leaf (variant 0x09)": [1],
@@ -426,10 +454,10 @@ def controls(col):
     # An unmapped field descriptor is not run: the first such variant stops
     # at an indirect call the interpreter does not model.
     unmapped = next(v for v in sorted(R.ARMS) if not R.mapped(v) and v != P.DATAFUL)
-    image = bytearray(R.p_bytes((0x09, [b"\0"])))
+    image = bytearray(R.p_bytes((0x09, [b"\0"]))[0])
     image[0:8] = (P.TAG_BASE + unmapped).to_bytes(8, "little")
     try:
-        col.p_values([bytes(image)])
+        col.p_values([(bytes(image), [])])
         raise AssertionError("unmapped variant ran")
     except X.Halt as halt:
         assert "unmodelled indirect call" in str(halt)
@@ -451,10 +479,9 @@ def mutation_controls(st, rows):
         col = P.PCollector(st.img, {at: new})
         spec = R.p_spec(variant)
         results, tree, _ = col.p_values([R.p_bytes(spec)])
-        assert results == [V.OK] and tree != R.p_tree([R.p_bytes(spec)])
+        assert results == [V.OK] and tree != R.p_tree([spec])
         out[label] = {"instruction": "%#x" % va, "old": old, "new": new,
-                      "changed_children": [i for i in range(P.P_CHILDREN)
-                                           if tree[i] != R.p_tree([R.p_bytes(spec)])[i]]}
+                      "changed_children": [i for i in range(P.P_CHILDREN) if tree[i] != R.p_tree([spec])[i]]}
     return out
 
 

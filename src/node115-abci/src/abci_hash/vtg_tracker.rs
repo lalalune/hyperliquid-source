@@ -12,7 +12,8 @@
 //! P is an enum of 114 variants visited by `0x4719570` into a branch of 156
 //! children (`0x47194f0`): the fields of all variants take children 0..=154
 //! in variant order, and child 155 receives LE64 of the variant index. Only
-//! variants whose fields have fixed-width writers can be built here. Evidence:
+//! variants whose fields have fixed-width or byte-string writers can be built
+//! here. Evidence:
 //! `research/work-items/RE-009-node115-vtg-p-variants`.
 use super::ReductionNode;
 use super::signature_tracker::{Node, count};
@@ -41,24 +42,34 @@ pub enum PFieldKind {
     /// `0x15b3fd0`: a branch of two children, the four bytes into child 0
     /// and LE64(0) into child 1.
     Tagged4,
+    /// `0x459c980` -> `0x141a8c0`: a byte string (capacity, pointer, length
+    /// in P) written as LE64 of its length, then its bytes.
+    Bytes,
     /// A descriptor whose visitor is not mapped.
     Unmapped,
 }
 
 impl PFieldKind {
-    /// Width of the field in P, or `None` for an unmapped field.
+    /// Number of value bytes of a fixed-width field; `None` for [`Self::Bytes`]
+    /// (any length) and [`Self::Unmapped`].
     pub const fn width(self) -> Option<usize> {
         match self {
             Self::U8 => Some(1),
             Self::U64 | Self::Raw8 => Some(8),
             Self::Raw4 | Self::Tagged4 => Some(4),
             Self::Address => Some(20),
-            Self::Unmapped => None,
+            Self::Bytes | Self::Unmapped => None,
         }
+    }
+
+    pub const fn is_mapped(self) -> bool {
+        !matches!(self, Self::Unmapped)
     }
 }
 
-use PFieldKind::{Address as A, Raw4 as R4, Raw8 as R8, Tagged4 as T4, U8, U64, Unmapped as X};
+use PFieldKind::{
+    Address as A, Bytes as S, Raw4 as R4, Raw8 as R8, Tagged4 as T4, U8, U64, Unmapped as X,
+};
 
 /// First child and field kinds of each variant, in the order the variant's
 /// arm hands its fields to the item-list helper (`arms.tsv`). A unit variant
@@ -67,9 +78,9 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x00, &[X]),
     (0x01, &[U64]),
     (0x02, &[X]),
-    (0x03, &[X]),
+    (0x03, &[S]),
     (0x04, &[U64]),
-    (0x05, &[X]),
+    (0x05, &[S]),
     (0x06, &[X]),
     (0x07, &[X]),
     (0x08, &[X]),
@@ -88,7 +99,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x14, &[X]),
     (0x15, &[X]),
     (0x16, &[U8]),
-    (0x17, &[X]),
+    (0x17, &[S]),
     (0x18, &[A, U8]),
     (0x1a, &[A, X]),
     (0x1c, &[A, U8]),
@@ -106,7 +117,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x32, &[X, A]),
     (0x34, &[]),
     (0x34, &[X]),
-    (0x35, &[U64, X, X]),
+    (0x35, &[U64, S, S]),
     (0x38, &[A]),
     (0x39, &[U64]),
     (0x3a, &[U64]),
@@ -116,7 +127,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x3f, &[T4, U8]),
     (0x41, &[R8]),
     (0x42, &[U64]),
-    (0x43, &[X, X]),
+    (0x43, &[S, X]),
     (0x45, &[U8]),
     (0x46, &[X]),
     (0x47, &[U8, R8]),
@@ -145,11 +156,11 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x69, &[U8]),
     (0x6a, &[]),
     (0x6a, &[X, X, X, X]),
-    (0x6e, &[X]),
+    (0x6e, &[S]),
     (0x6f, &[X]),
     (0x70, &[U8]),
     (0x71, &[X]),
-    (0x72, &[X]),
+    (0x72, &[S]),
     (0x73, &[X]),
     (0x74, &[X]),
     (0x75, &[U64]),
@@ -157,12 +168,12 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x79, &[X, X, X, X, X, X, X, X]),
     (0x81, &[U8]),
     (0x82, &[X]),
-    (0x83, &[X, X, X]),
+    (0x83, &[X, S, S]),
     (0x86, &[X]),
-    (0x87, &[X]),
+    (0x87, &[S]),
     (0x88, &[X, X]),
-    (0x8a, &[X]),
-    (0x8b, &[X]),
+    (0x8a, &[S]),
+    (0x8b, &[S]),
     (0x8c, &[X]),
     (0x8d, &[X]),
     (0x8e, &[X]),
@@ -203,8 +214,9 @@ pub enum VtgPError {
     },
 }
 
-/// One P value of a mapped variant: the variant index and the stored bytes of
-/// each field, in the variant's field order.
+/// One P value of a mapped variant: the variant index and the bytes of each
+/// field (the stored bytes, or a byte string's contents), in the variant's
+/// field order.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct VtgP {
     variant: u8,
@@ -216,7 +228,7 @@ impl VtgP {
         let (_, kinds) = P_VARIANTS
             .get(usize::from(variant))
             .ok_or(VtgPError::UnknownVariant(variant))?;
-        if let Some(field) = kinds.iter().position(|kind| kind.width().is_none()) {
+        if let Some(field) = kinds.iter().position(|kind| !kind.is_mapped()) {
             return Err(VtgPError::Unmapped { variant, field });
         }
         if kinds.len() != fields.len() {
@@ -227,7 +239,9 @@ impl VtgP {
             });
         }
         for (field, (kind, bytes)) in kinds.iter().zip(&fields).enumerate() {
-            let expected = kind.width().unwrap_or_default();
+            let Some(expected) = kind.width() else {
+                continue;
+            };
             if bytes.len() != expected {
                 return Err(VtgPError::FieldWidth {
                     variant,
@@ -254,12 +268,17 @@ impl VtgP {
         let (first, kinds) = P_VARIANTS[usize::from(self.variant)];
         for (index, (kind, bytes)) in kinds.iter().zip(&self.fields).enumerate() {
             let child = usize::from(first) + index;
-            if *kind == PFieldKind::Tagged4 {
-                let tagged = node.sub(child, 2);
-                tagged.put(0, bytes);
-                tagged.put(1, &0u64.to_le_bytes());
-            } else {
-                node.put(child, bytes);
+            match kind {
+                PFieldKind::Tagged4 => {
+                    let tagged = node.sub(child, 2);
+                    tagged.put(0, bytes);
+                    tagged.put(1, &0u64.to_le_bytes());
+                }
+                PFieldKind::Bytes => {
+                    node.put(child, &count(bytes.len()));
+                    node.put(child, bytes);
+                }
+                _ => node.put(child, bytes),
             }
         }
         node.put(P_DISCRIMINANT_CHILD, &u64::from(self.variant).to_le_bytes());

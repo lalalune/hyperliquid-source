@@ -35,7 +35,7 @@
    "create": "0x459c800",
    "create_resolved": "0x141a020",
    "drop": "0x46ec7c0",
-   "kind": "unmapped",
+   "kind": "string",
    "size": "0x18",
    "visit": "0x459c980",
    "visit_resolved": "0x459c980"
@@ -115,7 +115,7 @@
    "create": "0x459c800",
    "create_resolved": "0x141a020",
    "drop": "0x46ec7c0",
-   "kind": "unmapped",
+   "kind": "string",
    "size": "0x18",
    "visit": "0x459c980",
    "visit_resolved": "0x459c980"
@@ -555,7 +555,7 @@
    "create": "0x459c800",
    "create_resolved": "0x141a020",
    "drop": "0x46ec7c0",
-   "kind": "unmapped",
+   "kind": "string",
    "size": "0x18",
    "visit": "0x459c980",
    "visit_resolved": "0x459c980"
@@ -625,10 +625,11 @@
   "addr20": 5,
   "raw4": 1,
   "raw8": 1,
+  "string": 3,
   "tagged4": 1,
   "u64": 3,
   "u8": 1,
-  "unmapped": 50
+  "unmapped": 47
  },
  "emulation": {
   "controls": {
@@ -699,7 +700,7 @@
     "stop_on_result": 3
    }
   },
-  "interpreted_steps": 127071,
+  "interpreted_steps": 154295,
   "mutations": {
    "child of variant 0x09: 9 -> 10": {
     "changed_children": [
@@ -719,8 +720,8 @@
     "old": 1
    }
   },
-  "p_runs": 102,
-  "slot32_runs": 10
+  "p_runs": 121,
+  "slot32_runs": 12
  },
  "field_count": 155,
  "functions": {
@@ -758,6 +759,11 @@
    "fde_end": "0x141a248",
    "role": "leaf create",
    "sha256": "daa9f96f1a1612f2fd9dd789223b0d9019027c88da42ad068fe4255b575631ec"
+  },
+  "0x141a8c0": {
+   "fde_end": "0x141a9f7",
+   "role": "string writer: LE64 length, then memcpy of the bytes",
+   "sha256": "7ddaffeb104d21d005aa234cd845b6bf28935a5d77fa1c246bb99c8606aa1b26"
   },
   "0x141b3c0": {
    "fde_end": "0x141b469",
@@ -818,6 +824,11 @@
    "fde_end": "0x41c720c",
    "role": "collector node drop (returns at once for an absent node)",
    "sha256": "f6731b2e072158d92d445010d97a0fa9bf7844d136de271db49fc4bd37f39116"
+  },
+  "0x459c980": {
+   "fde_end": "0x459c9a3",
+   "role": "string visit: 4 only on a leaf, LE64 length then the bytes through 0x141a8c0",
+   "sha256": "8bbd35e930e92e768f435c8d787a8dfe4be63ec52b5968a941fd561e0dfdad16"
   },
   "0x47194f0": {
    "fde_end": "0x4719565",
@@ -1022,6 +1033,34 @@
   [
    "0x15b3fa5",
    "mov qword ptr [rbx], 2"
+  ],
+  [
+   "0x459c982",
+   "cmp rax, qword ptr [rsi]"
+  ],
+  [
+   "0x459c98c",
+   "mov rsi, qword ptr [rdi + 8]"
+  ],
+  [
+   "0x459c990",
+   "mov rdx, qword ptr [rdi + 0x10]"
+  ],
+  [
+   "0x459c997",
+   "call ->0x141a8c0"
+  ],
+  [
+   "0x141a8c9",
+   "mov rbx, rdx"
+  ],
+  [
+   "0x141a8e8",
+   "mov qword ptr [rcx + rax], rbx"
+  ],
+  [
+   "0x141a90d",
+   "call qword ptr ->0x64df508"
   ]
  ],
  "jump_table": {
@@ -1040,13 +1079,16 @@
  },
  "mapped_variants": [
   "0x01",
+  "0x03",
   "0x04",
+  "0x05",
   "0x09",
   "0x0b",
   "0x0d",
   "0x0f",
   "0x12",
   "0x17",
+  "0x18",
   "0x19",
   "0x1b",
   "0x1c",
@@ -1055,6 +1097,7 @@
   "0x21",
   "0x25",
   "0x28",
+  "0x2a",
   "0x2b",
   "0x2c",
   "0x2d",
@@ -1079,9 +1122,14 @@
   "0x4c",
   "0x4e",
   "0x4f",
+  "0x51",
   "0x53",
+  "0x55",
   "0x58",
   "0x5b",
+  "0x5f",
+  "0x61",
+  "0x62",
   "0x67",
   "0x69",
   "0x6c",

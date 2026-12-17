@@ -33,7 +33,7 @@ VALUE_CREATE = 0x534B5F0      # create of the map value descriptor 0x649c880
 # the indirect-call targets inside 0x15b3fd0.
 FIELD_CODE = (0x1419D40, 0x14193F0, 0x459CA90, 0x459C7F0, 0x459C960, 0x459C7D0, 0x459C970,
               0x459C800, 0x459CAA0, 0x41F8050, 0x43025F0, 0x41F8040, 0x150D9E0, 0x150D9D0,
-              0x46F53E0, 0x46F53D0, 0x15B3FD0, 0x15B3F80, 0x141BCF0, 0x141BD00)
+              0x46F53E0, 0x46F53D0, 0x15B3FD0, 0x15B3F80, 0x141BCF0, 0x141BD00, 0x459C980)
 REAL = tuple(V.REAL) + (P_VISIT, P_CREATE, NODE_DROP, VALUE_CREATE) + HELPERS + FIELD_CODE
 TAG_BASE, DATAFUL = 0x14, 0x4D
 NONE_TAG = 0x86
@@ -42,6 +42,7 @@ DESCRIPTORS = X.HEAP_BASE + 0xA8000   # recording descriptors of the helper runs
 ITEMS = X.HEAP_BASE + 0xA9000         # item list of the helper runs
 NODE = X.HEAP_BASE + 0xAA000          # node and children of the helper runs
 PAYLOADS = X.HEAP_BASE + 0xAB000
+STRINGS = X.HEAP_BASE + 0xB0000       # string field bytes, bump-allocated per run
 INNER_RINGS = X.HEAP_BASE + 0xC0000   # +0xf0 map ring backings, 0x2000 per record
 SET_BACKINGS = X.HEAP_BASE + 0xE0000  # set ring backings of map values, 0x400 each
 CREATE_HOOK, VISIT_HOOK = 0x7700010000, 0x7700011000  # clear of E.COLLECTOR and V.MEMCPY
@@ -147,38 +148,21 @@ class PCollector(V.Collector):
     # -- P runs -------------------------------------------------------------
 
     def p_values(self, images, shape="create"):
-        """Visit P images in order into one node. shape "create" makes the
-        node with P create 0x47194f0; otherwise Collector.node(shape)."""
-        self._fresh([(P_IMAGE, images[0] if images else bytes(P_SIZE))])
+        """Visit P images [(image, fill)] in order into one node. shape
+        "create" makes the node with P create 0x47194f0; otherwise
+        Collector.node(shape)."""
+        self._fresh([(P_IMAGE, bytes(P_SIZE))] + [f for _, fill in images for f in fill])
         if shape == "create":
             assert self._real(P_CREATE, {X.RDI: V.SCRATCH}) == V.SCRATCH & 0xFF
         else:
             self.node(V.SCRATCH, shape)
         results = []
-        for image in images:
+        for image, _ in images:
             self.m.memory.put_bytes(P_IMAGE, image)
             results.append(self._real(P_VISIT, {X.RDI: P_IMAGE, X.RSI: V.SCRATCH}))
             if results[-1] != V.OK:
                 break
         return (results,) + self.read_tree(V.SCRATCH)
-
-
-def p_image(variant, fields, layout, filler=0):
-    """0xf0-byte P image: tag qword 0x14 + variant at +0, field bytes at the
-    offsets of `layout` [(offset, width)], a filler pattern elsewhere."""
-    data = bytearray((filler * 41 + i * 7 + 3) & 0xFF for i in range(P_SIZE))
-    assert variant != DATAFUL
-    data[0:8] = (TAG_BASE + variant).to_bytes(8, "little")
-    for (offset, width), value in zip(layout, fields):
-        assert len(value) == width
-        data[offset:offset + width] = value
-    return bytes(data)
-
-
-def none_image(filler=0):
-    data = bytearray((filler * 41 + i * 7 + 3) & 0xFF for i in range(P_SIZE))
-    data[0:4] = NONE_TAG.to_bytes(4, "little")
-    return bytes(data)
 
 
 def set_ring(keys, at):
@@ -195,15 +179,17 @@ def set_ring(keys, at):
 def record_image(option, entries, index):
     """0x110-byte record: Option<P> image at +0x00 and the +0xf0 map as a
     ring of capacity len + 1, head len (wrapped), entries (key P image, value
-    of two sets) at slot (head + i) % capacity in visit order i."""
-    data = bytearray(option)
+    of two sets) at slot (head + i) % capacity in visit order i. `option` and
+    each key are (image, fill)."""
+    data = bytearray(option[0])
     data += bytes(RECORD_SIZE - len(data))
-    fill = []
+    fill = list(option[1])
     if entries:
         ring = INNER_RINGS + 0x2000 * index
         capacity, head = len(entries) + 1, len(entries)
         words = (capacity, ring, head, len(entries))
-        for i, (key, keys32, keys20) in enumerate(entries):
+        for i, ((key, key_fill), keys32, keys20) in enumerate(entries):
+            fill += key_fill
             slot = ring + ENTRY_STRIDE * ((head + i) % capacity)
             value = bytearray()
             for j, keys in enumerate((keys32, keys20)):
