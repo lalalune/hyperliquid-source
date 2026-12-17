@@ -106,6 +106,18 @@ pub enum RootKey {
     Deferred,
 }
 
+/// Position reached while seeking the first Exchange. Counts exclude
+/// the current pair or array element unless the key itself is deferred.
+#[derive(Debug, PartialEq, Eq)]
+pub enum RootDispatch<'a> {
+    MapExchange { remaining: u32 },
+    ArrayExchange { remaining: u32 },
+    DeferredKey { pairs: u32 },
+    DeferredIgnoredValue { remaining: u32 },
+    Other(CheckpointPrefix<'a>),
+}
+
+const MISSING_EXCHANGE: &str = "missing field `exchange`";
 const EMPTY_STATE: &str = "invalid length 0, expected struct AbciStateDe with 1 element";
 
 impl CheckpointPrefix<'_> {
@@ -171,7 +183,7 @@ impl<'a> DecoderInput<'a> {
                     return Ok(prefix);
                 }
                 let message = match prefix {
-                    Map(_) => "missing field `exchange`",
+                    Map(_) => MISSING_EXCHANGE,
                     _ => EMPTY_STATE,
                 };
                 Some(DecoderError::owned_rmp(message.to_owned(), store))
@@ -179,6 +191,53 @@ impl<'a> DecoderInput<'a> {
             Scalar(_) | Deferred => None,
         };
         error.map_or(Ok(prefix), Err)
+    }
+
+    /// Follow the root loop at 0x326670d up to the first Exchange value.
+    /// Skip unknown scalar and byte values through the same cursor rules
+    /// as 0x31d5e50. Leave nested and extension values at their marker.
+    pub fn seek_exchange(
+        &mut self,
+        mut store: impl FnMut(String) -> u64,
+    ) -> Result<RootDispatch<'a>, DecoderError> {
+        use RootDispatch::*;
+        let root = self.read_root_prefix(&mut store)?;
+        let pairs = match root {
+            CheckpointPrefix::Array(n) => {
+                return Ok(ArrayExchange { remaining: n - 1 });
+            }
+            CheckpointPrefix::Map(n) => n,
+            other => return Ok(Other(other)),
+        };
+        for remaining in (0..pairs).rev() {
+            match self.read_root_key()? {
+                RootKey::Exchange => return Ok(MapExchange { remaining }),
+                RootKey::Deferred => {
+                    return Ok(DeferredKey {
+                        pairs: remaining + 1,
+                    });
+                }
+                RootKey::Unknown => {}
+            }
+            if let Self::Rmp {
+                span_10: [0x80..=0x9f | 0xc7..=0xc9 | 0xd4..=0xd8 | 0xdc..=0xdf, ..],
+                ..
+            } = self
+            {
+                return Ok(DeferredIgnoredValue { remaining });
+            }
+            // Truncated scalar arguments in 0x14ba530 use a distinct
+            // static IO descriptor, even though its text is identical.
+            let numeric = matches!(
+                self,
+                Self::Rmp {
+                    span_10: [0xca..=0xd3, ..],
+                    ..
+                }
+            );
+            self.read_prefix_with_eof(if numeric { 0x63f8470 } else { 0x64622f0 })?;
+        }
+        Err(DecoderError::owned_rmp(MISSING_EXCHANGE.to_owned(), store))
     }
 
     /// Read the next key of a nonempty root map (0x3266718). Leave the
@@ -213,6 +272,13 @@ impl<'a> DecoderInput<'a> {
     /// Read one fresh marker at 0x3266520. Only the second span advances.
     /// The error image zeros unused padding and retains ELF descriptor VAs.
     pub fn read_prefix(&mut self) -> Result<CheckpointPrefix<'a>, DecoderError> {
+        self.read_prefix_with_eof(0x64622f0)
+    }
+
+    fn read_prefix_with_eof(
+        &mut self,
+        descriptor: u64,
+    ) -> Result<CheckpointPrefix<'a>, DecoderError> {
         use CheckpointPrefix::*;
         let Self::Rmp {
             span_10: cursor,
@@ -223,7 +289,7 @@ impl<'a> DecoderInput<'a> {
         else {
             return Ok(Deferred);
         };
-        let eof = |stage| DecoderError::Rmp([stage, 0x64622f0, 0, 0]);
+        let eof = |stage| DecoderError::Rmp([stage, descriptor, 0, 0]);
         let (&marker, rest) = cursor.split_first().ok_or_else(|| eof(0))?;
         let width = match marker {
             0x00..=0xc3 | 0xe0..=0xff => 0,

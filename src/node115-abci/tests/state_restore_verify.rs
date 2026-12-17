@@ -1023,3 +1023,45 @@ fn root_keys_preserve_the_value_and_defer_non_bytes() {
         })
         .unwrap();
 }
+
+#[test]
+fn seek_exchange_preserves_dispatch_position_and_scalar_eof() {
+    use node115_abci::state::restore::RootDispatch::*;
+    for (bytes, expected, tail) in [
+        (
+            &b"\x83\xa1x\xa1\xff\xa8exchange\x90"[..],
+            Ok(MapExchange { remaining: 1 }),
+            &[0x90][..],
+        ),
+        (
+            b"\x81\xa1x\xcd\x01",
+            Err(DecoderError::Rmp([1, 0x63f8470, 0, 0])),
+            &[],
+        ),
+        (
+            b"\x81\xa1x\xda\x01",
+            Err(DecoderError::Rmp([1, 0x64622f0, 0, 0])),
+            &[],
+        ),
+        (
+            b"\x81\xa1x\x91\x01",
+            Ok(DeferredIgnoredValue { remaining: 0 }),
+            &[0x91, 1],
+        ),
+        (b"\x81\x01", Ok(DeferredKey { pairs: 1 }), &[1]),
+    ] {
+        CheckpointFormat::Rmp
+            .decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
+                assert_eq!(input.seek_exchange(|_| panic!()), expected);
+                let DecoderInput::Rmp {
+                    span_10, word_22, ..
+                } = input
+                else {
+                    unreachable!()
+                };
+                assert_eq!((span_10, word_22), (tail, 31));
+                Ok(())
+            })
+            .unwrap();
+    }
+}
