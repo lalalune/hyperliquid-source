@@ -90,6 +90,93 @@
     333
    ],
    "non_relocation_difference_offsets": []
+  },
+  {
+   "start": 57452864,
+   "end": 57453446,
+   "va": "0x36ca940",
+   "symbol": "key_to_address",
+   "source_offset": 474,
+   "source_body_sha256": "fd415bf8716d87562c05f49a7fa8985fcfd9360f4312a8b759644e7ac6d09922",
+   "target_body_sha256": "a1766b8051bbf8db3c2de70235f8535b4ecd4f77fef6133fd9e66027b31f1d5e",
+   "relocations": [
+    {
+     "offset": 172,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 301,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 456,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 515,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 172,
+     "type": "R_X86_64_PLT32",
+     "target": "0x4551810",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by",
+     "callee_bytes": 283
+    },
+    {
+     "offset": 301,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64dfb50",
+     "symbol": "GOT slot for memcmp"
+    },
+    {
+     "offset": 456,
+     "type": "R_X86_64_PLT32",
+     "target": "0x4559a60",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by",
+     "callee_bytes": 455
+    },
+    {
+     "offset": 515,
+     "type": "R_X86_64_PLT32",
+     "target": "0x36dae30",
+     "symbol": "_ZN4core3ptr39drop_in_place$LT$node115_l1c..Error$GT$",
+     "callee_bytes": 842
+    }
+   ],
+   "bytes": 582,
+   "raw_equal_bytes": 569,
+   "relocation_bytes": 16,
+   "non_relocation_bytes": 566,
+   "equal_non_relocation_bytes": 566,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    172,
+    173,
+    174,
+    301,
+    302,
+    303,
+    304,
+    456,
+    457,
+    458,
+    515,
+    516,
+    517
+   ],
+   "non_relocation_difference_offsets": []
   }
  ]
 }
