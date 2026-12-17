@@ -88,7 +88,10 @@ def fallback_lookup(obj, query, index, callee):
     result = _ptr(callee(query, index), "callee result")
     if result is not None:
         return result
-    if obj is None:
+    # The object pointer is the rdi qword: a wide-zero spelling
+    # is the null object, exactly as _ptr already reads the
+    # array, default and callee-result slots in this model.
+    if _ptr(obj, "object") is None:
         raise ValueError("null object pointer")
     array = _ptr(obj["array_0xd10"], "array")
     if array is None:
