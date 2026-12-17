@@ -45,8 +45,10 @@
   not registered here) shows the fields: a String at `+0x0`, a second String
   at `+0x18`, the fallback outcome id at `+0x30`, the outcome-id BTreeSet at
   `+0x38` (its length is the count that `0x3c0a5b0` limits to 99) and a second
-  BTreeMap at `+0x50` (another clone_subtree instance, so other K/V types; the
-  rebuild uses `BTreeMap<u64, u64>`). Field names are guesses.
+  BTree collection at `+0x50` (another clone_subtree instance; this rebuild
+  uses `BTreeMap<u64, u64>`, while `../RE-007-node115-risk-question-add` shows
+  that a `BTreeSet` of a non-u64 element reproduces the clone; `settle` does
+  not touch the field). Field names are guesses.
 - The re-read of `+0x30` after the collect (step 5) only appears when the
   compiler sees the question type as not `Freeze`: for a `Freeze` type the
   first load is reused (we attribute this to rustc's MIR GVN, which treats

@@ -1,2 +1,9 @@
 Generated placed.bin, rejected.bin, comparison.json, and work/i3912/delta-batch2-action-wire-peer-relocations.json
 PASS: 193 action-wire windows upgraded (38 newly 100% raw-equal, 648 relocations placed, +2473 raw-equal B -> 113541/115219 B; 648/648 +8B shifts rejected, 193/193 1-bit flips & reversibility verified).
+
+== Frozen-input rebind (2026-12-17) ==
+$ sha256sum registry-inputs.json
+4fdad0d0238bd2f17373389e786afdd1489a19a9d995bfe5676ff98bc99bf1b8  registry-inputs.json
+$ python3 research/work-items/RE-005-i3912-action-wire-peer-relocations/rebuild.py --self-test
+PASS: 193 action-wire windows upgraded (38 newly 100% raw-equal, 648 relocations placed, +2473 raw-equal B -> 113541/115219 B; 648/648 +8B shifts rejected, 193/193 1-bit flips & reversibility verified).
+Negative: before freezing, the live sharded registry gave KeyError target (compact entries), then placed.bin mismatch (registry drift).

@@ -1,0 +1,9 @@
+2026-12-17, box b, Python 3.12.3, Capstone 5.0.7, origin/main 810efb73c
+$ python3 -B research/work-items/RE-009-node115-restore-mode1-admission/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+6 exact FDE extents, 45 instruction facts, 233 one-bit mutations rejected, 3 equivalent REX.B encodings
+sidecar l1/src/evm/evm_db.rs:189:67 template c00f2f6c745f6861736865732e6a736f6e
+hub fold call ['0x38b3be9'] EVM open 0x4524660 at 0x37bf00c
+marker or path-shape references after the restore: 0 ; control scan of the restore 0x44681e0 finds ['0x1696b90', '0x64e0928', '0x64e0950', '0x64e09e0']
+records.json matches
+exit=0

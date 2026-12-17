@@ -344,6 +344,12 @@ impl PersistentShardKvStore {
 
     /// Snapshot the fixture column families and publish completion markers.
     /// At 0x1693056 an existing regular EvmState marker skips the entire copy.
+    ///
+    /// Fixture-only publication: both markers go through `write_bytes_atomic`
+    /// (sibling `.tmp`, `sync_all`, `rename`). #115 creates the checkpoint in
+    /// 0x1692ca0 and publishes the typed marker at 0x1692e90 through 0x1505a50
+    /// (staged write below the configured base, external `mv`, no sync); see
+    /// `db_home::publish::Staging::touch` and RE-009-node115-restore-publication-staging.
     pub fn create_checkpoint(&self, checkpoint_root: &Path) -> io::Result<PathBuf> {
         let shard_ckpt = checkpoint_root.join(self.shard.dir_name());
         let shard_marker = self.shard.checkpoint_complete_marker_path(checkpoint_root);

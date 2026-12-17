@@ -16,6 +16,7 @@ pub mod request;
 pub mod state;
 pub mod serialize;
 pub mod tracker_field;
+pub mod vote_decision;
 
 pub use machine::{
     has_bridge_quorum, has_bridge_quorum_for_voters, Bridge2State, BridgeMachineError, BridgeTime,

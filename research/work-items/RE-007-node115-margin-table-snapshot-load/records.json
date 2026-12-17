@@ -27,12 +27,16 @@
   "0x3896d80": "0x3896ebb",
   "0x38b4700": "0x38b4a38",
   "0x38b6670": "0x38b66c5",
+  "0x3c41b70": "0x3c41fcf",
+  "0x3c43150": "0x3c432f4",
   "0x3cb6450": "0x3cb660a",
   "0x3cc5bd0": "0x3cc5cf6",
   "0x3d9a120": "0x3d9a219",
   "0x3db1790": "0x3db1954",
   "0x3f4a540": "0x3f4a632",
   "0x3f78ce0": "0x3f790ef",
+  "0x447edf0": "0x447f948",
+  "0x4556c50": "0x4556d6b",
   "0x469be20": "0x469c4f4",
   "0x4d72020": "0x4d72075",
   "0x4dbb260": "0x4dbb41a",
@@ -508,6 +512,90 @@
    "expected": "call 0x3fbc390"
   },
   {
+   "claim": "R1",
+   "va": "0x3c4315d",
+   "asm": "cmp edx, 0x32",
+   "hex": "83fa32",
+   "expected": "cmp edx, 0x32"
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c43160",
+   "asm": "jae 0x3c43191",
+   "hex": "732f",
+   "expected": "jae 0x3c43191"
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c43162",
+   "asm": "mov rbx, qword ptr [rsi + 0x58]",
+   "hex": "488b5e58",
+   "expected": "mov rbx, qword ptr [rsi + 0x58]"
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c43177",
+   "asm": "shl r14, 5",
+   "hex": "49c1e605",
+   "expected": "shl r14, 5"
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c43185",
+   "asm": "mov edx, 1",
+   "hex": "ba01000000",
+   "expected": "mov edx, 1"
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c43217",
+   "asm": "lea rax, [rsi + 0x30]",
+   "hex": "488d4630",
+   "expected": "lea rax, [rsi + 0x30]"
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c4322c",
+   "asm": "call 0x4556c50",
+   "hex": "e81f3a9100",
+   "expected": "call 0x4556c50"
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c43265",
+   "asm": "add rax, 8",
+   "hex": "4883c008",
+   "expected": "add rax, 8"
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c43272",
+   "asm": "lea rcx, [rax + 0x18]",
+   "hex": "488d4818",
+   "expected": "lea rcx, [rax + 0x18]"
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c43276",
+   "asm": "mov rbx, qword ptr [rax + 0x38]",
+   "hex": "488b5838",
+   "expected": "mov rbx, qword ptr [rax + 0x38]"
+  },
+  {
+   "claim": "S1",
+   "va": "0x3c41bea",
+   "asm": "mov ecx, 0x32",
+   "hex": "b932000000",
+   "expected": "mov ecx, 0x32"
+  },
+  {
+   "claim": "S1",
+   "va": "0x3c41d08",
+   "asm": "mov qword ptr [rsp + 0xd0], 0x32",
+   "hex": "48c78424d000000032000000",
+   "expected": "mov qword ptr [rsp + 0xd0], 0x32"
+  },
+  {
    "claim": "C1",
    "va": "0x3896e51",
    "rip_target": "0x64df4a0",
@@ -546,6 +634,30 @@
    "hex": "488d15b096c104",
    "expected_target": "0x641d0a0",
    "note": "expecting \"struct PerpMeta with 5 elements\""
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c43169",
+   "rip_target": "0x64fd8f0",
+   "hex": "8b0581a78b02",
+   "expected_target": "0x64fd8f0",
+   "note": "built-in LazyLock state dword"
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c4317b",
+   "rip_target": "0x64fb8f0",
+   "hex": "488d0d6e878b02",
+   "expected_target": "0x64fb8f0",
+   "note": "built-in rows, 32 bytes each"
+  },
+  {
+   "claim": "R1",
+   "va": "0x3c432ee",
+   "rip_target": "0x64df830",
+   "hex": "ff153cc58902",
+   "expected_target": "0x64df830",
+   "note": "missing custom ID: unwrap failure"
   }
  ],
  "strings": [
@@ -646,6 +758,21 @@
     "0x55b4e4e",
     "0x55b2720"
    ]
+  ],
+  "seed_direct": [],
+  "seed_slots": [
+   "0x64e9658"
+  ],
+  "seed_slot_users": [
+   [
+    "0x447f01b",
+    "0x447edf0"
+   ]
+  ],
+  "resolver_calls": [
+   "0x4556c50",
+   "0x64df830",
+   "0x64df9f0"
   ],
   "body_calls": {
    "0x3896d80": [
@@ -1030,6 +1157,8 @@
     "0x46a34d0"
    ],
    "0x64e6b18": [],
+   "0x3c41b70": [],
+   "0x64e9658": [],
    "0x3db1790": [],
    "0x37c0740": [
     "0x16e79f4"
@@ -2051,6 +2180,181 @@
      ]
     ],
     "head": 0
+   }
+  ],
+  "resolve": [
+   {
+    "tables": [
+     [
+      7,
+      3,
+      [
+       [
+        0,
+        2,
+        0
+       ]
+      ],
+      1
+     ],
+     [
+      0,
+      4,
+      [
+       [
+        0,
+        3,
+        0
+       ]
+      ],
+      2
+     ],
+     [
+      50,
+      5,
+      [
+       [
+        7,
+        200,
+        0
+       ]
+      ],
+      3
+     ]
+    ],
+    "map_ids": [
+     0,
+     7,
+     50
+    ],
+    "queries": [
+     {
+      "id": 0,
+      "result": "builtin",
+      "name_and_metadata": [
+       1,
+       0,
+       22616
+      ]
+     },
+     {
+      "id": 7,
+      "result": "builtin",
+      "name_and_metadata": [
+       1,
+       0,
+       22616
+      ]
+     },
+     {
+      "id": 49,
+      "result": "builtin",
+      "name_and_metadata": [
+       1,
+       0,
+       22616
+      ]
+     },
+     {
+      "id": 50,
+      "result": "loaded",
+      "borrows_map_entry": true,
+      "name_len": 5,
+      "metadata": 3,
+      "rows": [
+       [
+        7,
+        0,
+        0,
+        0,
+        200
+       ]
+      ]
+     },
+     {
+      "id": 51,
+      "result": "panic"
+     },
+     {
+      "id": 4294967295,
+      "result": "panic"
+     }
+    ],
+    "name": "id_50_loaded"
+   },
+   {
+    "tables": [
+     [
+      7,
+      3,
+      [
+       [
+        0,
+        2,
+        0
+       ]
+      ],
+      1
+     ],
+     [
+      0,
+      4,
+      [
+       [
+        0,
+        3,
+        0
+       ]
+      ],
+      2
+     ]
+    ],
+    "map_ids": [
+     0,
+     7
+    ],
+    "queries": [
+     {
+      "id": 0,
+      "result": "builtin",
+      "name_and_metadata": [
+       1,
+       0,
+       22616
+      ]
+     },
+     {
+      "id": 7,
+      "result": "builtin",
+      "name_and_metadata": [
+       1,
+       0,
+       22616
+      ]
+     },
+     {
+      "id": 49,
+      "result": "builtin",
+      "name_and_metadata": [
+       1,
+       0,
+       22616
+      ]
+     },
+     {
+      "id": 50,
+      "result": "panic"
+     },
+     {
+      "id": 51,
+      "result": "panic"
+     },
+     {
+      "id": 4294967295,
+      "result": "panic"
+     }
+    ],
+    "name": "id_50_absent"
    }
   ]
  }

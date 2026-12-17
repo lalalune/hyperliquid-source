@@ -30,6 +30,15 @@ VARIANTS = {
     "key_not_captured": [("    std::hint::black_box(key);\n", "")],
     "separate_early_returns": [EARLY],
     "unscoped_count_key": [UNSCOPED],
+    "budget_row_at_copied": [("let (filled, cancelled) = (row.filled, row.cancelled);",
+                              "let (filled, cancelled, row_at) = (row.filled, row.cancelled, row.at);"),
+                             ("std::cmp::max(row.at,", "std::cmp::max(row_at,")],
+    "budget_computed_last": [("    let budget = 10_000 + total / 100;\n", ""),
+                             ("        budget,\n", "        budget: 10_000 + total / 100,\n")],
+    "budget_differences_inline": [("    let under = cancelled.saturating_sub(filled);\n"
+                                   "    let over = filled.saturating_sub(cancelled);\n", ""),
+                                  ("        over,\n", "        over: filled.saturating_sub(cancelled),\n"),
+                                  ("        under,\n", "        under: cancelled.saturating_sub(filled),\n")],
 }
 
 

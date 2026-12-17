@@ -64,7 +64,7 @@ class TokioRayonVtableCensus115Tests(unittest.TestCase):
 
     def test_placements_cover_the_census(self):
         original = {r["id"]: r for r in self.doc["records"]}
-        registered = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows.json").read_bytes())["windows"]
+        registered = {w["id"]: w for w in byte_progress.load_registry(ROOT)["windows"]
                       if w["id"] in original}
         covered = set()
         counts = {"task-deallocation": 36, "task-harness": 56, "task-polls": 21,

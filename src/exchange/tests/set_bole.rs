@@ -20,6 +20,7 @@ fn settings(flag: bool) -> BoleSettings {
         maxima: [UNSET; 2],
     };
     BoleSettings {
+        time_constant: Some(UNSET as f64),
         borrow_lend: Settings {
             limits,
             block_borrow: flag,
@@ -75,7 +76,8 @@ fn writes(after: &BoleSettings, flag: bool) -> String {
         .iter()
         .filter(|(_, value)| *value != flag)
         .map(|(at, value)| format!("{at}={}", u8::from(*value)));
-    let found: Vec<_> = words.chain(flags).collect();
+    let constant = (after.time_constant != Some(UNSET as f64)).then(|| "670".to_string());
+    let found: Vec<_> = constant.into_iter().chain(words).chain(flags).collect();
     if found.is_empty() {
         "-".into()
     } else {
@@ -129,6 +131,9 @@ fn vote<'a>(variant: &str, fields: &'a str) -> SetBole<'a> {
 fn failure(error: &SetBoleError) -> String {
     match error {
         SetBoleError::AmountOutOfRange(value) => format!("340:{value}"),
+        SetBoleError::NegativeTimeConstant => "340".into(),
+        SetBoleError::Mainnet => "145".into(),
+        SetBoleError::Amount(tag) => tag.to_string(),
         SetBoleError::NoReserve => "241:0".into(),
         SetBoleError::IndexTooLow => "241:11".into(),
         SetBoleError::Vote(ReserveVoteError::Rejected) => "241:12".into(),
@@ -270,4 +275,93 @@ fn liquidator_tokens_match_the_target() {
         seen += 1;
     }
     assert_eq!(seen, 375);
+}
+
+/// Texts in these rows hold no escapes other than the Arabic digit.
+fn quoted(text: &str) -> Option<&str> {
+    (text != "none").then(|| text.strip_prefix('"').unwrap().strip_suffix('"').unwrap())
+}
+
+#[test]
+fn time_constants_match_the_target() {
+    let ((meta, token_spots), prices) = (spot_meta(), BTreeMap::new());
+    let spot = SpotView {
+        meta: &meta,
+        token_spots: &token_spots,
+        prices: &prices,
+    };
+    let mut seen = 0;
+    for line in include_str!("data/set_bole_time_constant.tsv")
+        .lines()
+        .skip(1)
+    {
+        let f: Vec<_> = line.split('\t').collect();
+        let mut after = settings(false);
+        let vote = SetBole::TimeConstant(quoted(f[0]));
+        let result = vote.apply(&mut after, &spot, &mut reserves(), &mut BTreeMap::new());
+        let stored = match after.time_constant {
+            Some(value) if value == UNSET as f64 => "=".into(),
+            Some(value) => format!("{:016x}", value.to_bits()),
+            None => "none".into(),
+        };
+        let result = result.map_or_else(|error| failure(&error), |()| "ok".into());
+        assert_eq!([&result, &stored], [f[1], f[2]], "{line}");
+        after.time_constant = Some(UNSET as f64);
+        assert_eq!(writes(&after, false), "-", "{line}");
+        seen += 1;
+    }
+    assert_eq!(seen, 74);
+}
+
+#[test]
+fn testnet_actions_match_the_target() {
+    use exchange::action_wire::user::BorrowLendOperation::*;
+    let ((meta, token_spots), prices) = (spot_meta(), BTreeMap::new());
+    let spot = SpotView {
+        meta: &meta,
+        token_spots: &token_spots,
+        prices: &prices,
+    };
+    let mut seen = 0;
+    for line in include_str!("data/set_bole_testnet_action.tsv")
+        .lines()
+        .skip(1)
+    {
+        let f: Vec<_> = line.split('\t').collect();
+        let operations = [Borrow, Supply, Repay, Withdraw];
+        let action = TestnetAction {
+            user: [7; 20],
+            amount: quoted(f[2]),
+            token: f[1].parse().unwrap(),
+            operation: operations[f[3].parse::<usize>().unwrap()],
+        };
+        let (result, call) = match action.call(f[0].parse().unwrap(), &spot) {
+            Err(error) => (failure(&error), "-".into()),
+            Ok(call) => {
+                assert_eq!((call.user, call.operation), (action.user, action.operation));
+                let amount = call.amount.map_or("-".into(), |amount| amount.to_string());
+                ("called".into(), format!("{amount}:{}:{}", call.token, f[3]))
+            }
+        };
+        assert_eq!([&result, &call], [f[4], f[5]], "{line}");
+        seen += 1;
+    }
+    assert_eq!(seen, 305);
+}
+
+#[test]
+fn backstop_order_sizes_match_the_target() {
+    let float = |text: &str| f64::from_bits(u64::from_str_radix(text, 16).unwrap());
+    let mut seen = 0;
+    for line in include_str!("data/backstop_order_size.tsv").lines().skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        let constant = (f[0] != "none").then(|| float(f[0]));
+        let [size, px, min_value] = [f[2], f[3], f[4]].map(|text| text.parse().unwrap());
+        let px = NonZeroU64::new(px).unwrap();
+        let order = backstop_order_size(constant, float(f[1]), size, px, min_value);
+        let order = order.map_or("none".into(), |size| size.to_string());
+        assert_eq!(order, f[5], "{line}");
+        seen += 1;
+    }
+    assert_eq!(seen, 384);
 }

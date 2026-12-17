@@ -1,0 +1,12 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-009-node115-abci-tree-intoiter-drop/record.py --out work/abci-tree-intoiter --write
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x59d11c0 _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1fa2ba216043fe15E 188 66b3fe5a213724f20740429bbb934d3a955a7e81becb2a3d5e0df2eb8d57df6b {'bytes': 188, 'raw_equal_bytes': 168, 'relocation_bytes': 24, 'non_relocation_bytes': 164, 'equal_non_relocation_bytes': 164, 'raw_equal': False, 'relocation_qualified': True}
+opcode mutation rejected, destination mutation detected
+6 relocation destinations bound; call sites in registered abci windows: [('node115-fp-w9-abci-5afa3b0', '0x5afa58e'), ('node115-fp-w9-abci-5afa3b0', '0x5afa5bc'), ('node115-fp-w9-abci-5afa5d0', '0x5afa7ae'), ('node115-fp-w9-abci-5afa5d0', '0x5afa7dc')]
+FDEs of 188 B relocation-qualified against the compiled body: ['0x2823500', '0x3d65550', '0x59d11c0', '0x59d2210', '0x59d3c70']
+control element enum Branch(Vec<Tree>) | Map(BTreeMap<u64, Tree>) | Leaf([u64; 12]) [268] relocation_qualified False
+control element enum Branch(Vec<Tree>) | Leaf([u64; 12]) [252] relocation_qualified False
+bodies.bin 66b3fe5a213724f20740429bbb934d3a955a7e81becb2a3d5e0df2eb8d57df6b
+compiled.json d5d6dca4aa9647e03e36c140bd3efe233ed791b91f41e906354d0279eb646f60

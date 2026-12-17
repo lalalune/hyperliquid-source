@@ -193,8 +193,9 @@ modern cutoff, cold surcharge, reserve, folding, cache bit 0 and insertion,
 revert flag and order, address exemption, not-existing balance, basic-read
 nonce, tag-8 target field; SLOAD failure status, cutoff, skip gate, cold charge
 before spec 7, warm charge, skipped push, pushed field, absent-account
-lookup); each fails at least one of the crate's 17 tests (`mutations.json`;
-14 here plus the 3 dispatch tests of `RE-011-node115-dispatch-static-gas`).
+lookup); each fails at least one of the crate's 18 tests (`mutations.json`;
+14 here, the 3 dispatch tests of `RE-011-node115-dispatch-static-gas` and the
+account-arm replay of `RE-011-node115-undo-account-arms`).
 
 ## Executed-code validation
 

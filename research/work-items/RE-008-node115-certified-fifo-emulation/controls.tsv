@@ -1,0 +1,9 @@
+id	va	original	patched	mutation	changed_vectors	vector_ids
+C01	0x2cacf97	7662	7262	insertion trim jbe->jb: trims at length == limit	4	F02,F10,F14,T02
+C02	0x2cacea1	0f8654010000	0f8254010000	replacement trim jbe->jb	2	U01,U03
+C03	0x2cacf93	483b4340	483b4338	insertion compares the map length word +0x38, not the limit	13	F03,F04,F05,F06,F07,F08,F09,F15,F16,T01,T03,T04,T05
+C04	0x2cacfda	488b04ca	488b04f2	evict the key at the new front instead of the old one	13	F03,F04,F05,F06,F07,F08,F09,F15,F16,T01,T03,T04,T05
+C05	0x2db9bac	49837f183f	49837f183e	ring->tree threshold 63 -> 62	1	F14
+C06	0x2db9a6f	4883f820	4883f821	tree->ring lookup threshold 32 -> 33	6	T02,T03,T04,T05,U03,U04
+C07	0x2dcb5e8	4983ff1f	4983ff20	tree->ring removal threshold 31 -> 32	4	F16,T03,T04,T05
+C08	0x2cacff9	77b5	73b5	insertion trim loop ja->jae	13	F03,F04,F05,F06,F07,F08,F09,F15,F16,T01,T03,T04,T05

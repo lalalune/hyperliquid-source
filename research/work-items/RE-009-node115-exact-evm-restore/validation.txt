@@ -55,3 +55,37 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
 0x3915d30 751 751 (658, 'raw equal, all byte changes rejected')
 0x3d65110 123 123 (115, 'raw equal, all byte changes rejected')
 0x38f5e80 8 8 (8, 'raw equal, all byte changes rejected')
+
+2026-12-17 rerun after review finding 2 (lib.rs publishes the 0x1692e90 marker through
+Staging::touch). Box b, rustc 1.95.0 (59807616e 2026-04-14), offline, fresh absolute target directory.
+ROCKSDB_LIB_DIR and SNAPPY_LIB_DIR point to archives built from the locked
+librocksdb-sys 0.11.0+8.1.1 sources:
+aa28ad4ea92216afb376780b21522027e5801cba05300f59107753f66628db83  librocksdb.a
+9e2209344ec444814762d98895538b87f995bc5f167c9b0a6c0641f7e40ff5db  libsnappy.a
+bash research/work-items/RE-009-node115-exact-evm-restore/check.sh <target>
+
+thread 'main' (PID) panicked at probe.rs:56:10:
+called `Result::unwrap()` on an `Err` value: unable to load any current checkpoint from ["<private>/data/src/checkpoint/115"] ["<private>/data/src/checkpoint/115"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'main' (PID) panicked at probe.rs:59:10:
+called `Option::unwrap()` on a `None` value
+Both scan error and absent height preserved stale files, skipped height writes and released ownership.
+116, 115, 114 chose 115. Marked shard retained older bytes, save refreshed hashes, mode zero skipped destination checkpoint.
+
+thread 'main' (PID) panicked at probe.rs:49:6:
+called `Result::unwrap()` on an `Err` value: Custom { kind: NotADirectory, error: "checkpoint EvmState directory unavailable" }
+
+thread 'main' (PID) panicked at probe.rs:49:6:
+called `Result::unwrap()` on an `Err` value: Custom { kind: Other, error: "failed copy" }
+Copy error followed cleanup and allowed immediate retry. Unreadable sidecar rebuilt from the older restored DB.
+First-time saves at zero and u64::MAX were discovered and reopened. Live DB still readable.
+12 complete FDE decodes, 99 rejected one-byte changes
+12 complete FDEs, 186 instruction and data changes rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x3915d30 751 751 (658, 'raw equal, all byte changes rejected')
+0x3d65110 123 123 (115, 'raw equal, all byte changes rejected')
+0x38f5e80 8 8 (8, 'raw equal, all byte changes rejected')
+The --write pass before this check changed only 15 compiler symbol
+names in records.json; the committed records.json is kept. probe.rs now expects the
+directory at the 115 marker to hold the staged empty files moved into it.

@@ -91,7 +91,7 @@ carries a RELATIVE relocation to `0x17785f0`, and the `Once` state at
 `0x64f0710` starts as 3 (INCOMPLETE; COMPLETE is 0). Other packets register
 `0x17785f0` as `StaticConfig::new` and `0x1774c80`/`0x1774bf0` as the
 `LazyLock<StaticConfig>` shims in `research/byte-windows.json`. The
-verifier checks those labels. The RE-015 harness in
+verifier checks those labels in the index and in the shard files it lists. The RE-015 harness in
 `RE-015-i3909-cgu-reloc-placements` reconstructs that initializer as a
 home-directory lookup that selects `~/cham` or `~/hl` and may create
 `~/hl`. This packet does not re-derive that body.

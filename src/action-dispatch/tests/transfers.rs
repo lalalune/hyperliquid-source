@@ -447,6 +447,25 @@ fn sub_account_spot_checks_original_ownership_in_both_directions() {
 }
 
 #[test]
+fn sub_account_spot_disabled_sends_precede_class_rejection() {
+    let mut raw = action(33);
+    raw[0x38..0x4c].copy_from_slice(&DEST);
+    let fields: &[(usize, &[u8])] = &[(8, b"T"), (32, b"1")];
+    let rows = [registered_sub_account(USER)];
+    // At 0x2c189eb only the zero branch reaches the first class lookup.
+    let mut ctx = context(4);
+    ctx.transfer_classes.insert(DEST, 0);
+    assert_eq!(
+        run_with_sends(&mut raw, fields, &ctx, &rows, true),
+        Err(Rejected(0x108))
+    );
+    assert_eq!(
+        run_with_sends(&mut raw, fields, &ctx, &rows, false),
+        Err(Rejected(0x185))
+    );
+}
+
+#[test]
 fn sub_account_spot_orders_the_class_owner_and_text_checks() {
     let mut raw = action(33);
     let mut ctx = context(3);

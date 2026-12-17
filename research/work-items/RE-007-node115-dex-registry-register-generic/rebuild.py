@@ -52,6 +52,18 @@ WINDOW_SPECS = [
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild (generic monomorph)",
     },
+    {
+        "id": "node115-fp-dexreg-register-generic-557d9f0",
+        "label": "l1/dex_registry generic pdi lookup + name len <= 100 guard + resolve? + submit (state with clearinghouses at +0x7c0, second codegen-unit copy) (0x557d9f0)",
+        "component": "dex-registry",
+        "dependency": None,
+        "unit": "main",
+        "symbol_substr": "dexreg_registerNtB2_2StE",
+        "start": 0x557D9F0,
+        "end": 0x557DBB7,
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild (generic monomorph, duplicate instantiation in a second codegen unit)",
+    },
 ]
 
 
@@ -444,7 +456,7 @@ def main() -> int:
         args.write_delta.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
 
     print(
-        f"PASS: {sm['window_count']}/2 dex-registry FDEs verified "
+        f"PASS: {sm['window_count']}/{len(WINDOW_SPECS)} dex-registry FDEs verified "
         f"({sm['total_bytes']} B first-party; raw_equal={sm['raw_equal_bytes']}/{sm['total_bytes']} B, "
         f"reloc={sm['relocation_bytes']} B, negative_controls={neg}/6)"
     )

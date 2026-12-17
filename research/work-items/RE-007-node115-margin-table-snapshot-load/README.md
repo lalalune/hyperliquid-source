@@ -14,7 +14,9 @@
   `0x37c0740`, `0x3cc5bd0` and `0x3d9a120`; the ten value readers that call it;
   the table-ID map builder `0x2da0cd0` and its two instruction-identical twins;
   the thirteen ID-map readers; the `PerpMeta` field offsets from the sequence
-  visitor `0x18039c0`.
+  visitor `0x18039c0`; the resolver `0x3c43150` with its search `0x4556c50`
+  run on a loaded map, and the references to the seed `0x3c41b70` (R, added
+  after review).
 - Scope excluded: tree builds above 64 rows (`0x387b360`, `0x23aa350`, not
   emulated), the sort used for 21 or more rows (slot `0x64e9120`), any
   post-load pass over the map other than the validator, and the asset-side
@@ -33,18 +35,20 @@ repository root with the target materialized. No process is started from the
 target. `emulate.py` interprets target instructions in `tools/x86_115.py`.
 It models only malloc (slot `0x64df480`), free (`0x64df4a0`), the
 reallocation slot `0x64df588` (called as pointer and new size), and the
-`memcpy`/`memmove` imports (`0x64df508`, `0x64df568`).
+`memcpy`/`memmove` imports (`0x64df508`, `0x64df568`). For the resolver runs
+it also turns the unwrap-failure slot `0x64df830` into a recorded panic and
+sets the built-in LazyLock state (R2).
 
 ```sh
 D=research/work-items/RE-007-node115-margin-table-snapshot-load
-python3 "$D/verify.py"          # 0 problems, 71 anchors, 15+8 vectors, 14/14 controls
+python3 "$D/verify.py"          # 0 problems, 86 anchors, 15+8+2 vectors, 18/18 controls
 python3 "$D/emulate.py" --rust  # the vector block in the Rust test
 sha256sum -c "$D/MANIFEST.sha256"
 CARGO_TARGET_DIR=work/target/risk-exchange cargo test --offline --locked \
   --manifest-path src/clearinghouse/Cargo.toml
 ```
 
-A full `verify.py` run takes about 30 s with a 1.5 GB peak.
+A full `verify.py` run takes about 35 s with a 1.7 GB peak.
 
 ## Evidence
 
@@ -150,6 +154,46 @@ description convert unchanged. The ID builder accepts `[0, 1, 49, 50, 51,
 u32::MAX]` and sorts `[100, 3, 77]`. It rejects `[51, 51]` and
 `[60, 52, 60]`.
 
+### R: the resolver on a loaded map (added after review)
+
+Correction: the first version of this packet said that loaded IDs below 51
+resolve to built-ins. The resolver's bound is 50, so a loaded ID 50 is served
+from the map. The text in "Implementation and comparison" is corrected below.
+
+- R1. `cmp edx, 0x32` at `0x3c4315d` and `jae 0x3c43191` at `0x3c43160`
+  send IDs >= 50 to the map arm (`lea rax, [rsi + 0x30]` at `0x3c43217`,
+  search `0x4556c50` at `0x3c4322c`). The arm returns value+0x18 as the tiers
+  (`0x3c43272`), with value = entry+8 (`0x3c43265`) and metadata at value+0x38
+  (`0x3c43276`). IDs below 50 take the built-in arm. It returns row
+  `0x64fb8f0 + 32 * ID` (`0x3c4317b`, `shl r14, 5` at `0x3c43177`), name
+  pointer 1 with length 0 (`0x3c43185`), and the store's +0x58 word
+  (`0x3c43162`). The resolver calls only the search, the LazyLock slot
+  `0x64df9f0` and the unwrap-failure slot `0x64df830` (`0x3c432ee`).
+- R2 (emulated). `emulate.py` converts the tables with `0x3896d80`, builds
+  their map with `0x2da0cd0`, puts it at store+0x30 and runs `0x3c43150` and
+  `0x4556c50`. The image holds 3 in the built-in LazyLock state dword
+  `0x64fd8f0` (read at `0x3c43169`). The harness sets it to 0, so the built-in
+  arm returns its row pointer without running the initializer. Only the arm
+  taken and the returned pointers are claimed.
+
+  | Loaded IDs | 0 | 7 | 49 | 50 | 51 | `u32::MAX` |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 0, 7, 50 | built-in | built-in | built-in | loaded table | panic | panic |
+  | 0, 7 | built-in | built-in | built-in | panic | panic | panic |
+
+  The loaded ID-50 table has the tier (7, 200, 0), which fails registration
+  rules V5 and V6. The resolver returns it as stored: rows (7, 0, 0, 0, 200),
+  name length 5 and metadata 3, all borrowed from the map entry.
+- S1. The seed `0x3c41b70` stores its table under key 50 (`mov ecx, 0x32` at
+  `0x3c41bea`; `0x3c41d08`). Its only reference is slot `0x64e9658`. The one
+  user of that slot is in FDE `0x447edf0`, which is not one of the loader
+  functions above.
+
+Inference: when the map is loaded, key 50 holds whatever the state supplies
+under ID 50, or nothing. The loader functions do not insert the seed that
+registration keeps there. A post-load pass that re-seeds key 50 is not
+excluded. The resolver never returns loaded tables with IDs below 50.
+
 ## Implementation and comparison
 
 New module `src/clearinghouse/src/margin_table_snapshot.rs`:
@@ -161,30 +205,38 @@ immediates) and `DUPLICATE_KEY`. It produces the existing `StoredTable` and
 `verify.py` regenerates and compares byte for byte. It also checks:
 
 - that six loaded tables resolve while `validate_margin_table` rejects them;
-- that loaded IDs below 51 are kept but resolve to built-ins;
+- the resolver arms emulated in R2, for both loaded maps;
+- that loaded IDs below 50 are kept but resolve to built-ins, while a loaded
+  ID 50 with first bound 7 and leverage 200 is returned unvalidated. The first
+  version said "below 51" here and in the test name; R1 corrects both;
 - that 150 tables load as a tree.
 
 No compiled function is compared with the target and no byte window is claimed.
 
 ## Results and limitations
 
-`verify.py` checks 71 anchors, 4 strings, 23 vectors, the call sets and caller
-sets above, and the Rust binding. It rejects 14 of 14 controls:
+`verify.py` checks 86 anchors, 4 strings, 25 vectors, the call sets and caller
+sets above, and the Rust binding. It rejects 18 of 18 controls:
 
 - one flipped byte per claim group;
 - a planted direct validator call in `0x3896d80`;
 - a planted validator-slot call in `0x2da0cd0`;
 - the dedup branch inverted under emulation;
 - the duplicate-ID branch inverted under emulation;
+- the resolver bound moved from 50 to 51 under emulation (`0x3c4315f`);
 - a changed vector;
-- a changed threshold.
+- a changed threshold;
+- a changed loaded ID-50 row.
 
-The crate passes its unit and integration tests. No acceptance gate changes.
+The crate passes its unit and integration tests. With the model's bound moved
+to `id < 51`, both resolver tests fail. No acceptance gate changes.
 
 Consequence for the Rust: code that reads custom tables must not assume a first
 bound of 0, one to three tiers, leverage <= 50 or decreasing leverage,
 coherent next-bound links, registration deductions, IDs above 50 or at most
-100 tables. Tables that came from state can break all of these. Of the update-leverage gate's
+100 tables. Tables that came from state can break all of these. A loaded ID 50
+takes the seed's key and resolves unvalidated. A loaded map without ID 50
+makes resolving 50 panic (R2). Of the update-leverage gate's
 premises, nonzero leverage still holds for the JSON readers (N1), but a tier at key 0 does not, and
 an empty loaded table reaches the `first_tier` panic.
 
@@ -195,7 +247,9 @@ Unresolved:
 - Tree builds above 64 entries were not emulated.
 - The non-JSON tier visitors' leverage decoder is not path-checked (N1).
 - A post-load pass with its own checks is not excluded. Only the registration
-  validator is excluded.
+  validator is excluded. Such a pass could also re-insert the seed at key 50.
+- The resolver's tree arm (more than 64 loaded tables) and the built-in
+  initializer were not run in R2.
 - The field-name-to-offset mapping in P is an inference.
 
 Next question: can any writer store margin-table ID 0, or an ID with no

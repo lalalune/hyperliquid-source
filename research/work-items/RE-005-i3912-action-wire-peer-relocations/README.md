@@ -41,3 +41,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 "$d/rebuild.py" --self-test
 (cd "$d" && sha256sum -c MANIFEST.sha256)
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests/test_action_wire_i3912_peer_relocations_115.py
 ```
+
+## Frozen input
+
+`registry-inputs.json` holds the 739 node115 action-wire registry windows and the 28 evidence pins rebuild.py reads, taken from research/byte-windows.json at a9c712092, when this packet was generated. The self-test reads it by default. Later placements supersede live registry entries, so the live registry no longer reproduces the committed outputs. `--registry research/byte-windows.json` still replays against the live registry.

@@ -66,12 +66,32 @@ class TestTransportRwlockMaybeBlockInPlace115(unittest.TestCase):
         self.assertEqual(res["stage"]["staged_raw_equal_bytes"], 3687)
 
     def test_live_double_build_and_rust_unit_tests(self) -> None:
+        env = os.environ.copy()
+        env["CARGO_NET_OFFLINE"] = "true"
+        probe = subprocess.run(
+            [
+                "cargo",
+                "+1.95.0",
+                "metadata",
+                "--offline",
+                "--locked",
+                "--format-version",
+                "1",
+                "--manifest-path",
+                str(PACKET / "Cargo.toml"),
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        if probe.returncode != 0:
+            self.skipTest(
+                f"offline cargo cache missing locked tokio 1.53.1 deps: {probe.stderr.strip()}"
+            )
         res = mod.generate_and_verify(write=False, double_build=True, no_build=False)
         self.assertEqual(res["comparison"]["totals"]["placed_raw_equal_bytes"], 3687)
         with tempfile.TemporaryDirectory(prefix="rwlock-bip-test-") as td:
-            env = os.environ.copy()
             env["CARGO_TARGET_DIR"] = td
-            env["CARGO_NET_OFFLINE"] = "true"
             proc = subprocess.run(
                 [
                     "cargo",

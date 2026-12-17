@@ -6,7 +6,8 @@
 //! interprets the complete FDE with hooked import slots, and
 //! `research/work-items/RE-001-node115-entropy-provider-rust` replays its 47
 //! rows through this crate. The reseed helper `0x5bb9850` calls the body
-//! through slot `0x64e22f8` at `0x5bb987c`.
+//! through slot `0x64e22f8` at `0x5bb987c`; [`entropy_outcome`] maps that
+//! call to the `EntropyOutcome` of `node115-rng-buffer-selection`.
 //!
 //! Every import the body calls (the `syscall` probe and fill,
 //! `__errno_location`, the mutex, `open`, `poll`, `close` and `read`) is an
@@ -16,6 +17,7 @@
 #![forbid(unsafe_code)]
 
 use core::ffi::CStr;
+use node115_rng_buffer_selection::EntropyOutcome;
 
 /// Load-time value of both cache words (`.data` `0x64f06b0`, `0x64f06b8`).
 pub const UNINIT: u64 = u64::MAX;
@@ -37,6 +39,9 @@ pub const RANDOM_PATH: &CStr = c"/dev/random";
 pub const URANDOM_PATH: &CStr = c"/dev/urandom";
 /// Flags of both `open` calls (`0x1771abc`, `0x1771b2c`).
 pub const OPEN_FLAGS: i32 = 0x80000;
+/// Length of the reseed helper's request: `0x5bb9868..0x5bb9870` zero 32
+/// stack bytes and `0x5bb9877 mov esi,0x20` passes the length.
+pub const SEED_BYTES: usize = 32;
 /// `events` of the stack poll record (`0x1771ae1`); `revents` starts at 0.
 pub const POLL_EVENTS: i16 = 1;
 /// Timeout of every poll call (`0x1771af3`, `0x1771b92`); `nfds` is 1.
@@ -155,6 +160,21 @@ pub fn fill(caches: &mut Caches, os: &mut impl Os, dest: &mut [u8]) -> u32 {
     }
     // `0x1771a49 mov edi,r15d`: only the low 32 bits of the cache.
     fill_loop(os, Source::Device(caches.fd as u32 as i32), dest)
+}
+
+/// The reseed helper's use of the provider (`0x5bb9868..0x5bb9884`): fill a
+/// zeroed 32-byte buffer, then branch only on EAX (`0x5bb9882 test eax,eax`).
+/// Status 0 yields the buffer as [`EntropyOutcome::Seed`]
+/// (`0x5bb98e7..0x5bb98f5` copy it). Any nonzero status yields
+/// [`EntropyOutcome::Unavailable`]; the helper keeps the status only in a
+/// 4-byte box that it frees again (`0x5bb9886..0x5bb98a8`). Allocation
+/// failure of that box (`0x5bb9933`) is outside this adapter.
+pub fn entropy_outcome(caches: &mut Caches, os: &mut impl Os) -> EntropyOutcome {
+    let mut seed = [0; SEED_BYTES];
+    match fill(caches, os, &mut seed) {
+        0 => EntropyOutcome::Seed(seed),
+        _ => EntropyOutcome::Unavailable,
+    }
 }
 
 #[derive(Clone, Copy)]

@@ -1,0 +1,659 @@
+{
+ "blake3_iv_at_0x457ae0": "67e6096a85ae67bb72f36e3c3af54fa57f520e518c68059babd9831f19cde05b",
+ "descriptors": {
+  "0x649a6f0": {
+   "align": 8,
+   "create": "0x14196d0",
+   "drop": "0x0",
+   "role": "u64 count",
+   "size": "0x8",
+   "visit": "0x14199b0"
+  },
+  "0x649c768": {
+   "align": 1,
+   "create": "0x44e7ec0",
+   "drop": "0x0",
+   "role": "32-byte key",
+   "size": "0x20",
+   "visit": "0x44eade0"
+  },
+  "0x649c858": {
+   "align": 8,
+   "create": "0x47194f0",
+   "drop": "0x4df9000",
+   "role": "P (0xf0 bytes)",
+   "size": "0xf0",
+   "visit": "0x4719570"
+  },
+  "0x649c880": {
+   "align": 8,
+   "create": "0x534b5f0",
+   "drop": "0x4deca90",
+   "role": "map value (0x40 bytes)",
+   "size": "0x40",
+   "visit": "0x534b640"
+  },
+  "0x649cab0": {
+   "align": 1,
+   "create": "0x1419df0",
+   "drop": "0x0",
+   "role": "zero-sized key",
+   "size": "0x0",
+   "visit": "0x4d3f7f0"
+  },
+  "0x649cad8": {
+   "align": 8,
+   "create": "0x534b800",
+   "drop": "0x4df05f0",
+   "role": "record",
+   "size": "0x110",
+   "visit": "0x534b990"
+  },
+  "0x649cb00": {
+   "align": 1,
+   "create": "0x14ce9e0",
+   "drop": "0x0",
+   "role": "20-byte key",
+   "size": "0x14",
+   "visit": "0x14ce9f0"
+  },
+  "0x64a61d8": {
+   "align": 8,
+   "create": "0x141b600",
+   "drop": "0x53db5e0",
+   "role": "name",
+   "size": "0x18",
+   "visit": "0x141b610"
+  },
+  "0x64a6250": {
+   "align": 1,
+   "create": "0x14ceaa0",
+   "drop": "0x0",
+   "role": "zero-width field",
+   "size": "0x0",
+   "visit": "0x14ceac0"
+  },
+  "0x64a6278": {
+   "align": 8,
+   "create": "0x4d9db00",
+   "drop": "0x53da900",
+   "role": "records map",
+   "size": "0x20",
+   "visit": "0x4da1ba0"
+  }
+ },
+ "emulation": {
+  "controls": {
+   "nonempty_inner_ring_reaching_P_create": true,
+   "result_codes": {
+    "Option None on leaf, 1, 2 children": [
+     1,
+     2,
+     4
+    ],
+    "Option Some on leaf, 0 children": [
+     1,
+     2
+    ],
+    "map value on leaf, 3 children": [
+     1,
+     3
+    ],
+    "record on leaf, 1, 3, 2 children": [
+     1,
+     3,
+     3,
+     4
+    ],
+    "u64 visit on leaf, 0 children": [
+     4,
+     0
+    ],
+    "zero-sized visit on leaf, 0, 3 children": [
+     4,
+     0,
+     0
+    ],
+    "zero-width visit on leaf, 1, 0 children": [
+     1,
+     3,
+     4
+    ]
+   },
+   "some_tags_reaching_P_create": [
+    "0x0",
+    "0x1",
+    "0x85",
+    "0x87",
+    "0x186",
+    "0xffffff86"
+   ]
+  },
+  "handover_replay_runs": 17,
+  "interpreted_steps": 218266,
+  "mutations": {
+   "None discriminant 1 -> 2 (0x532e652)": "option leaf LE64(2) x2; subtree differs from the oracle",
+   "None test 0x86 -> 0x85 (0x532e647)": "None records reach P create"
+  },
+  "slot32_runs": 30,
+  "value_runs": 18
+ },
+ "functions": {
+  "0x14196d0": {
+   "fde_end": "0x14198f8",
+   "role": "u64 create: leaf writer",
+   "sha256": "0538641beb8319caf9c1fde291d1c1b7fed8d7942f328ba8e8a3ddb9bbebd9ce"
+  },
+  "0x14199b0": {
+   "fde_end": "0x1419a59",
+   "role": "u64 visit: LE64 append",
+   "sha256": "55f7009672ff7238a48723f4ff111f96378a7577f3f211a394440bb0aaa60d9d"
+  },
+  "0x1419df0": {
+   "fde_end": "0x141a018",
+   "role": "zero-sized create: leaf writer",
+   "sha256": "06afa52db096527e549c9511ea5de6027d821a7825d2939c54b0fc67f80bad74"
+  },
+  "0x141a020": {
+   "fde_end": "0x141a248",
+   "role": "leaf create behind slot 0x64df4f8",
+   "sha256": "daa9f96f1a1612f2fd9dd789223b0d9019027c88da42ad068fe4255b575631ec"
+  },
+  "0x141a250": {
+   "fde_end": "0x141a8bf",
+   "role": "reducer: leaf arm hashes the buffer only when its length is non-zero",
+   "sha256": "980b05cd3b135f4337578737dd928237b2018473272456125a09495c72ced99b"
+  },
+  "0x141a8c0": {
+   "fde_end": "0x141a9f7",
+   "role": "string writer: LE64 length, then the bytes",
+   "sha256": "7ddaffeb104d21d005aa234cd845b6bf28935a5d77fa1c246bb99c8606aa1b26"
+  },
+  "0x141b600": {
+   "fde_end": "0x141b606",
+   "role": "name create thunk",
+   "sha256": "fff5c1aa7a58dc3ee0f921e9d71c87035086e045f49aa08bd149b4ab14d1009e"
+  },
+  "0x141b610": {
+   "fde_end": "0x141b633",
+   "role": "name visit",
+   "sha256": "b9f8cfeefc6bb24527bd5c3d6684ec7a9437086cb70abbd6d014379554fe8747"
+  },
+  "0x141b9b0": {
+   "fde_end": "0x141ba72",
+   "role": "20-byte writer",
+   "sha256": "f002923911cfb347779f0d8b5738234511f67b2bf0aa8a0aac2ba51725d056de"
+  },
+  "0x141bb50": {
+   "fde_end": "0x141bc16",
+   "role": "32-byte writer",
+   "sha256": "3b35282bca3a9a00e53d9fa4a18fe44d6eae0e561e7eb50473efa2c13e874ba6"
+  },
+  "0x14ce9e0": {
+   "fde_end": "0x14ce9e6",
+   "role": "20-byte key create thunk",
+   "sha256": "1c1524bc6134be4ff91cded95a49d7aff00c265673bd61ede07419083f8db94f"
+  },
+  "0x14ce9f0": {
+   "fde_end": "0x14ce9f6",
+   "role": "20-byte key visit thunk",
+   "sha256": "0fa78c66c36e8271c7577d1ff60c728166acb65f3c25ebca80292043e98c8cd9"
+  },
+  "0x14ceaa0": {
+   "fde_end": "0x14ceabb",
+   "role": "zero-width create: branch with no children",
+   "sha256": "4b4be73aa3fef5471fdcc3866fe939100f7e069207619db42a69925c25d623bf"
+  },
+  "0x14ceac0": {
+   "fde_end": "0x14cead3",
+   "role": "zero-width visit: 4 only on a branch with no children",
+   "sha256": "0d51cfb4536f14fbaf27a65c97934e52df76a92c9d4a523be1bb6dd01befc7b3"
+  },
+  "0x44e7ec0": {
+   "fde_end": "0x44e7ec6",
+   "role": "32-byte key create thunk",
+   "sha256": "82dae09db4c1469cb6dec3276271c85de449f19a882493dfe8ee5792591c4d14"
+  },
+  "0x44eade0": {
+   "fde_end": "0x44eade6",
+   "role": "32-byte key visit thunk",
+   "sha256": "36636eb0dc6255c4c8614afb8c30cf468c4f1f8e69760d758c77797b25b01345"
+  },
+  "0x4719570": {
+   "fde_end": "0x471aa4a",
+   "role": "P visitor (not mapped): jump table 0x7d972c on the qword at +0",
+   "sha256": "3809a05d2f15819f3d0f750257b889e01cb1de62a245119995402508124dc88f"
+  },
+  "0x4d3f7f0": {
+   "fde_end": "0x4d3f7fc",
+   "role": "zero-sized visit: no bytes, 4 on a leaf",
+   "sha256": "95f58ad3c5ba04a15b4c4775dc87e554be774091292cd1d0a50c479559d451d7"
+  },
+  "0x4d9db00": {
+   "fde_end": "0x4d9db51",
+   "role": "map descriptor create: branch of three absent children",
+   "sha256": "a1cdbb83c71d233baa50c2e83e2c093795cfa7f45b2840eed0f80022bcc2cd73"
+  },
+  "0x4d9ead0": {
+   "fde_end": "0x4d9ee9a",
+   "role": "inner map visitor (record +0xf0)",
+   "sha256": "da972497a00c5846bd6f8b2e3b753008949bde8bfb8e03337635d021222ee150"
+  },
+  "0x4da1ba0": {
+   "fde_end": "0x4da1f56",
+   "role": "records map visitor (stride 0x110, zero-sized key)",
+   "sha256": "bb5567fa8f206b382f59bba1f4ca5c579c1bc6d9eb4b18f2b4881e694e2a1887"
+  },
+  "0x4da1f60": {
+   "fde_end": "0x4da2317",
+   "role": "set visitor, 20-byte keys",
+   "sha256": "9628e13fd1256ddca957a7db4b5bc766b5214b27429444d39e860cdcea1e067f"
+  },
+  "0x4da3220": {
+   "fde_end": "0x4da35d7",
+   "role": "set visitor, 32-byte keys",
+   "sha256": "273de3e1fb2b3d2b2cd62dc310041d607068c0a72abea7eea3410c745728dbee"
+  },
+  "0x4e1bea0": {
+   "fde_end": "0x4e1c06a",
+   "role": "runner: three (item, descriptor) lists into children 0, 1, 2",
+   "sha256": "3bf4324059752be75fff8bbe56636b9eb8cf0c3d1d0d55d5f52fc66ab6549e40"
+  },
+  "0x532e630": {
+   "fde_end": "0x532e761",
+   "role": "Option visitor: None when dword [rdi] == 0x86",
+   "sha256": "d5b159955346b640adb8772b6ce6968c63a63525fae01fb258f8b0b8436d0e13"
+  },
+  "0x534b5f0": {
+   "fde_end": "0x534b63d",
+   "role": "map value descriptor create: branch of two absent children",
+   "sha256": "e9a92dfdc36edf371957bb75e499916c2b1b6afeac0ef8e6a6c43c54aacc778a"
+  },
+  "0x534b640": {
+   "fde_end": "0x534b6e2",
+   "role": "map value visitor: set +0x00 into child 0, set +0x20 into child 1",
+   "sha256": "88c6a8c6e3fe4b6c8a11b160d2927df737ce31f433a9568627302053b19bc2ea"
+  },
+  "0x534b800": {
+   "fde_end": "0x534b84d",
+   "role": "record descriptor create: branch of two absent children",
+   "sha256": "3cbf6e9264ea2be01643d3f0e3526d2cb9ff815aa00d3cb46b05d415a51edbc6"
+  },
+  "0x534b990": {
+   "fde_end": "0x534ba79",
+   "role": "record visitor: Option +0x00 into child 0, map +0xf0 into child 1",
+   "sha256": "97299c3bc1c3688a675dcaece3bcab1d873d3e9d8a7ce4564dde3fcd96cf93a4"
+  },
+  "0x57c0c70": {
+   "fde_end": "0x57c0cfd",
+   "role": "slot 32 visitor: name +0x00, zero-width +0x38, records map +0x18",
+   "sha256": "15203e6f6b0ea61b6c834d9006376c8031c90d782b01d7929ed7806bdb57ea94"
+  }
+ },
+ "glob_dat": {
+  "0x64df508": "memcpy"
+ },
+ "instructions": [
+  [
+   "0x57c0c7c",
+   "lea rcx, ->0x64a61d8"
+  ],
+  [
+   "0x57c0c88",
+   "lea rcx, [rdi + 0x38]"
+  ],
+  [
+   "0x57c0c91",
+   "lea rcx, ->0x64a6250"
+  ],
+  [
+   "0x57c0c9d",
+   "add rdi, 0x18"
+  ],
+  [
+   "0x57c0ca6",
+   "lea rcx, ->0x64a6278"
+  ],
+  [
+   "0x57c0cf3",
+   "call ->0x4e1bea0"
+  ],
+  [
+   "0x4e1beb0",
+   "cmp qword ptr [rdi], rcx"
+  ],
+  [
+   "0x4e1bebb",
+   "cmp qword ptr [rdi + 0x10], 3"
+  ],
+  [
+   "0x4e1bf17",
+   "call qword ptr [rbx + 0x18]"
+  ],
+  [
+   "0x4e1bf4e",
+   "call qword ptr [rbx + 0x20]"
+  ],
+  [
+   "0x534b9a9",
+   "cmp qword ptr [rsi], rcx"
+  ],
+  [
+   "0x534b9b4",
+   "cmp qword ptr [rsi + 0x10], 2"
+  ],
+  [
+   "0x534b9c6",
+   "cmp qword ptr [r14], r15"
+  ],
+  [
+   "0x534b9cb",
+   "mov edi, 0x30"
+  ],
+  [
+   "0x534b9df",
+   "mov qword ptr [rax], r15"
+  ],
+  [
+   "0x534b9e2",
+   "mov qword ptr [rax + 0x18], r15"
+  ],
+  [
+   "0x534ba1c",
+   "call ->0x532e630"
+  ],
+  [
+   "0x534ba21",
+   "cmp al, 4"
+  ],
+  [
+   "0x534ba25",
+   "add rbx, 0xf0"
+  ],
+  [
+   "0x534ba2c",
+   "add r14, 0x18"
+  ],
+  [
+   "0x534ba3d",
+   "call ->0x4d9db00"
+  ],
+  [
+   "0x534ba5a",
+   "call ->0x4d9ead0"
+  ],
+  [
+   "0x532e645",
+   "cmp dword ptr [rdi], 0x86"
+  ],
+  [
+   "0x532e64d",
+   "mov qword ptr [rsp + 8], 1"
+  ],
+  [
+   "0x532e667",
+   "cmp qword ptr [rsi + 0x10], 2"
+  ],
+  [
+   "0x532e676",
+   "lea rbx, [rax + 0x18]"
+  ],
+  [
+   "0x532e68a",
+   "call ->0x64df560"
+  ],
+  [
+   "0x532e6ae",
+   "mov qword ptr [rsp + 8], 0"
+  ],
+  [
+   "0x532e6cc",
+   "test r12, r12"
+  ],
+  [
+   "0x532e6ec",
+   "call ->0x64e69c8"
+  ],
+  [
+   "0x532e709",
+   "call ->0x64e69d0"
+  ],
+  [
+   "0x532e715",
+   "cmp r12, 1"
+  ],
+  [
+   "0x532e72f",
+   "call ->0x64df560"
+  ],
+  [
+   "0x532e74f",
+   "call ->0x64df538"
+  ],
+  [
+   "0x4d3f7f0",
+   "xor eax, eax"
+  ],
+  [
+   "0x4d3f7f2",
+   "cmp rax, qword ptr [rsi]"
+  ],
+  [
+   "0x4d3f7f5",
+   "seto al"
+  ],
+  [
+   "0x4d3f7f8",
+   "shl al, 2"
+  ],
+  [
+   "0x4d3f7fb",
+   "ret"
+  ],
+  [
+   "0x1419dfe",
+   "mov edi, 0x798"
+  ],
+  [
+   "0x1419e15",
+   "call ->0x64df488"
+  ],
+  [
+   "0x1419e1b",
+   "mov ebp, eax"
+  ],
+  [
+   "0x1419e20",
+   "movups xmm1, xmmword ptr ->0x457ae0"
+  ],
+  [
+   "0x1419e2f",
+   "movups xmm2, xmmword ptr ->0x457af0"
+  ],
+  [
+   "0x1419e76",
+   "mov edi, 0x8000"
+  ],
+  [
+   "0x1419f89",
+   "mov byte ptr [rbx + 0x8b], bpl"
+  ],
+  [
+   "0x1419f0f",
+   "mov qword ptr [rbx], 0x8000"
+  ],
+  [
+   "0x1419f1a",
+   "mov qword ptr [rbx + 0x10], 0"
+  ],
+  [
+   "0x1419f22",
+   "mov byte ptr [rbx + 0x18], 0"
+  ],
+  [
+   "0x1419fc9",
+   "mov qword ptr [r14], rax"
+  ],
+  [
+   "0x14199d2",
+   "cmp rdx, 8"
+  ],
+  [
+   "0x14199dc",
+   "mov qword ptr [rdx + rax], rcx"
+  ],
+  [
+   "0x14ceaa3",
+   "mov qword ptr [rdi], 0"
+  ],
+  [
+   "0x14ceab2",
+   "mov qword ptr [rdi + 0x10], 0"
+  ],
+  [
+   "0x14ceacb",
+   "cmp qword ptr [rsi + 0x10], 1"
+  ],
+  [
+   "0x14cead0",
+   "adc al, 3"
+  ],
+  [
+   "0x534b660",
+   "cmp qword ptr [rsi + 0x10], 2"
+  ],
+  [
+   "0x534b67b",
+   "call ->0x4d9db00"
+  ],
+  [
+   "0x534b698",
+   "call ->0x4da3220"
+  ],
+  [
+   "0x534b6a1",
+   "add rbx, 0x20"
+  ],
+  [
+   "0x534b6d3",
+   "call ->0x4da1f60"
+  ],
+  [
+   "0x44eade0",
+   "jmp ->0x64df5e0"
+  ],
+  [
+   "0x14ce9f0",
+   "jmp ->0x64df600"
+  ],
+  [
+   "0x44e7ec0",
+   "jmp ->0x64df4f8"
+  ],
+  [
+   "0x14ce9e0",
+   "jmp ->0x64df4f8"
+  ],
+  [
+   "0x141b600",
+   "jmp ->0x64df4f8"
+  ],
+  [
+   "0x141a278",
+   "cmp rax, rcx"
+  ],
+  [
+   "0x141a2a4",
+   "mov r13, qword ptr [r15 + 0x10]"
+  ],
+  [
+   "0x141a2bf",
+   "test r13, r13"
+  ],
+  [
+   "0x141a2c2",
+   "je ->0x141a2d8"
+  ],
+  [
+   "0x141a2d2",
+   "call ->0x64df510"
+  ],
+  [
+   "0x141a2e8",
+   "call ->0x64df518"
+  ],
+  [
+   "0x141a3c5",
+   "movabs rcx, 0x8000000000000001"
+  ],
+  [
+   "0x141a3d2",
+   "je ->0x141a3b0"
+  ],
+  [
+   "0x471957a",
+   "mov rcx, qword ptr [rdi]"
+  ],
+  [
+   "0x471957d",
+   "sub rcx, 0x14"
+  ],
+  [
+   "0x4719581",
+   "mov edx, 0x4d"
+  ],
+  [
+   "0x4719586",
+   "cmovae rdx, rcx"
+  ],
+  [
+   "0x471958d",
+   "lea rcx, ->0x7d972c"
+  ],
+  [
+   "0x4719594",
+   "movsxd rdx, dword ptr [rcx + rdx*4]"
+  ],
+  [
+   "0x471959b",
+   "jmp rdx"
+  ]
+ ],
+ "leaf_constructors": {
+  "addresses": [
+   "0x1419df0",
+   "0x14196d0",
+   "0x141a020"
+  ],
+  "normalized_instructions": 100
+ },
+ "p_jump_table": {
+  "entries_in_fde": 114,
+  "next_entry_target": "0x472e36d",
+  "table": "0x7d972c"
+ },
+ "pins": {
+  "research/work-items/RE-009-node115-tracker-map-traversal/emulate.py": "09fd4ef13010c577504967c7e0601a7b2aa7f00bf434738b1c03403f3913e937",
+  "research/work-items/RE-009-node115-tracker-map-traversal/reference.py": "99340718573d8e9d4378534e684cede89a399116feb7fe64778251f8181f8d9f",
+  "tools/x86_115.py": "9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f"
+ },
+ "slots": {
+  "0x64df480": "0x6355830",
+  "0x64df488": "0x160bee0",
+  "0x64df4a0": "0x635de30",
+  "0x64df4a8": "0x141adb0",
+  "0x64df4f8": "0x141a020",
+  "0x64df510": "0x160b3a0",
+  "0x64df518": "0x160bcd0",
+  "0x64df538": "0x14199b0",
+  "0x64df560": "0x14196d0",
+  "0x64df5e0": "0x141bb50",
+  "0x64df600": "0x141b9b0",
+  "0x64e69c8": "0x47194f0",
+  "0x64e69d0": "0x4719570"
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ }
+}

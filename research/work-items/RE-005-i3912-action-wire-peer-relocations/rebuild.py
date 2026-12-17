@@ -32,6 +32,7 @@ require = peer["require"]
 digest = peer["digest"]
 pinned = peer["pinned"]
 
+FROZEN_INPUTS = HERE / "registry-inputs.json"
 PACKET_REL = "research/work-items/RE-005-i3912-action-wire-peer-relocations"
 
 # First-party census packets containing action-wire windows (strictly disjoint from Batch 1).
@@ -79,7 +80,7 @@ def unwrap_original(w: dict) -> dict:
     # Reconstruct from the first census input, never from already placed fields.
     while "prior_candidate" in cur and str(Path(cur["evidence"]).parent) not in CENSUS_DIRS:
         cur = cur["prior_candidate"]
-        require(all(cur[k] == w[k] for k in ("target", "start", "end", "target_body_sha256")),
+        require(all(cur.get(k, w[k]) == w[k] for k in ("target", "start", "end", "target_body_sha256")),
                 "Prior comparison changed target extent or hash")
     return cur
 
@@ -202,7 +203,12 @@ def run_reconstruction(registry_path: Path):
     tshift = sec[".text"]["offset"] - sec[".text"]["address"]
     frames = load_fde_index()
     # --registry also accepts an independent, already materialized snapshot.
-    if registry_path.resolve().is_relative_to(ROOT):
+    if registry_path.resolve() == FROZEN_INPUTS:
+        # Frozen input: node115 action-wire windows and evidence pins as registered
+        # when this packet was generated (a9c712092); later placements supersede
+        # live registry entries, so the live registry drifts.
+        registry_doc = json.loads(registry_path.read_bytes())
+    elif registry_path.resolve().is_relative_to(ROOT):
         registry_doc = byte_progress.load_registry(ROOT, registry_path.resolve())
     else:
         registry_doc = json.loads(registry_path.read_bytes())
@@ -403,7 +409,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--generate", action="store_true")
     parser.add_argument("--self-test", action="store_true")
-    parser.add_argument("--registry", type=Path, default=ROOT / "research/byte-windows.json")
+    parser.add_argument("--registry", type=Path, default=FROZEN_INPUTS)
     parser.add_argument(
         "--delta-out",
         type=Path,
