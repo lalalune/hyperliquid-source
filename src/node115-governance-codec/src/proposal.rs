@@ -143,3 +143,132 @@ fn voter_pairs_match_target() {
     }
     assert_eq!(count, 160);
 }
+
+/// Write votes in logical order, including across a wrapped deque.
+/// The sequence header is independent of the record naming mode.
+///
+/// # Panics
+/// The item count must fit a MessagePack u32 length.
+pub fn append_votes(out: &mut Vec<u8>, named: bool, votes: &std::collections::VecDeque<Vote>) {
+    array_header(
+        out,
+        u32::try_from(votes.len()).expect("MessagePack vote count"),
+    );
+    for vote in votes {
+        vote.append(out, named);
+    }
+}
+
+fn array_header(out: &mut Vec<u8>, len: u32) {
+    match len {
+        0..=15 => out.push(0x90 | len as u8),
+        16..=65535 => {
+            out.push(0xdc);
+            out.extend_from_slice(&(len as u16).to_be_bytes());
+        }
+        _ => {
+            out.push(0xdd);
+            out.extend_from_slice(&len.to_be_bytes());
+        }
+    }
+}
+
+impl Proposal<'_> {
+    /// Serialize the proposal with its votes. The end writer supplies a
+    /// single MessagePack value and may fail before the votes field.
+    ///
+    /// # Panics
+    /// Text lengths and vote count must fit u32.
+    pub fn append_with_votes<E>(
+        &self,
+        out: &mut Vec<u8>,
+        named: bool,
+        end: impl FnOnce(&mut Vec<u8>) -> Result<(), E>,
+        votes: &std::collections::VecDeque<Vote>,
+    ) -> Result<(), E> {
+        self.append(out, named, end, |buf| {
+            append_votes(buf, named, votes);
+            Ok(())
+        })
+    }
+}
+
+#[test]
+fn votes_match_target_through_proposal() {
+    use std::collections::VecDeque;
+    fn ring(cap: usize, head: usize, len: usize) -> VecDeque<Vote> {
+        let mut slots = VecDeque::with_capacity(cap);
+        for i in 0..cap {
+            slots.push_back(Vote {
+                voter: [255 - i as u8; 20],
+                choice: super::VoteChoice::from_tag((i % 3) as u8),
+                weight: 127 + i as u64,
+            });
+        }
+        for _ in 0..head {
+            let item = slots.pop_front().unwrap();
+            slots.push_back(item);
+        }
+        slots.truncate(len);
+        if head + len > cap {
+            assert!(!slots.as_slices().1.is_empty());
+        }
+        slots
+    }
+    let log = include_str!(
+        "../../../research/work-items/RE-005-node115-action-named-wire/proposal-votes/target.log"
+    );
+    let mut counts = [0; 3];
+    for row in log.lines() {
+        let fields: Vec<_> = row.split_whitespace().collect();
+        for room in [0, 2048] {
+            let mut out = Vec::with_capacity(room);
+            out.extend_from_slice(b"abc");
+            match fields[0] {
+                "header" => {
+                    array_header(&mut out, fields[1].parse().unwrap());
+                    counts[0] += 1;
+                }
+                "wire" | "empty-root" => {
+                    let votes = if fields[0] == "wire" {
+                        ring(
+                            fields[2].parse().unwrap(),
+                            fields[3].parse().unwrap(),
+                            fields[4].parse().unwrap(),
+                        )
+                    } else {
+                        VecDeque::new()
+                    };
+                    append_votes(&mut out, fields[1] == "1", &votes);
+                    counts[1] += 1;
+                }
+                "parent" => {
+                    let proposal = Proposal {
+                        title: "",
+                        description: "",
+                        proposer: std::array::from_fn(|i| i as u8),
+                        quorum: 256,
+                        category: ProposalCategory::from_tag(0).unwrap(),
+                    };
+                    proposal
+                        .append_with_votes(
+                            &mut out,
+                            fields[1] == "1",
+                            |buf| {
+                                buf.push(0xc0);
+                                Ok::<_, ()>(())
+                            },
+                            &ring(3, 2, 3),
+                        )
+                        .unwrap();
+                    counts[2] += 1;
+                }
+                _ => continue,
+            }
+            assert_eq!(&out[..3], b"abc");
+            let hex: String = out[3..].iter().map(|b| format!("{b:02x}")).collect();
+            assert_eq!(hex, *fields.last().unwrap());
+        }
+    }
+    assert_eq!(counts, [14, 40, 4]);
+}
