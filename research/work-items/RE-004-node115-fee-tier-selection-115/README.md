@@ -41,7 +41,7 @@ binary, and requires 33 corruption controls to be rejected. It then runs `reader
 interprets all 71 instructions of `0x3c18260` with the shared offline interpreter
 `tools/x86_115.py` on nine cases and requires ten code mutations to change an output, and
 `selection_emu.py`, which interprets `0x54c2af0` and `0x54c4510` (with the reader and the index
-lookup `0x3ed25b0` as real code) on fourteen cases and requires twelve code mutations to change
+lookup `0x3ed25b0` as real code) on sixteen cases and requires fourteen code mutations to change
 an output. Runtime is about three seconds. The binary is never executed. Rust checks used toolchain 1.95.0 from
 `rust-toolchain.toml`.
 
@@ -138,7 +138,7 @@ callees are hooks that check their arguments: hash `0x4717440` (fixed value), fe
 case's lanes), report slot `0x64e4ea8` and vector growth slot `0x64e7988`. The twin gets the
 same memory with its argument 0xb70 lower. The shared decoder lacks `cmpunordsd`, the packed
 `cmp` predicates 0, 1, 3 and 4, `shufps`, `movmskps` and `minpd`, so these are decoded locally at
-the 24 recorded sites. Both functions give the same results on all fourteen cases. With one VIP
+the 24 recorded sites. Both functions give the same results on all sixteen cases. With one VIP
 row (cutoff 5,000,000,009,999, factor 0.25) and lanes `(3e8, 2e8)`, the index cases are:
 
 | `+0x3ca0` index | records | hooks reached |
@@ -150,7 +150,7 @@ row (cutoff 5,000,000,009,999, factor 0.25) and lanes `(3e8, 2e8)`, the index ca
 | three keys without it | one, as above | hash, then as above |
 | empty, lanes `(299,999,999, 2e8)` | none: the base state equals the default | state, sub-accounts, volume, window |
 
-The eight scan cases use an empty index, base rates `(0.00045, 0.00015, 0.0007, 0.0004)` and,
+The ten scan cases use an empty index, base rates `(0.00045, 0.00015, 0.0007, 0.0004)` and,
 for the stake rows, hooks that supply the staked amount and an empty vector, so that
 `0x54c3a9d..0x54c3b07` computes the level from `staked / 10,000`:
 
@@ -164,15 +164,26 @@ for the stake rows, hooks that supply the staked amount and an empty vector, so 
 | stake rows `(10, 0.05)`, `(100, 0.1)`, `(1000, 0.2)`, staked 100 | level 100.0, discount 0.1 (taker rate 0.000405) |
 | stake rows `(10, 0.05)`, `(NaN, 0.07)`, `(100, 0.1)`, `(1000, 0.2)`, staked 100 | level 100.0, discount 0.1 |
 | same NaN rows, staked 10 | level 10.0, discount 0.07 (taker rate 0.0004185) |
+| VIP row `(4e-4, 2e-4, 6e-4, 5e-4; 0; 0.9)`, lanes `(3e8, 2e8)` | rates `(4e-4, 1.5e-4, 6e-4, 4e-4)`: lanes 1 and 3 keep the base, factor 0.9 |
+| VIP row `(4e-4, -2e-4, 6e-4, -2e-4; 0; 0.9)`, MM row `(0.005, -1e-4)`, exchange lane `1e9`, lane 0 `6e6` | rates `(4e-4, -2e-4, 6e-4, -2e-4)`: the MM add keeps the lower VIP add, factor 0.9 |
 
 So the VIP and MM scans take the last qualifying row: a forward first match would give factor
 0.9 and add `-1e-6`. A threshold equal to the level keeps its row, and a NaN threshold never
-stops the scan. An inclusive stop would give 0.05 at level 100 and 0.0 at level 10.
+stops the scan. An inclusive stop would give 0.05 at level 100 and 0.0 at level 10. The last
+two rows answer review findings 2 and 3 on `88a9e0b58`: every earlier VIP or MM row was below
+the lane it blends into, so the minimum equalled replacement. Replacing the lane-1 blends with the
+row value would give `2e-4` (VIP) and `-1e-4` (MM).
 
-Every gate instruction is reached. Twelve one-byte mutations are each detected: the four gate
+Every gate instruction is reached. Fourteen one-byte mutations are each detected: the four gate
 branches, the one-key key offset, the length offset, the lookup's hit value and its key offset,
-the VIP and MM scan branches (`0x54c327f`, `0x54c3498`) and the stake first-row and scan
-branches (`0x54c3cb0` `ja` made `jae`, `0x54c3cd8` `jbe` made `jb`).
+the VIP and MM scan branches (`0x54c327f`, `0x54c3498`), the stake first-row and scan
+branches (`0x54c3cb0` `ja` made `jae`, `0x54c3cd8` `jbe` made `jb`), and the lane-1 blends made
+replacement: `minsd xmm1, xmm0` at `0x54c43e9` made `minsd xmm1, xmm1` (modrm `0x54c43ec`
+`0xc8` to `0xc9`) and `minsd xmm2, xmm0` at `0x54c34e3` made `minsd xmm2, xmm2` (`0x54c34e6`
+`0xd0` to `0xd2`). Each of those two changes only the new row that targets it; without the two
+new rows neither is detected. The blends read the row value (`(%r15)`, `-0x28/-0x20/-0x18(%rax)`
+with `rax = row + 0x30`; MM add at row `+8`) and the current lane (`[rsp+0x138]`, `+0x90`,
+`+0x130`, `+0x88` for lanes 0 to 3) and store `cmpunord(current) ? row : minsd(row, current)`.
 In a pushed record the trial words `+0x30..+0x70` hold stale frame values when the date at
 `+0x70` is zero. Readers copy them only for a nonzero date.
 
@@ -274,10 +285,11 @@ special users, trial refusal, NaN change detection, and quote clamp, sign and pa
 tenth runs the `reader.py` cases through the corrected lifecycle reader and carries the floored
 VIP state from selection through that reader to the 493,827 taker debit. The eleventh runs the
 six `selection_emu.py` index cases through `select_user`. An indexed user keeps the base taker
-debit of 555,555, where the same lanes otherwise give 493,827. The twelfth asserts the eight
+debit of 555,555, where the same lanes otherwise give 493,827. The twelfth asserts the ten
 interpreted scan cases through `vip_index`, `mm_index`, `stake_level_bps`, `stake_discount` and
-`select_state`. Forward VIP or MM scans, an inclusive stake stop, or `select_user` without the
-gate each fail a test. The thirteenth starts a trial over a selected record with factor 0.25
+`select_state`. Forward VIP or MM scans, an inclusive stake stop, `select_user` without the
+gate, or replacing either `native_min` blend in `select_state` with the tier value (the VIP
+lanes, or the MM add on lanes 1 and 3) each fail a test. The thirteenth starts a trial over a selected record with factor 0.25
 and level 10 and a NaN stake row: the caller and its linked user hold the same record with
 discount 0.07, factor 0.25 and the request and old rates in the trial part; a later record
 without a trial date ends it, and a user without a record keeps factor 1.0. A trial factor of
@@ -323,8 +335,8 @@ maker-fraction compare and an inclusive stake stop each fail that test with an a
   sets (`0x3674670` 6, `0x3c15ba0` 2, `0x54c2af0` 1, `0x54c4510` 1, `0x54c7b10` 5,
   `0x5b33d50` 1, `0x5b359e0` 5); twin counts 1,127 identical, 163/42/6/1 explained;
   38/38 controls rejected. `reader.py`: 9 cases, 71 of 71 instructions interpreted, 10/10
-  mutations detected. `selection_emu.py`: 14 cases on each function with equal results, 41 of
-  41 gate instructions interpreted, 24 local decode sites, 12/12 mutations detected. Rust: 15/15
+  mutations detected. `selection_emu.py`: 16 cases on each function with equal results, 41 of
+  41 gate instructions interpreted, 24 local decode sites, 14/14 mutations detected. Rust: 15/15
   tests in `tier_selection` and 108/108 in the crate, and rustfmt accepts the changed regions.
   On `a8f757224` Clippy reports the same four pre-existing lints in `open_order_cap.rs`,
   `reward_claim.rs` and `spot_balance.rs` with and without the third correction; none are in
