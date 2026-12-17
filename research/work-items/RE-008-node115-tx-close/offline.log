@@ -1,0 +1,81 @@
+RE-008 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2a96ba7 e864432400 -> 0x2cdaf10
+0x2c84b57 e8b4630500 -> 0x2cdaf10
+0x2ac62f7 e8144c2100 -> 0x2cdaf10
+0x2ca8d37 e8d4210300 -> 0x2cdaf10
+0x2cdaf10 0xd8c090 40 _ZN82_$LT$tokio..sync..mpsc..chan..Tx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hef9a10a465aadf07E
+source 574 7ef70ec71620c466b2b092a81abbff39f1a20efbeb03554822417193201321b8 target 581 fb83c994980ae4380e7b3129ab8974618d0987192dbb43daa58208616f88388b
+relocations ['_rjem_malloc', '_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error', 'anon.d06596ea86f44f4e6b50764d49dc34d1.6.llvm.16360983414968398269', '_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow'] path bytes 99
+comparison (120, 127, 17, [(155, 162), (557, 564), (564, 571), (570, 577)])
+object instructions 124
+0x59 0f1f8000000000 nop dword ptr [rax]
+0xa1 6666666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0xd0 4c8bab00050000 mov r13, qword ptr [rbx + 0x500]
+0x147 660f1f840000000000 nop word ptr [rax + rax]
+0x177 660f1f840000000000 nop word ptr [rax + rax]
+0x231 488d3d00000000 lea rdi, [rip]
+node instructions 127
+0x59 0f1f8000000000 nop dword ptr [rax]
+0x98 488d8100050000 lea rax, [rcx + 0x500]
+0xa8 0f1f840000000000 nop dword ptr [rax + rax]
+0xb4 488d8100050000 lea rax, [rcx + 0x500]
+0xdb 4c8b28 mov r13, qword ptr [rax]
+0x14e 6690 nop -
+0x177 660f1f840000000000 nop word ptr [rax + rax]
+0x1d3 488d8100050000 lea rax, [rcx + 0x500]
+0x238 488d3d493d7703 lea rdi, [rip + 0x3773d49]
+CFI 00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202740e38410e30420e28420e20420e18420e10410e08410e40038a010e38410e30420e28420e20420e18420e10410e08430e40000000 00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202740e38410e30420e28420e20420e18420e10410e08410e400391010e38410e30420e28420e20420e18420e10410e08430e40000000
+rejected wrong element width, short/long extents and eight one-bit changes
+0x2ab96c7 e8e41c2200 -> 0x2cdb3b0
+0x2c9d1f7 e8b4e10300 -> 0x2cdb3b0
+0x2cdb3b0 0xd8c160 8 _ZN82_$LT$tokio..sync..mpsc..chan..Tx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5312f5767ea3d7d0E
+source 574 f44281dda315dd631bcea3ff858764b59f4091172c4ef83df39f291319830382 target 581 08487c14e10f2c5c64f67028b9507e87a14f32db74286b1c1d2073a48847832c
+relocations ['_rjem_malloc', '_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error', 'anon.d06596ea86f44f4e6b50764d49dc34d1.6.llvm.16360983414968398269', '_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow'] path bytes 99
+comparison (120, 127, 17, [(155, 162), (557, 564), (564, 571), (570, 577)])
+object instructions 124
+0x59 0f1f8000000000 nop dword ptr [rax]
+0xa1 6666666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0xd0 4c8bab00010000 mov r13, qword ptr [rbx + 0x100]
+0x147 660f1f840000000000 nop word ptr [rax + rax]
+0x177 660f1f840000000000 nop word ptr [rax + rax]
+0x231 488d3d00000000 lea rdi, [rip]
+node instructions 127
+0x59 0f1f8000000000 nop dword ptr [rax]
+0x98 488d8100010000 lea rax, [rcx + 0x100]
+0xa8 0f1f840000000000 nop dword ptr [rax + rax]
+0xb4 488d8100010000 lea rax, [rcx + 0x100]
+0xdb 4c8b28 mov r13, qword ptr [rax]
+0x14e 6690 nop -
+0x177 660f1f840000000000 nop word ptr [rax + rax]
+0x1d3 488d8100010000 lea rax, [rcx + 0x100]
+0x238 488d3da9387703 lea rdi, [rip + 0x37738a9]
+CFI 00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202740e38410e30420e28420e20420e18420e10410e08410e40038a010e38410e30420e28420e20420e18420e10410e08430e40000000 00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202740e38410e30420e28420e20420e18420e10410e08410e400391010e38410e30420e28420e20420e18420e10410e08430e40000000
+rejected wrong element width, short/long extents and eight one-bit changes
+0x2dddc47 e804dcefff -> 0x2cdb850
+0x2a93f37 e814792400 -> 0x2cdb850
+0x2c82ab7 e8948d0500 -> 0x2cdb850
+0x2cdb850 0xd8c230 32 _ZN82_$LT$tokio..sync..mpsc..chan..Tx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hdcb6b9222a8284daE
+source 574 ce7cf09a4dc0fcf104cb19e4e715e97ea5c6b2ebaef710ac043cffaef57dd5b8 target 581 15e947ebfc2d60fedfdd8f8968fda69480f258642f5b312fd17bb893bc0307e0
+relocations ['_rjem_malloc', '_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error', 'anon.d06596ea86f44f4e6b50764d49dc34d1.6.llvm.16360983414968398269', '_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow'] path bytes 99
+comparison (120, 127, 17, [(155, 162), (557, 564), (564, 571), (570, 577)])
+object instructions 124
+0x59 0f1f8000000000 nop dword ptr [rax]
+0xa1 6666666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0xd0 4c8bab00040000 mov r13, qword ptr [rbx + 0x400]
+0x147 660f1f840000000000 nop word ptr [rax + rax]
+0x177 660f1f840000000000 nop word ptr [rax + rax]
+0x231 488d3d00000000 lea rdi, [rip]
+node instructions 127
+0x59 0f1f8000000000 nop dword ptr [rax]
+0x98 488d8100040000 lea rax, [rcx + 0x400]
+0xa8 0f1f840000000000 nop dword ptr [rax + rax]
+0xb4 488d8100040000 lea rax, [rcx + 0x400]
+0xdb 4c8b28 mov r13, qword ptr [rax]
+0x14e 6690 nop -
+0x177 660f1f840000000000 nop word ptr [rax + rax]
+0x1d3 488d8100040000 lea rax, [rcx + 0x400]
+0x238 488d3d09347703 lea rdi, [rip + 0x3773409]
+CFI 00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202740e38410e30420e28420e20420e18420e10410e08410e40038a010e38410e30420e28420e20420e18420e10410e08430e40000000 00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202740e38410e30420e28420e20420e18420e10410e08410e400391010e38410e30420e28420e20420e18420e10410e08430e40000000
+rejected wrong element width, short/long extents and eight one-bit changes
+3 extent mismatches, 0 registered
+both ThinLTO inputs: CGU 0 defines 11 Tx drops and declares 11 Block::grow, CGU 1 defines those 11 Block::grow and declares the drops
