@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,364,478 | 3,198 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 553,133 | 573 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 387,576 | 447 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 284,026 | 631 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 285,442 | 633 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 223,897 | 674 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 434,881 | 474 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 180,623 | 255 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 9176 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 9177 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 55,490,722/83,719,936 | 66.28137% |
-| Target .text bytes raw-equal | 53,441,366/83,719,936 | 63.83350% |
-| Target .text bytes relocation-qualified | 55,282,278/83,719,936 | 66.03239% |
-| Whole-ELF bytes compared | 55,490,722/105,896,032 | 52.40113% |
-| Whole-ELF bytes raw-equal | 53,441,366/105,896,032 | 50.46588% |
-| First-party .text bytes compared | 13,178,707/83,719,936 | 15.74142% |
-| Indexed unwind starts with a comparison window at the same address | 112,738/135,313 | 83.31646% |
+| Target .text bytes compared | 55,492,138/83,719,936 | 66.28306% |
+| Target .text bytes raw-equal | 53,442,704/83,719,936 | 63.83510% |
+| Target .text bytes relocation-qualified | 55,283,694/83,719,936 | 66.03409% |
+| Whole-ELF bytes compared | 55,492,138/105,896,032 | 52.40247% |
+| Whole-ELF bytes raw-equal | 53,442,704/105,896,032 | 50.46714% |
+| First-party .text bytes compared | 13,180,123/83,719,936 | 15.74311% |
+| Indexed unwind starts with a comparison window at the same address | 112,740/135,313 | 83.31794% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,061/9,176 | 98.75% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,062/9,177 | 98.75% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -109,9 +109,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,490,722/83,719,936 bytes (66.28137%). Raw-equal positions: 53,441,366/83,719,936 (63.83350%). Whole ELF reproduced: no.
+Compared .text: 55,492,138/83,719,936 bytes (66.28306%). Raw-equal positions: 53,442,704/83,719,936 (63.83510%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 112,738 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 112,740 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -105299,6 +105299,8 @@ Of 135,313 node #115 unwind-index entries, 112,738 start at the address of a com
 | [Book user snapshot and reason-14 cancel (0x58f8620)](../research/work-items/RE-006-i3915-book-user-sweep/README.md) | `0x58f8620..0x58f87e4` | first-party clean-room rebuild | 436/452 (96.46%) |
 | [Book per-user ordered cancellation (0x58f40f0)](../research/work-items/RE-006-i3915-book-user-cancel/README.md) | `0x58f40f0..0x58f43d4` | first-party clean-room rebuild | 701/740 (94.73%) |
 | [Book per-user ordered cancellation (0x58f46b0)](../research/work-items/RE-006-i3915-book-user-cancel/README.md) | `0x58f46b0..0x58f4994` | first-party clean-room rebuild | 701/740 (94.73%) |
+| [Book cancellation with shared user argument (0x58f43e0)](../research/work-items/RE-006-i3915-borrowed-user-cancel/README.md) | `0x58f43e0..0x58f46a4` | first-party clean-room rebuild | 669/708 (94.49%) |
+| [Book cancellation with shared user argument (0x58f49a0)](../research/work-items/RE-006-i3915-borrowed-user-cancel/README.md) | `0x58f49a0..0x58f4c64` | first-party clean-room rebuild | 669/708 (94.49%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |
