@@ -7,9 +7,14 @@ component risk.
 
 Result: **partial, not a match.** The clean-room rebuild in
 src/node115-risk-mark-collect compiles these five functions to 636, 565, 1218, 543 and 690 B.
-All five windows are registered with comparison_mode extent-mismatch. That adds 4059 target bytes
-(647 + 808 + 1618 + 554 + 432) to the measured risk denominator as unmatched. It gives no
-aligned-byte credit.
+The first three windows are registered with comparison_mode extent-mismatch. That adds 3073 target bytes
+(647 + 808 + 1618) to the measured risk denominator as unmatched. It gives no aligned-byte credit.
+
+The two `StackJob::execute` windows, 0x2a15d80 and 0x2a17750, left this packet's registration (#11355).
+[RE-001-node115-exact-copy-registration](../RE-001-node115-exact-copy-registration/README.md) registers them
+as vendored-crates (rayon-core): they have the same instructions as the rayon-core bodies that
+RE-002-i3929-dep-coverage-wave3 matched, with another join closure and another JobResult drop glue as
+callees. The trial builds of 543 and 690 B below stay here as a negative result.
 
 ## Observed in the target (calls.py, offline.log)
 

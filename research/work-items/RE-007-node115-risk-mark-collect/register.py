@@ -15,6 +15,10 @@ ROOT = Path.cwd()
 REL = PACKET.relative_to(ROOT.resolve()).as_posix()
 
 
+# Registered by RE-001-node115-exact-copy-registration from matching rayon-core bodies (#11355).
+SUPERSEDED = {"node115-risk-mark-collect-cross-exec-2a15d80", "node115-risk-mark-collect-cold-exec-2a17750"}
+
+
 def main():
     doc = json.loads((PACKET / "records.json").read_text())
     registry_path = ROOT / "research" / "byte-windows.json"
@@ -24,6 +28,8 @@ def main():
     ours = {r["id"] for r in doc["records"]}
     windows = [w for w in registry["windows"] if w["id"] not in ours]
     for index, record in enumerate(doc["records"]):
+        if record["id"] in SUPERSEDED:
+            continue
         aligned = record["relocations"] is not None
         for other in windows:
             if other["target"] == "node115" and other["start"] < record["end"] and record["start"] < other["end"]:
@@ -58,7 +64,7 @@ def main():
     if doc["crate"] not in row["implementation_paths"]:
         row["implementation_paths"].append(doc["crate"])
         components_path.write_text(json.dumps(components, indent=2) + "\n")
-    print(f"registered {len(doc['records'])} windows from {REL}")
+    print(f"registered {len(ours - SUPERSEDED)} windows from {REL}")
 
 
 if __name__ == "__main__":
