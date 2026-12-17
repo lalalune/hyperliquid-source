@@ -698,3 +698,19 @@ pub mod far_k64_vs128 {
         *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
     }
 }
+
+#[unsafe(no_mangle)]
+pub fn ka16_v64_a(m: &mut L1Map<[u8; 16], u64>, k: &[u8; 16], v: &u64) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka16_v64_b(m: &mut L1Map<[u8; 16], u64>, k: &[u8; 16], v: &u64) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka16_v64_c(m: &mut L1Map<[u8; 16], u64>, k: &[u8; 16], v: &u64) -> u64 {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}

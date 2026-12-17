@@ -1,7 +1,7 @@
-# RE-008 node 115: twenty-four L1Map::entry instances and four callees from layout sweeps
+# RE-008 node 115: twenty-five L1Map::entry instances and four callees from layout sweeps
 
-Status: **twenty-eight functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
-rlib `bridge.rs`) reproduces twenty-four complete `L1Map<K, V>::entry` FDEs (fourteen layouts) and four complete std callees
+Status: **twenty-nine functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+rlib `bridge.rs`) reproduces twenty-five complete `L1Map<K, V>::entry` FDEs (fifteen layouts) and four complete std callees
 of the String-key instance, outside
 their relocation fields, with byte-equal LSDAs where the target has one. The `L1Map` source is
 [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) **verbatim**. verify.py asserts that
@@ -38,12 +38,13 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
 | `0x4dc31d0..0x4dc3589` | 953 | `L1Map<u64, (L1Map<u64, [u32; 2]>, [u64; 16])>::entry`, global instance (see below) | 10 | 40 B equal |
 | `0x4dc2420..0x4dc29c8` | 1448 | `L1Map<i32, Vec<[u64; 2]>>::entry`, global instance (see below) | 14 | 56 B equal |
 | `0x2db7800..0x2db7dad` | 1453 | `L1Map<u64, S128>::entry`, global instance (see below) | 14 | 56 B equal |
+| `0x3cd39b0..0x3cd3dcf` | 1055 | `L1Map<[u8; 16], u64>::entry` (ka16_v64; its callees `0x3dadf60`, `0x390cf80`, `0x4553d60` and `0x387c220` are registered by other packets) | 8 | 36 B equal |
 | `0x3dd33c0..0x3dd3672` | 690 | `Vec<(String, [u8; 20])>::from_iter` called by `0x3cc9c90` | 16 | 76 B equal |
 | `0x4556ea0..0x4557162` | 706 | `VecDeque<(String, [u8; 20])>::binary_search_by` called by `0x3cc9c90` | 5 | none in target or source |
 | `0x38825b0..0x3882740` | 400 | `BTreeMap<String, [u8; 20]>::from_iter(VecDeque)` called by `0x3cc9c90` | 9 | 28 B equal |
 | `0x392fcf0..0x392fdbb` | 203 | `<BTreeMap<u64, (BTreeSet<u64>, [u64; 8])> as Drop>::drop` called by `0x3cccb60` | 6 | 40 B equal |
 
-* Total 27,230 bytes, 0 differences outside relocation fields in every row. None of the twenty-eight starts had a
+* Total 28,285 bytes, 0 differences outside relocation fields in every row. None of the twenty-nine starts had a
   registered window before this packet (verify.py asserts that no other evidence registers them).
 * Every relocation resolves consistently within its body. Rust callees go to FDE starts. Imports go to the
   `_Unwind_Resume` PLT stub and to GOT slots: `memcmp` (GLOB_DAT), and `_rjem_sdallocx`, `_rjem_malloc`, `handle_error`
@@ -225,6 +226,15 @@ data elsewhere. The node types are unknown.
   ones before the six nested-map rows were registered; scan not recorded).
 * The callees of the six nested-map entries. None of them is matched here.
 * The original build flags. `candidate.rs` is built as a cdylib with ThinLTO and 16 codegen units.
+
+## [u8; 16] key, u64 value (0x3cd39b0, issue #3928)
+
+* Observed: the entry calls the registered VecDeque search `0x4553d60` (assets packet: `([u8; 16], usize)` rows) and
+  the registered `dying_next` `0x390cf80`, whose leaf node has `parent` at 0xb0, `parent_idx` at 0x110, `len` at 0x112 and
+  edges at 0x118, i.e. eleven 16-byte keys then eleven 8-byte values. The buffer free uses `3 * capacity` words (24-byte rows).
+* Inferred: K is a 16-byte, align-1 key and V an 8-byte plain value. `[u8; 16]` and `u64` are layout stand-ins; the node
+  types are unknown. offline.log records the objdump lines behind these offsets.
+* The only rel32 caller is `0x3c48fbf`, in the staking cluster.
 
 ## Reproduction
 
