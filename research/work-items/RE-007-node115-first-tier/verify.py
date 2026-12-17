@@ -2,7 +2,6 @@
 import argparse
 import json
 from pathlib import Path
-import re
 import struct
 import subprocess
 import sys
@@ -19,7 +18,7 @@ NODE = "artifacts/node/115/hl-node"
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SRC = "src/clearinghouse/src/margin_tiers.rs"
 BUILD = ["rustc", "+1.95.0", "--crate-type=lib", "--edition=2021", "-C", "opt-level=3",
-         "-C", "overflow-checks=on", "--emit=obj", SRC]
+         "-C", "overflow-checks=on", "-C", "codegen-units=16", "--emit=obj", SRC]
 START, END = 0x38b4e20, 0x38b4f7a
 # Operand offset, x86-64 ELF type, linked displacement destination.
 FIELDS = [(319, 2, 0x646ebd8), (325, 9, 0x64df830),
@@ -30,19 +29,31 @@ def section(data, row):
     return data[row["offset"]:row["offset"] + row["size"]]
 
 
-def compile_reader(path):
-    subprocess.run([*BUILD, "-o", path], cwd=ROOT, check=True)
-    obj = path.read_bytes()
-    secs = {s["name"]: s for s in sections(obj)}
-    name, = [s for s in secs if s.startswith(".text.") and "10first_tier" in s]
+def compile_reader(directory):
+    subprocess.run([*BUILD, "--out-dir", directory], cwd=ROOT, check=True)
+    found, anon = [], {}
+    for path in sorted(directory.glob("*.o")):
+        obj = path.read_bytes()
+        rows = sections(obj)
+        secs = {s["name"]: s for s in rows}
+        # Local ThinLTO can import a Location from another codegen unit.
+        for line in subprocess.check_output(["readelf", "-Ws", path], text=True).splitlines():
+            v = line.split()
+            if len(v) == 8 and v[3] == "OBJECT" and v[2] == "24" and v[6].isdigit():
+                anon[v[7]] = section(obj, rows[int(v[6])])
+        found += [(path, obj, secs, s) for s in secs
+                  if s.startswith(".text.") and "10first_tier" in s]
+    (path, obj, secs, name), = found
     code = section(obj, secs[name])
-    frames = subprocess.check_output(["readelf", "-wf", path], text=True)
-    require(re.findall(r"FDE cie=.* pc=(\w+)\.\.(\w+)", frames) ==
-            [("0000000000000000", f"{len(code):016x}")], "source FDE")
     symbols = subprocess.check_output(["readelf", "-Ws", path], text=True)
-    funcs = [line.split() for line in symbols.splitlines() if " FUNC " in line]
-    sym, = funcs
-    require(sym[-1] == name[6:] and int(sym[1], 16) == 0 and
+    names = {int(line.split()[0][:-1]): line.split() for line in symbols.splitlines()
+             if line.lstrip()[:1].isdigit()}
+    pc, = [off for off, info, _ in struct.iter_unpack("<QQq", section(obj, secs[".rela.eh_frame"]))
+           if names[info >> 32][-1] == name and info & 0xffffffff == 2]
+    frame = section(obj, secs[".eh_frame"])
+    require(struct.unpack_from("<I", frame, pc + 4)[0] == len(code), "source FDE")
+    sym, = [v for v in names.values() if v[3] == "FUNC" and v[-1] == name[6:]]
+    require(int(sym[1], 16) == 0 and
             int(sym[2]) == len(code), "source symbol extent")
     rela = section(obj, secs[".rela" + name])
     relocations = []
@@ -53,10 +64,10 @@ def compile_reader(path):
         if kind == 9:
             require(symbol.endswith("4core6option13unwrap_failed"), "unexpected panic")
         else:
-            require(kind == 2 and symbol.startswith(".data.rel.ro."), "unexpected data")
+            require(kind == 2 and symbol.startswith((".data.rel.ro.", "anon.")), "unexpected data")
             if off == 319:
-                require(struct.unpack_from("<II", section(obj, secs[symbol]), 16) ==
-                        (534, 47), "alloc source location")
+                require(struct.unpack_from("<II", anon[symbol], 16) == (534, 47),
+                        "alloc source location")
         relocations.append(dict(offset=off, kind=kind, width=4, addend=addend))
     return code, relocations
 
@@ -100,9 +111,9 @@ def measure():
     version = subprocess.check_output(["rustc", "+1.95.0", "-Vv"], text=True)
     require("LLVM version: 22.1.2" in version and "host: x86_64-unknown-linux-gnu" in version,
             "compiler")
-    with tempfile.TemporaryDirectory() as tmp:
-        code, relocs = compile_reader(Path(tmp) / "one.o")
-        require((code, relocs) == compile_reader(Path(tmp) / "two.o"), "rebuild drift")
+    with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
+        code, relocs = compile_reader(Path(one))
+        require((code, relocs) == compile_reader(Path(two)), "rebuild drift")
     result = check(code, target, relocs)
     rejected = []
     for label, src, dst, fields in [
