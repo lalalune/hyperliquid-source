@@ -235,6 +235,7 @@ pub struct SpotOrder {
     pub price: u64,
     pub lots: u64,
     pub price_step: u64,
+    pub base_token: u64,
     pub slot: Image,
     pub destination: Image,
 }
@@ -312,6 +313,7 @@ impl<'a> Book<'a> {
         let lots = quantity / size_step;
         slot[8..16].copy_from_slice(&lots.to_le_bytes());
         Ok(Scaled::Ready(SpotOrder {
+            base_token: self.spot.first_tokens[index],
             row,
             identity,
             market,
@@ -321,5 +323,121 @@ impl<'a> Book<'a> {
             slot,
             destination,
         }))
+    }
+}
+
+/// Logical results of the table and conversion calls inside 0x5af1ba0.
+/// All queries refer to the same snapshot as the resolved spot market.
+pub trait SpotChecks {
+    fn blocked_market(&self, market: u64) -> bool;
+    fn blocked_user(&self, identity: &[u8; 20]) -> bool;
+    fn token_class(&self, token: u64) -> u8;
+    fn restrict_other_classes(&self) -> bool;
+    fn blocked_token(&self, token: u64) -> bool;
+    fn capacity(&self, token: u64) -> Option<u64>;
+    fn amount(&self, token: u64, lots: u64) -> Option<u64>;
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum SpotChecked {
+    Outer(Handoff),
+    End,
+    /// At 0x517c25e before side inversion and the next market query.
+    Continue {
+        row: InputRow,
+        identity: [u8; 20],
+        market: u64,
+        price: u64,
+        lots: u64,
+        slot: Image,
+        destination: Image,
+        /// Only byte zero is active for tag two. Inactive bytes are zero.
+        variant: [u8; 9],
+    },
+}
+
+impl SpotOrder {
+    fn check_size(&self, token: u64, checks: &impl SpotChecks) -> Option<u16> {
+        if self.lots == 0 {
+            return Some(0x62);
+        }
+        if checks.blocked_market(self.market) {
+            return Some(0x75);
+        }
+        if self.row[54] != 0 {
+            return Some(0x103);
+        }
+        if checks.blocked_user(&self.identity) {
+            return Some(0x1d);
+        }
+        match checks.token_class(token) {
+            0 => (),
+            1 => return Some(0x195),
+            _ if checks.restrict_other_classes() => return Some(0x193),
+            _ => (),
+        }
+        if checks.blocked_token(token) {
+            return Some(0x192);
+        }
+        let Some(capacity) = checks.capacity(token) else {
+            return Some(0x6a);
+        };
+        if checks
+            .amount(token, self.lots)
+            .is_some_and(|amount| amount <= capacity / 2)
+        {
+            None
+        } else {
+            Some(0x6b)
+        }
+    }
+}
+
+impl Scaled {
+    /// Consume the scale result with its original group and heap.
+    /// The trigger call reuses the quantity scratch. An invalid client
+    /// ID instead writes directly to the priority destination.
+    pub fn check_spot(
+        self,
+        input: &[u8; 88],
+        heap: &mut impl Heap,
+        checks: &impl SpotChecks,
+    ) -> Result<SpotChecked, Error> {
+        let mut order = match self {
+            Self::End => return Ok(SpotChecked::End),
+            Self::Outer(result) => return Ok(SpotChecked::Outer(result)),
+            Self::Ready(order) => order,
+        };
+        let mut variant: [u8; 9] = order.row[..9].try_into().unwrap();
+        if order.row[9] == 2 {
+            variant[1..].fill(0);
+        } else {
+            let raw = u64::from_le_bytes(variant[..8].try_into().unwrap());
+            let Some(trigger) = price_units(raw, order.price_step) else {
+                order.slot[..2].copy_from_slice(&0x69u16.to_le_bytes());
+                return spot_failure(input, heap, order.slot).map(SpotChecked::Outer);
+            };
+            variant[..8].copy_from_slice(&trigger.to_le_bytes());
+            order.slot[8..16].copy_from_slice(&trigger.to_le_bytes());
+            order.slot[..9].copy_from_slice(&variant);
+        }
+        let failure = order.check_size(order.base_token, checks);
+        order.slot[..2].copy_from_slice(&failure.unwrap_or(0x1a2).to_le_bytes());
+        if failure == Some(0x193) {
+            order.slot[2] = 7;
+        }
+        match super::after_lookup(&order.row, order.slot, order.destination) {
+            Ok(slot) => Ok(SpotChecked::Continue {
+                row: order.row,
+                identity: order.identity,
+                market: order.market,
+                price: order.price,
+                lots: order.lots,
+                slot,
+                destination: order.destination,
+                variant,
+            }),
+            Err(item) => spot_failure(input, heap, item).map(SpotChecked::Outer),
+        }
     }
 }
