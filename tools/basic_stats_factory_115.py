@@ -195,15 +195,26 @@ class CountedPtr:
             raise ValueError("release with a non-positive weak count")
         self.use_count = use - 1
         if self.use_count == 0:
-            self.dispose()
-            self.destroy()
+            # _M_destroy still runs when _M_dispose raises: the
+            # control block must not leak (and stay un-destroyed,
+            # with release refusing a second attempt at use 0)
+            # just because the managed destructor raised.
+            try:
+                self.dispose()
+            finally:
+                self.destroy()
 
     def dispose(self):
         """_M_dispose: delete the managed object (0x6070ea0)."""
         if self.obj is not None and not self.disposed:
             self.disposed = True
-            self.obj.destroy()
-            self.obj = None
+            try:
+                self.obj.destroy()
+            finally:
+                # Drop the reference even when the destructor
+                # raises, so the disposed object is not retained
+                # by a control block that can never dispose again.
+                self.obj = None
 
     def destroy(self):
         """_M_destroy: delete the 0x18-byte control block."""
