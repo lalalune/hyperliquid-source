@@ -310,17 +310,41 @@ pub struct FinishedWithdrawals {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum FlatWithdrawalStop {
-    Grow,
     ConvertToTree,
 }
 
 impl FinishedWithdrawals {
-    /// Model already reserved storage. No target allocation policy implied.
+    /// Start with an empty flat descriptor of the given capacity.
     pub fn with_capacity(capacity: usize) -> Self {
         Self {
             slots: vec![None; capacity],
             head: 0,
             len: 0,
+        }
+    }
+
+    pub fn capacity(&self) -> usize {
+        self.slots.len()
+    }
+
+    // 0x455eba0, reached only for a full ring below the conversion limit.
+    // For a full ring the low segment has exactly head elements and the
+    // capacity increase can always accommodate either segment.
+    fn grow_full(&mut self) {
+        let old = self.len;
+        let new = (2 * old).max(4);
+        self.slots.resize(new, None);
+        let high = old - self.head;
+        if self.head == 0 {
+            return;
+        }
+        if high <= self.head {
+            self.slots[self.head..].rotate_right(new - old);
+            self.head = new - high;
+        } else {
+            for i in 0..self.head {
+                self.slots.swap(i, old + i);
+            }
         }
     }
 
@@ -364,7 +388,7 @@ impl FinishedWithdrawals {
             return Err(FlatWithdrawalStop::ConvertToTree);
         }
         if self.len == self.slots.len() {
-            return Err(FlatWithdrawalStop::Grow);
+            self.grow_full();
         }
 
         // 0x454996d moves the prefix on ties, including the empty case.

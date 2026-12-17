@@ -1,7 +1,7 @@
 use bridge::raw_signature_tracker::{RawSignatureTracker, ValidatorKey, VoteAuthority, VoteStep};
 use bridge::state::{
-    FinishedWithdrawals, FlatWithdrawalStop, WithdrawalFinishStop::*, WithdrawalHandoff,
-    WithdrawalRemoval, WithdrawalRows, WithdrawalSelectionStop::*, WithdrawalSide::*,
+    FinishedWithdrawals, WithdrawalFinishStop::*, WithdrawalHandoff, WithdrawalRemoval,
+    WithdrawalRows, WithdrawalSelectionStop::*, WithdrawalSide::*,
 };
 use bridge::BridgeRequestKey;
 use std::collections::{BTreeMap, BTreeSet};
@@ -141,10 +141,12 @@ fn ordered_effects_of_one_decision() {
         let expected = match case {
             "first_stop" => Err(Removal(At80, Nonempty)),
             "second_stop" => Err(Removal(AtB8, NoVoter)),
-            "grow" => Err(Finished(FlatWithdrawalStop::Grow)),
             _ => Ok(()),
         };
         assert_eq!(result, expected);
+        if case == "grow" {
+            assert_eq!((finished.capacity(), finished.head()), (4, 3));
+        }
         let mut wanted = [0xcc; 112];
         if result.is_ok() {
             wanted[..3].copy_from_slice(&[0xa2, 1, u8::from(case != "absent")]);
@@ -159,7 +161,7 @@ fn ordered_effects_of_one_decision() {
             match case {
                 "absent" => (2, 2, 0),
                 "first_stop" => (1, 2, 0),
-                "second_stop" | "grow" => (1, 1, 0),
+                "second_stop" => (1, 1, 0),
                 _ => (1, 1, 1),
             }
         );
