@@ -10,7 +10,8 @@ from byte_progress import load_registry  # noqa: E402
 
 ITEMS = ROOT / 'research/work-items'
 # Functions without a node type carry no first-party credit.
-PACKETS = {'RE-012-node115-node-error-release': 'rows', 'RE-012-node115-node-disabler-launch': 'state'}
+PACKETS = {'RE-012-node115-node-error-release': 'rows', 'RE-012-node115-node-disabler-launch': 'state',
+           'RE-012-node115-node-checkpoint-worker': None}
 
 
 class NodeRuntimeRegistration(unittest.TestCase):
@@ -22,13 +23,14 @@ class NodeRuntimeRegistration(unittest.TestCase):
                     continue
                 with self.subTest(packet=packet, start=hex(record['start'])):
                     row = rows[record['start']]
-                    self.assertEqual((row['component'], row['end']), ('node-runtime', record['end']))
+                    self.assertEqual((row['component'], row['end']),
+                                     (record.get('component', 'node-runtime'), record['end']))
                     self.assertEqual(row['evidence'], f'research/work-items/{packet}/records.json')
                     self.assertEqual(row['relocations'] is None, 'linked_body_sha256' in record)
                     self.assertEqual(row['source']['body_sha256'],
                                      record.get('linked_body_sha256', record.get('source_body_sha256')))
-                    self.assertEqual(row.get('dependency'),
-                                     'rust-alloc' if record['function'] == dependency else None)
+                    expected = 'rust-alloc' if record['function'] == dependency else None
+                    self.assertEqual(row.get('dependency'), record.get('dependency', expected))
 
 
 if __name__ == '__main__':

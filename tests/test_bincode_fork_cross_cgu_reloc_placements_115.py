@@ -3,9 +3,13 @@ import copy
 import json
 from pathlib import Path
 import runpy
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+
 PACKET = ROOT / "research/work-items/RE-005-node115-bincode-fork-cross-cgu-reloc-placements"
 
 
@@ -40,14 +44,17 @@ class CrossCguPlacement(unittest.TestCase):
         self.assertEqual([hex(self.v["ANCHOR"])], [w["start"] for w in masked])
         self.assertEqual([236, 260, 284], [r["offset"] for r in masked[0]["residual"]])
 
-    def test_registry_uses_exactly_the_raw_equal_bodies(self):
-        rows = json.loads((ROOT / "research/byte-windows.json").read_bytes())["windows"]
-        mine = {r["start"]: r for r in rows if r["source"]["path"].startswith(str(PACKET.relative_to(ROOT)))}
+    def test_every_raw_equal_body_is_registered(self):
+        """Another packet may hold a row, but only with the same body and no masked field."""
+        rows = {r["start"]: r for r in byte_progress.load_registry(ROOT)["windows"]}
         raw = {int(w["start"], 16): w for w in self.committed["windows"] if w["raw_equal"]}
-        self.assertLessEqual(set(mine), set(raw))
-        for va, row in mine.items():
-            self.assertIsNone(row["relocations"])
-            self.assertEqual(raw[va]["target_sha256"], row["source"]["body_sha256"])
+        self.assertEqual(28, len(raw))
+        for va, window in raw.items():
+            self.assertIsNone(rows[va].get("relocations"))
+            self.assertEqual(window["target_sha256"], rows[va]["source"]["body_sha256"])
+        own = {va for va, r in rows.items() if r["source"]["path"].startswith(str(PACKET.relative_to(ROOT)))}
+        self.assertTrue(own)
+        self.assertLessEqual(own, set(raw))
 
     def test_wrong_location_is_rejected(self):
         for change in ({"line": 79}, {"column": 8}, {"path": "z_forks/bincode-fork/src/enc/writf.rs"}):
