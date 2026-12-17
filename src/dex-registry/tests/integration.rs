@@ -189,6 +189,30 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     assert_eq!(reg.pdi_by_name(""), Some(Pdi::MAIN));
     assert_eq!(reg.pdi_by_name("abc"), Some(Pdi(1)));
     assert_eq!(reg.pdi_by_name("missing"), None);
+    // The two #115 name lookups return the first matching current row.
+    let mut edited = reg.clone();
+    let rename = |metadata: &mut DexMetadata, name: &str| {
+        let DexMetadata::Hip3 { schema, .. } = metadata else {
+            panic!("expected HIP-3 row");
+        };
+        schema.name = name.into();
+    };
+    rename(&mut edited.get_mut(pdi1).unwrap().metadata, "a\0c");
+    assert_eq!(edited.pdi_by_name("abc"), None);
+    assert_eq!(edited.pdi_by_name("a"), None);
+    assert_eq!(edited.pdi_by_name("a\0C"), None);
+    assert_eq!(edited.pdi_by_name("a\0c"), Some(pdi1));
+    let duplicate = edited.get(pdi1).unwrap().metadata.clone();
+    assert_eq!(
+        edited.register_hip3(duplicate, 300),
+        Err(RegistryError::DuplicateDexName("a\0c".into()))
+    );
+    let second = edited.register_hip3(hip3.clone(), 300).unwrap();
+    assert_eq!(edited.pdi_by_name("abc"), Some(second));
+    rename(&mut edited.get_mut(pdi1).unwrap().metadata, "abc");
+    assert_eq!(edited.pdi_by_name("abc"), Some(pdi1));
+    edited.get_mut(pdi1).unwrap().metadata = edited.get(Pdi::MAIN).unwrap().metadata.clone();
+    assert_eq!(edited.pdi_by_name("abc"), Some(second));
 
     // The empty name is Main's wire name: a HIP-3 DEX under it would be
     // shadowed by Main in pdi_by_name, so it is refused as a duplicate

@@ -5,8 +5,6 @@
 //! - `l1/src/dex_registry/clearinghouses.rs:11,17` (`0x2753a70` — `Vec<Clearinghouse>` bounds check, stride `0x510`)
 //! - `l1/src/dex_registry/dex_registry.rs:37` (`0x2c774c0` — zipped `(perp_dexes, clearinghouses)` scan)
 
-use std::collections::BTreeMap;
-
 use crate::{
     disabled_state_codec::DisabledState,
     schema::{DexKind, DexMetadata, Hip3Schema},
@@ -61,7 +59,6 @@ pub struct PerpDexSlot<C> {
 #[derive(Clone, Debug)]
 pub struct DexRegistry<C> {
     slots: Vec<PerpDexSlot<C>>,
-    name_to_pdi: BTreeMap<String, Pdi>,
 }
 
 impl<C> Default for DexRegistry<C> {
@@ -72,10 +69,7 @@ impl<C> Default for DexRegistry<C> {
 
 impl<C> DexRegistry<C> {
     pub fn new() -> Self {
-        Self {
-            slots: Vec::new(),
-            name_to_pdi: BTreeMap::new(),
-        }
+        Self { slots: Vec::new() }
     }
 
     pub fn len(&self) -> usize {
@@ -114,17 +108,16 @@ impl<C> DexRegistry<C> {
             return Err(RegistryError::InvalidMainDexOrder);
         }
         let name = match &metadata {
-            DexMetadata::Hip3 { schema, .. } => schema.name.clone(),
+            DexMetadata::Hip3 { schema, .. } => &schema.name,
             DexMetadata::Main { .. } => return Err(RegistryError::InvalidMainDexOrder),
         };
         // The empty name is the Main DEX's wire name (`pdi_by_name("")`
         // resolves to `Pdi::MAIN`), so a HIP-3 DEX registered under it
         // would be silently shadowed by Main on every name lookup.
-        if name.is_empty() || self.name_to_pdi.contains_key(&name) {
-            return Err(RegistryError::DuplicateDexName(name));
+        if name.is_empty() || self.pdi_by_name(name).is_some() {
+            return Err(RegistryError::DuplicateDexName(name.clone()));
         }
         let pdi = Pdi(self.slots.len());
-        self.name_to_pdi.insert(name, pdi);
         self.slots.push(PerpDexSlot {
             pdi,
             metadata,
@@ -154,7 +147,14 @@ impl<C> DexRegistry<C> {
         if name.is_empty() {
             return (!self.slots.is_empty()).then_some(Pdi::MAIN);
         }
-        self.name_to_pdi.get(name).copied()
+        // 0x446af70 and 0x446b070 scan live rows. get_mut can change
+        // the name or variant, so a registration-time index can go stale.
+        self.slots
+            .iter()
+            .position(|slot| {
+                matches!(&slot.metadata, DexMetadata::Hip3 { schema, .. } if schema.name == name)
+            })
+            .map(Pdi)
     }
 
     fn require_enabled(disabled: DisabledState) -> Result<(), RegistryError> {
