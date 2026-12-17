@@ -60,7 +60,9 @@ Hash and map calls use synthetic returns including invalid hit indices.
 Test results: opt0 and opt3 matched all 756 traces each. Selecting the
 second word for mode changed 360, reversing fallback changed 220.
 Seven focused tests and eleven earlier packet replays passed. Baseline
-doctor, verify and catalogue-check passed. No new dependency, masks,
+doctor and verify passed. The baseline catalogue check reported stale
+shared README.md at 2843bd172. The earlier success report used a stale
+status file before that check finished. No new dependency, masks,
 native identity, registration or gate. Valid sorted sets assumed.
 The mode set uses its tree representation here. Ring layout, lookup
 bodies, actual ledger mutation and unwind are outside this comparison.
