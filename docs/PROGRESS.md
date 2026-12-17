@@ -27,7 +27,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 463,791 | 269 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 629,425 | 530 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 379,195 | 448 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 37,909 | 129 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 38,540 | 130 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 157,045 | 416 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 42,186 | 50 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 36,372 | 47 |
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,604,294/5,700,597 (98.31%) | 5,495/8,920 (61.60%) | 8,763/8,920 (98.24%) |
+| node115 | rust-alloc | 5,607,235/5,703,848 (98.31%) | 5,495/8,930 (61.53%) | 8,773/8,930 (98.24%) |
 | node115 | rust-core | 5,770,770/5,876,829 (98.20%) | 9,462/15,174 (62.36%) | 14,908/15,174 (98.25%) |
 | node115 | rust-std | 483,878/501,332 (96.52%) | 593/1,170 (50.68%) | 1,161/1,170 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -79,9 +79,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 49,325,502/83,719,936 bytes (58.91727%). Raw-equal positions: 47,685,578/83,719,936 (56.95845%). Whole ELF reproduced: no.
+Compared .text: 49,329,384/83,719,936 bytes (58.92191%). Raw-equal positions: 47,689,135/83,719,936 (56.96270%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 105,167 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 105,178 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -13579,6 +13579,7 @@ Of 135,313 node #115 unwind-index entries, 105,167 start at the address of a com
 | [BTreeSet<Address> from_iter over vote keys](../research/work-items/RE-010-node115-signature-votes-identity/records.json) | `0x451db50..0x451dcf9` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks), no registry dependencies | 392/425 (92.24%) |
 | [Block start: clock, height, simulated panic and timed begin_block work (simulate_panic.rs:10)](../research/work-items/RE-010-node115-begin-block-identity/records.json) | `0x2bdf270..0x2bdf8ee` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks) with vendored chrono 0.4.38 | 1,516/1,662 (91.22%) |
 | [Block start inlined with the due-row collection (simulate_panic.rs:10)](../research/work-items/RE-010-node115-begin-block-identity/records.json) | `0x5483850..0x5483f43` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks) with vendored chrono 0.4.38 | 1,629/1,779 (91.57%) |
+| [Agent-link collection pass: agent_to_user.retain closure (always true) inlined into Vec::retain_mut; records (agent, user) for inactive users or removed agents (0x3d973d0)](../research/work-items/RE-010-node115-agent-link-collect/records.json) | `0x3d973d0..0x3d97647` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks) with vendored indexmap 2.7.1 | 616/631 (97.62%) |
 | [node NodeStreamRole (Evm/Broadcaster) RMP visit_str (0x22e0520)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x22e0520..0x22e058d` | first-party clean-room rebuild | 109/109 (100.00%) |
 | [node NodeStreamRole (Evm/Broadcaster) RMP visit_str (0x3bd37f0)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x3bd37f0..0x3bd385d` | first-party clean-room rebuild | 109/109 (100.00%) |
 | [node NodeStreamRole (Evm/Broadcaster) RMP visit_str (0x54725a0)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x54725a0..0x547260d` | first-party clean-room rebuild | 109/109 (100.00%) |
@@ -100704,6 +100705,8 @@ Of 135,313 node #115 unwind-index entries, 105,167 start at the address of a com
 | [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x3d11430)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x3d11430..0x3d114f8` | sysroot-crate rebuild | 181/200 (90.50%) |
 | [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 152-byte rows whose values own nested heap data [stand-in types] (0x3d12590)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x3d12590..0x3d12658` | sysroot-crate rebuild | 181/200 (90.50%) |
 | [alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a BTreeMap IntoIter of 104-byte L1Map rows [stand-in types] (0x3dc99a0)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x3dc99a0..0x3dc9c2d` | sysroot-crate rebuild | 602/653 (92.19%) |
+| [alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a BTreeMap IntoIter of 96-byte L1Map rows [stand-in types] (0x3dcaa40)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x3dcaa40..0x3dcad40` | sysroot-crate rebuild | 701/768 (91.28%) |
+| [alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a BTreeMap IntoIter of 144-byte L1Map rows [stand-in types] (0x3dd4480)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x3dd4480..0x3dd47d0` | sysroot-crate rebuild | 781/848 (92.10%) |
 | [alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a BTreeMap IntoIter of 72-byte L1Map rows [stand-in types] (0x3ddb3a0)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x3ddb3a0..0x3ddb612` | sysroot-crate rebuild | 575/626 (91.85%) |
 | [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x3f2b040)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x3f2b040..0x3f2b108` | sysroot-crate rebuild | 181/200 (90.50%) |
 | [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 152-byte rows whose values own nested heap data [stand-in types] (0x3f2c7c0)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x3f2c7c0..0x3f2c888` | sysroot-crate rebuild | 181/200 (90.50%) |
@@ -100724,10 +100727,18 @@ Of 135,313 node #115 unwind-index entries, 105,167 start at the address of a com
 | [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x4dfab40)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x4dfab40..0x4dfac08` | sysroot-crate rebuild | 182/200 (91.00%) |
 | [core (rustc 1.95.0 sysroot) slice::sort::stable::driftsort_main for 168-byte L1Map rows (sort_by closure of BTreeMap::from_iter) [stand-in types] (0x4f44670)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x4f44670..0x4f4476c` | sysroot-crate rebuild | 225/252 (89.29%) |
 | [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 136-byte rows whose values own nested heap data [stand-in types] (0x50f2030)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x50f2030..0x50f2100` | sysroot-crate rebuild | 190/208 (91.35%) |
+| [alloc (rustc 1.95.0 sysroot) BTreeMap Drop::drop for 208-byte L1Map rows [stand-in types] (0x51b04c0)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x51b04c0..0x51b058e` | sysroot-crate rebuild | 187/206 (90.78%) |
+| [alloc (rustc 1.95.0 sysroot) BTreeMap Drop::drop for 96-byte L1Map rows [stand-in types] (0x51b4830)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x51b4830..0x51b48fb` | sysroot-crate rebuild | 184/203 (90.64%) |
+| [alloc (rustc 1.95.0 sysroot) BTreeMap Drop::drop for 104-byte L1Map rows [stand-in types] (0x51ba520)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x51ba520..0x51ba5ed` | sysroot-crate rebuild | 187/205 (91.22%) |
 | [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x51bca10)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x51bca10..0x51bcad8` | sysroot-crate rebuild | 182/200 (91.00%) |
 | [alloc (rustc 1.95.0 sysroot) BTreeMap VacantEntry::insert_entry for 136-byte L1Map rows [stand-in types] (0x51ee2f0)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x51ee2f0..0x51ee4f2` | sysroot-crate rebuild | 470/514 (91.44%) |
 | [alloc (rustc 1.95.0 sysroot) BTreeMap VacantEntry::insert_entry for 200-byte L1Map rows [stand-in types] (0x51f2020)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x51f2020..0x51f21ce` | sysroot-crate rebuild | 379/430 (88.14%) |
 | [alloc (rustc 1.95.0 sysroot) BTreeMap VacantEntry::insert_entry for 208-byte L1Map rows [stand-in types] (0x51f3f50)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x51f3f50..0x51f40fc` | sysroot-crate rebuild | 376/428 (87.85%) |
+| [alloc (rustc 1.95.0 sysroot) BTreeMap Drop::drop for 96-byte L1Map rows [stand-in types] (0x5243540)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x5243540..0x524360b` | sysroot-crate rebuild | 179/203 (88.18%) |
+| [alloc (rustc 1.95.0 sysroot) BTreeMap Drop::drop for 208-byte L1Map rows [stand-in types] (0x5248150)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x5248150..0x524821e` | sysroot-crate rebuild | 182/206 (88.35%) |
+| [alloc (rustc 1.95.0 sysroot) BTreeMap Drop::drop for 200-byte L1Map rows [stand-in types] (0x524c040)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x524c040..0x524c109` | sysroot-crate rebuild | 177/201 (88.06%) |
+| [alloc (rustc 1.95.0 sysroot) BTreeMap Drop::drop for 176-byte L1Map rows [stand-in types] (0x524c6b0)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x524c6b0..0x524c77e` | sysroot-crate rebuild | 182/206 (88.35%) |
+| [alloc (rustc 1.95.0 sysroot) BTreeMap Drop::drop for 104-byte L1Map rows [stand-in types] (0x524e3b0)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x524e3b0..0x524e47d` | sysroot-crate rebuild | 181/205 (88.29%) |
 | [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x53da510)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x53da510..0x53da5d8` | sysroot-crate rebuild | 181/200 (90.50%) |
 | [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x57de810)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x57de810..0x57de8d8` | sysroot-crate rebuild | 184/200 (92.00%) |
 | [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 136-byte rows whose values own nested heap data [stand-in types] (0x5946600)](../research/work-items/RE-001-node115-upper-l1map-row-drops/records.json) | `0x5946600..0x59466d0` | sysroot-crate rebuild | 191/208 (91.83%) |
