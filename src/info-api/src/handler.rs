@@ -69,6 +69,48 @@ pub struct PerpClearinghouseSummary {
     pub time: u64,
 }
 
+/// Stored tag at account value +0x3c. Tags 3 and 4 reverse order on the wire.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum UserAbstraction {
+    #[default]
+    Default,
+    Disabled,
+    Dex,
+    Unified,
+    Portfolio,
+}
+
+/// Read-only projection of the two state flags and per-user tags.
+#[derive(Clone, Debug, Default)]
+pub struct AbstractionState {
+    pub disable_portfolio: bool,
+    pub disable_other: bool,
+    pub users: BTreeMap<[u8; 20], UserAbstraction>,
+}
+
+impl AbstractionState {
+    fn response(&self, user: &[u8; 20], dex_only: bool) -> &'static str {
+        use UserAbstraction::*;
+        let stored = self.users.get(user).copied().unwrap_or_default();
+        let disabled = match stored {
+            Portfolio => self.disable_portfolio,
+            _ => self.disable_other,
+        };
+        let effective = if disabled { Disabled } else { stored };
+        // 0x2a43400 and 0x2a50677 select different response tags.
+        match (dex_only, effective) {
+            (true, Default) => "null",
+            (true, Dex) => "true",
+            (true, _) => "false",
+            (false, Default) => r#""default""#,
+            (false, Disabled) => r#""disabled""#,
+            (false, Dex) => r#""dexAbstraction""#,
+            (false, Unified) => r#""unifiedAccount""#,
+            (false, Portfolio) => r#""portfolioMargin""#,
+        }
+    }
+}
+
 /// Read-only ABCI state snapshot consumed by `InfoApiServer` across all 55 `InfoRequestKind` variants.
 #[derive(Clone, Debug)]
 pub struct InfoStateSnapshot {
@@ -82,6 +124,7 @@ pub struct InfoStateSnapshot {
     pub open_orders: BTreeMap<[u8; 20], Vec<OpenOrderSummary>>,
     pub delegator_summaries: BTreeMap<[u8; 20], DelegatorSummary>,
     pub max_builder_fees: BTreeMap<([u8; 20], [u8; 20]), u64>,
+    pub abstraction: AbstractionState,
     pub user_roles: BTreeMap<[u8; 20], String>,
     pub perp_dexs: Vec<String>,
     pub perps_at_oi_cap: Vec<String>,
@@ -101,6 +144,7 @@ impl InfoStateSnapshot {
             open_orders: BTreeMap::new(),
             delegator_summaries: BTreeMap::new(),
             max_builder_fees: BTreeMap::new(),
+            abstraction: AbstractionState::default(),
             user_roles: BTreeMap::new(),
             perp_dexs: vec![String::new()],
             perps_at_oi_cap: Vec::new(),
@@ -354,6 +398,17 @@ impl InfoApiServer {
                     body: fee.to_string(),
                 }
             }
+            InfoRequestKind::UserAbstraction | InfoRequestKind::UserDexAbstraction => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let dex_only = kind == InfoRequestKind::UserDexAbstraction;
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: self.snapshot.abstraction.response(&user, dex_only).into(),
+                }
+            }
             InfoRequestKind::UserRole => {
                 let user = match extract_required_user_address(body) {
                     Ok(u) => u,
@@ -457,12 +512,10 @@ impl InfoApiServer {
             | InfoRequestKind::PerpDexLimits
             | InfoRequestKind::ValidatorL1Votes
             | InfoRequestKind::MarginTable
-            | InfoRequestKind::UserDexAbstraction
             | InfoRequestKind::PerpDexStatus
             | InfoRequestKind::BorrowLendUserState
             | InfoRequestKind::BorrowLendReserveState
             | InfoRequestKind::AllBorrowLendReserveStates
-            | InfoRequestKind::UserAbstraction
             | InfoRequestKind::PerpAnnotation
             | InfoRequestKind::PerpCategories
             | InfoRequestKind::PerpConciseAnnotations
