@@ -1,5 +1,10 @@
 # RE-010 · Stream router caller 0x27048a0: partial rebuild probe
 
+**Superseded.** [RE-010-node115-stream-action-caller](../RE-010-node115-stream-action-caller/README.md)
+reproduces this FDE (0x27048a0..0x2704e4f) byte for byte after relocation
+placement and holds the registered window. This partial probe is kept only
+as negative evidence: none of its source forms reach the target frame.
+
 Issue #3924, action-dispatch. Static Linux x86-64 node #115 only.
 `artifacts/node/115/hl-node` SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
