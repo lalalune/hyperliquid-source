@@ -1,0 +1,45 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 96896288,
+   "end": 96896515,
+   "call_sites": [
+    "0x2e6bff2"
+   ],
+   "callers": [
+    "0x2e6ba40"
+   ],
+   "caller_locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/socket2-0.5.7/src/sockref.rs:89"
+   ],
+   "socket2": [
+    "socket2-0.5.7"
+   ],
+   "release": "0.5.7",
+   "label": "socket2 (0.5.7) sys::set_tcp_keepalive at 0x5c68520; only caller 0x2e6ba40"
+  },
+  {
+   "start": 96896528,
+   "end": 96896755,
+   "call_sites": [
+    "0x2e7dc70"
+   ],
+   "callers": [
+    "0x2e7db50"
+   ],
+   "caller_locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/socket2-0.4.10/src/socket.rs:105",
+    "z_forks/hyper-fork/src/client/connect/http.rs:648",
+    "z_forks/hyper-fork/src/client/connect/http.rs:681",
+    "z_forks/hyper-fork/src/client/connect/http.rs:687",
+    "z_forks/hyper-fork/src/client/connect/http.rs:693"
+   ],
+   "socket2": [
+    "socket2-0.4.10"
+   ],
+   "release": "0.4.10",
+   "label": "socket2 (0.4.10) sys::set_tcp_keepalive at 0x5c68610; only caller 0x2e7db50 (hyper-fork)"
+  }
+ ]
+}
