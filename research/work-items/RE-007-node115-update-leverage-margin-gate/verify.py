@@ -76,6 +76,12 @@ PREDICATES = {
     0x38B5592: "movzx esi, byte ptr [rcx - 8]",
     0x38B5596: "add esi, esi",
     0x3BEB91B: "test rcx, rcx",
+    0x447CB54: "call 0x3913c60",
+    0x3913CDE: "lea r8, [rax - 1]",
+    0x3913CE5: "shl rdx, 5",
+    0x3913DEC: "add rdx, rcx",
+    0x38B558B: "shl rcx, 5",
+    0x38B558F: "add rcx, rax",
     0x3BEB7EB: "sub rax, rcx",
 }
 
@@ -151,6 +157,7 @@ def controls(data):
         "display table tag 0x46": bytearray(data[:table_entry]) + struct.pack(
             "<i", struct.unpack_from("<i", data, table_entry)[0] + 0x1d) + bytearray(data[table_entry + 4:]),
         "string bytes": overlay(data, image, 0x7DC17C, b"X"),
+        "BTree value stride": overlay(data, image, 0x3913CE5 + 3, b"\x06"),
         "slot relocation": bytearray(data[:relocs_off]) + struct.pack("<q", 0x3BEB710) + bytearray(data[relocs_off + 8:]),
     }
     results = {}

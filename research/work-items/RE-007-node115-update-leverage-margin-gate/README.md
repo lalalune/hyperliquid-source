@@ -12,9 +12,10 @@
   `UpdateUserLeverageAction` wire value and runs through the direct handler
   and the exchange entry. It then covers the complete gate FDE
   `[0x447c7d0,0x447d1cc)`, its two margin re-checks through `0x3beb700`, the
-  clone writer and the committing writer.
-- Scope excluded: the cross-margin fold `0x3beb980`, the BTree cursor helper
-  `0x3913c60`, the size hook `0x4206f70`, the leverage aggregate `0x44831a0`
+  clone writer and the committing writer. It also covers the BTree range
+  `next_back` helper `0x3913c60` that the gate uses for the tier maximum.
+- Scope excluded: the cross-margin fold `0x3beb980`, the size hook
+  `0x4206f70`, the leverage aggregate `0x44831a0`
   (already in `RE-007-node115-leverage-aggregate-source`) and the other
   callers of `0x447c7d0`.
 
@@ -30,20 +31,20 @@ target materialized. Static only: no target code is executed or emulated.
 
 ```sh
 python3 research/work-items/RE-007-node115-update-leverage-margin-gate/collect.py   # regenerates records.json
-python3 research/work-items/RE-007-node115-update-leverage-margin-gate/verify.py    # PASS + 20 rejected controls
+python3 research/work-items/RE-007-node115-update-leverage-margin-gate/verify.py    # PASS + 21 rejected controls
 sha256sum -c research/work-items/RE-007-node115-update-leverage-margin-gate/MANIFEST.sha256  # paths are repository-relative
 ```
 
 `collect.py` takes FDE extents from the repository's `tools/fde_extents.py`.
 It decodes every listed FDE linearly from its unwind start and requires
-complete coverage. It records 182 instruction anchors (bytes and Intel text),
-14 `R_X86_64_RELATIVE` slots, 11 strings, 7 error-Display cases and the
+complete coverage. It records 214 instruction anchors (bytes and Intel text),
+15 `R_X86_64_RELATIVE` slots, 14 strings, 7 error-Display cases and the
 division-by-10000 magic. `verify.py` first authenticates the digest. It then
 re-derives all of these records and requires them to equal `records.json`. It
-checks 45 exact-decode predicates written independently of the records.
-Finally it applies 20 in-memory corruptions to a private copy: immediates,
-displacements, branch senses, a jump-table entry, a relocation addend, a
-string byte and the magic constant. All 20 are rejected.
+checks 51 exact-decode predicates written independently of the records.
+Finally it applies 21 in-memory corruptions to a private copy: immediates,
+displacements, branch senses, a shift count, a jump-table entry, a relocation
+addend, a string byte and the magic constant. All 21 are rejected.
 
 ## Evidence
 
@@ -142,7 +143,35 @@ negative requirement panics. The result is
   `c = qword[row-0x10]`. Mode 2 is reached only after G6 accepted the
   leverage against the tier selected for the same table and
   `N ≤ 2^63-2`. So `b = Mt ≥ leverage ≥ 1`, and the divisor is at least 2.
-  This holds when both lookups select the same row; see the limitations.
+  Both lookups read the same tier value; see B1.
+
+**B1: one tier value field in every representation.** A tier is a `u64`
+lower-bound key with a 32-byte value. The value holds the max-leverage byte
+at +0x18 and the deduction `c` at +0x10.
+
+- The table's first word selects the representation (`0x447c8c9`). Flat
+  tables are a ring of 40-byte rows: the key, then the value. The gate reads
+  `value = row + 8` for the first live row (`0x447c96a`–`0x447c98d`) and for
+  the last row of the selected spans (`0x447cb28`, `0x447cb2c`).
+  `0x38b54b0` takes the end of the same last row (`0x38b5520`–`0x38b5536`).
+  Its reads at end−8 and end−0x10 are value +0x18 and +0x10.
+- BTree nodes keep the values at +0, the parent pointer at +0x160, the keys
+  at +0x168, the parent edge index at +0x1c0, the length at +0x1c2 and the
+  edges at +0x1c8.
+- The gate's first tier descends through edge +0x1c8 and reads value[0]
+  +0x18 (`0x447c900`, `0x447c991`).
+- For the selected tier the gate calls `0x3913c60`. That helper ascends
+  through +0x160/+0x1c0 while the edge index is 0. It then returns key
+  `node+0x168+8*(e-1)` in rax and value `node+32*(e-1)` in rdx
+  (`0x3913cde`–`0x3913dec`). The gate reads byte rdx+0x18.
+- `0x38b54b0` runs the same ascent inline (`0x38b5546`–`0x38b558f`). It
+  reads `b = byte[node+32*e-8]` and `c = qword[node+32*e-0x10]`, which are
+  the same value[e-1] +0x18 and +0x10.
+
+So for the same table and the same `(Unbounded, Included(N))` query, `Mt`
+and `b` are the same byte, in both the flat and BTree representations. If no
+tier exists, the gate uses 50, while `0x38b54b0` reaches
+`Option::unwrap` (location slot `0x646e368`, `0x38b55e4`).
 
 **E1: the error Display.** `0x46ef710` dispatches on the u16 tag through the
 relative table `0x7d8c1c`. The cases map as follows:
@@ -165,9 +194,9 @@ comparison, byte-window registration or normalization mask is claimed.
 
 ## Results and limitations
 
-Machine-readable results are in `records.json`: 13 complete FDEs (26,443
-bytes), 182 anchors, 45 predicates, 14 slots, 11 strings, 7 Display tags and
-20 of 20 controls rejected. No acceptance gate changes.
+Machine-readable results are in `records.json`: 14 complete FDEs (26,880
+bytes), 214 anchors, 51 predicates, 15 slots, 14 strings, 7 Display tags and
+21 of 21 controls rejected. No acceptance gate changes.
 
 Remaining unknowns:
 
@@ -175,18 +204,29 @@ Remaining unknowns:
   `0x3a7d800`, `0x56f2c30`) and the other callers of `0x447c7d0` are not
   checked for the nonzero premise. That includes the u8-leverage loop at
   `0x28d38c2`.
-- In the BTree representation the gate reads `Mt` through `0x3913c60`, which
-  is not closed here. The same-row equality between the gate's lookup and
-  the `0x38b54b0` lookup is an inference from identical table, query and N.
-  It is not a traced proof for that representation.
+- `0x3cd80d0` itself is not decoded here. Its result tags (0 none, 1 flat
+  spans, 2 tree range) and bound handling come from the existing packets
+  `RE-007-node115-margin-range` and `RE-007-node115-margin-tree-range`. Both
+  callers here dispatch on those tags in the same way (`0x447caf2`,
+  `0x447cafb`, `0x38b54e7`, `0x38b54ed`). Same-row
+  selection also assumes the table and oracle are not mutated between the
+  gate's lookup and the re-check. Nothing between them writes either: only
+  the clone is written.
+- A table with no rows: the gate allows leverage up to 3 (`M0`) or 50 (no
+  tier). A mode-2 re-check of such a table would then reach the no-tier
+  unwrap in `0x38b54b0`. Whether registration can produce such a table is
+  not checked here.
 - Cross mode (`0x3beb980`) is not covered.
 - The overflow branch (`N > 2^63-2`) leads into `0x448b800`'s signed-overflow
   diagnostic, whose return contract is open.
 - `M0` = 3 for a table without rows, and the economic units of px, size and
   margin, are observations without a semantic name.
 
-Next question: does the BTree cursor `0x3913c60` return the same
-max-leverage byte that `0x38b54b0` reads at row -8? Answering it would close
-the mode-2 divisor premise for both representations. After that, the next
-step is the isolated-margin update path (errors `0x4b`–`0x51`) through the
-same `0x3beb700` gate.
+Next question: does registration guarantee two things for every stored
+table? The candidate checks are the `RawMarginTable` errors "empty tiers"
+(`0x7db2ca`), "lower bound should start at 0" (`0x7db2ad`) and "max leverage
+should decrease for each tier" (`0x7d23df`). The two guarantees are a tier
+covering N = 0 and a max leverage of at least 1. Answering this would also
+close the mode-2 premise for paths that do not pass through this gate. After
+that, the next step is the isolated-margin update path (errors
+`0x4b`–`0x51`) through the same `0x3beb700` gate.

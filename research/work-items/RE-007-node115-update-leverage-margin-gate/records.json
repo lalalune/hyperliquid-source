@@ -110,6 +110,15 @@
    "instructions": 82
   },
   {
+   "name": "btree_range_next_back",
+   "start": "0x3913c60",
+   "end": "0x3913e15",
+   "unwind_end": "0x3913e15",
+   "size": 437,
+   "linear_decode_complete": true,
+   "instructions": 91
+  },
+  {
    "name": "string_clone",
    "start": "0x141e750",
    "end": "0x141e7b8",
@@ -1787,6 +1796,298 @@
    "asm": "add rdi, 4"
   },
   {
+   "claim": "B1",
+   "va": "0x447c900",
+   "fde": "update_leverage_gate",
+   "note": "first tier: descend through first edge +0x1c8",
+   "boundary": true,
+   "hex": "488b89c8010000",
+   "asm": "mov rcx, qword ptr [rcx + 0x1c8]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c95e",
+   "fde": "update_leverage_gate",
+   "note": "first tier: leaf length +0x1c2",
+   "boundary": true,
+   "hex": "6683b9c201000000",
+   "asm": "cmp word ptr [rcx + 0x1c2], 0"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447cb4c",
+   "fde": "update_leverage_gate",
+   "note": "BTree range state",
+   "boundary": true,
+   "hex": "488dbc2498000000",
+   "asm": "lea rdi, [rsp + 0x98]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447cb54",
+   "fde": "update_leverage_gate",
+   "note": "range next_back helper",
+   "boundary": true,
+   "hex": "e8077149ff",
+   "asm": "call 0x3913c60"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447cb59",
+   "fde": "update_leverage_gate",
+   "note": "no element -> default 50",
+   "boundary": true,
+   "hex": "4885c0",
+   "asm": "test rax, rax"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913cc0",
+   "fde": "btree_range_next_back",
+   "note": "ascend: parent pointer at node +0x160",
+   "boundary": true,
+   "hex": "488b8a60010000",
+   "asm": "mov rcx, qword ptr [rdx + 0x160]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913ccf",
+   "fde": "btree_range_next_back",
+   "note": "ascend: parent edge index at node +0x1c0",
+   "boundary": true,
+   "hex": "0fb782c0010000",
+   "asm": "movzx eax, word ptr [rdx + 0x1c0]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913cde",
+   "fde": "btree_range_next_back",
+   "note": "element index = edge - 1",
+   "boundary": true,
+   "hex": "4c8d40ff",
+   "asm": "lea r8, [rax - 1]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913ce5",
+   "fde": "btree_range_next_back",
+   "note": "32-byte values",
+   "boundary": true,
+   "hex": "48c1e205",
+   "asm": "shl rdx, 5"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913de2",
+   "fde": "btree_range_next_back",
+   "note": "key pointer: node + 8*edge",
+   "boundary": true,
+   "hex": "488d04c1",
+   "asm": "lea rax, [rcx + rax*8]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913de6",
+   "fde": "btree_range_next_back",
+   "note": "key pointer: + 0x160 (keys at +0x168)",
+   "boundary": true,
+   "hex": "480560010000",
+   "asm": "add rax, 0x160"
+  },
+  {
+   "claim": "B1",
+   "va": "0x3913dec",
+   "fde": "btree_range_next_back",
+   "note": "value pointer: node + 32*(edge-1)",
+   "boundary": true,
+   "hex": "4801ca",
+   "asm": "add rdx, rcx"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c8c9",
+   "fde": "update_leverage_gate",
+   "note": "table representation discriminant at +0",
+   "boundary": true,
+   "hex": "4839c8",
+   "asm": "cmp rax, rcx"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c96a",
+   "fde": "update_leverage_gate",
+   "note": "flat: live length at +0x18",
+   "boundary": true,
+   "hex": "48837a1800",
+   "asm": "cmp qword ptr [rdx + 0x18], 0"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c97a",
+   "fde": "update_leverage_gate",
+   "note": "flat: head wrap against capacity",
+   "boundary": true,
+   "hex": "480f43f0",
+   "asm": "cmovae rsi, rax"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c985",
+   "fde": "update_leverage_gate",
+   "note": "flat: 40-byte row stride (x5)",
+   "boundary": true,
+   "hex": "488d0c89",
+   "asm": "lea rcx, [rcx + rcx*4]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c989",
+   "fde": "update_leverage_gate",
+   "note": "flat: 40-byte row stride (x8)",
+   "boundary": true,
+   "hex": "488d0cc8",
+   "asm": "lea rcx, [rax + rcx*8]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447c98d",
+   "fde": "update_leverage_gate",
+   "note": "flat: value = row + 8",
+   "boundary": true,
+   "hex": "4883c108",
+   "asm": "add rcx, 8"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447caf2",
+   "fde": "update_leverage_gate",
+   "note": "range tag 0: no tier",
+   "boundary": true,
+   "hex": "4885c0",
+   "asm": "test rax, rax"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447cafb",
+   "fde": "update_leverage_gate",
+   "note": "range tag 1: flat spans; otherwise tree range",
+   "boundary": true,
+   "hex": "83f801",
+   "asm": "cmp eax, 1"
+  },
+  {
+   "claim": "B1",
+   "va": "0x447cb2c",
+   "fde": "update_leverage_gate",
+   "note": "flat selected value = last row + 8",
+   "boundary": true,
+   "hex": "488d5008",
+   "asm": "lea rdx, [rax + 8]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b54e7",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: range tag 1 flat",
+   "boundary": true,
+   "hex": "4883f801",
+   "asm": "cmp rax, 1"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b54ed",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: range tag 2 tree, else unwrap",
+   "boundary": true,
+   "hex": "83f802",
+   "asm": "cmp eax, 2"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b5520",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: second span end",
+   "boundary": true,
+   "hex": "488b4c2428",
+   "asm": "mov rcx, qword ptr [rsp + 0x28]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b552c",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: first span end",
+   "boundary": true,
+   "hex": "488b4c2418",
+   "asm": "mov rcx, qword ptr [rsp + 0x18]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b5546",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: back edge index",
+   "boundary": true,
+   "hex": "488b4c2438",
+   "asm": "mov rcx, qword ptr [rsp + 0x38]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b5570",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: ascend through +0x160",
+   "boundary": true,
+   "hex": "488b8260010000",
+   "asm": "mov rax, qword ptr [rdx + 0x160]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b557c",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: parent edge index +0x1c0",
+   "boundary": true,
+   "hex": "0fb78ac0010000",
+   "asm": "movzx ecx, word ptr [rdx + 0x1c0]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b558b",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: 32-byte values",
+   "boundary": true,
+   "hex": "48c1e105",
+   "asm": "shl rcx, 5"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b558f",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: node + 32*edge (value[edge-1] at -0x20)",
+   "boundary": true,
+   "hex": "4801c1",
+   "asm": "add rcx, rax"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b55e4",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: no tier -> Option::unwrap location",
+   "boundary": true,
+   "hex": "488d3d7d8dbb02",
+   "asm": "lea rdi, [rip + 0x2bb8d7d]",
+   "rip_target": "0x646e368",
+   "slot_target": "0x4441e4"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b55eb",
+   "fde": "maintenance_leaf",
+   "note": "maintenance leaf: unwrap_failed call",
+   "boundary": true,
+   "hex": "ff153fa2c202",
+   "asm": "call qword ptr [rip + 0x2c2a23f]",
+   "rip_target": "0x64df830",
+   "slot_target": "0x1680c10"
+  },
+  {
    "claim": "S1",
    "va": "0x141e75e",
    "fde": "string_clone",
@@ -1889,6 +2190,12 @@
    "expected": "0x44e9f40",
    "observed": "0x44e9f40",
    "note": "shared empty user"
+  },
+  {
+   "slot": "0x64df830",
+   "expected": "0x1680c10",
+   "observed": "0x1680c10",
+   "note": "Option::unwrap on None"
   }
  ],
  "strings": [
@@ -1946,6 +2253,21 @@
    "va": "0x449f3c",
    "text": "Max leverage at current position size is ",
    "observed": "Max leverage at current position size is "
+  },
+  {
+   "va": "0x7db2ca",
+   "text": "empty tiers",
+   "observed": "empty tiers"
+  },
+  {
+   "va": "0x7db2ad",
+   "text": "lower bound should start at 0",
+   "observed": "lower bound should start at 0"
+  },
+  {
+   "va": "0x7d23df",
+   "text": "max leverage should decrease for each tier",
+   "observed": "max leverage should decrease for each tier"
   }
  ],
  "display": [

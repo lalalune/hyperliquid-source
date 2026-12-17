@@ -16,6 +16,7 @@ FDES = {
     "available_margin": (0x3BEB700, 0x3BEB972),
     "position_body": (0x448B800, 0x448B967),
     "maintenance_leaf": (0x38B54B0, 0x38B55F3),
+    "btree_range_next_back": (0x3913C60, 0x3913E15),
     "string_clone": (0x141E750, 0x141E7B8),
     "error_display": (0x46EF710, 0x46F312F),
 }
@@ -212,6 +213,39 @@ ANCHORS = [
     ("E1", 0x46EF71E, "tag-indexed relative jump table"),
     ("E1", 0x46F2FB6, "error 0x52 formats the String at +8"),
     ("E1", 0x46F0B5E, "error 0x53 formats the value at +4"),
+    # B1: BTree tier value address (gate helper vs maintenance leaf)
+    ("B1", 0x447C900, "first tier: descend through first edge +0x1c8"),
+    ("B1", 0x447C95E, "first tier: leaf length +0x1c2"),
+    ("B1", 0x447CB4C, "BTree range state"),
+    ("B1", 0x447CB54, "range next_back helper"),
+    ("B1", 0x447CB59, "no element -> default 50"),
+    ("B1", 0x3913CC0, "ascend: parent pointer at node +0x160"),
+    ("B1", 0x3913CCF, "ascend: parent edge index at node +0x1c0"),
+    ("B1", 0x3913CDE, "element index = edge - 1"),
+    ("B1", 0x3913CE5, "32-byte values"),
+    ("B1", 0x3913DE2, "key pointer: node + 8*edge"),
+    ("B1", 0x3913DE6, "key pointer: + 0x160 (keys at +0x168)"),
+    ("B1", 0x3913DEC, "value pointer: node + 32*(edge-1)"),
+    ("B1", 0x447C8C9, "table representation discriminant at +0"),
+    ("B1", 0x447C96A, "flat: live length at +0x18"),
+    ("B1", 0x447C97A, "flat: head wrap against capacity"),
+    ("B1", 0x447C985, "flat: 40-byte row stride (x5)"),
+    ("B1", 0x447C989, "flat: 40-byte row stride (x8)"),
+    ("B1", 0x447C98D, "flat: value = row + 8"),
+    ("B1", 0x447CAF2, "range tag 0: no tier"),
+    ("B1", 0x447CAFB, "range tag 1: flat spans; otherwise tree range"),
+    ("B1", 0x447CB2C, "flat selected value = last row + 8"),
+    ("B1", 0x38B54E7, "maintenance leaf: range tag 1 flat"),
+    ("B1", 0x38B54ED, "maintenance leaf: range tag 2 tree, else unwrap"),
+    ("B1", 0x38B5520, "maintenance leaf: second span end"),
+    ("B1", 0x38B552C, "maintenance leaf: first span end"),
+    ("B1", 0x38B5546, "maintenance leaf: back edge index"),
+    ("B1", 0x38B5570, "maintenance leaf: ascend through +0x160"),
+    ("B1", 0x38B557C, "maintenance leaf: parent edge index +0x1c0"),
+    ("B1", 0x38B558B, "maintenance leaf: 32-byte values"),
+    ("B1", 0x38B558F, "maintenance leaf: node + 32*edge (value[edge-1] at -0x20)"),
+    ("B1", 0x38B55E4, "maintenance leaf: no tier -> Option::unwrap location"),
+    ("B1", 0x38B55EB, "maintenance leaf: unwrap_failed call"),
     # S1: string clone
     ("S1", 0x141E75E, "length +0x10"),
     ("S1", 0x141E767, "pointer +8"),
@@ -232,6 +266,7 @@ SLOTS = [
     (0x642B8C8, 0x5E6EE4, "struct expectation text"),
     (0x64768A8, 0x437DF7, "l1/perp_meta.rs location record"),
     (0x64FDA80, 0x44E9F40, "shared empty user"),
+    (0x64DF830, 0x1680C10, "Option::unwrap on None"),
 ]
 
 STRINGS = [
@@ -246,6 +281,9 @@ STRINGS = [
     (0x7DC269, "Isolated position does not have sufficient margin available to decrease leverage. To decrease leverage, add margin to the position."),
     (0x7DC45A, "Cannot automatically accept new margin tiers on "),
     (0x449F3C, "Max leverage at current position size is "),
+    (0x7DB2CA, "empty tiers"),
+    (0x7DB2AD, "lower bound should start at 0"),
+    (0x7D23DF, "max leverage should decrease for each tier"),
 ]
 
 # error tag -> (case VA in 0x46ef710, string VA, byte length or None for a format template)
