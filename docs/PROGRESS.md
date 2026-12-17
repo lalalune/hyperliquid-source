@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 142,043 | 479 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 647,172 | 1,787 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,338,363 | 3,120 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 550,541 | 561 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 550,787 | 562 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 383,833 | 433 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 276,838 | 613 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 217,144 | 652 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 8835 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8836 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 55,238,018/83,719,936 | 65.97953% |
-| Target .text bytes raw-equal | 53,210,559/83,719,936 | 63.55781% |
-| Target .text bytes relocation-qualified | 55,026,596/83,719,936 | 65.72699% |
-| Whole-ELF bytes compared | 55,238,018/105,896,032 | 52.16250% |
-| Whole-ELF bytes raw-equal | 53,210,559/105,896,032 | 50.24793% |
-| First-party .text bytes compared | 13,023,664/83,719,936 | 15.55623% |
-| Indexed unwind starts with a comparison window at the same address | 111,793/135,313 | 82.61808% |
+| Target .text bytes compared | 55,238,264/83,719,936 | 65.97982% |
+| Target .text bytes raw-equal | 53,210,789/83,719,936 | 63.55809% |
+| Target .text bytes relocation-qualified | 55,026,842/83,719,936 | 65.72729% |
+| Whole-ELF bytes compared | 55,238,264/105,896,032 | 52.16273% |
+| Whole-ELF bytes raw-equal | 53,210,789/105,896,032 | 50.24814% |
+| First-party .text bytes compared | 13,023,910/83,719,936 | 15.55652% |
+| Indexed unwind starts with a comparison window at the same address | 111,794/135,313 | 82.61882% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,721/8,835 | 98.71% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,722/8,836 | 98.71% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -109,9 +109,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,238,018/83,719,936 bytes (65.97953%). Raw-equal positions: 53,210,559/83,719,936 (63.55781%). Whole ELF reproduced: no.
+Compared .text: 55,238,264/83,719,936 bytes (65.97982%). Raw-equal positions: 53,210,789/83,719,936 (63.55809%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,793 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,794 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91667,6 +91667,7 @@ Of 135,313 node #115 unwind-index entries, 111,793 start at the address of a com
 | [Action dispatch recording cvalidator handler [17] at 0x560ff80](../research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json) | `0x560ff80..0x56104fd` | first-party rebuild | 1,374/1,405 (97.79%) |
 | [Action dispatch timed usd_class_transfer handler [51] at 0x58c0ca0](../research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json) | `0x58c0ca0..0x58c0f80` | first-party rebuild | 709/736 (96.33%) |
 | [Action dispatch recording usd_class_transfer handler [51] at 0x58c0f80](../research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json) | `0x58c0f80..0x58c1260` | first-party rebuild | 709/736 (96.33%) |
+| [SpotSend admission key selector (arm 29 at 0x2bdb5b0)](../research/work-items/RE-010-node115-dispatch-low-spot-keys/records.json) | `0x245b8c0..0x245b9b6` | first-party rebuild | 230/246 (93.50%) |
 | [action-wire Agent type hash (0x14cef90)](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x14cef90..0x14cf1c1` | first-party clean-room rebuild | 545/561 (97.15%) |
 | [action-wire compact signature recovery (0x1536a90)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x1536a90..0x1536f6f` | first-party clean-room rebuild | 1,191/1,247 (95.51%) |
 | [serde/rmp-serde/serde_json direct generic instance (_ZN96_$LT$chrono..naive..datetime..serde..NaiveDateTimeVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h974dcc1acecf8f07E)](../research/work-items/RE-010-i3912-direct-action-decoders/comparison.json) | `0x1560950..0x1560969` | published-crate rebuild | 21/25 (84.00%) |
