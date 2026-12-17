@@ -17,6 +17,20 @@ words for head and length. The insert call comes afterwards. Admission can
 subsequently reject a nonce and leave this empty row for
 [the maintenance pass](../RE-001-node115-l1shared-low-nonce-sweep/README.md).
 
+## Hash input correction
+
+The lookup in d2d0f05dba used a derived array Hash. That added an eight-byte
+length prefix and changed the hash used for bucket selection even though the caller matched
+outside relocations. The [nonce admission model](../action-wire-nonce-admission-115/README.md)
+feeds the 20 address bytes directly to SipHash-1-3. The probe now writes
+exactly those bytes. The Rust test checks all-zero, ascending and all-ones
+addresses with zero SipHash keys against the independent
+`tools/action_wire_nonce_admission_115.py::siphash13` function and retains
+the prefixed results as negative controls. For the ascending input the
+raw result is 0x639e355ae68c0100 and the prefixed result is 0xb8892d44e23ef4c1.
+The check concerns the input contract at the lookup boundary only.
+No hash helper window is included.
+
 ## Reconstruction and counterexample
 
 The independent probe uses IndexMap::entry and or_default on a NonceSet
@@ -25,7 +39,7 @@ maps. Additional callers keep the hasher, table find and insert out of line.
 Four codegen units is a harness choice. The original source grouping and CGU
 count remain unknown.
 
-With the bare VecDeque value and the same opt-level 3 ThinLTO configuration,
+In the original derived-hash experiment with the bare VecDeque value,
 the probe had the right 313-byte extent but only 268 of 285 unmasked bytes
 equal. It stored the two zeros before the dangling value, changing offsets
 194..210 inclusive. A derived Default on the wrapper reproduces the store
@@ -71,5 +85,5 @@ checks two fresh offline builds with identical linked .text and compares
 both sets of operands. It records both raw bodies, source digests and
 comparison details with `--write`. The 633 negative controls change one
 bit per byte on each side and invalidate each field kind. Only the probe
-unit test runs code. It covers creation on a miss, preservation of a
+unit tests run code. They cover creation on a miss, preservation of a
 maximum nonce on a hit and stable indices for two different addresses.
