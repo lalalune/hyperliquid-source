@@ -91,7 +91,7 @@ fn adjacent_qc_drives_both_membership_and_routing() {
         validator_count: 1,
     };
     let history = StakeHistory::new(Rounds::tree([(1810, snapshot)]), 10, 0, 0);
-    let vote = state.try_vote(&RoundState::new([1; 20], 2012), 5, &history, &Leader);
+    let vote = state.try_vote(&mut RoundState::new([1; 20], 2012), &history, &Leader);
     assert!(matches!(
         vote,
         TryVoteOutcome::VoteEmitted {

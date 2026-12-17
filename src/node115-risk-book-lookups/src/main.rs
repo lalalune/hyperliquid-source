@@ -89,13 +89,14 @@ pub fn side_of(book: &Book, key: u64) -> Result<Option<(u64, Side)>, LookupError
         return Ok(None);
     };
     let row = book.row(id)?;
-    if row.key_a == key {
-        Ok(Some((id, Side::A)))
+    let side = if row.key_a == key {
+        Some((id, Side::A))
     } else if row.key_b == key {
-        Ok(Some((id, Side::B)))
+        Some((id, Side::B))
     } else {
-        Err(LookupError::E2)
-    }
+        return Err(LookupError::E2);
+    };
+    Ok(side)
 }
 
 #[inline(never)]

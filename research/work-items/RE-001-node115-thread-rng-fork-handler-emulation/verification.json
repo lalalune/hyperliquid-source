@@ -1,0 +1,140 @@
+{
+  "atfork": {
+    "binding": "R_X86_64_JUMP_SLOT __register_atfork",
+    "dso_handle": "0x64efa20",
+    "got": "0x64eea18",
+    "plt": "0x63f1b90",
+    "slot": "0x64ec1c0",
+    "stub": "0x63f09f0"
+  },
+  "capstone": "5.0.7",
+  "controls": {
+    "atfork-handler-plus1": {
+      "expected_to_differ": true,
+      "first": "call_mut-register",
+      "patches": {
+        "0x5bb9665": "47->48"
+      },
+      "rows_changed": 2
+    },
+    "call-mut-flag-compare-2": {
+      "expected_to_differ": true,
+      "first": "call_mut-register",
+      "patches": {
+        "0x5bb965f": "01->02"
+      },
+      "rows_changed": 2
+    },
+    "call-once-status-test-inverted": {
+      "expected_to_differ": true,
+      "first": "call_once-register",
+      "patches": {
+        "0x5bb96eb": "75->74"
+      },
+      "rows_changed": 2
+    },
+    "dtor-dec-to-inc": {
+      "expected_to_differ": true,
+      "first": "dtor-state1-strong1-weak1",
+      "patches": {
+        "0x5bb9641": "08->00"
+      },
+      "rows_changed": 3
+    },
+    "dtor-state-store-3": {
+      "expected_to_differ": true,
+      "first": "dtor-state1-strong1-weak1",
+      "patches": {
+        "0x5bb9637": "02->03"
+      },
+      "rows_changed": 5
+    },
+    "getter-slot-0x4b0": {
+      "expected_to_differ": true,
+      "first": "getter-alive",
+      "patches": {
+        "0x5bb9748": "58->50"
+      },
+      "rows_changed": 2
+    },
+    "getter-state-compare-2": {
+      "expected_to_differ": true,
+      "first": "getter-destroyed",
+      "patches": {
+        "0x5bb9739": "01->02"
+      },
+      "rows_changed": 1
+    },
+    "handler-inc-to-dec": {
+      "expected_to_differ": true,
+      "first": "handler-0",
+      "patches": {
+        "0x5bb99b3": "05->0d"
+      },
+      "rows_changed": 4
+    },
+    "padding-after-call-mut": {
+      "expected_to_differ": false,
+      "first": null,
+      "patches": {
+        "0x5bb96be": "cc->90"
+      },
+      "rows_changed": 0
+    }
+  },
+  "coordinate_system": "ELF virtual addresses",
+  "executed": {
+    "0x5bb9630": "9/9",
+    "0x5bb9650": "25/25",
+    "0x5bb96c0": "25/25",
+    "0x5bb9730": "19/19",
+    "0x5bb99b0": "2/2"
+  },
+  "fde_bodies": {
+    "0x5bb9630": {
+      "end": "0x5bb964b",
+      "instructions": 9,
+      "sha256": "7736cf3eb1a5c90d2446799d001ae00ec6428ca9e077215eb9d6c003c73c63ce"
+    },
+    "0x5bb9650": {
+      "end": "0x5bb96be",
+      "instructions": 25,
+      "sha256": "8a76c808b05b9bd14293fdeb854529d753ee1f28e7012c85d33c643088e1d51c"
+    },
+    "0x5bb96c0": {
+      "end": "0x5bb972e",
+      "instructions": 25,
+      "sha256": "1e44bcf9b77c2686887723cf26c0ba80024f95e4a2d82a36e8fa9a59cc9419df"
+    },
+    "0x5bb9730": {
+      "end": "0x5bb9781",
+      "instructions": 19,
+      "sha256": "ddbeb48dd0aa5c2bddd96b97e91325573c269e480a7524b7ea1867b0f3b1f20e"
+    },
+    "0x5bb99b0": {
+      "end": "0x5bb99b9",
+      "instructions": 2,
+      "sha256": "7251ebaa6180527966ca777d39b33a30c1a76ca94ec54d831c07b27bc54da8c8"
+    }
+  },
+  "fork_counter": {
+    "section": ".bss",
+    "va": "0x64fff30"
+  },
+  "handler": "lock inc qword ptr [rip + 0x946578]",
+  "limits": "Hooks stand in for pthread_atfork 0x63f09f0, the formatted panic 0x1680e80, the unwrap panic 0x1680c10, the access panic, the init closure's imports and the deallocator. Fork events themselves are not modelled. The captured node is not run.",
+  "locations": {
+    "0x64bd6c8": "library/std/src/sync/once.rs:159:50",
+    "0x64bd740": "rand-0.8.5/src/rngs/adapter/reseeding.rs:327:17"
+  },
+  "rows": 19,
+  "rows_sha256": "c1965d511f96b45e236c9b1a255a43e6e891dfc6d0d0e29363b0e736004538ee",
+  "slots": {
+    "0x64df6b8": "0x1680e80",
+    "0x64df830": "0x1680c10",
+    "0x64e02e0": "0x1688c00",
+    "0x64ec1c0": "0x63f09f0"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "template": "0x43b1e1 266c6962633a3a707468726561645f6174666f726b206661696c6564207769746820636f646520c000"
+}

@@ -15,10 +15,13 @@
 //! * `0x3c15ba0` later reads value `+0x08` (cross) or `+0x10` (add) of an active record, or the
 //!   tracker base rates `+0x68`/`+0x70`, and turns the rate into a debit or rebate.
 //!
-//! Volume lanes are kept positional (`lane0`, `lane1`): the MM test reads only lane 0 and the
-//! VIP test reads their saturating sum. Which lane the fill path credits for makers is not
-//! established here. Rate lanes follow the quote: lane 0 is read when the quote's cross flag
-//! (input `+0x3c`) is set, lane 1 otherwise; lanes 2 and 3 are the spot pair.
+//! Volume lane 0 is a user's add-rate (maker) volume and lane 1 its cross-rate (taker) volume:
+//! a fill side's amount goes to lane [`credited_lane`], which is 1 exactly when the fee pass
+//! quotes that side with the cross flag (`RE-004-node115-volume-maker-lane-115`). The MM test
+//! reads only lane 0, against the exchange-wide lane 0 of the aggregate rows, which only the
+//! side 1 writer call credits; the VIP test reads the saturating sum of both lanes. Rate lanes
+//! follow the quote: lane 0 is read when the quote's cross flag (input `+0x3c`) is set, lane 1
+//! otherwise; lanes 2 and 3 are the spot pair.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroU32;
@@ -62,6 +65,18 @@ pub fn rolling_window(
         }
     }
     Ok((lane0, lane1))
+}
+
+/// The daily lane a fill side's amount is added to: 1 when the side index equals the fill
+/// marker, else 0. Perp `0x4489ec3..0x4489f09` (marker `+0x274`, the user's DEX row at map value
+/// `+0x28`; the DEX aggregate row `+0x2f8` gets the amount in lane 0 on the side 1 call); spot
+/// `0x3c10c23..0x3c10c43` (marker `+0x284`, row `+0x20`) for the selected user, whose peer takes
+/// the complement (`setne` at `0x3c10e64`), the same lane for markers 0 and 1. The perp fee pass
+/// sets the quote's cross flag on the same test (`0x4485b6d`); the spot fee pass passes the
+/// marker, or the marker xor 1 for side 0 (`0x3c0e59a`, `0x3c0e6d4`), which agrees for markers
+/// 0 and 1. Lane 0 is therefore the add-rate (maker) volume.
+pub fn credited_lane(side: u8, marker: u8) -> usize {
+    usize::from(marker == side)
 }
 
 /// One account's windows: the spot clearinghouse row (`+0x20`) and one row per included perp
@@ -177,7 +192,8 @@ pub fn mm_threshold(cutoff: f64, exchange_lane0: u64) -> u64 {
     }
 }
 
-/// Backward scan `0x54c349a..0x54c3498`: the last row whose threshold lane 0 reaches.
+/// Backward scan `0x54c349a..0x54c3498`: the last row whose threshold lane 0 (the add-rate, or
+/// maker, volume) reaches.
 pub fn mm_index(mm: &[MmRow], lane0: u64, exchange_lane0: u64) -> Option<usize> {
     (0..mm.len())
         .rev()
@@ -258,6 +274,8 @@ pub enum SelectionRefusal {
 }
 
 /// `0x54c31c1..0x54c3d3f` for the no-trial path: VIP, then MM, then stake discount.
+/// `lanes` is the 14-day `(add, cross)` volume: lane 0, the maker volume, alone meets the MM
+/// threshold against `exchange_lane0`; the VIP scan reads the sum of both.
 /// `level` is the staked bps value at stack `+0x60` (its staking inputs are not modeled).
 pub fn select_state(
     t: &TierTables<'_>,

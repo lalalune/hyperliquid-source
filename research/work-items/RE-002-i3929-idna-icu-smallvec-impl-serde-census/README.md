@@ -17,6 +17,27 @@ Independent `#![forbid(unsafe_code)]` Rust harness compiling unmodified permissi
   - `idna 1.0.3`: `2` FDEs (`2,802 B`)
   - `impl-serde 0.4.0`: `5` FDEs (`1,650 B`)
 
+## Registration
+
+The registry holds all 26 windows (`research/byte-windows/deps-wave-3929.json`).
+`RE-010-alt-action-serializers` had registered the five `impl-serde` FDEs (0x2631490,
+0x26315e0, 0x3ee77f0, 0x4e1c360, 0x4e1c600; 1,650 B) as first-party `action-wire` code. Its
+`hex.rs` stand-in compiles to this census's body. The target shows the dependency:
+
+- each copy passes the Location `z_vendor/impl-serde/src/serialize.rs:170:20` to the slice
+  index panic (records 0x6433df8, 0x647af08 and 0x649cfc8; line 170 of impl-serde 0.4.0 is
+  `let bytes = &bytes[non_zero..];` in `serialize_uint`);
+- each copy calls impl-serde's `to_hex_raw` at 0x2eabb50 through the GOT entry 0x64e4d08 and
+  writes the literal `0x0` for an all-zero value;
+- all seven direct call sites (in six functions; there are no rel32 tail jumps) pass a 66-byte
+  text buffer (`mov esi, 0x42`) and a 32-byte big-endian value (`mov ecx, 0x20`). These are the
+  buffers of impl-serde's `impl_uint_serde!` for four 64-bit limbs. RE-010 matched five of the
+  callers as serde `SerializeMap::serialize_entry`; 0x46e1120 calls 0x3ee77f0 twice.
+
+These five windows keep RE-010's placement in `prior_candidate`. `census.py` exempts only those
+RE-010 records: the same pinned file, FDE and recorded body digest. An equal body without that
+registry entry still counts as occupied.
+
 ## Reproduction & Verification
 
 ```bash

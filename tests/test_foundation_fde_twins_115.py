@@ -146,5 +146,21 @@ class DependencyFdeTwins(FoundationFdeTwins):
             self.assertEqual(self.reg[r['id']]['component'], c['component'])
 
 
+class ComponentFdeTwins(FoundationFdeTwins):
+    RECORDS, PREFIX = 'windows-component.json', 'node115-fde-comptwin-'
+
+    def test_first_party_component_canonicals_lower_half(self):
+        self.assertGreater(len(self.doc['records']), 0)
+        for r in self.doc['records']:
+            c = self.reg[r['canonical']]
+            self.assertLess(r['start'], 0x3c04e80, r['id'])
+            self.assertNotEqual(c['component'], 'foundation')
+            self.assertNotIn('dependency', c)
+            self.assertNotIn('twin', c['id'])
+            self.assertNotIn('dependency', self.reg[r['id']])
+            self.assertEqual(self.reg[r['id']]['component'], c['component'])
+            self.assertIn('relocation destinations unverified', self.reg[r['id']]['label'])
+
+
 if __name__ == '__main__':
     unittest.main()

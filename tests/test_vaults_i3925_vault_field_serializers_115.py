@@ -25,14 +25,14 @@ class VaultsVaultFieldSerializersTests(unittest.TestCase):
     def test_verify_committed(self):
         out = subprocess.run([sys.executable, str(PACKET / "verify.py")], cwd=str(ROOT), capture_output=True,
                              text=True, check=True).stdout
-        self.assertIn("18 FDEs relocation-qualified, 11208 B, 0 raw-equal, 816 relocation bytes", out)
+        self.assertIn("21 FDEs relocation-qualified, 12708 B, 0 raw-equal, 888 relocation bytes", out)
         self.assertEqual(out.count("s-direct"), 3)
 
     def test_registered(self):
         reg = bp.load_registry(ROOT)
         recs = json.loads((PACKET / "records.json").read_text())["records"]
-        self.assertEqual(len(recs), 18)
-        self.assertEqual(sum(r["size"] for r in recs), 11208)
+        self.assertEqual(len(recs), 21)
+        self.assertEqual(sum(r["size"] for r in recs), 12708)
         for rec in recs:
             ws = [w for w in reg["windows"] if w["id"] == rec["id"]]
             self.assertEqual(len(ws), 1)

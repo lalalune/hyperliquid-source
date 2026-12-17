@@ -204,6 +204,11 @@ impl FeeSchedule {
     /// each [`StakeDiscountTier`] a stake row, and `rates` the base rates (tracker
     /// `+0x68..+0x88`). The referral discount is not part of the record: the quote applies it
     /// ([`selection::quote_standard_perp`]). See `RE-004-node115-fee-tier-selection-115`.
+    ///
+    /// `lanes` is the user's 14-day `(add, cross)` volume: lane 0 is the maker volume, the only
+    /// lane compared with the MM rows, and lane 1 the taker volume
+    /// ([`selection::credited_lane`]). `exchange_lane0` is the exchange-wide lane 0, which only
+    /// the side 1 writer call credits.
     pub fn select_state(
         &self,
         lanes: (u64, u64),

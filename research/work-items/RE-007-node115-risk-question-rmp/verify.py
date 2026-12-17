@@ -146,10 +146,12 @@ def functions(obj: bytes):
     return out
 
 
-def pick(funcs, name):
+def pick(funcs, name, size=None):
     # A plain name must be a whole path segment; a name with '$' (a mangled impl path) is a suffix.
     prefix = "" if "$" in name else r"\d+"
     hits = [k for k in funcs if re.search(prefix + re.escape(name) + r"17h[0-9a-f]{16}E$", k)]
+    if size is not None:
+        hits = [k for k in hits if len(funcs[k][0]) == size]
     if len(hits) != 1:
         raise ValueError(f"expected one symbol for {name}, found {hits}")
     return funcs[hits[0]]
@@ -175,7 +177,7 @@ def make_records(config, target, funcs):
     bodies, records = bytearray(), []
     for item in config["windows"]:
         start = int(item["start"], 16)
-        body, relocations = pick(funcs, item["function"])
+        body, relocations = pick(funcs, item["function"], item.get("instance_bytes"))
         extent = target.fde_extent(start)
         record = {"id": item["id"], "function": item["function"], "component": config["component"],
                   "role": item["role"], "attribution": item["attribution"],

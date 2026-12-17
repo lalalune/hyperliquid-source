@@ -1,16 +1,15 @@
-# RE-007: node #115 book lookups 0x3c07530 (relocation-qualified) and 0x3c087b0 (partial)
+# RE-007: node #115 book lookups 0x3c07530 and 0x3c087b0 (relocation-qualified)
 
 - Component ID: `risk` (task RE-007, acceptance issue #3916)
 - Target: Linux x86-64 `hl-node` #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Windows (complete `.eh_frame` FDE extents, no LSDA, both newly registered):
-  `0x3c07530..0x3c075f3` (195 B, relocation-qualified) and
-  `0x3c087b0..0x3c08902` (338 B, **unmatched**: built 341 B, registered as
-  `extent-mismatch` so it counts in the denominator without credit).
+- Windows (complete `.eh_frame` FDE extents, no LSDA):
+  `0x3c07530..0x3c075f3` (195 B, 181 raw equal) and
+  `0x3c087b0..0x3c08902` (338 B, 310 raw equal), both relocation-qualified.
 - Crate: `src/node115-risk-book-lookups` (MIT, `#![forbid(unsafe_code)]`), against the
   unmodified indexmap 2.10.0 vendor copies in `src/node115-risk-spot-hold-release/vendor`.
-- Claim status: `0x3c07530` has 0 non-relocation differences and target-equal
-  CFI rows. `0x3c087b0` is partial (one store-sinking difference, below).
+- Claim status: both have 0 non-relocation differences; `0x3c07530` has
+  target-equal CFI rows (`cfi.sh` checks only that one).
   Names and types are inferences. No gate changes.
 
 ## Observations (binary)
@@ -43,17 +42,16 @@
   only when the first lookup is an inlined helper taking the key by value
   (`id_of`, the body of `0x3c048f0`).
 
-## Remaining difference in 0x3c087b0 (`diff.sh`, archived in `offline.log`)
+## Form that selects the target (`scan.sh`, `diff.sh`, archived in `offline.log`)
 
-The committed form builds 102 instructions against the target's 101. The target
-stores `id` once in a block shared by the `A` and `B` results, with the
-tag in `al` (`xor eax,eax` / `mov al,1`). The rebuild stores `id` in each
-branch. The other differences are register renaming (`rax`/`rcx`) that
-follows from this. `scan.sh` records six source forms: direct
-`ids.get` (360 B), the committed `id_of` with branches (341 B), three forms
-that compute `side` first (346 B, which LLVM folds to `setne`), and
-`(Side, u64)` tuples (353 B). None reproduces the target; `0x3c07530` matches
-in every form.
+The target stores `id` once in a block shared by the `A` and `B` results, with
+the tag in `al` (`xor eax,eax` / `mov al,1`). The committed source builds
+`Some((id, side))` in each branch and wraps the branch value in `Ok` once; that
+gives all 338 bytes. `scan.sh` keeps the six forms that miss it: direct `ids.get`
+(360 B), `Ok(Some(..))` per branch (341 B), three forms that compute `side`
+alone (346 B, which LLVM folds to `setne`), and `(Side, u64)` tuples (353 B).
+Two other unlisted forms also match (a loop over both sides returning the
+pair, and a mutable option), so the exact source spelling stays unknown.
 
 ## Reproduce
 

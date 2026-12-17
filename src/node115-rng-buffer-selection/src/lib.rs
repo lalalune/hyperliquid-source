@@ -16,6 +16,31 @@ pub struct State {
     pub buffer: [u32; 64],
 }
 
+impl State {
+    /// Base and initial remaining budget of a fresh thread_rng state
+    /// (`0x5bb952c`, `0x5bb9537`).
+    pub const THREAD_RNG_BUDGET: i64 = 0x1_0000;
+
+    /// The state the init closure of the node #115 thread_rng initializer
+    /// `0x5bb9340` stores in a new box (`0x5bb9485..0x5bb954d`): cursor 64 over
+    /// a zeroed buffer, the 32 provider bytes and 16 zero bytes as key state on
+    /// both CPU arms, base and remaining budget `0x10000`, observed epoch 0
+    /// (RE-001-node115-thread-rng-init-emulation). `seed` must come from a real
+    /// entropy provider; the native panic when it fails stays outside this API.
+    pub fn thread_rng(seed: [u8; 32]) -> Self {
+        let mut key_state = [0; 48];
+        key_state[..32].copy_from_slice(&seed);
+        Self {
+            cursor: 64,
+            remaining: Self::THREAD_RNG_BUDGET,
+            base_budget: Self::THREAD_RNG_BUDGET,
+            observed_epoch: 0,
+            key_state,
+            buffer: [0; 64],
+        }
+    }
+}
+
 pub enum Step<'a> {
     Word(u32),
     Entropy(EntropyRequest<'a>),

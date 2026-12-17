@@ -34,15 +34,19 @@ LINK = ["-C", "link-arg=-Wl,--unresolved-symbols=ignore-all"]
 KINDS = {"PC32": 2, "PLT32": 4, "GOTPCREL": 9}
 LAYOUTS = {
     "g_p20_q4": {"key": "([u8; 20], u64)", "value": "[u64; 4]", "targets": [0x2DB54F0]},
-    "g_u32_u8": {"key": "u32", "value": "u8", "targets": [0x3CC7880]},
-    "g_u64_q8": {"key": "u64", "value": "[u64; 8]", "targets": [0x3CD25C0]},
+    "g_u32_u8": {"key": "u32", "value": "E3", "targets": [0x3CC7880]},
+    "g_u64_q8": {"key": "u64", "value": "W", "targets": [0x3CD25C0]},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}
 GOT_RELATIVE = {0x64DF4A0: (0x635DE30, "node115-native-w3-tls-0320"), 0x64DF480: (0x6355830, "node115-native-w3-tls-0315"),
                 0x64DF498: (0x141E264, "node115-std-141e264"), 0x64DF4C0: (0x1680CAB, "node115-std-1680cab"),
                 0x64DF490: (0x141E251, "node115-reserve-failure-141e251")}
-CALLEES = []
+CALLEES = [("g_p20_q4", r"vec\.\.spec_from_iter", 0x2376CB0), ("g_p20_q4", r"binary_search_by", 0x24C9AA0),
+           ("g_p20_q4", r"BTreeMap.*FromIterator.*from_iter", 0x23A99D0), ("g_u32_u8", r"binary_search_by", 0x4553C50),
+           ("g_u32_u8", r"BTreeMap.*FromIterator.*from_iter", 0x38921E0),
+           ("g_u64_q8", r"BTreeMap.*FromIterator.*from_iter", 0x388E7C0), ("g_u64_q8", r"vec\.\.spec_from_iter", 0x3DB0EA0)]
+BRIDGE = ["--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes", "--crate-type=rlib", "--crate-name=bridge"]
 RELATIVE = {}
 
 
@@ -199,8 +203,10 @@ def extract(tmp, secs, sym):
 
 
 def build(tmp, src):
-    subprocess.run(["rustc", "+1.95.0", *FLAGS, "--crate-name=down", str(HERE / src), "-o", "down.so", *LINK],
+    subprocess.run(["rustc", "+1.95.0", *BRIDGE, str(HERE / "bridge.rs"), "-o", "libbridge.rlib"],
                    cwd=tmp, check=True, capture_output=True)
+    subprocess.run(["rustc", "+1.95.0", *FLAGS, "--crate-name=down", "-L", ".", "--extern", "bridge=libbridge.rlib",
+                    str(HERE / src), "-o", "down.so", *LINK], cwd=tmp, check=True, capture_output=True)
     secs = sections(tmp)
     out = {}
     for name in LAYOUTS:
@@ -210,7 +216,7 @@ def build(tmp, src):
             entries |= {r["symbol"] for r in relocs(obj, ".text." + name + user) if re.search(r"L1Map.*5entry", r["symbol"])}
         assert len(entries) == 1, (name, entries)
         out[name] = extract(tmp, secs, entries.pop())
-    for name, pattern, _ in CALLEES:
+    for name, pattern, _ in (CALLEES if src == "candidate.rs" else []):
         called = sorted({r["symbol"] for r in out[name][2] if re.search(pattern, r["symbol"])})
         assert len(called) == 1, (name, pattern, called)
         out[(name, pattern)] = extract(tmp, secs, called[0])
@@ -301,7 +307,9 @@ def main():
         built = build(tmp, "candidate.rs")
     with tempfile.TemporaryDirectory() as tmp:
         ctl = control(data, fdes, build(tmp, "control-internal.rs"))
-    build_cmd = ["rustc", "+1.95.0", *FLAGS, "--crate-name=down", "candidate.rs", "-o", "down.so", *LINK]
+    build_cmd = [["rustc", "+1.95.0", *BRIDGE, "bridge.rs", "-o", "libbridge.rlib"],
+                 ["rustc", "+1.95.0", *FLAGS, "--crate-name=down", "-L", ".", "--extern", "bridge=libbridge.rlib",
+                  "candidate.rs", "-o", "down.so", *LINK]]
     reports, recs = [], []
     for name, spec in LAYOUTS.items():
         assert built[name][4] == ["T"], (name, built[name][4])
@@ -310,9 +318,19 @@ def main():
             rep, rec = compare(data, fdes, by_start, built[name], start, "source-" + name + ".hex", label)
             reports.append(rep)
             recs.append(rec)
+    for name, pattern, start in CALLEES:
+        entry_start = LAYOUTS[name]["targets"][0]
+        entry_rep = next(r for r in reports if r["fde"][0] == hex(entry_start))
+        sym = built[(name, pattern)][0]
+        assert {r["resolved_va"] for r in entry_rep["relocations"] if r["symbol"] == sym} == {hex(start)}, sym
+        label = "callee " + sym + " of " + hex(entry_start)
+        rep, rec = compare(data, fdes, by_start, built[(name, pattern)], start, "source-" + hex(start)[2:] + ".hex", label)
+        reports.append(rep)
+        recs.append(rec)
     for rec in recs:
         rec["build"] = build_cmd
         rec["candidate_sha256"] = hashlib.sha256((HERE / "candidate.rs").read_bytes()).hexdigest()
+        rec["upstream_sha256"] = hashlib.sha256((HERE / "bridge.rs").read_bytes()).hexdigest()
         rec["module"] = "src/node115-base/src/l1_map.rs"
         rec["module_sha256"] = hashlib.sha256(FOUNDATION.read_bytes()).hexdigest()
     records = {"work_item": HERE.name, "target": "artifacts/node/115/hl-node", "target_sha256": SHA, "compiler": ver,

@@ -75,3 +75,12 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== 2026-12-17T08:02:10Z shard-aware registry read/write (audit lane, #3929), main at 07da3260d ==
+Before: replay() read only the inline windows of research/byte-windows.json, which is now sharded, and failed with KeyError 0x5822850 (node115-fp-w6-serialization-5822850 lives in a shard).
+$ python3 -B research/work-items/RE-008-alt-consensus-encode/replay.py
+RE-008-alt-consensus-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'windows': 29, 'bytes': 7540, 'gain': 622, 'fields': 166} shift, opcode and reversal controls passed
+$ python3 -B research/work-items/RE-008-alt-consensus-encode/replay.py --write; git status --short (idempotence: no registry change)
+(no registry change)
+$ python3 -B -m pytest -q tests/test_alt_consensus_encode_115.py
+4 passed in 1.32s

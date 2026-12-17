@@ -134,6 +134,140 @@
    ],
    "stale_tail": "f629961918ce080aa66e5851a04d9958ddee04bc0b12e90334ea2d4c3777ba1838365c1a09504755f05cee7c268ef190a0daa9d05ed81eee0774fb356816a76113b01aea04334f4a7cadc37b82ce478c7aa51214fb91380bc142eb8502c6793c896721086c44204461a20a047c01608955f893096f4b0bc06db6ac87e3a428e61f5d9f75"
   },
+  "arm/fee/0x2540be400": {
+   "calls": [
+    [
+     "alloc",
+     40
+    ],
+    [
+     "hash",
+     "0x200",
+     2,
+     "0x35be86638dd45dc4",
+     "0x890014ba6959c492",
+     0
+    ],
+    [
+     "memcpy",
+     "0xb0",
+     "0x258",
+     176
+    ]
+   ],
+   "end": "0x2c3e49e",
+   "serializer": [
+    [
+     "tag",
+     "type",
+     "vaultCreate"
+    ],
+    [
+     "address",
+     "vault",
+     24
+    ],
+    [
+     "f64",
+     "usdc",
+     8
+    ],
+    [
+     "f64",
+     "fee",
+     16
+    ],
+    [
+     "close",
+     "}"
+    ]
+   ],
+   "sinks": [
+    {
+     "delta": "0300000000000080000000000088c340000000000088c3404142434445464748494a4b4c4d4e4f5051525354f629961918ce080aa66e5851a04d9958ddee04bc0b12e90334ea2d4c3777ba1838365c1a09504755f05cee7c268ef190a0daa9d05ed81eee0774fb356816a76113b01aea04334f4a7cadc37b82ce478c7aa51214fb91380bc142eb8502c6793c896721086c44204461a20a047c01608955f893096f4b0bc06db6ac87e3a428e61f5d9f75",
+     "hash": "ab8a05df0de64818ad030835be86638dd45dc408890014ba6959c49200ea2203",
+     "receiver": "0xb9b",
+     "sink": "discard",
+     "time": "0123456789abcdef1a2b3c4d",
+     "users": {
+      "cap": 2,
+      "keys": [
+       "7172737475767778797a7b7c7d7e7f8081828384",
+       "4142434445464748494a4b4c4d4e4f5051525354"
+      ],
+      "len": 2
+     }
+    }
+   ],
+   "stale_tail": "f629961918ce080aa66e5851a04d9958ddee04bc0b12e90334ea2d4c3777ba1838365c1a09504755f05cee7c268ef190a0daa9d05ed81eee0774fb356816a76113b01aea04334f4a7cadc37b82ce478c7aa51214fb91380bc142eb8502c6793c896721086c44204461a20a047c01608955f893096f4b0bc06db6ac87e3a428e61f5d9f75"
+  },
+  "arm/fee/0x8000000000000401": {
+   "calls": [
+    [
+     "alloc",
+     40
+    ],
+    [
+     "hash",
+     "0x200",
+     2,
+     "0x35be86638dd45dc4",
+     "0x890014ba6959c492",
+     0
+    ],
+    [
+     "memcpy",
+     "0xb0",
+     "0x258",
+     176
+    ]
+   ],
+   "end": "0x2c3e49e",
+   "serializer": [
+    [
+     "tag",
+     "type",
+     "vaultCreate"
+    ],
+    [
+     "address",
+     "vault",
+     24
+    ],
+    [
+     "f64",
+     "usdc",
+     8
+    ],
+    [
+     "f64",
+     "fee",
+     16
+    ],
+    [
+     "close",
+     "}"
+    ]
+   ],
+   "sinks": [
+    {
+     "delta": "03000000000000808eedb5a0f7c6a042000000000088c3404142434445464748494a4b4c4d4e4f5051525354f629961918ce080aa66e5851a04d9958ddee04bc0b12e90334ea2d4c3777ba1838365c1a09504755f05cee7c268ef190a0daa9d05ed81eee0774fb356816a76113b01aea04334f4a7cadc37b82ce478c7aa51214fb91380bc142eb8502c6793c896721086c44204461a20a047c01608955f893096f4b0bc06db6ac87e3a428e61f5d9f75",
+     "hash": "ab8a05df0de64818ad030835be86638dd45dc408890014ba6959c49200ea2203",
+     "receiver": "0xb9b",
+     "sink": "discard",
+     "time": "0123456789abcdef1a2b3c4d",
+     "users": {
+      "cap": 2,
+      "keys": [
+       "7172737475767778797a7b7c7d7e7f8081828384",
+       "4142434445464748494a4b4c4d4e4f5051525354"
+      ],
+      "len": 2
+     }
+    }
+   ],
+   "stale_tail": "f629961918ce080aa66e5851a04d9958ddee04bc0b12e90334ea2d4c3777ba1838365c1a09504755f05cee7c268ef190a0daa9d05ed81eee0774fb356816a76113b01aea04334f4a7cadc37b82ce478c7aa51214fb91380bc142eb8502c6793c896721086c44204461a20a047c01608955f893096f4b0bc06db6ac87e3a428e61f5d9f75"
+  },
   "inner_a/0x2540be400": {
    "calls": [
     [
@@ -240,6 +374,128 @@
    "sinks": [
     {
      "delta": "03000000000000808eedb5a0f7c6a04200000000000000004142434445464748494a4b4c4d4e4f5051525354dd5e0830d1eeeb8c8c88831b06a4602b919e4cc64286db31c54a17f1720fbf39b2cc0232f9962e54b116bffc57f552d7911144db11395393f13ccb82f643ebea37be570cf735ceb6dc1df248faf0de001a56f55ea2b425f7eb0acc505a7ff2f34f30dd04ff5fc27aaf5e8b708e3609800a0fbdce7ef8dd2d5706547a41190b6c6471ce77",
+     "hash": "ab8a05df0de64818ad030835be86638dd45dc408890014ba6959c49200ea2203",
+     "receiver": "0x7c0",
+     "sink": "record",
+     "time": "0123456789abcdef1a2b3c4d",
+     "users": {
+      "cap": 2,
+      "keys": [
+       "7172737475767778797a7b7c7d7e7f8081828384",
+       "4142434445464748494a4b4c4d4e4f5051525354"
+      ],
+      "len": 2
+     }
+    }
+   ],
+   "stale_tail": "dd5e0830d1eeeb8c8c88831b06a4602b919e4cc64286db31c54a17f1720fbf39b2cc0232f9962e54b116bffc57f552d7911144db11395393f13ccb82f643ebea37be570cf735ceb6dc1df248faf0de001a56f55ea2b425f7eb0acc505a7ff2f34f30dd04ff5fc27aaf5e8b708e3609800a0fbdce7ef8dd2d5706547a41190b6c6471ce77"
+  },
+  "inner_a/fee/0x2540be400": {
+   "calls": [
+    [
+     "alloc",
+     40
+    ],
+    [
+     "hash",
+     "0x240",
+     2,
+     "0x35be86638dd45dc4",
+     "0x890014ba6959c492",
+     0
+    ]
+   ],
+   "end": "0x559baf8",
+   "serializer": [
+    [
+     "tag",
+     "type",
+     "vaultCreate"
+    ],
+    [
+     "address",
+     "vault",
+     24
+    ],
+    [
+     "f64",
+     "usdc",
+     8
+    ],
+    [
+     "f64",
+     "fee",
+     16
+    ],
+    [
+     "close",
+     "}"
+    ]
+   ],
+   "sinks": [
+    {
+     "delta": "0300000000000080000000000088c340000000000088c3404142434445464748494a4b4c4d4e4f5051525354dd5e0830d1eeeb8c8c88831b06a4602b919e4cc64286db31c54a17f1720fbf39b2cc0232f9962e54b116bffc57f552d7911144db11395393f13ccb82f643ebea37be570cf735ceb6dc1df248faf0de001a56f55ea2b425f7eb0acc505a7ff2f34f30dd04ff5fc27aaf5e8b708e3609800a0fbdce7ef8dd2d5706547a41190b6c6471ce77",
+     "hash": "ab8a05df0de64818ad030835be86638dd45dc408890014ba6959c49200ea2203",
+     "receiver": "0x7c0",
+     "sink": "record",
+     "time": "0123456789abcdef1a2b3c4d",
+     "users": {
+      "cap": 2,
+      "keys": [
+       "7172737475767778797a7b7c7d7e7f8081828384",
+       "4142434445464748494a4b4c4d4e4f5051525354"
+      ],
+      "len": 2
+     }
+    }
+   ],
+   "stale_tail": "dd5e0830d1eeeb8c8c88831b06a4602b919e4cc64286db31c54a17f1720fbf39b2cc0232f9962e54b116bffc57f552d7911144db11395393f13ccb82f643ebea37be570cf735ceb6dc1df248faf0de001a56f55ea2b425f7eb0acc505a7ff2f34f30dd04ff5fc27aaf5e8b708e3609800a0fbdce7ef8dd2d5706547a41190b6c6471ce77"
+  },
+  "inner_a/fee/0x8000000000000401": {
+   "calls": [
+    [
+     "alloc",
+     40
+    ],
+    [
+     "hash",
+     "0x240",
+     2,
+     "0x35be86638dd45dc4",
+     "0x890014ba6959c492",
+     0
+    ]
+   ],
+   "end": "0x559baf8",
+   "serializer": [
+    [
+     "tag",
+     "type",
+     "vaultCreate"
+    ],
+    [
+     "address",
+     "vault",
+     24
+    ],
+    [
+     "f64",
+     "usdc",
+     8
+    ],
+    [
+     "f64",
+     "fee",
+     16
+    ],
+    [
+     "close",
+     "}"
+    ]
+   ],
+   "sinks": [
+    {
+     "delta": "03000000000000808eedb5a0f7c6a042000000000088c3404142434445464748494a4b4c4d4e4f5051525354dd5e0830d1eeeb8c8c88831b06a4602b919e4cc64286db31c54a17f1720fbf39b2cc0232f9962e54b116bffc57f552d7911144db11395393f13ccb82f643ebea37be570cf735ceb6dc1df248faf0de001a56f55ea2b425f7eb0acc505a7ff2f34f30dd04ff5fc27aaf5e8b708e3609800a0fbdce7ef8dd2d5706547a41190b6c6471ce77",
      "hash": "ab8a05df0de64818ad030835be86638dd45dc408890014ba6959c49200ea2203",
      "receiver": "0x7c0",
      "sink": "record",
@@ -416,6 +672,140 @@
     }
    ],
    "stale_tail": "2efb64cf7bafe22e9e7c7e51d1656352400ad978a3e722d4bc01b60af7e892b43fdfbf984240ea875abb79cb3fb8b7dcc3dee9dd1d46da72b356fc8cfc6bae98d2ac0b3b521aa549dcfd793cd2364ec847e44f4e118d77cff979b17355f9ce8852bbd9370c01c8f4929570c69a5b99673a13e48fb73411858796fb6a032bef3f9779494a"
+  },
+  "inner_b/fee/0x2540be400": {
+   "calls": [
+    [
+     "alloc",
+     40
+    ],
+    [
+     "hash",
+     "0x1d0",
+     2,
+     "0x35be86638dd45dc4",
+     "0x890014ba6959c492",
+     0
+    ],
+    [
+     "memcpy",
+     "0x100",
+     "0x268",
+     176
+    ]
+   ],
+   "end": "0x559f804",
+   "serializer": [
+    [
+     "tag",
+     "type",
+     "vaultCreate"
+    ],
+    [
+     "address",
+     "vault",
+     24
+    ],
+    [
+     "f64",
+     "usdc",
+     8
+    ],
+    [
+     "f64",
+     "fee",
+     16
+    ],
+    [
+     "close",
+     "}"
+    ]
+   ],
+   "sinks": [
+    {
+     "delta": "0300000000000080000000000088c340000000000088c3404142434445464748494a4b4c4d4e4f50515253542efb64cf7bafe22e9e7c7e51d1656352400ad978a3e722d4bc01b60af7e892b43fdfbf984240ea875abb79cb3fb8b7dcc3dee9dd1d46da72b356fc8cfc6bae98d2ac0b3b521aa549dcfd793cd2364ec847e44f4e118d77cff979b17355f9ce8852bbd9370c01c8f4929570c69a5b99673a13e48fb73411858796fb6a032bef3f9779494a",
+     "hash": "ab8a05df0de64818ad030835be86638dd45dc408890014ba6959c49200ea2203",
+     "receiver": "0xb9b",
+     "sink": "discard",
+     "time": "0123456789abcdef1a2b3c4d",
+     "users": {
+      "cap": 2,
+      "keys": [
+       "7172737475767778797a7b7c7d7e7f8081828384",
+       "4142434445464748494a4b4c4d4e4f5051525354"
+      ],
+      "len": 2
+     }
+    }
+   ],
+   "stale_tail": "2efb64cf7bafe22e9e7c7e51d1656352400ad978a3e722d4bc01b60af7e892b43fdfbf984240ea875abb79cb3fb8b7dcc3dee9dd1d46da72b356fc8cfc6bae98d2ac0b3b521aa549dcfd793cd2364ec847e44f4e118d77cff979b17355f9ce8852bbd9370c01c8f4929570c69a5b99673a13e48fb73411858796fb6a032bef3f9779494a"
+  },
+  "inner_b/fee/0x8000000000000401": {
+   "calls": [
+    [
+     "alloc",
+     40
+    ],
+    [
+     "hash",
+     "0x1d0",
+     2,
+     "0x35be86638dd45dc4",
+     "0x890014ba6959c492",
+     0
+    ],
+    [
+     "memcpy",
+     "0x100",
+     "0x268",
+     176
+    ]
+   ],
+   "end": "0x559f804",
+   "serializer": [
+    [
+     "tag",
+     "type",
+     "vaultCreate"
+    ],
+    [
+     "address",
+     "vault",
+     24
+    ],
+    [
+     "f64",
+     "usdc",
+     8
+    ],
+    [
+     "f64",
+     "fee",
+     16
+    ],
+    [
+     "close",
+     "}"
+    ]
+   ],
+   "sinks": [
+    {
+     "delta": "03000000000000808eedb5a0f7c6a042000000000088c3404142434445464748494a4b4c4d4e4f50515253542efb64cf7bafe22e9e7c7e51d1656352400ad978a3e722d4bc01b60af7e892b43fdfbf984240ea875abb79cb3fb8b7dcc3dee9dd1d46da72b356fc8cfc6bae98d2ac0b3b521aa549dcfd793cd2364ec847e44f4e118d77cff979b17355f9ce8852bbd9370c01c8f4929570c69a5b99673a13e48fb73411858796fb6a032bef3f9779494a",
+     "hash": "ab8a05df0de64818ad030835be86638dd45dc408890014ba6959c49200ea2203",
+     "receiver": "0xb9b",
+     "sink": "discard",
+     "time": "0123456789abcdef1a2b3c4d",
+     "users": {
+      "cap": 2,
+      "keys": [
+       "7172737475767778797a7b7c7d7e7f8081828384",
+       "4142434445464748494a4b4c4d4e4f5051525354"
+      ],
+      "len": 2
+     }
+    }
+   ],
+   "stale_tail": "2efb64cf7bafe22e9e7c7e51d1656352400ad978a3e722d4bc01b60af7e892b43fdfbf984240ea875abb79cb3fb8b7dcc3dee9dd1d46da72b356fc8cfc6bae98d2ac0b3b521aa549dcfd793cd2364ec847e44f4e118d77cff979b17355f9ce8852bbd9370c01c8f4929570c69a5b99673a13e48fb73411858796fb6a032bef3f9779494a"
   }
  },
  "controls": [
@@ -434,6 +824,18 @@
   [
    "Vault::new Err head 2^63+0x19 -> 2^63+4",
    "FAIL: Vault::new Ok: the move core's 0xb0-byte vaultDeposit is copied and dropped; Ok(vault object)"
+  ],
+  [
+   "inner_a fee jmp lands on the xorpd (0x559b90f +0x7c -> +0x78)",
+   "FAIL: inner_a: vaultCreate head, usdc = u64 amount / 1e6, fee = 10000.0, vault at +0x18"
+  ],
+  [
+   "arm fee jmp lands on the xorpd (0x2c3e287 +0x91 -> +0x79)",
+   "FAIL: arm: vaultCreate head, usdc = u64 amount / 1e6, fee = 10000.0, vault at +0x18"
+  ],
+  [
+   "inner_a flag je retargeted to the non-zero side (0x559b413 rel32 -> 0)",
+   "FAIL: inner_a: flag 0 reaches only the 10000.0 load, a non-zero flag only the xorpd"
   ]
  ],
  "static": {
@@ -520,6 +922,199 @@
     "0x44e125c",
     "0x44e1274"
    ]
+  },
+  "fee_branch": {
+   "arm": {
+    "charges_zero_side": [
+     [
+      "0x2c3e04a",
+      "0x64e7170",
+      true,
+      true,
+      false
+     ],
+     [
+      "0x2c3e06e",
+      "0x64e7918",
+      true,
+      true,
+      false
+     ]
+    ],
+    "fee_load": [
+     "0x2c3e27f",
+     "0x459380",
+     "000000000088c340",
+     "0x2c3e31d"
+    ],
+    "fee_store": "0x2c3e37c",
+    "flag": {
+     "on_path_instructions": 261,
+     "rsp_moves_on_path": [
+      [
+       "0x2c3dc3c",
+       "push",
+       "rbx"
+      ],
+      [
+       "0x2c3dc3d",
+       "push",
+       "rax"
+      ],
+      [
+       "0x2c3dc44",
+       "add",
+       "rsp, 0x10"
+      ]
+     ],
+     "store": "0x2c3d722",
+     "stores_on_path": [],
+     "vault_new_r8": "0x2c3dc1b"
+    },
+    "nonzero_side": "0x2c3debe",
+    "reached": {
+     "nonzero_side": 319,
+     "zero_side": 253
+    },
+    "test": [
+     "0x2c3deb3",
+     "0x2c3deb8"
+    ],
+    "xorpd": "0x2c3e305",
+    "xorpd_predecessors": [
+     "0x2c3e13d",
+     "0x2c3e300"
+    ],
+    "zero_side": "0x2c3dfdc"
+   },
+   "inner_a": {
+    "charges_zero_side": [
+     [
+      "0x559b58f",
+      "0x64e7170",
+      true,
+      true,
+      false
+     ],
+     [
+      "0x559b5b8",
+      "0x64e7918",
+      true,
+      true,
+      false
+     ]
+    ],
+    "fee_load": [
+     "0x559b907",
+     "0x459380",
+     "000000000088c340",
+     "0x559b98d"
+    ],
+    "fee_store": "0x559b9ec",
+    "flag": {
+     "load": "0x559b08e",
+     "on_path_instructions": 92,
+     "r12_writes_on_path": [],
+     "rsp_moves_on_path": [
+      [
+       "0x559b1b2",
+       "push",
+       "rbx"
+      ],
+      [
+       "0x559b1b3",
+       "push",
+       "rax"
+      ],
+      [
+       "0x559b1ba",
+       "add",
+       "rsp, 0x10"
+      ]
+     ],
+     "vault_new_r8": "0x559b18e"
+    },
+    "nonzero_side": "0x559b417",
+    "reached": {
+     "nonzero_side": 436,
+     "zero_side": 452
+    },
+    "test": [
+     "0x559b40e",
+     "0x559b411"
+    ],
+    "xorpd": "0x559b989",
+    "xorpd_predecessors": [
+     "0x559b6ab",
+     "0x559b73b",
+     "0x559b984"
+    ],
+    "zero_side": "0x559b51f"
+   },
+   "inner_b": {
+    "charges_zero_side": [
+     [
+      "0x559f27f",
+      "0x64e7170",
+      true,
+      true,
+      false
+     ],
+     [
+      "0x559f2a8",
+      "0x64e7918",
+      true,
+      true,
+      false
+     ]
+    ],
+    "fee_load": [
+     "0x559f5f7",
+     "0x459380",
+     "000000000088c340",
+     "0x559f67d"
+    ],
+    "fee_store": "0x559f6dc",
+    "flag": {
+     "load": "0x559ed7e",
+     "on_path_instructions": 92,
+     "r12_writes_on_path": [],
+     "rsp_moves_on_path": [
+      [
+       "0x559eea2",
+       "push",
+       "rbx"
+      ],
+      [
+       "0x559eea3",
+       "push",
+       "rax"
+      ],
+      [
+       "0x559eeaa",
+       "add",
+       "rsp, 0x10"
+      ]
+     ],
+     "vault_new_r8": "0x559ee7e"
+    },
+    "nonzero_side": "0x559f107",
+    "reached": {
+     "nonzero_side": 443,
+     "zero_side": 459
+    },
+    "test": [
+     "0x559f0fe",
+     "0x559f101"
+    ],
+    "xorpd": "0x559f679",
+    "xorpd_predecessors": [
+     "0x559f39b",
+     "0x559f42b",
+     "0x559f674"
+    ],
+    "zero_side": "0x559f20f"
+   }
   },
   "slots": {
    "0x64e6ad0": "0x3fbb2a0",

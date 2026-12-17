@@ -65,10 +65,20 @@ class SerializationEncodeToVec115Tests(unittest.TestCase):
         existing_ids = {w["id"] for w in bw_orig["windows"]}
         new_ids = {r["id"] for r in doc["records"]}
 
-        if new_ids.issubset(existing_ids):
+        existing_spans = {(w["start"], w["end"]) for w in bw_orig["windows"] if w.get("target") == "node115"}
+        registered = all(
+            r["id"] in existing_ids or (r["start"], r["end"]) in existing_spans
+            for r in doc["records"]
+        )
+        if registered:
             cov = byte_progress.load_coverage(ROOT, "research/byte-windows.json", comps)
             ser = [w for w in cov["windows"] if w["component"] == "serialization"]
             self.assertGreaterEqual(len(ser), 69)
+            by_start = {w["start"]: w for w in ser}
+            for rec in doc["records"]:
+                row = by_start[rec["start"]]
+                self.assertEqual(row["end"], rec["end"])
+                self.assertEqual(row["non_relocation_difference_offsets"], [])
             return
 
         # Pre-merge staging check: merge records into a temp copy inside work/i5391/

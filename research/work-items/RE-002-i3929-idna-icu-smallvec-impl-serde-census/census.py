@@ -56,7 +56,7 @@ FIRST_PARTY_PREFIXES = (
 )
 
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, relaxation_bytes  # noqa: E402
+from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, load_registry, relaxation_bytes  # noqa: E402
 from census_evidence import is_target_disassembly, own_placements  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -172,10 +172,34 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
     return sorted(set(locs))
 
 
-def load_occupied_intervals():
+def superseded_placements(registry):
+    """Earlier placements that the registry replaced with windows of this census.
+
+    A registered window of this census can name the placement it replaced in
+    `prior_candidate`. That record stays in the other packet's evidence, which
+    remains pinned for the packet's other windows. Only the named record is
+    exempt: the same pinned file, the same FDE and the source body digest the
+    registry recorded for it. An equal body without that entry stays occupied.
+    """
+    result = set()
+    pinned = {}
+    for w in registry["windows"]:
+        prior = w.get("prior_candidate")
+        if not prior or not w["id"].startswith(WINDOW_PREFIX) or not prior.get("evidence"):
+            continue
+        path = prior["evidence"]
+        if path not in pinned:
+            file = ROOT / path
+            pinned[path] = file.is_file() and sha(file.read_bytes()) == registry["evidence_sha256"].get(path)
+        if pinned[path]:
+            result.add((ROOT / path, None, w["start"], w["end"], prior["source"]["body_sha256"]))
+    return result
+
+
+def load_occupied_intervals(registry=None):
     intervals = []
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
-    placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    bw = load_registry(ROOT) if registry is None else registry
+    placements = own_placements(ROOT, bw, WINDOW_PREFIX) | superseded_placements(bw)
     for w in bw["windows"]:
         if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
             continue
@@ -542,7 +566,68 @@ def verify():
         total_b += r["bytes"]
         raw_b += res["raw_equal_bytes"]
     assert total_b == doc["total_bytes"] and raw_b == doc["raw_equal_bytes"]
+    sites = verify_impl_serde_identity(data, text, recs)
     print(f"VERIFIED: {len(recs)} FDEs, {total_b:,} B ({raw_b:,} raw-equal), 0 overlaps, 0 first-party leaks.")
+    print(f"VERIFIED: impl-serde serialize_uint x5 cite serialize.rs:170:20 and call to_hex_raw "
+          f"{IMPL_SERDE_TO_HEX_RAW:#x}; {sites} call sites pass the 66/32-byte buffers.")
+
+
+IMPL_SERDE_COPIES = [0x2631490, 0x26315E0, 0x3EE77F0, 0x4E1C360, 0x4E1C600]
+IMPL_SERDE_LOCATION = ("/home/ubuntu/hl/code_Mainnet/z_vendor/impl-serde/src/serialize.rs", 170, 20)
+IMPL_SERDE_TO_HEX_RAW = 0x2EABB50  # impl_serde::serialize::to_hex_raw (node115-vendor-2eabb50)
+
+
+def verify_impl_serde_identity(data: bytes, text: dict, records: list) -> int:
+    """Re-derive from #115 that the impl-serde copies are that crate's serialize_uint.
+
+    Each copy passes impl-serde's Location to the slice index panic, writes the
+    literal "0x0" and calls impl-serde's to_hex_raw through the GOT. Every
+    direct caller passes the 66-byte text and 32-byte value of impl_uint_serde!
+    for four limbs. Returns the number of call sites.
+    """
+    mapped = [s for s in sections(data) if s["address"] and s["type"] != 8]
+    rd = next(s for s in sections(data) if s["name"] == ".rela.dyn")
+    relative = {}
+    for pos in range(rd["offset"], rd["offset"] + rd["size"], 24):
+        r_off, r_info, r_add = struct.unpack_from("<QQq", data, pos)
+        if (r_info & 0xFFFFFFFF) == 8:
+            relative[r_off] = r_add
+
+    def at(va, n):
+        s = next(s for s in mapped if s["address"] <= va and va + n <= s["address"] + s["size"])
+        return data[s["offset"] + va - s["address"]:s["offset"] + va - s["address"] + n]
+
+    copies = [r for r in records if r["crate"] == "impl-serde"]
+    assert [r["start"] for r in copies] == IMPL_SERDE_COPIES
+    t_va, t_off = text["address"], text["offset"]
+    for r in copies:
+        s = r["start"]
+        body = data[t_off + s - t_va:t_off + r["end"] - t_va]
+        locations, literals, got = [], [], []
+        for rel in r["relocations"]:
+            o = rel["offset"]
+            va = s + o + 4 + struct.unpack_from("<i", body, o)[0]
+            if body[o - 2:o] == b"\xff\x15":
+                got.append(relative[va])
+            elif body[o - 3:o - 1] in (b"\x48\x8d", b"\x4c\x8d") and va in relative:
+                flen, line, col = struct.unpack("<QII", at(va + 8, 16))
+                locations.append((at(relative[va], flen).decode(), line, col))
+            elif body[o - 3:o - 1] == b"\x48\x8d":
+                literals.append(at(va, 3))
+        assert locations == [IMPL_SERDE_LOCATION], (hex(s), locations)
+        assert IMPL_SERDE_TO_HEX_RAW in got and literals == [b"0x0"], (hex(s), got, literals)
+    tb = data[t_off:t_off + text["size"]]
+    sites = []
+    pos = tb.find(b"\xe8")
+    while pos >= 0:
+        if pos + 5 <= len(tb) and t_va + pos + 5 + struct.unpack_from("<i", tb, pos + 1)[0] in IMPL_SERDE_COPIES:
+            sites.append(pos)
+        pos = tb.find(b"\xe8", pos + 1)
+    assert len(sites) == 7, [hex(t_va + p) for p in sites]
+    for p in sites:
+        before = tb[p - 16:p]
+        assert b"\xbe\x42\x00\x00\x00" in before and b"\xb9\x20\x00\x00\x00" in before, hex(t_va + p)
+    return len(sites)
 
 
 def main():

@@ -41,6 +41,7 @@ use node115_staking::withdrawal_queue::{
     TAG_INSUFFICIENT_WITHDRAW_BALANCE, TAG_LONG_TERM_STAKING_LOCKED, WithdrawalQueueState,
 };
 
+use crate::class_transfer;
 use crate::engine::chain_to_staking_chain;
 use crate::ledgers::{Ledgers, put, take};
 use crate::perp_ledger::{self, PerpLedger};
@@ -93,6 +94,7 @@ enum Step {
     ApproveBuilder { builder: Address, fee: Result<u64, u16> },
     Withdraw { wei: u64 },
     Deposit { wei: u64 },
+    ClassTransfer { amount: String, to_perp: bool },
 }
 
 #[derive(Debug)]
@@ -180,6 +182,15 @@ pub(crate) fn plan(
                 Some(UserAction::CDeposit { wei, .. }) => Step::Deposit { wei },
                 _ => return Err(refuse("malformed")),
             },
+            // #115 panics without a DEX.
+            ("usdClassTransfer", _) if !ledgers.perps.markets.is_empty() => {
+                match body.user_signed().map(|signed| signed.action) {
+                    Some(UserAction::UsdClassTransfer { amount, to_perp, .. }) => {
+                        Step::ClassTransfer { amount: amount.to_owned(), to_perp }
+                    }
+                    _ => return Err(refuse("malformed")),
+                }
+            }
             (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
                 cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
             ),
@@ -390,7 +401,8 @@ impl Planned {
             Step::Noop
             | Step::ApproveBuilder { .. }
             | Step::Withdraw { .. }
-            | Step::Deposit { .. } => ActionWeight::ONE,
+            | Step::Deposit { .. }
+            | Step::ClassTransfer { .. } => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
         };
@@ -424,6 +436,11 @@ impl Planned {
             }
             Step::Deposit { wei } => {
                 state.staking.deposit(signer, wei).map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            Step::ClassTransfer { amount, to_perp } => {
+                let dex = state.ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+                class_transfer::run(&mut dex.clearinghouse, state.staking.spot, signer, &amount, to_perp)?
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::Order(batch) => {
                 perp_ledger::place(state.ex, state.perps, signer, state.time_ms, &batch)?
