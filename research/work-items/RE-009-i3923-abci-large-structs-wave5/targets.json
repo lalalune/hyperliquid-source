@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-009-i3923-abci-large-structs-wave5",
+  "issue": "#3923",
+  "component": "abci",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "targets": [
+    {
+      "start": 36595600,
+      "end": 36596627,
+      "size": 1027,
+      "family": "spot_clearinghouse_1027",
+      "symbol": "ser_spot_clearinghouse_1027",
+      "label": "abci SpotClearinghouse rmp_serde SerializeStruct (CGU-1, 0x22e6790)",
+      "target_body_sha256": "32ceb5ff33a3483da07de56031479769011b6b4b3a39064716766c6664d11043"
+    },
+    {
+      "start": 41243072,
+      "end": 41244205,
+      "size": 1133,
+      "family": "delayed_actions_1133",
+      "symbol": "ser_delayed_actions_1133_named",
+      "label": "abci DelayedActions rmp_serde SerializeStruct (CGU-1, 0x27551c0)",
+      "target_body_sha256": "7efa3412b48bd7f733ad12af29e3444dc1ae8fd869d1b369b2b250eb0c6376d8"
+    },
+    {
+      "start": 41361040,
+      "end": 41361711,
+      "size": 671,
+      "family": "withdrawal_queue_671",
+      "symbol": "ser_withdrawal_queue_671",
+      "label": "abci WithdrawalQueue rmp_serde SerializeStruct (CGU-1, 0x2771e90)",
+      "target_body_sha256": "0e02295fb356324f1d72111fc1ab772cb6a7e222ab6c588d70631d5fefc87e41"
+    },
+    {
+      "start": 43147920,
+      "end": 43149036,
+      "size": 1116,
+      "family": "spot_meta_1116",
+      "symbol": "ser_spot_meta_1116",
+      "label": "abci SpotMeta rmp_serde SerializeStruct (CGU-1, 0x2926290)",
+      "target_body_sha256": "b08ad4b444f79f0889e8b2ec9e74388be4c0640bb002560fa599b796413d8be7"
+    },
+    {
+      "start": 81219392,
+      "end": 81220525,
+      "size": 1133,
+      "family": "delayed_actions_1133",
+      "symbol": "ser_delayed_actions_1133_cmp0",
+      "label": "abci DelayedActions rmp_serde SerializeStruct (CGU-2, 0x4d74f40)",
+      "target_body_sha256": "763ef15c7f09bc7518312765ca1e16114853347fc6509195310eadd161532689"
+    },
+    {
+      "start": 88607056,
+      "end": 88610444,
+      "size": 3388,
+      "family": "abci_state_3388",
+      "symbol": "ser_abci_state_noop_3388",
+      "label": "abci AbciState<NoopAux> -> Box<Exchange> -> Locus rmp_serde SerializeStruct (0x5480950)",
+      "target_body_sha256": "9787b4fea4b5bf19ed892ab95747cf8d7a20cda44177dd6743413e0fdb100697"
+    },
+    {
+      "start": 88611072,
+      "end": 88614460,
+      "size": 3388,
+      "family": "abci_state_3388",
+      "symbol": "ser_abci_state_live_3388",
+      "label": "abci AbciState<LiveAux> -> Box<Exchange> -> Locus rmp_serde SerializeStruct (0x5481900)",
+      "target_body_sha256": "56481aa7f6b04ac4f55d951ac00b7abac9bb62de928db341f9fb1e1d10b34b1b"
+    },
+    {
+      "start": 93585776,
+      "end": 93586447,
+      "size": 671,
+      "family": "withdrawal_queue_671",
+      "symbol": "ser_withdrawal_queue_671",
+      "label": "abci WithdrawalQueue rmp_serde SerializeStruct (CGU-2, 0x5940170)",
+      "target_body_sha256": "d4097896205393058e8ca4a7c483dc9673019ad011fb7c5eb12c5a20261e37fc"
+    },
+    {
+      "start": 94536576,
+      "end": 94537692,
+      "size": 1116,
+      "family": "spot_meta_1116",
+      "symbol": "ser_spot_meta_1116",
+      "label": "abci SpotMeta rmp_serde SerializeStruct (CGU-2, 0x5a28380)",
+      "target_body_sha256": "e776a09918fc5975886027aac9b4b79625178922c7e90d968a3685d096ffeca2"
+    },
+    {
+      "start": 95354544,
+      "end": 95355571,
+      "size": 1027,
+      "family": "spot_clearinghouse_1027",
+      "symbol": "ser_spot_clearinghouse_1027",
+      "label": "abci SpotClearinghouse rmp_serde SerializeStruct (CGU-2, 0x5aefeb0)",
+      "target_body_sha256": "e7117171d7bb3b23298fe51eb043f4374fce9f0a5bd521f5fb16fdad26decf44"
+    }
+  ]
+}

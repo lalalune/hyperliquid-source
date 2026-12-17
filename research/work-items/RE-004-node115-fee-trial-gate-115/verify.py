@@ -87,6 +87,7 @@ CASES = [
     ("lane 0 one ulp above passes", USER, 0, entry((up(REQ[0]),) + REQ[1:]), REQ, 0x1A2),
     ("lane 3 one ulp above passes", USER, 0, entry(REQ[:3] + (up(REQ[3]),)), REQ, 0x1A2),
     ("lane 1 one ulp below refuses", USER, 0, entry((REQ[0], down(REQ[1])) + REQ[2:]), REQ, 0x14B),
+    ("lane 1 one ulp above passes", USER, 0, entry((REQ[0], up(REQ[1])) + REQ[2:]), REQ, 0x1A2),
     ("NaN current rates refuse", USER, 0, entry((NAN,) * 4), REQ, 0x14B),
     ("a NaN current lane takes the adjusted rate", USER, 0, entry((NAN, REQ[1], up(REQ[2]), REQ[3])), REQ,
      0x1A2),
@@ -361,6 +362,7 @@ CONTROLS = [
     (0x3C186CD, 0x8F, 0x8D, "cooldown inclusive"),
     (0x3C18453, 0x74, 0x75, "active byte test inverted"),
     (0x3C18570, 0x01, 0x00, "VIP cross pair never recorded"),
+    (0x3C187DC, 0x88, 0x80, "shufps drops lane 1"),
 ]
 
 # Instruction text (Capstone 5 style, as decoded by objdump above) of the 0x14b gate.

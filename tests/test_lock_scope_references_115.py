@@ -169,8 +169,10 @@ class LockScopeReferences(unittest.TestCase):
             # The later owned-capture rebuild covers the same FDE as this failed trial.
             current = self.live[a]
             self.assertEqual(current["target_body_sha256"], r["target_body_sha256"])
-            # Its operands were placed later. The unplaced rebuild is the prior candidate.
+            # Its operands were placed later. The unplaced rebuild is the oldest candidate.
             prior = current["prior_candidate"]
+            while "pointer" not in prior:
+                prior = prior["prior_candidate"]
             self.assertEqual(prior["path"], str(INITIAL.parent / "RE-001-i3906-foundation-relocations-wave2/inputs.json"))
             kind, index = prior["pointer"]
             old = json.loads((ROOT / prior["path"]).read_bytes())[kind][index]

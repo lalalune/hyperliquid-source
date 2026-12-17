@@ -42,12 +42,29 @@ impl<'a> Iterator for Rows<'a> {
     }
 }
 
+/// Local forwarder to the shared tree iterator at 0x37c6220.
+#[inline(never)]
+fn tree_next<'a>(
+    rows: &mut btree_map::Iter<'a, u64, TokenVolume>,
+) -> Option<(&'a u64, &'a TokenVolume)> {
+    rows.next()
+}
+
 /// The fold at 0x3c154d0 reaches the ring iterator through 0x4561f70.
 fn ring(rows: &VecDeque<(u64, TokenVolume)>) -> vec_deque::Iter<'_, (u64, TokenVolume)> {
     rows.iter()
 }
 
 impl TokenVolumes {
+    /// Same traversal, always merged into the caller as at 0x3c15810.
+    #[inline(always)]
+    pub(super) fn entries_in_place(&self) -> Rows<'_> {
+        Rows(match self {
+            Self::Deque(d) => Entries::Deque(d.iter()),
+            Self::Tree(t) => Entries::Tree(t.iter()),
+        })
+    }
+
     #[inline(always)]
     pub(super) fn entries_by_call(&self) -> Rows<'_> {
         Rows(match self {
@@ -69,7 +86,7 @@ impl<'a> Iterator for Entries<'a> {
     fn next(&mut self) -> Option<Self::Item> {
         match self {
             Self::Deque(d) => d.next().map(|(key, value)| (key, value)),
-            Self::Tree(t) => t.next(),
+            Self::Tree(t) => tree_next(t),
         }
     }
 }

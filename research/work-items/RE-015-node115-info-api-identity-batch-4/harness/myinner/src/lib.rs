@@ -63,10 +63,6 @@ pub struct PagedNameRequest {
     pub page: u32,
 }
 
-/// The pair forwarded unchanged to every method: an integer and a pointer.
-#[derive(Clone, Copy)]
-pub struct Context(pub u64, pub &'static u64);
-
 pub fn check_name(name: String) -> Result<String, ApiError> {
     if name.len() > 100 {
         Err(ApiError::V344)
@@ -84,11 +80,11 @@ pub struct Handler {
 }
 
 #[inline(never)]
-fn answer<Q, Z, R, const N: usize>(state: &State, request: &Q, marker: &Z, context: &Context) -> R
+fn answer<Q, Z, R, const N: usize>(state: &State, request: &Q, marker: &Z, label: &str) -> R
 where
     R: Default,
 {
-    black_box((state, request, marker, context, N));
+    black_box((state, request, marker, label, N));
     if black_box(false) {
         panic!("answer");
     }
@@ -99,19 +95,19 @@ macro_rules! methods {
     ($($outer:ident $inner:ident $request:ty => $reply:ty, $id:literal;)*) => { impl Handler { $(
         #[inline(never)]
         fn $inner<'a, Z: Send + Sync + 'a>(
-            &'a self, request: $request, marker: Z, context: Context,
+            &'a self, request: $request, marker: Z, label: &'a str,
         ) -> BoxFuture<'a, Result<$reply, ApiError>> {
             Box::pin(async move {
-                let (request, marker, context) = (request, marker, context);
-                Ok(answer::<_, _, _, $id>(&self.state, &request, &marker, &context))
+                let (request, marker, label) = (request, marker, label);
+                Ok(answer::<_, _, _, $id>(&self.state, &request, &marker, label))
             })
         }
         #[inline]
         pub fn $outer<'a, Z: Send + Sync + 'a>(
-            &'a self, request: $request, marker: Z, context: Context,
+            &'a self, request: $request, marker: Z, label: &'a str,
         ) -> BoxFuture<'a, Result<$reply, ApiError>> {
             Box::pin(async move {
-                let reply = self.$inner(request, marker, context).await;
+                let reply = self.$inner(request, marker, label).await;
                 reply
             })
         }

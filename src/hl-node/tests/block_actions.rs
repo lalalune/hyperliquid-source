@@ -11,11 +11,13 @@ use action_wire::eip712::ChainSelector;
 use action_wire::user::orders::{
     Cancel, CancelByCloid, Grouping, Order, OrderAction, OrderType, Quantity, TimeInForce,
 };
-use action_wire::user::{ContainerMode, SignedAction};
+use action_wire::user::{ContainerMode, DataMode, SignedAction, UserAction, UserSignedAction};
 use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
 use hl_node::engine::{EngineError, NodeBlock, NodeEngine};
+use hl_node::engine::format_hex_20;
 use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
+use hl_node::perp_ledger::PerpMarket;
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
 use node115_consensus::verification_primitives;
@@ -320,4 +322,166 @@ fn exchange_status_has_the_clock_of_the_blocks() {
     assert_eq!(status(), at(NOW + 123));
     assert!(block(timed(NOW + DAY)));
     assert_eq!(status(), at(NOW + DAY));
+}
+
+const BUILDER: Address = [0xb1; 20];
+
+fn approval(chain: ChainSelector, max_fee_rate: &str, nonce: u64) -> Vec<u8> {
+    let action = UserAction::ApproveBuilderFee { max_fee_rate, builder: BUILDER, nonce };
+    let mut signature_chain_id_le = [0; 32];
+    signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+    UserSignedAction { signature_chain_id_le, chain, action }
+        .encode(ContainerMode::Map, DataMode::Binary)
+        .unwrap()
+}
+
+fn list_market(engine: &mut NodeEngine) {
+    engine.perps_mut().markets.push(PerpMarket {
+        name: "ABC".into(),
+        sz_decimals: 2,
+        margin_table: 50,
+        oracle_px: 10_000,
+        mark_px: 10_000,
+    });
+}
+
+fn builder_balance(engine: &mut NodeEngine, balance: i64) {
+    engine.perps_mut().balances.insert(BUILDER, balance);
+}
+
+/// Run one approval in a block. Returns its signer too.
+fn approve(engine: &mut NodeEngine, fee: &str, nonce: u64) -> (Address, ActionResult) {
+    let body = approval(ChainSelector::Testnet, fee, nonce);
+    let record = signed(&body, nonce);
+    let result = run(engine, NOW, &[record]).remove(0);
+    (signer(&record), result)
+}
+
+#[test]
+fn a_signed_approval_sets_the_fee_that_info_reports() {
+    let dir = Dir::new("approve");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    builder_balance(&mut engine, 100_000_000);
+    let root = engine.abci_state_root();
+    let (user, result) = approve(&mut engine, "0.012%", NOW);
+    assert_eq!(result, ActionResult::Applied);
+    assert_ne!(engine.abci_state_root(), root);
+    // The largest fee that the parser takes is kept to the last digit.
+    let (whale, result) = approve(&mut engine, "9223372036854775.806%", NOW);
+    assert_eq!(result, ActionResult::Applied);
+    let root = engine.abci_state_root();
+    engine.persist_checkpoint().unwrap();
+
+    let restored = dir.open();
+    assert_eq!(restored.abci_state_root(), root);
+    let config = HttpServerConfig {
+        bind_addr: ([127, 0, 0, 1], 0).into(),
+        serve_info: true,
+        serve_evm_rpc: false,
+    };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(restored)), config).unwrap();
+    let builder = format_hex_20(&BUILDER);
+    let ask = |kind: &str, user: &Address| {
+        let user = format_hex_20(user);
+        let body = format!(r#"{{"type":"{kind}","user":"{user}","builder":"{builder}"}}"#);
+        http_post(server.local_addr(), "/info", &body).unwrap().body
+    };
+    assert_eq!(ask("maxBuilderFee", &user), "12");
+    assert_eq!(ask("maxBuilderFee", &whale), "9223372036854775806");
+    assert_eq!(ask("maxBuilderFee", &[1; 20]), "0");
+    assert_eq!(ask("approvedBuilders", &user), format!(r#"["{builder}"]"#));
+    server.stop();
+}
+
+#[test]
+fn approvals_are_refused_with_the_tags_of_node_115() {
+    let dir = Dir::new("approve-tags");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    builder_balance(&mut engine, 100_000_000);
+    let rejected = ActionResult::Rejected;
+    // 100 bytes are read, and 101 are too many whatever they say.
+    let zeros = |len: usize| format!("{}1%", "0".repeat(len - 2));
+    for (fee, result) in [
+        (zeros(101), rejected(0x158)),
+        ("x".repeat(101), rejected(0x158)),
+        ("x".repeat(100), rejected(0x13b)),
+        ("0.001".into(), rejected(0x13b)),
+        ("0.0001%".into(), rejected(0x13b)),
+        ("-0.001%".into(), rejected(0x13b)),
+        ("9223372036854775.807%".into(), rejected(0x13b)),
+        ("0.001%".into(), ActionResult::Applied),
+    ] {
+        let (user, got) = approve(&mut engine, &fee, NOW);
+        assert_eq!(got, result, "{fee}");
+        let kept = (result == ActionResult::Applied).then_some(1);
+        assert_eq!(engine.approved_builder_fee(&user, &BUILDER), kept, "{fee}");
+    }
+
+    // The builder needs 100 USD, but not for a removal.
+    builder_balance(&mut engine, 99_999_999);
+    assert_eq!(approve(&mut engine, "0.002%", NOW).1, rejected(0x138));
+    assert_eq!(approve(&mut engine, "0%", NOW).1, ActionResult::Applied);
+    engine.perps_mut().balances.clear();
+    assert_eq!(approve(&mut engine, "0.003%", NOW).1, rejected(0x138));
+
+    // The body names its chain and repeats the nonce.
+    let (other, late) = (approval(ChainSelector::Mainnet, "0%", NOW), approval(ChainSelector::Testnet, "0%", NOW));
+    let results = run(&mut engine, NOW, &[signed(&other, NOW), signed(&late, NOW + 1)]);
+    assert!(matches!(results[..], [ActionResult::Rejected(_), ActionResult::Rejected(_)]));
+    assert_ne!(results[0], results[1]);
+    // A nonce is used once.
+    let body = approval(ChainSelector::Testnet, "0%", NOW + 2);
+    let results = run(&mut engine, NOW, &[signed(&body, NOW + 2), signed(&body, NOW + 2)]);
+    assert!(matches!(results[..], [ActionResult::Applied, ActionResult::Rejected(_)]));
+}
+
+#[test]
+fn a_user_with_more_than_ten_approvals_can_only_remove() {
+    let dir = Dir::new("approve-limit");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    builder_balance(&mut engine, i64::MAX);
+    // Each body has its own signer, so the others are approved directly.
+    let fill = |engine: &mut NodeEngine, fee: &str, nonce: u64, builders: std::ops::Range<u8>| {
+        let body = approval(ChainSelector::Testnet, fee, nonce);
+        let user = signer(&signed(&body, nonce));
+        for builder in builders {
+            engine.approve_builder_fee(user, [builder; 20], 7);
+        }
+        user
+    };
+    let user = fill(&mut engine, "0.005%", NOW, 0..10);
+    assert_eq!(approve(&mut engine, "0.005%", NOW), (user, ActionResult::Applied));
+    assert_eq!(engine.approved_builders_for_user(&user).len(), 11);
+
+    // Not even an approval that exists can be changed at eleven.
+    let user = fill(&mut engine, "0.006%", NOW, 0..10);
+    engine.approve_builder_fee(user, BUILDER, 7);
+    assert_eq!(approve(&mut engine, "0.006%", NOW), (user, ActionResult::Rejected(0x13c)));
+    assert_eq!(engine.approved_builder_fee(&user, &BUILDER), Some(7));
+
+    let user = fill(&mut engine, "0%", NOW, 0..10);
+    engine.approve_builder_fee(user, BUILDER, 7);
+    assert_eq!(approve(&mut engine, "0%", NOW), (user, ActionResult::Applied));
+    assert_eq!(engine.approved_builder_fee(&user, &BUILDER), None);
+    assert_eq!(engine.approved_builders_for_user(&user).len(), 10);
+}
+
+#[test]
+fn an_approval_without_a_perpetual_dex_refuses_the_block() {
+    let dir = Dir::new("approve-no-dex");
+    let mut engine = dir.open();
+    builder_balance(&mut engine, i64::MAX);
+    let root = engine.abci_state_root();
+    let (removal, fee) = (approval(ChainSelector::Testnet, "0%", NOW), approval(ChainSelector::Testnet, "0.001%", NOW));
+    let block = encode_payload(NOW, &[signed(&removal, NOW), signed(&fee, NOW)]).unwrap();
+    let error = apply(&mut engine, block).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "block refused: action 1: approving a builder needs a perpetual DEX"
+    );
+    assert_eq!((engine.latest_height(), engine.abci_state_root()), (0, root));
+    assert_eq!(approve(&mut engine, "0%", NOW).1, ActionResult::Applied);
 }

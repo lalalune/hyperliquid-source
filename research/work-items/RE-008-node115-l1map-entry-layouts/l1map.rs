@@ -464,3 +464,19 @@ pub fn k64_vq6_b(m: &mut L1Map<u64, [u64; 6]>, k: &u64, v: &[u64; 6]) -> usize {
 pub fn k64_vq6_c(m: &mut L1Map<u64, [u64; 6]>, k: &u64, v: &[u64; 6]) -> [u64; 6] {
     m.entry(k.clone()).or_insert(v.clone()).clone()
 }
+
+#[unsafe(no_mangle)]
+pub fn ka32_vs3_a(m: &mut L1Map<[u8; 32], (String, String, String)>, k: &[u8; 32], v: &(String, String, String)) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vs3_b(m: &mut L1Map<[u8; 32], (String, String, String)>, k: &[u8; 32], v: &(String, String, String)) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vs3_c(m: &mut L1Map<[u8; 32], (String, String, String)>, k: &[u8; 32], v: &(String, String, String)) -> (String, String, String) {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}

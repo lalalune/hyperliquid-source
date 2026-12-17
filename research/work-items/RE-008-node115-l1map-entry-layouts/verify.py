@@ -37,12 +37,17 @@ LAYOUTS = {
     "ks_va20": {"key": "String", "value": "[u8; 20]", "targets": [0x3CC9C90]},
     "k64_vq3": {"key": "u64", "value": "[u64; 3]", "targets": [0x3CCABB0]},
     "k64_vq6": {"key": "u64", "value": "[u64; 6]", "targets": [0x3CD7AA0]},
+    "ka32_vs3": {"key": "[u8; 32]", "value": "(String, String, String)", "targets": [0x2DB2090]},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
-           "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0}
+           "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}
 GOT_RELATIVE = {0x64DF4A0: (0x635DE30, "node115-native-w3-tls-0320"), 0x64DF480: (0x6355830, "node115-native-w3-tls-0315"),
-                0x64DF498: (0x141E264, "node115-std-141e264"), 0x64DF4C0: (0x1680CAB, "node115-std-1680cab")}
-CALLEES = [("ks_va20", r"vec\.\.spec_from_iter", 0x3DD33C0), ("ks_va20", r"binary_search_by", 0x4556EA0)]
+                0x64DF498: (0x141E264, "node115-std-141e264"), 0x64DF4C0: (0x1680CAB, "node115-std-1680cab"),
+                0x64DF490: (0x141E251, "node115-reserve-failure-141e251")}
+CALLEES = [("ks_va20", r"vec\.\.spec_from_iter", 0x3DD33C0), ("ks_va20", r"binary_search_by", 0x4556EA0),
+           ("ks_va20", r"BTreeMap.*FromIterator.*from_iter", 0x38825B0)]
+BRIDGE = ["--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes", "--crate-type=rlib", "--crate-name=bridge"]
+RELATIVE = {}
 
 
 def import_name(sym):
@@ -138,6 +143,7 @@ def imports(data):
         assert r[2] == "R_X86_64_RELATIVE" and int(r[-1], 16) == dest, r
         assert reg[wid]["start"] == dest, wid
         got[hex(slot)] = "R_X86_64_RELATIVE " + hex(dest) + " (" + wid + ")"
+    RELATIVE.update({k: int(v[-1], 16) for k, v in rows.items() if v[2] == "R_X86_64_RELATIVE"})
     r = rows[0x64DFB50]
     assert r[2] == "R_X86_64_GLOB_DAT" and r[4].split("@")[0] == "memcmp", r
     stub = data[va_off(data, 0x63F0A50):va_off(data, 0x63F0A50) + 6]
@@ -197,8 +203,10 @@ def extract(tmp, secs, sym):
 
 
 def build(tmp):
-    subprocess.run(["rustc", "+1.95.0", *FLAGS, "--crate-name=down", str(HERE / "candidate.rs"), "-o", "down.so", *LINK],
+    subprocess.run(["rustc", "+1.95.0", *BRIDGE, str(HERE / "bridge.rs"), "-o", "libbridge.rlib"],
                    cwd=tmp, check=True, capture_output=True)
+    subprocess.run(["rustc", "+1.95.0", *FLAGS, "--crate-name=down", "-L", ".", "--extern", "bridge=libbridge.rlib",
+                    str(HERE / "candidate.rs"), "-o", "down.so", *LINK], cwd=tmp, check=True, capture_output=True)
     secs = sections(tmp)
     out = {}
     for name in LAYOUTS:
@@ -233,11 +241,17 @@ def compare(data, fdes, by_start, built, start, hexname, label):
         imp = import_name(r["symbol"])
         if imp:
             assert va == IMPORTS[imp], (hex(start), r, hex(va))
+        elif r["kind"] == 9:
+            assert RELATIVE.get(va) in fdes, (hex(start), r, hex(va))
         else:
             assert r["kind"] == 4 and va in fdes, (hex(start), r, hex(va))
         assert seen.setdefault(r["symbol"], va) == va, (hex(start), r)
-        own = [w["id"] for w in by_start.get(va, []) if w["evidence"] != EVIDENCE]
-        resolved.append({**r, "resolved_va": hex(va), "registered_windows": own})
+        dest = RELATIVE[va] if r["kind"] == 9 and not imp else va
+        own = [w["id"] for w in by_start.get(dest, []) if w["evidence"] != EVIDENCE]
+        row = {**r, "resolved_va": hex(va), "registered_windows": own}
+        if dest != va:
+            row["got_relative_target"] = hex(dest)
+        resolved.append(row)
     lsda_equal = None
     if lsda_src is not None:
         lsda_off = va_off(data, fde["lsda"])
@@ -275,7 +289,9 @@ def main():
     ver = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
     with tempfile.TemporaryDirectory() as tmp:
         built = build(tmp)
-    build_cmd = ["rustc", "+1.95.0", *FLAGS, "--crate-name=down", "candidate.rs", "-o", "down.so", *LINK]
+    build_cmd = [["rustc", "+1.95.0", *BRIDGE, "bridge.rs", "-o", "libbridge.rlib"],
+                 ["rustc", "+1.95.0", *FLAGS, "--crate-name=down", "-L", ".", "--extern", "bridge=libbridge.rlib",
+                  "candidate.rs", "-o", "down.so", *LINK]]
     reports, recs = [], []
     for name, spec in LAYOUTS.items():
         assert built[name][4] == ["t"], (name, built[name][4])
@@ -296,6 +312,7 @@ def main():
     for rec in recs:
         rec["build"] = build_cmd
         rec["candidate_sha256"] = hashlib.sha256((HERE / "candidate.rs").read_bytes()).hexdigest()
+        rec["upstream_sha256"] = hashlib.sha256((HERE / "bridge.rs").read_bytes()).hexdigest()
         rec["module_sha256"] = hashlib.sha256((HERE / "l1map.rs").read_bytes()).hexdigest()
     records = {"work_item": HERE.name, "target": "artifacts/node/115/hl-node", "target_sha256": SHA, "compiler": ver,
                "records": recs}
