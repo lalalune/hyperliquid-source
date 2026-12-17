@@ -480,3 +480,117 @@ fn gate_spot_pair_check_precedes_execution_and_priority_follows_replies() {
         ]
     );
 }
+
+// RE-010 #3919, post-placement check at 0x3c090e0.
+#[test]
+fn paired_reply_checks_all_sizes_before_tag_but_only_after_reverse_lookup() {
+    use exchange::{
+        assets::{OverflowKind, RecordingOverflowSink},
+        placement::{Placement, PlacementFill},
+    };
+    let (mut ex, ctx, mut s) = indexed();
+    let mut order = ex
+        .prepare_spot_order(&indexed_row(50_000_000, 2), &ctx, &s)
+        .unwrap();
+    let mut reply = Placement {
+        oid: 9,
+        client_id: None,
+        check_resting_priority: false,
+        fills: [u64::MAX, 1, 1]
+            .into_iter()
+            .map(|lots| PlacementFill {
+                asset: SpotAsset(0),
+                lots,
+                notional: 0,
+                priority: [None; 2],
+                second_side: false,
+            })
+            .collect(),
+    };
+    insert_at(&mut ex, SpotAsset(1), 7, Side::Ask, 100_000_001);
+    let mut sink = RecordingOverflowSink::default();
+    order.lots = 0;
+    assert_eq!(
+        ex.spot_pair_reply_status(&order, Some(&reply), &s, &mut sink),
+        Ok(5)
+    );
+    assert_eq!(sink.events, [OverflowKind::UnsignedAdd; 2]);
+    assert_eq!(
+        ex.spot_pair_reply_status(&order, None, &s, &mut sink),
+        Ok(8)
+    );
+    order.lots = 2;
+    reply.fills[0].asset = SpotAsset(1);
+    assert_eq!(
+        ex.spot_pair_reply_status(&order, Some(&reply), &s, &mut sink),
+        Ok(0x25)
+    );
+    s.outcomes.outcomes.clear();
+    assert_eq!(
+        ex.spot_pair_reply_status(&order, Some(&reply), &s, &mut sink),
+        Ok(4)
+    );
+    ex.spot_orders.token_outcomes.clear();
+    assert_eq!(
+        ex.spot_pair_reply_status(&order, Some(&reply), &s, &mut sink),
+        Ok(3)
+    );
+    assert_eq!(sink.events, [OverflowKind::UnsignedAdd; 6]);
+}
+
+#[test]
+fn paired_reply_defaults_to_second_book_and_keeps_first_failure() {
+    let (mut ex, ctx, mut s) = indexed();
+    let order = ex
+        .prepare_spot_order(&indexed_row(50_000_000, 2), &ctx, &s)
+        .unwrap();
+    let check = |ex: &Exchange, s: &AccountState| {
+        ex.spot_pair_reply_status(&order, None, s, &mut NoopOverflowSink)
+    };
+    insert_at(&mut ex, SpotAsset(1), 8, Side::Bid, 100_000_000);
+    insert_at(&mut ex, SpotAsset(1), 9, Side::Ask, 100_000_001);
+    assert_eq!(check(&ex, &s), Ok(9));
+    s.outcomes.token_spot_pairs.insert(1, vec![0, 1]);
+    ex.spot_orders.token_outcomes.remove(&Token(3));
+    assert_eq!(check(&ex, &s), Ok(0));
+    s.outcomes.token_spot_pairs.insert(1, vec![0]);
+    ex.spot_orders.token_outcomes.insert(Token(3), 41);
+    s.outcomes.outcomes.get_mut(&41).unwrap().tokens.reverse();
+    assert_eq!(check(&ex, &s), Ok(0x25));
+}
+
+#[test]
+fn paired_reply_rechecks_peer_metadata_only_for_nonzero_levels() {
+    use exchange::placement::Placement;
+    let (mut ex, ctx, mut s) = indexed();
+    let order = ex
+        .prepare_spot_order(&indexed_row(50_000_000, 2), &ctx, &s)
+        .unwrap();
+    let empty = Placement {
+        oid: 10,
+        client_id: None,
+        check_resting_priority: false,
+        fills: vec![],
+    };
+    let check = |ex: &Exchange, s: &AccountState| {
+        ex.spot_pair_reply_status(&order, Some(&empty), s, &mut NoopOverflowSink)
+    };
+    ex.spot_orders.token_outcomes.remove(&Token(3));
+    assert_eq!(check(&ex, &s), Ok(0x25));
+    insert_at(&mut ex, SpotAsset(1), 7, Side::Ask, 99_999_999);
+    assert_eq!(check(&ex, &s), Ok(3));
+    ex.spot_orders.token_outcomes.insert(Token(3), 42);
+    assert_eq!(check(&ex, &s), Ok(4));
+    s.outcomes.outcomes.insert(
+        42,
+        exchange::action_dispatch::outcome::Outcome {
+            tokens: [3, 3],
+            ..Default::default()
+        },
+    );
+    assert_eq!(check(&ex, &s), Ok(1));
+    ex.spot_orders.token_outcomes.insert(Token(3), 41);
+    assert_eq!(check(&ex, &s), Ok(0x25));
+    s.outcomes.token_spot_pairs.insert(3, vec![2]);
+    assert_eq!(check(&ex, &s), Err(OrderError::InvalidLayout));
+}
