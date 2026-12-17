@@ -70,16 +70,13 @@
 ## Reproduce
 
 ```sh
-cp -r research/work-items/RE-015-node115-stream-f-logic-wave3-byte-matches/harness work/ia/a1
-cp research/work-items/RE-012-i3921-abci-info-handler-async-triplet/reproducer_main.rs work/ia/a1/mybin/src/main.rs
-echo "async-trait = \"=0.1.89\"" >> work/ia/a1/mybin/Cargo.toml
-(cd work/ia/a1 && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256 CARGO_TARGET_DIR=$PWD/../tgt2 cargo +1.95.0 build --release)
-S=$(nm work/ia/tgt2/release/mybin | grep handle_info | grep -v drop_in | head -1 | grep -o "17h[0-9a-f]*E")
-python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a work/ia/tgt2/release/mybin $S
+bash research/work-items/RE-012-i3921-abci-info-handler-async-triplet/reproduce.sh
 ```
+
+`reproduce.sh` copies the RE-015 wave-3 harness into `work/`, uses harness.Cargo.lock (the harness lock plus async-trait 0.1.89) and `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256`, builds with rustc 1.95.0, runs `cmp.py` against `artifacts/node/115/hl-node` and checks that the regenerated diff is byte-identical to the committed one. `offline.log` is the raw output of that script; every count stated above comes from it.
 
 ## Results and limitations
 
 - Matched bytes: 0 / 2,430. No window was added and no gate is requested.
-- Next question: what reorders the dead and vec-guard flags and hoists the capture loads (probably the exact body of the length check).
+- Next question: what reorders the dead and vec-guard flags and hoists the capture loads (probably the exact body of the length check). Then the other inner polls `0x29826c0` / `0x29820d0`
   and the sibling `0x2968470`.
