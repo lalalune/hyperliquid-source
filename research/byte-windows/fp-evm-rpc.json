@@ -6694,6 +6694,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-i3922-eth-call-visitor-1f82690",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 33040016,
+      "end": 33046191,
+      "label": "eth_call four-field ParamsObject reader (0x1f82690)",
+      "target_body_sha256": "1a8425e535cb457a43f6d909b00c6993df3b2035873b305ea7f80e9605963f77",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-eth-call-visitor/visitor.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "2032b0110e61991af6a0605ab1453a669a1c941da368e1a76f8e535fa650c3ce"
+      },
+      "source_kind": "Rust jsonrpsee server expansion, unplaced ThinLTO object",
+      "boundary_basis": "Whole #115 FDE, 51 LSDA rows, caller and jump table in check.py",
+      "evidence": "research/work-items/RE-011-i3922-eth-call-visitor/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-eth-call-visitor/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
