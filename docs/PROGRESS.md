@@ -21,7 +21,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 508,167 | 750 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 292,351 | 735 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 473,096 | 530 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 220,239 | 293 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 224,001 | 296 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 158,377 | 236 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 231,785 | 344 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 568,084 | 333 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**366 active Rust implementation areas · 366 top-level Cargo manifests · 9240 #115 research work items.**
+**366 active Rust implementation areas · 366 top-level Cargo manifests · 9241 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 57,411,028/83,719,936 | 68.57510% |
-| Target .text bytes raw-equal | 55,240,855/83,719,936 | 65.98292% |
-| Target .text bytes relocation-qualified | 57,240,042/83,719,936 | 68.37086% |
-| Whole-ELF bytes compared | 57,411,028/105,896,032 | 54.21452% |
-| Whole-ELF bytes raw-equal | 55,240,855/105,896,032 | 52.16518% |
-| First-party .text bytes compared | 14,347,189/83,719,936 | 17.13712% |
-| Indexed unwind starts with a comparison window at the same address | 115,284/135,313 | 85.19802% |
+| Target .text bytes compared | 57,414,790/83,719,936 | 68.57959% |
+| Target .text bytes raw-equal | 55,244,417/83,719,936 | 65.98717% |
+| Target .text bytes relocation-qualified | 57,243,804/83,719,936 | 68.37536% |
+| Whole-ELF bytes compared | 57,414,790/105,896,032 | 54.21807% |
+| Whole-ELF bytes raw-equal | 55,244,417/105,896,032 | 52.16854% |
+| First-party .text bytes compared | 14,350,951/83,719,936 | 17.14162% |
+| Indexed unwind starts with a comparison window at the same address | 115,287/135,313 | 85.20024% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 366/366 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,124/9,240 | 98.74% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,125/9,241 | 98.74% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 57,411,028/83,719,936 bytes (68.57510%). Raw-equal positions: 55,240,855/83,719,936 (65.98292%). Whole ELF reproduced: no.
+Compared .text: 57,414,790/83,719,936 bytes (68.57959%). Raw-equal positions: 55,244,417/83,719,936 (65.98717%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 115,284 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 115,287 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -110554,6 +110554,9 @@ Of 135,313 node #115 unwind-index entries, 115,284 start at the address of a com
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::trackers::ReferenceOracleConfigChange as serde_core::de::Deserialize>::deserialize (0x4a27130)](../research/work-items/RE-002-node115-serde-family-b/census.json) | `0x4a27130..0x4a287c6` | first-party clean-room rebuild | 5,457/5,782 (94.38%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::misc::ActionDelayer as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4ac1940)](../research/work-items/RE-002-node115-serde-family-b/census.json) | `0x4ac1940..0x4ac431a` | first-party clean-room rebuild | 10,038/10,714 (93.69%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::exch::PriorityTracker as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4b76720)](../research/work-items/RE-002-node115-serde-family-b/census.json) | `0x4b76720..0x4b78813` | first-party clean-room rebuild | 7,931/8,435 (94.02%) |
+| [UserFeeBucket (six skip-zero u64: V,U,C,r,F,T) rmp-serde Serialize into an owned Vec<u8> at 0x28b8f50](../research/work-items/RE-004-node115-fee-bucket-owned-rmp/records.json) | `0x28b8f50..0x28b9436` | Rust 1.95.0 ThinLTO first-party fee rmp-serde serializer (owned Vec writer mono) | 1,174/1,254 (93.62%) |
+| [UserFeeBucket (six skip-zero u64: V,U,C,r,F,T) rmp-serde Serialize into an owned Vec<u8> at 0x3c1e650](../research/work-items/RE-004-node115-fee-bucket-owned-rmp/records.json) | `0x3c1e650..0x3c1eb36` | Rust 1.95.0 ThinLTO first-party fee rmp-serde serializer (owned Vec writer mono) | 1,194/1,254 (95.22%) |
+| [UserFeeBucket (six skip-zero u64: V,U,C,r,F,T) rmp-serde Serialize into an owned Vec<u8> at 0x549a720](../research/work-items/RE-004-node115-fee-bucket-owned-rmp/records.json) | `0x549a720..0x549ac06` | Rust 1.95.0 ThinLTO first-party fee rmp-serde serializer (owned Vec writer mono) | 1,194/1,254 (95.22%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |

@@ -1,0 +1,25 @@
+$ python3 research/work-items/RE-004-node115-fee-bucket-owned-rmp/verify.py
+0x549a720 callees write_map_len 0x57cdfd0 291 B, write_array_len 0x57cee80 291 B, write_uint 0x57cfd20 901 B, do_reserve_and_handle 0x5963a10 142 B
+0x28b8f50 callees write_map_len 0x25e7540 291 B, write_array_len 0x25e7c10 291 B, write_uint 0x25e9f10 901 B, do_reserve_and_handle 0x231e050 142 B
+0x3c1e650 callees write_map_len 0x3d4f9a0 291 B, write_array_len 0x3d50540 291 B, write_uint 0x3d51450 901 B, do_reserve_and_handle 0x43bd910 142 B
+node115-fees-user-fee-bucket-owned-rmp-549a720 0x549a720 {'bytes': 1254, 'raw_equal_bytes': 1194, 'relocation_qualified': True} 20 relocations bound, 1254 one-bit corruptions rejected
+node115-fees-user-fee-bucket-owned-rmp-28b8f50 0x28b8f50 {'bytes': 1254, 'raw_equal_bytes': 1174, 'relocation_qualified': True} 20 relocations bound, 1254 one-bit corruptions rejected
+node115-fees-user-fee-bucket-owned-rmp-3c1e650 0x3c1e650 {'bytes': 1254, 'raw_equal_bytes': 1194, 'relocation_qualified': True} 20 relocations bound, 1254 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3 window(s), 3762 bytes relocation-qualified
+$ python3 research/work-items/RE-004-node115-fee-bucket-owned-rmp/verify.py --build
+0x549a720 callees write_map_len 0x57cdfd0 291 B, write_array_len 0x57cee80 291 B, write_uint 0x57cfd20 901 B, do_reserve_and_handle 0x5963a10 142 B
+0x28b8f50 callees write_map_len 0x25e7540 291 B, write_array_len 0x25e7c10 291 B, write_uint 0x25e9f10 901 B, do_reserve_and_handle 0x231e050 142 B
+0x3c1e650 callees write_map_len 0x3d4f9a0 291 B, write_array_len 0x3d50540 291 B, write_uint 0x3d51450 901 B, do_reserve_and_handle 0x43bd910 142 B
+rebuilt callee write_map_len 291 B; #115 FDE sizes are printed by replay
+rebuilt callee write_array_len 291 B; #115 FDE sizes are printed by replay
+rebuilt callee write_uint 926 B; #115 FDE sizes are printed by replay
+rebuilt callee do_reserve_and_handle 142 B; #115 FDE sizes are printed by replay
+built de_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..UserFeeBucket$GT$9serialize17h7c0fdfaf1bd9688bE 1254 bytes
+built de_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..UserFeeBucket$GT$9serialize17h7c0fdfaf1bd9688bE 1254 bytes
+built de_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..UserFeeBucket$GT$9serialize17h7c0fdfaf1bd9688bE 1254 bytes
+negative control (borrowed &mut Vec writer in ser_rmp_owned) serialize sizes: {'UserFeeBucket': [677]}
+node115-fees-user-fee-bucket-owned-rmp-549a720 0x549a720 {'bytes': 1254, 'raw_equal_bytes': 1194, 'relocation_qualified': True} 20 relocations bound, 1254 one-bit corruptions rejected
+node115-fees-user-fee-bucket-owned-rmp-28b8f50 0x28b8f50 {'bytes': 1254, 'raw_equal_bytes': 1174, 'relocation_qualified': True} 20 relocations bound, 1254 one-bit corruptions rejected
+node115-fees-user-fee-bucket-owned-rmp-3c1e650 0x3c1e650 {'bytes': 1254, 'raw_equal_bytes': 1194, 'relocation_qualified': True} 20 relocations bound, 1254 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3 window(s), 3762 bytes relocation-qualified
+$ python3 tools/byte_window_overlaps.py

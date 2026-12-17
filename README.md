@@ -49,7 +49,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 29 of 102 | **28%** |
-| Node code matched | 14.3 of 22.2 MB | **65%** |
+| Node code matched | 14.4 of 22.2 MB | **65%** |
 | All code matched, including libraries | 57.2 of 83.7 MB | 68% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -67,7 +67,7 @@ masking linked addresses. Another 18.4 MB is not yet assigned to a module or a m
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **90%** | 223 of 230 | 78 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **75%** | 530 of 623 | 630 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **75%** | 569 of 636 | 870 KB |
-| [Fees and volume](docs/COMPONENTS.md#fees) | **73%** | 293 of 329 | 303 KB |
+| [Fees and volume](docs/COMPONENTS.md#fees) | **73%** | 296 of 331 | 306 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **71%** | 3,349 of 3,940 | 3,613 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **71%** | 333 of 415 | 801 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **69%** | 344 of 394 | 334 KB |
