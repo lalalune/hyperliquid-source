@@ -1,0 +1,199 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "capstone": "5.0.7",
+  "routes": [
+    {
+      "method": "eth_getBlockTransactionCountByHash",
+      "poll": "0x2d03c50",
+      "callsite": "0x2d03ddc",
+      "wrapper": "0x1d75110",
+      "visitor": "0x1ec4460",
+      "wrapper_fde": {
+        "fde": "0x10aebf4",
+        "cie": "0x103d604",
+        "start": "0x1d75110",
+        "end": "0x1d7521e",
+        "lsda": "0x1c71ec"
+      },
+      "wrapper_sha256": "d2fa6272cec60678535a11929fd6685bcf8c4aa56b7c2b844e4a8f6ff7b8bdd5",
+      "visitor_fde": {
+        "fde": "0x10c3df8",
+        "cie": "0x103d604",
+        "start": "0x1ec4460",
+        "end": "0x1ec4b75",
+        "lsda": "0x1d8708"
+      },
+      "visitor_sha256": "bf9c7ea73d4bed336733496b2e550d63c2fe1fa78fd6d23b14805e2f69ffed56"
+    },
+    {
+      "method": "eth_getBlockTransactionCountByNumber",
+      "poll": "0x2d0a2e0",
+      "callsite": "0x2d0a46b",
+      "wrapper": "0x1d73b60",
+      "visitor": "0x1f92200",
+      "wrapper_fde": {
+        "fde": "0x10ae8e0",
+        "cie": "0x103d604",
+        "start": "0x1d73b60",
+        "end": "0x1d73c79",
+        "lsda": "0x1c7008"
+      },
+      "wrapper_sha256": "b25e49dff01facdbdd2314e75c993b1023f4635c29dc0a18c0b84028520d1566",
+      "visitor_fde": {
+        "fde": "0x10c7adc",
+        "cie": "0x103d604",
+        "start": "0x1f92200",
+        "end": "0x1f927f6",
+        "lsda": "0x1e1a74"
+      },
+      "visitor_sha256": "351b9fcd268cca5c309d812b4d3d1eb7ff5fc66c7ddc0fe9dc655e271dfc65d3"
+    },
+    {
+      "method": "eth_getSystemTxsByBlockNumber",
+      "poll": "0x2d05000",
+      "callsite": "0x2d05182",
+      "wrapper": "0x1d735d0",
+      "visitor": "0x1e94260",
+      "wrapper_fde": {
+        "fde": "0x10ae808",
+        "cie": "0x103d604",
+        "start": "0x1d735d0",
+        "end": "0x1d736e9",
+        "lsda": "0x1c6fa4"
+      },
+      "wrapper_sha256": "1274e6e54166d933b34c2e26be19329809346326b7d581073cb258ffd3d82262",
+      "visitor_fde": {
+        "fde": "0x10c3078",
+        "cie": "0x103d604",
+        "start": "0x1e94260",
+        "end": "0x1e94856",
+        "lsda": "0x1d6698"
+      },
+      "visitor_sha256": "2aa54d21eecc44079caa97e0bda8e9083a6acf4f0e96aff4d792ac323989ddbc"
+    },
+    {
+      "method": "eth_getSystemTxsByBlockHash",
+      "poll": "0x2d0dfd0",
+      "callsite": "0x2d0e159",
+      "wrapper": "0x1d75000",
+      "visitor": "0x1e6e3c0",
+      "wrapper_fde": {
+        "fde": "0x10aebc8",
+        "cie": "0x103d604",
+        "start": "0x1d75000",
+        "end": "0x1d7510e",
+        "lsda": "0x1c71d8"
+      },
+      "wrapper_sha256": "ac8462ab7df250c3a5b16c70275c86eb91055b8e8ff0518483ef452fdba99e23",
+      "visitor_fde": {
+        "fde": "0x10c2694",
+        "cie": "0x103d604",
+        "start": "0x1e6e3c0",
+        "end": "0x1e6ead5",
+        "lsda": "0x1d4d54"
+      },
+      "visitor_sha256": "5d0350d0bbb68de009ad21c26d857f4c76511d3f9797b9211e92d496d2de5535"
+    },
+    {
+      "method": "eth_getTransactionReceipt",
+      "poll": "0x2d09990",
+      "callsite": "0x2d09b1e",
+      "wrapper": "0x1d73da0",
+      "visitor": "0x1f16510",
+      "wrapper_fde": {
+        "fde": "0x10ae938",
+        "cie": "0x103d604",
+        "start": "0x1d73da0",
+        "end": "0x1d73eae",
+        "lsda": "0x1c7030"
+      },
+      "wrapper_sha256": "2bd119f6ed3262bc54a6573d14af47f92700d513beb822a4a8a989eea074c1ee",
+      "visitor_fde": {
+        "fde": "0x10c53f4",
+        "cie": "0x103d604",
+        "start": "0x1f16510",
+        "end": "0x1f16c25",
+        "lsda": "0x1dc0d0"
+      },
+      "visitor_sha256": "91ae054135ba61f82bffe3a769c728d831b097b8a604d7b29a27d56061d87bc6"
+    },
+    {
+      "method": "eth_getTransactionByHash",
+      "poll": "0x2d0b590",
+      "callsite": "0x2d0b71e",
+      "wrapper": "0x1d733a0",
+      "visitor": "0x1e74760",
+      "wrapper_fde": {
+        "fde": "0x10ae7b0",
+        "cie": "0x103d604",
+        "start": "0x1d733a0",
+        "end": "0x1d734ae",
+        "lsda": "0x1c6f7c"
+      },
+      "wrapper_sha256": "00a00212dc507ee5ab2ca94cc5f23bcc36a5b16e6b415726a7f6e61c8f3b9dae",
+      "visitor_fde": {
+        "fde": "0x10c28e0",
+        "cie": "0x103d604",
+        "start": "0x1e74760",
+        "end": "0x1e74e75",
+        "lsda": "0x1d51b0"
+      },
+      "visitor_sha256": "7480e05c5ca6a0025804c57aeab156a924181607fb21d3e0e73d48c084f2a4d6"
+    }
+  ],
+  "anchors": [
+    "0x1f92420 48837c241806 cmp qword ptr [rsp + 0x18], 6",
+    "0x1f92426 751a jne 0x1f92442",
+    "0x1f9242a ba6e756d62 mov edx, 0x626d756e",
+    "0x1f92435 3565720000 xor eax, 0x7265",
+    "0x1f9243c 0f8493000000 je 0x1f924d5",
+    "0x1f924aa e8b130deff call 0x1d75560",
+    "0x1f924c0 e88b6ee2ff call 0x1db9350",
+    "0x1f924ca 0f8400ffffff je 0x1f923d0",
+    "0x1f924d5 4983fc06 cmp r12, 6",
+    "0x1f924d9 0f8525020000 jne 0x1f92704",
+    "0x1f92546 e8b5787500 call 0x26e9e00",
+    "0x1f9254b 4c8b642428 mov r12, qword ptr [rsp + 0x28]",
+    "0x1f92550 4983fc06 cmp r12, 6",
+    "0x1f925bd 4983fc06 cmp r12, 6",
+    "0x1f925cb 0f851ffdffff jne 0x1f922f0",
+    "0x1f92608 e8a3f9e900 call 0x2e31fb0",
+    "0x1f9273b e870f8e900 call 0x2e31fb0",
+    "0x1f9238c e86f7a7500 call 0x26e9e00",
+    "0x1ec46a0 837c241004 cmp dword ptr [rsp + 0x10], 4",
+    "0x1ec46a5 750d jne 0x1ec46b4",
+    "0x1ec46a7 41813f68617368 cmp dword ptr [r15], 0x68736168",
+    "0x1ec46ae 0f8490000000 je 0x1ec4744",
+    "0x1ec471a e8410eebff call 0x1d75560",
+    "0x1ec4744 807c242c01 cmp byte ptr [rsp + 0x2c], 1",
+    "0x1ec4749 0f8426030000 je 0x1ec4a75",
+    "0x1ec47b5 e89699ac00 call 0x298e150"
+  ],
+  "data": [
+    {
+      "va": "0x4325c5",
+      "bytes": "6d697373696e67206669656c642060"
+    },
+    {
+      "va": "0x43351b",
+      "bytes": "6475706c6963617465206669656c642060"
+    }
+  ],
+  "data_xrefs": [
+    {
+      "instruction": "0x1f925fc",
+      "target": "0x4325c4",
+      "bytes": "488d3dc1ff49fe"
+    },
+    {
+      "instruction": "0x1f9272f",
+      "target": "0x43351a",
+      "bytes": "488d3de40d4afe"
+    }
+  ],
+  "controls": {
+    "positive_keys": 2,
+    "rejected_cases": 2580,
+    "target_executed": false
+  }
+}
