@@ -54,3 +54,48 @@ python3 research/work-items/RE-015-node115-aws-name-visit-enum/verify.py --build
 python3 research/work-items/RE-015-node115-aws-name-visit-enum/variants.py           # rmp 0.8.15 negative result
 python3 -m unittest tests/test_constants_aws_name_visit_enum_115.py
 ```
+
+## RE-001 #3929 scoped replay repair (2026-12-17)
+
+On Linux x86-64 at `ca525dd2bdd1548890075e17cafe9bb93f36adc2`, the exact command
+`python3 -B -m unittest discover -s tests -p test_constants_aws_name_visit_enum_115.py -v`
+reproduced the reported failure: four tests passed and `test_records_reproduce_from_node`
+failed solely because the live registry now annotates `0x14ceae0` with
+`node115-alt-decode7-14ceae0` / `foundation`, whereas the historical record says `null`.
+The original `records.json`, `ours.json`, `ours.bin`, and `offline.log` were checked
+byte-for-byte against their pin `520c442c84a429dae1ef524baf6e4a4191745b95` and remain
+unchanged. That pin already contains the newer registration; it is not evidence
+that the original live-registry replay was green.
+
+The blocker was mixing historical catalogue annotations with static target evidence.
+The verifier now defaults to the annotations pinned by the original records digest
+`e3d350ae9ed1b3c71e26f5b65b57365887a093a3e462000a1a19b408b6657795` and accepts an
+explicit registry for a separate live audit. The live audit permits exactly the
+observed unit-variant registration addition; it still compares every other field
+with the complete original record. No target observation or expected count changed.
+
+The new registration is independently checked against the authenticated #115 target:
+`[0x14ceae0,0x14ceb5f)` is the 127-byte callee FDE already decoded by this packet.
+Its registered source is `RE-008-alt-global-votes/bodies.bin`, offset 0, length 127,
+SHA-256 `e5a4988278b44e46a95015ecf7f60f1e889ba3f60c7f062b225d2d4a42fe9160`;
+target body SHA-256 is `8f7fc8543c57d9502020909d70287d5d408f6351720cab728b868afddc532035`.
+The census relocation is PC32 at offset 118 with addend -4, matching the target's
+external operand field. There are 123/127 raw-equal bytes, no unmasked differences,
+and equal normalized instruction sequences. This validates the registered comparison,
+not complete linkage of that dependency or the integrated node.
+
+After the repair the same unittest command passes all eight tests. Added negative
+controls reject corruption at offsets 0 and 118, opcode corruption even with an
+updated source hash, missing or shifted relocation fields, and a changed end address.
+`python3 -B research/work-items/RE-015-node115-aws-name-visit-enum/verify.py --check`
+reproduces the original records exactly: 1,215/1,223 and 2,602/2,800 raw-equal bytes,
+2 and 81 relocation fields, original callee and 79-entry table observations intact.
+The historical rmp 0.8.15 negative result remains untouched. No compiler rebuild or
+captured-code execution was performed; this repair concerns static replay only.
+
+`make doctor` reports static analysis ready and exact rebuild not ready; Ghidra and
+optional rustc 1.94.1 are absent, while pinned rustc 1.95.0 is installed. `make verify`
+passes authentication, 39 imported files/pins, and 9,888 packet manifests. The absent
+indexes were generated with `make index` and `make fde-index` (135,313 FDE records;
+no duplicate starts or unwind-table discrepancies). Full-suite, catalogue, and
+integration validation remain coordinator responsibilities. No acceptance gate changes.

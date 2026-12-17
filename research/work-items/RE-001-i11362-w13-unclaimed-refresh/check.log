@@ -1,0 +1,38 @@
+{
+  "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+  "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+  "top12_fde_headers": [
+    "0039f058 0000000000000050 00008930 FDE cie=0039672c pc=00000000014a1ed0..00000000014a7cd7",
+    "003e20b0 000000000000006c 0004b988 FDE cie=0039672c pc=0000000001850600..000000000185f325",
+    "00408014 0000000000000050 000718ec FDE cie=0039672c pc=0000000001d793e0..0000000001d7f619",
+    "00408068 0000000000000068 00071940 FDE cie=0039672c pc=0000000001d7f620..0000000001d9243f",
+    "0051e1a8 000000000000006c 00187a80 FDE cie=0039672c pc=0000000002fd7260..0000000002fe66a2",
+    "005cad6c 0000000000000068 00234644 FDE cie=0039672c pc=0000000003efb050..0000000003f0dfaf",
+    "005e21ec 0000000000000054 0024bac4 FDE cie=0039672c pc=00000000040a9490..00000000040b0d7e",
+    "005f2634 0000000000000050 0025bf0c FDE cie=0039672c pc=000000000430d990..0000000004313ee6",
+    "00626c48 000000000000006c 00290520 FDE cie=0039672c pc=0000000004827e70..0000000004836b95",
+    "006b51f0 000000000000040c 0031eac8 FDE cie=0039672c pc=00000000055aca20..00000000055b271b",
+    "006b5600 000000000000040c 0031eed8 FDE cie=0039672c pc=00000000055b2720..00000000055b841b",
+    "006b7ac0 000000000000006c 00321398 FDE cie=0039672c pc=00000000055ea030..00000000055f3d4c"
+  ],
+  "top12_first_call_disassembly": [
+    "3efb339:\te8 b2 c6 04 00       \tcall   3f479f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e00a40>",
+    "1d7f919:\te8 32 9a 03 00       \tcall   1db9350 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3f8f0e0>",
+    "2fd7698:\te8 a3 f0 06 00       \tcall   3046740 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2d01cf0>",
+    "1850a45:\te8 d6 d6 06 00       \tcall   18be120 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x448a310>",
+    "48282b5:\te8 d6 9f 06 00       \tcall   4892290 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x14b61a0>",
+    "55ea0b3:\te8 78 bd 55 00       \tcall   5b45e30 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x202600>",
+    "40a952c:\te8 5f 85 e4 ff       \tcall   3ef1a90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e569a0>",
+    "430db17:\tff 15 43 1c 1d 02    \tcall   QWORD PTR [rip+0x21d1c43]        # 64df760 <__register_atfork@plt+0xedbd0>",
+    "1d79537:\te8 14 fe 03 00       \tcall   1db9350 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3f8f0e0>",
+    "14a2542:\te8 89 6a 14 00       \tcall   15e8fd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x475f460>",
+    "55acab3:\te8 e8 a4 03 00       \tcall   55e6fa0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x761490>",
+    "55b27b3:\te8 f8 44 03 00       \tcall   55e6cb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x761780>"
+  ],
+  "controls": [
+    "row count, total bytes, uniqueness and ordering passed",
+    "top12 FDE ends independently agree with readelf",
+    "top12 first resolved call sites independently decoded by objdump",
+    "one-byte target mutation rejected"
+  ]
+}

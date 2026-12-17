@@ -170,10 +170,13 @@ pub struct ThirdValue {
 impl Default for ThirdValue {
     #[inline(never)]
     fn default() -> Self {
+        // The default words agree with packed 1970-01-01 at midnight.
+        // Day one of a common year starting after Wednesday (flag 2).
+        const EPOCH_DATE: u64 = (1970 << 13) | (1 << 4) | (1 << 3) | 2;
         Self {
             store: AmountStore::Ring(VecDeque::new()),
             field_20: 0,
-            field_28: 0xf6401a,
+            field_28: EPOCH_DATE,
             field_30: 0,
         }
     }

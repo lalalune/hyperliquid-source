@@ -1,0 +1,79 @@
+Offline checks on base b4f7409f014ac9fce9d13546c8becc295fb5b4ca plus this packet.
+Remote authorized checkout: Linux x86-64; CARGO_BUILD_JOBS=2.
+All four commands below exited 0. Captured/rebuilt ELFs were never executed.
+
+$ make doctor
+exit: 0
+full transient log: work/w31/doctor.log
+log SHA-256: 081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d
+analysis_ready: true; exact_rebuild_ready: false (whole-node build evidence remains missing).
+
+$ make verify
+exit: 0
+full transient log: work/w31/verify.log
+log SHA-256: 122e00201e5c08c7057caff60734abc128a86b166f7aaffc4a9867ea3984d030
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9661 evidence-packet manifests and 70602 entries (1 grandfathered rows reference no committed file).
+
+$ python3 -B research/work-items/RE-001-i11364-w31-bridge-finished-field-unwind/replay.py --write
+exit: 0
+full transient log: work/w31/replay-write.log
+log SHA-256: 7d77c9fb74bf4b03063af86dd400b95edb7e0122ebffbe3772e910dfffa4b396
+   Compiling node115-bridge-request-abi v0.1.0 (/home/user/jobs/6/src/node115-bridge-request-abi)
+   Compiling node115-bridge-event-name-decoder v0.1.0 (/home/user/jobs/6/src/node115-bridge-event-name-decoder)
+   Compiling node115-bridge-word-flatten v0.1.0 (/home/user/jobs/6/src/node115-bridge-word-flatten)
+   Compiling node115-bridge-request-mutation v0.1.0 (/home/user/jobs/6/src/node115-bridge-request-mutation)
+   Compiling bridge v0.1.0 (/home/user/jobs/6/src/bridge)
+    Finished `release` profile [optimized] target(s) in 9.39s
+{"cfi_bytes_including_padding_per_fde": 43, "controls_rejected": 33, "fde_bytes": 180, "functions": 3, "lsda_records": 0, "normalized_equal_fdes": 3, "raw_equal_cies": 1, "raw_equal_fdes": 0, "unique_cie_bytes": 24}
+PASS: two fresh offline builds, body bindings, FDE/CIE comparisons, header lookups and corruption controls
+
+$ python3 -B research/work-items/RE-001-i11364-w31-bridge-finished-field-unwind/replay.py
+exit: 0
+full transient log: work/w31/replay-check.log
+log SHA-256: dbf2bc2dec2ab6c89c3406db13085ddcb151aa506f57eb9a55aa5da8f9182c63
+   Compiling node115-bridge-request-mutation v0.1.0 (/home/user/jobs/6/src/node115-bridge-request-mutation)
+   Compiling node115-bridge-event-name-decoder v0.1.0 (/home/user/jobs/6/src/node115-bridge-event-name-decoder)
+   Compiling node115-bridge-word-flatten v0.1.0 (/home/user/jobs/6/src/node115-bridge-word-flatten)
+   Compiling node115-bridge-request-abi v0.1.0 (/home/user/jobs/6/src/node115-bridge-request-abi)
+   Compiling bridge v0.1.0 (/home/user/jobs/6/src/bridge)
+    Finished `release` profile [optimized] target(s) in 10.48s
+{"cfi_bytes_including_padding_per_fde": 43, "controls_rejected": 33, "fde_bytes": 180, "functions": 3, "lsda_records": 0, "normalized_equal_fdes": 3, "raw_equal_cies": 1, "raw_equal_fdes": 0, "unique_cie_bytes": 24}
+PASS: two fresh offline builds, body bindings, FDE/CIE comparisons, header lookups and corruption controls
+
+Build warning retained: global-constants has an unused read_aws_name_fallback import.
+No build failures or unwind comparison failures. No inventory/literal-analysis changes; make reproduce not run.
+Full suite/catalogue checks deferred to coordinator as instructed.
+
+Latest-main source-drift preflight: FAILED its all-inputs-identical assertion after the final fetch.
+Raw failure:
+AssertionError: src/bridge/src/deposit_votes.rs
+src/node115-staking/src/jailing.rs
+This result is preserved; source equality is not claimed. check_main.py separately builds
+the fetched revision and compares the selected compiled body/relocations/FDE/CIE.
+
+Final pinned-source check: check-main.log; exit 0.
+Command: python3 -B research/work-items/RE-001-i11364-w31-bridge-finished-field-unwind/check_main.py --write
+Full transient log: work/w31/check-main.log; SHA-256 4731d8ad5c72c1c1b440ddec4ef16cdf6878394aea77a880fc3b61dff4dc7134
+   Compiling bridge v0.1.0 (/home/user/jobs/6/work/w31-main-aq2iazo_/src/bridge)
+    Finished `release` profile [optimized] target(s) in 11.59s
+PASS: fetched main 22c136c024d583586506aed02c782544d0a8651d fresh bridge body, relocations, FDE and CIE equal base measurements
+Dependency input drift retained: src/bridge/src/deposit_votes.rs, src/node115-staking/src/jailing.rs
+
+Final pinned-source check: replay-pinned.log; exit 0.
+Command: python3 -B research/work-items/RE-001-i11364-w31-bridge-finished-field-unwind/replay.py
+Full transient log: work/w31/replay-pinned.log; SHA-256 f12fc56e04a9b23d4ba890103cf9f8f9807edf9afd828b074ac1a26a7b2d287a
+PASS: fetched main 22c136c024d583586506aed02c782544d0a8651d fresh bridge body, relocations, FDE and CIE equal base measurements
+Dependency input drift retained: src/bridge/src/deposit_votes.rs, src/node115-staking/src/jailing.rs
+{"cfi_bytes_including_padding_per_fde": 43, "controls_rejected": 33, "fde_bytes": 180, "functions": 3, "lsda_records": 0, "normalized_equal_fdes": 3, "raw_equal_cies": 1, "raw_equal_fdes": 0, "unique_cie_bytes": 24}
+PASS: two fresh offline builds, body bindings, FDE/CIE comparisons, header lookups and corruption controls
+
+Initial git diff --cached --check found four trailing spaces in objdump continuation lines.
+Removed display-only trailing whitespace; all instruction and record hex bytes are unchanged.
+Original untrimmed output: work/w31/raw-evidence-original.txt; SHA-256 62a36d1034d8eb91304c48fe62d760431b90926a8abb35775142be121493c15b

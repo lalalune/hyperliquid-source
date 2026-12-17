@@ -1,0 +1,48 @@
+python3 research/work-items/RE-006-i3915-book-user-sweep/verify.py --register
+RE-006-i3915-book-user-sweep a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 0.33 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling book-cancel v0.1.0 (research/work-items/RE-006-i3915-book-user-sweep)
+    Finished `release` profile [optimized] target(s) in 2.80s
+   Compiling book-cancel v0.1.0 (research/work-items/RE-006-i3915-book-user-sweep)
+    Finished `release` profile [optimized] target(s) in 2.64s
+two fresh offline locked builds identical for sweep section and RELA
+GOT 0x64df4a0 -> FDE 0x635de30, PLT 0x63f0a50 -> 0x64ee178 _Unwind_Resume
+0x5551eb4 -> 0x58f8450 -> 0x58f46b0 -> 0x58e1400 452 bytes 436 raw equal, 5/5 bindings, 9/9 controls
+0x5552e74 -> 0x58f8620 -> 0x58f40f0 -> 0x58e1f40 452 bytes 436 raw equal, 5/5 bindings, 9/9 controls
+registry overlap check passed before
+registry overlap check passed after
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-006-i3915-book-user-sweep/Cargo.toml
+   Compiling book-cancel v0.1.0 (research/work-items/RE-006-i3915-book-user-sweep)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
+     Running unittests book.rs (research/work-items/RE-006-i3915-book-user-sweep/target/debug/deps/book-b227932f4804533c)
+
+running 2 tests
+test tests::layout_and_empty ... ok
+test tests::wrap_and_tree_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-006-i3915-book-user-sweep/verify.py
+RE-006-i3915-book-user-sweep a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 0.33 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling book-cancel v0.1.0 (research/work-items/RE-006-i3915-book-user-sweep)
+    Finished `release` profile [optimized] target(s) in 2.52s
+   Compiling book-cancel v0.1.0 (research/work-items/RE-006-i3915-book-user-sweep)
+    Finished `release` profile [optimized] target(s) in 2.66s
+two fresh offline locked builds identical for sweep section and RELA
+GOT 0x64df4a0 -> FDE 0x635de30, PLT 0x63f0a50 -> 0x64ee178 _Unwind_Resume
+0x5551eb4 -> 0x58f8450 -> 0x58f46b0 -> 0x58e1400 452 bytes 436 raw equal, 5/5 bindings, 9/9 controls
+0x5552e74 -> 0x58f8620 -> 0x58f40f0 -> 0x58e1f40 452 bytes 436 raw equal, 5/5 bindings, 9/9 controls
+registry overlap check passed after

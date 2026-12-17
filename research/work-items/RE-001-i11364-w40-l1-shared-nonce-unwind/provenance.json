@@ -1,0 +1,106 @@
+{
+  "head": "ac4f49f2aafac8f64ef7373a2e8b70de5a3a2434",
+  "fetched_origin_main": "2f595b75da23335a110a9ba310425353710f28f2",
+  "unchanged_source_paths": [
+    "research/work-items/RE-010-node115-nonce-check-identity",
+    "src/node115-base/vendor/chrono-0.4.38",
+    "src/node-runtime/vendor/num-traits-0.2.19",
+    "src/node115-l1-block-number-precompile/vendor/autocfg-1.5.2"
+  ],
+  "diff_command": [
+    "git",
+    "diff",
+    "--name-only",
+    "HEAD",
+    "origin/main",
+    "--",
+    "research/work-items/RE-010-node115-nonce-check-identity",
+    "src/node115-base/vendor/chrono-0.4.38",
+    "src/node-runtime/vendor/num-traits-0.2.19",
+    "src/node115-l1-block-number-precompile/vendor/autocfg-1.5.2"
+  ],
+  "diff_stdout": "",
+  "origin_main_window": {
+    "id": "node115-i3914-l1-shared-nonce-check-4228080",
+    "label": "Nonce admission check (ring floor, clock bounds, duplicate search, pending eviction fold)",
+    "component": "l1-shared",
+    "target": "node115",
+    "start": 69369984,
+    "end": 69370633,
+    "target_body_sha256": "1960f443d4b966385167415f9686627b95ad6b68f051cea86632033c0c62cc48",
+    "source": {
+      "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave1/placed.bin",
+      "encoding": "binary",
+      "offset": 2717,
+      "length": 649,
+      "body_sha256": "1960f443d4b966385167415f9686627b95ad6b68f051cea86632033c0c62cc48"
+    },
+    "source_kind": "first-party reconstruction, rustc 1.95.0 cargo release (thin LTO, 16 CGUs, overflow checks) nonce probe with vendored chrono 0.4.38",
+    "boundary_basis": "Complete .eh_frame .text FDE 0x4228080..0x4228309; PLT32 call fields: 0x4551530 at +403, 0x450c430 at +582",
+    "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json",
+    "prior_candidate": {
+      "id": "node115-i3914-l1-shared-nonce-check-4228080",
+      "label": "Nonce admission check (ring floor, clock bounds, duplicate search, pending eviction fold)",
+      "component": "l1-shared",
+      "target": "node115",
+      "start": 69369984,
+      "end": 69370633,
+      "target_body_sha256": "1960f443d4b966385167415f9686627b95ad6b68f051cea86632033c0c62cc48",
+      "source": {
+        "path": "research/work-items/RE-010-node115-nonce-check-identity/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 649,
+        "body_sha256": "99c2682075bbecc89b7b6112a03bd03ca5852da815e367325be3256ae1f4f1b2"
+      },
+      "source_kind": "first-party reconstruction, rustc 1.95.0 cargo release (thin LTO, 16 CGUs, overflow checks) nonce probe with vendored chrono 0.4.38",
+      "boundary_basis": "Complete .eh_frame .text FDE 0x4228080..0x4228309; PLT32 call fields: 0x4551530 at +403, 0x450c430 at +582",
+      "evidence": "research/work-items/RE-010-node115-nonce-check-identity/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-nonce-check-identity/records.json",
+        "pointer": [
+          "windows",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "prior_address_search": [
+    "origin/main:research/work-items/RE-001-node115-agent-erase-source/nonce-admission/README.md",
+    "origin/main:research/work-items/RE-001-node115-agent-erase-source/nonce-admission/offline.log",
+    "origin/main:research/work-items/RE-001-node115-agent-erase-source/nonce-admission/replay.sh",
+    "origin/main:research/work-items/RE-001-node115-neighbour-attribution-test/reviewed-later.tsv",
+    "origin/main:research/work-items/RE-001-node115-progress-review-2026-12-11/review.json",
+    "origin/main:research/work-items/RE-005-node115-action-signing/README.md",
+    "origin/main:research/work-items/RE-005-node115-action-signing/expiry.py",
+    "origin/main:research/work-items/RE-005-node115-action-signing/validation.txt",
+    "origin/main:research/work-items/RE-009-node115-abci-checkpoint-execution/operands.tsv",
+    "origin/main:research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json",
+    "origin/main:research/work-items/RE-010-i3914-l1-shared-relocations-wave1/specs.json",
+    "origin/main:research/work-items/RE-010-node115-l1-shared-behavior-emulation/README.md",
+    "origin/main:research/work-items/RE-010-node115-l1-shared-behavior-emulation/emulate.py",
+    "origin/main:research/work-items/RE-010-node115-l1-shared-closure/README.md",
+    "origin/main:research/work-items/RE-010-node115-l1-shared-closure/records.json",
+    "origin/main:research/work-items/RE-010-node115-l1-shared-closure/verify.py",
+    "origin/main:research/work-items/RE-010-node115-l1-shared-mapped-inventory/inventory.tsv",
+    "origin/main:research/work-items/RE-010-node115-l1-shared-mapped-inventory/records.json",
+    "origin/main:research/work-items/RE-010-node115-nonce-admit-wrapper-identity/README.md",
+    "origin/main:research/work-items/RE-010-node115-nonce-admit-wrapper-identity/layout.log",
+    "origin/main:research/work-items/RE-010-node115-nonce-admit-wrapper-identity/records.json",
+    "origin/main:research/work-items/RE-010-node115-nonce-admit-wrapper-identity/verify.py",
+    "origin/main:research/work-items/RE-010-node115-nonce-check-identity/README.md",
+    "origin/main:research/work-items/RE-010-node115-nonce-check-identity/records.json",
+    "origin/main:research/work-items/RE-010-node115-nonce-check-identity/verify.py",
+    "origin/main:research/work-items/RE-010-node115-nonce-ring-persistent-vectors/README.md",
+    "origin/main:research/work-items/RE-010-node115-nonce-ring-persistent-vectors/verification.json",
+    "origin/main:research/work-items/RE-010-node115-nonce-ring-persistent-vectors/verify.py",
+    "origin/main:research/work-items/RE-011-node115-undo-transient-arm/crosscheck/tests/emulated-undo-transient.txt",
+    "origin/main:research/work-items/action-wire-nonce-admission-115/README.md",
+    "origin/main:research/work-items/action-wire-nonce-admission-115/body.tsv",
+    "origin/main:research/work-items/action-wire-nonce-admission-115/coverage.tsv",
+    "origin/main:research/work-items/action-wire-nonce-admission-115/summary.json"
+  ],
+  "search_limit": "literal hexadecimal address search; no claim of a global unwind-result registry",
+  "seed_candidates_items": []
+}
