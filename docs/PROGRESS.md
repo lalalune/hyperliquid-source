@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 111,955 | 302 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 26,255 | 123 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 39,488 | 154 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 295,205 | 684 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 302,828 | 687 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,982 | 212 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 57,396 | 290 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 120,065 | 436 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,443,237/83,719,936 bytes (37.55765%). Raw-equal positions: 30,901,167/83,719,936 (36.91017%). Whole ELF reproduced: no.
+Compared .text: 31,450,860/83,719,936 bytes (37.56675%). Raw-equal positions: 30,908,531/83,719,936 (36.91896%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 81,141 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 81,144 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1097,6 +1097,9 @@ Of 135,313 node #115 unwind-index entries, 81,141 start at the address of a comp
 | [Action serializer dispatch (0x4d86d80)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x4d86d80..0x4d896f6` | first-party clean-room rebuild | 8,861/10,614 (83.48%) |
 | [Multisig payload signer (0x36c3180)](../research/work-items/RE-010-i3912-multisig-payload-match/records.json) | `0x36c3180..0x36c5348` | first-party clean-room rebuild | 8,561/8,648 (98.99%) |
 | [Multisig payload signer (0x3703e90)](../research/work-items/RE-010-i3912-multisig-payload-match/records.json) | `0x3703e90..0x3703ef9` | first-party clean-room rebuild | 102/105 (97.14%) |
+| [UserOutcome executor (0x283b5b0)](../research/work-items/RE-010-i3912-user-outcome-match/records.json) | `0x283b5b0..0x283bf9d` | first-party clean-room rebuild | 2,444/2,541 (96.18%) |
+| [UserOutcome executor (0x567c830)](../research/work-items/RE-010-i3912-user-outcome-match/records.json) | `0x567c830..0x567d21d` | first-party clean-room rebuild | 2,460/2,541 (96.81%) |
+| [UserOutcome executor (0x567d220)](../research/work-items/RE-010-i3912-user-outcome-match/records.json) | `0x567d220..0x567dc0d` | first-party clean-room rebuild | 2,460/2,541 (96.81%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
