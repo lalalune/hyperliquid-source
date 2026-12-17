@@ -1,0 +1,1059 @@
+#!/usr/bin/env python3
+"""RE-012 #3921: who writes the #115 small-vault-summary cache vector, and what the summary builder's context holds.
+
+Static only: reads artifacts/node/115/hl-node (digest-checked), never executes it and uses no network. Re-derives
+every claim of README.md from the target bytes and requires the result to equal records.json (--write-records
+regenerates the file). --controls applies negative controls to in-memory copies of the image; each must be rejected.
+
+    python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/verify.py [--controls] [--write-records]
+"""
+from __future__ import annotations
+
+import argparse
+import bisect
+import hashlib
+import json
+import re
+import struct
+import sys
+from pathlib import Path
+
+import capstone
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import emulate as E  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[3]
+TARGET = ROOT / "artifacts/node/115/hl-node"
+RECORDS = Path(__file__).with_name("records.json")
+SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+SIZE = 105_896_032
+R_X86_64_RELATIVE = 8
+MASK64 = (1 << 64) - 1
+_MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+RIP = re.compile(r"\[rip ([+-]) (0x[0-9a-f]+|\d+)\]")
+
+
+class Image:
+    """Minimal ELF reader: sections, RELATIVE relocations and .eh_frame_hdr FDE lookup."""
+
+    def __init__(self, data):
+        self.data = data
+        shoff = struct.unpack_from("<Q", data, 0x28)[0]
+        shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 0x3A)
+        raw = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize) for i in range(shnum)]
+        stroff = raw[shstrndx][4]
+        self.sections = {}
+        for rec in raw:
+            name = bytes(data[stroff + rec[0]: data.index(b"\0", stroff + rec[0])]).decode()
+            self.sections[name] = (rec[1], rec[3], rec[4], rec[5])
+        _, _, off, size = self.sections[".rela.dyn"]
+        self.relative = {}
+        for slot, info, addend in struct.iter_unpack("<QQq", bytes(data[off:off + size])):
+            if info & 0xFFFFFFFF == R_X86_64_RELATIVE:
+                self.relative[slot] = addend
+        _, addr, off, _ = self.sections[".eh_frame_hdr"]
+        version, _, count_enc, table_enc = data[off:off + 4]
+        if (version, count_enc, table_enc) != (1, 0x03, 0x3B):
+            raise AssertionError("unexpected .eh_frame_hdr encoding")
+        count = struct.unpack_from("<I", data, off + 8)[0]
+        table = struct.unpack_from("<%di" % (2 * count), data, off + 12)
+        self.fde_starts = [addr + table[2 * i] for i in range(count)]
+        self.fde_records = [addr + table[2 * i + 1] for i in range(count)]
+
+    def offset(self, va):
+        for kind, addr, off, size in self.sections.values():
+            if kind != 8 and addr and addr <= va < addr + size:
+                return va - addr + off
+        raise AssertionError("unmapped VA %#x" % va)
+
+    def read(self, va, n):
+        o = self.offset(va)
+        return bytes(self.data[o:o + n])
+
+    def u64(self, va):
+        return struct.unpack("<Q", self.read(va, 8))[0]
+
+    def u32(self, va):
+        return struct.unpack("<I", self.read(va, 4))[0]
+
+    def fde(self, va):
+        i = bisect.bisect_right(self.fde_starts, va) - 1
+        if i < 0:
+            raise AssertionError("no FDE before %#x" % va)
+        rec = self.fde_records[i]
+        o = self.offset(rec)
+        begin = rec + 8 + struct.unpack_from("<i", self.data, o + 8)[0]
+        end = begin + struct.unpack_from("<I", self.data, o + 12)[0]
+        if begin != self.fde_starts[i] or not begin <= va < end:
+            raise AssertionError("no FDE covers %#x" % va)
+        return begin, end
+
+
+def text(ins):
+    """Capstone Intel text with RIP-relative operands replaced by their absolute target."""
+
+    def resolve(m):
+        disp = int(m.group(2), 0)
+        disp = disp if m.group(1) == "+" else -disp
+        return "[rip->%#x]" % ((ins.address + ins.size + disp) & MASK64)
+
+    return RIP.sub(resolve, (ins.mnemonic + " " + ins.op_str).strip())
+
+
+class Decoder:
+    """Linear decode of whole FDEs, cached. A decode must end exactly at the FDE end."""
+
+    def __init__(self, img):
+        self.img, self.cache = img, {}
+
+    def rows(self, va):
+        lo, hi = self.img.fde(va)
+        if lo not in self.cache:
+            rows = [(x.address, x.size, text(x), x.mnemonic) for x in _MD.disasm(self.img.read(lo, hi - lo), lo)]
+            end = rows[-1][0] + rows[-1][1] if rows else lo
+            if end != hi:
+                raise AssertionError("FDE %#x decode stops at %#x, not at its end %#x" % (lo, end, hi))
+            self.cache[lo] = rows
+        return self.cache[lo]
+
+    def text_at(self, va):
+        for a, _, t, _ in self.rows(va):
+            if a == va:
+                return t
+        raise AssertionError("%#x is not an instruction boundary of its FDE" % va)
+
+    def window(self, start, stop):
+        return [r for r in self.rows(start) if start <= r[0] < stop]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Instruction obligations (FDE start: (FDE end, [(VA, decoded text)])).
+# ---------------------------------------------------------------------------------------------------------------
+CLAIMS = {
+    # Tracked-lock constructor for the summary cache (C): lock word, vector, flag.
+    0x2504AF0: (0x2505032, [
+        (0x2504B1B, "mov qword ptr [rsp + 0xb8], 0"),
+        (0x2504B27, "movups xmm0, xmmword ptr [rsi]"),
+        (0x2504B2A, "movups xmmword ptr [rsp + 0xc0], xmm0"),
+        (0x2504B32, "mov rax, qword ptr [rsi + 0x10]"),
+        (0x2504B36, "mov qword ptr [rsp + 0xd0], rax"),
+        (0x2504B56, "mov r15, rdi"),
+        (0x2504E7B, "movups xmm0, xmmword ptr [rsp + 0xb8]"),
+        (0x2504E83, "movups xmm1, xmmword ptr [rsp + 0xc8]"),
+        (0x2504E8B, "movups xmmword ptr [r15 + 0x6b8], xmm1"),
+        (0x2504E93, "movups xmmword ptr [r15 + 0x6a8], xmm0"),
+        (0x2504F14, "mov dword ptr [r15 + 0x128], 0x3b9aca00"),
+        (0x2504F46, "setne byte ptr [r15 + 0x6c8]"),
+        (0x2504F4E, "mov rax, r15"),
+    ]),
+    # Info-handler state construction, copy 1 (O at rbx + 0xcd8, C at rbx + 0x13e0).
+    0x2AEAEF0: (0x2AF0654, [
+        (0x2AED829, "lea rdi, [rbx + 0xcd8]"),
+        (0x2AED830, "lea rdx, [rip->0x604ebd]"),
+        (0x2AED846, "mov ecx, 0x1c"),
+        (0x2AED84B, "call 0x25055d0"),
+        (0x2AED850, "lea r12, [rbx + 0x13e0]"),
+        (0x2AED88E, "lea rax, [rip->0x604f33]"),
+        (0x2AED899, "mov qword ptr [rsi + 0x10], 0x1d"),
+        (0x2AED8B1, "lea rax, [rip->0x6442ac0]"),
+        (0x2AED8BF, "lea rdi, [rsp + 0x3e0]"),
+        (0x2AED8CC, "call qword ptr [rax + 0x18]"),
+        (0x2AED8CF, "movabs rax, 0x8000000000000000"),
+        (0x2AED8D9, "cmp qword ptr [rsp + 0x3e0], rax"),
+        (0x2AED958, "mov rax, qword ptr [rsp + 0x3f0]"),
+        (0x2AED960, "mov qword ptr [rsp + 0x1890], rax"),
+        (0x2AED968, "movdqu xmm0, xmmword ptr [rsp + 0x3e0]"),
+        (0x2AED971, "movdqa xmmword ptr [rsp + 0x1880], xmm0"),
+        (0x2AED97A, "lea rdx, [rip->0x604ed9]"),
+        (0x2AED988, "lea rsi, [rsp + 0x1880]"),
+        (0x2AED990, "mov ecx, 0x22"),
+        (0x2AED995, "mov rdi, r12"),
+        (0x2AED998, "call 0x2504af0"),
+    ]),
+    # Copy 2 (same layout; Ready output at rsp + 0x730).
+    0x2CB6500: (0x2CBBBDF, [
+        (0x2CB8E49, "lea rdi, [rbx + 0xcd8]"),
+        (0x2CB8E50, "lea rdx, [rip->0x60c27c]"),
+        (0x2CB8E66, "mov ecx, 0x1c"),
+        (0x2CB8E6B, "call 0x25055d0"),
+        (0x2CB8E70, "lea r14, [rbx + 0x13e0]"),
+        (0x2CB8EAE, "lea rax, [rip->0x60c2f2]"),
+        (0x2CB8EB9, "mov qword ptr [rsi + 0x10], 0x1d"),
+        (0x2CB8ED1, "lea rax, [rip->0x6442ac0]"),
+        (0x2CB8EDF, "lea rdi, [rsp + 0x730]"),
+        (0x2CB8EEC, "call qword ptr [rax + 0x18]"),
+        (0x2CB8EEF, "movabs rax, 0x8000000000000000"),
+        (0x2CB8EF9, "cmp qword ptr [rsp + 0x730], rax"),
+        (0x2CB8F78, "mov rax, qword ptr [rsp + 0x740]"),
+        (0x2CB8F80, "mov qword ptr [rsp + 0x3f0], rax"),
+        (0x2CB8F88, "movdqu xmm0, xmmword ptr [rsp + 0x730]"),
+        (0x2CB8F91, "movdqa xmmword ptr [rsp + 0x3e0], xmm0"),
+        (0x2CB8F9A, "lea rdx, [rip->0x60c298]"),
+        (0x2CB8FA8, "lea rsi, [rsp + 0x3e0]"),
+        (0x2CB8FB0, "mov ecx, 0x22"),
+        (0x2CB8FB5, "mov rdi, r14"),
+        (0x2CB8FB8, "call 0x2504af0"),
+    ]),
+    # The inner compute future reaches the compute payload.
+    0x2979C10: (0x2979CA6, [(0x2979C5C, "call 0x29b1d20")]),
+    0x29B1D20: (0x29B26ED, [(0x29B1D99, "call 0x2a58040"), (0x29B25A2, "call 0x2a58040")]),
+    # Drop glue of C, two copies.
+    0x2A9D3C0: (0x2A9D510, [
+        (0x2A9D3C8, "lea r15, [rdi + 0x6b0]"), (0x2A9D3CF, "mov rdi, r15"), (0x2A9D3D2, "call 0x23297e0"),
+        (0x2A9D3E6, "imul rsi, rax, 0x78"), (0x2A9D3EC, "call qword ptr [rip->0x64df4a0]"),
+    ]),
+    0x2C8A8E0: (0x2C8AA30, [
+        (0x2C8A8E8, "lea r15, [rdi + 0x6b0]"), (0x2C8A8EF, "mov rdi, r15"), (0x2C8A8F2, "call 0x23297e0"),
+        (0x2C8A906, "imul rsi, rax, 0x78"), (0x2C8A90C, "call qword ptr [rip->0x64df4a0]"),
+    ]),
+    # The update payload (count-mismatch rebuild): flag, write lock, element drop, vector store.
+    0x2A5C2E0: (0x2A5C7E0, [
+        (0x2A5C2F5, "movzx eax, byte ptr [rbx + 0x6c8]"),
+        (0x2A5C32E, "lock cmpxchg qword ptr [rbx + 0x6a8], rcx"),
+        (0x2A5C486, "lea r12, [rbx + 0x6b0]"),
+        (0x2A5C490, "call 0x23297e0"),
+        (0x2A5C4B1, "mov rax, qword ptr [r14 + 0x10]"),
+        (0x2A5C4B5, "mov qword ptr [r12 + 0x10], rax"),
+        (0x2A5C4BA, "movupd xmm0, xmmword ptr [r14]"),
+        (0x2A5C4BF, "movupd xmmword ptr [r12], xmm0"),
+    ]),
+    # Summary collector 0x2382fa0: inlined Clearinghouses::get(0) and the builder context, both call sites.
+    0x2382FA0: (0x2383651, [
+        (0x2383020, "mov r12, qword ptr [r14 + 0x48]"),
+        (0x2383024, "cmp qword ptr [r12 + 0x1340], 0"),
+        (0x238302D, "je 0x23834e8"),
+        (0x2383033, "mov rbx, qword ptr [r12 + 0x1338]"),
+        (0x238303B, "mov word ptr [rsp + 0x110], 0x156"),
+        (0x238304D, "call 0x44e0810"),
+        (0x2383052, "lea rax, [r12 + 0x80]"),
+        (0x238305A, "add r12, 0x670"),
+        (0x2383061, "mov qword ptr [rsp + 0xa0], rbx"),
+        (0x2383069, "mov qword ptr [rsp + 0xa8], rax"),
+        (0x2383071, "mov qword ptr [rsp + 0xb0], r12"),
+        (0x2383081, "lea rdx, [rsp + 0xa0]"),
+        (0x2383089, "mov rsi, r15"),
+        (0x238308C, "call qword ptr [rip->0x64e5098]"),
+        (0x23833A4, "cmp qword ptr [r15 + 0x1340], 0"),
+        (0x23833AC, "je 0x23834b4"),
+        (0x23833B2, "mov rbx, qword ptr [r15 + 0x1338]"),
+        (0x23833B9, "mov word ptr [rsp + 0xa0], 0x156"),
+        (0x23833CB, "call 0x44e0810"),
+        (0x23833D0, "lea rax, [r15 + 0x80]"),
+        (0x23833D7, "add r15, 0x670"),
+        (0x23833DE, "mov qword ptr [rsp + 0xa0], rbx"),
+        (0x23833E6, "mov qword ptr [rsp + 0xa8], rax"),
+        (0x23833EE, "mov qword ptr [rsp + 0xb0], r15"),
+        (0x2383401, "lea rdx, [rsp + 0xa0]"),
+        (0x2383409, "call qword ptr [rip->0x64e5098]"),
+        (0x23834E8, "mov word ptr [rsp + 0x110], 0x156"),
+        (0x23834F2, "lea rdi, [rip->0x7d3212]"),
+        (0x23834F9, "lea rcx, [rip->0x648c5f8]"),
+        (0x2383500, "lea r8, [rip->0x648b990]"),
+        (0x238350F, "mov esi, 0x2b"),
+        (0x2383514, "call qword ptr [rip->0x64df6a0]"),
+    ]),
+    # Clearinghouses::get (clearinghouses.rs:11) and get_mut (:17).
+    0x446B2F0: (0x446B361, [
+        (0x446B2F5, "cmp rsi, qword ptr [rdi + 0x10]"),
+        (0x446B2F9, "jae 0x446b31d"),
+        (0x446B2FB, "imul rbx, rsi, 0x510"),
+        (0x446B302, "add rbx, qword ptr [rdi + 8]"),
+        (0x446B306, "mov word ptr [rsp], 0x156"),
+        (0x446B30F, "call 0x44e0810"),
+        (0x446B31D, "mov word ptr [rsp], 0x156"),
+        (0x446B323, "lea rdi, [rip->0x7d3212]"),
+        (0x446B32A, "lea rcx, [rip->0x648c5f8]"),
+        (0x446B331, "lea r8, [rip->0x648b990]"),
+        (0x446B33B, "mov esi, 0x2b"),
+        (0x446B340, "call qword ptr [rip->0x64df6a0]"),
+    ]),
+    0x446B3F0: (0x446B461, [(0x446B431, "lea r8, [rip->0x648b9a8]")]),
+    # Builder -> Vault::vault_equity -> vault amount: the context pointer travels unchanged.
+    0x2ED78C0: (0x2ED7B06, [
+        (0x2ED78CE, "mov r13, rdx"), (0x2ED78D1, "mov r15, rsi"), (0x2ED791C, "mov rdi, r15"),
+        (0x2ED791F, "mov rsi, r13"), (0x2ED7922, "call qword ptr [rip->0x64e7920]"),
+    ]),
+    0x44AAD40: (0x44AB017, [
+        (0x44AAD4E, "mov rbx, rsi"), (0x44AAD51, "mov r15, rdi"), (0x44AAD54, "lea rsi, [rdi + 0x8c]"),
+        (0x44AAD5B, "mov rdi, rbx"), (0x44AAD5E, "call 0x44a9430"),
+    ]),
+    0x44A9430: (0x44A97AF, [
+        (0x44A943E, "mov rbx, rsi"),
+        (0x44A9441, "mov r14, rdi"),
+        (0x44A9444, "mov r15, qword ptr [rdi]"),
+        (0x44A9456, "lea rdi, [r15 + 0x60]"),
+        (0x44A945F, "call 0x4716be0"),
+        (0x44A9475, "lea rsi, [rip->0x64fda80]"),
+        (0x44A9480, "mov qword ptr [rsp], r15"),
+        (0x44A9484, "add r15, 0x148"),
+        (0x44A9490, "mov edx, 1"),
+        (0x44A9495, "mov ecx, 1"),
+        (0x44A949A, "mov r9, r15"),
+        (0x44A949D, "call qword ptr [rip->0x64e6d20]"),
+        (0x44A94AD, "mov edi, 0x370"),
+        (0x44A94B2, "add rdi, qword ptr [r14 + 8]"),
+        (0x44A94CA, "call 0x4716cc0"),
+        (0x44A94E0, "lea r15, [rip->0x64fd958]"),
+        (0x44A95BF, "mov r14, qword ptr [r14 + 0x10]"),
+        (0x44A95D7, "mov rdi, r14"),
+        (0x44A95DA, "call qword ptr [rip->0x64e6498]"),
+        (0x44A9671, "add r14, 0x58"),
+        (0x44A9680, "xor edx, edx"),
+        (0x44A9682, "xor ecx, ecx"),
+        (0x44A9684, "mov r8, r14"),
+        (0x44A9687, "call 0x3694920"),
+        (0x44A96A9, "shr rax, 2"),
+        (0x44A96AD, "movabs rcx, 0x28f5c28f5c28f5c3"),
+        (0x44A96B7, "mul rcx"),
+        (0x44A96BA, "shr rdx, 2"),
+        (0x44A96BE, "mov rax, r14"),
+        (0x44A96C1, "add rax, rdx"),
+    ]),
+    # Checkpoint writer whose field offsets match the builder context: key names and their state operands.
+    0x5481900: (0x548263C, [
+        (0x5481A90, "lea rsi, [rip->0x92936d]"),
+        (0x5481A97, "mov edx, 3"),
+        (0x5481AAE, "lea r8, [r15 + 0x1330]"),
+        (0x5481AC7, "call 0x52f8530"),
+        (0x5481AE0, "lea rsi, [rip->0x929370]"),
+        (0x5481AE7, "mov edx, 3"),
+        (0x5481AFE, "lea rsi, [r15 + 0x80]"),
+        (0x5481B0B, "call 0x5aefeb0"),
+        (0x5481BEB, "lea rdx, [r15 + 0x670]"),
+        (0x5481BF8, "call 0x5674790"),
+        (0x5481C73, "lea rdx, [r15 + 0x1588]"),
+        (0x5481C80, "call 0x5673e00"),
+    ]),
+    # The three other writers of the "cls" key: a second layout puts cls at +0x7c0 (0xb70 lower).
+    0x5480950: (0x548168C, [(0x5480AE0, "lea rsi, [rip->0x92936d]"), (0x5480AFE, "lea r8, [r15 + 0x7c0]"),
+                            (0x5480B4E, "lea rsi, [r15 + 0x80]")]),
+    0x55E9430: (0x55E98BD, [(0x55E94E6, "lea rsi, [rip->0x92936d]"), (0x55E9504, "lea rsi, [rbx + 0x7c0]")]),
+    0x55E98C0: (0x55E9D4D, [(0x55E9976, "lea rsi, [rip->0x92936d]"), (0x55E9994, "lea rsi, [rbx + 0x1330]")]),
+    0x5674790: (0x5674EEE, [(0x56747AD, "lea rsi, [rip->0x929382]"), (0x56747B4, "mov edx, 3")]),
+    0x5673E00: (0x5673F27, [(0x5673E1E, "lea rax, [rip->0x92938e]"), (0x5673E25, "mov edx, 3")]),
+    # The vault table owner's offsets (compute payload and num_vaults payload).
+    0x2A58040: (0x2A588CE, [(0x2A5813D, "mov rcx, qword ptr [rax + 0x1588]"),
+                            (0x2A58165, "mov rdi, qword ptr [rax + 0x15a0]")]),
+    0x2A366A0: (0x2A36BB2, [(0x2A3677D, "mov r14, qword ptr [rax + 0x15a0]")]),
+}
+
+STRINGS = {  # VA: bytes
+    0x604EBD: b"info_handler_user_role_cache", 0x604ED9: b"info_handler_small_vault_summaries",
+    0x604F33: b"compute_small_vault_summaries", 0x60C27C: b"info_handler_user_role_cache",
+    0x60C298: b"info_handler_small_vault_summaries", 0x60C2F2: b"compute_small_vault_summaries",
+    0x7D3212: b"called `Result::unwrap()` on an `Err` value",
+    0x92936D: b"cls", 0x929370: b"scl", 0x929382: b"blp", 0x92938E: b"vlt",
+}
+SLOTS = {  # RELATIVE slot: target
+    0x6442AD8: 0x2979C10,  # inner compute future vtable 0x6442ac0, poll slot +0x18
+    0x64E5098: 0x2ED78C0,  # summary builder
+    0x64E7920: 0x44AAD40,  # Vault::vault_equity
+    0x64E6D20: 0x3BEB980,  # base conversion called by the vault amount
+    0x64E6498: 0x369A210,  # third-store (borrow-lend user row) lookup
+    0x64E0FF0: 0x5BB2440,  # RwLock exclusive slow path
+    # Slots the emulation stubs (emulate.py keys every stub by these targets).
+    0x64DF480: 0x6355830, 0x64DF498: 0x141E264, 0x64E1078: 0x154C700, 0x64E5C00: 0x47721F0, 0x64E5BF8: 0x64FDC1C,
+    0x64DF4A0: 0x635DE30, 0x64E1000: 0x5BB35F0, 0x64E1028: 0x1562120,
+}
+LOCK_WORD, CACHE_IN_OWNER, ARC_HEADER = 0x6A8, 0x708, 0x10
+WRITER_FLAG_OF_C, ELEMENT_DROP = 0x6C8, 0x23297E0
+UPDATE, UPDATE_WRAPPER, HANDLER = 0x2A5C2E0, 0x29D5AE0, 0x2969340
+CONSTRUCTOR, INIT_FUTURES, DROPS = 0x2504AF0, (0x2AEAEF0, 0x2CB6500), (0x2A9D3C0, 0x2C8A8E0)
+LOC_GET, LOC_GET_MUT = 0x648B990, 0x648B9A8
+FLAG_STATIC, SLOT_FLAG_PTR = 0x64FDC1C, 0x64E5BF8
+
+
+def check_identity(data):
+    if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA256:
+        raise SystemExit("artifacts/node/115/hl-node is not node #115 %s" % SHA256)
+
+
+def location(img, va):
+    ptr, length = img.relative.get(va), img.u64(va + 8)
+    if ptr is None or not 0 < length < 256:
+        raise AssertionError("no Location record at %#x" % va)
+    try:
+        return img.read(ptr, length).decode(), img.u32(va + 16), img.u32(va + 20)
+    except (UnicodeDecodeError, AssertionError) as exc:
+        raise AssertionError("no Location record at %#x (%s)" % (va, exc)) from None
+
+
+def writes(t, reg):
+    """True when the instruction text writes register `reg` (64-bit name) or one of its low parts."""
+    names = {"rax": "eax|ax|al", "rbx": "ebx|bx|bl", "rcx": "ecx|cx|cl", "rdx": "edx|dx|dl", "rsi": "esi|si|sil",
+             "rdi": "edi|di|dil", "rbp": "ebp|bp|bpl"}.get(reg, "%sd|%sw|%sb" % (reg, reg, reg))
+    m = re.match(r"(\w+) (\w+)(,|$)", t)
+    if not m or m.group(1) in ("cmp", "test", "push", "call", "jmp", "ucomisd", "comisd", "bt"):
+        return m is not None and m.group(1) == "pop" and re.fullmatch(reg + "|" + names, m.group(2)) is not None
+    return re.fullmatch(reg + "|" + names, m.group(2)) is not None
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Censuses over .text
+# ---------------------------------------------------------------------------------------------------------------
+def text_disp32(img):
+    _, addr, off, size = img.sections[".text"]
+    buf = np.frombuffer(bytes(img.data[off:off + size]), dtype=np.uint8)
+    disp = (buf[:-4].astype(np.int64) | (buf[1:-3].astype(np.int64) << 8)
+            | (buf[2:-2].astype(np.int64) << 16) | (buf[3:-1].astype(np.int64) << 24))
+    return addr, np.where(disp >= 1 << 31, disp - (1 << 32), disp)
+
+
+def references(img, dec, targets):
+    """rel32 / RIP disp32 references (an immediate of 0, 1, 2 or 4 bytes may follow the field) and RELATIVE slots."""
+    addr, disp = text_disp32(img)
+    pos = np.arange(len(disp), dtype=np.int64) + addr
+    out = {}
+    for t in targets:
+        cand = set()
+        for tail in (0, 1, 2, 4):
+            cand.update((pos[(pos + 4 + tail + disp) == t]).tolist())
+        sites = []
+        for p in sorted(cand):
+            try:
+                rows = dec.rows(p)
+            except AssertionError as exc:
+                sites.append("%#x unresolved (%s)" % (p, exc))
+                continue
+            for a, size, t_, _ in rows:
+                if a <= p < a + size:
+                    if t_.endswith(" %#x" % t) or ("[rip->%#x]" % t) in t_:
+                        sites.append("%#x %s" % (a, t_))
+                    break
+        sites += ["RELATIVE slot %#x" % s for s in sorted(s for s, v in img.relative.items() if v == t)]
+        out["%#x" % t] = sorted(set(sites))
+    return out
+
+
+def fdes_with_disp(img, dec, disp):
+    """FDEs holding a decoded instruction whose memory operand is [reg + disp] (reg not rsp, not rip)."""
+    _, addr, off, size = img.sections[".text"]
+    body = bytes(img.data[off:off + size])
+    needle, found = disp.to_bytes(4, "little"), set()
+    p = body.find(needle)
+    while p >= 0:
+        va = addr + p
+        try:
+            for a, sz, t, _ in dec.rows(va):
+                if a <= va < a + sz:
+                    if re.search(r"\[r(?!sp|ip)\w+ \+ %#x\]" % disp, t):
+                        found.add(dec.img.fde(va)[0])
+                    break
+        except AssertionError:
+            pass
+        p = body.find(needle, p + 1)
+    return sorted(found)
+
+
+SUB = {}
+for _r64, _names in {"rax": "eax ax al ah", "rbx": "ebx bx bl bh", "rcx": "ecx cx cl ch", "rdx": "edx dx dl dh",
+                     "rsi": "esi si sil", "rdi": "edi di dil", "rbp": "ebp bp bpl", "rsp": "esp sp spl"}.items():
+    for _n in [_r64] + _names.split():
+        SUB[_n] = _r64
+for _i in range(8, 16):
+    for _s in ("", "d", "w", "b"):
+        SUB["r%d%s" % (_i, _s)] = "r%d" % _i
+VOLATILE64 = {"rax", "rcx", "rdx", "rsi", "rdi", "r8", "r9", "r10", "r11"}
+ARGS = ("rdi", "rsi", "rdx", "rcx", "r8", "r9")
+UNRESOLVED = ("load [rsp", "argument ", "no predecessor", "clobbered", "search limit", "other: ", "pop", "xchg",
+              "xadd", "cmpxchg", "implicit")
+
+
+def definition(t, reg):
+    """How instruction text `t` sets 64-bit register `reg`: None (not written), ("copy", src), ("add", imm) or
+    ("def", description)."""
+    t = t[5:] if t.startswith("lock ") else t
+    mn, _, rest = t.partition(" ")
+    ops = rest.split(", ") if rest else []
+    if mn.startswith("j") or mn in ("push", "cmp", "test", "call", "ret", "ucomisd", "comisd", "bt", "nop", "ud2",
+                                    "int3", "endbr64", "pause", "lfence", "mfence", "sfence", "prefetcht0"):
+        return None
+    if mn in ("mul", "div", "idiv", "cqo", "cdq", "cdqe", "cwde") or (mn == "imul" and len(ops) == 1):
+        return ("def", "implicit " + mn) if reg in ("rax", "rdx") else None
+    if mn.startswith(("rep", "movs", "stos", "lods", "cmps", "scas")):
+        return ("def", "implicit " + mn) if reg in ("rdi", "rsi", "rcx", "rax") else None
+    if mn == "cmpxchg":
+        return ("def", "cmpxchg") if reg == "rax" else None
+    if mn in ("xchg", "xadd"):
+        return ("def", mn) if any(SUB.get(o) == reg for o in ops) else None
+    if not ops or SUB.get(ops[0]) != reg:
+        return None
+    if mn == "pop":
+        return ("def", "pop")
+    src = ops[1] if len(ops) > 1 else ""
+    if mn == "mov" and SUB.get(src):
+        return ("copy", SUB[src])
+    if mn == "mov" and re.fullmatch(r"0x[0-9a-f]+|\d+", src):
+        return ("def", "const %#x" % int(src, 0))
+    if mn in ("xor", "sub") and SUB.get(src) == reg:
+        return ("def", "const 0")
+    if mn == "lea":
+        return ("def", "lea " + src)
+    if mn == "mov" and src.startswith("qword ptr ["):
+        return ("def", "load " + src[10:])
+    if mn == "add" and re.fullmatch(r"0x[0-9a-f]+|\d+", src):
+        return ("add", int(src, 0))
+    return ("def", "other: " + t)
+
+
+def jump_tables(img, rows, lo, hi):
+    """Edges of `jmp reg` dispatches built as lea T / movsxd [T + i*4] / add / jmp. A table ends at the next table
+    base of the same FDE, or at the first entry that is not an instruction start of the FDE."""
+    at, found = {r[0]: i for i, r in enumerate(rows)}, []
+    for i, (a, _, t, mn) in enumerate(rows):
+        if mn != "jmp" or not SUB.get(t[4:]):
+            continue
+        for _, _, t2, _ in rows[max(0, i - 4):i]:
+            m = re.fullmatch(r"lea \w+, \[rip->(0x[0-9a-f]+)\]", t2)
+            if m:
+                found.append((i, int(m.group(1), 16)))
+    bases, edges = sorted({tb for _, tb in found}), []
+    for i, table in found:
+        limit = next((b for b in bases if b > table), None)
+        for j in range(512):
+            if limit is not None and table + 4 * j >= limit:
+                break
+            target = table + struct.unpack("<i", img.read(table + 4 * j, 4))[0]
+            if not (lo <= target < hi and target in at):
+                break
+            edges.append((i, at[target]))
+    return edges
+
+
+class Flow:
+    """Backward reaching definitions over one FDE: direct jumps, fallthrough and recognised jump tables. Calls are
+    assumed to return and to clobber the System V volatile registers; padding without a predecessor is skipped."""
+
+    def __init__(self, img, rows):
+        self.rows = rows
+        lo, hi = rows[0][0], rows[-1][0] + rows[-1][1]
+        at = {r[0]: i for i, r in enumerate(rows)}
+        self.preds = {}
+        for i, (a, _, t, mn) in enumerate(rows):
+            m = re.fullmatch(r"j\w+ (0x[0-9a-f]+)", t)
+            if m and int(m.group(1), 16) in at:
+                self.preds.setdefault(at[int(m.group(1), 16)], []).append(i)
+        for src, dst in jump_tables(img, rows, lo, hi):
+            self.preds.setdefault(dst, []).append(src)
+
+    def reaching(self, k, reg, limit=4000):
+        out, seen, work = set(), set(), [(k, reg, 0)]
+        while work:
+            i, r, add = work.pop()
+            preds = list(self.preds.get(i, []))
+            if i > 0 and self.rows[i - 1][3] not in ("jmp", "ret", "ud2"):
+                preds.append(i - 1)
+            if not preds:
+                if i > 0 and self.rows[i][3] in ("nop", "int3"):
+                    continue  # alignment padding after an unconditional jump: unreachable
+                out.add("argument %s at entry" % r if i == 0 else
+                        "no predecessor at %#x for %s" % (self.rows[i][0], r))
+                continue
+            for p in preds:
+                if (p, r, add) in seen:
+                    continue
+                seen.add((p, r, add))
+                if len(seen) > limit:
+                    out.add("search limit")
+                    return out
+                a, _, t, mn = self.rows[p]
+                d = definition(t, r)
+                if d is None:
+                    if mn == "call" and r in VOLATILE64:
+                        out.add("clobbered by call at %#x" % a)
+                    else:
+                        work.append((p, r, add))
+                elif d[0] == "copy":
+                    work.append((p, d[1], add))
+                elif d[0] == "add":
+                    work.append((p, r, add + d[1]))
+                else:
+                    out.add(d[1] + (" + %#x" % add if add else ""))
+        return out
+
+
+def resolved(defs):
+    return all(not d.startswith(UNRESOLVED) for d in defs)
+
+
+def address_class(defs, disp):
+    """on +disp / other address (lea or direct operand) / loaded pointer / unresolved."""
+    if any(("+ %#x]" % disp) in d for d in defs):
+        return "on +%#x" % disp
+    if all(d.startswith(("lea [", "direct [")) for d in defs):
+        return "other address"
+    return "loaded pointer" if resolved(defs) else "unresolved"
+
+
+def lock_ops(img, dec, disp):
+    """Every qword `lock cmpxchg` in an FDE that mentions [R + disp]: the lock address and the two values."""
+    out = []
+    for lo in fdes_with_disp(img, dec, disp):
+        rows = dec.rows(lo)
+        flow = None
+        for k, (a, _, t, _) in enumerate(rows):
+            m = re.fullmatch(r"lock cmpxchg qword ptr \[(.+?)\], (\w+)", t)
+            if not m:
+                continue
+            flow = flow or Flow(img, rows)
+            operand, new = m.groups()
+            if re.fullmatch(r"r(?!sp|ip)\w+ \+ %#x" % disp, operand):
+                where = {"direct [%s]" % operand}
+            elif SUB.get(operand):
+                where = flow.reaching(k, SUB[operand])
+            else:
+                where = {"operand [%s]" % operand}
+            expected, value = flow.reaching(k, "rax"), flow.reaching(k, SUB[new])
+            if expected == {"const 0"} and value == {"const 0x8"}:
+                kind = "exclusive_acquire"
+            elif expected == {"const 0x8"} and value == {"const 0"}:
+                kind = "exclusive_release"
+            elif value and all(re.fullmatch(r"lea \[r\w+ \+ 0x10\]", v) for v in value):
+                kind = "shared_acquire"
+            else:
+                kind = "other expected=%s new=%s" % (sorted(expected), sorted(value))
+            target = address_class(where, disp)
+            out.append({"fde": lo, "va": a, "where": sorted(where), "kind": kind, "target": target})
+    return out
+
+
+def writer_features(dec, img, fde, acquire_va):
+    """Flag byte the payload reads from the locked object before the exclusive acquire, and whether it drops
+    0x78-byte summary elements (0x23297e0)."""
+    rows = dec.rows(fde)
+    k = next(i for i, r in enumerate(rows) if r[0] == acquire_va)
+    m = re.search(r"\[(r\w+) \+ %#x\]" % LOCK_WORD, rows[k][2])
+    if m:
+        base = m.group(1)
+    else:
+        defs = Flow(img, rows).reaching(k, SUB[re.search(r"\[(\w+)\]", rows[k][2]).group(1)])
+        base = re.search(r"\[(r\w+) \+ %#x\]" % LOCK_WORD, sorted(defs)[0]).group(1)
+    aliases = {base} | {m.group(1) for _, _, t, _ in rows[:k]
+                         for m in [re.fullmatch(r"mov %s, (r\w+)" % base, t)] if m}
+    flag = None
+    for _, _, t, _ in rows[:k]:
+        m = re.fullmatch(r"movzx \w+, byte ptr \[(r\w+) \+ (0x[0-9a-f]+)\]", t)
+        if m and m.group(1) in aliases and int(m.group(2), 16) >= LOCK_WORD:
+            flag = m.group(2)
+            break
+    drops = any(t == "call %#x" % ELEMENT_DROP for _, _, t, _ in rows)
+    return {"fde": "%#x" % fde, "lock_base": "/".join(sorted(aliases)), "entry_flag_offset": flag,
+            "calls_summary_element_drop": drops}
+
+
+def slow_path_census(img, dec, refs, writers):
+    """Lock address in rdi at every call or tail call of the exclusive slow path (slot 0x64e0ff0 or 0x5bb2440)."""
+    slot, target = 0x64E0FF0, SLOTS[0x64E0FF0]
+    sites = [s for s in refs["%#x" % slot] + refs["%#x" % target] if re.match(r"0x[0-9a-f]+ (call|jmp) ", s)]
+    out = []
+    for s in sites:
+        va = int(s.split()[0], 16)
+        lo = img.fde(va)[0]
+        rows = dec.rows(va)
+        k = next(i for i, r in enumerate(rows) if r[0] == va)
+        defs = Flow(img, rows).reaching(k, "rdi")
+        cls = address_class(defs, LOCK_WORD)
+        if cls != "other address" and "%#x" % lo not in writers:
+            raise AssertionError("exclusive slow path at %#x (%s %r) outside the writers" % (va, cls, defs))
+        out.append({"site": "%#x" % va, "fde": "%#x" % lo, "rdi": sorted(defs), "class": cls})
+    return sorted(out, key=lambda r: int(r["site"], 16))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Derivation
+# ---------------------------------------------------------------------------------------------------------------
+WIDTH = {"byte": 1, "word": 2, "dword": 4, "qword": 8, "xmmword": 16}
+NOT_STORES = ("cmp", "test", "bt", "ucomisd", "comisd", "push", "call", "jmp")
+
+
+def stack_stores(rows, lo, hi):
+    """Instructions whose memory destination [rsp + d] (width w) overlaps [rsp + lo, rsp + hi)."""
+    for a, _, t, mn in rows:
+        m = re.match(r"(?:lock )?(\w+) (byte|word|dword|qword|xmmword) ptr \[rsp(?: \+ (0x[0-9a-f]+|\d+))?\](,|$)", t)
+        if m and m.group(1) not in NOT_STORES:
+            d = int(m.group(3) or "0", 0)
+            if d < hi and lo < d + WIDTH[m.group(2)]:
+                yield a, t
+
+
+def no_writes(dec, start, stop, reg):
+    for a, _, t, _ in dec.window(start, stop):
+        if writes(t, reg):
+            raise AssertionError("%s is written at %#x (%s) inside %#x..%#x" % (reg, a, t, start, stop))
+
+
+def derive(img, census=True, emulation=True):
+    dec = Decoder(img)
+    for start, (end, claims) in CLAIMS.items():
+        lo, hi = img.fde(start)
+        if (lo, hi) != (start, end):
+            raise AssertionError("FDE %#x..%#x, expected %#x..%#x" % (lo, hi, start, end))
+        for va, want in claims:
+            got = dec.text_at(va)
+            if got != want:
+                raise AssertionError("%#x: decoded %r, expected %r" % (va, got, want))
+    for va, want in STRINGS.items():
+        if img.read(va, len(want)) != want:
+            raise AssertionError("string at %#x" % va)
+    for slot, target in SLOTS.items():
+        if img.relative.get(slot) != target:
+            raise AssertionError("RELATIVE slot %#x -> %r, expected %#x" % (slot, img.relative.get(slot), target))
+    rec = {"target": {"sha256": SHA256, "bytes": SIZE}}
+
+    # 1. Constructor: stores the 24-byte vector argument and a zero lock word into the object it builds.
+    for a, t in stack_stores(dec.window(0x2504B3A, 0x2504E7B), 0xB8, 0xD8):
+        raise AssertionError("constructor overwrites its lock and vector copy at %#x: %s" % (a, t))
+    no_writes(dec, 0x2504B59, 0x2504F4E, "r15")
+    rec["constructor"] = {
+        "fde": "%#x" % CONSTRUCTOR, "object_register": "r15 = rdi (0x2504b56), returned in rax (0x2504f4e)",
+        "lock_word": "[obj + 0x6a8] = 0 (from [rsp+0xb8], 0x2504e93)",
+        "vector": "[obj + 0x6b0..0x6c8] = the 24 bytes at the rsi argument (copied at 0x2504b27..0x2504b36)",
+        "flag": "[obj + 0x6c8] = setne (0x2504f46)", "no_instant": "[obj + 0x128] = 1_000_000_000 (0x2504f14)",
+    }
+
+    # 2. Startup construction in the two info-handler state futures. Reaching definitions follow every path into the
+    #    call, including the resume dispatch (jump tables) that re-enters before the poll.
+    starts = []
+    for fut, (ctor_o, poll, out_off, copy_va, call) in zip(INIT_FUTURES, [
+            (0x2AED84B, 0x2AED8CC, 0x3E0, 0x2AED958, 0x2AED998),
+            (0x2CB8E6B, 0x2CB8EEC, 0x730, 0x2CB8F78, 0x2CB8FB8)]):
+        rows = dec.rows(fut)
+        flow = Flow(img, rows)
+        idx = {r[0]: i for i, r in enumerate(rows)}
+        args = {r: sorted(flow.reaching(idx[call], r)) for r in ("rdi", "rsi", "rdx", "rcx", "r8")}
+        owner = sorted(flow.reaching(idx[ctor_o], "rdi"))
+        poll_args = {r: sorted(flow.reaching(idx[poll], r)) for r in ("rdi", "rax")}
+        c_off = {int(re.fullmatch(r"lea \[rbx \+ (0x[0-9a-f]+)\]", d).group(1), 16) for d in args["rdi"]}
+        o_off = {int(re.fullmatch(r"lea \[rbx \+ (0x[0-9a-f]+)\]", d).group(1), 16) for d in owner}
+        if len(c_off) != 1 or len(o_off) != 1 or c_off.pop() - o_off.pop() != CACHE_IN_OWNER:
+            raise AssertionError("cache object is not owner + %#x in %#x: %r %r" % (CACHE_IN_OWNER, fut, args, owner))
+        if poll_args["rdi"] != ["lea [rsp + %#x]" % out_off]:
+            raise AssertionError("poll output in %#x: %r" % (fut, poll_args))
+        stored = [j for j, r in enumerate(rows) if r[2] == "mov qword ptr [rbx + 0x13f0], rax"]
+        vt = {d for j in stored for d in flow.reaching(j, "rax")}
+        if not stored or vt != {"lea [rip->0x6442ac0]"} or set(poll_args["rax"]) != {
+                "lea [rip->0x6442ac0]", "load [rbx + 0x13f0]"}:
+            raise AssertionError("polled vtable in %#x: %r %r" % (fut, vt, poll_args["rax"]))
+        stores = list(stack_stores(dec.window(poll + 1, copy_va), out_off, out_off + 0x18))
+        if stores:
+            raise AssertionError("Ready output overwritten before the copy in %#x: %r" % (fut, stores))
+        copy = [r[2] for r in dec.window(copy_va, copy_va + 0x22)]
+        offs = [int(x, 16) for x in re.findall(r"\[rsp \+ (0x[0-9a-f]+)\]", " | ".join(copy))]
+        if [c.split(" ")[0] for c in copy] != ["mov", "mov", "movdqu", "movdqa"] or (
+                offs[0], offs[2], offs[1]) != (out_off + 0x10, out_off, offs[3] + 0x10):
+            raise AssertionError("Ready output copy in %#x: %r" % (fut, copy))
+        if args["rsi"] != ["lea [rsp + %#x]" % offs[3]]:
+            raise AssertionError("constructor argument in %#x: %r" % (fut, args["rsi"]))
+        starts.append({"future": "%#x" % fut, "constructor_call": "%#x" % call,
+                       "constructor_args": args, "owner_constructor_rdi": owner, "C_minus_O": "%#x" % CACHE_IN_OWNER,
+                       "poll_call": "%#x" % poll, "poll_rdi": poll_args["rdi"], "poll_rax": poll_args["rax"],
+                       "vtable_stores_at_rbx_0x13f0": ["%#x" % rows[j][0] for j in stored],
+                       "vtable_stored": sorted(vt), "inner_poll": "%#x" % img.relative[0x6442AC0 + 0x18],
+                       "ready_output": "rsp + %#x (i64::MIN = Pending), copied at %#x" % (out_off, copy_va)})
+    rec["startup_construction"] = starts
+
+    # 2b. The .data byte copied into C + 0x6c8 by setne: its value and every reference through its RELATIVE slot.
+    refs_flag = references(img, dec, [FLAG_STATIC, SLOT_FLAG_PTR])
+    readers = []
+    for site in refs_flag["%#x" % SLOT_FLAG_PTR]:
+        va = int(site.split()[0], 16)
+        rows = dec.rows(va)
+        k = next(i for i, r in enumerate(rows) if r[0] == va)
+        if not re.fullmatch(r"movzx \w+, byte ptr \[rax\]", rows[k + 1][2]):
+            raise AssertionError("flag pointer at %#x is not followed by a byte read" % va)
+        readers.append("%#x" % img.fde(va)[0])
+    if refs_flag["%#x" % FLAG_STATIC] != ["RELATIVE slot %#x" % SLOT_FLAG_PTR]:
+        raise AssertionError("other references to the flag byte: %r" % refs_flag["%#x" % FLAG_STATIC])
+    rec["flag_static"] = {"va": "%#x" % FLAG_STATIC, "section": ".data", "initial_byte": img.read(FLAG_STATIC, 1)[0],
+                          "references": refs_flag["%#x" % FLAG_STATIC],
+                          "slot_load_sites": len(readers), "reader_fdes": sorted(set(readers), key=lambda x: int(x, 16))}
+
+    # 3. Clearinghouses::get inlined as the builder-context guard.
+    get_loc, get_mut_loc = location(img, LOC_GET), location(img, LOC_GET_MUT)
+    if get_loc != ("l1/src/dex_registry/clearinghouses.rs", 11, 29) or get_mut_loc[:2] != (get_loc[0], 17):
+        raise AssertionError("Clearinghouses::get/get_mut Locations %r %r" % (get_loc, get_mut_loc))
+    guard_err = {dec.text_at(v).split(", ")[1] for v in (0x238303B, 0x23833B9, 0x23834E8, 0x446B306, 0x446B31D)}
+    if guard_err != {"0x156"}:
+        raise AssertionError("guard and get error words differ: %r" % guard_err)
+    stride = int(dec.text_at(0x446B2FB).split(", ")[2], 16)
+    rec["context_guard"] = {
+        "get": "0x446b2f0: idx < [list + 0x10] ? [list + 8] + idx * %#x : Err(0x156).unwrap()" % stride,
+        "location": "%s:%d:%d" % get_loc, "get_mut_location": "%s:%d:%d" % get_mut_loc,
+        "inlined_in": "0x2382fa0 at 0x2383024 and 0x23833a4: [Q + 0x1340] != 0, then [Q + 0x1338] (index 0)",
+        "list": "Q + 0x1330 (len Q + 0x1340, ptr Q + 0x1338)",
+    }
+
+    # 4. Context words and their uses inside the vault amount.
+    no_writes(dec, 0x44A9444, 0x44A95BF, "r14")
+    rows_amount = dec.rows(0x44A9430)
+    k_add = next(i for i, r in enumerate(rows_amount) if r[0] == 0x44A9671)
+    if Flow(img, rows_amount).reaching(k_add, "r14") != {"load [r14 + 0x10]"}:
+        raise AssertionError("r14 at 0x44a9671 is not ctx[2] on every path")
+    no_writes(dec, 0x44A9447, 0x44A9480, "r15")
+    for x in [0, 1, 99, 100, 101, 12345, (1 << 63) + 7, MASK64]:
+        if ((((x >> 2) * 0x28F5C28F5C28F5C3) >> 64) >> 2) != x // 100:
+            raise AssertionError("magic division is not / 100 at %d" % x)
+    ctx_off = [int(re.search(r"\+ (0x[0-9a-f]+)\]", dec.text_at(0x2383033)).group(1), 16),
+               int(re.search(r"\+ (0x[0-9a-f]+)\]", dec.text_at(0x2383052)).group(1), 16),
+               int(dec.text_at(0x238305A).split(", ")[1], 16)]
+    names = {}
+    for key_va, src_va in [(0x5481A90, 0x5481AAE), (0x5481AE0, 0x5481AFE), (0x56747AD, 0x5481BEB),
+                           (0x5673E1E, 0x5481C73)]:
+        kva = int(re.search(r"\[rip->(0x[0-9a-f]+)\]", dec.text_at(key_va)).group(1), 16)
+        names[img.read(kva, 3).decode()] = int(re.search(r"\+ (0x[0-9a-f]+)\]", dec.text_at(src_va)).group(1), 16)
+    no_writes(dec, 0x5481AAF, 0x5481C73, "r15")
+    if (names["cls"] + 8, names["cls"] + 0x10, names["scl"], names["blp"]) != (
+            ctx_off[0], ctx_off[0] + 8, ctx_off[1], ctx_off[2]):
+        raise AssertionError("expanded writer offsets %r do not match the builder context %r" % (names, ctx_off))
+    if names["vlt"] != 0x1588 or names["vlt"] + 0x18 != 0x15A0:
+        raise AssertionError("vault table is not the vlt field")
+    cls_writers = {}
+    for site in references(img, dec, [0x92936D])["0x92936d"]:
+        va = int(site.split()[0], 16)
+        rows = dec.rows(va)
+        k = next(i for i, r in enumerate(rows) if r[0] == va)
+        field = next(m.group(1) for _, _, t, _ in rows[k + 1:k + 12]
+                     for m in [re.fullmatch(r"lea \w+, \[r(?!ip|sp)\w+ \+ (0x[0-9a-f]+)\]", t)] if m)
+        cls_writers["%#x" % img.fde(va)[0]] = field
+    if sorted(cls_writers.values()) != ["0x1330", "0x1330", "0x7c0", "0x7c0"]:
+        raise AssertionError("cls key writers: %r" % cls_writers)
+    rec["context"] = {
+        "words": ["[Q + %#x] = &cls[0]" % ctx_off[0], "Q + %#x = &scl" % ctx_off[1], "Q + %#x = &blp" % ctx_off[2]],
+        "writer_0x5481900_fields": {k: "%#x" % v for k, v in sorted(names.items())},
+        "cls_key_writers": cls_writers,
+        "flow": "0x2383081 rdx -> builder r13 (0x2ed78ce) -> vault_equity rsi (0x2ed791f) -> rbx (0x44aad4e) -> "
+                "vault amount rdi (0x44aad5b), with rsi = vault + 0x8c",
+        "uses_in_0x44a9430": [
+            "ctx = rdi, kept in r14 (0x44a9441); ctx[0] = [ctx] (0x44a9444); ctx[0] + 0x60 -> rdi of 0x4716be0 (0x44a9456, 0x44a945f)",
+            "ctx[0] -> [rsp] and ctx[0] + 0x148 -> r9 of GOT 0x64e6d20 -> 0x3beb980 (0x44a9480..0x44a949d)",
+            "ctx[1] = [ctx + 8]; ctx[1] + 0x370 -> rdi of 0x4716cc0 (0x44a94ad..0x44a94ca)",
+            "ctx[2] = [ctx + 0x10] (0x44a95bf) -> rdi of GOT 0x64e6498 -> 0x369a210 (0x44a95d7, 0x44a95da); "
+            "ctx[2] + 0x58 -> r8 of 0x3694920 (0x44a9671..0x44a9687)",
+            "an unsigned division by 100 (shr 2, mul 0x28f5c28f5c28f5c3, shr 2) gives rdx; rax = r14 + rdx (0x44a96a9..0x44a96c1)",
+        ],
+        "vault_table": "Q + 0x1588 (vlt), count Q + 0x15a0 (0x2a5813d, 0x2a58165, 0x2a3677d)",
+    }
+
+    if census:
+        refs = references(img, dec, [UPDATE, UPDATE_WRAPPER, CONSTRUCTOR, *INIT_FUTURES, *DROPS, 0x64E0FF0,
+                                     SLOTS[0x64E0FF0]])
+        rec["references"] = {k: v for k, v in refs.items() if k not in ("0x64e0ff0", "0x5bb2440")}
+        ops = {d: lock_ops(img, dec, d) for d in (LOCK_WORD, CACHE_IN_OWNER + LOCK_WORD,
+                                                  ARC_HEADER + CACHE_IN_OWNER + LOCK_WORD)}
+        summary = {}
+        for d, rows_ in ops.items():
+            groups = {}
+            for o in rows_:
+                groups.setdefault("%s / %s" % (o["target"], o["kind"]), set()).add("%#x" % o["fde"])
+            summary["%#x" % d] = {k: sorted(v, key=lambda x: int(x, 16)) for k, v in sorted(groups.items())}
+        rec["lock_census"] = summary
+        on = [o for o in ops[LOCK_WORD] if o["target"] == "on +0x6a8"]
+        odd = [o for o in on if not o["kind"].startswith(("exclusive_", "shared_acquire"))]
+        if odd or any(o["target"].startswith("on ") for d in (CACHE_IN_OWNER + LOCK_WORD,
+                                                              ARC_HEADER + CACHE_IN_OWNER + LOCK_WORD) for o in ops[d]):
+            raise AssertionError("unclassified lock operations on the lock word: %r" % odd[:4])
+        acquires = {}
+        for o in on:
+            if o["kind"] == "exclusive_acquire":
+                acquires.setdefault(o["fde"], o["va"])
+        writers = ["%#x" % f for f in sorted(acquires)]
+        rec["unresolved_lock_ops"] = [
+            {"fde": "%#x" % o["fde"], "va": "%#x" % o["va"], "kind": o["kind"], "where": o["where"]}
+            for o in ops[LOCK_WORD] if o["target"] in ("unresolved", "loaded pointer")]
+        for o in rec["unresolved_lock_ops"]:
+            if o["kind"] == "exclusive_acquire" and o["fde"] not in writers:
+                raise AssertionError("exclusive acquire on an unresolved lock outside the writers: %r" % o)
+        feats = [writer_features(dec, img, f, acquires[f]) for f in sorted(acquires)]
+        rec["exclusive_writers"] = feats
+        match = [f["fde"] for f in feats if f["entry_flag_offset"] == "%#x" % WRITER_FLAG_OF_C
+                 and f["calls_summary_element_drop"]]
+        same_flag = [f["fde"] for f in feats if f["entry_flag_offset"] == "%#x" % WRITER_FLAG_OF_C]
+        drops = [f["fde"] for f in feats if f["calls_summary_element_drop"]]
+        if match != ["%#x" % UPDATE] or same_flag != match or drops != match or any(
+                f["entry_flag_offset"] is None for f in feats):
+            raise AssertionError("writers consistent with C: %r / %r / %r" % (match, same_flag, feats))
+        rec["slow_path_census"] = slow_path_census(img, dec, refs, writers)
+        want = {"0x2a5c2e0": ["0x29d5b6c jmp 0x2a5c2e0", "0x29d62d3 call 0x2a5c2e0"],
+                "0x29d5ae0": ["0x2969610 call 0x29d5ae0"],
+                "0x2504af0": ["0x2aed998 call 0x2504af0", "0x2cb8fb8 call 0x2504af0"]}
+        for k, v in want.items():
+            if refs[k] != v:
+                raise AssertionError("references to %s: %r" % (k, refs[k]))
+        if any(r.startswith("RELATIVE") for k in ("0x2aeaef0", "0x2cb6500") for r in refs[k]):
+            raise AssertionError("init future is address-taken")
+        if img.fde(0x2969610)[0] != HANDLER or {img.fde(int(r.split()[0], 16))[0] for r in refs["0x2a5c2e0"]} != {
+                UPDATE_WRAPPER}:
+            raise AssertionError("update chain owners")
+        callers = sorted({dec.img.fde(int(r.split()[0], 16))[0] for k in ("0x2aeaef0", "0x2cb6500")
+                          for r in refs[k]})
+        locs = {}
+        for c in callers:
+            for a, _, t, _ in dec.rows(c):
+                m = re.match(r"lea \w+, \[rip->(0x[0-9a-f]+)\]$", t)
+                if m:
+                    try:
+                        f, line, col = location(img, int(m.group(1), 16))
+                    except AssertionError:
+                        continue
+                    if f == "node/src/hl_node.rs":
+                        locs.setdefault("%#x" % c, set()).add("%d:%d" % (line, col))
+        rec["startup_callers"] = {k: sorted(v, key=lambda s: tuple(map(int, s.split(":")))) for k, v in
+                                  sorted(locs.items())}
+    if emulation:
+        vectors = E.vectors(E.X.Image(bytes(img.data)))
+        check_emulation(vectors, img.read(FLAG_STATIC, 1)[0])
+        rec["emulation"] = vectors
+    return rec
+
+
+def check_emulation(v, flag_byte):
+    """Assert the vector-level claims on the emulated constructor and update payload."""
+    want_ctor = ["0x0..0x8", "0x10..0x28", "0x128..0x6c9"]
+    for (name, vec, nm, flag), (got_name, got) in zip(E.CONSTRUCT_CASES, v["constructor"]):
+        expect_flag = int((flag_byte if flag is None else flag) != 0)
+        if (got_name != name or not got["returns_C"] or got["written"] != want_ctor or got["lock_word"] != "0x0"
+                or got["vector"] != ["%#x" % w for w in vec] or got["flag"] != expect_flag
+                or got["no_instant_nanos"] != E.NANOS_NONE or got["head_word"] != 0
+                or got["metrics_kinds"] != [1, 0] or not got["lock_id_from_stub"] or got["metrics_from_stub"] != [True] * 2
+                or got["name_string"][:2] != [len(nm), len(nm)]):
+            raise AssertionError("constructor vector %s: %r" % (name, got))
+    if not v["constructor_negative_length"].startswith("panics: capacity overflow"):
+        raise AssertionError("negative name length: %r" % v["constructor_negative_length"])
+    for (name, old, new, flag, gate, word, slow), (got_name, got) in zip(E.UPDATE_CASES, v["update"]):
+        kinds = [e[0] for e in got["events"]]
+        expect = (["lock_exclusive_slow"] if word else []) + ["element_drop"] + (["dealloc"] if old[0] else []) + (
+            ["unlock_exclusive_slow"] if slow != 8 else []) + (["sample"] if flag and gate == 1 else [])
+        drop = got["events"][kinds.index("element_drop")]
+        if (got_name != name or kinds != expect or got["written"] != ["0x6a8..0x6c8"] or got["lock_word"] != "0x0"
+                or got["vector"] != ["%#x" % w for w in new] or not got["unchanged_outside_lock_and_vector"]
+                or drop[1:3] != ["C+0x6b0", ["%#x" % w for w in old]] or drop[3] not in ("lock word 0x8", "lock word 0x9")):
+            raise AssertionError("update vector %s: %r" % (name, got))
+        if old[0] and got["events"][kinds.index("dealloc")][1:3] != ["%#x" % old[1], "%#x" % (old[0] * E.RECORD)]:
+            raise AssertionError("update dealloc %s: %r" % (name, got))
+        if "sample" in kinds and got["events"][kinds.index("sample")] != ["sample", "0x32"]:
+            raise AssertionError("update sample argument %s: %r" % (name, got))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Negative controls: (name, census needed, mutation). Mutations: [(VA, old hex, new hex)], ("reloc", slot, addend)
+# or ("data", VA, bytes).
+# ---------------------------------------------------------------------------------------------------------------
+CONTROLS = [
+    ("update payload flag +0x6c8 -> +0x6d0", True, [(0x2A5C2F5, "0fb683c8060000", "0fb683d0060000")]),
+    ("update payload write lock value 8 -> 0x10", True, [(0x2A5C327, "b908000000", "b910000000")]),
+    ("vtable slot 0x6442ac0 -> update payload", True, ("reloc", 0x6442AC0, UPDATE)),
+    ("constructor flag store +0x6c8 -> +0x6d0", False, [(0x2504F46, "410f9587c8060000", "410f9587d0060000")]),
+    ("inner compute poll slot -> outer compute poll", False, ("reloc", 0x6442AD8, 0x297F560)),
+    ("init copy 1 cache object +0x13e0 -> +0x13e8", False, [(0x2AED850, "4c8da3e0130000", "4c8da3e8130000")]),
+    # These two sites carry no instruction obligation: the all-paths and census logic must catch them.
+    ("init copy 1 resume-path cache object +0x13e0 -> +0x13e8", False,
+     [(0x2AEE48F, "488d93e0130000", "488d93e8130000")]),
+    ("init copy 2 resume-path cache object +0x13e0 -> +0x13e8", False,
+     [(0x2CB99BF, "4c8db3e0130000", "4c8db3e8130000")]),
+    ("writer 0x2a5d6a0 entry flag +0x718 -> +0x6c8", True, [(0x2A5D707, "0fb68318070000", "0fb683c8060000")]),
+    ("guard error word 0x156 -> 0x157", False, [(0x238303B, "66c78424100100005601", "66c78424100100005701")]),
+    ("Clearinghouses::get Location line 11 -> 12", False, ("data", LOC_GET + 16, b"\x0c")),
+    ("builder context blp +0x670 -> +0x678", False, [(0x238305A, "4981c470060000", "4981c478060000")]),
+    ("vault amount spot map +0x370 -> +0x378", False, [(0x44A94AD, "bf70030000", "bf78030000")]),
+    ("expanded writer scl +0x80 -> +0x88", False, [(0x5481AFE, "498db780000000", "498db788000000")]),
+    ("expanded writer key vlt -> vlu", False, ("data", 0x929390, b"u")),
+]
+
+
+def apply_control(data, img, spec):
+    if isinstance(spec, tuple) and spec[0] == "reloc":
+        _, slot, addend = spec
+        _, _, off, size = img.sections[".rela.dyn"]
+        for i in range(0, size, 24):
+            s, info, _ = struct.unpack_from("<QQq", data, off + i)
+            if s == slot and info & 0xFFFFFFFF == R_X86_64_RELATIVE:
+                struct.pack_into("<q", data, off + i + 16, addend)
+                return
+        raise AssertionError("relocation %#x not found" % slot)
+    if isinstance(spec, tuple) and spec[0] == "data":
+        o = img.offset(spec[1])
+        if bytes(data[o:o + len(spec[2])]) == spec[2]:
+            raise SystemExit("control does not change %#x" % spec[1])
+        data[o:o + len(spec[2])] = spec[2]
+        return
+    for va, old, new in spec:
+        o = img.offset(va)
+        if bytes(data[o:o + len(old) // 2]).hex() != old:
+            raise SystemExit("control site %#x does not hold %s" % (va, old))
+        data[o:o + len(new) // 2] = bytes.fromhex(new)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--controls", action="store_true", help="also run the negative controls")
+    ap.add_argument("--write-records", action="store_true")
+    args = ap.parse_args()
+    data = bytearray(TARGET.read_bytes())
+    check_identity(data)
+    img = Image(data)
+    records = derive(img)
+    blob = json.dumps(records, indent=1, sort_keys=True) + "\n"
+    if args.write_records:
+        RECORDS.write_text(blob)
+        print("wrote", RECORDS.relative_to(ROOT))
+    elif RECORDS.read_text() != blob:
+        raise SystemExit("records.json does not match the re-derived observations")
+    n = sum(len(c) for _, c in CLAIMS.values())
+    print("ok: %d FDEs, %d instruction obligations, %d strings, %d relocations re-derived from %s" % (
+        len(CLAIMS), n, len(STRINGS), len(SLOTS), SHA256))
+    for d, groups in records["lock_census"].items():
+        print("lock census [R + %s]: %s" % (d, "; ".join("%s %d FDEs" % (k, len(v)) for k, v in groups.items())
+                                            or "no qword lock cmpxchg"))
+    print("exclusive +0x6a8 writers: %d; flag +0x6c8 and summary element drop: %s" % (
+        len(records["exclusive_writers"]), [f["fde"] for f in records["exclusive_writers"]
+                                            if f["entry_flag_offset"] == "0x6c8" and f["calls_summary_element_drop"]]))
+    print("vector writers: constructor 0x2504af0 <- %s; update 0x2a5c2e0 <- 0x29d5ae0 <- 0x2969610 in 0x2969340; "
+          "drop glue %s" % (", ".join(records["references"]["0x2504af0"]), ", ".join("%#x" % d for d in DROPS)))
+    print("builder context: %s" % "; ".join(records["context"]["words"]))
+    emu = records["emulation"]
+    print("emulation: %d constructor and %d update vectors match their claims" % (
+        len(emu["constructor"]), len(emu["update"])))
+    if args.controls:
+        rejected, total = 0, 0
+        bases = {}
+        for name, census, spec in CONTROLS:
+            total += 1
+            if census not in bases:
+                bases[census] = derive(Image(bytearray(TARGET.read_bytes())), census=census, emulation=False)
+            mutated = bytearray(TARGET.read_bytes())
+            apply_control(mutated, Image(mutated), spec)
+            try:
+                got = derive(Image(mutated), census=census, emulation=False)  # digest guard deliberately bypassed
+            except AssertionError as exc:
+                rejected += 1
+                print("control rejected: %s (%s)" % (name, str(exc).splitlines()[0][:110]))
+                continue
+            if got != bases[census]:
+                rejected += 1
+                print("control rejected: %s (derived records differ)" % name)
+            else:
+                print("CONTROL ACCEPTED: %s" % name)
+        for name, spec in E.EMULATION_CONTROLS:
+            total += 1
+            mutated = bytearray(TARGET.read_bytes())
+            apply_control(mutated, Image(mutated), spec)
+            try:
+                got = E.vectors(E.X.Image(bytes(mutated)))
+            except (E.X.Halt, E.X.Panicked, E.X.EvidenceError, AssertionError) as exc:
+                rejected += 1
+                print("emulation control rejected: %s (run stopped: %s)" % (name, str(exc)[:90]))
+                continue
+            if got != emu:
+                rejected += 1
+                print("emulation control rejected: %s (vectors differ)" % name)
+            else:
+                print("EMULATION CONTROL ACCEPTED: %s" % name)
+        print("controls: %d/%d rejected" % (rejected, total))
+        if rejected != total:
+            raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
