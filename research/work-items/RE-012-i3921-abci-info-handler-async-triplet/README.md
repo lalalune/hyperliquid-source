@@ -32,33 +32,39 @@
 
 ## Inferences (not proven)
 
-- The outer block is an async-trait style wrapper (`if let Some(__ret) = None::<R> { return __ret; } let __ret: R = { .. }; __ret`), and R needs drop glue
-  (in the reproducer, a `String` variant). With that shell and a droppable R, rustc 1.95 emits a saved flag that is reloaded after the early-exit free and
-  guards a second free of `[+0x00]`. This is the target `+0x42` behaviour.
+- The outer block is a real `#[async_trait]` method body with a **by-value `self` whose type needs drop** (an empty `Drop` is enough), and an output R
+  with drop glue (in the reproducer, a `String` variant; 419 tags in total). `async-trait 0.1.89` with this shape gives rustc 1.95 exactly three saved drop flags
+  that match the target pattern: `word [+0x41]=0` and `byte [+0x43]=1` at entry, `+0x43` cleared when `self`/`req` are moved into the inner call or dropped on
+  early exit, and a flag that is reloaded after the early-exit free and guards a second free of `[+0x00]`.
+  `+0x43` is the `self` flag (cleared together with the move of `self` into `self.g(..)`).
 - The length test is a by-value check `fn(Vec<u8>) -> Result<Vec<u8>, R>` matched as `Ok(v) => v, Err(e) => return e`. This shape alone produces the target
   `cmp len,0x65 ; jb` order and the stack-built inner future. An in-place `if req.len() > 100` produces `cmp 0x64 ; jbe` and direct box writes.
-- The inner call is a non-async trait method that returns `Box::pin(async move { .. })` capturing `(Vec<u8>, u64, [u64;2])`, consistent with `#[async_trait]`.
+- The inner call is another `#[async_trait]` method taking `self` by value and `(Vec<u8>, u64, [u64;2])` (the inner future layout and shared drop glue fit this).
 
 ## Reproducer status (unmatched)
 
 `reproducer_main.rs` builds as `mybin` with the RE-015 wave-3 harness manifest (`opt-level=3`, `lto=thin`, `overflow-checks`, tikv-jemallocator 0.6.0)
-and `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256`. The function compared is the first `handle_info::{{closure}}` symbol.
+**plus `async-trait = "=0.1.89"`** in `mybin/Cargo.toml`, with `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256`. The function compared is the first
+`<Z<T> as Info>::handle_info::{{closure}}` symbol.
 
-- Result: **194 target vs 163 reproducer instructions, 123 differing diff lines** (`comparison.diff`). Remaining differences:
-  1. only one saved flag (the target `+0x42` equivalent, emitted at `+0x41`); the target `+0x41` (never read) and `+0x43` (req, set 1 at entry, 0 on move/drop) are missing,
+- Result: **194 target vs 172 reproducer instructions, 116 differing diff lines** (`comparison.diff`). Remaining differences:
+  1. flag order: the reproducer puts the vec-guard flag at `+0x41` and the dead flag at `+0x42`; the target has them swapped;
+  2. the target hoists the loads of `cap, ptr, len, [+0x18]` into registers before the length compare; the reproducer compares `[+0x10]` in memory and loads later,
      so the frame is 0xe0 vs 0xe8 and `r13` is not saved;
-  2. the stack temporary for the inner future sits at `rsp+0` instead of `rsp+0x20`, and the Ready payload is copied with unaligned 16-byte moves instead of
+  3. the inner-future stack temporary is at `rsp+0` instead of `rsp+0x20`, and the Ready payload is copied with unaligned 16-byte moves instead of
      the target scalar + 5 x 16 forwarding into the merged exit block.
-- Negative results (each is worse than or equal to 130 lines): plain `async fn` parameters, real `async-trait 0.1.89` expansion, and explicit `let req = req;`
-  rebinding (all copy `req` into new coroutine storage at `+0x30`); destructured or field-captured request structs; `if/else` and `match` length tests;
-  `Option`-wrapped futures; and no-op `Drop` wrappers on the scalar captures (no flags).
+- Negative results: plain `async fn` parameters, a hand-written shell with `let req = req;`, and real async-trait **without** a droppable `self` (131 lines).
+  Copying `req` into new coroutine storage at `+0x30` happens with async fn / rebinding unless the check form is used. Also negative: destructured or
+  field-captured request structs, `if/else` and `match` length tests, `Option`-wrapped futures, no-op `Drop` wrappers on scalar captures,
+  and an extra droppable ZST parameter (first: 123 lines; last: 122 lines with the correct `+0x42` guard but no `self` flag; with a droppable `self` too: 4 flags).
 
 ## Reproduce
 
 ```sh
 cp -r research/work-items/RE-015-node115-stream-f-logic-wave3-byte-matches/harness work/ia/a1
 cp research/work-items/RE-012-i3921-abci-info-handler-async-triplet/reproducer_main.rs work/ia/a1/mybin/src/main.rs
-(cd work/ia/a1 && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256 CARGO_TARGET_DIR=$PWD/../tgt2 cargo +1.95.0 build --release --locked)
+echo "async-trait = \"=0.1.89\"" >> work/ia/a1/mybin/Cargo.toml
+(cd work/ia/a1 && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256 CARGO_TARGET_DIR=$PWD/../tgt2 cargo +1.95.0 build --release)
 S=$(nm work/ia/tgt2/release/mybin | grep handle_info | grep -v drop_in | head -1 | grep -o "17h[0-9a-f]*E")
 python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a work/ia/tgt2/release/mybin $S
 ```
@@ -66,6 +72,5 @@ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 
 ## Results and limitations
 
 - Matched bytes: 0 / 2,430. No window was added and no gate is requested.
-- Next question: which source construct adds the two extra saved flags (`+0x41` dead, `+0x43` = req), probably a second droppable binding in the
-  async-trait shell, such as a by-value `self` or a droppable handler argument. After that, match the inner polls `0x297e360` / `0x29826c0` / `0x29820d0`
+- Next question: what reorders the dead and vec-guard flags and hoists the capture loads (probably the exact body of the length check).
   and the sibling `0x2968470`.

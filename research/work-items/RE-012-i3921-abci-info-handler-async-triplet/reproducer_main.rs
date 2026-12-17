@@ -441,13 +441,25 @@ impl H for H2 { fn go(req: Vec<u8>, a: u64, b: [u64; 2]) -> Pin<Box<dyn Future<O
 impl H for H3 { fn go(req: Vec<u8>, a: u64, b: [u64; 2]) -> Pin<Box<dyn Future<Output = R> + Send>> {
     Box::pin(async move { let q: &str = black_box("3"); Y(false).await; black_box(q); black_box(&req); black_box((a, b)); black_box(R::V7) }) } }
 
-pub struct Rq { pub data: Vec<u8>, pub a: u64, pub b: [u64; 2] }
 fn check(v: Vec<u8>) -> Result<Vec<u8>, R> { if v.len() > 100 { return Err(R::V344); } Ok(v) }
-pub trait G { fn g(data: Vec<u8>, a: u64, b: [u64; 2]) -> Pin<Box<dyn Future<Output = R> + Send>>; }
-impl<T: H> G for T { fn g(data: Vec<u8>, a: u64, b: [u64; 2]) -> Pin<Box<dyn Future<Output = R> + Send>> { Box::pin(async move { T::go(data, a, b).await }) } }
+pub struct Z<T>(core::marker::PhantomData<T>);
+impl<T> Drop for Z<T> { fn drop(&mut self) {} }
+#[async_trait::async_trait]
+pub trait G { async fn g(self, data: Vec<u8>, a: u64, b: [u64; 2]) -> R; }
+#[async_trait::async_trait]
+impl<T: H + Send + Sync + 'static> G for Z<T> { async fn g(self, data: Vec<u8>, a: u64, b: [u64; 2]) -> R { T::go(data, a, b).await } }
+#[async_trait::async_trait]
+pub trait Info { async fn handle_info(self, req: Vec<u8>, a: u64, b: [u64; 2]) -> R; }
+#[async_trait::async_trait]
+impl<T: H + Send + Sync + 'static> Info for Z<T> {
+    async fn handle_info(self, req: Vec<u8>, a: u64, b: [u64; 2]) -> R {
+        let req = match check(req) { Ok(v) => v, Err(e) => return e };
+        self.g(req, a, b).await
+    }
+}
 fn wrap<X>(x: X) -> X { x }
-pub fn handle_info<T: H>(req: Vec<u8>, a: u64, b: [u64; 2]) -> impl Future<Output = R> + Send {
-    async move { if let Some(__ret) = None::<R> { return __ret; } let __ret: R = { let req = match check(req) { Ok(v) => v, Err(e) => return e }; <T as G>::g(req, a, b).await }; __ret }
+pub fn handle_info<T: H + Send + Sync + 'static>(req: Vec<u8>, a: u64, b: [u64; 2]) -> impl Future<Output = R> + Send {
+    Info::handle_info(Z::<T>(core::marker::PhantomData), req, a, b)
 }
 pub struct Y(bool);
 impl Future for Y { type Output = (); fn poll(mut self: Pin<&mut Self>, _c: &mut Context<'_>) -> Poll<()> { if self.0 { Poll::Ready(()) } else { self.0 = true; Poll::Pending } } }
