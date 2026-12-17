@@ -45,22 +45,38 @@
   entry (slot `0x64df730` = `0x1680e60`, which takes the message pointer,
   its length and a Location). The run stops at `0x5488ed4`.
 - Grid: tags 0, 1, 2 × heights 0, 1, 0x1234, 2^64-1 × freeze heights {0,
-  h-1, h, h+1, 2^64-1}, giving 45 rows.
+  h-1, h, h+1, 2^64-1}, giving 45 rows. Then tags 0, 1, 2 × five (height,
+  freeze) pairs across 2^32: (2^32, 2^32-1), (2^32+5, 5), (5, 2^32+5),
+  (2^32-1, 2^32) and (2^32+5, 2^32+5), giving 15 rows and 60 in all. In the
+  first four pairs, the low dwords order differently from the full values.
+  The 45 grid rows contain no such pair (see "Correction after review").
 
 ## Evidence (observations)
 
-The flag, in the 45 rows (`oracle.tsv`):
+The flag, in the 60 rows (`oracle.tsv`):
 
-| Tag dword at `+0x1c58` | Freeze height vs `+0x28` | Outcome | Drain EDX | Byte `0x64ffe51` |
+| Tag dword at `+0x1c58` | Freeze height vs `+0x28` (u64) | Outcome | Drain EDX | Byte `0x64ffe51` |
 |---|---|---|---|---|
 | not 1 (tags 0 and 2) | any | drain called | 0 | 0 |
 | 1 | below | panic, no drain | - | 0 |
 | 1 | equal | drain called | 1 | 1 |
 | 1 | above | drain called | 0 | 0 |
 
+The comparison is 64-bit. `0x5488e82` is `48 8b 45 28` (`mov rax,
+[rbp+0x28]`) and `0x5488e86` is `48 39 85 60 1c 00 00` (`cmp [rbp+0x1c60],
+rax`). Then `jb 0x5489204` panics and `sete al` gives the flag. The tag
+test (`cmp dword`, `0x5488e79`) reads only the low dword. The tag-1 rows
+across 2^32 follow the full values. (2^32, 2^32-1) and (2^32+5, 5) panic,
+(5, 2^32+5) and (2^32-1, 2^32) give EDX 0, and (2^32+5, 2^32+5) gives EDX 1
+and sets the byte. After the drain, `0x5488eb1..0x5488ecb` repeats the tag
+test and the same 64-bit load and compare (`0x5488eba`, `0x5488ebe`), with
+`jb` to the same panic block (`0x5488ec5`). Only equality reaches the store
+at `0x5488ecd`. The stubbed drain does not write the box, so in every row the
+re-check repeats the first decision.
+
 The panic is "assertion failed: freeze_height >= self.locus.context.height()"
 (`0x929b14`, length 0x3e) at `l1/src/exchange/exchange.rs:607:17`
-(Location `0x64aa278`). Counts: 5 panics, 4 rows with EDX 1, 36 with EDX 0.
+(Location `0x64aa278`). Counts: 7 panics, 5 rows with EDX 1, 48 with EDX 0.
 In every row, including the panics, the collector runs first with RDI = box
 `+0x7c0`, RSI pointing at (3, `0x8000000000000002`), RDX = box `+0x90`, RCX =
 `[rsp+0x1b0]` and R8 = `[rsp+0x1a8]`. The drain gets RDI = box `+0x7c0` and
@@ -72,8 +88,9 @@ The frozen byte. `census.py` finds four RIP references to `0x64ffe51` and
 none to `0x64ffe50`, which code reaches through GOT slot `0x64e0f88`. The
 log sink `0x150b310` reads it at `0x150b3f1` only when byte `+0x14` of its
 first argument is set (`0x150b374`, `0x150b3ec`), and nonzero branches to
-`0x150b91b`. Stores of 1 are at `0x5488ecd` (here, after the drain, only
-for EDX 1), `0x548bfc2` (in `0x54897e0`) and `0x2c74447` (in `0x2c71eb0`).
+`0x150b91b`. Stores of 1 are at `0x5488ecd` (here, after the drain and
+the re-check, only for EDX 1), `0x548bfc2` (in `0x54897e0`) and `0x2c74447`
+(in `0x2c71eb0`).
 
 The state pointer's path. These are pinned bytes, plus the direct-call
 census of every `e8` in `.text`. No RELATIVE slot targets the five callees.
@@ -119,19 +136,30 @@ and `0x64dffc8` and calls `write` in a loop. Reading the record as std
 writer's file with a 16 KiB `BufWriter` and writes its buffer out. This is an
 inference.
 
-Byte controls (each patch must change the oracle):
+Byte controls (each patch must change the oracle; the last column counts
+the changed rows among the 15 across 2^32):
 
-| Control | Patch | Rows changed |
-|---|---|---|
-| tag compared with 0 | `0x5488e7f` 0x01 to 0x00 | 18 |
-| `jb` to `jbe` | `0x5488e8e` 0x82 to 0x86 | 4 |
-| `sete` to `setne` | `0x5488e94` 0x94 to 0x95 | 10 |
-| frozen store 2 | `0x5488ed3` 0x01 to 0x02 | 4 |
-| second `jne` to `je` | `0x5488ecb` 0x75 to 0x74 | 10 |
-| drain self `+0x7c8` | `0x5488e14` 0xc0 to 0xc8 | 45 |
-| time from `+0x68` | `0x5488d90` 0x60 to 0x68 | 45 |
-| assertion length 0x3d | `0x548920c` 0x3e to 0x3d | 5 |
-| state from `[rsp+0x10]` | `0x5488d83` 0x08 to 0x10 | 45 (halts) |
+| Control | Patch | Rows changed (of 60) | Across 2^32 |
+|---|---|---|---|
+| tag compared with 0 | `0x5488e7f` 0x01 to 0x00 | 24 | 6 |
+| `jb` to `jbe` | `0x5488e8e` 0x82 to 0x86 | 5 | 1 |
+| `sete` to `setne` | `0x5488e94` 0x94 to 0x95 | 13 | 3 |
+| frozen store 2 | `0x5488ed3` 0x01 to 0x02 | 5 | 1 |
+| last `jne` to `je` | `0x5488ecb` 0x75 to 0x74 | 13 | 3 |
+| drain self `+0x7c8` | `0x5488e14` 0xc0 to 0xc8 | 60 | 15 |
+| time from `+0x68` | `0x5488d90` 0x60 to 0x68 | 60 | 15 |
+| assertion length 0x3d | `0x548920c` 0x3e to 0x3d | 7 | 2 |
+| state from `[rsp+0x10]` | `0x5488d83` 0x08 to 0x10 | 60 (halts) | 15 |
+| 32-bit load and compare | `0x5488e82`, `0x5488e86` REX 0x48 to 0x40 | 4 | 4 |
+| 32-bit re-check | `0x5488eba`, `0x5488ebe` REX 0x48 to 0x40 | 2 | 2 |
+
+The two REX controls change no grid row. Their changed rows are in
+`records.json` (`width_control_rows`). With the first pair cleared, the
+drain gets EDX 0, 1 and 1 for (2^32, 2^32-1), (2^32+5, 5) and (5, 2^32+5),
+and (2^32-1, 2^32) panics before the drain. The intact re-check still
+panics after the drain for the first two pairs. With the second pair
+cleared, (5, 2^32+5) sets the frozen byte after EDX 0, and (2^32-1, 2^32)
+panics after the drain.
 
 ## Reproduce
 
@@ -152,9 +180,11 @@ Pass `--write` to `verify.py` to regenerate `oracle.tsv` and `records.json`.
 ## Evidence
 
 - Change types: non-ui
-- Test results: `verify.py` PASS with 9/9 byte controls. The new test
-  passes in debug and release. `rust_mutants.py` kills 6/6 mutants. The
-  sibling mutant scripts and verify scripts still pass. See `offline.log`.
+- Test results: `verify.py` PASS with 11/11 byte controls. The test passes
+  in debug and release. `rust_mutants.py` kills 9/9 mutants. Against the
+  45-row oracle the three low-dword mutants survived (6/9, captured before
+  the fix). The sibling mutant scripts and verify scripts still pass. See
+  `offline.log`.
 - Proof of change: this packet, `freeze_block` and
   `FREEZE_HEIGHT_ASSERTION` in `src/bridge/src/finalized_withdrawal.rs`, and
   `src/bridge/tests/ledger_drain_freeze_flag_emulated.rs`.
@@ -167,17 +197,20 @@ Pass `--write` to `verify.py` to regenerate `oracle.tsv` and `records.json`.
 freeze height is set and below the height. Otherwise it returns whether the
 freeze height equals the height. `None` gives false. The test maps the tag
 dword to `Option` the way `0x5488e79` reads it (1 is Some), and compares every
-row's outcome, drain EDX and frozen byte. A second test checks that the
-collector and the drain receive box `+0x7c0` in every row. The doc comment of
-`drain_block` now names the flag. Its behaviour is unchanged.
+row's outcome, drain EDX and frozen byte. It also requires four tag-1 rows
+whose low dwords order differently from the full values, so a regenerated
+oracle cannot drop the rows that pin the u64 comparison. A second test
+checks that the collector and the drain receive box `+0x7c0` in every row.
+The doc comment of `drain_block` now names the flag. Its behaviour is
+unchanged.
 
 ## Results and limitations
 
 The metrics:
-- 45/45 rows interpreted with 0 halts: 5 panics, 4 freeze blocks, 36 others
-- 45/45 model rows equal, and 6/6 Rust mutants killed
-- 9/9 byte controls detected
-- 57 pinned instruction runs, 12 FDE extents, 3 slots, 2 GLOB_DAT symbols
+- 60/60 rows interpreted with 0 halts: 7 panics, 5 freeze blocks, 48 others
+- 60/60 model rows equal, and 9/9 Rust mutants killed
+- 11/11 byte controls detected
+- 65 pinned instruction runs, 12 FDE extents, 3 slots, 2 GLOB_DAT symbols
 - 4 path callees with one direct call site each, `0x5a08720` with two, and
   no RELATIVE slot targeting any of the five
 - 4 RIP references to `0x64ffe51`, 3 of them stores of 1
@@ -195,3 +228,26 @@ native execution and not binary equivalence. These remain open:
 No progress gate is requested. Next question: does `0x567bd50` put S at
 `+0x6b0` behind a zero word at `+0x6a8`, and does the Arc that `0x5a6bfb0`
 returns become `[rsi+0x20]` of `0x4fcb590`?
+
+## Correction after review
+
+An evidence review of 4972dfc9a0 (the first version of this packet) found
+that its rows and mutants did not pin the width of the comparison. That
+version had only the 45 grid rows, and none of them has a (height, freeze)
+pair whose low dwords order differently from the full values. So clearing
+REX.W at `0x5488e82`/`0x5488e86` (a 32-bit load and compare) changed 0/45
+rows. A `freeze_block` that compared `freeze as u32` with `height as u32`
+passed the test. `PINNED` covered `0x5488e79`, `0x5488e8d` and
+`0x5488e93`, but not the 64-bit load and compare. The re-check at
+`0x5488eba`/`0x5488ebe` had the same gap. Both gaps were confirmed on the
+target bytes before the fix. Each REX patch changes no grid row: in
+`records.json`, each REX control's `controls` count equals its
+`controls_rows_across_2_32` count. The three low-dword mutants survived
+against the 45-row oracle and test (`offline.log`). The model was right and
+is unchanged.
+
+This revision adds the 15 rows across 2^32, pins both decision sequences
+(eight more runs, 65 in all), adds the two REX controls and the three
+low-dword mutants, and adds the four-row requirement to the test. The 45
+original rows are unchanged and are still the first 45 rows of
+`oracle.tsv`.

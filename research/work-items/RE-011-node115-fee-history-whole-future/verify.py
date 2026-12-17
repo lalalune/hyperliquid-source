@@ -119,6 +119,21 @@ CELLS = (0x64FDA40, 0x64FDA50, 0x64FDA60, 0x64FDA70)   # lazy chain-spec cells, 
 SENTINEL_PARAMS = [(0xD0D00000 + k, 0xE0E00000 + k) for k in range(4)]
 
 # (address, op, a, b, condition, target): decoded fields the claim depends on.
+# Percentile admission 0x2a20053..0x2a200b4 (raw bytes): only the left member of each pair is bounded.
+HUNDRED = 0x459498
+PERCENTILE_CHECK = [
+    (0x2A20053, "4883fa64", "cmp rdx, 0x64: at most 100 percentiles"),
+    (0x2A20066, "40b517", "mov bpl, 0x17: tag 23, invalid reward percentiles"),
+    (0x2A20083, "f20f10050d94a3fd", "movsd xmm0, [0x459498]"),
+    (0x2A20090, "4883fa02", "cmp rdx, 2: fewer than two elements left end the loop"),
+    (0x2A20094, "0f82f1fdffff", "jb 0x2a1fe8b"),
+    (0x2A2009A, "f20f104ff8", "movsd xmm1, [rdi-8]: the left member"),
+    (0x2A2009F, "660f2ec8", "ucomisd xmm1, xmm0"),
+    (0x2A200A3, "77b4", "ja 0x2a20059: left member above 100.0"),
+    (0x2A200A8, "660f2e0f", "ucomisd xmm1, [rdi]: left against right"),
+    (0x2A200B0, "76de", "jbe 0x2a20090: ordered pair, next"),
+]
+
 INSNS = [
     # count cap and the explicit-number selector
     (0x2A1FE8B, "cmp", ("r", x.RAX), ("i", 5), None, None),
@@ -640,7 +655,21 @@ def fee_history(run):
             "caps": [vectors[n][1] for n in ("base", "ratio", "blob", "blobratio")], "reward_caps": reward_caps}
 
 
+STAGES = {0x2A0ACC0: "range read", 0x2A20B22: "body", 0x2A20E11: "reward rows", 0x23558A4: "underflow panic", 0x2A21414: "tail"}
+
+
 def drive(run, case, fill, polls=("scan",)):
+    """drive_once with the stages (first instructions) this drive reached."""
+    everything, run.m.seen = run.m.seen, set()
+    try:
+        result = drive_once(run, case, fill, polls)
+    finally:
+        reached, run.m.seen = run.m.seen, everything | run.m.seen
+    result["stages"] = ",".join(name for va, name in STAGES.items() if va in reached) or "none"
+    return result
+
+
+def drive_once(run, case, fill, polls=("scan",)):
     """Poll the future from its unresumed state until it returns; describe the outcome."""
     run.fresh(case, fill, polls)
     put_future(run, case)
@@ -746,6 +775,19 @@ def cases():
         case("reward-underflow", 2, 181, [block(180, 1, 10, 100, txs((5, 10))),
                                           block(181, 1, 10, 100, txs((5, 5_000), (6, 3_000)))], [50.0]),
         case("gap", 3, 192, [block(190, 1, 1, 2), block(192, 1, 1, 2)], [50.0]),
+        # RE-011-node115-fee-history-range-rows/reward-order-3922: gap-newest with the cumulative gas
+        # of underflow-1 in block 8, then the same store with height 10 restored.
+        case("reward-order-gap", 3, 10, [block(8, 5, 9, 18, txs((6, 4), (6, 3), (6, 9))), block(9, 7, 1, 2)],
+             [50.0]),
+        case("reward-order-restored", 3, 10, [block(8, 5, 9, 18, txs((6, 4), (6, 3), (6, 9))), block(9, 7, 1, 2),
+                                              block(10, 7, 1, 2)], [50.0]),
+        # RE-011-node115-fee-history-request-admission/percentile-pair-exits: the pair loop leaves the last
+        # percentile unbounded (the store of fee_history_handler.rs percentile_pairs_gate_weighted_rewards).
+        case("percentile-101", 1, 1, [block(1, 0, 100, 200, txs((1, 50), (2, 100)))], [101.0]),
+        case("percentile-50-101", 1, 1, [block(1, 0, 100, 200, txs((1, 50), (2, 100)))], [50.0, 101.0]),
+        case("percentile-pair-above-100", 1, 1, [block(1, 0, 100, 200, txs((1, 50), (2, 100)))],
+             [50.0, 101.0, 102.0]),
+        case("percentile-descending", 1, 1, [block(1, 0, 100, 200, txs((1, 50), (2, 100)))], [50.0, 100.0, 99.0]),
     ]
     return out
 
@@ -799,7 +841,7 @@ def line(case, result):
 
 
 def comparable(result):
-    return {k: v for k, v in result.items() if k not in ("rows", "pending")}
+    return {k: v for k, v in result.items() if k not in ("rows", "pending", "stages")}
 
 
 # -- static facts ----------------------------------------------------------------------------
@@ -828,6 +870,12 @@ def static_facts(image):
         assert read(cell + 8, 8) == (3).to_bytes(8, "little"), hex(cell)
     facts.append("cells %s start with Once state 3 in the file; served as complete (0) here" %
                  ",".join("%#x" % c for c in CELLS))
+    for va, encoding, meaning in PERCENTILE_CHECK:
+        assert read(va, len(encoding) // 2).hex() == encoding, hex(va)
+        facts.append("bytes %#x %s (%s)" % (va, encoding, meaning))
+    hundred = struct.unpack("<d", read(HUNDRED, 8))[0]
+    assert hundred == 100.0 and 0x2A2008B + struct.unpack("<i", read(0x2A20087, 4))[0] == HUNDRED
+    facts.append("data %#x f64 %r (the bound loaded at 0x2a20083)" % (HUNDRED, hundred))
     for va, op, a, b, cc, target in INSNS:
         row = x.decode(read, va)
         got = (row.op, row.a if a is not None else None, row.b if b is not None else None,
@@ -841,6 +889,8 @@ def static_facts(image):
 
 # -- negative controls -----------------------------------------------------------------------
 CONTROLS = [
+    ("pair-loop-bounds-last", "the pair loop at 0x2a20090 also runs with one element left (cmp rdx, 1)",
+     {0x2A20093: 0x01}, "percentile-101"),
     ("count-cap-6", "the block count is capped at 6 instead of 5",
      {0x2A1FE8E: 0x06, 0x2A1FE98: 0x06, 0x2A1FE9D: 0x06}, "capped-seven"),
     ("cumulative-from-log-count", "the receipt copy reads the cumulative gas at +0x10 (the log count)",
@@ -878,7 +928,7 @@ def main():
         print("  " + fact)
 
     run = Run(image)
-    lines, reference, steps = [], {}, 0
+    lines, reference, stages = [], {}, {}
     for item in cases():
         result = drive(run, item, FILLS[0])
         other = drive(run, item, FILLS[1])
@@ -886,7 +936,28 @@ def main():
         reference[item["name"]] = comparable(result)
         lines.append(line(item, result))
         extra = (" ; " + result["rows"]) if result["outcome"] == "ok" else ""
-        print("%s: %s%s" % (item["name"], result["outcome"], extra))
+        print("%s: %s%s ; stages %s" % (item["name"], result["outcome"], extra, result["stages"]))
+        stages[item["name"]] = (result["outcome"], result["stages"])
+    # A missing height fails the request before any per-block work; restoring it reaches the
+    # reward underflow of block 8 (the first row) before block 9's body.
+    for name in ("gap", "reward-order-gap"):
+        assert stages[name] == ("error:0x9", "range read"), (name, stages[name])
+    assert stages["reward-order-restored"] == (
+        "panic:sub-overflow:23558a4:z_forks/reth-rpc-eth-types/src/fee_history.rs:34:28",
+        "range read,body,reward rows,underflow panic"), stages["reward-order-restored"]
+    print("reward order: the gap stores fail with tag 9 after the range read 0x2a0acc0 and before the body"
+          " 0x2a20b22; with height 10 restored the first row's reward window panics at 0x23558a4 and the tail"
+          " 0x2a21414 is not reached")
+    # Percentile pairs: an unordered pair or a left member above 100.0 fails before the range read; a last
+    # (or lone) member above 100.0 is accepted and selects the last transaction's reward.
+    for name in ("percentile-pair-above-100", "percentile-descending"):
+        assert stages[name] == ("error:0x17", "none"), (name, stages[name])
+    for name in ("percentile-101", "percentile-50-101"):
+        assert stages[name] == ("ok", "range read,body,reward rows,tail"), (name, stages[name])
+    assert reference["percentile-101"]["reward"] == [[2]], reference["percentile-101"]["reward"]
+    assert reference["percentile-50-101"]["reward"] == [[1, 2]], reference["percentile-50-101"]["reward"]
+    print("percentile pairs: [101] -> reward [[2]] and [50,101] -> [[1,2]] through the body, reward rows and tail;"
+          " [50,101,102] and [50,100,99] -> tag 0x17 before the range read")
     # One case resumed after a pending join: the same value as the single poll.
     resumed = drive(run, cases()[2], FILLS[0], polls=("pending", "scan"))
     assert resumed["pending"] == 1 and comparable(resumed) == reference["five-blocks-growth"]

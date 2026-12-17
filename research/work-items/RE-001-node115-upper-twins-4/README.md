@@ -38,3 +38,20 @@ research/byte-windows/deps-wave-3929.json were registered at 16 of these
 starts from independent dependency builds: 0x4126dd0, 0x41270e0, 0x4127f30, 0x4128020, 0x4128200, 0x4128450, 0x41284b0, 0x4128630, 0x41289a0, 0x4128a00, 0x4128ba0, 0x526f060, 0x526fcb0, 0x52707d0, 0x5271560, 0x52716d0.
 Those are the stronger evidence, so the 16 records stay in comparison.json but
 are not registered; 117 registered windows remain from this packet.
+
+## Rule (h) retirement (2026-12-17)
+
+An audit (`../RE-001-node115-upper-twins/rule_h_audit.py`, output
+`../RE-001-node115-upper-twins/rule-h-audit.json` and `rule-h-audit.log`)
+found that relocation masking hid different callees or data in most records
+of this packet: 112 of 133 records
+(58,243 bytes) have at least one PC-relative relocation field
+that resolves to a different address in twin and sibling. Reusing the
+sibling's source for such a twin is not allowed (rule (h)), so their windows
+were removed from the registry. They stay listed in `comparison.json` as
+unregistered records; `retired_starts` in the audit names them.
+
+21 records (5,306 bytes) resolve every
+masked site to the same address; 21 of them remain
+registered (the rest were retired earlier for collisions with other packets).
+Counts and statements above this section predate the audit.

@@ -38,6 +38,13 @@ class RegistryLoss(unittest.TestCase):
     def test_two_revision_compare(self):
         self.assertEqual(rl.compare(self.ours, self.theirs), (["c", "new-ours"], ["b"]))
 
+    def test_same_extent_replacement_is_superseded_not_lost(self):
+        a = {"id": "old-x", "target": "node115", "start": 16, "end": 32}
+        b = {"id": "new-x", "target": "node115", "start": 16, "end": 32}
+        c = {"id": "gone", "target": "node115", "start": 48, "end": 64}
+        sup, real = rl.superseded(["old-x", "gone"], [{"old-x": a, "gone": c}], {"new-x": b})
+        self.assertEqual((sup, real), (["old-x"], ["gone"]))
+
     def test_file_loss(self):
         base = {"a.py": "1", "b.py": "1", "README.md": "1"}
         ours = {"a.py": "2", "b.py": "1", "new.json": "1", "README.md": "2"}

@@ -1,0 +1,110 @@
+$ python3 research/work-items/RE-005-node115-tagged-serializer-struct/check.py --write
+ELF a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc rustc 1.95.0 (59807616e 2026-04-14)
+main.rs sha256 22eba2f1e5d1be16147b941be918f96bf59eb0d7c4d9b3a46ed1f56a6655755c
+candidate TaggedSerializer::serialize_struct copies: 467 B, 506 B
+== _ZN94_$LT$serde..private..ser..TaggedSerializer$LT$S$GT$$u20$as$u20$serde_core..ser..Serializer$GT$16serialize_struct17h78b94fcbea1e3f0fE 0x5115e30: target 467 B / 119 ins, candidate 467 B / 119 ins, equal normalized ins: 119 with relative jump targets, 119 with jump targets masked
+== 0x5115e30..0x5116003 proof: 426/467 bytes raw-equal; 11 relocation fields (44 bytes); outside them 423/423 equal
+  +0x31 PC32 to 0x455fd0: 16-byte constant 'rivate::RawValue' equal
+  +0x39 PC32 to 0x4536b0: 16-byte constant '$serde_json::pri' equal
+  +0xcc PC32 to 0x455fd0: 16-byte constant 'rivate::RawValue' equal
+  +0xd4 PC32 to 0x4536b0: 16-byte constant '$serde_json::pri' equal
+  +0x116 GOTPCREL GOT slot 0x64df508 GLOB_DAT memcpy
+  +0x12d PLT32 to 0x509a2b0: NOT body-equal here: candidate _ZN10serde_core3ser12SerializeMap15serialize_entry is 264 B, target 524 B; destination is the start of registered window node115-w4-thinlto-vendored-crates-509a2b0 (serde_core (1.0.229) _ZN10serde_core3ser12SerializeMap15serialize_entry17hb40ef00e9d6186d7E, same mangled path); registered window node115-w4-thinlto-vendored-crates-509a2b0
+  +0x167 GOTPCREL GOT slot 0x64e0b08 RELATIVE -> 0x5c54800 (candidate import _ZN10serde_json5error5Error6syntax), candidate body equal outside relocations
+  +0x18e PLT32 to 0x5963a10: NOT body-equal here: candidate _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle is 127 B, target 142 B; destination is the start of registered window node115-coll-w12-5963a10 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E, same mangled path); registered window node115-coll-w12-5963a10
+  +0x1b6 PLT32 to 0x5963a10: NOT body-equal here: candidate _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle is 127 B, target 142 B; destination is the start of registered window node115-coll-w12-5963a10 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E, same mangled path); registered window node115-coll-w12-5963a10
+  +0x1c9 PC32 to 0x64a1f38: Location line 293 column 67 equal; file /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/ser.rs in #115, /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.229/src/private/ser.rs in the candidate (same crate-relative path serde/src/private/ser.rs)
+  +0x1cf GOTPCREL GOT slot 0x64df520 RELATIVE -> 0x1681da0 (candidate import _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow), candidate body equal outside relocations
+  CFI: target FDE 15 rows equal to a candidate FDE: LOC CFA rbx r12 r13 r14 r15 ra | +0 rsp+8 u u u u u c-8 | +2 rsp+16 u u u u u c-8 | +4 rsp+24 u u u u u c-8 | +6 rsp+32 u u u u u c-8 | +8 rsp+40 u u u u u c-8 | +9 rsp+48 u u u u u c-8 | +d rsp+96 c-48 c-40 c-32 c-24 c-16 c-8 | +141 rsp+48 c-48 c-40 c-32 c-24 c-16 c-8 | +142 rsp+40 c-48 c-40 c-32 c-24 c-16 c-8 | +144 rsp+32 c-48 c-40 c-32 c-24 c-16 c-8 | +146 rsp+24 c-48 c-40 c-32 c-24 c-16 c-8 | +148 rsp+16 c-48 c-40 c-32 c-24 c-16 c-8 | +14a rsp+8 c-48 c-40 c-32 c-24 c-16 c-8 | +14b rsp+96 c-48 c-40 c-32 c-24 c-16 c-8
+  LSDA: none in target or candidate
+== _ZN94_$LT$serde..private..ser..TaggedSerializer$LT$S$GT$$u20$as$u20$serde_core..ser..Serializer$GT$16serialize_struct17h78b94fcbea1e3f0fE 0x26101a0: target 467 B / 119 ins, candidate 467 B / 119 ins, equal normalized ins: 119 with relative jump targets, 119 with jump targets masked
+== 0x26101a0..0x2610373 proof: 423/467 bytes raw-equal; 11 relocation fields (44 bytes); outside them 423/423 equal
+  +0x31 PC32 to 0x455fd0: 16-byte constant 'rivate::RawValue' equal
+  +0x39 PC32 to 0x4536b0: 16-byte constant '$serde_json::pri' equal
+  +0xcc PC32 to 0x455fd0: 16-byte constant 'rivate::RawValue' equal
+  +0xd4 PC32 to 0x4536b0: 16-byte constant '$serde_json::pri' equal
+  +0x116 GOTPCREL GOT slot 0x64df508 GLOB_DAT memcpy
+  +0x12d PLT32 to 0x25b5d60: NOT proven: unregistered FDE 0x25b5d60..0x25b5f6a (522 B); candidate _ZN10serde_core3ser12SerializeMap15serialize_entry is 264 B
+  +0x167 GOTPCREL GOT slot 0x64e0b08 RELATIVE -> 0x5c54800 (candidate import _ZN10serde_json5error5Error6syntax), candidate body equal outside relocations
+  +0x18e PLT32 to 0x231e050: NOT body-equal here: candidate _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle is 127 B, target 142 B; destination is the start of registered window node115-coll-w12-231e050 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E, same mangled path); registered window node115-coll-w12-231e050
+  +0x1b6 PLT32 to 0x231e050: NOT body-equal here: candidate _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle is 127 B, target 142 B; destination is the start of registered window node115-coll-w12-231e050 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E, same mangled path); registered window node115-coll-w12-231e050
+  +0x1c9 PC32 to 0x6433c28: Location line 293 column 67 equal; file /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/ser.rs in #115, /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.229/src/private/ser.rs in the candidate (same crate-relative path serde/src/private/ser.rs)
+  +0x1cf GOTPCREL GOT slot 0x64df520 RELATIVE -> 0x1681da0 (candidate import _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow), candidate body equal outside relocations
+  CFI: target FDE 15 rows equal to a candidate FDE: LOC CFA rbx r12 r13 r14 r15 ra | +0 rsp+8 u u u u u c-8 | +2 rsp+16 u u u u u c-8 | +4 rsp+24 u u u u u c-8 | +6 rsp+32 u u u u u c-8 | +8 rsp+40 u u u u u c-8 | +9 rsp+48 u u u u u c-8 | +d rsp+96 c-48 c-40 c-32 c-24 c-16 c-8 | +141 rsp+48 c-48 c-40 c-32 c-24 c-16 c-8 | +142 rsp+40 c-48 c-40 c-32 c-24 c-16 c-8 | +144 rsp+32 c-48 c-40 c-32 c-24 c-16 c-8 | +146 rsp+24 c-48 c-40 c-32 c-24 c-16 c-8 | +148 rsp+16 c-48 c-40 c-32 c-24 c-16 c-8 | +14a rsp+8 c-48 c-40 c-32 c-24 c-16 c-8 | +14b rsp+96 c-48 c-40 c-32 c-24 c-16 c-8
+  LSDA: none in target or candidate
+== NOT MATCHED: PrettyFormatter copy 0x5116100 (784 B) vs candidate 506 B: target 784 B / 182 ins, candidate 506 B / 127 ins, equal normalized ins: 99 with relative jump targets, 111 with jump targets masked
+  replace T 11 je +2f6
+          C 11 je +1e0
+  replace T 4a je +201
+          C 4a je +165
+  replace T 58 je +303
+          C 58 je +1ed
+  replace T 74 je +22a
+          C 74 je +18e
+  replace T c1 mov r15, qword ptr [rsi + 0x30]
+          C c1 mov rcx, qword ptr [rsi + 0x30]
+  replace T cd jne +148
+          C cd jne +13d
+  replace T d3 jne +209
+          C d3 jne +16d
+  replace T ff jne +209
+          C ff jne +16d
+  replace T 10a mov r12, qword ptr [rax]; 10d mov rax, qword ptr [r12]; 111 mov r13, qword ptr [r12 + 0x10]; 116 sub rax, r13
+          C 106 mov r15, qword ptr [rax]; 109 mov rax, qword ptr [r15]; 10c mov r12, qword ptr [r15 + 0x10]; 110 sub rax, r12
+  replace T 11c ja +2d3
+          C 116 ja +1b8
+  replace T 125 je +13b; 127 mov rdi, qword ptr [r12 + 8]; 12c add rdi, r13; 12f mov rsi, r15
+          C 11f je +134; 121 mov rdi, qword ptr [r15 + 8]; 125 add rdi, r12; 128 mov rsi, rcx
+  replace T 13b add r13, r14; 13e mov qword ptr [r12 + 0x10], r13; 143 jmp +1e7
+          C 134 add r12, r14; 137 mov qword ptr [r15 + 0x10], r12; 13b jmp +14b
+  insert T 
+         C 143 mov r8, r14
+  delete T 153 cmp byte ptr [rsp], 1; 157 je +254; 15d mov r13, qword ptr [rsp + 8]; 162 mov r12, qword ptr [r13]; 166 mov rax, qword ptr [r12]; 16a mov rsi, qword ptr [r12 + 0x10]; 16f sub rax, rsi; 172 cmp rax, 1; 176 jbe +26d; 17c mov rax, qword ptr [r12 + 8]; 181 mov word ptr [rax + rsi], 0x203a; 187 add rsi, 2; 18b mov qword ptr [r12 + 0x10], rsi; 190 mov r12, qword ptr [r13]; 194 mov rsi, qword ptr [r12 + 0x10]; 199 cmp qword ptr [r12], rsi; 19d je +28f; 1a3 mov rax, qword ptr [r12 + 8]; 1a8 mov byte ptr [rax + rsi], 0x22; 1ac inc rsi; 1af mov qword ptr [r12 + 0x10], rsi; 1b4 mov rdi, r12; 1b7 mov rsi, r15; 1ba mov rdx, r14; 1bd call REL; 1c2 mov rsi, qword ptr [r12 + 0x10]; 1c7 cmp qword ptr [r12], rsi; 1cb je +2b1; 1d1 mov rax, qword ptr [r12 + 8]; 1d6 mov byte ptr [rax + rsi], 0x22; 1da inc rsi; 1dd mov qword ptr [r12 + 0x10], rsi; 1e2 mov byte ptr [r13 + 0x20], 1
+         C 
+  replace T 228 jmp +1f0
+          C 18c jmp +154
+  replace T 254 lea rdi, [rip]; 25b lea rdx, [rip]; 262 mov esi, 0x28; 267 call qword ptr [rip]; 26d mov edx, 2
+          C 1b8 mov r13, rcx
+  replace T 27d mov rdi, r12; 280 call REL; 285 mov rsi, qword ptr [r12 + 0x10]; 28a jmp +17c; 28f mov edx, 1; 294 mov ecx, 1; 299 mov r8d, 1; 29f mov rdi, r12; 2a2 call REL; 2a7 mov rsi, qword ptr [r12 + 0x10]; 2ac jmp +1a3; 2b1 mov edx, 1; 2b6 mov ecx, 1; 2bb mov r8d, 1; 2c1 mov rdi, r12; 2c4 call REL; 2c9 mov rsi, qword ptr [r12 + 0x10]; 2ce jmp +1d1; 2d3 mov ecx, 1; 2d8 mov r8d, 1; 2de mov rdi, r12; 2e1 mov rsi, r13
+          C 1c6 mov rdi, r15; 1c9 mov rsi, r12
+  replace T 2ec mov r13, qword ptr [r12 + 0x10]; 2f1 jmp +127
+          C 1d4 mov rcx, r13; 1d7 mov r12, qword ptr [r15 + 0x10]; 1db jmp +121
+== NOT MATCHED: PrettyFormatter copy 0x260fcc0 (784 B) vs candidate 506 B: target 784 B / 182 ins, candidate 506 B / 127 ins, equal normalized ins: 99 with relative jump targets, 111 with jump targets masked
+  replace T 11 je +2f6
+          C 11 je +1e0
+  replace T 4a je +201
+          C 4a je +165
+  replace T 58 je +303
+          C 58 je +1ed
+  replace T 74 je +22a
+          C 74 je +18e
+  replace T c1 mov r15, qword ptr [rsi + 0x30]
+          C c1 mov rcx, qword ptr [rsi + 0x30]
+  replace T cd jne +148
+          C cd jne +13d
+  replace T d3 jne +209
+          C d3 jne +16d
+  replace T ff jne +209
+          C ff jne +16d
+  replace T 10a mov r12, qword ptr [rax]; 10d mov rax, qword ptr [r12]; 111 mov r13, qword ptr [r12 + 0x10]; 116 sub rax, r13
+          C 106 mov r15, qword ptr [rax]; 109 mov rax, qword ptr [r15]; 10c mov r12, qword ptr [r15 + 0x10]; 110 sub rax, r12
+  replace T 11c ja +2d3
+          C 116 ja +1b8
+  replace T 125 je +13b; 127 mov rdi, qword ptr [r12 + 8]; 12c add rdi, r13; 12f mov rsi, r15
+          C 11f je +134; 121 mov rdi, qword ptr [r15 + 8]; 125 add rdi, r12; 128 mov rsi, rcx
+  replace T 13b add r13, r14; 13e mov qword ptr [r12 + 0x10], r13; 143 jmp +1e7
+          C 134 add r12, r14; 137 mov qword ptr [r15 + 0x10], r12; 13b jmp +14b
+  insert T 
+         C 143 mov r8, r14
+  delete T 153 cmp byte ptr [rsp], 1; 157 je +254; 15d mov r13, qword ptr [rsp + 8]; 162 mov r12, qword ptr [r13]; 166 mov rax, qword ptr [r12]; 16a mov rsi, qword ptr [r12 + 0x10]; 16f sub rax, rsi; 172 cmp rax, 1; 176 jbe +26d; 17c mov rax, qword ptr [r12 + 8]; 181 mov word ptr [rax + rsi], 0x203a; 187 add rsi, 2; 18b mov qword ptr [r12 + 0x10], rsi; 190 mov r12, qword ptr [r13]; 194 mov rsi, qword ptr [r12 + 0x10]; 199 cmp qword ptr [r12], rsi; 19d je +28f; 1a3 mov rax, qword ptr [r12 + 8]; 1a8 mov byte ptr [rax + rsi], 0x22; 1ac inc rsi; 1af mov qword ptr [r12 + 0x10], rsi; 1b4 mov rdi, r12; 1b7 mov rsi, r15; 1ba mov rdx, r14; 1bd call REL; 1c2 mov rsi, qword ptr [r12 + 0x10]; 1c7 cmp qword ptr [r12], rsi; 1cb je +2b1; 1d1 mov rax, qword ptr [r12 + 8]; 1d6 mov byte ptr [rax + rsi], 0x22; 1da inc rsi; 1dd mov qword ptr [r12 + 0x10], rsi; 1e2 mov byte ptr [r13 + 0x20], 1
+         C 
+  replace T 228 jmp +1f0
+          C 18c jmp +154
+  replace T 254 lea rdi, [rip]; 25b lea rdx, [rip]; 262 mov esi, 0x28; 267 call qword ptr [rip]; 26d mov edx, 2
+          C 1b8 mov r13, rcx
+  replace T 27d mov rdi, r12; 280 call REL; 285 mov rsi, qword ptr [r12 + 0x10]; 28a jmp +17c; 28f mov edx, 1; 294 mov ecx, 1; 299 mov r8d, 1; 29f mov rdi, r12; 2a2 call REL; 2a7 mov rsi, qword ptr [r12 + 0x10]; 2ac jmp +1a3; 2b1 mov edx, 1; 2b6 mov ecx, 1; 2bb mov r8d, 1; 2c1 mov rdi, r12; 2c4 call REL; 2c9 mov rsi, qword ptr [r12 + 0x10]; 2ce jmp +1d1; 2d3 mov ecx, 1; 2d8 mov r8d, 1; 2de mov rdi, r12; 2e1 mov rsi, r13
+          C 1c6 mov rdi, r15; 1c9 mov rsi, r12
+  replace T 2ec mov r13, qword ptr [r12 + 0x10]; 2f1 jmp +127
+          C 1d4 mov rcx, r13; 1d7 mov r12, qword ptr [r15 + 0x10]; 1db jmp +121
+TOTAL 2 functions, 934 bytes, all equal outside relocations

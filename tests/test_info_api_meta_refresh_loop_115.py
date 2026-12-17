@@ -25,7 +25,8 @@ class MetaRefreshLoopPacket(unittest.TestCase):
         log = (HERE / "offline.log").read_text()
         self.assertIn("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", log)
         expected = {"final": 17, "query_before_sleep": 51, "arc_new_inside_store": 26,
-                    "scope_inline_never": 21, "nounwind_drops": 28, "async_fn": 72}
+                    "scope_inline_never": 21, "nounwind_drops": 28, "async_fn": 72,
+                    "impl_future_query": 17, "match_sleep": 17, "cgu256": 20, "diag_no_branch_fold": 9}
         blocks = log.split("== ")[1:]
         got = {b.split()[0]: int(b.split("diff=")[1].split()[0]) for b in blocks}
         self.assertEqual(got, expected)

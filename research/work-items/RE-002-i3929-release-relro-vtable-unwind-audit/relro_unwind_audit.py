@@ -400,7 +400,12 @@ def analyze_target_static(target_path: Path):
 
 
 def cross_reference_byte_windows(repo_root: Path, fdes, dr_text_unique_fdes) -> dict:
-    bw = load_json(repo_root / 'research/byte-windows.json')
+    # research/byte-windows.json is an index of shards; load_registry joins them.
+    tools = str(Path(__file__).resolve().parents[3] / 'tools')
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    from byte_progress import load_registry
+    bw = load_registry(repo_root)
     matched_all = {w['start'] for w in bw['windows'] if w.get('target') == 'node115'}
     matched_fp = {
         w['start']

@@ -6,13 +6,15 @@ rows and decoded instructions, and the begin step's record writes are interprete
 tools/x86_115.py. The binary is never executed. `Image` (ELF, FDE, LSDA and relocation views) and `REG64` come from the
 landed packet RE-008-node115-link-staking-second-write-exits/verify.py (imported, not copied).
 
-Every check has a name. Each control mutates target bytes in memory and must be rejected.
+Every check has a name. The semantic checks run first and the witness rows last, so a control that mutates a
+witnessed instruction is still caught by the semantic check it targets. Each control must be rejected by its own check.
 
     python3 research/work-items/RE-008-node115-apply-block-height-order/verify.py            # check vs records.json
     python3 research/work-items/RE-008-node115-apply-block-height-order/verify.py --write    # rewrite records.json
 """
 
 import argparse
+import ast
 import copy
 import importlib.util
 import json
@@ -459,8 +461,8 @@ def output_words(img, cfgs, flows):
     c = "output_words"
     apply, fa = cfgs[APPLY], flows[APPLY]
     for store in (0x5A06028, 0x5A06034, 0x5A06064, 0x5A06070):
-        require(reaching_defs(apply, "rax", store) == {0x5A06001}, c, f"rax at {store:#x}")
-        require(fa.state[store][0].get("rax") == ("OUT", 0), c, f"rax at {store:#x} is not the output pointer")
+        require(reaching_defs(apply, "rax", store) == {0x5A06001}, "output_pointer_defs", f"rax defs at {store:#x}")
+        require(fa.state[store][0].get("rax") == ("OUT", 0), "output_pointer_flow", f"rax at {store:#x} is not out")
 
     def key(fl, va, k):
         return fl.sp_at(va) + mem_disp(img, va, k, c)
@@ -514,18 +516,18 @@ def output_words(img, cfgs, flows):
 
 # ------------------------------------------------------------------------------------------------ section 3
 def serial_staging(img, cfgs, flows):
-    c = "serial_staging"
+    c = "serial_staging_defs"
     ser, fs = cfgs[SERIAL], flows[SERIAL]
     defs = {reg: reaching_defs(ser, reg, va) for reg, va in
             (("rbp", 0x59ECD2D), ("r12", 0x59ECD28), ("r13", 0x59ECC63), ("rcx", 0x59ECD83))}
     want = {"rbp": {0x59ECC67}, "r12": {0x59ECC63}, "r13": {0x59ECC4D}, "rcx": {0x59ECD76}}
     require(defs == want, c, f"reaching definitions {({k: sorted(map(str, v)) for k, v in defs.items()})}")
-    dst = fs.state[0x59ECD2D][0].get("rbp")
-    require(dst is not None and dst[0] == "SP", c, f"staging base {dst}")
+    c = "serial_staging_base"  # every store base in the block, rbp at 0x59ecd2d included, resolves to the stack
     stores = [a for a in sorted(ser.ins) if 0x59ECD28 <= a <= 0x59ECD72 and is_store(ser.ins[a])]
     bases = {(fs.state[a][0].get(norm(ser.ins[a].reg_name(ser.ins[a].operands[0].mem.base))) or ("?",))[0]
              for a in stores}
     require(bases == {"SP"}, c, f"copy block bases {bases}")
+    dst = fs.state[0x59ECD2D][0].get("rbp", ("?", 0))  # the store at 0x59ecd2d is in the block, so this is SP
     span = sorted(ser.ins[a].operands[0].mem.disp for a in stores)
     return {"rbp_reaching_definitions_at_0x59ecd2d": [h(a) for a in sorted(defs["rbp"])],
             "copy_destination": f"stack, entry rsp {dst[1]:#x} (rsp+0x48), bytes +{span[0]:#x}..+{span[-1] + 8:#x}",
@@ -696,54 +698,136 @@ def analyse(img, ximg, patches=None):
              BEGIN: Flow(cfgs[BEGIN], {"rsi": ("ENG", SLOT)}),
              DISPATCH: Flow(cfgs[DISPATCH], {"rsi": ("ENG", SLOT), "rdi": ("DOUT", 0)}),
              SERIAL: Flow(cfgs[SERIAL], {"rcx": ("ENV", 0)})}
-    res = {"target_sha256": L.PIN, "witness_instructions": witness(img)}
+    res = {"target_sha256": L.PIN}
     res["begin_before_dispatch"] = begin_before_dispatch(img, cfgs, flows)
     res["begin_vectors"] = begin_vectors(ximg, patches)
     res["output_words"] = output_words(img, cfgs, flows)
     res["serial_staging"] = serial_staging(img, cfgs, flows)
+    res["witness_instructions"] = witness(img)
     return res
 
 
-CONTROLS = {
-    "output_pointer_overwritten_0x5a06009": [(0x5A0600B, b"\x84")],
-    "vec_empty_ptr_8_to_0x10_0x5b786d2": [(0x5B786D9, b"\x10")],
-    "serial_drop_element_0x38_to_0x30_0x59ed08c": [(0x59ED08F, b"\x30")],
-    "nop_staging_base_0x59ecc67": [(0x59ECC67, b"\x90" * 5)],
-    "rbp_redefined_in_staging_loop_0x59ecd1e": [(0x59ECD1E, b"\x48\x89\xc5\x90")],
-    "nop_begin_call_0x5a04fe9": [(BEGIN_CALL, b"\x90" * 5)],
-    "branch_over_begin_call_at_0x5a04fca": [(0x5A04FCA, bytes([0x74, 0x5A04FEE - 0x5A04FCC, 0x90, 0x90]))],
-    "nop_height_store_0x54838e5": [(HEIGHT_STORE, b"\x90" * 4)],
-    "nop_time_store_0x54838c6": [(0x54838C6, b"\x90" * 4)],
-    "height_wraps_instead_of_saturating_0x54838e1": [(0x54838E1, b"\x48\x89\xf2\x90")],
+def uleb(b, p):
+    r = s = 0
+    while True:
+        v = b[p]
+        p += 1
+        r |= (v & 0x7F) << s
+        s += 7
+        if not v & 0x80:
+            return r, p
+
+
+def lsda_catch_edits(img):
+    """Edits that point the dispatch call's call-site row at action 1 and make action 1's filter +1 (a catch)."""
+    f = img.func(APPLY)
+    o = img.off(f["lsda"])
+    b = img.data
+    require(b[o] == 0xFF and b[o + 1] == 0x9B, "controls", "LSDA header")
+    _, p = uleb(b, o + 2)
+    require(b[p] == 0x01, "controls", "call-site encoding")
+    n, p = uleb(b, p + 1)
+    end = p + n
+    while p < end:
+        st, p = uleb(b, p)
+        ln, p = uleb(b, p)
+        _, p = uleb(b, p)
+        ac_at = p
+        ac, p = uleb(b, p)
+        if f["start"] + st <= DISPATCH_CALL + 4 < f["start"] + st + ln:
+            require(ac == 0 and b[end] == 0x7F, "controls", "dispatch row action / action 1 filter")
+            return [(f["lsda"] + (ac_at - o), b"\x01"), (f["lsda"] + (end - o), b"\x01")]
+    raise CheckFailed("controls", "dispatch row not found")
+
+
+CONTROLS = {  # name -> (edits, check that must reject it)
+    "branch_over_begin_call_at_0x5a04fca": ([(0x5A04FCA, bytes([0x74, 0x5A04FEE - 0x5A04FCC, 0x90, 0x90]))],
+                                            "begin_dominates_dispatch"),
+    "nop_begin_call_0x5a04fe9": ([(BEGIN_CALL, b"\x90" * 5)], "begin_dominates_dispatch"),
+    "nop_height_store_0x54838e5": ([(HEIGHT_STORE, b"\x90" * 4)], "begin_record_stores"),
+    "nop_time_store_0x54838c6": ([(0x54838C6, b"\x90" * 4)], "begin_record_stores"),
+    "branch_around_height_store_0x54838d3": ([(0x54838D3, bytes([0x74, 0x54838E9 - 0x54838D5, 0x90, 0x90]))],
+                                             "begin_height_every_return"),
+    "height_wraps_instead_of_saturating_0x54838e1": ([(0x54838E1, b"\x48\x89\xf2\x90")], "begin_emulation"),
+    "aliased_record_store_in_apply_0x5a04ed7": ([(0x5A04ED8, b"\x89")], "apply_record_stores"),
+    "record_store_in_dispatch_callee_0x54897fe": ([(0x54897FE, b"\x4d\x89\x64\x24\x28\x90\x90\x90")],
+                                                  "dispatch_record_stores"),
+    "dispatch_gets_slot_not_record_0x54897fb": ([(0x54897FB, b"\x49\x89\xf4")], "record_slot_args"),
+    "catch_row_for_dispatch_call": (None, "dispatch_row_not_catch"),
+    "slot_store_in_serial_wrapper_0x59ec2b4": ([(0x59EC2B5, b"\x89")], "slot_never_stored"),
+    "output_pointer_overwritten_0x5a06009": ([(0x5A0600B, b"\x84")], "output_pointer_defs"),
+    "second_output_pointer_load_0x5a06009": ([(0x5A06009, bytes.fromhex("488b8424b0010000"))], "output_pointer_defs"),
+    "output_pointer_from_other_slot_0x5a06001": ([(0x5A06005, b"\xb8")], "output_pointer_flow"),
+    "nop_staging_base_0x59ecc67": ([(0x59ECC67, b"\x90" * 5)], "serial_staging_defs"),
+    "rbp_redefined_in_staging_loop_0x59ecd1e": ([(0x59ECD1E, b"\x48\x89\xc5\x90")], "serial_staging_defs"),
+    "second_stack_rbp_def_at_loop_head_0x59ecc90": ([(0x59ECC90, bytes.fromhex("488d6c2448909090"))],
+                                                     "serial_staging_defs"),
+    "staging_base_from_r13_0x59ecc67": ([(0x59ECC67, bytes.fromhex("498d6d4890"))], "serial_staging_base"),
+    "save_thread_height_offset_0x4fc48bd": ([(0x4FC48C0, b"\x20")], "witness"),
+    "slot_not_passed_in_struct_0x5486659": ([(0x5486659, b"\x48")], "slot_callee_0x5486610"),
+    "slot_store_in_0x5486610_at_0x5486630": ([(0x5486630, b"\x4d\x89\x3e" + b"\x90" * 6)], "slot_callee_0x5486610"),
+    "vec_empty_ptr_8_to_0x10_0x5b786d2": ([(0x5B786D6, b"\x10")], "output_words"),
+    "serial_drop_element_0x38_to_0x30_0x59ed08c": ([(0x59ED08F, b"\x30")], "witness"),
 }
+INFRASTRUCTURE = {"cfg", "register_flow", "controls", "records"}
+
+
+def named_checks():
+    """Every check name this file passes to require() or CheckFailed, read from its own syntax tree (a name held in
+    the local `c` counts through its string assignments)."""
+    tree = ast.parse(Path(__file__).read_text())
+    names, via_c = set(), False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and getattr(node.func, "id", None) in ("require", "CheckFailed"):
+            arg = node.args[1] if node.func.id == "require" else node.args[0]
+            if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                names.add(arg.value)
+            elif isinstance(arg, ast.Name) and arg.id == "check":
+                continue  # a helper's pass-through parameter (and the raise inside require itself)
+            else:
+                require(isinstance(arg, ast.Name) and arg.id == "c", "controls", "check name not a literal or `c`")
+                via_c = True
+        elif isinstance(node, ast.Assign) and [getattr(t, "id", None) for t in node.targets] == ["c"] \
+                and isinstance(node.value, ast.Constant):
+            names.add(node.value.value)
+    require(via_c, "controls", "no check names through `c`")
+    return names
 
 
 def controls(img, ximg):
-    """Each control mutates bytes in memory; the analysis must reject it."""
+    """Each control mutates bytes in memory and must be rejected by the named check it targets."""
     out = {}
-    for name, edits in CONTROLS.items():
+    for name, (edits, want) in CONTROLS.items():
+        edits = edits if edits is not None else lsda_catch_edits(img)
         d = bytearray(img.data)
         for va, new in edits:
             o = img.off(va)
             d[o:o + len(new)] = new
-        m = copy.copy(img)  # same FDE table; only .text bytes change
+        m = copy.copy(img)  # same FDE table; only .text / .gcc_except_table bytes change
         m.data = bytes(d)
         patches = {va + k: v for va, new in edits for k, v in enumerate(new)}
         try:
             analyse(m, ximg, patches)
-            out[name] = "UNDETECTED"
+            got = "UNDETECTED"
         except CheckFailed as e:
-            out[name] = f"rejected: [{e.check}]"
+            got = e.check
+        out[name] = {"rejected_by": got, "expected": want}
         L.Image.insns.cache_clear()  # drop the mutated copy's decoded functions
-    require("UNDETECTED" not in out.values(), "controls", f"control not detected {out}")
+    bad = {k: v for k, v in out.items() if v["rejected_by"] != v["expected"]}
+    require(not bad, "controls", f"controls not rejected by their own check: {bad}")
+    # Every check must have a control that it alone rejects; a check without one is not shown to be load-bearing.
+    checks = named_checks() - INFRASTRUCTURE
+    missing = checks - {want for _, want in CONTROLS.values()}
+    require(not missing, "controls", f"checks without a control: {sorted(missing)}")
     flip = bytearray(img.data)
     flip[img.off(HEIGHT_STORE)] ^= 1
     try:
         L.Image(bytes(flip))
-        out["digest_flip"] = "UNDETECTED"
+        got = "UNDETECTED"
     except ValueError:
-        out["digest_flip"] = "rejected: sha256"
-    require(out["digest_flip"] == "rejected: sha256", "controls", "digest flip accepted")
+        got = "sha256"
+    require(got == "sha256", "controls", "digest flip accepted")
+    out["digest_flip"] = {"rejected_by": got, "expected": "sha256"}
     return out
 
 
@@ -763,7 +847,7 @@ def main():
     require(want == res, "records", "records.json differs from the recomputed result")
     print(f"ok: begin {h(BEGIN)} (call {h(BEGIN_CALL)}) dominates the dispatch call {h(DISPATCH_CALL)} and writes the "
           f"live record's height +0x28 and time +0x60/+0x68 in place; {len(res['begin_vectors'])} interpreted vectors; "
-          f"{len(res['controls'])} controls rejected")
+          f"{len(res['controls'])} controls rejected by their own checks")
     return 0
 
 

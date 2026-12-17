@@ -16,5 +16,7 @@ pub fn read_json<T: serde::de::DeserializeOwned>(p: &str) -> anyhow::Result<T> {
     let s = std::fs::read_to_string(p)?;
     Ok(serde_json::from_str(&s)?)
 }
+#[inline(never)]
 pub fn short_key(s: &str) -> u128 { let mut k = 0u128; for (i, b) in s.bytes().enumerate().take(16) { k |= (b as u128) << (8 * i); } k }
-pub fn parse_h160(s: &str) -> [u8; 20] { let mut o = [0u8; 20]; for (i, c) in s.as_bytes()[2..].chunks(2).enumerate().take(20) { o[i] = u8::from_str_radix(std::str::from_utf8(c).unwrap(), 16).unwrap(); } o }
+#[inline(never)]
+pub fn parse_h160(s: &str) -> anyhow::Result<[u8; 20]> { let mut o = [0u8; 20]; for (i, c) in s.as_bytes()[2..].chunks(2).enumerate().take(20) { o[i] = u8::from_str_radix(std::str::from_utf8(c)?, 16)?; } Ok(o) }

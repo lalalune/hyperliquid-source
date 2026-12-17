@@ -35,6 +35,7 @@ use node115_orderbook::matching::CancelError;
 use vaults::deposit::PROTECTED_VAULT_SET_B;
 
 use crate::ledgers::{put, take};
+use crate::leverage::Choice;
 
 /// One perpetual of the main DEX. Its index in the list is its asset ID.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -62,10 +63,13 @@ pub struct PerpLedger {
     pub(crate) counters: PlacementCounters,
     open_orders: BTreeMap<Address, u64>,
     margin: BTreeMap<Address, User>,
+    /// By account and market. Stored in a section of its own.
+    pub(crate) leverages: BTreeMap<(Address, u64), Choice>,
 }
 
 type MarketRow = ((String, u8), (u32, (u64, u64)));
 type TierRow = ((u64, u8), (u64, Option<u64>));
+type LeverageRow = ((Address, u64), (bool, (u32, u32)));
 type MarginRow = (u64, ((u64, (u64, u64)), ((u64, u64), (i64, u32))));
 
 impl PerpLedger {
@@ -130,6 +134,28 @@ impl PerpLedger {
         Ok(out)
     }
 
+    pub(crate) fn encode_leverages(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        let row = |(key, c): (&_, &Choice)| (*key, (c.is_cross, (c.leverage, c.margin_table)));
+        put(&mut out, self.leverages.iter().map(row).collect::<Vec<LeverageRow>>());
+        out
+    }
+
+    pub(crate) fn decode_leverages(&mut self, input: &mut &[u8]) -> Result<(), String> {
+        for (key, (is_cross, (leverage, margin_table))) in take::<Vec<LeverageRow>>(input)? {
+            if leverage == 0 {
+                return Err("a leverage of zero".into());
+            }
+            self.leverages.insert(key, Choice { is_cross, leverage, margin_table });
+        }
+        Ok(())
+    }
+
+    /// What `user` chose with `updateLeverage` for this market.
+    pub fn leverage(&self, user: &Address, asset: u32) -> Option<Choice> {
+        self.leverages.get(&(*user, asset.into())).copied()
+    }
+
     /// Is `asset` a market of this ledger?
     pub(crate) fn lists(&self, asset: u32) -> bool {
         (asset as usize) < self.markets.len()
@@ -166,6 +192,14 @@ impl PerpLedger {
         for (user, balance) in &self.balances {
             house.funding.accounts.entry(*user).or_default().cross_balance = *balance;
         }
+        for (&(user, asset), choice) in &self.leverages {
+            let (position, terms) = choice.position();
+            house.funding.accounts.entry(user).or_default().positions.insert(asset, position);
+            house.margin.terms.insert((user, PerpAsset(asset)), terms);
+        }
+        // Not stored. #115 divides by it also for a position of size 0, whose
+        // result it does not change.
+        house.margin.max_cross_leverage = u8::MAX;
         let main = DexMetadata::Main {
             asset_to_recent_oi: Vec::new(),
             override_max_oi_per_second: Vec::new(),
@@ -191,8 +225,20 @@ impl PerpLedger {
         self.margin = std::mem::take(&mut house.margin.leverage_index);
         self.balances =
             house.funding.accounts.iter().map(|(user, a)| (*user, a.cross_balance)).collect();
-        if house.funding.accounts.values().any(|account| !account.positions.is_empty()) {
-            return Err("positions are not implemented".into());
+        for (user, account) in &house.funding.accounts {
+            for (&asset, position) in &account.positions {
+                if position.size != 0 {
+                    return Err("positions are not implemented".into());
+                }
+                let terms = house.margin.terms.get(&(*user, PerpAsset(asset)));
+                let terms = terms.ok_or("a position without a leverage")?;
+                let choice = Choice {
+                    is_cross: position.margin_mode == 0,
+                    leverage: terms.leverage,
+                    margin_table: terms.table_id,
+                };
+                self.leverages.insert((*user, asset), choice);
+            }
         }
         Ok(result)
     }
@@ -414,6 +460,11 @@ impl PerpLedger {
             counters: PlacementCounters { attempts: 96, successes: 97 },
             open_orders: [([98; 20], 99)].into(),
             margin: [([93; 20], User { assets: [(0, row)].into(), aggregate: 100 })].into(),
+            leverages: [
+                (([93; 20], 0), Choice { is_cross: false, leverage: 101, margin_table: 89 }),
+                (([94; 20], 0), Choice { is_cross: true, leverage: 102, margin_table: 103 }),
+            ]
+            .into(),
         }
     }
 }
@@ -453,7 +504,7 @@ mod tests {
         let margin = MarginTier { lower_bound: 0, max_leverage: 10, maintenance_deduction: 0 };
         perps.margin_tables = [(50, vec![TradeTier { margin, cap: None }])].into();
         perps.balances = [(USER, 1_500_000)].into();
-        (perps.open_orders, perps.margin) = Default::default();
+        (perps.open_orders, perps.margin, perps.leverages) = Default::default();
         perps
     }
 

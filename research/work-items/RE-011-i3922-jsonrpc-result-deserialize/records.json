@@ -4,13 +4,13 @@
  "component": "evm-rpc",
  "target": "node115",
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, overflow-checks, tikv-jemallocator 0.6.0, serde 1.0.229, serde_json 1.0.154 (preserve_order, raw_value, unbounded_depth), indexmap 2.7.1, hashbrown 0.15.2, alloy-primitives 1.6.1; JsonRpcResult is flattened into a placeholder outer struct",
+ "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, overflow-checks, tikv-jemallocator 0.6.0, serde 1.0.229, serde_json 1.0.154 (preserve_order, raw_value, unbounded_depth), indexmap 2.10.0, hashbrown 0.15.2 (inline-more, allocator-api2), allocator-api2 0.2.18, alloy-primitives 1.6.1; JsonRpcResult is flattened into a placeholder outer struct",
  "summary": {
-  "windows": 5,
-  "total_bytes": 2933,
-  "raw_equal_bytes": 2734,
-  "relocation_bytes": 216,
-  "relocation_qualified_windows": 5,
+  "windows": 6,
+  "total_bytes": 3350,
+  "raw_equal_bytes": 3102,
+  "relocation_bytes": 268,
+  "relocation_qualified_windows": 6,
   "non_relocation_differences": 0
  },
  "records": [
@@ -101,7 +101,7 @@
    "caller_note": "outer response visitor FDE 0x1707010..0x17077b2"
   },
   {
-   "symbol_key": "deserialize_any17h226e22345d29e4c4",
+   "symbol_key": "deserialize_any17ha4682a6f259de949",
    "type": "ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Result variant",
    "start": 24107936,
    "end": 24108930,
@@ -205,7 +205,7 @@
    "caller_note": "JsonRpcResult::deserialize FDE 0x1751380..0x17514d6"
   },
   {
-   "symbol_key": "deserialize_any17h4e5e6ea900b91943",
+   "symbol_key": "deserialize_any17hb2d67c00070fb827",
    "type": "ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Error variant",
    "start": 24108944,
    "end": 24110290,
@@ -441,6 +441,111 @@
     "0x1700d5f"
    ],
    "caller_note": "JsonRpcError visitors FDE 0x16fe920..0x16ff3b2 and 0x1700bd0..0x1700d8d; landing pad of 0x16fdf90"
+  },
+  {
+   "symbol_key": "drop_in_place$LT$serde_json..value..Value$GT$17h",
+   "type": "drop_in_place::<serde_json::Value> (copy in this CGU)",
+   "start": 24134816,
+   "end": 24135233,
+   "source_offset": 2933,
+   "start_va": "0x17044a0",
+   "end_va": "0x1704641",
+   "size": 417,
+   "target_body_sha256": "f0cbc2a7a6c616a475e3e5fbef8953809ce0080fdea6405df2994a2d19e1ea8a",
+   "source_body_sha256": "891cbe0ceac823cb7a51dfd468e15597940ce967d3f721d3a63c4a6db3c1f179",
+   "raw_equal_bytes": 368,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 114,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 209,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 217,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 282,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 289,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 298,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 304,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 335,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 343,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 366,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 399,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 407,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 413,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x16fe493",
+    "0x1700d4b",
+    "0x1707602",
+    "0x16feedf",
+    "0x16ff377",
+    "0x1703a83",
+    "0x1703da4",
+    "0x17048f2"
+   ],
+   "caller_note": "0x16fdf90 landing pad, 0x1700bd0, 0x1707010, 0x16fe920, tail jmps from 0x1703d20 and 0x17048c0; all callers lie in 0x16fd260..0x17077b2"
   }
  ]
 }

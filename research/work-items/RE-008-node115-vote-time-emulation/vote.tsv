@@ -69,3 +69,7 @@ V67	10	9	8	8	0xf6401a:0:0	0xfd55ea:100:0	1	9:8:7	0xfd55ea:100:0	22/8:7:6/0xfd55e
 V68	10	9	7	7	0xf6401a:0:0	0xfd55ea:100:0	1	9:8:7	0xfd55ea:100:0	77/8:7:6/0xfd55ea:99:0,22/7:6:5/0xfd55ea:98:0	3/0	ok	1	0	other	vote	p,p,g	10	0xfd55ea:100:50000000	0.0	vote:10:9:8:b0:self:other	hash:0;hash:0;hash:0;drop_set;hash:0;stake:8;member;hash:1;sign;proposer:11:8;drop_justification
 V69	10	9	7	7	0xf6401a:0:0	0xfd55ea:100:0	1	9:8:7	0xfd55ea:100:0	77/8:7:6/0xfd55ea:99:0,22/7:6:5/0xfd55ea:99:0	3/0	ok	1	0	other	time_order	p,p	=	=	-	-	hash:0;hash:0
 V70	10	9	9	9	0xf6401a:0:0	0xfd55ea:100:0	1	9:8:7	0xfd55ea:100:0	77/8:7:6/0xfd55ea:99:0,22/absent	2/0	ok	1	0	other	vote	p	10	0xfd55ea:100:50000000	0.0	vote:10:9:8:b0:self:other	hash:0;drop_set;hash:0;stake:8;member;hash:1;sign;proposer:11:8;drop_justification
+V71	10	9	8	8	0xffffe01b:0:0	0xffffe01b:0:0	1	9:8:7	0xffffe01b:0:0	-	2/0	ok	1	0	other	time_order	g	=	=	-	-	hash:0
+V72	10	9	8	8	0xffffe01b:0:0	0xffffe01b:1:0	1	9:8:7	0xffffe01b:1:0	77/8:7:6/0xffffe01b:0:0	2/0	ok	1	0	other	time_order	p,g	=	=	-	-	hash:0;hash:0
+V73	10	9	8	8	0xf6401a:0:0	0xfd55ea:100:0	1	9:8:7	0xf6401a:2147483648:0	-	2/0	err	1	0	other	stake	g	=	=	-	-	hash:0;drop_set;hash:0;stake:8;drop_error:40;lazy;drop_justification
+V74	10	9	8	8	0xf6401a:0:0	0xfd55ea:100:0	1	9:8:7	0xf6401a:0:2147483648	-	2/0	err	1	0	other	stake	g	=	=	-	-	hash:0;drop_set;hash:0;stake:8;drop_error:40;lazy;drop_justification

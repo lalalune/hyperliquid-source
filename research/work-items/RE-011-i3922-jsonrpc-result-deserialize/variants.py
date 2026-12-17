@@ -24,9 +24,9 @@ def edit(pairs):
 # Also rebuilt by the final harness but not claimed by this packet: dependency generics with callers
 # outside the evm-rpc cluster, or already registered (0x16fd8b0).
 UNCLAIMED = [
-    (0x16FD260, 0x16FD8A7, "deserialize_any17h0bfab048258cf1bf", "ContentRefDeserializer::deserialize_any::<serde_json ValueVisitor>"),
-    (0x1700D90, 0x1700EFD, "8from_str17h794a3af869c8daee", "serde_json::from_str::<Value>"),
-    (0x16FD8B0, 0x16FDB94, "deserialize_any17h26bdf455d55789a4", "ContentRefDeserializer::deserialize_any, B256 field visitor (already registered)"),
+    (0x16FD260, 0x16FD8A7, "deserialize_any17h6c111e2741f4e810", "ContentRefDeserializer::deserialize_any::<serde_json ValueVisitor>"),
+    (0x1700D90, 0x1700EFD, "8from_str17h62ea7777f29de3ee", "serde_json::from_str::<Value>"),
+    (0x16FD8B0, 0x16FDB94, "deserialize_any17he0ca9c0925f6c7fd", "ContentRefDeserializer::deserialize_any, B256 field visitor (already registered)"),
 ]
 
 

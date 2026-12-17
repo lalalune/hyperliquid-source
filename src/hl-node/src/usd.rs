@@ -64,7 +64,7 @@ pub(crate) fn class_transfer(
     accounts.rewards.spot = std::mem::take(spot);
 
     let selector = SelectorState::default();
-    let result = admitted(&mut accounts, action, user, &selector, BTreeMap::new(), |gate, call, context| {
+    let result = admitted(&mut accounts, action, user, &selector, 0, BTreeMap::new(), |gate, call, context| {
         // The main DEX settles in token 0.
         let mut book = Ledgers { dexes: vec![Dex { index: 0, token: 0 }], ..Default::default() };
         gate.resume_account(call, context, &mut book, |_, _, _| Err::<(), _>(DispatchError::InvalidRows))
@@ -103,12 +103,14 @@ pub(crate) fn tagged<T>(result: Result<T, DispatchError>) -> Result<Result<T, u1
 }
 
 /// Run the checks of the dispatcher, then `then` on what it hands over. Only
-/// `spotSend` looks at the decimals of the tokens.
+/// `spotSend` looks at the decimals of the tokens, and only `updateLeverage` at
+/// the number of markets.
 pub(crate) fn admitted<'a, R>(
     accounts: &mut AccountState,
     action: ActionView<'a>,
     user: Address,
     selector: &SelectorState,
+    market_count: usize,
     token_decimals: BTreeMap<usize, u8>,
     then: impl FnOnce(&mut Admission<'_>, HandlerCall<'a>, &HandlerContext) -> Result<R, DispatchError>,
 ) -> Result<R, DispatchError> {
@@ -121,7 +123,7 @@ pub(crate) fn admitted<'a, R>(
     };
     let mut state = TradingState {
         users: [(user, None)].into(),
-        dexes: vec![DexState::default()],
+        dexes: vec![DexState { market_count, ..Default::default() }],
         // No token has a freeze set. `usdSend` looks at the first one.
         spot: SpotState { frozen, ..Default::default() },
         ..Default::default()
@@ -167,7 +169,7 @@ pub(crate) fn send(
     let strings = [(8, request.destination.as_bytes()), (0x20, request.amount.as_bytes())];
     let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
     let (accounts, selector) = (&mut AccountState::default(), SelectorState::default());
-    let plan = admitted(accounts, action, user, &selector, BTreeMap::new(), |_, call, _| {
+    let plan = admitted(accounts, action, user, &selector, 0, BTreeMap::new(), |_, call, _| {
         let HandlerArgs::Transfer(Transfer::Usd { destination, amount, time }) = call.arguments else {
             return Err(DispatchError::InvalidRows);
         };

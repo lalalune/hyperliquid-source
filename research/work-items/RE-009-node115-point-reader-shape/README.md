@@ -1,9 +1,13 @@
-RE-009 node 115: block point reader 0x2698f40, source-shape probe (partial)
-=========================================================================
+RE-009 node 115: block point reader 0x2698f40, source shape and byte match
+==========================================================================
 
-Status: partial. No byte match and no byte window is claimed. 0x2698f40..0x26990ca (394 B,
-FDE in first-party:storage) is not registered in research/byte-windows. This packet narrows
-the Rust shape of the reader's point lookup. It does not change src/.
+Status: one window matched and registered. 0x2698f40..0x26990ca (394 B, complete FDE in
+first-party:storage) is reproduced by the archive-admission build with point-match.patch applied.
+The rebuilt body equals the target in every byte outside its 11 relocation fields (353 B raw-equal,
+44 B masked), and placing the 11 relocations at independently resolved destinations gives the target
+bytes exactly (match.py, offline.log). It is registered as node115-fp-storage-block-point-2698f40 in
+research/byte-windows/fp-storage.json; it was not registered before this revision.
+The patch is not applied to src/ (see Unknowns). Earlier sections below record the partial steps.
 
 Target: hl-node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Model under test: src/node115-db/archive-block/reader.rs BlockReader::point, built through
@@ -85,10 +89,43 @@ registered, not credited here). The 347 B variant still differs from the 394 B t
 decode result move (0x20 + 0x3c0 against 0x28 + 0x3b8) and in the frame size (0x7b8 against 0x7a8).
 No window is claimed.
 
+Match (point-match.patch, match.py)
+-----------------------------------
+point-match.patch is a diff against src/ that contains point-shape.patch, keys-type.patch and three
+more changes. Each change was found from one remaining difference in the disassembly:
+
+1. point calls an inlined helper get(&self, height) -> Result<Option<CheckedArchiveRow>, StoredDecodeError>
+   and turns it into an Option with match { Ok(row) => row, Err(_) => None }. get binds the pin with
+   let Some(pin) = get_pinned(..).map_err(..)? else { return Ok(None) } and returns
+   decode_stored(&pin).map(Some). This gives the decode result test before the pin destroy and one destroy per arm.
+   It also gives the Ok(None) join with ebp = 2 and the 0x28 + 0x3b8 result move: Result<Option<Row>, E> moves the
+   whole 0x20-byte error, so SROA splits the header at +0x28. The get_pinned result slot is colored with the value
+   length slot and the Ok tail temp, which gives frame 0x7a8. found.ok().flatten() instead drops the error
+   before storing None.
+2. The get_pinned error becomes StoredDecodeError::Text(e.into_string()) (tag 3). Its String drop then
+   shares the decode error drop block, which explains the dead cmp r13,3 and the jump into the shared
+   test r14,r14 free path.
+3. BlockReader::block is inline, so the caller's CGU references point and point is not internalized.
+   It keeps the C calling convention and returns the sret pointer in rax (mov rax,rbx).
+
+| build | model size | normalized insns | insns in matching runs | diff lines |
+| --- | ---: | ---: | ---: | ---: |
+| point-match.patch | 394 B | 93 | 93 | 0 |
+
+match.py --generate reads the post-ThinLTO object and writes point-rebuilt.bin (unrelocated rebuilt bytes)
+and match.json. match.py --verify needs no build. It resolves each relocation destination without reading
+displacement bytes in the target window:
+direct calls to key, get_pinned and decode by registered window id (0x26990d0, 0x2a0d810, 0x26985d0),
+GOT slots for rocksdb_pinnableslice_value/destroy and _rjem_sdallocx by .rela.dyn RELATIVE addends equal to
+registered window starts, memcpy by its .rela.dyn GLOB_DAT symbol, and _Unwind_Resume by .rela.plt plus its
+.plt stub. It then places the fields and compares the result with the target. probe.sh rebuilds the patch from a fresh
+target dir and checks the object against point-rebuilt.bin (match.py --object).
+The callee windows were already registered. Only 0x2698f40 is new (394 B).
+
 Inferences
 ----------
-- The target source likely drops get_pinned and decode temporaries after the pin, so it was
-  probably compiled as edition 2021 (the archive-block crate is 2024 because scan uses let-chains).
+- Superseded: the earlier guess of edition-2021 temporary order is not needed. The matching shape
+  compiles in the edition-2024 crate (point-match.patch).
 - key and key_prefix are probably referenced from outside their own codegen unit in the target.
   Declared pub in the model, they stop being argument-promoted but are called through the GOT.
   Declared pub(crate) or private, they are promoted to (ptr, len). The target shows neither.
@@ -96,9 +133,11 @@ Inferences
 Unknowns / next steps
 ---------------------
 - Answered above (separate owning type in another CGU). keys-type.patch is not applied to src/.
-- Frame layout: the model keeps 0x7b8 and copies the 0x3c0 tail before the Err test. The target
-  copies 0x3b8 only in the Ok arm.
-- The real variants of the decode error enum. The stored-archive-errors packet observed only tag 4 being constructed.
+- Frame layout: answered by point-match.patch (above).
+- The real variants of the decode error enum. Tags 0 and 1 (unit) and 2 (anyhow-like) are inferred from
+  drop code only; tag 3 holding the database error text is inferred from the shared drop block. The names are not known. The stored-archive-errors packet observed only tag 4 being constructed.
+- point-match.patch is not applied to src/. It removes PartialEq/Eq from StoredDecodeError (anyhow::Error
+  has neither) and moves decode_stored. Folding it in needs the archive-block tests and the packets below rechecked.
 - The patch is not applied to src/. RE-009-node115-archive-admission, -pinned-block-value and
   -stored-archive-errors bind the current symbols and layouts.
 - The admission Cargo.lock on main is stale (a --locked build wants 4 new path packages).

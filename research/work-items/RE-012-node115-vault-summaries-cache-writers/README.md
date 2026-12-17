@@ -222,22 +222,25 @@ A writer could take a `C` lock inside a callee that receives the lock address, o
 
 For every call and tail jump, reaching definitions give each argument register that can hold such an address. Each callee is then classified by what it does with that register:
 
-- the memory offsets it accesses through the register;
+- the memory offsets it accesses through the register. Every operand form is parsed (`[rdi + 8]`, `[rbx - 0x10]`, `[rax + rcx*8 + 0x20]`). Offsets are followed through copies, `add` and `sub` of a constant, base-only `lea` and `cmov`;
 - whether it loads the qword there and dereferences it;
-- whether it reads the register at all, following unchanged copies into the calls it makes, two levels deep.
+- whether it reads the register at all, following unchanged copies into the calls it makes, two levels deep;
+- which addresses derived from it (argument plus an offset) it passes on. Such an address counts as an access at that offset unless the receiving callee does not read the register.
 
-C library imports are named from their GLOB_DAT symbols.
+An address computed from the argument with a variable (pointer arithmetic or an indexed `lea`), or the argument used in an indexed operand, makes the callee unresolved, and `verify.py` fails. A shift or multiply of the address (the parking_lot bucket hash) yields a number, not an address, so the bucket accesses it indexes are not accesses through the argument. A word-only callee must pass the unchanged address only to code that does not read it, to an import that does not take it, or to another word-only callee. C library imports are named from their GLOB_DAT symbols.
 
 | Class | Callee (argument) | Sites | Meaning |
 | --- | --- | --- | --- |
 | word only | `0x5bb1a60` (slot `0x64e0fd8`), `0x5bb2110` (`0x64e0fe8`), `0x5bb2440` (`0x64e0ff0`), `0x5bb35f0` (`0x64e1000`), all `rdi` | 107, 105, 28, 10 | the parking_lot slow paths access only `[arg + 0]`; the copies they pass on reach `sched_yield` or functions that never read them |
 | not read | `0x5bb2110` `rcx`, `0x5c842e0` `rcx` | 8, 8 | `rcx` is not read; its only onward use is `rcx` of `0x5bb6400` (not read) or of `clock_gettime` (2 arguments) |
 | pointer field | `0x5a8c9f0` (slot `0x64e7270`), `0x5ce86d0` (`0x64dfdb8`), `0x5ce8da0` (`0x64dfdc8`) | 4, 2, 2 | loads `[arg]` and dereferences it (`Arc` drop paths), so the `+0x6a8` qword is a pointer, not a lock word |
-| beyond C | `0x15b9940`, `0x172f2b0`, `0x2a9a390`, `0x5628d20` | 2 each | access `arg + 0x30..0x60` or `+0x458`/`+0x460`, past the `0x28` bytes from `C`'s lock word to its end |
+| beyond C | `0x15b9940`, `0x172f2b0`, `0x2a9a390`, `0x5628d20` | 2 each | access `arg + 0x30..0x60` (and `+0x8`; `0x2a9a390` also `+0x1`), or `+0x8` and `+0x458`/`+0x460`, and pass on `arg + 0x28` or more; past the `0x28` bytes from `C`'s lock word to its end |
 | beyond C | `memcpy` destination in constructors `0x2505040`, `0x5649680`, `0x567bd50` | 3 | copies `0x88` or `0x478` bytes, which is more than `0x28` |
 | btree node | `memmove`, fed by `add rdi, 0x6a8` in `0x1caed00`, `0x34c4f80`, `0x34df190` (twice) and `0x4c37410` | 5 | non-constant sizes, in functions whose panic Locations are `alloc/.../btree/node.rs` (inference: edge arrays of B-tree nodes) |
 
-`verify.py` fails on any other class, any unresolved callee, or any copy of such an address stored outside the stack frame. The 120 copies are all stack spills: 112 in shared readers and 8 in the exclusive writers.
+`verify.py` fails on any other class (`inside C`, `negative offset`, unresolved forms, a callee that only passes the address on to code that reads it), any unresolved callee, or any copy of such an address stored outside the stack frame. The 120 copies are all stack spills: 112 in shared readers and 8 in the exclusive writers.
+
+> **Correction** (review of `c27d39314b`): the first version matched only `[reg]` and `[reg + 0x..]` operands of the unchanged argument register. It missed decimal displacements (`[rbx + 8]` at `0x15b995b`, `0x172f2cb`, `0x2a9a6b9`, `0x2a9a7dd`; `[rbx + 1]` at `0x2a9a6b1`), negative and indexed forms, and accesses through `add`- or `lea`-derived registers (`lea rbx, [rdi + 8]` in `0x5628d20`). It also accepted a callee that only passed the address on, and analysed only the first eight forwards. With the corrected method every class and site count is unchanged; the offsets above now include `+0x1` and `+0x8`.
 
 Of the 11 functions that read the flag byte `0x64fdc1c`, ten store it with `setne` at one object offset each, and `0x24b7920` stores none:
 
@@ -266,10 +269,14 @@ Writes into `[R + 0x6a8, R + 0x6c9)` that are not lock instructions occur in 16 
   - in `0x15c5390`, `0x1737fc0` and `0x2b0cc50` (hyper-fork client, futures-util select), the same functions pass `+0x6a8` addresses to the beyond-C callees above;
   - `0x2ad7140`, `0x5a64aa0` and `0x5a806f0` are the residue. Their panic Locations are chrono, rocksdb and tokio `poll_evented`, `base/src/lu.rs` and `net_utils/src/tcp/read.rs`. Inference: an ordinary field of another type, not a `C`.
 
+`verify.py` fails unless `0x2504af0` is the only FDE that both stores a whole qword or wider word at `+0x6a8` and a byte at `+0x6c8` without a lock instruction (a `C`-like initialiser). `0x2ad7140` stores a qword at `+0x6c8` (`0x2ad9408`), not a byte.
+
 Writes through a register that holds `lea [R + 0x6a8..0x6c8]` occur in 9 FDEs:
 
 - six exclusive writers, under their lock. `0x2a5c2e0` writes `+0x6b0` and `+0x6c0` through `r12 = rbx + 0x6b0`.
 - the same three non-lock-word FDEs: `0x2ae7fd0` and `0x2cb37d0` at `+0x6c0`, and `0x2cad9b0` at `+0x6aa` and `+0x6b2`.
+
+This scan uses the same operand parser and derived-pointer tracking, and fails on an indexed or computed form. A lock instruction on the word itself through such a register is the lock protocol of the 107 shared readers and is left to the lock census.
 
 ## Reproduce
 
@@ -288,7 +295,7 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
 (cd research/work-items/RE-012-node115-vault-summaries-cache-writers && sha256sum -c MANIFEST.sha256)
 ```
 
-`verify.py` fails when `records.json` differs from what it derives. `--write-records` regenerates the file. A run takes about 20 seconds; `--controls` takes about 2 minutes.
+`verify.py` fails when `records.json` differs from what it derives. `--write-records` regenerates the file. A run takes about 45 seconds; `--controls` re-derives once per control and takes about 15 minutes.
 
 ## Evidence
 
@@ -324,11 +331,12 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
 
 ## Implementation and comparison
 
-- No Rust change in this packet. Compiled-byte comparison is not yet measured.
-- The finding bears on `VaultSummaryCache` in `src/info-api/src/response/vault_summaries.rs`. That model derives `Default` (an empty cache). The target instead starts from a full build, so a request whose vault count still equals the startup count returns startup `tvl` values instead of rebuilding.
+- Rust: `VaultSummaryCache` in `src/info-api/src/response/vault_summaries.rs` no longer derives `Default`, an empty cache that the first request with any vaults rebuilds. `VaultSummaryCache::from_startup_build` creates it holding a complete build, as `0x2504af0` does at startup, and `InfoStateSnapshot::new` passes the build of an empty vault table. A request whose vault count still equals the startup count therefore serves the startup records and their `tvl`, as the target does.
+- `startup_build_is_served_until_the_vault_count_changes` in `src/info-api/tests/vault_summaries.rs` binds this to `records.json`: both futures' `inner_poll` `0x2979c10`, the constructor calls `0x2aed998` and `0x2cb8fb8`, and the constructor's vector store. It also binds to the cache-read packet's compute stage (inner poll `0x2979c10`) and its equal-count branch target `0x2969615`. Two mutants fail it: `refresh` always rebuilding, and a startup build that keeps no records.
+- Compiled-byte comparison is not yet measured.
 - Negative controls in `--controls`:
-  - 22 static controls, each rejected by the static derivation;
-  - 9 emulation controls, each of which changes a vector set.
+  - 31 static controls and 9 emulation controls. Each names the check it must trip (`CONTROL_EXPECT`, `EMULATION_EXPECT`): text of the first line of the `AssertionError` it raises, or for an emulation control a vector claim that `check_emulation` names as broken (it lists every claim a vector breaks). A control fails if no check rejects it, if another check rejects it, or if it only changes the derived records.
+  - > **Correction** (review of `c27d39314b`): the first version counted a control as rejected whenever the derived records differed from the unmutated run, without checking which assertion fired, and compared emulation vectors instead of checking their claims. Its `C`-like initialiser check could not fire: the constructor-flag check rejects any second `+0x6c8` constructor first. Each of the 38 earlier controls trips its intended check.
   - Three of the static controls touch bytes that carry no instruction obligation, so the all-paths and census logic must catch them: the two resume-path `lea` of `C` (`0x2aee48f`, `0x2cb99bf`), and writer `0x2a5d6a0`'s flag read moved to `+0x6c8`. Three more test the pointer census:
     - constructor `0x2505040`'s flag moved to `+0x6c8`;
     - its `memcpy` size cut to `0x20`;
@@ -337,6 +345,16 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
     - the lock of an unrelated RwLock (FDE `0x5ce7380`, word `[rdi + 0x130]`, sites `0x5ce74b0`, `0x5ce74c9`, `0x5ce7517`, `0x5ce74d3`, `0x5ce74ef`) moved to `[rdi + 0xda0]`, and in a second control to `[rdi + 0xdb0]`;
     - future 1's user-role cache copy shortened from `0x6f8` to `0x700` bytes (`0x2aedc0c`, no obligation);
     - the `ArcInner` drop `0x2a966c0` pointed at `+0x710` instead of `+0x708` for `C` (`0x2a966d0`, no obligation).
+  - Seven controls test the operand forms (review of `c27d39314b`). The shared slow-path slot `0x64e0fd8` (107 sites) is redirected:
+    - to `0x5ca5df0` (reads and writes `[rdi + 8]`) and to `0x5d48460` (`mov [rdi + 8], rsi`): `inside C`;
+    - to `0x14e5aa0` (`lock inc [rdi - 0x10]`): `negative offset`;
+    - to `0x5d48460` rewritten as `mov [rdi + rsi*8], rsi`: unresolved form;
+    - to `0x5d48460` rewritten as `lea rax, [rdi + 8]; mov [rax], rsi`: `inside C` through a derived register.
+  - The park slot `0x64ec158` is redirected to `0x5d48460`, so the word-only slow paths pass the address to a writer of `[rdi + 8]`.
+  - Writer `0x4fcbe60`'s store through `lea [rbx + 0x6b0]` (`0x4fcc092`) is made indexed (`[rax + rbp]`).
+  - Two controls reach checks that no other control trips (review of `c27d39314b`):
+    - shared reader `0x2a35640`'s slow-path call at `0x2a356c4` is moved from slot `0x64e0fd8` to the exclusive slot `0x64e0ff0`: an exclusive slow path outside the writers;
+    - `0x2ad7140`'s `mov qword ptr [rbx + 0x6c8], rsi` (`0x2ad9408`) becomes a byte store from `sil`: a second `C`-like initialiser.
 
 ## Results and limitations
 
@@ -356,6 +374,7 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
 - Open:
   - The pointer census covers addresses formed as `lea [R + 0x6a8]` or `add r, 0x6a8`, followed through register copies inside one function.
     - Not covered: addresses rebuilt from a stack spill and then passed on, which the census only counts as spills.
+    - A derived address passed to an unresolved (vtable) callee counts as an access at its offset.
     - Not covered: pointers to the vector (`lea [R + 0x6b0]`) passed to callees. `0x2a5c2e0` passes one to the element drop `0x23297e0`.
   - Callee use is followed two levels deep. The `btree node` class and the three residue stores rest on panic Locations (inference).
   - Plain writes are found by displacement from the object base. A move of a whole `O` or `C` through `memcpy` is not seen; it preserves the contents.

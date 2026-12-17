@@ -75,8 +75,16 @@ def callsite_gate(owner):
     owner: *(owner+0xc18) != 0, and not (*(owner+0xc60) != 0
     and *(owner+0x30) != 0), which takes the 0x5f0f0a7 path
     instead. The +0xc18 writer is an open unknown."""
-    return owner["c18"] != 0 and not (
-        owner["c60"] != 0 and owner["c30"] != 0)
+    # Native order and widths (callsite.txt 0x5f0ef1c..0x5f0ef43):
+    # the +0xc60 qword is tested first, the +0x30 flag is a single
+    # byte (cmpb), and only when that pair does not divert to
+    # 0x5f0f0a7 is the +0xc18 qword loaded and tested. A c30
+    # spelling of 0x100 is therefore the clear byte 0, and the
+    # divert arm never reads c18.
+    if _qword(owner["c60"], "c60") != 0 and \
+            _flag_byte(owner["c30"], "c30"):
+        return False
+    return _qword(owner["c18"], "c18") != 0
 
 
 def _call_slot(chain, node_id, out, invoked):

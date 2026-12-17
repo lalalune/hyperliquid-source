@@ -397,7 +397,7 @@ These are recorded for a later Rust unit, not changed here.
 
 ## Results and limitations
 
-`verification.json` records the result. All facts pass, and each of the 50 in-memory corruption
+`verification.json` records the result. All facts pass, and each of the 51 in-memory corruption
 controls is rejected by its expected fact family. A control may patch both codegen twins at
 once, so the twin comparison cannot be what rejects it. For example:
 
@@ -507,6 +507,17 @@ No gate change is requested.
   as described above, and the 28 missing field loads are instruction facts. Both overlays are
   controls rejected by `emulation`, together with a third that sizes x1's second free from `+0x68`
   (`0x58ed82b`, `58→68`).
+
+- **SSE stores in stack writes (lane continuation, round 3).** `writes_stack` relied on
+  Capstone's access flags, and Capstone 5.0.7 marks the memory destination of `movups` as read
+  only. It now also counts the memory first operand of a multi-operand instruction as written,
+  unless the instruction is `cmp`, `test` or `bt`, as `RE-006-node115-modify-replace-slot-reuse`
+  does. A scan of the 77 FDEs with the verifier's decoder finds 727 RSP-based stores that only
+  this rule counts (725 `movups`, 2 `movq`). None overlaps the slot of a stack-slot row (4
+  frame-slot censuses, 8 slot reaching rows, 13 walk slots on their hops), and every fact passes
+  unchanged. A new control, `movups [rsp+0x10], xmm0` at `0x58e02dc` over x1's reason byte
+  `[rsp+0x1c]` (between the store `0x58e02d2` and the reloads `0x58e05f3`/`0x58e0618`), passed
+  every family before the change. It is now rejected by `reaching` and `frame_slots`.
 
 Next question: on the arm X walk, between `0x5901dd0` entry and its ring-append call at
 `0x5903fab`, which journal pointer reaches the shared insert `0x58df360`'s Vec argument? And does

@@ -191,7 +191,7 @@ impl Exchange {
         entry: &PerpMatchEntry,
         sink: &mut impl OverflowSink,
     ) -> Result<(), RestInsertError> {
-        let pending = entry.pending;
+        let pending = &entry.pending;
         let order = pending.order;
         let opposite = self
             .perp_books
@@ -274,6 +274,7 @@ impl Exchange {
                 book.open_order_count(&maker.user),
             )
         });
+        // This IOC only applies an approved fill. It never quotes fees or rests.
         let slice = InsertOrderRequest {
             oid: fill.taker_oid,
             user: fill.taker,
@@ -284,6 +285,7 @@ impl Exchange {
             reduce_only: false,
             timestamp: 0,
             cloid: None,
+            builder: None,
         };
         let outcome = book
             .insert_order(slice, &mut UnboundedRiskOracle::default(), sink)

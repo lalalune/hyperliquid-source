@@ -14,6 +14,62 @@
    "start": "0x24e5d00",
    "role": "per-asset mark collection fold: skip assets in a BTreeSet<u64>, index the 288-byte book row (l1/src/books.rs:14:16) and the oracle row (oracle.rs:438:18), out-of-line pricing call (GOT 0x44d9060), push (asset, Computed(f64) | Oracle(u64)) into the folder Vec (extent mismatch: built size differs from 647 B)",
    "attribution": "Sole direct caller 0x29f9d9f in rayon bridge_producer_consumer::helper 0x29f9d30 (which then calls ListVecFolder::complete 0x229ba90); GOT callees 0x44d9060 (pricing, other crate), 0x59621c0 (RawVec grow_one), panic_bounds_check and jemalloc sdallocx (flags 0) on unwind."
+  },
+  {
+   "id": "node115-risk-mark-collect-helper-29f9d30",
+   "function": "rayon 1.10 bridge_producer_consumer::helper<IterProducer<u64>, FilterMapConsumer<ListVecConsumer, &F>> (per-asset mark collection split/fold)",
+   "symbol": [
+    "_RINvNvNtNtCs",
+    "24bridge_producer_consumer6helper",
+    "17FilterMapConsumer"
+   ],
+   "start": "0x29f9d30",
+   "role": "rayon bridge helper for the per-asset mark collection: sequential leaf calls consume_iter 0x24e5d00 then ListVecFolder::complete 0x229ba90; split path joins through 0x2951bf0 / in_worker_cross 0x295cf20 (extent mismatch: built size differs from 808 B)",
+   "attribution": "Only e8 caller of 0x24e5d00 (call site 0x29f9d9f, calls.py); 0x229ba90 and 0x295cf20 are registered by other packets as ListVecFolder::complete and Registry::in_worker_cross."
+  },
+  {
+   "id": "node115-risk-mark-collect-join-2951bf0",
+   "function": "rayon_core 1.12 join_context::{closure} for the mark-collection helper (both halves call bridge_producer_consumer::helper 0x29f9d30)",
+   "symbol": [
+    "_RNCINvNtCs",
+    "12join_context",
+    "24bridge_producer_consumer6helper",
+    "17FilterMapConsumer"
+   ],
+   "exclude": [
+    ".llvm."
+   ],
+   "start": "0x2951bf0",
+   "role": "rayon join_context closure of the per-asset mark collection: runs the left half through helper 0x29f9d30, then the right half inline or via the stolen job (extent mismatch: built size differs from 1618 B)",
+   "attribution": "Direct calls to helper 0x29f9d30 at 0x2951da8 and 0x2951f82; called from helper 0x29f9d30 (0x29f9eb7) and from 0x2a15e17 and 0x2a177e9 (calls.py). The build emits this instance twice (a second copy with an .llvm. suffix); the window compares the unsuffixed copy."
+  },
+  {
+   "id": "node115-risk-mark-collect-cross-exec-2a15d80",
+   "function": "rayon_core 1.12 <StackJob<SpinLatch, in_worker_cross closure> as Job>::execute for the mark-collection join",
+   "symbol": [
+    "_RNvXs2_",
+    "8StackJob",
+    "9SpinLatch",
+    "15in_worker_cross",
+    "17FilterMapConsumer"
+   ],
+   "start": "0x2a15d80",
+   "role": "rayon StackJob execute (SpinLatch, cross-registry path) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 554 B)",
+   "attribution": "Calls join closure 0x2951bf0 and 0x5bc0de0, which the registered SpinLatch job 0x2a153d0 also calls (calls.py)."
+  },
+  {
+   "id": "node115-risk-mark-collect-cold-exec-2a17750",
+   "function": "rayon_core 1.12 <StackJob<LatchRef<LockLatch>, in_worker_cold closure> as Job>::execute for the mark-collection join",
+   "symbol": [
+    "_RNvXs2_",
+    "8StackJob",
+    "9LockLatch",
+    "14in_worker_cold",
+    "17FilterMapConsumer"
+   ],
+   "start": "0x2a17750",
+   "role": "rayon StackJob execute (LockLatch, cold path from a non-worker thread) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 432 B)",
+   "attribution": "Calls join closure 0x2951bf0 and 0x2a0ea10 (inferred LockLatch set), not the SpinLatch callee 0x5bc0de0 (calls.py)."
   }
  ]
 }

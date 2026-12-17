@@ -1,0 +1,290 @@
+{
+ "registry": {
+  "path": "research/byte-windows.json",
+  "commit": "83a32ff517a5858fc2eef3dd6b62c1e1c7363f85",
+  "sha256": "2bd5114d07424a26985effa9da2b227fdc63b064d939cd1d40b5a883a80ea00a"
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "unwind_summary": {
+  "fde_records": 135313,
+  "unwind_table_entries": 135313,
+  "unique_fde_starts": 135313,
+  "duplicate_start": 0,
+  "zero_length": 0,
+  "starts_inside_earlier_extent": 0
+ },
+ "text_fde_extents": 135313,
+ "text_fde_extent_bytes": 82661417,
+ "registry_node115_windows": 96738,
+ "registry_aligned_windows": 96724,
+ "registry_extent_mismatch_windows": 14,
+ "registry_union_bytes": 39832248,
+ "classes": {
+  "exact_window": {
+   "extents": 96711,
+   "bytes": 39769323
+  },
+  "registered_extent_mismatch_only": {
+   "extents": 14,
+   "bytes": 36527
+  },
+  "uncompared": {
+   "extents": 38588,
+   "bytes": 42855567
+  }
+ },
+ "exact_window_attribution": {
+  "dependency:compiler-builtins": {
+   "extents": 17,
+   "bytes": 2905
+  },
+  "dependency:native-libraries": {
+   "extents": 12335,
+   "bytes": 7072145
+  },
+  "dependency:rust-alloc": {
+   "extents": 8371,
+   "bytes": 5434118
+  },
+  "dependency:rust-core": {
+   "extents": 14182,
+   "bytes": 5607630
+  },
+  "dependency:rust-std": {
+   "extents": 1159,
+   "bytes": 481550
+  },
+  "dependency:socket2": {
+   "extents": 2,
+   "bytes": 454
+  },
+  "dependency:vendored-crates": {
+   "extents": 47679,
+   "bytes": 14382014
+  },
+  "first-party:abci": {
+   "extents": 1883,
+   "bytes": 669149
+  },
+  "first-party:action-dispatch": {
+   "extents": 282,
+   "bytes": 216869
+  },
+  "first-party:action-wire": {
+   "extents": 2493,
+   "bytes": 1235676
+  },
+  "first-party:assets": {
+   "extents": 387,
+   "bytes": 123146
+  },
+  "first-party:bridge": {
+   "extents": 245,
+   "bytes": 106694
+  },
+  "first-party:consensus": {
+   "extents": 679,
+   "bytes": 195524
+  },
+  "first-party:constants": {
+   "extents": 63,
+   "bytes": 35161
+  },
+  "first-party:dex-registry": {
+   "extents": 418,
+   "bytes": 216229
+  },
+  "first-party:evm": {
+   "extents": 256,
+   "bytes": 455470
+  },
+  "first-party:evm-rpc": {
+   "extents": 226,
+   "bytes": 68057
+  },
+  "first-party:exchange": {
+   "extents": 425,
+   "bytes": 116846
+  },
+  "first-party:fees": {
+   "extents": 179,
+   "bytes": 55192
+  },
+  "first-party:foundation": {
+   "extents": 2350,
+   "bytes": 1987051
+  },
+  "first-party:info-api": {
+   "extents": 351,
+   "bytes": 92773
+  },
+  "first-party:l1-shared": {
+   "extents": 119,
+   "bytes": 29866
+  },
+  "first-party:node-runtime": {
+   "extents": 331,
+   "bytes": 64599
+  },
+  "first-party:orderbook": {
+   "extents": 478,
+   "bytes": 138686
+  },
+  "first-party:risk": {
+   "extents": 632,
+   "bytes": 152502
+  },
+  "first-party:serialization": {
+   "extents": 179,
+   "bytes": 41082
+  },
+  "first-party:staking": {
+   "extents": 524,
+   "bytes": 610687
+  },
+  "first-party:storage": {
+   "extents": 142,
+   "bytes": 51553
+  },
+  "first-party:transport": {
+   "extents": 142,
+   "bytes": 59915
+  },
+  "first-party:vaults": {
+   "extents": 182,
+   "bytes": 65780
+  }
+ },
+ "exact_window_first_party_extents": 12966,
+ "exact_window_dependency_extents": 83745,
+ "uncompared": {
+  "extents": 38588,
+  "bytes": 42855567,
+  "with_lsda": 22450,
+  "size_buckets_le": {
+   "16": 1382,
+   "64": 1835,
+   "256": 7244,
+   "1024": 17969,
+   "4096": 8122,
+   "16384": 1928,
+   "65536": 106,
+   "inf": 2
+  },
+  "largest_1mib_bands": [
+   {
+    "band_va": "0x4000000",
+    "bytes": 1040917
+   },
+   {
+    "band_va": "0x3a00000",
+    "bytes": 1018057
+   },
+   {
+    "band_va": "0x2000000",
+    "bytes": 1015985
+   },
+   {
+    "band_va": "0x5500000",
+    "bytes": 1012115
+   },
+   {
+    "band_va": "0x1e00000",
+    "bytes": 1001611
+   },
+   {
+    "band_va": "0x2100000",
+    "bytes": 956240
+   },
+   {
+    "band_va": "0x1f00000",
+    "bytes": 895951
+   },
+   {
+    "band_va": "0x5700000",
+    "bytes": 826860
+   },
+   {
+    "band_va": "0x3f00000",
+    "bytes": 811211
+   },
+   {
+    "band_va": "0x5600000",
+    "bytes": 808980
+   },
+   {
+    "band_va": "0x2b00000",
+    "bytes": 778034
+   },
+   {
+    "band_va": "0x5900000",
+    "bytes": 770191
+   },
+   {
+    "band_va": "0x2a00000",
+    "bytes": 763275
+   },
+   {
+    "band_va": "0x1800000",
+    "bytes": 759575
+   },
+   {
+    "band_va": "0x5000000",
+    "bytes": 757367
+   },
+   {
+    "band_va": "0x2500000",
+    "bytes": 746997
+   },
+   {
+    "band_va": "0x5400000",
+    "bytes": 740559
+   },
+   {
+    "band_va": "0x4800000",
+    "bytes": 714897
+   },
+   {
+    "band_va": "0x4600000",
+    "bytes": 710712
+   },
+   {
+    "band_va": "0x2c00000",
+    "bytes": 701852
+   }
+  ],
+  "same_attribution_neighbours_inference": {
+   "mixed-or-edge": 13249,
+   "dependency:vendored-crates": 12838,
+   "dependency:rust-core": 4879,
+   "dependency:rust-alloc": 2391,
+   "first-party:foundation": 2347,
+   "first-party:action-wire": 1339,
+   "first-party:abci": 368,
+   "first-party:consensus": 212,
+   "first-party:orderbook": 153,
+   "first-party:assets": 141,
+   "first-party:risk": 102,
+   "dependency:rust-std": 96,
+   "first-party:staking": 96,
+   "first-party:action-dispatch": 72,
+   "first-party:dex-registry": 58,
+   "first-party:exchange": 47,
+   "first-party:fees": 34,
+   "first-party:evm": 29,
+   "first-party:node-runtime": 25,
+   "first-party:l1-shared": 20,
+   "first-party:storage": 19,
+   "first-party:bridge": 17,
+   "first-party:serialization": 15,
+   "first-party:info-api": 12,
+   "first-party:vaults": 11,
+   "first-party:transport": 9,
+   "first-party:evm-rpc": 8,
+   "first-party:constants": 1
+  }
+ }
+}

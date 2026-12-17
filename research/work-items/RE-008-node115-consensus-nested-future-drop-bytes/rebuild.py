@@ -22,10 +22,30 @@ TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 TARGETS = [
     dict(name="drop_in_place of the async fn x<T> future (T = async move block future awaiting big()) whose awaitee is the async fn y<T> future holding OuterG<T>",
          start=0x5a48650, end=0x5a486c3, symbol=(b"drop_in_place$LT$nested_future_drop..x$LT$nested_future_drop..fut..",)),
+    dict(name="drop_in_place of the async fn x2<F> future whose awaitee is the async fn y2<F> future holding OuterG<F> and a 40-byte local",
+         start=0x5a44740, end=0x5a447a1, symbol=(b"drop_in_place$LT$nested_future_drop..x2$LT$nested_future_drop..F$GT$",)),
+    dict(name="drop_in_place of the async fn y3<T> future (T = async move block future awaiting big()) holding OuterG<T> across a yield",
+         start=0x5a486d0, end=0x5a48720, symbol=(b"drop_in_place$LT$nested_future_drop..y3$LT$nested_future_drop..fut..",)),
+    dict(name="drop_in_place of the async fn y4<F> future holding OuterG<F> and a 40-byte local across an await on a 1-byte ready future",
+         start=0x5a44a60, end=0x5a44aa0, symbol=(b"drop_in_place$LT$nested_future_drop..y4$LT$nested_future_drop..F$GT$",)),
+    dict(name="drop_in_place of Box<T> with a 0x2a00-byte T whose drop is out of line",
+         start=0x5b133d0, end=0x5b1340e, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg$GT$",)),
+    dict(name="drop_in_place of Box<T> with a 0x1158-byte T whose drop is out of line (first copy)",
+         start=0x2aa29c0, end=0x2aa29fe, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg2$GT$",)),
+    dict(name="drop_in_place of Box<T> with a 0x1158-byte T whose drop is out of line (second copy)",
+         start=0x2c8e900, end=0x2c8e93e, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg3$GT$",)),
+    dict(name="drop_in_place of a struct { 24-byte no-drop prefix, Arc<A>, U with an upstream Drop impl, Z } (first copy)",
+         start=0x2aa2190, end=0x2aa21f4, symbol=(b"drop_in_place$LT$nested_future_drop..Sx$GT$",)),
+    dict(name="drop_in_place of a struct { 24-byte no-drop prefix, Arc<A>, U with an upstream Drop impl, Z } (second copy)",
+         start=0x2c8e090, end=0x2c8e0f4, symbol=(b"drop_in_place$LT$nested_future_drop..Sx2$GT$",)),
 ]
 OUT = ROOT / "work/re008-nested-future-drop"
 UNWIND_RESUME = 0x63f0a50
-DIRECT = {0x5a3a2c0: "nested_future_drop..big..$u7b$$u7b$closure", 0x5a411d0: "nested_future_drop..Outer"}
+DIRECT = {0x5a3a2c0: "nested_future_drop..big..$u7b$$u7b$closure", 0x5a411d0: "nested_future_drop..Outer",
+          0x5a5b3b0: "nested_future_drop..F$GT$", 0x5a41a80: "nested_future_drop..Outer$GT$",
+          0x5b0aa00: "nested_future_drop..Bg$GT$", 0x2a973a0: "nested_future_drop..Bg2$GT$",
+          0x2c85400: "nested_future_drop..Bg3$GT$", 0x2a931a0: "nested_future_drop..Zt$GT$",
+          0x2c820f0: "nested_future_drop..Zt2$GT$"}
 KINDS = dict([(2, 'PC32'), (4, 'PLT32'), (9, 'GOTPCREL'), (41, 'GOTPCRELX'), (42, 'REX_GOTPCRELX')])
 
 

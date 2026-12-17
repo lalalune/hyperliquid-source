@@ -1,0 +1,27 @@
+error[E0432]: unresolved import `node115_staking::rewards::RewardDelegation`
+ --> tests/reward_delegation.rs:2:5
+  |
+2 |     rewards::RewardDelegation,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^ no `RewardDelegation` in `rewards`
+
+error[E0599]: no method named `delegate_rewards` found for struct `node115_staking::DelegationState` in the current scope
+  --> tests/reward_delegation.rs:58:14
+   |
+58 |         live.delegate_rewards(
+   |         -----^^^^^^^^^^^^^^^^ method not found in `node115_staking::DelegationState`
+
+error[E0599]: no method named `delegate_rewards` found for struct `node115_staking::DelegationState` in the current scope
+  --> tests/reward_delegation.rs:80:23
+   |
+80 |     let totals = live.delegate_rewards(
+   |                  -----^^^^^^^^^^^^^^^^ method not found in `node115_staking::DelegationState`
+
+error[E0599]: no method named `delegate_rewards` found for struct `node115_staking::DelegationState` in the current scope
+   --> tests/reward_delegation.rs:102:23
+    |
+102 |     let totals = live.delegate_rewards(
+    |                  -----^^^^^^^^^^^^^^^^ method not found in `node115_staking::DelegationState`
+
+Some errors have detailed explanations: E0432, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `node115-staking` (test "reward_delegation") due to 4 previous errors

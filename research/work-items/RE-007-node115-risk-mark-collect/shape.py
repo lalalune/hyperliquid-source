@@ -18,7 +18,13 @@ import verify  # noqa: E402
 
 def main():
     doc = json.loads((PACKET / "records.json").read_text())
-    rec = doc["records"][0]
+    for rec in doc["records"]:
+        print(rec["id"])
+        shape(rec)
+    return 0
+
+
+def shape(rec):
     body = (PACKET / "bodies.bin").read_bytes()[rec["source_offset"]:rec["source_offset"] + rec["built_bytes"]]
     target = verify.Target().read(rec["start"], rec["end"] - rec["start"])
     prefix = next((i for i, (a, b) in enumerate(zip(body, target)) if a != b), min(len(body), len(target)))

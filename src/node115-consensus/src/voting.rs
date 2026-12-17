@@ -328,6 +328,35 @@ impl VoteMembership for BTreeSet<Address> {
 }
 
 impl HotStuffVoteState {
+    /// Vote receipt at 0x2e0b61c through the stake lookup at 0x2e0e9e3.
+    /// The caller supplies the round timestamps at state+0x6d0 and the signed
+    /// admission check (0x27865d0). Return the next stake lookup round, or
+    /// None when either stale guard discards the vote.
+    pub fn admit_vote_receipt<Q, E>(
+        &mut self,
+        rounds: &RoundState<Q>,
+        vote: &crate::VoteSigningPayload,
+        qc_times: &BTreeMap<u64, PackedDateTime>,
+        admit: impl FnOnce(&crate::VoteSigningPayload) -> Result<(), E>,
+    ) -> Result<Option<u64>, E> {
+        // BPL survives admission. A recent row bypasses both round checks.
+        let recent = qc_times
+            .get(&vote.round)
+            .is_some_and(|&time| rounds.clock < packed_add_subsecond(time, 20_000_000));
+        if !recent && vote.round < rounds.round {
+            return Ok(None);
+        }
+        admit(vote)?;
+
+        // 0x2e0e9bf stores even when the second guard discards the vote.
+        let seen = self.signer_rounds.entry(vote.voter).or_default();
+        *seen = (*seen).max(rounds.round.min(vote.round));
+        if !recent && vote.round < rounds.last_voted_round {
+            return Ok(None);
+        }
+        Ok(Some(vote.validator_set_round))
+    }
+
     /// Follow the synchronous call at 0x2e11a27 through the two exits
     /// of the ancestor query. No proposal has been written at this point.
     pub fn handle_timeout_and_proposal<P: ProposerProvider + BlockProposerProvider>(
@@ -364,6 +393,43 @@ impl HotStuffVoteState {
             },
         };
         Ok((result, step))
+    }
+
+    /// Continue a ProposalStep selection on the same state after the watermark
+    /// store. A later failure leaves the watermark in place and preserves the TC.
+    /// Projects the unsigned block fields only, assuming valid packed timestamps.
+    pub fn proposal_after_selection(
+        &self,
+        rounds: &mut RoundState<Certificate>,
+        selected: Option<Vec<[u8; 32]>>,
+    ) -> Option<ConsensusBlock> {
+        let tx_hashes = selected?;
+        let qc = self.highest_certificate()?;
+        // 0x2e14c30..0x2e14d54 needs the parent's time. Genesis uses 0x616c04.
+        if qc.hash != GENESIS_HASH && !self.pending_blocks.contains_key(&qc.hash) {
+            return None;
+        }
+
+        // 0x2e14dda prefers a direct QC even when a TC also fits. Both
+        // construction paths clear state+0x838 at 0x2e14eae.
+        let justification = if qc.f30.saturating_add(1) == rounds.round {
+            rounds.last_tc = None;
+            BlockJustification::Qc(qc.clone())
+        } else {
+            let tc = rounds
+                .last_tc
+                .take_if(|tc| tc.round.saturating_add(1) == rounds.round)?;
+            let extra_qc = (qc.f30 > tc.high_qc.f30).then(|| qc.clone());
+            BlockJustification::Tc {
+                tc: tc.into(),
+                extra_qc,
+            }
+        };
+        Some(ConsensusBlock {
+            proposer: rounds.self_address,
+            tx_hashes,
+            justification,
+        })
     }
 
     /// Proposal entry through membership (0x2e13ea0..0x2e14355).

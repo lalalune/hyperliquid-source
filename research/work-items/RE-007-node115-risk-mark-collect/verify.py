@@ -188,8 +188,9 @@ def functions(obj: bytes):
 
 
 def pick(funcs, item):
-    """The one v0-mangled symbol that names every fragment in item["symbol"]."""
-    hits = [k for k in funcs if k.startswith("_R") and all(part in k for part in item["symbol"])]
+    """The one v0-mangled symbol that names every fragment in item["symbol"] and none in item["exclude"]."""
+    hits = [k for k in funcs if k.startswith("_R") and all(part in k for part in item["symbol"])
+            and not any(part in k for part in item.get("exclude", []))]
     if len(hits) != 1:
         raise ValueError(f"expected one symbol for {item['symbol']}, found {hits}")
     return funcs[hits[0]]

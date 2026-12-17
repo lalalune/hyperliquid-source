@@ -1,0 +1,92 @@
+{
+ "size": 234,
+ "copies": [
+  {
+   "start": "0x58c39e0",
+   "end": "0x58c3aca",
+   "sha256": "69b537a43f0d0506b79b26c370b619709e163b2fd6ae9368c8e03685b5368e7a",
+   "destinations": {
+    "clone_subtree": "0x523bda0",
+    "location": "0x64a3eb8",
+    "put": "0x64e6dd0",
+    "unwrap_failed": "0x64df830"
+   },
+   "got_targets": {
+    "put": "0x44d7f10",
+    "unwrap_failed": "0x1680c10"
+   },
+   "got_target_fdes": {
+    "put": [
+     "0x44d7f10",
+     "0x44d83e2"
+    ],
+    "unwrap_failed": [
+     "0x1680c10",
+     "0x1680c29"
+    ]
+   },
+   "clone_subtree_fde": [
+    "0x523bda0",
+    "0x523c17d"
+   ],
+   "location": {
+    "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs",
+    "line": 306,
+    "col": 46,
+    "rebuilt_line_col": [
+     306,
+     46
+    ]
+   },
+   "router_call": "0x55fb854",
+   "router": "timed 0x55faa80",
+   "raw_equal_unplaced": 221,
+   "placed_equal": true,
+   "bit_flips_rejected": 1872,
+   "call_free_prefix_len": 54,
+   "call_free_prefix_hits_in_image": 3
+  }
+ ],
+ "rebuilt": {
+  "symbol": "_ZN2sc18spec_clone_handler17hab8d1df5a4e219b7E",
+  "size": 234,
+  "sha256": "f2d448200115c9ec1aa58f5a2d71bfe16d8b805f64c3a9e6bc7b763bf278c945",
+  "relocations": [
+   {
+    "offset": 55,
+    "kind": 4,
+    "symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17hee69d160aa1199bbE.llvm.4138933723571919644",
+    "addend": -4
+   },
+   {
+    "offset": 118,
+    "kind": 9,
+    "symbol": "_ZN3ext3put17hac3353bc6385f66cE",
+    "addend": -4
+   },
+   {
+    "offset": 224,
+    "kind": 2,
+    "symbol": "anon.c33f4d9d44dd228b4f5421dde365e53a.7.llvm.4138933723571919644",
+    "addend": -4
+   },
+   {
+    "offset": 230,
+    "kind": 9,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+    "addend": -4
+   }
+  ]
+ },
+ "flags": [
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "--edition",
+  "2021",
+  "-Ccodegen-units=16",
+  "-Clto=thin"
+ ],
+ "main_rs_sha256": "5b33cc7d604ad16b3935fc4fe7bdc276068065665b0d8c5aaf3c13a5b9c3c4d0",
+ "ext_rs_sha256": "5236a45e9d4adaa2bcf6cc1bf36053cff00cbde320eeddcb292a432ec9163306",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

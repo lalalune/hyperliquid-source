@@ -5,7 +5,9 @@ Target: Linux x86-64 node 115, `artifacts/node/115/hl-node`, SHA-256
 Component: `assets` (RE-004, issue 3908). FDE `0x3bfa910..0x3bfac09` is in the assets closure list
 (`RE-004-node115-assets-closure/records.json`, files `l1/src/qtys/impl_wei.rs`, `l1/src/qtys/mod.rs`).
 RE-007 (`RE-007-node115-spot-clearinghouse-accounting`) describes the same FDE behaviourally as
-`SpotBalance## Result: relocation-qualified match (one new window)
+`SpotBalance::apply_delta`.
+
+## Result: relocation-qualified match (one new window)
 
 | FDE | Target bytes | Model bytes | Raw equal | Relocation-qualified | Non-relocation differences |
 | --- | ---: | ---: | ---: | --- | ---: |
@@ -79,3 +81,13 @@ python3 research/work-items/RE-004-node115-spot-balance-apply-delta/census.py --
 python3 research/work-items/RE-004-node115-spot-balance-apply-delta/got_unwrap.py
 (cd research/work-items/RE-004-node115-spot-balance-apply-delta && sha256sum -c MANIFEST.sha256)
 ```
+
+## Commit title corrections (audit 2026-12-17)
+
+Git history cannot be rewritten, so the wording of two earlier commit titles is corrected here:
+
+- 168105f44d says "match ... byte-for-byte". The evidence (table above, offline.log) is a
+  relocation-qualified match: 694/761 bytes raw-equal, every differing byte inside a relocation field.
+- 7838cd4eba says "761/761 B". That run was a 761-byte body with 665 bytes raw-equal,
+  not relocation-qualified (two cold tail blocks in the opposite order); it registered no
+  window. The same commit also carried an unrelated catalogue regeneration of other lanes' windows.

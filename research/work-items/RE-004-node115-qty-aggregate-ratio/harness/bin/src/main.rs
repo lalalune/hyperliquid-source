@@ -1,0 +1,7 @@
+#[global_allocator]
+static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
+fn main() {
+    let v: &[hl_qa_l1::qa::Item] = std::hint::black_box(&[]);
+    hl_qa_l1::qa::anchor_qa(v);
+}

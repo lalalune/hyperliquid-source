@@ -54,7 +54,7 @@ impl PerpExecution {
     /// Project the successful order while the same quote and HYPE token
     /// prices are live, before collecting the group or debiting priority.
     pub fn placement(&self, exchange: &Exchange) -> Result<Placement<PerpAsset>, OrderError> {
-        let pending = self.entry.pending;
+        let pending = &self.entry.pending;
         Ok(Placement {
             oid: pending.oid,
             client_id: pending.order.client_id,
@@ -75,7 +75,8 @@ pub struct PerpBatchContext<'a, 'state, B> {
     pub handler: &'a HandlerContext,
     pub admission: &'a mut Admission<'state>,
     pub book: &'a mut B,
-    /// Original builder terms by order ID, including orders from earlier batches.
+    /// Caller-visible mirror of placement and removal events.
+    /// The live order carries the terms used for matching.
     pub maker_builders: &'a mut BTreeMap<u64, Builder>,
 }
 

@@ -10,12 +10,15 @@ use crate::{
 };
 use dex_registry::registry::Pdi;
 use node115_assets::{PerpAsset, Px, Side, Sz};
-use node115_orderbook::{tif_name_codec::Tif, InsertOrderRequest, OrderDescription};
+use node115_orderbook::{
+    slab::OrderBuilder, tif_name_codec::Tif, InsertOrderRequest, OrderDescription,
+};
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PerpBookOrder {
     pub oid: u64,
     pub order: PerpRiskOrder,
+    pub builder: Option<OrderBuilder>,
 }
 
 impl PerpBookOrder {
@@ -31,6 +34,7 @@ impl PerpBookOrder {
             tif: order.tif,
             reduce_only: order.reduce_only,
             cloid: order.client_id,
+            builder: self.builder.clone(),
         }
     }
 }
@@ -104,7 +108,20 @@ impl Exchange {
         let mut oid = self.next_order_id;
         let checked = self.check_perp_limit(request, inputs).and_then(|order| {
             self.check_perp_caps(&order, inputs.context, |_| {})?;
-            let result = proceed(self, PerpBookOrder { oid, order });
+            // 0x23ea7b6 owns the placement shares independently of the batch.
+            let builder = request.builder.map(|b| OrderBuilder {
+                recipient: b.builder,
+                fee: b.fee,
+                shares: b.shares.iter().map(|s| (s.builder, s.share)).collect(),
+            });
+            let result = proceed(
+                self,
+                PerpBookOrder {
+                    oid,
+                    order,
+                    builder,
+                },
+            );
             // 0x23ecaf0 already consumed the pending order's ID when
             // the outer rejection handler reads the counter at 0x23eaa98.
             if result.is_err() {

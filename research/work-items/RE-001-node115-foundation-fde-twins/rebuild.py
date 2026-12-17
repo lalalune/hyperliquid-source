@@ -99,6 +99,10 @@ def destinations(va, relocs):
         S = P + val - r['addend']; out.append((r.get('kind', r.get('type')), section(S), S))
     return out
 
+STRICT_COMPONENTS = {'action-wire'}  # AGENTS rule (h): twin callees, jump tables and .rodata literals must equal the canonical's
+def STRICT(w):
+    return COMP and w.get('component') in STRICT_COMPONENTS
+
 if "--reregister" not in sys.argv:
     def canonical(w):
         if DEP:
@@ -134,6 +138,8 @@ if "--reregister" not in sys.argv:
                     rejected['relocation destination section differs'] += 1; continue
                 if any(k in (2, 4) and sec == '.text' and S not in fde_starts for k, sec, S in mine):
                     rejected['text destination is not an FDE start'] += 1; continue
+                if STRICT(w) and any(x[2] != y[2] for x, y in zip(mine, ref)):
+                    rejected['strict component: relocation destination differs from canonical'] += 1; continue
                 chosen = (w, res, mine, ref); break
             if not chosen: continue
             w, res, mine, ref = chosen
@@ -151,13 +157,16 @@ if "--reregister" not in sys.argv:
 else:
     old = json.loads(RECORDS.read_text())
     live = {w["id"]: w for w in node}
-    records = []
+    records, strict_dropped = [], 0
     for r in old["records"]:
         if overlaps(r["start"], r["end"]) or r["canonical"] not in live or live[r["canonical"]]["start"] != r["canonical_start"]: continue
         k = [i for i, v in enumerate(versions(live[r["canonical"]])) if v["source"]["body_sha256"] == r["source_body_sha256"]]
+        if k and STRICT(live[r["canonical"]]) and not all(d["same_destination"] for d in r["relocation_destinations"]):
+            strict_dropped += 1; continue
         if k: r["canonical_version"] = k[0]; records.append(r)
     rejected = collections.Counter(old["summary"]["rejected_candidate_trials"])
-    rejected["dropped on reregister: overlap or changed canonical window"] += len(old["records"]) - len(records)
+    rejected["dropped on reregister: overlap or changed canonical window"] += len(old["records"]) - len(records) - strict_dropped
+    rejected["strict component: relocation destination differs from canonical"] += strict_dropped
 records.sort(key=lambda r: r['start'])
 summary = {'twins': len(records), 'bytes': sum(r['end'] - r['start'] for r in records),
            'raw_equal_bytes': sum(r['comparison']['raw_equal_bytes'] for r in records),

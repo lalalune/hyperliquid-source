@@ -3,9 +3,10 @@
 //! timing paths and the lock variants. Each row's live entries, in table
 //! order, and its query must give the emulated AL. The rows include
 //! loopback queries (127.0.0.2 and 127.0.0.1 absent from the table), a live
-//! 0.0.0.0 value, a 0.0.0.0 query and duplicate values: the closure has no
-//! address-class test, and arm 1 exempts only exactly 127.0.0.1 before the
-//! call (0x2afa760).
+//! 0.0.0.0 value, a 0.0.0.0 query and duplicate values, and hits whose value
+//! equals a loopback, unspecified, private, link-local, broadcast, multicast
+//! or public query: the closure has no address-class test, and arm 1 exempts
+//! only exactly 127.0.0.1 before the call (0x2afa760).
 
 use std::net::Ipv4Addr;
 
@@ -54,5 +55,5 @@ fn lookups_match_the_emulated_closure() {
         );
         seen[usize::from(expected)] += 1;
     }
-    assert_eq!(seen, [33, 25]);
+    assert_eq!(seen, [33, 61]);
 }

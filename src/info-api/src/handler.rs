@@ -226,6 +226,8 @@ pub struct InfoStateSnapshot {
     pub perp_universe: Vec<PerpMetaEntry>,
     /// Vaults in table iteration order. None supplies only the precomputed cache.
     pub vaults: Option<Vec<VaultSnapshot>>,
+    /// The long-lived cache, built at node startup and replaced only when a request sees a
+    /// different vault count.
     pub vault_cache: VaultSummaryCache,
     /// Injected wall clock at the cache read, independent of the exchange timestamp.
     pub vault_now_ms: u64,
@@ -252,7 +254,8 @@ impl InfoStateSnapshot {
             exchange_time_ms,
             perp_universe: Vec::new(),
             vaults: None,
-            vault_cache: VaultSummaryCache::default(),
+            // The startup build of a node whose vault table was empty.
+            vault_cache: VaultSummaryCache::from_startup_build(Vec::new()),
             vault_now_ms: exchange_time_ms,
             spot_meta_json: r#"{"tokens":[],"universe":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),

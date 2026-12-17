@@ -5,7 +5,9 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Base commits: `13d77f4c8` (emulation), `600a93835d` (vectors V43..V46, Rust comparison),
   `9d1b5c9ae6` (vote time through `RoundState`), `f20daf2ba1` (packed block time in
-  `PendingBlockHeader`); parent time order over ancestor chains, V47..V70 (this update).
+  `PendingBlockHeader`), `fa3c1d496d` (parent time order over ancestor chains, V47..V70); the
+  genesis bound's own date comparison `0x2e07e93`, V71..V74, C18 and R20..R22 (review fix,
+  this update).
 - Claim status: observations from interpreting the target bytes with stubbed callees. Helper
   names (chrono `signed_duration_since`, time addition) and the packed date encoding are
   inferences that the executed helpers and the `.rodata` table support.
@@ -19,10 +21,10 @@
   the request helper `0x2e20050` (records the reason and hash, returns no message), drops,
   `free` and `memcpy`; `memcmp` (GLOB_DAT slot `0x64dfb50`) is a byte comparison returning
   -1, 0 or 1. Blocks carry no transactions, so the batch loops are not exercised (other
-  packets cover them). V01..V46 have a zero parent hash; V47..V70 link the candidate to one
-  or two ancestors stored in the pending ring (or, in V65 and V70, missing from it). The
-  tree form of the pending map (`+0x2c0 = 0x8000000000000000`, lookup `0x243cbb0`) is not
-  exercised.
+  packets cover them). V01..V46, V71, V73 and V74 have a zero parent hash; V47..V70 and V72
+  link the candidate to one or two ancestors stored in the pending ring (or, in V65 and V70,
+  missing from it). The tree form of the pending map (`+0x2c0 = 0x8000000000000000`, lookup
+  `0x243cbb0`) is not exercised.
 
 ## Reproduce
 
@@ -34,7 +36,7 @@ python3 $p/verify.py            # re-derives facts.tsv, vote.tsv, controls.tsv; 
 python3 $p/verify.py --print    # the vote table only
 cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml \
   --test vote_time_vectors
-python3 $p/rust_controls.py     # 13 model mutations, each must fail the replay
+python3 $p/rust_controls.py     # 22 model mutations, each must fail the replay
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -72,7 +74,14 @@ against `0xf6401a:0:0`).
    plus one is not the current round is not a candidate (V14).
 3. With a zero parent hash the block time must exceed 1970-01-01 00:00:00 (`0xf6401a`,
    `0x2e07e86..0x2e07f31`): equal is rejected after the block hash (V15), one nanosecond later
-   passes (V16). `0x2e20b00` then needs `+0x388 == +0x380` (V17 drops the set and stops).
+   passes (V16). `0x2e20b00` then needs `+0x388 == +0x380` (V17 drops the set and stops). The
+   date has its own comparison, `cmpl %esi, 0x110(%rbp)` at `0x2e07e8d` and signed `setle`
+   at `0x2e07e93` (`40 0f 9e c6`; an unequal date jumps to the shared `testb` at
+   `0x2e07f36`), so year -1 (`0xffffe01b`) is before 1970 and rejected, for the candidate
+   (V71, `g`) and for an ancestor above the committed round whose child passed the parent
+   order (V72, `p,g`). An equal date continues at the parent order's `setbe` `0x2e07f14` and
+   `ja` `0x2e07f2f`, so a second or nanosecond of `0x80000000` compares unsigned and passes
+   (V73, V74, stopped by the stake error).
 4. A stake lookup error (V18) is released and stops the vote; non-membership (V19) and the
    timeout byte `+0x8d0` (V20) stop it too. All three call the lazy read `0x1560a40`
    (`0x2e08569`), which the drift exit skips.
@@ -127,14 +136,22 @@ against `0xf6401a:0:0`).
    up its own parent (V70, `p`, whose grandparent is missing). A wrapped ring (V66, capacity
    2, head 1) and a parent key below the candidate's (V67) give V47's result.
 
-`controls.tsv`: seventeen single-instruction mutations each change 1 to 47 vector outcomes:
+`controls.tsv`: eighteen single-instruction mutations each change 1 to 47 vector outcomes:
 signed and unsigned comparisons of the pacing gate, the equal-time pass, the last voted
 bound, the strict time order (genesis and parent equality, C05), the inclusive 3.5 s bound,
 the pacing byte sense, the timeout byte, the next leader offset, the non-finite branch of
-`0x1567ba0`, the leap-second rule and the leap-day table address of `0x162a290`, and for the
-parent order the date signedness (C13: V59, V60), the second and nanosecond signedness (C14:
-V63, C15: V64), the ring search result flag (C16: 23 vectors) and the direction of the
-binary search step in `0x24c5ba0` (C17: V67..V69).
+`0x1567ba0`, the leap-second rule and the leap-day table address of `0x162a290`, the date
+signedness of the parent order (C13 at `0x2e07f08`: V59, V60) and, separately, of the
+genesis bound (C18 at `0x2e07e93`: V71, V72), the second and nanosecond signedness the two
+share (C14: V63, V73; C15: V64, V74), the ring search result flag (C16: 24 vectors) and the
+direction of the binary search step in `0x24c5ba0` (C17: V67..V69).
+
+Correction (review of `f20daf2ba1` and `fa3c1d496d`): those commits gave the genesis bound as
+a (signed date, second, nanosecond) comparison and said C13..C17 pin the date signedness, but
+C13 mutates only the parent order's `setle` at `0x2e07f08`. No vector of V01..V70 reached the
+genesis bound with a negative date: `setle` -> `setbe` at `0x2e07e93` changed none of them,
+and the model with that date compared unsigned still passed all 135 `node115-consensus`
+tests. The signed reading was right; V71..V74, C18 and R20..R22 now pin it.
 
 ## Implementation and comparison
 
@@ -151,7 +168,10 @@ block time is `PendingBlockHeader::time`, the packed `NaiveDateTime` of block `+
 (date, second, nanosecond) as the target stores it, so times before 1970, inside a leap
 second and up to `+262142-12-31` reach the vote path unchanged. The genesis bound is
 `time <= PACKED_UNIX_EPOCH` and the parent order `child.time <= parent.time`, both as
-(signed date, second, nanosecond) tuples like `0x2e07e86..0x2e07f48`. The drift is
+(signed date, second, nanosecond) tuples like `0x2e07e86..0x2e07f48`: the dates by the two
+`setle` at `0x2e07e93` (V71, V72) and `0x2e07f08` (V59, V60), the second and nanosecond by
+the shared `setbe` `0x2e07f14` and `ja` `0x2e07f2f` (V63, V64 for the parent, V73, V74 for
+the genesis bound). The drift is
 `packed_duration_since(block time, clock)` in `round_progression.rs`: `packed_day_number`
 (the cycle, table formula and ordinal of `0x162a290`) and chrono's leap-second rule in exact
 nanoseconds, rejected above 3.5e9. `drift_nanos` saturates at `u64::MAX`.
@@ -160,7 +180,7 @@ flags for tests that keep Unix time; it is not a target routine. The former
 `unix_duration_since` (Unix nanoseconds against the packed clock) is gone with the Unix
 field.
 
-`tests/vote_time_vectors.rs` replays `vote.tsv`: for all 70 vectors it builds the block
+`tests/vote_time_vectors.rs` replays `vote.tsv`: for all 74 vectors it builds the block
 with `PendingBlockHeader::from_block` from the emulated packed block time, inserts the stored
 ancestors of `chain` under their keys with their own QC rounds, times and parent links (the
 ring layout and the `order` column have no model counterpart), runs `try_vote`
@@ -174,12 +194,14 @@ it also requires the f64 rebuilt from the model's duration to have the emulated 
 request. A second test shows the f64 and nanosecond comparisons agree within 1,000 ns of both
 boundaries. A third test round-trips every representable packed time of the vectors and the
 year ends 2027, 2029, 2031, 2099 and 2399 that `0x16290d0` produced in the advance packet
-(A45..A49) through `packed_from_unix_nanos`. `rust_controls.py` applies 19 single-statement
+(A45..A49) through `packed_from_unix_nanos`. `rust_controls.py` applies 22 single-statement
 mutations of the model (pacing comparison, date and second signedness, last voted bound,
 genesis time, 3.5 s bound, leap-second rule, leap days, set round, next leader, both writes,
 pacing byte; for the parent order an equal time passing, unsigned dates, signed seconds,
 signed nanoseconds, a walk that stops after the first parent and a missing parent reported
-as an incomplete chain) and each fails the replay (`rust-controls.log`).
+as an incomplete chain; for the genesis bound unsigned dates, signed seconds and signed
+nanoseconds, whose replays first fail at V71, V73 and V74) and each fails the replay
+(`rust-controls.log`).
 
 Existing tests were moved to the joined API: `vote_batches.rs`, `vote_stakes.rs`,
 `vote_order.rs`, `vote_certificate.rs`, `vote_drift.rs` (now with a packed clock and a
@@ -191,12 +213,12 @@ their retained `trace.log` and `compare.log` unchanged.
 
 ## Results and limitations
 
-- 70/70 vectors run to a classified exit; 17/17 target mutations are detected. V01..V46 keep
+- 74/74 vectors run to a classified exit; 18/18 target mutations are detected. V01..V70 keep
   their earlier results.
-- Rust: 70/70 vectors replayed through `try_vote` with matching exits, round state, calls and
+- Rust: 74/74 vectors replayed through `try_vote` with matching exits, round state, calls and
   votes (34 votes, V38 included; each writes the earliest vote time, 33 change it and V02
-  rewrites the epoch); all 46 emulated drift values match bit for bit; 19/19 model mutations
-  are detected; `cargo test` for `node115-consensus` passes (129 tests).
+  rewrites the epoch); all 46 emulated drift values match bit for bit; 22/22 model mutations
+  are detected; `cargo test` for `node115-consensus` passes (135 tests).
 - The vote message is returned in `VoteEmitted`, not queued in `RoundState::outbound`.
 - Stubs stand in for hashing, signing, the stake set, membership, proposer selection and the
   request helper, so their own semantics are not checked here; the hashing stub returns the

@@ -83,6 +83,17 @@ def blobs(rev):
     return res
 
 
+def superseded(lost, parents, merged):
+    """Split lost ids into those whose exact extent the merge holds under another id (a
+    duplicate-extent resolution, one candidate per interval) and the rest (real losses)."""
+    held = {(w.get("target"), w.get("start"), w.get("end")) for w in merged.values()}
+    sup, real = [], []
+    for wid in lost:
+        w = next(p[wid] for p in parents if wid in p)
+        (sup if (w.get("target"), w.get("start"), w.get("end")) in held else real).append(wid)
+    return sup, real
+
+
 def report(label, old, new):
     missing, changed = compare(old, new)
     print(f"{label}: {len(old)} -> {len(new)} windows; missing {len(missing)}; changed {len(changed)}")
@@ -103,11 +114,14 @@ def main():
                                  text=True, check=True).stdout.split()
         base = subprocess.run(["git", "merge-base", *parents], capture_output=True, text=True,
                               check=True).stdout.split()[0]
-        lost, reverted = merge_loss(windows(base), [windows(p) for p in parents], windows(a.merge))
-        print(f"merge {a.merge[:10]} (base {base[:10]}): lost ids {len(lost)}; edits reverted to base {len(reverted)}")
-        for i in lost[:20]:
+        pw, merged = [windows(p) for p in parents], windows(a.merge)
+        lost, reverted = merge_loss(windows(base), pw, merged)
+        sup, real = superseded(lost, pw, merged)
+        print(f"merge {a.merge[:10]} (base {base[:10]}): lost ids {len(real)}; superseded by a same-extent id "
+              f"{len(sup)}; edits reverted to base {len(reverted)}")
+        for i in real[:20]:
             print("  lost", i)
-        bad = bool(lost or reverted)
+        bad = bool(real or reverted)
         if a.files:
             fl = file_loss(blobs(base), [blobs(p) for p in parents], blobs(a.merge))
             print(f"merge {a.merge[:10]}: files set back to base {len(fl)}")

@@ -35,3 +35,20 @@ proofs.
 ## Reproduce
 
     python3 build.py && python3 verify.py
+
+## Rule (h) retirement (2026-12-17)
+
+An audit (`../RE-001-node115-upper-twins/rule_h_audit.py`, output
+`../RE-001-node115-upper-twins/rule-h-audit.json` and `rule-h-audit.log`)
+found that relocation masking hid different callees or data in most records
+of this packet: 28 of 30 records
+(10,597 bytes) have at least one PC-relative relocation field
+that resolves to a different address in twin and sibling. Reusing the
+sibling's source for such a twin is not allowed (rule (h)), so their windows
+were removed from the registry. They stay listed in `comparison.json` as
+unregistered records; `retired_starts` in the audit names them.
+
+2 records (70 bytes) resolve every
+masked site to the same address; 2 of them remain
+registered (the rest were retired earlier for collisions with other packets).
+Counts and statements above this section predate the audit.

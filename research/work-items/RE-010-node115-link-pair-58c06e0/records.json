@@ -1,0 +1,58 @@
+{
+ "size": 232,
+ "copies": [
+  {
+   "start": "0x58c06e0",
+   "end": "0x58c07c8",
+   "sha256": "b50f908f496b0779acd703a71ed0163b55d5faa2df358ad08069f2dc8c763c46",
+   "got_slot": "0x64e7a80",
+   "got_slot_function": "0x469fe90",
+   "direct_callee": "0x5611a20",
+   "direct_callee_fde": [
+    "0x5611a20",
+    "0x5611bc9"
+   ],
+   "callee_fde": [
+    "0x469fe90",
+    "0x46a02ea"
+   ],
+   "router_call": "0x55fafe0",
+   "router": "timed 0x55faa80",
+   "raw_equal_unplaced": 225,
+   "placed_equal": true,
+   "bit_flips_rejected": 1856,
+   "call_free_prefix_len": 70,
+   "call_free_prefix_hits_in_image": 1
+  }
+ ],
+ "rebuilt": {
+  "symbol": "_ZN2lp17link_pair_handler17h99357f38c2a75365E",
+  "size": 232,
+  "sha256": "0e4b1f75eb2b91d7b5b6454edcd84bd024d3b6f458317cc3d5259334f4522006",
+  "relocations": [
+   {
+    "offset": 71,
+    "kind": 9,
+    "symbol": "_ZN3ext4link17h3a195b0e47141018E",
+    "addend": -4
+   },
+   {
+    "offset": 203,
+    "kind": 4,
+    "symbol": ".text._ZN2lp6unlink17h19d2e67026c42288E",
+    "addend": -4
+   }
+  ]
+ },
+ "flags": [
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "--edition",
+  "2021",
+  "-Ccodegen-units=16",
+  "-Clto=thin"
+ ],
+ "main_rs_sha256": "a4f27c7e94900d2723ef916ce4a0ffc27f6328d819a346dbfabbad15d083c10e",
+ "ext_rs_sha256": "7f1c2efdfa29c421bd3d69d867b21c0c68d6e642ba50cea3d0ac6984ec68d426",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

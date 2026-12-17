@@ -1,0 +1,35 @@
+04eea4bb4ba9a2867b2f5705cae3bcdbdcf0537a2977f08ebb145c8ee4f28320  work/projection3919/maker-builder-3919.log
+85c1616521b07de1cc0af7c2ff06ee3d7c5d43680e2feb6b6630af06f53e6055  work/projection3919/maker-lifetime-3919.log
+b3ce457a058935f73c45a0b2a7f04a060c9e7a72e1cd801c6d8415c9f82ae914  work/projection3919/limit-inputs-3919.log
+RE-010 #3919 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 artifacts/node/115/hl-node
+3.12.3 GNU objdump (GNU Binutils for Ubuntu) 2.42 GNU readelf (GNU Binutils for Ubuntu) 2.42
+23ed1d7 4c89642448 mov    QWORD PTR [rsp+0x48],r12
+23ed1dc 498b9424e0000000 mov    rdx,QWORD PTR [r12+0xe0]
+23ed1e4 4c8ba424200f0000 mov    r12,QWORD PTR [rsp+0xf20]
+23ed1ec 4c29e2 sub    rdx,r12
+23ed1ef 7318 jae    23ed209
+23ed205 31d2 xor    edx,edx
+23ed209 488b6c2428 mov    rbp,QWORD PTR [rsp+0x28]
+23ed20e 488bb424180f0000 mov    rsi,QWORD PTR [rsp+0xf18]
+23ed216 488b7c2448 mov    rdi,QWORD PTR [rsp+0x48]
+23ed21b 488b8c24800f0000 mov    rcx,QWORD PTR [rsp+0xf80]
+23ed223 4c8b8424e8000000 mov    r8,QWORD PTR [rsp+0xe8]
+23ed22b 4c8b8c2478080000 mov    r9,QWORD PTR [rsp+0x878]
+23ed233 e8a8d11e00 call   25da3e0
+23ed5ce 4c8b642448 mov    r12,QWORD PTR [rsp+0x48]
+23ed5d3 4983bc24e000000000 cmp    QWORD PTR [r12+0xe0],0x0
+23ed5dc 0f8591000000 jne    23ed673
+25da414 488997e0000000 mov    QWORD PTR [rdi+0xe0],rdx
+23cf9d6 488d7308 lea    rsi,[rbx+0x8]
+23cf9da 488dbc2498000000 lea    rdi,[rsp+0x98]
+23cf9e2 ba08010000 mov    edx,0x108
+23cf9e7 ff151bfb1004 call   QWORD PTR [rip+0x410fb1b]        # 64df508
+23cf9ed 48c70302000000 mov    QWORD PTR [rbx],0x2
+0x23ee986 0x23cd4ff 0x78 descriptor 0x58 bytes in position 56 / 56
+0x23ee986 0x23cd4ff 0x70 descriptor 0x58 bytes in position 0 / 56
+0x23ee986 0x23cd59e 0x78 descriptor 0x58 bytes in position 56 / 56
+0x23ee986 0x23cd59e 0x70 descriptor 0x58 bytes in position 0 / 56
+0x23eea00 0x23cd4ff 0x78 descriptor 0x58 bytes in position 56 / 56
+0x23eea00 0x23cd4ff 0x70 descriptor 0x58 bytes in position 0 / 56
+0x23eea00 0x23cd59e 0x78 descriptor 0x58 bytes in position 56 / 56
+0x23eea00 0x23cd59e 0x70 descriptor 0x58 bytes in position 0 / 56

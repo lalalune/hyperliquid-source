@@ -1,0 +1,109 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--offline",
+    "--locked",
+    "-q"
+  ],
+  "profile": "release, lto=thin, codegen-units=2, opt-level 3, overflow-checks; cdylib",
+  "upstream": "bincode 2.0.1 (crates.io, checksum in harness/fetch/Cargo.lock) + PATCHES in verify.py",
+  "patches": [
+    {
+      "file": "src/enc/encoder.rs",
+      "why": "16 bytes precede the writer (#115 uses enc+0x10); never read here; Option<usize> is a layout stand-in"
+    },
+    {
+      "file": "src/enc/encoder.rs",
+      "why": "constructor for the stand-in field"
+    }
+  ],
+  "patched_sha256": {
+    "Cargo.toml": "bf10669fcac60200b38d38520c79f92e57f368703c4bd3b5b0022b92e04e072f",
+    "src/enc/encoder.rs": "a1bf02586fc6090183833ca2b6138b478bc0175e4bf3f5f132cc77de3c373648"
+  },
+  "harness_sha256": {
+    "harness/Cargo.lock": "f69585ce13c19536822eb7cfc728dfa0e1d7dc4f15c3110eb3fe77d3ef902c33",
+    "harness/Cargo.toml": "739788fef6432cf77b9999cdb6f1ad4c1cb5ed5666fe78e00ceb417198096dde",
+    "harness/app/Cargo.toml": "a5580251a5180de0515d5c5e2cf04a19f3141948c8eda5375b36f4aa02d6c23d",
+    "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+    "harness/app/src/lib.rs": "049205a473d816cf006344fc605ec95eaf4dcb4590fcdaf98be69e1d5a761be0",
+    "harness/fetch/Cargo.lock": "29dd0f5ec5c6538751865c04d9b87572b10db66368b4dee68ff0960434ffb2dc",
+    "harness/fetch/Cargo.toml": "ca92a734e750763631458dcce639506f29febcf3360753e0feb442f586fb47be",
+    "harness/fetch/src/lib.rs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "records": [
+    {
+      "name": "bincode-fork <VecDeque<Entry> as Encode>::encode, SizeWriter (5828000)",
+      "start": 92438528,
+      "end": 92438868,
+      "source_symbol": "_ZN7bincode8features10impl_alloc99_$LT$impl$u20$bincode..enc..Encode$u20$for$u20$alloc..collections..vec_deque..VecDeque$LT$T$GT$$GT$6encode17h1f0546b75b035beeE",
+      "source_offset": 0,
+      "source_body_sha256": "bd3da5ebac894f5c02bcdc0ef72dd3a75e9cf7e8e4ad93cbdb6f8d1b7b7e478a",
+      "target_body_sha256": "578378afec43ed1bf2af2c8a5a4923329a9abec0b1be2372ea99caa46e112f78",
+      "direct_callers": [
+        "0x4e09f0c"
+      ],
+      "destinations": [
+        "+40 _ZN7bincode6varint15encode_unsigned17var type 4: call 5822b90 varint_encode_u64 (already registered as node115-fp-w6-serialization-5822b90)",
+        "+241 _ZN54_$LT$vdq..wire..Dt$u20$as$u20$binco type 4: call 4eca960 (complete FDE; out-of-line 12-byte date/time field encode, identity inferred)",
+        "+330 anon.86ffdcd6259b13c9a75cc647105122da.1. type 2: Location 64b0ef0 = z_forks/bincode-fork/src/enc/write.rs:78:9 (equal in build and #115)",
+        "+336 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11p type 9: GOT 64df520 RELATIVE -> 1681da0, registered node115-std-1681da0 (label ends _4core3num14overflow_panic3add); the build calls panic_const_add_overflow; which name the #115 helper carries is not established"
+      ],
+      "comparison": {
+        "bytes": 340,
+        "raw_equal_bytes": 327,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 324,
+        "equal_non_relocation_bytes": 324,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          40,
+          41,
+          42,
+          43,
+          241,
+          242,
+          243,
+          330,
+          331,
+          332,
+          336,
+          337,
+          338
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 40,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 241,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 330,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 336,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

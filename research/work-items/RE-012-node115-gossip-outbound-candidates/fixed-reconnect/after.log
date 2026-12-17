@@ -1,0 +1,26 @@
+96a63ff7efac84a95eb6d0fcce20cb6c9a8d2b78
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+743cc7c269cf7acf163e6660eb052f9f7f7b5845ec4d622b7d7a381e5b2689d9  src/node-runtime/Cargo.lock
+22fba881f4e9ff64d2df1189a2988d356a2ee694a17ad064a087004ce722bb9e  src/node-runtime/src/peer_sync/candidates.rs
+9cde1c116becec3c500fa817a7487e7a3dbb541ad56a47de265b6c0d950a6495  src/node-runtime/tests/gossip_candidates.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --target-dir work/w7/build --test gossip_candidates --quiet -- --format pretty --exact rejection_sampling_and_reshuffle_precede_every_pop append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap empty_snapshot_and_disabled_discovery_do_not_issue_rpcs selected_chain_and_live_greeting_reach_connector_before_discovery reconnect_shuffles_fixed_roots_again_after_a_successful_handshake
+
+running 5 tests
+test reconnect_shuffles_fixed_roots_again_after_a_successful_handshake ... ok
+test empty_snapshot_and_disabled_discovery_do_not_issue_rpcs ... ok
+test append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap ... ok
+test rejection_sampling_and_reshuffle_precede_every_pop ... ok
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+exit 0
+
+running 1 test
+test retry_from_initial_list_holds_snapshot_until_a_new_search ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+exit 0
