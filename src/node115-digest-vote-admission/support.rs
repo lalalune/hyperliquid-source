@@ -98,3 +98,34 @@ pub fn replace_tree_hit(
         address = u64::from_le_bytes(*node.get(edges + 8 * rank..)?.first_chunk()?);
     }
 }
+
+/// Eight-byte alignment places the support payload at +24 or +32.
+/// The gap after a short key is padding and is never compared.
+#[repr(C, align(8))]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Payload(pub SupportSlot);
+
+#[repr(C)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FlatRow<K> {
+    pub key: K,
+    pub value: Payload,
+}
+
+/// Search the sorted 96-byte ring. Err carries the logical insertion rank.
+#[inline(never)]
+pub fn locate20(
+    rows: &std::collections::VecDeque<FlatRow<crate::Key20>>,
+    key: &crate::Key20,
+) -> Result<usize, usize> {
+    rows.binary_search_by(|row| row.key.cmp(key))
+}
+
+/// Search the sorted 104-byte ring. Err carries the logical insertion rank.
+#[inline(never)]
+pub fn locate32(
+    rows: &std::collections::VecDeque<FlatRow<crate::Key32>>,
+    key: &crate::Key32,
+) -> Result<usize, usize> {
+    rows.binary_search_by(|row| row.key.cmp(key))
+}
