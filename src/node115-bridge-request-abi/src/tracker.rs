@@ -386,3 +386,74 @@ impl WithdrawalTracker {
         )
     }
 }
+
+impl WithdrawalTracker {
+    /// Stable tag-five path from the amount guard through a paired update.
+    /// The roster supplies both the address lookup and the stake projection.
+    /// Scratch is a synthetic initialized image before request staging. Its
+    /// gaps have no defined native value. Recovery remains an external reply.
+    ///
+    /// # Panics
+    /// As in process_registered_withdrawal, modes must be 0..=3 and the
+    /// selected contract must exist after the guard.
+    #[allow(clippy::too_many_arguments)]
+    pub fn process_roster_withdrawal(
+        &mut self,
+        input: &[u8; 128],
+        expected: &[u8; 20],
+        mode: u8,
+        registry: &BTreeMap<u8, BTreeMap<u128, [u8; 20]>>,
+        mut keccak: impl FnMut(&[u8]) -> [u8; 32],
+        recover: impl FnOnce(&[u8; 72], &[u8; 32]) -> [u8; 21],
+        active: (&crate::WithdrawalRoster, u64),
+        mut scratch: [u8; 112],
+        output: &mut [u8; 112],
+    ) -> Option<SelectionUpdate> {
+        let encoded = match crate::encode_withdrawal_from_caller(input) {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                output[..2].copy_from_slice(&error.tag.to_le_bytes());
+                output[8..16].copy_from_slice(&error.scalar0.to_le_bytes());
+                return None;
+            }
+        };
+        let request = keccak(&encoded);
+        let contract = Self::withdrawal_contract(mode, registry).unwrap();
+        let converted = Self::withdrawal_digest_from_request(request, &contract, mode, keccak);
+        let first = recover(
+            input[16..88].try_into().unwrap(),
+            converted[1..].try_into().unwrap(),
+        );
+        let (roster, epoch) = active;
+        let prepared = crate::prepare_withdrawal(
+            input,
+            expected,
+            &first,
+            || {
+                // RSP is reused for tag five, conversion, then signer lookup.
+                // Only these request fields survive the 33-byte conversion.
+                scratch[..33].copy_from_slice(&converted);
+                scratch[33..41].copy_from_slice(&input[120..128]);
+                scratch[48..64].copy_from_slice(&input[..16]);
+                roster.resolve_signer(epoch, expected, &mut scratch);
+                scratch
+            },
+            |keys| {
+                self.0
+                    .get(&keys.outer)
+                    .is_some_and(|g| g.pairs.contains_key(&keys.nested))
+            },
+            output,
+        )?;
+        // The stable pair hit excludes vacancy and the pending-vote limit.
+        let group = self.0.get_mut(&prepared.keys.outer)?;
+        let store = group.pairs.get_mut(&prepared.keys.nested)?;
+        let weights = roster
+            .0
+            .get(&epoch)?
+            .iter()
+            .map(|(key, (_, stakes))| (*key, stakes.weight()))
+            .collect();
+        prepared.apply_active_snapshot(&mut group.selection, store, Some(&weights), output)
+    }
+}

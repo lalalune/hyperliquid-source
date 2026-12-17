@@ -458,6 +458,46 @@ impl ValidatorLifecycleState {
         available_balance: u64,
         skip_jail: bool,
     ) -> Result<(), ValidatorLifecycleError> {
+        self.register_inner(
+            chain,
+            now,
+            validator,
+            profile,
+            initial_wei,
+            available_balance,
+            skip_jail,
+            None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn register_inner(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        validator: Address,
+        profile: ValidatorProfileInput,
+        initial_wei: u64,
+        available_balance: u64,
+        skip_jail: bool,
+        live: Option<&mut crate::DelegationState>,
+    ) -> Result<(), ValidatorLifecycleError> {
+        let (requirement, native_token_exists, cached_total) = match &live {
+            Some(state) => (
+                state.self_delegation_requirement,
+                state.native_token_exists,
+                state
+                    .validator_total_delegated
+                    .get(&validator)
+                    .copied()
+                    .unwrap_or(0),
+            ),
+            None => (
+                self.self_delegation_requirement,
+                self.native_token_exists,
+                initial_wei,
+            ),
+        };
         if !self.permissionless && !self.allowlist.contains(&validator) {
             return Err(ValidatorLifecycleError::InvalidValidator);
         }
@@ -467,14 +507,14 @@ impl ValidatorLifecycleState {
         if initial_wei > MAX_INITIAL_WEI {
             return Err(ValidatorLifecycleError::InvalidInputNumber);
         }
-        if initial_wei != 0 || self.self_delegation_requirement != 0 {
+        if initial_wei != 0 || requirement != 0 {
             if profile.disable_delegations {
                 return Err(ValidatorLifecycleError::DelegationsDisabled);
             }
-            if !self.native_token_exists {
+            if !native_token_exists {
                 return Err(ValidatorLifecycleError::NativeTokenMissing);
             }
-            if initial_wei < self.self_delegation_requirement {
+            if initial_wei < requirement {
                 return Err(ValidatorLifecycleError::SelfDelegationInsufficient);
             }
             if available_balance < initial_wei {
@@ -487,7 +527,17 @@ impl ValidatorLifecycleState {
         // Native 0x3c3d85f propagates profile errors before the duplicate check
         // at 0x3c3d911, so invalid profiles win even for registered addresses.
         self.validate_profile_in_state(validator, &profile, None)?;
-        if self.validators.contains_key(&validator) {
+        if let Some(state) = live {
+            state.insert_active_stake(validator)?;
+            state.validators.insert(
+                validator,
+                crate::ValidatorDelegationInfo {
+                    profile_disabled: profile.disable_delegations,
+                    delegations_disabled: false,
+                    registered_at: now,
+                },
+            );
+        } else if self.validators.contains_key(&validator) {
             return Err(ValidatorLifecycleError::ValidatorAlreadyRegistered);
         }
 
@@ -498,7 +548,7 @@ impl ValidatorLifecycleState {
                 registered_at: now,
                 // 0x3c3d9c0 initializes row +0xc to packed 1970-001 at midnight.
                 last_signer_or_ip_change: JailingTime::new(719_163, 0, 0),
-                total_delegated: initial_wei,
+                total_delegated: cached_total,
             },
         );
         self.missing_time_rows.remove(&validator);
@@ -923,6 +973,63 @@ impl ValidatorLifecycleState {
         live.validators.remove(&owner);
         self.missing_time_rows.remove(&owner);
         self.retire_signer(signer, owner, Some(history));
+        Ok(())
+    }
+}
+
+impl crate::DelegationState {
+    /// 0x4225b80 enters the active map before the profile write.
+    #[inline(never)]
+    fn insert_active_stake(&mut self, owner: Address) -> Result<(), ValidatorLifecycleError> {
+        match self.active_stakes.entry(owner) {
+            std::collections::btree_map::Entry::Occupied(_) => {
+                Err(ValidatorLifecycleError::ValidatorAlreadyRegistered)
+            }
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(crate::ActiveValidatorStake {
+                    epoch_min_stake: 0,
+                    current_stake: 0,
+                });
+                Ok(())
+            }
+        }
+    }
+}
+
+impl ValidatorLifecycleState {
+    /// 0x2c77a3c..0x2c77b06. Live balances and staking configuration
+    /// supply the exchange inputs. A late delegation error is returned
+    /// after profile publication, before any enclosing transaction rollback.
+    #[allow(clippy::too_many_arguments)]
+    pub fn register_live(
+        &mut self,
+        live: &mut crate::DelegationState,
+        chain: StakingChain,
+        now: JailingTime,
+        owner: Address,
+        profile: ValidatorProfileInput,
+        initial_wei: u64,
+        skip_jail: bool,
+    ) -> Result<(), u16> {
+        self.register_inner(
+            chain,
+            now,
+            owner,
+            profile,
+            initial_wei,
+            live.available_to_delegate(&owner),
+            skip_jail,
+            Some(live),
+        )
+        .map_err(ValidatorLifecycleError::native_tag)?;
+        if initial_wei != 0 {
+            live.handle_token_delegate(chain, now, owner, owner, initial_wei, 0)
+                .map_err(crate::DelegationError::native_tag)?;
+            // The detached API caches the initial amount. Mirror the actual
+            // aggregate here only after the delegation write succeeds.
+            self.validators.get_mut(&owner).unwrap().total_delegated =
+                live.validator_total_delegated[&owner];
+        }
         Ok(())
     }
 }

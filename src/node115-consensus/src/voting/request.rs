@@ -46,7 +46,7 @@ impl HotStuffVoteState {
 }
 
 impl<F: FnMut([u8; 32], u8) -> Option<u64>> VoteRequests<'_, F> {
-    fn submit(&mut self, hash: [u8; 32], reason: u8) {
+    pub(crate) fn submit(&mut self, hash: [u8; 32], reason: u8) {
         if let Some(word) = (self.decide)(hash, reason) {
             self.actions.push(RequestAction {
                 tag: 0x8000_0000_0000_0007,

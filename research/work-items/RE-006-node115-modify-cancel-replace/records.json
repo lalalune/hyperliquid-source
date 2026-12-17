@@ -3346,6 +3346,136 @@
     "0x5af06f7:fallthrough"
    ],
    "frame_pointers": []
+  },
+  {
+   "name": "post-match status 2 passes reason 5 to removal",
+   "fde": "0x5901dd0",
+   "hops": [
+    [
+     "0x5903b09",
+     "0x5903b12"
+    ],
+    [
+     "0x5903a6e",
+     "0x5903a91"
+    ]
+   ],
+   "preserve_registers": [
+    "rax",
+    "r9"
+   ],
+   "preserve_stack": [],
+   "consistent": [],
+   "allowed_writes": {
+    "0x5903b09": [
+     "rax"
+    ],
+    "0x5903a6e": [
+     "rax"
+    ],
+    "0x5903a70": [
+     "r9"
+    ]
+   },
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x5903a91->0x58e2a80"
+   ],
+   "decisions": [
+    "0x5903b12:taken"
+   ],
+   "frame_pointers": [
+    "0x5903a7c:rsp+0xc0"
+   ]
+  },
+  {
+   "name": "post-match other status passes reason 1 to removal",
+   "fde": "0x5901dd0",
+   "hops": [
+    [
+     "0x5903b09",
+     "0x5903b12"
+    ],
+    [
+     "0x5903b18",
+     "0x5903b1b"
+    ],
+    [
+     "0x5903b21",
+     "0x5903b23"
+    ],
+    [
+     "0x5903a70",
+     "0x5903a91"
+    ]
+   ],
+   "preserve_registers": [
+    "rax",
+    "r9"
+   ],
+   "preserve_stack": [],
+   "consistent": [],
+   "allowed_writes": {
+    "0x5903b09": [
+     "rax"
+    ],
+    "0x5903b21": [
+     "rax"
+    ],
+    "0x5903a70": [
+     "r9"
+    ]
+   },
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x5903a91->0x58e2a80"
+   ],
+   "decisions": [
+    "0x5903b12:fallthrough",
+    "0x5903b1b:fallthrough",
+    "0x5903b23:jmp"
+   ],
+   "frame_pointers": [
+    "0x5903a7c:rsp+0xc0"
+   ]
+  },
+  {
+   "name": "perp fetch key register to dividend",
+   "fde": "0x55e9f00",
+   "hops": [
+    [
+     "0x55e9f00",
+     "0x55e9f1a"
+    ]
+   ],
+   "preserve_registers": [
+    "rdx"
+   ],
+   "preserve_stack": [],
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [],
+   "decisions": [],
+   "frame_pointers": []
+  },
+  {
+   "name": "perp fetch twin key register to dividend",
+   "fde": "0x55e9dd0",
+   "hops": [
+    [
+     "0x55e9dd0",
+     "0x55e9dea"
+    ]
+   ],
+   "preserve_registers": [
+    "rdx"
+   ],
+   "preserve_stack": [],
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [],
+   "decisions": [],
+   "frame_pointers": []
   }
  ],
  "reciprocals": [
@@ -3353,6 +3483,13 @@
    "label": "perp fetch dex index",
    "fde": "0x55e9f00",
    "movabs": "0x55e9f10",
+   "register": "rcx",
+   "linear_from": "0x55e9f10",
+   "dividend": "0x55e9f1a",
+   "dividend_source": "rdx",
+   "mul": "0x55e9f1d",
+   "quotient": "0x55e9f20",
+   "quotient_register": "r12",
    "shr": "0x55e9f23",
    "divisor": 10000,
    "constant": "0x346dc5d63886594b",
@@ -3362,6 +3499,13 @@
    "label": "arm X consumer dex index",
    "fde": "0x555d440",
    "movabs": "0x555dcfa",
+   "register": "r12",
+   "linear_from": "0x555dcfa",
+   "dividend": "0x555dd04",
+   "dividend_source": "qword ptr [rsp + 0x10]",
+   "mul": "0x555dd09",
+   "quotient": "0x555dd0c",
+   "quotient_register": "rbp",
    "shr": "0x555dd14",
    "divisor": 10000,
    "constant": "0x346dc5d63886594b",
@@ -3371,7 +3515,62 @@
    "label": "arm X place dex index",
    "fde": "0x555d440",
    "movabs": "0x555dcfa",
+   "register": "r12",
+   "linear_from": "0x555debd",
+   "dividend": "0x555debd",
+   "dividend_source": "rcx",
+   "mul": "0x555dec0",
+   "quotient": "0x555dec3",
+   "quotient_register": "r8",
    "shr": "0x555dec6",
+   "divisor": 10000,
+   "constant": "0x346dc5d63886594b",
+   "total_shift": 75
+  },
+  {
+   "label": "perp fetch twin dex index",
+   "fde": "0x55e9dd0",
+   "movabs": "0x55e9de0",
+   "register": "rcx",
+   "linear_from": "0x55e9de0",
+   "dividend": "0x55e9dea",
+   "dividend_source": "rdx",
+   "mul": "0x55e9ded",
+   "quotient": "0x55e9df0",
+   "quotient_register": "r12",
+   "shr": "0x55e9df3",
+   "divisor": 10000,
+   "constant": "0x346dc5d63886594b",
+   "total_shift": 75
+  },
+  {
+   "label": "twin consumer dex index",
+   "fde": "0x555f0d0",
+   "movabs": "0x555f98a",
+   "register": "r12",
+   "linear_from": "0x555f98a",
+   "dividend": "0x555f994",
+   "dividend_source": "qword ptr [rsp + 0x10]",
+   "mul": "0x555f999",
+   "quotient": "0x555f99c",
+   "quotient_register": "rbp",
+   "shr": "0x555f9a4",
+   "divisor": 10000,
+   "constant": "0x346dc5d63886594b",
+   "total_shift": 75
+  },
+  {
+   "label": "twin place dex index",
+   "fde": "0x555f0d0",
+   "movabs": "0x555f98a",
+   "register": "r12",
+   "linear_from": "0x555fb4d",
+   "dividend": "0x555fb4d",
+   "dividend_source": "rcx",
+   "mul": "0x555fb50",
+   "quotient": "0x555fb53",
+   "quotient_register": "r8",
+   "shr": "0x555fb56",
    "divisor": 10000,
    "constant": "0x346dc5d63886594b",
    "total_shift": 75
@@ -3533,6 +3732,58 @@
    "expect": "paths",
    "address": "0x555d663",
    "replacement_hex": "18"
+  },
+  {
+   "label": "post-match reason register clobbered by the journal load (mov r9, [rsp+0xed0])",
+   "expect": "paths",
+   "patches": [
+    [
+     "0x5903a8b",
+     "8c"
+    ]
+   ]
+  },
+  {
+   "label": "perp fetch twins divide the exchange pointer (mov rax, rsi)",
+   "expect": "reciprocals",
+   "patches": [
+    [
+     "0x55e9f1c",
+     "f0"
+    ],
+    [
+     "0x55e9dec",
+     "f0"
+    ]
+   ]
+  },
+  {
+   "label": "place dividend taken from rdx in both twins",
+   "expect": "reciprocals",
+   "patches": [
+    [
+     "0x555debf",
+     "d0"
+    ],
+    [
+     "0x555fb4f",
+     "d0"
+    ]
+   ]
+  },
+  {
+   "label": "reciprocal constant loaded into r11 in both twins",
+   "expect": "reciprocals",
+   "patches": [
+    [
+     "0x555dcfb",
+     "bb"
+    ],
+    [
+     "0x555f98b",
+     "bb"
+    ]
+   ]
   }
  ]
 }

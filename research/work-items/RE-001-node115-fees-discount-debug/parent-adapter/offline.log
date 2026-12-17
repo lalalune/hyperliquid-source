@@ -1,0 +1,51 @@
+RE-001 #3913 python3 research/work-items/RE-001-node115-fees-discount-debug/parent-adapter/replay.py
+Linux x86_64 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14) GNU objdump (GNU Binutils for Ubuntu) 2.42
+rustc +1.95.0 --edition=2021 -O -C lto=thin -C save-temps -C link-dead-code probe.rs
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 probe.rs 173f97144c17ded05274f0bbe7f7dd721fd3e0df5a4b8d9a001a1d15b1556922
+two identical section and relocation maps
+0x44 .data.rel.ro..Lanon.1ca88be68192de7bc4725ed82b5ae115.3 +24 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h021613c788c9f273E => 0x3d81880 tables 0x64690b0
+0x78 .data.rel.ro..Lanon.1ca88be68192de7bc4725ed82b5ae115.4 +24 _RNvXs6_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_5Debug3fmt => 0x1688450 tables 0x646a1c0 0x648c6c0
+0x9d .data.rel.ro..Lanon.1ca88be68192de7bc4725ed82b5ae115.5 +24 _ZN52_$LT$probe..Discount$u20$as$u20$core..fmt..Debug$GT$3fmt17hfafac9134f2a89deE => 0x3713980 tables 0x646a1e0
+0xc9 .data.rel.ro..Lanon.1ca88be68192de7bc4725ed82b5ae115.1 +24 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h301b2119ed0a04a9E => 0x46dc810 tables 0x6468e00 0x6482140
+0x3d81880 probe/target sizes 1052 205
+0x3713980 probe/target sizes 573 293
+0x46dc810 probe/target sizes 127 127
+borrowed 127/127 8cc329cbd1a389e6ae73588a0f676fa8f505916e833ec6b4fd738793019145ff
+direct 4889f0f20f10078b7610f7c6000000107548660f280d167ddcfe660f54c8660f2e0d220eddfe7344660f57d2f20fc20dcb16ddfe01f20fc2d004660f54ca660f7ec9f6c1017525c1ee1583e6014889c7ba01000000e9963bffffc1ee1583e6010fb750164889c7e96437ffffc1ee1583e6014889c731d2e9943effff same six destinations 0x450180 0x459298 0x459b50 0x167c040 0x167bc20 0x167c360
+list 0x64690b0 element 0x6482140 entry GOT 0x64dfa40 488d1d6a0870024989e64c8d7c2410488b2d5be1750266662e0f1f8400000000004c896424104983c4084c89f74c89fe4889daffd54983c5f875e6
+0xe1 b'ValidateCrossSupportAddArgs' hits 1 eligible 1
+0xfd b'vip_add_rates' hits 1 eligible 1
+0x127 b'mm_add_rates' hits 1 eligible 1
+0x13e b'cross_rates' hits 1 eligible 1
+0x155 b'add' hits 209 eligible 207
+0x16c b'cross' hits 33 eligible 32
+0x185 b'referral_discount' hits 8 eligible 8
+0x19e b'max_stake_discount' hits 1 eligible 1
+0x1b7 b'max_keep' hits 3 eligible 1
+0x1d3 b'referrer_keep' hits 8 eligible 8
+fresh 518 / 590 90ebb4979e8a28beee435761978413d2e24b0ea7423ca92f4b83e9f62e226727
+ten 558 / 590 1de7a23830c692c60953009c7c446440ca5ab9b9b03b2896851ff01c97dea60a
+eighteen 590 / 590 b4928b7dbca457e1b6e46e1033f901ec07f75184e341e7505c73b8d0957fbc55
+target 590 / 590 b4928b7dbca457e1b6e46e1033f901ec07f75184e341e7505c73b8d0957fbc55
+old 0x44 R_X86_64_PC32 0x64690b0 48c4d902
+new 0x78 R_X86_64_PC32 0x646a1c0 24d5d902
+old 0x9d R_X86_64_PC32 0x646a1e0 1fd5d902
+new 0xc9 R_X86_64_PC32 0x6468e00 13c1d902
+old 0xe1 R_X86_64_PC32 0x79dcb0 ab0f0dfd
+new 0xfd R_X86_64_PC32 0x79dc7a 590f0dfd
+old 0x104 R_X86_64_PC32 0x6407988 60acd302
+old 0x10b R_X86_64_GOTPCREL 0x64dfad0 a12de102
+old 0x127 R_X86_64_PC32 0x79dc87 3c0f0dfd
+old 0x13e R_X86_64_PC32 0x79dc93 310f0dfd
+new 0x155 R_X86_64_PC32 0x79d458 df060dfd
+new 0x16c R_X86_64_PC32 0x79dc74 e40e0dfd
+new 0x185 R_X86_64_PC32 0x79c659 b0f80cfd
+old 0x19e R_X86_64_PC32 0x79dc9e dc0e0dfd
+new 0x1b7 R_X86_64_PC32 0x459cc8 edced8fc
+new 0x1d3 R_X86_64_PC32 0x79c66a 73f80cfd
+old 0x219 R_X86_64_PC32 0x46e92e f11adafc
+old 0x22e R_X86_64_PC32 0x46e84c fa19dafc
+rejected alternate 0x78 0x648c6c0
+rejected alternate 0xc9 0x6482140
+reversible; 18 shifted destinations and opcode flip rejected

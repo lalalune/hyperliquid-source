@@ -967,6 +967,52 @@ mod maintenance;
 pub use maintenance::{EvmMaintenance, dispatch_evm_maintenance};
 pub use evm_checkpoint::{EvmCheckpointEntry, select_evm_checkpoint_entries};
 
+/// The two failed searches before the #115 archive filter call at 0x38c615e.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TarredCheckpointError {
+    NoCheckpointFromYesterday,
+    NoTarredCheckpoint,
+}
+
+/// Select prune candidates from rows in the archive caller's post-sort order.
+/// The lookup tests decimal height keys in yesterday's collection. Probe
+/// TAR_COMPLETE independently in both directions, even for a single row.
+/// MARKED_FOR_DELETION bypasses the limits only after all three searches succeed.
+pub fn select_tarred_evm_checkpoints(
+    entries: Vec<EvmCheckpointEntry>,
+    mut yesterday_contains: impl FnMut(&str) -> bool,
+    is_file: impl Fn(&str) -> bool,
+    on_straggler: impl FnMut(&EvmCheckpointEntry),
+) -> Result<Vec<EvmCheckpointEntry>, TarredCheckpointError> {
+    let upper_exclusive = entries
+        .iter()
+        .find(|row| yesterday_contains(&row.height.to_string()))
+        .ok_or(TarredCheckpointError::NoCheckpointFromYesterday)?
+        .height;
+    let tar_complete =
+        |row: &&EvmCheckpointEntry| is_file(&format!("{}/{TAR_COMPLETE_MARKER}", row.dir));
+    let min_expected = entries
+        .iter()
+        .find(tar_complete)
+        .ok_or(TarredCheckpointError::NoTarredCheckpoint)?
+        .height;
+    let max_inclusive = entries
+        .iter()
+        .rfind(tar_complete)
+        .ok_or(TarredCheckpointError::NoTarredCheckpoint)?
+        .height;
+
+    Ok(evm_checkpoint::candidates(
+        entries,
+        &min_expected,
+        &upper_exclusive,
+        &max_inclusive,
+        is_file,
+        on_straggler,
+    )
+    .collect())
+}
+
 /// Classification of an EVM checkpoint directory by `0x3d5dca0` (`l1/src/abci/engine.rs:557`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum EvmCheckpointFilterOutcome {

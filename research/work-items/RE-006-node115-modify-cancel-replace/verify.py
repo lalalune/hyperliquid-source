@@ -32,10 +32,10 @@ def require(condition, label):
 
 
 class Image:
-    def __init__(self, data, overlay=None):
+    def __init__(self, data, overlays=()):
         self.data = data
         self.secs = sections(data)
-        self.overlay = overlay  # (va, bytes) or None
+        self.overlays = list(overlays)  # [(va, bytes), ...]
         self._cache = {}
 
     def get(self, va, size):
@@ -43,8 +43,7 @@ class Image:
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']:
                 off = s['offset'] + va - s['address']
                 raw = bytearray(self.data[off:off + size])
-                if self.overlay:
-                    o_va, o_bytes = self.overlay
+                for o_va, o_bytes in self.overlays:
                     for i, b in enumerate(o_bytes):
                         rel = o_va + i - va
                         if 0 <= rel < size:
@@ -229,22 +228,29 @@ def check_literals(ctx, packet):
 
 
 FAMILY = {
+    'rax': {'rax', 'eax', 'ax', 'al', 'ah'},
+    'rbx': {'rbx', 'ebx', 'bx', 'bl', 'bh'},
     'rcx': {'rcx', 'ecx', 'cx', 'cl', 'ch'},
     'rdx': {'rdx', 'edx', 'dx', 'dl', 'dh'},
     'rsi': {'rsi', 'esi', 'si', 'sil'},
-    'r14': {'r14', 'r14d', 'r14w', 'r14b'},
-    'rbx': {'rbx', 'ebx', 'bx', 'bl', 'bh'},
-    'r12': {'r12', 'r12d', 'r12w', 'r12b'},
-    'r13': {'r13', 'r13d', 'r13w', 'r13b'},
+    'rdi': {'rdi', 'edi', 'di', 'dil'},
+    'rbp': {'rbp', 'ebp', 'bp', 'bpl'},
 }
+for _n in range(8, 16):
+    FAMILY[f'r{_n}'] = {f'r{_n}', f'r{_n}d', f'r{_n}w', f'r{_n}b'}
 CALLER_SAVED = {'rax', 'rcx', 'rdx', 'rsi', 'rdi', 'r8', 'r9', 'r10', 'r11'}
+
+
+def written_families(ins, reg_names):
+    """The protected registers (by family) that the instruction writes at any width."""
+    _, written = ins.regs_access()
+    names = {ins.reg_name(r) for r in written}
+    return {r for r in reg_names if names & FAMILY[r]}
 
 
 def writes_reg(ins, reg_names):
     """True when the instruction writes any width of a protected register."""
-    _, written = ins.regs_access()
-    names = {ins.reg_name(r) for r in written}
-    return any(names & FAMILY[r] for r in reg_names)
+    return bool(written_families(ins, reg_names))
 
 
 def writes_stack(ins, lo, hi):
@@ -264,13 +270,18 @@ def trace_path(ctx, path):
     consecutive hops are joined by the last instruction's jmp, jcc or fallthrough.
     Protected registers/stack slots must not be written by caller instructions on
     the walk; callee-saved registers may cross calls, caller-saved ones may not
-    (except at the final instruction, which is the consuming call).
+    (except at the final instruction, which is the consuming call). A walk may
+    name the instructions that define a protected register ('allowed_writes':
+    address -> registers); each such instruction is also pinned by an insns fact,
+    and any other write to that register on the walk is rejected.
     """
     name = path['name']
     rows, _ = ctx.decode(int(path['fde'], 16))
     index = {r.address: i for i, r in enumerate(rows)}
     hops = [(int(s, 16), int(e, 16)) for s, e in path['hops']]
     regs = path.get('preserve_registers', [])
+    allowed = {int(a, 16): set(r) for a, r in path.get('allowed_writes', {}).items()}
+    defined = set()
     slots = [(int(s, 16), int(s, 16) + n) for s, n in path.get('preserve_stack', [])]
     calls, decisions, frame = [], [], []
     final = hops[-1][1]
@@ -295,8 +306,11 @@ def trace_path(ctx, path):
                     require(not set(regs) & CALLER_SAVED, f'caller-saved register across call {name}')
                 t = direct_target(ins)
                 calls.append(f'{ins.address:#x}->{t:#x}' if t is not None else f'{ins.address:#x}->indirect')
-            elif regs and writes_reg(ins, regs):
+            elif regs and written_families(ins, regs) - allowed.get(ins.address, set()):
                 raise ValueError(f'path register write {name} {ins.address:#x}')
+            elif regs and ins.address in allowed:
+                require(allowed[ins.address] <= written_families(ins, regs), f'path definition {name} {ins.address:#x}')
+                defined.add(ins.address)
             if slots and any(writes_stack(ins, lo, hi) for lo, hi in slots):
                 raise ValueError(f'path stack write {name} {ins.address:#x}')
         if k + 1 < len(hops):
@@ -312,6 +326,7 @@ def trace_path(ctx, path):
                 decisions.append(f'{ins.address:#x}:{"taken" if nxt == t else "fallthrough"}')
             else:
                 require(nxt == fall, f'path fallthrough edge {name}')
+    require(defined == set(allowed), f'path definitions on walk {name}')
     # A frame pointer materialized on the walk could let a callee (or a write
     # through that register) reach a preserved slot. Writes are assumed never to
     # precede the pointer, so only pointers below a slot's end are a risk; each
@@ -339,17 +354,52 @@ def check_paths(ctx, packet):
 
 
 def check_reciprocals(ctx, packet):
-    """movabs/mul/shr sequences that implement exact unsigned division for all u64."""
+    """movabs/mul/shr sequences that implement exact unsigned division for all u64.
+
+    Besides the constant and the shift, each row pins the register the constant is
+    loaded into, the dividend move into RAX (and its source), the MUL operand, the
+    move of the high product half out of RDX and the shifted register. Between
+    `linear_from` and the shift the code must be branch- and call-free, and the
+    constant register (from the movabs, when it is in that window), RAX (dividend
+    to MUL), RDX (MUL to quotient move) and the quotient register (to the shift)
+    must not be written in between.
+    """
     for row in packet['reciprocals']:
-        fde = int(row['fde'], 16)
+        label, fde = row['label'], int(row['fde'], 16)
         mov = ctx.insn(fde, int(row['movabs'], 16))
         shr = ctx.insn(fde, int(row['shr'], 16))
-        require(mov.mnemonic == 'movabs' and mov.operands[1].type == X86_OP_IMM, f'reciprocal constant {row["label"]}')
-        require(shr.mnemonic == 'shr' and shr.operands[1].type == X86_OP_IMM, f'reciprocal shift {row["label"]}')
+        require(mov.mnemonic == 'movabs' and mov.operands[1].type == X86_OP_IMM, f'reciprocal constant {label}')
+        require(shr.mnemonic == 'shr' and shr.operands[1].type == X86_OP_IMM, f'reciprocal shift {label}')
         m, s, d = mov.operands[1].imm & (2 ** 64 - 1), 64 + shr.operands[1].imm, row['divisor']
         # m = ceil(2^s / d) and m*d - 2^s <= 2^(s-64) make floor(n*m / 2^s) == n // d for all n < 2^64.
-        require(m == -(-(1 << s) // d) and m * d - (1 << s) <= 1 << (s - 64), f'reciprocal exactness {row["label"]}')
-        require(hex(m) == row['constant'] and s == row['total_shift'], f'reciprocal values {row["label"]}')
+        require(m == -(-(1 << s) // d) and m * d - (1 << s) <= 1 << (s - 64), f'reciprocal exactness {label}')
+        require(hex(m) == row['constant'] and s == row['total_shift'], f'reciprocal values {label}')
+        reg, q = row['register'], row['quotient_register']
+        require(mov.reg_name(mov.operands[0].reg) == reg, f'reciprocal constant register {label}')
+        dividend = ctx.insn(fde, int(row['dividend'], 16))
+        mul = ctx.insn(fde, int(row['mul'], 16))
+        quot = ctx.insn(fde, int(row['quotient'], 16))
+        require(norm_text(dividend) == f'mov rax, {row["dividend_source"]}', f'reciprocal dividend {label}')
+        require(norm_text(mul) == f'mul {reg}', f'reciprocal multiplier {label}')
+        require(norm_text(quot) == f'mov {q}, rdx', f'reciprocal quotient move {label}')
+        require(shr.reg_name(shr.operands[0].reg) == q, f'reciprocal shifted register {label}')
+        rows, _ = ctx.decode(fde)
+        index = {r.address: i for i, r in enumerate(rows)}
+        lo, hi = index[int(row['linear_from'], 16)], index[shr.address]
+        anchors = {name: index[ins.address] for name, ins in
+                   (('movabs', mov), ('dividend', dividend), ('mul', mul), ('quotient', quot))}
+        require(lo <= anchors['dividend'] < anchors['mul'] < anchors['quotient'] < hi, f'reciprocal order {label}')
+        guards = [('dividend', 'mul', 'rax'), ('dividend', 'mul', reg), ('mul', 'quotient', 'rdx'),
+                  ('quotient', None, q)]
+        if lo <= anchors['movabs']:
+            guards.append(('movabs', 'mul', reg))
+        for i in range(lo, hi + 1):
+            ins = rows[i]
+            require(ins.address == shr.address or not (ins.group(capstone.CS_GRP_JUMP) or ins.mnemonic in BRANCH_STOP
+                                                       or ins.mnemonic == 'call'), f'reciprocal linear {label}')
+            for first, last, r in guards:
+                if anchors[first] < i < (anchors[last] if last else hi) and writes_reg(ins, [r]):
+                    raise ValueError(f'reciprocal operand overwritten {label} {ins.address:#x}')
 
 
 def families(ctx, packet, relocs, text, hashes=True):
@@ -399,10 +449,12 @@ def main():
     check_all(Ctx(image, fdes, md), packet, relocs, text)
     rejected = []
     for control in packet['controls']:
-        address = int(control['address'], 16)
-        replacement = bytes.fromhex(control['replacement_hex'])
-        require(image.get(address, len(replacement)) != replacement, 'control must change bytes')
-        altered = Ctx(Image(data, (address, replacement)), fdes, md)
+        # One overlay, or several ('patches') when codegen twins must change together.
+        patches = control.get('patches') or [[control['address'], control['replacement_hex']]]
+        patches = [(int(a, 16), bytes.fromhex(x)) for a, x in patches]
+        for address, replacement in patches:
+            require(image.get(address, len(replacement)) != replacement, 'control must change bytes')
+        altered = Ctx(Image(data, patches), fdes, md)
         # Body hashes are deliberately skipped for overlays: each corruption must
         # be caught by a semantic fact family, evaluated independently.
         hits = []

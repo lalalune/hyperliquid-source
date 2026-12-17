@@ -1,0 +1,72 @@
+0000000000000000 <typed3922::position::repair>:
+   0:	41 56                	push   %r14
+   2:	53                   	push   %rbx
+   3:	48 83 ec 28          	sub    $0x28,%rsp
+   7:	48 83 7f 18 00       	cmpq   $0x0,0x18(%rdi)
+   c:	75 3b                	jne    49 <typed3922::position::repair+0x49>
+   e:	48 8b 47 20          	mov    0x20(%rdi),%rax
+  12:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+  17:	0f 10 07             	movups (%rdi),%xmm0
+  1a:	48 89 fb             	mov    %rdi,%rbx
+  1d:	0f 10 4f 10          	movups 0x10(%rdi),%xmm1
+  21:	0f 29 4c 24 10       	movaps %xmm1,0x10(%rsp)
+  26:	0f 29 04 24          	movaps %xmm0,(%rsp)
+  2a:	48 8b 7e 18          	mov    0x18(%rsi),%rdi
+  2e:	48 8b 76 20          	mov    0x20(%rsi),%rsi
+  32:	48 89 e2             	mov    %rsp,%rdx
+  35:	e8 00 00 00 00       	call   3a <typed3922::position::repair+0x3a>
+			36: R_X86_64_PLT32	.text._ZN9typed39228position7located17h302ac1727dd25937E-0x4
+  3a:	49 89 c6             	mov    %rax,%r14
+  3d:	48 89 df             	mov    %rbx,%rdi
+  40:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 46 <typed3922::position::repair+0x46>
+			42: R_X86_64_GOTPCREL	free-0x4
+  46:	4c 89 f7             	mov    %r14,%rdi
+  49:	48 89 f8             	mov    %rdi,%rax
+  4c:	48 83 c4 28          	add    $0x28,%rsp
+  50:	5b                   	pop    %rbx
+  51:	41 5e                	pop    %r14
+  53:	c3                   	ret
+  54:	49 89 c6             	mov    %rax,%r14
+  57:	48 89 df             	mov    %rbx,%rdi
+  5a:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 60 <typed3922::position::repair+0x60>
+			5c: R_X86_64_GOTPCREL	free-0x4
+  60:	4c 89 f7             	mov    %r14,%rdi
+  63:	e8 00 00 00 00       	call   68 <typed3922::position::repair+0x68>
+			64: R_X86_64_PLT32	_Unwind_Resume-0x4
+
+0000000000000000 <typed3922::position::located>:
+   0:	41 56                	push   %r14
+   2:	53                   	push   %rbx
+   3:	50                   	push   %rax
+   4:	48 89 d3             	mov    %rdx,%rbx
+   7:	48 89 7a 18          	mov    %rdi,0x18(%rdx)
+   b:	48 89 72 20          	mov    %rsi,0x20(%rdx)
+   f:	bf 28 00 00 00       	mov    $0x28,%edi
+  14:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 1a <typed3922::position::located+0x1a>
+			16: R_X86_64_GOTPCREL	malloc-0x4
+  1a:	48 85 c0             	test   %rax,%rax
+  1d:	74 1e                	je     3d <typed3922::position::located+0x3d>
+  1f:	48 8b 4b 20          	mov    0x20(%rbx),%rcx
+  23:	48 89 48 20          	mov    %rcx,0x20(%rax)
+  27:	0f 10 03             	movups (%rbx),%xmm0
+  2a:	0f 10 4b 10          	movups 0x10(%rbx),%xmm1
+  2e:	0f 11 48 10          	movups %xmm1,0x10(%rax)
+  32:	0f 11 00             	movups %xmm0,(%rax)
+  35:	48 83 c4 08          	add    $0x8,%rsp
+  39:	5b                   	pop    %rbx
+  3a:	41 5e                	pop    %r14
+  3c:	c3                   	ret
+  3d:	bf 08 00 00 00       	mov    $0x8,%edi
+  42:	be 28 00 00 00       	mov    $0x28,%esi
+  47:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 4d <typed3922::position::located+0x4d>
+			49: R_X86_64_GOTPCREL	alloc::alloc::handle_alloc_error-0x4
+  4d:	0f 0b                	ud2
+  4f:	49 89 c6             	mov    %rax,%r14
+  52:	48 83 7b 10 00       	cmpq   $0x0,0x10(%rbx)
+  57:	74 0a                	je     63 <typed3922::position::located+0x63>
+  59:	48 8b 7b 08          	mov    0x8(%rbx),%rdi
+  5d:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 63 <typed3922::position::located+0x63>
+			5f: R_X86_64_GOTPCREL	free-0x4
+  63:	4c 89 f7             	mov    %r14,%rdi
+  66:	e8 00 00 00 00       	call   6b <typed3922::position::located+0x6b>
+			67: R_X86_64_PLT32	_Unwind_Resume-0x4
