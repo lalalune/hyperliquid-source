@@ -1,0 +1,6 @@
+$ python3 -B rebuild.py --build DIR   (fresh directory, cargo output omitted)
+{"functions": 40, "windows": 75, "bytes": 54490, "relocation_fields": 983, "call_mut": {"windows": 24, "bytes": 11999}, "clone": {"windows": 28, "bytes": 27556}, "clone_subtree": {"windows": 1, "bytes": 403}, "drop_in_place": {"windows": 3, "bytes": 453}, "try_fold": {"windows": 19, "bytes": 14079}}
+exit 0
+$ python3 -B rebuild.py
+{"functions": 40, "windows": 75, "bytes": 54490, "relocation_fields": 983, "call_mut": {"windows": 24, "bytes": 11999}, "clone": {"windows": 28, "bytes": 27556}, "clone_subtree": {"windows": 1, "bytes": 403}, "drop_in_place": {"windows": 3, "bytes": 453}, "try_fold": {"windows": 19, "bytes": 14079}}
+exit 0
