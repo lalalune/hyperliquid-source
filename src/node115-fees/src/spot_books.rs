@@ -87,8 +87,20 @@ impl SpotRoutes<'_> {
         books: &[Book],
         members: impl FnOnce(u64) -> Option<[u64; 2]>,
     ) -> u64 {
+        self.try_book_price(pair, members, |id| {
+            Ok::<_, std::convert::Infallible>(books[id as usize])
+        })
+        .unwrap()
+    }
+
+    pub(crate) fn try_book_price<E>(
+        &self,
+        pair: u64,
+        members: impl FnOnce(u64) -> Option<[u64; 2]>,
+        load: impl Fn(u64) -> Result<Book, E>,
+    ) -> Result<u64, E> {
         let token = u64::from_le_bytes(self.pairs[pair as usize][..8].try_into().unwrap());
-        let local = books[pair as usize];
+        let local = load(pair)?;
         let paired = members(token).and_then(|[a, b]| {
             let ([x], [y]) = (self.lists[a as usize], self.lists[b as usize]) else {
                 return None;
@@ -100,9 +112,13 @@ impl SpotRoutes<'_> {
             } else {
                 return None;
             };
-            combined(local, books[peer as usize], first)
+            Some((peer, first))
         });
-        paired.unwrap_or_else(|| local.local())
+        let price = match paired {
+            Some((peer, first)) => combined(local, load(peer)?, first),
+            None => None,
+        };
+        Ok(price.unwrap_or_else(|| local.local()))
     }
 
     /// Price every selected leg from the same book vector before conversion.
