@@ -12,5 +12,9 @@ fn main() {
         clearinghouses::by_asset_mut as *const (),
         clearinghouses::in_st as *const (),
         clearinghouses::in_st2 as *const (),
+        perp_dex::asset_st as *const (),
+        perp_dex::asset_st2 as *const (),
+        clearinghouses::asset_st as *const (),
+        clearinghouses::asset_st2 as *const (),
     ));
 }

@@ -31,6 +31,10 @@ SITES = [
     (0x55E93A0, "clearinghouses", "in_st", 0x648B990, 0x5901DD0, 0x5904445, None),
     (0x5B00E50, "clearinghouses", "by_asset", 0x648B990, 0x5594F60, 0x5596883, None),
     (0x5B00EE0, "clearinghouses", "by_asset_mut", 0x648B9A8, 0x5594F60, 0x5596A75, None),
+    (0x5AED6D0, "clearinghouses", "asset_st", 0x648B990, 0x5561980, 0x556309F, None),
+    (0x5AED760, "clearinghouses", "asset_st2", 0x648B990, 0x55650B0, 0x55667CF, None),
+    (0x5AED7F0, "perp_dex", "asset_st2", 0x6483E08, 0x517B760, 0x517BB70, None),
+    (0x5AED880, "perp_dex", "asset_st", 0x6483E08, 0x517A670, 0x517AA80, None),
 ]
 # drop, unwrap text, Debug vtable, path, shared line, mutable line
 DATA = {
@@ -45,7 +49,7 @@ FIELDS = [
 
 
 def extent(method):
-    if method.startswith("in_st"):
+    if method.startswith(("in_st", "asset_st")):
         return 139
     if "asset" in method:
         return 133
@@ -95,7 +99,7 @@ def build():
                     if f"dex_index{len(module)}{module}{len(method)}{method}17h" in sym.name:
                         require((module, method) not in found, "duplicate symbol")
                         found[module, method] = extract(obj, sym, method)
-        require(len(found) == 8, "getter definitions")
+        require(len(found) == 12, "getter definitions")
         return found
 
 
@@ -195,7 +199,7 @@ def main():
         require(w["start"] == pc and w["end"] == fdes[pc] and w["component"] == "dex-registry"
                 and w["target_body_sha256"] == record["target_sha256"], "registry")
         if args.prepare:
-            if site[-1] is None:
+            if method.startswith("asset_st"):
                 require(w["source"]["path"].endswith("/placed.bin"), "expected placed predecessor")
             else:
                 require(w["source"]["path"] == base+"/bodies.bin" and
@@ -215,7 +219,7 @@ def main():
         else:
             require((HERE / name).read_bytes() == blob and
                     registry["evidence_sha256"][base+"/"+name] == digest(blob), name)
-    print("Nine unique intervals", "before replacement" if args.prepare else "after replacement")
+    print("Thirteen unique intervals", "before replacement" if args.prepare else "after replacement")
 
 
 if __name__ == "__main__":

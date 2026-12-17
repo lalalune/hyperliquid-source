@@ -70,8 +70,10 @@ fn asset_boundaries() {
     assert_eq!(by_asset(0, &houses)[0], 8);
     assert_eq!(by_asset(19_999, &houses)[0], 7);
     let st = State { prefix: [0; 0x7c0], houses };
+    assert_eq!(asset_st(10_000, &st)[0], 7);
     assert_eq!(in_st(&st, 10_000)[0], 7);
     let st2 = State { prefix: [0; 0x1330], houses: st.houses };
+    assert_eq!(asset_st2(9_999, &st2)[0], 8);
     assert_eq!(in_st2(&st2, 9_999)[0], 8);
 }
 
@@ -79,4 +81,12 @@ fn asset_boundaries() {
 #[should_panic(expected = "NoCh")]
 fn first_missing_asset() {
     let _ = by_asset(20_000, &vec![[0; 162]; 2]);
+}
+
+pub fn asset_st(asset: usize, state: &State<0x7c0>) -> &Row {
+    get(&state.houses, asset / 10_000)
+}
+
+pub fn asset_st2(asset: usize, state: &State<0x1330>) -> &Row {
+    get(&state.houses, asset / 10_000)
 }

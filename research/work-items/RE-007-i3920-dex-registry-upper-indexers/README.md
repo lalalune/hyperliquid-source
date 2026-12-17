@@ -17,8 +17,8 @@ raw-equal bytes, 405/405 equal bytes outside relocations and zero fully
 raw-equal functions. No new starts or acceptance gates.
 
 Test results: Two fresh Rust 1.95.0 builds using the off-line lockfile
-agree. Six tests cover mutable writeback, adjacent entries and invalid
-indices. All 1,109 one-bit changes and nine substitutions of the other
+agree. Seven tests cover mutable writeback, adjacent entries and invalid
+indices. All 1,665 one-bit changes and thirteen substitutions of the other
 valid Location are rejected. The registry check requires the previous
 unique interval in --prepare mode and the replacement on normal replay.
 
@@ -76,5 +76,27 @@ The two state layouts use the same shared Location. The two vector
 arguments differ at the panic Location. The extension retires 28 placed
 fields and checks 32 destinations. It adds 436/544 raw-equal bytes and
 416/416 equal bytes outside RELA across those four comparisons. The
-first five unlinked excerpts remain unchanged. The combined packet
-checks 851/1,109 bytes equal raw and 821/821 equal outside RELA.
+first five unlinked excerpts remain unchanged. The first nine windows together
+check 851/1,109 bytes equal raw and 821/821 equal outside RELA.
+
+## Asset-first selectors at base cbee23d373
+
+Four additional direct callers pass the asset in rdi and the state
+in rsi. Each 139-byte function takes the same unsigned quotient as
+the state-first variants. The new tests cross the 10,000 boundary on
+both state layouts. The two PerpDex selectors shift the index left
+nine bits. The two clearinghouse selectors multiply it by 0x510.
+
+| Call | FDE start | Vector | Panic site |
+| --- | --- | --- | --- |
+| 0x556309f | 0x5aed6d0 | +0x7c0 | clearinghouses.rs 11, 29 |
+| 0x55667cf | 0x5aed760 | +0x1330 | clearinghouses.rs 11, 29 |
+| 0x517bb70 | 0x5aed7f0 | +0x4630 | perp_dex.rs 29, 29 |
+| 0x517aa80 | 0x5aed880 | +0x3ac0 | perp_dex.rs 29, 29 |
+
+Each matches 112 bytes raw and all 107 outside eight fields. This
+replaces four previously fully placed comparisons. Across 13 existing
+intervals the packet now verifies 1,299/1,665 raw-equal bytes and
+1,249/1,249 bytes outside 104 RELAs. The [live audit](offline.log)
+counts nine remaining placed DEX registrations in the upper closure.
+No additional function starts or gate changes.
