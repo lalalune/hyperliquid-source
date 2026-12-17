@@ -9,7 +9,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,976,830 | 2,333 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 38,090 | 171 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 39,749 | 175 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 49,323 | 114 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 56,925 | 132 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 185,711 | 589 |
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,644,902/83,719,936 bytes (47.35420%). Raw-equal positions: 38,655,717/83,719,936 (46.17265%). Whole ELF reproduced: no.
+Compared .text: 39,646,561/83,719,936 bytes (47.35618%). Raw-equal positions: 38,657,376/83,719,936 (46.17464%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,121 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,125 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -10296,6 +10296,10 @@ Of 135,313 node #115 unwind-index entries, 96,121 start at the address of a comp
 | [serialization <Vec<Elem40> as bincode_fork::Encode>::encode::<SizeWriter> (0x5b56f70)](../research/work-items/RE-005-i3907-serialization-size-encoders-wave1/records.json) | `0x5b56f70..0x5b5708a` | first-party clean-room rebuild | 279/282 (98.94%) |
 | [serialization <Vec<WireSig> as bincode_fork::Encode>::encode::<SizeWriter> (CGU 2, 0x5b57090)](../research/work-items/RE-005-i3907-serialization-size-encoders-wave1/records.json) | `0x5b57090..0x5b571eb` | first-party clean-room rebuild | 344/347 (99.14%) |
 | [serialization bincode_fork decode_from_slice::<EvmKvsMsg, Configuration> (0x5821940)](../research/work-items/RE-005-node115-serialization-evmkvs-decode-from-slice/records.json) | `0x5821940..0x5821a96` | first-party clean-room rebuild | 308/342 (90.06%) |
+| [serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), signature {r, s, v}} (0x2455370, calls -> 0x2cd7d20, 0x2cd7830)](../research/work-items/RE-005-node115-serialization-addr20-signature-decode/records.json) | `0x2455370..0x245551c` | first-party clean-room rebuild | 428/428 (100.00%) |
+| [serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), signature {r, s, v}} (0x24e80f0, calls -> 0x2cd7d20, 0x2cd7830)](../research/work-items/RE-005-node115-serialization-addr20-signature-decode/records.json) | `0x24e80f0..0x24e829c` | first-party clean-room rebuild | 428/428 (100.00%) |
+| [serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), signature {r, s, v}} (0x29357b0, calls -> 0x2cd7d20, 0x2cd7830)](../research/work-items/RE-005-node115-serialization-addr20-signature-decode/records.json) | `0x29357b0..0x293595c` | first-party clean-room rebuild | 428/428 (100.00%) |
+| [serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), u64, signature {r, s, v}} (0x2935960, calls -> 0x2cd7d20, 0x2cd7ac0, 0x2cd7830)](../research/work-items/RE-005-node115-serialization-addr20-signature-decode/records.json) | `0x2935960..0x2935ad7` | first-party clean-room rebuild | 375/375 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
