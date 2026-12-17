@@ -26,12 +26,22 @@ def windows(rev):
     top = load(rev, REG)
     if top is None:
         sys.exit("no " + REG + " at " + rev)
-    out = {w["id"]: w for w in top.get("windows", [])}
+    out = {}
+    # A duplicate id (inline vs shard, shard vs shard, or a shard listed
+    # twice) must not silently overwrite the earlier record: this guard
+    # compares registries by id, so collapsing two records into one
+    # would hide exactly the loss it exists to report.
+    for w in top.get("windows", []):
+        if w["id"] in out:
+            sys.exit("duplicate window id at " + rev + ": " + w["id"])
+        out[w["id"]] = w
     for shard in top.get("shards", []):
         data = load(rev, shard)
         if data is None:
             sys.exit("listed shard missing at " + rev + ": " + shard)
         for w in data["windows"]:
+            if w["id"] in out:
+                sys.exit("duplicate window id at " + rev + ": " + w["id"])
             out[w["id"]] = w
     return out
 
