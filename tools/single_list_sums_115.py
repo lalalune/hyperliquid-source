@@ -127,16 +127,22 @@ def composite(outer, g_func):
     ``g_func`` stands in for the 0x5f6ad70 callee by contract.
     """
     inner = outer.inner
-    # Validate the record/field30 qwords before calling G, so a
-    # malformed operand refuses with no callee side effect.
+    # Validate every operand before calling G, so a malformed
+    # operand refuses with no callee side effect. That includes
+    # both list sums: the a78 walk used to run only after G had
+    # already been called, so a malformed a78 payload refused
+    # after the callee's side effect instead of before it.
     record_a70 = _exact_qword(inner.record["a70"], "record a70")
     record_a78 = _exact_qword(inner.record["a78"], "record a78")
     field30 = _exact_qword(inner.field30, "field30")
-    base = (record_a70 + sum_a70(inner.list_header)
+    list_a70 = sum_a70(inner.list_header)
+    list_a78 = sum_a78(inner.list_header)
+    if not callable(g_func):
+        raise ValueError("G callee is not callable: %r" % (g_func,))
+    base = (record_a70 + list_a70
             + _exact_qword(g_func((field30 + 0x40) & MASK64),
                            "G result")) & MASK64
-    doubled = (2 * ((sum_a78(inner.list_header)
-                     + record_a78) & MASK64)) & MASK64
+    doubled = (2 * ((list_a78 + record_a78) & MASK64)) & MASK64
     if doubled < base:
         result = (base - doubled) & MASK64
     else:
