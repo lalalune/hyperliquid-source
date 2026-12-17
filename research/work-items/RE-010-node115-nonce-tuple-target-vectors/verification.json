@@ -9,31 +9,31 @@
   "list:invalid_value": 18,
   "list:panic": 123,
   "list:syntax": 186,
-  "list:type": 80,
+  "list:type": 85,
   "missing:len": 10,
   "next1:syntax": 11,
   "next2:syntax": 36,
   "ok": 484,
-  "open:type": 18,
+  "open:type": 28,
   "peek:syntax": 3,
   "tuple:panic": 3
  },
  "patch_controls": [
   {
    "bytes": "5b->7b",
-   "rows_changed": 1863,
+   "rows_changed": 1870,
    "va": "0x1ddf471",
    "what": "tuple opener '[' -> '{'"
   },
   {
    "bytes": "00->01",
-   "rows_changed": 1846,
+   "rows_changed": 1851,
    "va": "0x1ddf47c",
    "what": "tuple depth guard taken when the mode byte is 1"
   },
   {
    "bytes": "14->13",
-   "rows_changed": 1305,
+   "rows_changed": 1310,
    "va": "0x1ddf504",
    "what": "key width 20 -> 19"
   },
@@ -80,7 +80,7 @@
    "what": "list depth guard taken when the mode byte is 1"
   }
  ],
- "rows": 1878,
+ "rows": 1893,
  "rust_corruption_controls": [
   {
    "line": 4,
