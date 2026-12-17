@@ -1,0 +1,11 @@
+=== cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu ===
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+=== census.py --generate ===
+Generated 122 pure-vendor FDEs (207,802 B, 195,279 raw-equal, 0 raw-equal FDEs, 0 TLS-relaxed, 95 Location-proven, rejected_1p=0)
+  rmp-serde           :   73 FDEs,  151,362 B
+  serde               :    5 FDEs,    4,149 B
+  serde_core          :   44 FDEs,   52,291 B
+
+=== census.py --verify ===
+VERIFIED: 122 FDEs, 207,802 B (195,279 raw-equal), 0 overlaps, 0 first-party leaks.
