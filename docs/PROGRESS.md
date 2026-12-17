@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,074,759 | 5,561 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,059,544 | 5,472 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 65,886 | 187 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 65,232 | 101 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 120,580 | 217 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**371 active Rust implementation areas · 369 top-level Cargo manifests · 9966 #115 research work items.**
+**371 active Rust implementation areas · 369 top-level Cargo manifests · 9999 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 62,347,408/83,719,936 | 74.47140% |
-| Target .text bytes raw-equal | 59,884,896/83,719,936 | 71.53003% |
-| Target .text bytes relocation-qualified | 62,194,038/83,719,936 | 74.28821% |
-| Whole-ELF bytes compared | 62,347,408/105,896,032 | 58.87606% |
-| Whole-ELF bytes raw-equal | 59,884,896/105,896,032 | 56.55065% |
-| First-party .text bytes compared | 16,745,662/83,719,936 | 20.00200% |
-| Indexed unwind starts with a comparison window at the same address | 120,193/135,313 | 88.82591% |
+| Target .text bytes compared | 62,349,816/83,719,936 | 74.47428% |
+| Target .text bytes raw-equal | 59,887,240/83,719,936 | 71.53283% |
+| Target .text bytes relocation-qualified | 62,196,446/83,719,936 | 74.29108% |
+| Whole-ELF bytes compared | 62,349,816/105,896,032 | 58.87833% |
+| Whole-ELF bytes raw-equal | 59,887,240/105,896,032 | 56.55286% |
+| First-party .text bytes compared | 16,730,447/83,719,936 | 19.98383% |
+| Indexed unwind starts with a comparison window at the same address | 120,201/135,313 | 88.83182% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
-| Active `src/` Rust areas registered in `components.json` | 368/371 | 99.19% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,838/9,966 | 98.72% |
+| Active `src/` Rust areas registered in `components.json` | 371/371 | 100.00% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,871/9,999 | 98.72% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -66,7 +66,7 @@ they do not measure whole-node completion or remaining engineering effort.
 Unwind starts (`make index`) are not a complete function census, and inventory/registration percentages do not claim component completion.
 
 Registered bounded Rust work occurs in **23/23 component work areas**
-(**371 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
+(**374 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
 Each fragment keeps its own #115 contract; an integrated node executable remains unaccepted.
 
 ### Existing open-source dependency comparisons
@@ -79,11 +79,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,031,032/6,147,843 (98.10%) | 5,533/9,472 (58.41%) | 9,428/9,472 (99.54%) |
-| node115 | rust-core | 6,601,982/6,770,657 (97.51%) | 9,806/18,463 (53.11%) | 18,309/18,463 (99.17%) |
+| node115 | rust-alloc | 6,031,190/6,148,009 (98.10%) | 5,533/9,473 (58.41%) | 9,429/9,473 (99.54%) |
+| node115 | rust-core | 6,616,170/6,785,706 (97.50%) | 9,806/18,551 (52.86%) | 18,397/18,551 (99.17%) |
 | node115 | rust-std | 503,654/523,522 (96.20%) | 609/1,273 (47.84%) | 1,264/1,273 (99.29%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 23,806,785/25,020,961 (95.15%) | 36,509/57,997 (62.95%) | 57,751/57,997 (99.58%) |
+| node115 | vendored-crates | 23,809,129/25,023,369 (95.15%) | 36,509/58,005 (62.94%) | 57,759/58,005 (99.58%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 62,347,408/83,719,936 bytes (74.47140%). Raw-equal positions: 59,884,896/83,719,936 (71.53003%). Whole ELF reproduced: no.
+Compared .text: 62,349,816/83,719,936 bytes (74.47428%). Raw-equal positions: 59,887,240/83,719,936 (71.53283%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 120,201 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -114014,6 +114014,14 @@ Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a com
 | [Debug forwarder <&&&NaiveDate as Debug>::fmt (0x44dbf10)](../research/work-items/RE-009-node115-debug-forwarders/match.json) | `0x44dbf10..0x44dbf1f` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 12/15 (80.00%) |
 | [Debug forwarder <&&&NaiveDate as Debug>::fmt (0x5616480)](../research/work-items/RE-009-node115-debug-forwarders/match.json) | `0x5616480..0x561648f` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 12/15 (80.00%) |
 | [storage table Tables::delete (0x3d4c6a0)](../research/work-items/RE-009-node115-db-table-delete/match.json) | `0x3d4c6a0..0x3d4c7ba` | first-party clean-room rebuild | 226/282 (80.14%) |
+| [alloy-hardforks EthereumHardforks is_berlin_active_at_block (0x4523b40)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4523b40..0x4523c6d` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_london_active_at_block (0x4523c70)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4523c70..0x4523d9d` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_istanbul_active_at_block (0x4523da0)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4523da0..0x4523ecd` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_byzantium_active_at_block (0x4523ed0)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4523ed0..0x4523ffd` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_homestead_active_at_block (0x4524000)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4524000..0x452412d` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_petersburg_active_at_block (0x4524130)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4524130..0x452425d` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_spurious_dragon_active_at_block (0x4524260)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4524260..0x452438d` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_tangerine_whistle_active_at_block (0x4524390)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4524390..0x45244bd` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
 | [std thread_local accessor of a lazily built value _ZN4core3ops8function6FnOnce9call_once17he8cf216937eb8e33E](../research/work-items/RE-002-node115-std-env-process-probe/census.json) | `0x162aed0..0x162af04` | rustc 1.95.0 ThinLTO build using published std | 36/52 (69.23%) |
 | [alloy-consensus Signed<TxEip4844Variant>::hash: OnceLock initializer _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hea57acc5cc240004E](../research/work-items/RE-002-node115-alloy-signed-hash/census.json) | `0x22f36d0..0x22f3730` | rustc 1.95.0 ThinLTO build of alloy-consensus 2.1.1, one codegen unit | 86/96 (89.58%) |
 | [alloy-consensus Signed<TxEip4844Variant>::hash: OnceLock initializer _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hea57acc5cc240004E](../research/work-items/RE-002-node115-alloy-signed-hash/census.json) | `0x22f93f0..0x22f9450` | rustc 1.95.0 ThinLTO build of alloy-consensus 2.1.1, one codegen unit | 85/96 (88.54%) |
