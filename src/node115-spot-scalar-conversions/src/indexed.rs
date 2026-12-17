@@ -83,3 +83,60 @@ pub fn indexed_asset_key(
     };
     batch_asset_key(record, pairs, AssetLinks { token, sides }).map_err(|_| LookupError::PairIndex)
 }
+
+/// Normal-return values written by 0x2a80cb0, excluding padding and
+/// string ownership. Bytes +64..+80 are initialized to zero.
+#[derive(Debug, PartialEq)]
+pub struct BatchOutput {
+    pub key: String,
+    pub scalars: super::BatchScalars,
+    pub reserved: [u8; 16],
+    pub timestamp_ms: u64,
+    pub context: [u8; 20],
+    pub flags: [u8; 3],
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum BatchError {
+    Lookup(LookupError),
+    Scalar(super::Stop),
+}
+
+// 0x2d36d3d. Packed signed year, nine ordinal bits, four ignored bits.
+// The largest magnitude is below 2^54 milliseconds even for raw u32 fields.
+fn timestamp_ms([packed, seconds, nanos]: [u32; 3]) -> u64 {
+    let prior = i64::from((packed as i32) >> 13) - 1;
+    let ordinal = i64::from((packed >> 4) & 511);
+    let days =
+        prior * 365 + prior.div_euclid(4) - prior.div_euclid(100) + prior.div_euclid(400) + ordinal
+            - 719_163;
+    let millis = (days * 86_400 + i64::from(seconds)) * 1000 + i64::from(nanos / 1_000_000);
+    millis.max(0) as u64
+}
+
+/// Assemble the batch route at 0x2d36e42. Clock words are at +96..+108
+/// of the object reached through argument three +104. Context is the
+/// twenty bytes at argument three +128. Both are supplied as snapshots.
+pub fn batch_output(
+    record: &[u8; 64],
+    pairs: &[[u64; 2]],
+    decimals: &[super::Decimals],
+    tokens: &LinkTable<'_, 2>,
+    sides: &LinkTable<'_, 3>,
+    clock: [u32; 3],
+    context: [u8; 20],
+) -> Result<Option<BatchOutput>, BatchError> {
+    let Some(key) = indexed_asset_key(record, pairs, tokens, sides).map_err(BatchError::Lookup)?
+    else {
+        return Ok(None);
+    };
+    let scalars = super::batch_scalars(record, pairs, decimals).map_err(BatchError::Scalar)?;
+    Ok(scalars.map(|scalars| BatchOutput {
+        key,
+        scalars,
+        reserved: [0; 16],
+        timestamp_ms: timestamp_ms(clock),
+        context,
+        flags: [record[58], record[56], record[57]],
+    }))
+}
