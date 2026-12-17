@@ -87,3 +87,63 @@ fn registration_does_not_spend_the_first_change() {
     );
     assert_eq!(state, before);
 }
+
+fn check_deadline(start: JailingTime, seconds: u64, deadline: JailingTime) {
+    let owner = [1; 20];
+    for local in [true, false] {
+        let mut state = ValidatorLifecycleState {
+            permissionless: true,
+            per_validator_change_cooldown_secs: if local { seconds } else { 0 },
+            global_change_cooldown_secs: if local { 0 } else { seconds },
+            ..Default::default()
+        };
+        state
+            .register_validator(StakingChain::Mainnet, start, owner, profile(), 0, 0)
+            .unwrap();
+        state
+            .validators
+            .get_mut(&owner)
+            .unwrap()
+            .last_signer_or_ip_change = start;
+        state.last_global_signer_or_ip_change = Some(start);
+        let before = state.clone();
+        let early = JailingTime {
+            nanos: deadline.nanos - 1,
+            ..deadline
+        };
+        assert_eq!(
+            state
+                .change_profile(early, owner, profile())
+                .unwrap_err()
+                .native_tag(),
+            if local { 0x135 } else { 0x136 }
+        );
+        assert_eq!(state, before);
+        state.change_profile(deadline, owner, profile()).unwrap();
+        assert_eq!(state.validators[&owner].last_signer_or_ip_change, deadline);
+        assert_eq!(state.last_global_signer_or_ip_change, Some(deadline));
+        assert_eq!(state.validators[&owner].registered_at, start);
+    }
+}
+
+#[test]
+fn duration_cap_carries_fraction_across_midnight() {
+    let start = JailingTime::new(719_163, 763, 200_000_000);
+    check_deadline(
+        start,
+        9_223_372_037,
+        JailingTime::new(825_915, 0, 54_775_807),
+    );
+    check_deadline(
+        start,
+        9_223_372_036,
+        JailingTime::new(825_914, 86_399, 200_000_000),
+    );
+}
+
+#[test]
+fn date_overflow_unlocks_at_last_representable_instant() {
+    let start = JailingTime::new(95_745_399, 86_398, 5);
+    check_deadline(start, 2, JailingTime::new(95_745_399, 86_399, 999_999_999));
+    check_deadline(start, 1, JailingTime::new(95_745_399, 86_399, 5));
+}

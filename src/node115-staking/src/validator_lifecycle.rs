@@ -241,6 +241,18 @@ pub struct ValidatorLifecycleState {
     pub retired_signer_owners: BTreeMap<Address, Address>,
 }
 
+/// Whole-second inputs to 0x3d66200. The duration saturates before
+/// addition, so its fractional remainder can carry into the next day.
+fn profile_deadline(start: JailingTime, seconds: u64) -> JailingTime {
+    const BILLION: u64 = 1_000_000_000;
+    let duration = seconds.saturating_mul(BILLION).min(i64::MAX as u64);
+    let nanos = duration + u64::from(start.nanos);
+    let mut end = add_secs_saturating(start, nanos / BILLION);
+    end.nanos = (nanos % BILLION) as u32;
+    // 0x3d662f8 selects the packed maximum at 0x4679d0 on date overflow.
+    end.min(JailingTime::new(95_745_399, 86_399, 999_999_999))
+}
+
 impl ValidatorLifecycleState {
     fn permits_signer_change(&self, actor: &Address) -> bool {
         if !self.protected_validators.contains(actor) {
@@ -463,13 +475,13 @@ impl ValidatorLifecycleState {
 
         if check_clocks {
             let val_unlock =
-                add_secs_saturating(last_val_change, self.per_validator_change_cooldown_secs);
+                profile_deadline(last_val_change, self.per_validator_change_cooldown_secs);
             if val_unlock > now {
                 return Err(ValidatorLifecycleError::ValidatorSignerOrIpChangedRecently);
             }
             if let Some(last_global) = self.last_global_signer_or_ip_change {
                 let global_unlock =
-                    add_secs_saturating(last_global, self.global_change_cooldown_secs);
+                    profile_deadline(last_global, self.global_change_cooldown_secs);
                 if global_unlock > now {
                     return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
                 }
