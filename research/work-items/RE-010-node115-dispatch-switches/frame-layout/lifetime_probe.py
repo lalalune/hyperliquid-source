@@ -1,0 +1,124 @@
+"""Probe the CWithdraw result temporary lifetime markers at the LLVM IR level.
+
+Builds the cumulative withdraw_match source of variants.py to LLVM IR with the
+parent flags, inserts llvm.lifetime.start/end calls for the alloca that
+receives the cwithdraw result, lowers each probe with an llc from the same
+LLVM major as rustc, and compares both inner routers with the variants.py
+shape measure. Writes lifetime.json. Requires llc (LLVM_LLC, llc-MAJOR or
+/usr/lib/llvm-MAJOR/bin/llc). This is an inference tool, not a source rebuild.
+"""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+import variants
+from variants import HERE, ROOT, H, verify, require
+
+ROUTERS = ("direct", "timed")
+
+
+def withdraw_source():
+    text = variants.SOURCE.read_text()
+    for name, edits, helper in variants.STEPS:
+        for old, new in edits:
+            require(text.count(old) == 1, name + ": transform anchor")
+            text = text.replace(old, new)
+        if helper:
+            text += variants.HELPERS[helper].format(H=H)
+    return text
+
+
+def llvm_major():
+    out = subprocess.check_output(["rustc", "-vV"], text=True)
+    return re.search(r"LLVM version: (\d+)", out).group(1)
+
+
+def find_llc(major):
+    for cand in (os.environ.get("LLVM_LLC"), "llc-" + major, "/usr/lib/llvm-%s/bin/llc" % major, "llc"):
+        if cand and shutil.which(cand):
+            ver = subprocess.check_output([cand, "--version"], text=True)
+            if re.search(r"LLVM version %s\." % major, ver):
+                return cand
+    raise SystemExit("no llc for LLVM " + major)
+
+
+def patch(fn, mode):
+    """Insert markers for the cwithdraw sret alloca in one router body."""
+    lines = fn.split("\n")
+    call = [i for i, l in enumerate(lines) if "9cwithdraw" in l and l.lstrip().startswith("call")]
+    require(len(call) == 1, "one cwithdraw call")
+    i = call[0]
+    slot = re.search(r"dereferenceable\(112\) (%[\w.]+), ptr", lines[i]).group(1)
+    require(not any("lifetime" in l and slot + ")" in l for l in lines), "slot already marked")
+    join = None
+    if mode == "start_end_at_join":
+        j = next(k for k in range(i, i + 40) if lines[k].strip().startswith("br label"))
+        join = lines[j].split("%")[-1].strip()
+        k = [k for k, l in enumerate(lines) if l.startswith(join + ":")]
+        require(len(k) == 1, "join label")
+        lines.insert(k[0] + 1, "  call void @llvm.lifetime.end.p0(ptr nonnull %s)" % slot)
+    if mode != "none":
+        lines.insert(i, "  call void @llvm.lifetime.start.p0(ptr nonnull %s)" % slot)
+    return "\n".join(lines), slot, join
+
+
+def router_body(obj, router):
+    name = [s for s in obj.functions if s[0].startswith("_ZN5roots8dispatch%d%s17h" % (len(router), router))]
+    return obj.data[".text." + name[0][0]]
+
+
+def main():
+    major = llvm_major()
+    llc = find_llc(major)
+    node = verify.read_target(verify.NODE.read_bytes())
+    text = withdraw_source()
+    rows = []
+    with tempfile.TemporaryDirectory(dir=ROOT / "work") as temp:
+        temp = Path(temp)
+        variants.build(text, temp)
+        lib = temp / "libslots.rlib"
+        ll = temp / "roots.ll"
+        args = ["rustc", "--extern", "slots=" + str(lib)] + list(verify.FLAGS)
+        subprocess.run(args + [temp / "roots.rs", "--crate-type=bin", "--emit=llvm-ir", "-o", ll], check=True)
+        ir = ll.read_text()
+        for mode in ("none", "start_only", "start_end_at_join"):
+            parts = re.split(r"(?m)^(?=define )", ir)
+            notes = dict()
+            for n, part in enumerate(parts):
+                head = part.split("\n", 1)[0]
+                for router in ROUTERS:
+                    tag = "8dispatch%d%s17h" % (len(router), router)
+                    if part.startswith("define") and tag in head:
+                        parts[n], slot, join = patch(part, mode)
+                        notes[router] = dict(slot=slot, join=join)
+            require(sorted(notes) == sorted(ROUTERS), "routers found")
+            pl = temp / (mode + ".ll")
+            obj = temp / (mode + ".o")
+            pl.write_text("".join(parts))
+            subprocess.run([llc, "-O3", "-relocation-model=pic", "-function-sections", "-filetype=obj", pl, "-o", obj], check=True)
+            o = verify.Object(obj.read_bytes())
+            row = dict(mode=mode, ir_sha256=sha256(pl.read_bytes()).hexdigest(), markers=notes)
+            for router in ROUTERS:
+                start, _, size = verify.SWITCHES[router]
+                target = node.blob[node.offset(start):node.offset(start) + size]
+                row[router] = variants.compare(target, router_body(o, router), start)
+            rows.append(row)
+            d, t = row["direct"], row["timed"]
+            fmt = "%s direct %d/%d shape-equal %d/%d hunks %d frame %s | timed %d/%d shape-equal %d/%d hunks %d"
+            print(fmt % (mode, d["source_bytes"], d["target_bytes"], d["shape_equal_instructions"],
+                         d["target_instructions"], len(d["hunks"]), d["source_frame"], t["source_bytes"],
+                         t["target_bytes"], t["shape_equal_instructions"], t["target_instructions"], len(t["hunks"])))
+    llc_version = subprocess.check_output([llc, "--version"], text=True).split("\n")[1].strip()
+    out = dict(target_sha256=verify.SHA, flags=verify.FLAGS, source_sha256=sha256(text.encode()).hexdigest(),
+               rustc=subprocess.check_output(["rustc", "-V"], text=True).strip(), llc=llc_version,
+               llc_flags=["-O3", "-relocation-model=pic", "-function-sections", "-filetype=obj"], probes=rows)
+    (HERE / "lifetime.json").write_text(json.dumps(out, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()

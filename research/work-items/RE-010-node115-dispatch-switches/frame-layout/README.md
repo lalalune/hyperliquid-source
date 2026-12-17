@@ -10,11 +10,12 @@ byte-credit change. The parent rebuild and its sibling packets are unchanged.
 ```sh
 q=research/work-items/RE-010-node115-dispatch-switches/frame-layout
 python3 "$q/variants.py" > "$q/offline.log"
+python3 "$q/lifetime_probe.py" > "$q/lifetime.log"
 (cd "$q" && sha256sum -c MANIFEST.sha256)
 ```
 
 rustc 1.95.0, edition 2021, opt-level 3, overflow checks (the parent
-`verify.FLAGS`), Capstone 5.0.7. The script copies
+`verify.FLAGS`), Capstone 5.0.7; the lifetime probe also needs llc from LLVM 22. The script copies
 `src/action-dispatch/src/dispatch.rs` into a temporary directory under
 `work/`, applies each transform cumulatively (every anchor must occur
 exactly once), builds the parent `slots.rs`/`roots.rs` harness and runs its
@@ -66,17 +67,54 @@ text. This is a shape measure, not byte credit.
 * The central switch body is byte-identical to the baseline at every step,
   and the parent Rust cases pass at every step.
 
+## LLVM IR lifetime probe
+
+lifetime_probe.py builds the cumulative withdraw_match source to LLVM IR with
+the same flags, inserts lifetime markers for the 112-byte alloca that
+receives the cwithdraw result in both routers, and lowers the IR with llc
+from LLVM 22.1 (the LLVM major of rustc 1.95.0; -O3, PIC, function
+sections). lifetime.json keeps every remaining hunk.
+
+| Probe | Direct bytes | Shape-equal / 1,010 | Hunks | Timed bytes | Shape-equal / 1,013 | Hunks | Frame |
+|---|---:|---:|---:|---:|---:|---:|---|
+| none (unpatched IR) | 4,317 | 994 | 12 | 4,321 | 997 | 12 | 0x198 |
+| lifetime.start before the call only | 4,291 | 1,002 | 6 | 4,295 | 1,005 | 6 | 0x128 |
+| start before the call, end at the router join | 4,286 | 1,008 | 2 | 4,290 | 1,011 | 2 | 0x118 |
+
+* The unpatched probe reproduces the rustc build of the same step exactly
+  (same sizes, frame and 12 hunks), so separate lowering with llc does not
+  change the result.
+* With start before the call and end at the first block where all arms of
+  the delegate match join, the whole CWithdraw arm matches the target in
+  both routers with exact stack operands (cmp/je to 0x2bdbb2f, the inline
+  copy from [rsp], constant 0xf store, amount-error stores), and so do frame
+  0x118 and the timer slots. Two hunks per router remain: the
+  SendToEvmWithData cmp/jne duplicate and the rebuild-only 0x92 store.
+* Start-only is not enough. The temporary then stays live to the function
+  exit and pushes the exit timer slots from [rsp+0xf0] to [rsp+0x118].
+* rustc MIR shows why the source forms tried so far fail. With GVN (on by
+  default) the Err(e) arm is rewritten to reuse the scrutinee local, and
+  its StorageLive/StorageDead are deleted, so no markers reach LLVM. With
+  -Zmir-enable-passes=-GVN the markers survive, but StorageDead sits at the
+  two-way Ok/Err join of the then-block. LLVM then sinks the tag store into
+  a phi there, and SROA splits the error copy (2-byte tag plus 110 bytes).
+  The target shows neither effect.
+
 ## Inferences (not established)
 
 The helper shapes are consistent with the original arms passing an owned
 key into a separately written, inlined function. Names, parameter order and
 helper boundaries are not observable. The withdrawal result is probably
 matched explicitly in the original; the exact form that keeps the result in
-`[rsp]` is unknown. Rejected forms (all built, none closer): folding over a
+`[rsp]` is unknown. The IR probe narrows it to a form whose result local keeps
+its lifetime start and whose end is not at a two-way join (inference, not
+a source rebuild). Rejected forms (all built, none closer): folding over a
 merged `Result`, closure or `?` returns, `r @ Err(_)`, `if let`, `map_or_else`,
 inlined/always-inlined helpers, inverted conditions, cold or out-of-line
 error constructors, a direct `Reply::Err` constructor, edition 2024 and a
-`Drop` error type.
+`Drop` error type; and in this run a match guard arm, `.err()`/`.ok()`
+adaptors, mapping Ok to a different payload, `let`-bound or by-reference
+scrutinees, and three other stand-in `Error` layouts.
 
 ## Limits and next step
 
@@ -84,7 +122,8 @@ No router is byte-equal; extents still differ, so the registry keeps
 `extent-mismatch` and no aligned or normalized credit is claimed.
 `src/action-dispatch/src/dispatch.rs` is not modified, because the sibling
 `result-flow` and `return-flow` packets pin Rust offsets of the current
-build. Next: find the CWithdraw form that keeps its result temporary
+build. Next: find the CWithdraw source form that gives the probed markers
+(start before the call, end at the router join) for its result temporary
 colourable into `[rsp]`, then the source of the SendToEvmWithData check
 duplication; apply the full set to `dispatch.rs` only together with a
 refresh of the parent and sibling packets.
