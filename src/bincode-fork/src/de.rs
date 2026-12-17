@@ -398,6 +398,13 @@ impl<R: Reader> DecoderImpl<R> {
         isize::try_from(v).map_err(|_| DecodeError::OutsideUsizeRange(v as u64))
     }
 
+    // Both #115 vector calls (0x5821b26, 0x5824591) use 0x5821250.
+    // Reading usize directly would change invalid-marker diagnostics.
+    fn read_vector_len(&mut self) -> Result<usize, DecodeError> {
+        let len = self.read_u64()?;
+        usize::try_from(len).map_err(|_| DecodeError::OutsideUsizeRange(len))
+    }
+
     /// Hyperliquid fork byte-vector decoder verified at `0x5821b1c..0x5821da5`:
     /// 1. Reads varint `len: usize`
     /// 2. Calls `claim_bytes_read(len)` (LimitExceeded takes precedence!)
@@ -405,7 +412,7 @@ impl<R: Reader> DecoderImpl<R> {
     ///    BEFORE allocating any heap memory.
     /// 4. Allocates and copies `len` bytes.
     pub fn decode_byte_vec(&mut self) -> Result<Vec<u8>, DecodeError> {
-        let len = self.read_usize()?;
+        let len = self.read_vector_len()?;
         self.claim_bytes_read(len)?;
         if let Some(remaining) = self.reader.remaining_len()
             && remaining < len
@@ -1086,7 +1093,7 @@ impl Decode for String {
 
 impl<T: Decode> Decode for Vec<T> {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        let len = decoder.read_usize()?;
+        let len = decoder.read_vector_len()?;
         decoder.claim_container_read::<T>(len)?;
         let elem_size = core::mem::size_of::<T>();
         let cap = MAX_PREALLOCATION_SIZE
