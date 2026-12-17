@@ -1,0 +1,23 @@
+Verification on authorized Boat Linux checkout /home/user/jobs/3. Static only.
+make doctor verify > work/worker13-followup/doctor-verify.log 2>&1: PASS
+doctor: analysis_ready true; exact_rebuild_ready false. No build attempted.
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9665 evidence-packet manifests and 70629 entries (1 grandfathered rows reference no committed file).
+make reproduce > work/worker13-followup/reproduce.log 2>&1: PASS
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+python3 -B PACKET/check.py; python3 -O -B PACKET/check.py: PASS
+{"status": "PASS", "fields": 12, "delta": "0x1b20", "controls": {"field-offset": 12, "key-address": 12, "callee": 12}, "instruction_rows": 223}
+{"status": "PASS", "early_guard_bytes": 96, "late_neighbor_bytes": 48, "normal_calls": 17, "corruption_controls": 24, "boundary_controls": 4}
+{"status": "PASS", "fields": 12, "delta": "0x1b20", "controls": {"field-offset": 12, "key-address": 12, "callee": 12}, "instruction_rows": 223}
+{"status": "PASS", "early_guard_bytes": 96, "late_neighbor_bytes": 48, "normal_calls": 17, "corruption_controls": 24, "boundary_controls": 4}
+Development failures corrected: call implicit RSP write classification; Capstone movups store access missing; JSON tuple/list replay mismatch.
+Controller heredoc failed once with no space left on device; reran via a quoted ./run argument without local temporary files. Remote evidence and checks completed.
+No further fetch: follow-up instruction explicitly permits one fetch; fetched origin/main a3b36188d and checked relevant packet diffs before commit.
+Full suite/catalogue validation delegated to coordinator as requested. No gates or registries changed.
