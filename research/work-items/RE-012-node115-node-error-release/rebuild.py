@@ -19,7 +19,7 @@ PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
 REL = PACKET.relative_to(ROOT).as_posix()
 sys.path.insert(0, str(ROOT / 'tools'))
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -267,7 +267,7 @@ def candidate(registry, start):
 def build(compiled):
     data = (ROOT / TARGET).read_bytes()
     require(sha(data) == TARGET_SHA, 'Target SHA-256 mismatch')
-    elf, registry = Elf(data), json.loads((ROOT / REGISTRY).read_bytes())
+    elf, registry = Elf(data), load_registry(ROOT)
     external = {'_Unwind_Resume': elf.plt('_Unwind_Resume')}
     for name, (text, _) in EXTERNAL.items():
         starts = [w['start'] for w in registry['windows'] if text in w['label'] and w['start'] in set(elf.relative.values())]

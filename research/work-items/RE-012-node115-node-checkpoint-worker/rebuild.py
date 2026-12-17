@@ -198,7 +198,7 @@ def build(compiled):
     require(sha(data) == BASE.TARGET_SHA, 'Target SHA-256 mismatch')
     require(list(compiled) == list(FUNCTIONS), 'Unexpected function set')
     elf = Elf(data)
-    labels = {w['start']: w['label'] for w in json.loads((ROOT / REGISTRY).read_bytes())['windows']}
+    labels = {w['start']: w['label'] for w in BASE.load_registry(ROOT)['windows']}
     operands = check_operands(elf, labels, compiled)
     check_thread(elf)
     bodies, records, rejected = bytearray(), [], 0

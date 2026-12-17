@@ -1,9 +1,13 @@
 """Registry rows for the #3927 packets that add node-runtime windows."""
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import load_registry  # noqa: E402
+
 ITEMS = ROOT / 'research/work-items'
 # Functions without a node type carry no first-party credit.
 PACKETS = {'RE-012-node115-node-error-release': 'rows', 'RE-012-node115-node-disabler-launch': 'state'}
@@ -11,7 +15,7 @@ PACKETS = {'RE-012-node115-node-error-release': 'rows', 'RE-012-node115-node-dis
 
 class NodeRuntimeRegistration(unittest.TestCase):
     def test_rows_are_the_recorded_bodies(self):
-        rows = {w['start']: w for w in json.loads((ROOT / 'research/byte-windows.json').read_bytes())['windows']}
+        rows = {w['start']: w for w in load_registry(ROOT)['windows']}
         for packet, dependency in PACKETS.items():
             for record in json.loads((ITEMS / packet / 'records.json').read_bytes())['records']:
                 if record['function'] == 'earlier_startup':  # Another packet registers this body.
