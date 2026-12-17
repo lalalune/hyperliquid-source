@@ -22,7 +22,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 117,071 | 527 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 57,516 | 263 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 40,714 | 160 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 31,526 | 134 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,224 | 144 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 127,759 | 425 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,948,552/5,004,049 (98.89%) | 7,697/11,459 (67.17%) | 11,459/11,459 (100.00%) |
 | node115 | rust-std | 442,644/455,550 (97.17%) | 559/1,050 (53.24%) | 1,050/1,050 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 11,364,694/11,657,963 (97.48%) | 34,673/43,118 (80.41%) | 43,118/43,118 (100.00%) |
+| node115 | vendored-crates | 11,378,438/11,673,336 (97.47%) | 34,673/43,127 (80.40%) | 43,127/43,127 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,479,679/83,719,936 bytes (37.60117%). Raw-equal positions: 30,937,804/83,719,936 (36.95393%). Whole ELF reproduced: no.
+Compared .text: 31,498,772/83,719,936 bytes (37.62398%). Raw-equal positions: 30,955,073/83,719,936 (36.97455%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 81,531 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 81,545 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -81634,5 +81634,19 @@ Of 135,313 node #115 unwind-index entries, 81,531 start at the address of a comp
 | [Book: rest an order on its price level, by priority or at the tail (0x2b8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911890..0x5911b27` | first-party rebuild | 601/663 (90.65%) |
 | [Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911b30..0x5911dc7` | first-party rebuild | 601/663 (90.65%) |
 | [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
+| [h2 (0.3.26) _ZN2h25proto7streams7streams19DynStreams$LT$B$GT$10recv_reset17hd2d3de38ea31cc5fE](../research/work-items/RE-002-i3929-h2-fork-tls-context-census/census.json) | `0x14e9d00..0x14ea3b8` | published-crate rebuild | 1,500/1,720 (87.21%) |
+| [h2 (0.3.26) _ZN2h25proto7streams7streams19DynStreams$LT$B$GT$9recv_data17hcf7bf7d35bbd5c37E](../research/work-items/RE-002-i3929-h2-fork-tls-context-census/census.json) | `0x14ed2d0..0x14edc27` | published-crate rebuild | 2,124/2,391 (88.83%) |
+| [h2 (0.3.26) _ZN2h25proto7streams7streams7Actions24reset_on_recv_stream_err17h57748bcf7faa6814E](../research/work-items/RE-002-i3929-h2-fork-tls-context-census/census.json) | `0x14efa40..0x14efce2` | published-crate rebuild | 592/674 (87.83%) |
+| [h2 (0.3.26) _ZN2h25proto7streams4recv4Recv13poll_complete17h25ec23431bed0c56E](../research/work-items/RE-002-i3929-h2-fork-tls-context-census/census.json) | `0x1526960..0x1527027` | published-crate rebuild | 1,525/1,735 (87.90%) |
+| [h2 (0.3.26) _ZN2h25proto7streams6counts6Counts10transition17h4c4901f72af815c1E](../research/work-items/RE-002-i3929-h2-fork-tls-context-census/census.json) | `0x1527600..0x1527e0b` | published-crate rebuild | 1,856/2,059 (90.14%) |
+| [h2 (0.3.26) _ZN2h25proto7streams6counts6Counts10transition17h639a6d08ba7507deE](../research/work-items/RE-002-i3929-h2-fork-tls-context-census/census.json) | `0x1528260..0x1529045` | published-crate rebuild | 3,290/3,557 (92.49%) |
+| [h2 (0.3.26) _ZN2h25proto7streams4send4Send12send_headers17h4e4da7397c37fa35E](../research/work-items/RE-002-i3929-h2-fork-tls-context-census/census.json) | `0x16c3e30..0x16c4213` | published-crate rebuild | 875/995 (87.94%) |
+| [h2 (0.3.26) _ZN2h25proto7streams4send4Send13send_trailers17hc189f020491979c1E](../research/work-items/RE-002-i3929-h2-fork-tls-context-census/census.json) | `0x16c4220..0x16c44a2` | published-crate rebuild | 544/642 (84.74%) |
+| [h2 (0.3.26) _ZN2h25proto8settings8Settings9poll_send17h10848a58044edb17E](../research/work-items/RE-002-i3929-h2-fork-tls-context-census/census.json) | `0x16efad0..0x16f0110` | published-crate rebuild | 1,438/1,600 (89.88%) |
+| [vaults SubAccountTracker::new_sub_account_user (RE-007 i3925-b1 reconstruction; lead l1/src/sub_account.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x366aca0..0x366af57` | first-party clean-room rebuild | 648/695 (93.24%) |
+| [vaults SubAccountTracker::validate_name (RE-007 i3925-b1 reconstruction; lead l1/src/sub_account.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x366b350..0x366b4f9` | first-party clean-room rebuild | 385/425 (90.59%) |
+| [vaults Vault::equity (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x44aad40..0x44ab017` | first-party clean-room rebuild | 695/727 (95.60%) |
+| [vaults Vault::lockup_until (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x44acdc0..0x44ad02c` | first-party clean-room rebuild | 597/620 (96.29%) |
+| [vaults Vault::new (RE-007 i3925-b2 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-2/windows.json) | `0x44ae320..0x44ae805` | first-party clean-room rebuild | 1,200/1,253 (95.77%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
