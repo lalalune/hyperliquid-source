@@ -1014,9 +1014,9 @@ pub fn compact_volume(rows: &mut VecDeque<VolumeRow>, bits: u32) -> Option<&mut 
 
 /// Existing user volume state. The two totals are scaled then raw.
 #[derive(Default)]
-pub struct UserVolume {
+pub struct UserVolume<R = VecDeque<VolumeRow>> {
     pub totals: [u64; 2],
-    pub rows: VecDeque<VolumeRow>,
+    pub rows: R,
 }
 
 /// Projection boundaries, not errors reported by the node.
@@ -1099,5 +1099,50 @@ impl VolumeIndex {
             Self::Ring(rows) => &mut rows[slot].1,
             Self::Tree(tree) => tree.entry(key).or_default(),
         }
+    }
+}
+
+/// Retained volume state for resolved fill identities, including promoted rows.
+#[derive(Default)]
+pub struct IndexedVolumes {
+    pub users: BTreeMap<[u8; 20], UserVolume<VolumeIndex>>,
+    pub aggregate: VolumeIndex,
+}
+
+/// Input boundaries of the projection. Zero is reserved during bulk loading.
+/// An unsupported key stops at the lookup and leaves earlier totals visible.
+#[derive(Debug, PartialEq, Eq)]
+pub enum IndexStop {
+    ResolveUser([u8; 20]),
+    ZeroKey,
+    /// The supplied diagnostic stopped before writing this word.
+    Diagnostic(VolumeWord),
+}
+
+impl IndexedVolumes {
+    fn resolved(&mut self, user: &[u8; 20]) -> Result<&mut UserVolume<VolumeIndex>, IndexStop> {
+        self.users
+            .get_mut(user)
+            .ok_or(IndexStop::ResolveUser(*user))
+    }
+
+    fn key(bits: u32) -> Result<NonZeroI32, IndexStop> {
+        NonZeroI32::new(bits as i32).ok_or(IndexStop::ZeroKey)
+    }
+}
+
+impl VolumeLedger for IndexedVolumes {
+    type Stop = IndexStop;
+
+    fn user_totals(&mut self, user: &[u8; 20]) -> Result<&mut [u64; 2], Self::Stop> {
+        Ok(&mut self.resolved(user)?.totals)
+    }
+
+    fn by_key(&mut self, user: &[u8; 20], key: u32) -> Result<&mut [u64; 2], Self::Stop> {
+        Ok(self.resolved(user)?.rows.entry(Self::key(key)?))
+    }
+
+    fn aggregate(&mut self, key: u32) -> Result<&mut [u64; 2], Self::Stop> {
+        Ok(self.aggregate.entry(Self::key(key)?))
     }
 }
