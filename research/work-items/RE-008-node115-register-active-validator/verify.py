@@ -11,6 +11,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import difflib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -57,6 +58,38 @@ def rel32(data, va):
     return va + 5 + struct.unpack_from("<i", data, va_off(data, va) + 1)[0]
 
 
+def exec_rel32_callers(data, targets):
+    """Scan every executable PT_LOAD for E8/E9 rel32 transfers to any of targets."""
+    want = set(targets)
+    hits = {t: [] for t in targets}
+    ph = struct.unpack_from("<Q", data, 0x20)[0]
+    for i in range(struct.unpack_from("<H", data, 0x38)[0]):
+        p = struct.unpack_from("<IIQQQQQQ", data, ph + i * 56)
+        if p[0] != 1 or not p[1] & 1:
+            continue
+        off, va, size = p[2], p[3], p[5]
+        for op in (0xE8, 0xE9):
+            j = data.find(bytes([op]), off, off + size - 4)
+            while j != -1:
+                src = va + (j - off)
+                dst = src + 5 + struct.unpack_from("<i", data, j + 1)[0]
+                if dst in want:
+                    hits[dst].append(hex(src))
+                j = data.find(bytes([op]), j + 1, off + size - 4)
+    return {hex(t): sorted(v) for t, v in hits.items()}
+
+
+def location_record(data, va):
+    """Location = (file ptr via R_X86_64_RELATIVE, file len, line, col)."""
+    rela = subprocess.run(["readelf", "-rW", str(TARGET)], capture_output=True, text=True, check=True).stdout
+    row = [l.split() for l in rela.splitlines() if l.lower().startswith("%016x" % va)]
+    assert row and row[0][2] == "R_X86_64_RELATIVE", row
+    ptr = int(row[0][-1], 16)
+    length, line, col = struct.unpack_from("<QII", data, va_off(data, va) + 8)
+    return {"file_ptr_relative": hex(ptr), "len": length, "line": line, "col": col,
+            "file": data[va_off(data, ptr):va_off(data, ptr) + length].decode()}
+
+
 def anchors(data):
     fdes = {r["start"]: r["end"] for r in fde_extents(data)[1]}
     body = data[va_off(data, START):va_off(data, END)]
@@ -74,6 +107,13 @@ def anchors(data):
                             "0x4225c39": "0x454d470", "0x3c3d911": "0x4225b80"}
     assert out["panic_message"] == "Out of bounds access"
     assert out["location_file"] == "base/src/l1_map/entry.rs"
+    out["location_record"] = location_record(data, 0x647DC88)
+    assert out["location_record"] == {"file_ptr_relative": "0x4402cd", "len": 24, "line": 64, "col": 17,
+                                       "file": "base/src/l1_map/entry.rs"}
+    assert out["location_line_col"] == [64, 17]
+    out["rel32_callers"] = exec_rel32_callers(data, (START, 0x3CCA750, 0x37087B0, 0x454D470))
+    assert out["rel32_callers"] == {"0x4225b80": ["0x3c3d911"], "0x3cca750": ["0x4225b98"],
+                                     "0x37087b0": ["0x4225bf1"], "0x454d470": ["0x4225c39"]}, out["rel32_callers"]
     assert out["error_immediates"] == {"already_registered": "66b89700", "ok_niche": "66b8a201"}
     return out, body
 
@@ -116,7 +156,8 @@ def main():
         prefix = next((i for i in range(n) if code[i] != body[i] and i not in mask), n)
         rows.append({"candidate": name, "source_length": len(code), "target_length": len(body),
                      "extent_equal": len(code) == len(body), "aligned_nonreloc_diffs": len(diffs),
-                     "equal_prefix_bytes": prefix, "source_sha256": hashlib.sha256(code).hexdigest()})
+                     "equal_prefix_bytes": prefix, "source_sha256": hashlib.sha256(code).hexdigest(),
+                     "alignment": align(code, set(mask), body, set(res[MATCH][1]))})
     qual = qualify(data, body, *res[MATCH])
     report = {"rustc": ver, "target_body_sha256": hashlib.sha256(body).hexdigest(), "anchors": anc, "candidates": rows,
               "byte_match": any(r["extent_equal"] and r["aligned_nonreloc_diffs"] == 0 for r in rows),
@@ -140,6 +181,19 @@ def main():
     assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
     print(json.dumps(report, indent=1))
     return 0
+
+
+def align(code, mask, body, tmask):
+    """difflib alignment of candidate bytes against the target body, each with its own relocation fields zeroed."""
+    a = bytes(0 if i in mask else b for i, b in enumerate(code))
+    b = bytes(0 if i in tmask else x for i, x in enumerate(body))
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    ops = [[t, i1, i2, j1, j2] for t, i1, i2, j1, j2 in sm.get_opcodes() if t != "equal"]
+    suffix = 0
+    while suffix < min(len(a), len(b)) and a[-1 - suffix] == b[-1 - suffix]:
+        suffix += 1
+    return {"matched_bytes": sum(m.size for m in sm.get_matching_blocks()), "equal_suffix_bytes": suffix,
+            "non_equal_opcodes": ops}
 
 
 def qualify(data, body, code, mask, rels):

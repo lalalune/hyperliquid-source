@@ -22,7 +22,7 @@ ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 
 import capstone
-from byte_progress import compare, load_coverage
+from byte_progress import compare, load_coverage, load_registry
 from elf_index import sections
 
 TARGET_REL = 'artifacts/node/115/hl-node'
@@ -245,7 +245,7 @@ def build_or_check(check_only: bool = False):
     assert len(block5_hits) == 3
 
     # Load registry (from previous.json when checking if already upgraded, else research/byte-windows.json)
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = load_registry(ROOT)
     ev_cache = {}
 
     selected = []
@@ -532,7 +532,7 @@ def build_or_check(check_only: bool = False):
     DELTA_PATH.write_text(json.dumps(delta, indent=2) + '\n')
 
     # Stage-validate with byte_progress.load_coverage
-    merged = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    merged = load_registry(ROOT)
     merged['evidence_sha256'].update(delta['evidence_sha256'])
     by_id = {w['id']: w for w in delta['windows']}
     merged['windows'] = [by_id.get(w['id'], w) for w in merged['windows']]

@@ -11,6 +11,7 @@ store pair. This packet compares the three rayon functions that sit around it.
 ```sh
 d=research/work-items/RE-005-node115-collector-bridge-helper
 python3 -B "$d/check.py" | diff - "$d/check.log"
+python3 -B "$d/check.py" --write   # rewrites bodies.bin and records.json byte for byte
 cd "$d" && sha256sum -c MANIFEST.sha256
 ```
 
@@ -74,7 +75,7 @@ compared here.
 
 ## Limits
 
-No window is registered and no gate changes. Callee bodies that differ in size
+Two windows are registered in `research/byte-windows.json` as `vendored-crates` dependency windows allocated to action-wire: `node115-aw-rayon-collect-3ebdd10` and `node115-aw-rayon-collect-3657d50` (source `bodies.bin`, relocation records in `records.json`). The drop at 0x36d1860 is already registered as `node115-action-wire-recovery-36d1860` and is not registered again. Dependency windows do not count as first-party bytes, and no gate changes. Callee bodies that differ in size
 (`call_once` 17 vs 19, `global_registry` 242 vs 366, `in_worker` 215 vs 227) are
 not compared and earn nothing. The candidate FDE is chosen by its range length
 within the defining object. The `Signed`, `Context` and dispatcher types are
