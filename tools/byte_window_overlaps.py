@@ -20,7 +20,16 @@ def files(index):
     # exactly those files. Globbing the shard directory instead
     # counts stale shard files the index no longer lists (false
     # overlaps) and misses a listed shard outside that directory.
-    shards = index.get('shards', []) if isinstance(index, dict) else []
+    if not isinstance(index, dict):
+        print('byte_window_overlaps: research/byte-windows.json is not '
+              'a registry object', file=sys.stderr)
+        sys.exit(2)
+    shards = index.get('shards', [])
+    if not isinstance(shards, list) or not all(
+            isinstance(shard, str) for shard in shards):
+        print('byte_window_overlaps: registry shards is not a list of '
+              'paths', file=sys.stderr)
+        sys.exit(2)
     seen = {'research/byte-windows.json'}
     out = ['research/byte-windows.json']
     for shard in shards:
@@ -50,8 +59,17 @@ for p in files(json.loads(index_text)):
         print(f'byte_window_overlaps: {p} listed but not readable', file=sys.stderr)
         sys.exit(2)
     d = json.loads(t)
-    for x in (d.get('windows', []) if isinstance(d, dict) else []):
+    windows = d.get('windows', []) if isinstance(d, dict) else None
+    if not isinstance(windows, list):
+        print(f'byte_window_overlaps: {p} windows is not a list',
+              file=sys.stderr)
+        sys.exit(2)
+    for x in windows:
         if not isinstance(x, dict) or x.get('target') != 'node115': continue
+        if not isinstance(x.get('id'), str) or not x['id']:
+            print(f"byte_window_overlaps: {p} node115 window "
+                  f"has malformed id {x.get('id')!r}", file=sys.stderr)
+            sys.exit(2)
         start, end = x.get('start'), x.get('end')
         # An inverted or empty window (end <= start) can never
         # overlap anything in the sweep below, so it read as a
