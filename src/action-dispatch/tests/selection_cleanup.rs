@@ -1,6 +1,6 @@
 //! Root tests on the #115 rejection edges, RE-010 selection-cleanup.
 use action_dispatch::{
-    checks::{DexState, TradingState, FROZEN_TOKEN},
+    checks::{AdmissionKey, DexState, TradingState, FROZEN_TOKEN},
     router::ROUTER_ARMS,
     selection::{ActionView, SelectorState},
 };
@@ -25,8 +25,10 @@ fn selection_ownership_by_handler() {
         ..Default::default()
     });
     state.spot.frozen.push(None);
-    let mut selector = SelectorState::default();
-    selector.deposit_token = Some(0);
+    let mut selector = SelectorState {
+        deposit_token: Some(0),
+        ..Default::default()
+    };
     selector.token_names.insert(Vec::new(), 0);
     let nested = header(79);
     let inner = ActionView::inline(&nested);
@@ -49,6 +51,12 @@ fn selection_ownership_by_handler() {
             .select(&action, &state, |_, _| unreachable!())
             .unwrap();
         assert_eq!(!keys.is_empty(), ROOT_TEST.contains(&arm), "arm {arm}");
+        // The two transfer wrappers use different selectors for these empty names.
+        match arm {
+            29 => assert_eq!(keys, BTreeSet::from([AdmissionKey::Token(0)])),
+            82 => assert_eq!(keys, BTreeSet::from([AdmissionKey::Dex(0)])),
+            _ => {}
+        }
         state
             .check([0; 20], keys, action.reducing().unwrap())
             .unwrap();

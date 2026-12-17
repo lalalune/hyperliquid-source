@@ -1,0 +1,593 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "flags": [
+    "--crate-type",
+    "bin",
+    "--edition",
+    "2021",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "-Clto=thin"
+  ],
+  "source_sha256": {
+    "main.rs": "4ffbeab2d4860e4c59162c1402f58f704464634e8219cc821b01b7fe60e9049e",
+    "other.rs": "9e4282c1b944d92c379f6529b412b8a280a90f935ca44fd28ee86eb60d027157"
+  },
+  "previous_sha256": "f1f8b2e9c6367d03b15e9b798ba63f1e7f6903e36530450c64b637a2e3e3a0c1",
+  "slots": {
+    "0x64df620": "0x1680cbf",
+    "0x64df4c0": "0x1680cab",
+    "0x64dfb50": "memcmp"
+  },
+  "sites": {
+    "0x2424400": {
+      "end": 37897579,
+      "sha256": "b6c63f910566df9d8a988d3d7a84016571bc7319bd1cd2fdfc70017801c49f20",
+      "sites": {
+        "37897238": "cmp dword ptr [rdi], 1",
+        "37897261": "mov byte ptr [rsp + 0x1c], 0"
+      }
+    },
+    "0x2c0ba40": {
+      "end": 46186396,
+      "sha256": "d32789800d437f3ad210db75a16f71d9908a5fcf7d9e3ebb1ddefdf50d9247b3",
+      "sites": {
+        "46185810": "mov rcx, qword ptr [rax + 0x10]",
+        "46185814": "cmp rcx, qword ptr [r14 + 0xb8]",
+        "46185821": "jae 0x2c0be8e",
+        "46185827": "movzx edx, byte ptr [rax + 0x18]",
+        "46185831": "cmp qword ptr [rax], 0",
+        "46185835": "je 0x2c0bf28",
+        "46185841": "mov rax, qword ptr [rax + 8]",
+        "46185845": "mov si, 0x154",
+        "46185849": "movabs rdi, 0xccccccccccccccb",
+        "46185859": "cmp rax, rdi",
+        "46185862": "ja 0x2c0be92",
+        "46185868": "mov esi, 1",
+        "46185873": "test rax, rax",
+        "46185876": "jne 0x2c0bf2a",
+        "46185882": "mov si, 0x172",
+        "46185886": "jmp 0x2c0be92",
+        "46186126": "mov si, 0xfa",
+        "46186280": "xor esi, esi",
+        "46186282": "mov qword ptr [rsp + 0x20], rsi",
+        "46186287": "mov qword ptr [rsp + 0x28], rax",
+        "46186292": "mov qword ptr [rsp + 0x30], rcx",
+        "46186297": "mov byte ptr [rsp + 0x38], dl",
+        "46186322": "call 0x2c74e40"
+      }
+    },
+    "0x2c2cb40": {
+      "end": 46321482,
+      "sha256": "a5e225ba23e16114fb701c7d7faa772f1e6e61d52dd04a0c370f3e15d793b57f",
+      "sites": {
+        "46320465": "mov r12, r8",
+        "46320468": "mov r13, rcx",
+        "46320471": "mov r14, rdx",
+        "46320505": "call 0x2a8ae60"
+      }
+    },
+    "0x2c544f0": {
+      "end": 46484960,
+      "sha256": "f8e94e65eb1eb33445ae6943ac93cd17806a7c8e715b25e7ed2fc0a769c22b18",
+      "sites": {
+        "46482689": "mov r13, r8",
+        "46482692": "mov r15, rcx",
+        "46483174": "mov rcx, qword ptr [r13]",
+        "46483552": "mov rax, qword ptr [r13 + 8]"
+      }
+    },
+    "0x2c58320": {
+      "end": 46499954,
+      "sha256": "7dfceed9f50289e558957ad0a8a4507bece50db90669b568b35032d7d66ed6e6",
+      "sites": {
+        "46498609": "mov r15, r8",
+        "46498612": "mov qword ptr [rsp + 0x28], rcx",
+        "46498617": "mov r14, rdx",
+        "46499205": "mov rcx, qword ptr [rsp + 0x28]",
+        "46499210": "mov eax, dword ptr [rcx + 0x10]",
+        "46499220": "movdqu xmm0, xmmword ptr [rcx]"
+      }
+    },
+    "0x2c74e40": {
+      "end": 46617623,
+      "sha256": "dc8264b6c0c30703944687f062ed27ced1685c62a3f221a68320cb65b160fa10",
+      "sites": {
+        "46616154": "movzx ebp, byte ptr [rcx + 0x18]",
+        "46616163": "mov r15, qword ptr [rcx + 0x10]",
+        "46616167": "movups xmm0, xmmword ptr [rcx]",
+        "46616178": "mov eax, dword ptr [rdx + 0x10]",
+        "46616188": "movups xmm0, xmmword ptr [rdx]"
+      }
+    },
+    "0x2db5da0": {
+      "end": 47931887,
+      "sha256": "eb9c948fbd095dd16b81fc146d034bc1edd61c6f6d06d216ba3489c2915faaa5",
+      "sites": {}
+    },
+    "0x4da56b0": {
+      "end": 81418267,
+      "sha256": "f9f4e88c6e5b31c07b9833a02be1898bbe4e6a4e874d5476d643563222eb786f",
+      "sites": {}
+    },
+    "0x4dc91f0": {
+      "end": 81565247,
+      "sha256": "bed9041e53d8617df6d01e9bfeec9c2ee39564f5be04d9201a7aa3507a72fea0",
+      "sites": {}
+    },
+    "0x5569580": {
+      "end": 89562118,
+      "sha256": "fdd756adc6341218afe3b0609ad3518b33f212f3471fc12cbe6a4cc66035d70f",
+      "sites": {}
+    },
+    "0x55c6460": {
+      "end": 89943376,
+      "sha256": "964c2ffadb8ae4a3b27b089c36de146950cd3a0048deccb6cf900d3cfcd2c73c",
+      "sites": {}
+    },
+    "0x55ce1c0": {
+      "end": 89974546,
+      "sha256": "5a4848e0eecc166cb8766c0c701cc6bd3b46fedc4ac583ffc07714c1b7fbe3b5",
+      "sites": {}
+    },
+    "0x560a550": {
+      "end": 90221969,
+      "sha256": "7fb7199c96691c99955b22da9b1899912c4ba2c9bbb4daec7cbd673b2ff67298",
+      "sites": {}
+    }
+  },
+  "builds": [
+    {
+      "name": "system_bole",
+      "family": "central",
+      "crate": "ad_val_ref",
+      "start": 46185024,
+      "end": 46186396,
+      "switch_call": 45984245,
+      "target_sha256": "d32789800d437f3ad210db75a16f71d9908a5fcf7d9e3ebb1ddefdf50d9247b3",
+      "symbol": "_ZN10ad_val_ref8route_5617hcf828f4b97982fffE",
+      "source_body_sha256": "d07fe5baad59a5849ae5fb77af464eef0dbe0190e1644ea5999b1f594ab0a52c",
+      "offset": 0,
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN10ad_val_ref14alias_override17h9fb6786a46b2b7c9E"
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h5bace76c0a98354dE.llvm.2165398470567393229"
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h8287076c4eb02e8bE"
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp"
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp"
+        },
+        {
+          "offset": 675,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN10ad_val_ref6check117h59c284d4d45b19a7E"
+        },
+        {
+          "offset": 734,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN10ad_val_ref6check217h5e1c1f16b8dc311fE"
+        },
+        {
+          "offset": 999,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb823736576576131E.llvm.18018197545506070166"
+        },
+        {
+          "offset": 1299,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN10ad_val_ref4bole17h5ffd2c73eb7c5357E"
+        },
+        {
+          "offset": 1323,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.c56dba4e3b0cb78c03105e75c5f7fc2b.1.llvm.2165398470567393229"
+        },
+        {
+          "offset": 1338,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+        },
+        {
+          "offset": 1354,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heb7f8fa065f2cc16E"
+        },
+        {
+          "offset": 1362,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 1368,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ],
+      "destinations": [
+        "0x2a8ab70",
+        "0x4717440",
+        "0x3ed25b0",
+        "0x64dfb50",
+        "0x64dfb50",
+        "0x2c202b0",
+        "0x2c206b0",
+        "0x2443a40",
+        "0x2c74e40",
+        "0x6493b30",
+        "0x64df620",
+        "0x2474630",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "comparison": {
+        "bytes": 1372,
+        "raw_equal_bytes": 1319,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 1316,
+        "equal_non_relocation_bytes": 1316,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          40,
+          41,
+          42,
+          43,
+          209,
+          210,
+          211,
+          212,
+          225,
+          226,
+          227,
+          228,
+          387,
+          388,
+          389,
+          390,
+          515,
+          516,
+          517,
+          518,
+          675,
+          676,
+          677,
+          734,
+          735,
+          736,
+          999,
+          1000,
+          1001,
+          1002,
+          1299,
+          1300,
+          1301,
+          1323,
+          1324,
+          1325,
+          1326,
+          1338,
+          1339,
+          1340,
+          1341,
+          1354,
+          1355,
+          1356,
+          1357,
+          1362,
+          1363,
+          1364,
+          1365,
+          1368,
+          1369,
+          1370,
+          1371
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "original": {
+        "bytes": 1372,
+        "raw_equal_bytes": 1306,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 1316,
+        "equal_non_relocation_bytes": 1303,
+        "raw_equal": false,
+        "relocation_qualified": false,
+        "raw_difference_offsets": [
+          13,
+          40,
+          41,
+          42,
+          43,
+          209,
+          210,
+          211,
+          212,
+          225,
+          226,
+          227,
+          228,
+          387,
+          388,
+          389,
+          390,
+          515,
+          516,
+          517,
+          518,
+          675,
+          676,
+          677,
+          734,
+          735,
+          736,
+          999,
+          1000,
+          1001,
+          1002,
+          1111,
+          1112,
+          1113,
+          1114,
+          1115,
+          1118,
+          1119,
+          1120,
+          1121,
+          1122,
+          1123,
+          1241,
+          1299,
+          1300,
+          1301,
+          1323,
+          1324,
+          1325,
+          1326,
+          1338,
+          1339,
+          1340,
+          1341,
+          1354,
+          1355,
+          1356,
+          1357,
+          1362,
+          1363,
+          1364,
+          1365,
+          1368,
+          1369,
+          1370,
+          1371
+        ],
+        "non_relocation_difference_offsets": [
+          13,
+          1111,
+          1112,
+          1113,
+          1114,
+          1115,
+          1118,
+          1119,
+          1120,
+          1121,
+          1122,
+          1123,
+          1241
+        ]
+      },
+      "mutations": 1372
+    },
+    {
+      "name": "system_bole",
+      "family": "direct",
+      "crate": "ad_val_ref",
+      "start": 43291088,
+      "end": 43291372,
+      "switch_call": 45989280,
+      "target_sha256": "4fde57084c49dc2852e94a18a1e6d910b0319cb81dbd22bd0cfb5eeeaf881277",
+      "symbol": "_ZN10ad_val_ref8inner_5617h42d87fa450711cc2E",
+      "source_body_sha256": "08348816a8cbe3cc8e77c22b7ff51d9af4bfe20318c2b7ab551156956dad06bb",
+      "offset": 1372,
+      "relocations": [
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN10ad_val_ref4bole17h5ffd2c73eb7c5357E"
+        }
+      ],
+      "destinations": [
+        "0x2c74e40"
+      ],
+      "comparison": {
+        "bytes": 284,
+        "raw_equal_bytes": 281,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 280,
+        "equal_non_relocation_bytes": 280,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          260,
+          261,
+          262
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "original": {
+        "bytes": 284,
+        "raw_equal_bytes": 268,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 280,
+        "equal_non_relocation_bytes": 267,
+        "raw_equal": false,
+        "relocation_qualified": false,
+        "raw_difference_offsets": [
+          4,
+          96,
+          97,
+          98,
+          99,
+          100,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          214,
+          260,
+          261,
+          262
+        ],
+        "non_relocation_difference_offsets": [
+          4,
+          96,
+          97,
+          98,
+          99,
+          100,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          214
+        ]
+      },
+      "mutations": 284
+    },
+    {
+      "name": "system_bole",
+      "family": "timed",
+      "crate": "timed_ref",
+      "start": 88320160,
+      "end": 88320444,
+      "switch_call": 90152092,
+      "target_sha256": "f6aa7c3913dad1094c516117a04ac2a62aeb0df664aa908ac557d42361bcf49a",
+      "symbol": "_ZN9timed_ref8inner_5617h2cbd410c44df9df9E",
+      "source_body_sha256": "08348816a8cbe3cc8e77c22b7ff51d9af4bfe20318c2b7ab551156956dad06bb",
+      "offset": 1656,
+      "relocations": [
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN9timed_ref4bole17h74ec5a7f7466b0caE"
+        }
+      ],
+      "destinations": [
+        "0x560a550"
+      ],
+      "comparison": {
+        "bytes": 284,
+        "raw_equal_bytes": 281,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 280,
+        "equal_non_relocation_bytes": 280,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          260,
+          261,
+          262
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "original": {
+        "bytes": 284,
+        "raw_equal_bytes": 268,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 280,
+        "equal_non_relocation_bytes": 267,
+        "raw_equal": false,
+        "relocation_qualified": false,
+        "raw_difference_offsets": [
+          4,
+          96,
+          97,
+          98,
+          99,
+          100,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          214,
+          260,
+          261,
+          262
+        ],
+        "non_relocation_difference_offsets": [
+          4,
+          96,
+          97,
+          98,
+          99,
+          100,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          214
+        ]
+      },
+      "mutations": 284
+    }
+  ]
+}
