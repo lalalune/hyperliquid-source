@@ -1,0 +1,45 @@
+RE-002 #3929 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.14.10
+Initial unittest failures
+SystemExit: Window node115-ser-w14-14a9620 (0x14a9620..0x14a96ba) overlaps occupied windows
+AssertionError: True is not false : overlap at 0x14a9620
+AssertionError: True is not false : overlap at 0x15139d0
+AssertionError: True is not false : overlap at 0x22adb40
+Ran 10 tests in 40.463s
+FAILED (failures=3, errors=1)
+Initial overlap scan, True means both bounds coincide
+RE-002-node115-ser-encode-wave14-census 266 registered 266
+RE-002-node115-serde-core-visitor-defaults-census 18911 registered 18911
+RE-002-node115-serde-core-visitor-layouts-census 9273 registered 9273
+28450 windows 111606 active
+hits 6843
+1 research/work-items/RE-002-node115-elf-rmp-action-readers/records.json True 1106
+2 research/work-items/RE-002-node115-elf-rmp-action-readers/records.json True 855
+0 research/work-items/RE-002-node115-elf-rmp-action-readers/records.json True 7
+1 research/work-items/RE-002-node115-elf-rmp-message-readers/records.json True 2817
+2 research/work-items/RE-002-node115-elf-rmp-message-readers/records.json True 573
+0 research/work-items/RE-002-node115-elf-rmp-message-readers/records.json True 9
+1 research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json True 1126
+2 research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json True 230
+0 research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json True 7
+0 research/work-items/RE-005-node115-reuse-callee-audit/first-decoder-record.json True 36
+0 research/work-items/RE-010-alt-action-deserializers/comparison.json True 77
+After repair
+test_disjoint_from_registry_and_peers (test_ser_encode_wave14_census_115.SerEncodeWave14Census115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak (test_ser_encode_wave14_census_115.SerEncodeWave14Census115Tests.test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak) ... ok
+test_packet_verifies_manifest_and_forbid_unsafe (test_ser_encode_wave14_census_115.SerEncodeWave14Census115Tests.test_packet_verifies_manifest_and_forbid_unsafe) ... ok
+test_peer_row_repeats_own_window_only_with_the_same_body (test_ser_encode_wave14_census_115.SerEncodeWave14Census115Tests.test_peer_row_repeats_own_window_only_with_the_same_body) ... ok
+test_disjoint_from_registry_and_peers (test_serde_core_visitor_defaults_census_115.SerdeCoreVisitorDefaultsCensus115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_drop_glue_harness_mutation_bad_vtable_and_unauth_callee (test_serde_core_visitor_defaults_census_115.SerdeCoreVisitorDefaultsCensus115Tests.test_negative_controls_reject_drop_glue_harness_mutation_bad_vtable_and_unauth_callee) ... ok
+test_packet_verifies_and_manifest (test_serde_core_visitor_defaults_census_115.SerdeCoreVisitorDefaultsCensus115Tests.test_packet_verifies_and_manifest) ... ok
+test_disjoint_from_registry_and_peers (test_serde_core_visitor_layouts_census_115.SerdeCoreVisitorLayoutsCensus115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_drop_glue_harness_mutation_bad_vtable_and_unauth_callee (test_serde_core_visitor_layouts_census_115.SerdeCoreVisitorLayoutsCensus115Tests.test_negative_controls_reject_drop_glue_harness_mutation_bad_vtable_and_unauth_callee) ... ok
+test_packet_verifies_manifest_and_forbid_unsafe (test_serde_core_visitor_layouts_census_115.SerdeCoreVisitorLayoutsCensus115Tests.test_packet_verifies_manifest_and_forbid_unsafe) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 118.837s
+
+OK
+PASS: 266/266 relocation-qualified & Location-audited, 115,690 B (106,775/115,690 = 92.29% raw-equal), 0 first-party leakage, 0 overlaps, rebuild=False
+VERIFIED RE-002-node115-serde-core-visitor-defaults-census: 18911 windows, 2,168,242 bytes, 6 authenticated error callees, 3072 unique dyn Expected vtables, 0 relaxed
+VERIFIED RE-002-node115-serde-core-visitor-layouts-census: 9273 windows, 1,165,678 bytes, 4 authenticated error callees, 1313 unique dyn Expected vtables, rebuild=False, 0 relaxed

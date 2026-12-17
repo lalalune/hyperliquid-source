@@ -57,6 +57,8 @@ DEP_META = {
 
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
+sys.path.insert(0, str(HERE.parent / 'RE-002-node115-rmp-serde-any-inner-census/reader-overlap'))
+from rmp_reader_evidence import ReaderEvidence  # noqa: E402
 from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
@@ -224,6 +226,7 @@ def load_occupied_intervals():
     registered = {(w['start'], w['end']): w for w in bw['windows']
                   if w.get('id', '').startswith(WINDOW_PREFIX)}
     owned = owned_bodies(ROOT, WINDOW_PREFIX, bw)
+    readers = ReaderEvidence(ROOT, HERE, bw, WINDOW_PREFIX)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
@@ -234,7 +237,8 @@ def load_occupied_intervals():
         if p.parent.name == own_dir_name or p.name in ('licenses.json', 'linked-comparison.json'):
             continue
         try:
-            d = json.loads(p.read_text())
+            raw = p.read_bytes()
+            d = json.loads(raw)
         except Exception:
             continue
         rows = None
@@ -247,8 +251,9 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
-        for w in rows:
-            if repeats_body(owned, d, w):
+        repeated = readers.repeats(p, raw, d)
+        for index, w in enumerate(rows):
+            if index in repeated or repeats_body(owned, d, w):
                 continue
             s = w.get('start', w.get('start_va'))
             e = w.get('end', w.get('end_va'))
