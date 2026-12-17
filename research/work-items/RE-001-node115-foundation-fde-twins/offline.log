@@ -1,21 +1,22 @@
 $ make fde-index
-$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --register   (summary JSON follows)
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --register   (summary JSON follows; 2026-12-17 rerun: canonical prior_candidate versions are tried)
 {
- "twins": 1184,
- "bytes": 283959,
- "raw_equal_bytes": 259897,
+ "twins": 1325,
+ "bytes": 303771,
+ "raw_equal_bytes": 277596,
  "raw_equal_windows": 13,
- "canonical_windows": 221,
- "relocation_fields": 6354,
- "relocation_fields_same_destination_as_canonical": 3949,
+ "canonical_windows": 257,
+ "relocation_fields": 6915,
+ "relocation_fields_same_destination_as_canonical": 4340,
  "rejected_candidate_trials": {
-  "non-relocation byte difference": 12076
+  "non-relocation byte difference": 2852
  }
 }
 $ python3 research/work-items/RE-001-node115-foundation-fde-twins/destcheck.py
-[('text: different source bodies', 944), ('text: neither registered', 589), ('non-text', 499), ('text: twin dest unregistered', 233), ('text: same source body', 102), ('text: canonical dest unregistered', 38)]
-records with differing dests 989 all text dests same-body 28
+[('text: different source bodies', 1094), ('non-text', 515), ('text: neither registered', 481), ('text: twin dest unregistered', 310), ('text: same source body', 124), ('text: canonical dest unregistered', 51)]
+records with differing dests 1086 all text dests same-body 38
 
+(the --dependency block below is from the earlier run; windows-dependency.json is unchanged)
 $ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --dependency --register   (summary JSON follows)
 {
  "twins": 116,
@@ -57,3 +58,18 @@ twins with every destination equal to canonical 61
 fields with a different destination 1036
 $ python3 -B -m pytest -q tests/test_foundation_fde_twins_115.py
 11 passed in 4.67s
+
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --reregister   (after rebasing onto main; drops twins that newly registered windows overlap)
+{
+ "twins": 1323,
+ "bytes": 303271,
+ "raw_equal_bytes": 277133,
+ "raw_equal_windows": 13,
+ "canonical_windows": 257,
+ "relocation_fields": 6904,
+ "relocation_fields_same_destination_as_canonical": 4334,
+ "rejected_candidate_trials": {
+  "dropped on reregister: overlap or changed canonical window": 2,
+  "non-relocation byte difference": 2852
+ }
+}
