@@ -272,7 +272,7 @@ def compare(data, fdes, by_start, built, start, hexname, label):
               "symbol": sym, "candidate": "candidate.rs", "module": "l1map.rs", "source": hexname,
               "source_body_sha256": report["source_body_sha256"], "target_body_sha256": report["target_body_sha256"],
               "relocations": [{k: r[k] for k in ("offset", "kind", "width", "addend")} for r in rels],
-              "resolved_relocations": resolved}
+              "resolved_relocations": [{k: v for k, v in r.items() if k != "registered_windows"} for r in resolved]}
     return report, record
 
 
