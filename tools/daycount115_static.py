@@ -1,6 +1,7 @@
 """Authenticated node115 raw-day constructor, inert original ELF only."""
 from pathlib import Path
 import hashlib,json,struct
+from elf_index import sections
 from evm_amount_scale import Image
 from fde_extents import eh_frame_records
 ROOT=Path(__file__).resolve().parents[1]
@@ -13,6 +14,145 @@ Reader=Image
 
 def require(ok,message):
     if not ok:raise ValueError(message)
+
+
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    # Validate every row with .get() first: a row missing a
+    # field must refuse as ValueError, not escape as KeyError.
+    for row in secs:
+        if type(row.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
+def _exact_relocations(data, secs=None):
+    secs = sections(data) if secs is None else secs
+    # Validate every row before any comparison decides which
+    # rows the census reads: a malformed row (e.g. type "4")
+    # must refuse as ValueError, not be silently skipped while
+    # a duplicate binding hides in it.
+    for sec in secs:
+        if type(sec.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(sec.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    # An alloc SHT_REL section carries runtime slot bindings
+    # this RELA census would silently miss, so a duplicated
+    # slot could hide there. Non-alloc debug relocation
+    # sections (.rel.debug_*) bind no runtime slots: ignore.
+    if any(sec['type'] == 9 and sec['flags'] & 0x2 for sec in secs):
+        raise ValueError('unexpected SHT_REL section')
+    sec = _exact_section(data, secs, '.rela.dyn', 4, 0x2)
+    if sec['size'] % 24:
+        raise ValueError(
+            '.rela.dyn size is not a whole number of entries')
+    out = {}
+    for address, info, addend in struct.iter_unpack(
+            '<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        if address in out:
+            raise ValueError(f'duplicate relocation slot {address:#x}')
+        out[address] = (info, addend)
+    # Any other SHT_RELA section (e.g. .rela.plt) can carry a
+    # second binding for a slot this census checks, so fold its
+    # slots into the duplicate check instead of ignoring it.
+    # The returned census stays the .rela.dyn bindings only.
+    seen = set(out)
+    for other in secs:
+        # Only alloc SHT_RELA sections can carry a second
+        # runtime binding; non-alloc .rela.debug_* sections
+        # relocate debug data and are ignored.
+        if other is sec or other['type'] != 4 or not other['flags'] & 0x2:
+            continue
+        _exact_section(data, [other], other['name'], 4, 0x2)
+        if other['size'] % 24:
+            raise ValueError(
+                f"{other['name']} size is not a whole number of entries")
+        for address, info, addend in struct.iter_unpack(
+                '<QQq',
+                data[other['offset']:other['offset'] + other['size']]):
+            if address in seen:
+                raise ValueError(
+                    f'duplicate relocation slot {address:#x}')
+            seen.add(address)
+    return out
+
+
+def _alloc_rela_entries(data, secs=None):
+    """Every alloc SHT_RELA entry, .rela.dyn and others alike.
+
+    A matching binding at a different slot in e.g. .rela.plt
+    must count toward a uniqueness census, not stay invisible
+    because only the .rela.dyn dict was returned.
+    """
+    secs = sections(data) if secs is None else secs
+    _exact_relocations(data, secs)  # validation + duplicate slots
+    entries = []
+    for sec in secs:
+        if sec['type'] == 4 and sec['flags'] & 0x2:
+            entries.extend(struct.iter_unpack(
+                '<QQq', data[sec['offset']:sec['offset'] + sec['size']]))
+    return entries
+
+
+def _mapped_section(data, secs, va, n):
+    """The one alloc file-backed section mapping [va, va+n)."""
+    if type(va) is not int or type(n) is not int or va < 0 or n < 0:
+        raise ValueError('mapping span is not an exact non-negative span')
+    # Validate every row before any comparison, and decide
+    # uniqueness among alloc file-backed sections only: a
+    # non-alloc overlap must not block the alloc mapping, and a
+    # malformed row must refuse as ValueError, not TypeError.
+    for s in secs:
+        if type(s.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(s.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    matches = [s for s in secs if s['type'] != 8 and s['flags'] & 0x2
+               and s['address'] <= va
+               and va + n <= s['address'] + s['size']]
+    if len(matches) != 1:
+        raise ValueError('expected one file-backed mapping')
+    sec = matches[0]
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('mapping section runs outside the file')
+    return sec
+
+
+def _read_exact(data, secs, va, size):
+    # Uniqueness among alloc file-backed sections only, exact
+    # span, full-length result. Image.read() instead took the
+    # first section in dict order (flags discarded, duplicate
+    # names last-wins, non-alloc sections included), so a
+    # shadow section could decide which bytes were certified.
+    s = _mapped_section(data, secs, va, size)
+    off = s['offset'] + va - s['address']
+    raw = bytes(data[off:off + size])
+    if len(raw) != size:
+        raise ValueError('mapping runs outside the file')
+    return raw
+
+
 
 def days_from_civil(year,month,day):
     """Mathematical proleptic Gregorian days since1970; astronomical years.
@@ -31,10 +171,15 @@ def days_from_civil(year,month,day):
 
 def analyze(data,strict=True):
     if strict:require(len(data)==105896032 and hashlib.sha256(data).hexdigest()==SHA256,'Wrong captured target')
-    im=Image(data);_,frames=eh_frame_records(data);found=[f for f in frames if f['start']==START]
+    secs=sections(data)
+    # Exactly one alloc+exec .text (mask 0x6), fully in file,
+    # containing the constructor body.
+    text=_exact_section(data,secs,'.text',1,0x6)
+    require(text['address']<=START and END<=text['address']+text['size'],'Constructor outside .text')
+    _,frames=eh_frame_records(data);found=[f for f in frames if f['start']==START]
     require(len(found)==1 and found[0]['end']==END,'Native constructor FDE changed')
     require(not any(f['start']<END and f['end']>START and f!=found[0] for f in frames),'Overlapping native FDE')
-    body=im.read(START,END-START)
+    body=_read_exact(data,secs,START,END-START)
     if strict:require(hashlib.sha256(body).hexdigest()==BODY_SHA256,'Native constructor body changed')
     from capstone import Cs,CS_ARCH_X86,CS_MODE_64,CS_OP_MEM
     cs=Cs(CS_ARCH_X86,CS_MODE_64);cs.detail=True;instructions=list(cs.disasm(body,START))
@@ -47,29 +192,35 @@ def analyze(data,strict=True):
     require([(int(r['site'],16),int(r['target'],16)) for r in rips]==expected,'Native RIP/call mapping changed')
     tables=[]
     for va,size,digest in [(TABLE1_VA,401,'25aaa39a8eb1ce46f7d87855944e78f393cc34f6077d322918ad212015ad9f46'),(TABLE2_VA,400,'d4998d79b18634a4227880dc249c5744dc4e028a3829363494a6a3a2e1cc82f4')]:
-        b=im.read(va,size)
+        b=_read_exact(data,secs,va,size)
         if strict:require(hashlib.sha256(b).hexdigest()==digest,'Native date table changed')
         tables.append(dict(va=hex(va),bytes=size,sha256=hashlib.sha256(b).hexdigest(),bytes_hex=b.hex()))
     if strict:
         def leap(y):return y%4==0 and (y%100!=0 or y%400==0)
         generated_leaps=bytes(sum(leap(y) for y in range(i)) for i in range(401))
         generated_flags=bytes((0 if leap(y) else 8)|((days_from_civil(y,1,1)-days_from_civil(0,1,1)+3)%7+1) for y in range(400))
-        require(im.read(TABLE1_VA,401)==generated_leaps,'Gregorian leap-table cross-check failed')
-        require(im.read(TABLE2_VA,400)==generated_flags,'Gregorian flag-table cross-check failed')
-    _,ro,rs=im.section('.rela.dyn');require(rs%24==0 and ro+rs<=len(data),'Truncated relocations')
-    reloc=list(struct.iter_unpack('<QQq',data[ro:ro+rs]))
+        require(_read_exact(data,secs,TABLE1_VA,401)==generated_leaps,'Gregorian leap-table cross-check failed')
+        require(_read_exact(data,secs,TABLE2_VA,400)==generated_flags,'Gregorian flag-table cross-check failed')
+    # Exact .rela.dyn census: Image.section() returned the
+    # last same-named section regardless of type/flags, and a
+    # duplicate slot in another alloc SHT_RELA section (or an
+    # alloc SHT_REL section) was invisible. Refuse instead.
+    rels=_exact_relocations(data,secs)
     def relative(slot):
-        rows=[r for r in reloc if r[0]==slot];require(len(rows)==1 and rows[0][1]==8 and rows[0][2]>=0,'Unique RELATIVE relocation required');return rows[0]
+        require(slot in rels,'Unique RELATIVE relocation required')
+        info,addend=rels[slot]
+        require(info==8 and addend>=0,'Unique RELATIVE relocation required')
+        return (slot,info,addend)
     locations=[]
     for va,path,line,column in [(0x64053c0,'date/mod.rs',2325,9),(0x6405420,'internals.rs',80,9),(0x64053d8,'date/mod.rs',2326,27),(0x64053f0,'date/mod.rs',2326,9)]:
-        raw=im.read(va,24);zero,length,l,c=struct.unpack('<QQII',raw);rr=relative(va);name=im.read(rr[2],length).decode('utf8')
+        raw=_read_exact(data,secs,va,24);zero,length,l,c=struct.unpack('<QQII',raw);rr=relative(va);name=_read_exact(data,secs,rr[2],length).decode('utf8')
         require(zero==0 and name=='/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/'+path and (l,c)==(line,column),'Vendored native Location changed')
         locations.append(dict(va=hex(va),raw=raw.hex(),path=name,line=l,column=c,relocation=list(rr)))
     panics=[]
     for slot,address in [(0x64df848,0x1681e40),(0x64df620,0x1680cbf),(0x64df520,0x1681da0)]:
         rr=relative(slot);require(rr[2]==address,'Panic relocation target changed');fs=[f for f in frames if f['start']==address];require(len(fs)==1,'Panic FDE not unique')
-        panics.append(dict(slot=hex(slot),address=hex(address),fde=fs[0],body_sha256=hashlib.sha256(im.read(address,fs[0]['end']-address)).hexdigest(),relocation=list(rr)))
+        panics.append(dict(slot=hex(slot),address=hex(address),fde=fs[0],body_sha256=hashlib.sha256(_read_exact(data,secs,address,fs[0]['end']-address)).hexdigest(),relocation=list(rr)))
     f=found[0];raw_frames={}
     for kind in ('fde','cie'):
-        va=f[kind];length=int.from_bytes(im.read(va,4),'little')+4;raw_frames[kind]=dict(va=hex(va),bytes_hex=im.read(va,length).hex())
+        va=f[kind];length=int.from_bytes(_read_exact(data,secs,va,4),'little')+4;raw_frames[kind]=dict(va=hex(va),bytes_hex=_read_exact(data,secs,va,length).hex())
     return dict(target_sha256=SHA256,owner=dict(start=hex(START),end=hex(END),bytes=len(body),instructions=len(instructions),sha256=hashlib.sha256(body).hexdigest(),frames=raw_frames),rips=rips,tables=tables,locations=locations,panic_boundaries=panics,original_instruction_export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions],limits='Raw i32-to-packed-u32 constructor only. Vendored path is observed, source version not established. Panic helpers, callers, typed ABI and full node remain unclosed. No captured execution.')
