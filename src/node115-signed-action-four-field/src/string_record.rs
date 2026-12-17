@@ -25,8 +25,8 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
-    if action == 0xbc {
-        // 0x240ba90 places the 20-byte builder between nonce and chain.
+    if matches!(action, 0xbc | 0x87) {
+        // 0x240ba90 and 0x2d3df10 place the 20-byte address between nonce and chain.
         let chain = HyperliquidChain::from_byte(*record.get(92)?)?;
         let address = address_hex(record.get(72..92)?.try_into().ok()?);
         let mut out = prefix.to_vec();
@@ -36,7 +36,15 @@ pub fn encode_string_record(
         } else {
             out.push(0x96);
         }
-        write_str(&mut out, b"approveBuilderFee");
+        let agent = action == 0x87;
+        write_str(
+            &mut out,
+            if agent {
+                b"approveAgent"
+            } else {
+                b"approveBuilderFee"
+            },
+        );
         field_str(
             &mut out,
             mode,
@@ -49,8 +57,21 @@ pub fn encode_string_record(
             "hyperliquidChain",
             chain.as_str().as_bytes(),
         );
-        field_str(&mut out, mode, "maxFeeRate", span(8)?);
-        field_str(&mut out, mode, "builder", &address);
+        if agent {
+            field_str(&mut out, mode, "agentAddress", &address);
+            // 0x2d3e17d tests the capacity word before loading the span.
+            if word(8)? == 1 << 63 {
+                if mode == ContainerMode::Map {
+                    write_str(&mut out, b"agentName");
+                }
+                out.push(0xc0);
+            } else {
+                field_str(&mut out, mode, "agentName", span(8)?);
+            }
+        } else {
+            field_str(&mut out, mode, "maxFeeRate", span(8)?);
+            field_str(&mut out, mode, "builder", &address);
+        }
         field_u64(&mut out, mode, "nonce", word(64)?);
         return Some(out);
     }
@@ -124,6 +145,26 @@ fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn agent_name_absence_skips_span_and_preserves_key() {
+        let mut r = [0; 93];
+        r[0] = 0x87;
+        r[15] = 0x80;
+        r[16..32].fill(255);
+        r[64] = 128;
+        let encode = |r: &[u8], mode| encode_string_record(&[], mode, r, 0, &[]);
+        let map = encode(&r, ContainerMode::Map).unwrap();
+        assert!(map.ends_with(b"\xa9agentName\xc0\xa5nonce\xcc\x80"));
+        let nil = encode(&r, ContainerMode::Array).unwrap();
+        assert!(nil.ends_with(b"\xc0\xcc\x80"));
+        r[8] = 1;
+        assert!(encode(&r, ContainerMode::Map).is_none());
+        r[8..32].fill(0);
+        let empty = encode(&r, ContainerMode::Array).unwrap();
+        assert_eq!(nil[..nil.len() - 3], empty[..empty.len() - 3]);
+        assert!(empty.ends_with(b"\xa0\xcc\x80"));
+    }
 
     #[test]
     fn builder_preserves_leading_zeroes_and_nonce_width() {
