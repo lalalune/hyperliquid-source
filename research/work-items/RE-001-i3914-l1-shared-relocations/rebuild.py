@@ -964,7 +964,6 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         "target_size": TARGET_SIZE,
         "target_sha256": TARGET_SHA256,
         "tool_versions": {
-            "python": platform.python_version(),
             "capstone": getattr(capstone, "__version__", "unknown"),
         },
         "summary": {

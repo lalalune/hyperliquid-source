@@ -843,7 +843,6 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             "size": TARGET_SIZE,
         },
         "environment": {
-            "python": platform.python_version(),
             "capstone": capstone.__version__,
         },
         "summary": {

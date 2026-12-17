@@ -112,10 +112,7 @@ class RiskI3916RelocationsTest(unittest.TestCase):
 
         # Pre-sync staged validation: apply delta in a temporary registry file inside work/i3916
         _placed, _rejected, rebuilt, delta = self.mod.run_placement(ROOT, ROOT / "research/byte-windows.json")
-        # The staged registry reads the committed comparison, whose provenance
-        # records the original interpreter. Check every other field on replay.
-        env = rebuilt["environment"] | {"python": self.comp["environment"]["python"]}
-        self.assertEqual(rebuilt | {"environment": env}, self.comp)
+        self.assertEqual(rebuilt, self.comp)
         manifest = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         pinned = next(digest for digest, path in manifest if path == "comparison.json")
         staged = json.loads(json.dumps(reg))

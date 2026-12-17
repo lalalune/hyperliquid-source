@@ -990,7 +990,6 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             "sha256": TARGET_SHA256,
         },
         "environment": {
-            "python": platform.python_version(),
             "capstone": capstone.__version__,
             "machine": platform.machine(),
         },
