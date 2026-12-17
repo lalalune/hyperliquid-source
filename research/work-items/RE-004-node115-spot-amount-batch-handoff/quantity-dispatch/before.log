@@ -1,0 +1,35 @@
+error[E0422]: cannot find struct, variant or union type `SideTwoEvent` in this scope
+   --> research/work-items/RE-004-node115-spot-amount-batch-handoff/quantity-dispatch/check.rs:39:25
+    |
+ 39 |             let event = SideTwoEvent {
+    |                         ^^^^^^^^^^^^
+    |
+   ::: src/node115-spot-scalar-conversions/src/lib.rs:289:1
+    |
+289 | pub type SideTwoRing = std::collections::VecDeque<(u64, [u8; 104])>;
+    | -------------------- similarly named type alias `SideTwoRing` defined here
+    |
+help: a type alias with a similar name exists
+    |
+ 39 -             let event = SideTwoEvent {
+ 39 +             let event = SideTwoRing {
+    |
+
+error[E0599]: no method named `dispatch_quantities` found for enum `spot::SideTwoStore` in the current scope
+  --> research/work-items/RE-004-node115-spot-amount-batch-handoff/quantity-dispatch/check.rs:47:18
+   |
+46 |               let (effect, action) = store
+   |  ____________________________________-
+47 | |                 .dispatch_quantities(
+   | |_________________-^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `event_quantities` with a similar name
+   |
+47 -                 .dispatch_quantities(
+47 +                 .event_quantities(
+   |
+
+error: aborting due to 2 previous errors
+
+Some errors have detailed explanations: E0422, E0599.
+For more information about an error, try `rustc --explain E0422`.

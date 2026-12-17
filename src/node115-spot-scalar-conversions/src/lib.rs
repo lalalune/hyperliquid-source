@@ -413,3 +413,52 @@ pub fn advance_side_two(
         SideTwoAction::Queue(entry)
     }
 }
+
+/// Decoded caller inputs. The account identifies this store. The key
+/// selects a value within it. Rows are used only for tag 418.
+pub struct SideTwoEvent<'a> {
+    pub account: [u8; 20],
+    pub key: u64,
+    pub tag: u16,
+    pub word: u64,
+    pub rows: &'a [[u8; 648]],
+}
+
+impl SideTwoStore {
+    /// Join the two lookups at 0x2d301b0 and 0x2d30eb0 under stable
+    /// storage. Supply both time helper results, and context +96.
+    /// Stops before the final signal or queue call.
+    pub fn dispatch_quantities(
+        &mut self,
+        event: SideTwoEvent<'_>,
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+        first: [u8; 12],
+        context_time: [u8; 12],
+        adjusted: [u8; 12],
+    ) -> Result<(QuantityEffect, Option<SideTwoAction>), Stop> {
+        let effect =
+            self.event_quantities(event.key, event.tag, event.word, event.rows, pairs, tokens)?;
+        let action = match effect {
+            QuantityEffect::Accumulated | QuantityEffect::Bypassed => {
+                // 0x2d31122 compares the first word signed, then two unsigned.
+                let order = |t: [u8; 12]| {
+                    (
+                        i32::from_le_bytes(t[..4].try_into().unwrap()),
+                        u32::from_le_bytes(t[4..8].try_into().unwrap()),
+                        u32::from_le_bytes(t[8..].try_into().unwrap()),
+                    )
+                };
+                let time = if order(first) < order(context_time) {
+                    adjusted
+                } else {
+                    first
+                };
+                self.selected(event.key)
+                    .map(|value| advance_side_two(value, event.key, time, event.account))
+            }
+            QuantityEffect::Missing | QuantityEffect::Converted(_) => None,
+        };
+        Ok((effect, action))
+    }
+}
