@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 24);
+        assert_eq!(report.missing_slots().count(), 22);
         assert_eq!(
             report
                 .slots()
@@ -70,12 +70,12 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
             [
-                4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 33,
-                34, 37, 38, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55
+                4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30,
+                33, 34, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 24/59 slots"));
+        assert!(text.contains("missing 22/59 slots"));
         assert!(!text.contains("[34] user_to_evm_state"));
         assert!(text.contains("[35] multi_sig_tracker"));
         assert!(!text.contains("[38] evm_enabled"));
@@ -698,7 +698,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 26);
+    assert_eq!(report.missing_slots().count(), 24);
 }
 
 #[test]
@@ -978,7 +978,13 @@ fn user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally() 
 #[test]
 fn two_visited_rows_with_one_address_do_not_materialize_a_map() {
     let mut image = compact_image();
-    for (slot, base, stride) in [(21, 0x3fa8, 48), (34, 0x3ff8, 56), (49, 0x4138, 32)] {
+    for (slot, base, stride) in [
+        (19, 0x3f88, 48),
+        (21, 0x3fa8, 48),
+        (34, 0x3ff8, 56),
+        (40, 0x40a0, 41),
+        (49, 0x4138, 32),
+    ] {
         map_descriptor(&mut image, base, 3, 9, 2, 2);
         let mut rows = vec![0u8; stride * 3];
         rows[24] = 12;
@@ -998,6 +1004,118 @@ fn two_visited_rows_with_one_address_do_not_materialize_a_map() {
                 .unwrap()
                 .capture
                 .is_some()
+        );
+    }
+}
+
+#[test]
+fn names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data() {
+    let mut image = compact_image();
+    assert_eq!(
+        captured(&with_buffers(&image, &[]), 19),
+        &branch([(2, reference_word(0))])
+    );
+    map_descriptor(&mut image, 0x3f88, 4, 5, 3, 3);
+    let mut ring = [0xb6; 48 * 4];
+    let label = "é中".as_bytes();
+    for (i, k, id, len) in [(3, 7, 13u64, 5u64), (0, 2, 0, 0), (1, 4, 14, 2)] {
+        let item = &mut ring[i * 48..(i + 1) * 48];
+        item[..20].fill(k);
+        item[24..32].copy_from_slice(&len.to_le_bytes());
+        item[32..40].copy_from_slice(&id.to_le_bytes());
+        item[40..48].copy_from_slice(&len.to_le_bytes());
+    }
+    let expected = branch([
+        (0, digest(&[[7; 20], [2; 20], [4; 20]].concat())),
+        (
+            1,
+            digest(
+                &[
+                    5u64.to_le_bytes().as_slice(),
+                    label,
+                    &0u64.to_le_bytes(),
+                    &2u64.to_le_bytes(),
+                    b"ab",
+                ]
+                .concat(),
+            ),
+        ),
+        (2, word_stream(&[3])),
+    ]);
+    let report = with_buffers(&image, &[(5, &ring), (13, label), (14, b"ab\xff")]);
+    assert_eq!(captured(&report, 19), &expected);
+    for bad in [b"".as_slice(), &label[..4], &[0xff; 5]] {
+        let skipped = with_buffers(&image, &[(5, &ring), (13, bad), (14, b"ab")]);
+        assert!(skipped.slots().nth(19).unwrap().capture.is_none());
+    }
+    assert!(
+        with_buffers(&image, &[(5, &ring), (13, label)])
+            .slots()
+            .nth(19)
+            .unwrap()
+            .capture
+            .is_none()
+    );
+    ring[3 * 48 + 32..3 * 48 + 40].fill(0);
+    assert!(
+        with_buffers(&image, &[(5, &ring), (0, label), (14, b"ab")])
+            .slots()
+            .nth(19)
+            .unwrap()
+            .capture
+            .is_none()
+    );
+}
+
+#[test]
+fn wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams() {
+    let mut image = compact_image();
+    assert_eq!(
+        captured(&with_buffers(&image, &[]), 40),
+        &branch([(0, branch([(2, reference_word(0))]))])
+    );
+    map_descriptor(&mut image, 0x40a0, 3, 19, 2, 3);
+    let mut ring = [0; 41 * 3];
+    for code in 0..27 {
+        let mut payloads = [vec![], vec![], vec![]];
+        let mut tags = vec![];
+        let mut n = code;
+        for (i, key) in [(2, 9u8), (0, 6), (1, 8)] {
+            let tag = n % 3;
+            n /= 3;
+            let item = &mut ring[i * 41..(i + 1) * 41];
+            item[..20].fill(key);
+            item[20] = tag as u8;
+            item[21..].fill(10 + key);
+            payloads[tag].extend_from_slice(&[10 + key; 20]);
+            tags.push(tag as u64);
+        }
+        let mut expected = vec![];
+        for (i, bytes) in payloads.iter().enumerate() {
+            if !bytes.is_empty() {
+                expected.push((i as u64, digest(bytes)));
+            }
+        }
+        expected.push((3, word_stream(&tags)));
+        let map = branch([
+            (0, digest(&[[9; 20], [6; 20], [8; 20]].concat())),
+            (1, branch(expected)),
+            (2, word_stream(&[3])),
+        ]);
+        assert_eq!(
+            captured(&with_buffers(&image, &[(19, &ring)]), 40),
+            &branch([(0, map)])
+        );
+    }
+    for bad in [3, 255] {
+        ring[41 + 20] = bad;
+        assert!(
+            with_buffers(&image, &[(19, &ring)])
+                .slots()
+                .nth(40)
+                .unwrap()
+                .capture
+                .is_none()
         );
     }
 }

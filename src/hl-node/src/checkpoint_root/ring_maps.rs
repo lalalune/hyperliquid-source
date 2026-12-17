@@ -147,13 +147,70 @@ fn user_state(records: Records<'_>) -> Option<ReductionNode> {
             .collect(),
     ))
 }
+
+// #115 0x141b610 passes the stored byte length and buffer to 0x141a8c0.
+// An empty name still visits the stream and contributes its length.
+fn display_names(
+    records: Records<'_>,
+    allocations: &BTreeMap<u64, &[u8]>,
+) -> Option<ReductionNode> {
+    let mut stream = Blake3Hasher::new();
+    for item in records {
+        let len = usize::try_from(word(item, 40)).ok()?;
+        stream.update(&item[40..48]);
+        if len != 0 {
+            let id = word(item, 32);
+            if id == 0 {
+                return None;
+            }
+            let bytes = allocations.get(&id)?.get(..len)?;
+            std::str::from_utf8(bytes).ok()?;
+            stream.update(bytes);
+        }
+    }
+    Some(ReductionNode::Leaf(stream.finalize()))
+}
+
+// #115 0x4715460 stores one of three payload streams alongside
+// a single tag stream. A missing variant leaves a gap in the indices.
+fn links(records: Records<'_>) -> Option<ReductionNode> {
+    let mut payloads: [Option<Blake3Hasher>; 3] = [None, None, None];
+    let mut tags = Blake3Hasher::new();
+    for item in records {
+        let tag = item[20];
+        payloads
+            .get_mut(tag as usize)?
+            .get_or_insert_with(Blake3Hasher::new)
+            .update(&item[21..41]);
+        tags.update(&u64::from(tag).to_le_bytes());
+    }
+    let mut parts = Vec::with_capacity(4);
+    for (i, stream) in payloads.into_iter().enumerate() {
+        if let Some(payload) = stream {
+            parts.push(row(i as u64, ReductionNode::Leaf(payload.finalize())));
+        }
+    }
+    parts.push(row(3, ReductionNode::Leaf(tags.finalize())));
+    Some(ReductionNode::Nested(parts))
+}
+
+// The staking tracker visitor at 0x472ea70 owns only child zero.
+fn staking(field: &[u8], allocations: &BTreeMap<u64, &[u8]>) -> Option<ReductionRow> {
+    let child = project(0, field, 41, allocations, links)?;
+    Some(row(40, ReductionNode::Nested(vec![child])))
+}
+
 pub(super) fn rows(
     image: &[u8],
     allocations: &BTreeMap<u64, &[u8]>,
 ) -> impl Iterator<Item = ReductionRow> {
     [
+        project(19, &image[0x3f88..0x3fa8], 48, allocations, |records| {
+            display_names(records, allocations)
+        }),
         project(21, &image[0x3fa8..0x3fc8], 48, allocations, scheduled),
         project(34, &image[0x3ff8..0x4018], 56, allocations, user_state),
+        staking(&image[0x40a0..0x40c0], allocations),
         project(49, &image[0x4138..0x4158], 32, allocations, remaining),
     ]
     .into_iter()
