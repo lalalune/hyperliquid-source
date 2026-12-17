@@ -2,7 +2,7 @@
 //! owner is opaque. Only the retained handles are copied into the DB.
 extern crate alloc;
 use crate::resources::RetainedOptions;
-use alloc::string::String;
+use alloc::{string::String, vec::Vec};
 
 #[repr(C)]
 pub struct FamilyDescriptor<E, C, N> {
@@ -23,6 +23,42 @@ impl<E, C> RetainedOptions<E, C> {
         C: 'a,
     {
         core::iter::once(self).chain(families.iter().map(|family| family.retained.clone()))
+    }
+}
+
+/// State at the entry to family name conversion, or plain open for
+/// an empty descriptor list. The extra default never joins retained.
+pub struct PreparedFamilies<E, C, N> {
+    pub retained: Vec<RetainedOptions<E, C>>,
+    pub descriptors: Vec<FamilyDescriptor<E, C, N>>,
+}
+
+impl<E, C, N> PreparedFamilies<E, C, N> {
+    /// Model the successful directory path. A missing native options
+    /// handle is fatal before either vector is handed to native open.
+    pub fn prepare(
+        base: &RetainedOptions<E, C>,
+        mut descriptors: Vec<FamilyDescriptor<E, C, N>>,
+        create_options: impl FnOnce() -> Option<N>,
+    ) -> Self {
+        let retained = base.clone().into_family_records(&descriptors).collect();
+        if !descriptors.is_empty() && !descriptors.iter().any(|d| d.name == "default") {
+            let name = String::from("default");
+            let native = create_options().expect("Could not create RocksDB options");
+            descriptors.push(FamilyDescriptor {
+                retained: RetainedOptions {
+                    environment: None,
+                    primary_cache: None,
+                    block: None,
+                },
+                native,
+                name,
+            });
+        }
+        Self {
+            retained,
+            descriptors,
+        }
     }
 }
 
@@ -57,5 +93,21 @@ mod tests {
         assert_eq!(Arc::strong_count(&shared), 3);
         drop(tail);
         assert_eq!(Arc::strong_count(&shared), 1);
+    }
+
+    #[test]
+    #[should_panic(expected = "Could not create RocksDB options")]
+    fn failed_default_creation_stops_before_name_conversion() {
+        let empty = || RetainedOptions::<(), ()> {
+            environment: None,
+            primary_cache: None,
+            block: None,
+        };
+        let descriptor = FamilyDescriptor {
+            retained: empty(),
+            native: 1,
+            name: "named".into(),
+        };
+        PreparedFamilies::prepare(&empty(), Vec::from([descriptor]), || None);
     }
 }
