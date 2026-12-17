@@ -184,6 +184,56 @@ pub fn lookup_epoch<'a>(
     }
 }
 
+impl<'a> EpochLookup<'a> {
+    /// Apply the #115 profile caller's output writes. Pass a closure calling
+    /// staking_projection::profile_build::build_in with the selected members.
+    /// A miss skips construction. A builder stop leaves output untouched.
+    /// For a null root the copied height word comes from prior stack contents.
+    /// Supply synthetic bytes for that field, which has no logical value.
+    pub fn write_profiles<E>(
+        self,
+        output: &mut [u8; 40],
+        empty_height: [u8; 8],
+        build: impl FnOnce(&'a [u8; 48]) -> Result<[u8; 24], E>,
+    ) -> Result<(), E> {
+        match self {
+            Self::Missing => {
+                output[..2].copy_from_slice(&155u16.to_le_bytes());
+                output[8..16].fill(0);
+            }
+            Self::Selected { epoch, members } => {
+                let mut header = build(members)?;
+                if word(&header, 0) == 0 {
+                    header[8..16].copy_from_slice(&empty_height);
+                }
+                output[8..32].copy_from_slice(&header);
+                output[32..].copy_from_slice(&epoch.to_le_bytes());
+                output[..2].copy_from_slice(&418u16.to_le_bytes());
+            }
+        }
+        Ok(())
+    }
+}
+
+#[test]
+fn profile_miss_skips_builder_and_stop_preserves_output() {
+    let mut out = [0xcd; 40];
+    EpochLookup::Missing
+        .write_profiles::<()>(&mut out, [0; 8], |_| panic!())
+        .unwrap();
+    assert_eq!(out[..2], [155, 0]);
+    assert_eq!(out[2..8], [0xcd; 6]);
+    assert_eq!(out[8..16], [0; 8]);
+    assert_eq!(out[16..], [0xcd; 24]);
+    let before = out;
+    let hit = EpochLookup::Selected {
+        epoch: 3,
+        members: &[0; 48],
+    };
+    assert_eq!(hit.write_profiles(&mut out, [0; 8], |_| Err(7)), Err(7));
+    assert_eq!(out, before);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
