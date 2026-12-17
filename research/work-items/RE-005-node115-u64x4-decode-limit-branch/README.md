@@ -103,6 +103,9 @@ no LTO; `opt-level=2` (482 B); verbatim upstream `de/impl_core.rs` (`uninit_arra
 expression-form claim; unclaim as an early return / `is_none() {} else`; three callers with different
 struct shapes (#115 has 8 call sites); and as diagnostics only (`RUSTC_BOOTSTRAP=1`)
 `-Zinline-mir=no`, `-Zinline-mir-hint-threshold=10`, `-Zmir-opt-level=1`, `-Zmir-enable-passes=-JumpThreading`.
+Further negatives: a config enum converted to Option<usize> in limit() makes the first check right but loses the
+hoisted limit load and flips later unclaims (476 B, as in run 1); claim as a non-generic fork-crate function gives 455 B
+(not inlined) or 572 B when it is only ThinLTO-imported (rlib -Zcross-crate-inline-threshold=never, diagnostic).
 Because removing MIR inlining and MIR jump threading changes nothing, the decisive shape is in the LLVM
 input CFG for the claim no-limit arm, not in MIR.
 
