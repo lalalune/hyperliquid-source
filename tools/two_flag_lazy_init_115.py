@@ -87,8 +87,18 @@ def variant_init(holder, lazy_init, callback_fn):
         return
     # field20 is read only when [inner] is null (short-circuit), and
     # cb_arg only on the arm that actually calls the callback.
-    if not _is_null_ptr(inner["first"], "first") or _qword(inner["field20"], "field20") != 0:  # cmpq @0x605e8c8
+    if not _is_null_ptr(inner["first"], "first"):
         callback_fn(inner, _qword(holder["cb_arg"], "cb_arg"))
+    elif _qword(inner["field20"], "field20") != 0:  # cmpq @0x605e8c8
+        # The callback is reached only through the field20 arm, so
+        # it takes its on_170 path and never reads the amount: a
+        # malformed cb_arg stays unread here, exactly as the
+        # callback's own on_170 arm leaves it unread. A genuine
+        # integer still arrives masked to the qword at holder+0x08.
+        cb_arg = holder["cb_arg"]
+        if type(cb_arg) is int:
+            cb_arg &= MASK64
+        callback_fn(inner, cb_arg)
     holder["flag11"] = 1
 
 
