@@ -139,3 +139,30 @@ fn update_return_preserves_unwritten_bytes() {
     assert_eq!(out[..8], 1u64.to_le_bytes());
     assert_eq!(out[8..], previous);
 }
+
+#[test]
+fn conversion_order_and_tag_guard() {
+    use node115_bridge_request_abi::WithdrawalStore::{Ring, Tree};
+    let mut input = request();
+    let mut out = [0xaa; 80];
+    let mut store = Tree((0..31).map(|j| ([j; 32], [1; 9])).collect());
+    input.tagged[0] = 2;
+    assert!(!input.update_store(&mut store, &mut out));
+    assert!(matches!(store, Tree(_)));
+    assert_eq!(out, [0xaa; 80]);
+    input.tagged[0] = 1;
+    input.tagged[1..].fill(31);
+    assert!(input.update_store(&mut store, &mut out));
+    assert!(matches!(&store,Ring(r) if r.len()==32));
+    for j in 32..64 {
+        input.tagged[1..].fill(j);
+        assert!(input.update_store(&mut store, &mut out));
+    }
+    assert!(input.update_store(&mut store, &mut out));
+    assert!(matches!(&store,Ring(r) if r.len()==64));
+    assert_eq!(out[8..], input.auxiliary);
+    input.tagged[1..].fill(64);
+    assert!(input.update_store(&mut store, &mut out));
+    assert!(matches!(&store,Tree(t) if t.len()==65));
+    assert_eq!(out[..8], [0; 8]);
+}

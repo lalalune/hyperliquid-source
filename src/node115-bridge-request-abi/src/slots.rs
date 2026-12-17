@@ -95,10 +95,7 @@ impl WithdrawalInputs {
             SlotProbe::Vacant(_) if rows.len() >= 64 => RingUpdate::NeedsConversion,
             SlotProbe::Vacant(index) => {
                 let key = self.tagged[1..].try_into().unwrap();
-                let words = core::array::from_fn(|i| {
-                    let start = i * 8;
-                    u64::from_le_bytes(self.auxiliary[start..start + 8].try_into().unwrap())
-                });
+                let words = self.auxiliary_words();
                 rows.insert(index, (key, words));
                 RingUpdate::Inserted(index)
             }
@@ -125,6 +122,57 @@ impl RingUpdate {
             Self::NeedsConversion => return false,
         };
         write_previous(out, previous);
+        true
+    }
+}
+
+use self::alloc::collections::{BTreeMap, VecDeque};
+
+/// Logical storage at #115 0x3cddd50. Ring keys must be sorted and unique.
+/// This enum does not expose the native pointer layout.
+#[derive(Debug, PartialEq, Eq)]
+pub enum WithdrawalStore {
+    Ring(VecDeque<crate::WithdrawalRow>),
+    Tree(BTreeMap<[u8; 32], [u64; 9]>),
+}
+
+impl WithdrawalInputs {
+    fn auxiliary_words(&self) -> [u64; 9] {
+        core::array::from_fn(|i| {
+            let start = i * 8;
+            u64::from_le_bytes(self.auxiliary[start..start + 8].try_into().unwrap())
+        })
+    }
+
+    /// Apply a tag-one request and write its native return stores.
+    /// Reject other tags before any representation change.
+    pub fn update_store(&self, store: &mut WithdrawalStore, out: &mut [u8; 80]) -> bool {
+        if self.tagged[0] != 1 {
+            return false;
+        }
+        if let WithdrawalStore::Tree(tree) = store {
+            if tree.len() < 32 {
+                *store = WithdrawalStore::Ring(core::mem::take(tree).into_iter().collect());
+            }
+        }
+        if let WithdrawalStore::Ring(rows) = store {
+            if self.update_ring(rows).unwrap().write_return(out) {
+                return true;
+            }
+            *store = WithdrawalStore::Tree(core::mem::take(rows).into_iter().collect());
+        }
+        let WithdrawalStore::Tree(tree) = store else {
+            unreachable!()
+        };
+        let key = self.tagged[1..].try_into().unwrap();
+        let previous = tree.insert(key, self.auxiliary_words()).map(|words| {
+            let mut bytes = [0; 72];
+            for (chunk, word) in bytes.chunks_exact_mut(8).zip(words) {
+                chunk.copy_from_slice(&word.to_le_bytes());
+            }
+            bytes
+        });
+        write_previous(out, previous.as_ref());
         true
     }
 }
