@@ -38,15 +38,49 @@ impl From<global_constants::ChainName> for Chain {
     }
 }
 
+/// Root validator at 0x564df90. The recursive child parse must succeed
+/// before its parent visits these values (0x1633e56, 0x16343d1).
+#[derive(Debug, PartialEq, Eq)]
+pub enum ChainError<'a> {
+    Missing,
+    Invalid(&'a str),
+    Repeated,
+}
+
+pub fn validate_chains<'a>(
+    values: &[&'a str],
+) -> Result<global_constants::ChainName, ChainError<'a>> {
+    use global_constants::ChainName;
+    let mut selected = None;
+    for &value in values {
+        selected = Some(match value {
+            "Local" => ChainName::Local,
+            "Sandbox" => ChainName::Sandbox,
+            "Testnet" => ChainName::Testnet,
+            "Mainnet" => ChainName::Mainnet,
+            _ => return Err(ChainError::Invalid(value)),
+        });
+    }
+    // As for child values, all callbacks precede the test at 0x1651a06.
+    if values.len() > 1 {
+        return Err(ChainError::Repeated);
+    }
+    selected.ok_or(ChainError::Missing)
+}
+
+impl From<ChainError<'_>> for NodeError {
+    fn from(error: ChainError<'_>) -> Self {
+        Self::Cli(match error {
+            ChainError::Missing => "The chain is required".into(),
+            ChainError::Invalid(value) => format!("Matching variant not found for --chain: {value:?}"),
+            ChainError::Repeated => "The argument '--chain' was provided more than once, but cannot be used multiple times".into(),
+        })
+    }
+}
+
 impl Chain {
     pub fn parse(s: &str) -> Result<Self, NodeError> {
-        match s {
-            "Local" => Ok(Self::Local),
-            "Sandbox" => Ok(Self::Sandbox),
-            "Testnet" => Ok(Self::Testnet),
-            "Mainnet" => Ok(Self::Mainnet),
-            other => Err(NodeError::Cli(format!("unknown chain: {other}"))),
-        }
+        Ok(validate_chains(&[s])?.into())
     }
 
     pub const fn as_str(self) -> &'static str {
@@ -152,7 +186,7 @@ pub struct CliArgs {
 /// names, validators (`node115-cli-validators`), and output settings reader
 /// (`node115-startup-output`).
 pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
-    let mut chain = None;
+    let mut chains = Vec::new();
     let mut subcmd_idx = None;
     let mut i = 0;
     while i < args.len() {
@@ -161,10 +195,10 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             let val = args
                 .get(i + 1)
                 .ok_or_else(|| NodeError::Cli("missing value for --chain".into()))?;
-            chain = Some(Chain::parse(val.as_ref())?);
+            chains.push(val.as_ref());
             i += 2;
         } else if let Some(rest) = tok.strip_prefix("--chain=") {
-            chain = Some(Chain::parse(rest)?);
+            chains.push(rest);
             i += 1;
         } else if !tok.starts_with('-') {
             subcmd_idx = Some(i);
@@ -174,7 +208,9 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
         }
     }
 
-    let chain = chain.ok_or_else(|| NodeError::Cli("The chain is required".into()))?;
+    if chains.is_empty() {
+        return Err(ChainError::Missing.into());
+    }
     let idx = subcmd_idx.ok_or_else(|| NodeError::Cli("missing subcommand".into()))?;
     let subcmd = args[idx].as_ref();
     let rest: Vec<&str> = args[idx + 1..].iter().map(AsRef::as_ref).collect();
@@ -268,6 +304,7 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
         other => return Err(NodeError::Cli(format!("unknown subcommand: {other}"))),
     };
 
+    let chain = validate_chains(&chains)?.into();
     Ok(CliArgs { chain, command })
 }
 
