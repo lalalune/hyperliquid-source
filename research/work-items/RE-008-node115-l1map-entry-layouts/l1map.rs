@@ -639,3 +639,30 @@ pub mod far_k64_vm160 {
         *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
     }
 }
+
+/// 24-byte value stand-in for 0x4dc2420: a Vec of 16-byte plain elements, signed 32-bit key.
+#[unsafe(no_mangle)]
+pub fn ki32_vv16_a(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ki32_vv16_b(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ki32_vv16_c(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) -> Vec<[u64; 2]> {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_ki32_vv16 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn ki32_vv16_m(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
