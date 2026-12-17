@@ -641,3 +641,60 @@ impl FillClassification<'_> {
         fill_route(pair, select_second, u8::from(flag), table, index)
     }
 }
+
+/// Shared state for the spot mode call and the subsequent credit lookup.
+/// Keys are in unsigned order. Both lookups see the same immutable table.
+pub struct FillMarket<'a> {
+    pub table: &'a [[u64; 4]],
+    pub fifth_keys: &'a [u64],
+    pub classification: FillClassification<'a>,
+    pub factor: f64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum FillStop {
+    Spot(FillBounds),
+    Fallback(FillBounds),
+    SignedConversion,
+    Classification(FillBounds),
+}
+
+impl FillMarket<'_> {
+    /// From 0x3c102ba, after any base replacement. The fallback at
+    /// 0x3c07600 and the inlined route test separately probe the same maps.
+    /// A nonzero fallback byte selects floating scaling even for byte 1.
+    pub fn prepare<'a>(
+        &self,
+        pair: &'a [[u8; 0x128]; 2],
+        select_second: u8,
+        index: u64,
+        base: u64,
+        probe: &mut impl FillProbe,
+    ) -> Result<(FillAmount, Option<FillRoute<'a>>), FillStop> {
+        let row = self
+            .table
+            .get(index as usize)
+            .ok_or(FillStop::Spot(FillBounds {
+                index,
+                count: self.table.len() as u64,
+            }))?;
+        let key = row[0];
+        let mode = if self.fifth_keys.binary_search(&row[0]).is_ok() {
+            1
+        } else if self
+            .classification
+            .current_only(key, probe)
+            .map_err(FillStop::Fallback)?
+        {
+            0
+        } else {
+            2
+        };
+        let amount = fill_amount(base, mode, self.factor).ok_or(FillStop::SignedConversion)?;
+        let route = self
+            .classification
+            .route(pair, select_second, self.table, index, probe)
+            .map_err(FillStop::Classification)?;
+        Ok((amount, route))
+    }
+}
