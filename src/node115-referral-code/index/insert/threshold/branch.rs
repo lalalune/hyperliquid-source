@@ -1,5 +1,6 @@
-//! Stage a height-one tree write before committing either index.
+//! Stage a tree write before committing either index.
 use super::*;
+use alloc::collections::BTreeSet;
 use core::cmp::Ordering;
 
 pub(super) struct Write {
@@ -59,6 +60,67 @@ impl Layout {
             })
             .collect())
     }
+
+    // Snapshot validation, including siblings outside the insertion path.
+    fn validate_tree(&self, header: &[u8], view: &Allocations<'_>) -> Result<(), SnapshotError> {
+        let mut seen = BTreeSet::new();
+        let mut pending = vec![(word(header, 8)?, word(header, 16)?, 0, 0u16)];
+        let mut count = 0;
+        while let Some((id, level, parent, index)) = pending.pop() {
+            if id == 0 || !seen.insert(id) {
+                return Err(InvalidLayout);
+            }
+            let size = self.leaf + if level == 0 { 0 } else { 96 };
+            let node = view
+                .get(&id)
+                .ok_or(MissingAllocation)?
+                .get(..size)
+                .ok_or(Truncated)?;
+            let n = u16::from_le_bytes(node[self.leaf - 2..self.leaf].try_into().unwrap());
+            if !(1..=11).contains(&n)
+                || word(node, self.parent)? != parent
+                || (parent != 0
+                    && (n < 5 || node[self.leaf - 4..self.leaf - 2] != index.to_le_bytes()))
+            {
+                return Err(InvalidLayout);
+            }
+            count += u64::from(n);
+            if level > 0 {
+                for i in 0..=n {
+                    pending.push((
+                        word(node, self.leaf + usize::from(i) * 8)?,
+                        level - 1,
+                        id,
+                        i,
+                    ));
+                }
+            }
+        }
+        if count != word(header, 24)? {
+            return Err(InvalidLayout);
+        }
+        Ok(())
+    }
+
+    fn stage_node(
+        &self,
+        write: &mut Write,
+        view: &Allocations<'_>,
+        id: u64,
+        items: &[Vec<u8>],
+        edges: &[u64],
+    ) {
+        let node = self.render(items, edges);
+        write.nodes.insert(id, node);
+        for (i, &child) in edges.iter().enumerate() {
+            let v = write
+                .nodes
+                .entry(child)
+                .or_insert_with(|| view[&child].to_vec());
+            self.link(v, id, i);
+        }
+    }
+
     pub(super) fn stage(
         &self,
         header: &[u8],
@@ -68,21 +130,12 @@ impl Layout {
         reserve: Nodes,
         cmp: impl Fn(&[u8]) -> Result<Ordering, SnapshotError>,
     ) -> Result<Option<Write>, SnapshotError> {
-        if word(header, 16)? != 1 {
+        let height = word(header, 16)?;
+        if height == 0 || height >= 64 {
             return Ok(None);
         }
+        self.validate_tree(header, view)?;
         let root = word(header, 8)?;
-        let read = |id: u64, n: usize| -> Result<&[u8], SnapshotError> {
-            if id == 0 {
-                return Err(InvalidLayout);
-            }
-            view.get(&id)
-                .ok_or(MissingAllocation)?
-                .get(..n)
-                .ok_or(Truncated)
-        };
-        let parent = read(root, self.leaf + 96)?;
-        let mut keys = self.unpack(parent)?;
         let position = |rows: &[Vec<u8>]| {
             for (i, item) in rows.iter().enumerate() {
                 match cmp(item)? {
@@ -93,81 +146,75 @@ impl Layout {
             }
             Ok(rows.len())
         };
-        let edge = position(&keys)?;
-        let mut children = Vec::new();
-        let mut count = keys.len();
-        for i in 0..=keys.len() {
-            let id = word(parent, self.leaf + 8 * i)?;
-            let node = read(id, self.leaf)?;
-            if id == root
-                || word(node, self.parent)? != root
-                || node[self.leaf - 4..self.leaf - 2] != (i as u16).to_le_bytes()
-            {
-                return Err(InvalidLayout);
+        let mut path = Vec::new();
+        let mut id = root;
+        for level in (0..=height).rev() {
+            let node = view[&id];
+            let keys = self.unpack(node)?;
+            let pos = position(&keys)?;
+            let mut edges = Vec::new();
+            if level > 0 {
+                for i in 0..=keys.len() {
+                    edges.push(word(node, self.leaf + 8 * i)?);
+                }
             }
-            let n = u16::from_le_bytes(node[self.leaf - 2..self.leaf].try_into().unwrap());
-            if !(5..=11).contains(&n) {
-                return Err(InvalidLayout);
+            path.push((id, pos, keys, edges));
+            if level > 0 {
+                id = word(node, self.leaf + 8 * pos)?;
             }
-            count += n as usize;
-            children.push(id);
         }
-        if count as u64 != word(header, 24)? {
-            return Err(InvalidLayout);
-        }
-        let mut leaf = self.unpack(read(children[edge], self.leaf)?)?;
-        let slot = position(&leaf)?;
-        leaf.insert(slot, row.to_vec());
+
         let mut write = Write {
             nodes: BTreeMap::new(),
             extra: Vec::new(),
             new_root: None,
         };
-        if leaf.len() <= 11 {
-            let mut left_node = self.render(&leaf, &[]);
-            self.link(&mut left_node, root, edge);
-            write.nodes.insert(children[edge], left_node);
-            return Ok(Some(write));
-        }
-        let Some(id) = extra else { return Ok(None) };
-        write.extra.push(id);
-        let right = leaf.split_off(separator(slot) + 1);
-        keys.insert(edge, leaf.pop().unwrap());
-        write.nodes.insert(children[edge], self.render(&leaf, &[]));
-        write.nodes.insert(id, self.render(&right, &[]));
-        children.insert(edge + 1, id);
-        let mut branches = vec![];
-        if keys.len() > 11 {
-            let [sibling, new_root, ..] = reserve;
-            if sibling == 0 || new_root == 0 {
+        let mut storage =
+            core::iter::once(extra).chain(reserve.into_iter().map(|id| (id != 0).then_some(id)));
+        let mut incoming = row.to_vec();
+        let mut right = None;
+        while let Some((id, pos, mut keys, mut edges)) = path.pop() {
+            keys.insert(pos, incoming);
+            if let Some(child) = right {
+                edges.insert(pos + 1, child);
+            }
+            if keys.len() <= 11 {
+                self.stage_node(&mut write, view, id, &keys, &edges);
+                if let Some((parent, index, ..)) = path.last() {
+                    self.link(write.nodes.get_mut(&id).unwrap(), *parent, *index);
+                }
+                return Ok(Some(write));
+            }
+            let Some(sibling) = storage.next().flatten() else {
                 return Ok(None);
-            }
-            write.extra.extend([sibling, new_root]);
-            write.new_root = Some(new_root);
-            let mid = separator(edge);
-            let right_keys = keys.split_off(mid + 1);
-            let right_children = children.split_off(mid + 1);
-            let promoted = keys.pop().unwrap();
-            write
-                .nodes
-                .insert(new_root, self.render(&[promoted], &[root, sibling]));
-            branches.push((sibling, 1, right_keys, right_children));
+            };
+            write.extra.push(sibling);
+            validate(&write.extra, view)?;
+            let cut = separator(pos) + 1;
+            let tail = keys.split_off(cut);
+            incoming = keys.pop().unwrap();
+            let moved = if edges.is_empty() {
+                Vec::new()
+            } else {
+                edges.split_off(cut)
+            };
+            self.stage_node(&mut write, view, id, &keys, &edges);
+            self.stage_node(&mut write, view, sibling, &tail, &moved);
+            right = Some(sibling);
         }
-        branches.push((root, 0, keys, children));
-        for (parent, index, items, edges) in branches {
-            let mut node = self.render(&items, &edges);
-            if let Some(id) = write.new_root {
-                self.link(&mut node, id, index);
-            }
-            write.nodes.insert(parent, node);
-            for (i, child) in edges.into_iter().enumerate() {
-                let v = write
-                    .nodes
-                    .entry(child)
-                    .or_insert_with(|| view[&child].to_vec());
-                self.link(v, parent, i);
-            }
-        }
+        let Some(new_root) = storage.next().flatten() else {
+            return Ok(None);
+        };
+        write.extra.push(new_root);
+        validate(&write.extra, view)?;
+        write.new_root = Some(new_root);
+        self.stage_node(
+            &mut write,
+            view,
+            new_root,
+            &[incoming],
+            &[root, right.unwrap()],
+        );
         Ok(Some(write))
     }
 }

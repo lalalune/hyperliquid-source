@@ -20,8 +20,8 @@ fn put(node: &mut [u8], at: usize, id: u64) {
 }
 
 /// IDs for paired tree writes. A full leaf uses split[side] for its sibling.
-/// On existing trees the first two node IDs reserve a right internal sibling
-/// and a new root if the parent overflows. Zero means unavailable.
+/// On existing trees node IDs supply right internal siblings from
+/// bottom to top, followed by a new root if needed. Zero means unavailable.
 #[derive(Clone, Copy)]
 pub struct TreeStorage {
     pub address: Nodes,
@@ -166,7 +166,7 @@ impl Pending {
     }
 }
 /// Register at the deque threshold, after a collision, or with paired
-/// height-one trees. Missing split storage leaves both indexes intact.
+/// trees. Missing split storage leaves both indexes intact.
 pub fn register_with_trees(
     state: &mut [u8],
     user: Address,
