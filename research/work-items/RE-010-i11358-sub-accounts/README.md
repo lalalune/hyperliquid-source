@@ -36,7 +36,8 @@ amount names, where it gave `0xeb` before.
 - Nobody can act for a sub-account. A block with an action that names another account
   (`vaultAddress`) is still refused, so a sub-account has balances but no orders,
   positions or volume.
-- `subAccountSpotTransfer` is not run. A block with one is refused.
+- `subAccountSpotTransfer` runs since
+  [`RE-010-i11358-sub-account-spot-transfer`](../RE-010-i11358-sub-account-spot-transfer/README.md).
 - `/info` does not answer `subAccounts`. The reply needs the state of each account.
 - The counters of both accounts at `+0x10` and `+0x18` of the user are not stored, as for
   other transfers of USDC.

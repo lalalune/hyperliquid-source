@@ -47,8 +47,9 @@ The section is left out when empty, so earlier checkpoints are read as before.
 - A transfer to the EVM and a send with a fee refuse the whole block. The first is refused
   before step 7, so a block that #115 would answer with `0x106` is refused too.
 - So is one with an unknown identifier, as long as some token has none in the state.
-- Outcome tokens, freeze sets, the table at `+0xa18`, the switch for spot sends and what
-  waits for an account are not stored. Their checks never refuse here.
+- Outcome tokens, freeze sets, the switch for spot sends and what waits for an account are
+  not stored. Their checks never refuse here. The vaults at `+0xa18` are stored since
+  [`RE-010-i11358-vaults`](../RE-010-i11358-vaults/README.md).
 - Also not stored are a per-user counter (`0x2a8a8e0`), the set at `+0x590` of the spot state
   that `0x3c003c0` adds to, and the event. Without spot pairs there is no price, so the
   entry value does not change.

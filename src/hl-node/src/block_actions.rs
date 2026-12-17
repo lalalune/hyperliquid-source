@@ -126,6 +126,7 @@ enum Step {
     UsdSend(usd::Send),
     Withdraw3 { fee: u64, request: withdraw3::Request },
     SpotSend(spot_send::Send),
+    SubAccountSpotSend(spot_send::SubAccountSend),
     BigBlocks(bool),
     DisplayName(String),
     DustingOptOut(bool),
@@ -310,6 +311,16 @@ pub(crate) fn plan(
                             amount: amount.to_owned(),
                             time,
                         })
+                    }
+                    _ => return Err(refuse("malformed")),
+                }
+            }
+            // `0x2c00460` reads the decimals of a token, as for `spotSend`.
+            ("subAccountSpotTransfer", _) if !ledgers.perps.markets.is_empty() && !ledgers.spot.tokens.is_empty() => {
+                match body.l1_action() {
+                    Some(L1Action::SubAccountSpotTransfer { sub_account_user: account, is_deposit, token, amount }) => {
+                        let (token, amount) = (token.to_owned(), amount.to_owned());
+                        Step::SubAccountSpotSend(spot_send::SubAccountSend { account, is_deposit, token, amount })
                     }
                     _ => return Err(refuse("malformed")),
                 }
@@ -783,6 +794,7 @@ impl Planned {
             | Step::UsdSend(_)
             | Step::Withdraw3 { .. }
             | Step::SpotSend(_)
+            | Step::SubAccountSpotSend(_)
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
             | Step::DustingOptOut(_)
@@ -901,6 +913,14 @@ impl Planned {
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 let unpaid = state.l1_validators.unpaid.contains(&signer);
                 spot_send::send(&dex.clearinghouse, spot, state.token_ids, state.vaults, *native_token, (signer, unpaid), &request)?
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            Step::SubAccountSpotSend(request) => {
+                let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+                let Staking { spot, native_token, .. } = &mut state.staking;
+                let unpaid = |user: &Address| state.l1_validators.unpaid.contains(user);
+                let tables = (&*state.token_ids, &*state.vaults, &*state.sub_accounts);
+                spot_send::sub_account_send(&dex.clearinghouse, spot, tables, *native_token, unpaid, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             // `0x2c1d590`
@@ -1613,6 +1633,66 @@ mod tests {
         assert_eq!(results, [APPLIED, rejected(0x34), rejected(0xeb)]);
         assert_eq!((ledgers.perps.balances[&OWNER], ledgers.perps.balances[&first]), (before - 3, 1));
         assert_eq!(ledgers.spot.user_states[&first][&0].total, 200);
+    }
+
+    #[test]
+    fn the_fields_of_a_sub_account_spot_transfer_reach_its_handler() {
+        let mut ledgers = traded();
+        ledgers.spot.tokens = vec![clearinghouse::spot_clearinghouse::SpotTokenSpec {
+            name: "USDC".into(),
+            sz_decimals: 2,
+            wei_decimals: 8,
+        }];
+        let account = [0xc7; 20];
+        let action = L1Action::SubAccountSpotTransfer { sub_account_user: account, is_deposit: true, token: "USDC", amount: "1.5" };
+        let body = action.encode(ContainerMode::Map).unwrap();
+        let mut signature = [1; 65];
+        signature[64] = 27;
+        let signed =
+            SignedAction { signature, vault_address: None, action: &body, is_frontend: false, nonce: START, expires_after: None };
+        let payload = encode_payload(START, &[signed]).unwrap();
+        let read = plan(&payload, ChainName::Testnet, &ledgers).unwrap().unwrap().actions;
+        let expected = spot_send::SubAccountSend { account, is_deposit: true, token: "USDC".into(), amount: "1.5".into() };
+        assert!(matches!(&read[0].step, Step::SubAccountSpotSend(request) if *request == expected), "{read:?}");
+        ledgers.spot.tokens.clear();
+        let error = plan(&payload, ChainName::Testnet, &ledgers).unwrap_err();
+        assert_eq!(error, "action 0: subAccountSpotTransfer is not implemented");
+    }
+
+    #[test]
+    fn the_owner_moves_a_token_between_its_spot_balance_and_a_sub_account() {
+        use clearinghouse::spot_clearinghouse::{SpotBalance, SpotTokenSpec};
+        let mut ledgers = traded();
+        ledgers.spot.tokens = vec![SpotTokenSpec { name: "USDC".into(), sz_decimals: 2, wei_decimals: 8 }];
+        let balance = SpotBalance { total: 1_000_000_000, hold: 0, entry_ntl: 0 };
+        ledgers.spot.user_states.entry(OWNER).or_default().insert(0, balance);
+        let first = sub_account(0, START);
+        assert_eq!(stored(&mut ledgers, OWNER, START, [create("a")]), [ActionResult::SubAccountCreated(first)]);
+        let send = |account, is_deposit, token: &str, amount: &str| {
+            let (token, amount) = (token.to_owned(), amount.to_owned());
+            Step::SubAccountSpotSend(spot_send::SubAccountSend { account, is_deposit, token, amount })
+        };
+        let totals = |ledgers: &Ledgers| [OWNER, first].map(|who| ledgers.spot.user_states[&who].get(&0).map(|b| b.total));
+        let rejected = ActionResult::Rejected;
+        let long = "1".repeat(101);
+        // Ownership comes before the lengths, and they before the token (`0x2c032c0`).
+        let others = [send(first, true, &long, "1"), send(USER, true, "USDC", "1")];
+        assert_eq!(stored(&mut ledgers, USER, START + 10, others), [rejected(0xe9), rejected(0xe9)]);
+        let steps = [
+            send(USER, true, "USDC", "1"),
+            send(first, true, &long, "1"),
+            send(first, true, "USDC", &long),
+            send(first, true, "XYZ", "1"),
+            send(first, true, "USDC", "10.00000001"),
+            send(first, true, "USDC", "1"),
+            send(first, false, "USDC", "0.5"),
+            send(first, false, "USDC", "0.50000001"),
+            send(first, false, "USDC", "0"),
+        ];
+        let expected = [0xe9, 0x158, 0x158, 0x107, 0x106].map(rejected);
+        let expected = [&expected[..], &[APPLIED, APPLIED, rejected(0x106), APPLIED]].concat();
+        assert_eq!(stored(&mut ledgers, OWNER, START + 20, steps), expected);
+        assert_eq!(totals(&ledgers), [Some(950_000_000), Some(50_000_000)]);
     }
 
     #[test]

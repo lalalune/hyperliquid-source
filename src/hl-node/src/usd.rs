@@ -139,11 +139,24 @@ pub(crate) fn admitted<'a, R>(
     token_decimals: BTreeMap<usize, u8>,
     then: impl FnOnce(&mut Admission<'_>, HandlerCall<'a>, &HandlerContext) -> Result<R, DispatchError>,
 ) -> Result<R, DispatchError> {
+    admitted_naming(accounts, action, (user, user), selector, market_count, token_decimals, then)
+}
+
+/// As [`admitted`], for an action of `user` that names the account `named`.
+pub(crate) fn admitted_naming<'a, R>(
+    accounts: &mut AccountState,
+    action: ActionView<'a>,
+    (user, named): (Address, Address),
+    selector: &SelectorState,
+    market_count: usize,
+    token_decimals: BTreeMap<usize, u8>,
+    then: impl FnOnce(&mut Admission<'_>, HandlerCall<'a>, &HandlerContext) -> Result<R, DispatchError>,
+) -> Result<R, DispatchError> {
     // Accounts have no class here, so each one passes the checks of it.
     let frozen = vec![None; token_decimals.len().max(1)];
     let children = accounts.sub_accounts.children.values().flatten().map(|row| row.address);
     let context = HandlerContext {
-        transfer_classes: children.chain([user]).map(|account| (account, 0)).collect(),
+        transfer_classes: children.chain([user, named]).map(|account| (account, 0)).collect(),
         token_decimals,
         ..Default::default()
     };
