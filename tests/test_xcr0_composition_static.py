@@ -183,5 +183,48 @@ class AuthenticatedXcr0CompositionTest(unittest.TestCase):
                 composition.generate(wrong_digest, Path(temporary) / "out2")
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = composition
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        for make in (lambda: m._shared(True, 1, 'x'),
+                     lambda: m._shared(1, 1, AliasStr('x')),
+                     lambda: m._l1e(1, 1.0),
+                     lambda: m._ft(1, True, 'x'),
+                     lambda: m._ex(1, 1, AliasStr('x')),
+                     lambda: m.read(LyingBytes(b'x'), 0x1000, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0x1000, 1.0),
+                     lambda: m._pin(LyingBytes(b'\x90'), 0, 0, '90', 'x'),
+                     lambda: m._pin(b'\x90', True, 0, '90', 'x'),
+                     lambda: m._pin(b'\x90', 0, 0, AliasStr('90'), 'x'),
+                     lambda: m.trace(LyingBytes(b'x')),
+                     lambda: m.call_census('x'),
+                     lambda: m.frame_records(b'x', AliasDict({}), 'r', 0, 1, 'x'),
+                     lambda: m.frame_records(b'x', {}, AliasStr('r'), 0, 1, 'x'),
+                     lambda: m.frame_records(b'x', {}, 'r', True, 1, 'x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.parse_text(AliasStr('')),
+                     lambda: m.reg_tokens(AliasStr('rax')),
+                     lambda: m.dest_reg(AliasStr('mov'), 'rax, rbx'),
+                     lambda: m.dest_reg('mov', AliasStr('rax, rbx')),
+                     lambda: m.native_censuses(AliasDict({})),
+                     lambda: m._src_taint(AliasDict({}), {}, 'rax'),
+                     lambda: m._src_taint({}, AliasDict({}), 'rax'),
+                     lambda: m._transfer({}, {}, AliasStr('mov'), 'rax, rbx'),
+                     lambda: m.value_taint(AliasDict({})),
+                     lambda: m.generate(1, 'x'),
+                     lambda: m.generate('x', 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m._shared(43, 24, 'src')['bit'], 43)
+        m._pin(b'\x90', 0, 0, '90', 'x')
+        self.assertEqual(m.parse_text(''), {})
+        self.assertEqual(m.reg_tokens('rax, rbx'), {'rax', 'rbx'})
+        self.assertEqual(m.dest_reg('mov', 'rax, rbx'), 'rax')
+
+
 if __name__ == "__main__":
     unittest.main()
