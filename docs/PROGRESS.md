@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 61,504 | 126 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 78,618 | 180 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 287,783 | 718 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 142,043 | 479 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 142,101 | 480 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 647,172 | 1,787 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,338,363 | 3,120 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 550,541 | 561 |
@@ -23,7 +23,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 433,887 | 471 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 172,681 | 243 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 133,285 | 225 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 195,167 | 285 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 193,131 | 280 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 472,208 | 276 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 639,920 | 550 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 486,255 | 480 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 8861 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8867 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 55,255,140/83,719,936 | 65.99998% |
-| Target .text bytes raw-equal | 53,225,584/83,719,936 | 63.57576% |
-| Target .text bytes relocation-qualified | 55,046,696/83,719,936 | 65.75100% |
-| Whole-ELF bytes compared | 55,255,140/105,896,032 | 52.17867% |
-| Whole-ELF bytes raw-equal | 53,225,584/105,896,032 | 50.26211% |
-| First-party .text bytes compared | 13,027,292/83,719,936 | 15.56056% |
-| Indexed unwind starts with a comparison window at the same address | 111,913/135,313 | 82.70676% |
+| Target .text bytes compared | 55,256,457/83,719,936 | 66.00155% |
+| Target .text bytes raw-equal | 53,226,796/83,719,936 | 63.57721% |
+| Target .text bytes relocation-qualified | 55,048,013/83,719,936 | 65.75257% |
+| Whole-ELF bytes compared | 55,256,457/105,896,032 | 52.17991% |
+| Whole-ELF bytes raw-equal | 53,226,796/105,896,032 | 50.26326% |
+| First-party .text bytes compared | 13,025,314/83,719,936 | 15.55820% |
+| Indexed unwind starts with a comparison window at the same address | 111,916/135,313 | 82.70898% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,746/8,861 | 98.70% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,752/8,867 | 98.70% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -79,8 +79,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,743,075/5,847,749 (98.21%) | 5,520/9,237 (59.76%) | 9,158/9,237 (99.14%) |
-| node115 | rust-core | 5,990,958/6,121,615 (97.87%) | 9,574/16,448 (58.21%) | 16,230/16,448 (98.67%) |
+| node115 | rust-alloc | 5,745,871/5,850,604 (98.21%) | 5,520/9,243 (59.72%) | 9,164/9,243 (99.15%) |
+| node115 | rust-core | 5,991,390/6,122,055 (97.87%) | 9,574/16,449 (58.20%) | 16,231/16,449 (98.67%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 21,548,092/22,621,414 (95.26%) | 36,365/55,413 (65.63%) | 55,035/55,413 (99.32%) |
@@ -109,9 +109,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,255,140/83,719,936 bytes (65.99998%). Raw-equal positions: 53,225,584/83,719,936 (63.57576%). Whole ELF reproduced: no.
+Compared .text: 55,256,457/83,719,936 bytes (66.00155%). Raw-equal positions: 53,226,796/83,719,936 (63.57721%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,913 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,916 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -97074,9 +97074,9 @@ Of 135,313 node #115 unwind-index entries, 111,913 start at the address of a com
 | [Bridge2 15-field state serializer (0x291e600)](../research/work-items/RE-011-node115-bridge-identity-batch-15/records.json) | `0x291e600..0x291ea40` | Rust 1.95.0 bridge::serialize::serialize_state with typed MessagePack boundaries and relocations predicted with the parent FDEs withheld | 1,088/1,088 (100.00%) |
 | [VoteEthFinalizedWithdrawal state step (0x44d7b10)](../research/work-items/RE-011-node115-bridge-identity-batch-16/records.json) | `0x44d7b10..0x44d7f07` | Rust 1.95.0 bridge::finalize_vote::vote_finalized_withdrawal with opaque callee boundaries, thin LTO | 966/1,015 (95.17%) |
 | [withdrawal key tree lookup (0x35be450)](../research/work-items/RE-011-node115-bridge-identity-batch-16/records.json) | `0x35be450..0x35be560` | Rust 1.95.0 standard library map lookup instantiated by the bridge finalization step, memcmp slot resolved by symbol name | 272/272 (100.00%) |
-| [withdrawal terms flat lookup (0x45541a0)](../research/work-items/RE-011-node115-bridge-identity-batch-16/records.json) | `0x45541a0..0x45544cc` | Rust 1.95.0 standard library map lookup instantiated by the bridge finalization step, memcmp slot resolved by symbol name | 812/812 (100.00%) |
+| [VecDeque report search (0x45541a0)](../research/work-items/RE-011-i3917-bridge-deposit-report/records.json) | `0x45541a0..0x45544cc` | sysroot-crate rebuild (Rust 1.95.0, offline locked) | 792/812 (97.54%) |
 | [withdrawal key flat lookup (0x455a430)](../research/work-items/RE-011-node115-bridge-identity-batch-16/records.json) | `0x455a430..0x455a713` | Rust 1.95.0 standard library map lookup instantiated by the bridge finalization step, memcmp slot resolved by symbol name | 739/739 (100.00%) |
-| [withdrawal terms tree lookup (0x35be980)](../research/work-items/RE-011-node115-bridge-identity-batch-16/records.json) | `0x35be980..0x35bea90` | Rust 1.95.0 standard library map lookup instantiated by the bridge finalization step, memcmp slot resolved by symbol name | 272/272 (100.00%) |
+| [BTreeMap report search (0x35be980)](../research/work-items/RE-011-i3917-bridge-deposit-report/records.json) | `0x35be980..0x35bea90` | sysroot-crate rebuild (Rust 1.95.0, offline locked) | 268/272 (98.53%) |
 | [Validator set finalization vote state step (0x44d7f10)](../research/work-items/RE-011-i3917-bridge-relocations-wave1/comparison.json) | `0x44d7f10..0x44d83e2` | Rust 1.95.0 bridge::finalize_set::vote_finalized_validator_set with opaque callee boundaries, thin LTO | 1,159/1,234 (93.92%) |
 | [Validator set vote decision (0x3f0e920)](../research/work-items/RE-011-i3917-bridge-relocations-wave1/comparison.json) | `0x3f0e920..0x3f0eb08` | Rust 1.95.0 bridge::vote_decision::vote with opaque recording callee, thin LTO | 473/488 (96.93%) |
 | [Withdrawal vote decision (0x3f0eb10)](../research/work-items/RE-011-i3917-bridge-relocations-wave1/comparison.json) | `0x3f0eb10..0x3f0ed7a` | Rust 1.95.0 bridge::vote_decision::vote with opaque recording callee, thin LTO | 603/618 (97.57%) |
@@ -97087,12 +97087,12 @@ Of 135,313 node #115 unwind-index entries, 111,913 start at the address of a com
 | [bridge node115-i3917-bridge-w2-3d02a90 (0x3d02a90)](../research/work-items/RE-011-i3917-bridge-fde-wave2/comparison.json) | `0x3d02a90..0x3d02b65` | first-party clean-room rebuild | 210/213 (98.59%) |
 | [bridge node115-i3917-bridge-w2-3d00060 (0x3d00060)](../research/work-items/RE-011-i3917-bridge-fde-wave2/comparison.json) | `0x3d00060..0x3d0013a` | first-party clean-room rebuild | 218/218 (100.00%) |
 | [Validator set member equality (0x392b930)](../research/work-items/RE-011-i3917-bridge-relocations-wave1/comparison.json) | `0x392b930..0x392be20` | Rust 1.95.0 equality of bridge::finalize_set::members::Members, thin LTO, 2 codegen units | 1,252/1,264 (99.05%) |
-| [bridge node115-fp-i3917-bridge-btree-search-linear-4d38b00 (0x4d38b00)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x4d38b00..0x4d38c10` | first-party clean-room rebuild | 272/272 (100.00%) |
+| [BTreeMap search via bridge2.rs:477 (0x4d38b00)](../research/work-items/RE-011-i3917-bridge-stats-search/records.json) | `0x4d38b00..0x4d38c10` | sysroot-crate rebuild (Rust 1.95.0, offline locked) | 268/272 (98.53%) |
 | [bridge node115-fp-i3917-bridge-vd-bsearch-eth-57facc0 (0x57facc0)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x57facc0..0x57fadf7` | first-party clean-room rebuild | 311/311 (100.00%) |
 | [bridge node115-fp-i3917-bridge-slice-bsearch-eth-57e5d80 (0x57e5d80)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x57e5d80..0x57e5f38` | first-party clean-room rebuild | 440/440 (100.00%) |
 | [bridge node115-fp-i3917-bridge-extract-if-next-514e940 (0x514e940)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x514e940..0x514ec38` | first-party clean-room rebuild | 760/760 (100.00%) |
 | [bridge node115-fp-i3917-bridge-extract-if-next-514ec40 (0x514ec40)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x514ec40..0x514ef38` | first-party clean-room rebuild | 760/760 (100.00%) |
-| [bridge node115-fp-i3917-bridge-vd-bsearch-req-57f96f0 (0x57f96f0)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x57f96f0..0x57f9a1c` | first-party clean-room rebuild | 812/812 (100.00%) |
+| [VecDeque search via bridge2.rs:477 (0x57f96f0)](../research/work-items/RE-011-i3917-bridge-stats-search/records.json) | `0x57f96f0..0x57f9a1c` | sysroot-crate rebuild (Rust 1.95.0, offline locked) | 797/812 (98.15%) |
 | [bridge node115-i3917-bridge-w4-5345700 (0x5345700)](../research/work-items/RE-011-i3917-bridge-fde-wave4/comparison.json) | `0x5345700..0x534589f` | first-party clean-room rebuild | 415/415 (100.00%) |
 | [bridge node115-i3917-bridge-w4-5b9dab0 (0x5b9dab0)](../research/work-items/RE-011-i3917-bridge-fde-wave4/comparison.json) | `0x5b9dab0..0x5b9de08` | first-party clean-room rebuild | 856/856 (100.00%) |
 | [bridge node115-i3917-bridge-w5-4de0010 (0x4de0010)](../research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json) | `0x4de0010..0x4de02c3` | first-party clean-room rebuild | 682/691 (98.70%) |
@@ -97194,8 +97194,8 @@ Of 135,313 node #115 unwind-index entries, 111,913 start at the address of a com
 | [VecDeque<(WithdrawKey, BridgeTime)>::retain_mut (0x454fe50)](../research/work-items/RE-011-node115-bridge-identity-batch-24/records.json) | `0x454fe50..0x4550058` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 508/520 (97.69%) |
 | [EpochSet<Members>::check_range (validator powers and epoch below MAX_VAL) (0x364cc80)](../research/work-items/RE-011-node115-bridge-identity-batch-24/records.json) | `0x364cc80..0x364cee6` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 598/614 (97.39%) |
 | [saturating stake sum over SmallMap<[u8; 32], u64> iterator (0x4353110)](../research/work-items/RE-011-node115-bridge-identity-batch-25/records.json) | `0x4353110..0x4353286` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 370/374 (98.93%) |
-| [btree::search::NodeRef::search_tree (EthKey, UniqueKeyState<UserUsd>) (0x35beca0)](../research/work-items/RE-011-node115-bridge-identity-batch-25/records.json) | `0x35beca0..0x35bee18` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 372/376 (98.94%) |
-| [VecDeque<(EthKey, UniqueKeyState<UserUsd>)>::binary_search_by (0x45544d0)](../research/work-items/RE-011-node115-bridge-identity-batch-25/records.json) | `0x45544d0..0x4554607` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 299/311 (96.14%) |
+| [BTreeMap event search (0x35beca0)](../research/work-items/RE-011-i3917-bridge-deposit-report/records.json) | `0x35beca0..0x35bee18` | sysroot-crate rebuild (Rust 1.95.0, offline locked) | 372/376 (98.94%) |
+| [VecDeque event search (0x45544d0)](../research/work-items/RE-011-i3917-bridge-deposit-report/records.json) | `0x45544d0..0x4554607` | sysroot-crate rebuild (Rust 1.95.0, offline locked) | 299/311 (96.14%) |
 | [btree::search::NodeRef::search_tree (EthKey, FinishedDeposit) (0x35be700)](../research/work-items/RE-011-node115-bridge-identity-batch-25/records.json) | `0x35be700..0x35be878` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 372/376 (98.94%) |
 | [VecDeque<(EthKey, FinishedDeposit)>::binary_search_by (0x4556720)](../research/work-items/RE-011-node115-bridge-identity-batch-25/records.json) | `0x4556720..0x4556849` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 285/297 (95.96%) |
 | [slice::binary_search_by ((EthKey, FinishedDeposit)) (0x45450e0)](../research/work-items/RE-011-node115-bridge-identity-batch-25/records.json) | `0x45450e0..0x454527e` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 406/414 (98.07%) |
@@ -97204,6 +97204,8 @@ Of 135,313 node #115 unwind-index entries, 111,913 start at the address of a com
 | [VecDeque<(WithdrawalKey, BridgeTime)>::binary_search_by (0x4557490)](../research/work-items/RE-011-node115-bridge-identity-batch-25/records.json) | `0x4557490..0x45577bc` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 792/812 (97.54%) |
 | [<T as fmt::Display>::fmt forwarding to Debug (0x46ef6d0)](../research/work-items/RE-011-node115-bridge-identity-batch-25/records.json) | `0x46ef6d0..0x46ef70a` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 46/58 (79.31%) |
 | [freeze height range check (LazyLock + saturating_add(50_000)) (0x54c9b80)](../research/work-items/RE-011-node115-bridge-identity-batch-25/records.json) | `0x54c9b80..0x54c9c6b` | first-party clean-room rebuild (rustc 1.95.0, zero-registry Cargo.lock) | 213/235 (90.64%) |
+| [Bridge2 finished deposit report membership (0x3f0e280)](../research/work-items/RE-011-i3917-bridge-deposit-report/records.json) | `0x3f0e280..0x3f0e377` | first-party clean-room rebuild (Rust 1.95.0, offline locked) | 233/247 (94.33%) |
+| [Bridge deposit member quorum over the full electorate (0x41f7c40)](../research/work-items/RE-011-i3917-bridge-member-quorum/records.json) | `0x41f7c40..0x41f8034` | first-party clean-room rebuild (Rust 1.95.0, offline locked) | 976/1,012 (96.44%) |
 | [EthEventId MessagePack serialize into owned Vec<u8> (0x291f850)](../research/work-items/RE-011-i3917-bridge-event-id-buffer/records.json) | `0x291f850..0x291fca2` | Independent Rust 1.95.0 Serde derive, rmp-serde 1.3.0, unlinked post-ThinLTO object | 994/1,106 (89.87%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
@@ -104657,6 +104659,7 @@ Of 135,313 node #115 unwind-index entries, 111,913 start at the address of a com
 | [profiled_rw_lock::compute_write::{{closure}} (0x4fca680)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/records.json) | `0x4fca680..0x4fcac02` | clean-room-rust-1.95.0 | 1,302/1,410 (92.34%) |
 | [Writer cleanup drop_in_place::<Branch> (0x5b1e430)](../research/work-items/RE-012-node115-runtime-high-writer-cleanup/records.json) | `0x5b1e430..0x5b1e559` | clean-room-rust-1.95.0 | 270/297 (90.91%) |
 | [Writer cleanup drop_in_place::<Entry> (0x5b1f0d0)](../research/work-items/RE-012-node115-runtime-high-writer-cleanup/records.json) | `0x5b1f0d0..0x5b1f10c` | clean-room-rust-1.95.0 | 45/60 (75.00%) |
+| [BeginBlockKey Display for numeric step sampling (0x44e99a0)](../research/work-items/RE-012-node115-runtime-low-sampler-key/records.json) | `0x44e99a0..0x44e99da` | first-party clean-room rebuild | 46/58 (79.31%) |
 | [l1/book Tif RMP visit_str (0x25cee60)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25cee60..0x25cef45` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x4447430)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4447430..0x4447515` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x5171260)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5171260..0x5171345` | first-party clean-room rebuild | 229/229 (100.00%) |
@@ -108296,7 +108299,7 @@ Of 135,313 node #115 unwind-index entries, 111,913 start at the address of a com
 | [masked twin of FDE 0x2ca3b40 (0x3d12510)](../research/work-items/RE-001-node115-upper-twins-ev/comparison.json) | `0x3d12510..0x3d12562` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2ca3b40; relocation rows from the sibling's own evidence record | 74/82 (90.24%) |
 | [masked twin of FDE 0x2ca5dd0 (0x3d13490)](../research/work-items/RE-010-i3919-exchange-relocations-wave1/comparison.json) | `0x3d13490..0x3d134ef` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2ca5dd0; relocation rows from the sibling's own evidence record | 95/95 (100.00%) |
 | [masked twin of FDE 0x2cdc020 (0x3d262b0)](../research/work-items/RE-010-i3919-exchange-relocations-wave1/comparison.json) | `0x3d262b0..0x3d263c0` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2cdc020; relocation rows from the sibling's own evidence record | 272/272 (100.00%) |
-| [masked twin of FDE 0x57e5d80 (0x4544f20)](../research/work-items/RE-001-node115-upper-twins-ev/comparison.json) | `0x4544f20..0x45450d8` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x57e5d80; relocation rows from the sibling's own evidence record | 432/440 (98.18%) |
+| [Slice event search (0x4544f20)](../research/work-items/RE-011-i3917-bridge-deposit-report/records.json) | `0x4544f20..0x45450d8` | sysroot-crate rebuild (Rust 1.95.0, offline locked) | 432/440 (98.18%) |
 | [masked twin of FDE 0x2ca5dd0 (0x46eea80)](../research/work-items/RE-010-i3919-exchange-relocations-wave1/comparison.json) | `0x46eea80..0x46eeadf` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2ca5dd0; relocation rows from the sibling's own evidence record | 95/95 (100.00%) |
 | [masked twin of FDE 0x5a51530 (0x4850d80)](../research/work-items/RE-001-node115-upper-twins-ev/comparison.json) | `0x4850d80..0x4850dab` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x5a51530; relocation rows from the sibling's own evidence record | 35/43 (81.40%) |
 | [masked twin of FDE 0x5a51500 (0x48548c0)](../research/work-items/RE-001-node115-upper-twins-ev/comparison.json) | `0x48548c0..0x48548eb` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x5a51500; relocation rows from the sibling's own evidence record | 35/43 (81.40%) |
