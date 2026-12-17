@@ -1,0 +1,16 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+body-only candidates by child extent and actual child [('0x25abc40', [1886, 2126], 2126), ('0x2551520', [701, 748, 809], 701)]
+control outer collector 2672 e0d77a06309c34fea73957a0ef58651c4bb42f376744c67c418fb078549a99de
+control UserDelegation 836 c69690e0d6688f7b5bc9dff45c2714b157a8ea28ea61d1953913bc3cefd9cd21 no outer match
+0x2c795a0..0x2c797dd raw=517/573 fields=14 outside_equal=517 CFI=59 control
+0x25abc40..0x25abd9a raw=324/346 fields=6 outside_equal=322 CFI=35 control
+0x2565f90..0x25667de raw=2031/2126 fields=24 outside_equal=2030 CFI=63 new
+  gap 0x2385b20 5 / 552
+0x2551520..0x2551c7e raw=1792/1886 fields=24 outside_equal=1790 CFI=63 control
+  gap 0x23876e0 5 / 538
+0x2c78f10..0x2c791cd raw=629/701 fields=18 outside_equal=629 CFI=59 new
+  gap 0x2506190 306 / 316
+  gap 0x2597070 258 / 252
+bodies.bin 8d98c092479b8af38b8a9cc5820eae37412f6d23b1d6f473ac6f550f3d6407e0
+census.json a4121a2bd8ff622dfc2c061d16b89390c49a69ddf246503d5ddc02f1a613383b
+PASS two builds, CIE/CFI, keys, +/-1, truncation, each mask omitted, every unmasked bit-zero flip

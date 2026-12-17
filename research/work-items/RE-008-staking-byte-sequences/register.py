@@ -22,10 +22,12 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         scratch = Path(tmp)
         (scratch/shard).parent.mkdir(parents=True)
-        (scratch/shard).write_bytes((ROOT/shard).read_bytes())
+        existing = json.loads((ROOT/shard).read_bytes())
         (scratch/index.relative_to(ROOT)).write_text(json.dumps(
-            dict(schema_version=1, windows=delta, shards=[shard])))
+            dict(schema_version=1, windows=delta, shards=[])))
         assert shard_registry(scratch)["shards"] == [shard]
-        (ROOT/shard).write_bytes((scratch/shard).read_bytes())
+        # Existing rows can have other component allocations. Leave them in place.
+        existing["windows"].extend(json.loads((scratch/shard).read_bytes())["windows"])
+        (ROOT/shard).write_text(json.dumps(existing, separators=(",", ":")) + "\n")
     doc["windows"] = [w for w in doc["windows"] if not w["id"].startswith(WINDOW_PREFIX)]
     index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n")

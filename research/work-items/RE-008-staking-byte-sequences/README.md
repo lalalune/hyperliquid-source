@@ -2,6 +2,24 @@
 
 Linux x86-64 node #115, artifacts/node/115/hl-node, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+
+## Registration against 930ad57561
+
+Main already covers ten baseline visitors, nine in harness-rematch-01
+and 0x1841ea0 in exact-copies-differing-callees. The rust-core-p02-state-drops
+shard covers 0x18a60e0. The foundation-map-drop-visit-seq shard
+now holds both map twins at 0x183a3b0 and 0x2fc07d0. Replay checks
+the extents and hashes of all thirteen controls. Only record 13
+(zero-based) enters fp-staking with its original relocation pointer.
+
+The increment is one relocation-qualified FDE at 0x183a8b0,
+1,310/1,442 equal raw positions, 35 relocation fields and
+1,302/1,302 equal unmasked positions. Its CFI stream (63 bytes)
+and LSDA (100 bytes) match. The 14-body totals below describe
+the experiments only.
+
+## Baseline question
+
 Static comparison only. At 8d937f7e7f the staking shard covered the calling
 MessagePack readers but lacked these ten direct callees. Can the existing
 [vote-tracker](../RE-008-alt-vote-trackers/harness/l/src/lib.rs) and
@@ -113,11 +131,14 @@ make verify catalogue-check
 To regenerate, run `python3 -B "$p/census.py" work/target-vote/release/deps work/target-stake/release/deps "$out/g/build/release/deps" --write`,
 then `python3 -B "$p/register.py"` and `make catalogue`. The packet adapter
 runs register_census_delta and shard_registry on the staking delta so
-other inline registrations stay in place.
+other inline registrations stay in place. At a2c025de98, re-sharding the
+whole staking file also emitted action-wire and exchange shards, blocking
+the single-shard check. Apply the sharder just to the census delta and
+retain every existing row in its original shard.
 
 ## Following the error messages
 
-The ten registered bodies also provide a control for the limits of a
+The ten baseline bodies also provide a control for the limits of a
 relocation-qualified comparison. With the harnesses at b4817022ae, all ten
 matched but **eight of 27 diagnostic paths disagreed**. The following
 changes are confined to copies of those harnesses in work/. The historical
@@ -194,8 +215,7 @@ RE-008-node115-lifecycle-vec-from-btree-iter probe.
 | 0x2447f90..0x244833a | dying_next | 906/938 | 8 | 59 | 20 |
 | 0x246e3a0..0x246e42b | drop_in_place of BTreeSet | 135/139 | 1 | 27 | 0 |
 
-Only the first row is an additional staking window. The other three
-are already registered library code. Two clean compilations produced
+All four rows have existing registrations. Two clean compilations produced
 the same four relocation-qualified bodies, 2,061/2,142 raw positions
 and all 2,058 unmasked positions equal. The same four-byte masks
 and corruption controls as above apply. The two-codegen-unit object
@@ -287,3 +307,14 @@ relocation qualification. The new comparison does not establish
 placement, key ownership, callee closure or full staking identity.
 Next inspect how the 0x1c37fa0 caller decodes keys on its normal
 map path to distinguish these layouts.
+
+## Catalogue validation
+
+On 6190e92a5d, the five-window staking registration passed the catalogue
+check but failed test_dependency_bytes_do_not_count_as_first_party.
+The dependency added by ad48e941f3 uses the label "partial". Replayed
+`python3 -B research/work-items/RE-010-p15-trailing-stop-content-partial/compare.py`
+and `python3 -B -m unittest tests.test_trailing_stop_content_partial_115`.
+The catalogue test now checks that specific label and exact unmasked
+difference at offset 6079. All unmatched rows still count as failures
+of byte identity. No change to that dependency, its owner or its evidence.

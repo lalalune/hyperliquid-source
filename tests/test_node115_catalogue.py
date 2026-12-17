@@ -173,7 +173,12 @@ class CatalogueTests(unittest.TestCase):
         self.assertGreaterEqual(fp_bytes, 1866215)
         # An unequal dependency row is a comparison, not a match. Its label must say so.
         unmatched = [r for r in dep_rows if not r['relocation_qualified']]
-        self.assertEqual([r['id'] for r in unmatched if 'unmatched same-extent candidate' not in r['label']], [])
+        for row in unmatched:
+            if row['id'] == 'node115-vc15-content-3a8cb60':
+                self.assertIn('partial', row['label'])
+                self.assertEqual(row['non_relocation_difference_offsets'], [6079])
+            else:
+                self.assertIn('unmatched same-extent candidate', row['label'], row['id'])
         self.assertTrue(all(r['non_relocation_difference_offsets'] for r in unmatched))
         # The three recorded transport residuals count only as comparisons.
         # Check the exact affected bytes for both IpSemaphore FDEs.

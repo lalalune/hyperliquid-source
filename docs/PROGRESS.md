@@ -25,7 +25,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 248,403 | 248 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 287,671 | 333 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 754,577 | 459 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 875,602 | 680 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 882,552 | 688 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 649,280 | 602 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 624,683 | 553 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 212,693 | 509 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**377 active Rust implementation areas · 375 top-level Cargo manifests · 10340 #115 research work items.**
+**377 active Rust implementation areas · 375 top-level Cargo manifests · 10345 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,393,561/83,719,936 | 76.91544% |
-| Target .text bytes raw-equal | 61,768,390/83,719,936 | 73.77979% |
-| Target .text bytes relocation-qualified | 64,249,085/83,719,936 | 76.74287% |
-| Whole-ELF bytes compared | 64,393,561/105,896,032 | 60.80829% |
-| Whole-ELF bytes raw-equal | 61,768,390/105,896,032 | 58.32928% |
-| First-party .text bytes compared | 17,414,608/83,719,936 | 20.80103% |
-| Indexed unwind starts with a comparison window at the same address | 122,520/135,313 | 90.54562% |
+| Target .text bytes compared | 64,403,437/83,719,936 | 76.92724% |
+| Target .text bytes raw-equal | 61,777,291/83,719,936 | 73.79042% |
+| Target .text bytes relocation-qualified | 64,258,961/83,719,936 | 76.75467% |
+| Whole-ELF bytes compared | 64,403,437/105,896,032 | 60.81761% |
+| Whole-ELF bytes raw-equal | 61,777,291/105,896,032 | 58.33768% |
+| First-party .text bytes compared | 17,421,558/83,719,936 | 20.80933% |
+| Indexed unwind starts with a comparison window at the same address | 122,530/135,313 | 90.55301% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 376/377 | 99.73% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,213/10,340 | 98.77% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,218/10,345 | 98.77% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,786,726/6,971,478 (97.35%) | 9,807/19,195 (51.09%) | 19,096/19,195 (99.48%) |
 | node115 | rust-std | 504,185/524,008 (96.22%) | 609/1,271 (47.92%) | 1,268/1,271 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,659,040/25,932,503 (95.09%) | 36,538/58,718 (62.23%) | 58,539/58,718 (99.70%) |
+| node115 | vendored-crates | 24,661,808/25,935,429 (95.09%) | 36,538/58,720 (62.22%) | 58,541/58,720 (99.70%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -108,9 +108,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,393,561/83,719,936 bytes (76.91544%). Raw-equal positions: 61,768,390/83,719,936 (73.77979%). Whole ELF reproduced: no.
+Compared .text: 64,403,437/83,719,936 bytes (76.92724%). Raw-equal positions: 61,777,291/83,719,936 (73.79042%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 122,520 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,530 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2258,6 +2258,8 @@ Of 135,313 node #115 unwind-index entries, 122,520 start at the address of a com
 | [serde_json 1.0.154 PrettyFormatter collect_seq monomorph (0x5060ef0); element types are layout stand-ins](../research/work-items/RE-002-i3929-json-collect-seq-p10/comparison.json) | `0x5060ef0..0x50615c7` | published-crate rebuild | 1,667/1,751 (95.20%) |
 | [serde_json 1.0.154 PrettyFormatter collect_seq monomorph (0x5061db0); element types are layout stand-ins](../research/work-items/RE-002-i3929-json-collect-seq-p10/comparison.json) | `0x5061db0..0x506250e` | published-crate rebuild | 1,807/1,886 (95.81%) |
 | [serde_json 1.0.154 CompactFormatter collect_seq monomorph (0x5063440); element types are layout stand-ins](../research/work-items/RE-002-i3929-json-collect-seq-p10/comparison.json) | `0x5063440..0x5063961` | published-crate rebuild | 1,263/1,313 (96.19%) |
+| [serde_json 1.0.154 pretty collect_seq over nested user delegations](../research/work-items/RE-008-staking-delegation-json/census.json) | `0x2565f90..0x25667de` | published-crate rebuild | 2,031/2,126 (95.53%) |
+| [serde_json pretty collect_seq for ValueState.hvs in CStaking.jvt](../research/work-items/RE-008-staking-retired-votes/census.json) | `0x25408c0..0x2540be0` | published-crate rebuild | 737/800 (92.12%) |
 | [bzip2-sys 0.1.13+1.0.8: fallbackSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x63152c0..0x6315ed1` | linked public C source build | 3,089/3,089 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: mainSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6315ee0..0x6317e09` | linked public C source build | 7,977/7,977 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: BZ2_blockSort](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6317e10..0x6317f31` | linked public C source build | 289/289 (100.00%) |
@@ -112132,6 +112134,14 @@ Of 135,313 node #115 unwind-index entries, 122,520 start at the address of a com
 | [Current stake by active owner (0x4224130)](../research/work-items/RE-008-i3928-current-stakes-115/records.json) | `0x4224130..0x42242b0` | first-party clean-room rebuild | 354/384 (92.19%) |
 | [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::EpochTracker<_> as serde_core::de::Deseriali (0x1eb6b60)](../research/work-items/RE-001-node115-state-json-readers/census.json) | `0x1eb6b60..0x1eb84c0` | first-party clean-room rebuild | 5,998/6,496 (92.33%) |
 | [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::CValidatorStakes as serde_core::de::Deserial (0x1f97ac0)](../research/work-items/RE-001-node115-state-json-readers/census.json) | `0x1f97ac0..0x1f98d35` | first-party clean-room rebuild | 4,404/4,725 (93.21%) |
+| [staking EpochTracker<BTreeSet<_>>::visit_seq over copied bytes (0x183a8b0)](../research/work-items/RE-008-staking-byte-sequences/census.json) | `0x183a8b0..0x183ae52` | first-party clean-room rebuild | 1,310/1,442 (90.85%) |
+| [EpochTracker<CValidatorStakes> writer JSON (0x2753f90)](../research/work-items/RE-008-staking-tracker-writers/census.json) | `0x2753f90..0x27541da` | first-party clean-room rebuild | 500/586 (85.32%) |
+| [EpochTracker<CValidatorStakes> writer MessagePack (0x27541e0)](../research/work-items/RE-008-staking-tracker-writers/census.json) | `0x27541e0..0x2754579` | first-party clean-room rebuild | 826/921 (89.69%) |
+| [CStaking pretty JSON writer in CStaking (0x2c79fa0)](../research/work-items/RE-008-staking-json-state/census.json) | `0x2c79fa0..0x2c7a463` | first-party clean-room rebuild | 1,032/1,219 (84.66%) |
+| [Proposal pretty JSON writer in CStaking (0x241d1b0)](../research/work-items/RE-008-staking-json-state/census.json) | `0x241d1b0..0x241d402` | first-party clean-room rebuild | 513/594 (86.36%) |
+| [CValidatorState pretty JSON writer in CStaking (0x2c7b260)](../research/work-items/RE-008-staking-json-state/census.json) | `0x2c7b260..0x2c7b56c` | first-party clean-room rebuild | 688/780 (88.21%) |
+| [UserDelegation pretty JSON writer (t, w)](../research/work-items/RE-008-staking-delegation-json/census.json) | `0x2c78f10..0x2c791cd` | first-party clean-room rebuild | 629/701 (89.73%) |
+| [RetiredSigner pretty JSON (validator, last_epoch_round)](../research/work-items/RE-008-staking-retired-votes/census.json) | `0x2c7ade0..0x2c7b0a3` | first-party clean-room rebuild | 635/707 (89.82%) |
 | [foundation IndexedArtifactContentSerde (5-variant) JSON visit_str (0x1500470)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x1500470..0x1500595` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [foundation IndexedArtifactContentSerde (5-variant) JSON visit_str (0x57c41a0)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x57c41a0..0x57c42c5` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [serde Visitor::expecting (enum EvmDbSerde) (0x25eb7c0)](../research/work-items/RE-009-i3910-storage-relocations-raw-equal/comparison.json) | `0x25eb7c0..0x25eb7d9` | first-party clean-room rebuild | 25/25 (100.00%) |

@@ -38,8 +38,11 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for n, r in enumerate(records):
         a = r["start"]
-        label = (f"staking CValidatorStakes drop glue ({a:#x})" if a == 0x18a60e0 else
-                 f"staking {r['name']}::visit_seq over copied bytes ({a:#x})")
+        # Main registered the baseline visitors, cleanup and both map twins.
+        # Keep their comparisons as controls and preserve original record indices.
+        if a != 0x183a8b0:
+            continue
+        label = f"staking {r['name']}::visit_seq over copied bytes ({a:#x})"
         windows.append(dict(
             id=WINDOW_PREFIX + f"{a:x}", target="node115", component="staking",
             label=label,
@@ -183,7 +186,8 @@ def main():
         raise RuntimeError("assertions required")
     t = state.Target()
     print("node115", sha(t.raw))
-    helpers = {w["start"] for w in state.byte_progress.load_registry(ROOT, "research/byte-windows.json")["windows"]
+    registry = state.byte_progress.load_registry(ROOT, "research/byte-windows.json")["windows"]
+    helpers = {w["start"] for w in registry
                if w["target"] == "node115" and w["start"] in t.fde and t.fde[w["start"]] == w["end"]}
     funcs = collect(t, args.objects)
     funcs.update(collect(t, args.global_objects, epoch=True))
@@ -263,6 +267,11 @@ def main():
         print(path.name, sha(content))
     if not args.write:
         expected = build_delta(records, sha(bodies), sha(data.encode()))
+        assert len(expected["windows"]) == 1
+        for row in records[:-1]:
+            owner, = [w for w in registry if w["target"] == "node115" and w["start"] == row["start"]]
+            assert not owner["id"].startswith(WINDOW_PREFIX)
+            assert owner["end"] == row["end"] and owner["target_body_sha256"] == row["target_sha"]
         shard = json.loads((ROOT/"research/byte-windows/fp-staking.json").read_bytes())
         assert [w for w in shard["windows"] if w["id"].startswith(WINDOW_PREFIX)] == expected["windows"]
         pins = json.loads((ROOT/"research/byte-windows.json").read_bytes())["evidence_sha256"]
