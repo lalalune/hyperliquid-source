@@ -99,11 +99,40 @@ pub struct Vote {
     pub weight: u64,
 }
 
+/// Fallible values within a proposal vote pair.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum VoteField {
+    Voter([u8; 20]),
+    Weight(u64),
+}
+
+impl VoteField {
+    pub fn append(self, out: &mut Vec<u8>) {
+        match self {
+            Self::Voter(bytes) => address(out, bytes),
+            Self::Weight(value) => super::append_uint(out, value),
+        }
+    }
+}
+
 impl Vote {
     /// The outer pair stays positional even when the inner record has keys.
     pub fn append(&self, out: &mut Vec<u8>, named: bool) {
+        self.try_append(out, named, &mut |buf, field| {
+            field.append(buf);
+            Ok::<_, std::convert::Infallible>(())
+        })
+        .unwrap();
+    }
+
+    fn try_append<E>(
+        &self,
+        out: &mut Vec<u8>,
+        named: bool,
+        write: &mut impl FnMut(&mut Vec<u8>, VoteField) -> Result<(), E>,
+    ) -> Result<(), E> {
         out.push(0x92);
-        address(out, self.voter);
+        write(out, VoteField::Voter(self.voter))?;
         out.push(if named { 0x82 } else { 0x92 });
         if named {
             append_name(out, "choice");
@@ -112,8 +141,30 @@ impl Vote {
         if named {
             append_name(out, "weight");
         }
-        super::append_uint(out, self.weight);
+        write(out, VoteField::Weight(self.weight))
     }
+}
+
+/// Write votes in iteration order. The callback writes each voter and
+/// weight (see VoteField::append). Its first error leaves the prefix
+/// intact and stops iteration, including inside Proposal::append.
+///
+/// # Panics
+/// The vote count must fit u32.
+pub fn try_append_votes<E>(
+    out: &mut Vec<u8>,
+    named: bool,
+    votes: impl ExactSizeIterator<Item = Vote>,
+    mut write: impl FnMut(&mut Vec<u8>, VoteField) -> Result<(), E>,
+) -> Result<(), E> {
+    array_header(
+        out,
+        u32::try_from(votes.len()).expect("MessagePack vote count"),
+    );
+    for vote in votes {
+        vote.try_append(out, named, &mut write)?;
+    }
+    Ok(())
 }
 
 #[test]
@@ -468,4 +519,82 @@ fn end_matches_calendar_and_proposal_wires() {
     ] {
         assert!(ProposalEnd::from_words(date, seconds, nanos).is_none());
     }
+}
+
+#[test]
+fn deep_vote_errors_stop_the_proposal() {
+    let log = include_str!(
+        "../../../research/work-items/RE-005-node115-action-named-wire/proposal-deep-errors/target.log"
+    );
+    let proposal = Proposal {
+        title: "",
+        description: "",
+        proposer: std::array::from_fn(|i| i as u8),
+        quorum: 0,
+        category: ProposalCategory::Accelerated,
+    };
+    let end = ProposalEnd::from_words((2024 << 13) + 60 * 16 + 1, 86399, 1).unwrap();
+    let mut full = ["", ""];
+    let mut counts = [0; 2];
+    for line in log.lines() {
+        let f: Vec<_> = line.split_whitespace().collect();
+        if !matches!(f[0], "wire" | "fault") {
+            continue;
+        }
+        let mode = usize::from(f[1] == "1");
+        let named = mode == 1;
+        let fault = f[0] == "fault";
+        let failure =
+            fault.then(|| 2 * f[2].parse::<usize>().unwrap() + f[3].parse::<usize>().unwrap());
+        let mut out = b"abc".to_vec();
+        let mut calls = 0;
+        let mut visited = 0;
+        let votes = (0u8..71).map(|i| {
+            visited += 1;
+            Vote {
+                voter: [i; 20],
+                choice: super::VoteChoice::from_tag(i % 3),
+                weight: 127 + u64::from(i),
+            }
+        });
+        let result = proposal.append(
+            &mut out,
+            named,
+            |buf| {
+                end.append(buf);
+                Ok(())
+            },
+            |buf| {
+                try_append_votes(buf, named, votes, |buf, field| {
+                    let index = calls;
+                    calls += 1;
+                    if Some(index) == failure {
+                        return Err((1u64, 0x1234u64));
+                    }
+                    field.append(buf);
+                    Ok(())
+                })
+            },
+        );
+        assert_eq!(&out[..3], b"abc");
+        let hex: String = out[3..].iter().map(|b| format!("{b:02x}")).collect();
+        if let Some(index) = failure {
+            let (tag, data) = result.unwrap_err();
+            let status: String = [1u64 << 63, tag, data]
+                .into_iter()
+                .flat_map(u64::to_le_bytes)
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            assert_eq!(status, f[5]);
+            assert_eq!((calls, visited), (index + 1, index / 2 + 1));
+            assert_eq!(hex, &full[mode][..2 * f[4].parse::<usize>().unwrap()]);
+        } else {
+            result.unwrap();
+            full[mode] = f[2];
+            assert_eq!(hex, full[mode]);
+            assert_eq!((calls, visited), (142, 71));
+        }
+        counts[usize::from(fault)] += 1;
+    }
+    assert_eq!(counts, [2, 44]);
 }
