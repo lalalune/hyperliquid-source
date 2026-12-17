@@ -152,7 +152,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**363 active Rust implementation areas · 363 top-level Cargo manifests · 8528 #115 research work items.**
+**364 active Rust implementation areas · 364 top-level Cargo manifests · 8530 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -167,15 +167,15 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 54,831,889/83,719,936 | 65.49442% |
-| Target .text bytes raw-equal | 52,826,736/83,719,936 | 63.09935% |
+| Target .text bytes raw-equal | 52,829,003/83,719,936 | 63.10206% |
 | Target .text bytes relocation-qualified | 54,612,409/83,719,936 | 65.23226% |
 | Whole-ELF bytes compared | 54,831,889/105,896,032 | 51.77898% |
-| Whole-ELF bytes raw-equal | 52,826,736/105,896,032 | 49.88547% |
+| Whole-ELF bytes raw-equal | 52,829,003/105,896,032 | 49.88761% |
 | First-party .text bytes compared | 12,857,629/83,719,936 | 15.35791% |
 | Indexed unwind starts with a comparison window at the same address | 111,289/135,313 | 82.24561% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
-| Active `src/` Rust areas registered in `components.json` | 363/363 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,415/8,528 | 98.67% |
+| Active `src/` Rust areas registered in `components.json` | 364/364 | 100.00% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,417/8,530 | 98.68% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -231,7 +231,7 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 65.49442% | 52,826,736/54,831,889 (96.34%) | 68,556/111,302 (61.59%) | 110,553/111,302 (99.33%) |
+| **Node #115 total** | 65.49442% | 52,829,003/54,831,889 (96.35%) | 68,556/111,302 (61.59%) | 110,553/111,302 (99.33%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | rust-alloc | 6.94294% | 5,709,827/5,812,623 (98.23%) | 5,520/9,200 (60.00%) | 9,115/9,200 (99.08%) |
