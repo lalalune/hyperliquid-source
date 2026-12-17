@@ -50,7 +50,7 @@ pub const BRIDGE2_WITHDRAWAL_BALANCE_BUG_MSG: &str = "bridge2 withdrawal balance
 pub const BRIDGE2_OK_DISCRIMINANT: u16 = 0x1a2;
 
 /// Element byte stride (`0x68` = 104 B) of the `finished_deposits_data` ring at `Bridge2 + 0x160..+0x178`
-/// (`0x44d7d4b` and `bridge-state-serializer-115`).
+/// (`bridge-state-serializer-115`). The same stride at `0x44d7d4b` indexes withdrawals at +0x98.
 pub const BRIDGE2_DEPOSIT_RING_STRIDE: usize = 0x68;
 
 /// Checked withdrawal debit modeling `0x44d8454..0x44d8511` (`sub rax, r14; jb panic`).
@@ -89,4 +89,65 @@ pub fn withdrawal_entry(
         return Err(WithdrawalEntryError::Forwarded(image));
     }
     Ok(image[2..34].try_into().unwrap())
+}
+
+/// Logical arguments ready for the owner+0xb8 helper at 0x44d7df5.
+/// The remaining context arguments and helper effects are outside this view.
+#[derive(Debug, PartialEq, Eq)]
+pub struct WithdrawalHandoff {
+    pub key: crate::BridgeRequestKey,
+    pub prefix: [u8; 32],
+    pub tagged_lookup: [u8; 33],
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum WithdrawalLookupError {
+    Entry(WithdrawalEntryError),
+    /// Both outer and nested misses write the same u16 at 0x44d7d90.
+    MissingRequest,
+}
+
+impl WithdrawalLookupError {
+    pub fn result_word(&self) -> u16 {
+        match self {
+            Self::MissingRequest => 0x94,
+            Self::Entry(WithdrawalEntryError::AmountOutOfRange(_)) => 0x154,
+            Self::Entry(WithdrawalEntryError::Forwarded(image)) => {
+                u16::from_le_bytes([image[0], image[1]])
+            }
+        }
+    }
+}
+
+/// Check a native input prefix against the singleton requests created by
+/// apply_bridge_request_mutation. This stops before the next helper call.
+pub fn lookup_fresh_withdrawal(
+    state: &crate::WithdrawalMutationState,
+    input: &[u8; 88],
+    lookup: impl FnOnce() -> [u8; 112],
+) -> Result<WithdrawalHandoff, WithdrawalLookupError> {
+    use WithdrawalLookupError::{Entry, MissingRequest};
+
+    let amount = u64::from_le_bytes(input[40..48].try_into().unwrap());
+    let payload = withdrawal_entry(amount, lookup).map_err(Entry)?;
+    let key = crate::BridgeRequestKey {
+        word: u64::from_le_bytes(input[32..40].try_into().unwrap()),
+        address: input[48..68].try_into().unwrap(),
+    };
+    let request = &state
+        .requests
+        .get(&key)
+        .ok_or(MissingRequest)?
+        .nested_request;
+    if request.recipient != input[68..88] || request.amount != amount {
+        return Err(MissingRequest);
+    }
+
+    let mut tagged_lookup = [1; 33];
+    tagged_lookup[1..].copy_from_slice(&payload);
+    Ok(WithdrawalHandoff {
+        key,
+        prefix: input[..32].try_into().unwrap(),
+        tagged_lookup,
+    })
 }
