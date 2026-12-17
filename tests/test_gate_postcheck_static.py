@@ -175,5 +175,51 @@ class GatePostcheckPacketTest(unittest.TestCase):
             gp.analyze(bytes(data))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = gp
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasSet(set): pass
+        for make in (lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0, LyingBytes(b'x'), 1),
+                     lambda: m.read_string(0, b'x', 1.0),
+                     lambda: m.section_name(0, 'x'),
+                     lambda: m.check(1, 'x'),
+                     lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha('x'),
+                     lambda: m.owners(LyingBytes(b'x')),
+                     lambda: m.frame_lines('x'),
+                     lambda: m.objdump_text(b'x', AliasStr('gate_c')),
+                     lambda: m.exports(LyingBytes(b'x'), 'gate_c'),
+                     lambda: m.aligned_text(b'x', AliasStr('gate_c')),
+                     lambda: m.classify_accesses(AliasStr(''), {'rbx'}),
+                     lambda: m.classify_accesses('', ['rbx']),
+                     lambda: m.classify_accesses('', AliasSet({'rbx'})),
+                     lambda: m._hexsites(AliasDict({})),
+                     lambda: m.full_census('', AliasSet()),
+                     lambda: m.rip_map(b'x', AliasStr('gate_c')),
+                     lambda: m.rela_entries(LyingBytes(b'x')),
+                     lambda: m.dynsym_name(b'x', 1.0),
+                     lambda: m.slot_census('x'),
+                     lambda: m.tables_census(LyingBytes(b'x')),
+                     lambda: m.funnel_census(b'x', AliasStr('gate_c')),
+                     lambda: m.pins_census('x'),
+                     lambda: m.small_maps(LyingBytes(b'x')),
+                     lambda: m.postcheck_calls('x'),
+                     lambda: m.gate_census(b'x', AliasStr('gate_c')),
+                     lambda: m.strings_census(LyingBytes(b'x')),
+                     lambda: m.derive('x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate('x')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.check(True, 'x')
+        self.assertEqual(m._hexsites({}), {})
+        self.assertEqual(m.classify_accesses('', {'rbx'}),
+                         ({}, {}, {}, {}))
+
+
 if __name__ == '__main__':
     unittest.main()
