@@ -24,7 +24,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 39,544 | 158 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 46,994 | 141 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 52,787 | 184 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 125,594 | 420 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 135,086 | 310 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
@@ -82,9 +82,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,513,869/83,719,936 bytes (36.44755%). Raw-equal positions: 30,032,343/83,719,936 (35.87239%). Whole ELF reproduced: no.
+Compared .text: 30,519,589/83,719,936 bytes (36.45439%). Raw-equal positions: 30,037,477/83,719,936 (35.87852%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,133 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,138 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79240,5 +79240,10 @@ Of 135,313 node #115 unwind-index entries, 79,133 start at the address of a comp
 | [Bridge last pruned deposit block number field](../research/work-items/RE-011-node115-bridge-identity-batch-13/records.json) | `0x5b6b0f0..0x5b6b181` | Rust 1.95.0 MessagePack unsigned field with independent ELF placement | 145/145 (100.00%) |
 | [Consensus stakes history (0x595e5c0)](../research/work-items/RE-008-node115-consensus-identity-batch-9/records.json) | `0x595e5c0..0x595e80a` | first-party clean-room rebuild | 544/586 (92.83%) |
 | [Consensus jailed validators history (0x595c3a0)](../research/work-items/RE-008-node115-consensus-identity-batch-9/records.json) | `0x595c3a0..0x595c5f3` | first-party clean-room rebuild | 553/595 (92.94%) |
+| [HyperEVM read precompile 0x0806 perp mark price (0x38e76f0)](../research/work-items/RE-011-node115-evm-identity-batch-3/records.json) | `0x38e76f0..0x38e7c86` | first-party clean-room rebuild | 1,284/1,430 (89.79%) |
+| [HyperEVM read precompile 0x0807 perp oracle price (0x38e8e40)](../research/work-items/RE-011-node115-evm-identity-batch-3/records.json) | `0x38e8e40..0x38e93d5` | first-party clean-room rebuild | 1,283/1,429 (89.78%) |
+| [HyperEVM read precompile 0x0808 spot price (0x38e35f0)](../research/work-items/RE-011-node115-evm-identity-batch-3/records.json) | `0x38e35f0..0x38e3b36` | first-party clean-room rebuild | 1,222/1,350 (90.52%) |
+| [HyperEVM read precompile 0x080e best bid and offer (0x38e0100)](../research/work-items/RE-011-node115-evm-identity-batch-3/records.json) | `0x38e0100..0x38e0693` | first-party clean-room rebuild | 1,276/1,427 (89.42%) |
+| [Node error to precompile halt conversion (0x3d4eb60)](../research/work-items/RE-011-node115-evm-identity-batch-3/records.json) | `0x3d4eb60..0x3d4ebb4` | first-party clean-room rebuild | 69/84 (82.14%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
