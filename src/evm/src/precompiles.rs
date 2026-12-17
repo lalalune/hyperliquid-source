@@ -593,7 +593,7 @@ impl SpotSnapshot<'_> {
         Some(0..count)
     }
 
-    /// Execute 0x0808 with decoded books and a complete metadata snapshot.
+    /// Execute 0x0808 with decoded books. Direct exclusion hits need no maps.
     /// Dense entries must agree with the native hash indices. Only singleton
     /// token memberships are observable here. None denotes an adapter failure.
     pub fn execute(
@@ -606,8 +606,9 @@ impl SpotSnapshot<'_> {
             Ok(asset) => asset,
             Err(output) => return Some(output),
         };
-        self.execute_with_price(asset, input.len(), gas_limit, |state, spot| {
-            state.snapshot_price(spot, books, *self)
+        self.execute_with_price(asset, input.len(), gas_limit, |spot, paired| match paired {
+            Some((state, token)) => state.price_for_route(spot, books, &token, false),
+            None => Some(books.get(spot)?.fallback_price()),
         })
     }
 
@@ -632,14 +633,13 @@ impl SpotSnapshot<'_> {
             state: 0,
         };
         snapshot.state = snapshot.word(context, 0x10)?;
-        snapshot.execute_with_price(asset, input.len(), gas_limit, |state, spot| {
+        snapshot.execute_with_price(asset, input.len(), gas_limit, |spot, paired| {
             let books = snapshot.word(context, 0x28)?;
             if books == 0 {
                 return None;
             }
-            let (token, excluded) = snapshot.pricing_route(spot)?;
             let load = |index| SpotBook::from_snapshot(image, base, books, index);
-            if !excluded {
+            if let Some((state, token)) = paired {
                 let mut missing = false;
                 let paired = state.paired_price(spot, &token, |index| {
                     let book = load(index);
@@ -662,12 +662,23 @@ impl SpotSnapshot<'_> {
         asset: u32,
         len: usize,
         gas_limit: u64,
-        price: impl FnOnce(&SpotReadState<'_>, usize) -> Option<u64>,
+        price: impl FnOnce(usize, Option<(&SpotReadState<'_>, u64)>) -> Option<u64>,
     ) -> Option<ReadPrecompileOutput> {
         // 0x38e3802 needs only the count to reject a direct index.
-        if asset < 10_000 && u64::from(asset) >= self.word(self.state, 0x20)? {
-            return Some(spot_range_error(asset));
-        }
+        let direct_token = if asset < 10_000 {
+            if u64::from(asset) >= self.word(self.state, 0x20)? {
+                return Some(spot_range_error(asset));
+            }
+            let spot = asset as usize;
+            let (token, excluded) = self.pricing_route(spot)?;
+            // Equality at 0x3c115f3 goes straight to the local book.
+            if excluded {
+                return Some(spot_output(len, gas_limit, price(spot, None)?));
+            }
+            Some(token)
+        } else {
+            None
+        };
         let spots = self.word(self.state, 0x18)?;
         let spot_tokens = self
             .records(0x18, 32)?
@@ -718,6 +729,13 @@ impl SpotSnapshot<'_> {
             Ok(spot) => spot,
             Err(output) => return Some(output),
         };
-        Some(spot_output(len, gas_limit, price(&state, spot)?))
+        let paired = match direct_token {
+            Some(token) => Some((&state, token)),
+            None => {
+                let (token, excluded) = self.pricing_route(spot)?;
+                (!excluded).then_some((&state, token))
+            }
+        };
+        Some(spot_output(len, gas_limit, price(spot, paired)?))
     }
 }

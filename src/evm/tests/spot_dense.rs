@@ -186,3 +186,39 @@ fn admission_before_state_but_pricing_before_final_gas() {
     put(&mut complete, 0xc28, 0);
     assert_eq!(native(&complete, 1, 3111), None);
 }
+
+#[test]
+fn direct_tree_hit_skips_maps_but_requires_local_book() {
+    let books = [SpotBook {
+        first_levels: [-10, 90],
+        last_price: 50,
+    }; 2];
+    let mut image = context_image(&books);
+    let mut bytes = vec![0; 32];
+    bytes[31] = 50;
+    let expected = Some(ReadPrecompileOutput::Ok {
+        gas_used: 3112,
+        bytes,
+    });
+    put(&mut image, 0x210, BASE + 0x2200);
+    put(&mut image, 0x218, 1);
+    put(&mut image, 0x2208, 1);
+    image[0x2262] = 1;
+    put(&mut image, 0x2270, BASE + 0x2300);
+    put(&mut image, 0x2308, 2);
+    image[0x2362] = 1;
+    put(&mut image, 0x68, u64::MAX);
+    assert_eq!(run(&image, &books, 1), expected);
+    assert_eq!(native(&image, 1, 3112), expected);
+    assert_eq!(
+        native(&image, 1, 3111),
+        Some(ReadPrecompileOutput::OutOfGas)
+    );
+    assert_eq!(native(&image, 100_000_031, 3112), None);
+    assert_eq!(run(&image, &books[..1], 1), None);
+    put(&mut image, 0x2308, 3);
+    assert_eq!(native(&image, 1, 3112), None);
+    put(&mut image, 0x2308, 2);
+    put(&mut image, 0xd10, 1);
+    assert_eq!(native(&image, 1, 3111), None);
+}
