@@ -315,8 +315,44 @@ def test_null_qword_node_spelling():
             check("null qword node raises: %r" % null_node, False)
 
 
+def test_output_gate_precedes_key_and_tree_walk():
+    for absent in ((False, True), (True, False), (False, False)):
+        for key in (None, 0, 1 << 64):
+            hooks = RecordingHooks()
+            node = Node(key)
+            result = lookup_52660(key, 3, 5, node, hooks, *absent)
+            check("null output returns before using key",
+                  result == 0 and hooks.events == [] and node.fields == {})
+
+
+def test_null_links_preserve_the_lower_bound_candidate():
+    for null in (None, 0, 1 << 64):
+        for root, expected in (
+                (null, None),
+                (TreeNode(2, right=null), None),
+                (TreeNode(4, left=null), 4),
+                (TreeNode(4, left=TreeNode(2, right=null)), 4),
+                (TreeNode(2, right=TreeNode(5, left=null)), None),
+                (TreeNode(3, left=null), 3)):
+            node = Node(Key(root))
+            hooks = RecordingHooks()
+            flag = finalize_6c680(node, 3, 5, hooks)
+            fields = {FLAG_OFFSET: int(expected is not None)}
+            calls = ["aux_lookup"]
+            if expected is not None:
+                fields[OUT1_OFFSET] = expected
+                calls.append("payload")
+            calls.append("aux_release")
+            check("lower bound and exclusive upper limit",
+                  flag == fields[FLAG_OFFSET] and node.fields == fields)
+            check("one release on each walk exit",
+                  [event[0] for event in hooks.events] == calls)
+
+
 def main():
     test_constants()
+    test_output_gate_precedes_key_and_tree_walk()
+    test_null_links_preserve_the_lower_bound_candidate()
     test_wrapper_null_node_raises()
     test_wrapper_null_key_stores_zero_and_calls_nothing()
     test_lookup_null_key_raises()

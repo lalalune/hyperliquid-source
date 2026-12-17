@@ -115,10 +115,11 @@ def lookup_52660(key, value1, value2, node, hooks,
     out1_present or out2_present as False models a null out
     pointer, which returns 0 before any callee runs.
     """
-    if _is_null_pointer(key):
-        raise ValueError("null key")
+    # 0x5d52672..0x5d52699 returns before forming key + 0x988.
     if not out1_present or not out2_present:
         return 0
+    if _is_null_pointer(key):
+        raise ValueError("null key")
     # value1/value2 arrive in registers and the compared field is a
     # qword, so all three are read at unsigned 64-bit width.
     value1 = _exact(value1, "value1")
@@ -131,7 +132,9 @@ def lookup_52660(key, value1, value2, node, hooks,
     try:
         current = key.root
         candidate = key.header
-        while current is not None:
+        # Root, left and right each have their own qword test. A null
+        # child terminates the walk while keeping any earlier candidate.
+        while not _is_null_pointer(current):
             if _exact(current.key, "node key") < value1:
                 current = current.right
             else:
