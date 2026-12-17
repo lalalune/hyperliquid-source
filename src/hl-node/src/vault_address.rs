@@ -6,8 +6,10 @@
 //! name another account. On the testnet and the mainnet, HLP can be named only by
 //! three vault actions. Then a vault is looked up (`0x55e8d30`), and else a
 //! sub-account (`+0x3ca0`), whose owner has to be the account of the key. Only
-//! class 0 acts for a sub-account. The account that it names takes the place of
-//! the account of the key at `+3`, which the handler gets (`0x22ec9e1`).
+//! class 0 acts for a sub-account. For a vault, the assets of the action have to
+//! be perpetuals of the first DEX (`0x4d90ba0`), and the account of the key has to
+//! lead it. The account that it names takes the place of the account of the key
+//! at `+3`, which the handler gets (`0x22ec9e1`).
 
 use action_wire::Address;
 use global_constants::ChainName;
@@ -34,6 +36,25 @@ pub(crate) const TAG_UNKNOWN_ACCOUNT: u16 = 7;
 pub(crate) const TAG_NOT_THE_OWNER: u16 = 0xeb;
 /// `0x592272f`: a vault action for a sub-account.
 pub(crate) const TAG_VAULT_ACTION: u16 = 0xea;
+/// `0x5922717`: the account of the key does not lead the vault.
+pub(crate) const TAG_NOT_THE_LEADER: u16 = 0x80;
+/// `0x46aadf7`: no perpetual with that asset.
+pub(crate) const TAG_NO_ASSET: u16 = 0x64;
+/// `0x4d90cdd`: over 10,000 rows of a cancel or a `batchModify`.
+pub(crate) const TAG_TOO_LONG: u16 = 0x158;
+/// The rows that `0x4d90ba0` allows in a cancel or a `batchModify`.
+pub(crate) const MAX_ROWS: usize = 10_000;
+
+/// An action that names another account.
+pub(crate) struct Action<A> {
+    /// Its index, `tag - 0x86`.
+    pub index: usize,
+    pub named: Address,
+    /// The account that the key acts for.
+    pub account: Address,
+    /// The assets that `0x4d90ba0` reads, or its tag. Read only for a vault.
+    pub assets: A,
+}
 
 /// The class of `0x36c2fa0`, or `None` for `multiSig`.
 pub(crate) fn class(index: usize) -> Option<u8> {
@@ -48,16 +69,17 @@ pub(crate) fn class(index: usize) -> Option<u8> {
     }
 }
 
-/// The account that the action of variant `index` acts for, when it names
-/// `named` and the key acts for `account`. The outer error refuses the block.
+/// The account that `action` acts for. `markets` is the number of perpetuals of
+/// the first DEX, `leader` gives the leader of a vault, and `owner` the owner of
+/// a sub-account. The outer error refuses the block.
 pub(crate) fn resolve(
     chain: ChainName,
-    index: usize,
-    named: Address,
-    account: Address,
-    is_vault: impl Fn(&Address) -> bool,
+    action: Action<impl FnOnce() -> Result<Result<Vec<u32>, u16>, String>>,
+    markets: usize,
+    leader: impl Fn(&Address) -> Option<Address>,
     owner: impl Fn(&Address) -> Option<Address>,
 ) -> Result<Result<Address, u16>, String> {
+    let Action { index, named, account, assets } = action;
     let Some(class) = class(index) else {
         return Err("a multiSig action that names another account is not implemented".into());
     };
@@ -72,11 +94,25 @@ pub(crate) fn resolve(
     if hlp == Some(named) && !HLP_ACTIONS.contains(&index) {
         return Ok(Err(TAG_NOT_FOR_ANOTHER));
     }
-    if is_vault(&named) {
-        // `0x4d90ba0` gives the perpetual DEXs of the assets that the action
-        // names, and only the first is allowed. Then the account of the key
-        // has to lead the vault.
-        return Err("acting for a vault is not implemented".into());
+    if let Some(first) = leader(&named) {
+        // A vault that leads it passes the lead on, once (`0x55e8e6f`).
+        let leader = leader(&first).unwrap_or(first);
+        let assets = match assets()? {
+            Ok(assets) => assets,
+            Err(tag) => return Ok(Err(tag)),
+        };
+        // `0x46aac00` looks each asset up, and the first error ends the loop.
+        // Each perpetual adds the asset / 10,000 to the set of DEXs, from
+        // which the first is taken out.
+        for asset in assets {
+            if asset >= 10_000 {
+                return Err("an asset of a spot pair or of another DEX for a vault is not implemented".into());
+            }
+            if asset as usize >= markets {
+                return Ok(Err(TAG_NO_ASSET));
+            }
+        }
+        return Ok(if leader == account { Ok(named) } else { Err(TAG_NOT_THE_LEADER) });
     }
     Ok(match owner(&named) {
         None => Err(TAG_UNKNOWN_ACCOUNT),
@@ -93,10 +129,23 @@ mod tests {
     const OWNER: Address = [1; 20];
     const SUB: Address = [2; 20];
     const VAULT_ADDRESS: Address = [3; 20];
+    /// A vault that `VAULT_ADDRESS` leads.
+    const CHILD: Address = [4; 20];
+    const MARKETS: usize = 2;
+
+    fn with(chain: ChainName, index: usize, named: Address, account: Address, assets: Result<Vec<u32>, u16>) -> Result<Result<Address, u16>, String> {
+        let owner = |address: &Address| (*address == SUB).then_some(OWNER);
+        let leader = |address: &Address| match *address {
+            VAULT_ADDRESS => Some(OWNER),
+            CHILD => Some(VAULT_ADDRESS),
+            _ => None,
+        };
+        let action = Action { index, named, account, assets: || Ok(assets) };
+        resolve(chain, action, MARKETS, leader, owner)
+    }
 
     fn run(chain: ChainName, index: usize, named: Address, account: Address) -> Result<Result<Address, u16>, String> {
-        let owner = |address: &Address| (*address == SUB).then_some(OWNER);
-        resolve(chain, index, named, account, |address| *address == VAULT_ADDRESS, owner)
+        with(chain, index, named, account, Ok(vec![]))
     }
 
     #[test]
@@ -120,7 +169,6 @@ mod tests {
         assert_eq!(run(chain, order, OWNER, OWNER), Ok(Err(7)));
         assert_eq!(run(chain, vault_transfer, SUB, OWNER), Ok(Err(0xea)));
         assert_eq!(run(chain, vault_transfer, SUB, SUB), Ok(Err(0xeb)));
-        assert!(run(chain, order, VAULT_ADDRESS, OWNER).is_err());
         // HLP of each chain.
         assert_eq!(run(chain, order, HLP_TESTNET, OWNER), Ok(Err(0x15)));
         assert_eq!(run(chain, create_vault, HLP_TESTNET, OWNER), Ok(Err(7)));
@@ -129,5 +177,31 @@ mod tests {
         assert_eq!(run(ChainName::Mainnet, vault_transfer, HLP_MAINNET, OWNER), Ok(Err(7)));
         assert_eq!(run(ChainName::Local, order, HLP_TESTNET, OWNER), Ok(Err(7)));
         assert!(run(chain, MULTI_SIG, SUB, OWNER).is_err());
+    }
+
+    #[test]
+    fn a_vault_takes_actions_of_its_leader_on_the_first_dex() {
+        let (order, vault_transfer) = (14, 44);
+        let chain = ChainName::Testnet;
+        let assets = |assets: &[u32]| Ok(assets.to_vec());
+        // Vault actions too, unlike for a sub-account.
+        assert_eq!(run(chain, vault_transfer, VAULT_ADDRESS, OWNER), Ok(Ok(VAULT_ADDRESS)));
+        assert_eq!(with(chain, order, VAULT_ADDRESS, OWNER, assets(&[0, 1, 1])), Ok(Ok(VAULT_ADDRESS)));
+        assert_eq!(with(chain, order, VAULT_ADDRESS, SUB, assets(&[0])), Ok(Err(0x80)));
+        // The assets come before the leader, and the first error ends them.
+        assert_eq!(with(chain, order, VAULT_ADDRESS, SUB, assets(&[2])), Ok(Err(0x64)));
+        assert_eq!(with(chain, order, VAULT_ADDRESS, OWNER, assets(&[1, 9_999, 10_000])), Ok(Err(0x64)));
+        assert!(with(chain, order, VAULT_ADDRESS, OWNER, assets(&[10_000, 2])).is_err());
+        assert!(with(chain, order, VAULT_ADDRESS, OWNER, assets(&[110_000])).is_err());
+        assert_eq!(with(chain, order, VAULT_ADDRESS, SUB, Err(0x158)), Ok(Err(0x158)));
+        // The leader of a vault that leads another one acts for both.
+        assert_eq!(run(chain, order, CHILD, OWNER), Ok(Ok(CHILD)));
+        assert_eq!(run(chain, order, CHILD, VAULT_ADDRESS), Ok(Err(0x80)));
+        // The class and HLP come first.
+        let hlp = |address: &Address| (*address == HLP_TESTNET).then_some(OWNER);
+        let action = Action { index: order, named: HLP_TESTNET, account: OWNER, assets: || Ok(Ok(vec![])) };
+        assert_eq!(resolve(chain, action, MARKETS, hlp, |_| None), Ok(Err(0x15)));
+        let action = Action { index: vault_transfer, named: HLP_TESTNET, account: OWNER, assets: || Ok(Ok(vec![])) };
+        assert_eq!(resolve(chain, action, MARKETS, hlp, |_| None), Ok(Ok(HLP_TESTNET)));
     }
 }
