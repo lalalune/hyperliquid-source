@@ -817,6 +817,11 @@ impl ValidatorLifecycleState {
         rows.into_iter().collect()
     }
 
+    /// Vote pass of 0x3c35fe0, before the jail and manual unjail clocks.
+    pub fn prune_jail_votes(&mut self, now: JailingTime) {
+        crate::jailing::prune_jail_votes(now, &mut self.jail_votes);
+    }
+
     /// Peer vote at 0x3c3c552 after admission. Supply the selected rows
     /// of the exact epoch, or None for the missing lookup edge.
     pub fn vote_to_jail_from_snapshot(

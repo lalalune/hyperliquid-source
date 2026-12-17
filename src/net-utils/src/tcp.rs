@@ -308,6 +308,51 @@ pub fn write_frame<W: Write>(
     Ok((written as usize, compressed))
 }
 
+#[cfg(test)]
+mod send_traffic;
+
+fn write_recorded<W: Write>(
+    writer: &mut W,
+    payload: &[u8],
+    port: u16,
+    peer: IpAddr,
+    traffic: &mut TrafficRecorder,
+) -> Result<(usize, bool), TcpError> {
+    struct Metered<'a, W> {
+        inner: &'a mut W,
+        peer: IpAddr,
+        traffic: &'a mut TrafficRecorder,
+        start_chunk: bool,
+    }
+
+    impl<W: Write> Write for Metered<'_, W> {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            // FrameSender offers the whole remaining chunk on each attempt.
+            // #115 0x2b7af90 charges before I/O. Short writes and retries
+            // re-enter below the add until the chunk is exhausted.
+            if self.start_chunk {
+                self.traffic.record(Direction::Out, self.peer, buf.len());
+                self.start_chunk = false;
+            }
+            let n = self.inner.write(buf)?;
+            self.start_chunk = n == buf.len();
+            Ok(n)
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            self.inner.flush()
+        }
+    }
+
+    let mut metered = Metered {
+        inner: writer,
+        peer,
+        traffic,
+        start_chunk: true,
+    };
+    write_frame(&mut metered, payload, port)
+}
+
 /// Read a single 5-byte framed message from `reader`, using node #115's
 /// `node115-tcp-frame-plan` admission and `CHUNK_BYTES = 4_000_000` chunked reads,
 /// followed by size-checked LZ4 decompression when `header.flag == 1`.
@@ -413,18 +458,26 @@ impl FramedTcpStream {
         self.peer_addr
     }
 
+    /// Traffic counts each attempted wire chunk once, even on failure.
+    /// LZ4 statistics still require a successfully flushed frame.
     pub fn send_bytes(
         &mut self,
         payload: &[u8],
         lz4_stats: Option<&mut Lz4Stats>,
         traffic: Option<&mut TrafficRecorder>,
     ) -> Result<(), TcpError> {
-        let (wire_len, compressed) = write_frame(&mut self.stream, payload, self.context_port)?;
+        let (wire_len, compressed) = match traffic {
+            Some(rec) => write_recorded(
+                &mut self.stream,
+                payload,
+                self.context_port,
+                self.peer_addr.ip(),
+                rec,
+            ),
+            None => write_frame(&mut self.stream, payload, self.context_port),
+        }?;
         if let Some(stats) = lz4_stats {
             stats.record(Direction::Out, payload.len(), wire_len, compressed);
-        }
-        if let Some(rec) = traffic {
-            rec.record(Direction::Out, self.peer_addr.ip(), wire_len);
         }
         Ok(())
     }
