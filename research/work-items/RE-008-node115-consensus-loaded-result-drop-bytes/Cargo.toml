@@ -1,0 +1,20 @@
+[workspace]
+
+[package]
+name = "node"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+messages = { path = "messages" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 4
+
+[profile.release.package.messages]
+codegen-units = 5

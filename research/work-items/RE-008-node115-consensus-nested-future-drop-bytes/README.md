@@ -1,7 +1,7 @@
-RE-008 node 115 consensus: nested async fn future drop glues 0x5a48650, 0x5a44740, 0x5a486d0, 0x5a44a60, Box drops 0x5b133d0, 0x2aa29c0, 0x2c8e900 and struct drops 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0, 0x2ab4880, 0x2c9a120 Box<enum> drop 0x2aad8a0, three-Arc struct drop 0x5a56f00 and struct drops 0x2df9c40, 0x2aba8d0, 0x2c9dc30 (relocation-qualified, 1,832 B)
+RE-008 node 115 consensus: nested async fn future drop glues 0x5a48650, 0x5a44740, 0x5a486d0, 0x5a44a60, Box drops 0x5b133d0, 0x2aa29c0, 0x2c8e900 and struct drops 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0, 0x2ab4880, 0x2c9a120 Box<enum> drop 0x2aad8a0, three-Arc struct drop 0x5a56f00 and struct drops 0x2df9c40, 0x2aba8d0, 0x2c9dc30, 0x2ac9270, 0x2a931a0, 0x2c820f0 (relocation-qualified, 2,329 B)
 ===============================================================================================================================================================================================================================================================================================================================================================================
 
-Lane: consensus approach B (issue 3926). Eighteen complete .text FDEs, newly registered in
+Lane: consensus approach B (issue 3926). Twenty-one complete .text FDEs, newly registered in
 research/byte-windows.json: 0x5a48650..0x5a486c3 (node115-fp-re008-nested-future-drop-5a48650,
 first commit of this packet) and 0x5a44740..0x5a447a1 (node115-fp-re008-nested-future-drop-5a44740,
 added in a follow-up commit) and 0x5a486d0..0x5a48720 (node115-fp-re008-nested-future-drop-5a486d0,
@@ -13,7 +13,8 @@ and -2c8e900, fifth follow-up), and the twins 0x2aa2190..0x2aa21f4 and 0x2c8e090
 0x2aaa060..0x2aaa0dc and 0x2c928c0..0x2c9293c (-2aaa060 and -2c928c0, seventh follow-up), and the
 twins 0x2ab4880..0x2ab4921 and 0x2c9a120..0x2c9a1c1 (-2ab4880 and -2c9a120, eighth follow-up), and
 0x2aad8a0..0x2aad8e7 (-2aad8a0, ninth follow-up), and 0x5a56f00..0x5a56f94 (-5a56f00, tenth follow-up), and 0x2df9c40..0x2df9ce3 (-2df9c40, eleventh follow-up), and the twins 0x2aba8d0..0x2aba915 and
-0x2c9dc30..0x2c9dc75 (-2aba8d0 and -2c9dc30, twelfth follow-up). No registered window (inline or in any research/byte-windows/*.json
+0x2c9dc30..0x2c9dc75 (-2aba8d0 and -2c9dc30, twelfth follow-up), and 0x2ac9270..0x2ac92cf (-2ac9270, thirteenth follow-up), and the twins 0x2a931a0..0x2a93269 and 0x2c820f0..0x2c821b9
+(-2a931a0 and -2c820f0, fourteenth follow-up). No registered window (inline or in any research/byte-windows/*.json
 shard) overlapped either extent before registration (overlaps.py output in offline.log is empty).
 
 Result
@@ -84,6 +85,9 @@ Comparison of each whole symbol with its target FDE:
 | 0x2df9c40 | 0x2df9c40..0x2df9ce3 | 163 | 127/127 | 36 (3 PLT32, 6 GOTPCREL) |
 | 0x2aba8d0 | 0x2aba8d0..0x2aba915 | 69 | 57/57 | 12 (2 PC32 data, 1 GOTPCREL) |
 | 0x2c9dc30 | 0x2c9dc30..0x2c9dc75 | 69 | 57/57 | 12 (2 PC32 data, 1 GOTPCREL) |
+| 0x2ac9270 | 0x2ac9270..0x2ac92cf | 95 | 71/71 | 24 (3 PLT32, 3 GOTPCREL) |
+| 0x2a931a0 | 0x2a931a0..0x2a93269 | 201 | 165/165 | 36 (6 PLT32, 3 GOTPCREL) |
+| 0x2c820f0 | 0x2c820f0..0x2c821b9 | 201 | 165/165 | 36 (6 PLT32, 3 GOTPCREL) |
 
 Relocation fields: two tail jmps to the inner big() future drop (target 0x5a3a2c0), one call to
 the OuterG<T> drop (target 0x5a411d0; in the rebuild LLVM folds it into the identical Outer2<T>
@@ -103,7 +107,7 @@ records as not present.
 | 0x5a48650 | reproduces (115 B) | no single copy |
 | 0x5a44740 | reproduces | reproduces |
 | 0x5a486d0 | reproduces (80 B) | no single copy |
-| 0x5a44a60, 0x5b133d0, 0x2aa29c0, 0x2c8e900, 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0, 0x2ab4880, 0x2c9a120, 0x2aad8a0, 0x5a56f00, 0x2df9c40, 0x2aba8d0, 0x2c9dc30 | reproduces | reproduces |
+| 0x5a44a60, 0x5b133d0, 0x2aa29c0, 0x2c8e900, 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0, 0x2ab4880, 0x2c9a120, 0x2aad8a0, 0x5a56f00, 0x2df9c40, 0x2aba8d0, 0x2c9dc30, 0x2ac9270, 0x2a931a0, 0x2c820f0 | reproduces | reproduces |
 
 Drop glue of this kind does not depend on the codegen-unit count, so the controls do not
 discriminate; the evidence is the codegen-units=1 candidate.
@@ -162,6 +166,28 @@ Observations (static reads of artifacts/node/115/hl-node only)
   use the same slot and the same constant. rebuild.py records the 16 bytes each PC32 field reads in the rebuild
   and checks the target reads the same bytes. Five direct callers each, all in FDE 0x2af0660 / 0x2cbbbe0,
   which reference consensus/server.rs (46, 50, 83, 90, 207, 217).
+* 0x2ac9270: if the capacity at +0 is non-zero, free the byte buffer at +8 through GOT slot 0x64df4a0
+  (RELATIVE 0x635de30, sdallocx with flags 0), lock dec the Arc at +0x18 and call GOT slot 0x64e6f20
+  (RELATIVE 0x5a8ca60) at zero, then tail-jump to the +0x20 field drop 0x2ac1fb0. Landing pad: drop +0x20
+  through 0x2ac1fb0 and resume; a panic there calls GOT slot 0x64df4c0 (panic_in_cleanup). Five direct
+  callers: two in FDE 0x2af8be0, which references consensus/server.rs (530, 547, 605, 613), three in FDE
+  0x2aa96b0 (no consensus Location references). The rebuild Sw<Zt> = { s: String, a: Arc<W>, z: UnsafeCell<Zt> }
+  is a stand-in: the offsets and drop order fix a { Vec<u8>/String, Arc, Z } shape, not the names.
+* 0x2a931a0 / 0x2c820f0 (the Z field dropped by 0x2aa2190 / 0x2aaa060 and 0x2c8e090 / 0x2c928c0): drop X at
+  +0x18 (0x2ab92a0 / 0x2c9cea0), Y at +0x280 (0x2a03490 in both), then the Box<dyn Trait> at +0 (data, vtable): call
+  the vtable drop if non-null, then free through GOT slot 0x64df4a0 with jemalloc flags from the vtable size/align.
+  Landing pads: after the vtable drop the Box dealloc is inlined; after X or Y the Box<dyn> drop is called out of
+  line (0x2aa8a20 / 0x2c91ad0). The 8 bytes at +0x10 are not read. Rebuild: Zr<X, dyn Tr> = { x: UnsafeCell<X>,
+  y: UnsafeCell<Ya>, b: (Box<dyn Tr>, u64) }. In #115, 0x2ab92a0/0x2c9cea0 and 0x2aa8a20/0x2c91ad0 are byte-identical
+  pairs (one generic instantiated in two codegen units); the single-CGU rebuild uses Xa/Xb and Tr/Tr2 so the two Zr
+  drops stay distinct, and LLVM merges the two identical Box<dyn> pad callees into one function. 36 / 34 direct
+  callers; besides other FDEs without consensus Location references they include the registered consensus windows
+  0x2aa2190, 0x2aaa060, 0x2c8e090 and 0x2c928c0.
+* Allocator placement (fourteenth follow-up): #[global_allocator] moved from src/main.rs into the up crate. With the
+  allocator in the same crate, __rust_dealloc is inlined into <Box<dyn T> as Drop>::drop before that function is
+  considered for the (cold) landing pads, so it stayed out of line there (68/201 bytes equal); with the allocator in
+  another crate the pads inline it as #115 does (156 occurrences of the inlined pad sequence in #115, 2 out-of-line
+  copies). All earlier windows of this packet still reproduce after the move (offline.log).
 
 Inferences
 ----------

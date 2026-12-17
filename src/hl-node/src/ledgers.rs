@@ -42,6 +42,7 @@ use crate::delegation;
 use crate::epochs::EpochTracker;
 use crate::l1_validators::L1Validators;
 use crate::perp_ledger::PerpLedger;
+use crate::schedule_cancel::{self, Tracker};
 use crate::trades::Trading;
 use crate::spot_send::TokenIds;
 use crate::validators;
@@ -92,6 +93,8 @@ pub(crate) struct Ledgers {
     pub evm: EvmStateAdapter,
     pub replay: ReplayLedger,
     pub perps: PerpLedger,
+    /// What `scheduleCancel` set, and how often it ran today.
+    pub scheduled_cancels: Tracker,
     /// `begin_block_logic_guard`. #115 reads its period from the state. Without
     /// one, blocks do no begin-block work.
     pub begin_block: BucketGuard,
@@ -354,6 +357,7 @@ impl Ledgers {
             evm: new_evm(),
             replay: ReplayLedger::default(),
             perps: PerpLedger::default(),
+            scheduled_cancels: Tracker::default(),
             begin_block: BucketGuard::new(0),
             usd_sends: BTreeMap::new(),
             token_ids: TokenIds::new(),
@@ -470,6 +474,7 @@ impl Ledgers {
             validators::encode(&self.validators),
             self.epochs.encode(),
             Trading::encode(self.perps.trading.as_ref()),
+            schedule_cancel::encode(&self.scheduled_cancels),
             self.l1_validators.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
@@ -595,6 +600,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.perps.trading = Trading::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.scheduled_cancels = schedule_cancel::decode(input)?;
         }
         if !input.is_empty() {
             out.l1_validators = L1Validators::decode(input)?;
@@ -735,6 +743,7 @@ mod tests {
         l.delegations = delegation::sample();
         l.validators = validators::sample();
         l.epochs = EpochTracker::sample();
+        l.scheduled_cancels = schedule_cancel::sample();
         l.l1_validators = L1Validators::sample();
         l
     }
@@ -796,9 +805,14 @@ mod tests {
 
     /// The state before trades were stored.
     fn without_trading() -> Ledgers {
-        let mut ledgers = without_l1_validators();
+        let mut ledgers = without_schedules();
         ledgers.perps.trading = None;
         ledgers
+    }
+
+    /// The state before scheduled cancels were stored.
+    fn without_schedules() -> Ledgers {
+        Ledgers { scheduled_cancels: Tracker::default(), ..without_l1_validators() }
     }
 
     /// The state before the validators of the L1 were stored.
@@ -899,6 +913,7 @@ mod tests {
         assert_eq!(after.begin_block, before.begin_block);
         assert_eq!((&after.delegations, &after.validators), (&before.delegations, &before.validators));
         assert_eq!(after.epochs.encode(), before.epochs.encode());
+        assert_eq!(after.scheduled_cancels, before.scheduled_cancels);
         assert_eq!(after.l1_validators, before.l1_validators);
         assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.token_ids, before.token_ids);
@@ -939,6 +954,7 @@ mod tests {
             without_validators(),
             without_epochs(),
             without_trading(),
+            without_schedules(),
             without_l1_validators(),
         ]
         .map(|ledgers| ledgers.encode());

@@ -2,9 +2,9 @@
 
 Issue #3906. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** 38 functions of one probe library equal 264 complete `.eh_frame` FDEs (141,712 bytes) with no registered
+**Result.** 39 functions of one probe library equal 266 complete `.eh_frame` FDEs (144,418 bytes) with no registered
 window at discovery. Every byte outside a relocation field, every exception table and every switch table entry is
-equal. The bodies are relocation-qualified: the 1,470 operand fields are resolved, not placed.
+equal. The bodies are relocation-qualified: the 1,486 operand fields are resolved, not placed.
 
 The functions come from `#[derive(PartialEq, Eq, PartialOrd, Ord)]` on the typed vote and outcome actions. The largest:
 
@@ -14,13 +14,14 @@ The functions come from `#[derive(PartialEq, Eq, PartialOrd, Ord)]` on the typed
 | `VoteGlobalAction::eq` | `0x2937a80` | 2 | 2,691 |
 | `OutcomeDeployOperation::cmp`, 13-entry switch | `0x24e8f10` | 9 | 2,125 |
 | `SetBole::cmp`, 18-entry switch | `0x1d680e0` | 11 | 1,739 |
+| `SetBole::eq` | `0x2934c40` | 2 | 1,353 |
 | `CValidatorAction::cmp` | `0x1d68aa0` | 11 | 849 |
 | `TokenChange::partial_cmp` | `0x1d6a8e0` | 11 | 722 |
 | `ValidatorL1VoteAction::cmp` | `0x1d6ac70` | 11 | 558 |
 | `VaultChange::partial_cmp` | `0x1d688a0` | 11 | 504 |
 | `Template::cmp` | `0x1d6a050` | 13 | 458 |
 
-First-party code is 241 windows and 137,712 bytes, including two copies of `L1Map::iter`. The other 23 windows are `core::slice::cmp` helpers.
+First-party code is 243 windows and 140,418 bytes, including two copies of `L1Map::iter`. The other 23 windows are `core::slice::cmp` helpers.
 
 ## Types that only the ordering shows
 
@@ -33,18 +34,22 @@ became equal:
 | `GasAuctionChangeParams` fields `d`, `i` | `Option<Unvalidated<u32>>` | `Option<NonZeroU64>` |
 | `SetBole::Limits` fields `pmbm`, `ubglm`, `ubulm` | `Option<u32>` | `Option<NonZeroU64>` |
 | `SetBole::B` | `Option<u64>` | an optional string |
+| `SetBole::Adl` field `w` | `u64` | a wrapped 64-bit integer |
 | `GasAuctionChange` variant order | `D`, `E` | `E`, `D` |
 | `SideMap` | `(T, T)` | `[T; 2]` |
 
 `NonZeroU64` stands for any unsigned 64-bit type whose zero marks the absent value. The serializer source is another
 packet's and is not changed here. Whether its windows also accept these types was not checked.
 
+The field `w` follows from `SetBole::eq`. A derived `eq` compares primitive fields before wrapped ones. With a plain
+`u64` it would read `w` before `t`, but the node reads `t` first.
+
 ## Checks
 
 The comparison is the one of the [ops packet](../RE-001-node115-alt-l1map-ops/README.md). In addition:
 
 - Each switch entry is recorded as an offset inside the rebuilt function and compared with the node's table word.
-- 186 calls go from one window of this packet to another. 155 reach the function that the source names. The other 31
+- 192 calls go from one window of this packet to another. 161 reach the function that the source names. The other 31
   name `cmp` and reach the `partial_cmp` body of the same type, because equal bodies share one symbol.
 
 `L1Map` iteration and comparison come from
@@ -53,8 +58,7 @@ The comparison is the one of the [ops packet](../RE-001-node115-alt-l1map-ops/RE
 ## Unknowns
 
 - `OutcomeDeployOperation::eq` (7 copies, 1,117 to 1,241 bytes), a 1,720-byte form of its ordering (`0x1d6a220`,
-  `0x4d3cf40`), `SetBole::eq` (`0x2934c40`, `0x4e012e0`) and the set ordering of `OutcomeSettlement` (`0x243b020` and
-  two copies) are identified by their callers but not equal. They are not recorded.
+  `0x4d3cf40`) and the set ordering of `OutcomeSettlement` (`0x243b020` and two copies) are identified by their callers but not equal. They are not recorded.
 - Type and field names come from the serializers. Two types with the same layout and field order have the same body, so
   the small functions, `L1Map::iter` and the slice helpers do not identify a type on their own.
 

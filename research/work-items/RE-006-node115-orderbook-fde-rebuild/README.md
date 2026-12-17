@@ -377,8 +377,11 @@ by its `_t<address>` suffix.
   keeps it in the 32-byte stack copy, ours carries it in a register), and the flush landing pad
   (target calls the result drop `0x2c8ff30`; ours inlines it as Err-call plus String free). The
   target drop tests the Ok payload's first word with `js`/`je` (an `Option<String>`-like
-  capacity niche); typing `Pay.s` as `Option<String>` gives the same 86 lines. `variants.py
-  perpreq_variants.json` reruns all 48 spellings. No window is claimed.
+  capacity niche); typing `Pay.s` as `Option<String>` gives the same 86 lines. Negative: the
+  target tests `a <= 99_899_999` and places the `+100000` block at the end; reordering or
+  restating the wire-id branch gives 86 to 151 lines, and `Head` field shapes (tuple, `[u32; 4]`,
+  two fields) leave 86. `variants.py perpreq_variants.json` reruns all 57 spellings. No window
+  is claimed.
 - Unmatched, localized only: `0x46a6370` (1260 B, `l1/src/book/book/mod.rs`) computes an
   average fill price of one book side for a notional budget. Observed: it walks the side's
   SmallMap levels in key order (VecDeque of 0x88-B entries or BTreeMap, `Iter::next`

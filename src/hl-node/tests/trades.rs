@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use action_wire::Address;
 use action_wire::eip712::ChainSelector;
 use action_wire::user::orders::{Grouping, Order, OrderAction, OrderType, Quantity, TimeInForce};
-use action_wire::user::{ContainerMode, DataMode, SignedAction, UserAction, UserSignedAction};
+use action_wire::user::{ContainerMode, DataMode, L1Action, SignedAction, UserAction, UserSignedAction};
 use clearinghouse::margin_user_state::MarginTier;
 use exchange::perp_trade_limits::TradeTier;
 use global_constants::ChainName;
@@ -16,9 +16,11 @@ use hl_node::engine::{EngineError, NodeBlock, NodeEngine};
 use hl_node::perp_ledger::PerpMarket;
 use hl_node::trades::{TradeTerms, Trading};
 use node115_assets::Side;
-use node115_assets::qtys::{Px, Sz};
+use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
 use node115_base::bucket_guard::BucketGuard;
 use node115_consensus::verification_primitives;
+use node115_orderbook::matching::{InsertOrderRequest, UnboundedRiskOracle};
+use node115_orderbook::tif_name_codec::Tif;
 use node115_orderbook::trigger::{Tpsl, TriggerCondition, TriggerOrder};
 
 /// The start of an hour.
@@ -222,4 +224,68 @@ fn a_closed_position_with_trigger_orders_refuses_the_block() {
     let body = [orders(vec![order(true, 10_100, 999)])];
     let user = apply(&mut engine, NOW + 1, &body).unwrap()[0];
     assert_eq!([size(&engine, &users[1]), size(&engine, &user)], [1, 999]);
+}
+
+#[test]
+fn a_scheduled_cancel_is_the_same_after_a_restart() {
+    let schedule = L1Action::ScheduleCancel { time: Some(NOW + 16_000) }.encode(ContainerMode::Map).unwrap();
+    let record = signed(&schedule, NOW + 10_000);
+    let user = signer(&record);
+    // 1,000,000 USD, the volume that the action needs.
+    let trade = [orders(vec![order(true, 10_000, 100_000_000)])];
+    let (one, two) = (Dir::new("schedule"), Dir::new("schedule-restarted"));
+    let (mut straight, mut restarted) = (one.open(), two.open());
+    for engine in [&mut straight, &mut restarted] {
+        list_market(engine);
+        engine.perps_mut().balances.insert(user, 1_000_000_000_000);
+        engine.perps_mut().balances.insert(signer(&signed(&trade[0], NOW)), 1_000_000_000_000);
+        for (oid, limit_px, sz) in [(50, 10_000, 100_000_000), (51, 10_500, 2_000)] {
+            let request = InsertOrderRequest {
+                oid,
+                user,
+                side: Side::Ask,
+                limit_px: Px(limit_px),
+                sz: Sz(sz),
+                tif: Tif::Gtc,
+                reduce_only: false,
+                timestamp: NOW,
+                cloid: None,
+                builder: None,
+            };
+            let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
+            engine.books_mut().insert_order(0, request, risk, sink).unwrap();
+        }
+        apply(engine, NOW, &trade).unwrap();
+    }
+    let block = |engine: &mut NodeEngine, time, records: &[SignedAction<'_>]| {
+        let height = engine.latest_height() + 1;
+        let tx_payload = encode_payload(time, records).unwrap();
+        engine.apply_block(NodeBlock { height, round: height, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] })
+    };
+    let orders = |engine: &NodeEngine| engine.books().get(&0).unwrap().open_order_count(&user);
+
+    // Without the period of begin-block work the cancel could never run.
+    let error = block(&mut straight, NOW + 10_000, std::slice::from_ref(&record)).unwrap_err().to_string();
+    assert!(error.contains("scheduleCancel is not implemented"), "{error}");
+    for engine in [&mut straight, &mut restarted] {
+        engine.begin_block_guard_mut().bucket_millis = 10_000;
+        let before = engine.abci_state_root();
+        block(engine, NOW + 10_000, std::slice::from_ref(&record)).unwrap();
+        assert_eq!(*engine.last_action_results(), [ActionResult::Applied]);
+        assert_ne!(engine.abci_state_root(), before);
+    }
+    for (time, left) in [(NOW + 19_999, 1), (NOW + 20_000, 0)] {
+        restarted.persist_checkpoint().unwrap();
+        drop(restarted);
+        restarted = two.open();
+        assert_eq!(block(&mut straight, time, &[]).unwrap(), block(&mut restarted, time, &[]).unwrap());
+        assert_eq!([orders(&straight), orders(&restarted)], [left; 2]);
+    }
+
+    // Nor without the volumes.
+    straight.perps_mut().trading = None;
+    let record = signed(&schedule, NOW + 20_001);
+    straight.perps_mut().balances.insert(signer(&record), 1);
+    let error = block(&mut straight, NOW + 20_001, &[record]).unwrap_err().to_string();
+    assert!(error.contains("scheduleCancel is not implemented"), "{error}");
 }

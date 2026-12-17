@@ -23,6 +23,7 @@ pub mod offline;
 pub mod open_orders;
 pub mod peer_loopback;
 pub mod perp_ledger;
+mod schedule_cancel;
 mod signers;
 mod spot_send;
 pub mod spot_state;

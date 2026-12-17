@@ -1229,3 +1229,15 @@ variant=optstr_sfirst: built 980 B, 122 changed lines
 0x2c8ff4a xor edx, edx
 0x2c8ff4c jmp qword ptr [rip + 0x384f54e]
 0x2c8ff52 ret 
+
+== Run 17b: wire-id branch and Head field-shape spellings on top of pf_pad64_e_fields (last 9 entries of perpreq_variants.json; negative results) ==
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py _tmp_last.json   (temporary file: perpreq_variants.json with only its last 9 variants, deleted after the run)
+variant=wid_le: built 976 B, 86 changed lines
+variant=wid_sum: built 1059 B, 151 changed lines
+variant=wid_lt_le: built 976 B, 88 changed lines
+variant=wid_cold: built 989 B, 99 changed lines
+variant=wid_try: built 1059 B, 151 changed lines
+variant=head_x_tuple: built 976 B, 86 changed lines
+variant=head_x_u32x4: built 976 B, 86 changed lines
+variant=head_x_two: built 976 B, 86 changed lines
+variant=head_x_string: built 976 B, 86 changed lines
