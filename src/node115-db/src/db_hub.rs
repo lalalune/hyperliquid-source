@@ -92,7 +92,7 @@ impl DbKind {
     /// `aws_name` is the configuration byte at +0x48. This is independent
     /// of shard selection: ExplorerUserTxs shares shard 1 but has no writer.
     pub fn dhs_writer_name(self, aws_name: u8) -> Option<String> {
-        if !matches!(self, Self::EvmTxs | Self::EvmBlockNumbers | Self::EvmBlocks)
+        if !self.has_dhs_writer()
             || matches!(aws_name, 10 | 19..=26 | 32)
         {
             return None;
@@ -177,6 +177,48 @@ impl DbKind {
         } else {
             2
         }
+    }
+
+    /// Typed shard used to index the hub's handle map at `db_hub.rs:51:18`.
+    /// The exhaustive match compiles to the two bit tests at 0x3d4c7e5 and
+    /// 0x3d4c825 (see RE-009-node115-storage-shard-router-byte-matches).
+    pub fn shard(self) -> crate::rocks_db::RocksDbShard {
+        use crate::rocks_db::RocksDbShard;
+        match self {
+            Self::Candle
+            | Self::FundingLedgerUpdates
+            | Self::NonFundingLedgerUpdates
+            | Self::BoleInterest
+            | Self::PortfolioSamples
+            | Self::UserFills
+            | Self::AssetTrades
+            | Self::LegacyRewardHistory
+            | Self::FundingHistory
+            | Self::AssetCtxHistory
+            | Self::OrderHistory
+            | Self::UserTwapSliceFills
+            | Self::TwapHistory
+            | Self::UserPositionSamples
+            | Self::UserAggregatedFills
+            | Self::SpotEvents
+            | Self::GovProposals
+            | Self::DelegatorEvents
+            | Self::DelegatorRewardHistory
+            | Self::ValidatorBucketStats
+            | Self::SettledOutcomes
+            | Self::SettledQuestions => RocksDbShard::Exchange,
+            Self::ExplorerUserTxs | Self::EvmTxs | Self::EvmBlockNumbers | Self::EvmBlocks => {
+                RocksDbShard::Rpc
+            }
+            Self::EvmStateAccounts | Self::EvmStateContracts | Self::EvmStateStorage => {
+                RocksDbShard::EvmState
+            }
+        }
+    }
+
+    /// Whether the kind owns an hourly `dhs/<kind>` writer (0x3d4c99b).
+    pub fn has_dhs_writer(self) -> bool {
+        matches!(self, Self::EvmTxs | Self::EvmBlockNumbers | Self::EvmBlocks)
     }
 
     /// Exact core-tier predicate `kind <= 0x14` (`0x3d4c7fa` / `0x57c590a`).

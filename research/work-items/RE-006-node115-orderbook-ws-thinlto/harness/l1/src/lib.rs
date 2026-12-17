@@ -6,6 +6,7 @@ pub mod cancel;
 mod err;
 pub mod events;
 pub mod ex;
+pub mod insert;
 pub mod level;
 pub mod link;
 pub mod margin;
@@ -13,7 +14,6 @@ pub mod order;
 pub mod order_quote;
 pub mod priority_map;
 pub mod qty;
-pub mod refpx;
 pub mod slab;
 pub mod spot_cancel;
 pub mod unlink;
@@ -23,7 +23,6 @@ pub mod with_books;
 #[inline(never)]
 pub fn anchor_all() {
     use std::hint::black_box as b;
-    b(refpx::pair_px as fn(&books::Books, &usize, u64, u64, [usize; 2], [usize; 2]) -> _);
     b(with_books::with_books as fn(&'static [usize], &'static [usize], &'static books::Books) -> _);
     b(order_quote::order_quote_t556c5e0 as fn(&ex::M, u32, usize, &[u8; 20], u64) -> u64);
     b(order_quote::order_quote_t556c780 as fn(&ex::L, u32, usize, &[u8; 20], u64) -> u64);
@@ -48,4 +47,6 @@ pub fn anchor_all() {
     b(Slab::unlink_order_caller::<BookEvent2c8> as fn(&mut _, usize, usize, &mut Vec<_>, &mut u64, Option<&'static mut _>) -> _);
     b(Slab::link::<BookEvent2b8> as fn(&mut _, _, usize, &mut Vec<_>, &mut u64, &mut level::Level, Option<usize>) -> usize);
     b(Slab::link::<BookEvent2c8> as fn(&mut _, _, usize, &mut Vec<_>, &mut u64, &mut level::Level, Option<usize>) -> usize);
+    b(slab::BookCore::rest::<BookEvent2b8> as fn(&mut _, _, &_, f64, &mut Vec<_>) -> usize);
+    b(slab::BookCore::rest::<BookEvent2c8> as fn(&mut _, _, &_, f64, &mut Vec<_>) -> usize);
 }

@@ -27,6 +27,12 @@ Observations (static, checked by verify.py)
   0x5a65489, inside the 20,837 B function 0x5a64aa0.
 - 0x5b9ae60 (643 B) has exactly the two callers 0x57c683b and 0x5828228.
   0x5c409d0 (416 B) has five callers: 0x2a0df4a, 0x2a0e4f5, 0x3d5faad, 0x57c6a50, 0x5828615.
+- 0x5a64aa0 (sole direct caller of 0x5828160) is an async fn poll body (verify.py, ASYNC CALLER
+  PASS): it loads the state byte at [rsi+0x1d] and jumps through the 32-bit table at 0x939598.
+  Arm 1 (0x5a65665) and arm 2 (0x5a65658) pass Location 0x64b86a8 to the helpers 0x1681e60 and
+  0x1681e80. These helpers pass the static strings "`async fn` resumed after completion" and
+  "`async fn` resumed after panicking" (template length word 2*len+1: 0x47, 0x45). The Location
+  is node/src/gossip_config.rs:285:35.
 - Constants in the core open: default cache 0x4000 MiB (16 GiB), block size 0x8000,
   write buffer 0x8000000, create_if_missing 1, guard/path builder direct call 0x5a007c0.
 
@@ -41,7 +47,16 @@ Inferences
   path out of line (0x3d5ed10).
 - P reads the Arc payload at +0x18 (ptr) and +0x20 (len), so it is a borrowed PathBuf or Path.
   The model uses a borrowed PathBuf. A borrowed Path is not excluded.
-- 0x5a64aa0 is a second opener of the same DB::open::<P> instance. Its role is not identified.
+- 0x5a64aa0 is an async fn (unresumed/returned/poisoned states 0/1/2 match the rustc coroutine
+  layout) from node/src/gossip_config.rs that opens a RocksDB through the same DB::open::<P>
+  instance. What it opens is not identified.
+- Why the instance exists: probe.py builds model/async_probe.rs (rustc 1.95.0, rocksdb 0.21.0,
+  ThinLTO, codegen-units 256) twice. With an async fn body calling DB::open::<&PathBuf>, the
+  instance is its own External mono item. With only a sync caller it is absent, and open_cf is
+  the outermost rocksdb instance. So an async caller is enough to give the target an exported
+  DB::open copy, while a sync opener such as 0x57c6530 gets the body without a DB::open call.
+  This is consistent with the target. It does not by itself reproduce why the target folds
+  the multi-CF path inside 0x5828160 (the probe does not compare machine code).
 
 Unknowns
 --------
@@ -51,7 +66,7 @@ Unknowns
 
 Rebuild measurements (rustc 1.95.0, rocksdb 0.21.0, ThinLTO, opt-level 3, overflow checks)
 -------------------------------------------------------------------------------------------
-Model: model/lib.rs.in. Harness: same as the EVM-state packet (empty librocksdb.a,
+Model: model/lib.rs. Harness: same as the EVM-state packet (empty librocksdb.a,
 unresolved C symbols ignored). Sizes are of the open_core text section:
 
 | layout | open_core | notes |
@@ -69,10 +84,14 @@ None of these layouts gives the target shape, so no instruction-level comparison
 Reproduce
 ---------
     PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-009-node115-core-l1-open-instance-sharing/verify.py
+    python3 research/work-items/RE-009-node115-core-l1-open-instance-sharing/probe.py   (needs cargo +1.95.0, offline registry)
+
+offline.log holds the raw output of both commands.
 
 Next step
 ---------
-Get a layout where the DB::open::<&PathBuf> instance is exported for a second caller in
-another CGU and is still inlined into open_core. For example, put the second caller in a
+Model the second caller as an async fn (see probe.py) and get a layout where the exported
+DB::open::<&PathBuf> copy has open_cf and open_cf_descriptors_internal inlined with the CF path
+folded (1,632 B), while open_core still inlines its own copy. For example, put the second caller in a
 large module so CGU merging joins the rocksdb generic CGU with the open_core module. Then
 compare instruction by instruction with the method of the EVM-state packet.

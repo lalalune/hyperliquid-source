@@ -98,7 +98,6 @@ def static_checks():
 def rebuild(base):
     work = REPO / "work/RE-009-node115-db-hub-table-constructor"
     ws = work / "ws"
-    def fix(t): return re.sub(r"^(\s*)@\[", r"\1#[", t, flags=re.M)
     for c in ("base_crate", "dbt", "app"):
         (ws / c / "src").mkdir(parents=True, exist_ok=True)
     shutil.copy(HERE / "model/kind.rs", ws / "kind.rs")
@@ -106,8 +105,8 @@ def rebuild(base):
     (ws / "base_crate/Cargo.toml").write_text("[package]\nname = \"base_crate\"\nversion = \"0.1.0\"\nedition = \"2021\"\n")
     (ws / "dbt/Cargo.toml").write_text("[package]\nname = \"dbt\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nbase_crate = { path = \"../base_crate\" }\n")
     (ws / "app/Cargo.toml").write_text("[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nbase_crate = { path = \"../base_crate\" }\ndbt = { path = \"../dbt\" }\ntikv-jemallocator = \"=0.6.0\"\n")
-    for src, dst in (("base.rs.in", "base_crate/src/lib.rs"), ("lib.rs.in", "dbt/src/lib.rs"), ("main.rs.in", "app/src/main.rs")):
-        (ws / dst).write_text("#![forbid(unsafe_code)]\n" + fix((HERE / "model" / src).read_text()))
+    for src, dst in (("base.rs", "base_crate/src/lib.rs"), ("lib.rs", "dbt/src/lib.rs"), ("main.rs", "app/src/main.rs")):
+        (ws / dst).write_text("#![forbid(unsafe_code)]\n" + (HERE / "model" / src).read_text())
     deps = ws / "target/release/deps"
     for o in glob.glob(str(deps / "app-*.o")):
         os.unlink(o)

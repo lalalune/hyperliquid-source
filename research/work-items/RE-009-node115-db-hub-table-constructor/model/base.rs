@@ -1,7 +1,7 @@
 use std::hint::black_box;
 use std::sync::LazyLock;
 
-@[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum RocksDbShard {
     Exchange,
     Rpc,
@@ -29,7 +29,7 @@ pub struct DhsWriter {
     pub rest: [u64; 19],
 }
 
-@[inline(never)]
+#[inline(never)]
 pub fn home_relative(rel: &str) -> String {
     black_box(rel);
     if black_box(false) {
@@ -38,7 +38,7 @@ pub fn home_relative(rel: &str) -> String {
     String::new()
 }
 
-@[inline(never)]
+#[inline(never)]
 pub fn dhs_writer_new(p: String) -> DhsWriter {
     black_box(&p);
     if black_box(false) {
