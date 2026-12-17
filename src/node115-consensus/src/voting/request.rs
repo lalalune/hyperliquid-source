@@ -63,3 +63,25 @@ impl<F: FnMut([u8; 32], u8) -> Option<u64>> VoteRequests<'_, F> {
         }
     }
 }
+
+/// Request sink for a single state clock and store word. Both the clock and
+/// saved completion times must be valid packed dates and times. At 0x2e20527
+/// the retry delay is one second, measured from completion, not submission.
+pub fn timed_requests<'a>(
+    book: &'a mut state::RequestBook,
+    actions: &'a mut Vec<RequestAction>,
+    now: state::RequestTime,
+    word: u64,
+) -> VoteRequests<'a, impl FnMut([u8; 32], u8) -> Option<u64> + 'a> {
+    use super::proposal_order::ProposalOrderKey;
+    VoteRequests {
+        actions,
+        decide: move |hash, reason| {
+            state::decide(book, hash, reason, now, word, |(date, seconds, nanos)| {
+                let ProposalOrderKey(d, s, n) =
+                    ProposalOrderKey(date, seconds, nanos).after_seconds(1);
+                (d, s, n)
+            })
+        },
+    }
+}

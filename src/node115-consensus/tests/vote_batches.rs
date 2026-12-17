@@ -518,3 +518,48 @@ fn proposal_and_vote_share_pending_entry_but_accumulate_distinct_reasons() {
     assert_eq!(book[&hash].requested_at, (-1, 0, 4));
     assert_eq!(book[&hash].reasons.len(), 2);
 }
+
+#[test]
+fn completed_proposal_allows_vote_retry_at_next_year_boundary() {
+    use node115_consensus::voting::{
+        ProposalStep,
+        batch_lookup::{BatchMap, BatchStore},
+        request::{
+            state::{RequestBook, complete},
+            timed_requests,
+        },
+    };
+    let mut state = chain();
+    let mut book = RequestBook::new();
+    let mut actions = Vec::new();
+    let hash = [4; 32];
+    let end = (0xfcf6dd, 86399, 1000000007);
+    timed_requests(&mut book, &mut actions, (0xfcf6dd, 86397, 0), 88)
+        .submit_proposal(&ProposalStep::<()>::RequestAncestor { hash, argument: 5 });
+    assert_eq!(complete(&mut book, hash, end), Some(&BTreeSet::from([5])));
+    for (fraction, count) in [(6, 1), (7, 2), (8, 2)] {
+        let result = state.try_vote_with_requests(
+            &RoundState::new([1; 20], 4),
+            4,
+            &BTreeSet::from([[1; 20]]),
+            &Leader,
+            &BatchStore {
+                prefix: [0; 57],
+                primary: BatchMap::Tree(Default::default()),
+                fallback: BatchMap::Ring(Default::default()),
+            },
+            |_| unreachable!(),
+            timed_requests(
+                &mut book,
+                &mut actions,
+                (0xfd0016, 0, fraction),
+                90 + u64::from(fraction),
+            ),
+        );
+        assert_eq!(result, TryVoteOutcome::MissingTxBatch(BATCH));
+        assert_eq!(actions.len(), count);
+        assert_eq!(book[&hash].reasons, BTreeSet::from([3, 5]));
+    }
+    assert_eq!((actions[1].hash, actions[1].word), (hash, 97));
+    assert_eq!(book[&hash].requested_at, (0xfd0016, 0, 7));
+}

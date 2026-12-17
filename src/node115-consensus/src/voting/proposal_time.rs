@@ -69,6 +69,11 @@ impl ProposalOrderKey {
     /// Input is the node's valid packed date, second of day and nanoseconds.
     /// The deadline is inclusive. Keep the original key for stable ordering.
     pub fn proposal_deadline(self) -> Self {
+        self.after_seconds(10)
+    }
+
+    /// Shared by the one-second request retry and ten-second proposal gates.
+    pub(super) fn after_seconds(self, delta: u32) -> Self {
         let Self(date, seconds, nanos) = self;
         // Positive whole seconds consume the leap second (0x162aa0c).
         let nanos = if nanos >= 1_000_000_000 {
@@ -76,7 +81,7 @@ impl ProposalOrderKey {
         } else {
             nanos
         };
-        let end = seconds + 10;
+        let end = seconds + delta;
         if end < 86_400 {
             return Self(date, end, nanos);
         }
