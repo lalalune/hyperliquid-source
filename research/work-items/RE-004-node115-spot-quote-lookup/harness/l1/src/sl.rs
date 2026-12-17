@@ -1,0 +1,83 @@
+//! RE-004 clean-room model of node 115 FDE 0x420e860 (spot pair lookup through a hybrid book).
+use std::collections::{BTreeMap, VecDeque};
+use std::hint::black_box;
+
+#[repr(C)]
+pub struct Val {
+    pub pad0: [u64; 2],
+    pub f1: f64,
+    pub pad1: [u64; 4],
+    pub x: u64,
+    pub f2: f64,
+}
+
+pub enum Book {
+    Small(VecDeque<(u64, Val)>),
+    Large(BTreeMap<u64, Val>),
+}
+
+impl Book {
+    pub fn get(&self, k: &u64) -> Option<&Val> {
+        match self {
+            Book::Small(d) => {
+                let i = d.binary_search_by(|(x, _)| x.cmp(k)).ok()?;
+                d.get(i).map(|(_, v)| v)
+            }
+            Book::Large(m) => m.get(k),
+        }
+    }
+}
+
+#[repr(C)]
+pub struct Pair {
+    pub tokens: [u64; 2],
+    pub c: u64,
+    pub d: u64,
+}
+
+#[repr(C)]
+pub struct Token {
+    pub pad0: [u64; 10],
+    pub spots: Vec<u64>,
+    pub pad1: [u64; 30],
+}
+
+#[repr(C)]
+pub struct Meta {
+    pub kind: u32,
+    pub token: u64,
+    pub universe: Vec<Pair>,
+    pub tokens: Vec<Token>,
+}
+
+#[repr(C)]
+pub struct Out {
+    pub spot: u64,
+    pub x: u64,
+    pub f1: f64,
+    pub f2: f64,
+}
+
+impl Meta {
+    pub fn quote(&self, i: u64) -> u64 {
+        self.universe[i as usize].tokens[1]
+    }
+}
+
+#[inline(never)]
+pub fn lookup(book: &Book, meta: &Meta, quote: u64) -> Option<Out> {
+    if meta.kind != 1 {
+        return None;
+    }
+    let tok = meta.tokens.get(meta.token as usize).unwrap();
+    let a = *tok.spots.iter().find(|&&i| meta.quote(i) == 0)?;
+    let b = *tok.spots.iter().find(|&&i| meta.quote(i) == quote)?;
+    book.get(&a).map(|v| {
+        let x = v.x;
+        Out { spot: b, f2: v.f2, x: x / 100, f1: v.f1 }
+    })
+}
+
+pub fn anchor_sl(b: &Book, m: &Meta) {
+    black_box(lookup(black_box(b), black_box(m), black_box(3)));
+}

@@ -76,11 +76,11 @@ impl Encode for GreetingFixedPart {
 
 impl Decode for GreetingFixedPart {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        let field0 = decoder.read_u64()?;
-        let field1 = decoder.read_u64()?;
-        decoder.claim_bytes_read(2048)?;
-        let mut bytes = [0u8; 2048];
-        decoder.reader_mut().read(&mut bytes)?;
+        // #115 0x4e05c10 calls 0x5968840 for each part. Both words
+        // use the usize reader, including its invalid-marker diagnostic.
+        let record = bincode_fork::wire_compat::bulk_record_decoder::Record::decode(decoder)?;
+        let [field0, field1] = record.fields;
+        let bytes = record.bytes;
         Ok(Self {
             field0,
             field1,

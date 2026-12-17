@@ -77,10 +77,23 @@ impl Direction {
 /// Compression statistics matching `net_utils/src/tcp/lz4_stats.rs` (`"tcp_lz4/"`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Lz4DirectionCounters {
+    /// Completed frames (adapter metric, including plain frames).
     pub frames: u64,
+    /// Successful codec operations, even if the subsequent write fails.
     pub compressed_frames: u64,
+    /// Actual uncompressed bytes processed by LZ4.
     pub raw_bytes: u64,
+    /// Encoded LZ4 bytes including the inner size but excluding the TCP header.
     pub wire_bytes: u64,
+}
+
+impl Lz4DirectionCounters {
+    // 0x47855db..0x47855f2 adds both lengths and increments one block.
+    fn record_block(&mut self, raw: u64, encoded: u64) {
+        self.raw_bytes = self.raw_bytes.wrapping_add(raw);
+        self.wire_bytes = self.wire_bytes.wrapping_add(encoded);
+        self.compressed_frames = self.compressed_frames.wrapping_add(1);
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -107,17 +120,16 @@ impl Lz4Stats {
         }
     }
 
+    /// Record a completed frame. Only compressed bodies contribute codec bytes.
     pub fn record(&mut self, dir: Direction, raw_bytes: usize, wire_bytes: usize, compressed: bool) {
         let c = match dir {
             Direction::In => &mut self.inbound,
             Direction::Out => &mut self.outbound,
         };
-        c.frames += 1;
+        c.frames = c.frames.wrapping_add(1);
         if compressed {
-            c.compressed_frames += 1;
+            c.record_block(raw_bytes as u64, wire_bytes as u64);
         }
-        c.raw_bytes += raw_bytes as u64;
-        c.wire_bytes += wire_bytes as u64;
     }
 
     pub fn metric_prefix(dir: Direction, label: &str) -> String {
@@ -235,6 +247,7 @@ impl std::error::Error for TcpError {}
 fn select_body(
     payload: &[u8],
     port: u16,
+    report: impl FnOnce(u64, u64),
 ) -> Result<
     (
         node115_tcp_compression_plan::Frame,
@@ -263,7 +276,7 @@ fn select_body(
                         debug_assert_eq!(size, bytes.len() as u64);
                         Some(bytes.into_boxed_slice().into_vec())
                     },
-                    |_, _| {},
+                    report,
                 )
                 .map_err(|_| TcpError::FrameTooLarge(len))?;
             Ok((frame, Cow::Owned(body)))
@@ -276,7 +289,7 @@ fn select_body(
 /// compression policy (`< 1025` bytes or port `3998`/`3999` => raw flag `0`;
 /// otherwise LZ4 size-prepended flag `1`).
 pub fn encode_frame(payload: &[u8], port: u16) -> Result<(Vec<u8>, bool), TcpError> {
-    let (frame, body) = select_body(payload, port)?;
+    let (frame, body) = select_body(payload, port, |_, _| {})?;
     let mut out = Vec::with_capacity(5 + body.len());
     out.extend_from_slice(&frame.header);
     out.extend_from_slice(&body);
@@ -290,7 +303,15 @@ pub fn prepare_write(
     payload: &[u8],
     port: u16,
 ) -> Result<(node115_owned_frame_send::FrameSender, bool), TcpError> {
-    let (frame, body) = select_body(payload, port)?;
+    prepare_write_with(payload, port, |_, _| {})
+}
+
+fn prepare_write_with(
+    payload: &[u8],
+    port: u16,
+    report: impl FnOnce(u64, u64),
+) -> Result<(node115_owned_frame_send::FrameSender, bool), TcpError> {
+    let (frame, body) = select_body(payload, port, report)?;
     let sender =
         node115_owned_frame_send::FrameSender::from_selected(body).map_err(TcpError::Write)?;
     Ok((sender, frame.header[4] == 1))
@@ -302,14 +323,33 @@ pub fn write_frame<W: Write>(
     payload: &[u8],
     port: u16,
 ) -> Result<(usize, bool), TcpError> {
-    let (sender, compressed) = prepare_write(payload, port)?;
+    write_frame_with(writer, payload, port, None)
+}
+
+fn write_frame_with<W: Write>(
+    writer: &mut W,
+    payload: &[u8],
+    port: u16,
+    mut stats: Option<&mut Lz4Stats>,
+) -> Result<(usize, bool), TcpError> {
+    // 0x2b7a696 precedes both outer length admission and the first write.
+    let (sender, compressed) = prepare_write_with(payload, port, |raw, encoded| {
+        if let Some(stats) = stats.as_deref_mut() {
+            stats.outbound.record_block(raw, encoded);
+        }
+    })?;
     let written = sender.write_all(writer).map_err(TcpError::Write)?;
     writer.flush().map_err(TcpError::Write)?;
+    if let Some(stats) = stats {
+        stats.outbound.frames = stats.outbound.frames.wrapping_add(1);
+    }
     Ok((written as usize, compressed))
 }
 
 #[cfg(test)]
 mod send_traffic;
+#[cfg(test)]
+mod frame_stats;
 
 fn write_recorded<W: Write>(
     writer: &mut W,
@@ -317,6 +357,7 @@ fn write_recorded<W: Write>(
     port: u16,
     peer: IpAddr,
     traffic: &mut TrafficRecorder,
+    stats: Option<&mut Lz4Stats>,
 ) -> Result<(usize, bool), TcpError> {
     struct Metered<'a, W> {
         inner: &'a mut W,
@@ -350,7 +391,7 @@ fn write_recorded<W: Write>(
         traffic,
         start_chunk: true,
     };
-    write_frame(&mut metered, payload, port)
+    write_frame_with(&mut metered, payload, port, stats)
 }
 
 /// Read a single 5-byte framed message from `reader`, using node #115's
@@ -361,12 +402,15 @@ pub fn read_frame<R: Read>(
     max_wire_bytes: u64,
     max_decoded_bytes: u64,
 ) -> Result<(Vec<u8>, Header), TcpError> {
-    read_frame_with(max_wire_bytes, max_decoded_bytes, |buf| reader.read_exact(buf))
+    read_frame_with(max_wire_bytes, max_decoded_bytes, None, |buf| {
+        reader.read_exact(buf)
+    })
 }
 
 fn read_frame_with(
     max_wire_bytes: u64,
     max_decoded_bytes: u64,
+    stats: Option<&mut Lz4Stats>,
     mut read_exact: impl FnMut(&mut [u8]) -> io::Result<()>,
 ) -> Result<(Vec<u8>, Header), TcpError> {
     let mut hdr_bytes = [0u8; 5];
@@ -385,12 +429,21 @@ fn read_frame_with(
         completed = end;
     }
 
-    if plan.decompress_after_read {
-        let decoded = decompress_size_prepended(&raw, max_decoded_bytes).map_err(TcpError::Lz4)?;
-        Ok((decoded, header))
+    let payload = if plan.decompress_after_read {
+        decompress_size_prepended(&raw, max_decoded_bytes).map_err(TcpError::Lz4)?
     } else {
-        Ok((raw, header))
+        raw
+    };
+    if let Some(stats) = stats {
+        // 0x2b79c3b uses the decoder result length and the complete body.
+        stats.record(
+            Direction::In,
+            payload.len(),
+            header.payload_len as usize,
+            plan.decompress_after_read,
+        );
     }
+    Ok((payload, header))
 }
 
 /// Encode `val` with `bincode-fork` standard config and transmit as a framed TCP message.
@@ -526,26 +579,24 @@ impl FramedTcpStream {
     }
 
     /// Traffic counts each attempted wire chunk once, even on failure.
-    /// LZ4 statistics still require a successfully flushed frame.
+    /// LZ4 counts completed compression independently of write success.
     pub fn send_bytes(
         &mut self,
         payload: &[u8],
         lz4_stats: Option<&mut Lz4Stats>,
         traffic: Option<&mut TrafficRecorder>,
     ) -> Result<(), TcpError> {
-        let (wire_len, compressed) = match traffic {
+        match traffic {
             Some(rec) => write_recorded(
                 &mut self.stream,
                 payload,
                 self.context_port,
                 self.peer_addr.ip(),
                 rec,
+                lz4_stats,
             ),
-            None => write_frame(&mut self.stream, payload, self.context_port),
+            None => write_frame_with(&mut self.stream, payload, self.context_port, lz4_stats),
         }?;
-        if let Some(stats) = lz4_stats {
-            stats.record(Direction::Out, payload.len(), wire_len, compressed);
-        }
         Ok(())
     }
 
@@ -556,17 +607,18 @@ impl FramedTcpStream {
         lz4_stats: Option<&mut Lz4Stats>,
         mut traffic: Option<&mut TrafficRecorder>,
     ) -> Result<Vec<u8>, TcpError> {
-        let (payload, hdr) = read_frame_with(self.max_wire_bytes, self.max_decoded_bytes, |buf| {
-            // 0x5ab3a80 charges once before I/O, outside the short-read loop.
-            if let Some(rec) = traffic.as_deref_mut() {
-                rec.record(Direction::In, self.peer_addr.ip(), buf.len());
-            }
-            self.stream.read_exact(buf)
-        })?;
-        let wire_len = 5 + hdr.payload_len as usize;
-        if let Some(stats) = lz4_stats {
-            stats.record(Direction::In, payload.len(), wire_len, hdr.flag == 1);
-        }
+        let (payload, _) = read_frame_with(
+            self.max_wire_bytes,
+            self.max_decoded_bytes,
+            lz4_stats,
+            |buf| {
+                // 0x5ab3a80 charges once before I/O, outside the short-read loop.
+                if let Some(rec) = traffic.as_deref_mut() {
+                    rec.record(Direction::In, self.peer_addr.ip(), buf.len());
+                }
+                self.stream.read_exact(buf)
+            },
+        )?;
         Ok(payload)
     }
 
@@ -742,7 +794,7 @@ mod frame_ownership {
     fn raw_uses_original_slice() {
         for (length, port) in [(0, 4000), (1024, 4000), (1025, 3998), (65535, 3999)] {
             let input = vec![7; length];
-            let (frame, body) = select_body(&input, port).unwrap();
+            let (frame, body) = select_body(&input, port, |_, _| {}).unwrap();
             assert!(matches!(body, Cow::Borrowed(_)));
             assert!(std::ptr::eq(body.as_ref(), input.as_slice()));
             assert_eq!(frame.header[4], 0);
@@ -756,7 +808,7 @@ mod frame_ownership {
     fn selected_buffer_has_no_unused_tail() {
         for length in [1025, 65534, 65535, 65536] {
             let input = vec![42; length];
-            let (frame, body) = select_body(&input, 4000).unwrap();
+            let (frame, body) = select_body(&input, 4000, |_, _| {}).unwrap();
             let Cow::Owned(bytes) = body else {
                 panic!("missing compressed owner")
             };

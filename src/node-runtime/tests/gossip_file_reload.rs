@@ -52,13 +52,12 @@ fn gossip_file_reload_gates_the_parser_and_preserves_the_last_success() {
         loader.try_reload_from_path(&link, |_| Err(parse_error.clone())),
         Err(parse_error)
     );
-    let mut invalid = initial.clone();
-    invalid.root_node_ips.clear();
-    assert!(loader.try_reload_from_path(&link, |_| Ok(invalid)).is_err());
     assert_eq!(loader.cached_stamp(), [0xf6401a, 86_399, 0]);
     assert_eq!(loader.current(), &initial);
 
     let mut replacement = initial;
+    // A decoded empty list is a valid replacement at 0x57d311e.
+    replacement.root_node_ips.clear();
     replacement.n_gossip_peers = Some(9);
     assert!(
         loader

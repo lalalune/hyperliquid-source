@@ -1,17 +1,26 @@
-RE-012 | IP limiter config reader 0x47735e0 rebuilt (relocation-qualified)
-======================================================================
+RE-012 | IP limiter config readers 0x47735e0 and 0x50dd140 rebuilt (relocation-qualified)
+=========================================================================================
 
 Network transport, Linux x86-64 node 115 only, SHA-256
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 The captured executable was only read statically (objdump, Python).
 
-Status: matches, relocation-qualified. The committed workspace builds a
-function of the same extent as 0x47735e0..0x477390a (810 / 810 bytes).
-724 bytes are raw-equal. The 86 differing bytes all lie inside 25
-relocation fields taken from the rebuild link (--emit-relocs), not from node
-bytes. The fields bind one-to-one to node referents and the LSDA call-site
-tables are equal (records.json, offline.log). New window:
-node115-fp-ip-config-reader-47735e0.
+Status: matches, relocation-qualified, four windows. The committed workspace
+builds both instances of the reader and two closures of the second one:
+
+| node extent | bytes | raw-equal | relocation fields | window |
+| --- | ---: | ---: | ---: | --- |
+| 0x47735e0..0x477390a | 810 | 725 | 25 | node115-fp-ip-config-reader-47735e0 |
+| 0x50dd140..0x50dd46a | 810 | 724 | 25 | node115-fp-ip-config-reader-50dd140 |
+| 0x50dd470..0x50dd4e3 | 115 | 85 | 8 | node115-fp-ip-config-reader-50dd470 |
+| 0x50dd570..0x50dd610 | 160 | 122 | 10 | node115-fp-ip-config-reader-50dd570 |
+
+All differing bytes lie inside relocation fields taken from the rebuild link
+(--emit-relocs), not from node bytes. In every record the fields bind
+one-to-one to node referents and the LSDA call-site tables are equal
+(records.json, offline.log). The three windows at 0x50dd... are new; the
+0x47735e0 window (landed in fc8d7039fc) is rebound to the rebuilt bytes of
+this build.
 
 ## What the function is
 
@@ -39,6 +48,28 @@ AlertConfig { bucket_limit_mult_threshold: u64 }. Its only caller is
 The three read-only data referents share 17, 2 and 3 leading bytes with the
 node referents: the missing-file template, the single-argument template and
 rmp.
+
+## The reload instance
+
+0x50dd140 has the same normalized listing as 0x47735e0 but its own callees
+(closures 0x50dd470..0x50dd610, JSON entry 0x5257fc0, decoder 0x526d450). Its
+only caller is the multiplier refresh at 0x57d335e. The workspace reproduces
+the second instance with a second crate (reload) that declares its own
+identical AlertConfig. With the same type the two crates share one instance
+(one read_from_file symbol in the link), so the node has two distinct
+instantiations. Which crate owns the reload copy is an inference.
+
+The closures of the reload instance are the build's own closures of that
+instance (bound through its relocation fields in check.py). The read failure
+closure references the read template (13 equal bytes). The rmp failure closure
+references the rmp_from_slice template (23 equal bytes) and a 7-entry jump
+table whose targets, relative to the function start, are equal in both
+binaries. 0x50dd4f0 and 0x50dd610 (read_to_string and JSON failure) are
+already registered (node115-fp-rateconfig-*) and are not credited here. The
+closures of the first instance (0x4773910, 0x47739c0, 0x4773b10) still differ:
+the node passes the io::Error drop a pointer (lea) where the rebuild passes
+the promoted value (mov). In the node that drop_in_place is address-taken
+(vtables 0x6496808, 0x6496828).
 
 ## Observations that fixed the source (offline.log has the builds)
 
@@ -68,11 +99,12 @@ rmp.
 
 * expand and is_file are link-time stand-ins (boundary crate). Only their
   call boundary is compared. Their bodies are other windows.
-* The generic belongs to node115-base. This instance (net-utils unit,
-  net-utils AlertConfig) is credited to transport, like the earlier
-  RE-012-node115-ip-config-file attribution of 0x47735e0.
-* The four closures are not credited. Their normalized listings still differ
-  in 2 to 4 lines (0x4773a90 is already registered as a foundation FDE twin).
+* The generic belongs to node115-base. Both instances (AlertConfig of the
+  IP limiter; initial load and the refresh at 0x57d32a0) are credited to
+  transport, like the earlier RE-012-node115-ip-config-file and
+  RE-012-node115-rate-reload attributions.
+* The closures of the first instance are not credited (see above;
+  0x4773a90 is already registered as a foundation FDE twin).
 * src/net-utils/src/rate_config/file.rs keeps its simpler read_config.
   The packet model/src/lib.rs is the build-backed source of 0x47735e0.
 
@@ -85,7 +117,8 @@ rmp.
     python3 -B -m unittest tests/test_transport_ip_config_reader_115.py
 
 variants.py WORKDIR rebuilds the named variants in scratch copies and prints
-their extents and differing listing lines (offline.log).
+their extents and differing listing lines (offline.log). Both instances
+change together under a variant; it reports the first read_from_file symbol.
 
 check.py regenerates records.json and rebuilt.hex from the build and
 requires both to equal the committed files (--write rewrites them).

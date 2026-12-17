@@ -5,6 +5,7 @@
 """
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -15,7 +16,12 @@ LABEL = {
     "spec_from_iter": "alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a BTreeMap IntoIter of %d-byte L1Map rows [stand-in types]",
     "driftsort": "core (rustc 1.95.0 sysroot) slice::sort::stable::driftsort_main for %d-byte L1Map rows (sort_by closure of BTreeMap::from_iter) [stand-in types]",
 }
-SIZES = {"Ayjd_": 136, "Ayj11_": 168, "Ayj22_": 304, "Ayjf_": 152}
+
+
+def row_size(symbol):
+    """Row (Three, (V, [u64; k])): V = Vec<String> (24 bytes) or L1Map<u64, u64> (32 bytes), padded to 8."""
+    m = re.search(r"(6string6String|5L1Mapyy)EAyj([0-9a-f]*)_", symbol)
+    return 8 * (int(m[2] or "0", 16) + (4 if m[1] == "6string6String" else 5))
 
 
 def windows(root=Path(".")):
@@ -26,7 +32,7 @@ def windows(root=Path(".")):
         f = report["functions"][r["function"]]
         family = f["kind"] if f["kind"] == "drop_in_place" else ("driftsort" if "driftsort" in f["symbol"] else "spec_from_iter")
         crate = "rust-alloc" if family == "spec_from_iter" else "rust-core"
-        size = next(v for k, v in SIZES.items() if k in f["symbol"])
+        size = row_size(f["symbol"])
         code = blob[f["source_offset"]:f["source_offset"] + f["length"]]
         assert hashlib.sha256(code).hexdigest() == r["source_body_sha256"]
         out.append({"id": "node115-upper-l1map-rowdrop-%x" % r["start"], "label": LABEL[family] % size + " (0x%x)" % r["start"],
