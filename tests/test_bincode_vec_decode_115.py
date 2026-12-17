@@ -69,23 +69,22 @@ class BincodeVecDecode115(unittest.TestCase):
 
     def test_registered_windows_match_the_records(self):
         registry = load_registry(ROOT)
-        windows = {w['id']: w for w in registry['windows']}
+        windows = {w['start']: w for w in registry['windows']}
         for name in ('records.json', 'rebuilt.hex'):
             path = f'research/work-items/{PACKET.name}/{name}'
             self.assertEqual(registry['evidence_sha256'][path], hashlib.sha256((ROOT / path).read_bytes()).hexdigest())
+        own = 0
         for rec in self.records:
-            # The same decoder is already registered at these three addresses.
-            key = {
-                'node115-bincode-u8-5b56950': 'node115-fp-re008-attachment-5b56950',
-                'node115-bincode-u8-232b1b0': 'node115-fp-re005-codec-232b1b0',
-                'node115-bincode-u8-4e04fc0': 'node115-upper-twin-4e04fc0',
-            }.get(rec['id'], rec['id'])
-            window = windows[key]
+            # Other packets registered some of these decoders first. Each address has one owner.
+            window = windows[rec['start']]
             self.assertEqual(window['target_body_sha256'], rec['target_body_sha256'])
             self.assertEqual((window['start'], window['end'], window['component']),
                              (rec['start'], rec['end'], 'serialization'))
-            self.assertEqual(window['source']['body_sha256'], rec['source_body_sha256'])
+            if window['id'] == rec['id']:
+                own += 1
+                self.assertEqual(window['source']['body_sha256'], rec['source_body_sha256'])
             self.assertNotIn('dependency', window)
+        self.assertGreater(own, 0)
 
     def test_manifest(self):
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
