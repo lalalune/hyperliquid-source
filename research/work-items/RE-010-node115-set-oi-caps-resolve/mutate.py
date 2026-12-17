@@ -42,6 +42,10 @@ MUTATIONS = [
      '        if caps.iter().any(|(coin, _)| coin.len() > 100) {\n'
      '            return Err(OiCapError::CoinTooLong);\n'
      '        }\n' + LOOP),
+    # Finding 2: where the cap checks sit, and the unsigned bound.
+    ('cap range before DEX lookup', LOOKUP, RANGE + LOOKUP),
+    ('cap range before asset scan', ROW, RANGE + ROW),
+    ('signed cap bound', 'if cap >= OI_CAP_LIMIT {', 'if (cap as i64) >= OI_CAP_LIMIT as i64 {'),
 ]
 
 

@@ -59,17 +59,24 @@ long-unknown-dex     qqq:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 long-unknown-dex-low-cap qqq:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -> err:0x158 | - | -
 long-main            ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ -> err:0x158 | - | -
 entry-before-length  abc:X/1 qqq:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -> err:0xf0:Open interest cap too low | - | -
-steps 24763; instructions executed per body: 0x24b9d30:71, 0x24b9e30:72, 0x24c5160:59, 0x24c5280:37, 0x24d9b90:20, 0x24dd3f0:20, 0x2c44900:134, 0x2c4efa0:333, 0x2dbefa0:64, 0x2dc3ef0:58, 0x2dcd2b0:27, 0x421a8b0:67, 0x43bbbf0:24, 0x43bd550:44, 0x43cd290:100, 0x446af70:62, 0x4485840:58, 0x44e0810:15, 0x45547e0:50, 0x57fca80:16, 0x57fe530:16, 0x59621c0:24, 0x5963650:44
-control 0x2c4f17f 64->65 coin length bound 100 -> 101                4/34 vectors change
-control 0x2c4f1b9 3a->3b searched byte ':' -> ';'                   23/34 vectors change
-control 0x2c4f260 01->02 Some tag test 1 -> 2                       21/34 vectors change
-control 0x2c4f269 cc->cb cap bound 0x0ccc..cc -> 0x0ccc..cb          3/34 vectors change
-control 0x2c4f27d 40->41 minimum cap 1000000 -> 1000001              6/34 vectors change
-control 0x2c4f2a9 e3->e4 half factor at 0x459490 -> 0x459491         3/34 vectors change
-control 0x2c4f323 7d->7c cap >= half: jge -> jl                     15/34 vectors change
-control 0x421a8d5 10->11 asset base 10000 -> 10001                  18/34 vectors change
-control 0x446afd5 10->18 row name length schema+0x10 -> +0x18       25/34 vectors change
-oracle.tsv sha256 db66ea1ba9d980d138856a4bc9680a9d85ee0d3face182fc66d14bd924d7f0d7
+unknown-dex-low-cap  qqq:X/1                                                      -> err:0x156 | - | -
+unknown-dex-cap-overflow qqq:X/922337203685477580                                     -> err:0x156 | - | -
+unknown-coin-low-cap abc:W/1                                                      -> err:0x68:abc:W | - | -
+unknown-coin-cap-overflow abc:W/922337203685477580                                     -> err:0x68:abc:W | - | -
+cap-2^63             abc:X/9223372036854775808                                    -> err:0x154 | - | -
+cap-2^64-1           abc:X/18446744073709551615                                   -> err:0x154 | - | -
+steps 26951; instructions executed per body: 0x24b9d30:71, 0x24b9e30:72, 0x24c5160:59, 0x24c5280:37, 0x24d9b90:20, 0x24dd3f0:20, 0x2c44900:134, 0x2c4efa0:333, 0x2dbefa0:64, 0x2dc3ef0:58, 0x2dcd2b0:27, 0x421a8b0:67, 0x43bbbf0:24, 0x43bd550:44, 0x43cd290:100, 0x446af70:62, 0x4485840:58, 0x44e0810:15, 0x45547e0:50, 0x57fca80:16, 0x57fe530:16, 0x59621c0:24, 0x5963650:44
+control 0x2c4f17f 64->65 coin length bound 100 -> 101                4/40 vectors change
+control 0x2c4f1b9 3a->3b searched byte ':' -> ';'                   27/40 vectors change
+control 0x2c4f260 01->02 Some tag test 1 -> 2                       23/40 vectors change
+control 0x2c4f269 cc->cb cap bound 0x0ccc..cc -> 0x0ccc..cb          3/40 vectors change
+control 0x2c4f275 83->8d cap bound jae -> jge (signed)               2/40 vectors change
+control 0x2c4f27d 40->41 minimum cap 1000000 -> 1000001              6/40 vectors change
+control 0x2c4f2a9 e3->e4 half factor at 0x459490 -> 0x459491         3/40 vectors change
+control 0x2c4f323 7d->7c cap >= half: jge -> jl                     15/40 vectors change
+control 0x421a8d5 10->11 asset base 10000 -> 10001                  18/40 vectors change
+control 0x446afd5 10->18 row name length schema+0x10 -> +0x18       29/40 vectors change
+oracle.tsv sha256 87eb6a7d2fd6a7b351650decac2e517c3cbc188b3702aa5d0c354df0d6951897
 OK: oracle.tsv re-derived from #115 bytes
 digest control: verify.py refuses another input
 cargo 1.95.0 (f2d3ce0bd 2026-03-21)
@@ -84,6 +91,9 @@ missing OI accepted          fails: negative-multiplier: #115 err:0xf0:Open inte
 last equal name              fails: assertion `left == right` failed: first-equal-name
 length after DEX lookup      fails: assertion `left == right` failed: long-unknown-dex: UnknownDex
 all lengths before entries   fails: assertion `left == right` failed: entry-before-length: CoinTooLong
+cap range before DEX lookup  fails: assertion `left == right` failed: unknown-dex-low-cap: CapTooLow
+cap range before asset scan  fails: assertion `left == right` failed: unknown-coin-low-cap: CapTooLow
+signed cap bound             fails: cap-2^63: #115 does not read the OI of 10000
 unmutated copy: passes
-10 of 10 mutations fail the replay
+13 of 13 mutations fail the replay
 dex-registry: 34 passed, 0 failed

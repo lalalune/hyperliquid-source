@@ -91,6 +91,7 @@ LONG = 'abc:' + 'X' * 97           # 101 bytes
 EDGE = 'abc:' + 'X' * 96           # 100 bytes
 LONG_UNKNOWN = 'qqq:' + 'X' * 97   # 101 bytes, no row named qqq
 LONG_MAIN = 'Z' * 101              # 101 bytes, no ':' (Main), no asset of that name
+TOP = 0x0ccccccccccccccc           # first rejected cap
 
 # name: (rows, [(coin, cap or None)]). Coins are listed in byte order, as the action map holds them.
 VECTORS = [
@@ -130,6 +131,14 @@ VECTORS = [
     ('long-unknown-dex-low-cap', STD, [(LONG_UNKNOWN, 5)]),
     ('long-main', STD, [(LONG_MAIN, None)]),
     ('entry-before-length', STD, [('abc:X', 1), (LONG_UNKNOWN, None)]),
+    # Finding 2: the DEX lookup and the asset scan come before the cap checks, and the cap bound
+    # is an unsigned compare.
+    ('unknown-dex-low-cap', STD, [('qqq:X', 1)]),
+    ('unknown-dex-cap-overflow', STD, [('qqq:X', TOP)]),
+    ('unknown-coin-low-cap', STD, [('abc:W', 1)]),
+    ('unknown-coin-cap-overflow', STD, [('abc:W', TOP)]),
+    ('cap-2^63', STD, [('abc:X', 1 << 63)]),
+    ('cap-2^64-1', STD, [('abc:X', (1 << 64) - 1)]),
 ]
 
 # Single-byte code patches: (VA, new byte, what changes).
@@ -138,6 +147,7 @@ CONTROLS = [
     (0x2c4f1b9, 0x3b, "searched byte ':' -> ';'"),
     (0x2c4f260, 0x02, 'Some tag test 1 -> 2'),
     (0x2c4f269, 0xcb, 'cap bound 0x0ccc..cc -> 0x0ccc..cb'),
+    (0x2c4f275, 0x8d, 'cap bound jae -> jge (signed)'),
     (0x2c4f27d, 0x41, 'minimum cap 1000000 -> 1000001'),
     (0x2c4f2a9, 0xe4, 'half factor at 0x459490 -> 0x459491'),
     (0x2c4f323, 0x7c, 'cap >= half: jge -> jl'),
