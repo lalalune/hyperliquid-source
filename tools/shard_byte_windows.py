@@ -35,26 +35,21 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
         else:
             fp_groups.setdefault(w['component'], []).append(w)
 
-    shard_dir = root / shard_dir_rel
-    shard_dir.mkdir(parents=True, exist_ok=True)
-    existing_files = {p.name for p in shard_dir.glob('*.json')}
+    # Plan every shard file before writing or deleting anything. Group
+    # names come from registry data, so two groups can plan the same
+    # filename (a large dependency named "other" and the small-dependency
+    # dep-other group; a chunked component "a" and a component "a-01"):
+    # writing in plan order would silently overwrite the first group's
+    # windows and list the file twice in the index, which load_registry
+    # then rejects as a duplicate shard. A name carrying a path separator
+    # would likewise write outside the shard directory.
+    planned = []
 
-    shard_paths = []
-    written_files = set()
-
-    def write_shard(filename, rows):
-        rel = f'{shard_dir_rel}/{filename}'
-        payload = json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':')) + '\n'
-        (root / rel).write_text(payload, encoding='utf-8')
-        shard_paths.append(rel)
-        written_files.add(filename)
-        return len(payload.encode('utf-8'))
-
-    def write_chunked(prefix, rows):
+    def plan_chunked(prefix, rows):
         encoded = [json.dumps(w, separators=(',', ':')) for w in rows]
         total_est = sum(len(s) + 1 for s in encoded) + 40
         if total_est <= max_shard_bytes:
-            write_shard(f'{prefix}.json', rows)
+            planned.append((f'{prefix}.json', rows))
             return
         chunks = []
         cur, cur_sz = [], 40
@@ -68,11 +63,11 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
         if cur:
             chunks.append(cur)
         for idx, chunk in enumerate(chunks, 1):
-            write_shard(f'{prefix}-{idx:02d}.json', chunk)
+            planned.append((f'{prefix}-{idx:02d}.json', chunk))
 
     # First-party shards grouped by component (sorted deterministically)
     for comp in sorted(fp_groups):
-        write_chunked(f'fp-{comp}', fp_groups[comp])
+        plan_chunked(f'fp-{comp}', fp_groups[comp])
 
     # Dependency shards: group tiny deps into dep-other.json, chunk large deps <= max_shard_bytes
     other_deps = []
@@ -82,13 +77,39 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
         if est < SMALL_DEP_THRESHOLD:
             other_deps.extend(rows)
         else:
-            write_chunked(f'dep-{dep}', rows)
+            plan_chunked(f'dep-{dep}', rows)
     if other_deps:
-        write_chunked('dep-other', other_deps)
+        plan_chunked('dep-other', other_deps)
 
-    # Remove stale shard files no longer referenced
-    for stale in sorted(existing_files - written_files):
-        (shard_dir / stale).unlink()
+    filenames = [filename for filename, _ in planned]
+    for filename in filenames:
+        if filename != Path(filename).name or filename in ('', '.', '..'):
+            raise ValueError(f'unsafe shard filename from group name: {filename}')
+    if len(set(filenames)) != len(filenames):
+        dupes = sorted({f for f in filenames if filenames.count(f) > 1})
+        raise ValueError(f'shard filename collision: {dupes}')
+
+    shard_dir = root / shard_dir_rel
+    shard_dir.mkdir(parents=True, exist_ok=True)
+    shard_paths = []
+    for filename, rows in planned:
+        rel = f'{shard_dir_rel}/{filename}'
+        payload = json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':')) + '\n'
+        (root / rel).write_text(payload, encoding='utf-8')
+        shard_paths.append(rel)
+
+    # Remove stale shard files the old index referenced but the new plan
+    # does not. Other JSON files in the directory were never shards of
+    # this registry and are left alone. (load_registry materializes the
+    # windows and drops the old shard list, so read it from the index.)
+    try:
+        old_shards = json.loads((root / registry_rel).read_text(encoding='utf-8')).get('shards', [])
+    except (OSError, ValueError, AttributeError):
+        old_shards = []
+    referenced = {Path(s).name for s in old_shards
+                  if isinstance(s, str) and str(Path(s).parent) == str(Path(shard_dir_rel))}
+    for stale in sorted(referenced - set(filenames)):
+        (shard_dir / stale).unlink(missing_ok=True)
 
     # Write compact index with empty inline windows list
     index = {k: v for k, v in registry.items() if k not in ('windows', 'shards')}
