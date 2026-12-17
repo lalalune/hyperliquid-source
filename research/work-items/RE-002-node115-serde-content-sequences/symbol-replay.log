@@ -1,0 +1,43 @@
+RE-002 #3929 · Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Original commit 70c5f175196b54db8f9a31c2bb3ba2d50cc5fa62
+Offline excerpts from the documented build.sh with UNITS="2 16", explicit 1.95.0 rustc and rustdoc, and an empty Cargo home
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Original rebuild.py on the two fresh object sets
+550f9aa2db5237117fb916e60891affb5b0948d9f936de56d97da0550aa5e40b bodies.bin
+ValueError: comparison.json
+
+The file comparison stopped after all 2,490 compiler bytes matched.
+
+Only 20 probe symbol hashes changed across eight selected and two withheld records.
+
+check_symbols.py retains the ten distinct substitutions needed to reconstruct the second report.
+
+The original report and offline.log are unchanged. The cause of the differing suffixes is unresolved.
+
+Revised rebuild.py on the same objects
+550f9aa2db5237117fb916e60891affb5b0948d9f936de56d97da0550aa5e40b bodies.bin
+Verified Rust legacy symbol hash pairs 10
+19c5642db528806343a6f8aed27af9bf22369fea74afc1722446d27b17c6f21d comparison.json
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 8 partial functions, 2 withheld
+2108 -> 2216 of 2490 raw bytes, 2186 literal controls, 76 unplaced fields
+
+python3 -B check_symbols.py
+Verified Rust legacy symbol hash pairs 10
+Rejected collision legacy symbol collision
+Rejected split legacy symbol collision
+Rejected stem legacy symbol stem
+Rejected template legacy symbol stem
+Rejected helper comparison.json
+Rejected invalid legacy symbol stem
+Rejected mask comparison.json
