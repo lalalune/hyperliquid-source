@@ -3,7 +3,8 @@ use super::{asset::AssetMetadata, oracle::Clearinghouse};
 
 #[derive(Clone, Copy, Debug)]
 pub struct Admission<'a> {
-    /// Text displayed through the pointer at selected +0x4a0, before ':'.
+    /// Standalone prefix. Registry registration reads the selected HIP-3
+    /// schema instead, including while a new pair is staged.
     pub prefix: &'a str,
     /// Bytes at the caller's R9 and R9+1.
     pub require_flag: bool,
@@ -145,6 +146,30 @@ pub struct AssetRequest<'a> {
     pub stamp: [u8; 12],
 }
 
+struct RequestCheck<'a> {
+    rules: Admission<'a>,
+    record: &'a AssetRecord,
+}
+
+impl<M: std::borrow::Borrow<AssetMetadata>> super::oracle::AssetCheck<M, RegistrationFailure>
+    for RequestCheck<'_>
+{
+    fn validate(
+        &mut self,
+        selected: &Clearinghouse<M>,
+        main: &Clearinghouse<M>,
+        prefix: Option<&str>,
+    ) -> Result<[u64; 2], RegistrationFailure> {
+        let rules = Admission {
+            prefix: prefix.unwrap_or(self.rules.prefix),
+            ..self.rules
+        };
+        selected
+            .check_asset(main, rules, &self.record.name, self.record.flag, 0)
+            .map_err(RegistrationFailure::Admission)
+    }
+}
+
 impl<'a> AssetRequest<'a> {
     /// Adapt a text request for DexRegistry::register_after_stake. The
     /// untracked pointer token is unused by the oracle and represented by zero.
@@ -165,12 +190,7 @@ impl<'a> AssetRequest<'a> {
         } = self;
         OracleStep {
             stamp,
-            check_asset: move |selected: &Clearinghouse<AssetMetadata>,
-                               main: &Clearinghouse<AssetMetadata>| {
-                selected
-                    .check_asset(main, rules, &record.name, record.flag, 0)
-                    .map_err(RegistrationFailure::Admission)
-            },
+            check_asset: RequestCheck { rules, record },
             register_metadata: move |meta: &mut AssetMetadata| {
                 meta.register_text(
                     record.clone(),
@@ -206,12 +226,7 @@ impl<'a> AssetRequest<'a> {
         } = self;
         OracleStep {
             stamp,
-            check_asset: move |selected: &Clearinghouse<IndexedMetadata<T>>,
-                               main: &Clearinghouse<IndexedMetadata<T>>| {
-                selected
-                    .check_asset(main, rules, &record.name, record.flag, 0)
-                    .map_err(RegistrationFailure::Admission)
-            },
+            check_asset: RequestCheck { rules, record },
             register_metadata: move |meta: &mut IndexedMetadata<T>| {
                 meta.register_text(record.clone(), value, &mut exact, &mut binary)
                     .map_err(RegistrationFailure::Metadata)
