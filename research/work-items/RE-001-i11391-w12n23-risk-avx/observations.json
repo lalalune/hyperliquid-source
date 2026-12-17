@@ -1,0 +1,102 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "calibration": {
+    "va": "0x44812b0",
+    "length": 13,
+    "hex": "f2480f2ac6f20f5987e0040000",
+    "scope": "only two-instruction prefix; clamp excluded"
+  },
+  "holdout": {
+    "va": "0x3d9a120",
+    "length": 249,
+    "hex": "488b47104883f8027234488b4f08488d5170be010000004829c641b8020000004c8b4ab84c3b4a9074154883c2284e8d0c0649ffc149ffc04983f90275e2c30f1042980f104aa80f1052c00f105ad00f1142c00f1152980f114ad00f115aa8498d70ff4c29c07732e9870000000f1f004c8d4ae04d8b51204d895020410f1001410f104910410f114810410f110048ffc64883c22848ffc8745a4c8d0cb64e8d04c94c8b52e04e3b54c9d875c34c8b4ae84d8b50e04c8952e84d8948e04c8b4af04d8b50e84c8952f04d8948e84c8b4af84d8b50f04c8952f84d8948f04c8b0a4d8b50f84c89124d8948f84883c22848ffc875a648897710c3",
+    "sha256": "316d8bb2377690520c323d2467e87004cac8ed1e39705be6fcef66b10dd9d06c",
+    "boundary": "complete .eh_frame FDE"
+  },
+  "caller_edges": [
+    {
+      "va": "0x3cc5bfe",
+      "hex": "e81d450d00",
+      "to": "0x3d9a120"
+    },
+    {
+      "va": "0x3cc5c39",
+      "hex": "e82257bbff",
+      "to": "0x387b360"
+    },
+    {
+      "va": "0x3cc5c6c",
+      "hex": "e81ff98900",
+      "to": "0x4565590"
+    },
+    {
+      "va": "0x3cc5c9f",
+      "hex": "e8cca66a00",
+      "to": "0x4370370"
+    },
+    {
+      "va": "0x3cc5cb1",
+      "hex": "ff1569348202",
+      "to": "qword ptr [rip + 0x2823469]"
+    },
+    {
+      "va": "0x3cc5ce8",
+      "hex": "ff15b2978102",
+      "to": "qword ptr [rip + 0x28197b2]"
+    },
+    {
+      "va": "0x3cc5cf1",
+      "hex": "e85aad7202",
+      "to": "0x63f0a50"
+    }
+  ],
+  "flags": [
+    "--crate-type",
+    "lib",
+    "--edition",
+    "2021",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "codegen-units=1",
+    "-C",
+    "panic=unwind",
+    "-C",
+    "target-cpu=x86-64"
+  ],
+  "builds": {
+    "-avx": {
+      "compact_hex": "488b47104883f8027234488b4f08488d5168be010000004829c641b8020000004c8b4ac04c3b4a9874154883c2284e8d0c0649ffc149ffc04983f90275e2c30f1042a00f104ab00f1052c80f105ad80f1142c80f1152a00f114ad80f115ab0498d70ff4c29c07733eb6e660f1f4400000f1042f0410f1048e00f114af0410f1140e00f1002410f1048f00f110a410f1140f04883c22848ffc8743d4c8d0cb64e8d04c94c8b52e84e3b54c9d874c24c8d4ae84d8b51204d895020410f1001410f104910410f114810410f110048ffc64883c22848ffc875c348897710c3",
+      "length": 221,
+      "sha256": "6e140d20afa5da68cbfa0adcad1f3e81a0645cd93a84010419d522bc5d6a6b7a",
+      "raw_equal": false,
+      "extent_equal": false,
+      "prefix_hex": "f2480f2ac6f20f5987e0040000c3",
+      "calibration_prefix_equal": true,
+      "vex_instructions": 0,
+      "repeated_build_equal": true,
+      "masks": []
+    },
+    "+avx": {
+      "compact_hex": "488b47104883f8027234488b4f08488d5158be010000004829c641b8020000004c8b4ad04c3b4aa874154883c2284e8d0c0649ffc149ffc04983f90275e2c3c5fc1042b0c5fc104ad8c5fc1142d8c5fc114ab0498d70ff4c29c07721eb546690c5fc1002c4c17c1048e0c5fc110ac4c17c1140e04883c22848ffc874354c8d0cb64e8d04c94c8b52f84e3b54c9d874d04c8d4af84d8b51204d895020c4c17c1001c4c17c110048ffc64883c22848ffc875cb48897710c5f877c3",
+      "length": 186,
+      "sha256": "915ead79f783cea3868660d8dc12664bcf1ef8e5caa4021cf5de4fc4c7dbe59b",
+      "raw_equal": false,
+      "extent_equal": false,
+      "prefix_hex": "c4e1832ac6c5fb5987e0040000c3",
+      "calibration_prefix_equal": false,
+      "vex_instructions": 11,
+      "repeated_build_equal": true,
+      "masks": []
+    }
+  },
+  "wrong_semantics_rejected": true,
+  "one_bit_corruptions_rejected": 2096,
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+    "python": "Python 3.12.3"
+  }
+}
