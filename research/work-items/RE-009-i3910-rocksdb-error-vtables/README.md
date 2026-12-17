@@ -8,7 +8,9 @@
   tables in `.data.rel.ro` (320 B, 29 pointer slots) and 23 functions (688 B). In #115 every table byte outside
   the pointer slots is equal, every slot points where the matching probe relocation points, and all 23 functions
   are equal outside their relocation fields (9 of them also raw-equal; 571 raw-equal bytes in all).
-- Registered here: 6 of the 23 functions (17 B) that no window covered. The other 17 are already registered.
+- Registered here: 2 of the 23 functions (9 B) that no window covered. The other 21 are already registered,
+  4 of them by [RE-001-i3906-error-bytes-dispatch](../RE-001-i3906-error-bytes-dispatch/README.md) while this
+  packet was in review (`0x1695d70`, `0x1695d80`, `0x1695d90`, `0x1698e20`).
   The tables are not registered: the registry has no format for data windows yet.
 
 ## Method
@@ -32,8 +34,7 @@ that reaches it, not by a byte search. A probe section reached at two addresses 
 | `0x6408b28` | 32 | 2 | the same for `ErrorImpl` |
 | `0x6408a90` | 32 | 1 | `&T as Debug` table |
 
-New windows: `0x1695d70` (`source`, 3 B), `0x1695d80` and `0x1695d90` (`provide`, 1 B each), `0x1696020`
-(`no_backtrace`, 3 B), `0x1698e20` (`cause`, 3 B), `0x169b460` (`ErrorImpl` Debug, 6 B). Shard
+New windows: `0x1696020` (`no_backtrace`, 3 B) and `0x169b460` (`ErrorImpl` Debug, 6 B). Shard
 `research/byte-windows/storage-rocksdb-error-vtables.json`.
 
 ## Limits
@@ -44,7 +45,7 @@ New windows: `0x1695d70` (`source`, 3 B), `0x1695d80` and `0x1695d90` (`provide`
   node is not proven equal to the one of the probe.
 - The tables are equal outside pointer slots and the slots agree, but they are not counted anywhere until a
   data-window format exists.
-- Owner tags of the 17 windows already registered by other packets are not changed here.
+- Owner tags of the 21 windows already registered by other packets are not changed here.
 
 ## Reproduce
 

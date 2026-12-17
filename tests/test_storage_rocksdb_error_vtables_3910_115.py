@@ -30,7 +30,7 @@ class RocksdbErrorVtables115(unittest.TestCase):
         doc = json.loads((PACKET / "comparison.json").read_text())
         mine = [w for w in registry["windows"] if w["id"].startswith("node115-rocksdb-error-vt-")]
         self.assertEqual(sorted(w["start"] for w in mine),
-                         [0x1695d70, 0x1695d80, 0x1695d90, 0x1696020, 0x1698e20, 0x169b460])
+                         [0x1696020, 0x169b460])
         for name in ("bodies.bin", "comparison.json"):
             rel = "research/work-items/RE-009-i3910-rocksdb-error-vtables/" + name
             self.assertEqual(registry["evidence_sha256"][rel], hashlib.sha256((PACKET / name).read_bytes()).hexdigest())
