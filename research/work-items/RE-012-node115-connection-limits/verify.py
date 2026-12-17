@@ -110,6 +110,14 @@ def target(im):
 
 
 def compiled(path):
+    """Return the callback body, the pinned facts about it and unpinned reconstruction sizes.
+
+    The constructor operand, constructor size and admission size belong to the
+    evolving reconstruction, not to #115: unrelated edits moved them from
+    148/220/1,855 to 238/330/1,775 while the 52-byte callback stayed equal.
+    They are printed, and both builds must agree on them, but records.json
+    pins only the callback body and the relocation that selects it.
+    """
     obj = path.read_bytes()
     secs = sections(obj)
     data = {s["name"]: obj[s["offset"]:s["offset"]+s["size"]] for s in secs}
@@ -128,8 +136,10 @@ def compiled(path):
     body, rels = funcs[name]
     require(not rels, "unexpected relocation in predicate")
     caller, = [k for k in funcs if "ConnectionRegistry24maybe_reject_peer_reason" in k]
-    return body, dict(ctor_operand=off, ctor_size=len(data[ctor]), check_size=len(funcs[caller][0]),
-                      callback_name=name.split("17h")[0], callback_raw_sha256=digest(body))
+    pinned = dict(callback_name=name.split("17h")[0], callback_raw_sha256=digest(body),
+                  ctor_reference=dict(instruction="488d05", kind=2, addend=-4), window_ms=600000)
+    observed = dict(ctor_operand=off, ctor_size=len(data[ctor]), check_size=len(funcs[caller][0]))
+    return body, pinned, observed
 
 
 def main():
@@ -144,7 +154,7 @@ def main():
     require(not args.objects[0].samefile(args.objects[1]), "need two builds")
     one, two = map(compiled, args.objects)
     require(one == two, "compilations disagree")
-    body, compiler = one
+    body, compiler, observed = one
     result = compare(body, raw, [])
     require(result["raw_equal"] and len(body) == 52, "raw callback mismatch")
     for pos in range(len(body)):
@@ -163,6 +173,8 @@ def main():
     print(SHA256, len(proof["fdes"]), "FDEs,", len(EDGES), "edges,", len(SAMPLES), "instruction checks")
     print("two builds, 52 raw-equal bytes, 52 corruption controls, no relocation masks")
     print(compiler)
+    _, admission_end = im.exact_fde(ADMISSION)
+    print("unpinned reconstruction sizes:", observed, "target admission FDE", admission_end - ADMISSION)
 
 
 if __name__ == "__main__":

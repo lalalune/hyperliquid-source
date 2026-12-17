@@ -132,6 +132,14 @@ def target(im):
 
 
 def compile_record(obj):
+    """Return the adapter body, its relocation masks, pinned bindings and unpinned observations.
+
+    The NodeError Display and drop sizes and the panic Location line describe
+    the evolving reconstruction, not #115: unrelated edits moved them from
+    1,327 bytes and line 69 to 1,488 bytes and line 101 while the 73-byte
+    adapter stayed equal. Both builds must agree on them; records.json does
+    not pin them.
+    """
     secs = sections(obj)
     data = {s['name']: obj[s['offset']:s['offset']+s['size']] for s in secs}
     names = data['.strtab']
@@ -146,7 +154,7 @@ def compile_record(obj):
     require(len(body) == 73 and data[section] == body, 'complete source FUNC')
     require([(off, k) for off, k, _ in fields] == [(o, k) for o,(k,_) in TARGET_OPERANDS.items()],
             'relocation fields')
-    masks, references = [], []
+    masks, references, observed = [], [], {}
     for off, info, add in struct.iter_unpack('<QQq', data['.rela' + section]):
         label, name, value, size = syms[info >> 32]
         kind, dst = TARGET_OPERANDS[off]
@@ -163,16 +171,17 @@ def compile_record(obj):
             _, sec, addr, _ = syms[ptr >> 32]
             path = data[sec][addr+disp:addr+disp+length].decode()
             require(path.endswith('gossip_config/startup.rs'), 'source Location file')
-            ref['location'] = [path, line, column]
+            ref['location_file'] = path
+            observed['location'] = [path, line, column]
         else:
             fragment = {18:'NodeError$u20$as$u20$core..fmt..Display', 48:'9panic_fmt',
                         61:'drop_in_place$LT$node_runtime..error..NodeError', 69:'_Unwind_Resume'}[off]
             require(fragment in label, 'unexpected helper')
             ref['source'] = fragment
             if off in (18, 61):
-                ref['source_size'] = len(data[name])
+                observed[f'source_size_{off}'] = len(data[name])
         references.append(ref)
-    return body, masks, references
+    return body, masks, references, observed
 
 
 def controls(src, tgt, rels, table):
@@ -207,7 +216,7 @@ def main():
     require(args.objects[0].resolve() != args.objects[1].resolve(), 'separate builds')
     one, two = [compile_record(p.read_bytes()) for p in args.objects]
     require(one == two, 'two-build comparison')
-    body, rels, refs = one
+    body, rels, refs, observed = one
     captured = bytes.fromhex(proof['adapters'][0]['raw'])
     result = compare(body, captured, rels)
     require(result['relocation_qualified'], 'unmatched instruction')
@@ -220,6 +229,7 @@ def main():
             (HERE / filename).write_text(text)
         require((HERE / filename).read_text() == text, f'evidence drift in {filename}')
     print(SHA256, len(proof['fdes']), 'FDEs checked, two builds,', result, doc['controls'])
+    print('unpinned reconstruction observations:', observed)
 
 
 if __name__ == '__main__':
