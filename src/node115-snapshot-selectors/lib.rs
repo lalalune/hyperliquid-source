@@ -151,3 +151,94 @@ mod tests {
         }
     }
 }
+
+/// Raw input words and flags copied from the wrapper. Addresses are opaque.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WorkerInput {
+    pub words: [u64; 3],
+    pub flags: [u8; 2],
+    pub callback_va: u64,
+    /// R15 is unspecified on the zero-mode path.
+    pub mode_context: Option<u64>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NextStage {
+    SpecialBuilder {
+        offset: usize,
+        builder_va: u64,
+    },
+    Collection {
+        offset: usize,
+    },
+    Parse {
+        parser_va: u64,
+    },
+    Limit {
+        release: Option<[u64; 3]>,
+        header: [u64; 2],
+        exit: ExitPrefix,
+    },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Dispatch {
+    pub outer: OuterSelection,
+    pub worker: Option<WorkerInput>,
+    pub next: NextStage,
+}
+
+fn release_args([size, pointer, _]: [u64; 3]) -> Option<[u64; 3]> {
+    (size != 0).then_some([pointer, size, 0])
+}
+
+/// Project a readable 27-byte wrapper input through the actual worker guard.
+/// On the limit route the optional release precedes the exit helper.
+pub fn dispatch(
+    which: WrapperKind,
+    input: &[u8; 27],
+    raw_mode: u64,
+    context_word: u64,
+) -> Dispatch {
+    let words =
+        core::array::from_fn(|i| u64::from_le_bytes(input[i * 8..][..8].try_into().unwrap()));
+    let outer = outer_selection(which, words[0], input[26], raw_mode);
+    let first = which == WrapperKind::First;
+    let (offset, builder_va, parser_va) = if first {
+        (0x970, 0x231ef30, 0x2c6fa00)
+    } else {
+        (0x14e0, 0x231e880, 0x2c6fdb0)
+    };
+    if outer.path == OuterPath::Special {
+        return Dispatch {
+            outer,
+            worker: None,
+            next: NextStage::SpecialBuilder { offset, builder_va },
+        };
+    }
+    let worker = WorkerInput {
+        words,
+        flags: [input[24], input[25]],
+        callback_va: match outer.path {
+            OuterPath::Worker0 | OuterPath::Worker3 => 0x2785d10,
+            _ => 0x2774990,
+        },
+        mode_context: mode_gate_opens(outer.normalized_mode).then_some(context_word),
+    };
+    let next = match worker_admission(words[0], words[2]) {
+        WorkerAdmission::AllCollection => NextStage::Collection {
+            offset: if first { 0x7c8 } else { 0x1338 },
+        },
+        WorkerAdmission::Explicit => NextStage::Parse { parser_va },
+        WorkerAdmission::LimitExit => NextStage::Limit {
+            release: release_args(words),
+            header: [0x158, words[0]],
+            exit: selected_exit_prefix(0x158),
+        },
+    };
+    Dispatch {
+        outer,
+        worker: Some(worker),
+        next,
+    }
+}
