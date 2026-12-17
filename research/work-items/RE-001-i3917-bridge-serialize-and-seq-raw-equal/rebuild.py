@@ -271,6 +271,8 @@ def build_or_check(check_only: bool) -> None:
 
     for family, wid, cgu, seq_label in all_tasks:
         base = by_id[wid]
+        while base.get("relocations") is None and base.get("prior_candidate"):
+            base = base["prior_candidate"]
         s, e = base["start"], base["end"]
         sz = e - s
         tbody = data[ttext["offset"] + (s - ttext["address"]) : ttext["offset"] + (e - ttext["address"])]

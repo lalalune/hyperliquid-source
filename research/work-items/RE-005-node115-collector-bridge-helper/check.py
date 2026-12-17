@@ -13,6 +13,8 @@ TARGETS = [("bridge_producer_consumer6helper", 0x3ebdd10, 0x3ebdf64), ("CollectR
 SHAPE = ROOT / "research/work-items/RE-005-node115-recovery-collector-shape"
 EXPECT = {0x3ebdd10: {0x8f: ("Folder12consume_iter", 0x3713300)}}
 Q = chr(39)
+RECORDS, BODIES = [], bytearray()
+RTYPE = {"R_X86_64_PC32": 2, "R_X86_64_PLT32": 4, "R_X86_64_GOTPCREL": 9}
 
 
 def sh(*a, **k):
@@ -93,6 +95,10 @@ def main():
                     syms[m.group(4)] = (o, m.group(2), int(m.group(1), 16), int(m.group(3), 16))
         for pat, s_, e_ in TARGETS:
             compare(d, blob, sg, syms, pat, s_, e_)
+    if "--write" in sys.argv:
+        (HERE / "bodies.bin").write_bytes(bytes(BODIES))
+        import json
+        (HERE / "records.json").write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source="bodies.bin", records=RECORDS), indent=1) + chr(10))
 
 
 def lsda_compare(obj, sym, S, d):
@@ -140,6 +146,15 @@ def compare(d, blob, sg, syms, PAT, S, E):
     bad = [i for i in range(len(t)) if t[i] != c[i] and i not in mask]
     print("text bytes %d/%d raw-equal; outside %d relocation fields %d/%d equal" % (eq, len(t), len(rel), len(t) - len(mask) - len(bad), len(t) - len(mask)))
     assert len(c) == len(t) and not bad
+    raw = [i for i in range(len(t)) if t[i] != c[i]]
+    RECORDS.append(dict(start=S, end=E, va="%#x" % S, symbol=sym, source_offset=len(BODIES),
+                        source_body_sha256=hashlib.sha256(c).hexdigest(), target_body_sha256=hashlib.sha256(t).hexdigest(),
+                        relocations=[dict(offset=o_, width=4, type=RTYPE[ty], addend=a_) for o_, ty, _, a_ in rel],
+                        destinations=[], bytes=len(t), raw_equal_bytes=len(t) - len(raw), relocation_bytes=len(mask),
+                        non_relocation_bytes=len(t) - len(mask), equal_non_relocation_bytes=len(t) - len(mask),
+                        raw_equal=not raw, relocation_qualified=True, raw_difference_offsets=raw,
+                        non_relocation_difference_offsets=[]))
+    BODIES.extend(c)
     for off, ty, name, add in rel:
         tv = int.from_bytes(t[off:off + 4], "little", signed=True)
         dest = S + off + 4 + tv
@@ -183,6 +198,7 @@ def compare(d, blob, sg, syms, PAT, S, E):
             note += " target FDE %s bytes, candidate symbol %s bytes" % (tsz, csz)
             if csz and tsz and csz != tsz:
                 note += " (size differs; callee not claimed)"
+        RECORDS[-1]["destinations"].append(dict(offset=off, type=ty, target="%#x" % dest, symbol=dm[:120]))
         print("  %#05x %-17s -> %#x  %s  %s" % (off, ty, dest, dm[:90], note))
     crow = fde_rows(sh("readelf", "--debug-dump=frames-interp", obj), "pc=0+[.][.]0+%x" % (E - S))
     trow = fde_rows(FRAMESI, "pc=0*%x[.][.]0*%x" % (S, E))

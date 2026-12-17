@@ -1,0 +1,152 @@
+{
+ "work_item": "RE-007-node115-risk-book-status",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-book-status",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_book_status",
+   "-q",
+   "--",
+   "--emit=obj"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=1",
+   "overflow-checks=true",
+   "relocation-model=pie (cargo default)"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 462,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 426,
+  "relocation_bytes": 40,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-book-status-3c0f670",
+   "function": "status",
+   "component": "risk",
+   "role": "u8 status of slots[idx].key: 1 if in the BTreeSet<u64> at +0x210, else 0 if missing from the embedded book ids map, else 2 if the rows map has the id, else 1",
+   "attribution": "Embeds the Book of the registered 0x3c06980/0x3c09af0 at +0x58 (ids hasher +0x90, rows +0xe8 with core get_index_of 0x3ed2280); placement next to the risk book functions is the only risk attribution.",
+   "start": 62977648,
+   "end": 62978110,
+   "start_hex": "0x3c0f670",
+   "end_hex": "0x3c0f83e",
+   "target_fde_bytes": 462,
+   "built_bytes": 462,
+   "source_offset": 0,
+   "source_body_sha256": "d7ba70ee79ab65d160321a0fa4757a51084aa34dc4d767910a1cf99aec8707e9",
+   "target_body_sha256": "c021b52bc4a12b91e6ed29cc22c94c3a7d2988982e9138d0961e207a44ff40e0",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 213,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h5112c6497e6cfa55E",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h6956ec109cadb084E",
+     "resolved": "0x3ed2180"
+    },
+    {
+     "offset": 353,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h5112c6497e6cfa55E",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 369,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17ha1485f6f0049d566E",
+     "resolved": "0x3ed2280"
+    },
+    {
+     "offset": 405,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.082722e568eaf7669055013150c75505.1",
+     "resolved": "0x6476678"
+    },
+    {
+     "offset": 417,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    },
+    {
+     "offset": 424,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.082722e568eaf7669055013150c75505.4",
+     "resolved": "0x6493b30"
+    },
+    {
+     "offset": 436,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    },
+    {
+     "offset": 443,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.082722e568eaf7669055013150c75505.4",
+     "resolved": "0x6493b30"
+    },
+    {
+     "offset": 458,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 462,
+   "raw_equal_bytes": 426,
+   "relocation_bytes": 40,
+   "non_relocation_bytes": 422,
+   "equal_non_relocation_bytes": 422,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}
