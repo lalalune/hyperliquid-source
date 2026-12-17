@@ -118,6 +118,19 @@ impl TriggerBook {
         self.orders.get(&oid)
     }
 
+    /// Iterate over all resting trigger orders in ascending OID order.
+    pub fn iter(&self) -> impl Iterator<Item = &TriggerOrder> {
+        self.orders.values()
+    }
+
+    /// Collect all resting trigger orders for `user` in ascending OID order.
+    pub fn orders_for_user(&self, user: &UserAddress) -> Vec<&TriggerOrder> {
+        self.orders
+            .values()
+            .filter(|o| &o.user == user)
+            .collect()
+    }
+
     /// Link two resting trigger orders as mutual OCO peers (matching `relations::link_peers`).
     pub fn link_oco_peers(&mut self, user: &UserAddress, first_oid: u64, second_oid: u64) {
         if let Some(a) = self.orders.get_mut(&first_oid)
