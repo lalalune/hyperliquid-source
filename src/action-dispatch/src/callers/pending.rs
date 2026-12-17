@@ -1,13 +1,15 @@
 //! Logical pending rows on the normal return of 0x3becda0.
 //! Action referents stay borrowed until their stream row is consumed.
-use super::{CallerState, StreamAction, WrappedAction, WrappedResult};
+pub mod cutoff;
+use super::{CallerState, Receipt, StreamAction, StreamReply, WrappedAction, WrappedResult};
 use crate::selection::{Admission, DispatchError, HandlerCall, HandlerContext, HandlerResult};
 use action_wire::{replay::BlockClock, Address};
+use cutoff::{before, Bucket, Key};
 use std::collections::BTreeMap;
 
 #[derive(Debug, Default)]
 pub struct PendingQueue<'a> {
-    pub buckets: BTreeMap<(i32, u32, u32), Vec<StreamAction<'a>>>,
+    buckets: Vec<Bucket<StreamAction<'a>>>,
     pub counts: BTreeMap<Address, u64>,
     pub total: u64,
 }
@@ -64,18 +66,14 @@ impl CallerState {
                 metadata[8..].copy_from_slice(&self.sequence.unwrap_or_default().to_le_bytes());
                 let request = input.request;
                 let [present, deadline] = request.words;
-                pending
-                    .buckets
-                    .entry((due.date, due.seconds, due.nanos))
-                    .or_default()
-                    .push(StreamAction {
-                        expires_after: (present != 0).then_some(deadline),
-                        action: request.action,
-                        metadata,
-                        user: request.user,
-                        conversion: request.flag,
-                        context: None,
-                    });
+                pending.bucket_mut(due).push(StreamAction {
+                    expires_after: (present != 0).then_some(deadline),
+                    action: request.action,
+                    metadata,
+                    user: request.user,
+                    conversion: request.flag,
+                    context: None,
+                });
                 let count = pending
                     .counts
                     .get_mut(&request.user)
@@ -85,5 +83,67 @@ impl CallerState {
                 Ok(WrappedReply::Queued(QueuedReply { metadata, due }))
             }
         }
+    }
+}
+
+impl<'a> PendingQueue<'a> {
+    pub fn buckets(&self) -> &[Bucket<StreamAction<'a>>] {
+        &self.buckets
+    }
+
+    fn bucket_mut(&mut self, due: BlockClock) -> &mut Vec<StreamAction<'a>> {
+        let due = Key(due.date, due.seconds, due.nanos);
+        let index = before(&self.buckets, &due);
+        if self.buckets.get(index).is_none_or(|b| b.due != due) {
+            self.buckets.insert(
+                index,
+                Bucket {
+                    due,
+                    rows: Vec::new(),
+                },
+            );
+        }
+        &mut self.buckets[index].rows
+    }
+
+    /// 0x3bed8a0, contiguous sorted buckets. Complete accounting for
+    /// all extracted rows before the stream adapter sees the first row.
+    pub fn extract_before(&mut self, clock: BlockClock) -> Vec<StreamAction<'a>> {
+        let end = before(&self.buckets, &Key(clock.date, clock.seconds, clock.nanos));
+        let rows: Vec<_> = self
+            .buckets
+            .drain(..end)
+            .flat_map(|bucket| bucket.rows)
+            .collect();
+        self.total = self.total.saturating_sub(rows.len() as u64);
+        for row in &rows {
+            if let std::collections::btree_map::Entry::Occupied(mut count) =
+                self.counts.entry(row.user)
+            {
+                if *count.get() < 2 {
+                    count.remove();
+                } else {
+                    *count.get_mut() -= 1;
+                }
+            }
+        }
+        rows
+    }
+}
+
+impl CallerState {
+    /// 0x2d237ad -> 0x3bed8a0 -> adapter 0x231bf90 -> 0x27048a0.
+    pub fn dispatch_pending<'a, R>(
+        &mut self,
+        pending: &mut PendingQueue<'a>,
+        gate: &mut Admission<'_>,
+        context: HandlerContext,
+        lookup: impl FnMut(u64, &[u8]) -> Result<usize, DispatchError>,
+        continuation: impl FnMut(HandlerCall<'a>) -> R,
+    ) -> Vec<Receipt<'a, StreamReply<R>>> {
+        let rows = pending.extract_before(self.clock);
+        let mut output = Vec::with_capacity(rows.len());
+        self.append_handled(rows, &mut output, gate, context, lookup, continuation);
+        output
     }
 }
