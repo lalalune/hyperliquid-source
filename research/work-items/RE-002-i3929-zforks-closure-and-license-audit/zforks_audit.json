@@ -1,0 +1,565 @@
+{
+  "schema_version": 1,
+  "issue": "#3929",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "provenance_zforks": [
+    "bincode-fork",
+    "hyper-fork",
+    "hyper-tls-fork",
+    "reth-chainspec",
+    "reth-ethereum-forks",
+    "reth-rpc-eth-types",
+    "reth-rpc-server-types",
+    "revm-precompile"
+  ],
+  "summary": {
+    "total_zforks": 8,
+    "permissive_upstream_licenses": 8,
+    "non_permissive_upstream_licenses": 0,
+    "reconstructed_forks_count": 1,
+    "open_forks_count": 7,
+    "open_forks": [
+      "hyper-fork",
+      "hyper-tls-fork",
+      "reth-chainspec",
+      "reth-ethereum-forks",
+      "reth-rpc-eth-types",
+      "reth-rpc-server-types",
+      "revm-precompile"
+    ],
+    "location_fdes_total": 382,
+    "location_fdes_matched": 180,
+    "location_fdes_raw_equal": 53,
+    "location_fdes_bytes_total": 611166,
+    "location_fdes_bytes_matched": 110910,
+    "rr02_status": "open",
+    "rr05_fork_license_compliance": "permissive_8_of_8"
+  },
+  "forks": [
+    {
+      "fork": "bincode-fork",
+      "upstream_crate": "bincode",
+      "upstream_version_basis": "2.0.0 / 2.0.1",
+      "upstream_spdx": "MIT",
+      "permissive_license": true,
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/bincode-fork",
+        "license": "MIT",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_and_verified",
+      "distinct_source_files": [
+        "src/de/decoder.rs",
+        "src/de/impls.rs",
+        "src/enc/write.rs",
+        "src/lib.rs"
+      ],
+      "location_struct_count": 13,
+      "unique_file_line_col_count": 4,
+      "location_fdes_total": 100,
+      "location_fdes_matched": 83,
+      "location_fdes_raw_equal": 35,
+      "location_fdes_bytes_total": 61605,
+      "location_fdes_bytes_matched": 47810,
+      "line_shift_summary": "src/lib.rs:171:22 (+1 line vs 170:22); decoder.rs:93:13, impls.rs:499:20, write.rs:78:9 exact (0 shift)",
+      "recovered_patch_summary": "Adds bounded-length/wire guard (`InvalidBytesLength`, reconstructed in `src/bincode-fork`) and +1 header/import line in `src/lib.rs`.",
+      "unmatched_location_fdes_count": 17,
+      "unmatched_location_fdes_sample": [
+        {
+          "fde_start": "0x232dd30",
+          "fde_end": "0x232df8d",
+          "size": 605,
+          "locations": [
+            "src/de/decoder.rs:93:13"
+          ]
+        },
+        {
+          "fde_start": "0x24e82a0",
+          "fde_end": "0x24e84b2",
+          "size": 530,
+          "locations": [
+            "src/enc/write.rs:78:9"
+          ]
+        },
+        {
+          "fde_start": "0x24e8860",
+          "fde_end": "0x24e8a78",
+          "size": 536,
+          "locations": [
+            "src/enc/write.rs:78:9"
+          ]
+        },
+        {
+          "fde_start": "0x26ff830",
+          "fde_end": "0x270000c",
+          "size": 2012,
+          "locations": [
+            "src/lib.rs:171:22"
+          ]
+        },
+        {
+          "fde_start": "0x2a01180",
+          "fde_end": "0x2a012f6",
+          "size": 374,
+          "locations": [
+            "src/enc/write.rs:78:9"
+          ]
+        },
+        {
+          "fde_start": "0x2cd6aa0",
+          "fde_end": "0x2cd6dd1",
+          "size": 817,
+          "locations": [
+            "src/enc/write.rs:78:9"
+          ]
+        },
+        {
+          "fde_start": "0x4e09dd0",
+          "fde_end": "0x4e09fe0",
+          "size": 528,
+          "locations": [
+            "src/enc/write.rs:78:9"
+          ]
+        },
+        {
+          "fde_start": "0x542c500",
+          "fde_end": "0x542c7cf",
+          "size": 719,
+          "locations": [
+            "src/enc/write.rs:78:9"
+          ]
+        },
+        {
+          "fde_start": "0x542cfc0",
+          "fde_end": "0x542d2ba",
+          "size": 762,
+          "locations": [
+            "src/enc/write.rs:78:9"
+          ]
+        },
+        {
+          "fde_start": "0x581dc30",
+          "fde_end": "0x581e350",
+          "size": 1824,
+          "locations": [
+            "src/enc/write.rs:78:9"
+          ]
+        }
+      ]
+    },
+    {
+      "fork": "hyper-fork",
+      "upstream_crate": "hyper",
+      "upstream_version_basis": "0.14.16",
+      "upstream_spdx": "MIT",
+      "permissive_license": true,
+      "source_reconstructed": false,
+      "local_crate": null,
+      "rr02_state": "bounded_open",
+      "distinct_source_files": [
+        "src/body/body.rs",
+        "src/body/length.rs",
+        "src/body/to_bytes.rs",
+        "src/client/client.rs",
+        "src/client/conn.rs",
+        "src/client/connect/dns.rs",
+        "src/client/connect/http.rs",
+        "src/client/dispatch.rs",
+        "src/client/pool.rs",
+        "src/common/buf.rs",
+        "src/common/exec.rs",
+        "src/common/lazy.rs",
+        "src/error.rs",
+        "src/headers.rs",
+        "src/proto/h1/conn.rs",
+        "src/proto/h1/decode.rs",
+        "src/proto/h1/dispatch.rs",
+        "src/proto/h1/encode.rs",
+        "src/proto/h1/io.rs",
+        "src/proto/h1/role.rs",
+        "src/proto/h2/client.rs",
+        "src/proto/h2/mod.rs",
+        "src/proto/h2/ping.rs",
+        "src/service/oneshot.rs",
+        "src/upgrade.rs"
+      ],
+      "location_struct_count": 651,
+      "unique_file_line_col_count": 274,
+      "location_fdes_total": 247,
+      "location_fdes_matched": 75,
+      "location_fdes_raw_equal": 0,
+      "location_fdes_bytes_total": 503606,
+      "location_fdes_bytes_matched": 42877,
+      "line_shift_summary": "199/274 exact matches; client/client.rs +1; connect/http.rs +10@280, +11@364, +42@576..712 (+31 inserted lines)",
+      "recovered_patch_summary": "Adds per-URL SocketAddr override matching (`panic!(\"two matching urls {} {} {}\")` at http.rs:494:21) and single-address connection filter (`\"hyper-fork only trying {} on {}\\n\"` at http.rs:558:85, replacing DNS SocketAddrs with 1-element 32B Vec<SocketAddr>).",
+      "unmatched_location_fdes_count": 172,
+      "unmatched_location_fdes_sample": [
+        {
+          "fde_start": "0x14cfa80",
+          "fde_end": "0x14d00dc",
+          "size": 1628,
+          "locations": [
+            "src/proto/h1/dispatch.rs:619:29"
+          ]
+        },
+        {
+          "fde_start": "0x14dbf90",
+          "fde_end": "0x14dc411",
+          "size": 1153,
+          "locations": [
+            "src/proto/h1/conn.rs:457:29",
+            "src/proto/h1/conn.rs:467:25",
+            "src/proto/h1/conn.rs:471:25"
+          ]
+        },
+        {
+          "fde_start": "0x14dc420",
+          "fde_end": "0x14dc5cf",
+          "size": 431,
+          "locations": [
+            "src/proto/h1/conn.rs:428:13"
+          ]
+        },
+        {
+          "fde_start": "0x14dc5d0",
+          "fde_end": "0x14dcda6",
+          "size": 2006,
+          "locations": [
+            "src/proto/h1/conn.rs:293:29",
+            "src/proto/h1/conn.rs:303:29",
+            "src/proto/h1/conn.rs:314:25",
+            "src/proto/h1/conn.rs:322:21"
+          ]
+        },
+        {
+          "fde_start": "0x14dcf10",
+          "fde_end": "0x14dd157",
+          "size": 583,
+          "locations": [
+            "src/proto/h1/conn.rs:975:21"
+          ]
+        },
+        {
+          "fde_start": "0x14dd2d0",
+          "fde_end": "0x14dd77a",
+          "size": 1194,
+          "locations": [
+            "src/proto/h1/conn.rs:738:17",
+            "src/proto/h1/conn.rs:742:17"
+          ]
+        },
+        {
+          "fde_start": "0x14dd780",
+          "fde_end": "0x14ddb0e",
+          "size": 910,
+          "locations": [
+            "src/proto/h1/conn.rs:731:9",
+            "src/proto/h1/dispatch.rs:378:13"
+          ]
+        },
+        {
+          "fde_start": "0x14ddb10",
+          "fde_end": "0x14e1e42",
+          "size": 17202,
+          "locations": [
+            "src/body/body.rs:547:73",
+            "src/proto/h1/conn.rs:188:9",
+            "src/proto/h1/conn.rs:217:9",
+            "src/proto/h1/conn.rs:240:17"
+          ]
+        },
+        {
+          "fde_start": "0x14e4320",
+          "fde_end": "0x14e4c25",
+          "size": 2309,
+          "locations": [
+            "src/proto/h2/mod.rs:151:21",
+            "src/proto/h2/mod.rs:160:25",
+            "src/proto/h2/mod.rs:193:21"
+          ]
+        },
+        {
+          "fde_start": "0x14e4c30",
+          "fde_end": "0x14e4e49",
+          "size": 537,
+          "locations": [
+            "src/proto/h2/client.rs:149:21"
+          ]
+        }
+      ]
+    },
+    {
+      "fork": "hyper-tls-fork",
+      "upstream_crate": "hyper-tls",
+      "upstream_version_basis": "0.5.0",
+      "upstream_spdx": "MIT OR Apache-2.0",
+      "permissive_license": true,
+      "source_reconstructed": false,
+      "local_crate": null,
+      "rr02_state": "bounded_open",
+      "distinct_source_files": [
+        "src/client.rs"
+      ],
+      "location_struct_count": 6,
+      "unique_file_line_col_count": 2,
+      "location_fdes_total": 6,
+      "location_fdes_matched": 3,
+      "location_fdes_raw_equal": 0,
+      "location_fdes_bytes_total": 7276,
+      "location_fdes_bytes_matched": 168,
+      "line_shift_summary": "src/client.rs:127:19 & 142:30 (constant -8 lines vs upstream 135 & 150)",
+      "recovered_patch_summary": "Thin wrapper re-pointed from `hyper` to `hyper-fork` with 8 lines removed above `HttpsConnector::call`.",
+      "unmatched_location_fdes_count": 3,
+      "unmatched_location_fdes_sample": [
+        {
+          "fde_start": "0x15d09e0",
+          "fde_end": "0x15d14eb",
+          "size": 2827,
+          "locations": [
+            "src/client.rs:127:19"
+          ]
+        },
+        {
+          "fde_start": "0x16d82c0",
+          "fde_end": "0x16d8ad1",
+          "size": 2065,
+          "locations": [
+            "src/client.rs:127:19"
+          ]
+        },
+        {
+          "fde_start": "0x294f520",
+          "fde_end": "0x294fdc8",
+          "size": 2216,
+          "locations": [
+            "src/client.rs:127:19"
+          ]
+        }
+      ]
+    },
+    {
+      "fork": "reth-chainspec",
+      "upstream_crate": "reth-chainspec",
+      "upstream_version_basis": "reth v2.3.0 / v2.4.1 (revm 40.0.3 era)",
+      "upstream_spdx": "MIT OR Apache-2.0",
+      "permissive_license": true,
+      "source_reconstructed": false,
+      "local_crate": null,
+      "rr02_state": "bounded_open",
+      "distinct_source_files": [
+        "src/spec.rs"
+      ],
+      "location_struct_count": 2,
+      "unique_file_line_col_count": 2,
+      "location_fdes_total": 1,
+      "location_fdes_matched": 0,
+      "location_fdes_raw_equal": 0,
+      "location_fdes_bytes_total": 2645,
+      "location_fdes_bytes_matched": 0,
+      "line_shift_summary": "src/spec.rs:1220:36 & 1222:31 (-14 lines vs upstream 1234 & 1236)",
+      "recovered_patch_summary": "Retains `ParisCancunPragueOsakaAmsterdam` hardfork set; trims 14 lines above `ChainSpecBuilder::build`.",
+      "unmatched_location_fdes_count": 1,
+      "unmatched_location_fdes_sample": [
+        {
+          "fde_start": "0x5bccf90",
+          "fde_end": "0x5bcd9e5",
+          "size": 2645,
+          "locations": [
+            "src/spec.rs:1220:36",
+            "src/spec.rs:1222:31"
+          ]
+        }
+      ]
+    },
+    {
+      "fork": "reth-ethereum-forks",
+      "upstream_crate": "reth-ethereum-forks",
+      "upstream_version_basis": "reth v2.3.0 / v2.4.1",
+      "upstream_spdx": "MIT OR Apache-2.0",
+      "permissive_license": true,
+      "source_reconstructed": false,
+      "local_crate": null,
+      "rr02_state": "bounded_open",
+      "distinct_source_files": [
+        "src/hardforks/mod.rs"
+      ],
+      "location_struct_count": 1,
+      "unique_file_line_col_count": 1,
+      "location_fdes_total": 1,
+      "location_fdes_matched": 0,
+      "location_fdes_raw_equal": 0,
+      "location_fdes_bytes_total": 1224,
+      "location_fdes_bytes_matched": 0,
+      "line_shift_summary": "src/hardforks/mod.rs:150:20 (exact 0-line shift)",
+      "recovered_patch_summary": "No line shift observed at `EthereumHardforks::insert`; workspace-coupled fork companion to `reth-chainspec`.",
+      "unmatched_location_fdes_count": 1,
+      "unmatched_location_fdes_sample": [
+        {
+          "fde_start": "0x5bd51a0",
+          "fde_end": "0x5bd5668",
+          "size": 1224,
+          "locations": [
+            "src/hardforks/mod.rs:150:20"
+          ]
+        }
+      ]
+    },
+    {
+      "fork": "reth-rpc-eth-types",
+      "upstream_crate": "reth-rpc-eth-types",
+      "upstream_version_basis": "reth v2.3.0 / v2.4.1",
+      "upstream_spdx": "MIT OR Apache-2.0",
+      "permissive_license": true,
+      "source_reconstructed": false,
+      "local_crate": null,
+      "rr02_state": "bounded_open",
+      "distinct_source_files": [
+        "src/fee_history.rs",
+        "src/utils.rs"
+      ],
+      "location_struct_count": 4,
+      "unique_file_line_col_count": 4,
+      "location_fdes_total": 3,
+      "location_fdes_matched": 0,
+      "location_fdes_raw_equal": 0,
+      "location_fdes_bytes_total": 9598,
+      "location_fdes_bytes_matched": 0,
+      "line_shift_summary": "src/utils.rs:19:13 (0 shift); src/fee_history.rs:34,68,70 (~270 lines stripped above calculate_reward_percentiles_for_block)",
+      "recovered_patch_summary": "Strips async `FeeHistoryCache` (~270 lines) from `fee_history.rs`, retaining synchronous `calculate_reward_percentiles_for_block` (+5 lines delta).",
+      "unmatched_location_fdes_count": 3,
+      "unmatched_location_fdes_sample": [
+        {
+          "fde_start": "0x171f7e0",
+          "fde_end": "0x171fb30",
+          "size": 848,
+          "locations": [
+            "src/utils.rs:19:13"
+          ]
+        },
+        {
+          "fde_start": "0x2355610",
+          "fde_end": "0x23558f1",
+          "size": 737,
+          "locations": [
+            "src/fee_history.rs:34:28"
+          ]
+        },
+        {
+          "fde_start": "0x2a1fd20",
+          "fde_end": "0x2a21c6d",
+          "size": 8013,
+          "locations": [
+            "src/fee_history.rs:68:13",
+            "src/fee_history.rs:70:43"
+          ]
+        }
+      ]
+    },
+    {
+      "fork": "reth-rpc-server-types",
+      "upstream_crate": "reth-rpc-server-types",
+      "upstream_version_basis": "reth v2.3.0 / v2.4.1",
+      "upstream_spdx": "MIT OR Apache-2.0",
+      "permissive_license": true,
+      "source_reconstructed": false,
+      "local_crate": null,
+      "rr02_state": "bounded_open",
+      "distinct_source_files": [
+        "src/result.rs"
+      ],
+      "location_struct_count": 1,
+      "unique_file_line_col_count": 1,
+      "location_fdes_total": 1,
+      "location_fdes_matched": 0,
+      "location_fdes_raw_equal": 0,
+      "location_fdes_bytes_total": 301,
+      "location_fdes_bytes_matched": 0,
+      "line_shift_summary": "src/result.rs:143:18 (-7 lines vs upstream 150:18)",
+      "recovered_patch_summary": "Preserves `\"serializing String can't fail\"` expect in `result.rs` with 7 lines trimmed above it.",
+      "unmatched_location_fdes_count": 1,
+      "unmatched_location_fdes_sample": [
+        {
+          "fde_start": "0x5bda990",
+          "fde_end": "0x5bdaabd",
+          "size": 301,
+          "locations": [
+            "src/result.rs:143:18"
+          ]
+        }
+      ]
+    },
+    {
+      "fork": "revm-precompile",
+      "upstream_crate": "revm-precompile",
+      "upstream_version_basis": "36.0.0 / 36.0.1 (revm 40.0.3 era)",
+      "upstream_spdx": "MIT",
+      "permissive_license": true,
+      "source_reconstructed": false,
+      "local_crate": null,
+      "rr02_state": "bounded_open",
+      "distinct_source_files": [
+        "src/bls12_381/blst.rs",
+        "src/bls12_381/g1_msm.rs",
+        "src/bls12_381/g2_msm.rs",
+        "src/bls12_381/pairing.rs",
+        "src/bls12_381_utils.rs",
+        "src/bn254.rs",
+        "src/bn254/arkworks.rs",
+        "src/kzg_point_evaluation/blst.rs",
+        "src/lib.rs",
+        "src/modexp.rs",
+        "src/secp256k1.rs",
+        "src/secp256k1/bitcoin_secp256k1.rs"
+      ],
+      "location_struct_count": 34,
+      "unique_file_line_col_count": 34,
+      "location_fdes_total": 23,
+      "location_fdes_matched": 19,
+      "location_fdes_raw_equal": 18,
+      "location_fdes_bytes_total": 24911,
+      "location_fdes_bytes_matched": 20055,
+      "line_shift_summary": "34/34 (100%) exact line:col match across all 12 files",
+      "recovered_patch_summary": "Zero line shifts observed across all 12 panic-bearing precompile files; paired with HyperEVM read-precompile integration.",
+      "unmatched_location_fdes_count": 4,
+      "unmatched_location_fdes_sample": [
+        {
+          "fde_start": "0x5bee150",
+          "fde_end": "0x5bee22e",
+          "size": 222,
+          "locations": [
+            "src/kzg_point_evaluation/blst.rs:80:17"
+          ]
+        },
+        {
+          "fde_start": "0x5bee3b0",
+          "fde_end": "0x5bee48e",
+          "size": 222,
+          "locations": [
+            "src/kzg_point_evaluation/blst.rs:80:17"
+          ]
+        },
+        {
+          "fde_start": "0x5c1b980",
+          "fde_end": "0x5c1c1f9",
+          "size": 2169,
+          "locations": [
+            "src/bls12_381/blst.rs:163:5"
+          ]
+        },
+        {
+          "fde_start": "0x5c1c5d0",
+          "fde_end": "0x5c1ce93",
+          "size": 2243,
+          "locations": [
+            "src/bls12_381/blst.rs:203:5"
+          ]
+        }
+      ]
+    }
+  ]
+}

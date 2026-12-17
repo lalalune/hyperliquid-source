@@ -1,0 +1,429 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-node115-l1-shared-mapped-inventory",
+  "component": "l1-shared",
+  "issue": 3914,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address"
+  },
+  "l1_source_file_partition": {
+    "total_l1_src_files_observed": 77,
+    "domain_component_file_counts": {
+      "abci": 4,
+      "action-wire": 5,
+      "assets": 8,
+      "bridge": 2,
+      "dex-registry": 3,
+      "evm": 4,
+      "exchange": 15,
+      "fees": 4,
+      "orderbook": 6,
+      "risk": 14,
+      "staking": 2,
+      "vaults": 2
+    },
+    "l1_shared_residual_files": [
+      "l1/src/agent_tracker.rs",
+      "l1/src/bole/user_state.rs",
+      "l1/src/chain_ext.rs",
+      "l1/src/hyperliquidity.rs",
+      "l1/src/nonce_set.rs",
+      "l1/src/raw_signature_tracker.rs",
+      "l1/src/simulate_panic.rs",
+      "l1/src/utils.rs"
+    ]
+  },
+  "source_counts": {
+    "closure_fdes": 53,
+    "closure_matched_in_l1_shared_registry": 30,
+    "registered_l1_shared_windows": 135,
+    "registered_l1_shared_bytes": 45827,
+    "src_cited_l1_shared_fdes": 64,
+    "l1_shared_bracketed_residual_fdes": 39,
+    "l1_shared_bracketed_residual_bytes": 49311,
+    "unified_distinct_fdes": 229,
+    "unified_total_bytes": 267474
+  },
+  "closure_cross_registered_fdes": {
+    "0x5c43c60": "foundation"
+  },
+  "excluded_external_callers": {
+    "0x2aeaef0": "external_async_future_caller_checking_chain_tag3",
+    "0x2c57090": "external_spot_deploy_charge_caller_of_0x421dc00",
+    "0x2cb6500": "external_async_future_caller_checking_chain_tag3",
+    "0x55cbcc0": "external_spot_deploy_charge_caller_of_0x421dc00",
+    "0x55cc610": "external_spot_deploy_charge_caller_of_0x421dc00"
+  },
+  "crate_scope_mapping": {
+    "src/node115-agent-erase-state": {
+      "owned_fde_count": 6,
+      "owned_fdes": [
+        "0x2a8ccc0",
+        "0x2c75620",
+        "0x3be79a0",
+        "0x3be7fc0",
+        "0x3be8660",
+        "0x46f3fc0"
+      ],
+      "cross_component_callees": {
+        "0x2c766e0": "exchange"
+      },
+      "excluded_external_callers": {}
+    },
+    "src/node115-event-context-id": {
+      "owned_fde_count": 1,
+      "owned_fdes": [
+        "0x421dc00"
+      ],
+      "cross_component_callees": {},
+      "excluded_external_callers": {
+        "0x2c57090": "external_spot_deploy_charge_caller_of_0x421dc00",
+        "0x55cbcc0": "external_spot_deploy_charge_caller_of_0x421dc00",
+        "0x55cc610": "external_spot_deploy_charge_caller_of_0x421dc00"
+      }
+    },
+    "src/node115-nonce-key-decode": {
+      "owned_fde_count": 9,
+      "owned_fdes": [
+        "0x1ddf3b0",
+        "0x1e2e860",
+        "0x1e30f40",
+        "0x1e3c060",
+        "0x1ed1180",
+        "0x1f53530",
+        "0x2923da0",
+        "0x2b54560",
+        "0x2b56ae0"
+      ],
+      "cross_component_callees": {
+        "0x1d77cf0": "foundation",
+        "0x1dbe700": "foundation",
+        "0x1e29f50": "foundation",
+        "0x1e30a60": "foundation",
+        "0x1e3e180": "foundation",
+        "0x1f5c340": "foundation",
+        "0x26f99a0": "foundation",
+        "0x26fa2a0": "foundation",
+        "0x2eabce0": "foundation",
+        "0x5c56b60": "foundation"
+      },
+      "excluded_external_callers": {}
+    },
+    "src/node115-slice20-equal": {
+      "owned_fde_count": 8,
+      "owned_fdes": [
+        "0x4da6910",
+        "0x4dd0ad0",
+        "0x4e079e0",
+        "0x4e55ff0",
+        "0x5373ab0",
+        "0x5378220",
+        "0x57d5580",
+        "0x57fa7e0"
+      ],
+      "cross_component_callees": {
+        "0x4d3caa0": "action-wire",
+        "0x4dd7410": "foundation",
+        "0x51dcbd0": "foundation",
+        "0x5820060": "action-wire"
+      },
+      "excluded_external_callers": {}
+    },
+    "src/node115-token-id": {
+      "owned_fde_count": 6,
+      "owned_fdes": [
+        "0x38d2ce0",
+        "0x3c453f0",
+        "0x3c48b40",
+        "0x3d517e0",
+        "0x3f19f10",
+        "0x41d4b30"
+      ],
+      "cross_component_callees": {
+        "0x3cd39b0": "foundation",
+        "0x3f1a750": "foundation",
+        "0x41c6110": "foundation",
+        "0x5cda910": "foundation",
+        "0x5cdad40": "foundation"
+      },
+      "excluded_external_callers": {}
+    },
+    "src/l1-shared": {
+      "owned_fde_count": 35,
+      "owned_fdes": [
+        "0x274b760",
+        "0x2923c30",
+        "0x2bb98a0",
+        "0x38bc000",
+        "0x38bcaa0",
+        "0x38bcb80",
+        "0x38bddf0",
+        "0x38d2920",
+        "0x38d2b00",
+        "0x38d2ce0",
+        "0x38d2ef0",
+        "0x38d3100",
+        "0x38d7f20",
+        "0x3be2a50",
+        "0x421a3c0",
+        "0x421a520",
+        "0x421e9d0",
+        "0x4227d30",
+        "0x4228080",
+        "0x4228310",
+        "0x43099f0",
+        "0x450c430",
+        "0x46aa250",
+        "0x46e7ec0",
+        "0x46e7ff0",
+        "0x46e83c0",
+        "0x46e87c0",
+        "0x46e8b90",
+        "0x46f3fc0",
+        "0x46f40b0",
+        "0x4e36af0",
+        "0x57c70c0",
+        "0x5a00b00",
+        "0x5a00cc0",
+        "0x5b07c50"
+      ],
+      "cross_component_callees": {
+        "0x160b3a0": "foundation",
+        "0x160bcd0": "foundation",
+        "0x2891af0": "assets",
+        "0x3be28a0": "assets",
+        "0x3c4b1a0": "assets",
+        "0x434f660": "assets",
+        "0x5c43c60": "foundation",
+        "0x63efe40": "foundation"
+      },
+      "excluded_external_callers": {
+        "0x2aeaef0": "external_async_future_caller_checking_chain_tag3",
+        "0x2cb6500": "external_async_future_caller_checking_chain_tag3"
+      }
+    }
+  },
+  "nonpanic_core_helper_checks": {
+    "chain_ext_tag3_wrapper_selector_0x46f40b0": true,
+    "chain_ext_tag3_wrapper_init_0x46e7ec0": true,
+    "chain_ext_gated_static_init_0x46e8b90": true,
+    "decimal_scaler_w1_const6_0x46aa250": true,
+    "decimal_scaler_w2_copy1_0x274b760": true,
+    "decimal_scaler_w2_copy2_0x57c70c0": true,
+    "decimal_scaler_w3_quote_sub_base_0x5a00b00": true,
+    "decimal_scaler_w4_6_sub_sz_0x5a00cc0": true,
+    "event_context_id_builder_0x421dc00": true,
+    "raw_sig_tracker_slice20_equal_0x5436860": true,
+    "agent_tracker_sweep_pass_0x3be7fc0": true,
+    "agent_tracker_pending_cleanup_0x3be8660": true,
+    "agent_tracker_deserialize_seq_0x1ed1180": true,
+    "token_id_keccak_helper_0x3c453f0": true
+  },
+  "locations_verified": [
+    {
+      "va": "0x64764e0",
+      "file": "l1/src/agent_tracker.rs",
+      "line": 137,
+      "col": 48
+    },
+    {
+      "va": "0x644d5d8",
+      "file": "l1/src/bole/user_state.rs",
+      "line": 239,
+      "col": 44
+    },
+    {
+      "va": "0x64aa2a8",
+      "file": "l1/src/bole/user_state.rs",
+      "line": 239,
+      "col": 44
+    },
+    {
+      "va": "0x6493830",
+      "file": "l1/src/chain_ext.rs",
+      "line": 109,
+      "col": 29
+    },
+    {
+      "va": "0x646e4c8",
+      "file": "l1/src/hyperliquidity.rs",
+      "line": 360,
+      "col": 29
+    },
+    {
+      "va": "0x6483ff8",
+      "file": "l1/src/nonce_set.rs",
+      "line": 141,
+      "col": 13
+    },
+    {
+      "va": "0x6468b38",
+      "file": "l1/src/raw_signature_tracker.rs",
+      "line": 231,
+      "col": 9
+    },
+    {
+      "va": "0x64a7f08",
+      "file": "l1/src/raw_signature_tracker.rs",
+      "line": 231,
+      "col": 9
+    },
+    {
+      "va": "0x6492ef0",
+      "file": "l1/src/simulate_panic.rs",
+      "line": 10,
+      "col": 13
+    },
+    {
+      "va": "0x646e9c0",
+      "file": "l1/src/utils.rs",
+      "line": 19,
+      "col": 42
+    },
+    {
+      "va": "0x649da58",
+      "file": "l1/src/utils.rs",
+      "line": 19,
+      "col": 42
+    },
+    {
+      "va": "0x646e9a8",
+      "file": "l1/src/utils.rs",
+      "line": 28,
+      "col": 43
+    },
+    {
+      "va": "0x646e9d8",
+      "file": "l1/src/utils.rs",
+      "line": 121,
+      "col": 5
+    }
+  ],
+  "rodata_literals": [
+    {
+      "name": "chain_ext_invalid_chain",
+      "va": "0x7de6a6",
+      "ascii": "invalid chain"
+    },
+    {
+      "name": "simulate_panic_explicit_panic",
+      "va": "0x7db393",
+      "ascii": "explicit panic"
+    },
+    {
+      "name": "utils_hard_link_temp_prefix",
+      "va": "0x439e44",
+      "ascii": "utils_hard_link_and_replace/"
+    },
+    {
+      "name": "nonce_set_invariant_label",
+      "va": "0x7c958c",
+      "ascii": "nonce invariant"
+    }
+  ],
+  "rodata_constants": [
+    {
+      "name": "sha256_iv",
+      "va": "0x457ae0",
+      "hex": "67e6096a85ae67bb72f36e3c3af54fa57f520e518c68059babd9831f19cde05b"
+    },
+    {
+      "name": "chain_ext_jump_table",
+      "va": "0x7d92d4",
+      "hex": "4aadf10305adf10333adf1031cadf103"
+    },
+    {
+      "name": "chain_ext_mainnet_rodata_addrs",
+      "va": "0x7db81e",
+      "hex": "80f0cd23da5bf3a0101110cfd0f89c8a69a1384da82fe73bbd768bc15d1ef2f6142a21ff8bd762addf35aee8ef5658686142acd1e5ab5dbcdf8c51e8"
+    },
+    {
+      "name": "chain_ext_sandbox_rodata_addrs",
+      "va": "0x7db85a",
+      "hex": "a40cf273de4f77278b911dd4c6a023d60647d979a89a7f8ab7bcf9c57542e22dc0e4b768b0101762f027b2abfa8de836d8cdcce22af88bb8aacef849"
+    },
+    {
+      "name": "chain_ext_testnet_rodata_addrs",
+      "va": "0x7db896",
+      "hex": "3c83a5cae32a05e88ca6a0350edb540194851a764dbf394da4b348b88e8090d22051af83e4cbaef4946bf3135c7d15e4462b510f74b6e304aabb5b21"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "chain_ext_jump_dispatch",
+      "va": "0x46f3fc5",
+      "hex": "400fb6c7488d0d04530efc486304814801c8"
+    },
+    {
+      "name": "chain_ext_local_panic",
+      "va": "0x46f401e",
+      "hex": "488d3d81a60efc488d1504f8d901be1b000000ff1581b6de01"
+    },
+    {
+      "name": "utils_rmp_keccak_sponge_init",
+      "va": "0x38d2dad",
+      "hex": "48c78424f00000008800000066c78424f80000000100"
+    },
+    {
+      "name": "utils_rmp_sha256_iv_load",
+      "va": "0x38d299d",
+      "hex": "0f100d3c51b8fc0f294c24400f10154051b8fc"
+    },
+    {
+      "name": "utils_hard_link_inode_cmp",
+      "va": "0x38d7f86",
+      "hex": "483b5c24687520483b6c2470751931c0"
+    },
+    {
+      "name": "nonce_set_de_strict_asc_loop",
+      "va": "0x4227e10",
+      "hex": "4c39c2740f4c8b4af84c3b0a488d520872eeeb20"
+    },
+    {
+      "name": "raw_sig_tracker_bucket_cap_cmp",
+      "va": "0x368b335",
+      "hex": "488d35fcd7dd02e88f70cc00483d97080000"
+    },
+    {
+      "name": "simulate_panic_explicit_panic_call",
+      "va": "0x2bdf881",
+      "hex": "84c90f85b9faffff488d3d03bbbffd488d1559368b03be0e000000"
+    },
+    {
+      "name": "bole_user_state_loc_check",
+      "va": "0x2bb99d2",
+      "hex": "488d15ff3b8903488dbc24800000004c89e6ff1546de9203"
+    },
+    {
+      "name": "agent_tracker_indexmap_stride_38",
+      "va": "0x3be7a47",
+      "hex": "488b78f84839ef0f83c5030000486bc7384901c6"
+    },
+    {
+      "name": "hyperliquidity_seed_max_levels",
+      "va": "0x38bc000",
+      "hex": "554157415641554154534881ec080100"
+    }
+  ],
+  "call_graph_summary": {
+    "internal_e8_edges": 54,
+    "outbound_e8_edges_by_registered_component": {
+      "abci": 4,
+      "action-dispatch": 7,
+      "action-wire": 13,
+      "assets": 6,
+      "bridge": 20,
+      "consensus": 1,
+      "fees": 2,
+      "foundation": 669,
+      "node-runtime": 8,
+      "staking": 3
+    },
+    "outbound_e8_distinct_uncompared_callees": 179,
+    "note": "Unifies the 53-FDE closure (all 8/8 residual l1/src/*.rs files out of 77 observed in #115), all registered l1-shared byte-windows, all non-panicking & micro-crate helper FDEs across all 6 l1-shared crates (explicitly excluding external callers), and all strictly l1-shared-bracketed residual FDEs. total_function_windows for identity stays null pending attribution of outbound uncompared callees."
+  },
+  "inventory_tsv_sha256": "14556d70661b49c9f64760e6f94d0c7142f24a78f9a8410d3a100bdfa12d1220"
+}

@@ -109,5 +109,9 @@ class GlobalVotes(Packet, unittest.TestCase):
                           if b'ModifyReferrer' in x])
 
 
+class ExchangeBookRecords(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-exchange-book-records'
+
+
 if __name__ == '__main__':
     unittest.main()
