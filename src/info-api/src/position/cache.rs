@@ -353,10 +353,13 @@ fn zero_token<'a>(
     resolve: &impl Fn(u64) -> Option<&'a [u8]>,
 ) -> Result<i64, CallerStop> {
     let account = super::account::select(base, user, resolve, fallback.0, fallback.1)?;
-    if word(account, 24)? != 0 && !(word(account, 0)? == 1 << 63 && word(account, 8)? == 0) {
-        return Err(GroupModeTwo);
-    }
-    let available = word(account, 72)? as i64;
+    let cap = *base.get(0x509).ok_or(ContextSnapshot)?;
+    let available = super::cross::available(
+        account,
+        base,
+        super::cross::Requirement::CappedDivisor(cap),
+        resolve,
+    )?;
     if EXEMPT.contains(user) {
         return Ok(available);
     }

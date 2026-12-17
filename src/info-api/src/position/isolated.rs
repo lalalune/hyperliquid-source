@@ -80,7 +80,12 @@ impl PositionContext {
                     default_account,
                 )?;
                 if position[..4] == [0; 4] {
-                    return super::cross::available(account, context, store, &resolve);
+                    return super::cross::available(
+                        account,
+                        context,
+                        super::cross::Requirement::Tiers(store),
+                        &resolve,
+                    );
                 }
                 let Some(saved) = lookup(account, asset, &resolve)? else {
                     return Ok(0);

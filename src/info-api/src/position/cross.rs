@@ -1,11 +1,16 @@
-//! Mode zero at #115 0x3beb7ba calls 0x3beb980 with the include flag clear.
+//! Both #115 callers 0x3beb7cf and 0x447c421 exclude isolated positions.
 use super::{context::word, descriptor::selected_rows, position_margin, CallerStop, TierStore};
 use CallerStop::*;
+
+pub(super) enum Requirement<'a> {
+    Tiers(&'a TierStore<'a>),
+    CappedDivisor(u8),
+}
 
 pub(super) fn available<'a>(
     account: &[u8],
     context: &[u8],
-    store: &TierStore<'_>,
+    requirement: Requirement<'_>,
     resolve: &impl Fn(u64) -> Option<&'a [u8]>,
 ) -> Result<i64, CallerStop> {
     let mut equity = word(account, 72)? as i64;
@@ -24,12 +29,24 @@ pub(super) fn available<'a>(
         let product = mark
             .checked_mul(word(saved, 16)? as i64)
             .ok_or(MarkOrProduct)?;
-        let key = u32::from_le_bytes(saved[56..60].try_into().unwrap());
-        let selected = store.select(key, resolve).map_err(Selection)?;
-        let rows = selected_rows(selected, resolve).map_err(Tier)?;
-        let margin = position_margin(&rows, product).map_err(Margin)?;
+        let amount = match requirement {
+            Requirement::Tiers(store) => {
+                let key = u32::from_le_bytes(saved[56..60].try_into().unwrap());
+                let selected = store.select(key, resolve).map_err(Selection)?;
+                let rows = selected_rows(selected, resolve).map_err(Tier)?;
+                position_margin(&rows, product).map_err(Margin)?.amount as u64
+            }
+            // 0x448b868 selects the unsigned minimum before either DIV.
+            Requirement::CappedDivisor(cap) => {
+                let divisor = u32::from_le_bytes(saved[4..8].try_into().unwrap());
+                product
+                    .unsigned_abs()
+                    .checked_div(u64::from(divisor.min(u32::from(cap))))
+                    .ok_or(ZeroDivisor)?
+            }
+        };
         equity = equity.saturating_add(product);
-        required = required.saturating_add(margin.amount as u64);
+        required = required.saturating_add(amount);
         Ok(())
     };
     let capacity = word(account, 0)?;
@@ -59,7 +76,7 @@ pub(super) fn available<'a>(
             apply(word(slot, 0)?, &slot[8..])?;
         }
     }
-    // The sign check at 0x3beb7df follows the entire fold.
+    // The sign check at 0x3beb7df or 0x447c42c follows the entire fold.
     let deduction = i64::try_from(required).map_err(|_| RequirementOverflow)?;
     Ok(equity.saturating_sub(deduction))
 }
