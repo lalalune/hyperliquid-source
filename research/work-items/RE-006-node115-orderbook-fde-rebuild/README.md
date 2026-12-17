@@ -13,7 +13,7 @@
 
 ## Result
 
-**6 windows / 2,100 B, all complete FDEs, 0 non-relocation differences, 1,816 / 2,100 B raw-equal.**
+**9 windows / 3,276 B, all complete FDEs, 0 non-relocation differences, 2,852 / 3,276 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -24,9 +24,13 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x55e9f00` | 291 | same layout, 0x2b8-byte event | same |
 | `0x55e9dd0` | 291 | `cursor::ExL::perp_cursor`, dex vector at `+0x4630`, 0x2b8-byte event | same |
 | `0x46deb90` | 285 | `pair::pair_values`: two-asset `books[i]` word `+0x108` projection with GOT conversion | two `books.rs:14:16` bounds checks (`0x647dc08`); GOT `0x64e4ee8` -> `0x3c06980` |
+| `0x2c31ae0` | 392 | `spot::spot_op` on `ExM` (spot books `+0x3ad8`), 0x2c8-byte event | `books.rs:19:47` unwrap (`0x6437540`) |
+| `0x5573680` | 392 | same on `ExL` (spot books `+0x4648`) | `books.rs:19:47` unwrap (`0x64b6660`) |
+| `0x5573bb0` | 392 | same on `ExM`, second copy with different callees | `books.rs:19:47` unwrap (`0x64b6660`) |
 
-Denominators: 6 / 180 candidate FDEs; 2,100 / 750,257 candidate bytes (0.28%). Before this packet
-27 of the 180 were registered; 147 remain without a window. This is a selected-window count,
+Denominators: 9 / 180 candidate FDEs; 3,276 / 750,257 candidate bytes (0.44%). Before this packet
+27 of the 180 were registered; at `origin/main @ cf756b43f` 146 of the 180 had no window, the three
+spot-op windows below were among them, so 143 remain without a window. This is a selected-window count,
 not a census of the order book.
 
 ### Recovered semantics
@@ -60,6 +64,21 @@ out tagged by rustc 1.95.0 and did not match). Field meanings of `+0x108` and of
 `book = dex.books.get(asset % 10_000).unwrap()` (`Book` is 0x120 B, a dex is 0x200 B); returns
 `{pending: Vec::new(), book, exchange}`. An empty event vector is live across the second unwrap,
 so the unwind path drops it.
+
+`spot_op(exchange, i, a, b, reason: u8) -> Result<(), E>` (`0x2c31ae0`, `0x5573680`, `0x5573bb0`;
+observation: identical bodies apart from the exchange offsets and relocated callees). An empty
+scratch vector is created, `book = spot_books.get(i).unwrap()` (stride 0x120), the scratch vector
+is dropped, and a new empty pending event vector is passed with `(book, b, a, exchange, reason)` to
+the book callee (`0x23cdf70`, `0x58e0b40`, `0x58e06e0`), which returns a byte (2 = no error). The
+op then pushes event discriminant 3 whose word `+8` is `0x8000000000000002`, flushes the pending
+vector by value (`0x241a3c0`, `0x593be40`, `0x593cad0`) and, for a byte other than 2, returns error
+tag `0xc9` with the byte at `+2` and a `u32` at `+4` from `0x46aae30(1, i, &exchange+0x90)`;
+otherwise tag `0x1a2` (the `Ok` niche of the 0x70-byte error envelope). Inferences: the scratch and
+pending vectors have different element types (two different drop functions on the unwind paths);
+the reason byte is a constant at each call site (0x27, 0x09, 0x10 seen); the target returns without
+`mov rax, <sret>`, which the rebuild reproduces only when the op is internal to its codegen unit and
+called from a local caller. Unknown: names and meaning of the callees, the reason codes, the event
+variant and the `0xc9` error variant.
 
 ## Reproduce
 

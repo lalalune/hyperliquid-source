@@ -72,3 +72,30 @@ pub fn convert(ctx: &u64, asset: usize, value: u64, table: &u64) -> Result<(u64,
         None => Err(black_box(ConvErr::E3)),
     }
 }
+
+/// Inner field of the spot-op marker event: a niche-encoded enum whose third dataless variant
+/// is stored as `0x8000000000000002` (one data variant with a capacity niche).
+pub enum SpotNiche {
+    Data(Vec<u8>, UnwindDrop),
+    N0,
+    N1,
+    N2,
+}
+
+/// 0x2c8-byte book event as seen by the spot op (`0x2c31ae0`): discriminant 3 carries the
+/// `SpotNiche` word at `+8`; the other variants only model the size and the drop glue.
+#[repr(C, u64)]
+pub enum SpotEv2c8 {
+    A(UnwindDrop) = 0,
+    B(UnwindDrop) = 1,
+    C([u8; 0x2b8], UnwindDrop) = 2,
+    Marker(SpotNiche) = 3,
+}
+
+const _: [(); 0x2c8] = [(); core::mem::size_of::<SpotEv2c8>()];
+
+/// Instantiates `RawVec::<_>::grow_one` for the spot event type in this crate.
+#[inline(never)]
+pub fn force_push_spot(v: &mut Vec<SpotEv2c8>, x: SpotEv2c8) {
+    v.push(x);
+}

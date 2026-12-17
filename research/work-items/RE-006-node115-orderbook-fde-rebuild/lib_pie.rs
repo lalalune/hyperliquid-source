@@ -168,8 +168,13 @@ pub mod cursor {
             /// Exchange state with the perp dex vector at the given offset.
             #[repr(C)]
             pub struct $t {
-                _p0: [u8; $off],
+                _p0: [u8; 0x90],
+                /// Asset metadata handed to the spot-op asset-id callee.
+                pub meta: u64,
+                _p1: [u8; $off - 0x98],
                 pub perp_dexes: Vec<PerpDex>,
+                /// Spot books, directly after the perp dex vector.
+                pub spot_books: Vec<Book>,
             }
         };
     }
@@ -225,4 +230,103 @@ pub mod pair {
         let (a, b) = *p;
         [one(c, a), one(c, b)]
     }
+}
+
+/// `l1/src/books.rs:19:47`: spot book operation (`0x2c31ae0`, ExL twin `0x5573680`, second ExM
+/// copy `0x5573bb0`). The spot cursor (`spot_books.get(i).unwrap()`, empty pending vector, a
+/// scratch vector live across the unwrap) is inlined; the book callee gets `(book, b, a,
+/// exchange, &mut pending, reason)` and returns a 3-state byte (2 = no error). A marker event
+/// (discriminant 3, inner niche word `0x8000000000000002`) is pushed, the pending vector is
+/// flushed by value, and a code other than 2 becomes error variant `0xc9` with fields
+/// `(code, asset)`, the asset id coming from `(1, i, &exchange+0x90)`. The op is internal to
+/// its codegen unit (only called from the local driver), so its `sret` pointer is not returned
+/// in `rax`, as in the target.
+pub mod spot {
+    use crate::cursor::{Book, ExL, ExM};
+    use ob_stubs::{OuterDiff2c8, SpotEv2c8, SpotNiche};
+
+    /// Error envelope with the spot-op variant at tag `0xc9` (`u8` at `+2`, `u32` at `+4`).
+    #[repr(u16)]
+    pub enum SpotErr {
+        Pad([u128; 6]) = 0,
+        Msg1(String) = 1,
+        List2(Vec<String>) = 2,
+        Dyn3(Box<dyn core::any::Any + Send>) = 3,
+        Code(u8, u32) = 0xc9,
+        Last = 0x1a1,
+    }
+
+    pub struct SpotCursor<'a, X> {
+        pub pending: Vec<SpotEv2c8>,
+        pub book: &'a Book,
+        pub ex: &'a X,
+    }
+
+    macro_rules! spot_op {
+        ($m:ident, $ex:ident, $name:ident) => {
+            pub mod $m {
+                use super::*;
+
+                #[inline]
+                fn cursor(ex: &$ex, i: usize) -> SpotCursor<'_, $ex> {
+                    // Element type unknown; the target drops it with a different function than
+                    // the pending vector, so a different event type is used here.
+                    let scratch: Vec<OuterDiff2c8> = Vec::new();
+                    let book = ex.spot_books.get(i).unwrap();
+                    let c = SpotCursor { pending: Vec::new(), book, ex };
+                    drop(scratch);
+                    c
+                }
+
+                /// Book callee placeholder (target 0x23cdf70 and twins).
+                #[inline(never)]
+                pub fn book_op(b: &Book, x: u64, y: u64, ex: &$ex, ev: &mut Vec<SpotEv2c8>, why: u8) -> Option<bool> {
+                    // May unwind, like the target callee (the caller keeps a landing pad).
+                    if core::hint::black_box(why) == 0xff {
+                        panic!("book op");
+                    }
+                    core::hint::black_box((b, x, y, ex, ev));
+                    core::hint::black_box(None)
+                }
+
+                /// Pending-event flush placeholder (target 0x241a3c0 and twins).
+                #[inline(never)]
+                pub fn flush(ev: Vec<SpotEv2c8>, ex: &$ex) {
+                    core::hint::black_box((ev, ex));
+                }
+
+                /// Asset-id callee placeholder (target 0x46aae30).
+                #[inline(never)]
+                pub fn asset_of(kind: u32, i: usize, meta: &u64) -> u32 {
+                    core::hint::black_box((kind, i, meta)).0
+                }
+
+                #[inline(never)]
+                fn $name(ex: &$ex, i: usize, a: u64, b: u64, why: u8) -> Result<(), SpotErr> {
+                    let SpotCursor { mut pending, book, ex: exr } = cursor(ex, i);
+                    let r = book_op(book, b, a, exr, &mut pending, why);
+                    pending.push(SpotEv2c8::Marker(SpotNiche::N2));
+                    flush(pending, ex);
+                    match r {
+                        None => Ok(()),
+                        Some(s) => Err(SpotErr::Code(s as u8, asset_of(1, i, &ex.meta))),
+                    }
+                }
+
+                /// Local caller with opaque arguments (keeps the op internal and out of line).
+                #[inline(never)]
+                pub fn drive(ex: &$ex, n: usize, a: u64, b: u64, why: u8, out: &mut [u32; 2]) {
+                    for i in 0..n {
+                        if let Err(SpotErr::Code(c, v)) = $name(ex, i, a, b, why) {
+                            out[0] = c as u32;
+                            out[1] = v;
+                        }
+                    }
+                }
+            }
+        };
+    }
+    spot_op!(m_2c31ae0, ExM, ob_spot_op_t2c31ae0);
+    spot_op!(l_5573680, ExL, ob_spot_op_t5573680);
+    spot_op!(m_5573bb0, ExM, ob_spot_op_t5573bb0);
 }
