@@ -195,7 +195,8 @@ def audit(target, tables):
     # Replay the original candidates after independent restore and visitor placements.
     for start, window in windows.items():
         if window["evidence"].split("/")[-2] in (
-            "RE-009-node115-abci-restore-placement", "RE-009-node115-abci-visitor-placement"
+            "RE-009-node115-abci-restore-placement", "RE-009-node115-abci-visitor-placement",
+            "RE-009-node115-abci-quorum-placement",
         ):
             windows[start] = {**window, **window["prior_candidate"]}
     # Pin this packet's set of candidates. Subsequent independent additions
