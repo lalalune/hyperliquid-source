@@ -1,0 +1,19 @@
+[package]
+name = "l1_shared_scaler"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+
+[dependencies]
+build-mode = { path = "build-mode" }
+rust_decimal = { version = "=1.36.0", features = ["serde"] }
+status = { path = "../../RE-010-node115-l1-shared-decimal-fallback-byte-match/harness/status" }
+tikv-jemallocator = "=0.6.0"
