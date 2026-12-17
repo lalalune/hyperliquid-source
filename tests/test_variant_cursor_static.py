@@ -191,5 +191,52 @@ class VariantCursorStaticTests(unittest.TestCase):
             authenticate(self.data[:-1])
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import variant_cursor_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        class AliasSet(set): pass
+        for make in (lambda: m.require(1, 'x'),
+                     lambda: m.require(True, AliasStr('x')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.hx(True),
+                     lambda: m.hx(1.0),
+                     lambda: m.authenticate(LyingBytes(b'x')),
+                     lambda: m.section_bytes(b'x', AliasList([]), 0, 1),
+                     lambda: m.section_bytes(LyingBytes(b'x'), [], 0, 1),
+                     lambda: m.section_bytes(b'x', [], True, 1),
+                     lambda: m.decode_body(b'x', [], 0, 1.0),
+                     lambda: m.check_pins(AliasStr('x'), {}, {}),
+                     lambda: m.check_pins('x', AliasDict({}), {}),
+                     lambda: m.check_pins('x', {}, AliasDict({})),
+                     lambda: m.check_calls('x', AliasDict({}), {}),
+                     lambda: m.load_fdes('x'),
+                     lambda: m.containing_fde(AliasList([]), {}, 0x1000),
+                     lambda: m.containing_fde([], AliasDict({}), 0x1000),
+                     lambda: m.containing_fde([0x1000], {0x1000: 0x2000}, True),
+                     lambda: m.branch_census(b'x', [], [], {}, True, set()),
+                     lambda: m.branch_census(b'x', [], [], {}, 0xE8, AliasSet()),
+                     lambda: m.slot_reads_for(AliasDict({}), 0x10),
+                     lambda: m.slot_reads_for({}, True),
+                     lambda: m.rela_census(1, set()),
+                     lambda: m.rela_census('x', AliasSet()),
+                     lambda: m.analyze(LyingBytes(b'x'), 'x'),
+                     lambda: m.analyze(b'x', 1),
+                     lambda: m.generate(1, 'x'),
+                     lambda: m.generate('x', 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.require(True, 'x')
+        self.assertEqual(len(m.sha(b'x')), 64)
+        self.assertEqual(m.hx(0x1000), '0x1000')
+        m.check_pins('x', {}, {}); m.check_calls('x', {}, {})
+        self.assertEqual(m.containing_fde([0x1000], {0x1000: 0x2000}, 0x1500), 0x1000)
+        self.assertEqual(m.slot_reads_for({}, 0x10),
+                         {0x10: [], 0x18: [], 0x20: [], 0x28: []})
+
+
 if __name__ == '__main__':
     unittest.main()
