@@ -41,7 +41,7 @@ builds it from `node115-certificate-long-sort` output. Ring stake maps are summe
   argument-check texts and group constants (packet rows SP1, SS1, SR1), not reconstructed. They are the trait
   `recover::Secp256k1`; the tests supply stand-ins that return a key the case names or fail. **No real
   signature is verified by this crate**, and a pass of the tests says nothing about libsecp256k1's behaviour.
-* Message variants of the serializer `0x5823db0` other than 1, the size pass `0x5966cd0`, the squeezing
+* Message variants of the serializer `0x5823db0` other than 1, the squeezing
   modes of the hasher. `NodePrimitives::digest` panics for a variant other than 1.
 * The value-level model of the containers: history search, tree iterator, drops, allocation, concurrency of
   the provider's counter, the native ABI. Malformed native structures are outside the model, and the three
