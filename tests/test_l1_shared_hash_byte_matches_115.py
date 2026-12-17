@@ -1,0 +1,32 @@
+"""Offline checks for RE-010-node115-l1-shared-hash-byte-matches."""
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / 'research/work-items/RE-010-node115-l1-shared-hash-byte-matches'
+
+
+class L1SharedHashByteMatches115(unittest.TestCase):
+    def test_stored_bodies_match_target(self):
+        run = subprocess.run([sys.executable, '-B', str(PACKET / 'verify.py')], cwd=ROOT,
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn('6 FDEs, 3040 B, raw 2700, non-relocation 2688/2688; 6 negative controls rejected', run.stdout)
+
+    def test_registry_points_at_these_records(self):
+        records = json.loads((PACKET / 'records.json').read_text())['records']
+        registry = json.loads((ROOT / 'research/byte-windows.json').read_text())['windows']
+        base = PACKET.relative_to(ROOT).as_posix()
+        rows = {w['start']: w for w in registry if w['evidence'] == f'{base}/records.json'}
+        self.assertEqual(sorted(rows), [r['start'] for r in records])
+        for index, record in enumerate(records):
+            row = rows[record['start']]
+            self.assertEqual((row['component'], row['end']), ('l1-shared', record['end']))
+            self.assertEqual(row['relocations']['pointer'], ['records', index, 'relocations'])
+
+
+if __name__ == '__main__':
+    unittest.main()

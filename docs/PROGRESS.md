@@ -27,7 +27,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 52,787 | 184 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 125,594 | 420 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 136,114 | 312 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 15,206 | 85 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,404 | 24 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 32,845 | 53 |
@@ -83,9 +83,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,521,095/83,719,936 bytes (36.45619%). Raw-equal positions: 30,060,823/83,719,936 (35.90641%). Whole ELF reproduced: no.
+Compared .text: 30,524,135/83,719,936 bytes (36.45982%). Raw-equal positions: 30,063,523/83,719,936 (35.90963%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,146 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,152 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -70524,6 +70524,12 @@ Of 135,313 node #115 unwind-index entries, 79,146 start at the address of a comp
 | [SetReferrer inner dispatch (0x532ec80)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x532ec80..0x532ed35` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [Filtered iterator vector collector (0x5b90730)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x5b90730..0x5b908a1` | sysroot-crate rebuild | 369/369 (100.00%) |
 | [Filtered iterator vector collector (0x5b918f0)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x5b918f0..0x5b91a61` | sysroot-crate rebuild | 369/369 (100.00%) |
+| [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
+| [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 410/472 (86.86%) |
+| [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
+| [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ef0..0x38d30f5` | first-party clean-room rebuild | 463/517 (89.56%) |
+| [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d3100..0x38d3305` | first-party clean-room rebuild | 463/517 (89.56%) |
+| [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x4e36af0..0x4e36d11` | first-party clean-room rebuild | 491/545 (90.09%) |
 | [rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17he66c4218dd34b8f1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x149ec40..0x149edd4` | published-crate rebuild | 374/404 (92.57%) |
 | [rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h832a031a2f9d61d1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x14b1920..0x14b1f23` | published-crate rebuild | 1,471/1,539 (95.58%) |
 | [rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E](../research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json) | `0x159f520..0x159f9c0` | Rust rmp 0.8.14 encoding | 1,184/1,184 (100.00%) |
