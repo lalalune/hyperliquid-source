@@ -1,0 +1,11 @@
+{
+ "id": "i3924-evm-rpc-lock-closure",
+ "component": "evm-rpc",
+ "source_kind": "first-party clean-room rebuild",
+ "windows": [
+  {"start": "0x2a35070", "end": "0x2a3518f", "symbol": "_ZN21evm_rpc_lock_closures10lock_touch", "label": "EVM RPC profiled-mutex timed closure with an empty body"},
+  {"start": "0x2a353d0", "end": "0x2a35637", "symbol": "_ZN21evm_rpc_lock_closures11lock_select", "label": "EVM RPC profiled-mutex closure selecting an expensive-call limiter"},
+  {"start": "0x2a366a0", "end": "0x2a36bb2", "symbol": "_ZN21evm_rpc_lock_closures9read_15a0", "label": "EVM RPC ProfiledRwLock compute_read closure reading a state word at +0x15a0"},
+  {"start": "0x2a3eb60", "end": "0x2a3f072", "symbol": "_ZN21evm_rpc_lock_closures9read_39d8", "label": "EVM RPC ProfiledRwLock compute_read closure reading a state word at +0x39d8"}
+ ]
+}
