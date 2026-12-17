@@ -5,7 +5,7 @@ TOTAL open uncompared bytes 67904
 TOTAL open uncompared functions 26
 TOTAL other uncompared bytes 127334
 TOTAL other uncompared functions 13
-TOTAL owned compared bytes 815613
+TOTAL owned compared bytes 815409
 TOTAL owned compared functions 662
 TOTAL owned uncompared bytes 390091
 TOTAL owned uncompared functions 35
@@ -15,7 +15,7 @@ other-location-specific uncompared bytes 127334
 other-location-specific uncompared functions 13
 owned-location uncompared bytes 390091
 owned-location uncompared functions 35
-owned-reviewed-window compared bytes 815613
+owned-reviewed-window compared bytes 815409
 owned-reviewed-window compared functions 662
 owned here, registered elsewhere []
 callers of open 0x2adce40 0x2af45f0 0x2b41b70
@@ -57,8 +57,9 @@ callers of open 0x5a07ec0 0x5a04e40 0x5a08f80
 callers of open 0x5a08720 0x5a06600 0x5a6bfb0
 callers of open 0x5af2180 0x55746e0 0x558bb80 0x558cc90
 callers of open 0x5af3990 0x5573d40 0x5590380 0x5591ce0
-candidates called only by owned functions 280 bytes 450154
+candidates called only by owned functions 280 bytes 450883
   [('no Location', 124), ('library', 94), ('assets', 11), ('assets library', 9), ('dex-registry', 9), ('foundation', 6), ('dex-registry library risk', 3), ('assets dex-registry library risk', 3)]
+candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 271), ('risk', 2), ('vaults', 2)] bytes 67566
 earlier inventory, only bracketed [('candidate', 21), ('no exchange evidence', 123), ('owned-reviewed-window', 7)]
 earlier inventory, only src_cited [('candidate', 16), ('no exchange evidence', 127), ('owned-reviewed-window', 3)]
 $ python3 research/work-items/RE-010-i3919-exchange-owned-inventory/inventory.py --check
