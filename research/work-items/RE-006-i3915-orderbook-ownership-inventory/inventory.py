@@ -41,7 +41,7 @@ def load():
         i = bisect.bisect_right(starts, va) - 1
         return starts[i] if i >= 0 and va < fdes[i][1] else None
 
-    files, callers = {}, collections.defaultdict(set)
+    files, callers, callees = {}, collections.defaultdict(set), collections.defaultdict(set)
     for start, branches, taken, refs, _ in rows:
         named = sorted({locations[r] for r in refs if r in locations and part[locations[r]]})
         if named:
@@ -50,6 +50,7 @@ def load():
             callee = containing(target)
             if callee is not None and callee != start:
                 callers[callee].add(start)
+                callees[start].add(callee)
     pointed = {t for p, t in image.relative.items()
                if image.within(t, ".text") and not image.within(p, ".got")}
     reviewed = {}
@@ -57,20 +58,22 @@ def load():
         if (w["target"] == "node115" and w.get("comparison_mode") != "extent-mismatch"
                 and extent.get(w["start"]) == w["end"]):
             reviewed[w["start"]] = ("library" if w.get("dependency") else "first-party", w["component"])
-    return extent, files, callers, pointed, reviewed, part
+    return extent, files, callers, callees, pointed, reviewed
 
 
-def classify(files):
+def classify(files, calls_core):
     """Owner named by a source file that reviewed windows show is not inlined elsewhere."""
     if any(f.startswith(CORE) for f in files):
         return "core-file", "orderbook"
     if any(f.startswith(EXCHANGE) for f in files):
         return "other-file", "exchange"
+    if calls_core:
+        return "calls-core", "orderbook"
     return ("accessor-file" if files else "no-file"), "unresolved"
 
 
 def build(work):
-    extent, files, callers, pointed, reviewed, part = load()
+    extent, files, callers, callees, pointed, reviewed = load()
     size = {s: e - s for s, e in extent.items()}
     mine = {s for s, r in reviewed.items() if r == ("first-party", "orderbook")}
     core = {s for s, f in files.items() if any(x.startswith(CORE) for x in f)}
@@ -87,7 +90,7 @@ def build(work):
             kind, name = reviewed[s]
             kind = "reviewed-" + kind
         else:
-            kind, name = classify(files.get(s, []))
+            kind, name = classify(files.get(s, []), bool(callees[s] & core))
         table.append([hex(s), hex(extent[s]), str(size[s]), kind, name, ",".join(files.get(s, [])) or "-",
                       str(len(callers[s])), ",".join(k for k, v in sources.items() if s in v)])
 
@@ -107,6 +110,10 @@ def build(work):
         near = callers[s] - {s}
         if near and near <= seed and s not in pointed:
             rule["library" if kind == "library" else "orderbook" if name == "orderbook" else "other first-party"] += 1
+    direct = collections.Counter()
+    for s, (kind, name) in reviewed.items():
+        if s not in core and callees[s] & core:
+            direct["library" if kind == "library" else name] += 1
     stale = [[hex(s), *reviewed[s]] for s in sorted(old) if s in reviewed and reviewed[s] != ("first-party", "orderbook")]
     records = {
         "target_sha256": ownership.SHA, "issue": 3915,
@@ -114,6 +121,7 @@ def build(work):
         "universe": {"functions": len(table), "bytes": sum(int(r[2]) for r in table)},
         "reviewed_owner_by_file": {f: dict(sorted(purity.get(f, {}).items())) for f in sorted(wanted)},
         "all_callers_orderbook_rule": dict(sorted(rule.items())),
+        "calls_core_file_rule": dict(sorted(direct.items())),
         "old_inventory": {"functions": len(old), "now_reviewed_elsewhere_or_library": stale,
                           "owned_windows_it_lacks": len(mine - old)},
         "total_function_windows": None,
@@ -194,6 +202,7 @@ def main():
         print(f"{k:45}" + "{functions:6}{bytes:10}".format(**v))
     print("universe", records["universe"])
     print("all callers orderbook, reviewed owner:", records["all_callers_orderbook_rule"])
+    print("calls a core-file function, reviewed owner:", records["calls_core_file_rule"])
     print("old inventory:", records["old_inventory"]["functions"], "functions,",
           len(records["old_inventory"]["now_reviewed_elsewhere_or_library"]), "now reviewed as another owner or library,",
           records["old_inventory"]["owned_windows_it_lacks"], "owned windows missing from it")
