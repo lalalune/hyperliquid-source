@@ -15,11 +15,11 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 191,440 | 638 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 87,385 | 374 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 591,023 | 1,631 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 877,083 | 1,582 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 877,765 | 1,583 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 244,640 | 350 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 114,587 | 404 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 143,377 | 476 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 160,521 | 597 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 162,075 | 602 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,665 | 400 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 63,759 | 193 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,780 | 182 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,556,938/5,644,455 (98.45%) | 9,440/14,621 (64.56%) | 14,325/14,621 (97.98%) |
 | node115 | rust-std | 473,448/489,957 (96.63%) | 593/1,159 (51.16%) | 1,150/1,159 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 14,521,838/15,000,902 (96.81%) | 36,402/49,150 (74.06%) | 48,643/49,150 (98.97%) |
+| node115 | vendored-crates | 14,522,061/15,001,153 (96.81%) | 36,402/49,151 (74.06%) | 48,644/49,151 (98.97%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 41,309,937/83,719,936 bytes (49.34301%). Raw-equal positions: 40,221,848/83,719,936 (48.04333%). Whole ELF reproduced: no.
+Compared .text: 41,312,424/83,719,936 bytes (49.34598%). Raw-equal positions: 40,224,039/83,719,936 (48.04595%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 98,330 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 98,337 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -11382,6 +11382,11 @@ Of 135,313 node #115 unwind-index entries, 98,330 start at the address of a comp
 | [open interest, open_interest](../research/work-items/RE-007-node115-asset-notional-folds/records.json) | `0x44810d0..0x44811ce` | first-party clean-room rebuild | 231/254 (90.94%) |
 | [open interest, at_cap](../research/work-items/RE-007-node115-asset-notional-folds/records.json) | `0x44883f0..0x448881f` | first-party clean-room rebuild | 1,000/1,071 (93.37%) |
 | [resting perp order, rest](../research/work-items/RE-007-node115-rest-order/records.json) | `0x44875a0..0x4487901` | first-party clean-room rebuild | 810/865 (93.64%) |
+| [position query, size](../research/work-items/RE-007-node115-position-queries/records.json) | `0x446bcd0..0x446bdcd` | first-party clean-room rebuild | 215/253 (84.98%) |
+| [position query, size](../research/work-items/RE-007-node115-position-queries/records.json) | `0x44895f0..0x44896ed` | first-party clean-room rebuild | 217/253 (85.77%) |
+| [position query, word_30](../research/work-items/RE-007-node115-position-queries/records.json) | `0x448a370..0x448a475` | first-party clean-room rebuild | 225/261 (86.21%) |
+| [position query, is_exactly](../research/work-items/RE-007-node115-position-queries/records.json) | `0x44881b0..0x44882ff` | first-party clean-room rebuild | 285/335 (85.07%) |
+| [position query, check_cross](../research/work-items/RE-007-node115-position-queries/records.json) | `0x4488820..0x44889e4` | first-party clean-room rebuild | 408/452 (90.27%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize/u64>::fmt (vtable 0x6403300)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607c70..0x1607e03` | first-party clean-room rebuild | 403/403 (100.00%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize>::fmt (vtable 0x6403160/0x64032c0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607e10..0x1607fb5` | first-party clean-room rebuild | 421/421 (100.00%) |
 | [bincode_fork CGU <&u64 as Debug>::fmt (vtable 0x64031e0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607fc0..0x1608165` | first-party clean-room rebuild | 421/421 (100.00%) |
@@ -89448,7 +89453,8 @@ Of 135,313 node #115 unwind-index entries, 98,330 start at the address of a comp
 | [tokio 1.53.1 mpsc::list::Tx::push, one-pointer item (0x581b4b0)](../research/work-items/RE-012-node115-channel-forwarder-inlined/records.json) | `0x581b4b0..0x581b6ad` | vendored-crate rebuild | 488/509 (95.87%) |
 | [tokio 1.53.1 mpsc receive poll, timed one-pointer item (0x2cddeb0)](../research/work-items/RE-012-node115-channel-forwarder-inlined/records.json) | `0x2cddeb0..0x2cde0d0` | vendored-crate rebuild | 479/544 (88.05%) |
 | [tokio 1.53.1 mpsc receive poll, timed two-pointer item (0x2ce0f40)](../research/work-items/RE-012-node115-channel-forwarder-inlined/records.json) | `0x2ce0f40..0x2ce1160` | vendored-crate rebuild | 478/544 (87.87%) |
-| [serde_core (1.0.229) SerializeMap::serialize_entry::<str, derived u64 newtype> on serde_json Compound<&mut Vec<u8>, PrettyFormatter> (called from action-wire pretty serializers) (0x506b0f0)](../research/work-items/RE-005-node115-pretty-newtype-entry/records.json) | `0x506b0f0..0x506b1eb` | serde 1.0.229 + serde_json 1.0.154 + itoa 1.0.11 generic code instantiated by a first-party MIT stand-in crate, rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 2 CGUs, tikv-jemallocator 0.6.0 | 222/251 (88.45%) |
+| [serde_core (1.0.229) SerializeMap::serialize_entry::<str, derived u64 newtype> on serde_json Compound<&mut Vec<u8>, PrettyFormatter> (callers include action-wire pretty serializers) (0x506b0f0)](../research/work-items/RE-005-node115-pretty-newtype-entry/records.json) | `0x506b0f0..0x506b1eb` | serde 1.0.229 + serde_json 1.0.154 + itoa 1.0.11 generic code instantiated by a first-party MIT stand-in crate, rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 2 CGUs, tikv-jemallocator 0.6.0 | 222/251 (88.45%) |
+| [serde_core (1.0.229) SerializeMap::serialize_entry::<str, transparent u32 newtype (or Cell/AtomicU32: same bytes)> on serde_json Compound<&mut Vec<u8>, PrettyFormatter> (callers include action-wire pretty serializers) (0x5086250)](../research/work-items/RE-005-node115-pretty-newtype-entry/records.json) | `0x5086250..0x508634b` | serde 1.0.229 + serde_json 1.0.154 + itoa 1.0.11 generic code instantiated by a first-party MIT stand-in crate, rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 2 CGUs, tikv-jemallocator 0.6.0 | 223/251 (88.84%) |
 | [compiler-builtins unsigned128 to binary64](../research/work-items/RE-004-node115-u128-binary64/records.json) | `0x63f00d0..0x63f0154` | published-artifact | 132/132 (100.00%) |
 | [Rust 1.95.0 compiler-builtins __floattidf](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63f0160..0x63f0208` | licensed-source build | 168/168 (100.00%) |
 | [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/fallback.json) | `0x63f0230..0x63f0679` | placed Rust sysroot source build | 1,097/1,097 (100.00%) |
@@ -98431,5 +98437,6 @@ Of 135,313 node #115 unwind-index entries, 98,330 start at the address of a comp
 | [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x2abc010)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x2abc010..0x2abc033` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
 | [Worker build, drop_in_place<tracing::span::Span> (0x43558f0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x43558f0..0x435596b` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 109/123 (88.62%) |
 | [Worker build, drop_in_place<tracing::span::Span> (0x5bcc3b0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x5bcc3b0..0x5bcc42b` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 113/123 (91.87%) |
+| [action-wire subAccountTransfer arm serializer (rmp, 0x46d5940)](../research/work-items/RE-005-i3912-tagged-arm-sub-account-transfer/records.json) | `0x46d5940..0x46d5bea` | first-party clean-room rebuild | 618/682 (90.62%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
