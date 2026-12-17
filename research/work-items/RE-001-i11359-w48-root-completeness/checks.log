@@ -1,0 +1,33 @@
+verified 606 original instruction pins
+PASS: authenticated a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: 59 capture slots; sentinel and tag-2 skips retain later original indices; empty result is a tag-1 vector
+   Compiling node115-abci v0.1.0 (/home/user/jobs/8/src/node115-abci)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.96s
+     Running tests/compact_exchange_fragment.rs (work/w48/replay/debug/deps/compact_exchange_fragment-047151afdb263a0a)
+
+running 5 tests
+test rejects_wrong_height_bad_tag_invalid_flag_and_nonfinite_limit ... ok
+test ten_slots_match_independent_reference_digests ... ok
+test last_hlp_cancel_time_uses_signed_epoch_and_raw_fraction ... ok
+test pvs_hashes_only_the_two_words_and_preserves_empty_leaves ... ok
+test hlp_start_of_day_account_value_matches_standalone_projection ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/named_checkpoint.rs (work/w48/replay/debug/deps/named_checkpoint-288552ea7572ff60)
+
+running 4 tests
+test both_layouts_have_the_same_named_envelope ... ok
+test compact_bad_tags_and_earlier_child_errors ... ok
+test stops_at_the_first_failing_child_even_after_partial_output ... ok
+test compact_values_are_independent_across_packed_bytes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/top_level_root_capture.rs (work/w48/replay/debug/deps/top_level_root_capture-fb493f8e96b134ff)
+
+running 2 tests
+test omitted_top_level_slots_leave_an_empty_reduction_array ... ok
+test capture_preserves_sparse_native_indices_and_nested_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

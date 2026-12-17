@@ -32,20 +32,22 @@ fn requests_without_backing_state_fail_instead_of_reporting_zero() {
 
     // These replied with empty or zero values before. Remove a name here only
     // when the engine holds the state that its reply reports.
-    for name in ["allPerpMetas", "clearinghouseState", "meta", "perpDexs", "userFees"] {
+    for name in ["allPerpMetas", "clearinghouseState", "meta", "perpDexs", "userFees", "webData2", "delegations"] {
         let reply = ask(name);
         assert_eq!(reply.status_code, 500, "{name}: {}", reply.body);
         assert_eq!(reply.body, format!(r#"{{"error":"{name} requires state that is not loaded"}}"#));
     }
+    for (name, without_user) in [("webData2", 500), ("delegations", 422)] {
+        assert_eq!(send(&format!(r#"{{"type":"{name}"}}"#)).status_code, without_user, "{name}");
+        assert_eq!(send(&format!(r#"{{"type":"{name}","user":"0x07"}}"#)).status_code, 422);
+    }
     let of_user = [
         "approvedBuilders",
-        "delegations",
         "delegatorSummary",
         "frontendOpenOrders",
         "maxBuilderFee",
         "openOrders",
         "spotClearinghouseState",
-        "webData2",
     ];
     // No native token at +0x80, even though the local staking ledger has a balance.
     assert_eq!(
@@ -54,9 +56,7 @@ fn requests_without_backing_state_fail_instead_of_reporting_zero() {
     );
     for name in of_user {
         assert_eq!(ask(name).status_code, 200, "{name}");
-        // Only `webData2` can be asked without a user, and no state answers that.
-        let status = if name == "webData2" { 500 } else { 422 };
-        assert_eq!(send(&format!(r#"{{"type":"{name}"}}"#)).status_code, status, "{name}");
+        assert_eq!(send(&format!(r#"{{"type":"{name}"}}"#)).status_code, 422, "{name}");
         assert_eq!(send(&format!(r#"{{"type":"{name}","user":"0x07"}}"#)).status_code, 422);
     }
 
