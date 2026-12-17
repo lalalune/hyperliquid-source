@@ -61,9 +61,7 @@ impl std::error::Error for ScanError {
     }
 }
 
-/// Scan an already-formatted checkpoint directory. The node returns a
-/// nonempty vector of completed rows before a caller selects a height.
-pub fn scan(directory: &Path) -> Result<Vec<Candidate>, ScanError> {
+fn canonical_paths(directory: &Path) -> Result<Vec<String>, ScanError> {
     if !directory.is_dir() {
         return Err(ScanError::Missing(directory.to_owned()));
     }
@@ -96,29 +94,63 @@ pub fn scan(directory: &Path) -> Result<Vec<Candidate>, ScanError> {
         return Err(ScanError::NoHeights(paths));
     }
     heights.sort_unstable_by(|a, b| b.cmp(a));
-    // The canonical paths stay live for the rejection diagnostic. At
-    // 0x446932b each accepted row gets a separate length-sized copy.
-    let paths: Vec<_> = heights
-        .iter()
-        .map(|height| directory.join(height.to_string()))
-        .collect();
+    // Entry admission already requires UTF-8 for the full joined name.
+    Ok(heights
+        .into_iter()
+        .map(|height| {
+            directory
+                .join(height.to_string())
+                .into_os_string()
+                .into_string()
+                .expect("admitted checkpoint directory is UTF-8")
+        })
+        .collect())
+}
+
+// 0x446916b parses the last component again. The rejected vector borrows
+// whole String records, including distinct rows with equal canonical names.
+fn scan_markers(paths: &[String]) -> (Vec<Candidate>, Vec<&String>) {
     let mut completed = Vec::new();
-    for (height, path) in heights.into_iter().zip(&paths) {
+    let mut rejected = Vec::new();
+    for name in paths {
+        let Some(height) = name.rsplit('/').next().and_then(|s| s.parse().ok()) else {
+            continue;
+        };
+        let path = Path::new(name);
         if path.join("CHECKPOINT_COMPLETE").is_file()
             || path.join("CHECKPOINT_COMPLETE_EVMSTATE").is_file()
         {
             completed.push(Candidate {
                 height,
-                path: path.clone(),
+                path: path.to_owned(),
             });
+        } else {
+            rejected.push(name);
         }
     }
+    (completed, rejected)
+}
+
+/// Typed view retaining the canonical paths for callers inspecting failures.
+pub fn scan(directory: &Path) -> Result<Vec<Candidate>, ScanError> {
+    let paths = canonical_paths(directory)?;
+    let (completed, _) = scan_markers(&paths);
     if completed.is_empty() {
-        let rejected = paths
-            .into_iter()
-            .map(|path| path.to_string_lossy().into_owned())
-            .collect();
-        return Err(ScanError::NoComplete(rejected));
+        return Err(ScanError::NoComplete(paths));
+    }
+    Ok(completed)
+}
+
+/// Render the scan failure before releasing the borrowed list and its owners.
+/// This projects the message only, without the native error object or backtrace.
+pub fn scan_message(directory: &Path) -> Result<Vec<Candidate>, String> {
+    let paths = canonical_paths(directory).map_err(|error| error.to_string())?;
+    let (completed, rejected) = scan_markers(&paths);
+    if completed.is_empty() {
+        return Err(LimitedDisplay(format_args!(
+            "unable to load any current checkpoint from {paths:?} {rejected:?}"
+        ))
+        .to_string());
     }
     Ok(completed)
 }
@@ -135,8 +167,25 @@ pub fn candidates(directory: &Path) -> io::Result<Vec<Candidate>> {
 /// Select the first admitted row matching this height. The native caller
 /// also gets the no-candidate sentinel on the ordinary listing-failure path.
 pub fn find_checkpoint(directory: &Path, requested: u64) -> Option<Candidate> {
-    candidates(directory)
+    scan_message(directory)
         .ok()?
         .into_iter()
         .find(|row| row.height == requested)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejected_rows_borrow_each_owner_and_skip_invalid_suffixes() {
+        let paths =
+            ["7", "7", "", "18446744073709551616", "+", "0"].map(|s| format!("missing\0/{s}"));
+        let (accepted, rejected) = scan_markers(&paths);
+        assert!(accepted.is_empty());
+        assert_eq!(rejected.len(), 3);
+        for (row, owner) in rejected.into_iter().zip([0, 1, 5]) {
+            assert!(std::ptr::eq(row, &paths[owner]));
+        }
+    }
 }
