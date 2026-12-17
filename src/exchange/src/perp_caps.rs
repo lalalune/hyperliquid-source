@@ -145,6 +145,7 @@ impl Exchange {
             let reference = *state
                 .reference_prices
                 .get(&asset)
+                .filter(|&&price| price != 0)
                 .ok_or(OrderError::MissingOracle(asset))?;
             let change = order.price as f64 / reference as f64 - 1.0;
             let signed = if order.side == Side::Ask {
@@ -244,3 +245,4 @@ impl Exchange {
         Ok(())
     }
 }
+
