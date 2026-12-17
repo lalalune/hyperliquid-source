@@ -85,7 +85,7 @@ fn run_case(
                 inputs,
                 |p, c, s| {
                     assert_eq!((p, c, s.deployer), (Pdi(1), 0, owner));
-                    (p, pair(ts))
+                    (p, pair(ts, 20))
                 },
                 &mut create,
             )
@@ -109,7 +109,7 @@ fn run_case(
         |p, c, s| {
             assert!(!existing);
             assert_eq!((p, c, s.deployer), (Pdi(1), 0, owner));
-            (Pdi(embedded), pair(ts))
+            (Pdi(embedded), pair(ts, 20))
         },
         &mut step,
     );
@@ -172,9 +172,9 @@ fn inputs() -> (
     )
 }
 
-fn pair(ts: Timestamp) -> NewPair<u64> {
+fn pair<C>(ts: Timestamp, clearinghouse: C) -> NewPair<C> {
     NewPair {
-        clearinghouse: 20,
+        clearinghouse,
         limits: Hip3Limits {
             total_oi_cap2: 1,
             oi_sz_cap_per_perp: 2,
@@ -208,4 +208,90 @@ fn existing_pair_uses_stored_index_without_append() {
     assert_eq!(run_case(true, 1, 0x1a2, 0x1a2), (0x1a2, 3, 1, 2, 21, true));
     assert_eq!(run_case(true, 1, 0x1a2, 0xf4), (0xf4, 3, 0, 2, 20, false));
     assert_eq!(run_case(true, 2, 0x1a2, 0x1a2), (0, 0, 0, 2, 20, false));
+}
+
+#[test]
+fn oracle_and_perp_consume_the_same_asset_result() {
+    use dex_registry::registry::oracle::{AppendError, Clearinghouse, OracleStep};
+    type State = Clearinghouse<u64>;
+    let mut reg = DexRegistry::new();
+    reg.register_main(
+        DexMetadata::Main {
+            asset_to_recent_oi: vec![],
+            override_max_oi_per_second: vec![],
+            reset_recent_oi_bucket_guard: Default::default(),
+            assets_at_open_interest_cap: Default::default(),
+        },
+        State::default(),
+    )
+    .unwrap();
+    let ts = Timestamp {
+        date: Date::new(2026, 104).unwrap(),
+        time: Time::new(0, 0).unwrap(),
+    };
+    for i in 0..3 {
+        let route = reg
+            .route_asset_registration("xyz", if i == 0 { 0 } else { 1 << 63 }, &[17; 20])
+            .unwrap();
+        let mut step = OracleStep {
+            stamp: [i as u8; 12],
+            check_asset: |s: &State, m: &State| {
+                assert_eq!((s.metadata, m.metadata), (i, 0));
+                Ok([1, 71 + i])
+            },
+            register_metadata: |n: &mut u64| {
+                if i == 2 {
+                    return Err(0x152);
+                }
+                *n += 1;
+                Ok([10000 + i, 42 + i])
+            },
+        };
+        let result = reg.register_after_stake(
+            &route,
+            "xyz",
+            inputs,
+            |p, _, _| {
+                (
+                    p,
+                    pair(
+                        ts,
+                        State {
+                            tracked: Some(Default::default()),
+                            overrides: Some(Default::default()),
+                            ..Default::default()
+                        },
+                    ),
+                )
+            },
+            &mut step,
+        );
+        if i == 2 {
+            assert_eq!(
+                result,
+                Err(RegistrationError::Asset(AppendError::Rejected(0x152)))
+            )
+        } else {
+            assert_eq!(result, Ok(Pdi(1)))
+        }
+    }
+    let row = reg.get(Pdi(1)).unwrap();
+    let s = &row.clearinghouse;
+    assert_eq!(
+        (
+            row.asset_entries.len(),
+            s.oracle.len(),
+            s.tracked.as_ref().unwrap().len()
+        ),
+        (2, 2, 2)
+    );
+    for (i, entry) in row.asset_entries.iter().enumerate() {
+        assert_eq!(entry.word_110, 10000 + i as u64);
+        assert_eq!(entry.word_108, 42 + i as u64);
+        assert_eq!(s.oracle[i][0].values, [entry.word_108; 2]);
+        assert_eq!(
+            s.overrides.as_ref().unwrap()[&entry.word_110],
+            71 + i as u64
+        );
+    }
 }

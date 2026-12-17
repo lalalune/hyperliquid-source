@@ -5,6 +5,8 @@
 //! - `l1/src/dex_registry/clearinghouses.rs:11,17` (`0x2753a70` — `Vec<Clearinghouse>` bounds check, stride `0x510`)
 //! - `l1/src/dex_registry/dex_registry.rs:37` (`0x2c774c0` — zipped `(perp_dexes, clearinghouses)` scan)
 
+pub mod oracle;
+
 use crate::{
     disabled_state_codec::DisabledState,
     schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State},
