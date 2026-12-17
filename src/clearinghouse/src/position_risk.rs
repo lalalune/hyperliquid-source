@@ -7,6 +7,9 @@
 //! - `research/work-items/risk-position-ratio-115` (16,024 cases, 0 mismatches)
 //! - `research/work-items/risk-asset-decimal-scale-115`
 
+use crate::Address;
+use std::collections::{BTreeMap, VecDeque};
+
 /// Minimum `f64` ratio floor observed at `0x459b00` (`1e-8`) in `0x446b840`.
 pub const RATIO_FLOOR: f64 = 1e-8;
 
@@ -33,6 +36,49 @@ pub struct PositionRiskRecord {
     pub signed_size: i64,
     /// `+0x30`: entry notional / basis `b` (`i64`, must be non-negative in `0x446b840`).
     pub entry_ntl: i64,
+}
+
+/// Logical view of a user's positions. Ring keys must be unique and sorted
+/// in logical order. The outer address map models successful lookup or absence
+/// at 0x4716be0 without assuming the native hash table layout.
+pub enum UserPositions {
+    Ring(VecDeque<(u64, PositionRiskRecord)>),
+    Tree(BTreeMap<u64, PositionRiskRecord>),
+}
+
+impl UserPositions {
+    fn get(&self, asset: u64) -> Option<&PositionRiskRecord> {
+        // 0x455cb20 and 0x35be560 compare the full key, unlike an oracle index.
+        match self {
+            Self::Ring(rows) => {
+                let index = rows.binary_search_by_key(&asset, |row| row.0).ok()?;
+                Some(&rows[index].1)
+            }
+            Self::Tree(rows) => rows.get(&asset),
+        }
+    }
+}
+
+/// Node #115 0x44895f0 and 0x446bcd0 read position +0x10 or return zero.
+pub fn user_position_size(
+    users: &BTreeMap<Address, UserPositions>,
+    user: &Address,
+    asset: u64,
+) -> i64 {
+    users
+        .get(user)
+        .and_then(|positions| positions.get(asset))
+        .map_or(0, |position| position.signed_size)
+}
+
+/// Node #115 0x448a370 returns the raw +0x30 word on a hit, including zero.
+/// This reader does not apply the nonnegative check from the ratio path.
+pub fn user_entry_notional_bits(
+    users: &BTreeMap<Address, UserPositions>,
+    user: &Address,
+    asset: u64,
+) -> Option<u64> {
+    Some(users.get(user)?.get(asset)?.entry_ntl as u64)
 }
 
 /// Fault / panic outcomes matching the exact checks of `0x3bebd70`, `0x447e810`, `0x446b840`.

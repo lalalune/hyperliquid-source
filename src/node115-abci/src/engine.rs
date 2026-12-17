@@ -983,6 +983,32 @@ pub enum DailyEvmArchiveCompletion {
     NoArchive,
 }
 
+impl DailyEvmArchiveCompletion {
+    /// Finish a successful tar command using the previously classified paths.
+    /// All three arms join the marker loop at 0x38c4d68, even on an ordinary
+    /// removal or promotion error. A panic still stops the pass.
+    pub fn finish_with_markers<E>(
+        self,
+        directories: &[&String],
+        remove_temporary: impl FnOnce() -> Result<(), E>,
+        promote_temporary: impl FnOnce() -> Result<(), E>,
+        mark: impl FnMut(&str) -> Result<(), E>,
+    ) {
+        match self {
+            Self::KeepFinal {
+                remove_temporary: true,
+            } => drop(remove_temporary()),
+            Self::PromoteTemporary => drop(promote_temporary()),
+            Self::KeepFinal {
+                remove_temporary: false,
+            }
+            | Self::NoArchive => {}
+        }
+
+        mark_daily_evm_checkpoints(directories, mark);
+    }
+}
+
 /// Classify the existing paths at the post-tar decision (`0x38c4cdf..0x38c4d55`).
 /// This does not run tar or prepare, unlink or move any path.
 pub fn plan_daily_evm_archive_completion(

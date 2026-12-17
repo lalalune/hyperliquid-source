@@ -8,10 +8,13 @@ use std::net::Ipv4Addr;
 /// Observed reachability check failure message at `.rodata 0x605d88`.
 pub const UNREACHABLE_PEERS_MSG: &str = "Unreachable peers were found. Do not run validator with current IP until all peers have added it to their firewalls.";
 
-/// Observed visor time-lock paths at `.rodata 0x93ad97..0x93adf5`.
+/// Local visor time-lock directories at `.rodata 0x93ad97..0x93adbf`.
 pub const VISOR_TIME_LOCK_DIR: &str = "visor_time_lock";
 pub const PUBLISHER_VISOR_TIME_LOCK_DIR: &str = "publisher_visor_time_lock";
-pub const VISOR_STAGING_NOT_READY: &str = "visor_staging_NOT_READY";
+
+/// Remote staging directories selected at #115 0x5a35fb6 (31 or 51 bytes).
+pub const VISOR_STAGING_NOT_READY: &str = "visor_staging_NOT_READY_FOR_USE";
+const PUBLISHER_VISOR_STAGING: &str = "validator-publisher/visor_staging_NOT_READY_FOR_USE";
 
 /// Asymmetric difference between ABCI validator IPs and active firewall allowlist,
 /// matching `.rodata 0x439ec6` (`abci_minus_firewall`, `firewall_minus_abci`).
@@ -78,6 +81,18 @@ pub struct TimeLockInput {
 }
 
 impl TimeLockInput {
+    /// Chain and relative path for the alerter's remote active-index lookup.
+    /// At #115 0x5a35fe1 the selected slice reaches 0x15880c0, which appends
+    /// `/active` before resolving the source. No I/O or index comparison here.
+    pub fn staging_active_request(&self) -> (crate::Chain, String) {
+        let directory = if self.publisher {
+            PUBLISHER_VISOR_STAGING
+        } else {
+            VISOR_STAGING_NOT_READY
+        };
+        (self.chain, format!("{directory}/active"))
+    }
+
     /// Candidates are converted name slices in provider order. Read failures
     /// enter as an empty iterator or absent active bytes. Diagnostics omitted.
     pub fn from_candidates<B: AsRef<[u8]>>(
