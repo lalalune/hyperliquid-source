@@ -193,11 +193,14 @@ class CatalogueTests(unittest.TestCase):
     def test_rustc_195_std_windows_are_relocation_qualified_dependencies(self):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-std-')]
-        self.assertEqual(len(rows), 306)
         # The constants CGU calls std::env::home_dir through GOT slot 0x64e2410.
         home, = [r for r in rows if r['start'] == 0x5c9abb0]
         self.assertEqual((home['dependency'], home['bytes'], home['raw_equal_bytes']),
                          ('rust-std', 490, 447))
+        self.assertEqual(len(rows), 307)
+        scope, = [r for r in rows if r['id'] == 'node115-std-5aabaf0']
+        self.assertEqual((scope['start'], scope['end'], scope['dependency']),
+                         (0x5aabaf0, 0x5aabb18, 'rust-core'))
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertEqual({r['dependency'] for r in rows},
                          {'rust-core', 'rust-std', 'rust-alloc', 'compiler-builtins'})

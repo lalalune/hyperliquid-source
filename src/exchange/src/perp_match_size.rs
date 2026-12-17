@@ -1,17 +1,119 @@
-//! Ordinary perpetual match before the fill writes, node #115 VA 0x23f5460.
-//! See RE-010-node115-exchange-perp-match-entry/match-size-3919.
-use crate::{perp_rest_risk::TradeLimits, Address};
-use node115_assets::{Side, Sz, Szi};
+//! Maker and taker limits before the first fill write on Linux node #115.
+//! RE-010-node115-exchange-perp-match-size, 0x23f5460 and two timed callers.
+use crate::perp_rest_risk::TradeLimits;
+use crate::{
+    orchestrator::Exchange,
+    perp_match_entry::PerpMatchEntry,
+    perp_trade_limits::{TradeKind, TradeRequest},
+    placement_accounts::AccountMarket,
+    trading::OrderError,
+    Address,
+};
+use dex_registry::registry::Pdi;
+use node115_assets::{PerpAsset, Side, Sz, Szi};
 use node115_fees::is_privileged_open_order_address;
+use node115_orderbook::OrderRecord;
 
-/// Maker result byte at +0x2a0.
-#[repr(u8)]
+/// Byte at result +0x2a0, before processing any fill.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
 pub enum MakerStatus {
     Capacity = 0,
     ReduceOnly = 1,
     SelfTrade = 2,
     Unchanged = 3,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OrderMatchSize {
+    pub maker: MakerStatus,
+    /// A taker error can coexist with a nonzero fill.
+    pub taker_error: Option<OrderError>,
+    /// +0x298 is unchanged unless the taker capacity check clips the order.
+    pub taker_lots: u64,
+    /// Selected lots on entry to fill processing, zero on an early return.
+    pub fill_lots: u64,
+}
+
+/// User and order selecting the 0x4487fa0 fee query. The caller supplies
+/// the builder and fee tracker state associated with this order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MatchFeeRequest {
+    pub asset: PerpAsset,
+    pub user: Address,
+    pub oid: u64,
+    pub side: Side,
+    pub taker: bool,
+}
+
+impl Exchange {
+    /// Evaluate the current opposing order. The quote callback returns the
+    /// unsigned charge at 0x3c15ba0 result +0x60 for notional 1,000,000,000.
+    /// The matching loop supplies its current maker and remaining quantity.
+    pub fn size_perp_match(
+        &self,
+        entry: &PerpMatchEntry,
+        maker: &OrderRecord,
+        remaining: u64,
+        mut quote: impl FnMut(MatchFeeRequest) -> Result<u64, OrderError>,
+    ) -> Result<OrderMatchSize, OrderError> {
+        let taker = entry.pending.order;
+        let asset = taker.asset;
+        if !taker.crosses
+            || taker.side == maker.side
+            || entry.price != maker.limit_px
+            || remaining > taker.lots
+        {
+            return Err(OrderError::InvalidLayout);
+        }
+        let house = &self
+            .dex_registry
+            .get(Pdi(asset.pdi().0 as usize))
+            .map_err(|_| OrderError::InvalidLayout)?
+            .clearinghouse;
+        let pair = MatchCandidate {
+            taker: taker.user,
+            taker_side: taker.side,
+            remaining: Sz(remaining),
+            maker: maker.user,
+            maker_size: maker.sz,
+            reduce_position: maker.reduce_only.then(|| {
+                Szi(house
+                    .funding
+                    .accounts
+                    .get(&maker.user)
+                    .and_then(|a| a.positions.get(&asset.0))
+                    .map_or(0, |p| p.size))
+            }),
+        };
+        let selected = pair.try_size(|user, side| {
+            let taker = side == taker.side;
+            let oid = if taker { entry.pending.oid } else { maker.oid };
+            let charge = quote(MatchFeeRequest {
+                asset,
+                user,
+                oid,
+                side,
+                taker,
+            })?;
+            self.perp_trade_limits(TradeRequest {
+                user,
+                asset,
+                side,
+                price: entry.price.0,
+                kind: TradeKind::Match,
+                fee_rate: charge as f64 / 1e9,
+                extra_balance: None,
+            })
+        })?;
+        Ok(OrderMatchSize {
+            maker: selected.maker,
+            taker_error: (selected.taker_reason != ((1 << 63) | 27))
+                .then(|| asset.rejection(selected.taker_reason)),
+            taker_lots: selected.remaining.0,
+            fill_lots: selected.fill.0,
+        })
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,6 +144,14 @@ impl MatchCandidate {
     /// Query limits in fee lookup order. The caller supplies the price,
     /// asset and fee context for this pair.
     pub fn size(self, mut limits: impl FnMut(Address, Side) -> TradeLimits) -> MatchSize {
+        self.try_size(|user, side| Ok::<_, std::convert::Infallible>(limits(user, side)))
+            .unwrap_or_else(|never| match never {})
+    }
+
+    fn try_size<E>(
+        self,
+        mut limits: impl FnMut(Address, Side) -> Result<TradeLimits, E>,
+    ) -> Result<MatchSize, E> {
         let mut result = MatchSize {
             maker: MakerStatus::Unchanged,
             taker_reason: (1 << 63) | 27,
@@ -49,21 +159,21 @@ impl MatchCandidate {
             fill: Sz(0),
         };
         if self.remaining.0 == 0 {
-            return result;
+            return Ok(result);
         }
         if self.taker == self.maker
             || (is_privileged_open_order_address(&self.taker)
                 && is_privileged_open_order_address(&self.maker))
         {
             result.maker = MakerStatus::SelfTrade;
-            return result;
+            return Ok(result);
         }
 
         let mut lots = self.maker_size.0.min(self.remaining.0);
         if let Some(Szi(position)) = self.reduce_position {
             if position == 0 || (position < 0) != (self.taker_side == Side::Ask) {
                 result.maker = MakerStatus::ReduceOnly;
-                return result;
+                return Ok(result);
             }
             // Both setb predicates at 0x23f584d and 0x23f5853 must hold.
             if position.unsigned_abs() < lots {
@@ -72,18 +182,18 @@ impl MatchCandidate {
             }
         }
         if lots == 0 {
-            return result;
+            return Ok(result);
         }
 
-        let maker = limits(self.maker, self.taker_side.opposite());
+        let maker = limits(self.maker, self.taker_side.opposite())?;
         if maker.first < lots {
             result.maker = MakerStatus::Capacity;
             lots = maker.first;
             if lots == 0 {
-                return result;
+                return Ok(result);
             }
         }
-        let taker = limits(self.taker, self.taker_side);
+        let taker = limits(self.taker, self.taker_side)?;
         if taker.first < lots {
             // 0x23f57fe compares against the candidate after maker clipping.
             result.taker_reason = (1 << 63) | if taker.second < lots { 3 } else { 4 };
@@ -91,6 +201,6 @@ impl MatchCandidate {
             lots = taker.first;
         }
         result.fill = Sz(lots);
-        result
+        Ok(result)
     }
 }

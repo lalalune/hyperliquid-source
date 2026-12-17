@@ -86,7 +86,11 @@ mod tests {
         struct Reject<'a>(&'a str);
         impl Write for Reject<'_> {
             fn write_str(&mut self, s: &str) -> fmt::Result {
-                if s == self.0 { Err(fmt::Error) } else { Ok(()) }
+                if s == self.0 {
+                    Err(fmt::Error)
+                } else {
+                    Ok(())
+                }
             }
         }
 

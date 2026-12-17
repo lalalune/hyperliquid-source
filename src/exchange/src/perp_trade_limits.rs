@@ -106,31 +106,50 @@ struct AccountRisk<'a> {
     first_leverage: u8,
 }
 
-impl AccountRisk<'_> {
+impl PerpDexClearinghouse {
     // 0x3beb980 with the isolated-position inclusion byte clear. The native
     // iterator visits positions in ascending key order even for a wrapped ring.
-    fn cross(
+    pub(crate) fn cross_margin(
         &self,
+        account: &FundingAccount,
+        user: Address,
+        asset: PerpAsset,
         requirement: Requirement,
         tables: &MarginTableStore,
     ) -> Result<(i64, i64), OrderError> {
-        let mut value = self.account.cross_balance;
+        self.cross_margin_from(
+            account,
+            user,
+            asset,
+            requirement,
+            tables,
+            account.cross_balance,
+        )
+    }
+
+    pub(crate) fn cross_margin_from(
+        &self,
+        account: &FundingAccount,
+        user: Address,
+        asset: PerpAsset,
+        requirement: Requirement,
+        tables: &MarginTableStore,
+        mut value: i64,
+    ) -> Result<(i64, i64), OrderError> {
         let mut required = 0_u64;
-        for (&key, p) in &self.account.positions {
+        for (&key, p) in &account.positions {
             if p.margin_mode == 1 {
                 continue;
             }
             let a = PerpAsset(key);
-            if a.pdi() != self.order.asset.pdi() {
+            if a.pdi() != asset.pdi() {
                 return Err(InvalidLayout);
             }
             let input = self
-                .house
                 .margin
-                .position(self.account, self.order.user, a)?
+                .position(account, user, a)?
                 .ok_or(InvalidLayout)?;
             let price = *self
-                .house
                 .oracle_prices
                 .get(a.local_index() as usize)
                 .ok_or(OrderError::MissingOracle(a))?;
@@ -142,7 +161,7 @@ impl AccountRisk<'_> {
                 &input,
                 price,
                 requirement,
-                self.house.margin.max_cross_leverage,
+                self.margin.max_cross_leverage,
                 tables,
             )
             .map_err(|_| InvalidLayout)?
@@ -155,6 +174,46 @@ impl AccountRisk<'_> {
         Ok((value, required.try_into().map_err(|_| InvalidLayout)?))
     }
 
+    pub(crate) fn trade_position(
+        &self,
+        account: &FundingAccount,
+        user: Address,
+        asset: PerpAsset,
+    ) -> Result<PositionMarginInput, OrderError> {
+        let state = &self.margin;
+        let local = asset.local_index() as usize;
+        let current = || state.table_ids.get(local).copied().ok_or(InvalidLayout);
+        Ok(match state.position(account, user, asset)? {
+            Some(p) => p,
+            None => {
+                let id = current()?;
+                let tier = state.tiers(id)?[0].margin;
+                PositionMarginInput {
+                    is_isolated: self.match_bands.get(&asset).is_some_and(|b| b.flagged),
+                    leverage: tier.max_leverage.min(20).into(),
+                    szi: 0,
+                    raw_usd: 0,
+                    margin_table_id: id,
+                }
+            }
+        })
+    }
+}
+
+impl AccountRisk<'_> {
+    fn cross(
+        &self,
+        requirement: Requirement,
+        tables: &MarginTableStore,
+    ) -> Result<(i64, i64), OrderError> {
+        self.house.cross_margin(
+            self.account,
+            self.order.user,
+            self.order.asset,
+            requirement,
+            tables,
+        )
+    }
     fn available(
         &self,
         requirement: Requirement,
@@ -341,20 +400,7 @@ impl Exchange {
         let empty = FundingAccount::default();
         let account = house.funding.accounts.get(&user).unwrap_or(&empty);
         let current = || state.table_ids.get(local).copied().ok_or(InvalidLayout);
-        let position = match state.position(account, user, asset)? {
-            Some(p) => p,
-            None => {
-                let id = current()?;
-                let tier = state.tiers(id)?[0].margin;
-                PositionMarginInput {
-                    is_isolated: house.match_bands.get(&asset).is_some_and(|b| b.flagged),
-                    leverage: tier.max_leverage.min(20).into(),
-                    szi: 0,
-                    raw_usd: 0,
-                    margin_table_id: id,
-                }
-            }
-        };
+        let position = house.trade_position(account, user, asset)?;
         let privileged = is_privileged_open_order_address(&user);
         let resting = match kind {
             TradeKind::Resting {

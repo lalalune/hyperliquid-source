@@ -26,6 +26,7 @@ mod logs;
 pub use logs::enable_reports;
 mod reporting;
 #[cfg(feature = "tcp-reports")]
+#[path = "lz4_stats.rs"]
 mod timing;
 pub use reporting::{CompressionSample, sample_compression, traffic_report};
 #[cfg(feature = "tcp-reports")]
@@ -161,12 +162,7 @@ impl Compression {
         self.add_counts(raw, encoded);
         // 0x47855f7 advances the RNG only after all three increments.
         #[cfg(feature = "tcp-reports")]
-        timing::observe(
-            self.direction,
-            self.port,
-            seconds,
-            crate::ip_semaphore::sample_one_in,
-        );
+        timing::observe(self, seconds, crate::ip_semaphore::sample_one_in);
     }
 
     fn add_counts(&self, raw: usize, encoded: usize) {

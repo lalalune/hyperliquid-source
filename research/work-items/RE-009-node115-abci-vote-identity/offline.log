@@ -1,0 +1,867 @@
+RE-009 vote entry cleanup, static node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3 with concurrent changes. Paths redacted.
+
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+    "Recovered Cargo manifests and dependency locks",
+    "Target Linux build flags and exact LLVM/fork provenance",
+    "Accepted reconstructed implementation and comparison harness"
+  ],
+
+$ make verify (initial)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6044 evidence-packet manifests and 41685 entries (0 grandfathered rows reference no committed file).
+
+$ Rust toolchain
+rustdoc 1.95.0 (59807616e 2026-04-14)
++ rustc -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ make -k verify catalogue-check reproduce (retry after serializer and publisher integration)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6600 evidence-packet manifests and 47819 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ First build via vote.build(work/abci-23/fresh), helper location check and cargo output
+0x24444f0 938 [('0x64df4a0', None), ('0x64df4a0', None), ('0x64df4a0', None), ('0x64df4a0', None), ('0x642fba8', 'navigate.rs:600:48'), ('0x64df830', None), ('0x642fc20', 'navigate.rs:198:39'), ('0x64df830', None)]
+0x2448aa0 938 [('0x64df4a0', None), ('0x64df4a0', None), ('0x64df4a0', None), ('0x64df4a0', None), ('0x642fba8', 'navigate.rs:600:48'), ('0x64df830', None), ('0x642fc20', 'navigate.rs:198:39'), ('0x64df830', None)]
+0x51dfbc0 938 [('0x64df4a0', None), ('0x64df4a0', None), ('0x64df4a0', None), ('0x64df4a0', None), ('0x64a36e8', 'navigate.rs:600:48'), ('0x64df830', None), ('0x64a37a8', 'navigate.rs:198:39'), ('0x64df830', None)]
+0x51dda90 938 [('0x64df4a0', None), ('0x64df4a0', None), ('0x64df4a0', None), ('0x64df4a0', None), ('0x64a36e8', 'navigate.rs:600:48'), ('0x64df830', None), ('0x64a37a8', 'navigate.rs:198:39'), ('0x64df830', None)]
+0x2777290 171 [('0x64df4a0', None), ('0x2448aa0', None)]
+0x5b0e600 171 [('0x64df4a0', None), ('0x51dda90', None)]
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 33.54s
+
+$ python3 -B research/work-items/RE-009-node115-abci-vote-identity/vote.py --out work/abci-23/fresh --reuse --write
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+live l1 0x27606d0 caller rejected 1256 native 1260 ['0x2760b38', '0x2760ba9']
+live abci 0x2760bc0 caller rejected 1256 native 1260 ['0x2761028', '0x2761099']
+replay l1 0x5afa7f0 caller rejected 1455 native 1491 ['0x5afacfd', '0x5afadb0']
+replay abci 0x5afadd0 caller rejected 1455 native 1491 ['0x5afb2dd', '0x5afb390']
+vote_entry_drop_live 0x277d220 362 raw 334 RELA 7 placed equal 72d3ae3dd17685d3c5aa7d4f426d8e152f114401bc135666992ec962f1b9e607
+vote_second_map_drop_live 0x2777290 171 raw 163 RELA 2 placed equal f3a30c2db37e94a8f364d55ab576bda27e52011c7f51a6efa7b88403613dc3e2
+iterator_104_live 0x24444f0 938 raw 906 RELA 8 placed equal 94584c72bd9cab520c0e7205e4aecdf29e9a2a8204833b7521d82b26c4ea1570
+iterator_96_live 0x2448aa0 938 raw 906 RELA 8 placed equal 14d3d25749bd9a1545ae8b02ceae06568036e479006b7172cff3cdf3418d41b8
+vote_entry_drop_replay 0x5b18960 362 raw 338 RELA 7 placed equal 47bfd8f63586db5c755baedb0e0d6666e766cff4bba3d177410621cdd88534cc
+vote_second_map_drop_replay 0x5b0e600 171 raw 164 RELA 2 placed equal 2684edb0b594c9d22726e5d232276353f5aec726d93c4f25795228fcbed1c487
+iterator_104_replay 0x51dfbc0 938 raw 906 RELA 8 placed equal 2b86fe6b41da478b54b4bce0c2248eaaf5a77f0ebecf1f6c98ebea0ab8bc4231
+iterator_96_replay 0x51dda90 938 raw 906 RELA 8 placed equal b6920c3adf7c4ce66354e0bcb2a854b39c80a124c5107899bc33d23bc2fbb1c9
+Rejected opcode mutations and swapped iterator placements, checked changed destinations.
+bodies.bin ece5fcaa5e47cdd2d8daa1f3331e29d0c025f6341400428ea390ac0360363e0d
+placed.bin 26879adea2235c2b9d4fa670f5bc687ebfde3ec2b12e30db31b15435459fd1fd
+rejected.bin aefad960f6db9ab72786a527a1f5d97d99920fc214ff70a9fdeb9e087cb1ddeb
+compiled.json e914fbf0674a63f07d19fd2b35d57c796e26e6336af2e6ea614bde1ab1f05e5c
+
+$ python3 -B research/work-items/RE-009-node115-abci-vote-identity/vote.py --out work/abci-23/rebuilt
+    Finished `release` profile [optimized] target(s) in 27.45s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+live l1 0x27606d0 caller rejected 1256 native 1260 ['0x2760b38', '0x2760ba9']
+live abci 0x2760bc0 caller rejected 1256 native 1260 ['0x2761028', '0x2761099']
+replay l1 0x5afa7f0 caller rejected 1455 native 1491 ['0x5afacfd', '0x5afadb0']
+replay abci 0x5afadd0 caller rejected 1455 native 1491 ['0x5afb2dd', '0x5afb390']
+vote_entry_drop_live 0x277d220 362 raw 334 RELA 7 placed equal 72d3ae3dd17685d3c5aa7d4f426d8e152f114401bc135666992ec962f1b9e607
+vote_second_map_drop_live 0x2777290 171 raw 163 RELA 2 placed equal f3a30c2db37e94a8f364d55ab576bda27e52011c7f51a6efa7b88403613dc3e2
+iterator_104_live 0x24444f0 938 raw 906 RELA 8 placed equal 94584c72bd9cab520c0e7205e4aecdf29e9a2a8204833b7521d82b26c4ea1570
+iterator_96_live 0x2448aa0 938 raw 906 RELA 8 placed equal 14d3d25749bd9a1545ae8b02ceae06568036e479006b7172cff3cdf3418d41b8
+vote_entry_drop_replay 0x5b18960 362 raw 338 RELA 7 placed equal 47bfd8f63586db5c755baedb0e0d6666e766cff4bba3d177410621cdd88534cc
+vote_second_map_drop_replay 0x5b0e600 171 raw 164 RELA 2 placed equal 2684edb0b594c9d22726e5d232276353f5aec726d93c4f25795228fcbed1c487
+iterator_104_replay 0x51dfbc0 938 raw 906 RELA 8 placed equal 2b86fe6b41da478b54b4bce0c2248eaaf5a77f0ebecf1f6c98ebea0ab8bc4231
+iterator_96_replay 0x51dda90 938 raw 906 RELA 8 placed equal b6920c3adf7c4ce66354e0bcb2a854b39c80a124c5107899bc33d23bc2fbb1c9
+Rejected opcode mutations and swapped iterator placements, checked changed destinations.
+bodies.bin ece5fcaa5e47cdd2d8daa1f3331e29d0c025f6341400428ea390ac0360363e0d
+placed.bin 26879adea2235c2b9d4fa670f5bc687ebfde3ec2b12e30db31b15435459fd1fd
+rejected.bin aefad960f6db9ab72786a527a1f5d97d99920fc214ff70a9fdeb9e087cb1ddeb
+compiled.json e914fbf0674a63f07d19fd2b35d57c796e26e6336af2e6ea614bde1ab1f05e5c
+
+$ rustfmt +1.95.0 --edition 2024 --config skip_children=true --check research/work-items/RE-009-node115-abci-vote-identity/probe.rs
+OK
+
+$ Registry integration with overlap and digest checks
+Before [(5338, 1982352), (63800, 24610707), (145, 42100)]
+Added node115-abci-vote-entry-drop-live-277d220 362
+Added node115-abci-vote-second-map-drop-live-2777290 171
+Existing node115-w20-sysroot-mono-24444f0
+Existing node115-w20-sysroot-mono-2448aa0
+Added node115-abci-vote-entry-drop-replay-5b18960 362
+Existing node115-w20-unattributed-b-5b0e600
+Existing node115-w20-sysroot-mono-51dfbc0
+Existing node115-w20-sysroot-mono-51dda90
+After [(5338, 1982352), (63803, 24611602), (145, 42100)]
+Updated pinned totals test_first_party_byte_census_115.py
+Updated pinned totals test_node115_catalogue.py
+
+$ Read diagnostic rows in ranges.tsv against registered first-party starts
+145 42100
+all 41
+True 25 18012
+False 16 71218
+0x22ec9b0 state_exec_action_status_0x1a2_live
+0x27606d0 tracker_record_vote_live_l1
+0x2760bc0 tracker_record_vote_live_abci
+0x2ae41e0 state_restore_loader_init_live_1
+0x2cde430 state_restore_loader_init_live_2
+0x2d23610 engine_apply_block_live
+0x2d25620 engine_end_block_root_live
+0x38c40f0 engine_tar_daily_evm_checkpoints
+0x54848e0 state_exec_action_status_0x1a2_slow_1
+0x54851a0 state_exec_action_status_0x1a2_slow_2
+0x5a04e40 engine_apply_block_slow_1
+0x5a06600 engine_apply_block_slow_2
+0x5a07ec0 engine_end_block_root_slow_1
+0x5a08720 engine_end_block_root_slow_2
+0x5afa7f0 tracker_record_vote_slow_1
+0x5afadd0 tracker_record_vote_slow_2
+
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+$ PYTHONPATH=tests python3 -B -m unittest -v test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party test_first_party_byte_census_115 test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_local_exec_tls_displacements_in_generated_name (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_local_exec_tls_displacements_in_generated_name) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_panic_cleanup_tls_pair_in_supervised_thread (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_panic_cleanup_tls_pair_in_supervised_thread) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_cargo_lock_has_zero_external_sources (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 16.911s
+
+OK
+
+$ CARGO_NET_OFFLINE=true make test (incomplete at capture, excerpts)
+python3 tools/run_tests.py
+
+[1/1815] test_abci_apply_block_guards_115.py
+ERROR: test_verify_packet_end_to_end (test_btree_once_wave2_census_115.TestBtreeOnceWave2Census115.test_verify_packet_end_to_end)
+SystemExit: Window node115-btree-once-w12-163c5a0 (0x163c5a0..0x163d2ae) overlaps occupied windows
+FAILED (errors=1)
+ERROR: test_changed_source_is_reauthenticated_on_next_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_changed_source_is_reauthenticated_on_next_invocation)
+ERROR: test_repeated_source_is_authenticated_once_in_one_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_repeated_source_is_authenticated_once_in_one_invocation)
+FAIL: test_duplicate_artifact_manifest_path_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_artifact_manifest_path_is_rejected)
+FAIL: test_duplicate_component_id_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_component_id_is_rejected)
+FAILED (failures=2, errors=2)
+ERROR: test_verify_packet_end_to_end (test_chrono_uint_wave18_census_115.TestChronoUintWave18Census115.test_verify_packet_end_to_end)
+SystemExit: Window node115-cu-w18-144d440 (0x144d440..0x144d4bf) overlaps occupied windows
+FAILED (errors=1)
+ERROR: test_verify_packet_end_to_end (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_verify_packet_end_to_end)
+SystemExit: Window node115-coll-w12-14c6b40 (0x14c6b40..0x14c6c5e) overlaps occupied windows
+FAILED (errors=1)
+ERROR: test_verify_packet_end_to_end (test_concrete_crates_wave17_census_115.TestConcreteCratesWave17Census115.test_verify_packet_end_to_end)
+SystemExit: Window node115-conc-w17-1468ef0 (0x1468ef0..0x14691ad) overlaps occupied windows
+FAILED (errors=1)
+FAIL: test_live_verify_self_test (test_consensus_staking_logic_byte_matches_115.TestConsensusStakingLogicByteMatches115.test_live_verify_self_test)
+FAILED (failures=1)
+ERROR: setUpClass (test_const_name_flow_115.NameFlow115)
+ERROR: setUpClass (test_const_name_flow_115.NameFlowTables115)
+FAILED (errors=2)
+FAIL: test_committed_bodies_and_first_party_100pct_cgu_totals (test_constants_first_party_100pct_115.ConstantsFirstParty100PctByteMatches115Tests.test_committed_bodies_and_first_part
+FAILED (failures=1)
+FAIL: test_committed_records_rebuild_and_match_node115 (test_constants_gate_closure_115.ConstantsGateClosure115Tests.test_committed_records_rebuild_and_match_node115)
+FAILED (failures=1)
+ERROR: test_registry_matches_compiler_attribution_and_excludes_siblings (test_constants_thinlto_byte_matches_115.ConstantsThinLtoByteMatches115Tests.test_registry_matches_compiler_at
+FAIL: test_committed_bodies_match_node115_and_cgu_totals (test_constants_thinlto_byte_matches_115.ConstantsThinLtoByteMatches115Tests.test_committed_bodies_match_node115_and_cgu_tota
+FAILED (failures=1, errors=1)
+ERROR: test_helper_relocation_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_helper_relocation_corruption)
+ERROR: test_instruction_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_instruction_corruption)
+ERROR: test_real_image_replay (test_context_hardfork_entry115.ContextHardforkEntry115.test_real_image_replay)
+ERROR: test_signed_relative_table_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_signed_relative_table_corruption)
+FAILED (errors=4)
+ERROR: setUpClass (test_context_values_115.ContextValuesTests)
+FAILED (errors=1)
+ERROR: setUpClass (test_counter_height_invariant_115.CounterHeightInvariantTests)
+FAILED (errors=1)
+FAIL: test_missing_release_entry_fails_closed (test_elf_index_manifest_lookup.ManifestLookupTests.test_missing_release_entry_fails_closed)
+FAIL: test_valid_entry_reaches_artifact_check (test_elf_index_manifest_lookup.ManifestLookupTests.test_valid_entry_reaches_artifact_check)
+[764/1815] test_node115_global_selector_got.py
+
+$ make -k verify catalogue-check reproduce after first vote packet seal
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../RE-009-node115-checkpoint-scan-errors/MANIFEST.sha256
+make: *** [Makefile:14: verify] Error 1
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ python3 -B research/work-items/RE-009-node115-abci-vote-identity/transition.py --out work/abci-23/fresh --reuse --write (after transition.build)
+0x27606d0 live l1 1262 1260 extent-mismatch c09f0cec3218f47601c260448e29c7735e1dd2424f6f61a9b7a78dc2e638ab5a
+0x27605d0 advance l1 253 253 already-registered 73a5f8607f7e21dcbcebaa50e280b6d6bc661a0424dc9cb6b6a5564f55027b9d
+0x2760bc0 live abci 1262 1260 extent-mismatch 7be22006c9858d3c378e14fd75a6788cdcddbe3cbcc7c4a2584c5cf8b9d726f3
+0x27604d0 advance abci 253 253 already-registered 73a5f8607f7e21dcbcebaa50e280b6d6bc661a0424dc9cb6b6a5564f55027b9d
+0x5afa7f0 replay l1 1491 1491 different-instructions 14a827e1f729f3ef9b964d15a1a11fef1b3a5891b63d96aa330373f92b1461f0
+0x5afadd0 replay abci 1491 1491 different-instructions 47b9d4292242c4b2a94c13123820c04d3ab13f9e9efbe2bc198aa9a7ed1d3580
+0x2daf740 clock-map live 1229 1229 different-instructions f7449cf96b349e34446f6fff1495844bef4b114553f352352b6007188a6a7c52
+0x4dbe1e0 clock-map replay 1229 1229 different-instructions f7449cf96b349e34446f6fff1495844bef4b114553f352352b6007188a6a7c52
+transition.bin 61eef3249a6174047bf22da0a29e00d70f207362aff51c18aa852444dc611e00
+transition.json b4b0c70b836297efffe898bbbc5934255c2f880262da80a3e8c4ca46e59b4f10
+
+$ python3 -B research/work-items/RE-009-node115-abci-vote-identity/transition.py --out work/abci-23/rebuilt --reuse (after transition.build)
+0x27606d0 live l1 1262 1260 extent-mismatch c09f0cec3218f47601c260448e29c7735e1dd2424f6f61a9b7a78dc2e638ab5a
+0x27605d0 advance l1 253 253 already-registered 73a5f8607f7e21dcbcebaa50e280b6d6bc661a0424dc9cb6b6a5564f55027b9d
+0x2760bc0 live abci 1262 1260 extent-mismatch 7be22006c9858d3c378e14fd75a6788cdcddbe3cbcc7c4a2584c5cf8b9d726f3
+0x27604d0 advance abci 253 253 already-registered 73a5f8607f7e21dcbcebaa50e280b6d6bc661a0424dc9cb6b6a5564f55027b9d
+0x5afa7f0 replay l1 1491 1491 different-instructions 14a827e1f729f3ef9b964d15a1a11fef1b3a5891b63d96aa330373f92b1461f0
+0x5afadd0 replay abci 1491 1491 different-instructions 47b9d4292242c4b2a94c13123820c04d3ab13f9e9efbe2bc198aa9a7ed1d3580
+0x2daf740 clock-map live 1229 1229 different-instructions f7449cf96b349e34446f6fff1495844bef4b114553f352352b6007188a6a7c52
+0x4dbe1e0 clock-map replay 1229 1229 different-instructions f7449cf96b349e34446f6fff1495844bef4b114553f352352b6007188a6a7c52
+transition.bin 61eef3249a6174047bf22da0a29e00d70f207362aff51c18aa852444dc611e00
+transition.json b4b0c70b836297efffe898bbbc5934255c2f880262da80a3e8c4ca46e59b4f10
+
+$ python3 -B research/work-items/RE-009-node115-abci-vote-identity/transition.py --out work/abci-23/rebuilt
+0x27606d0 live l1 1262 1260 extent-mismatch c09f0cec3218f47601c260448e29c7735e1dd2424f6f61a9b7a78dc2e638ab5a
+0x27605d0 advance l1 253 253 already-registered 73a5f8607f7e21dcbcebaa50e280b6d6bc661a0424dc9cb6b6a5564f55027b9d
+0x2760bc0 live abci 1262 1260 extent-mismatch 7be22006c9858d3c378e14fd75a6788cdcddbe3cbcc7c4a2584c5cf8b9d726f3
+0x27604d0 advance abci 253 253 already-registered 73a5f8607f7e21dcbcebaa50e280b6d6bc661a0424dc9cb6b6a5564f55027b9d
+0x5afa7f0 replay l1 1491 1491 different-instructions 14a827e1f729f3ef9b964d15a1a11fef1b3a5891b63d96aa330373f92b1461f0
+0x5afadd0 replay abci 1491 1491 different-instructions 47b9d4292242c4b2a94c13123820c04d3ab13f9e9efbe2bc198aa9a7ed1d3580
+0x2daf740 clock-map live 1229 1229 different-instructions f7449cf96b349e34446f6fff1495844bef4b114553f352352b6007188a6a7c52
+0x4dbe1e0 clock-map replay 1229 1229 different-instructions f7449cf96b349e34446f6fff1495844bef4b114553f352352b6007188a6a7c52
+transition.bin 61eef3249a6174047bf22da0a29e00d70f207362aff51c18aa852444dc611e00
+transition.json b4b0c70b836297efffe898bbbc5934255c2f880262da80a3e8c4ca46e59b4f10
+
+$ Checkpoint scan-calls and set-debug, first replays with new parent (error tails)
+  File "<repo>/research/work-items/RE-009-node115-checkpoint-scan-calls/verify_calls.py", line 128, in main
+    require(content == path.read_text(), name)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: records.json
+  File "<repo>/research/work-items/RE-009-node115-checkpoint-set-debug/verify_debug.py", line 237, in <module>
+    require(path.read_text() == text, path.name)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: records.json
+
+$ bash research/work-items/RE-009-node115-checkpoint-scan-errors/check.sh work/abci-rem/scans
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling snap v1.1.1 (<repo>/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 (<repo>/src/node115-startup-admission)
+   Compiling node115-reverse-path-components v0.1.0 (<repo>/src/node115-reverse-path-components)
+   Compiling anyhow v1.0.86
+   Compiling node115-replica-end-height v0.1.0 (<repo>/src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (<repo>/src/node115-checkpoint-discovery)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling node115-owned-db-open v0.1.0 (<repo>/src/node115-owned-db-open)
+   Compiling node115-db-hub-byte-key v0.1.0 (<repo>/src/node115-db-hub-byte-key)
+   Compiling node115-checkpoint-plan v0.1.0 (<repo>/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-storage-value-decode v0.1.0 (<repo>/src/node115-storage-value-decode)
+   Compiling node115-indexed-artifact-variant v0.1.0 (<repo>/src/node115-indexed-artifact-variant)
+   Compiling node115-block-handle-codec v0.1.0 (<repo>/src/node115-block-handle-codec)
+   Compiling twox-hash v2.1.5 (<repo>/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-restore-copy v0.1.0 (<repo>/src/node115-owned-db-open/restore-copy)
+   Compiling node115-db v0.1.0 (<repo>/src/node115-db)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling markers v0.1.0 (<repo>/research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling checkpoint-scan v0.1.0 (<repo>/research/work-items/RE-009-node115-checkpoint-scan-errors)
+    Finished `release` profile [optimized] target(s) in 41.76s
+38eb28acde91d56426ca2fd144b156f16461035d265e59cf7a43c99fe676c9a3  <repo>/work/abci-rem/scans/release/checkpoint-scan
+checkpoint outer dir does not exist <home>/checkpoint
+no checkpoints to load: {}
+no checkpoints to load: {"<home>/checkpoint/18446744073709551616", "<home>/checkpoint/3x"}
+unable to load any current checkpoint from ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"] ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"]
+completed [7, 7, 7, 0]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 22 complete decodes
+1804 mutations rejected
+0x4468c20 exact 518 518 (448, True)
+0x4468e30 scan 2844 2960 extent differs
+0x3d9ea90 debug vector 205 205 (190, True)
+0x44dbc00 debug element 20 20 (17, True)
+0x3d9e9c0 debug vector 205 205 (190, True)
+0x44dbb60 debug element 23 23 (20, True)
+0x457dcf0 directory set 866 181 extent differs
+0x44e56d0 path split 497 497 (477, True)
+0x43030c0 error message 110 110 (96, True)
+0x4303220 error construction 167 167 (143, True)
+0x4230e90 message drop 84 90 extent differs
+0x3f46c90 object_drop 108 114 extent differs
+0x4302f70 object_ref 12 12 (8, True)
+0x4302ff0 object_boxed 11 11 (7, True)
+0x4303060 object_downcast 33 33 (29, True)
+0x3f46d80 object_drop_front 66 72 extent differs
+0x4302fb0 no_backtrace 3 3 (3, True)
+scan 0x4468e30 -> 0x41ca900 table 0x6482698 (3 diagnostics)
+scan 0x25d3f20 -> 0x2600610 table 0x6433888 (3 diagnostics)
+scan 0x59ffa30 -> 0x582a220 table 0x64b0ec0 (3 diagnostics)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 11 shared formatter bodies, 1266 byte mutations rejected
+
+$ Recompute checkpoint-scan-calls and checkpoint-set-debug. Require equal rebuilt.hex and identical JSON outside Rust symbol disambiguators before updating the two derived record pins.
+scan-calls 86cb72062ad98d74e00d72a5a57006e0d9e2bf9c5f19669df6f132382e1cf1ce -> b5143d111f3cb7dbd69e19452552147697da26f1b1b0f3a9b49e8c31384313e9
+Equal rebuilt bytes. Records identical after removing Rust symbol disambiguators.
+registry record pin: 86cb72062ad98d74e00d72a5a57006e0d9e2bf9c5f19669df6f132382e1cf1ce
+Replayed parent dependency ../RE-009-node115-checkpoint-scan-errors/MANIFEST.sha256 eb757e2f0a0399dbb2018984dfcb0bcac3724b5e080cb8e105d6852952c6e43b -> b720e3c1891dd6fb50bf9e5c7e28acf07c748a65b5c04bfc6cba25ebc7824899
+Replayed parent dependency ../RE-009-node115-checkpoint-scan-errors/records.json f3a27ed9efddc946261f6ea464d7752adcc4e9cbcef6b31c30ea58c9f108a15f -> f1b9eaf014a34312845af2d69ed8cfb4462965ebbbf7fed288d4f200c341b9af
+set-debug 1bf9fde67cfa618534b2f62d9fa4865ce1303f484a160732f67aceea7988f9b9 -> c194a84adb765a7bc7204350f8bb82c7ddc2d5869dbf45e91cbcf257c0c223b5
+Equal rebuilt bytes. Records identical after removing Rust symbol disambiguators.
+registry record pin: 1bf9fde67cfa618534b2f62d9fa4865ce1303f484a160732f67aceea7988f9b9
+Replayed parent dependency ../RE-009-node115-checkpoint-scan-errors/records.json f3a27ed9efddc946261f6ea464d7752adcc4e9cbcef6b31c30ea58c9f108a15f -> f1b9eaf014a34312845af2d69ed8cfb4462965ebbbf7fed288d4f200c341b9af
+files research/work-items/RE-009-node115-checkpoint-scan-calls/records.json research/work-items/RE-009-node115-checkpoint-scan-calls/MANIFEST.sha256 research/work-items/RE-009-node115-checkpoint-set-debug/records.json research/work-items/RE-009-node115-checkpoint-set-debug/MANIFEST.sha256 research/byte-windows.json
+
+$ Replay verify_calls.py and verify_debug.py, then sha256sum -c for the parent and two dependents
+0x25fa9c0 path split 497 bytes 477 raw equal 5 operands
+0x5a5d060 path split 497 bytes 482 raw equal 5 operands
+0x2a02000 error message 110 bytes 97 raw equal 4 operands
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 42 direct calls 1104 mutations rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+Sorted diagnostics and iteration passed at 0/1/11/12/23/144/1024 plus duplicates and escapes
+0x23377f0 set 181 181 170
+0x25f8440 entries 585 585 533
+0x2389250 next 534 534 518
+0x2d48220 quoted input 20 20 16
+0x2389250 names next 534 502 excluded
+0x23377f0 borrowed set 181 181 excluded
+0x457dcf0 set 181 181 169
+0x41c6d50 entries 585 585 533
+0x37c69d0 next 534 534 518
+0x44dbc00 quoted input 20 20 17
+0x37c69d0 names next 534 502 excluded
+0x457dcf0 borrowed set 181 181 excluded
+0x5431b10 set 181 181 169
+0x50ede10 entries 585 585 532
+0x513d6b0 next 534 534 518
+0x4f0d8d0 quoted input 20 20 16
+0x513d6b0 names next 534 502 excluded
+0x5431b10 borrowed set 181 181 excluded
+0x23203c0 rejected 205 205 189
+0x2d49480 reference 23 23 19
+Cargo.lock: OK
+Cargo.toml: OK
+README.md: OK
+check.sh: OK
+paths.rs: OK
+scan.rs: OK
+records.json: OK
+rebuilt.hex: OK
+validation.txt: OK
+verify_scan.py: OK
+verify_limit.py: OK
+README.md: OK
+check.sh: OK
+verify_calls.py: OK
+records.json: OK
+rebuilt.hex: OK
+validation.txt: OK
+../RE-009-node115-checkpoint-scan-errors/MANIFEST.sha256: OK
+../RE-009-node115-checkpoint-scan-errors/records.json: OK
+../RE-009-node115-checkpoint-scan-errors/rebuilt.hex: OK
+../RE-009-node115-checkpoint-scan-errors/verify_scan.py: OK
+README.md: OK
+build.sh: OK
+check.sh: OK
+names.rs: OK
+traverse.rs: OK
+verify_debug.py: OK
+records.json: OK
+rebuilt.hex: OK
+validation.txt: OK
+../RE-009-node115-checkpoint-scan-errors/records.json: OK
+../RE-009-node115-checkpoint-scan-errors/rebuilt.hex: OK
+
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+$ make -k verify catalogue-check reproduce (restore input changed)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/node115-db/src/db_home/restore.rs
+make: *** [Makefile:14: verify] Error 1
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ bash research/work-items/RE-009-node115-checkpoint-publication/check.sh work/abci-rem/verify-checkpoint-publication
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling anyhow v1.0.86
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling shlex v1.3.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling publish-checkpoint v0.1.0 (<repo>/research/work-items/RE-009-node115-checkpoint-publication)
+    Finished `release` profile [optimized] target(s) in 3m 02s
+dbddbdc2a17558b8fa9669d98d87f250fae742ba9e28960d503fae8764a3693e  <repo>/work/abci-rem/verify-checkpoint-publication/release/publish-checkpoint
+Checked missing and overlong source, write and parent errors, binary and empty writes, quoting, blank and NUL destinations
+12 complete FDE decodes, 99 rejected one-byte changes
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x1502da0 482 482 (422, 'raw equal, all byte changes rejected')
+0x15026e0 132 132 (103, 'raw equal, all byte changes rejected')
+
+$ bash research/work-items/RE-009-node115-restore-metadata/check.sh work/abci-rem/verify-restore-metadata (test summaries)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 11 full decodes 67 redirects rejected
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+cargo +1.95.0 test --offline --locked  --manifest-path src/node115-checkpoint-discovery/Cargo.toml
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-checkpoint-discovery/Cargo.toml
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked  --manifest-path src/node115-db/Cargo.toml
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-db/Cargo.toml
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.87s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.48s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.07s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 71.57s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.98s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+cargo +1.95.0 test --offline --locked  --manifest-path src/node115-abci-checkpoint-replay-fixture/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-abci-checkpoint-replay-fixture/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked  --manifest-path src/node115-owned-db-open/restore-copy/Cargo.toml
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-owned-db-open/restore-copy/Cargo.toml
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ Update restore source pins after both successful replays
+checkpoint-publication checked all pins 15 restore source changed d3347044c47dbe3448a6b0bd11a0ed85f72acb0d9b53350524a7c21a296b06f4
+restore-metadata checked all pins 15 restore source changed ecb6f9bd3aea54480e7ce88b6795c01e70c23df4d2818fdb0cc345f3fcad1a58
+research/work-items/RE-009-node115-checkpoint-publication/MANIFEST.sha256 6afcce2cf26ba50e1ed1bbf3a5c8802980f56a11798f9523e236e0b5d4e3708e -> 3bdfc1c1dfa20a804e2a0f8d872baadd20de8345659da2bc305872a780b13d4a
+research/work-items/RE-009-node115-restore-metadata/MANIFEST.sha256 6afcce2cf26ba50e1ed1bbf3a5c8802980f56a11798f9523e236e0b5d4e3708e -> 3bdfc1c1dfa20a804e2a0f8d872baadd20de8345659da2bc305872a780b13d4a
+
+$ make -k verify catalogue-check reproduce (native-block-reads packet changing during verification)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: check.sh
+make: *** [Makefile:14: verify] Error 1
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ Full state.rs rustfmt --check (existing clock imports and restore formatting, unresolved)
+Diff in <repo>/src/node115-abci/src/state.rs:16:
+Diff in <repo>/src/node115-abci/src/state.rs:427:
+Diff in <repo>/src/node115-abci/src/state.rs:434:
+Diff in <repo>/src/node115-abci/src/state.rs:444:
+Diff in <repo>/src/node115-abci/src/state.rs:470:
+
+$ ABCI offline debug and release tests, Clippy and rustfmt on new files (exit 0, summaries)
+rustdoc 1.95.0 (59807616e 2026-04-14)
++ rustc -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 21s
+     Running unittests src/lib.rs (work/abci-close/checks/debug/deps/node115_abci-77d1104be7fecc94)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/account_checkpoint_remove.rs (work/abci-close/checks/debug/deps/account_checkpoint_remove-164adb71b9874c83)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/action_execution.rs (work/abci-close/checks/debug/deps/action_execution-172d3d429c7dde02)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_compression.rs (work/abci-close/checks/debug/deps/checkpoint_compression-529375603ce36a2e)
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_execution.rs (work/abci-close/checks/debug/deps/checkpoint_execution-9b8c7a42ba342f3c)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/compact_exchange_fragment.rs (work/abci-close/checks/debug/deps/compact_exchange_fragment-737290c3231df72c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/contract_lthash.rs (work/abci-close/checks/debug/deps/contract_lthash-7ef98a8c853a888a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/deferred_successor_root.rs (work/abci-close/checks/debug/deps/deferred_successor_root-7979b87de49e47ba)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/evm_checkpoint_filter.rs (work/abci-close/checks/debug/deps/evm_checkpoint_filter-c5fc7496789c8eed)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/evm_maintenance.rs (work/abci-close/checks/debug/deps/evm_maintenance-a13a6851f7fda7e7)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/integration.rs (work/abci-close/checks/debug/deps/integration-4515c79697f749e9)
+test snapshot_hardfork_compat_bundle_roundtrip_and_7_stage_apply_block_pipeline ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 64.00s
+     Running tests/linked_checkpoint_digest.rs (work/abci-close/checks/debug/deps/linked_checkpoint_digest-d7f32ff76b8b2e76)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_compact_restore.rs (work/abci-close/checks/debug/deps/lthash_compact_restore-6aba18396673cc89)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_native_sidecar.rs (work/abci-close/checks/debug/deps/lthash_native_sidecar-0ffb36ace803475e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_rebuild.rs (work/abci-close/checks/debug/deps/lthash_rebuild-9701c5377cc4614d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/native_lthash_sidecar_read.rs (work/abci-close/checks/debug/deps/native_lthash_sidecar_read-381737ddeb57c545)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/post_restore_image.rs (work/abci-close/checks/debug/deps/post_restore_image-58f907ef0b578a13)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/prepare_action_group.rs (work/abci-close/checks/debug/deps/prepare_action_group-4631e9c9c43fc653)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/qword_ring_root.rs (work/abci-close/checks/debug/deps/qword_ring_root-06f50bb293111ac5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replay_mismatch_stop.rs (work/abci-close/checks/debug/deps/replay_mismatch_stop-1cd1e1e96ee5fa53)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replay_pair_guard.rs (work/abci-close/checks/debug/deps/replay_pair_guard-3d2c574e6cc9f34b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/restored_root.rs (work/abci-close/checks/debug/deps/restored_root-ae370ce0b506954f)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/retention_row_count.rs (work/abci-close/checks/debug/deps/retention_row_count-8cea33455f85fb11)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_context_mode.rs (work/abci-close/checks/debug/deps/root_context_mode-60ec4b0835b5c3a3)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_history_order.rs (work/abci-close/checks/debug/deps/root_history_order-88a185b19778ec1b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_node.rs (work/abci-close/checks/debug/deps/root_node-36792320cb554c18)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/shared_presence.rs (work/abci-close/checks/debug/deps/shared_presence-b3bb672460939494)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/snapshot_publication.rs (work/abci-close/checks/debug/deps/snapshot_publication-5fa2046463549e12)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/storage_slot_lthash.rs (work/abci-close/checks/debug/deps/storage_slot_lthash-7523f0f04dbaa611)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/timed_drain.rs (work/abci-close/checks/debug/deps/timed_drain-5bc1b9ac7cafee4b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/top_level_root_capture.rs (work/abci-close/checks/debug/deps/top_level_root_capture-2bd03bb7118c7bb9)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo test --locked --offline --release --manifest-path src/node115-abci/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 9.10s
+     Running unittests src/lib.rs (work/abci-close/checks/release/deps/node115_abci-8f674942c23a577c)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/account_checkpoint_remove.rs (work/abci-close/checks/release/deps/account_checkpoint_remove-e4e6fec8f17cd10d)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/action_execution.rs (work/abci-close/checks/release/deps/action_execution-2e73c5040eb4ec10)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_compression.rs (work/abci-close/checks/release/deps/checkpoint_compression-f9ca557fd637fa7d)
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_execution.rs (work/abci-close/checks/release/deps/checkpoint_execution-ec5a697d271dab5c)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/compact_exchange_fragment.rs (work/abci-close/checks/release/deps/compact_exchange_fragment-76d4b263ea6230d5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/contract_lthash.rs (work/abci-close/checks/release/deps/contract_lthash-a921539e295a0b1c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/deferred_successor_root.rs (work/abci-close/checks/release/deps/deferred_successor_root-ead340b72e634d4c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/evm_checkpoint_filter.rs (work/abci-close/checks/release/deps/evm_checkpoint_filter-429ffcf1d6905c63)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/evm_maintenance.rs (work/abci-close/checks/release/deps/evm_maintenance-16217c05346e5d81)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/abci-close/checks/release/deps/integration-0fe0da8516cb8264)
+test snapshot_hardfork_compat_bundle_roundtrip_and_7_stage_apply_block_pipeline ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 126.58s
+     Running tests/linked_checkpoint_digest.rs (work/abci-close/checks/release/deps/linked_checkpoint_digest-3a1d6c78ce399fd0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_compact_restore.rs (work/abci-close/checks/release/deps/lthash_compact_restore-155e6b2bb18ac624)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_native_sidecar.rs (work/abci-close/checks/release/deps/lthash_native_sidecar-8df3fb2f547a10e5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_rebuild.rs (work/abci-close/checks/release/deps/lthash_rebuild-a0d851cc12dfbacc)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/native_lthash_sidecar_read.rs (work/abci-close/checks/release/deps/native_lthash_sidecar_read-b9541be8d7cc7881)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 119.22s
+     Running tests/post_restore_image.rs (work/abci-close/checks/release/deps/post_restore_image-f14491dfcdcdd42e)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.30s
+     Running tests/prepare_action_group.rs (work/abci-close/checks/release/deps/prepare_action_group-35f6b9318a16a4e1)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/qword_ring_root.rs (work/abci-close/checks/release/deps/qword_ring_root-e68e44f820dce3c6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replay_mismatch_stop.rs (work/abci-close/checks/release/deps/replay_mismatch_stop-37055039c0828a93)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replay_pair_guard.rs (work/abci-close/checks/release/deps/replay_pair_guard-070804ded5b355b6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/restored_root.rs (work/abci-close/checks/release/deps/restored_root-dd46b514d28b0fe5)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/retention_row_count.rs (work/abci-close/checks/release/deps/retention_row_count-8e52a9f0f421d4b0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_context_mode.rs (work/abci-close/checks/release/deps/root_context_mode-e99e3b938d207982)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_history_order.rs (work/abci-close/checks/release/deps/root_history_order-a96b780337774570)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_node.rs (work/abci-close/checks/release/deps/root_node-41eb0f432ab183f4)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/shared_presence.rs (work/abci-close/checks/release/deps/shared_presence-9dae40db98701982)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/snapshot_publication.rs (work/abci-close/checks/release/deps/snapshot_publication-13a0ff3df353b5b7)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/storage_slot_lthash.rs (work/abci-close/checks/release/deps/storage_slot_lthash-37216b6cc6cf7a3d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/timed_drain.rs (work/abci-close/checks/release/deps/timed_drain-d658c17dc3656fdb)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/top_level_root_capture.rs (work/abci-close/checks/release/deps/top_level_root_capture-6c3b80f1c1a2f251)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo clippy --locked --offline --no-deps --all-targets --manifest-path src/node115-abci/Cargo.toml -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 46.67s
++ rustfmt --edition 2024 --config skip_children=true --check src/node115-abci/src/state/publication.rs src/node115-abci/tests/snapshot_publication.rs research/work-items/RE-009-node115-abci-snapshot-identity/boundary.rs research/work-items/RE-009-node115-abci-snapshot-identity/snapshot.rs research/work-items/RE-009-node115-abci-serializer-identity/serializer.rs research/work-items/RE-009-node115-abci-serializer-identity/probe/src/lib.rs research/work-items/RE-009-node115-abci-vote-identity/clock.rs research/work-items/RE-009-node115-abci-vote-identity/probe.rs research/work-items/RE-009-node115-abci-vote-identity/transition.rs
+
+$ Focused registry and workspace tests (same seven cases as above)
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_local_exec_tls_displacements_in_generated_name (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_local_exec_tls_displacements_in_generated_name) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_panic_cleanup_tls_pair_in_supervised_thread (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_panic_cleanup_tls_pair_in_supervised_thread) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_cargo_lock_has_zero_external_sources (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 14.374s
+
+OK
+
+$ Require matching FDE start and end in current first-party ABCI registry rows for the 41 named diagnostics in ranges.tsv
+145 42100
+all 41
+0x229b760 0x229b88e  ABCI batch iterator next (0x229b760)
+0x22ed1f0 0x22ed70a  ABCI state publish snapshot live (0x22ed1f0)
+0x26a2810 0x26a2c7e  abci abci_state_serialize_and_save_26a2810 (RE-009-node115-stora
+0x26a2c80 0x26a326e  ABCI state serialize dev null rmp json live (0x26a2c80)
+0x27604d0 0x27605cd  abci abci_tracker_watermark_seal_prune_live1_27604d0 (RE-009-nod
+0x27605d0 0x27606cd  abci abci_tracker_watermark_seal_prune_live2_27605d0 (RE-009-nod
+0x2bb37c0 0x2bb39c3  ABCI hash writer bridge (0x2bb37c0)
+0x3c12800 0x3c12af5  ABCI state restore height verify (0x3c12800)
+0x3c13520 0x3c13609  abci abci_state_load_and_init_3c13520 (RE-009-node115-storage-ab
+0x3d5dca0 0x3d5dfb0  ABCI evm checkpoint select (0x3d5dca0)
+0x4d98c40 0x4d98f80  ABCI evm maintenance dispatch (0x4d98c40)
+0x4e4a960 0x4e4ac6f  abci abci_state_serialize_closure_4e4a960 (RE-009-node115-storag
+0x4e4ac70 0x4e4af7f  abci abci_state_serialize_closure_4e4ac70 (RE-009-node115-storag
+0x4e4af80 0x4e4b3ee  abci abci_state_serialize_and_save_4e4af80 (RE-009-node115-stora
+0x4e4b3f0 0x4e4b85e  abci abci_state_serialize_and_save_4e4b3f0 (RE-009-node115-stora
+0x4e4b860 0x4e4bc20  abci abci_state_serialize_to_vec_4e4b860 (RE-009-node115-storage
+0x5485a60 0x5485f7f  ABCI state publish snapshot slow 1 (0x5485a60)
+0x5485f80 0x548649f  ABCI state publish snapshot slow 2 (0x5485f80)
+0x548d8c0 0x548dac3  ABCI hash writer bridge (0x548d8c0)
+0x548dad0 0x548dcd3  ABCI hash writer bridge (0x548dad0)
+0x5618890 0x5618986  ABCI owned group map group (0x5618890)
+0x5618990 0x5618a86  ABCI owned group map group (0x5618990)
+0x564a680 0x564a6e5  ABCI restore unwrap boundary (state.rs:102:40, hl_node.rs:346:66
+0x5afa3b0 0x5afa5cf  abci abci_hash_sig_tracker_prune_slow_5afa3b0 (RE-009-node115-st
+0x5afa5d0 0x5afa7ef  abci abci_hash_sig_tracker_prune_slow_5afa5d0 (RE-009-node115-st
+True 25 18012
+False 16 71218
+0x22ec9b0 state_exec_action_status_0x1a2_live
+0x27606d0 tracker_record_vote_live_l1
+0x2760bc0 tracker_record_vote_live_abci
+0x2ae41e0 state_restore_loader_init_live_1
+0x2cde430 state_restore_loader_init_live_2
+0x2d23610 engine_apply_block_live
+0x2d25620 engine_end_block_root_live
+0x38c40f0 engine_tar_daily_evm_checkpoints
+0x54848e0 state_exec_action_status_0x1a2_slow_1
+0x54851a0 state_exec_action_status_0x1a2_slow_2
+0x5a04e40 engine_apply_block_slow_1
+0x5a06600 engine_apply_block_slow_2
+0x5a07ec0 engine_end_block_root_slow_1
+0x5a08720 engine_end_block_root_slow_2
+0x5afa7f0 tracker_record_vote_slow_1
+0x5afadd0 tracker_record_vote_slow_2
+
+$ make -k verify catalogue-check reproduce (successful retry)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6617 evidence-packet manifests and 47979 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
