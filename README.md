@@ -63,14 +63,14 @@ masking linked addresses. Another 12.9 MB is not yet assigned to a module or a m
 
 | Module | Code matched | Functions matched | Known code |
 | --- | ---: | ---: | ---: |
-| [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 44 of 44 | 36 KB |
+| [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **91%** | 150 of 154 | 71 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **82%** | 359 of 390 | 426 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **81%** | 664 of 712 | 1,070 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 609 of 674 | 791 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **79%** | 667 of 745 | 732 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **79%** | 557 of 607 | 796 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **78%** | 3,801 of 4,363 | 4,512 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **78%** | 3,799 of 4,361 | 4,511 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **78%** | 248 of 278 | 320 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **77%** | 346 of 389 | 389 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **77%** | 447 of 509 | 960 KB |
@@ -83,7 +83,7 @@ masking linked addresses. Another 12.9 MB is not yet assigned to a module or a m
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **61%** | 137 of 157 | 250 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **59%** | 100 of 138 | 110 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **41%** | 495 of 634 | 499 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 702 of 1,045 | 2,294 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 703 of 1,046 | 2,295 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **39%** | 639 of 764 | 607 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **30%** | 713 of 1,003 | 1,326 KB |
 

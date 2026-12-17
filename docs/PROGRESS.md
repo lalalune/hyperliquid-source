@@ -15,9 +15,9 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 234,730 | 639 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 401,678 | 713 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 752,687 | 2,074 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,520,443 | 3,801 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,519,157 | 3,799 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 628,529 | 609 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 934,454 | 702 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 935,097 | 703 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,202,867 | 1,084 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 467,863 | 849 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 581,792 | 667 |
@@ -30,11 +30,11 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 626,535 | 557 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 206,354 | 495 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 152,721 | 137 |
-| [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 36,112 | 44 |
+| [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 36,755 | 45 |
 
 Accepted full-scope gates: **70/92**.
 
-**376 active Rust implementation areas · 374 top-level Cargo manifests · 10317 #115 research work items.**
+**376 active Rust implementation areas · 374 top-level Cargo manifests · 10318 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -57,7 +57,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 122,246/135,313 | 90.34313% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 376/376 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,190/10,317 | 98.77% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,191/10,318 | 98.77% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -96433,7 +96433,7 @@ Of 135,313 node #115 unwind-index entries, 122,246 start at the address of a com
 | [l1/action SendAssetSignedAction fields (9f) JSON visit_str (0x23c14f0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x23c14f0..0x23c1687` | first-party clean-room rebuild | 403/407 (99.02%) |
 | [action-wire action-wire enum visit_bytes [yes, no, abstain] (0x23c1690)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x23c1690..0x23c1792` | first-party clean-room rebuild | 258/258 (100.00%) |
 | [action-wire action-wire enum visit_bytes [yes, no, abstain] (0x23c17a0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x23c17a0..0x23c18b0` | first-party clean-room rebuild | 272/272 (100.00%) |
-| [Deserialize for Chain](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x23c1930..0x23c1bb3` | first-party clean-room rebuild | 587/643 (91.29%) |
+| [Deserialize for GovCategory](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x23c1930..0x23c1bb3` | first-party clean-room rebuild | 587/643 (91.29%) |
 | [action-wire action-wire enum visit_bytes [s, v] (0x23c27e0) visit_bytes (0x23c27e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x23c27e0..0x23c289b` | first-party clean-room rebuild | 187/187 (100.00%) |
 | [action-wire action-wire enum visit_str [s, v] (0x23c28a0) visit_str (0x23c28a0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x23c28a0..0x23c28e0` | first-party clean-room rebuild | 64/64 (100.00%) |
 | [action-wire action-wire enum visit_bytes [accelerated, constitutional, ecosystem, ... (4 total)] (0x23c2a40)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x23c2a40..0x23c2c83` | first-party clean-room rebuild | 579/579 (100.00%) |
@@ -97070,7 +97070,7 @@ Of 135,313 node #115 unwind-index entries, 122,246 start at the address of a com
 | [Decoder generic reached from an Action payload (_ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq)](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x268c0e0..0x268c31a` | published-crate rebuild | 508/570 (89.12%) |
 | [Decoder generic reached from an Action payload (_ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq)](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x268d1d0..0x268d45f` | published-crate rebuild | 586/655 (89.47%) |
 | [Deserialize for Chain](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x268fe60..0x26900e3` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 587/643 (91.29%) |
-| [Deserialize for Chain](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x2690710..0x2690993` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 587/643 (91.29%) |
+| [Deserialize for BoleOperation](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x2690710..0x2690993` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 587/643 (91.29%) |
 | [Deserialize for ActivateOutcomeDeployerAction](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x2697ab0..0x2697bc6` | first-party clean-room rebuild | 254/278 (91.37%) |
 | [Deserialize for ActivateOutcomeDeployerAction](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x2697bd0..0x2697cce` | first-party clean-room rebuild | 230/254 (90.55%) |
 | [action-wire action-wire enum visit_bytes [activate, deactivate] (0x2697cd0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2697cd0..0x2697df6` | first-party clean-room rebuild | 294/294 (100.00%) |
