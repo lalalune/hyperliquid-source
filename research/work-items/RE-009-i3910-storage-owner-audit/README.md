@@ -3,7 +3,7 @@
 - Component: `storage` (scope `db/*` in `research/components.json`).
 - Target: `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data, never executed.
-- Claim: 47 of the 147 first-party windows registered as `storage` (26,817 B) are owned by another
+- Claim: 48 of the 147 first-party windows registered as `storage` (27,158 B) are owned by another
   component. Their `component` field and, where it named storage or db, their label were corrected.
   No window was added, removed or re-matched, and no gate changes.
 
@@ -15,9 +15,9 @@
 | `foundation` | 6 | 898 | `base-type` |
 | `abci` | 3 | 7,473 | `abci-hash` |
 | `evm` | 2 | 1,022 | `location` |
-| `evm` | 22 | 13,008 | `wire-type` |
+| `evm` | 23 | 13,349 | `wire-type` |
 | `storage`, confirmed | 15 | 16,648 | `location` |
-| no rule applies, left as registered | 85 | 29,424 | `none` |
+| no rule applies, left as registered | 84 | 29,083 | `none` |
 
 The same rules were run over the 93 uncompared functions (73,224 B) that address proximity had
 allocated to storage. Only 4 (12,842 B) are proven `db` code: `0x25d3f20`, `0x4468e30`, `0x59ffa30`
@@ -33,12 +33,10 @@ and `0x57c6530`. 18 (16,532 B) are proven to belong elsewhere: 16 `foundation`, 
   `0x1502da0` by `0x1534810` (`base/src/production.rs`).
 - Each `Exchange::abci_hash` copy has one reference, a call from a `run_maybe_blocking` body
   (`base/src/u.rs`) that is in turn called from a function citing `l1/src/abci/abci_hash.rs`.
-- 22 windows are field identifier visitors (`visit_bytes`, `visit_str`) of the `alt_evm_decode` wire types
-  `TxLegacyWire`, `TxEip2930Wire`, `TxEip1559Wire`, `TxEip4844Wire`, `TxEip7702Wire`, `BlockBodyWire` and
-  `TransactionSignedWire`. Every reference to each comes from a registered `evm` window whose label is the
+- 23 windows are field identifier visitors (`visit_bytes`, `visit_str`) of the `alt_evm_decode` wire types
+  `TxLegacyWire`, `TxEip2930Wire`, `TxEip1559Wire`, `TxEip4844Wire`, `TxEip7702Wire`, `BlockBodyWire`,
+  `TransactionSignedWire` and `ReceiptWire`. Every reference to each comes from a registered `evm` window whose label is the
   MessagePack `Deserialize` visitor of the same type. Masked twins are checked equal to their source first.
-  `ReceiptWire` (`0x1802650`) is referenced from a window labelled only as a MessagePack reader family and
-  stays undecided.
 - `0x38c2580` cites `l1/src/evm/hash.rs` and `0x3915d30` cites `l1/src/evm/evm_db.rs`. Neither cites `db`.
 
 ## Inferences
