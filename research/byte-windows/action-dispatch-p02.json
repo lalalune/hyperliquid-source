@@ -1788,6 +1788,60 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3924-user-info-55e8cb0",
+   "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55e8cb0)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 90082480,
+   "end": 90082597,
+   "target_body_sha256": "3f4ca955d3600118e9dedc41f4079bc806ac8b527ed6fead5eaa6c534a146b66",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-exchange-user-info/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 117,
+    "body_sha256": "2ed91387aa7eb1a006c5df0dc1e6750718fae19ad997f7b3e78ddfda6c31bd82"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-user-info-55feb10",
+   "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55feb10)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 90172176,
+   "end": 90172293,
+   "target_body_sha256": "0cfb128b00413de2f7faba7e8f85f52c4ac95d3f26f53015d83e873dadd2963a",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-exchange-user-info/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 117,
+    "body_sha256": "2ed91387aa7eb1a006c5df0dc1e6750718fae19ad997f7b3e78ddfda6c31bd82"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
   }
  ]
 }
