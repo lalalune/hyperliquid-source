@@ -1,0 +1,48 @@
+{
+  "build_jobs_limit": 2,
+  "captured_binary_executed": false,
+  "commands": [
+    {
+      "command": "git fetch origin main",
+      "exit_code": 0,
+      "origin_main": "5978c354e7b99cf9945660656bae326472edcff3"
+    },
+    {
+      "command": "make -j2 doctor verify > work/w08/doctor-verify.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "command": "make -j2 reproduce > work/w08/reproduce.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "checks": [
+        "artifact digest",
+        "FDE extent",
+        "complete linear decode",
+        "604 direct branch destinations",
+        "measurement equality",
+        "in-memory one-byte ELF corruption rejection"
+      ],
+      "command": "python3 research/work-items/RE-001-i11362-w08-alloy-trie-hash-builder/replay.py",
+      "exit_code": 0
+    },
+    {
+      "command": "readelf --debug-dump=frames artifacts/node/115/hl-node | rg -A 8 'pc=000000000430d990'",
+      "exit_code": 0
+    }
+  ],
+  "file_sha256": {
+    "provenance/artifacts.json": "db95f74aaa8ceb6a1c36d3073d8a3e8073f2cfc9dfb445a4ffb2449e68da4309",
+    "research/work-items/RE-002-i3929-alloy-trie-census/census.json": "6c33d8b811b9a4ddf5569c236b98719cbdee359b8ae2a8836a46e991ab3def89",
+    "src/node115-db/vendor/alloy-trie-0.9.9/src/hash_builder/mod.rs": "bfb2cd708256d626ab52f8292600ed215dff4d4e2021ba974e63a92e62b55ceb",
+    "src/node115-db/vendor/alloy-trie-0.9.9/src/root.rs": "e4645f47b5e0ac37ee36869edb5af1072af8611b94dea34921603001cbea0b23",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  },
+  "full_suite_catalogue": "handled by coordinator; not run by this worker",
+  "log_sha256": {
+    "work/w08/doctor-verify.log": "605ce3455d45c6d3a52758e180221b925d19a32cc69420403cf6b3a02ed06754",
+    "work/w08/reproduce.log": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af"
+  }
+}
