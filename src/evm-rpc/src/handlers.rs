@@ -313,6 +313,19 @@ impl InMemoryEvmRpcBackend {
             })
     }
 
+    // Positional number visitors pass decoded text directly to 0x143e0e0,
+    // including 66-byte strings. Only BlockId visitors divert those to hashes.
+    fn archive_block(&self, param: &JsonVal) -> Result<Option<&RpcBlock>, RpcError> {
+        let selector = param
+            .as_str()
+            .and_then(|text| parse_number_text(text).ok())
+            .and_then(crate::block_read::BlockSelector::from_number)
+            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+        Ok(selector
+            .height(self.latest_block_number())
+            .and_then(|height| self.blocks_by_number.get(&height)))
+    }
+
     pub fn resolve_block_param(&self, param: &JsonVal) -> Result<u64, RpcError> {
         let Some(text) = param.as_str() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
@@ -629,8 +642,7 @@ impl EvmRpcServer {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
                 let full_txs = params.get(1).and_then(JsonVal::as_bool).unwrap_or(false);
-                let num = self.backend.resolve_block_param(blk_param)?;
-                Ok(match self.backend.blocks_by_number.get(&num) {
+                Ok(match self.backend.archive_block(blk_param)? {
                     Some(b) => self.format_block_json(b, full_txs),
                     None => "null".to_string(),
                 })

@@ -125,7 +125,10 @@ where
         };
     };
 
-    if req.vault_tag != 1 && req.request_time < entry.unlock_time {
+    // Unlike the full-width child check, 0x44ab8b2, 0x44ab8c8 and
+    // 0x44abd21 test only the low dword of the saved tag.
+    let bypass_lock = req.vault_tag as u32 == 1;
+    if !bypass_lock && req.request_time < entry.unlock_time {
         return WithdrawGateOutcome::Rejected {
             code: ERR_LOCKUP_NOT_EXPIRED,
         };
@@ -200,7 +203,7 @@ where
         }
     }
 
-    if req.vault_tag == 1 {
+    if bypass_lock {
         return WithdrawGateOutcome::Admitted {
             kind: 0,
             shown_ratio: Some(product),
