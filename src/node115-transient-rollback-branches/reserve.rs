@@ -692,15 +692,24 @@ pub mod frame {
                 .map(|a| &mut **a)
                 .ok_or(AccountFault::Missing(key))
         }
-        let first: crate::Address = row[1..21].try_into().unwrap();
+        // Tag 1 has an extra mode byte before the two keys.
+        let start = if row[0] == 1 { 2 } else { 1 };
+        let first: crate::Address = row[start..start + 20].try_into().unwrap();
         match row[0] {
             2 => {
                 if !(modern && first[..19] == [0; 19] && first[19] == 3) {
                     lookup(accounts, first)?.flags &= !4;
                 }
             }
-            4 => {
-                let second = row[21..41].try_into().unwrap();
+            0 => lookup(accounts, first)?.flags |= 0x10,
+            3 => {
+                let account = lookup(accounts, first)?;
+                for (out, bytes) in account.balance.iter_mut().zip(row[24..56].chunks_exact(8)) {
+                    *out = u64::from_le_bytes(bytes.try_into().unwrap());
+                }
+            }
+            1 | 4 => {
+                let second = row[start + 20..start + 40].try_into().unwrap();
                 let amount = core::array::from_fn(|i| {
                     let offset = 48 + i * 8;
                     u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap())
@@ -708,7 +717,18 @@ pub mod frame {
                 // Both arithmetic chains discard the final carry. The first
                 // write is visible even if the second lookup fails.
                 let from = lookup(accounts, first)?;
+                if row[0] == 1 {
+                    from.flags &= match row[1] {
+                        0 => 0xbd,
+                        1 => 0xbf,
+                        _ => 0xff,
+                    };
+                }
                 from.balance = arithmetic(from.balance, amount, false).0;
+                // Only tag 1 tests identity before the shared subtract tail.
+                if row[0] == 1 && first == second {
+                    return Ok(());
+                }
                 let to = lookup(accounts, second)?;
                 to.balance = arithmetic(to.balance, amount, true).0;
             }
