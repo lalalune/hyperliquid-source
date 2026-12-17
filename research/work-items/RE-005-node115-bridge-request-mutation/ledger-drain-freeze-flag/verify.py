@@ -2,10 +2,10 @@
 """RE-005 (#3917): the end-of-block drain flag of node #115, interpreted, and the path of the drain's state pointer.
 
 Interprets the window 0x5488d7f..0x5488ed4 of 0x5486720 and its panic path 0x5489204 with tools/x86_115.py on a
-grid of freeze tags, freeze heights and block heights. Checks FDE extents, slots, relocation symbols, direct-call
-censuses and pinned instruction bytes along the state pointer's path, the four references to the global byte
-0x64ffe51, and that byte patches change the rows. Writes nothing unless --write is given. The node binary is read
-as bytes and never executed.
+grid of freeze tags, freeze heights and block heights, plus (height, freeze) pairs across 2^32 that separate the
+64-bit compares from 32-bit ones. Checks FDE extents, slots, relocation symbols, direct-call censuses and pinned
+instruction bytes along the state pointer's path, the four references to the global byte 0x64ffe51, and that byte
+patches change the rows. Writes nothing unless --write is given. The node binary is read as bytes and never executed.
 """
 import argparse
 import json
@@ -86,9 +86,18 @@ PINNED = [
     (0x5488D91, "660f114500", "movupd [rbp], xmm0"),
     (0x5488E11, "4c8db5c0070000", "lea r14, [rbp+0x7c0]"),
     (0x5488E79, "83bd581c000001", "cmp dword [rbp+0x1c58], 1"),
+    (0x5488E80, "7516", "jne 0x5488e98"),
+    (0x5488E82, "488b4528", "mov rax, [rbp+0x28]"),                  # REX.W: the height is a u64
+    (0x5488E86, "483985601c0000", "cmp [rbp+0x1c60], rax"),          # REX.W: 64-bit compare
     (0x5488E8D, "0f8271030000", "jb 0x5489204"),
     (0x5488E93, "0f94c0", "sete al"),
     (0x5488EAB, "ff15c72d0601", "call [0x64ebc78]"),
+    # After the drain the same test and 64-bit compare gate the frozen-byte store.
+    (0x5488EB1, "83bd581c000001", "cmp dword [rbp+0x1c58], 1"),
+    (0x5488EB8, "751a", "jne 0x5488ed4"),
+    (0x5488EBA, "488b4528", "mov rax, [rbp+0x28]"),
+    (0x5488EBE, "483985601c0000", "cmp [rbp+0x1c60], rax"),
+    (0x5488EC5, "0f8239030000", "jb 0x5489204"),
     (0x5488ECB, "7507", "jne 0x5488ed4"),
     (0x5488ECD, "c6057d6f070101", "mov byte [0x64ffe51], 1"),
     (0x548920B, "be3e000000", "mov esi, 0x3e"),
@@ -128,7 +137,11 @@ CONTROLS = [
     ("time_source_0x68", {0x5488D90: 0x68}),
     ("assert_text_len_0x3d", {0x548920C: 0x3D}),
     ("state_from_rsp_0x10", {0x5488D83: 0x10}),
+    # REX.W (0x48) cleared to a bare REX (0x40): 32-bit load and compare, same instruction lengths.
+    ("height_cmp_32bit", {0x5488E82: 0x40, 0x5488E86: 0x40}),
+    ("recheck_cmp_32bit", {0x5488EBA: 0x40, 0x5488EBE: 0x40}),
 ]
+WIDTH_CONTROLS = ("height_cmp_32bit", "recheck_cmp_32bit")   # their changed rows are recorded
 COLUMNS = ["scenario", "tag", "height", "freeze", "outcome", "helpers", "collector", "drain", "box0", "globals"]
 
 
@@ -176,7 +189,7 @@ def raw(image_, va, count):
     return bytes(image_.blob[at:at + count])
 
 
-def scenarios():
+def grid():
     rows = []
     for tag in (0, 1, 2):
         for height in (0, 1, 0x1234, MAX):
@@ -185,6 +198,22 @@ def scenarios():
             for freeze in freezes:
                 rows.append(("t%d_h%x_f%x" % (tag, height, freeze), tag, height, freeze))
     return rows
+
+
+# (height, freeze) pairs across 2^32. In the first four the low dwords order differently from the full values
+# (u64 below / u32 above, u64 below / u32 equal, u64 above / u32 equal, u64 above / u32 below). The last is an
+# equal pair with the high dword set. The grid above has no pair of the first kind.
+STRADDLE = ((1 << 32, (1 << 32) - 1), ((1 << 32) + 5, 5), (5, (1 << 32) + 5), ((1 << 32) - 1, 1 << 32),
+            ((1 << 32) + 5, (1 << 32) + 5))
+
+
+def straddles():
+    return [("t%d_h%x_f%x" % (tag, height, freeze), tag, height, freeze)
+            for tag in (0, 1, 2) for height, freeze in STRADDLE]
+
+
+def scenarios():
+    return grid() + straddles()
 
 
 def box_offset(value):
@@ -274,6 +303,11 @@ def check_rows(rows):
                 raise Failure("%s: %s is %r, expected %r" % (row["scenario"], key, row[key], value))
 
 
+def brief(row):
+    edx = row["drain"].rsplit("edx=", 1)[1] if row["drain"] != "-" else "-"
+    return "%s, drain edx %s, byte 0x64ffe51 %s" % (row["outcome"].split(":")[0], edx, row["globals"][2:4])
+
+
 def tsv(rows):
     return "".join("\t".join(row[c] for c in COLUMNS) + "\n" for row in [dict(zip(COLUMNS, COLUMNS))] + rows)
 
@@ -337,20 +371,29 @@ def main():
     rows = [run(image_, relative, scenario) for scenario in scenarios()]
     check_rows(rows)
     text = tsv(rows)
-    controls = {}
+    first = len(grid())
+    controls, across, width = {}, {}, {}
+    by_name = {row["scenario"]: row for row in rows}
     for name, patch in CONTROLS:
-        changed = sum(run(image_, relative, scenario, patch) != row for scenario, row in zip(scenarios(), rows))
+        patched = [run(image_, relative, scenario, patch) for scenario in scenarios()]
+        changes = [new != row for new, row in zip(patched, rows)]
+        changed = sum(changes)
         if not changed:
             raise Failure("control %s changed no row" % name)
-        controls[name] = changed
-        print("control %s: %d/%d rows changed" % (name, changed, len(rows)))
-    counts = {"rows": len(rows), "panic": sum(r["outcome"].startswith("panic") for r in rows),
+        controls[name], across[name] = changed, sum(changes[first:])
+        print("control %s: %d/%d rows changed, %d of them across 2^32" % (name, changed, len(rows), across[name]))
+        if name in WIDTH_CONTROLS:
+            width[name] = {new["scenario"]: brief(new) for new, change in zip(patched, changes) if change}
+            for scenario, patched_brief in width[name].items():
+                print("  %s: %s (unpatched: %s)" % (scenario, patched_brief, brief(by_name[scenario])))
+    counts = {"rows": len(rows), "grid_rows": first, "panic": sum(r["outcome"].startswith("panic") for r in rows),
               "flag_1": sum(r["drain"].endswith("edx=0x1") for r in rows),
               "flag_0": sum(r["drain"].endswith("edx=0x0") for r in rows)}
     records = {"target_sha256": SHA256, "window": [hex(WINDOW), hex(STOP)], "counts": counts, "controls": controls,
-               "pinned": len(PINNED), "fdes": len(FDE_ENDS), "callers": {hex(k): [hex(s) for s in v]
-                                                                       for k, v in CALLERS.items()}}
-    print("rows %(rows)d: panic %(panic)d, flag 1 %(flag_1)d, flag 0 %(flag_0)d" % counts)
+               "controls_rows_across_2_32": across, "width_control_rows": width, "pinned": len(PINNED),
+               "fdes": len(FDE_ENDS),
+               "callers": {hex(k): [hex(s) for s in v] for k, v in CALLERS.items()}}
+    print("rows %(rows)d (grid %(grid_rows)d): panic %(panic)d, flag 1 %(flag_1)d, flag 0 %(flag_0)d" % counts)
     if args.write:
         (HERE / "oracle.tsv").write_text(text)
         (HERE / "records.json").write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")

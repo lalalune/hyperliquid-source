@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Corruption controls for freeze_block, the drain flag of 0x5486720.
 
-Each mutant changes one decision of freeze_block or its message in src/bridge/src/finalized_withdrawal.rs. Only the
-oracle test src/bridge/tests/ledger_drain_freeze_flag_emulated.rs is run, so every kill comes from the interpreted
-target rows. The source file is restored afterwards. Run from the repository root.
+Each mutant changes one decision of freeze_block, the width of its comparison, or its message in
+src/bridge/src/finalized_withdrawal.rs. Only the oracle test src/bridge/tests/ledger_drain_freeze_flag_emulated.rs is
+run, so every kill comes from the interpreted target rows. The source file is restored afterwards. Run from the
+repository root. The three low-dword mutants are killed only by the oracle rows whose heights straddle 2^32.
 """
 import subprocess
 import sys
@@ -22,6 +23,14 @@ MUTANTS = [
     ("flag without a freeze height (0x5488e80)", "None => Ok(false),", "None => Ok(true),"),
     ("assertion text '>' (0x929b14)", '"assertion failed: freeze_height >= self.locus.context.height()"',
      '"assertion failed: freeze_height > self.locus.context.height()"'),
+    ("both arms on the low dwords (64-bit load and cmp 0x5488e82/0x5488e86)",
+     "Some(freeze) if freeze < height => Err(FREEZE_HEIGHT_ASSERTION),\n        Some(freeze) => Ok(freeze == height),",
+     "Some(freeze) if (freeze as u32) < (height as u32) => Err(FREEZE_HEIGHT_ASSERTION),\n"
+     "        Some(freeze) => Ok(freeze as u32 == height as u32),"),
+    ("assertion on the low dwords (cmp 0x5488e86, jb 0x5488e8d)", "Some(freeze) if freeze < height =>",
+     "Some(freeze) if (freeze as u32) < (height as u32) =>"),
+    ("flag on the low dwords (cmp 0x5488e86, sete 0x5488e93)", "Some(freeze) => Ok(freeze == height),",
+     "Some(freeze) => Ok(freeze as u32 == height as u32),"),
 ]
 
 
