@@ -1210,6 +1210,12 @@ impl NodeEngine {
         self.refresh_state_root();
     }
 
+    /// The stake of a user counts as a share of this for the native token.
+    pub fn set_spot_token_max_supply(&mut self, token: usize, wei: u64) {
+        self.ledgers.spot.token_to_max_supply.insert(token, wei);
+        self.refresh_state_root();
+    }
+
     /// Zero if it is not known.
     pub fn spot_token_id(&self, token: usize) -> [u8; 16] {
         let ids = &self.ledgers.token_ids;
@@ -1450,7 +1456,9 @@ impl NodeEngine {
         let spot = &self.ledgers.spot;
         let index = crate::block_actions::native_token(spot)?;
         let decimals = spot.tokens[index].wei_decimals;
-        Some(format!("1e{decimals}").parse().expect("a power of ten"))
+        // All 256 entries round after each multiplication. Parsing 1eN
+        // first differs at N = 25 (RE-012-i11361-delegations).
+        Some((0..decimals).fold(1.0, |unit, _| unit * 10.0))
     }
 
     pub(crate) fn delegator_summary(&self, user: &StakingAddress) -> DelegatorSummary {
@@ -1472,10 +1480,7 @@ impl NodeEngine {
     }
 
     fn summary_in_native_units(&self, user: &StakingAddress, unit: f64) -> DelegatorSummary {
-        // 0x4221a90 returns zero on overflow. The admission helper saturates instead.
-        let delegated = self.ledgers.delegations.user_delegations.get(user)
-            .and_then(|rows| rows.values().try_fold(0u64, |sum, row| sum.checked_add(row.amount)))
-            .unwrap_or(0);
+        let delegated = crate::delegation::delegated(&self.ledgers.delegations, user);
         let pending = self.ledgers.withdrawals.pending_by_user.get(user).copied().unwrap_or_default();
         // 0x3c3b241 takes pending wei out before converting the available amount.
         let available = self.staking_user_balance(user).saturating_sub(pending.pending_wei);

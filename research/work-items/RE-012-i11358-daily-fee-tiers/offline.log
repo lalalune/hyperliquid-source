@@ -1,0 +1,115 @@
+$ python3 -B research/work-items/RE-012-i11358-daily-fee-tiers/check.py
+control 0x54c7c54 the chain with the other period: 24 of 36 gates change
+control 0x54c7cb7 the same minute: 9 of 36 gates change
+control 0x54c7cc9 the same day: 12 of 36 gates change
+control 0x54c37a1 the supply of chain 2: 5 of 10 levels change
+control 0x54c3ab1 a supply of 0: 1 of 10 levels change
+2 cases of the test in hl-node have its rates
+36 gates and 10 levels equal vectors.tsv
+
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml (macOS, all targets)
+test fee_tiers::tests::rates_that_no_longer_apply_go_back_to_the_schedule ... ok
+test fee_tiers::tests::the_interpreted_target_has_the_same_stake_levels ... ok
+test fee_tiers::tests::the_interpreted_target_selects_at_the_same_times ... ok
+test fee_tiers::tests::the_window_is_the_fourteen_days_before_this_one ... ok
+test result: ok. 112 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test fees_follow_the_volume_of_earlier_days_and_the_stake ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+Single faults in the source, and the tests that fail:
+FAULT: minute(before_ms) != minute(now_ms) -> minute(before_ms) < minute(now_ms)
+test fee_tiers::tests::the_interpreted_target_selects_at_the_same_times ... FAILED
+test result: FAILED. 111 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--lib`
+error: 1 target failed:
+FAULT: day(before_ms) < day(now_ms) -> before_ms < now_ms
+test fee_tiers::tests::the_interpreted_target_selects_at_the_same_times ... FAILED
+test result: FAILED. 111 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--lib`
+error: 1 target failed:
+FAULT: supply.and(Some(TESTNET_SUPPLY)) -> supply
+test fee_tiers::tests::the_interpreted_target_has_the_same_stake_levels ... FAILED
+test result: FAILED. 111 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--lib`
+error: 1 target failed:
+FAULT: range(first..today) -> range(first..=today)
+test fees_follow_the_volume_of_earlier_days_and_the_stake ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test trades`
+error: 1 target failed:
+FAULT: if side == 1 { -> if side == 0 {
+test fee_tiers::tests::rates_that_no_longer_apply_go_back_to_the_schedule ... FAILED
+test fee_tiers::tests::the_window_is_the_fourteen_days_before_this_one ... FAILED
+test result: FAILED. 110 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--lib`
+error: 1 target failed:
+FAULT: live.accounts.sub_accounts.settings = self.fee_tiers.as_ref().map_or_else(BTreeMap::new, FeeTiers::settings); -> 
+test fees_follow_the_volume_of_earlier_days_and_the_stake ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test trades`
+error: 1 target failed:
+FAULT: !fee_tiers::is_due(chain, previous_ms, now_ms) -> false
+test fees_follow_the_volume_of_earlier_days_and_the_stake ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test trades`
+error: 1 target failed:
+FAULT: rows.map(|(_, stake)| stake.amount).try_fold(0, u64::checked_add).unwrap_or(0) -> rows.map(|(_, stake)| stake.amount).count() as u64
+test fees_follow_the_volume_of_earlier_days_and_the_stake ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test trades`
+error: 1 target failed:

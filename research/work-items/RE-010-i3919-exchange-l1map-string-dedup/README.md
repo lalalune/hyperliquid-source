@@ -1,10 +1,14 @@
 # RE-010 #3919 · String-key L1Map deduplication
 
 Does the exchange try-collect probe also reconstruct the helper called at
-`0x2cfcf66`? The previously unregistered Linux x86-64 node #115 FDE
+`0x2cfcf66`? The Linux x86-64 node #115 FDE
 `0x231a5e0..0x231a796` matches the entire source function outside four
-bound GOT displacements. This adds one **rust-alloc dependency** window
-to `research/byte-windows/dep-rust-alloc-01.json`. Exchange identity stays open.
+bound GOT displacements. Commit 166a594cb0 registered
+the same **rust-alloc dependency** as `node115-xcopy-231a5e0` while this
+comparison was pending. This packet independently checks its original
+source slice, target digest, four relocation records and exact GOT
+destinations against two fresh builds selected through the lower-half
+caller. It adds no window or first-party bytes. Exchange identity stays open.
 
 ## Observations
 

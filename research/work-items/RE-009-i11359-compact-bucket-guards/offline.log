@@ -1,0 +1,53 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+16f51e1fe45ec269c34c10870616b298168c35fbeedd2b7f3d8abbc1118d67c9  src/hl-node/src/checkpoint_root.rs
+4dde8c2f25f8318b6cc18accded689e6e4864aa71ad58c0e069860c366f5d355  src/hl-node/src/checkpoint_root/bucket_guards.rs
+8368d04b418ed9bdefbeded93add2a7bc9b11766c6405db185fc7d675ac81aa2  src/hl-node/tests/checkpoint_root.rs
+
+python3 -B research/work-items/RE-009-i11359-compact-bucket-guards/replay.py
+artifacts/node/115/hl-node: OK
+research/work-items/RE-009-node115-checkpoint-to-root-slots/records.json: OK
+research/work-items/RE-009-node115-compact-exchange-root-fragment/reference.tsv: OK
+research/work-items/RE-009-node115-rmp-exchange-bucket-guards/verify.py: OK
+research/work-items/RE-009-node115-rmp-exchange-bucket-guards/compare_guards.py: OK
+src/node115-abci/src/abci_hash/compact_exchange.rs: OK
+README.md: OK
+offline.log: OK
+../RE-009-i11359-compact-bucket-guards/before/checkpoint_root.rs: OK
+../RE-009-i11359-compact-bucket-guards/before/checkpoint_root_test.rs: OK
+verified 606 original instruction pins
+59 named Exchange slots, with matching compact and expanded checkpoint writers
+slot 0: 16 shared Locus inputs; on-wire aux adds a constant empty array
+negative controls: shifted Bridge offset, blanket layout shift and fabricated aux slot rejected
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: six named writer and shared two-qword raw visitor bindings
+before
+running 5 tests
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+after
+running 7 tests
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+Additional offline regression runs
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --test checkpoint_root --test checkpoint_payload_type --test checkpoint_commit_watermark --test checkpoint_write_bound
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test compact_exchange_fragment --test top_level_root_capture
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

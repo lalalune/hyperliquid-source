@@ -1,0 +1,29 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "reference_commit": "ec7f56d498476404f0b9aaa17cfe6daf04a1677d",
+  "checkout_commit_at_authoring": "18a3ec4d491f10a00d32f7a97aa2cdc7d685ab4e",
+  "inventory_count": 21,
+  "fde_count": 135313,
+  "no_compared_window_count": 23533,
+  "no_compared_window_bytes": 27466418,
+  "unclaimed_count": 18986,
+  "unclaimed_bytes": 19458965,
+  "unclaimed_at_least_4096_count": 738,
+  "unclaimed_at_least_4096_bytes": 6265204,
+  "double_claim_count": 633,
+  "decoded_calls_all_fdes": 1117182,
+  "unclaimed_call_sites": 246255,
+  "unclaimed_incoming_sites": 48640,
+  "unclaimed_with_location_refs": 7279,
+  "unclaimed_unresolved_indirect_calls": 23593,
+  "tools": {
+    "python": "3.12.3",
+    "capstone": "5.0.7"
+  },
+  "controls": [
+    "target digest asserted",
+    "unique FDE count asserted",
+    "compared interval hit and disjoint controls"
+  ]
+}
+PASS: exact replay
