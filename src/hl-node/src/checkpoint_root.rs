@@ -15,6 +15,7 @@ mod pmi;
 mod ring_maps;
 mod risk_settings;
 mod signature_trackers;
+mod vtg;
 
 use std::{collections::BTreeMap, fmt};
 
@@ -179,6 +180,7 @@ impl Node115RootReport {
             .chain(address_sets::rows(image, nodes))
             .chain(ring_maps::rows(image, allocations))
             .chain(signature_trackers::rows(image, allocations))
+            .chain(vtg::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
