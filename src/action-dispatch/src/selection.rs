@@ -135,6 +135,11 @@ pub struct ActionView<'a> {
 pub enum HandlerArgs<'a> {
     /// Original-key account preparation at 0x2a88af0, after both windows.
     PrepareVault(crate::vault::Prepared),
+    /// Withdraw3 after the original user's keyed windows, before 0x2c3edb0.
+    PrepareWithdraw3 {
+        class: u8,
+        payload: &'a [u8],
+    },
     /// 0x2c6bcf0 prepares the same token on both sides, before amount checks.
     PrepareStakeDeposit {
         class: u8,
@@ -1339,6 +1344,15 @@ impl Admission<'_> {
                 token: checked_token(0x18)?,
                 // The successful token read also covers this prefix.
                 prefix: action.bytes[8..0x18].try_into().unwrap(),
+            },
+            // 0x246cd10 supplies descriptor zero to 0x2c3bd50. In particular,
+            // class two bypasses preparation at 0x2c3bf35 on this route.
+            48 => match self.accounts.windows.check(original, context)? {
+                Some(class) => HandlerArgs::PrepareWithdraw3 {
+                    class,
+                    payload: &action.bytes[8..],
+                },
+                None => action.arguments()?,
             },
             // Both deposit forms call 0x2c6bbf0 with the original user and
             // one qword. These are offsets from the tag, including +8.

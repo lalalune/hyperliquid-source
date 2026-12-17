@@ -1,0 +1,213 @@
+RE-010 #3924 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+Offline test build with CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=2
+SHA256 after removing controls
+cdcb1903f43a21e72fc206461fdd375e6f6e4a491de161ba32ac103a5be79c6d  src/action-dispatch/src/selection.rs
+35cd0bde2140842c4dbca80d8d211ab6a7ccff3d6f8e78cd13b25f5177019f45  src/action-dispatch/src/account_preparation.rs
+94c90c7432fe8a96858eca3769d2e322dfc0a0435098a2fc92754e03eea8a077  src/action-dispatch/src/account_preparation/tests.rs
+d973db7b8cacc58bcf10b0fc38c28e6acbc199640f86a85ed8a97163cb24fb6d  src/action-dispatch/Cargo.toml
+f78cec474b74d081da40467f49d68fbafd72085fc53ddb3e46b4b4e37b5a35ae  src/action-dispatch/Cargo.lock
+
+cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --lib account_preparation::tests::withdraw3 -- --test-threads=1
+
+=== before ===
+     Running unittests src/lib.rs (work/target/debug/deps/action_dispatch-401dd42238032fb4)
+
+running 3 tests
+test account_preparation::tests::withdraw3_effective_admission_precedes_original_windows_then_dex_lookup ... FAILED
+test account_preparation::tests::withdraw3_restores_root_even_after_inner_or_move_rejection ... FAILED
+test account_preparation::tests::withdraw3_zero_descriptor_bypasses_windows_without_time_or_limits ... ok
+
+failures:
+
+---- account_preparation::tests::withdraw3_effective_admission_precedes_original_windows_then_dex_lookup stdout ----
+
+thread 'account_preparation::tests::withdraw3_effective_admission_precedes_original_windows_then_dex_lookup' (1144081) panicked at src/account_preparation/tests.rs:469:9:
+assertion failed: matches!(handle(gate, ctx), Err(Rejected(0x186)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- account_preparation::tests::withdraw3_restores_root_even_after_inner_or_move_rejection stdout ----
+
+thread 'account_preparation::tests::withdraw3_restores_root_even_after_inner_or_move_rejection' (1144082) panicked at src/account_preparation/tests.rs:538:13:
+assertion `left == right` failed
+  left: Err(InvalidRows)
+ right: Ok(Forwarded(7))
+
+
+failures:
+    account_preparation::tests::withdraw3_effective_admission_precedes_original_windows_then_dex_lookup
+    account_preparation::tests::withdraw3_restores_root_even_after_inner_or_move_rejection
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+=== after ===
+     Running unittests src/lib.rs (work/target/debug/deps/action_dispatch-401dd42238032fb4)
+
+running 3 tests
+test account_preparation::tests::withdraw3_effective_admission_precedes_original_windows_then_dex_lookup ... ok
+test account_preparation::tests::withdraw3_restores_root_even_after_inner_or_move_rejection ... ok
+test account_preparation::tests::withdraw3_zero_descriptor_bypasses_windows_without_time_or_limits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+
+=== wrong-user ===
+     Running unittests src/lib.rs (work/target/debug/deps/action_dispatch-401dd42238032fb4)
+
+running 3 tests
+test account_preparation::tests::withdraw3_effective_admission_precedes_original_windows_then_dex_lookup ... FAILED
+test account_preparation::tests::withdraw3_restores_root_even_after_inner_or_move_rejection ... ok
+test account_preparation::tests::withdraw3_zero_descriptor_bypasses_windows_without_time_or_limits ... ok
+
+failures:
+
+---- account_preparation::tests::withdraw3_effective_admission_precedes_original_windows_then_dex_lookup stdout ----
+
+thread 'account_preparation::tests::withdraw3_effective_admission_precedes_original_windows_then_dex_lookup' (1194178) panicked at src/account_preparation/tests.rs:469:9:
+assertion failed: matches!(handle(gate, ctx), Err(Rejected(0x186)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    account_preparation::tests::withdraw3_effective_admission_precedes_original_windows_then_dex_lookup
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+=== early-return ===
+     Running unittests src/lib.rs (work/target/debug/deps/action_dispatch-401dd42238032fb4)
+
+running 3 tests
+test account_preparation::tests::withdraw3_effective_admission_precedes_original_windows_then_dex_lookup ... ok
+test account_preparation::tests::withdraw3_restores_root_even_after_inner_or_move_rejection ... FAILED
+test account_preparation::tests::withdraw3_zero_descriptor_bypasses_windows_without_time_or_limits ... ok
+
+failures:
+
+---- account_preparation::tests::withdraw3_restores_root_even_after_inner_or_move_rejection stdout ----
+
+thread 'account_preparation::tests::withdraw3_restores_root_even_after_inner_or_move_rejection' (1195078) panicked at src/account_preparation/tests.rs:539:13:
+assertion `left == right` failed
+  left: 2
+ right: 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    account_preparation::tests::withdraw3_restores_root_even_after_inner_or_move_rejection
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+=== Reverted both controls ===
+cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --lib account_preparation -- --test-threads=1
+     Running unittests src/lib.rs (work/target/debug/deps/action_dispatch-401dd42238032fb4)
+
+running 15 tests
+test account_preparation::ledger::tests::a_key_only_vault_cannot_silently_bypass_the_permission_byte ... ok
+test account_preparation::ledger::tests::both_class_transfers_settle_the_interpreted_dex_zero_rows ... ok
+test account_preparation::ledger::tests::class_transfer_changes_both_ledgers_without_sweeping_and_propagates_rejections ... ok
+test account_preparation::ledger::tests::interpreted_class_transfers_match_live_root_and_spot_writes ... ok
+test account_preparation::ledger::tests::interpreted_legs_match_both_ledgers_and_secondary_counter ... ok
+test account_preparation::ledger::tests::invalid_entry_scale_stops_after_the_credit_and_before_the_counter ... ok
+test account_preparation::ledger::tests::placement_moves_root_collateral_and_restores_after_a_market_error ... ok
+test account_preparation::ledger::tests::restore_uses_binary64_reserve_before_deciding_to_credit_spot ... ok
+test account_preparation::ledger::tests::sweep_reads_live_positions_and_funds_named_deficit_before_staking ... ok
+test account_preparation::tests::class_two_order_compensates_only_a_failed_second_leg ... ok
+test account_preparation::tests::interpreted_routes_include_ordered_risk_reads_moves_and_both_counters ... ok
+test account_preparation::tests::restore_after_all_five_arms_without_reentering_admission ... ok
+test account_preparation::tests::withdraw3_effective_admission_precedes_original_windows_then_dex_lookup ... ok
+test account_preparation::tests::withdraw3_restores_root_even_after_inner_or_move_rejection ... ok
+test account_preparation::tests::withdraw3_zero_descriptor_bypasses_windows_without_time_or_limits ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.18s
+
+
+=== Full crate before source controls, same Rust input hashes ===
+cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --no-fail-fast
+     Running unittests src/lib.rs (work/target/debug/deps/action_dispatch-401dd42238032fb4)
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+     Running tests/batches.rs (work/target/debug/deps/batches-c2e6bb61bdb4b8cf)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs (work/target/debug/deps/behavior_emulation_115-336c84872219e4f1)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/callers.rs (work/target/debug/deps/callers-706b70dc040c91a2)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/claim_settlement.rs (work/target/debug/deps/claim_settlement-ef215132858fef76)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/class_transfer_and_bid.rs (work/target/debug/deps/class_transfer_and_bid-ded72a3b814cadbf)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/evm_handlers.rs (work/target/debug/deps/evm_handlers-d9a66ca648b7a12d)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fallible_handlers.rs (work/target/debug/deps/fallible_handlers-5573afcf59b2380b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/freeze_admission.rs (work/target/debug/deps/freeze_admission-07bdd75193e8a6f4)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/freeze_handoff.rs (work/target/debug/deps/freeze_handoff-f39e2a23b48d1a52)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handler_admission.rs (work/target/debug/deps/handler_admission-eb4536a1620c5e37)
+test result: ok. 114 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/hip3_liquidator_transfer.rs (work/target/debug/deps/hip3_liquidator_transfer-6665426423653218)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/debug/deps/integration-393126b61d87f700)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/key_selector.rs (work/target/debug/deps/key_selector-80744089e26f5791)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_handlers.rs (work/target/debug/deps/margin_handlers-d2e9cb2d62001dd2)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/multisig_signers.rs (work/target/debug/deps/multisig_signers-27d3127c8a7c62d3)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/order_batch.rs (work/target/debug/deps/order_batch-1531a05400eb9bc7)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/order_statuses.rs (work/target/debug/deps/order_statuses-34443b962587df6e)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_handlers.rs (work/target/debug/deps/outcome_handlers-bb36df419375cc7b)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/override_admission.rs (work/target/debug/deps/override_admission-eef09ff06dac77d7)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/override_lookup.rs (work/target/debug/deps/override_lookup-a2695e338c30cb7a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pending.rs (work/target/debug/deps/pending-c1699ec5e93eabc6)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/preflight_delay.rs (work/target/debug/deps/preflight_delay-9bd3fa5c706266b3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/quantity_text_bignum.rs (work/target/debug/deps/quantity_text_bignum-8cf65699a0118c4e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/reduction.rs (work/target/debug/deps/reduction-081f639539e00f79)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replies.rs (work/target/debug/deps/replies-dadd9a54cc34cbd5)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/selection_cleanup.rs (work/target/debug/deps/selection_cleanup-cb065dfa08d73b67)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/selector_limits.rs (work/target/debug/deps/selector_limits-aa2e306da4f024ac)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/single_order_handlers.rs (work/target/debug/deps/single_order_handlers-c3b89250ad275e36)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_classes.rs (work/target/debug/deps/spot_classes-bcca02da70e295b0)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_handlers.rs (work/target/debug/deps/stream_handlers-c309df51368f15bd)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tpsl_items.rs (work/target/debug/deps/tpsl_items-0bd4664fda2e6c81)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/trailing_stop.rs (work/target/debug/deps/trailing_stop-fea1a5f35f146afd)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transfers.rs (work/target/debug/deps/transfers-87f9bc460f0b2ab7)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/twap_order.rs (work/target/debug/deps/twap_order-47a46f6c06067f21)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/user_abstraction.rs (work/target/debug/deps/user_abstraction-bc311fa2b2a9d3b7)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdraw_emulated.rs (work/target/debug/deps/withdraw_emulated-a92422065e223d7f)
+test every_row_matches_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wrapped_handlers.rs (work/target/debug/deps/wrapped_handlers-e8f5ed435a4c2dab)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests action_dispatch
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+39 summaries 304 passed 0 failed 0 ignored

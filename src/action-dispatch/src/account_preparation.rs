@@ -1,4 +1,4 @@
-//! Node #115 account abstraction around vaults, staking deposits and splits.
+//! Node #115 account abstraction for vaults, Withdraw3, staking deposits and splits.
 //! The checked request carries the original user through preparation, the
 //! inner operation and restoration, including ordinary rejection exits.
 use crate::{
@@ -316,7 +316,7 @@ impl Route {
 }
 
 impl Admission<'_> {
-    /// Resume a checked arm 7, 44, 51, 59, 62, 79 or 91 call. USD class
+    /// Resume a checked arm 7, 44, 48, 51, 59, 62, 79 or 91 call. USD class
     /// transfers settle directly on DEX 0. The callback completes
     /// a split or pending withdrawal before the restoration pass. The native
     /// wrapper returns the saved inner result even on ordinary failures.
@@ -328,10 +328,17 @@ impl Admission<'_> {
         finish: impl FnOnce(&mut Self, &mut B, HandlerArgs<'a>) -> Result<R, DispatchError>,
     ) -> Result<HandlerResult<R>, DispatchError> {
         use HandlerArgs::{
-            PrepareStakeDeposit, PrepareVault, UserOutcome as Outcome, VaultWithdrawal,
+            PrepareStakeDeposit, PrepareVault, PrepareWithdraw3, UserOutcome as Outcome,
+            VaultWithdrawal,
         };
         use UserOutcome::SplitWithAccountCheck;
         let user = call.original;
+        let root_token = || {
+            book.dexes()
+                .first()
+                .map(|root| root.token)
+                .ok_or(DispatchError::MissingDexRoot)
+        };
         let (class, token, dex, both_sides) = match (call.arm.index, &call.arguments) {
             (
                 51 | 59,
@@ -356,9 +363,9 @@ impl Admission<'_> {
                 return Ok(HandlerResult::Success);
             }
             (7 | 44, PrepareVault(plan)) if user == plan.user => {
-                let root = book.dexes().first().ok_or(DispatchError::MissingDexRoot)?;
-                (plan.class, root.token, Some(0), false)
+                (plan.class, root_token()?, Some(0), false)
             }
+            (48, PrepareWithdraw3 { class, .. }) => (*class, root_token()?, Some(0), false),
             (62 | 91, PrepareStakeDeposit { class, token, .. })
                 if self.selector.deposit_token == Some(*token) =>
             {
@@ -387,6 +394,9 @@ impl Admission<'_> {
                             .map(HandlerResult::Forwarded),
                         Step::Prepare(_) => unreachable!(),
                     })
+            }
+            PrepareWithdraw3 { payload, .. } => {
+                finish(self, book, HandlerArgs::Borrowed(payload)).map(HandlerResult::Forwarded)
             }
             PrepareStakeDeposit { amount, .. } => self
                 .after_stake_preparation(user, amount, ctx)
