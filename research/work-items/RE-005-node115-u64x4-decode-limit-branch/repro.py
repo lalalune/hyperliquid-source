@@ -129,14 +129,84 @@ def rebuild(data):
     print('rebuild: both variants reproduce the recorded residuals (neither is byte-identical)')
 
 
+def llvm_tool(name):
+    sysroot = subprocess.run(['rustc', '+1.95.0', '--print', 'sysroot'], check=True, capture_output=True,
+                             text=True).stdout.strip()
+    tool = Path(sysroot) / 'lib/rustlib/x86_64-unknown-linux-gnu/bin' / name
+    if not tool.exists():
+        raise SystemExit('missing %s: rustup component add llvm-tools --toolchain 1.95.0' % tool)
+    return str(tool)
+
+
+def move_false_successor(ir, sym):
+    start = ir.index('define internal fastcc void @"' + sym)
+    end = ir.index('\n}\n', start) + 3
+    head, rest = ir[start:end].split('\n', 1)
+    blocks = rest[:-3].split('\n\n')
+    names = [b.split(':', 1)[0].strip() for b in blocks]
+    term = blocks[0].rstrip().split('\n')[-1].strip()
+    _, true_bb, false_bb = term.split('label %')
+    true_bb, false_bb = true_bb.rstrip(', '), false_bb.strip()
+    moved = blocks.pop(names.index(false_bb))
+    names.remove(false_bb)
+    blocks.insert(names.index(true_bb) + 1, moved)
+    return ir[:start] + head + '\n' + '\n\n'.join(blocks) + '\n}\n' + ir[end:], true_bb, false_bb
+
+
+def block_order(data):
+    lib = fork_lib_source() + '\n' + (HERE / 'array_decode.rs').read_text()
+    target = target_bytes(data, 0x5821540, 479)
+    with tempfile.TemporaryDirectory(prefix='u64x4-bo-') as td:
+        td = Path(td)
+        (td / 'bincode_fork.rs').write_text(lib)
+        shutil.copy(HERE / 'signature_caller.rs', td / 'sig.rs')
+        common = ['-C', 'opt-level=3', '-C', 'overflow-checks=yes']
+        subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=rlib', '--crate-name=bincode_fork',
+                        *common, '-C', 'embed-bitcode=yes', '-o', str(td / 'libbincode_fork.rlib'),
+                        str(td / 'bincode_fork.rs')], check=True, capture_output=True)
+        (td / 'out').mkdir()
+        subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=bin', *common, '-C', 'lto=thin',
+                        '-C', 'codegen-units=1', '-C', 'save-temps', '--extern',
+                        'bincode_fork=' + str(td / 'libbincode_fork.rlib'), '--out-dir', str(td / 'out'),
+                        str(td / 'sig.rs')], check=True, capture_output=True)
+        bc = [p for p in (td / 'out').glob('sig.sig.*-cgu.0.rcgu.thin-lto-after-pm.bc')][0]
+        subprocess.run([llvm_tool('opt'), '-passes=instnamer', '-S', str(bc), '-o', str(td / 'named.ll')],
+                       check=True, capture_output=True)
+        ir = (td / 'named.ll').read_text()
+        sym = [l for l in ir.splitlines() if l.startswith('define internal fastcc void @"') and SYM in l][0]
+        sym = sym.split('@"', 1)[1].split('"', 1)[0]
+        results = {}
+        for label, text in (('as_optimized', ir), ('false_successor_after_true', None)):
+            if text is None:
+                text, tb, fb = move_false_successor(ir, sym)
+                label += '(%s after %s)' % (fb, tb)
+            (td / 'in.ll').write_text(text)
+            subprocess.run([llvm_tool('llc'), '-O3', '-relocation-model=pic', '-filetype=obj', str(td / 'in.ll'),
+                            '-o', str(td / 'in.o')], check=True, capture_output=True)
+            name, body, masked = object_function((td / 'in.o').read_bytes(), SYM)
+            n = min(len(body), len(target))
+            diffs = [i for i in range(n) if body[i] != target[i] and i not in masked]
+            calls = [i for i in range(n - 4) if body[i] == 0xe8 and target[i] == 0xe8]
+            in_call = [i for i in diffs if any(c < i < c + 5 for c in calls)]
+            other = [i for i in diffs if i not in in_call]
+            print('%-45s len=%d diffs=%s call-rel32-only=%s other=%s' % (label, len(body), diffs, bool(diffs) and not other, other))
+            results[label.split('(')[0]] = (len(body), other)
+    if results['as_optimized'][1] != [20, 22, 23] or results['false_successor_after_true'] != (479, []):
+        raise SystemExit('unexpected block-order result')
+    print('block-order: moving only the entry false-successor block yields 0x5821540 up to direct-call rel32 fields')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--self-test', action='store_true')
     ap.add_argument('--rebuild', action='store_true')
+    ap.add_argument('--block-order', action='store_true')
     a = ap.parse_args()
     data = self_test()
     if a.rebuild:
         rebuild(data)
+    if a.block_order:
+        block_order(data)
 
 
 if __name__ == '__main__':
