@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**370 active Rust implementation areas · 368 top-level Cargo manifests · 9805 #115 research work items.**
+**370 active Rust implementation areas · 368 top-level Cargo manifests · 9806 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 62,109,385/83,719,936 | 74.18709% |
-| Target .text bytes raw-equal | 59,654,848/83,719,936 | 71.25525% |
-| Target .text bytes relocation-qualified | 61,955,895/83,719,936 | 74.00375% |
-| Whole-ELF bytes compared | 62,109,385/105,896,032 | 58.65129% |
-| Whole-ELF bytes raw-equal | 59,654,848/105,896,032 | 56.33341% |
+| Target .text bytes compared | 62,109,394/83,719,936 | 74.18710% |
+| Target .text bytes raw-equal | 59,654,853/83,719,936 | 71.25525% |
+| Target .text bytes relocation-qualified | 61,955,904/83,719,936 | 74.00376% |
+| Whole-ELF bytes compared | 62,109,394/105,896,032 | 58.65129% |
+| Whole-ELF bytes raw-equal | 59,654,853/105,896,032 | 56.33342% |
 | First-party .text bytes compared | 16,505,558/83,719,936 | 19.71521% |
-| Indexed unwind starts with a comparison window at the same address | 119,859/135,313 | 88.57907% |
+| Indexed unwind starts with a comparison window at the same address | 119,861/135,313 | 88.58055% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 367/370 | 99.19% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,677/9,805 | 98.69% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,678/9,806 | 98.69% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,568,355/6,733,708 (97.54%) | 9,803/18,362 (53.39%) | 18,209/18,362 (99.17%) |
 | node115 | rust-std | 502,508/522,280 (96.21%) | 609/1,268 (48.03%) | 1,259/1,268 (99.29%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 23,848,955/25,069,040 (95.13%) | 36,509/57,984 (62.96%) | 57,735/57,984 (99.57%) |
+| node115 | vendored-crates | 23,848,960/25,069,049 (95.13%) | 36,510/57,986 (62.96%) | 57,737/57,986 (99.57%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 62,109,385/83,719,936 bytes (74.18709%). Raw-equal positions: 59,654,848/83,719,936 (71.25525%). Whole ELF reproduced: no.
+Compared .text: 62,109,394/83,719,936 bytes (74.18710%). Raw-equal positions: 59,654,853/83,719,936 (71.25525%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 119,859 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 119,861 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -115003,6 +115003,8 @@ Of 135,313 node #115 unwind-index entries, 119,859 start at the address of a com
 | [core::ptr::drop_in_place, type not identified (0x51b0710): 7 of 7 references agree](../research/work-items/RE-002-node115-harness-rematch-04/census.json) | `0x51b0710..0x51b087a` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 338/362 (93.37%) |
 | [core::ptr::drop_in_place, type not identified (0x57d8f70): 7 of 7 references agree](../research/work-items/RE-002-node115-harness-rematch-04/census.json) | `0x57d8f70..0x57d90da` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 338/362 (93.37%) |
 | [core::ptr::drop_in_place<vote_maps::action::UnvalidatedMap<vote_maps::action::Unvalidated<vote_maps::action::PerpCoin>, vote_maps::action::UnvalidatedReferenceOracleConfigChange>> (0x57ddc10): 3 of 3 references agree](../research/work-items/RE-002-node115-harness-rematch-04/census.json) | `0x57ddc10..0x57ddc5f` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 69/79 (87.34%) |
+| [rocksdb::Error anyhow table method _ZN6anyhow5error12no_backtrace17h58df37ced0b87a07E.llvm.15077454357558055062 (0x1696020), placed by its table slot](../research/work-items/RE-009-i3910-rocksdb-error-vtables/comparison.json) | `0x1696020..0x1696023` | Rust 1.95.0 ThinLTO probe: rocksdb 0.21.0 Error and anyhow 1.0.86 from vendored source, jemalloc symbols unresolved | 3/3 (100.00%) |
+| [rocksdb::Error anyhow table method _ZN70_$LT$anyhow..error..ErrorImpl$LT$E$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hf626010941b6da3cE (0x169b460), placed by its table slot](../research/work-items/RE-009-i3910-rocksdb-error-vtables/comparison.json) | `0x169b460..0x169b466` | Rust 1.95.0 ThinLTO probe: rocksdb 0.21.0 Error and anyhow 1.0.86 from vendored source, jemalloc symbols unresolved | 2/6 (33.33%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |

@@ -1,0 +1,45 @@
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3, cargo 1.95.0 (f2d3ce0bd 2026-03-21). Static analysis; the node was read as data and never run.
+
+$ python3 research/work-items/RE-009-i3910-rocksdb-error-vtables/match.py --verify
+table 0x6408ba0 48 B 6 pointer slots, other bytes equal
+table 0x6408ad0 88 B 9 pointer slots, other bytes equal
+table 0x6408b48 88 B 9 pointer slots, other bytes equal
+table 0x6408ab0 32 B 2 pointer slots, other bytes equal
+table 0x6408b28 32 B 2 pointer slots, other bytes equal
+table 0x6408a90 32 B 1 pointer slots, other bytes equal
+function 0x169af40 114 B raw_equal False outside relocations True _ZN6anyhow5error11object_drop17hd8bf3d3bf48c4f75E
+function 0x1696010 12 B raw_equal False outside relocations True _ZN6anyhow5error10object_ref17hd9da476ec4b392d6E.llvm.15077454357558055062
+function 0x1696030 11 B raw_equal False outside relocations True _ZN6anyhow5error12object_boxed17he60efadd6ed1c856E.llvm.15077454357558055062
+function 0x1696040 33 B raw_equal False outside relocations True _ZN6anyhow5error15object_downcast17hfa5e58159f721312E.llvm.15077454357558055062
+function 0x169afc0 72 B raw_equal False outside relocations True _ZN6anyhow5error17object_drop_front17he55b550e9d653dedE
+function 0x1696020 3 B raw_equal True outside relocations True _ZN6anyhow5error12no_backtrace17h58df37ced0b87a07E.llvm.15077454357558055062
+function 0x1695ce0 21 B raw_equal False outside relocations True _ZN4core3ptr35drop_in_place$LT$rocksdb..Error$GT$17had753fcb8a9a4469E.llvm.15077
+function 0x1695dc0 177 B raw_equal False outside relocations True _ZN51_$LT$rocksdb..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17h314e62b29fa34a2cE
+function 0x5c41450 20 B raw_equal False outside relocations True _ZN53_$LT$rocksdb..Error$u20$as$u20$core..fmt..Display$GT$3fmt17h878b9d10ec5c3c4
+function 0x1695d70 3 B raw_equal True outside relocations True _ZN4core5error5Error6source17h91408fb6511855b4E
+function 0x1695db0 14 B raw_equal False outside relocations True _ZN4core5error5Error7type_id17h1c7554f75e7c249aE
+function 0x1695e80 9 B raw_equal True outside relocations True _ZN53_$LT$rocksdb..Error$u20$as$u20$core..error..Error$GT$11description17h7c10ed
+function 0x1698e20 3 B raw_equal True outside relocations True _ZN4core5error5Error5cause17h355c99129a9afa4dE
+function 0x1695d80 1 B raw_equal True outside relocations True _ZN4core5error5Error7provide17h3ea8d9afda619c1eE
+function 0x1695d00 90 B raw_equal False outside relocations True _ZN4core3ptr67drop_in_place$LT$anyhow..error..ErrorImpl$LT$rocksdb..Error$GT$$GT
+function 0x169b460 6 B raw_equal False outside relocations True _ZN70_$LT$anyhow..error..ErrorImpl$LT$E$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt1
+function 0x169b480 23 B raw_equal True outside relocations True _ZN72_$LT$anyhow..error..ErrorImpl$LT$E$GT$$u20$as$u20$core..fmt..Display$GT$3fm
+function 0x169b470 14 B raw_equal True outside relocations True _ZN72_$LT$anyhow..error..ErrorImpl$LT$E$GT$$u20$as$u20$core..error..Error$GT$6so
+function 0x1695da0 14 B raw_equal False outside relocations True _ZN4core5error5Error7type_id17h9e1d39c7c5b52464E
+function 0x1695d60 13 B raw_equal False outside relocations True _ZN4core5error5Error11description17h61dd8a9c7040db95E
+function 0x169af30 14 B raw_equal True outside relocations True _ZN4core5error5Error5cause17h22c31f2ee8538595E
+function 0x1695d90 1 B raw_equal True outside relocations True _ZN4core5error5Error7provide17h6905f1af0d8e0897E
+function 0x1696d30 20 B raw_equal False outside relocations True _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h871106871b97c3aeE
+
+$ python3 research/work-items/RE-009-i3910-rocksdb-error-vtables/match.py --register   (registry before this packet)
+registered 0x1696020 3 B vendored-crates rocksdb::Error anyhow table method _ZN6anyhow5error12no_backtrace17h58df37ced0b87a07E.llvm
+registered 0x1695d70 3 B rust-core rocksdb::Error anyhow table method _ZN4core5error5Error6source17h91408fb6511855b4E (0x1695
+registered 0x1698e20 3 B rust-core rocksdb::Error anyhow table method _ZN4core5error5Error5cause17h355c99129a9afa4dE (0x1698e
+registered 0x1695d80 1 B rust-core rocksdb::Error anyhow table method _ZN4core5error5Error7provide17h3ea8d9afda619c1eE (0x169
+registered 0x169b460 6 B vendored-crates rocksdb::Error anyhow table method _ZN70_$LT$anyhow..error..ErrorImpl$LT$E$GT$$u20$as$u20$
+registered 0x1695d90 1 B rust-core rocksdb::Error anyhow table method _ZN4core5error5Error7provide17h6905f1af0d8e0897E (0x169
+registered 6 windows 17 B
+
+$ overlaps.py
+(no output: no overlapping windows)
