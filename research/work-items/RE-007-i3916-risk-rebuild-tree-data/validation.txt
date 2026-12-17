@@ -1,0 +1,34 @@
+Linux x86-64 authorized checkout /home/user/jobs/4; static target inspection only.
+Base fdcbf3969. Earlier commits left unchanged.
+Python 3.12.3; GNU readelf 2.42; rustc 1.95.0 / LLVM 22.1.2.
+Exact compiler and Capstone identities and input hashes are in comparison.json.
+
+$ python3 research/work-items/RE-007-i3916-risk-rebuild-tree-data/replay.py
+PASS: 1413/1429 independently placed bytes; 1429/1429 with four observed data bindings; 64/64 jump-table bytes
+PASS: two builds, inverse relocation, 51 rejected corruption controls; static-only
+
+$ rustc +1.95.0 --edition=2021 --test -C opt-level=3 -C overflow-checks=on research/work-items/RE-007-i3916-risk-rebuild-range-abi/probe.rs -o work/worker24/tree-data-tests
+$ work/worker24/tree-data-tests
+7 passed; 0 failed. Reconstruction only; captured binary never executed.
+Builds are sequential, below the two-job maximum.
+
+$ make doctor verify > work/worker24/doctor-verify.log 2>&1
+exit 0. Authenticated target/imports; 9674 manifests / 70678 entries verified.
+$ make reproduce > work/worker24/reproduce.log 2>&1
+exit 0. Reproduced hl-node-115 and captured hl-visor inventories.
+The supervisor is authenticated inventory only, not a reconstruction target.
+
+$ timeout 45 git fetch origin main > work/worker24/fetch.log 2>&1
+exit 0; main 8bfb832d3 inspected via git show / git ls-tree.
+No merge, reset, checkout, rebase, push, registry or gate edit.
+
+Development checks were not bypassed: an initial transient script shadowed
+Python's inspect module (fixed using Python safe-path mode); replay initially
+included an undefined external symbol in local sections (fixed by filtering
+section membership). A uniqueness assertion failed for duplicated panic
+messages; all three candidates are now preserved and those bindings explicitly
+excluded from the independent-placement result. Final replay passes.
+
+Final make doctor verify: exit 0; 9675 manifests / 70683 entries.
+Final precommit fetch: exit 0; main 73554a0fc5dfef8d45202e6e06b6f009c626c443.
+Final replay uses individual addend corruption at each of 18 code fields; all 51 controls pass.

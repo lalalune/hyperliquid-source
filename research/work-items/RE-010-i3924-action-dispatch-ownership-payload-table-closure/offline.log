@@ -1,0 +1,28 @@
+$ make doctor verify >work/worker17-doctor-verify.log 2>&1
+Exit status: 0 (completed before initial inventory search).
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9659 evidence-packet manifests and 70588 entries (1 grandfathered rows reference no committed file).
+$ make -j2 reproduce >work/worker17-reproduce.log 2>&1
+Exit status: 0
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ python3 -B research/work-items/RE-010-i3924-action-dispatch-ownership-payload-table-closure/replay.py
+{"capstone": "5.0.7", "cleanup_sites": 6, "fde_extents": 16, "handler_to_preparation_paths": 3, "input_tables": 5, "negative_controls_rejected": 35, "post_clone_cleanup_targets": 3, "selected_instructions": 179, "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_executed": false}
+$ uname -sm; python3 --version; objdump --version (first line); dependency versions
+Linux x86_64
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7 pyelftools 0.33
+$ git fetch origin main
+Exit status: 0
+Fetched origin/main: b2e0fbe83da214435193396931804cbf71e77480
+Baseline HEAD: 70484220dc374644d39946d3923538ce90712c7b
+Latest-main overlap reviewed: payload-owned-checks and dispatch-high-timed-evm-guard. Distinct two-clone/table transition proof.

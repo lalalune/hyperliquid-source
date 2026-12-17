@@ -1,0 +1,35 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_base": "01ac48f53bb66a2b1113cc4adce5dc2330199499",
+  "main_checked": "60903ab09f9b391b119211d42f43c56793bb2669",
+  "checks": {
+    "make doctor verify": "passed; analysis_ready=true, exact_rebuild_ready=false",
+    "make reproduce": "passed; both authenticated inventories reproduced",
+    "python3 -B research/work-items/RE-005-i3929-serialization-rebuild-body9-writer/replay.py": "passed; no tracked output writes",
+    "make verify > work/body9-writer/final-verify.log": "passed; 9669 manifests, 70662 entries, one existing grandfathered row"
+  },
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "static_tools": {
+    "binutils": "2.42",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  },
+  "comparison": {
+    "target_bytes": 2244,
+    "source_bytes": 2244,
+    "raw_equal_bytes": 2152,
+    "non_relocation_equal_bytes": 2120,
+    "relocations": 31,
+    "two_builds_identical": true,
+    "raw_equal": false
+  },
+  "controls": {
+    "body_corruptions_rejected": 2244,
+    "jump_table_corruptions_rejected": 9,
+    "compiled_behavior_mutants_rejected": 3,
+    "boundary_capacity_cases": 76
+  },
+  "captured_execution": false,
+  "full_suite_catalogue": "coordinator responsibility",
+  "gates_changed": false
+}

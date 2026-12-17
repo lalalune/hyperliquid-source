@@ -1,0 +1,51 @@
+RE-005 #3912 node #115 action-wire MessagePack broadcaster ownership
+Captured target execution/emulation: none. Only authored Rust executable runs.
+Commands from /home/user/jobs/3 on authorized Boat Linux checkout:
+make doctor verify >work/worker15/doctor-verify.log 2>&1: exit 0
+make -j2 reproduce >work/worker15/reproduce.log 2>&1: exit 0
+GNU objdump 2.42; Python 3.12.3; Capstone 5.0.7;
+rustc 1.95.0 (59807616e 2026-04-14), --edition=2021 -C opt-level=2
+Initial --write run failed before writing observations:
+Traceback (most recent call last):
+  File "/home/user/jobs/3/research/work-items/RE-005-i3912-action-wire-ownership-rmp-broadcaster/replay.py", line 192, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/3/research/work-items/RE-005-i3912-action-wire-ownership-rmp-broadcaster/replay.py", line 171, in main
+    im=Image(data);actual=collect(im)
+                          ^^^^^^^^^^^
+  File "/home/user/jobs/3/research/work-items/RE-005-i3912-action-wire-ownership-rmp-broadcaster/replay.py", line 117, in collect
+    need(a in d and b in d,'window alignment '+hex(a))
+  File "/home/user/jobs/3/research/work-items/RE-005-i3912-action-wire-ownership-rmp-broadcaster/replay.py", line 19, in need
+    if not ok: raise ValueError(message)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: window alignment 0x5472420
+Correction: accept authenticated exclusive FDE end as a window endpoint;
+inspection also found and corrected two interior endpoints (4ad6c96 -> 4ad6c98;
+4ad6d45 -> 4ad6d47). No original evidence or target bytes changed.
+python3 -B research/work-items/RE-005-i3912-action-wire-ownership-rmp-broadcaster/replay.py:
+rejected semantic corruption 0x478fd31
+rejected semantic corruption 0x478fd99
+rejected semantic corruption 0x478feac
+rejected semantic corruption 0x54723aa
+rejected semantic corruption 0x54724a2
+rejected semantic corruption 0x54723bf
+Rust executable two-build SHA-256: 5c0593f396449990a2f480638bc55e32ca10165970c54702c46ed2724bbebe9b
+PASS Rust: 3587 key cases; 65817 header cases; 1024 opaque-child adapter cases
+Rust comparison is against static semantic expectations, not captured-code execution or byte identity.
+PASS: 7 FDE pins, 4 complete core branch/call lists, 7 corruption controls, 7 FDE boundary controls
+No captured execution, normalization masks, registry changes or gate credit.
+python3 -O -B research/work-items/RE-005-i3912-action-wire-ownership-rmp-broadcaster/replay.py:
+rejected semantic corruption 0x478fd31
+rejected semantic corruption 0x478fd99
+rejected semantic corruption 0x478feac
+rejected semantic corruption 0x54723aa
+rejected semantic corruption 0x54724a2
+rejected semantic corruption 0x54723bf
+Rust executable two-build SHA-256: 5c0593f396449990a2f480638bc55e32ca10165970c54702c46ed2724bbebe9b
+PASS Rust: 3587 key cases; 65817 header cases; 1024 opaque-child adapter cases
+Rust comparison is against static semantic expectations, not captured-code execution or byte identity.
+PASS: 7 FDE pins, 4 complete core branch/call lists, 7 corruption controls, 7 FDE boundary controls
+No captured execution, normalization masks, registry changes or gate credit.
+Final git fetch origin main: exit 0; a9c19473ef9576689483f4613553c7abb11752a4.
+Fetched-main overlap: 54725a0 already compared under node-runtime; treated as
+supporting shared predicate only. No existing packet edits or new byte credit.
