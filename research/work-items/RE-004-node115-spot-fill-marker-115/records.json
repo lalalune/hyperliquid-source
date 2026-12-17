@@ -1,6 +1,41 @@
 {
  "analysis": {
   "blocks": 580,
+  "builders": {
+   "0x22efa60": {
+    "0x22efdc0 frame 0x60": [
+     "0x22efa95"
+    ],
+    "0x22efdcc frame 0x70": [
+     "0x22efa8d"
+    ],
+    "escapes": [
+     "0x22efe5d memory 0x58"
+    ]
+   },
+   "0x50bd800": {
+    "0x50bdbb7 frame 0x80": [
+     "0x50bd82d"
+    ],
+    "0x50bdbc4 frame 0x70": [
+     "0x50bd838"
+    ],
+    "escapes": [
+     "0x50bdc6a memory 0x68"
+    ]
+   },
+   "0x50be510": {
+    "0x50be8c7 frame 0x80": [
+     "0x50be53d"
+    ],
+    "0x50be8d4 frame 0x70": [
+     "0x50be548"
+    ],
+    "escapes": [
+     "0x50be97a memory 0x68"
+    ]
+   }
+  },
   "chain": [
    "rbp at 0x23f1f0d <- 0x23f184a movzx ebp, byte ptr [rsp + 0x714]",
    "frame 0x714/1 at 0x23f184a <- 0x23f1497 mov byte ptr [rsp + 0x714], dl",
@@ -13,6 +48,7 @@
   ],
   "controls": [
    {
+    "decodes": "0x23f0c31 movzx edi, byte ptr [rcx + 0xb3]",
     "failed": [
      "chain",
      "facts"
@@ -23,6 +59,7 @@
     }
    },
    {
+    "decodes": "0x23f0d00 mov byte ptr [rsp + 0x58], dil",
     "failed": [
      "chain",
      "frame 0x50 reaching",
@@ -34,16 +71,18 @@
     }
    },
    {
+    "decodes": "0x23f1497 mov byte ptr [rsp + 0x715], dl",
     "failed": [
      "chain",
      "facts"
     ],
     "label": "0x23f1497 stages s at frame 0x715",
     "patch": {
-     "0x23f149b": "07->15"
+     "0x23f149a": "14->15"
     }
    },
    {
+    "decodes": "0x23f184a movzx ebp, byte ptr [rsp + 0x715]",
     "failed": [
      "chain",
      "facts"
@@ -54,6 +93,7 @@
     }
    },
    {
+    "decodes": "0x23f1f0d mov byte ptr [rsp + 0x535], bpl",
     "failed": [
      "marker writers",
      "facts"
@@ -64,6 +104,7 @@
     }
    },
    {
+    "decodes": "0x23f1c1b jne 0x23f1c88",
     "failed": [
      "facts"
     ],
@@ -73,6 +114,7 @@
     }
    },
    {
+    "decodes": "0x23f0dcd xor al, 0",
     "failed": [
      "facts"
     ],
@@ -82,15 +124,17 @@
     }
    },
    {
+    "decodes": "0x22efa85 cmovne rdx, rcx",
     "failed": [
      "facts"
     ],
     "label": "0x22efa85 cmove -> cmovne (record i takes users[1 - i])",
     "patch": {
-     "0x22efa86": "0f->45"
+     "0x22efa87": "44->45"
     }
    },
    {
+    "decodes": "0x23f0b67 jmp 0x23f0d05",
     "failed": [
      "chain",
      "dominance"
@@ -102,6 +146,7 @@
     }
    },
    {
+    "decodes": "0x23f1e80 lea rsi, [rsp + 0xcb8]",
     "failed": [
      "fill +0x100 is record 0 +0x100",
      "fill +0x228 is record 1 +0x100",
@@ -113,6 +158,7 @@
     }
    },
    {
+    "decodes": "0x23f1db7 mov edx, 0",
     "failed": [
      "record edx",
      "facts"
@@ -120,6 +166,80 @@
     "label": "0x23f1db7 builds the second record with edx = 0",
     "patch": {
      "0x23f1db8": "01->00"
+    }
+   },
+   {
+    "decodes": "0x5905f46 movzx edi, byte ptr [rcx + 0xb3]",
+    "failed": [
+     "twin 0x5905cf0 chain",
+     "twin 0x5905cf0 facts"
+    ],
+    "label": "twin 0x5905f46 reads order +0xb3",
+    "patch": {
+     "0x5905f49": "b2->b3"
+    }
+   },
+   {
+    "decodes": "0x5906f3d jne 0x5906fac",
+    "failed": [
+     "twin 0x5905cf0 facts"
+    ],
+    "label": "twin 0x5906f3d je -> jne (pair order inverted)",
+    "patch": {
+     "0x5906f3d": "74->75"
+    }
+   },
+   {
+    "decodes": "0x5907234 mov byte ptr [rsp + 0x4c5], al",
+    "failed": [
+     "twin 0x5905cf0 marker writers",
+     "twin 0x5905cf0 facts"
+    ],
+    "label": "twin 0x5907234 stores the marker at fill +0x285",
+    "patch": {
+     "0x5907237": "c4->c5"
+    }
+   },
+   {
+    "decodes": "0x50bd825 cmovne rdx, rcx",
+    "failed": [
+     "twin 0x5905cf0 facts"
+    ],
+    "label": "twin builder 0x50bd825 cmove -> cmovne",
+    "patch": {
+     "0x50bd827": "44->45"
+    }
+   },
+   {
+    "decodes": "0x590dca6 movzx edi, byte ptr [rcx + 0xb3]",
+    "failed": [
+     "twin 0x590da50 chain",
+     "twin 0x590da50 facts"
+    ],
+    "label": "twin 0x590dca6 reads order +0xb3",
+    "patch": {
+     "0x590dca9": "b2->b3"
+    }
+   },
+   {
+    "decodes": "0x590ee41 mov edx, 0",
+    "failed": [
+     "twin 0x590da50 record edx",
+     "twin 0x590da50 facts"
+    ],
+    "label": "twin 0x590ee41 builds the second record with edx = 0",
+    "patch": {
+     "0x590ee42": "01->00"
+    }
+   },
+   {
+    "decodes": "0x50be535 cmovne rdx, rcx",
+    "failed": [
+     "twin 0x590da50 facts"
+    ],
+    "label": "twin builder 0x50be535 cmove -> cmovne",
+    "patch": {
+     "0x50be537": "44->45"
     }
    }
   ],
@@ -221,6 +341,10 @@
    "0x22efdcc mov eax, dword ptr [rsp + 0x70]",
    "0x22efdd0 mov dword ptr [rbx + 0x110], eax",
    "0x22efdd6 mov qword ptr [rbx], 1",
+   "0x22efe53 mov qword ptr [rsp + 0x58], rcx",
+   "0x22efe58 lea rcx, [rsp + 0x58]",
+   "0x22efe5d mov qword ptr [rsp + 0x100], rcx",
+   "0x22efe7a lea rdx, [rsp + 0x100]",
    "0x23f1e78 lea rdi, [rsp + 0x2ba]",
    "0x23f1e80 lea rsi, [rsp + 0xcb0]",
    "0x23f1e88 call r13",
@@ -247,6 +371,12 @@
   "fde": [
    "0x23f0a80",
    "0x23f5453"
+  ],
+  "fill_escapes_between_store_and_uses": [
+   "0x23f174b r9 0x2b0",
+   "0x23f2089 rdx 0x2b0",
+   "0x23f27aa rdi 0x2b0",
+   "0x23f27b7 rdi 0x2b0"
   ],
   "fill_users": {
    "+0x100": [
@@ -277,6 +407,7 @@
     "0x23f4977"
    ]
   },
+  "generic_prologue_and_tables_equal_pinned": true,
   "indirect_jumps": [
    "0x23f0f76",
    "0x23f1fd6",
@@ -452,6 +583,382 @@
     "0x23f26ed",
     "0x23f27ec"
    ]
+  },
+  "twins": {
+   "0x5905cf0": {
+    "blocks": 464,
+    "chain": [
+     "rax at 0x5907234 <- 0x590722c movzx eax, byte ptr [rsp + 0xe0]",
+     "frame 0xe0/1 at 0x590722c <- 0x59070c6 mov byte ptr [rsp + 0xe0], r15b",
+     "r15 at 0x59070c6 <- 0x5906b74 movzx r15d, byte ptr [rsp + 0x584]",
+     "frame 0x584/1 at 0x5906b74 <- 0x59067be mov byte ptr [rsp + 0x584], cl",
+     "rcx at 0x59067be <- 0x59067b9 movzx ecx, byte ptr [rsp + 0x20]",
+     "frame 0x20/1 at 0x59067b9 <- 0x5906026 mov byte ptr [rsp + 0x20], dil",
+     "rdi at 0x5906026 <- 0x5905f46 movzx edi, byte ptr [rcx + 0xb2] (load rcx+0xb2/1)",
+     "rcx at 0x5905f46 <- 0x5905f3e mov rcx, qword ptr [rsp + 0x80]",
+     "frame 0x80/8 at 0x5905f3e <- 0x5905d41 mov qword ptr [rsp + 0x80], rdx",
+     "argument rdx"
+    ],
+    "facts": [
+     "0x5905d41 mov qword ptr [rsp + 0x80], rdx",
+     "0x5905f3e mov rcx, qword ptr [rsp + 0x80]",
+     "0x5905f46 movzx edi, byte ptr [rcx + 0xb2]",
+     "0x5906026 mov byte ptr [rsp + 0x20], dil",
+     "0x59067b9 movzx ecx, byte ptr [rsp + 0x20]",
+     "0x59067be mov byte ptr [rsp + 0x584], cl",
+     "0x59067cd movaps xmmword ptr [rsp + 0x570], xmm0",
+     "0x59067dc mov dword ptr [rsp + 0x580], ecx",
+     "0x5906b74 movzx r15d, byte ptr [rsp + 0x584]",
+     "0x5906b7d lea r12, [rbp + 0xf8]",
+     "0x5906ede lea rcx, [rsp + 0x570]",
+     "0x5906f0d mov eax, dword ptr [rcx + 0x10]",
+     "0x5906f10 mov dword ptr [rsp + 0x730], eax",
+     "0x5906f17 movups xmm0, xmmword ptr [rcx]",
+     "0x5906f1a movaps xmmword ptr [rsp + 0x720], xmm0",
+     "0x5906f22 mov eax, dword ptr [r12 + 0x10]",
+     "0x5906f27 lea rdx, [rsp + 0x734]",
+     "0x5906f2f mov dword ptr [rdx + 0x10], eax",
+     "0x5906f32 movups xmm0, xmmword ptr [r12]",
+     "0x5906f37 movups xmmword ptr [rdx], xmm0",
+     "0x5906f3a test r15b, r15b",
+     "0x5906f3d je 0x5906fac",
+     "0x5906f3f mov eax, dword ptr [r12 + 0x10]",
+     "0x5906f44 mov dword ptr [rsp + 0x830], eax",
+     "0x5906f4b movups xmm0, xmmword ptr [r12]",
+     "0x5906f50 movaps xmmword ptr [rsp + 0x820], xmm0",
+     "0x5906f58 mov eax, dword ptr [rcx + 0x10]",
+     "0x5906f5b lea rdx, [rsp + 0x834]",
+     "0x5906f63 mov dword ptr [rdx + 0x10], eax",
+     "0x5906f66 movups xmm0, xmmword ptr [rcx]",
+     "0x5906f69 movups xmmword ptr [rdx], xmm0",
+     "0x5906f6c mov rax, qword ptr [rsp + 0x840]",
+     "0x5906f74 mov qword ptr [rsp + 0x5c0], rax",
+     "0x5906f7c movdqa xmm0, xmmword ptr [rsp + 0x820]",
+     "0x5906f85 mov eax, dword ptr [rsp + 0x830]",
+     "0x5906f8c mov dword ptr [rsp + 0x5b0], eax",
+     "0x5906f93 mov rax, qword ptr [rsp + 0x834]",
+     "0x5906f9b mov qword ptr [rsp + 0x5b4], rax",
+     "0x5906fa3 mov eax, dword ptr [rsp + 0x83c]",
+     "0x5906faa jmp 0x5906fea",
+     "0x5906fac mov rax, qword ptr [rsp + 0x740]",
+     "0x5906fb4 mov qword ptr [rsp + 0x5c0], rax",
+     "0x5906fbc movdqa xmm0, xmmword ptr [rsp + 0x720]",
+     "0x5906fc5 mov eax, dword ptr [rsp + 0x730]",
+     "0x5906fcc mov dword ptr [rsp + 0x5b0], eax",
+     "0x5906fd3 mov rax, qword ptr [rsp + 0x734]",
+     "0x5906fdb mov qword ptr [rsp + 0x5b4], rax",
+     "0x5906fe3 mov eax, dword ptr [rsp + 0x73c]",
+     "0x5906fea mov dword ptr [rsp + 0x5bc], eax",
+     "0x5906ff1 movdqa xmmword ptr [rsp + 0x5a0], xmm0",
+     "0x5906ffa lea rax, [rsp + 0x5a0]",
+     "0x5907002 mov qword ptr [rsp + 0x6c0], rax",
+     "0x59070af lea rdi, [rsp + 0x1010]",
+     "0x59070b7 lea rsi, [rsp + 0x6c0]",
+     "0x59070bf xor edx, edx",
+     "0x59070c1 call 0x50bd800",
+     "0x59070c6 mov byte ptr [rsp + 0xe0], r15b",
+     "0x59070ce lea rbx, [rsp + 0xdc0]",
+     "0x59070d6 mov rdi, rbx",
+     "0x59070d9 lea rsi, [rsp + 0x6c0]",
+     "0x59070e1 mov edx, 1",
+     "0x59070e6 call 0x50bd800",
+     "0x590722c movzx eax, byte ptr [rsp + 0xe0]",
+     "0x5907234 mov byte ptr [rsp + 0x4c4], al",
+     "0x590730d movzx ecx, byte ptr [rsp + 0x4c4]",
+     "0x50bd811 mov ebp, edx",
+     "0x50bd816 mov rbx, rdi",
+     "0x50bd819 mov rax, qword ptr [rsi]",
+     "0x50bd81c xor ecx, ecx",
+     "0x50bd81e test edx, edx",
+     "0x50bd820 mov edx, 0x14",
+     "0x50bd825 cmove rdx, rcx",
+     "0x50bd829 mov ecx, dword ptr [rax + rdx + 0x10]",
+     "0x50bd82d mov dword ptr [rsp + 0x80], ecx",
+     "0x50bd834 movups xmm0, xmmword ptr [rax + rdx]",
+     "0x50bd838 movaps xmmword ptr [rsp + 0x70], xmm0",
+     "0x50bdbb7 mov eax, dword ptr [rsp + 0x80]",
+     "0x50bdbbe mov dword ptr [rbx + 0x110], eax",
+     "0x50bdbc4 movaps xmm0, xmmword ptr [rsp + 0x70]",
+     "0x50bdbc9 movups xmmword ptr [rbx + 0x100], xmm0",
+     "0x50bdbd0 mov qword ptr [rbx], 1",
+     "0x50bdc60 mov qword ptr [rsp + 0x68], rcx",
+     "0x50bdc65 lea rcx, [rsp + 0x68]",
+     "0x50bdc6a mov qword ptr [rsp + 0xa0], rcx",
+     "0x50bdc87 lea rdx, [rsp + 0xa0]"
+    ],
+    "fde": [
+     "0x5905cf0",
+     "0x5909b21"
+    ],
+    "fill_escapes_between_store_and_uses": [
+     "0x5906a79 r9 0x240",
+     "0x5907396 rdx 0x240",
+     "0x59077df rdi 0x240",
+     "0x59077ec rdi 0x240"
+    ],
+    "fill_users": {
+     "+0x100": [
+      "frame 0x1110/20 at 0x590710a <- 0x59070c1 call 0x50bd800 record +0x100"
+     ],
+     "+0x228": [
+      "frame 0xec0/20 at 0x590711d <- 0x59070e6 call 0x50bd800 record +0x100"
+     ]
+    },
+    "instructions": 2874,
+    "marker_writers": [
+     "0x5907234 mov byte ptr [rsp + 0x4c4], al",
+     "0x59072fb memcpy"
+    ],
+    "order": {
+     "side read dominates the store": true,
+     "side read reaches staging": false,
+     "staging dominates the side read": true
+    },
+    "pair_inputs": {
+     "r12 at 0x5906f22": [
+      "0x5906b7d"
+     ],
+     "r12 at 0x5906f3f": [
+      "0x5906b7d"
+     ],
+     "r15 at 0x5906f3a": [
+      "0x5906b74"
+     ],
+     "rcx at 0x5906f0d": [
+      "0x5906ede"
+     ],
+     "rcx at 0x5906f58": [
+      "0x5906ede"
+     ]
+    },
+    "record_edx": {
+     "0x59070c1": 0,
+     "0x59070e6": 1
+    },
+    "rsp_prologue_epilogue_only": true,
+    "rsp_writers": [
+     "0x5905cf0 push",
+     "0x5905cf1 push",
+     "0x5905cf3 push",
+     "0x5905cf5 push",
+     "0x5905cf7 push",
+     "0x5905cf9 push",
+     "0x5905cfa sub",
+     "0x5905d09 sub",
+     "0x59065a3 add",
+     "0x59065aa pop",
+     "0x59065ab pop",
+     "0x59065ad pop",
+     "0x59065af pop",
+     "0x59065b1 pop",
+     "0x59065b3 pop",
+     "0x59065b4 ret"
+    ],
+    "staged": {
+     "0x570": [
+      "0x59067cd"
+     ],
+     "0x580": [
+      "0x59067dc"
+     ],
+     "0x584": [
+      "0x59067be"
+     ]
+    },
+    "tables": [
+     5,
+     4,
+     4
+    ],
+    "wild_frame_writes": []
+   },
+   "0x590da50": {
+    "blocks": 464,
+    "chain": [
+     "rax at 0x590ef94 <- 0x590ef8c movzx eax, byte ptr [rsp + 0xe0]",
+     "frame 0xe0/1 at 0x590ef8c <- 0x590ee26 mov byte ptr [rsp + 0xe0], r15b",
+     "r15 at 0x590ee26 <- 0x590e8d4 movzx r15d, byte ptr [rsp + 0x584]",
+     "frame 0x584/1 at 0x590e8d4 <- 0x590e51e mov byte ptr [rsp + 0x584], cl",
+     "rcx at 0x590e51e <- 0x590e519 movzx ecx, byte ptr [rsp + 0x20]",
+     "frame 0x20/1 at 0x590e519 <- 0x590dd86 mov byte ptr [rsp + 0x20], dil",
+     "rdi at 0x590dd86 <- 0x590dca6 movzx edi, byte ptr [rcx + 0xb2] (load rcx+0xb2/1)",
+     "rcx at 0x590dca6 <- 0x590dc9e mov rcx, qword ptr [rsp + 0x80]",
+     "frame 0x80/8 at 0x590dc9e <- 0x590daa1 mov qword ptr [rsp + 0x80], rdx",
+     "argument rdx"
+    ],
+    "facts": [
+     "0x590daa1 mov qword ptr [rsp + 0x80], rdx",
+     "0x590dc9e mov rcx, qword ptr [rsp + 0x80]",
+     "0x590dca6 movzx edi, byte ptr [rcx + 0xb2]",
+     "0x590dd86 mov byte ptr [rsp + 0x20], dil",
+     "0x590e519 movzx ecx, byte ptr [rsp + 0x20]",
+     "0x590e51e mov byte ptr [rsp + 0x584], cl",
+     "0x590e52d movaps xmmword ptr [rsp + 0x570], xmm0",
+     "0x590e53c mov dword ptr [rsp + 0x580], ecx",
+     "0x590e8d4 movzx r15d, byte ptr [rsp + 0x584]",
+     "0x590e8dd lea r12, [rbp + 0xf8]",
+     "0x590ec3e lea rcx, [rsp + 0x570]",
+     "0x590ec6d mov eax, dword ptr [rcx + 0x10]",
+     "0x590ec70 mov dword ptr [rsp + 0x730], eax",
+     "0x590ec77 movups xmm0, xmmword ptr [rcx]",
+     "0x590ec7a movaps xmmword ptr [rsp + 0x720], xmm0",
+     "0x590ec82 mov eax, dword ptr [r12 + 0x10]",
+     "0x590ec87 lea rdx, [rsp + 0x734]",
+     "0x590ec8f mov dword ptr [rdx + 0x10], eax",
+     "0x590ec92 movups xmm0, xmmword ptr [r12]",
+     "0x590ec97 movups xmmword ptr [rdx], xmm0",
+     "0x590ec9a test r15b, r15b",
+     "0x590ec9d je 0x590ed0c",
+     "0x590ec9f mov eax, dword ptr [r12 + 0x10]",
+     "0x590eca4 mov dword ptr [rsp + 0x830], eax",
+     "0x590ecab movups xmm0, xmmword ptr [r12]",
+     "0x590ecb0 movaps xmmword ptr [rsp + 0x820], xmm0",
+     "0x590ecb8 mov eax, dword ptr [rcx + 0x10]",
+     "0x590ecbb lea rdx, [rsp + 0x834]",
+     "0x590ecc3 mov dword ptr [rdx + 0x10], eax",
+     "0x590ecc6 movups xmm0, xmmword ptr [rcx]",
+     "0x590ecc9 movups xmmword ptr [rdx], xmm0",
+     "0x590eccc mov rax, qword ptr [rsp + 0x840]",
+     "0x590ecd4 mov qword ptr [rsp + 0x5c0], rax",
+     "0x590ecdc movdqa xmm0, xmmword ptr [rsp + 0x820]",
+     "0x590ece5 mov eax, dword ptr [rsp + 0x830]",
+     "0x590ecec mov dword ptr [rsp + 0x5b0], eax",
+     "0x590ecf3 mov rax, qword ptr [rsp + 0x834]",
+     "0x590ecfb mov qword ptr [rsp + 0x5b4], rax",
+     "0x590ed03 mov eax, dword ptr [rsp + 0x83c]",
+     "0x590ed0a jmp 0x590ed4a",
+     "0x590ed0c mov rax, qword ptr [rsp + 0x740]",
+     "0x590ed14 mov qword ptr [rsp + 0x5c0], rax",
+     "0x590ed1c movdqa xmm0, xmmword ptr [rsp + 0x720]",
+     "0x590ed25 mov eax, dword ptr [rsp + 0x730]",
+     "0x590ed2c mov dword ptr [rsp + 0x5b0], eax",
+     "0x590ed33 mov rax, qword ptr [rsp + 0x734]",
+     "0x590ed3b mov qword ptr [rsp + 0x5b4], rax",
+     "0x590ed43 mov eax, dword ptr [rsp + 0x73c]",
+     "0x590ed4a mov dword ptr [rsp + 0x5bc], eax",
+     "0x590ed51 movdqa xmmword ptr [rsp + 0x5a0], xmm0",
+     "0x590ed5a lea rax, [rsp + 0x5a0]",
+     "0x590ed62 mov qword ptr [rsp + 0x6c0], rax",
+     "0x590ee0f lea rdi, [rsp + 0x1010]",
+     "0x590ee17 lea rsi, [rsp + 0x6c0]",
+     "0x590ee1f xor edx, edx",
+     "0x590ee21 call 0x50be510",
+     "0x590ee26 mov byte ptr [rsp + 0xe0], r15b",
+     "0x590ee2e lea rbx, [rsp + 0xdc0]",
+     "0x590ee36 mov rdi, rbx",
+     "0x590ee39 lea rsi, [rsp + 0x6c0]",
+     "0x590ee41 mov edx, 1",
+     "0x590ee46 call 0x50be510",
+     "0x590ef8c movzx eax, byte ptr [rsp + 0xe0]",
+     "0x590ef94 mov byte ptr [rsp + 0x4c4], al",
+     "0x590f06d movzx ecx, byte ptr [rsp + 0x4c4]",
+     "0x50be521 mov ebp, edx",
+     "0x50be526 mov rbx, rdi",
+     "0x50be529 mov rax, qword ptr [rsi]",
+     "0x50be52c xor ecx, ecx",
+     "0x50be52e test edx, edx",
+     "0x50be530 mov edx, 0x14",
+     "0x50be535 cmove rdx, rcx",
+     "0x50be539 mov ecx, dword ptr [rax + rdx + 0x10]",
+     "0x50be53d mov dword ptr [rsp + 0x80], ecx",
+     "0x50be544 movups xmm0, xmmword ptr [rax + rdx]",
+     "0x50be548 movaps xmmword ptr [rsp + 0x70], xmm0",
+     "0x50be8c7 mov eax, dword ptr [rsp + 0x80]",
+     "0x50be8ce mov dword ptr [rbx + 0x110], eax",
+     "0x50be8d4 movaps xmm0, xmmword ptr [rsp + 0x70]",
+     "0x50be8d9 movups xmmword ptr [rbx + 0x100], xmm0",
+     "0x50be8e0 mov qword ptr [rbx], 1",
+     "0x50be970 mov qword ptr [rsp + 0x68], rcx",
+     "0x50be975 lea rcx, [rsp + 0x68]",
+     "0x50be97a mov qword ptr [rsp + 0xa0], rcx",
+     "0x50be997 lea rdx, [rsp + 0xa0]"
+    ],
+    "fde": [
+     "0x590da50",
+     "0x5911881"
+    ],
+    "fill_escapes_between_store_and_uses": [
+     "0x590e7d9 r9 0x240",
+     "0x590f0f6 rdx 0x240",
+     "0x590f53f rdi 0x240",
+     "0x590f54c rdi 0x240"
+    ],
+    "fill_users": {
+     "+0x100": [
+      "frame 0x1110/20 at 0x590ee6a <- 0x590ee21 call 0x50be510 record +0x100"
+     ],
+     "+0x228": [
+      "frame 0xec0/20 at 0x590ee7d <- 0x590ee46 call 0x50be510 record +0x100"
+     ]
+    },
+    "instructions": 2874,
+    "marker_writers": [
+     "0x590ef94 mov byte ptr [rsp + 0x4c4], al",
+     "0x590f05b memcpy"
+    ],
+    "order": {
+     "side read dominates the store": true,
+     "side read reaches staging": false,
+     "staging dominates the side read": true
+    },
+    "pair_inputs": {
+     "r12 at 0x590ec82": [
+      "0x590e8dd"
+     ],
+     "r12 at 0x590ec9f": [
+      "0x590e8dd"
+     ],
+     "r15 at 0x590ec9a": [
+      "0x590e8d4"
+     ],
+     "rcx at 0x590ec6d": [
+      "0x590ec3e"
+     ],
+     "rcx at 0x590ecb8": [
+      "0x590ec3e"
+     ]
+    },
+    "record_edx": {
+     "0x590ee21": 0,
+     "0x590ee46": 1
+    },
+    "rsp_prologue_epilogue_only": true,
+    "rsp_writers": [
+     "0x590da50 push",
+     "0x590da51 push",
+     "0x590da53 push",
+     "0x590da55 push",
+     "0x590da57 push",
+     "0x590da59 push",
+     "0x590da5a sub",
+     "0x590da69 sub",
+     "0x590e303 add",
+     "0x590e30a pop",
+     "0x590e30b pop",
+     "0x590e30d pop",
+     "0x590e30f pop",
+     "0x590e311 pop",
+     "0x590e313 pop",
+     "0x590e314 ret"
+    ],
+    "staged": {
+     "0x570": [
+      "0x590e52d"
+     ],
+     "0x580": [
+      "0x590e53c"
+     ],
+     "0x584": [
+      "0x590e51e"
+     ]
+    },
+    "tables": [
+     5,
+     4,
+     4
+    ],
+    "wild_frame_writes": []
+   }
   },
   "wild_frame_writes": [],
   "x86_115_boundaries_equal": true

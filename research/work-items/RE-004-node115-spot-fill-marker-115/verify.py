@@ -10,6 +10,7 @@ regenerated text. MIT licensed.
 import hashlib
 import json
 import pathlib
+import re
 import struct
 import sys
 
@@ -28,8 +29,10 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 MATCH, BUILDER, SPECIAL, SETTLE = 0x23F0A80, 0x22EFA60, 0x421A520, 0x3C0C8B0
 EXTENTS = {MATCH: 0x23F5453, BUILDER: 0x22EFEC0, SPECIAL: 0x421A67B, SETTLE: 0x3C0DAEE}
 COPY_SLOT = 0x64DF508          # GLOB_DAT memcpy
-SLOTS = {0x64E5AE8: SPECIAL, 0x64E4EF8: 0x3C479C0, 0x64E5B00: SETTLE}
-SLOT_CALLS = {0x23F1861: 0x64E5AE8, 0x23F2029: 0x64E4EF8, 0x23F2089: 0x64E5B00, 0x23F25C2: COPY_SLOT}
+SLOTS = {0x64E5AE8: SPECIAL, 0x64E4EF8: 0x3C479C0, 0x64E5B00: SETTLE, 0x64DF9F0: 0x5C87D50}
+SLOT_CALLS = {0x23F1861: 0x64E5AE8, 0x23F2029: 0x64E4EF8, 0x23F2089: 0x64E5B00, 0x23F25C2: COPY_SLOT,
+              0x5907396: 0x64E5B00, 0x590F0F6: 0x64E5B00,   # the twins call the same settlement
+              0x22EFE8B: 0x64DF9F0, 0x50BDC99: 0x64DF9F0, 0x50BE9A9: 0x64DF9F0}   # the builders' escape calls
 # Body rsp offset after each prologue instruction: 6 pushes, the 0x1000 probe and 0x4f8 more.
 PROLOGUE = {0x23F0A80: 0x1528, 0x23F0A81: 0x1520, 0x23F0A83: 0x1518, 0x23F0A85: 0x1510, 0x23F0A87: 0x1508,
             0x23F0A89: 0x1500, 0x23F0A8A: 0x14F8, 0x23F0A91: 0x4F8, 0x23F0A99: 0x4F8}
@@ -40,6 +43,128 @@ STORE, STAGE_READ, STAGE, SIDE_READ, SIDE_SLOT = 0x23F1F0D, 0x23F184A, 0x23F1497
 TABLES = {0x23F0F76: (0x5EC7AC, 5), 0x23F1FD6: (0x5EC7C0, 4), 0x23F25E8: (0x5EC7C0, 4)}
 RECORDS = {0x23F1D9F: 0x128, 0x23F1DBC: 0x128}   # 0x22efa60 writes one 0x128-byte record at rdi
 FIRST_READ = 0x23F1F0D                             # the marker store: the fill is assembled
+
+# The two other spot insert functions (RE-010-node115-exchange-spot-book-entry). The second twin's
+# code is the first's moved by 0x7d60 bytes, and it calls the first twin's side-record builder
+# moved by 0xd10. Both build the fill at frame 0x240.
+TWIN, TWIN2, TWIN_BUILDER, TWIN2_BUILDER = 0x5905CF0, 0x590DA50, 0x50BD800, 0x50BE510
+TWIN_EXTENTS = {TWIN: 0x5909B21, TWIN2: 0x5911881, TWIN_BUILDER: 0x50BDCCF, TWIN2_BUILDER: 0x50BE9DF}
+TWIN_FILL = 0x240
+TWIN_RECORDS = (0x59070C1, 0x59070E6)
+TWIN_STORE, TWIN_SIDE_READ, TWIN_STAGE = 0x5907234, 0x5906B74, 0x59067BE
+TWIN_USES = (0x590730D, 0x5907396, 0x59073B4)
+TWIN_CHAIN = [
+    "rax at 0x5907234 <- 0x590722c movzx eax, byte ptr [rsp + 0xe0]",
+    "frame 0xe0/1 at 0x590722c <- 0x59070c6 mov byte ptr [rsp + 0xe0], r15b",
+    "r15 at 0x59070c6 <- 0x5906b74 movzx r15d, byte ptr [rsp + 0x584]",
+    "frame 0x584/1 at 0x5906b74 <- 0x59067be mov byte ptr [rsp + 0x584], cl",
+    "rcx at 0x59067be <- 0x59067b9 movzx ecx, byte ptr [rsp + 0x20]",
+    "frame 0x20/1 at 0x59067b9 <- 0x5906026 mov byte ptr [rsp + 0x20], dil",
+    "rdi at 0x5906026 <- 0x5905f46 movzx edi, byte ptr [rcx + 0xb2] (load rcx+0xb2/1)",
+    "rcx at 0x5905f46 <- 0x5905f3e mov rcx, qword ptr [rsp + 0x80]",
+    "frame 0x80/8 at 0x5905f3e <- 0x5905d41 mov qword ptr [rsp + 0x80], rdx",
+    "argument rdx",
+]
+TWIN_MARKER_WRITERS = ["0x5907234 mov byte ptr [rsp + 0x4c4], al", "0x59072fb memcpy"]
+TWIN_USERS = {"+0x100": ["frame 0x1110/20 at 0x590710a <- 0x59070c1 call 0x50bd800 record +0x100"],
+              "+0x228": ["frame 0xec0/20 at 0x590711d <- 0x59070e6 call 0x50bd800 record +0x100"]}
+TWIN_PAIR = {"rcx at 0x5906f0d": ["0x5906ede"], "rcx at 0x5906f58": ["0x5906ede"], "r12 at 0x5906f22": ["0x5906b7d"],
+             "r12 at 0x5906f3f": ["0x5906b7d"], "r15 at 0x5906f3a": ["0x5906b74"]}
+TWIN_STAGED = {"0x570": ["0x59067cd"], "0x580": ["0x59067dc"], "0x584": ["0x59067be"]}
+TWIN_FACTS = [
+    (0x5905D41, "mov qword ptr [rsp + 0x80], rdx"),
+    (0x5905F3E, "mov rcx, qword ptr [rsp + 0x80]"),
+    (0x5905F46, "movzx edi, byte ptr [rcx + 0xb2]"),
+    (0x5906026, "mov byte ptr [rsp + 0x20], dil"),
+    (0x59067B9, "movzx ecx, byte ptr [rsp + 0x20]"),
+    (0x59067BE, "mov byte ptr [rsp + 0x584], cl"),
+    (0x59067CD, "movaps xmmword ptr [rsp + 0x570], xmm0"),
+    (0x59067DC, "mov dword ptr [rsp + 0x580], ecx"),
+    (0x5906B74, "movzx r15d, byte ptr [rsp + 0x584]"),
+    (0x5906B7D, "lea r12, [rbp + 0xf8]"),
+    (0x5906EDE, "lea rcx, [rsp + 0x570]"),
+    (0x5906F0D, "mov eax, dword ptr [rcx + 0x10]"),
+    (0x5906F10, "mov dword ptr [rsp + 0x730], eax"),
+    (0x5906F17, "movups xmm0, xmmword ptr [rcx]"),
+    (0x5906F1A, "movaps xmmword ptr [rsp + 0x720], xmm0"),
+    (0x5906F22, "mov eax, dword ptr [r12 + 0x10]"),
+    (0x5906F27, "lea rdx, [rsp + 0x734]"),
+    (0x5906F2F, "mov dword ptr [rdx + 0x10], eax"),
+    (0x5906F32, "movups xmm0, xmmword ptr [r12]"),
+    (0x5906F37, "movups xmmword ptr [rdx], xmm0"),
+    (0x5906F3A, "test r15b, r15b"),
+    (0x5906F3D, "je 0x5906fac"),
+    (0x5906F3F, "mov eax, dword ptr [r12 + 0x10]"),
+    (0x5906F44, "mov dword ptr [rsp + 0x830], eax"),
+    (0x5906F4B, "movups xmm0, xmmword ptr [r12]"),
+    (0x5906F50, "movaps xmmword ptr [rsp + 0x820], xmm0"),
+    (0x5906F58, "mov eax, dword ptr [rcx + 0x10]"),
+    (0x5906F5B, "lea rdx, [rsp + 0x834]"),
+    (0x5906F63, "mov dword ptr [rdx + 0x10], eax"),
+    (0x5906F66, "movups xmm0, xmmword ptr [rcx]"),
+    (0x5906F69, "movups xmmword ptr [rdx], xmm0"),
+    (0x5906F6C, "mov rax, qword ptr [rsp + 0x840]"),
+    (0x5906F74, "mov qword ptr [rsp + 0x5c0], rax"),
+    (0x5906F7C, "movdqa xmm0, xmmword ptr [rsp + 0x820]"),
+    (0x5906F85, "mov eax, dword ptr [rsp + 0x830]"),
+    (0x5906F8C, "mov dword ptr [rsp + 0x5b0], eax"),
+    (0x5906F93, "mov rax, qword ptr [rsp + 0x834]"),
+    (0x5906F9B, "mov qword ptr [rsp + 0x5b4], rax"),
+    (0x5906FA3, "mov eax, dword ptr [rsp + 0x83c]"),
+    (0x5906FAA, "jmp 0x5906fea"),
+    (0x5906FAC, "mov rax, qword ptr [rsp + 0x740]"),
+    (0x5906FB4, "mov qword ptr [rsp + 0x5c0], rax"),
+    (0x5906FBC, "movdqa xmm0, xmmword ptr [rsp + 0x720]"),
+    (0x5906FC5, "mov eax, dword ptr [rsp + 0x730]"),
+    (0x5906FCC, "mov dword ptr [rsp + 0x5b0], eax"),
+    (0x5906FD3, "mov rax, qword ptr [rsp + 0x734]"),
+    (0x5906FDB, "mov qword ptr [rsp + 0x5b4], rax"),
+    (0x5906FE3, "mov eax, dword ptr [rsp + 0x73c]"),
+    (0x5906FEA, "mov dword ptr [rsp + 0x5bc], eax"),
+    (0x5906FF1, "movdqa xmmword ptr [rsp + 0x5a0], xmm0"),
+    (0x5906FFA, "lea rax, [rsp + 0x5a0]"),
+    (0x5907002, "mov qword ptr [rsp + 0x6c0], rax"),
+    (0x59070AF, "lea rdi, [rsp + 0x1010]"),
+    (0x59070B7, "lea rsi, [rsp + 0x6c0]"),
+    (0x59070BF, "xor edx, edx"),
+    (0x59070C1, "call 0x50bd800"),
+    (0x59070C6, "mov byte ptr [rsp + 0xe0], r15b"),
+    (0x59070CE, "lea rbx, [rsp + 0xdc0]"),
+    (0x59070D6, "mov rdi, rbx"),
+    (0x59070D9, "lea rsi, [rsp + 0x6c0]"),
+    (0x59070E1, "mov edx, 1"),
+    (0x59070E6, "call 0x50bd800"),
+    (0x590722C, "movzx eax, byte ptr [rsp + 0xe0]"),
+    (0x5907234, "mov byte ptr [rsp + 0x4c4], al"),
+    (0x590730D, "movzx ecx, byte ptr [rsp + 0x4c4]"),
+] + [
+    (0x50BD811, "mov ebp, edx"),
+    (0x50BD816, "mov rbx, rdi"),
+    (0x50BD819, "mov rax, qword ptr [rsi]"),
+    (0x50BD81C, "xor ecx, ecx"),
+    (0x50BD81E, "test edx, edx"),
+    (0x50BD820, "mov edx, 0x14"),
+    (0x50BD825, "cmove rdx, rcx"),
+    (0x50BD829, "mov ecx, dword ptr [rax + rdx + 0x10]"),
+    (0x50BD82D, "mov dword ptr [rsp + 0x80], ecx"),
+    (0x50BD834, "movups xmm0, xmmword ptr [rax + rdx]"),
+    (0x50BD838, "movaps xmmword ptr [rsp + 0x70], xmm0"),
+    (0x50BDBB7, "mov eax, dword ptr [rsp + 0x80]"),
+    (0x50BDBBE, "mov dword ptr [rbx + 0x110], eax"),
+    (0x50BDBC4, "movaps xmm0, xmmword ptr [rsp + 0x70]"),
+    (0x50BDBC9, "movups xmmword ptr [rbx + 0x100], xmm0"),
+    (0x50BDBD0, "mov qword ptr [rbx], 1"),
+    (0x50BDC60, "mov qword ptr [rsp + 0x68], rcx"),
+    (0x50BDC65, "lea rcx, [rsp + 0x68]"),
+    (0x50BDC6A, "mov qword ptr [rsp + 0xa0], rcx"),
+    (0x50BDC87, "lea rdx, [rsp + 0xa0]"),
+]
+# Side-record builders: the frame copy of users[edx] that reaches the record stores.
+BUILDER_LOADS = {BUILDER: ((0x22EFDC0, 0x60, 16), (0x22EFDCC, 0x70, 4)),
+                 TWIN_BUILDER: ((0x50BDBC4, 0x70, 16), (0x50BDBB7, 0x80, 4))}
+BUILDER_REACHING = {BUILDER: {"0x22efdc0 frame 0x60": ["0x22efa95"], "0x22efdcc frame 0x70": ["0x22efa8d"]},
+                    TWIN_BUILDER: {"0x50bdbc4 frame 0x70": ["0x50bd838"], "0x50bdbb7 frame 0x80": ["0x50bd82d"]}}
+BUILDER_ESCAPES = {BUILDER: ["0x22efe5d memory 0x58"], TWIN_BUILDER: ["0x50bdc6a memory 0x68"]}
 
 # Instruction facts (capstone, Intel syntax) the reading in README depends on.
 FACTS = [
@@ -140,6 +265,11 @@ FACTS = [
     (0x22EFDCC, "mov eax, dword ptr [rsp + 0x70]"),
     (0x22EFDD0, "mov dword ptr [rbx + 0x110], eax"),
     (0x22EFDD6, "mov qword ptr [rbx], 1"),
+    # The builder's only frame escape on a path to those loads: the 8-byte slot 0x58, below them.
+    (0x22EFE53, "mov qword ptr [rsp + 0x58], rcx"),
+    (0x22EFE58, "lea rcx, [rsp + 0x58]"),
+    (0x22EFE5D, "mov qword ptr [rsp + 0x100], rcx"),
+    (0x22EFE7A, "lea rdx, [rsp + 0x100]"),
     # Records 0 and 1 become fill +0 and +0x128; the fill's word 0; the marker.
     (0x23F1E78, "lea rdi, [rsp + 0x2ba]"),
     (0x23F1E80, "lea rsi, [rsp + 0xcb0]"),
@@ -184,17 +314,25 @@ USERS = ["frame 0x8f0/20 at 0x23f1de0 <- 0x23f1d9f call 0x22efa60 record +0x100"
 
 # One- and two-byte patches; each must make at least one check fail.
 CONTROLS = [
-    ({0x23F0C34: 0xB3}, "0x23f0c31 reads order +0xb3"),
-    ({0x23F0D04: 0x58}, "0x23f0d00 stores s to frame 0x58"),
-    ({0x23F149B: 0x15}, "0x23f1497 stages s at frame 0x715"),
-    ({0x23F184E: 0x15}, "0x23f184a loads ebp from frame 0x715"),
-    ({0x23F1F11: 0x35}, "0x23f1f0d stores the marker at fill +0x285"),
-    ({0x23F1C1B: 0x75}, "0x23f1c1b je -> jne (pair order inverted)"),
-    ({0x23F0DCE: 0x00}, "0x23f0dcd xor al, 0 (book half s instead of s ^ 1)"),
-    ({0x22EFA86: 0x45}, "0x22efa85 cmove -> cmovne (record i takes users[1 - i])"),
-    ({0x23F0B68: 0x99, 0x23F0B69: 0x01}, "0x23f0b67 jumps to 0x23f0d05, past the frame 0x50 store"),
-    ({0x23F1E84: 0xB8}, "0x23f1e80 copies the fill body from frame 0xcb8"),
-    ({0x23F1DB8: 0x00}, "0x23f1db7 builds the second record with edx = 0"),
+    ({0x23F0C34: 0xB3}, 0x23F0C31, "movzx edi, byte ptr [rcx + 0xb3]", "0x23f0c31 reads order +0xb3"),
+    ({0x23F0D04: 0x58}, 0x23F0D00, "mov byte ptr [rsp + 0x58], dil", "0x23f0d00 stores s to frame 0x58"),
+    ({0x23F149A: 0x15}, 0x23F1497, "mov byte ptr [rsp + 0x715], dl", "0x23f1497 stages s at frame 0x715"),
+    ({0x23F184E: 0x15}, 0x23F184A, "movzx ebp, byte ptr [rsp + 0x715]", "0x23f184a loads ebp from frame 0x715"),
+    ({0x23F1F11: 0x35}, 0x23F1F0D, "mov byte ptr [rsp + 0x535], bpl", "0x23f1f0d stores the marker at fill +0x285"),
+    ({0x23F1C1B: 0x75}, 0x23F1C1B, "jne 0x23f1c88", "0x23f1c1b je -> jne (pair order inverted)"),
+    ({0x23F0DCE: 0x00}, 0x23F0DCD, "xor al, 0", "0x23f0dcd xor al, 0 (book half s instead of s ^ 1)"),
+    ({0x22EFA87: 0x45}, 0x22EFA85, "cmovne rdx, rcx", "0x22efa85 cmove -> cmovne (record i takes users[1 - i])"),
+    ({0x23F0B68: 0x99, 0x23F0B69: 0x01}, 0x23F0B67, "jmp 0x23f0d05",
+     "0x23f0b67 jumps to 0x23f0d05, past the frame 0x50 store"),
+    ({0x23F1E84: 0xB8}, 0x23F1E80, "lea rsi, [rsp + 0xcb8]", "0x23f1e80 copies the fill body from frame 0xcb8"),
+    ({0x23F1DB8: 0x00}, 0x23F1DB7, "mov edx, 0", "0x23f1db7 builds the second record with edx = 0"),
+    ({0x5905F49: 0xB3}, 0x5905F46, "movzx edi, byte ptr [rcx + 0xb3]", "twin 0x5905f46 reads order +0xb3"),
+    ({0x5906F3D: 0x75}, 0x5906F3D, "jne 0x5906fac", "twin 0x5906f3d je -> jne (pair order inverted)"),
+    ({0x5907237: 0xC5}, 0x5907234, "mov byte ptr [rsp + 0x4c5], al", "twin 0x5907234 stores the marker at fill +0x285"),
+    ({0x50BD827: 0x45}, 0x50BD825, "cmovne rdx, rcx", "twin builder 0x50bd825 cmove -> cmovne"),
+    ({0x590DCA9: 0xB3}, 0x590DCA6, "movzx edi, byte ptr [rcx + 0xb3]", "twin 0x590dca6 reads order +0xb3"),
+    ({0x590EE42: 0x00}, 0x590EE41, "mov edx, 0", "twin 0x590ee41 builds the second record with edx = 0"),
+    ({0x50BE537: 0x45}, 0x50BE535, "cmovne rdx, rcx", "twin builder 0x50be535 cmove -> cmovne"),
 ]
 
 
@@ -232,6 +370,128 @@ def render(step, by_va):
     return line
 
 
+def twin_text(text_, d):
+    """A first-twin address or text moved to the twin d bytes later: its code moves by d, the
+    builder it calls by the builders' distance."""
+    def move(m):
+        v = int(m.group(0), 16)
+        if TWIN <= v < TWIN_EXTENTS[TWIN]:
+            return "%#x" % (v + d)
+        if d and TWIN_BUILDER <= v < TWIN_EXTENTS[TWIN_BUILDER]:
+            return "%#x" % (v + TWIN2_BUILDER - TWIN_BUILDER)
+        return m.group(0)
+    return re.sub(r"0x[0-9a-fA-F]+", move, text_)
+
+
+def prologue_of(rows):
+    """rsp offset above the body before each prologue instruction: pushes, subs, the stack probe."""
+    seq = []
+    for r in rows:
+        if r.mnemonic == "push":
+            seq.append((r.address, 8))
+        elif r.mnemonic == "sub" and r.op_str.startswith("rsp, "):
+            seq.append((r.address, int(r.op_str.split(", ")[1], 0)))
+        elif r.mnemonic in ("mov", "or") and r.op_str.startswith("qword ptr [rsp]"):
+            seq.append((r.address, 0))
+        else:
+            break
+    out, cur = {}, sum(n for _, n in seq)
+    for va, n in seq:
+        out[va] = cur
+        cur -= n
+    return out
+
+
+def tables_of(blob, image, rows):
+    """Jump tables: a rip-relative lea up to 8 instructions before a register jump gives the base;
+    entries are taken while they land on instruction starts."""
+    starts, out = {r.address for r in rows}, {}
+    for i, r in enumerate(rows):
+        if r.mnemonic == "jmp" and r.operands[0].type == X.X86_OP_REG:
+            for p in reversed(rows[max(0, i - 8):i]):
+                if p.mnemonic == "lea" and p.operands[1].mem.base == X.X86_REG_RIP:
+                    base = p.address + p.size + p.operands[1].mem.disp
+                    targets = []
+                    for k in range(32):
+                        t = base + struct.unpack_from("<i", blob, image.offset(base) + 4 * k)[0]
+                        if t not in starts:
+                            break
+                        targets.append(t)
+                    out[r.address] = targets
+                    break
+    return out
+
+
+def frame_of(image, blob, lo, records=None):
+    hi = image.fde(lo)[1]
+    md, rows = fl.decode(bytes(blob[image.offset(lo):image.offset(lo) + hi - lo]), lo)
+    f = fl.Flow(md, rows, tables_of(blob, image, rows))
+    return rows, f, fl.Frame(f, prologue_of(rows), COPY_SLOT, records)
+
+
+def walk(f, fr, va, loc):
+    """fr.trace rendered, each step with the use it explains."""
+    out, at = [], (va,)
+    for s in fr.trace(va, loc):
+        if s[0] == "def":
+            out.append(render(s + (at,), f.by_va))
+            at = s[2]
+        else:
+            out.append(render(s, f.by_va))
+    return out
+
+
+def reaching_text(f, fr, use, writers):
+    hits, bare = fr.reaching(use, writers)
+    return ["%#x" % v for v in hits] + (["entry"] if bare else [])
+
+
+def analyse_twin(image, blob, F, md_text):
+    d = F - TWIN
+    t = lambda va: int(twin_text("%#x" % va, d), 16)
+    rows, f, fr = frame_of(image, blob, F, {t(va): 0x128 for va in TWIN_RECORDS})
+    pro = prologue_of(rows)
+    store, uses = t(TWIN_STORE), [t(u) for u in TWIN_USES]
+    rec = {"fde": ["%#x" % F, "%#x" % image.fde(F)[1]], "instructions": len(rows), "blocks": len(f.blocks)}
+    rec["tables"] = [len(v) for _, v in sorted(tables_of(blob, image, rows).items())]
+    shape = [f.by_va[v].mnemonic for v in fr.rsp_writers]
+    rec["rsp_writers"] = ["%#x %s" % (v, m) for v, m in zip(fr.rsp_writers, shape)]
+    rec["rsp_prologue_epilogue_only"] = (fr.rsp_writers[:8] == [va for va in pro if f.by_va[va].mnemonic in ("push", "sub")]
+                                         and shape[8:] == ["add"] + ["pop"] * 6 + ["ret"])
+    rec["wild_frame_writes"] = ["%#x" % v for v in fr.wild]
+    rec["marker_writers"] = ["%#x %s" % (va, "memcpy" if va in fr.copies else text(f.by_va[va]))
+                             for va in fr.defs_of_byte(TWIN_FILL + 0x284)]
+    op = f.by_va[store].operands[1]
+    rec["chain"] = walk(f, fr, store, ("reg", fl.family(f.md, op.reg))) if op.type == X.X86_OP_REG else ["not a register store"]
+    rec["fill_users"] = {"+%#x" % k: walk(f, fr, store, ("frame", TWIN_FILL + k, 20))[-1:] for k in (0x100, 0x228)}
+    rec["record_edx"] = {"%#x" % t(va): (fr.state_in[t(va)].get("rdx") or (None, None))[1] for va in TWIN_RECORDS}
+    rec["pair_inputs"] = {}
+    for use, reg in ((0x5906F0D, "rcx"), (0x5906F58, "rcx"), (0x5906F22, "r12"), (0x5906F3F, "r12"), (0x5906F3A, "r15")):
+        rec["pair_inputs"]["%s at %#x" % (reg, t(use))] = reaching_text(f, fr, t(use), fr.reg_defs(reg))
+    rec["staged"] = {"%#x" % k: reaching_text(f, fr, t(0x5906F0D), fr.defs_of_byte(k)) for k in (0x570, 0x580, 0x584)}
+    rec["order"] = {"side read dominates the store": not f.reachable(f.start, store, {t(TWIN_SIDE_READ)}),
+                    "staging dominates the side read": not f.reachable(f.start, t(TWIN_SIDE_READ), {t(TWIN_STAGE)}),
+                    "side read reaches staging": f.reachable(t(TWIN_SIDE_READ), t(TWIN_STAGE), ())}
+    rec["fill_escapes_between_store_and_uses"] = sorted({"%#x %s %#x" % (a, w, k) for a, w, k in fr.escapes
+                                                         if TWIN_FILL <= k < TWIN_FILL + 0x288
+                                                         and f.reachable(store, a, ())
+                                                         and any(f.reachable(a, u, ()) for u in uses)})
+    rec["facts"] = ["%#x %s" % (t(va), text(disasm(md_text, blob, image, t(va)))) for va, _ in TWIN_FACTS]
+    return rec
+
+
+def builder_reaching(image, blob, B, loads):
+    rows, f, fr = frame_of(image, blob, B)
+    out = {}
+    for use, k, size in loads:
+        writers = [va for va, kk, n in fr.writes if kk < k + size and k < kk + n]
+        out["%#x frame %#x" % (use, k)] = reaching_text(f, fr, use, writers)
+    # Frame pointers at or below the copies that escape on a path to the loads.
+    out["escapes"] = sorted({"%#x %s %#x" % e for e in fr.escapes if e[2] <= max(k for _, k, _ in loads)
+                             and any(f.reachable(e[0], use, ()) for use, _, _ in loads)})
+    return out
+
+
 def analyse(image, patches=None):
     blob = bytearray(image.blob)
     for va, value in (patches or {}).items():
@@ -252,17 +512,7 @@ def analyse(image, patches=None):
     fr = fl.Frame(f, PROLOGUE, COPY_SLOT, RECORDS)
     md_text = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
-    # Trace with the use va recorded on each step for rendering.
-    def walk(va, loc):
-        steps = fr.trace(va, loc)
-        out, at = [], (va,)
-        for s in steps:
-            if s[0] == "def":
-                out.append(render(s + (at,), f.by_va))
-                at = s[2]
-            else:
-                out.append(render(s, f.by_va))
-        return out
+    rec_walk = lambda va, loc: walk(f, fr, va, loc)
 
     rec = {}
     rec["fde"] = ["%#x" % lo, "%#x" % hi]
@@ -273,9 +523,9 @@ def analyse(image, patches=None):
     rec["rsp_writers"] = ["%#x" % v for v in fr.rsp_writers]
     rec["wild_frame_writes"] = ["%#x" % v for v in fr.wild]
     rec["memcpy_calls"] = {"%#x" % va: ["%#x" % d, "%#x" % s, "%#x" % n] for va, (d, s, n) in sorted(fr.copies.items())}
-    rec["chain"] = walk(STORE, ("reg", "rbp"))
-    rec["fill_users"] = {"+0x100": walk(FIRST_READ, ("frame", FILL + 0x100, 20)),
-                         "+0x228": walk(FIRST_READ, ("frame", FILL + 0x228, 20))}
+    rec["chain"] = rec_walk(STORE, ("reg", "rbp"))
+    rec["fill_users"] = {"+0x100": rec_walk(FIRST_READ, ("frame", FILL + 0x100, 20)),
+                         "+0x228": rec_walk(FIRST_READ, ("frame", FILL + 0x228, 20))}
     rec["record_edx"] = {"%#x" % va: fr.state_in[va].get("rdx") and fr.state_in[va]["rdx"][1] for va in RECORDS}
     rec["marker_writers"] = ["%#x %s" % (va, "memcpy" if va in fr.copies else text(f.by_va[va]))
                              for va in fr.defs_of_byte(MARKER)]
@@ -311,6 +561,15 @@ def analyse(image, patches=None):
                                                  if op.type == X.X86_OP_MEM and op.access & capstone.CS_AC_WRITE),
                             "calls": sum(1 for r in srows if X.X86_GRP_CALL in r.groups)}
     rec["facts"] = ["%#x %s" % (va, text(disasm(md_text, blob, image, va))) for va, _ in FACTS]
+    rec["generic_prologue_and_tables_equal_pinned"] = prologue_of(rows) == PROLOGUE and tables_of(blob, image, rows) == tables
+    rec["fill_escapes_between_store_and_uses"] = sorted({"%#x %s %#x" % (a, w, k) for a, w, k in fr.escapes
+                                                         if FILL <= k < FILL + 0x288 and f.reachable(STORE, a, ())
+                                                         and any(f.reachable(a, u, ()) for u in (0x23F2006, 0x23F2089, 0x23F20A4))})
+    rec["twins"] = {"%#x" % F: analyse_twin(image, blob, F, md_text) for F in (TWIN, TWIN2)}
+    rec["builders"] = {}
+    for B in (BUILDER, TWIN_BUILDER, TWIN2_BUILDER):
+        loads = BUILDER_LOADS.get(B) or tuple((u + B - TWIN_BUILDER, k, n) for u, k, n in BUILDER_LOADS[TWIN_BUILDER])
+        rec["builders"]["%#x" % B] = builder_reaching(image, blob, B, loads)
     return rec
 
 
@@ -344,6 +603,35 @@ def check(rec):
     want("staging before the loop, 0x23f2fa6 after it", not any(rec["loop"].values()))
     want("special check writes nothing", (rec["special_check"]["memory_writes"], rec["special_check"]["calls"]) == (0, 0))
     want("facts", rec["facts"] == ["%#x %s" % f for f in FACTS])
+    want("generic prologue and tables", rec["generic_prologue_and_tables_equal_pinned"])
+    want("fill escapes", rec["fill_escapes_between_store_and_uses"] == [
+        "0x23f174b r9 0x2b0", "0x23f2089 rdx 0x2b0", "0x23f27aa rdi 0x2b0", "0x23f27b7 rdi 0x2b0"])
+    for F in (TWIN, TWIN2):
+        tw, d, name = rec["twins"]["%#x" % F], F - TWIN, "twin %#x " % F
+        sh = lambda v: twin_text(v, d)
+        want(name + "fde", tw["fde"] == ["%#x" % F, "%#x" % TWIN_EXTENTS[F]])
+        want(name + "tables", tw["tables"] == [5, 4, 4])
+        want(name + "rsp", tw["rsp_prologue_epilogue_only"] and len(tw["rsp_writers"]) == 16)
+        want(name + "no wild frame writes", tw["wild_frame_writes"] == [])
+        want(name + "marker writers", tw["marker_writers"] == [sh(w) for w in TWIN_MARKER_WRITERS])
+        want(name + "chain", tw["chain"] == [sh(c) for c in TWIN_CHAIN])
+        want(name + "fill users", tw["fill_users"] == {k: [sh(x_) for x_ in v] for k, v in TWIN_USERS.items()})
+        want(name + "record edx", tw["record_edx"] == {sh("%#x" % va): i for i, va in enumerate(TWIN_RECORDS)})
+        want(name + "pair inputs", tw["pair_inputs"] == {sh(k): [sh(x_) for x_ in v] for k, v in TWIN_PAIR.items()})
+        want(name + "staged", tw["staged"] == {k: [sh(x_) for x_ in v] for k, v in TWIN_STAGED.items()})
+        want(name + "order", tw["order"] == {"side read dominates the store": True, "staging dominates the side read": True,
+                                             "side read reaches staging": False})
+        want(name + "fill escapes", len(tw["fill_escapes_between_store_and_uses"]) == 4
+             and sh("0x5907396 rdx 0x240") in tw["fill_escapes_between_store_and_uses"])
+        want(name + "facts", tw["facts"] == [sh("%#x %s" % fact) for fact in TWIN_FACTS])
+    expect, escapes = dict(BUILDER_REACHING), dict(BUILDER_ESCAPES)
+    expect[TWIN2_BUILDER] = {twin_text(k, TWIN2 - TWIN): [twin_text(v, TWIN2 - TWIN) for v in vs]
+                             for k, vs in BUILDER_REACHING[TWIN_BUILDER].items()}
+    escapes[TWIN2_BUILDER] = [twin_text(e, TWIN2 - TWIN) for e in BUILDER_ESCAPES[TWIN_BUILDER]]
+    for B, want_reaching in expect.items():
+        got = dict(rec["builders"]["%#x" % B])
+        want("builder %#x escapes" % B, got.pop("escapes") == escapes[B])
+        want("builder %#x reaching" % B, got == want_reaching)
     return bad
 
 
@@ -359,26 +647,33 @@ def main():
         require(image.blob[off:off + 2] == b"\xff\x15", "call site %#x" % site)
         require(site + 6 + struct.unpack_from("<i", image.blob, off + 2)[0] == slot, "call slot %#x" % site)
     require(COPY_SLOT not in relative, "memcpy slot is not RELATIVE")
-    # capstone and the shared interpreter agree on every instruction boundary of the FDE.
-    xs = x.decode_range(image, MATCH, EXTENTS[MATCH])
+    for va, end in TWIN_EXTENTS.items():
+        require(image.fde(va) == (va, end), "FDE %#x" % va)
     rec = analyse(image)
-    lo = image.offset(MATCH)
-    _, rows = fl.decode(image.blob[lo:lo + EXTENTS[MATCH] - MATCH], MATCH)
-    require([r.va for r in xs] == [r.address for r in rows], "decoder boundaries")
+    # capstone and the shared interpreter agree on every instruction boundary of the three FDEs.
+    for F, end in ((MATCH, EXTENTS[MATCH]), (TWIN, TWIN_EXTENTS[TWIN]), (TWIN2, TWIN_EXTENTS[TWIN2])):
+        xs = x.decode_range(image, F, end)
+        lo = image.offset(F)
+        _, rows = fl.decode(image.blob[lo:lo + end - F], F)
+        require([r.va for r in xs] == [r.address for r in rows], "decoder boundaries %#x" % F)
     rec["x86_115_boundaries_equal"] = True
     failed = check(rec)
     require(not failed, "claims: %r" % failed)
     controls = []
-    for patch, label in CONTROLS:
+    md_text = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    for patch, at, patched, label in CONTROLS:
+        blob = bytearray(image.blob)
         for va in patch:
             require(image.blob[image.offset(va)] != patch[va], "control byte %#x" % va)
+            blob[image.offset(va)] = patch[va]
+        require(text(disasm(md_text, blob, image, at)) == patched, "control decodes: " + label)
         try:
             bad = check(analyse(image, patch))
         except (ValueError, KeyError, StopIteration) as error:
             bad = ["error: %s" % str(error)[:80]]
         require(bad, "control not detected: " + label)
         controls.append({"patch": {"%#x" % k: "%02x->%02x" % (image.blob[image.offset(k)], v) for k, v in patch.items()},
-                         "label": label, "failed": bad})
+                         "decodes": "%#x %s" % (at, patched), "label": label, "failed": bad})
     rec["controls"] = controls
     record = {"target_sha256": SHA, "capstone": capstone.__version__,
               "x86_115_sha256": hashlib.sha256((ROOT / "tools/x86_115.py").read_bytes()).hexdigest(),
@@ -396,7 +691,19 @@ def main():
             rec["nearest_escape_below_0x700"]),
         "0x421a520: %d instructions, %d memory writes, %d calls" % (
             rec["special_check"]["instructions"], rec["special_check"]["memory_writes"], rec["special_check"]["calls"]),
-        "%d instruction facts; controls %d/%d detected" % (len(rec["facts"]), len(controls), len(CONTROLS))]
+        "fill escapes between the marker store and its uses: %s" % ", ".join(rec["fill_escapes_between_store_and_uses"])]
+    for F, tw in rec["twins"].items():
+        lines += ["twin %s..%s: %d instructions, %d blocks, jump tables %s; fill +0x284 writers: %s" % (
+            F, tw["fde"][1], tw["instructions"], tw["blocks"], tw["tables"], ", ".join(tw["marker_writers"]))]
+        lines += ["  " + c for c in tw["chain"]]
+        lines += ["  fill +0x100 <- %s; fill +0x228 <- %s; builder edx %s" % (
+            tw["fill_users"]["+0x100"][0].split(" <- ")[1], tw["fill_users"]["+0x228"][0].split(" <- ")[1],
+            list(tw["record_edx"].values()))]
+    lines += ["builders: " + "; ".join("%s %s" % (B, {k: v for k, v in r.items() if k != "escapes"})
+                                        for B, r in rec["builders"].items()),
+              "%d + %d + %d instruction facts; controls %d/%d detected" % (
+                  len(rec["facts"]), len(rec["twins"]["%#x" % TWIN]["facts"]), len(rec["twins"]["%#x" % TWIN2]["facts"]),
+                  len(controls), len(CONTROLS))]
     summary = "\n".join(lines) + "\n"
     if sys.argv[1:] == ["--write"]:
         (HERE / "records.json").write_text(out)
