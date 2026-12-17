@@ -1,0 +1,12 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+registry+ entries in Cargo.lock: 0
+$ census.py --write (three builds)
+('foundation', '') 45 55913
+('foundation', 'rust-core') 15 8235
+('foundation', 'vendored-crates') 1 1051
+windows 61 bytes 65199 {'operand or attribution check': 6}
+$ census.py --register
+registered research/byte-windows/foundation-p07-seqmap-rmp.json 61 windows
+$ census.py --verify --rebuild (three builds)
+verified 61 windows 65199 bytes 58292 raw-equal
