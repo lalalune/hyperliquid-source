@@ -45,7 +45,11 @@ pub mod runtime_utils;
 pub mod scheduled;
 pub mod short_string;
 pub mod sleep_retry;
+#[cfg(feature = "tokio-supervision")]
+pub mod supervision;
 pub mod time;
+#[cfg(feature = "tokio-supervision")]
+pub mod worker;
 pub mod wallet_result;
 
 pub use node115_billion_remainder as billion_remainder;
