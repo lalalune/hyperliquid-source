@@ -1,0 +1,246 @@
+{
+ "address_rows": 99,
+ "census_controls": [
+  {
+   "rejected": true,
+   "what": "pending argument becomes r12 at 0x5484bdd (mov r9, r12)"
+  },
+  {
+   "rejected": true,
+   "what": "call at 0x422840a retargeted from the check to the wrapper"
+  }
+ ],
+ "check_rows": 2000,
+ "patch_controls": [
+  {
+   "bytes": "64->65",
+   "check_rows_changed": 198,
+   "detected": true,
+   "sequence_rows_changed": 269,
+   "va": "0x42280a5",
+   "what": "check: ring window 100 -> 101"
+  },
+  {
+   "bytes": "90->91",
+   "check_rows_changed": 125,
+   "detected": true,
+   "sequence_rows_changed": 25,
+   "va": "0x422809f",
+   "what": "check: ring window 400 -> 401"
+  },
+  {
+   "bytes": "00->01",
+   "check_rows_changed": 90,
+   "detected": true,
+   "sequence_rows_changed": 2170,
+   "va": "0x42281aa",
+   "what": "check: upper bound 86,400,000 -> 86,400,001"
+  },
+  {
+   "bytes": "40->41",
+   "check_rows_changed": 106,
+   "detected": true,
+   "sequence_rows_changed": 0,
+   "va": "0x42281b1",
+   "what": "check: tight upper bound 86,280,000 -> 86,280,001"
+  },
+  {
+   "bytes": "00->01",
+   "check_rows_changed": 52,
+   "detected": true,
+   "sequence_rows_changed": 805,
+   "va": "0x42281da",
+   "what": "check: lower bound 172,800,000 -> 172,800,001"
+  },
+  {
+   "bytes": "40->41",
+   "check_rows_changed": 47,
+   "detected": true,
+   "sequence_rows_changed": 0,
+   "va": "0x42281d5",
+   "what": "check: tight lower bound 172,680,000 -> 172,680,001"
+  },
+  {
+   "bytes": "64->65",
+   "check_rows_changed": 0,
+   "detected": true,
+   "sequence_rows_changed": 1599,
+   "va": "0x422843f",
+   "what": "wrapper: trim window 100 -> 101"
+  },
+  {
+   "bytes": "90->91",
+   "check_rows_changed": 0,
+   "detected": true,
+   "sequence_rows_changed": 339,
+   "va": "0x422843a",
+   "what": "wrapper: trim window 400 -> 401"
+  },
+  {
+   "bytes": "00->01",
+   "check_rows_changed": 0,
+   "detected": true,
+   "sequence_rows_changed": 2737,
+   "va": "0x42283f7",
+   "what": "wrapper: second flag byte 0 -> 1"
+  },
+  {
+   "bytes": "01->00",
+   "check_rows_changed": 0,
+   "detected": true,
+   "sequence_rows_changed": 607,
+   "va": "0x4228340",
+   "what": "wrapper: set-a/set-b hit no longer selects 400"
+  },
+  {
+   "bytes": "94->95",
+   "check_rows_changed": 0,
+   "detected": true,
+   "sequence_rows_changed": 2330,
+   "va": "0x42283d1",
+   "what": "wrapper: third inline compare sete -> setne"
+  }
+ ],
+ "reachability": {
+  "references": {
+   "0x4228080": [
+    {
+     "insn": "call 0x4228080",
+     "site": "0x422840a",
+     "size": 5
+    }
+   ],
+   "0x4228310": [],
+   "0x64e7ef0": [
+    {
+     "insn": "call qword ptr [rip + 0x387179e]",
+     "site": "0x2c7674c",
+     "size": 6
+    },
+    {
+     "insn": "call qword ptr [rip + 0x106330a]",
+     "site": "0x5484be0",
+     "size": 6
+    },
+    {
+     "insn": "call qword ptr [rip + 0x1062a4a]",
+     "site": "0x54854a0",
+     "size": 6
+    },
+    {
+     "insn": "call qword ptr [rip + 0xeda2ce]",
+     "site": "0x560dc1c",
+     "size": 6
+    },
+    {
+     "insn": "call qword ptr [rip + 0xeda1de]",
+     "site": "0x560dd0c",
+     "size": 6
+    }
+   ]
+  },
+  "relocations": [
+   {
+    "addend": "0x4228310",
+    "slot": "0x64e7ef0",
+    "type": 8
+   }
+  ],
+  "slot_callers": [
+   {
+    "fde": "0x2c766e0..0x2c767c9",
+    "pending_argument": "xor r9d, r9d",
+    "site": "0x2c7674c"
+   },
+   {
+    "fde": "0x54848e0..0x548519f",
+    "pending_argument": "xor r9d, r9d",
+    "site": "0x5484be0"
+   },
+   {
+    "fde": "0x54851a0..0x5485a5f",
+    "pending_argument": "xor r9d, r9d",
+    "site": "0x54854a0"
+   },
+   {
+    "fde": "0x560dbb0..0x560dc99",
+    "pending_argument": "xor r9d, r9d",
+    "site": "0x560dc1c"
+   },
+   {
+    "fde": "0x560dca0..0x560dd89",
+    "pending_argument": "xor r9d, r9d",
+    "site": "0x560dd0c"
+   }
+  ],
+  "wrapper_flag_b_store": "0x42283f3 movb $0x0, 0x2d(%rsp)"
+ },
+ "restarts": 12,
+ "rust_corruption_controls": [
+  {
+   "column": 20,
+   "file": "check.tsv",
+   "line": 3,
+   "rust_test_exit": 101,
+   "what": "check success insertion position"
+  },
+  {
+   "column": 18,
+   "file": "check.tsv",
+   "line": 1,
+   "rust_test_exit": 101,
+   "what": "check rejection tag"
+  },
+  {
+   "column": 20,
+   "file": "check.tsv",
+   "line": 16,
+   "rust_test_exit": 101,
+   "what": "check upper bound word"
+  },
+  {
+   "column": 13,
+   "file": "sequences.tsv",
+   "line": 2,
+   "rust_test_exit": 101,
+   "what": "sequence ring digest"
+  },
+  {
+   "column": 8,
+   "file": "sequences.tsv",
+   "line": 3,
+   "rust_test_exit": 101,
+   "what": "sequence rejection tag"
+  },
+  {
+   "column": 11,
+   "file": "sequences.tsv",
+   "line": 2,
+   "rust_test_exit": 101,
+   "what": "sequence ring length"
+  }
+ ],
+ "sequence_rows": 2742,
+ "sequence_steps": 2710,
+ "tags": {
+  "check 1a2 pending=none": 305,
+  "check 1a2 pending=ring": 397,
+  "check 1a2 pending=tree": 406,
+  "check 61 pending=ring": 35,
+  "check 61 pending=tree": 42,
+  "check cb pending=none": 111,
+  "check cb pending=ring": 139,
+  "check cb pending=tree": 123,
+  "check cc pending=none": 61,
+  "check cc pending=ring": 74,
+  "check cc pending=tree": 61,
+  "check cd pending=none": 52,
+  "check cd pending=ring": 97,
+  "check cd pending=tree": 97,
+  "wrapper 1a2": 2000,
+  "wrapper cb": 333,
+  "wrapper cc": 141,
+  "wrapper cd": 236
+ },
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
