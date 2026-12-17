@@ -87,7 +87,11 @@ CLOCK_A = clock(2026, 351, 23415, 123456789)          # 2026-12-17 06:30:15.1234
 CLOCK_B = clock(2026, 351, 23415, 987654321)          # 2026-12-17 06:30:15.987654321
 CLOCK_MIDNIGHT = clock(2026, 365, 86399, 950000000)   # 2026-12-31 23:59:59.95
 CLOCK_LEAP = clock(2028, 59, 86399, 999999999)        # 2028-02-28 23:59:59.999999999
+CLOCK_LEAP_YEAR_END = clock(2028, 365, 86399, 950000000)  # 2028-12-30 23:59:59.95
 CLOCK_NEAR_MAX = clock(262142, 365, 86399, 950000000)
+# chrono marks a leap second with nanoseconds 1e9 or more. The wall-clock stub may return one; Utc::now does not.
+CLOCK_LEAP_STAYS = clock(2026, 365, 86399, 1500000000)
+CLOCK_LEAP_LEAVES = clock(2026, 365, 86399, 1950000000)
 BLOCK_TIME = clock(2026, 350, 100, 5)                 # Option<NaiveDateTime> Some at self +0xb58
 NO_BLOCK_TIME = struct.pack("<III", 0, 100, 5)        # date word 0: None
 
@@ -109,7 +113,10 @@ STATES = (
     ("block_line_shift_0x80", 0x30, ("block_line", 0, 0), BLOCK_TIME, 0x80, (CLOCK_A, CLOCK_B)),
     ("block_line_shift_midnight", 0x30, ("block_line", 0, 0), BLOCK_TIME, 1, (CLOCK_A, CLOCK_MIDNIGHT)),
     ("block_line_shift_leap_day", 0x30, ("block_line", 0, 0), BLOCK_TIME, 1, (CLOCK_A, CLOCK_LEAP)),
+    ("block_line_shift_leap_year_day_366", 0x30, ("block_line", 0, 0), BLOCK_TIME, 1, (CLOCK_A, CLOCK_LEAP_YEAR_END)),
     ("block_line_shift_max", 0x30, ("block_line", 0, 0), BLOCK_TIME, 1, (CLOCK_A, CLOCK_NEAR_MAX)),
+    ("block_line_shift_leap_second_stays", 0x30, ("block_line", 0, 0), BLOCK_TIME, 1, (CLOCK_A, CLOCK_LEAP_STAYS)),
+    ("block_line_shift_leap_second_leaves", 0x30, ("block_line", 0, 0), BLOCK_TIME, 1, (CLOCK_A, CLOCK_LEAP_LEAVES)),
 )
 COLUMNS = ("delta_row", "state", "users", "len", "cap", "time", "hash", "delta", "recorder", "mode", "block_number",
            "block_time", "shift", "clocks", "now_calls", "event_line", "block_line", "buffer", "releases", "drops")

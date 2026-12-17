@@ -6,7 +6,7 @@
    "name": "collector_jno_to_jo",
    "original": "0x71",
    "patched": "0x70",
-   "rows_changed": 119
+   "rows_changed": 140
   },
   {
    "address": "0x51fb3a1",
@@ -20,21 +20,21 @@
    "name": "collector_time_from_plus_4",
    "original": "0x00",
    "patched": "0x04",
-   "rows_changed": 98
+   "rows_changed": 119
   },
   {
    "address": "0x51ca517",
    "name": "recorder_event_line_je_to_jne",
    "original": "0x74",
    "patched": "0x75",
-   "rows_changed": 105
+   "rows_changed": 126
   },
   {
    "address": "0x51ca51c",
    "name": "recorder_buffer_cmp_2",
    "original": "0x01",
    "patched": "0x02",
-   "rows_changed": 84
+   "rows_changed": 105
   },
   {
    "address": "0x51ca544",
@@ -55,14 +55,14 @@
    "name": "recorder_shift_je_to_jne",
    "original": "0x84",
    "patched": "0x85",
-   "rows_changed": 42
+   "rows_changed": 63
   },
   {
    "address": "0x51ca746",
    "name": "recorder_block_number_lane_0x120",
    "original": "0x28",
    "patched": "0x20",
-   "rows_changed": 42
+   "rows_changed": 63
   }
  ],
  "delta_rows": 7,
@@ -73,13 +73,16 @@
  "local_decodes": {
   "0x15eda7e": "480fa5c7"
  },
- "rows": 119,
+ "rows": 140,
  "sequences": [
   "block_line:now>now>block_line>dealloc:users:0x14:0",
   "block_line_no_block_time:now>dealloc:users:0x14:0",
   "block_line_shift:now>now>block_line>dealloc:users:0x14:0",
   "block_line_shift_0x80:now>now>block_line>dealloc:users:0x14:0",
   "block_line_shift_leap_day:now>now>block_line>dealloc:users:0x14:0",
+  "block_line_shift_leap_second_leaves:now>now>block_line>dealloc:users:0x14:0",
+  "block_line_shift_leap_second_stays:now>now>block_line>dealloc:users:0x14:0",
+  "block_line_shift_leap_year_day_366:now>now>block_line>dealloc:users:0x14:0",
   "block_line_shift_max:now>now>block_line>dealloc:users:0x14:0",
   "block_line_shift_midnight:now>now>block_line>dealloc:users:0x14:0",
   "buffer_empty:now>grow:0->4",
@@ -106,6 +109,6 @@
    "inner@+0x0"
   ]
  },
- "states": 17,
+ "states": 20,
  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 }
