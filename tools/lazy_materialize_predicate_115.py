@@ -72,6 +72,12 @@ COPY_FIELDS = (("f58", "f80"), ("f68", "f88"), ("f48", "f98"),
                ("f40", "f90"), ("f78", "fa0"))
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def _need(mapping, field):
     if field not in mapping:
         raise ValueError("missing field: %s" % field)
@@ -99,9 +105,14 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     p78 = _need(elt, P78_FIELD) & MASK64
     if p78 != 0:
         return 0
-    status, result = oracle(obj, elt)
-    status &= 0xFF  # status is a byte
+    raw = oracle(obj, elt)
+    # Set the flag before reading the oracle's return at all: the
+    # native store precedes the status test, so a malformed status
+    # spelling (or a malformed return shape) must not leave the
+    # element unattempted and let a later call re-run the oracle.
     elt[FLAG_FIELD] = 1
+    status, result = raw
+    status = _exact_int(status, "status byte") & 0xFF
     if status != 0:
         if error_calls is not None:
             error_calls.append({
