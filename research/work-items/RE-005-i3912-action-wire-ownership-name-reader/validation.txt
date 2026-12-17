@@ -1,0 +1,245 @@
+RE-005 #3912 node115 broadcaster object-name reader
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Remote repository /home/user/jobs/3, Linux x86-64; static target inspection only.
+Base 120f0989056f10690d71bf72f5fde8537d040ba5
+Precommit git fetch origin main: PASS; dba82df53ca269e66e579898747a55ef5c6aa3d6
+No overlaps in 1,484 changed research paths; selected registry entry unchanged.
+
+make doctor verify: PASS (exit 0); work/round8-15/doctor-verify.log
+make -j2 reproduce: PASS (exit 0); work/round8-15/reproduce.log
+python3 -B research/work-items/RE-005-i3912-action-wire-ownership-name-reader/replay.py: PASS
+python3 -O -B research/work-items/RE-005-i3912-action-wire-ownership-name-reader/replay.py: PASS
+Full suite and catalogue checks deferred to coordinator as instructed.
+Rust 1.95.0 (59807616e 2026-04-14), Python 3.12.3, Capstone 5.0.7, pyelftools 0.33.
+
+Development outcomes preserved:
+- Initial fresh manifest without lock: exit 101, serde 1.0.229 is yanked.
+  Resolved offline using the repository's existing wave2 lock, then Cargo
+  pruned unused entries and recorded the actual vendored 1.0.152 dependency.
+  Final replays use --locked; no network dependency resolution was attempted.
+- Initial 1.0.154 experiment: 455-byte source extent, no nonrelocation
+  instruction differences, but panic location line 597 rather than 570.
+  This was not accepted as data equality. Final source is pinned vendored
+  1.0.152 with a declared source-prefix remap; full location bytes/relationships pass.
+- Exploratory object inspection tried to dereference an undefined ELF symbol
+  and raised TypeError. Final replay resolves across post-LTO object definitions.
+- Earlier branch-only EVM packet was absent from main; read with git show,
+  not copied or treated as a replay prerequisite. research/seeds does not exist;
+  inspected research/catalogue/seed-candidates.json instead (empty seed set).
+
+Final optimized-Python replay, original stdout/stderr follows:
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.10
+   Compiling serde_json v1.0.152 (/home/user/jobs/3/src/global-constants/vendor/serde_json-1.0.152)
+   Compiling serde v1.0.229
+   Compiling itoa v1.0.19
+   Compiling serde_derive v1.0.229
+   Compiling memchr v2.8.3
+   Compiling broadcaster_name_probe v0.1.0 (/home/user/jobs/3/research/work-items/RE-005-i3912-action-wire-ownership-name-reader/probe)
+    Finished `release` profile [optimized] target(s) in 6.91s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.10
+   Compiling serde_json v1.0.152 (/home/user/jobs/3/src/global-constants/vendor/serde_json-1.0.152)
+   Compiling serde v1.0.229
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling serde_derive v1.0.229
+   Compiling broadcaster_name_probe v0.1.0 (/home/user/jobs/3/research/work-items/RE-005-i3912-action-wire-ownership-name-reader/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.26s
+     Running unittests src/lib.rs (work/aw-name-reader-xcld6ke3/0/debug/deps/broadcaster_name_probe-2e1b3a24bce54741)
+
+running 3 tests
+test tests::both_names_escaped_and_whitespace ... ok
+test tests::error_precedence_and_colon_boundary ... ok
+test tests::spelling_length_and_case_controls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (work/aw-name-reader-xcld6ke3/0/debug/deps/broadcaster_name_probe-6f3e8f13e5ed3748)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests broadcaster_name_probe
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.152 (/home/user/jobs/3/src/global-constants/vendor/serde_json-1.0.152)
+   Compiling memchr v2.8.3
+   Compiling serde_derive v1.0.229
+   Compiling itoa v1.0.19
+   Compiling broadcaster_name_probe v0.1.0 (/home/user/jobs/3/research/work-items/RE-005-i3912-action-wire-ownership-name-reader/probe)
+    Finished `release` profile [optimized] target(s) in 6.14s
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "comparison": {
+    "source_bytes": 455,
+    "target_bytes": 455,
+    "raw_equal_bytes": 415,
+    "linked_equal_bytes": 455,
+    "source_sha256": "ce0b2fdfae6d0bd2e06bdf966cdb35b367d36fc3ca59a300a553e250787889e0",
+    "linked_sha256": "8e5edebf787d58cc9e401b23283ed683b0dbd16b7faedd24d6b00abd40d14826",
+    "relocations": [
+      {
+        "offset": 146,
+        "kind": 9,
+        "addend": -4,
+        "base": "0x64e08f8",
+        "symbol": "_RNvXs8_NtCshnrSvR5ynv4_10serde_json4readNtB5_7StrReadNtB5_4Read9parse_str"
+      },
+      {
+        "offset": 182,
+        "kind": 2,
+        "addend": -4,
+        "base": "0x5eac0a",
+        "symbol": "anon.b1005ab92e50a4e92229fa96dfe5c1fa.1.llvm.9344767764247602352"
+      },
+      {
+        "offset": 192,
+        "kind": 2,
+        "addend": -2,
+        "base": "0x5eac0a",
+        "symbol": "anon.b1005ab92e50a4e92229fa96dfe5c1fa.1.llvm.9344767764247602352"
+      },
+      {
+        "offset": 232,
+        "kind": 2,
+        "addend": -4,
+        "base": "0x5eac0d",
+        "symbol": "anon.b1005ab92e50a4e92229fa96dfe5c1fa.2.llvm.9344767764247602352"
+      },
+      {
+        "offset": 239,
+        "kind": 2,
+        "addend": -1,
+        "base": "0x5eac0d",
+        "symbol": "anon.b1005ab92e50a4e92229fa96dfe5c1fa.2.llvm.9344767764247602352"
+      },
+      {
+        "offset": 328,
+        "kind": 4,
+        "addend": -4,
+        "base": "0x1d75420",
+        "symbol": "_RNvMs3_NtCshnrSvR5ynv4_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCsa3asKmmf3Rx_22broadcaster_name_probe"
+      },
+      {
+        "offset": 380,
+        "kind": 2,
+        "addend": -4,
+        "base": "0x642d130",
+        "symbol": "anon.b1005ab92e50a4e92229fa96dfe5c1fa.3.llvm.9344767764247602352"
+      },
+      {
+        "offset": 390,
+        "kind": 4,
+        "addend": -4,
+        "base": "0x2cf1360",
+        "symbol": "_RNvYNtNtCshnrSvR5ynv4_10serde_json5error5ErrorNtNtCs2rtloNJl9XV_10serde_core2de5Error15unknown_variantCsa3asKmmf3Rx_22broadcaster_name_probe"
+      },
+      {
+        "offset": 401,
+        "kind": 4,
+        "addend": -4,
+        "base": "0x2cf8390",
+        "symbol": "_RINvMs0_NtCshnrSvR5ynv4_10serde_json5errorNtB6_5Error12fix_positionNCNvMs3_NtB8_2deINtB1b_12DeserializerNtNtB8_4read7StrReadE12fix_position0ECsa3asKmmf3Rx_22broadcaster_name_probe"
+      },
+      {
+        "offset": 445,
+        "kind": 2,
+        "addend": -4,
+        "base": "0x64229e8",
+        "symbol": "anon.ad4b410c4e68bd1965714411700738a8.14.llvm.2285386902556165135"
+      },
+      {
+        "offset": 451,
+        "kind": 9,
+        "addend": -4,
+        "base": "0x64df520",
+        "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+      }
+    ],
+    "helper_gaps": [
+      {
+        "offset": 146,
+        "role": "9parse_str",
+        "destination": "0x5c56b60",
+        "target_fde_bytes": 619,
+        "fresh_source_sizes": [
+          614
+        ],
+        "status": "callee identity not claimed"
+      },
+      {
+        "offset": 328,
+        "role": "10peek_error",
+        "destination": "0x1d75420",
+        "target_fde_bytes": 102,
+        "fresh_source_sizes": [
+          207
+        ],
+        "status": "callee identity not claimed"
+      },
+      {
+        "offset": 390,
+        "role": "15unknown_variant",
+        "destination": "0x2cf1360",
+        "target_fde_bytes": 139,
+        "fresh_source_sizes": [
+          139
+        ],
+        "status": "callee identity not claimed"
+      },
+      {
+        "offset": 401,
+        "role": "12fix_position",
+        "destination": "0x2cf8390",
+        "target_fde_bytes": 85,
+        "fresh_source_sizes": [
+          71
+        ],
+        "status": "callee identity not claimed"
+      },
+      {
+        "offset": 451,
+        "role": "24panic_const_add_overflow",
+        "destination": "0x1681da0",
+        "target_fde_bytes": 25,
+        "fresh_source_sizes": [
+          25
+        ],
+        "status": "callee identity not claimed"
+      }
+    ],
+    "data_bytes": {
+      "variant_table": 32,
+      "identifier_strings": 14,
+      "location": 24,
+      "location_path": 60
+    }
+  },
+  "two_builds_equal": true,
+  "negative_controls": {
+    "body_bit_flips": 455,
+    "data_bit_flips": 7,
+    "pointer_shifts": 5,
+    "shortened_fde": 1
+  }
+}
