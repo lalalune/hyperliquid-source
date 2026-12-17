@@ -1,0 +1,25 @@
+# offline.log: ledger-sink-instantiation-roots (RE-005, #3917)
+date (UTC): 2026-12-17T04:50:48Z
+repository base: 8afb1f76eebd390b4b64cdbed2d8087a063bb394
+host: Linux x86_64; Python 3.12.3
+tools/x86_115.py sha256: 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f (Image, FDE and relocation views only)
+target: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static analysis only. The node binary was read as bytes and never executed or interpreted.
+
+## time python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-sink-instantiation-roots/verify.py
+control recording_call_to_twin       0x551c978 -> 0x54f2b10: detected
+control discard_call_to_recording    0x2bdbd73 -> 0x54f2840: detected
+control root_slot_call_moved         0x2a929ba -> 0x64e71d8: detected
+control slow_vtable_lea_moved        0x5a6ce58 -> 0x64b8a08: detected
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+recording     seed 0x54f2840: 24 ancestors, root 0x2a92960 (data ['0x64471b8'])
+discard_twin  seed 0x54f2b10: 30 ancestors, root 0x5a34440 (data ['0x64b8a18'])
+discard       seed 0x2c02dd0: 20 ancestors, root 0x2b1df60 (data ['0x6449fb0'])
+thread 'node handle client blocks': vtable 0x64471a0 size 0x718 call_once 0x2a92960, built at 0x2aee351 in 0x2aeaef0, spawned at 0x2aee360
+thread 'node handle client blocks': vtable 0x64471a0 size 0x718 call_once 0x2a92960, built at 0x2cb9881 in 0x2cb6500, spawned at 0x2cb9890
+thread 'node slow abci_state driver': vtable 0x64b8a00 size 0xb8 call_once 0x5a34440, built at 0x5a6ce58 in 0x5a6cbc0, spawned at 0x5a6ce67
+task vtable 0x6449fb0 poll 0x2b1df60 built at 0x2b3ac57 in 0x2b3aba0; callers ['call@0x2b4261c in 0x2b41b70']
+ancestor sets pairwise disjoint; controls detected 4/4
+records.json matches
+PASS
+exit 0 (31 s)
