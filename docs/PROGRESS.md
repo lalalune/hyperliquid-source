@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 360,217 | 429 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 276,838 | 613 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 208,987 | 638 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 351,539 | 464 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 365,464 | 466 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 172,681 | 243 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 132,932 | 224 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 194,061 | 284 |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 54,554,288/83,719,936 bytes (65.16284%). Raw-equal positions: 52,562,822/83,719,936 (62.78412%). Whole ELF reproduced: no.
+Compared .text: 54,568,213/83,719,936 bytes (65.17947%). Raw-equal positions: 52,576,005/83,719,936 (62.79986%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 110,872 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 110,874 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -95892,6 +95892,8 @@ Of 135,313 node #115 unwind-index entries, 110,872 start at the address of a com
 | [assets PerpAssetInfo serde_json StrRead first decoder (0x1f63990)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2a/records.json) | `0x1f63990..0x1f64648` | first-party clean-room rebuild | 2,903/3,256 (89.16%) |
 | [assets PerpAssetInfo serde_json StrRead second decoder (0x3fdff30)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2a/records.json) | `0x3fdff30..0x3fe0c3e` | first-party clean-room rebuild | 2,987/3,342 (89.38%) |
 | [assets SpotInfo serde_json StrRead second decoder (0x40726e0)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2a/records.json) | `0x40726e0..0x4072e51` | first-party clean-room rebuild | 1,710/1,905 (89.76%) |
+| [assets TokenGenesis serde_json StrRead first decoder (0x1ebd300)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2b/records.json) | `0x1ebd300..0x1ebee2a` | first-party clean-room rebuild | 6,590/6,954 (94.77%) |
+| [assets TokenGenesis serde_json StrRead second decoder (0x40149d0)](../research/work-items/RE-004-i3908-assets-json-struct-readers-wave2b/records.json) | `0x40149d0..0x401650b` | first-party clean-room rebuild | 6,593/6,971 (94.58%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x2864d00)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x2864d00..0x2864e56` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x4446560)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x4446560..0x44466b6` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x5ae4620)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x5ae4620..0x5ae4776` | first-party clean-room rebuild | 342/342 (100.00%) |
