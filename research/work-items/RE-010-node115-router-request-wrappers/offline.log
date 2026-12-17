@@ -1,0 +1,39 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reserve direct 0x285e2d0..0x285e369 raw 150/153, 1 operands placed
+reserve timed 0x58c2300..0x58c2399 raw 149/153, 1 operands placed
+vote_global direct 0x29492f0..0x2949399 raw 162/169, 2 operands placed
+vote_global timed 0x543aed0..0x543af79 raw 162/169, 2 operands placed
+distribute direct 0x283cf80..0x283d034 raw 177/180, 1 operands placed
+distribute timed 0x5330160..0x5330214 raw 177/180, 1 operands placed
+delegate direct 0x2385470..0x238552a raw 183/186, 1 operands placed
+delegate timed 0x532f800..0x532f8ba raw 183/186, 1 operands placed
+gov_vote direct 0x2457a50..0x2457b14 raw 192/196, 1 operands placed
+gov_vote timed 0x59d7ab0..0x59d7b74 raw 193/196, 1 operands placed
+link direct 0x2cf8e00..0x2cf8ee8 raw 224/232, 2 operands placed
+link timed 0x58c07d0..0x58c08b8 raw 225/232, 2 operands placed
+finalized direct 0x2986330..0x298641a raw 218/234, 4 operands placed
+finalized timed 0x58c3ad0..0x58c3bba raw 221/234, 4 operands placed
+csigner direct 0x2b70940..0x2b70a37 raw 239/247, 2 operands placed
+csigner timed 0x5aad730..0x5aad827 raw 241/247, 2 operands placed
+stream direct 0x285e110..0x285e20d raw 238/253, 4 operands placed
+stream timed 0x514b820..0x514b91d raw 238/253, 4 operands placed
+18 FDEs 3700 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_router_request_wrappers_115
+test_all_functions (tests.test_action_dispatch_router_request_wrappers_115.RouterRequestWrappers.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_router_request_wrappers_115.RouterRequestWrappers.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_router_request_wrappers_115.RouterRequestWrappers.test_every_body_byte_matters) ... ok
+test_registered_windows (tests.test_action_dispatch_router_request_wrappers_115.RouterRequestWrappers.test_registered_windows) ... ok
+test_swapped_copies (tests.test_action_dispatch_router_request_wrappers_115.RouterRequestWrappers.test_swapped_copies) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.412s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
