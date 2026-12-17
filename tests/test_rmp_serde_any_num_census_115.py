@@ -72,7 +72,7 @@ class TestRmpSerdeAnyNumCensus115(unittest.TestCase):
     def test_placement_upgrades_keep_the_original_intervals(self):
         # Every new source for these two censuses must be bound to its old
         # interval, unlinked object hash, and original target body hash.
-        windows = json.loads((ROOT / 'research/byte-windows.json').read_bytes())['windows']
+        windows = byte_progress.load_registry(ROOT)['windows']
         registry = {w['id']: w for w in windows}
         for packet, prefix, count in (
             ('rmp-number-link', 'node115-rmp-anynum-', 1103),

@@ -5,10 +5,14 @@ import copy
 import hashlib
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import byte_progress  # noqa: E402
+
 PACKET = ROOT / 'research/work-items/RE-002-node115-indexmap-hashbrown-wave21-census'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 PREFIX = 'node115-w21-ihb-'
@@ -68,7 +72,7 @@ class Wave21IndexmapHashbrownCensus(unittest.TestCase):
             self.assertTrue(rec['harness_program'].startswith('hl_w21_ihb_bin_'))
 
     def test_no_overlap_with_registry_or_self(self):
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        bw = byte_progress.load_registry(ROOT)
         # Require the original candidate and identical target before
         # treating a linked interval as part of this census.
         linked = {w['start']: w for w in bw['windows']

@@ -75,7 +75,7 @@ MIN_VISITOR_CALLEES = 5
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -228,7 +228,7 @@ def authenticate_any_num_window(data: bytes, text: dict, rodata: dict, datarelro
 def load_occupied_intervals():
     """Load all occupied intervals from live byte-windows.json and all committed sibling work-item packets."""
     intervals = []
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = load_registry(ROOT)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
