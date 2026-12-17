@@ -14126,6 +14126,87 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-table-get-slot-u256-3d48700",
+      "label": "evm state table Table<SlotKey, U256>::get: key, concat, DB::get_pinned, decode::<U256> (0x3d48700)",
+      "component": "evm",
+      "target": "node115",
+      "start": 64259840,
+      "end": 64260141,
+      "target_body_sha256": "ae09cf76c8cc995da9170b82c39036f205771d9dff3f11ed7069fcd80f76a290",
+      "source": {
+        "path": "research/work-items/RE-015-node115-evm-db-table-reads/ours.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 301,
+        "body_sha256": "57fe09bf9fe684170de9ea8af7c22c4680e3edcce1e25f625b56b57f2c26eec9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (301 B; codegen-units 1, rocksdb 0.21.0 bindings, jemalloc), linked with --emit-relocs: 262/301 B raw-equal, every other byte inside the 11 linker-emitted .rela.text fields; 74/74 instructions equal after masking; differing operands are callees only (key, concat, get_pinned, decode bodies of this harness build). Build devices: key inline(never) and address-taken, extra concat callers",
+      "evidence": "research/work-items/RE-015-node115-evm-db-table-reads/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-015-node115-evm-db-table-reads/records.json",
+        "pointer": [
+          "functions",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-table-get-code-3d48830",
+      "label": "evm state table Table<B256, Bytecode>::get: key, concat, DB::get_pinned, decode::<Bytecode> (0x3d48830)",
+      "component": "evm",
+      "target": "node115",
+      "start": 64260144,
+      "end": 64260457,
+      "target_body_sha256": "fbf2a6831708a5254e7fbeb3f7b3b13252b6eb43e7b61160e63da27885b16099",
+      "source": {
+        "path": "research/work-items/RE-015-node115-evm-db-table-reads/ours.bin",
+        "encoding": "binary",
+        "offset": 301,
+        "length": 313,
+        "body_sha256": "623361d1ecdbf21227e6a8f99f8207ef8e6b5589d625d402f539609a680953e5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (313 B; codegen-units 1, rocksdb 0.21.0 bindings, revm-bytecode 41.0.0, jemalloc), linked with --emit-relocs: 274/313 B raw-equal, every other byte inside the 11 linker-emitted .rela.text fields; 77/77 instructions equal after masking; differing operands are callees only. Build devices: key inline(never) and address-taken, extra concat callers",
+      "evidence": "research/work-items/RE-015-node115-evm-db-table-reads/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-015-node115-evm-db-table-reads/records.json",
+        "pointer": [
+          "functions",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-table-get-account-3d48970",
+      "label": "evm state table Table<Address, Account>::get: key, concat, DB::get_pinned, decode::<Account> (0x3d48970)",
+      "component": "evm",
+      "target": "node115",
+      "start": 64260464,
+      "end": 64260834,
+      "target_body_sha256": "c12789446997e34ed80db434f6f1391f033c10e929ee436f648b00d0eb2c4af0",
+      "source": {
+        "path": "research/work-items/RE-015-node115-evm-db-table-reads/ours.bin",
+        "encoding": "binary",
+        "offset": 614,
+        "length": 370,
+        "body_sha256": "6ecddada5199218f70bd5676fcf7908ae76a1d3845ecd11eb92d0060fa7529b0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO harness function (370 B; codegen-units 1, rocksdb 0.21.0 bindings, jemalloc), linked with --emit-relocs: 330/370 B raw-equal, every other byte inside the 11 linker-emitted .rela.text fields; 89/89 instructions equal after masking; differing operands are callees only. Build devices: key inline(never) and address-taken, extra concat callers",
+      "evidence": "research/work-items/RE-015-node115-evm-db-table-reads/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-015-node115-evm-db-table-reads/records.json",
+        "pointer": [
+          "functions",
+          2,
+          "relocations"
+        ]
+      }
     }
   ]
 }
