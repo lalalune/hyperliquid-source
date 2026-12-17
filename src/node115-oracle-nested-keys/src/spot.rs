@@ -139,3 +139,65 @@ impl Tables<'_> {
         })
     }
 }
+
+use super::dispatch::{Event, State, try_dispatch};
+use std::collections::BTreeMap;
+
+/// Logical unique-key projections of the maps at book +72 and +216.
+/// A series stores the base token for each of its two sides.
+pub struct Series {
+    pub by_token: BTreeMap<u64, u64>,
+    pub sides: BTreeMap<u64, [u64; 2]>,
+}
+
+impl Series {
+    /// #115 0x3c087b0. Both the absent tag and inconsistent back
+    /// references select the ordinary symbol in the two spot builders.
+    pub fn lookup(&self, base: u64) -> Option<Side> {
+        let id = *self.by_token.get(&base)?;
+        let &[first, second] = self.sides.get(&id)?;
+        if first == base {
+            Some(Side::First(id))
+        } else if second == base {
+            Some(Side::Second(id))
+        } else {
+            None
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DispatchError<E> {
+    Missing,
+    Build(Error),
+    Append(E),
+}
+
+impl Tables<'_> {
+    /// Spot visitors only. Build after the take and before vector growth.
+    /// A stop leaves earlier events visible and deferred keys out of the heap.
+    pub fn dispatch<E>(
+        &self,
+        series: &Series,
+        state: &mut State,
+        wanted: u64,
+        moment: [u8; 12],
+        mut append: impl FnMut(Event<Status>) -> Result<(), E>,
+    ) -> Result<(), DispatchError<E>> {
+        try_dispatch(state, wanted, |state, address, key| {
+            let row = state.take(address, key).ok_or(DispatchError::Missing)?;
+            let status = self
+                .build(&row, |base| series.lookup(base))
+                .map_err(DispatchError::Build)?;
+            append(Event {
+                tag: 4,
+                status,
+                reason: (1 << 63) + 1,
+                key,
+                moment,
+                address: *address,
+            })
+            .map_err(DispatchError::Append)
+        })
+    }
+}

@@ -27,10 +27,10 @@ impl Venue {
     /// Append hook for dispatch_events. Rejecting a request stops dispatch
     /// after the builder call and leaves the vector and its prefix intact.
     /// The callback receives the old slot count and requested byte layout.
-    pub fn append_event(
+    pub fn append_event<S>(
         self,
-        events: &mut Vec<Event>,
-        event: Event,
+        events: &mut Vec<Event<S>>,
+        event: Event<S>,
         allocate: impl FnOnce(usize, Layout) -> bool,
     ) -> Result<(), GrowthError> {
         if events.len() == events.capacity() {
