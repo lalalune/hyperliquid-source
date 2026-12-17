@@ -1,5 +1,9 @@
 //! #115 0x5a82670. The response pages and the incoming live Block are
 //! supplied separately to the reconstruction. Only the last row is live.
+#[cfg(unix)]
+#[path = "nv_bootstrap/worker.rs"]
+mod worker;
+
 use node_runtime::{
     NodeError,
     gossip_rpc::{
