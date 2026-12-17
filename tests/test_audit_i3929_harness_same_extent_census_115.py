@@ -54,7 +54,26 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
             return self.mod.reviewed_peers(registry, self.doc, self.bodies, self.target, text)
 
         checked = replay()
-        self.assertEqual(len(checked), 31)
+        maintenance = PACKET.parent / "RE-009-node115-abci-maintenance-thread/compiled.json"
+        self.assertEqual(len(checked), 33)
+        self.assertEqual({i for path, i in checked if path == maintenance}, {9, 10})
+        for index, start in ((9, 0x2DEFF30), (10, 0x2DF41C0)):
+            row = checked[maintenance, index]
+            self.assertEqual((row["start"], row["end"]), (start, start + 126))
+            self.assertEqual(row["comparison"]["equal_non_relocation_bytes"], 98)
+            self.assertEqual(row["comparison"]["raw_equal_bytes"], 102)
+            self.assertFalse(row["comparison"]["raw_equal"])
+        owner, = [w for w in registry["windows"] if w["id"] == "node115-i3929-hse-2deff30"]
+        owner["source"]["offset"] += 1
+        with self.assertRaises(AssertionError):
+            replay()
+        owner["source"]["offset"] -= 1
+        path = maintenance.relative_to(ROOT).as_posix()
+        pin = registry["evidence_sha256"][path]
+        registry["evidence_sha256"][path] = "0" * 64
+        with self.assertRaises(AssertionError):
+            replay()
+        registry["evidence_sha256"][path] = pin
         original = {r["start"]: r for r in self.doc["records"]}
         changed = [r for r in checked.values() if r["source_body_sha256"] != original[r["start"]]["source_body_sha256"]]
         self.assertEqual((len(changed), len({r["start"] for r in changed})), (23, 20))
