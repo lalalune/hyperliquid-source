@@ -15,8 +15,12 @@
 //!   (`0x1426c40` with the Cancun blob parameters built at `0x2a2148d..0x2a214e1`, then
 //!   `0x14258d0`; 0 when there is no next excess).
 //!
-//! The base-fee parameters of the tail come from the chain-spec lookup `0x2a212d6..0x2a21414`,
-//! which is not modeled here; callers pass them.
+//! The base-fee parameters of the tail come from the chain-spec lookup `0x2a212d6..0x2a21414`
+//! ([`BaseFeeParamsKind::at_timestamp`]; interpreted vectors in
+//! `research/work-items/RE-011-node115-fee-history-base-fee-params`). All four #115 chain specs
+//! carry the constant kind [`BaseFeeParamsKind::HYPEREVM`].
+
+use std::collections::BTreeMap;
 
 use crate::fee_history::{select_weighted_rewards, RewardRow, BLOB_GAS_DIVISOR};
 
@@ -118,13 +122,83 @@ pub struct BaseFeeParams {
 }
 
 impl BaseFeeParams {
-    /// The values the chain-spec lookup falls back to (`0x2a21300`, `0x2a21306`,
-    /// `0x2a21409`, `0x2a2140e`) when its per-fork list is empty. Whether the node's chain
-    /// spec reaches that fallback is not established.
+    /// (8, 2): the chain-spec lookup's value for an empty per-fork list (`0x2a21300`,
+    /// `0x2a21306`; the same pair at `0x2a21409`/`0x2a2140e` is taken only when the length
+    /// re-read at `0x2a213d3` is zero). `ChainSpecBuilder::build` `0x5bccf90` stores the same
+    /// pair as its constant kind (`0x5bcd5e0`, `0x5bcd5f5`).
     pub const FALLBACK: Self = Self {
         max_change_denominator: 8,
         elasticity_multiplier: 2,
     };
+}
+
+/// Activation condition of a hardfork in the chain spec's fork map (the `BTreeMap` that
+/// `0x2692260` searches by hardfork name), as the base-fee lookup reads it: the qword tag at
+/// `+0x00` of the 0x38-byte value and, for tag 4, the u64 at `+0x08`. Variant names are
+/// inferred: the shared chain-spec constructor path inserts Paris with tag 0 and Shanghai and
+/// Cancun with tag 4 and value 0, where `ChainSpecBuilder` inserts `TTD` and `Timestamp(0)`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ForkCondition {
+    /// Tags 0 (`fork_block` absent) and 1 (present).
+    Ttd { fork_block: Option<u64> },
+    /// Tag 2.
+    Block(u64),
+    /// Tag 4.
+    Timestamp(u64),
+    /// Tag 5.
+    Never,
+}
+
+impl ForkCondition {
+    /// The only activation the lookup tests (`0x2a2137e..0x2a21398`): tag 4 with
+    /// `timestamp >= activation`. Other tags are inactive, as is a fork missing from the map
+    /// (tag 6 from `0x2692260`).
+    pub fn active_at_timestamp(&self, timestamp: u64) -> bool {
+        matches!(*self, Self::Timestamp(activation) if timestamp >= activation)
+    }
+}
+
+/// Base-fee parameter kind of a chain spec. Offsets are from the `Arc` allocation the lookup
+/// holds in RBX, whose chain spec starts at `+0x10`: dword tag at `+0x6f0`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum BaseFeeParamsKind {
+    /// Tag 0 (the lookup takes this path for any tag other than 1): parameters at `+0x700`
+    /// (RCX:R8) and `+0x710` (R10:R9).
+    Constant(BaseFeeParams),
+    /// Tag 1: `(hardfork name, parameters)` in list order (pointer `+0x700`, length `+0x708`;
+    /// 0x30-byte elements holding the boxed hardfork and the two u128 parameters).
+    Variable(Vec<(String, BaseFeeParams)>),
+}
+
+impl BaseFeeParamsKind {
+    /// The kind of all four #115 chain specs (chain IDs 996..999). The shared constructor
+    /// `0x4345010` builds each through `ChainSpecBuilder::build` `0x5bccf90`, whose default
+    /// stores tag 0 with (8, 2) at `0x5bcd5bb..0x5bcd5f5` and copies them to the output at
+    /// `0x5bcd807..0x5bcd815`.
+    pub const HYPEREVM: Self = Self::Constant(BaseFeeParams::FALLBACK);
+
+    /// The lookup `0x2a212d6..0x2a21414`. A constant kind returns its parameters. A variable
+    /// kind returns the last entry whose fork is active at `timestamp` (the list is searched
+    /// in reverse), otherwise the first entry, or [`BaseFeeParams::FALLBACK`] for an empty list.
+    pub fn at_timestamp(
+        &self,
+        forks: &BTreeMap<String, ForkCondition>,
+        timestamp: u64,
+    ) -> BaseFeeParams {
+        match self {
+            Self::Constant(params) => *params,
+            Self::Variable(entries) => entries
+                .iter()
+                .rev()
+                .find(|(name, _)| {
+                    forks
+                        .get(name)
+                        .is_some_and(|condition| condition.active_at_timestamp(timestamp))
+                })
+                .or_else(|| entries.first())
+                .map_or(BaseFeeParams::FALLBACK, |(_, params)| *params),
+        }
+    }
 }
 
 /// Native panics of the tail; the target unwinds at these `alloy-eips` Locations.

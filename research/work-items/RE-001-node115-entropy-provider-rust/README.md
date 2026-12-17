@@ -37,7 +37,9 @@ cargo +1.95.0 clippy --offline --locked --all-targets --manifest-path src/node11
 authenticate the ELF digest and re-derive `vectors.tsv` and the policy
 crate's `target_emulation.tsv` from the target bytes. It then runs the crate
 tests in debug and release and builds thirteen source mutants in
-`work/entropy-provider-mutant/`. Each mutant runs the three replay tests.
+`work/entropy-provider-mutant/`. Each mutant runs the three replay tests on
+one test thread, and every `MISMATCH` row is collected wherever it starts on
+its line.
 Everything is compared with [verification.json](verification.json);
 `--write` regenerates that file after review. A run takes about half a
 minute. The captured node is never executed, and no device, syscall or OS

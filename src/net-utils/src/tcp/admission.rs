@@ -25,8 +25,27 @@
 //! pointer to the external tx builder 0x29f7780. The listener port in the
 //! key keeps the listeners apart: 4003 for `consensus network` and 3998 for
 //! `consensus external tx`
-//! (research/work-items/RE-012-consensus-listener-port-115). The external tx
-//! builder's own count step is not modeled here.
+//! (research/work-items/RE-012-consensus-listener-port-115).
+//!
+//! Select arm 0 (`consensus external tx`) runs no family test and no
+//! `server_is_node_ip` gate: the only transfers between its dispatch target
+//! 0x2afa3ca and `call 0x29f7780` at 0x2afa5b2 are memcpy calls, a callsite
+//! registration detour that jumps back, and refcount-overflow traps. The
+//! builder 0x29f7780 runs the same count step as 0x29f7280 at other input
+//! offsets (`cmp r13d, 0x100007f` at 0x29f7924, `cmp rcx, 2` at 0x29f7934,
+//! saturating store at 0x29f79a9..0x29f79b7), keyed on the stream's
+//! listener port (`movzx r12d, word ptr [rsp + 0x168]` at 0x29f78c0). Its
+//! connection poll 0x2af9c10 releases the count with the same saturating
+//! decrement (`cmp rcx, 1; adc rcx, -1` at 0x2af9f2d), and its drop glue
+//! 0x2aac510 does not. Both count steps and both teardowns were emulated
+//! over exact vectors in research/work-items/RE-012-node115-external-tx-admission.
+//!
+//! Both builders key an IPv6 peer with variant 1 and its 16 address bytes,
+//! and the `or dl, bpl` at 0x29f792e/0x29f743e keeps any IPv6 key from the
+//! 127.0.0.1 exemption. On #115 no IPv6 peer reaches either arm: the shared
+//! acceptor 0x2cc02d0 tags every result IPv4 (`mov word ptr [rbx + 0xc8], 0`
+//! at 0x2cc0bff, its only store there) and turns an IPv6 peer into the
+//! `ip not v4` error (see [`super::incoming`]).
 //!
 //! The poll-driven teardown 0x2af96d5 applies a saturating decrement when the
 //! key exists (`cmp rcx, 1; adc rcx, -1` at 0x2af97bb) and never removes it.
@@ -103,7 +122,8 @@ pub enum Admission {
     ClosedIpv6,
     /// `server_is_node_ip` returned false, closed at 0x2afa657.
     ClosedNotNode,
-    /// The count was already at the cap, dropped on 0x29f7459..0x29f74ee.
+    /// The count was already at the cap, dropped on 0x29f7459..0x29f74ee
+    /// (network) or 0x29f7945..0x29f79a4 (external tx).
     ClosedOverLimit,
 }
 
@@ -132,6 +152,29 @@ pub fn admit_network_peer(
         Admission::ClosedOverLimit
     }
 }
+
+/// Admit one connection accepted on the `consensus external tx` listener
+/// that requested `listener_port` (arm 0 of 0x2afa140, builder 0x29f7780).
+/// There is no family test and no `server_is_node_ip` gate: only the count
+/// step of [`PeerCounts::try_acquire`] decides, keyed on the peer address and
+/// the listener port. The peer's own port is not part of the key.
+pub fn admit_external_tx_peer(
+    counts: &PeerCounts,
+    peer: SocketAddr,
+    listener_port: u16,
+) -> Admission {
+    if counts.try_acquire(PeerKey {
+        ip: peer.ip(),
+        listener_port,
+    }) {
+        Admission::Admitted
+    } else {
+        Admission::ClosedOverLimit
+    }
+}
+
+#[cfg(test)]
+mod target_vectors;
 
 #[cfg(test)]
 mod tests {

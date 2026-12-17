@@ -89,6 +89,12 @@ pub(crate) struct ReplayLedger {
     usage: BTreeMap<Address, ExpiryUsage>,
 }
 
+impl ReplayLedger {
+    pub(crate) fn time_ms(&self) -> u64 {
+        self.time_ms
+    }
+}
+
 fn selector(chain: ChainName) -> ChainSelector {
     match chain {
         ChainName::Local => ChainSelector::Local,

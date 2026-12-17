@@ -131,8 +131,19 @@ ranges, the 17-record relocation set, the control-counts literal,
 census reproduction, semantic records re-derived from the excerpts
 including the sort depth limit, the unique/dispose rules, the
 vtable slot tables and the typeinfo names via c++filt, and the
-model tests (152 checks, run directly; pytest is not installed on
-this VM).
+model tests (154 checks, run directly).
+
+### Live pair array
+
+The two stores at 0x5f06518 and 0x5f06520 compact distinct pairs into
+successive 16-byte slots. The remaining sorted suffix stays in place.
+The loop at 0x5f063e0 loads each argument and calls the function pointer
+at +8 before advancing. Only after the loop does 0x5f06401 reset the
+end. One control inspects all six slots during the first call. Another
+changes both words of the next slot to distinguish a fresh load from
+iteration over a saved list. The mutation is synthetic. Actual callback
+behavior remains unknown. [Offline controls](pair-replay.log) retain the
+failures and the resulting test count.
 
 ## Unknowns
 

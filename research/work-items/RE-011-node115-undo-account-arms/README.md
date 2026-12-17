@@ -145,7 +145,7 @@ reported unsupported.
 relocations, 10/10 Locations, keccak256("") literal, 85/85 corruption
 controls rejected; vectors regenerated identically; 11/11 code-byte controls
 change them; dispatcher union 278/416. Rust: 1,600/1,600 executed cases match
-the model on its first run (debug and release, 18/18 crate tests). Cross-check:
+the model on its first run (debug and release, 19/19 crate tests). Cross-check:
 the maintainer's static-reading model matches all 800 executed tag 0, 1, 3 and
 4 cases (status, balances, failing lookup) and reports the 800 others
 unsupported. `mutations.json`: 14/14 rule mutations of the new arms (tag 0

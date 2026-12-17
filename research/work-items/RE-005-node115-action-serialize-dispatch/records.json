@@ -9,8 +9,14 @@
   "dependencies": "serde/serde_core/serde_derive 1.0.229, rmp 0.8.14, rmp-serde 1.3.0, tikv-jemallocator 0.6.0 from the RE-005-node115-wave20-rmp-serde-a-census harness Cargo.lock (--offline --locked)",
   "source": "action_serialize.rs",
   "source_sha256": "9ef1affcf3f82dc7b0bb7ebfc21de56fd070223bbaeb4b8feedb02ef3adaee3f",
-  "rebuilt_sha256": "5c305a734eee604616589056e054acbfaa939be99229d44f4ca56245d48f8b09",
-  "rebuilt_bytes": 11188,
+  "entry_context": {
+    "source": "action_serialize.rs + entry_context.rs",
+    "flags": "--edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=5 -Csave-temps --target x86_64-unknown-linux-gnu --crate-type bin --crate-name re005_action_serialize --extern rmp",
+    "fragment": "entry_context.rs",
+    "fragment_sha256": "8c417b07bd72b689383f37cbcd353d67de1e2a8fe3dd75387db0eb909f8d383d"
+  },
+  "rebuilt_sha256": "c088d6c1f300ee5c28474ec39a7a8f3ab8d7c40fe90ec15a9a3e5fc737e93764",
+  "rebuilt_bytes": 11407,
   "arm_kinds": {
     "unit-struct": 3,
     "call": 86,
@@ -9476,6 +9482,340 @@
         ],
         "non_relocation_difference_offsets": []
       }
+    },
+    {
+      "id": "node115-re005-serde-serialize-entry-str-str-41b1ac0",
+      "label": "serde_core (1.0.229) SerializeMap::serialize_entry::<str, str> for rmp_serde (1.3.0) MaybeUnknownLengthCompound (0x41b1ac0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "build": "entry-context",
+      "target": "node115",
+      "start": 68885184,
+      "end": 68885403,
+      "start_va": "0x41b1ac0",
+      "end_va": "0x41b1b9b",
+      "length": 219,
+      "lsda": null,
+      "source_offset": 11188,
+      "source_body_sha256": "ff6816182332640827050d705fd83c06baceefdea75b4a46365bbd2652f5da9b",
+      "target_body_sha256": "f88019573df136bad5e3504cea1438fe77ef22bbe47e3b12257b38a064a3b055",
+      "compiled_symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h5ca6f8dc6db4ce24E",
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 112,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "resolved_relocations": [
+        {
+          "offset": 49,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3rmp6encode3str9write_str17hfca0b9f5788f159aE",
+          "target_va": "0x41c6110",
+          "binding": "call"
+        },
+        {
+          "offset": 71,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3rmp6encode3str9write_str17ha2ccc7cb84e2cae0E",
+          "target_va": "0x41c6610",
+          "binding": "call"
+        },
+        {
+          "offset": 112,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3rmp6encode3str9write_str17hfca0b9f5788f159aE",
+          "target_va": "0x41c6110",
+          "binding": "call"
+        },
+        {
+          "offset": 151,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3rmp6encode3str9write_str17ha2ccc7cb84e2cae0E",
+          "target_va": "0x41c6610",
+          "binding": "call"
+        },
+        {
+          "offset": 209,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.c9d1e5b8b5fb5669783983a41be49733.1.llvm.15672946016764133028",
+          "target_va": "0x6481ff8",
+          "binding": "panic-location",
+          "referenced_va": "0x6481ff8",
+          "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs",
+          "compiled_file": "rmp-serde/src/encode.rs",
+          "line": 525,
+          "col": 17
+        },
+        {
+          "offset": 215,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "target_va": "0x64df520",
+          "binding": "got",
+          "got_target_va": "0x1681da0"
+        }
+      ],
+      "caller_sites": [
+        {
+          "site_va": "0x46d0526",
+          "fde_start": "0x46d0470"
+        },
+        {
+          "site_va": "0x471c0ab",
+          "fde_start": "0x471c040"
+        },
+        {
+          "site_va": "0x471c462",
+          "fde_start": "0x471c3f0"
+        },
+        {
+          "site_va": "0x471c958",
+          "fde_start": "0x471c8e0"
+        },
+        {
+          "site_va": "0x471cff1",
+          "fde_start": "0x471cf80"
+        },
+        {
+          "site_va": "0x471d8c2",
+          "fde_start": "0x471d850"
+        },
+        {
+          "site_va": "0x471e3f2",
+          "fde_start": "0x471e380"
+        },
+        {
+          "site_va": "0x471e532",
+          "fde_start": "0x471e4c0"
+        },
+        {
+          "site_va": "0x471e9fa",
+          "fde_start": "0x471e980"
+        },
+        {
+          "site_va": "0x471f0a2",
+          "fde_start": "0x471f030"
+        },
+        {
+          "site_va": "0x471faa2",
+          "fde_start": "0x471fa30"
+        },
+        {
+          "site_va": "0x471fd42",
+          "fde_start": "0x471fcd0"
+        },
+        {
+          "site_va": "0x471fff2",
+          "fde_start": "0x471ff80"
+        },
+        {
+          "site_va": "0x47204bb",
+          "fde_start": "0x4720440"
+        },
+        {
+          "site_va": "0x4720602",
+          "fde_start": "0x4720590"
+        },
+        {
+          "site_va": "0x4720f02",
+          "fde_start": "0x4720e90"
+        },
+        {
+          "site_va": "0x4721042",
+          "fde_start": "0x4720fd0"
+        },
+        {
+          "site_va": "0x4721a8b",
+          "fde_start": "0x4721a10"
+        },
+        {
+          "site_va": "0x4721bdb",
+          "fde_start": "0x4721b60"
+        },
+        {
+          "site_va": "0x4722622",
+          "fde_start": "0x47225b0"
+        },
+        {
+          "site_va": "0x472276b",
+          "fde_start": "0x47226f0"
+        },
+        {
+          "site_va": "0x4722c32",
+          "fde_start": "0x4722bc0"
+        },
+        {
+          "site_va": "0x4723e12",
+          "fde_start": "0x4723da0"
+        },
+        {
+          "site_va": "0x4724642",
+          "fde_start": "0x47245d0"
+        },
+        {
+          "site_va": "0x472478b",
+          "fde_start": "0x4724710"
+        },
+        {
+          "site_va": "0x4724a3a",
+          "fde_start": "0x47249c0"
+        },
+        {
+          "site_va": "0x4724b8b",
+          "fde_start": "0x4724b10"
+        },
+        {
+          "site_va": "0x472526b",
+          "fde_start": "0x47251f0"
+        },
+        {
+          "site_va": "0x4725672",
+          "fde_start": "0x4725600"
+        },
+        {
+          "site_va": "0x4726b1a",
+          "fde_start": "0x4726aa0"
+        },
+        {
+          "site_va": "0x4726c62",
+          "fde_start": "0x4726bf0"
+        },
+        {
+          "site_va": "0x4727a22",
+          "fde_start": "0x47279b0"
+        },
+        {
+          "site_va": "0x4727b62",
+          "fde_start": "0x4727af0"
+        },
+        {
+          "site_va": "0x47281d2",
+          "fde_start": "0x4728160"
+        },
+        {
+          "site_va": "0x4728322",
+          "fde_start": "0x47282b0"
+        },
+        {
+          "site_va": "0x4728462",
+          "fde_start": "0x47283f0"
+        },
+        {
+          "site_va": "0x47285a2",
+          "fde_start": "0x4728530"
+        },
+        {
+          "site_va": "0x4729de2",
+          "fde_start": "0x4729d70"
+        },
+        {
+          "site_va": "0x472a1e2",
+          "fde_start": "0x472a170"
+        },
+        {
+          "site_va": "0x472a6a2",
+          "fde_start": "0x472a630"
+        },
+        {
+          "site_va": "0x472a7e2",
+          "fde_start": "0x472a770"
+        },
+        {
+          "site_va": "0x472b0b2",
+          "fde_start": "0x472b040"
+        },
+        {
+          "site_va": "0x472c402",
+          "fde_start": "0x472c390"
+        },
+        {
+          "site_va": "0x472cd0b",
+          "fde_start": "0x472cc90"
+        },
+        {
+          "site_va": "0x472ce52",
+          "fde_start": "0x472cde0"
+        },
+        {
+          "site_va": "0x472df52",
+          "fde_start": "0x472dee0"
+        },
+        {
+          "site_va": "0x472e1f2",
+          "fde_start": "0x472e180"
+        }
+      ],
+      "comparison": {
+        "bytes": 219,
+        "raw_equal_bytes": 199,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 195,
+        "equal_non_relocation_bytes": 195,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          49,
+          50,
+          51,
+          71,
+          72,
+          73,
+          112,
+          113,
+          114,
+          151,
+          152,
+          153,
+          209,
+          210,
+          211,
+          212,
+          215,
+          216,
+          217,
+          218
+        ],
+        "non_relocation_difference_offsets": []
+      }
     }
   ],
   "unmatched": [
@@ -9487,7 +9827,48 @@
       "compiled_symbol": "_ZN22re005_action_serialize8payloads1_109_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$re005_action_serialize..payloads..ReassessFeesAction$GT$9serialize17h2bbea66fe42948b7E",
       "compiled_bytes": 198,
       "compiled_body_sha256": "4fbcf05d03bebaaf31e8904bbe4f00b5e636a3128e5082f7409e2a80289d0645",
-      "note": "ReassessFees zero-sized payload serializer; the empty-struct stand-in does not reproduce it"
+      "note": "ReassessFees zero-sized payload serializer; the empty-struct stand-in does not reproduce it, but its body (outside relocation fields) equals the index-64 payload serializers of two other node #115 Action serializer copies",
+      "compiled_hex": "554157415641554154534883ec184989d74889fb48bd00000000000000804c8b724041807e0b007424488d7c24084c89f6ba01000000e800000000488b4424084883f8027424488b542410eb5c488d7c24084c89f6ba01000000e800000000488b4424084883f80275dc4d8b67304d8b6f3841807e0b017516498b7720498b57284c89f7e8000000004883f802751a4c89f74c89e64c89eae8000000004883f80275064883c504eb08488943084889531048892b4889d84883c4185b415c415d415e415f5dc3",
+      "compiled_call_offsets": [
+        55,
+        91,
+        133,
+        153
+      ],
+      "same_shape_fdes": [
+        {
+          "start_va": "0x2917f90",
+          "end_va": "0x2918056",
+          "callees": [
+            "0x25e7670",
+            "0x25e7940",
+            "0x25e8750",
+            "0x25e8750"
+          ],
+          "caller_sites": [
+            {
+              "site_va": "0x2bcf696",
+              "fde_start": "0x2bce570"
+            }
+          ]
+        },
+        {
+          "start_va": "0x53cd190",
+          "end_va": "0x53cd256",
+          "callees": [
+            "0x57ce100",
+            "0x57ceba0",
+            "0x57cf860",
+            "0x57cf860"
+          ],
+          "caller_sites": [
+            {
+              "site_va": "0x4d85526",
+              "fde_start": "0x4d84400"
+            }
+          ]
+        }
+      ]
     },
     {
       "start_va": "0x41b1ac0",
@@ -9497,23 +9878,24 @@
       "compiled_symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h5ca6f8dc6db4ce24E",
       "compiled_bytes": 222,
       "compiled_body_sha256": "474ed5c4e1577c161d00f8c17a4a8e19de0c2d04f896015101e5abeea656ab2e",
-      "note": "serde_core SerializeMap::serialize_entry for rmp_serde MaybeUnknownLengthCompound (called by 0x471c040); target skips the second compound-state check on the known-length path"
+      "note": "serde_core SerializeMap::serialize_entry for rmp_serde MaybeUnknownLengthCompound (called by 0x471c040); in the 16-CGU build it re-checks the compound state after the known-length key write; the entry-context build reproduces it (record 4)"
     }
   ],
   "summary": {
-    "fdes": 3,
-    "total_bytes": 11188,
-    "relocation_qualified_fdes": 3,
-    "raw_equal_bytes": 9359,
-    "non_relocation_bytes": 9288,
-    "equal_non_relocation_bytes": 9288,
-    "total_relocations": 475,
+    "fdes": 4,
+    "total_bytes": 11407,
+    "relocation_qualified_fdes": 4,
+    "raw_equal_bytes": 9558,
+    "non_relocation_bytes": 9483,
+    "equal_non_relocation_bytes": 9483,
+    "total_relocations": 481,
     "bindings": {
       "jump-table": 1,
       "rodata": 372,
-      "call": 99,
-      "got": 2,
-      "plt": 1
+      "call": 103,
+      "got": 3,
+      "plt": 1,
+      "panic-location": 1
     }
   }
 }

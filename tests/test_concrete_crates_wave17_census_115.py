@@ -85,7 +85,8 @@ class TestConcreteCratesWave17Census115(unittest.TestCase):
             def occupied(*, pinned=True, target=self.mod.TARGET_SHA256, **change):
                 peer.write_text(json.dumps(dict(target_sha256=target, records=[dict(record, **change)])))
                 digest = hashlib.sha256(peer.read_bytes()).hexdigest()
-                registry = dict(windows=[row], evidence_sha256={path: digest if pinned else '0' * 64})
+                registry = dict(schema_version=1, windows=[row],
+                                evidence_sha256={path: digest if pinned else '0' * 64})
                 (root / 'research/byte-windows.json').write_text(json.dumps(registry))
                 return self.mod.load_occupied_intervals()
 

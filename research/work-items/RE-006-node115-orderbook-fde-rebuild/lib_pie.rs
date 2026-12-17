@@ -452,3 +452,187 @@ pub mod perp_op {
     perp_op!(l_559cb10, ExL, ob_perp_op_t559cb10);
     perp_op!(m_5593ec0, ExM, ob_perp_op_t5593ec0);
 }
+
+/// `l1/src/books.rs:14:16` (0x2c2de60): resting-order lookup on a spot book of `ExM` (books at
+/// `+0x3ad8`). The oid is looked up in the book's insertion-ordered index map (indexmap-style
+/// `get_index_of`: no entries -> none, one entry -> direct key compare, else Fx hash and the
+/// out-of-line core lookup 0x26f5c10 plus a checked entry index), the mapped slab slot must be
+/// in range and occupied (dword tag 2 = vacant) and carry the caller's 20-byte user; then the
+/// callee 0x2bbfd50 gets (flag, book index, limit_px, sz, exchange) and its `Result` is
+/// reduced to `Option` (the error is dropped through 0x2c94f00).
+pub mod orderref {
+    use core::hint::black_box;
+    use core::num::NonZeroU64;
+
+    /// Error envelope (0x70 B, `Ok` niche at tag 0x1a2); its drop glue is large enough to stay
+    /// out of line, like the target's (0x2c94f00).
+    #[repr(u16)]
+    pub enum L1Err {
+        Pad([u128; 6]) = 0,
+        V1([u64; 1], String, Vec<String>) = 1,
+        V2([u64; 2], String, Vec<String>) = 2,
+        V3([u64; 3], String, Vec<String>) = 3,
+        V4([u64; 4], String, Vec<String>) = 4,
+        V5([u64; 5], String, Vec<String>) = 5,
+        V6([u64; 0], String, Vec<String>) = 6,
+        V7([u64; 1], String, Vec<String>) = 7,
+        V8([u64; 2], String, Vec<String>) = 8,
+        V9([u64; 3], String, Vec<String>) = 9,
+        V10([u64; 4], String, Vec<String>) = 10,
+        V11([u64; 5], String, Vec<String>) = 11,
+        V12([u64; 0], String, Vec<String>) = 12,
+        V13([u64; 1], String, Vec<String>) = 13,
+        V14([u64; 2], String, Vec<String>) = 14,
+        V15([u64; 3], String, Vec<String>) = 15,
+        V16([u64; 4], String, Vec<String>) = 16,
+        V17([u64; 5], String, Vec<String>) = 17,
+        V18([u64; 0], String, Vec<String>) = 18,
+        V19([u64; 1], String, Vec<String>) = 19,
+        V20([u64; 2], String, Vec<String>) = 20,
+        V21([u64; 3], String, Vec<String>) = 21,
+        V22([u64; 4], String, Vec<String>) = 22,
+        V23([u64; 5], String, Vec<String>) = 23,
+        V24([u64; 0], String, Vec<String>) = 24,
+        V25([u64; 1], String, Vec<String>) = 25,
+        V26([u64; 2], String, Vec<String>) = 26,
+        V27([u64; 3], String, Vec<String>) = 27,
+        V28([u64; 4], String, Vec<String>) = 28,
+        V29([u64; 5], String, Vec<String>) = 29,
+        V30([u64; 0], String, Vec<String>) = 30,
+        V31([u64; 1], String, Vec<String>) = 31,
+        V32([u64; 2], String, Vec<String>) = 32,
+        V33([u64; 3], String, Vec<String>) = 33,
+        V34([u64; 4], String, Vec<String>) = 34,
+        V35([u64; 5], String, Vec<String>) = 35,
+        V36([u64; 0], String, Vec<String>) = 36,
+        V37([u64; 1], String, Vec<String>) = 37,
+        V38([u64; 2], String, Vec<String>) = 38,
+        V39([u64; 3], String, Vec<String>) = 39,
+        V40([u64; 4], String, Vec<String>) = 40,
+        V41([u64; 5], String, Vec<String>) = 41,
+        V42([u64; 0], String, Vec<String>) = 42,
+        V43([u64; 1], String, Vec<String>) = 43,
+        V44([u64; 2], String, Vec<String>) = 44,
+        V45([u64; 3], String, Vec<String>) = 45,
+        V46([u64; 4], String, Vec<String>) = 46,
+        V47([u64; 5], String, Vec<String>) = 47,
+        V48([u64; 0], String, Vec<String>) = 48,
+        V49([u64; 1], String, Vec<String>) = 49,
+        V50([u64; 2], String, Vec<String>) = 50,
+        V51([u64; 3], String, Vec<String>) = 51,
+        V52([u64; 4], String, Vec<String>) = 52,
+        V53([u64; 5], String, Vec<String>) = 53,
+        V54([u64; 0], String, Vec<String>) = 54,
+        V55([u64; 1], String, Vec<String>) = 55,
+        V56([u64; 2], String, Vec<String>) = 56,
+        V57([u64; 3], String, Vec<String>) = 57,
+        V58([u64; 4], String, Vec<String>) = 58,
+        V59([u64; 5], String, Vec<String>) = 59,
+        V60([u64; 0], String, Vec<String>) = 60,
+        Last = 0x1a1,
+    }
+
+    const _: [(); 0x70] = [(); core::mem::size_of::<Result<NonZeroU64, L1Err>>()];
+
+    #[repr(C)]
+    pub struct Bucket {
+        pub hash: u64,
+        pub key: u64,
+        pub value: usize,
+    }
+
+    #[repr(C)]
+    pub struct Core {
+        pub entries: Vec<Bucket>,
+        pub indices: [u64; 4],
+    }
+
+    impl Core {
+        /// Out-of-line hashed lookup placeholder (target 0x26f5c10).
+        #[inline(never)]
+        pub fn find(&self, hash: u64, key: &u64) -> Option<usize> {
+            black_box((self, hash, key));
+            black_box(None)
+        }
+
+        #[inline]
+        pub fn get_index_of(&self, key: &u64) -> Option<usize> {
+            match self.entries.as_slice() {
+                [] => None,
+                [x] => (*key == x.key).then_some(0),
+                _ => {
+                    let hash = key.wrapping_mul(0xf1357aea2e62a9c5).rotate_left(20);
+                    self.find(hash, key)
+                }
+            }
+        }
+
+        #[inline]
+        pub fn get(&self, key: &u64) -> Option<&usize> {
+            let i = self.get_index_of(key)?;
+            Some(&self.entries[i].value)
+        }
+    }
+
+    /// Slab slot (0x110 B); tag 2 marks a vacant slot.
+    #[repr(C)]
+    pub struct Slot {
+        pub tag: u32,
+        _p0: [u8; 0xb0 - 4],
+        pub limit_px: u64,
+        _p1: [u8; 0xe0 - 0xb8],
+        pub sz: u64,
+        _p2: [u8; 0xf8 - 0xe8],
+        pub user: [u8; 20],
+        _p3: [u8; 4],
+    }
+
+    /// Spot `Book` (0x120 B): oid index at +0, order slab at +0x80.
+    #[repr(C)]
+    pub struct Book {
+        pub oids: Core,
+        _p0: [u8; 0x80 - 0x38],
+        pub slab: Vec<Slot>,
+        _p1: [u8; 0x120 - 0x98],
+    }
+
+    #[repr(C)]
+    pub struct ExM {
+        _p0: [u8; 0x3ad8],
+        pub books: Vec<Book>,
+    }
+
+    /// Second user of the `L1Err` drop glue in this codegen unit, so that the glue
+    /// (target 0x2c94f00) stays out of line as in the many-caller target crate.
+    #[inline(never)]
+    pub fn discard(r: Result<NonZeroU64, L1Err>) -> bool {
+        r.is_ok()
+    }
+
+    /// Callee placeholder (target 0x2bbfd50).
+    #[inline(never)]
+    pub fn act(flag: u32, idx: usize, px: u64, sz: u64, ex: &ExM) -> Result<NonZeroU64, L1Err> {
+        black_box((flag, idx, px, sz, ex));
+        black_box(Err(L1Err::Last))
+    }
+
+    #[inline(never)]
+    pub fn ob_order_ref_t2c2de60(ex: &ExM, flag: u32, idx: usize, user: &[u8; 20], oid: u64) -> Option<NonZeroU64> {
+        let book = &ex.books[idx];
+        let si = {
+            let k = oid;
+            *book.oids.get(&k)?
+        };
+        let slot = book.slab.get(si)?;
+        if slot.tag == 2 || slot.user != *user {
+            return None;
+        }
+        match act(flag, idx, slot.limit_px, slot.sz, ex) {
+            Ok(v) => Some(v),
+            Err(e) => {
+                drop(e);
+                None
+            }
+        }
+    }
+}

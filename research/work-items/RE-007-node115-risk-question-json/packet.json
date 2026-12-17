@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-question-json",
+ "windows": [
+  {
+   "id": "node115-risk-question-json-3c03c10",
+   "function": "..Question$GT$9serialize",
+   "start": "0x3c03c10",
+   "role": "serde-derived Serialize for the risk question-book Question into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, then keys N (name String +0x0), D (description String +0x18), u (u64 +0x30), o (collection +0x38) through the registered serialize_entry monomorphs 0x4663600 (x2), 0x4649740 and the unregistered 0x4644880, then SerializeStruct::end 0x3d2dd80",
+   "attribution": "Field offsets +0x0/+0x18/+0x30/+0x38 equal the Question layout established by the registered question clone 0x3d37ae0 and question-settle/add packets; key literals N 0x7bb1cc, D 0x7bad69, u 0x7ba759, o 0x7b9b9a. The +0x50 field is not serialized here."
+  }
+ ]
+}

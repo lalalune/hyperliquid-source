@@ -120,7 +120,7 @@ def verify_or_build(mode: str) -> None:
 
     bw = load_registry(ROOT)
     by_id = {w["id"]: w for w in bw["windows"]}
-    ov = [w["id"] for w in bw["windows"] if not (w["end"] <= TARGET_START or w["start"] >= TARGET_START + TARGET_SIZE)]
+    ov = [w["id"] for w in bw["windows"] if not (w["start"] == TARGET_START and w["end"] == TARGET_START + TARGET_SIZE) and not (w["end"] <= TARGET_START or w["start"] >= TARGET_START + TARGET_SIZE)]
     check(len(ov) == 0, f"{WINDOW_ID} overlaps existing windows: {ov}")
 
     udivti3_got = recover_got_from_rela_dyn(elf, secs, by_id[UDIVTI3_WINDOW_ID])
@@ -204,6 +204,8 @@ def verify_or_build(mode: str) -> None:
         "target_body_sha256": sha256_bytes(tbody),
         "unlinked_body_sha256": sha256_bytes(unlinked),
         "placed_body_sha256": sha256_bytes(bytes(placed)),
+        "source_offset": 0,
+        "source_body_sha256": sha256_bytes(bytes(placed)),
         "raw_equal_before": cmp_before["raw_equal_bytes"],
         "raw_equal_after": cmp_after["raw_equal_bytes"],
         "non_relocation_diffs": len(cmp_before["non_relocation_difference_offsets"]),

@@ -17,6 +17,7 @@ pub mod offline;
 pub mod open_orders;
 pub mod peer_loopback;
 pub mod perp_ledger;
+pub mod spot_state;
 pub mod wiring;
 
 pub use action_dispatch;
