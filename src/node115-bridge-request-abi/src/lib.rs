@@ -171,3 +171,6 @@ mod tests {
 
 mod reply;
 pub use reply::withdrawal_reply;
+
+mod handoff;
+pub use handoff::{prepare_withdrawal, WithdrawalInputs};
