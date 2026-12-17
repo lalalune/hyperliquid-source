@@ -1,0 +1,18 @@
+RE-001-node115-foundation-smallmap-content-wave5 offline verification log
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: 1.95.0 (target=x86_64-unknown-linux-gnu, offline, locked, empty CARGO_HOME)
+crates_io_registry_entries: 0
+matched_fdes: 156
+total_bytes: 94148
+first_party_fdes: 148
+first_party_bytes: 91918
+non_reloc_bytes: 86116
+relocations_verified: 2008
+duplicate_key_rodata_verified: 144/148
+DOUBLE_BUILD_IDENTICAL: OK
+NEGATIVE CONTROL PASS [flip-non-reloc-byte]: rejected
+NEGATIVE CONTROL PASS [bad-fde-extent]: rejected
+NEGATIVE CONTROL PASS [plt32-non-fde-target]: rejected
+NEGATIVE CONTROL PASS [got-outside-section]: rejected
+NEGATIVE CONTROL PASS [rodata-duplicate-key-corrupt]: rejected
+SELF-TEST PASS: 5/5 negative controls rejected.
