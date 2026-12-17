@@ -519,14 +519,42 @@ pub enum QuantityContinuation {
     NoAction,
     Queued,
     RingRemoval(Result<RemovedQuantity, u16>),
-    TreeSignal(u64),
+    TreeRemoval(Result<RemovedQuantity, u16>),
 }
 
 impl SideTwoStore {
+    /// Remove from a resolved second store. At 0x2d2d417 even a miss
+    /// can demote a small tree. Collection ends at the first absent
+    /// value (0x237a6b6), before the removed value is checked.
+    pub fn remove_quantity(&mut self, key: u64) -> Result<RemovedQuantity, u16> {
+        let tree = match self {
+            Self::Tree(tree) => tree,
+            Self::Ring(ring) => return remove_side_two(ring, key),
+        };
+        let removed = tree.remove(&key);
+        let cleanup_account = if tree.len() < 32 {
+            let mut ring = SideTwoRing::with_capacity(tree.len());
+            ring.extend(
+                std::mem::take(tree)
+                    .into_iter()
+                    .take_while(|(_, v)| v[34] != 2),
+            );
+            let empty = ring.is_empty();
+            *self = Self::Ring(ring);
+            empty
+        } else {
+            false
+        };
+        let value = removed.filter(|v| v[34] != 2).ok_or(212u16)?;
+        Ok(RemovedQuantity {
+            value,
+            cleanup_account,
+        })
+    }
+
     /// Continue the second lookup under the same assumptions as
     /// dispatch_quantities and remove_side_two. Times are the first
     /// candidate, context time and adjusted candidate, in that order.
-    /// A tree signal still requires a separate removal implementation.
     pub fn schedule_quantities(
         &mut self,
         event: SideTwoEvent<'_>,
@@ -544,9 +572,9 @@ impl SideTwoStore {
                 enqueue_side_two(heap, &entry);
                 QuantityContinuation::Queued
             }
-            Some(SideTwoAction::Signal(tag)) => match self {
+            Some(SideTwoAction::Signal(_)) => match self {
                 Self::Ring(ring) => QuantityContinuation::RingRemoval(remove_side_two(ring, key)),
-                Self::Tree(_) => QuantityContinuation::TreeSignal(tag),
+                Self::Tree(_) => QuantityContinuation::TreeRemoval(self.remove_quantity(key)),
             },
         };
         Ok((effect, next))
