@@ -1,0 +1,900 @@
+{
+  "archive_comparison": {
+    "bodies_sha256": "01766d1b81aa41e9eef0f90ca444834740834f6f6b18c74a5d14c208c6b86ae3",
+    "census_sha256": "a0f9ec4bf74ba8482d995cf1cd2d9c840e880ed7c52bfc872291e463311321cf",
+    "changed_instructions": [
+      {
+        "address": "0x16d84f5",
+        "source": "movabs r15, 0x8000000000000007",
+        "source_bytes": "49bf0700000000000080",
+        "target": "movabs r15, 0x8000000000000006",
+        "target_bytes": "49bf0600000000000080"
+      },
+      {
+        "address": "0x16d84ff",
+        "source": "lea rcx, [r15 - 3]",
+        "source_bytes": "498d4ffd",
+        "target": "lea rcx, [r15 - 2]",
+        "target_bytes": "498d4ffe"
+      },
+      {
+        "address": "0x16d8716",
+        "source": "movabs r14, 0x8000000000000007",
+        "source_bytes": "49be0700000000000080",
+        "target": "movabs r14, 0x8000000000000006",
+        "target_bytes": "49be0600000000000080"
+      },
+      {
+        "address": "0x16d877d",
+        "source": "add r14, -4",
+        "source_bytes": "4983c6fc",
+        "target": "add r14, -3",
+        "target_bytes": "4983c6fd"
+      },
+      {
+        "address": "0x16d87dd",
+        "source": "movabs rax, 0x8000000000000007",
+        "source_bytes": "48b80700000000000080",
+        "target": "movabs rax, 0x8000000000000006",
+        "target_bytes": "48b80600000000000080"
+      }
+    ],
+    "length": 2065,
+    "mask_policy": "Only archived compiler relocation offset/width fields; no constant mask",
+    "negative_constant_control": true,
+    "raw_different_bytes": 189,
+    "relocation_mask_bytes": 212,
+    "residual_offsets": [
+      567,
+      578,
+      1112,
+      1216,
+      1311
+    ],
+    "source_body_sha256": "32a73b3b8ae46443382840cad33f486f51aa4afd4f991e64b9c29ee33a728dff",
+    "source_build": "hft2",
+    "source_offset": 58868,
+    "source_symbol": "_ZN107_$LT$hyper_tls..client..HttpsConnector$LT$T$GT$$u20$as$u20$tower_service..Service$LT$http..uri..Uri$GT$$GT$4call28_$u7b$$u7b$closure$u7d$$u7d$17h479b6fb81fb22d0bE",
+    "source_tags": {
+      "cleanup_test": "0x8000000000000003",
+      "final_test": "0x8000000000000007",
+      "first_pending": "0x8000000000000004",
+      "first_resumed_test": "0x8000000000000008",
+      "second_pending": "0x8000000000000008"
+    },
+    "target_tags": {
+      "cleanup_test": "0x8000000000000003",
+      "final_test": "0x8000000000000006",
+      "first_pending": "0x8000000000000004",
+      "first_resumed_test": "0x8000000000000007",
+      "second_pending": "0x8000000000000007"
+    }
+  },
+  "functions": [
+    {
+      "calls": [
+        {
+          "address": "0x16d8314",
+          "bytes": "ff5018",
+          "kind": "indirect-unresolved",
+          "operand": "qword ptr [rax + 0x18]"
+        },
+        {
+          "address": "0x16d83d0",
+          "bytes": "ffd0",
+          "kind": "indirect-unresolved",
+          "operand": "rax"
+        },
+        {
+          "address": "0x16d83f6",
+          "bytes": "ff15a470e004",
+          "destination": "0x635de30",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e070a4]",
+          "slot": "0x64df4a0"
+        },
+        {
+          "address": "0x16d8429",
+          "bytes": "ff155170e004",
+          "destination": "0x6355830",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e07051]",
+          "slot": "0x64df480"
+        },
+        {
+          "address": "0x16d84f0",
+          "bytes": "e82b4a0200",
+          "destination": "0x16fcf20",
+          "kind": "direct",
+          "operand": "0x16fcf20"
+        },
+        {
+          "address": "0x16d8608",
+          "bytes": "e8f3370200",
+          "destination": "0x16fbe00",
+          "kind": "direct",
+          "operand": "0x16fbe00"
+        },
+        {
+          "address": "0x16d8618",
+          "bytes": "ff155a78e004",
+          "destination": "close",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e0785a]",
+          "slot": "0x64dfe78"
+        },
+        {
+          "address": "0x16d8621",
+          "bytes": "e8ba6b0000",
+          "destination": "0x16df1e0",
+          "kind": "direct",
+          "operand": "0x16df1e0"
+        },
+        {
+          "address": "0x16d8711",
+          "bytes": "e85ad90200",
+          "destination": "0x1706070",
+          "kind": "direct",
+          "operand": "0x1706070"
+        },
+        {
+          "address": "0x16d8778",
+          "bytes": "e8437f0000",
+          "destination": "0x16e06c0",
+          "kind": "direct",
+          "operand": "0x16e06c0"
+        },
+        {
+          "address": "0x16d87bc",
+          "bytes": "e80f470000",
+          "destination": "0x16dced0",
+          "kind": "direct",
+          "operand": "0x16dced0"
+        },
+        {
+          "address": "0x16d87d8",
+          "bytes": "e8d3290000",
+          "destination": "0x16db1b0",
+          "kind": "direct",
+          "operand": "0x16db1b0"
+        },
+        {
+          "address": "0x16d8825",
+          "bytes": "ff15556ce004",
+          "destination": "0x6355830",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e06c55]",
+          "slot": "0x64df480"
+        },
+        {
+          "address": "0x16d8862",
+          "bytes": "ff152075e004",
+          "destination": "SSL_CTX_free",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e07520]",
+          "slot": "0x64dfd88"
+        },
+        {
+          "address": "0x16d887c",
+          "bytes": "ff151e6ce004",
+          "destination": "0x635de30",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e06c1e]",
+          "slot": "0x64df4a0"
+        },
+        {
+          "address": "0x16d88b7",
+          "bytes": "ff15cb74e004",
+          "destination": "SSL_CTX_free",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e074cb]",
+          "slot": "0x64dfd88"
+        },
+        {
+          "address": "0x16d88d1",
+          "bytes": "ff15b96be004",
+          "destination": "0x141e251",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e06bb9]",
+          "slot": "0x64df490"
+        },
+        {
+          "address": "0x16d88e6",
+          "bytes": "ff15a46be004",
+          "destination": "0x141e251",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e06ba4]",
+          "slot": "0x64df490"
+        },
+        {
+          "address": "0x16d88f5",
+          "bytes": "ff15658ae004",
+          "destination": "0x1681e80",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e08a65]",
+          "slot": "0x64e1360"
+        },
+        {
+          "address": "0x16d8902",
+          "bytes": "ff15608ae004",
+          "destination": "0x1681e60",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e08a60]",
+          "slot": "0x64e1368"
+        },
+        {
+          "address": "0x16d8914",
+          "bytes": "ff15468ae004",
+          "destination": "0x1681e80",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e08a46]",
+          "slot": "0x64e1360"
+        },
+        {
+          "address": "0x16d8928",
+          "bytes": "ff153a8ae004",
+          "destination": "0x1681e60",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e08a3a]",
+          "slot": "0x64e1368"
+        },
+        {
+          "address": "0x16d8945",
+          "bytes": "ff15158ae004",
+          "destination": "0x1681e80",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e08a15]",
+          "slot": "0x64e1360"
+        },
+        {
+          "address": "0x16d8962",
+          "bytes": "ff15008ae004",
+          "destination": "0x1681e60",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e08a00]",
+          "slot": "0x64e1368"
+        },
+        {
+          "address": "0x16d8990",
+          "bytes": "ff15e274e004",
+          "destination": "close",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e074e2]",
+          "slot": "0x64dfe78"
+        },
+        {
+          "address": "0x16d8999",
+          "bytes": "e842680000",
+          "destination": "0x16df1e0",
+          "kind": "direct",
+          "operand": "0x16df1e0"
+        },
+        {
+          "address": "0x16d89a0",
+          "bytes": "ff151a6be004",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e06b1a]",
+          "slot": "0x64df4c0"
+        },
+        {
+          "address": "0x16d89b4",
+          "bytes": "e8077d0000",
+          "destination": "0x16e06c0",
+          "kind": "direct",
+          "operand": "0x16e06c0"
+        },
+        {
+          "address": "0x16d8a01",
+          "bytes": "ff15996ae004",
+          "destination": "0x635de30",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e06a99]",
+          "slot": "0x64df4a0"
+        },
+        {
+          "address": "0x16d8a17",
+          "bytes": "e8e4420000",
+          "destination": "0x16dcd00",
+          "kind": "direct",
+          "operand": "0x16dcd00"
+        },
+        {
+          "address": "0x16d8a2a",
+          "bytes": "e8a1440000",
+          "destination": "0x16dced0",
+          "kind": "direct",
+          "operand": "0x16dced0"
+        },
+        {
+          "address": "0x16d8a38",
+          "bytes": "ff15826ae004",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e06a82]",
+          "slot": "0x64df4c0"
+        },
+        {
+          "address": "0x16d8a3e",
+          "bytes": "ff157c6ae004",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e06a7c]",
+          "slot": "0x64df4c0"
+        },
+        {
+          "address": "0x16d8a4c",
+          "bytes": "e85f270000",
+          "destination": "0x16db1b0",
+          "kind": "direct",
+          "operand": "0x16db1b0"
+        },
+        {
+          "address": "0x16d8a5e",
+          "bytes": "e86d100000",
+          "destination": "0x16d9ad0",
+          "kind": "direct",
+          "operand": "0x16d9ad0"
+        },
+        {
+          "address": "0x16d8a6d",
+          "bytes": "e8fe820600",
+          "destination": "0x1740d70",
+          "kind": "direct",
+          "operand": "0x1740d70"
+        },
+        {
+          "address": "0x16d8a7d",
+          "bytes": "e84e5b0000",
+          "destination": "0x16de5d0",
+          "kind": "direct",
+          "operand": "0x16de5d0"
+        },
+        {
+          "address": "0x16d8a84",
+          "bytes": "ff15366ae004",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e06a36]",
+          "slot": "0x64df4c0"
+        },
+        {
+          "address": "0x16d8a8a",
+          "bytes": "ff15306ae004",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e06a30]",
+          "slot": "0x64df4c0"
+        },
+        {
+          "address": "0x16d8a98",
+          "bytes": "e823880600",
+          "destination": "0x17412c0",
+          "kind": "direct",
+          "operand": "0x17412c0"
+        },
+        {
+          "address": "0x16d8aa5",
+          "bytes": "ff15dd72e004",
+          "destination": "SSL_CTX_free",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e072dd]",
+          "slot": "0x64dfd88"
+        },
+        {
+          "address": "0x16d8ab9",
+          "bytes": "ff15e169e004",
+          "destination": "0x635de30",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e069e1]",
+          "slot": "0x64df4a0"
+        },
+        {
+          "address": "0x16d8ac6",
+          "bytes": "e8857fd104",
+          "destination": "0x63f0a50",
+          "kind": "direct",
+          "operand": "0x63f0a50"
+        },
+        {
+          "address": "0x16d8acb",
+          "bytes": "ff15ef69e004",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x4e069ef]",
+          "slot": "0x64df4c0"
+        }
+      ],
+      "end": "0x16d8ad1",
+      "fde": "0x1072298",
+      "instruction_count": 452,
+      "length": 2065,
+      "negative_table_boundary_rejected": true,
+      "sha256": "486cb4fb1e9d558664ed48796a35180b85acf53548779a334c1ef7e4ab694ba7",
+      "start": "0x16d82c0",
+      "tables": [
+        {
+          "base": "0x47cf68",
+          "bytes": "86b3250193b9250186b925019cb32501c8b32501",
+          "dispatch": "0x16d82ec",
+          "entries": 5,
+          "targets": [
+            "0x16d82ee",
+            "0x16d88fb",
+            "0x16d88ee",
+            "0x16d8304",
+            "0x16d8330"
+          ]
+        },
+        {
+          "base": "0x47cf7c",
+          "bytes": "d6b32501a0b925018cb92501e0b42501",
+          "dispatch": "0x16d8350",
+          "entries": 4,
+          "targets": [
+            "0x16d8352",
+            "0x16d891c",
+            "0x16d8908",
+            "0x16d845c"
+          ]
+        },
+        {
+          "base": "0x47cf8c",
+          "bytes": "f2b42501c1b92501a4b92501deb62501",
+          "dispatch": "0x16d847c",
+          "entries": 4,
+          "targets": [
+            "0x16d847e",
+            "0x16d894d",
+            "0x16d8930",
+            "0x16d866a"
+          ]
+        }
+      ]
+    },
+    {
+      "calls": [
+        {
+          "address": "0x294f574",
+          "bytes": "ff5018",
+          "kind": "indirect-unresolved",
+          "operand": "qword ptr [rax + 0x18]"
+        },
+        {
+          "address": "0x294f638",
+          "bytes": "ffd0",
+          "kind": "indirect-unresolved",
+          "operand": "rax"
+        },
+        {
+          "address": "0x294f65e",
+          "bytes": "ff153cfeb803",
+          "destination": "0x635de30",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8fe3c]",
+          "slot": "0x64df4a0"
+        },
+        {
+          "address": "0x294f691",
+          "bytes": "ff15e9fdb803",
+          "destination": "0x6355830",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8fde9]",
+          "slot": "0x64df480"
+        },
+        {
+          "address": "0x294f758",
+          "bytes": "e833c494ff",
+          "destination": "0x229bb90",
+          "kind": "direct",
+          "operand": "0x229bb90"
+        },
+        {
+          "address": "0x294f8cb",
+          "bytes": "e860110b00",
+          "destination": "0x2a00a30",
+          "kind": "direct",
+          "operand": "0x2a00a30"
+        },
+        {
+          "address": "0x294f8d8",
+          "bytes": "e843ecd5ff",
+          "destination": "0x26ae520",
+          "kind": "direct",
+          "operand": "0x26ae520"
+        },
+        {
+          "address": "0x294f8e0",
+          "bytes": "ff159205b903",
+          "destination": "close",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b90592]",
+          "slot": "0x64dfe78"
+        },
+        {
+          "address": "0x294f8f1",
+          "bytes": "ff158105b903",
+          "destination": "close",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b90581]",
+          "slot": "0x64dfe78"
+        },
+        {
+          "address": "0x294f8ff",
+          "bytes": "e8ac080a00",
+          "destination": "0x29f01b0",
+          "kind": "direct",
+          "operand": "0x29f01b0"
+        },
+        {
+          "address": "0x294f9d6",
+          "bytes": "e8a5209eff",
+          "destination": "0x2331a80",
+          "kind": "direct",
+          "operand": "0x2331a80"
+        },
+        {
+          "address": "0x294fa42",
+          "bytes": "e8b9500a00",
+          "destination": "0x29f4b00",
+          "kind": "direct",
+          "operand": "0x29f4b00"
+        },
+        {
+          "address": "0x294fa82",
+          "bytes": "e829a50900",
+          "destination": "0x29e9fb0",
+          "kind": "direct",
+          "operand": "0x29e9fb0"
+        },
+        {
+          "address": "0x294fa9e",
+          "bytes": "e8dd3e0900",
+          "destination": "0x29e3980",
+          "kind": "direct",
+          "operand": "0x29e3980"
+        },
+        {
+          "address": "0x294fae8",
+          "bytes": "ff1592f9b803",
+          "destination": "0x6355830",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f992]",
+          "slot": "0x64df480"
+        },
+        {
+          "address": "0x294fb25",
+          "bytes": "ff155d02b903",
+          "destination": "SSL_CTX_free",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b9025d]",
+          "slot": "0x64dfd88"
+        },
+        {
+          "address": "0x294fb3f",
+          "bytes": "ff155bf9b803",
+          "destination": "0x635de30",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f95b]",
+          "slot": "0x64df4a0"
+        },
+        {
+          "address": "0x294fb7b",
+          "bytes": "ff150702b903",
+          "destination": "SSL_CTX_free",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b90207]",
+          "slot": "0x64dfd88"
+        },
+        {
+          "address": "0x294fb95",
+          "bytes": "ff15f5f8b803",
+          "destination": "0x141e251",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f8f5]",
+          "slot": "0x64df490"
+        },
+        {
+          "address": "0x294fbaa",
+          "bytes": "ff15e0f8b803",
+          "destination": "0x141e251",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f8e0]",
+          "slot": "0x64df490"
+        },
+        {
+          "address": "0x294fbc8",
+          "bytes": "ff15a2fbb803",
+          "destination": "0x1680bd0",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8fba2]",
+          "slot": "0x64df770"
+        },
+        {
+          "address": "0x294fbd7",
+          "bytes": "ff158317b903",
+          "destination": "0x1681e80",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b91783]",
+          "slot": "0x64e1360"
+        },
+        {
+          "address": "0x294fbe4",
+          "bytes": "ff157e17b903",
+          "destination": "0x1681e60",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b9177e]",
+          "slot": "0x64e1368"
+        },
+        {
+          "address": "0x294fbf6",
+          "bytes": "ff156417b903",
+          "destination": "0x1681e80",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b91764]",
+          "slot": "0x64e1360"
+        },
+        {
+          "address": "0x294fc0a",
+          "bytes": "ff155817b903",
+          "destination": "0x1681e60",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b91758]",
+          "slot": "0x64e1368"
+        },
+        {
+          "address": "0x294fc27",
+          "bytes": "ff153b17b903",
+          "destination": "0x1681e60",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b9173b]",
+          "slot": "0x64e1368"
+        },
+        {
+          "address": "0x294fc44",
+          "bytes": "ff151617b903",
+          "destination": "0x1681e80",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b91716]",
+          "slot": "0x64e1360"
+        },
+        {
+          "address": "0x294fc72",
+          "bytes": "e8894e0a00",
+          "destination": "0x29f4b00",
+          "kind": "direct",
+          "operand": "0x29f4b00"
+        },
+        {
+          "address": "0x294fcc8",
+          "bytes": "ff15d2f7b803",
+          "destination": "0x635de30",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f7d2]",
+          "slot": "0x64df4a0"
+        },
+        {
+          "address": "0x294fcde",
+          "bytes": "e8bd9d0900",
+          "destination": "0x29e9aa0",
+          "kind": "direct",
+          "operand": "0x29e9aa0"
+        },
+        {
+          "address": "0x294fce5",
+          "bytes": "ff15d5f7b803",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f7d5]",
+          "slot": "0x64df4c0"
+        },
+        {
+          "address": "0x294fcfb",
+          "bytes": "e8901f0900",
+          "destination": "0x29e1c90",
+          "kind": "direct",
+          "operand": "0x29e1c90"
+        },
+        {
+          "address": "0x294fd0b",
+          "bytes": "ff156701b903",
+          "destination": "close",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b90167]",
+          "slot": "0x64dfe78"
+        },
+        {
+          "address": "0x294fd1c",
+          "bytes": "ff155601b903",
+          "destination": "close",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b90156]",
+          "slot": "0x64dfe78"
+        },
+        {
+          "address": "0x294fd25",
+          "bytes": "e886040a00",
+          "destination": "0x29f01b0",
+          "kind": "direct",
+          "operand": "0x29f01b0"
+        },
+        {
+          "address": "0x294fd38",
+          "bytes": "e873a20900",
+          "destination": "0x29e9fb0",
+          "kind": "direct",
+          "operand": "0x29e9fb0"
+        },
+        {
+          "address": "0x294fd49",
+          "bytes": "e8323c0900",
+          "destination": "0x29e3980",
+          "kind": "direct",
+          "operand": "0x29e3980"
+        },
+        {
+          "address": "0x294fd50",
+          "bytes": "ff156af7b803",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f76a]",
+          "slot": "0x64df4c0"
+        },
+        {
+          "address": "0x294fd56",
+          "bytes": "ff1564f7b803",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f764]",
+          "slot": "0x64df4c0"
+        },
+        {
+          "address": "0x294fd64",
+          "bytes": "e887573400",
+          "destination": "0x2c954f0",
+          "kind": "direct",
+          "operand": "0x2c954f0"
+        },
+        {
+          "address": "0x294fd74",
+          "bytes": "e8f7e30900",
+          "destination": "0x29ee170",
+          "kind": "direct",
+          "operand": "0x29ee170"
+        },
+        {
+          "address": "0x294fd7b",
+          "bytes": "ff153ff7b803",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f73f]",
+          "slot": "0x64df4c0"
+        },
+        {
+          "address": "0x294fd81",
+          "bytes": "ff1539f7b803",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f739]",
+          "slot": "0x64df4c0"
+        },
+        {
+          "address": "0x294fd8f",
+          "bytes": "e8dce83400",
+          "destination": "0x2c9e670",
+          "kind": "direct",
+          "operand": "0x2c9e670"
+        },
+        {
+          "address": "0x294fd9c",
+          "bytes": "ff15e6ffb803",
+          "destination": "SSL_CTX_free",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8ffe6]",
+          "slot": "0x64dfd88"
+        },
+        {
+          "address": "0x294fdb0",
+          "bytes": "ff15eaf6b803",
+          "destination": "0x635de30",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f6ea]",
+          "slot": "0x64df4a0"
+        },
+        {
+          "address": "0x294fdbd",
+          "bytes": "e88e0caa03",
+          "destination": "0x63f0a50",
+          "kind": "direct",
+          "operand": "0x63f0a50"
+        },
+        {
+          "address": "0x294fdc2",
+          "bytes": "ff15f8f6b803",
+          "destination": "0x1680cab",
+          "kind": "rip-slot",
+          "operand": "qword ptr [rip + 0x3b8f6f8]",
+          "slot": "0x64df4c0"
+        }
+      ],
+      "end": "0x294fdc8",
+      "fde": "0x115b7cc",
+      "instruction_count": 475,
+      "length": 2216,
+      "negative_table_boundary_rejected": true,
+      "sha256": "d96c94a7204fb5d8306e52a5baa552bfa39b56ac52c860e41f166cdf10f8c784",
+      "start": "0x294f520",
+      "tables": [
+        {
+          "base": "0x5ffe78",
+          "bytes": "d6f6340265fd340258fd3402ecf6340219f73402",
+          "dispatch": "0x294f54c",
+          "entries": 5,
+          "targets": [
+            "0x294f54e",
+            "0x294fbdd",
+            "0x294fbd0",
+            "0x294f564",
+            "0x294f591"
+          ]
+        },
+        {
+          "base": "0x5ffe8c",
+          "bytes": "27f7340272fd34025efd340238f83402",
+          "dispatch": "0x294f5b1",
+          "entries": 4,
+          "targets": [
+            "0x294f5b3",
+            "0x294fbfe",
+            "0x294fbea",
+            "0x294f6c4"
+          ]
+        },
+        {
+          "base": "0x5ffe9c",
+          "bytes": "4ff8340276fd340293fd3402acfa3402",
+          "dispatch": "0x294f6e9",
+          "entries": 4,
+          "targets": [
+            "0x294f6eb",
+            "0x294fc12",
+            "0x294fc2f",
+            "0x294f948"
+          ]
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Call targets recorded but not independently reconstructed or qualified here",
+    "Selected table entry counts 5/4/4 do not establish arbitrary-state validity",
+    "No source build succeeded; no new byte-equivalence credit",
+    "No unwind CFG or complete semantic equivalence claim"
+  ],
+  "scope": "two complete FDEs; selected valid-state jump tables; no runtime execution",
+  "second_target": {
+    "candidate_status": "No fresh rebuild available; archived 2065-byte candidate is 151 bytes shorter than complete 2216-byte target",
+    "cleanup_expansion": 120,
+    "cleanup_regions": [
+      {
+        "bytes": 42,
+        "end": "0x16d8626",
+        "start": "0x16d85fc"
+      },
+      {
+        "bytes": 162,
+        "end": "0x294f904",
+        "start": "0x294f862"
+      }
+    ],
+    "remaining_extent_difference": 31,
+    "tags": {
+      "cleanup_test": "0x8000000000000003",
+      "final_test": "0x8000000000000006",
+      "first_pending": "0x8000000000000004",
+      "first_resumed_test": "0x8000000000000007",
+      "second_pending": "0x8000000000000007"
+    }
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
