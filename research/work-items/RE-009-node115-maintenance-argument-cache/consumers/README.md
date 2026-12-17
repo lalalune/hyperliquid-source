@@ -31,7 +31,7 @@ checks the output ownership and allocation edges directly in linked ELF VAs.
 
 ## Interpretation and limits
 
-The cache owns a separate copy even when trim leaves the slice unchanged.
+For a nonempty result the cache owns a separate copy even when trim leaves the slice unchanged.
 The allocator cutoff concerns final UTF-8 bytes. It imposes no demonstrated
 argument limit. The [prior accessor census](../../RE-005-node115-lu-lazylock-consumers/README.md)
 found discarded pairs. No maintenance decision based on these bytes is
@@ -49,7 +49,7 @@ and evaluates six size cases from the checked comparison and index arithmetic.
 ```sh
 set -eo pipefail
 d=research/work-items/RE-009-node115-maintenance-argument-cache/consumers
-git show adde3770b:${d%/*}/after.log | grep -E '^RELATIVE 0x64f01c0|^(4d98ee8|38c644d|155fda2) ' | diff - "$d/before.log"
+git show 149a48ba37b8d5bb14c60012af266a3533bbec06:${d%/*}/after.log | grep -E '^RELATIVE 0x64f01c0|^(4d98ee8|38c644d|155fda2) ' | diff - "$d/before.log"
 python3 "$d/check.py" | diff - "$d/offline.log"
 python3 -O "$d/check.py" | diff - "$d/offline.log"
 (cd "$d" && sha256sum -c MANIFEST.sha256)

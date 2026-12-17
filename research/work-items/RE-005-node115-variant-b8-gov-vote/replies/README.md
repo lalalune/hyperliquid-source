@@ -4,7 +4,7 @@ Component `action-wire`, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Analysis base `0b0fa77c62b83d4ce00b055f5b9206c3a60bbaac`.
 The [prior question](before.log) comes from the last two lines of the
-parent README at `8cc1604bec910ea0724984e3a02c4ec4ed9a4ed1`.
+parent README at `71bddb6527c759ccd8aa920c335549740fc0d0f0`.
 The static trace finds **two normal reply tags** for 0x46e5ab0.
 The earlier synthetic bytes 2 and 255 exercise the consumer only.
 

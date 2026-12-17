@@ -3,7 +3,7 @@
 Storage, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 [Before](before.log) on 9aaa9f4cd0497d05627f5e1d6c8b3dc4e164bd8a
-records the open question from ad482335ad1ae2f13e10c1edadfb733044011146.
+records the open question from cfb528ed8805eda2ece5f859b5f8181703e610d4.
 Rechecked on 64c74a60e015e241b544dfcd921e25c16c539f62.
 [RE-012](../../RE-012-path-error-handler-115/README.md) identifies an
 owned error in the temporary-path factory. Here the new link is from
@@ -83,3 +83,7 @@ cannot validate the captured layout or actual allocator behavior.
 No captured execution, object comparison, masks or gate claim. Next
 trace the original error encoding returned by 5c8f4c0 for a blocked
 ancestor.
+
+The archived output includes tool versions. For a byte-for-byte replay
+use the listed versions. With a different toolchain compare the version
+headers separately and check every instruction and result.

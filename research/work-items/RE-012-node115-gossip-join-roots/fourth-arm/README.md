@@ -3,7 +3,7 @@
 Node-runtime, Linux x86-64 #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Analysis base 76bc8a1da7be090fd8c03e1ac6c0b38a44296f76.
-The [before replay](before.log) of 3f088a96e0759fa35ace9c9070e48376afcf6fbb
+The [before replay](before.log) of 07fa1b9ada9a2acf3ea9264ceff8619d5b3bf186
 checked the destination of H+3 but started its path walks after preparation.
 Here H is 1 shifted left 63 bits. Addresses are hexadecimal ELF VAs.
 File offsets subtract 1000 for text, 2000 for data.rel.ro and zero for rodata.
@@ -57,9 +57,9 @@ From repository root on Linux x86-64 with the parent commit available:
 set -eo pipefail
 d=research/work-items/RE-012-node115-gossip-join-roots
 p=$d/fourth-arm
-git show 3f088a96e:$d/trace.py >work/j8parent.py
+git show 07fa1b9ada9a2acf3ea9264ceff8619d5b3bf186:$d/trace.py >work/j8parent.py
 python3 work/j8parent.py >work/j8baseline
-git show 3f088a96e:$d/edges.txt | diff - work/j8baseline
+git show 07fa1b9ada9a2acf3ea9264ceff8619d5b3bf186:$d/edges.txt | diff - work/j8baseline
 python3 "$p/trace.py" | diff - "$p/trace.log"
 bash "$p/check.sh" | diff - "$p/offline.log"
 (cd "$p" && sha256sum -c MANIFEST.sha256)
@@ -72,3 +72,7 @@ These counts include unreachable combinations. No captured execution,
 Rust change, byte comparison, normalization or gate claim. Resume states,
 unwinding and helper internals remain outside this slice. Next distinguish
 which scan errors return H and which terminate before returning.
+
+The archived output includes tool versions. For a byte-for-byte replay
+use the listed versions. With a different toolchain compare the version
+headers separately and check every instruction and result.
