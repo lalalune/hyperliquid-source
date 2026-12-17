@@ -54,6 +54,20 @@ fn requests_without_backing_state_fail_instead_of_reporting_zero() {
         assert_eq!(send(&format!(r#"{{"type":"{name}","user":"0x07"}}"#)).status_code, 500);
     }
 
+    assert_eq!(ask("approvedBuilders").body, "[]");
+    {
+        let mut state = engine.write().unwrap();
+        state.approve_builder_fee([7; 20], [0xfe; 20], 0.00012).unwrap();
+        state.approve_builder_fee([8; 20], [0x33; 20], 0.00023).unwrap();
+        state.approve_builder_fee([7; 20], [0x0a; 20], 0.00034).unwrap();
+    }
+    assert_eq!(
+        ask("approvedBuilders").body,
+        format!(r#"["0x{}","0x{}"]"#, "0a".repeat(20), "fe".repeat(20))
+    );
+    engine.write().unwrap().approve_builder_fee([7; 20], [0x0a; 20], 0.0).unwrap();
+    assert_eq!(ask("approvedBuilders").body, format!(r#"["0x{}"]"#, "fe".repeat(20)));
+
     let usdc = SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 };
     engine.write().unwrap().register_spot_token(usdc);
     assert!(ask("spotMeta").body.contains(r#""name":"USDC""#));

@@ -527,19 +527,15 @@ fn handle_info_request(
             .to_string()
         }
         InfoRequestKind::ApprovedBuilders if user.is_some() => {
-            let user = user.unwrap_or_default();
-            let builders: Vec<serde_json::Value> = eng
-                .approved_builders_for_user(&user)
-                .into_iter()
-                .map(|(b, rate)| serde_json::json!({"builder": format_hex_20(&b), "maxFeeRate": rate}))
-                .collect();
-            serde_json::json!({
-                "type": "approvedBuilders",
-                "height": eng.latest_height(),
-                "user": format_hex_20(&user),
-                "builders": builders,
-            })
-            .to_string()
+            let response = info_api::handler::approved_builders_response(body, |user| {
+                eng.approved_builders_for_user(&user)
+                    .into_iter()
+                    .map(|(builder, _)| builder)
+            });
+            if response.status != 200 {
+                return (response.status, "Unprocessable Entity", response.body);
+            }
+            response.body
         }
         InfoRequestKind::WebData2 if user.is_some() => {
             let user = user.unwrap_or_default();

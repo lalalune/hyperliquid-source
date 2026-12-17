@@ -17,6 +17,7 @@ use std::{
     fs,
     net::{Ipv4Addr, TcpStream},
     path::{Path, PathBuf},
+    sync::atomic::{AtomicU64, Ordering},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
@@ -40,7 +41,10 @@ impl Fixture {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let root = std::env::temp_dir().join(format!("gossip-{}-{nanos}", std::process::id()));
+        // Concurrent checkpoint readers can start on the same clock tick.
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let id = NEXT.fetch_add(1, Ordering::Relaxed);
+        let root = std::env::temp_dir().join(format!("gossip-{}-{nanos}-{id}", std::process::id()));
         fs::create_dir(&root).unwrap();
         let home = DbHome::new(&root).unwrap();
         let directory = home.checkpoint_dir_for_height(37);
