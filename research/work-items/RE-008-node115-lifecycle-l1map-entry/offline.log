@@ -1,0 +1,29 @@
+$ python3 -B research/work-items/RE-008-node115-lifecycle-l1map-entry/verify.py > research/work-items/RE-008-node115-lifecycle-l1map-entry/verify-output.json
+exit status 0
+verify-output.json identical on rerun
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "source_symbol": ".text._ZN4down5l1map18L1Map$LT$K$C$V$GT$5entry17h9a6f6d557c7eadedE",
+ "source_symbol_binding": [
+  "t"
+ ],
+ "length": 1103,
+ "relocation_fields": 9,
+ "nonreloc_diffs": 0,
+ "raw_equal_bytes": 1069,
+ "lsda_bytes": 36,
+ "lsda_equal": true,
+ "target_body_sha256": "45f72e9946d84ec20c966d70dd55723d2b4c147e7b8bd31a2873185af77e59db",
+ "source_body_sha256": "51046c9e630e134269b883502c9a4743745fbf5bec05bf68d24318caa0cb69e5"
+}
+resolved relocations:
+  0xc5 4 0x3da86b0 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_it
+  0x147 4 0x3905a40 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nex
+  0x182 4 0x4552ba0 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search
+  0x1d3 4 0x3891b30 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$a
+  0x268 9 0x64df4a0 _rjem_sdallocx
+  0x2b7 4 0x3905a40 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nex
+  0x2f7 9 0x64dfb50 memcmp
+  0x430 4 0x63f0a50 _Unwind_Resume
+  0x44b 4 0x63f0a50 _Unwind_Resume
+negative control: {"source": "control-other-module.rs", "symbol_binding": ["T"], "length": 1103, "nonreloc_diffs": 35, "diff_offsets": ["0x235", "0x239", "0x23c", "0x243", "0x247", "0x24b", "0x252", "0x2dc", "0x2ed", "0x38e", "0x392", "0x396", "0x39a", "0x39e", "0x3a3", "0x3a5", "0x3b1", "0x3b6", "0x3b9", "0x3bc", "0x3c9", "0x3cd", "0x3d1", "0x3d5", "0x3dd", "0x3e1", "0x3e5", "0x3ea", "0x3ed", "0x3f1", "0x3f4", "0x3f8", "0x3fb", "0x3fe", "0x413"], "lsda_equal": true}

@@ -1,0 +1,271 @@
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  "rustc",
+  "+1.95.0",
+  "--edition=2024",
+  "-C",
+  "opt-level=3",
+  "-C",
+  "overflow-checks=yes",
+  "--crate-type=cdylib",
+  "-C",
+  "lto=thin",
+  "-C",
+  "codegen-units=16",
+  "-C",
+  "save-temps",
+  "--crate-name=down",
+  "candidate.rs",
+  "-o",
+  "down.so",
+  "-C",
+  "link-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "source_symbol": ".text._ZN4down5l1map18L1Map$LT$K$C$V$GT$5entry17h9a6f6d557c7eadedE",
+ "source_symbol_binding": [
+  "t"
+ ],
+ "target_body_sha256": "45f72e9946d84ec20c966d70dd55723d2b4c147e7b8bd31a2873185af77e59db",
+ "source_body_sha256": "51046c9e630e134269b883502c9a4743745fbf5bec05bf68d24318caa0cb69e5",
+ "length": 1103,
+ "relocation_fields": 9,
+ "nonreloc_diffs": 0,
+ "raw_equal_bytes": 1069,
+ "anchors": {
+  "fde": [
+   "0x3cd6600",
+   "0x3cd6a4f"
+  ],
+  "lsda_va": "0x2ffba8",
+  "lsda": {
+   "ttype": null,
+   "call_site_table_end": 33,
+   "call_sites": [
+    [
+     0,
+     320,
+     0,
+     0
+    ],
+    [
+     320,
+     11,
+     1076,
+     0
+    ],
+    [
+     331,
+     357,
+     0,
+     0
+    ],
+    [
+     688,
+     11,
+     1048,
+     0
+    ],
+    [
+     699,
+     404,
+     0,
+     0
+    ]
+   ]
+  },
+  "rel32_callers": {
+   "0x3c35f86": [
+    "0x3c35a10",
+    "0x3c35fdb"
+   ],
+   "0x3c3cdec": [
+    "0x3c3c260",
+    "0x3c3cfb1"
+   ],
+   "0x3ce3679": [
+    "0x3ce3660",
+    "0x3ce37c7"
+   ]
+  },
+  "got_slots": {
+   "0x64df4a0": {
+    "relative": "0x635de30",
+    "window": "node115-native-w3-tls-0320"
+   },
+   "0x64dfb50": {
+    "glob_dat": "memcmp"
+   }
+  },
+  "unwind_resume_plt": {
+   "stub": "0x63f0a50",
+   "jump_slot": "0x64ee178"
+  },
+  "direct_windows": {
+   "0x3905a40": "node115-rust-vendor-w5-rust-alloc-3905a40",
+   "0x4552ba0": "node115-foundation-map-search-4552ba0",
+   "0x3891b30": "node115-fde-twin-3891b30"
+  },
+  "unregistered_destinations": [
+   "0x3da86b0"
+  ]
+ },
+ "relocations": [
+  {
+   "offset": 197,
+   "kind": 4,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17he409fbf054027eacE",
+   "resolved_va": "0x3da86b0"
+  },
+  {
+   "offset": 327,
+   "kind": 4,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcf2dd9222d5138a0E.llvm.1686600894937918669",
+   "resolved_va": "0x3905a40"
+  },
+  {
+   "offset": 386,
+   "kind": 4,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hc8cc6f1a1515d805E",
+   "resolved_va": "0x4552ba0"
+  },
+  {
+   "offset": 467,
+   "kind": 4,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hbeff509af8a6d0b6E",
+   "resolved_va": "0x3891b30"
+  },
+  {
+   "offset": 616,
+   "kind": 9,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx",
+   "resolved_va": "0x64df4a0"
+  },
+  {
+   "offset": 695,
+   "kind": 4,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcf2dd9222d5138a0E.llvm.1686600894937918669",
+   "resolved_va": "0x3905a40"
+  },
+  {
+   "offset": 759,
+   "kind": 9,
+   "width": 4,
+   "addend": -4,
+   "symbol": "memcmp",
+   "resolved_va": "0x64dfb50"
+  },
+  {
+   "offset": 1072,
+   "kind": 4,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_Unwind_Resume",
+   "resolved_va": "0x63f0a50"
+  },
+  {
+   "offset": 1099,
+   "kind": 4,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_Unwind_Resume",
+   "resolved_va": "0x63f0a50"
+  }
+ ],
+ "lsda_bytes": 36,
+ "lsda_equal": true,
+ "lsda_source_decoded": {
+  "ttype": null,
+  "call_site_table_end": 33,
+  "call_sites": [
+   [
+    0,
+    320,
+    0,
+    0
+   ],
+   [
+    320,
+    11,
+    1076,
+    0
+   ],
+   [
+    331,
+    357,
+    0,
+    0
+   ],
+   [
+    688,
+    11,
+    1048,
+    0
+   ],
+   [
+    699,
+    404,
+    0,
+    0
+   ]
+  ]
+ },
+ "negative_control_other_module": {
+  "source": "control-other-module.rs",
+  "symbol_binding": [
+   "T"
+  ],
+  "length": 1103,
+  "nonreloc_diffs": 35,
+  "diff_offsets": [
+   "0x235",
+   "0x239",
+   "0x23c",
+   "0x243",
+   "0x247",
+   "0x24b",
+   "0x252",
+   "0x2dc",
+   "0x2ed",
+   "0x38e",
+   "0x392",
+   "0x396",
+   "0x39a",
+   "0x39e",
+   "0x3a3",
+   "0x3a5",
+   "0x3b1",
+   "0x3b6",
+   "0x3b9",
+   "0x3bc",
+   "0x3c9",
+   "0x3cd",
+   "0x3d1",
+   "0x3d5",
+   "0x3dd",
+   "0x3e1",
+   "0x3e5",
+   "0x3ea",
+   "0x3ed",
+   "0x3f1",
+   "0x3f4",
+   "0x3f8",
+   "0x3fb",
+   "0x3fe",
+   "0x413"
+  ],
+  "lsda_equal": true
+ }
+}

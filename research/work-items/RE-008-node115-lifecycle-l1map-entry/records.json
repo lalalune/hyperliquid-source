@@ -1,0 +1,174 @@
+{
+ "work_item": "RE-008-node115-lifecycle-l1map-entry",
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 63792640,
+   "end": 63793743,
+   "file_offset": 63788544,
+   "source_offset": 0,
+   "symbol": ".text._ZN4down5l1map18L1Map$LT$K$C$V$GT$5entry17h9a6f6d557c7eadedE",
+   "candidate": "candidate.rs",
+   "module": "l1map.rs",
+   "build": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2024",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "--crate-type=cdylib",
+    "-C",
+    "lto=thin",
+    "-C",
+    "codegen-units=16",
+    "-C",
+    "save-temps",
+    "--crate-name=down",
+    "candidate.rs",
+    "-o",
+    "down.so",
+    "-C",
+    "link-arg=-Wl,--unresolved-symbols=ignore-all"
+   ],
+   "candidate_sha256": "7fe0c9b3e9205174ad732dff4b2aa8243eb7b61db93893d2c3c1a10c4c60f15f",
+   "module_sha256": "7d2ca1a4b003dbc427ab87fe49732cbdc40d770edabd864d8e0dd83ae6a52920",
+   "source": "source.hex",
+   "source_body_sha256": "51046c9e630e134269b883502c9a4743745fbf5bec05bf68d24318caa0cb69e5",
+   "target_body_sha256": "45f72e9946d84ec20c966d70dd55723d2b4c147e7b8bd31a2873185af77e59db",
+   "relocations": [
+    {
+     "offset": 197,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 327,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 386,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 467,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 616,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 695,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 759,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1072,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1099,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 197,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17he409fbf054027eacE",
+     "resolved_va": "0x3da86b0"
+    },
+    {
+     "offset": 327,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcf2dd9222d5138a0E.llvm.1686600894937918669",
+     "resolved_va": "0x3905a40"
+    },
+    {
+     "offset": 386,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hc8cc6f1a1515d805E",
+     "resolved_va": "0x4552ba0"
+    },
+    {
+     "offset": 467,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hbeff509af8a6d0b6E",
+     "resolved_va": "0x3891b30"
+    },
+    {
+     "offset": 616,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved_va": "0x64df4a0"
+    },
+    {
+     "offset": 695,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcf2dd9222d5138a0E.llvm.1686600894937918669",
+     "resolved_va": "0x3905a40"
+    },
+    {
+     "offset": 759,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcmp",
+     "resolved_va": "0x64dfb50"
+    },
+    {
+     "offset": 1072,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved_va": "0x63f0a50"
+    },
+    {
+     "offset": 1099,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved_va": "0x63f0a50"
+    }
+   ]
+  }
+ ]
+}
