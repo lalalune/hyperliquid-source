@@ -64,3 +64,15 @@ info-api 1 2259
 no window 175 741108
 orderbook 10 8048
 risk 2 978
+
++ python3 research/work-items/RE-007-i3920-dex-registry-upper-vault/verify.py (replay on current main from another checkout path)
+RE-007-i3920-dex-registry-upper-vault a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) pyelftools 0.33
+capstone 5.0.7 cargo +1.95.0 build --release --offline --locked -C save-temps --remap-path-prefix=src=l1/src/dex_registry
+short caller 0x538cd30, tag 52 arm 0x538f0ff, call 0x538f171 -> 0x54cb650 e8dac4130066817c2420a201
+long caller 0x5397b50, tag 52 arm 0x5399f1f, call 0x5399f91 -> 0x54cb960 e8ca19130066817c2420a201
+short two clean builds agree 34ad462dfc2c92b6c342cb37721bda8ddbbba1ec42c7af534450409cc2c111af {'bytes': 777, 'raw_equal_bytes': 721, 'relocation_bytes': 64, 'non_relocation_bytes': 713, 'equal_non_relocation_bytes': 713, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [93, 94, 95, 96, 302, 303, 304, 499, 500, 501, 502, 559, 560, 561, 562, 624, 625, 626, 627, 650, 651, 652, 653, 685, 686, 687, 688, 692, 693, 694, 699, 701, 715, 716, 717, 718, 730, 731, 732, 738, 739, 740, 751, 752, 753, 754, 759, 760, 761, 767, 768, 769, 773, 774, 775, 776], 'non_relocation_difference_offsets': []}
+Rejected 3 alternate helpers, 16 masked destination changes and 713 unmasked byte changes
+PASS already registered by RE-001-node115-exact-copy-registration with the same compiled body, all 16 RELA destinations bound
+long two clean builds agree 5a0b1a6330decba4277bde45982a0d0e3a0dab1b162532556ec2d77b49df3e14 {'bytes': 777, 'raw_equal_bytes': 720, 'relocation_bytes': 64, 'non_relocation_bytes': 713, 'equal_non_relocation_bytes': 713, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [93, 94, 95, 96, 302, 303, 304, 499, 500, 501, 502, 559, 560, 561, 562, 624, 625, 626, 627, 650, 651, 652, 653, 685, 686, 687, 688, 692, 693, 694, 699, 700, 701, 715, 716, 717, 718, 730, 731, 732, 738, 739, 740, 751, 752, 753, 754, 759, 760, 761, 767, 768, 769, 773, 774, 775, 776], 'non_relocation_difference_offsets': []}
+Rejected 3 alternate helpers, 16 masked destination changes and 713 unmasked byte changes
+PASS one exact registry interval, all 16 RELA destinations bound
