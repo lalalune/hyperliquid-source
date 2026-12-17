@@ -25,6 +25,7 @@ PERMISSIVE_VENDOR_LICENSES = frozenset({
     'Apache-2.0 OR MIT',
     'Unlicense OR MIT',
     'BSD-2-Clause OR Apache-2.0 OR MIT',
+    'CC0-1.0 OR MIT-0 OR Apache-2.0',
     '(MIT OR Apache-2.0) AND Unicode-3.0',
     'CC0-1.0',
     'BSD-3-Clause',
