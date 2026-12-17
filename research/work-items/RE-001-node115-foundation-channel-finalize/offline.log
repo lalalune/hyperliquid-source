@@ -1,0 +1,26 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.33
+CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 RUSTFLAGS='-C link-arg=-Wl,--emit-relocs' cargo +1.95.0 rustc --release --offline --locked -j3 --manifest-path work/re001-finalize/probe/Cargo.toml --target-dir work/re001-finalize/target
+build [] _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9a5f185599b0ce8cE 0x37e40 164 485cf153f6386a2ff9e46477854989fa8f3824f72ef9148aa61cf3b95e779833
+build ['--', '-C', 'llvm-args=-inline-threshold=300', '-C', 'llvm-args=-rotation-max-header-size=8'] _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9a5f185599b0ce8cE 0x38240 360 c72a663bb8ccf1c8f0ae6d24d8ecd0310c6329502634aa2668f3f9aa7289693c
+build ['--', '-C', 'llvm-args=-inline-threshold=300', '-C', 'llvm-args=-rotation-max-header-size=4'] _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9a5f185599b0ce8cE 0x38300 326 2a58780127adc2609a59824fb5f56251ca77eeb1762e06f91538ad5f250f929c
+build ['--', '-C', 'llvm-args=-inline-threshold=300', '-C', 'llvm-args=-rotation-max-header-size=4'] _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9a5f185599b0ce8cE 0x38300 326 2a58780127adc2609a59824fb5f56251ca77eeb1762e06f91538ad5f250f929c
+0x5a8c3e0 0x5a8c526 a5ce91c8a471f8ffd9cc755245e48b4a7dd1580f661c5ef5042fe51332f888f8
+caller 0x4de74b0 ['0x4de752d', '0x4de756d'] via 0x64e4ca0
+caller 0x51af5c0 ['0x51af63d', '0x51af67d'] via 0x64e4ca0
+caller 0x57d6fe0 ['0x57d705d', '0x57d709d'] via 0x64e4ca0
+caller 0x5a3ba30 ['0x5a3baaa', '0x5a3bae3'] via 0x64e4ca0
+caller 0x5b0a910 ['0x5b0a98d', '0x5b0a9cd'] via 0x64e4ca0
+FDE 0x13aae34 CFI 420e10420e18420e20420e28410e30440e4083068c058d048e038f0202d00e30410e28420e20420e18420e10420e08460e40440e30410e28420e20420e18420e10420e08410e40 source 420e10420e18420e20420e28410e30440e4083068c058d048e038f0202d00e30410e28420e20420e18420e10420e08460e40440e30410e28420e20420e18420e10420e08410e4000000000 LSDA 0x3eb018 ff9b21011b300bff01003b81010000bc0103fa0100950203c0020198022e00007f000000
++0x26 kind=9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he298828a3386a021E 0xbe2b0 -> 0x64e4cb8 0x5a8e7c0
++0x37 kind=4 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h510dffa5d1cba489E 0x37ba0 -> 0x5819960 direct
++0x7a kind=9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he298828a3386a021E 0xbe2b0 -> 0x64e4cb8 0x5a8e7c0
++0x88 kind=9 _rjem_sdallocx 0xbdf28 -> 0x64df4a0 0x635de30
++0xe8 kind=9 _rjem_sdallocx 0xbdf28 -> 0x64df4a0 0x635de30
++0x134 kind=9 _rjem_sdallocx 0xbdf28 -> 0x64df4a0 0x635de30
++0x13c kind=4 _Unwind_Resume 0xb54a0 -> 0x63f0a50 direct
++0x142 kind=9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xbe058 -> 0x64df4c0 0x1680cab
+helper 0x37ba0 0x5819960 438 raw 429 fields [126, 428, 434] outside differences 0
+helper 0x38450 0x5a8e7c0 57 raw 51 fields [21, 51] outside differences 0
+raw 302 of 326 outside fields 294 mutations rejected 326 plus short and long
+verified 1 rust-alloc window 326 bytes

@@ -1,0 +1,41 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) pyelftools 0.33 capstone 5.0.7
+launch.rs 0e9363d106c484202344c332a3a01fd523e4a0d6ac5f7ff79f29e5b2944d0a03
+rustc +1.95.0 --edition 2024 --target x86_64-unknown-linux-gnu -O -C overflow-checks=yes -C relocation-model=pie --crate-type lib --emit obj research/work-items/RE-001-node115-foundation-launch-drops/launch.rs -o work/re001-launch-0.o
+object a31fdf7953b6f84e4dde040f845b0943dbc507e0aab5d46dfe95e7258df56039
+rustc +1.95.0 --edition 2024 --target x86_64-unknown-linux-gnu -O -C overflow-checks=yes -C relocation-model=pie --crate-type lib --emit obj research/work-items/RE-001-node115-foundation-launch-drops/launch.rs -o work/re001-launch-1.o
+object a31fdf7953b6f84e4dde040f845b0943dbc507e0aab5d46dfe95e7258df56039
+override fraction updater vtable 0x64b8e18 ['0x5a793fc', '0x5a79468'] name 0x93b67b ['0x5a793f5'] direct drop ['0x5a79487'] poll 0x5a794a0 layout 224 8
+0x5a3c960 0x5a3ca86 target c6d53aee0c127a1704ee6edd9cf1ad62cf9647c8dfba02f066c2d5a163edd8fc object body a66aef2c9caf739a9eb654ba7c8fb7920e73dbd70827fbc214fa33a1a2b94e6a
+FDE 0x13a2af8 CFI 420e10410e18410e2083038e0202600e18410e10420e08410e2002400e18410e10420e08450e20 LSDA 0x3e4a08 ff9b3501303c06b0010058068602007106b001007b05c40100940106f201009a011d0000b70105be0101db013da0020198020e00007f000000000000
++0x3e kind=9 slow_b -> 0x64dfdc8 0x5ce8da0
++0x5a kind=9 slow_capture -> 0x64e7250 0x5a8cdb0
++0x73 kind=9 slow_a -> 0x64dfdb8 0x5ce86d0
++0x7c kind=4 _ZN55_$LT$launch..Entry$u20$as$u20$core..ops..drop..Drop$GT$4drop17h28abcf7a14b3ae59E -> 0x5a52490 direct
++0x96 kind=9 slow_capture -> 0x64e7250 0x5a8cdb0
++0xac kind=4 _ZN57_$LT$launch..Channel$u20$as$u20$core..ops..drop..Drop$GT$4drop17h075cf4140d2bea42E -> 0x5a50500 direct
++0xb8 kind=4 _ZN55_$LT$launch..Entry$u20$as$u20$core..ops..drop..Drop$GT$4drop17h28abcf7a14b3ae59E -> 0x5a52490 direct
++0xc0 kind=9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 0x1680cab
++0xdd kind=9 slow_capture -> 0x64e7250 0x5a8cdb0
++0xec kind=4 _ZN57_$LT$launch..Channel$u20$as$u20$core..ops..drop..Drop$GT$4drop17h075cf4140d2bea42E -> 0x5a50500 direct
++0x100 kind=4 _ZN57_$LT$launch..Channel$u20$as$u20$core..ops..drop..Drop$GT$4drop17h075cf4140d2bea42E -> 0x5a50500 direct
++0x114 kind=4 _ZN57_$LT$launch..Channel$u20$as$u20$core..ops..drop..Drop$GT$4drop17h075cf4140d2bea42E -> 0x5a50500 direct
++0x11c kind=4 _Unwind_Resume -> 0x63f0a50 direct
++0x122 kind=9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 0x1680cab
+raw 252 / 294 unmasked equal 238 mutations rejected 294 plus short and long
+consensus out_recver vtable 0x64b8eb0 ['0x5a7b213', '0x5a7b280'] name 0x93b6f3 ['0x5a7b20c'] direct drop ['0x5a7b29f'] poll 0x5a7b2c0 layout 552 8
+0x5a5cd10 0x5a5cdbc target 874572f244bcf72b364a35e2f6913710d9264b0bf9527ed8ecb5a066b951ab4f object body f73839619e1de3b3175b40e53b898c197bd470ebd47c60b430b0a125ce492d3a
+FDE 0x13a991c CFI 420e10410e18410e2083038e0202480e18410e10420e08450e20440e18410e10420e08410e2000 LSDA 0x3e8280 ff9b25011f1708830100260561002d0866003c055c00412f0000702ea601019e010e00007f00000000000000
++0x1b kind=4 _ZN54_$LT$launch..Head$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc10cf103fa35730aE -> 0x5a572a0 direct
++0x27 kind=4 _ZN54_$LT$launch..Tail$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1cf9f2778d8c9073E -> 0x5a4e800 direct
++0x31 kind=4 _ZN54_$LT$launch..Head$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc10cf103fa35730aE -> 0x5a572a0 direct
++0x3d kind=4 _ZN54_$LT$launch..Tail$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1cf9f2778d8c9073E -> 0x5a4e800 direct
++0x50 kind=4 _ZN55_$LT$launch..Links$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd1ad5dcd68231808E -> 0x5a3aaf0 direct
++0x71 kind=4 _ZN54_$LT$launch..Tail$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1cf9f2778d8c9073E -> 0x5a4e800 direct
++0x7d kind=4 _ZN55_$LT$launch..Links$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd1ad5dcd68231808E -> 0x5a3aaf0 direct
++0x8e kind=4 _ZN54_$LT$launch..Tail$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1cf9f2778d8c9073E -> 0x5a4e800 direct
++0x9a kind=4 _ZN55_$LT$launch..Links$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd1ad5dcd68231808E -> 0x5a3aaf0 direct
++0xa2 kind=4 _Unwind_Resume -> 0x63f0a50 direct
++0xa8 kind=9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 0x1680cab
+raw 130 / 172 unmasked equal 128 mutations rejected 172 plus short and long
+verified 2 rust-core windows 466 bytes
