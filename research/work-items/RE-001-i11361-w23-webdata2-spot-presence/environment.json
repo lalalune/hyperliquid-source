@@ -1,0 +1,50 @@
+{
+  "python": "3.12.3",
+  "capstone": "5.0.7",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+  "platform": "Linux x86_64",
+  "base_commit": "ac653ce7920008d0599f6b033dba9b60cccea764",
+  "origin_main_after_fetch": "5978c354e7b99cf9945660656bae326472edcff3",
+  "compiler_flags": [
+    "--edition=2021",
+    "-Dwarnings"
+  ],
+  "decoder_options": [
+    "CS_ARCH_X86",
+    "CS_MODE_64",
+    "detail=True",
+    "complete FDE-aligned decoding"
+  ],
+  "normalization_masks": [],
+  "build_concurrency": 1,
+  "checks": {
+    "make doctor": 0,
+    "make verify": 0,
+    "make reproduce": 0
+  },
+  "transient_logs": [
+    "work/w23/doctor.log",
+    "work/w23/verify.log",
+    "work/w23/reproduce.log"
+  ],
+  "final_origin_main_after_fetch": "73554a0fc5dfef8d45202e6e06b6f009c626c443",
+  "final_reference_drift_check": {
+    "command": [
+      "git",
+      "diff",
+      "--name-only",
+      "origin/main",
+      "--",
+      "artifacts/node/115/hl-node",
+      "provenance/artifacts.json",
+      "tools/elf_index.py",
+      "tools/fde_extents.py",
+      "research/work-items/RE-011-i3921-info-api-web-data2-wave3-115",
+      "research/work-items/RE-012-node115-spot-state-json-schema",
+      "research/work-items/RE-004-node115-twap-state-number-text"
+    ],
+    "output": ""
+  },
+  "verified_implementation_commit": "81da4af0e5a5e730b213dc35ef80b0fffe6ce5d4"
+}

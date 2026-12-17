@@ -1,10 +1,12 @@
 """Verification and negative controls for RE-002-i3929-serde-vec-seq-deserializer-census."""
+import copy
 import hashlib
 import importlib.util
 import json
 import struct
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +64,79 @@ class SerdeVecSeqDeserializerCensus115Tests(unittest.TestCase):
             self.assertEqual(r["component"], "foundation")
             self.assertNotIn("drop_in_place", r["source_symbol"])
             self.assertNotIn("hl_i3929_vs_", r["source_symbol"])
+
+    def comparison_inputs(self):
+        path = ROOT / self.mod.COMPARISON_PACKET / "comparison.json"
+        return (path, json.loads(path.read_bytes()),
+                path.with_name("bodies.bin").read_bytes(),
+                byte_progress.load_registry(ROOT))
+
+    def test_duplicate_observations_replayed(self):
+        path, doc, bodies, registry = self.comparison_inputs()
+        duplicates = self.mod.pinned_comparison_duplicates(path, doc, registry)
+        starts = {0x17bb670, 0x22a57c0, 0x2f402e0, 0x45160c0, 0x4791f60, 0x4d43b30}
+        self.assertEqual(duplicates, {(s, s + 216) for s in starts})
+        for row in doc["records"]:
+            s, e = row["start"], row["end"]
+            if (s, e) not in duplicates:
+                continue
+            source = doc["sources"][row["source"]]
+            offset = source["source_offset"]
+            body = bodies[offset:offset + e - s]
+            self.assertEqual(self.fde_by_start[s], e)
+            target_offset = self.text["offset"] + s - self.text["address"]
+            target = self.target[target_offset:target_offset + e - s]
+            self.assertTrue(byte_progress.compare(body, target, source["relocations"])["relocation_qualified"])
+
+    def test_duplicate_observation_corruptions(self):
+        _, doc, bodies, registry = self.comparison_inputs()
+        row_index = next(i for i, r in enumerate(doc["records"]) if r["start"] == 0x17bb670)
+        source_index = doc["records"][row_index]["source"]
+        cases = [
+            ("target", lambda d: d.update(target_sha256="0" * 64)),
+            ("basis", lambda d: d["records"][row_index].update(basis="literals")),
+            ("source digest", lambda d: d["sources"][source_index].update(source_body_sha256="0" * 64)),
+            ("symbol", lambda d: d["sources"][source_index].update(symbol="unrelated")),
+            ("offset", lambda d: d["sources"][source_index].update(source_offset=0)),
+            ("relocation", lambda d: d["sources"][source_index]["relocations"][0].update(offset=71)),
+        ]
+        for name, mutate in cases:
+            with self.subTest(name=name):
+                bad = copy.deepcopy(doc)
+                mutate(bad)
+                with self.assertRaises(AssertionError):
+                    self.mod.comparison_duplicates(bad, bodies, self.doc, registry)
+        corrupt = bytearray(bodies)
+        corrupt[doc["sources"][source_index]["source_offset"]] ^= 1
+        with self.assertRaisesRegex(AssertionError, "duplicate body mismatch"):
+            self.mod.comparison_duplicates(doc, corrupt, self.doc, registry)
+        bad_registry = copy.deepcopy(registry)
+        next(w for w in bad_registry["windows"] if w["id"] == "node115-i3929-vs-17bb670")["end"] += 1
+        with self.assertRaisesRegex(AssertionError, "original census registration changed"):
+            self.mod.comparison_duplicates(doc, bodies, self.doc, bad_registry)
+        # A near match remains occupied; it is never excused by address alone.
+        for key, delta in (("start", 1), ("end", -1), ("end", 1)):
+            bad = copy.deepcopy(doc)
+            row = bad["records"][row_index]
+            row[key] += delta
+            duplicates = self.mod.comparison_duplicates(bad, bodies, self.doc, registry)
+            bounds = row["start"], row["end"]
+            self.assertNotIn(bounds, duplicates)
+            self.assertTrue(self.mod.overlaps_any([bounds], 0x17bb670, 0x17bb748))
+
+    def test_duplicate_evidence_pins(self):
+        path, doc, _, registry = self.comparison_inputs()
+        for file in (path, path.with_name("bodies.bin"), PACKET / "census.json"):
+            with self.subTest(file=file.name):
+                original_read = Path.read_bytes
+                def corrupted_read(candidate):
+                    data = original_read(candidate)
+                    return data + b"corruption" if candidate == file else data
+                with patch.object(Path, "read_bytes", corrupted_read):
+                    with self.assertRaisesRegex(AssertionError, "comparison evidence pin mismatch"):
+                        self.mod.pinned_comparison_duplicates(path, doc, registry)
+        self.assertEqual(self.mod.pinned_comparison_duplicates(
+            path.with_name("unrelated.json"), doc, registry), set())
 
     def test_negative_controls_rejected(self):
         self.assertIsNone(self.mod.classify_symbol("_ZN4core3ptr13drop_in_place17h0000000000000000E"))

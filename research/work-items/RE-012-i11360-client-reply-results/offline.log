@@ -1,0 +1,41 @@
+RE-012 #11360 | Linux x86-64 | static differential, no network or captured execution
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03  tools/elf_index.py
+d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2  tools/fde_extents.py
+6ff9060ff076e5194343f4081b7c462a28a6772dde448fe7ec0a22ffcc300100  src/node-runtime/Cargo.lock
+60aebcf420628c9a9fc86d1e47db4881270d4a4e0b5553a67b858cf577119cdd  src/node-runtime/src/gossip_rpc.rs
+aefa09d166fad3f2d762d8e6a99d0798d73cb33f56dbf13d1101f2d00ea7cacd  src/node-runtime/tests/client_reply_115.rs
+python3 -B research/work-items/RE-012-i11360-client-reply-results/replay.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 readers=65 writers=24 FDE_entries=41
+Original source at 0c37eee98081b1c3fe9656bb2b119c95d334ada4, initial failing vector before adding five first-limb controls
+cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test client_reply_115
+test interpreted_client_replies ... FAILED
+assertion `left == right` failed: 0002	128	8	0	variant:2:0:1:core::result::Result<alloc::vec::Vec<node::consensus::verified::Unverified<node::consensus::client_block::ClientBlock>>, node::nv_stream::ClientBlocksError>	-
+  left: Err(GossipRpc("invalid client blocks result tag 2"))
+ right: Err(GossipRpc("UnexpectedVariant { type_name: \"core::result::Result<alloc::vec::Vec<node::consensus::verified::Unverified<node::consensus::client_block::ClientBlock>>, node::nv_stream::ClientBlocksError>\", allowed: Range { min: 0, max: 1 }, found: 2 }"))
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Patched source with all 65 read cases
+cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test client_reply_115 --test verify_peer --test gossip_rpc -- --skip response_caps_and_request_wire_limit --skip loopback_typed_clients_and_errors_use_the_same_frame_reader --skip a_sparse_fixture_cannot_shift_heights_or_partially_update_the_sink
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+running 1 test
+test interpreted_client_replies ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test clients_are_typed_and_both_discriminants_are_metered ... ok
+test peers_are_keyed_by_octets_before_applying_capacity ... ok
+test admission_precedes_span_then_cache_and_bounds ... ok
+test timeout_link_and_successor_are_independent ... ok
+test retention_uses_row_count_and_removes_the_first_round ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.39s
+running 5 tests
+test failed_dial_outlives_retry_timer_on_cancellation_and_resume ... ok
+test only_connect_retries_and_the_two_deadlines_have_distinct_errors ... ok
+test peer_rows_are_charged_before_deduplication_or_element_decode ... ok
+test ready_exchange_wins_on_the_retry_tick_even_when_the_timer_is_due ... ok
+test verification_discards_all_decoded_replies_before_the_second_dial ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

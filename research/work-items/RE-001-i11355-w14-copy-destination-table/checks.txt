@@ -1,0 +1,59 @@
+Target: node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Working baseline: 4aff42dfd8e48a13b10ce13bea20dcf475b1c31a
+Fetched origin/main input: 55710c1d70090f32f07ae1040f0c28e1297a34e4
+All commands ran in /home/user/jobs/3 through the supplied controller.
+make -j2 doctor verify: exit 0
+make -j2 reproduce: exit 0
+python3 research/work-items/RE-001-i11355-w14-copy-destination-table/replay.py --discover --record: exit 0 (discovery; before full-detail audit addition)
+python3 research/work-items/RE-001-i11355-w14-copy-destination-table/replay.py --record: exit 0 (full-detail audit)
+python3 research/work-items/RE-001-i11355-w14-copy-destination-table/replay.py: exit 0 (final compressed table/TSV replay)
+No captured target execution, build, registration, or progress/catalogue edits.
+Full test suite and catalogue checks deferred to coordinator as instructed.
+Verbose log hashes (transient logs not required to replay):
+5ccd89d230cb685d7602541253ab3752f249489a16fc13b5e789fced168fa09f  work/worker14/i11355/doctor-verify.log
+8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af  work/worker14/i11355/reproduce.log
+1c13da7646a7b5bf38186ee715511cfedb74f0a05876b4f9091c34221d576501  work/worker14/i11355/discovery.log
+b82c64e7f5066344cbb2a4122d7e783d599b06d28186106e6a53b05cfb7a68d5  work/worker14/i11355/record-final.log
+b82c64e7f5066344cbb2a4122d7e783d599b06d28186106e6a53b05cfb7a68d5  work/worker14/i11355/replay.log
+Final replay stdout:
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_revision": "55710c1d70090f32f07ae1040f0c28e1297a34e4",
+  "pairs": 2673,
+  "accepted": 408,
+  "rejected": 2265,
+  "accepted_raw_target_pairs": 290,
+  "accepted_normalized_target_pairs": 118,
+  "accepted_bytes": 28661,
+  "candidate_bytes": 636138,
+  "decoded_sites": 36011,
+  "relocation_rows": 11398,
+  "accepted_by_attribution": {
+    "rust-core": 128,
+    "vendored-crates": 180,
+    "foundation": 16,
+    "consensus": 17,
+    "action-wire": 49,
+    "bridge": 2,
+    "rust-alloc": 8,
+    "storage": 7,
+    "action-dispatch": 1
+  },
+  "rejection_reasons": {
+    "copy-source-byte-comparison": 1064,
+    "different-decoded-destination": 2109,
+    "registered-source-byte-comparison": 130,
+    "unsupported-relocation-form": 10
+  },
+  "controls": {
+    "full_detail_decoder_agreement": 5346,
+    "opcode_corruption_rejected": 2673,
+    "masked_displacement_corruption_rejected": 124
+  }
+}
+
+make -j2 verify: exit 0; verified 9676 manifests / 70717 entries before final gzip-to-hex packaging.
+
+Final hex-packaged default replay: exit 0; all pair, TSV, summary and corruption checks passed.
+b82c64e7f5066344cbb2a4122d7e783d599b06d28186106e6a53b05cfb7a68d5  work/worker14/i11355/replay-hex.log
+git diff --cached --check (packet only): exit 0.
