@@ -29,7 +29,7 @@ GROUPS = {
         dict(start=0x5330160, callee=0x54a6000, caller=0x55fa5c6, router="timed 0x55f99b0"),
         dict(start=0x53300a0, callee=0x54a53c0, caller=0x55fb696, router="timed 0x55faa80"))),
 }
-FLAGS = ["-Copt-level=3", "-Coverflow-checks=yes", "--edition", "2021",
+FLAGS = ["--target", "x86_64-unknown-linux-gnu", "-Copt-level=3", "-Coverflow-checks=yes", "--edition", "2021",
          "-Ccodegen-units=16", "-Clto=thin"]
 
 
@@ -82,7 +82,7 @@ def run():
     image = d.read_target(d.NODE.read_bytes())
     first = build()
     require(build() == first, "repeat build differs")
-    groups, placed = {}, {}
+    groups, placed, rebuilt = {}, {}, {}
     for fn, g in GROUPS.items():
         name, body, rel = first[fn]
         require(len(body) == g["size"], "size")
@@ -99,31 +99,38 @@ def run():
                     bad[i] ^= 1 << bit
                     require(bytes(bad) != native, "mutation must fail")
                     flips += 1
+            fields = [dict(offset=r["offset"], width=4, kind=r["kind"], addend=r["addend"], symbol=r["symbol"],
+                           destination=hex(c["callee"])) for r in rel]
+            require(sum(p != q for p, q in zip(body, native)) <= 4 and all(
+                body[i] == native[i] for i in range(g["size"]) if not any(
+                    f["offset"] <= i < f["offset"] + 4 for f in fields)), "unplaced body differs outside the call field")
             copies.append(dict(start=hex(c["start"]), end=hex(c["start"] + g["size"]), sha256=d.digest(native),
+                               relocations=fields,
                                callee=hex(c["callee"]), router_call=hex(c["caller"]), router=c["router"],
                                raw_equal_unplaced=sum(p == q for p, q in zip(body, native)),
                                placed_equal=True, bit_flips_rejected=flips))
             placed[c["start"]] = here
+        rebuilt[fn] = body
         groups[fn] = dict(arm=g["arm"], size=g["size"], copies=copies,
                           rebuilt=dict(symbol=name, sha256=d.digest(body), relocations=rel))
     return dict(groups=groups, flags=FLAGS, main_rs_sha256=d.digest((HERE / "main.rs").read_bytes()),
-                rustc=subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip()), placed
+                rustc=subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip()), rebuilt
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args(argv)
-    record, placed = run()
+    record, rebuilt = run()
     text = json.dumps(record, indent=1) + "\n"
     if args.write:
         (HERE / "records.json").write_text(text)
-        for start, code in placed.items():
-            (HERE / ("%x.hex" % start)).write_text(code.hex() + "\n")
+        for fn, code in rebuilt.items():
+            (HERE / ("rebuilt-%s.hex" % fn)).write_text(code.hex() + "\n")
     else:
         require((HERE / "records.json").read_text() == text, "records.json is stale")
-        for start, code in placed.items():
-            require(bytes.fromhex((HERE / ("%x.hex" % start)).read_text()) == code, "hex is stale")
+        for fn, code in rebuilt.items():
+            require(bytes.fromhex((HERE / ("rebuilt-%s.hex" % fn)).read_text()) == code, "rebuilt hex is stale")
     print(json.dumps({fn: [(c["start"], c["raw_equal_unplaced"]) for c in g["copies"]]
                       for fn, g in record["groups"].items()}))
 
