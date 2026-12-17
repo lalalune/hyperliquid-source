@@ -112,3 +112,11 @@ Negative results and unknowns:
 - `par_iter_mut()` (map function `Bucket::ref_mut`) would pass an equally
   zero-sized map function; it was not built, and which one the source used is
   not established.
+
+## Offline rebuild (RR-03, #3929)
+
+All 15 crates.io packages come from trees in the repository, at the versions already locked. The first import of
+`cc` 1.14.0 lacked `src/target/` because the root `.gitignore` excludes `target/`, so a clean checkout failed with
+13 errors in `cc`. The four missing files were restored from the published archive
+(SHA-256 `e2c83b047f9bcb5587644e37662f4d130495e397921920a78a9f7508bb9f9fc9`, the checksum previously locked). With
+an empty `CARGO_HOME`, `verify.py --rebuild` now reports `rebuild identical`.
