@@ -11,12 +11,7 @@ use support::L1Error;
 #[global_allocator]
 static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
-#[repr(C)]
-pub struct Ch { _p0: [u8; 0x50], pub pdi: u64, _p1: [u8; 0x510 - 0x58] }
-#[repr(C)]
-pub struct Item { _p: [u8; 0x110], pub id: u64, _q: u64 }
-#[repr(C)]
-pub struct Book { pub items: Vec<Item>, _p: [u8; 0x200 - 0x18] }
+include!("perp_dex.rs");
 
 /// Element of the per-item Vec (0x2b8 B, align 8). Its drop may unwind (boxed trait object), which gives the
 /// target's separate cleanup path with a terminate block. cfg neg_plain_ev: no trait object (657 B).
@@ -55,20 +50,6 @@ pub fn apply<S: Host>(v: Vec<Ev>, pdi: u64, st: &S) {
     if std::hint::black_box((v, pdi, st as *const S)).1 == 7 { panic!() }
     #[cfg(neg_nounwind_callees)]
     std::hint::black_box((v, pdi, st as *const S));
-}
-
-#[inline(never)]
-pub fn dexreg_sweep<S: Host>(st: &S) {
-    let pdis: Vec<u64> = st.chs().iter().map(|c| c.pdi).collect();
-    for pdi in pdis {
-        let book = st.books().get(pdi as usize).ok_or(L1Error::UnknownPdi).unwrap();
-        for e in book.items.iter() {
-            let id = e.id;
-            let mut v = Vec::new();
-            fill(e, st, &mut v);
-            apply(v, id / 10000, st);
-        }
-    }
 }
 
 fn main() {
