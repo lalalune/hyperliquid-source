@@ -1,0 +1,15 @@
+$ python3 -B research/work-items/RE-009-node115-hash-signature-tracker-root/verify.py
+57 indexed functions, 37 descriptors, 21 slots, 11 thunks, 9 runner group lists, 8 map visitors, 57 exact instructions matched
+BLAKE3 reference passed 6 published vectors; 12 oracle lines reproduced; unprefixed-name control differs
+
+$ cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test signature_tracker_root
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running tests/signature_tracker_root.rs ([target]/debug/deps/signature_tracker_root-344e448671deb287)
+running 3 tests
+test time_leaves_match_calendar_seconds_including_years_before_one ... ok
+test order_discriminants_and_counts_change_the_subtree ... ok
+test tracker_subtrees_match_the_independent_reference ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml   (summary of all test binaries)
+33 test results: 100 passed, 0 failed
