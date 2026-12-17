@@ -8,12 +8,12 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 587,179 | 837 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 587,993 | 839 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,409 | 71 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,645 | 81 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 22,918 | 82 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 23,477 | 86 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 111,955 | 302 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 25,783 | 122 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 26,255 | 123 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 38,845 | 151 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 294,570 | 682 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,453 | 211 |
@@ -45,8 +45,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 4,814,801/4,875,491 (98.76%) | 4,154/7,179 (57.86%) | 7,179/7,179 (100.00%) |
-| node115 | rust-core | 4,834,302/4,878,182 (99.10%) | 7,690/10,754 (71.51%) | 10,754/10,754 (100.00%) |
-| node115 | rust-std | 440,981/453,593 (97.22%) | 557/1,025 (54.34%) | 1,025/1,025 (100.00%) |
+| node115 | rust-core | 4,834,399/4,878,296 (99.10%) | 7,690/10,755 (71.50%) | 10,755/10,755 (100.00%) |
+| node115 | rust-std | 441,389/454,046 (97.21%) | 557/1,027 (54.24%) | 1,027/1,027 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 10,907,802/11,153,037 (97.80%) | 34,673/42,640 (81.32%) | 42,640/42,640 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -80,9 +80,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,715,340/83,719,936 bytes (36.68820%). Raw-equal positions: 30,240,317/83,719,936 (36.12081%). Whole ELF reproduced: no.
+Compared .text: 30,717,752/83,719,936 bytes (36.69108%). Raw-equal positions: 30,242,377/83,719,936 (36.12327%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,671 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,681 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79776,5 +79776,15 @@ Of 135,313 node #115 unwind-index entries, 79,671 start at the address of a comp
 | [L4 order producer (second list, 168-byte rows)](../research/work-items/RE-015-node115-info-api-identity-batch-2/records.json) | `0x22b6cd0..0x22b7503` | first-party clean-room rebuild | 1,954/2,099 (93.09%) |
 | [L4 order producer (first list, 168-byte rows)](../research/work-items/RE-015-node115-info-api-identity-batch-2/records.json) | `0x22b7510..0x22b7d43` | first-party clean-room rebuild | 1,954/2,099 (93.09%) |
 | [L4 order producer (second list, 176-byte rows)](../research/work-items/RE-015-node115-info-api-identity-batch-2/records.json) | `0x22b7d50..0x22b8583` | first-party clean-room rebuild | 1,954/2,099 (93.09%) |
+| [IpSemaphore compute-observer closure body (0x4771660)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x4771660..0x477174f` | first-party rebuild | 199/239 (83.26%) |
+| [IpSemaphore compute-observer closure call_once shim (0x476fee0)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x476fee0..0x476ff43` | first-party rebuild | 85/99 (85.86%) |
+| [IP admission Registry drop (0x4770730)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x4770730..0x477079d` | first-party rebuild | 89/109 (81.65%) |
+| [IP admission Mutex<Registry> drop (0x47702e0)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x47702e0..0x4770350` | first-party rebuild | 93/112 (83.04%) |
+| [Startup checkpoint compression and upload thread, node.rs:595 (0x4d98f80)](../research/work-items/RE-012-node115-node-checkpoint-worker/records.json) | `0x4d98f80..0x4d99158` | first-party clean-room rebuild | 372/472 (78.81%) |
+| [sleep_retry of zip_inner (0x1560ff0)](../research/work-items/RE-012-node115-node-checkpoint-worker/records.json) | `0x1560ff0..0x156129a` | first-party clean-room rebuild | 608/682 (89.15%) |
+| [zip_inner_retry error context (0x1501af0)](../research/work-items/RE-012-node115-node-checkpoint-worker/records.json) | `0x1501af0..0x1501b74` | first-party clean-room rebuild | 109/132 (82.58%) |
+| [Thread entry of the checkpoint worker (0x561fed0)](../research/work-items/RE-012-node115-node-checkpoint-worker/records.json) | `0x561fed0..0x5620073` | sysroot-crate rebuild | 378/419 (90.21%) |
+| [Drop of the unstarted checkpoint thread (0x562abd0)](../research/work-items/RE-012-node115-node-checkpoint-worker/records.json) | `0x562abd0..0x562ac42` | sysroot-crate rebuild | 97/114 (85.09%) |
+| [Spawn hooks of the checkpoint thread (0x4d99160)](../research/work-items/RE-012-node115-node-checkpoint-worker/records.json) | `0x4d99160..0x4d99182` | sysroot-crate rebuild | 30/34 (88.24%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
