@@ -1,0 +1,64 @@
+{
+ "addr": "0x2c31910",
+ "file": "lib_pie.rs",
+ "variants": [
+  [
+   "committed",
+   []
+  ],
+  [
+   "helper_inlined_in_arm",
+   [
+    [
+     "                        Some(s) => Err(SpotErr::Code(s as u8, crate::perp_wire::checked_wire_id(&ex.dex_info, dex, asset))),",
+     "                        Some(s) => Err(SpotErr::Code(s as u8, {\n                            ex.dex_info.get(dex).ok_or(L1Err::UnknownPdi).unwrap();\n                            if dex == 0 { asset as u32 } else if asset >= 99_900_000 { u32::MAX } else { core::hint::cold_path(); (asset + 100_000) as u32 }\n                        })),"
+    ]
+   ]
+  ],
+  [
+   "no_cold_path",
+   [
+    [
+     "core::hint::cold_path(); ",
+     ""
+    ]
+   ]
+  ],
+  [
+   "asset_lt_10000_instead_of_dex_eq_0",
+   [
+    [
+     "        if dex == 0 { asset as u32 }",
+     "        if asset < 10_000 { asset as u32 }"
+    ]
+   ]
+  ],
+  [
+   "flush_with_caller_ex",
+   [
+    [
+     "                    flush(pending, asset / 10_000, exr);",
+     "                    flush(pending, asset / 10_000, ex);"
+    ]
+   ]
+  ],
+  [
+   "pattern_pending_first",
+   [
+    [
+     "let Cursor { book, ex: exr, mut pending } = ex.$cur(asset);",
+     "let Cursor { mut pending, book, ex: exr } = ex.$cur(asset);"
+    ]
+   ]
+  ],
+  [
+   "dex_let_before_flush",
+   [
+    [
+     "                    flush(pending, asset / 10_000, exr);\n                    let dex = asset / 10_000;\n",
+     "                    let dex = asset / 10_000;\n                    flush(pending, dex, exr);\n"
+    ]
+   ]
+  ]
+ ]
+}
