@@ -1,0 +1,22 @@
+{"calls": 544, "fde_bytes": 40220, "incoming_direct": 1, "instructions": 6222, "panic_locations": 1, "panic_references": 92, "semantic_controls": 3, "status": "PASS"}
+Command: make doctor > work/w06-doctor.log 2>&1
+Exit: 0. analysis_ready=true; exact_rebuild_ready=false; Ghidra unavailable; Rust 1.95 available.
+Command: make verify > work/w06-verify.log 2>&1
+Exit: 0. Authenticated retained inputs; verified 39 imports; verified 9656 evidence-packet manifests / 70577 entries (1 grandfathered row).
+Command: make reproduce > work/w06-reproduce.log 2>&1
+Exit: 0. Reproduced hl-node-115 and hl-visor inventories. Neither executable was run.
+Command: PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-010-node115-agent-tracker-selector-clone/verify.py > work/w06-prior-selector.log 2>&1
+Exit: 0.
+verified: 5 paths, 45 tracker words in 5 maps, 2670 instructions from image to copy with no image writer, 11 memcpy windows clear, 3 caller sets, 15 patch controls detected
+Command: python3 research/work-items/RE-001-i11362-w06-state-copy-owner/replay.py
+Exit: 0. First line above is its raw output; three static semantic corruption controls rejected.
+Command: readelf --debug-dump=frames artifacts/node/115/hl-node | rg -A7 'pc=00000000055ea030'
+Exit: 0. Raw selected output: readelf-fde.txt.
+Scope: full suite/catalogue delegated to coordinator by user; no build performed.
+Command: make verify > work/w06-final-verify.log 2>&1
+Exit: 0 after staging the new packet.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9657 evidence-packet manifests and 70586 entries (1 grandfathered rows reference no committed file).
+Initial git diff --cached --check failed on trailing empty TSV fields. Changed missing values to '-' and regenerated; no evidence values changed. Final replay passed after this formatting correction.

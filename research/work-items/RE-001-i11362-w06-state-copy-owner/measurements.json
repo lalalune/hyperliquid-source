@@ -1,0 +1,847 @@
+{
+  "body_file_offset": "0x55e9030",
+  "body_sha256": "9af9f2da102252872821a132038c6e0c97c61724b3a9bed615b1520948d67c38",
+  "call_count": 544,
+  "call_kinds": {
+    "direct": 336,
+    "register-unresolved": 19,
+    "rip-slot": 189
+  },
+  "caller_fde": {
+    "cie": 17028612,
+    "end": 94816492,
+    "fde": 20618972,
+    "lsda": 4100656,
+    "start": 94814128
+  },
+  "caller_locations": [
+    {
+      "column": 9,
+      "line": 608,
+      "path": "node/src/node.rs",
+      "path_address": "0x44aca3",
+      "record": "0x64b89d0",
+      "record_bytes": "000000000000000010000000000000006002000009000000",
+      "site": "0x5a6c1ea"
+    },
+    {
+      "column": 40,
+      "line": 623,
+      "path": "node/src/node.rs",
+      "path_address": "0x44aca3",
+      "record": "0x64b89e8",
+      "record_bytes": "000000000000000010000000000000006f02000028000000",
+      "site": "0x5a6c353"
+    }
+  ],
+  "controls": [
+    {
+      "byte_address": "0x55ea09d",
+      "semantic_rejected": true,
+      "xor": 8
+    },
+    {
+      "byte_address": "0x55ea0a0",
+      "semantic_rejected": true,
+      "xor": 8
+    },
+    {
+      "byte_address": "0x55f285d",
+      "semantic_rejected": true,
+      "xor": 8
+    }
+  ],
+  "coordinate_system": "ELF virtual address; no rebase",
+  "decoded_bytes": 40220,
+  "direct_branch_target_misalignment": [],
+  "fde": {
+    "cie": 17028612,
+    "end": 90127692,
+    "fde": 20310424,
+    "lsda": 3889148,
+    "start": 90087472
+  },
+  "fde_record_bytes": "6c0000009813320090b628041c9d000004536e05ff410e10420e18420e20420e28420e30410e38470eb8204f0eb8404f0eb8604f0eb880014f0eb8a0014f0eb8c0014f0ef0c90183078c068d058e048f03860203d1870e38410e30420e28420e20420e18420e10410e08410ef0c90100",
+  "incoming_direct_calls_or_tail_jumps": [
+    {
+      "fde": "0x5a6bfb0",
+      "opcode": "e8",
+      "site": "0x5a6c058"
+    }
+  ],
+  "indirect_jumps": [],
+  "instruction_count": 6222,
+  "owner_assessment": {
+    "component": "abci",
+    "inlined_source_owner": "alloc::collections::btree::map at rustc 59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "instantiated_role": "layout-A state copy/reconstruction for node layout-B step",
+    "not_proven": [
+      "exact source method name",
+      "all helper semantics",
+      "generic type spelling",
+      "full field equivalence"
+    ],
+    "source_owner": "first-party aggregate operation; exact Rust module/type/method unresolved",
+    "status": "inferred from aggregate state layout and caller path"
+  },
+  "panic_branches": [
+    {
+      "branches": [
+        "0x55ea198"
+      ],
+      "call": "0x55f2889",
+      "location_load": "0x55f2882"
+    },
+    {
+      "branches": [
+        "0x55ea443"
+      ],
+      "call": "0x55f289b",
+      "location_load": "0x55f2894"
+    },
+    {
+      "branches": [
+        "0x55ea68f"
+      ],
+      "call": "0x55f28ad",
+      "location_load": "0x55f28a6"
+    },
+    {
+      "branches": [
+        "0x55eaa4e"
+      ],
+      "call": "0x55f28bf",
+      "location_load": "0x55f28b8"
+    },
+    {
+      "branches": [
+        "0x55eb4dc"
+      ],
+      "call": "0x55f28d1",
+      "location_load": "0x55f28ca"
+    },
+    {
+      "branches": [
+        "0x55ea333"
+      ],
+      "call": "0x55f28e3",
+      "location_load": "0x55f28dc"
+    },
+    {
+      "branches": [
+        "0x55ea4c4"
+      ],
+      "call": "0x55f28f5",
+      "location_load": "0x55f28ee"
+    },
+    {
+      "branches": [
+        "0x55ea5ae"
+      ],
+      "call": "0x55f2907",
+      "location_load": "0x55f2900"
+    },
+    {
+      "branches": [
+        "0x55ea710"
+      ],
+      "call": "0x55f2919",
+      "location_load": "0x55f2912"
+    },
+    {
+      "branches": [
+        "0x55ea872"
+      ],
+      "call": "0x55f292b",
+      "location_load": "0x55f2924"
+    },
+    {
+      "branches": [
+        "0x55ea961"
+      ],
+      "call": "0x55f293d",
+      "location_load": "0x55f2936"
+    },
+    {
+      "branches": [
+        "0x55eae41"
+      ],
+      "call": "0x55f294f",
+      "location_load": "0x55f2948"
+    },
+    {
+      "branches": [
+        "0x55eb12c"
+      ],
+      "call": "0x55f2961",
+      "location_load": "0x55f295a"
+    },
+    {
+      "branches": [
+        "0x55eb216"
+      ],
+      "call": "0x55f2973",
+      "location_load": "0x55f296c"
+    },
+    {
+      "branches": [
+        "0x55eb300"
+      ],
+      "call": "0x55f2985",
+      "location_load": "0x55f297e"
+    },
+    {
+      "branches": [
+        "0x55eb3ea"
+      ],
+      "call": "0x55f2997",
+      "location_load": "0x55f2990"
+    },
+    {
+      "branches": [
+        "0x55eb567"
+      ],
+      "call": "0x55f29a9",
+      "location_load": "0x55f29a2"
+    },
+    {
+      "branches": [
+        "0x55eb688"
+      ],
+      "call": "0x55f29bb",
+      "location_load": "0x55f29b4"
+    },
+    {
+      "branches": [
+        "0x55eb78b"
+      ],
+      "call": "0x55f29cd",
+      "location_load": "0x55f29c6"
+    },
+    {
+      "branches": [
+        "0x55ebed6"
+      ],
+      "call": "0x55f29df",
+      "location_load": "0x55f29d8"
+    },
+    {
+      "branches": [
+        "0x55ec105"
+      ],
+      "call": "0x55f29f1",
+      "location_load": "0x55f29ea"
+    },
+    {
+      "branches": [
+        "0x55ecaa8"
+      ],
+      "call": "0x55f2a03",
+      "location_load": "0x55f29fc"
+    },
+    {
+      "branches": [
+        "0x55ec19b"
+      ],
+      "call": "0x55f2a15",
+      "location_load": "0x55f2a0e"
+    },
+    {
+      "branches": [
+        "0x55ec285"
+      ],
+      "call": "0x55f2a27",
+      "location_load": "0x55f2a20"
+    },
+    {
+      "branches": [
+        "0x55ec393"
+      ],
+      "call": "0x55f2a39",
+      "location_load": "0x55f2a32"
+    },
+    {
+      "branches": [
+        "0x55ec53d"
+      ],
+      "call": "0x55f2a4b",
+      "location_load": "0x55f2a44"
+    },
+    {
+      "branches": [
+        "0x55ec663"
+      ],
+      "call": "0x55f2a5d",
+      "location_load": "0x55f2a56"
+    },
+    {
+      "branches": [
+        "0x55ec861"
+      ],
+      "call": "0x55f2a6f",
+      "location_load": "0x55f2a68"
+    },
+    {
+      "branches": [
+        "0x55ecb47"
+      ],
+      "call": "0x55f2a81",
+      "location_load": "0x55f2a7a"
+    },
+    {
+      "branches": [
+        "0x55ecc67"
+      ],
+      "call": "0x55f2a93",
+      "location_load": "0x55f2a8c"
+    },
+    {
+      "branches": [
+        "0x55ed0ef"
+      ],
+      "call": "0x55f2aa5",
+      "location_load": "0x55f2a9e"
+    },
+    {
+      "branches": [
+        "0x55ed2a8"
+      ],
+      "call": "0x55f2ab7",
+      "location_load": "0x55f2ab0"
+    },
+    {
+      "branches": [
+        "0x55ed505"
+      ],
+      "call": "0x55f2ac9",
+      "location_load": "0x55f2ac2"
+    },
+    {
+      "branches": [
+        "0x55edb9b"
+      ],
+      "call": "0x55f2adb",
+      "location_load": "0x55f2ad4"
+    },
+    {
+      "branches": [
+        "0x55ee9cd"
+      ],
+      "call": "0x55f2aed",
+      "location_load": "0x55f2ae6"
+    },
+    {
+      "branches": [
+        "0x55eec79"
+      ],
+      "call": "0x55f2aff",
+      "location_load": "0x55f2af8"
+    },
+    {
+      "branches": [
+        "0x55eed5b"
+      ],
+      "call": "0x55f2b11",
+      "location_load": "0x55f2b0a"
+    },
+    {
+      "branches": [
+        "0x55eeddb"
+      ],
+      "call": "0x55f2b23",
+      "location_load": "0x55f2b1c"
+    },
+    {
+      "branches": [
+        "0x55ef2d0"
+      ],
+      "call": "0x55f2b35",
+      "location_load": "0x55f2b2e"
+    },
+    {
+      "branches": [
+        "0x55efb76"
+      ],
+      "call": "0x55f2b47",
+      "location_load": "0x55f2b40"
+    },
+    {
+      "branches": [
+        "0x55efbee"
+      ],
+      "call": "0x55f2b59",
+      "location_load": "0x55f2b52"
+    },
+    {
+      "branches": [
+        "0x55ed586"
+      ],
+      "call": "0x55f2b6b",
+      "location_load": "0x55f2b64"
+    },
+    {
+      "branches": [
+        "0x55edc76"
+      ],
+      "call": "0x55f2b7d",
+      "location_load": "0x55f2b76"
+    },
+    {
+      "branches": [
+        "0x55edd9a"
+      ],
+      "call": "0x55f2b8f",
+      "location_load": "0x55f2b88"
+    },
+    {
+      "branches": [
+        "0x55edea7"
+      ],
+      "call": "0x55f2ba1",
+      "location_load": "0x55f2b9a"
+    },
+    {
+      "branches": [
+        "0x55edfed"
+      ],
+      "call": "0x55f2bb3",
+      "location_load": "0x55f2bac"
+    },
+    {
+      "branches": [
+        "0x55ee140"
+      ],
+      "call": "0x55f2bc5",
+      "location_load": "0x55f2bbe"
+    },
+    {
+      "branches": [
+        "0x55ee257"
+      ],
+      "call": "0x55f2bd7",
+      "location_load": "0x55f2bd0"
+    },
+    {
+      "branches": [
+        "0x55ee38f"
+      ],
+      "call": "0x55f2be9",
+      "location_load": "0x55f2be2"
+    },
+    {
+      "branches": [
+        "0x55ee4f4"
+      ],
+      "call": "0x55f2bfb",
+      "location_load": "0x55f2bf4"
+    },
+    {
+      "branches": [
+        "0x55ee7ec"
+      ],
+      "call": "0x55f2c0d",
+      "location_load": "0x55f2c06"
+    },
+    {
+      "branches": [
+        "0x55ee8ca"
+      ],
+      "call": "0x55f2c1f",
+      "location_load": "0x55f2c18"
+    },
+    {
+      "branches": [
+        "0x55eead5"
+      ],
+      "call": "0x55f2c31",
+      "location_load": "0x55f2c2a"
+    },
+    {
+      "branches": [
+        "0x55eebcd"
+      ],
+      "call": "0x55f2c43",
+      "location_load": "0x55f2c3c"
+    },
+    {
+      "branches": [
+        "0x55eee5c"
+      ],
+      "call": "0x55f2c55",
+      "location_load": "0x55f2c4e"
+    },
+    {
+      "branches": [
+        "0x55eef46"
+      ],
+      "call": "0x55f2c67",
+      "location_load": "0x55f2c60"
+    },
+    {
+      "branches": [
+        "0x55eeffb"
+      ],
+      "call": "0x55f2c79",
+      "location_load": "0x55f2c72"
+    },
+    {
+      "branches": [
+        "0x55ef0fd"
+      ],
+      "call": "0x55f2c8b",
+      "location_load": "0x55f2c84"
+    },
+    {
+      "branches": [
+        "0x55ef20e"
+      ],
+      "call": "0x55f2c9d",
+      "location_load": "0x55f2c96"
+    },
+    {
+      "branches": [
+        "0x55ef3f1"
+      ],
+      "call": "0x55f2caf",
+      "location_load": "0x55f2ca8"
+    },
+    {
+      "branches": [
+        "0x55ef4f0"
+      ],
+      "call": "0x55f2cc1",
+      "location_load": "0x55f2cba"
+    },
+    {
+      "branches": [
+        "0x55ef5c5"
+      ],
+      "call": "0x55f2cd3",
+      "location_load": "0x55f2ccc"
+    },
+    {
+      "branches": [
+        "0x55ef69a"
+      ],
+      "call": "0x55f2ce5",
+      "location_load": "0x55f2cde"
+    },
+    {
+      "branches": [
+        "0x55ef78f"
+      ],
+      "call": "0x55f2cf7",
+      "location_load": "0x55f2cf0"
+    },
+    {
+      "branches": [
+        "0x55ef899"
+      ],
+      "call": "0x55f2d09",
+      "location_load": "0x55f2d02"
+    },
+    {
+      "branches": [
+        "0x55ef987"
+      ],
+      "call": "0x55f2d1b",
+      "location_load": "0x55f2d14"
+    },
+    {
+      "branches": [
+        "0x55efa5e"
+      ],
+      "call": "0x55f2d2d",
+      "location_load": "0x55f2d26"
+    },
+    {
+      "branches": [
+        "0x55efc79"
+      ],
+      "call": "0x55f2d3f",
+      "location_load": "0x55f2d38"
+    },
+    {
+      "branches": [
+        "0x55f0f9a"
+      ],
+      "call": "0x55f2d51",
+      "location_load": "0x55f2d4a"
+    },
+    {
+      "branches": [
+        "0x55f1d24"
+      ],
+      "call": "0x55f2d63",
+      "location_load": "0x55f2d5c"
+    },
+    {
+      "branches": [
+        "0x55f017d"
+      ],
+      "call": "0x55f2d75",
+      "location_load": "0x55f2d6e"
+    },
+    {
+      "branches": [
+        "0x55f0257"
+      ],
+      "call": "0x55f2d87",
+      "location_load": "0x55f2d80"
+    },
+    {
+      "branches": [
+        "0x55f0376"
+      ],
+      "call": "0x55f2d99",
+      "location_load": "0x55f2d92"
+    },
+    {
+      "branches": [
+        "0x55f047d"
+      ],
+      "call": "0x55f2dab",
+      "location_load": "0x55f2da4"
+    },
+    {
+      "branches": [
+        "0x55f056a"
+      ],
+      "call": "0x55f2dbd",
+      "location_load": "0x55f2db6"
+    },
+    {
+      "branches": [
+        "0x55f0783"
+      ],
+      "call": "0x55f2dcf",
+      "location_load": "0x55f2dc8"
+    },
+    {
+      "branches": [
+        "0x55f08aa"
+      ],
+      "call": "0x55f2de1",
+      "location_load": "0x55f2dda"
+    },
+    {
+      "branches": [
+        "0x55f0997"
+      ],
+      "call": "0x55f2df3",
+      "location_load": "0x55f2dec"
+    },
+    {
+      "branches": [
+        "0x55f0a32"
+      ],
+      "call": "0x55f2e05",
+      "location_load": "0x55f2dfe"
+    },
+    {
+      "branches": [
+        "0x55f0ad7"
+      ],
+      "call": "0x55f2e17",
+      "location_load": "0x55f2e10"
+    },
+    {
+      "branches": [
+        "0x55f0bd0"
+      ],
+      "call": "0x55f2e29",
+      "location_load": "0x55f2e22"
+    },
+    {
+      "branches": [
+        "0x55f0c72"
+      ],
+      "call": "0x55f2e3b",
+      "location_load": "0x55f2e34"
+    },
+    {
+      "branches": [
+        "0x55f0d2c"
+      ],
+      "call": "0x55f2e4d",
+      "location_load": "0x55f2e46"
+    },
+    {
+      "branches": [
+        "0x55f0e16"
+      ],
+      "call": "0x55f2e5f",
+      "location_load": "0x55f2e58"
+    },
+    {
+      "branches": [
+        "0x55f101b"
+      ],
+      "call": "0x55f2e71",
+      "location_load": "0x55f2e6a"
+    },
+    {
+      "branches": [
+        "0x55f1119"
+      ],
+      "call": "0x55f2e83",
+      "location_load": "0x55f2e7c"
+    },
+    {
+      "branches": [
+        "0x55f13e5"
+      ],
+      "call": "0x55f2e95",
+      "location_load": "0x55f2e8e"
+    },
+    {
+      "branches": [
+        "0x55f1600"
+      ],
+      "call": "0x55f2ea7",
+      "location_load": "0x55f2ea0"
+    },
+    {
+      "branches": [
+        "0x55f1841"
+      ],
+      "call": "0x55f2eb9",
+      "location_load": "0x55f2eb2"
+    },
+    {
+      "branches": [
+        "0x55f198d"
+      ],
+      "call": "0x55f2ecb",
+      "location_load": "0x55f2ec4"
+    },
+    {
+      "branches": [
+        "0x55f1b78"
+      ],
+      "call": "0x55f2edd",
+      "location_load": "0x55f2ed6"
+    },
+    {
+      "branches": [
+        "0x55f1db8"
+      ],
+      "call": "0x55f2eef",
+      "location_load": "0x55f2ee8"
+    }
+  ],
+  "rejected_unaligned_candidates": [],
+  "relative_relocations_to_entry": [],
+  "return_sites": [
+    "0x55f2876"
+  ],
+  "source_locations": [
+    {
+      "column": 46,
+      "line": 306,
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs",
+      "path_address": "0x4449e9",
+      "path_bytes": "2f72757374632f353938303736313665316661323534303732346266626163313464373937366437653461333836302f6c6962726172792f616c6c6f632f7372632f636f6c6c656374696f6e732f62747265652f6d61702e7273",
+      "record": "0x64a3eb8",
+      "record_bytes": "00000000000000005a00000000000000320100002e000000",
+      "references": [
+        "0x55f2882",
+        "0x55f2894",
+        "0x55f28a6",
+        "0x55f28b8",
+        "0x55f28ca",
+        "0x55f28dc",
+        "0x55f28ee",
+        "0x55f2900",
+        "0x55f2912",
+        "0x55f2924",
+        "0x55f2936",
+        "0x55f2948",
+        "0x55f295a",
+        "0x55f296c",
+        "0x55f297e",
+        "0x55f2990",
+        "0x55f29a2",
+        "0x55f29b4",
+        "0x55f29c6",
+        "0x55f29d8",
+        "0x55f29ea",
+        "0x55f29fc",
+        "0x55f2a0e",
+        "0x55f2a20",
+        "0x55f2a32",
+        "0x55f2a44",
+        "0x55f2a56",
+        "0x55f2a68",
+        "0x55f2a7a",
+        "0x55f2a8c",
+        "0x55f2a9e",
+        "0x55f2ab0",
+        "0x55f2ac2",
+        "0x55f2ad4",
+        "0x55f2ae6",
+        "0x55f2af8",
+        "0x55f2b0a",
+        "0x55f2b1c",
+        "0x55f2b2e",
+        "0x55f2b40",
+        "0x55f2b52",
+        "0x55f2b64",
+        "0x55f2b76",
+        "0x55f2b88",
+        "0x55f2b9a",
+        "0x55f2bac",
+        "0x55f2bbe",
+        "0x55f2bd0",
+        "0x55f2be2",
+        "0x55f2bf4",
+        "0x55f2c06",
+        "0x55f2c18",
+        "0x55f2c2a",
+        "0x55f2c3c",
+        "0x55f2c4e",
+        "0x55f2c60",
+        "0x55f2c72",
+        "0x55f2c84",
+        "0x55f2c96",
+        "0x55f2ca8",
+        "0x55f2cba",
+        "0x55f2ccc",
+        "0x55f2cde",
+        "0x55f2cf0",
+        "0x55f2d02",
+        "0x55f2d14",
+        "0x55f2d26",
+        "0x55f2d38",
+        "0x55f2d4a",
+        "0x55f2d5c",
+        "0x55f2d6e",
+        "0x55f2d80",
+        "0x55f2d92",
+        "0x55f2da4",
+        "0x55f2db6",
+        "0x55f2dc8",
+        "0x55f2dda",
+        "0x55f2dec",
+        "0x55f2dfe",
+        "0x55f2e10",
+        "0x55f2e22",
+        "0x55f2e34",
+        "0x55f2e46",
+        "0x55f2e58",
+        "0x55f2e6a",
+        "0x55f2e7c",
+        "0x55f2e8e",
+        "0x55f2ea0",
+        "0x55f2eb2",
+        "0x55f2ec4",
+        "0x55f2ed6",
+        "0x55f2ee8"
+      ]
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "text_scan_bytes": 83719936,
+  "unique_direct_callees": 286,
+  "unresolved_no_fde_candidates": []
+}
