@@ -1,0 +1,26 @@
+{
+ "id": "i3924-serde-bytes-bytearray-2048",
+ "component": "evm",
+ "dependency": "vendored-crates",
+ "source_kind": "upstream crate build",
+ "windows": [
+  {
+   "start": "0x3fbb690",
+   "end": "0x3fbb713",
+   "symbol": "ByteArrayVisitor.*11visit_bytes",
+   "label": "serde_bytes (0.11.19) ByteArrayVisitor<2048>::visit_bytes over rmp_serde (LtHash bytes)"
+  },
+  {
+   "start": "0x3fbba50",
+   "end": "0x3fbbad3",
+   "symbol": "ByteArrayVisitor.*9visit_str",
+   "label": "serde_bytes (0.11.19) ByteArrayVisitor<2048>::visit_str over rmp_serde (LtHash bytes)"
+  },
+  {
+   "start": "0x3fbb910",
+   "end": "0x3fbba48",
+   "symbol": "ByteArrayVisitor.*9visit_seq",
+   "label": "serde_bytes (0.11.19) ByteArrayVisitor<2048>::visit_seq over rmp_serde SeqAccess (LtHash bytes)"
+  }
+ ]
+}
