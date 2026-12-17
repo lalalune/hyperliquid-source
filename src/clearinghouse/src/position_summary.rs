@@ -3,7 +3,9 @@
 use crate::margin_resolver::{resolve, Resolved, Store};
 use crate::margin_tiers::{TierRow, TierStorage};
 use crate::margin_user_state::MarginRequirement;
+use std::collections::{btree_map, vec_deque};
 use std::num::{NonZeroU32, NonZeroU8};
+use std::ops::Bound::{self, Excluded, Included, Unbounded};
 
 #[repr(C)]
 pub struct Position {
@@ -46,13 +48,46 @@ pub fn report_saturation(kind: u8) {
     );
 }
 
+// The two consumers request (Unbounded, Included(notional)) from
+// 0x3cd80d0. Its tags 0, 1, 2 distinguish invalid bounds, deque and tree.
+enum TierRange<'a> {
+    Empty,
+    Flat(vec_deque::Iter<'a, (u64, TierRow)>),
+    Tree(btree_map::Range<'a, u64, TierRow>),
+}
+
+#[inline(never)]
+fn tier_range(rows: &TierStorage, bounds: (Bound<u64>, Bound<u64>)) -> TierRange<'_> {
+    let (lower, upper) = bounds;
+    match (lower, upper) {
+        (Excluded(i), Excluded(j)) if i >= j => return TierRange::Empty,
+        (Included(i) | Excluded(i), Included(j) | Excluded(j)) if i > j => return TierRange::Empty,
+        _ => (),
+    }
+    match rows {
+        TierStorage::Tree(t) => TierRange::Tree(t.range(bounds)),
+        TierStorage::Flat(d) => {
+            let start = match lower {
+                Included(i) => d.partition_point(|(k, _)| *k < i),
+                Excluded(i) => d.partition_point(|(k, _)| *k <= i),
+                Unbounded => 0,
+            };
+            let end = match upper {
+                Included(i) => d.partition_point(|(k, _)| *k <= i),
+                Excluded(i) => d.partition_point(|(k, _)| *k < i),
+                Unbounded => d.len(),
+            };
+            TierRange::Flat(d.range(start..end))
+        }
+    }
+}
+
+#[inline(always)]
 fn tier<'a>(table: &Resolved<'a>, n: u64) -> &'a TierRow {
-    match table.tiers {
-        TierStorage::Flat(rows) => rows
-            .partition_point(|(key, _)| *key <= n)
-            .checked_sub(1)
-            .map(|i| &rows[i].1),
-        TierStorage::Tree(rows) => rows.range(..=n).next_back().map(|(_, row)| row),
+    match &mut tier_range(table.tiers, (Unbounded, Included(n))) {
+        TierRange::Empty => None,
+        TierRange::Flat(iter) => iter.next_back().map(|(_, r)| r),
+        TierRange::Tree(iter) => iter.next_back().map(|(_, r)| r),
     }
     .unwrap()
 }
@@ -70,15 +105,21 @@ pub fn maintenance(table: &Resolved<'_>, n: u64) -> u64 {
     subtract(n / (2 * u64::from(row.leverage.get())), row.deduction)
 }
 
+// At 0x38b53fb the product saturates silently. Only the subsequent
+// subtraction reports underflow, then the denominator reads leverage again.
+fn backstop_numerator(doubled: u64, row: &TierRow) -> u64 {
+    let factor = 4 * u64::from(row.leverage.get());
+    subtract(doubled, factor.saturating_mul(row.deduction))
+}
+
 #[inline(never)]
 pub fn backstop(table: &Resolved<'_>, n: u64) -> u64 {
     let row = tier(table, n);
-    let leverage = u64::from(row.leverage.get());
     let doubled = n.checked_mul(2).unwrap_or_else(|| {
         report_saturation(0);
         u64::MAX
     });
-    subtract(doubled, (4 * leverage).saturating_mul(row.deduction)) / (6 * leverage)
+    backstop_numerator(doubled, row) / (6 * u64::from(row.leverage.get()))
 }
 
 /// The caller must supply nonzero leverage and a covering margin tier
@@ -257,6 +298,70 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn predecessor_across_wrap_and_tree_separators() {
+        let entry = |key| {
+            (
+                key,
+                TierRow {
+                    prefix: [0; 2],
+                    deduction: key,
+                    leverage: NonZeroU8::MIN,
+                },
+            )
+        };
+        let mut deque: std::collections::VecDeque<_> = (0..256).map(entry).collect();
+        deque.drain(..128);
+        deque.extend((256..384).map(entry));
+        assert!(!deque.as_slices().1.is_empty());
+        for rows in [
+            TierStorage::Flat(deque),
+            TierStorage::Tree((128..384).map(entry).collect()),
+        ] {
+            let table = Resolved {
+                name: "",
+                tiers: &rows,
+                metadata: 0,
+            };
+            assert!(std::panic::catch_unwind(|| maintenance(&table, 127)).is_err());
+            for n in 128..384 {
+                assert_eq!(tier(&table, n).deduction, n);
+            }
+            assert_eq!(tier(&table, u64::MAX).deduction, 383);
+            for bounds in [
+                (Excluded(200), Excluded(200)),
+                (Included(205), Included(200)),
+            ] {
+                assert!(matches!(tier_range(&rows, bounds), TierRange::Empty));
+            }
+        }
+    }
+
+    #[test]
+    fn backstop_rounds_once_and_clamps_doubling() {
+        let rows = TierStorage::Flat(
+            [(
+                0,
+                TierRow {
+                    prefix: [0; 2],
+                    deduction: 0,
+                    leverage: NonZeroU8::MIN,
+                },
+            )]
+            .into(),
+        );
+        let table = Resolved {
+            name: "",
+            tiers: &rows,
+            metadata: 0,
+        };
+        assert_eq!(maintenance(&table, 3), 1);
+        assert_eq!(backstop(&table, 3), 1);
+        assert_eq!(backstop(&table, (1 << 63) - 1), (u64::MAX - 1) / 6);
+        assert_eq!(backstop(&table, 1 << 63), u64::MAX / 6);
+        assert_eq!(backstop(&table, u64::MAX), u64::MAX / 6);
     }
 
     #[test]
