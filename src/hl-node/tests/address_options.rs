@@ -61,3 +61,38 @@ fn validator_replaces_reader_details_with_the_same_variant() {
         );
     }
 }
+
+#[test]
+fn signer_keeps_reader_precedence_and_decoder_relative_positions() {
+    for (value, reason) in [
+        ("0x".to_owned(), "string too short to be Address"),
+        (format!("1é{}", "a".repeat(39)), "invalid Address"),
+        (
+            format!("é{}", "g".repeat(40)),
+            "leading characters of Address string must be '0'",
+        ),
+        (
+            format!("0x00 \tg{}", "a".repeat(37)),
+            "Invalid character 'g' at position 2",
+        ),
+        (format!("0x0x{}", "a".repeat(38)), "Invalid input length"),
+        (
+            format!("0x00aé{}", "a".repeat(37)),
+            "Invalid character 'é' at position 1",
+        ),
+        (format!("\r\n{}", "a".repeat(38)), "Invalid input length"),
+    ] {
+        let err = parse_args([
+            "--chain=Testnet",
+            "change-validator-profile",
+            "--abci-state-fln=fixture",
+            "--signer",
+            &value,
+        ])
+        .unwrap_err();
+        assert_eq!(
+            err.to_string(),
+            format!("invalid value {value:?} for --signer: {reason}")
+        );
+    }
+}
