@@ -6,7 +6,6 @@ pub enum SelectionStop {
     Initialization,
     Diagnostic,
     Snapshot,
-    Tree,
 }
 
 /// Addresses use the same coordinate system as the byte resolver.
@@ -39,7 +38,7 @@ impl TierStore<'_> {
         }
         let capacity = word(48);
         if capacity == 1 << 63 {
-            return Err(Tree);
+            return tree_selection(key, word(56), word(64), resolve);
         }
         let count = word(72);
         if count == 0 {
@@ -91,4 +90,102 @@ fn output(address: u64, value: &[u8]) -> Result<[u64; 4], SelectionStop> {
     address.checked_add(63).ok_or(SelectionStop::Snapshot)?;
     let word = |i| u64::from_le_bytes(value[i..i + 8].try_into().unwrap());
     Ok([word(8), word(16), address + 24, word(56)])
+}
+
+/// Only the search path is required. Outer table IDs are u32 keys with
+/// 64-byte values, distinct from the u64 tier keys inside each descriptor.
+fn tree_selection<'a>(
+    key: u32,
+    mut address: u64,
+    mut height: u64,
+    resolve: impl Fn(u64) -> Option<&'a [u8]>,
+) -> Result<[u64; 4], SelectionStop> {
+    use SelectionStop::*;
+    if address == 0 {
+        return Err(Diagnostic);
+    }
+    // At least two children per internal node in a valid balanced tree.
+    // Bound traversal on damaged snapshots even if a child points to itself.
+    if height >= u64::BITS.into() {
+        return Err(Snapshot);
+    }
+    let mut path = Vec::new();
+    loop {
+        if address == 0 || path.contains(&address) {
+            return Err(Snapshot);
+        }
+        path.push(address);
+        let node = resolve(address)
+            .filter(|n| n.len() >= 0x2f8)
+            .ok_or(Snapshot)?;
+        let count = u16::from_le_bytes([node[0x2f6], node[0x2f7]]) as usize;
+        if count > 11 {
+            return Err(Snapshot);
+        }
+        let mut edge = 0;
+        for bytes in node[0x2c8..0x2c8 + count * 4].chunks_exact(4) {
+            let id = u32::from_le_bytes(bytes.try_into().unwrap());
+            if id == key {
+                let start = edge * 64;
+                return output(
+                    address.checked_add(start as u64).ok_or(Snapshot)?,
+                    &node[start..start + 64],
+                );
+            }
+            if id > key {
+                break;
+            }
+            edge += 1;
+        }
+        height = height.checked_sub(1).ok_or(Diagnostic)?;
+        let child = 0x2f8 + edge * 8;
+        address = u64::from_le_bytes(
+            node.get(child..child + 8)
+                .ok_or(Snapshot)?
+                .try_into()
+                .unwrap(),
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unsigned_separator_and_rightmost_child() {
+        let mut context = [0; 96];
+        context[48..56].copy_from_slice(&i64::MIN.to_le_bytes());
+        context[56] = 8;
+        context[64] = 1;
+        let store = TierStore {
+            context: &context,
+            builtin_base: 0x64fb8f0,
+            guard: 3,
+        };
+        let mut root = [0; 0x308];
+        root[0x2f6] = 1;
+        root[0x2c8..0x2cc].copy_from_slice(&(1u32 << 31).to_le_bytes());
+        root[0x300] = 16;
+        let mut leaf = [0; 0x2f8];
+        leaf[0x2f6] = 1;
+        leaf[0x2c8..0x2cc].copy_from_slice(&u32::MAX.to_le_bytes());
+        leaf[56] = 77;
+        let resolve = |a| match a {
+            8 => Some(root.as_slice()),
+            16 => Some(leaf.as_slice()),
+            _ => None,
+        };
+        assert_eq!(store.select(1 << 31, resolve), Ok([0, 0, 32, 0]));
+        assert_eq!(store.select(u32::MAX, resolve), Ok([0, 0, 40, 77]));
+        assert_eq!(
+            store.select(u32::MAX - 1, resolve),
+            Err(SelectionStop::Diagnostic)
+        );
+        assert_eq!(store.select(50, resolve), Err(SelectionStop::Snapshot));
+        assert_eq!(
+            store.select(49, resolve),
+            Err(SelectionStop::Initialization)
+        );
+    }
 }
