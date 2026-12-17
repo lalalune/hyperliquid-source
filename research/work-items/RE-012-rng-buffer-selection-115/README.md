@@ -169,3 +169,50 @@ execution, native ABI, instruction equivalence, complete RNG, OS/TLS behavior
 or whole-node integration. No acceptance gate or byte-equivalence count moves.
 Next: establish the licensed refill primitive and CPU-feature selection before
 joining this policy to a real compatible generator and entropy provider.
+
+## Correction and harness repair (2026-12-17)
+
+Everything above, `oracle.py`, `freeze.json`, `qualification.json`,
+`validation.json`, `records.json`, the native exports and `baseline/` is
+unchanged original evidence.
+
+**Correction.** The reseed section names the key and epoch as the only writes
+that survive an overflow. That holds only after entropy failure. On success,
+`0x5bb9969 mov rax,[r14+0x30]` and `0x5bb996d mov [r14+0x38],rax` also store
+the base budget as the remaining budget. Both run before the key stores, the epoch
+store at `0x5bb9990` and the checked `add rax,-0x100` at `0x5bb9994`. These
+bytes lie inside this packet's own `0x5bb9969` anchor. An overflow after
+success therefore leaves `remaining == base`.
+[RE-001-node115-rng-reseed-emulation](../RE-001-node115-rng-reseed-emulation/README.md)
+found this by interpreting the target bytes (7 seed-success overflow rows),
+and the live crate was corrected in 1733d82ac. The frozen oracle keeps the old
+behaviour. [`correction_20261217.py`](correction_20261217.py) is the dated
+correction. It changes only the remaining field of the `overflow=` state of
+rows that overflow after a successful seed: 822 of the 14,128 rows. It also
+decodes the ten cited instructions of both reseed arms from the authenticated
+ELF. It requires the 13 emulated overflow rows in
+`src/node115-rng-buffer-selection/tests/target_emulation.tsv` to follow the
+same rule (7 success, 6 failure).
+
+**Harness repair.** Since 4754284a1 (2026-11-26) the live `lib.rs` calls
+`node115_rng_refill`, and `qualify.py` no longer compiled (`E0433` at
+lib.rs:125 and :146). The repaired harness builds `src/node115-rng-refill` at
+the same opt-level and links it with `--extern`. It first replays the original
+qualification from `baseline/` and the pinned probe. Both builds again produce
+`0dfcab6e…`, and the six mutants reproduce the recorded witnesses exactly. The
+baseline output fails the corrected expectation on exactly the 822 corrected
+rows. The live crate produces the corrected expectation (`6093deb3…`) at
+opt-level 0 and 3. Seven compiled mutants are detected: the original six plus
+`seed-skips-remaining-store`. That mutant's output equals the frozen oracle on
+all 14,128 rows, so the corrected store is the only behavioural difference
+between the live crate and the oracle.
+[`requalification-20261217.json`](requalification-20261217.json) is the run
+record.
+
+```sh
+python3 -B research/work-items/RE-012-rng-buffer-selection-115/correction_20261217.py
+python3 -B research/work-items/RE-012-rng-buffer-selection-115/qualify.py --out work/rng-buffer-requalify --rustc "$(rustup which --toolchain 1.95.0 rustc)"
+```
+
+This remains logical state qualification. It is not captured execution,
+native ABI or instruction equivalence. No byte window or gate changes.
