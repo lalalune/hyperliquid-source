@@ -158,3 +158,31 @@ fn context_routes_only_reachable_books() {
     assert_eq!(native(&image, 0, 3112), expected(50));
     assert_eq!(native(&image, 100_000_031, 3112), None);
 }
+
+#[test]
+fn admission_before_state_but_pricing_before_final_gas() {
+    use ReadPrecompileOutput::{Error, OutOfGas};
+    assert_eq!(native(&[], 0, 2055), Some(OutOfGas));
+    assert_eq!(native(&[], 0, 2056), None);
+    assert_eq!(
+        SpotSnapshot::execute_context(&[], BASE, 0, &[0; 31], 2023),
+        Some(Error("Invalid input".into()))
+    );
+    let mut image = fixture();
+    image.resize(0xc18, 0);
+    put(&mut image, 0xc10, BASE);
+    put(&mut image, 0x18, 0);
+    assert_eq!(
+        native(&image, 2, 2056),
+        Some(Error("Spot asset 2 is out of range.".into()))
+    );
+    assert_eq!(native(&image, 1, 3111), None);
+    let books = [SpotBook {
+        first_levels: [0; 2],
+        last_price: 8,
+    }; 2];
+    let mut complete = context_image(&books);
+    assert_eq!(native(&complete, 1, 3111), Some(OutOfGas));
+    put(&mut complete, 0xc28, 0);
+    assert_eq!(native(&complete, 1, 3111), None);
+}

@@ -239,27 +239,54 @@ pub fn execute_spot_read_precompile(
     state: &SpotReadState<'_>,
     book_value: impl FnOnce(usize) -> u64,
 ) -> ReadPrecompileOutput {
+    let asset = match spot_asset(input, gas_limit) {
+        Ok(asset) => asset,
+        Err(output) => return output,
+    };
+    let spot = match state.resolve_asset(asset) {
+        Ok(spot) => spot,
+        Err(output) => return output,
+    };
+    spot_output(input.len(), gas_limit, book_value(spot))
+}
+
+fn spot_range_error(asset: u32) -> ReadPrecompileOutput {
+    ReadPrecompileOutput::Error(format!("Spot asset {asset} is out of range."))
+}
+
+fn spot_asset(input: &[u8], gas_limit: u64) -> Result<u32, ReadPrecompileOutput> {
     use crate::system::{decode_integer_read, IntegerReadInput};
     use ReadPrecompileOutput::{Error, OutOfGas};
 
     if !matches!(read_precompile_preflight_gas(input.len()), Some(cost) if cost <= gas_limit) {
-        return OutOfGas;
+        return Err(OutOfGas);
     }
     let Some(Ok(IntegerReadInput::Index(asset))) = decode_integer_read(0x0808, input) else {
-        return Error("Invalid input".into());
+        return Err(Error("Invalid input".into()));
     };
-    let spot = if asset < 10_000 && (asset as usize) < state.spot_tokens.len() {
-        asset as usize
-    } else if asset >= 100_000_000 && asset % 10 < 2 {
-        let Some(spot) = state.encoded_spot(asset) else {
-            return Error("Invalid spot".into());
-        };
-        spot
+    if asset < 10_000 || (asset >= 100_000_000 && asset % 10 < 2) {
+        Ok(asset)
     } else {
-        return Error(format!("Spot asset {asset} is out of range."));
-    };
-    let value = book_value(spot);
-    let Some(gas_used) = read_precompile_total_gas(input.len(), 32) else {
+        Err(spot_range_error(asset))
+    }
+}
+
+impl SpotReadState<'_> {
+    fn resolve_asset(&self, asset: u32) -> Result<usize, ReadPrecompileOutput> {
+        if asset < 10_000 {
+            let index = asset as usize;
+            return (index < self.spot_tokens.len())
+                .then_some(index)
+                .ok_or_else(|| spot_range_error(asset));
+        }
+        self.encoded_spot(asset)
+            .ok_or_else(|| ReadPrecompileOutput::Error("Invalid spot".into()))
+    }
+}
+
+fn spot_output(len: usize, gas_limit: u64, value: u64) -> ReadPrecompileOutput {
+    use ReadPrecompileOutput::OutOfGas;
+    let Some(gas_used) = read_precompile_total_gas(len, 32) else {
         return OutOfGas;
     };
     if gas_used > gas_limit {
@@ -575,7 +602,11 @@ impl SpotSnapshot<'_> {
         gas_limit: u64,
         books: &[SpotBook],
     ) -> Option<ReadPrecompileOutput> {
-        self.execute_with_price(input, gas_limit, |state, spot| {
+        let asset = match spot_asset(input, gas_limit) {
+            Ok(asset) => asset,
+            Err(output) => return Some(output),
+        };
+        self.execute_with_price(asset, input.len(), gas_limit, |state, spot| {
             state.snapshot_price(spot, books, *self)
         })
     }
@@ -590,6 +621,10 @@ impl SpotSnapshot<'_> {
         input: &[u8],
         gas_limit: u64,
     ) -> Option<ReadPrecompileOutput> {
+        let asset = match spot_asset(input, gas_limit) {
+            Ok(asset) => asset,
+            Err(output) => return Some(output),
+        };
         base.checked_add(image.len().checked_sub(1)? as u64)?;
         let mut snapshot = SpotSnapshot {
             image,
@@ -597,7 +632,7 @@ impl SpotSnapshot<'_> {
             state: 0,
         };
         snapshot.state = snapshot.word(context, 0x10)?;
-        snapshot.execute_with_price(input, gas_limit, |state, spot| {
+        snapshot.execute_with_price(asset, input.len(), gas_limit, |state, spot| {
             let books = snapshot.word(context, 0x28)?;
             if books == 0 {
                 return None;
@@ -624,10 +659,15 @@ impl SpotSnapshot<'_> {
 
     fn execute_with_price(
         &self,
-        input: &[u8],
+        asset: u32,
+        len: usize,
         gas_limit: u64,
         price: impl FnOnce(&SpotReadState<'_>, usize) -> Option<u64>,
     ) -> Option<ReadPrecompileOutput> {
+        // 0x38e3802 needs only the count to reject a direct index.
+        if asset < 10_000 && u64::from(asset) >= self.word(self.state, 0x20)? {
+            return Some(spot_range_error(asset));
+        }
         let spots = self.word(self.state, 0x18)?;
         let spot_tokens = self
             .records(0x18, 32)?
@@ -674,13 +714,10 @@ impl SpotSnapshot<'_> {
             pairs: &pairs,
             token_pairs: &token_pairs,
         };
-        let mut valid = true;
-        let result = execute_spot_read_precompile(input, gas_limit, &state, |spot| {
-            price(&state, spot).unwrap_or_else(|| {
-                valid = false;
-                0
-            })
-        });
-        valid.then_some(result)
+        let spot = match state.resolve_asset(asset) {
+            Ok(spot) => spot,
+            Err(output) => return Some(output),
+        };
+        Some(spot_output(len, gas_limit, price(&state, spot)?))
     }
 }
