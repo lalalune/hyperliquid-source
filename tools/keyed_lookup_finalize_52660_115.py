@@ -44,10 +44,10 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_pointer(value):
-    # The node pointer in rdi and the key slot at node +0x68
-    # are qword pointers: a plain integer 0 (or 2**64 wrapping
-    # to it) is the null pointer, exactly like None. A node or
-    # key object stays live.
+    # Key slots and tree links are qword pointers with observed
+    # null tests: wide-zero integer spellings take those null arms.
+    # The top-level node argument has no target null test and is not
+    # normalized here. Node/key objects and tree tokens stay live.
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -159,7 +159,7 @@ def finalize_6c680(node, value1, value2, hooks):
     Otherwise the lookup result (0 or 1) is stored at
     node +0x60 and returned.
     """
-    if _is_null_pointer(node):
+    if node is None:
         raise ValueError("null node")
     key = node.key
     if _is_null_pointer(key):
