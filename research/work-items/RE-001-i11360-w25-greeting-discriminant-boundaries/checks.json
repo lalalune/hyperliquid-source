@@ -1,0 +1,40 @@
+{
+  "head": "cf03b711009d20cc17199cd0d6d252e1df99f532",
+  "origin_main": "d31950852d7f73c5c27495bf42a3a5646caaed54",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "source_sha256": {
+    "tools/x86_115.py": "9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+    "src/net-utils/src/gossip/greeting.rs": "0fd73a98398c790cf24dc333645e69dc183e1d997f7a3c8d95a83825591ece6f",
+    "research/catalogue/seed-candidates.json": "5933ef005346bd0952ec4c36fe81e5fd76f06657b4d7c1af03b008617362a415"
+  },
+  "relevant_main_diff": [],
+  "commands": [
+    "git fetch origin main",
+    "make -j2 doctor verify > work/w25-doctor-verify.log 2>&1",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-i11360-w25-greeting-discriminant-boundaries/replay.py --record",
+    "make -j2 reproduce > work/w25-reproduce.log 2>&1",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-i11360-w25-greeting-discriminant-boundaries/replay.py"
+  ],
+  "checks": {
+    "doctor_verify": "PASS",
+    "reproduce": "PASS"
+  },
+  "initial_attempts": [
+    "Interpreter stopped at 0x2cd7a60 before GOT relocation bindings were supplied.",
+    "Memory.write rejected writing a relocation slot outside synthetic heap; corrected to Memory.statics, using authenticated R_X86_64_RELATIVE addends."
+  ],
+  "options": {
+    "decode_limit_default": 1000,
+    "reader_mode": 1,
+    "encoder_capacity": 3,
+    "encoder_initial_length": 0,
+    "helper_stubs": [],
+    "normalization_masks": [],
+    "captured_execution": false
+  }
+}

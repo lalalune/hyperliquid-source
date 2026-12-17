@@ -28,13 +28,13 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **89%** | 175 of 182 | 70 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **74%** | 550 of 619 | 859 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **73%** | 471 of 573 | 592 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **68%** | 3,120 of 3,786 | 3,440 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **68%** | 3,120 of 3,783 | 3,438 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **67%** | 243 of 283 | 258 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **67%** | 276 of 363 | 707 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **65%** | 225 of 260 | 206 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **65%** | 549 of 685 | 836 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **65%** | 554 of 690 | 838 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **64%** | 284 of 345 | 305 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 4,971 of 6,853 | 8,073 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 4,972 of 6,854 | 8,073 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **62%** | 477 of 610 | 776 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **57%** | 1,787 of 2,265 | 1,134 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **55%** | 178 of 213 | 138 KB |
@@ -44,7 +44,7 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **40%** | 76 of 100 | 177 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **36%** | 417 of 567 | 483 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **30%** | 613 of 836 | 933 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **27%** | 146 of 229 | 289 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **27%** | 147 of 230 | 290 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **22%** | 433 of 797 | 1,757 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **13%** | 477 of 804 | 1,130 KB |
 

@@ -1,0 +1,29 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000141a3b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x492e080>:
+ 141a3b0:	48 ff c3             	inc    rbx
+ 141a3b3:	49 83 c7 18          	add    r15,0x18
+ 141a3b7:	48 83 c5 e8          	add    rbp,0xffffffffffffffe8
+ 141a3bb:	0f 84 58 03 00 00    	je     141a719 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x492dd17>
+ 141a3c1:	49 8b 47 e8          	mov    rax,QWORD PTR [r15-0x18]
+ 141a3c5:	48 b9 01 00 00 00 00 	movabs rcx,0x8000000000000001
+ 141a3cc:	00 00 80
+ 141a3cf:	48 39 c8             	cmp    rax,rcx
+ 141a3d2:	74 dc                	je     141a3b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x492e080>
+ 141a3d4:	41 0f 10 47 f0       	movups xmm0,XMMWORD PTR [r15-0x10]
+ 141a3d9:	41 0f 11 45 00       	movups XMMWORD PTR [r13+0x0],xmm0
+ 141a3de:	48 89 84 24 b0 00 00 	mov    QWORD PTR [rsp+0xb0],rax
+ 141a3e5:	00
+ 141a3e6:	48 8d bc 24 f8 00 00 	lea    rdi,[rsp+0xf8]
+ 141a3ed:	00
+ 141a3ee:	4c 89 e6             	mov    rsi,r12
+ 141a3f1:	ff 15 09 51 0c 05    	call   QWORD PTR [rip+0x50c5109]        # 64df500 <__register_atfork@plt+0xed970>
+ 141a3f7:	48 89 9c 24 f0 00 00 	mov    QWORD PTR [rsp+0xf0],rbx
+ 141a3fe:	00
+ 141a3ff:	80 bc 24 f8 00 00 00 	cmp    BYTE PTR [rsp+0xf8],0x2
+ 141a406:	02
+ 141a407:	74 a7                	je     141a3b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x492e080>

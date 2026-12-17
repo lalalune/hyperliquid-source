@@ -1,0 +1,430 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "source": {
+    "path": "research/work-items/RE-008-node115-consensus-staking-logic-byte-matches/fmt_pic.rs",
+    "sha256": "340442641414319aa718b3e37dbd7031e38dbd1aad6617b29d481a3158dfff09"
+  },
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "python": "3.12.3",
+    "pyelftools": "0.33",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42"
+  },
+  "compile_command": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "--crate-type=rlib",
+    "--crate-name",
+    "cs_fmt_pic",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "relocation-model=pic",
+    "-C",
+    "lto=off",
+    "--emit=obj",
+    "research/work-items/RE-008-node115-consensus-staking-logic-byte-matches/fmt_pic.rs",
+    "-o",
+    "$BUILD/candidate.o"
+  ],
+  "compiled_object_sha256": "d4820bbae9482a92c37816cd0744c3f0cbf91144d43e92a1b2141088bf6e6ecb",
+  "two_builds_identical": true,
+  "summary": {
+    "functions": 3,
+    "code_bytes": 213,
+    "normalized_equal_fdes": 3,
+    "raw_equal_fdes": 0,
+    "raw_equal_cies": 3,
+    "lsdas_present": 0,
+    "controls_rejected": 12
+  },
+  "records": [
+    {
+      "target_va": "0x241fce0",
+      "target_file_offset": "0x241ece0",
+      "symbol": "_ZN10cs_fmt_pic18fmt_ref_cvalidator17haece8ff6e1e73bb7E",
+      "component": "staking",
+      "body": {
+        "size": 71,
+        "target_hex": "4883ec28488b078b4810894c24200f10000f29442410488d44241048890424488b05da0d0c044889442408488b3e488b7608488d154bb201fe4889e1ff15cef90b044883c428c3",
+        "object_hex": "4883ec28488b078b4810894c24200f10000f29442410488d44241048890424488b05000000004889442408488b3e488b7608488d15000000004889e1ff15000000004883c428c3",
+        "raw_difference_offsets": [
+          34,
+          35,
+          36,
+          37,
+          53,
+          54,
+          55,
+          56,
+          62,
+          63,
+          64,
+          65
+        ],
+        "normalized_equal": true,
+        "mask_offsets": [
+          34,
+          35,
+          36,
+          37,
+          53,
+          54,
+          55,
+          56,
+          62,
+          63,
+          64,
+          65
+        ],
+        "relocations": [
+          {
+            "offset": 34,
+            "width": 4,
+            "type": 9,
+            "addend": -4,
+            "symbol": "_ZN55_$LT$cs_fmt_pic..Addr$u20$as$u20$core..fmt..Display$GT$3fmt17h0af395e91d8f64f8E",
+            "symbol_section": 17,
+            "target_pc_relative_destination": "0x64e0ae0"
+          },
+          {
+            "offset": 53,
+            "width": 4,
+            "type": 2,
+            "addend": -4,
+            "symbol": ".Lanon.9ac72aa921dd37993d5a4bda0cea14cb.11",
+            "symbol_section": 50,
+            "target_pc_relative_destination": "0x43af64"
+          },
+          {
+            "offset": 62,
+            "width": 4,
+            "type": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+            "symbol_section": "SHN_UNDEF",
+            "target_pc_relative_destination": "0x64df6f0"
+          }
+        ]
+      },
+      "fde": {
+        "target_section_offset": "0x64a04",
+        "target_va": "0xd0b8dc",
+        "target_file_offset": "0xd0b8dc",
+        "object_section_offset": "0xc4",
+        "target_hex": "14000000084a0600fc4371014700000000440e3002420e08",
+        "object_hex": "14000000c8000000000000004700000000440e3002420e08",
+        "raw_difference_offsets": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ],
+        "normalization_offsets": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "normalized_equal": true,
+        "range": 71,
+        "augmentation_length": 0,
+        "cfi_with_padding_hex": "440e3002420e08",
+        "object_initial_location_relocation": {
+          "type": 2,
+          "addend": 0,
+          "symbol": "",
+          "section": 9
+        }
+      },
+      "cie": {
+        "target_section_offset": "0x0",
+        "object_section_offset": "0x0",
+        "target_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "object_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "raw_equal": true,
+        "augmentation": "zR",
+        "lsda_present": false,
+        "personality_present": false
+      },
+      "hdr": {
+        "section_offset": "0x27364",
+        "raw_entry_hex": "a01288019cce1600",
+        "resolved_fde": "0xd0b8dc"
+      },
+      "controls_rejected": [
+        "CFI bit flip",
+        "range bit flip",
+        "CIE data-alignment bit flip",
+        "unmasked code bit flip"
+      ]
+    },
+    {
+      "target_va": "0x53d52c0",
+      "target_file_offset": "0x53d42c0",
+      "symbol": "_ZN10cs_fmt_pic18fmt_ref_cvalidator17haece8ff6e1e73bb7E",
+      "component": "staking",
+      "body": {
+        "size": 71,
+        "target_hex": "4883ec28488b078b4810894c24200f10000f29442410488d44241048890424488b05fab710014889442408488b3e488b7608488d156b5c06fb4889e1ff15eea310014883c428c3",
+        "object_hex": "4883ec28488b078b4810894c24200f10000f29442410488d44241048890424488b05000000004889442408488b3e488b7608488d15000000004889e1ff15000000004883c428c3",
+        "raw_difference_offsets": [
+          34,
+          35,
+          36,
+          37,
+          53,
+          54,
+          55,
+          56,
+          62,
+          63,
+          64,
+          65
+        ],
+        "normalized_equal": true,
+        "mask_offsets": [
+          34,
+          35,
+          36,
+          37,
+          53,
+          54,
+          55,
+          56,
+          62,
+          63,
+          64,
+          65
+        ],
+        "relocations": [
+          {
+            "offset": 34,
+            "width": 4,
+            "type": 9,
+            "addend": -4,
+            "symbol": "_ZN55_$LT$cs_fmt_pic..Addr$u20$as$u20$core..fmt..Display$GT$3fmt17h0af395e91d8f64f8E",
+            "symbol_section": 17,
+            "target_pc_relative_destination": "0x64e0ae0"
+          },
+          {
+            "offset": 53,
+            "width": 4,
+            "type": 2,
+            "addend": -4,
+            "symbol": ".Lanon.9ac72aa921dd37993d5a4bda0cea14cb.11",
+            "symbol_section": 50,
+            "target_pc_relative_destination": "0x43af64"
+          },
+          {
+            "offset": 62,
+            "width": 4,
+            "type": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+            "symbol_section": "SHN_UNDEF",
+            "target_pc_relative_destination": "0x64df6f0"
+          }
+        ]
+      },
+      "fde": {
+        "target_section_offset": "0x2d1874",
+        "target_va": "0xf7874c",
+        "target_file_offset": "0xf7874c",
+        "object_section_offset": "0xc4",
+        "target_hex": "1400000078182d006ccb45044700000000440e3002420e08",
+        "object_hex": "14000000c8000000000000004700000000440e3002420e08",
+        "raw_difference_offsets": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ],
+        "normalization_offsets": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "normalized_equal": true,
+        "range": 71,
+        "augmentation_length": 0,
+        "cfi_with_padding_hex": "440e3002420e08",
+        "object_initial_location_relocation": {
+          "type": 2,
+          "addend": 0,
+          "symbol": "",
+          "section": 9
+        }
+      },
+      "cie": {
+        "target_section_offset": "0x0",
+        "object_section_offset": "0x0",
+        "target_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "object_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "raw_equal": true,
+        "augmentation": "zR",
+        "lsda_present": false,
+        "personality_present": false
+      },
+      "hdr": {
+        "section_offset": "0xcd734",
+        "raw_entry_hex": "806883040c9d3d00",
+        "resolved_fde": "0xf7874c"
+      },
+      "controls_rejected": [
+        "CFI bit flip",
+        "range bit flip",
+        "CIE data-alignment bit flip",
+        "unmasked code bit flip"
+      ]
+    },
+    {
+      "target_va": "0x53d5310",
+      "target_file_offset": "0x53d4310",
+      "symbol": "_ZN10cs_fmt_pic15fmt_ref_csigner17h647714cac9869d30E",
+      "component": "staking",
+      "body": {
+        "size": 71,
+        "target_hex": "4883ec28488b078b4810894c24200f10000f29442410488d44241048890424488b05aab710014889442408488b3e488b7608488d15d40806fb4889e1ff159ea310014883c428c3",
+        "object_hex": "4883ec28488b078b4810894c24200f10000f29442410488d44241048890424488b05000000004889442408488b3e488b7608488d15000000004889e1ff15000000004883c428c3",
+        "raw_difference_offsets": [
+          34,
+          35,
+          36,
+          37,
+          53,
+          54,
+          55,
+          56,
+          62,
+          63,
+          64,
+          65
+        ],
+        "normalized_equal": true,
+        "mask_offsets": [
+          34,
+          35,
+          36,
+          37,
+          53,
+          54,
+          55,
+          56,
+          62,
+          63,
+          64,
+          65
+        ],
+        "relocations": [
+          {
+            "offset": 34,
+            "width": 4,
+            "type": 9,
+            "addend": -4,
+            "symbol": "_ZN55_$LT$cs_fmt_pic..Addr$u20$as$u20$core..fmt..Display$GT$3fmt17h0af395e91d8f64f8E",
+            "symbol_section": 17,
+            "target_pc_relative_destination": "0x64e0ae0"
+          },
+          {
+            "offset": 53,
+            "width": 4,
+            "type": 2,
+            "addend": -4,
+            "symbol": ".Lanon.9ac72aa921dd37993d5a4bda0cea14cb.9",
+            "symbol_section": 50,
+            "target_pc_relative_destination": "0x435c1d"
+          },
+          {
+            "offset": 62,
+            "width": 4,
+            "type": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+            "symbol_section": "SHN_UNDEF",
+            "target_pc_relative_destination": "0x64df6f0"
+          }
+        ]
+      },
+      "fde": {
+        "target_section_offset": "0x2d188c",
+        "target_va": "0xf78764",
+        "target_file_offset": "0xf78764",
+        "object_section_offset": "0x94",
+        "target_hex": "1400000090182d00a4cb45044700000000440e3002420e08",
+        "object_hex": "1400000098000000000000004700000000440e3002420e08",
+        "raw_difference_offsets": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ],
+        "normalization_offsets": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "normalized_equal": true,
+        "range": 71,
+        "augmentation_length": 0,
+        "cfi_with_padding_hex": "440e3002420e08",
+        "object_initial_location_relocation": {
+          "type": 2,
+          "addend": 0,
+          "symbol": "",
+          "section": 5
+        }
+      },
+      "cie": {
+        "target_section_offset": "0x0",
+        "object_section_offset": "0x0",
+        "target_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "object_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "raw_equal": true,
+        "augmentation": "zR",
+        "lsda_present": false,
+        "personality_present": false
+      },
+      "hdr": {
+        "section_offset": "0xcd73c",
+        "raw_entry_hex": "d0688304249d3d00",
+        "resolved_fde": "0xf78764"
+      },
+      "controls_rejected": [
+        "CFI bit flip",
+        "range bit flip",
+        "CIE data-alignment bit flip",
+        "unmasked code bit flip"
+      ]
+    }
+  ]
+}
