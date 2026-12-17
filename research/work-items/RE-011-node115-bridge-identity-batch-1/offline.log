@@ -1,0 +1,57 @@
+RE-011-node115-bridge-identity-batch-1 #3917
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml
+   Compiling node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+   Compiling node115-spot-mark-codec v0.1.0 (src/node115-spot-mark-codec)
+   Compiling node115-bridge-request-abi v0.1.0 (src/node115-bridge-request-abi)
+   Compiling global-constants v0.1.0 (src/global-constants)
+   Compiling bridge v0.1.0 (src/bridge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running unittests src/lib.rs (src/bridge/target/debug/deps/bridge-3d2a7daa6c1d051c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/bridge/target/debug/deps/integration-efdcb98b6b79b8ae)
+
+running 6 tests
+test canonical_arbitrum_contracts_and_bridge2_balance_guard ... ok
+test all_8_bridge_request_tags_encode_exact_abi_layouts ... ok
+test eth_event_wire_and_mutation_state_join_cleanly ... ok
+test bridge_withdrawal_mutation_boundary_and_corruption_cases ... ok
+test request_withdrawal_tag5_matches_micro_crate_and_synthetic_keccak_vector ... ok
+test eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal.rs (src/bridge/target/debug/deps/withdrawal-1a52e8d6a2e713e7)
+
+running 3 tests
+test zero_and_positive_debits_force_the_cell ... ok
+test debit_precedes_mode_initialization_even_if_initialization_panics ... ok
+test underflow_keeps_insertion_and_duplicate_skips_debit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/withdrawal_entry.rs (src/bridge/target/debug/deps/withdrawal_entry-a30420bcbfd48a6a)
+
+running 2 tests
+test helper_error_keeps_full_image_including_overlap_at_96 ... ok
+test amount_gate_precedes_lookup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_lookup.rs (src/bridge/target/debug/deps/withdrawal_lookup-c274adb5f5716353)
+
+running 2 tests
+test earlier_errors_win_over_empty_map ... ok
+test fresh_request_requires_both_keys_but_preserves_independent_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bridge
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

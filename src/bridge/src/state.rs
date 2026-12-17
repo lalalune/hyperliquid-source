@@ -64,6 +64,52 @@ pub fn debit_bridge2_balance(balance: &mut u64, amount: u64) -> Result<u64, &'st
     }
 }
 
+use crate::{BridgeRequestKey, WithdrawalMutationRequest};
+use std::sync::LazyLock;
+
+/// Operations used by the withdrawal wrapper. The native map representation
+/// and the contents of the common error type remain separate questions.
+pub trait WithdrawalStore {
+    type Error: std::fmt::Debug;
+
+    fn insert_request(
+        &mut self,
+        key: &BridgeRequestKey,
+        request: &WithdrawalMutationRequest,
+    ) -> Result<(), Self::Error>;
+
+    fn balance(&mut self) -> &mut u64;
+}
+
+/// Wrapper at 0x44d83f0. The insertion at owner + 0x80 precedes the debit.
+/// A failed debit leaves the insertion visible at the panic site. The caller
+/// owns any subsequent rollback. Only a successful store forces the mode cell.
+#[inline]
+pub fn record_withdrawal<S: WithdrawalStore>(
+    state: &mut S,
+    address: [u8; 20],
+    recipient: &[u8; 20],
+    amount: u64,
+    word: u64,
+    build_mode: &'static LazyLock<String>,
+) {
+    let key = BridgeRequestKey { address, word };
+    // Preserve the 16 + 4 byte copy at 0x44d8415 before storing the amount.
+    let mut request = WithdrawalMutationRequest {
+        recipient: [0; 20],
+        amount: 0,
+    };
+    request.recipient[..16].copy_from_slice(&recipient[..16]);
+    request.recipient[16..].copy_from_slice(&recipient[16..]);
+    request.amount = amount;
+    state.insert_request(&key, &request).unwrap();
+    let balance = state.balance();
+    *balance = balance
+        .checked_sub(amount)
+        .expect(BRIDGE2_WITHDRAWAL_BALANCE_BUG_MSG);
+    LazyLock::force(build_mode);
+}
+
 /// Early exits from the #115 withdrawal lookup wrapper at 0x44d7b10.
 #[derive(Debug, PartialEq, Eq)]
 pub enum WithdrawalEntryError {
