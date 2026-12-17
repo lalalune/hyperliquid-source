@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,694,558/5,796,856 (98.24%) | 5,515/9,155 (60.24%) | 9,002/9,155 (98.33%) |
-| node115 | rust-core | 5,896,586/6,015,434 (98.02%) | 9,555/15,952 (59.90%) | 15,687/15,952 (98.34%) |
+| node115 | rust-core | 5,897,126/6,016,086 (98.02%) | 9,555/15,968 (59.84%) | 15,703/15,968 (98.34%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 20,409,773/21,378,212 (95.47%) | 36,273/54,163 (66.97%) | 53,704/54,163 (99.15%) |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 53,068,306/83,719,936 bytes (63.38790%). Raw-equal positions: 51,196,276/83,719,936 (61.15183%). Whole ELF reproduced: no.
+Compared .text: 53,068,958/83,719,936 bytes (63.38867%). Raw-equal positions: 51,196,816/83,719,936 (61.15248%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 109,203 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 109,219 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -104877,6 +104877,22 @@ Of 135,313 node #115 unwind-index entries, 109,203 start at the address of a com
 | [_RNCNvNtNtNtCsjrHSEGnQ3l9_3std3sys11personality3gcc14find_eh_action0B9_ (0x5c824f0)](../research/work-items/RE-001-node115-alt-serde-json-seq-tuples-w2/census.json) | `0x5c824f0..0x5c824fc` | sysroot and published-crate rebuild | 9/12 (75.00%) |
 | [_RNCNvNtNtNtCsjrHSEGnQ3l9_3std3sys11personality3gcc14find_eh_action0B9_ (0x5c82500)](../research/work-items/RE-001-node115-alt-serde-json-seq-tuples-w2/census.json) | `0x5c82500..0x5c8250c` | sysroot and published-crate rebuild | 9/12 (75.00%) |
 | [_RINvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace26___rust_end_short_backtraceNCINvNtB6_9panicking11begin_panicReE0zEB6_ (0x5c9af20)](../research/work-items/RE-001-node115-alt-serde-json-seq-tuples-w2/census.json) | `0x5c9af20..0x5c9af29` | sysroot and published-crate rebuild | 7/9 (77.78%) |
+| [Rows drop, 16-byte stride, BTreeMap tail 0x246fde0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x22f9950..0x22f9977` | rustc 1.95.0 ThinLTO object, unplaced | 32/39 (82.05%) |
+| [Rows drop, 16-byte stride, BTreeMap tail 0x246fde0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x22f9980..0x22f99a7` | rustc 1.95.0 ThinLTO object, unplaced | 32/39 (82.05%) |
+| [Rows drop, 12-byte stride, BTreeMap tail 0x2476790 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x22fa500..0x22fa52b` | rustc 1.95.0 ThinLTO object, unplaced | 36/43 (83.72%) |
+| [Rows drop, 20-byte stride, BTreeMap tail 0x24726c0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x22faa40..0x22faa6b` | rustc 1.95.0 ThinLTO object, unplaced | 36/43 (83.72%) |
+| [Rows drop, 56-byte stride, BTreeMap tail 0x2470760 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x22fb4f0..0x22fb517` | rustc 1.95.0 ThinLTO object, unplaced | 32/39 (82.05%) |
+| [Rows drop, 24-byte stride, BTreeMap tail 0x2470e10 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x22fcce0..0x22fcd0b` | rustc 1.95.0 ThinLTO object, unplaced | 36/43 (83.72%) |
+| [Rows drop, 72-byte stride, BTreeMap tail 0x2477960 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x22fd5c0..0x22fd5eb` | rustc 1.95.0 ThinLTO object, unplaced | 36/43 (83.72%) |
+| [Rows drop, 56-byte stride, BTreeMap tail 0x2470760 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x23002f0..0x2300317` | rustc 1.95.0 ThinLTO object, unplaced | 32/39 (82.05%) |
+| [Rows drop, 16-byte stride, BTreeMap tail 0x246fde0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x2300c20..0x2300c47` | rustc 1.95.0 ThinLTO object, unplaced | 32/39 (82.05%) |
+| [Rows drop, 56-byte stride, BTreeMap tail 0x2470760 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x2301720..0x2301747` | rustc 1.95.0 ThinLTO object, unplaced | 32/39 (82.05%) |
+| [Rows drop, 40-byte stride, BTreeMap tail 0x246e590 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x2301f80..0x2301fab` | rustc 1.95.0 ThinLTO object, unplaced | 36/43 (83.72%) |
+| [Rows drop, 32-byte stride, BTreeMap tail 0x2473980 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x2303d10..0x2303d37` | rustc 1.95.0 ThinLTO object, unplaced | 32/39 (82.05%) |
+| [Rows drop, 24-byte stride, BTreeMap tail 0x2470e10 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x230cff0..0x230d01b` | rustc 1.95.0 ThinLTO object, unplaced | 36/43 (83.72%) |
+| [Rows drop, 32-byte stride, BTreeMap tail 0x2474870 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x230e5c0..0x230e5e7` | rustc 1.95.0 ThinLTO object, unplaced | 32/39 (82.05%) |
+| [Rows drop, 32-byte stride, BTreeMap tail 0x2474d20 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x230e6b0..0x230e6d7` | rustc 1.95.0 ThinLTO object, unplaced | 32/39 (82.05%) |
+| [Rows drop, 48-byte stride, BTreeMap tail 0x2471a30 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x2311d30..0x2311d5b` | rustc 1.95.0 ThinLTO object, unplaced | 36/43 (83.72%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
