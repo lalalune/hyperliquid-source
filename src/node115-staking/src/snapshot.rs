@@ -361,3 +361,28 @@ impl SelectedOwners {
         weights
     }
 }
+
+impl crate::ValidatorLifecycleState {
+    /// 0x4224d03 -> 0x3bcc5b0 -> 0x3d5d540. Input is the ranked,
+    /// unique owner stream. The limit counts accepted rows, including zeros.
+    /// Use live profiles for +0xd0 and the delegation view for +0xf0/+0x308.
+    pub fn select_ranked_owners(
+        &self,
+        delegations: &crate::DelegationState,
+        ranked: impl IntoIterator<Item = (Address, u64)>,
+        limit: Option<usize>,
+    ) -> SelectedOwners {
+        let minimum = delegations.min_self_delegation_for_delegations;
+        let eligible = ranked.into_iter().filter(|(owner, _)| {
+            self.validators.contains_key(owner)
+                && (self.protected_validators.contains(owner)
+                    || minimum == 0
+                    || delegations
+                        .user_delegations
+                        .get(owner)
+                        .and_then(|targets| targets.get(owner))
+                        .is_some_and(|stake| stake.amount >= minimum))
+        });
+        SelectedOwners(eligible.take(limit.unwrap_or(usize::MAX)).collect())
+    }
+}
