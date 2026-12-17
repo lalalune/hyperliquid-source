@@ -3,7 +3,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
 use node115_abci::state::restore::{
-    ABCI_STATE_TAG, POST_RESTORE_MARKER, RestoreRequest, RestoreRuntime, restore_verified_state,
+    ABCI_STATE_TAG, POST_RESTORE_MARKER, RestoreFields, RestoreRequest, RestoreRuntime,
+    restore_verified_state,
 };
 
 #[derive(Clone, Debug, Default)]
@@ -42,17 +43,7 @@ impl Drop for TrackedCtx {
 }
 
 struct TrackedState {
-    field_10: u64,
-    field_18: u64,
-    field_20: u64,
-    height: u64,
-    field_30: u64,
-    c_staking_68: u64,
-    sub_ed8_20: u64,
-    scheduled_freeze: u64,
-    field_39b0: u8,
-    lhvt_seal: u16,
-    advt_seal: u16,
+    fields: RestoreFields,
     mutate_field_30_in_c_staking: Option<u64>,
     panic_in_reset: bool,
     trace: Trace,
@@ -129,17 +120,15 @@ impl RestoreRuntime for MockRuntime {
                 return Err("loader_err");
             }
             Ok(Box::new(TrackedState {
-                field_10: 0,
-                field_18: c.state_field_18,
-                field_20: 0,
-                height: c.state_height,
-                field_30: c.state_field_30,
-                c_staking_68: 0,
-                sub_ed8_20: 0,
-                scheduled_freeze: 999,
-                field_39b0: 0,
-                lhvt_seal: 0x0101,
-                advt_seal: 0x0101,
+                fields: RestoreFields {
+                    counter_18: c.state_field_18,
+                    persisted_height_28: c.state_height,
+                    current_30: c.state_field_30,
+                    scheduled_freeze_10e8: 999,
+                    lhvt_seal_3e28: 0x0101,
+                    advt_seal_3ee0: 0x0101,
+                    ..Default::default()
+                },
                 mutate_field_30_in_c_staking: c.mutate_field_30_in_c_staking,
                 panic_in_reset: c.panic_in_reset,
                 trace: c.trace.clone(),
@@ -147,32 +136,37 @@ impl RestoreRuntime for MockRuntime {
         })
     }
 
-    fn persisted_height(state: &Self::State) -> u64 {
-        state.height
+    fn fields(state: &mut Self::State) -> &mut RestoreFields {
+        &mut state.fields
     }
 
-    fn apply_post_restore_resets(state: &mut Self::State, height: u64) {
-        state.field_10 = height;
-        state.field_18 = state.field_18.saturating_add(1);
-        let t = state.field_30;
-        state.field_20 = t;
-        state.scheduled_freeze = 0;
-        state.c_staking_68 = t;
-        state.trace.push(format!("c_staking1:{t}"));
+    fn prepare_staking(state: &mut Self::State, value: u64) {
+        assert_eq!(state.fields.staking_df0, value);
+        assert_eq!(state.fields.saved_20, value);
+        assert_eq!(state.fields.scheduled_freeze_10e8, 0);
+        state.trace.push(format!("c_staking1:{value}"));
         if let Some(updated) = state.mutate_field_30_in_c_staking {
-            state.field_30 = updated;
+            state.fields.current_30 = updated;
         }
+    }
+
+    fn finish_staking(state: &mut Self::State) {
         state.trace.push("c_staking2");
         if state.panic_in_reset {
             panic!("reset_panic");
         }
-        let t2 = state.field_30;
-        state.sub_ed8_20 = t2;
-        state.trace.push(format!("sub_ed8:{t2}"));
+    }
+
+    fn reset_ed8(state: &mut Self::State, value: u64) {
+        assert_eq!(state.fields.subsystem_ef8, value);
+        state.trace.push(format!("sub_ed8:{value}"));
+    }
+
+    fn reset_40c0(state: &mut Self::State) {
+        assert_eq!(state.fields.lhvt_seal_3e28, 0x0101);
+        assert_eq!(state.fields.advt_seal_3ee0, 0x0101);
+        assert_eq!(state.fields.marker_39b0, 0);
         state.trace.push("sub_40c0");
-        state.lhvt_seal = 0;
-        state.advt_seal = 0;
-        state.field_39b0 = POST_RESTORE_MARKER;
     }
 }
 
@@ -201,15 +195,15 @@ fn restore_success_applies_exact_resets_and_saturates_counter() {
         },
     );
 
-    assert_eq!(state.field_10, 42);
-    assert_eq!(state.field_18, u64::MAX);
-    assert_eq!(state.field_20, 1000);
-    assert_eq!(state.c_staking_68, 1000);
-    assert_eq!(state.sub_ed8_20, 2000);
-    assert_eq!(state.scheduled_freeze, 0);
-    assert_eq!(state.lhvt_seal, 0);
-    assert_eq!(state.advt_seal, 0);
-    assert_eq!(state.field_39b0, POST_RESTORE_MARKER);
+    assert_eq!(state.fields.height_10, 42);
+    assert_eq!(state.fields.counter_18, u64::MAX);
+    assert_eq!(state.fields.saved_20, 1000);
+    assert_eq!(state.fields.staking_df0, 1000);
+    assert_eq!(state.fields.subsystem_ef8, 2000);
+    assert_eq!(state.fields.scheduled_freeze_10e8, 0);
+    assert_eq!(state.fields.lhvt_seal_3e28, 0);
+    assert_eq!(state.fields.advt_seal_3ee0, 0);
+    assert_eq!(state.fields.marker_39b0, POST_RESTORE_MARKER);
     assert_eq!(
         trace.snapshot(),
         vec![
@@ -323,8 +317,54 @@ fn loader_err_and_height_mismatch_and_reset_panic_clean_up_state() {
         }));
         assert!(err.is_err());
         assert_eq!(
+            trace.snapshot().iter().any(|e| e == "c_staking2"),
+            panic_in_reset
+        );
+        assert!(!trace.snapshot().iter().any(|e| e.starts_with("sub_")));
+        assert_eq!(
             trace.snapshot().iter().any(|e| e == "drop:state"),
             expect_state_drop
+        );
+    }
+}
+
+#[test]
+fn restore_counter_boundaries() {
+    for initial in [0, 1, i64::MAX as u64, u64::MAX - 1, u64::MAX] {
+        let trace = Trace::default();
+        TEST_CFG.with(|c| {
+            *c.borrow_mut() = TestConfig {
+                trace: trace.clone(),
+                found: Some("boundary".into()),
+                state_height: u64::MAX,
+                state_field_18: initial,
+                state_field_30: 17,
+                mutate_field_30_in_c_staking: Some(23),
+                ..Default::default()
+            };
+        });
+        let state = restore_verified_state::<MockRuntime>(
+            RestoreRequest {
+                dir: "checkpoint".into(),
+                height: u64::MAX,
+            },
+            TrackedCtx { trace },
+        );
+        let f = &state.fields;
+        assert_eq!(f.counter_18, initial.checked_add(1).unwrap_or(u64::MAX));
+        println!(
+            "snapshot {initial} {:?}",
+            [
+                f.height_10,
+                f.counter_18,
+                f.saved_20,
+                f.scheduled_freeze_10e8,
+                f.staking_df0,
+                f.subsystem_ef8,
+                f.lhvt_seal_3e28.into(),
+                f.advt_seal_3ee0.into(),
+                f.marker_39b0.into()
+            ]
         );
     }
 }
