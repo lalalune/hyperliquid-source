@@ -20,6 +20,20 @@ pub fn encode_action_record(
         0x86 => b"noop",
         0x8b => b"claimRewards",
         0x98 => b"scheduleCancel",
+        0xa9 => {
+            // 0x29ab270 emits the trailing asset before the leading TWAP id.
+            let asset = u32::from_le_bytes(record.get(16..20)?.try_into().ok()?);
+            let mut out = prefix.to_vec();
+            out.push(if mode == ContainerMode::Map {
+                0x83
+            } else {
+                0x93
+            });
+            field_str(&mut out, mode, "type", b"twapCancel");
+            field_u64(&mut out, mode, "a", asset.into());
+            field_u64(&mut out, mode, "t", word(8)?);
+            return Some(out);
+        }
         0xc6 => b"reassessFees",
         0xce => b"agentEnableDexAbstraction",
         _ => {
@@ -132,6 +146,23 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn twap_cancel_uses_only_twenty_bytes_and_keeps_the_high_id_bits() {
+        let mut r = [0xff; 24];
+        r[..8].copy_from_slice(&0xa9u64.to_le_bytes());
+        r[8..16].copy_from_slice(&(1u64 << 32).to_le_bytes());
+        r[16..20].copy_from_slice(&128u32.to_le_bytes());
+        let encode = |end| encode_action_record(&[1], ContainerMode::Map, &r[..end], 0, &[]);
+        for end in 0..20 {
+            assert!(encode(end).is_none());
+        }
+        assert_eq!(encode(20), encode(24));
+        assert_eq!(
+            encode(20).unwrap(),
+            b"\x01\x83\xa4type\xaatwapCancel\xa1a\xcc\x80\xa1t\xcf\0\0\0\x01\0\0\0\0"
+        );
+    }
 
     #[test]
     fn broadcaster_selects_extent_and_expiry_ignores_padding() {
