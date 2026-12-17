@@ -217,6 +217,19 @@ class FdeExtentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'FDE start outside executable sections'):
             fde_extents(data)
 
+    def test_rejects_fde_in_non_alloc_executable_section(self):
+        # SHF_EXECINSTR without SHF_ALLOC is not loaded code (cf.
+        # elf_index.unwind_index): an unindexed FDE there must not be
+        # assigned to it and have its gaps classified from its bytes.
+        functions = FUNCTIONS + [(0x4000, 4, None, 'zR'), (0x400c, 4, None, 'zR')]
+        data, _ = build(functions)
+        struct.pack_into('<I', data, OFFSET[HDR] + 8, len(FUNCTIONS))  # index only .text FDEs
+        header = SHOFF + 5 * 64  # .gcc_except_table section header
+        struct.pack_into('<Q', data, header + 8, 4)   # SHF_EXECINSTR, no SHF_ALLOC
+        data[OFFSET[EXCEPT]:OFFSET[EXCEPT] + 0x10] = b'\xcc' * 0x10
+        with self.assertRaisesRegex(ValueError, 'FDE start outside executable sections'):
+            fde_extents(data)
+
     def test_rejects_header_frame_pointer_mismatch(self):
         data, _ = build()
         struct.pack_into('<i', data, OFFSET[HDR] + 4, FRAME + 4 - (HDR + 4))
