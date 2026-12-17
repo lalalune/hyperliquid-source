@@ -430,7 +430,74 @@ pub struct FramedTcpStream {
     max_decoded_bytes: u64,
 }
 
+// Socket timeouts apply per syscall. Charge partial headers, bodies and
+// writes to the same absolute deadline without extending a tighter guard.
+struct TimedExchange<'a> {
+    socket: &'a StdTcpStream,
+    deadline: Instant,
+    read_limit: Option<Duration>,
+    write_limit: Option<Duration>,
+}
+
+impl TimedExchange<'_> {
+    fn remaining(&self, limit: Option<Duration>) -> io::Result<Duration> {
+        let left = self.deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        Ok(left.min(limit.unwrap_or(left)))
+    }
+}
+
+impl Read for TimedExchange<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.socket
+            .set_read_timeout(Some(self.remaining(self.read_limit)?))?;
+        self.socket.read(buf)
+    }
+}
+
+impl Write for TimedExchange<'_> {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.socket
+            .set_write_timeout(Some(self.remaining(self.write_limit)?))?;
+        self.socket.write(buf)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.socket.flush()
+    }
+}
+
 impl FramedTcpStream {
+    /// Bound one greeting exchange and restore the stream's original
+    /// socket timeouts before handing it to the long-lived reader.
+    pub fn exchange_until<E: Encode, D: Decode>(
+        &mut self,
+        request: E,
+        limit: u64,
+        deadline: Instant,
+    ) -> Result<D, TcpError> {
+        let mut io = TimedExchange {
+            socket: &self.stream,
+            deadline,
+            read_limit: self.stream.read_timeout().map_err(TcpError::Io)?,
+            write_limit: self.stream.write_timeout().map_err(TcpError::Io)?,
+        };
+        let result = write_bincode_frame(&mut io, request, self.context_port).and_then(|_| {
+            read_bincode_frame(
+                &mut io,
+                self.max_wire_bytes.min(limit),
+                self.max_decoded_bytes.min(limit),
+                Some(limit),
+            )
+        });
+        let read = self.stream.set_read_timeout(io.read_limit);
+        let write = self.stream.set_write_timeout(io.write_limit);
+        read.and(write).map_err(TcpError::Io)?;
+        result
+    }
+
     pub fn new(stream: StdTcpStream, max_wire_bytes: u64, max_decoded_bytes: u64) -> io::Result<Self> {
         let peer_addr = stream.peer_addr()?;
         Ok(Self::with_context(stream, peer_addr, peer_addr.port(), max_wire_bytes, max_decoded_bytes))
