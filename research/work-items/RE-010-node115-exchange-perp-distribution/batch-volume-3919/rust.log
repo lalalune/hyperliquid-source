@@ -1,0 +1,358 @@
+Original exchange plus the new fixtures and module declaration
+test perp_distribution::volume::named_dex_counts_the_fee_exempt_side_and_keeps_raw_separate ... FAILED
+test perp_distribution::volume::saturation_reports_both_overflows_even_for_an_exempt_side ... FAILED
+test perp_distribution::volume::scaled_perp_volume_opens_the_next_resting_slot ... FAILED
+---- perp_distribution::volume::named_dex_counts_the_fee_exempt_side_and_keeps_raw_separate stdout ----
+
+thread 'perp_distribution::volume::named_dex_counts_the_fee_exempt_side_and_keeps_raw_separate' (1717294) panicked at src/perp_distribution/volume.rs:154:5:
+assertion `left == right` failed
+  left: 0
+ right: 2
+
+---- perp_distribution::volume::saturation_reports_both_overflows_even_for_an_exempt_side stdout ----
+
+thread 'perp_distribution::volume::saturation_reports_both_overflows_even_for_an_exempt_side' (1717295) panicked at src/perp_distribution/volume.rs:187:5:
+assertion `left == right` failed
+  left: []
+ right: [UnsignedAdd, UnsignedAdd]
+
+---- perp_distribution::volume::scaled_perp_volume_opens_the_next_resting_slot stdout ----
+
+thread 'perp_distribution::volume::scaled_perp_volume_opens_the_next_resting_slot' (1717296) panicked at src/perp_distribution/volume.rs:128:5:
+assertion failed: ex.open_orders.allows_rest(user, false)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+
+Boat on base 1b157f6da57ee103d6ebe0dab58b7fa07f735f00 with this patch
+cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml
+running 14 tests
+test perp_fill_size::tests::each_present_side_checks_size_before_applying_it ... ok
+test perp_distribution::volume::saturation_reports_both_overflows_even_for_an_exempt_side ... ok
+test perp_distribution::volume::named_dex_counts_the_fee_exempt_side_and_keeps_raw_separate ... ok
+test outcome_orders::spot_paired_check::tests::first_fill_selects_the_market_while_every_lot_counts ... ok
+test perp_distribution::volume::scaled_perp_volume_opens_the_next_resting_slot ... ok
+test perp_fill_size::tests::returns_both_users_but_only_accumulates_closes_and_reversals ... ok
+test perp_fill_size::tests::skipping_the_bid_preserves_ask_direction_and_prior_membership ... ok
+test perp_fill_size::tests::saturation_reports_twice_without_spurious_reversal ... ok
+test perp_ledgers::isolated_reduction::existing_margin_user_wins_even_on_asset_miss ... ok
+test perp_match_entry::tests::remainder_after_last_level_uses_fill_presence_and_original_limit ... ok
+test perp_ledgers::isolated_reduction::partial_reduction_updates_the_existing_reserve_after_fees ... ok
+test perp_ledgers::isolated_reduction::full_close_publishes_the_remaining_order_reserve ... ok
+test spot_paired_plan::tests::paired_bid_converts_each_base_and_bounds_the_quote ... ok
+test spot_paired_scan::tests::inverse_hold_funds_the_next_price_without_changing_the_books ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test token_and_duplicate_checks_precede_stake_admission ... ok
+test authorization_adds_exactly_one_persistent_unit_only_after_success ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test lot_conversion_rejects_invalid_metadata_before_sizing ... ok
+test orders_match_the_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test trades_match_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test account_values_match_the_target ... ok
+test withdrawals_match_the_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 1 test
+test all_222_emulated_node115_vectors_match_exchange_bit_for_bit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test metadata_and_price_are_consulted_only_for_nonzero_converted_amounts ... ok
+test both_representations_use_the_right_leg_and_round_the_threshold_up ... ok
+test rounded_threshold_preserves_the_full_u64_range ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test whole_steps_match_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+running 2 tests
+test approval_writer_and_owner_resolution ... ok
+test share_count_sum_and_recipient_precedence ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test filtered_residual_revisits_asset_four_across_the_wrap ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test held_amounts_and_increments_saturate_before_dispatch_and_latch_persists ... ok
+test token_suffix_is_big_endian_and_wrapper_reloads_the_sequence ... ok
+test unsigned_high_water_comparison_propagates_borrow_across_four_words ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test only_normally_returning_rows_reset ... ok
+test clocks_and_unsigned_bucket_boundaries ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test residual_fault_stops_at_current_dex_before_sample_reset ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test sample_order_raw_bits_and_auxiliary_gate ... ok
+test book_to_premium_to_stored_rate_and_reset ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+test residual_notifies_zero_leverage_after_size_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test periods_clamp_or_reject_and_zero_divisors_have_no_status ... ok
+test dependent_settings_require_their_prior_writes ... ok
+test chain_rejection_precedes_limits_and_failed_selection_does_not_restore_votes ... ok
+test selected_action_reuses_both_outcome_fields_independently ... ok
+test special_token_and_wrap_flag_change_the_end_block_send ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test changing_weights_does_not_replay_an_already_supported_candidate ... ok
+test a_dual_role_caller_resolves_and_removes_competing_votes_even_on_error ... ok
+test four_exceptions_still_require_validator_quorum ... ok
+test stake_is_strict_and_listed_votes_can_arrive_first ... ok
+test listed_membership_is_chain_specific_and_a_missing_epoch_cannot_select ... ok
+test voter_limit_is_per_identity_and_only_for_new_candidates ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+running 6 tests
+test bole_reserve_utilization_curve_interest_accrual_and_limits_match_node115 ... ok
+test bole_liquidation_0x2c80670_and_begin_block_7_phase_schedule_match_node115 ... ok
+test spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0 ... ok
+test stake_requirement_table_cooldown_and_gates_match_node115_0x2c59480 ... ok
+test exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle ... ok
+test token_decimal_scaling_matches_0x434f660_0x434f790_0x434f910 ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test plans_match_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 2 tests
+test marks_match_the_target ... ok
+test scans_match_the_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 1 test
+test steps_match_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+running 1 test
+test trades_match_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 1 test
+test transfers_match_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 3 tests
+test invokes_all_present_wrappers_even_when_disabled ... ok
+test oracle_delay_applies_to_argument_time_at_nanosecond_precision ... ok
+test oracle_checks_both_activation_paths_before_reading_row_zero ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test margin_incomplete_or_invalid_state_has_no_native_status ... ok
+test margin_cross_uses_other_positions_and_accepts_zero ... ok
+test margin_isolated_rejection_preserves_the_first_update ... ok
+test margin_reduce_only_and_absent_accounts ... ok
+test margin_protected_leverage_and_balance_are_applied_once ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test counters_saturate_independently_at_both_inc_cmove_pairs ... ok
+test lookup_precedes_rejection_and_only_success_advances_both_counters ... ok
+test two_addresses_select_window_and_ring_independently ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test due_steps_match_the_target ... ok
+test refreshes_match_the_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+running 4 tests
+test absent_and_zero_addresses_still_signal_rejection ... ok
+test operation_distinguishes_inner_errors_from_the_reserved_tag ... ok
+test preparation_checks_a_dword_and_preserves_the_remaining_record ... ok
+test diagnostics_precede_insertion_and_repeat_for_duplicates ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test membership_and_active_status_are_distinct ... ok
+test stake_units_follow_the_current_registry_on_each_lookup ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test maker_capacity_overrides_reduction_and_zero_skips_taker ... ok
+test early_stops_precede_both_limits ... ok
+test reduction_requires_the_opposite_position_and_two_strict_bounds ... ok
+test taker_reason_uses_the_post_maker_candidate_even_on_partial_fills ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test cancellation_counts_only_indexed_slots ... ok
+test maker_exhaustion_counts_only_indexed_slots ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test placement_key_mismatch_and_bounds_have_distinct_outcomes ... ok
+test placement_priority_runs_after_success_only_and_saturates ... ok
+test placement_spot_uses_pair_decimals_and_checks_underflow ... ok
+test placement_real_book_multiple_prices_and_remainder ... ok
+test resting_priority_reads_remaining_size_and_checks_the_live_owner ... ok
+test resting_priority_spot_conversion_and_discarded_errors ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test debit_group_uses_post_placement_balance_once ... ok
+test debit_cap_ignores_pending_and_updates_both_alias_rows ... ok
+test debit_positive_bid_materializes_empty_rows_even_after_rejections ... ok
+test debit_signed_and_unsigned_overflow_are_independent ... ok
+test debit_second_bound_preserves_token_transfer ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test different_raw_clock_with_zero_elapsed_time_still_stamps ... ok
+test equity_reports_each_saturation_and_stops_on_error ... ok
+test exact_word_equality_bypasses_math_but_same_millisecond_does_not ... ok
+test liquidity_rounds_in_share_space_before_valuing_the_delta ... ok
+test exactly_a_julian_year_updates_both_indices_and_reports_both_saturations ... ok
+test outflow_caps_keep_cash_and_utilization_inputs_separate ... ok
+test rate_readers_select_the_segment_endpoint_on_error ... ok
+test zero_cash_does_not_suppress_enabled_errors ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test a_vote_reaches_the_reserve_map ... ok
+test votes_match_the_target ... ok
+test bounds_match_the_target ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test time_constants_match_the_target ... ok
+test votes_match_the_target ... ok
+test testnet_actions_match_the_target ... ok
+test backstop_order_sizes_match_the_target ... ok
+test liquidator_tokens_match_the_target ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test write_offs_match_the_target ... ok
+test resets_match_the_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test spot_cost_basis_checks_the_integer_limit_before_float_conversion ... ok
+test spot_cost_basis_divides_before_multiplying_and_truncates ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 38 tests
+test paired_reply_checks_all_sizes_before_tag_but_only_after_reverse_lookup ... ok
+test paired_reply_defaults_to_second_book_and_keeps_first_failure ... ok
+test spot_book_choice_caps_the_local_row_and_reports_before_restricting ... ok
+test spot_book_rechecks_prices_and_halt_before_priority_and_id_allocation ... ok
+test spot_band_uses_last_trade_even_when_zero ... ok
+test spot_adjusted_failure_disables_borrow_before_the_next_request ... ok
+test paired_reply_rechecks_peer_metadata_only_for_nonzero_levels ... ok
+test spot_book_full_sale_uses_whole_lots_and_system_accounts_still_check_overflow ... ok
+test gate_spot_pair_check_precedes_execution_and_priority_follows_replies ... ok
+test spot_batch_borrow_reset_is_visible_to_the_next_row ... ok
+test spot_builder_cap_and_priority_at_exact_balance ... ok
+test spot_book_replies_apply_maker_cancellation_before_the_late_rejection ... ok
+test spot_cost_basis_uses_captured_totals_and_updates_only_the_selected_side ... ok
+test spot_fees_distinguish_bid_trial_from_ask_builder_and_referral ... ok
+test spot_fill_snapshots_both_users_and_reserves_only_the_filled_amount ... ok
+test spot_indexed_prices_combine_both_books_and_fall_back_independently ... ok
+test spot_match_clips_only_when_current_maker_exceeds_capacity ... ok
+test spot_maker_removal_protects_scheduled_peers_and_releases_only_removed_orders ... ok
+test spot_fill_events_follow_book_updates_and_keep_the_original_status ... ok
+test spot_outcome_fees_use_the_participant_copy_and_pay_from_available_quote ... ok
+test spot_credit_advances_the_cap_and_pays_the_resting_builder_before_the_next_order ... ok
+test spot_fill_updates_slot_and_level_before_deferred_removal ... ok
+test spot_outcome_payment_precedes_credit_to_the_same_owner ... ok
+test spot_row_rejections_keep_target_order ... ok
+test spot_indexed_pair_requires_reverse_mapping_and_live_outcome ... ok
+test spot_indexed_minimum_precedes_tick_and_uses_total_balance ... ok
+test spot_rest_cap_is_skipped_when_crossing_and_band_uses_the_maker_price ... ok
+test spot_outcome_payment_distinguishes_skipped_capped_and_full_debits ... ok
+test spot_remainder_rechecks_the_limit_after_removal_and_keeps_partial_fills ... ok
+test spot_settlement_checks_both_totals_and_preserves_existing_entries ... ok
+test spot_settlement_converts_the_ask_rebate_to_base_and_reports_a_pool_deficit ... ok
+test spot_unsupported_feature_checks_follow_every_row ... ok
+test spot_status_preserves_removed_terms_and_distinguishes_twap_closure ... ok
+test spot_rest_checks_count_then_price_then_hold_and_cancellation_releases_it ... ok
+test spot_shortfall_snapshots_all_calls_before_the_first_cancellation ... ok
+test spot_shortfall_releases_holds_before_the_market_can_reject ... ok
+test spot_status_distinguishes_two_rejection_ids_and_a_resting_reply ... ok
+test spot_sweep_crosses_fifo_until_the_next_price_gate_or_capacity ... ok
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test quote_bounds_are_checked_after_chain_exclusions ... ok
+test exact_name_and_deduplication_apply_to_quotes_only ... ok
+test only_explicit_false_bypasses_a_recorded_time ... ok
+test signer_and_zero_address_use_absent_deployer ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test calendar_carry_and_static_maximum_are_distinct ... ok
+test a_nanosecond_past_the_deadline_releases_both_kinds_of_stake ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 14 tests
+test a_late_bad_product_prevents_any_stake_sum_or_further_count ... ok
+test hip3_uses_the_deployment_clock_and_all_four_registry_tags ... ok
+test hip3_guard_bypasses_only_the_zero_address_and_requests_no_extra_units ... ok
+test all_four_categories_use_the_same_account_and_balance ... ok
+test perp_deploy::admission_orders_name_state_and_permission_then_charges_the_owner ... ok
+test perp_deploy::annotation_permission_and_clocks_are_scoped_to_their_keys ... ok
+test perp_deploy::annotation_validation_precedes_rolling_day_and_preserves_old_data ... ok
+test perp_deploy::disable_requires_all_global_keys_and_preserves_the_deployment_clock ... ok
+test perp_deploy::disable_uses_the_short_name_and_skips_key_arithmetic_for_an_empty_universe ... ok
+test perp_deploy::check_settlement_before_membership_and_run_cleanup_only_once ... ok
+test perp_deploy::prefix_selects_the_dex_but_the_full_name_must_match ... ok
+test saturation_reports_each_carry_after_complete_collection ... ok
+test pre_deploy_checks_stop_before_bad_market_metadata ... ok
+test perp_deploy::resume_checks_stake_before_disabled_state_and_removes_only_the_global_key ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test pending_withdrawals_floor_the_available_balance_at_zero ... ok
+test stake_gate_uses_scaled_volume_for_the_user_and_each_child ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 45 tests
+test activation_and_saturating_fallback_do_not_enable_non_alo ... ok
+test earlier_rows_and_bid_limit_precede_authorization ... ok
+test account_gate_and_active_user_limit_precede_client_id ... ok
+test caps_use_the_opening_remainder_and_live_oracle_after_pretrade ... ok
+test append_rest_orders_priority_then_fifo_and_keeps_original_size ... ok
+test distribution_credits_the_maker_twice_after_the_position_change ... ok
+test arm_14_dispatch_to_normal_tpsl_group ... ok
+test fill_fees_route_stake_and_referral_once_and_count_zero_totals ... ok
+test fill_positions_close_both_sides_and_reject_stale_inputs_before_commit ... ok
+test gate_perp_margin_writes_precede_attempts_and_rejection_is_per_order ... ok
+test market_trigger_ask_advances_even_on_an_exact_tick ... ok
+test margin_admission_follows_whole_batch_validation ... ok
+test fill_margin_uses_side_order_and_checks_both_balances_on_a_copy ... ok
+test match_fees_select_role_builder_trial_and_referral_bucket ... ok
+test execute_perp_batch_keeps_partial_ioc_fills_and_debits_once ... ok
+test match_entry_checks_count_before_rest_and_uses_two_ids_for_late_errors ... ok
+test execute_perp_batch_credits_both_builders_once_after_the_cross ... ok
+test match_size_queries_maker_first_and_preserves_partial_taker_errors ... ok
+test order_id_saturates_and_keeps_the_rejected_input ... ok
+test execute_perp_batch_restores_with_the_filled_taker_position ... ok
+test execute_perp_batch_retries_a_capacity_limited_maker_after_funding ... ok
+test match_head_preserves_fifo_and_records_the_zero_size_before_removal ... ok
+test match_entry_timed_price_expires_after_equality_and_dual_bands_both_apply ... ok
+test execute_perp_limit_rest_match_and_remainder ... ok
+test notional_equalities_and_different_user_lists ... ok
+test pretrade_exact_close_and_clamp_use_the_funding_position ... ok
+test price_size_trigger_halt_and_id_have_distinct_precedence ... ok
+test placement_builder_survives_reservation_partial_fill_and_cancel ... ok
+test priority_uses_the_owner_after_pending_withdrawals ... ok
+test priority_midpoint_size_and_conversion_boundaries ... ok
+test pretrade_rechecks_the_book_and_restores_depth_around_limit_admission ... ok
+test match_entry_preserves_requested_lots_after_clamping_reductions ... ok
+test release_rest_uses_original_lots_and_removes_only_empty_entries ... ok
+test perp_removal_counts_once_before_failed_release ... ok
+test priority_expiry_before_removal_controls_subsequent_insertions ... ok
+test remove_makers_protects_scheduled_peers_and_snapshots_children ... ok
+test remove_makers_rejects_cyclic_child_lists ... ok
+test placement_account_batch_preserves_rejected_windows_and_operation_depth ... ok
+test perp_rest_cancel_expires_live_priority_at_block_time ... ok
+test rest_risk_clamp_debits_requested_quantity_and_saturates_before_subtracting ... ok
+test trade_limits_distinguish_closing_lots_and_reservations ... ok
+test rest_risk_keeps_two_failure_reasons_and_reserves_only_once ... ok
+test trade_limits_losing_close_checks_maintenance_and_backstop ... ok
+test sweep_includes_limit_and_checks_band_before_each_new_level ... ok
+test perp_sweep_uses_live_builders_through_rest_and_reduction ... ok
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 9 tests
+test a_failed_self_delegation_keeps_registration_and_writes_no_ledger_row ... ok
+test registration_keeps_the_action_disable_flag_that_later_delegations_meet ... ok
+test registration_replaces_a_runtime_row_and_clears_its_flag ... ok
+test front_end_and_registration_failures_write_nothing ... ok
+test self_delegation_is_the_first_ledger_mutation ... ok
+test replays_every_interpreted_row ... ok
+test staking_front_end_agrees_with_every_row_that_reaches_or_stops_before_registration ... ok
+test wrong_models_are_rejected_by_the_table ... ok
+test the_table_fixes_the_front_end_order_and_the_native_byte_test ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

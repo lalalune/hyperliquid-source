@@ -12,12 +12,7 @@ use support::L1Error;
 #[global_allocator]
 static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
-#[repr(C)]
-pub struct Ch { _p0: [u8; 0x50], pub pdi: u64, _p1: [u8; 0x510 - 0x58] }
-pub struct Sub { pub x: u64 }
-pub struct Pool { pub x: u64 }
-#[repr(C)]
-pub struct Book { _p: [u8; 0x188], pub sub: Sub, _q: [u8; 0x200 - 0x190] }
+include!("perp_dex.rs");
 
 /// Elements of the two per-call Vecs (align 8). Their drops may unwind (boxed trait object), which gives the
 /// target's terminate blocks. cfg neg_plain_ev: no trait objects.
@@ -73,20 +68,6 @@ pub fn apply2<S: Host>(v: Vec<Ev2>, st: &S) {
     if std::hint::black_box((v, st as *const S as usize as u64)).1 == 7 { panic!() }
     #[cfg(neg_nounwind_callees)]
     std::hint::black_box((v, st as *const S as usize as u64));
-}
-
-#[inline(never)]
-pub fn dexreg_sweep_pool<S: Host>(st: &S) {
-    let pdis: Vec<u64> = st.chs().iter().map(|c| c.pdi).collect();
-    for pdi in pdis {
-        let book = st.books().get(pdi as usize).ok_or(L1Error::UnknownPdi).unwrap();
-        let mut v = Vec::new();
-        fill_sub(&book.sub, st, &mut v);
-        apply(v, pdi, st);
-    }
-    let mut w = Vec::new();
-    fill_pool(st.pool(), st, &mut w);
-    apply2(w, st);
 }
 
 fn main() {

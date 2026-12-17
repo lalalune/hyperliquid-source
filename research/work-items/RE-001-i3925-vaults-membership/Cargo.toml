@@ -1,0 +1,14 @@
+[package]
+name = "vault-membership"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+
+[dependencies]
+node115-vault-weight-update = { path = "../../../src/node115-vault-weight-update" }
+
+[[bin]]
+name = "probe"
+path = "probe.rs"
+
+[workspace]

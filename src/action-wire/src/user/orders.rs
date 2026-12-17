@@ -269,6 +269,9 @@ pub(super) enum OrderKey {
     IsBuy,
     Price,
     Size,
+    ReduceOnly,
+    OrderType,
+    Cloid,
 }
 
 impl OrderKey {
@@ -278,6 +281,9 @@ impl OrderKey {
             Self::IsBuy => (b"\xa1b", b"\xa5isBuy"),
             Self::Price => (b"\xa1p", b"\xa7limitPx"),
             Self::Size => (b"\xa1s", b"\xa2sz"),
+            Self::ReduceOnly => (b"\xa1r", b"\xaareduceOnly"),
+            Self::OrderType => (b"\xa1t", b"\xa9orderType"),
+            Self::Cloid => (b"\xa1c", b"\xa5cloid"),
         }
     }
 }
@@ -293,9 +299,13 @@ impl Decode<'_> for Order {
             is_buy: r.order_field(OrderKey::IsBuy)?,
             price: r.order_field(OrderKey::Price)?,
             size: r.order_field(OrderKey::Size)?,
-            reduce_only: r.field("r")?,
-            order_type: r.field("t")?,
-            cloid: if n == 7 { Some(r.field("c")?) } else { None },
+            reduce_only: r.order_field(OrderKey::ReduceOnly)?,
+            order_type: r.order_field(OrderKey::OrderType)?,
+            cloid: if n == 7 {
+                Some(r.order_field(OrderKey::Cloid)?)
+            } else {
+                None
+            },
         })
     }
 }
@@ -526,7 +536,7 @@ impl<'a> OrderAction<'a> {
         Ok(w.bytes)
     }
 
-    /// Accept nested order aliases asset, isBuy, limitPx and sz.
+    /// Accept nested order aliases asset, isBuy, limitPx, sz, reduceOnly, orderType and cloid.
     /// Named signing bodies still require the writer's short key.
     pub fn decode(bytes: &'a [u8]) -> Option<Self> {
         let mut r = Reader::body(bytes, None);

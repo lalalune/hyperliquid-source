@@ -102,6 +102,13 @@ pub(crate) fn rows(state: &DelegationState, user: &Address, unit: f64) -> Vec<De
     state.user_delegations.get(user).into_iter().flatten().map(row).collect()
 }
 
+/// All stake that `user` has with validators. `0x4221a90` returns zero on
+/// overflow. The check of a `tokenDelegate` saturates instead.
+pub(crate) fn delegated(state: &DelegationState, user: &Address) -> u64 {
+    let rows = state.user_delegations.get(user).into_iter().flatten();
+    rows.map(|(_, stake)| stake.amount).try_fold(0, u64::checked_add).unwrap_or(0)
+}
+
 /// Whole milliseconds since 1970, and 0 before (`0x2364797..0x2364850`).
 fn unix_millis(time: &JailingTime) -> u64 {
     let days = i64::from(time.major) - i64::from(JailingTime::EPOCH.major);

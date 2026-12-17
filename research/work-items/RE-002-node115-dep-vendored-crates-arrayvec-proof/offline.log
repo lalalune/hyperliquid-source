@@ -1,0 +1,54 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0xfdde30 0x5c43040 1541 22d6595b12190b4b240ee12f4b333f8e1c702bb83e722490c84e271af6c0e0e4
+branches [('0x5c430e4', 'je', '0x5c435af'), ('0x5c431d3', 'je', '0x5c435b8'), ('0x5c433ff', 'ja', '0x5c435e4'), ('0x5c43454', 'ja', '0x5c435e4'), ('0x5c43479', 'ja', '0x5c435e4'), ('0x5c43552', 'ja', '0x5c435e4'), ('0x5c435b6', 'jmp', '0x5c435c4')]
+0x5c435af 0x64c0f90 0x436e67 b'/home/ubuntu/hl/code_Mainnet/z_vendor/rust_decimal/src/str.rs' 27 15
+0x5c435b8 0x64c1038 0x436e67 b'/home/ubuntu/hl/code_Mainnet/z_vendor/rust_decimal/src/str.rs' 30 15
+0x5c435e4 0x64c13c8 0x44dd1d b'/home/ubuntu/hl/code_Mainnet/z_vendor/arrayvec/src/array_string.rs' 234 33
+call 0x5c435de 0x1680c30
+call 0x5c435eb 0x1681e40
+FDE 0xcc3024 0x1680c30 82 2d00fd36dc6102ab0738e08907482bb818bca6e76e32a5b941eabf431f20767a
+FDE 0xcc3700 0x1687260 16 73a266c7c8ee86fa2addcc6aa746ed789ec1220b78c9de8360c56c6bd74aabbe
+table 0x64c1050 slot 0x64c1068 0x5c45d20 ['mov rax, qword ptr [rdi]', 'mov rcx, qword ptr [rdi + 8]', 'mov rcx, qword ptr [rcx + 0x18]', 'mov rdi, rax', 'jmp rcx']
+corrupt RELATIVE +1 rejected: wrong Debug method
+FDE 0xfde3fc 0x5c45d20 58 47511c202cf9a534546e87a00388e260ee4974fa6531e1c13b996ce8a231199b
+fmt 0x5c45d20 str/ptr/adapter/template/got/write 0x64c13b8 0x944930 0x5c46180 0x44c6d9 0x64df6f0 0x1680500 b'insufficient capacity' b'\x0fCapacityError: \xc0\x00'
+FDE 0xcc2f48 0x1680500 448 1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561
+FDE 0xcc2ec0 0x167fa70 1065 6e5c443fec1c623515213c1faa9263a6b69cec8245df984221aceffd3bd7376a
+FDE 0xfde414 0x5c46180 19 9328b346b3a8d2ad47f0c7cd296f1beff4002ab51e2f424a1019ad04d08d8e73
+adapter tail 0x167fa70
+prior thin-16 2f8f9b044c5ef7a014a083910ab8ff71524afb1f525c25959ff201e9bdc5c262 raw 46 /58 diff [7, 8, 9, 19, 20, 38, 39, 40, 41, 49, 50, 51] outside fields 42/42
+arrayvec-0.7.9 f1a57539648565150cace9873f86240a7186aa0e errors.rs f34540df9a5111a5aabe92937046ed75ea0c653ebb150428538f28abe99cadd1
+native b'32 32 CapacityError: insufficient capacity 7'
+_ZN77_$LT$arrayvec..errors..CapacityError$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hd7dd862669af0e8fE [(7, 2, -4), (19, 2, -4), (38, 2, -4), (49, 9, -4)]
+object 1c07ec03f1cc58d79ef3ca4561db933b8637b870cd03567fda80d707c7b84bde raw 46 /58 diff [7, 8, 9, 19, 20, 38, 39, 40, 41, 49, 50, 51] outside fields 42/42
+linked aa7ba5864992f3cb35d4db4bccba02e6ab54be436e37f8a4fa127620b32bf03e raw 44 /58 diff [7, 8, 9, 19, 20, 21, 22, 38, 39, 40, 41, 49, 50, 51] outside fields 42/42
+fmt 0x13f90 str/ptr/adapter/template/got/write 0x523c8 0x630f 0x13ed0 0x6044 0x54298 0x4dd20 b'insufficient capacity' b'\x0fCapacityError: \xc0\x00'
+0x13ed0 ['_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17haf56c111b3090431E']
+0x4dd20 ['_RNvNtCsgEmfK2I1SDS_4core3fmt5write']
+_RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x4dd20 0x1680500 1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561 raw 448 448 outside RIP 448 remaining diff []
+RIP 0xbd 0x549e8 0x64e1ee0
+RIP 0x10b 0x7030 0x455d90
+RIP 0x125 0x7040 0x455ff0
+RIP 0x354 0x954c 0x46d78c
+_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad 0x4d2d0 0x167fa70 8eb5b7e094dfdf4cc6a809fcf336b6cb540400ad281faec2c5ec4e1c7965be81 raw 1049 1065 outside RIP 1049 remaining diff []
+source adapter tail 0x51090 4889d04889f24889fe4889c7ff25b6370000
+both pad entries {'rdi': 'formatter', 'rsi': 'ptr', 'rdx': 'len'}
+adapter source/target 4889f2488b07488b77084889c7ff2595030400 4889f0488b37488b57084889c7ff258d958900 non-displacement differences [2, 5, 8]
+arrayvec-0.7.6 0aede877fe0bfb1ba5e3c2024df8c0958d503a83 errors.rs 7fa2ff2350f811d52a210a7346c526d6715cacefd38a46e2d3b57ab7dc62b1ab
+native b'32 32 CapacityError: insufficient capacity 7'
+_ZN77_$LT$arrayvec..errors..CapacityError$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hd7dd862669af0e8fE [(7, 2, -4), (19, 2, -4), (38, 2, -4), (49, 9, -4)]
+object 1c07ec03f1cc58d79ef3ca4561db933b8637b870cd03567fda80d707c7b84bde raw 46 /58 diff [7, 8, 9, 19, 20, 38, 39, 40, 41, 49, 50, 51] outside fields 42/42
+linked aa7ba5864992f3cb35d4db4bccba02e6ab54be436e37f8a4fa127620b32bf03e raw 44 /58 diff [7, 8, 9, 19, 20, 21, 22, 38, 39, 40, 41, 49, 50, 51] outside fields 42/42
+fmt 0x13f90 str/ptr/adapter/template/got/write 0x523c8 0x630f 0x13ed0 0x6044 0x54298 0x4dd20 b'insufficient capacity' b'\x0fCapacityError: \xc0\x00'
+0x13ed0 ['_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17haf56c111b3090431E']
+0x4dd20 ['_RNvNtCsgEmfK2I1SDS_4core3fmt5write']
+_RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x4dd20 0x1680500 1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561 raw 448 448 outside RIP 448 remaining diff []
+RIP 0xbd 0x549e8 0x64e1ee0
+RIP 0x10b 0x7030 0x455d90
+RIP 0x125 0x7040 0x455ff0
+RIP 0x354 0x954c 0x46d78c
+_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad 0x4d2d0 0x167fa70 8eb5b7e094dfdf4cc6a809fcf336b6cb540400ad281faec2c5ec4e1c7965be81 raw 1049 1065 outside RIP 1049 remaining diff []
+source adapter tail 0x51090 4889d04889f24889fe4889c7ff25b6370000
+both pad entries {'rdi': 'formatter', 'rsi': 'ptr', 'rdx': 'len'}
+adapter source/target 4889f2488b07488b77084889c7ff2595030400 4889f0488b37488b57084889c7ff258d958900 non-displacement differences [2, 5, 8]
