@@ -1,0 +1,15 @@
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x23f0a80..0x23f5453: 3417 instructions, 580 blocks, jump tables [5, 4, 4]
+fill +0x284 writers: 0x23f1f0d mov byte ptr [rsp + 0x534], bpl, 0x23f1ff4 memcpy
+  rbp at 0x23f1f0d <- 0x23f184a movzx ebp, byte ptr [rsp + 0x714]
+  frame 0x714/1 at 0x23f184a <- 0x23f1497 mov byte ptr [rsp + 0x714], dl
+  rdx at 0x23f1497 <- 0x23f1492 movzx edx, byte ptr [rsp + 0x50]
+  frame 0x50/1 at 0x23f1492 <- 0x23f0d00 mov byte ptr [rsp + 0x50], dil
+  rdi at 0x23f0d00 <- 0x23f0c31 movzx edi, byte ptr [rcx + 0xb2] (load rcx+0xb2/1)
+  rcx at 0x23f0c31 <- 0x23f0b35,0x23f0c13 mov rcx, qword ptr [rsp + 0x20]
+  frame 0x20/8 at 0x23f0b35,0x23f0c13 <- 0x23f0aee mov qword ptr [rsp + 0x20], rdx
+  argument rdx
+frame 0x50 writers 0x23f0b9f 0x23f0d00 0x23f2fa6 0x23f403f 0x23f46dc 0x23f4977; reaching 0x23f1492: 0x23f0d00
+escapes at or below 0x50: 0; pointers into 0x700..0x714: ['0x23f1861 rdi 0x700']; nearest lower escape: ['0x23f1d85 memory 0x6b0']
+0x421a520: 66 instructions, 0 memory writes, 0 calls
+113 instruction facts; controls 11/11 detected

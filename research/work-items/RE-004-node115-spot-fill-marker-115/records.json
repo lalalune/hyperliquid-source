@@ -1,0 +1,463 @@
+{
+ "analysis": {
+  "blocks": 580,
+  "chain": [
+   "rbp at 0x23f1f0d <- 0x23f184a movzx ebp, byte ptr [rsp + 0x714]",
+   "frame 0x714/1 at 0x23f184a <- 0x23f1497 mov byte ptr [rsp + 0x714], dl",
+   "rdx at 0x23f1497 <- 0x23f1492 movzx edx, byte ptr [rsp + 0x50]",
+   "frame 0x50/1 at 0x23f1492 <- 0x23f0d00 mov byte ptr [rsp + 0x50], dil",
+   "rdi at 0x23f0d00 <- 0x23f0c31 movzx edi, byte ptr [rcx + 0xb2] (load rcx+0xb2/1)",
+   "rcx at 0x23f0c31 <- 0x23f0b35,0x23f0c13 mov rcx, qword ptr [rsp + 0x20]",
+   "frame 0x20/8 at 0x23f0b35,0x23f0c13 <- 0x23f0aee mov qword ptr [rsp + 0x20], rdx",
+   "argument rdx"
+  ],
+  "controls": [
+   {
+    "failed": [
+     "chain",
+     "facts"
+    ],
+    "label": "0x23f0c31 reads order +0xb3",
+    "patch": {
+     "0x23f0c34": "b2->b3"
+    }
+   },
+   {
+    "failed": [
+     "chain",
+     "frame 0x50 reaching",
+     "facts"
+    ],
+    "label": "0x23f0d00 stores s to frame 0x58",
+    "patch": {
+     "0x23f0d04": "50->58"
+    }
+   },
+   {
+    "failed": [
+     "chain",
+     "facts"
+    ],
+    "label": "0x23f1497 stages s at frame 0x715",
+    "patch": {
+     "0x23f149b": "07->15"
+    }
+   },
+   {
+    "failed": [
+     "chain",
+     "facts"
+    ],
+    "label": "0x23f184a loads ebp from frame 0x715",
+    "patch": {
+     "0x23f184e": "14->15"
+    }
+   },
+   {
+    "failed": [
+     "marker writers",
+     "facts"
+    ],
+    "label": "0x23f1f0d stores the marker at fill +0x285",
+    "patch": {
+     "0x23f1f11": "34->35"
+    }
+   },
+   {
+    "failed": [
+     "facts"
+    ],
+    "label": "0x23f1c1b je -> jne (pair order inverted)",
+    "patch": {
+     "0x23f1c1b": "74->75"
+    }
+   },
+   {
+    "failed": [
+     "facts"
+    ],
+    "label": "0x23f0dcd xor al, 0 (book half s instead of s ^ 1)",
+    "patch": {
+     "0x23f0dce": "01->00"
+    }
+   },
+   {
+    "failed": [
+     "facts"
+    ],
+    "label": "0x22efa85 cmove -> cmovne (record i takes users[1 - i])",
+    "patch": {
+     "0x22efa86": "0f->45"
+    }
+   },
+   {
+    "failed": [
+     "chain",
+     "dominance"
+    ],
+    "label": "0x23f0b67 jumps to 0x23f0d05, past the frame 0x50 store",
+    "patch": {
+     "0x23f0b68": "c5->99",
+     "0x23f0b69": "00->01"
+    }
+   },
+   {
+    "failed": [
+     "fill +0x100 is record 0 +0x100",
+     "fill +0x228 is record 1 +0x100",
+     "facts"
+    ],
+    "label": "0x23f1e80 copies the fill body from frame 0xcb8",
+    "patch": {
+     "0x23f1e84": "b0->b8"
+    }
+   },
+   {
+    "failed": [
+     "record edx",
+     "facts"
+    ],
+    "label": "0x23f1db7 builds the second record with edx = 0",
+    "patch": {
+     "0x23f1db8": "01->00"
+    }
+   }
+  ],
+  "dominates": {
+   "0x23f0d00>0x23f1492": true,
+   "0x23f1497>0x23f184a": true,
+   "0x23f184a>0x23f1f0d": true
+  },
+  "escapes_at_or_below_0x50": [],
+  "facts": [
+   "0x23f0aee mov qword ptr [rsp + 0x20], rdx",
+   "0x23f0c13 mov rcx, qword ptr [rsp + 0x20]",
+   "0x23f0c31 movzx edi, byte ptr [rcx + 0xb2]",
+   "0x23f0d00 mov byte ptr [rsp + 0x50], dil",
+   "0x23f0aae mov r13, rsi",
+   "0x23f0b5b mov qword ptr [rsp + 0x28], r13",
+   "0x23f0dc4 movzx r9d, byte ptr [rsp + 0x50]",
+   "0x23f0dca mov eax, r9d",
+   "0x23f0dcd xor al, 1",
+   "0x23f0dd2 shl eax, 5",
+   "0x23f0dd5 mov rdx, qword ptr [rsp + 0x28]",
+   "0x23f0dda lea r12, [rax + rdx]",
+   "0x23f0dde add r12, 0xa8",
+   "0x23f1492 movzx edx, byte ptr [rsp + 0x50]",
+   "0x23f1497 mov byte ptr [rsp + 0x714], dl",
+   "0x23f149e movups xmm0, xmmword ptr [r13]",
+   "0x23f14a3 movaps xmmword ptr [rsp + 0x700], xmm0",
+   "0x23f14ab mov edx, dword ptr [r13 + 0x10]",
+   "0x23f14af mov dword ptr [rsp + 0x710], edx",
+   "0x23f184a movzx ebp, byte ptr [rsp + 0x714]",
+   "0x23f1852 lea r14, [rbx + 0xf8]",
+   "0x23f1859 lea rdi, [rsp + 0x700]",
+   "0x23f1861 call qword ptr [rip + 0x40f4281]",
+   "0x23f1bbe lea rcx, [rsp + 0x700]",
+   "0x23f1bed mov eax, dword ptr [rcx + 0x10]",
+   "0x23f1bf0 mov dword ptr [rsp + 0x260], eax",
+   "0x23f1bf7 movups xmm0, xmmword ptr [rcx]",
+   "0x23f1bfa movaps xmmword ptr [rsp + 0x250], xmm0",
+   "0x23f1c02 mov eax, dword ptr [r14 + 0x10]",
+   "0x23f1c06 lea rdx, [rsp + 0x264]",
+   "0x23f1c0e mov dword ptr [rdx + 0x10], eax",
+   "0x23f1c11 movups xmm0, xmmword ptr [r14]",
+   "0x23f1c15 movups xmmword ptr [rdx], xmm0",
+   "0x23f1c18 test bpl, bpl",
+   "0x23f1c1b je 0x23f1c88",
+   "0x23f1c1d mov eax, dword ptr [r14 + 0x10]",
+   "0x23f1c21 mov dword ptr [rsp + 0xcc0], eax",
+   "0x23f1c28 movups xmm0, xmmword ptr [r14]",
+   "0x23f1c2c movaps xmmword ptr [rsp + 0xcb0], xmm0",
+   "0x23f1c34 mov eax, dword ptr [rcx + 0x10]",
+   "0x23f1c37 lea rdx, [rsp + 0xcc4]",
+   "0x23f1c3f mov dword ptr [rdx + 0x10], eax",
+   "0x23f1c42 movups xmm0, xmmword ptr [rcx]",
+   "0x23f1c45 movups xmmword ptr [rdx], xmm0",
+   "0x23f1c48 mov rax, qword ptr [rsp + 0xcd0]",
+   "0x23f1c50 mov qword ptr [rsp + 0x100], rax",
+   "0x23f1c58 movdqa xmm0, xmmword ptr [rsp + 0xcb0]",
+   "0x23f1c61 mov eax, dword ptr [rsp + 0xcc0]",
+   "0x23f1c68 mov dword ptr [rsp + 0xf0], eax",
+   "0x23f1c6f mov rax, qword ptr [rsp + 0xcc4]",
+   "0x23f1c77 mov qword ptr [rsp + 0xf4], rax",
+   "0x23f1c7f mov eax, dword ptr [rsp + 0xccc]",
+   "0x23f1c86 jmp 0x23f1cc6",
+   "0x23f1c88 mov rax, qword ptr [rsp + 0x270]",
+   "0x23f1c90 mov qword ptr [rsp + 0x100], rax",
+   "0x23f1c98 movdqa xmm0, xmmword ptr [rsp + 0x250]",
+   "0x23f1ca1 mov eax, dword ptr [rsp + 0x260]",
+   "0x23f1ca8 mov dword ptr [rsp + 0xf0], eax",
+   "0x23f1caf mov rax, qword ptr [rsp + 0x264]",
+   "0x23f1cb7 mov qword ptr [rsp + 0xf4], rax",
+   "0x23f1cbf mov eax, dword ptr [rsp + 0x26c]",
+   "0x23f1cc6 mov dword ptr [rsp + 0xfc], eax",
+   "0x23f1ccd movdqa xmmword ptr [rsp + 0xe0], xmm0",
+   "0x23f1cdb lea rax, [rsp + 0xe0]",
+   "0x23f1ce3 mov qword ptr [rsp + 0x730], rax",
+   "0x23f1d8d lea rdi, [rsp + 0x7f0]",
+   "0x23f1d95 lea rsi, [rsp + 0x730]",
+   "0x23f1d9d xor edx, edx",
+   "0x23f1d9f call 0x22efa60",
+   "0x23f1da4 lea r14, [rsp + 0xf20]",
+   "0x23f1daf lea rsi, [rsp + 0x730]",
+   "0x23f1db7 mov edx, 1",
+   "0x23f1dbc call 0x22efa60",
+   "0x22efa71 mov ebp, edx",
+   "0x22efa76 mov rbx, rdi",
+   "0x22efa79 mov rax, qword ptr [rsi]",
+   "0x22efa7c xor ecx, ecx",
+   "0x22efa7e test edx, edx",
+   "0x22efa80 mov edx, 0x14",
+   "0x22efa85 cmove rdx, rcx",
+   "0x22efa89 mov ecx, dword ptr [rax + rdx + 0x10]",
+   "0x22efa8d mov dword ptr [rsp + 0x70], ecx",
+   "0x22efa91 movups xmm0, xmmword ptr [rax + rdx]",
+   "0x22efa95 movaps xmmword ptr [rsp + 0x60], xmm0",
+   "0x22efb24 mov rax, qword ptr [r14 + 0x18]",
+   "0x22efb28 cmp byte ptr [rax + 0xd2], bpl",
+   "0x22efdc0 movaps xmm0, xmmword ptr [rsp + 0x60]",
+   "0x22efdc5 movups xmmword ptr [rbx + 0x100], xmm0",
+   "0x22efdcc mov eax, dword ptr [rsp + 0x70]",
+   "0x22efdd0 mov dword ptr [rbx + 0x110], eax",
+   "0x22efdd6 mov qword ptr [rbx], 1",
+   "0x23f1e78 lea rdi, [rsp + 0x2ba]",
+   "0x23f1e80 lea rsi, [rsp + 0xcb0]",
+   "0x23f1e88 call r13",
+   "0x23f1eae mov qword ptr [rsp + 0x2b0], r15",
+   "0x23f1f0d mov byte ptr [rsp + 0x534], bpl",
+   "0x23f2006 movzx ecx, byte ptr [rsp + 0x534]",
+   "0x23f2016 xor ecx, 1",
+   "0x23f2029 call qword ptr [rip + 0x40f2ec9]",
+   "0x23f2079 lea rdx, [rsp + 0x2b0]",
+   "0x23f2089 call qword ptr [rip + 0x40f3a71]",
+   "0x3c0c8e2 movzx eax, byte ptr [rdx + 0x284]",
+   "0x23f208f mov edx, 0x288",
+   "0x23f2094 lea rdi, [rsp + 0x1270]",
+   "0x23f209c lea rsi, [rsp + 0x2b0]",
+   "0x23f25a6 imul rdi, rbx, 0x288",
+   "0x23f25ad add rdi, qword ptr [rsp + 0x160]",
+   "0x23f25b5 mov edx, 0x288",
+   "0x23f25ba lea rsi, [rsp + 0x1270]",
+   "0x23f25c2 call qword ptr [rip + 0x40ecf40]",
+   "0x23f25cb mov qword ptr [rsp + 0x168], rbx",
+   "0x23f2f9e movzx ecx, byte ptr [rsp + 0xfc0]",
+   "0x23f2fa6 mov byte ptr [rsp + 0x50], cl"
+  ],
+  "fde": [
+   "0x23f0a80",
+   "0x23f5453"
+  ],
+  "fill_users": {
+   "+0x100": [
+    "frame 0x3b0/20 at 0x23f1f0d <- 0x23f1e88 memcpy from frame 0xda6",
+    "frame 0xda6/20 at 0x23f1e88 <- 0x23f1e66 memcpy from frame 0x1020",
+    "frame 0x1020/20 at 0x23f1e66 <- 0x23f1e01 memcpy from frame 0xdb0",
+    "frame 0xdb0/20 at 0x23f1e01 <- 0x23f1de0 memcpy from frame 0x8f0",
+    "frame 0x8f0/20 at 0x23f1de0 <- 0x23f1d9f call 0x22efa60 record +0x100"
+   ],
+   "+0x228": [
+    "frame 0x4d8/20 at 0x23f1f0d <- 0x23f1e88 memcpy from frame 0xece",
+    "frame 0xece/20 at 0x23f1e88 <- 0x23f1e66 memcpy from frame 0x1148",
+    "frame 0x1148/20 at 0x23f1e66 <- 0x23f1e01 memcpy from frame 0xed8",
+    "frame 0xed8/20 at 0x23f1e01 <- 0x23f1df3 memcpy from frame 0x1020",
+    "frame 0x1020/20 at 0x23f1df3 <- 0x23f1dbc call 0x22efa60 record +0x100"
+   ]
+  },
+  "frame_0x50": {
+   "reaching_0x23f1492": [
+    "0x23f0d00"
+   ],
+   "writers": [
+    "0x23f0b9f",
+    "0x23f0d00",
+    "0x23f2fa6",
+    "0x23f403f",
+    "0x23f46dc",
+    "0x23f4977"
+   ]
+  },
+  "indirect_jumps": [
+   "0x23f0f76",
+   "0x23f1fd6",
+   "0x23f25e8"
+  ],
+  "instructions": 3417,
+  "loop": {
+   "0x23f184a_reaches_0x23f1497": false,
+   "0x23f2fa6_reaches_0x23f1492": false
+  },
+  "marker_writers": [
+   "0x23f1f0d mov byte ptr [rsp + 0x534], bpl",
+   "0x23f1ff4 memcpy"
+  ],
+  "memcpy_calls": {
+   "0x23f1de0": [
+    "0xcb0",
+    "0x7f0",
+    "0x128"
+   ],
+   "0x23f1df3": [
+    "0xdd8",
+    "0xf20",
+    "0x128"
+   ],
+   "0x23f1e01": [
+    "0xf20",
+    "0xcb0",
+    "0x250"
+   ],
+   "0x23f1e66": [
+    "0xcb0",
+    "0xf2a",
+    "0x246"
+   ],
+   "0x23f1e88": [
+    "0x2ba",
+    "0xcb0",
+    "0x246"
+   ],
+   "0x23f1f36": [
+    "0x940",
+    "0x2b0",
+    "0x2b8"
+   ],
+   "0x23f1ff4": [
+    "0x2b0",
+    "0x940",
+    "0x288"
+   ],
+   "0x23f20a4": [
+    "0x1270",
+    "0x2b0",
+    "0x288"
+   ],
+   "0x23f2b77": [
+    "0x11e0",
+    "0x148",
+    "0x90"
+   ],
+   "0x23f2c7c": [
+    "0x610",
+    "0x11e0",
+    "0x90"
+   ],
+   "0x23f2f46": [
+    "0xf20",
+    "0xcb0",
+    "0xb8"
+   ],
+   "0x23f3a4b": [
+    "0x2b0",
+    "0x940",
+    "0x110"
+   ],
+   "0x23f3ac1": [
+    "0x2b0",
+    "0x940",
+    "0x110"
+   ],
+   "0x23f3d58": [
+    "0x960",
+    "0xbf8",
+    "0xb8"
+   ],
+   "0x23f3e45": [
+    "0xcb0",
+    "0x2b0",
+    "0xa8"
+   ],
+   "0x23f3f0a": [
+    "0x2c0",
+    "0xcb0",
+    "0xa8"
+   ]
+  },
+  "nearest_escape_below_0x700": [
+   "0x23f1d85 memory 0x6b0"
+  ],
+  "orphan_blocks": 39,
+  "orphans_reaching_uses": [],
+  "pair_inputs": {
+   "r14 at 0x23f1c02": [
+    "0x23f1852"
+   ],
+   "r14 at 0x23f1c1d": [
+    "0x23f1852"
+   ],
+   "rbp at 0x23f1c18": [
+    "0x23f184a"
+   ],
+   "rcx at 0x23f1bed": [
+    "0x23f1bbe"
+   ],
+   "rcx at 0x23f1c34": [
+    "0x23f1bbe"
+   ]
+  },
+  "pointers_into_0x700_0x714": [
+   "0x23f1861 rdi 0x700"
+  ],
+  "rbp_reaching_0x23f1f0d": [
+   "0x23f184a"
+  ],
+  "record_edx": {
+   "0x23f1d9f": 0,
+   "0x23f1dbc": 1
+  },
+  "rsp_writers": [
+   "0x23f0a80",
+   "0x23f0a81",
+   "0x23f0a83",
+   "0x23f0a85",
+   "0x23f0a87",
+   "0x23f0a89",
+   "0x23f0a8a",
+   "0x23f0a99",
+   "0x23f1278",
+   "0x23f127f",
+   "0x23f1280",
+   "0x23f1282",
+   "0x23f1284",
+   "0x23f1286",
+   "0x23f1288",
+   "0x23f1289"
+  ],
+  "special_check": {
+   "calls": 0,
+   "fde": [
+    "0x421a520",
+    "0x421a67b"
+   ],
+   "instructions": 66,
+   "memory_writes": 0
+  },
+  "tables": {
+   "0x23f0f76": [
+    "0x23f0f92",
+    "0x23f0f78",
+    "0x23f0fec",
+    "0x23f0f78",
+    "0x23f0f78"
+   ],
+   "0x23f1fd6": [
+    "0x23f25ea",
+    "0x23f2674",
+    "0x23f26ed",
+    "0x23f27ec"
+   ],
+   "0x23f25e8": [
+    "0x23f25ea",
+    "0x23f2674",
+    "0x23f26ed",
+    "0x23f27ec"
+   ]
+  },
+  "wild_frame_writes": [],
+  "x86_115_boundaries_equal": true
+ },
+ "capstone": "5.0.7",
+ "flow_sha256": "4745861d96b1ce7269bacfbd92a3edd5a2e799cc7b703e416e4d14439119c16a",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "x86_115_sha256": "9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f"
+}
