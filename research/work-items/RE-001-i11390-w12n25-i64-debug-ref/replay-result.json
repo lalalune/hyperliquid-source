@@ -1,0 +1,83 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x25ead20",
+  "end": "0x25eadd4",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "source_length": 180,
+  "raw_equal_bytes": 160,
+  "bound_equal_bytes": 180,
+  "masks": [],
+  "relocations": [
+    {
+      "offset": 38,
+      "kind": 9,
+      "addend": -4,
+      "name": "decimal",
+      "data": null
+    },
+    {
+      "offset": 53,
+      "kind": 2,
+      "addend": -4,
+      "name": ".Lanon.51a4384a60645a182c19c013a51b5510.1",
+      "data": "0123456789abcdef"
+    },
+    {
+      "offset": 98,
+      "kind": 2,
+      "addend": -4,
+      "name": ".Lanon.51a4384a60645a182c19c013a51b5510.0",
+      "data": "0123456789ABCDEF"
+    },
+    {
+      "offset": 152,
+      "kind": 2,
+      "addend": -4,
+      "name": "",
+      "data": "0x"
+    },
+    {
+      "offset": 171,
+      "kind": 9,
+      "addend": -4,
+      "name": "pad",
+      "data": null
+    }
+  ],
+  "source_sha256": "01ced94e2bdf50409013813c0d1fccf43ff865c6d5e9663e216139c13a228249",
+  "bound_sha256": "cd0ba804ea23476af92f7b48dd89951488b04324aca3ab8fa85ad65582f688a6",
+  "two_builds_identical": true,
+  "cfi_equal": true,
+  "byte_corruptions_rejected": 180,
+  "binding_corruptions_rejected": 5,
+  "cfi_corruptions_rejected": 1,
+  "truncation_rejected": true,
+  "semantic_mutants_rejected": [
+    "lower-flag",
+    "upper-table",
+    "shift",
+    "prefix"
+  ],
+  "semantic_mutant_logs": {
+    "lower-flag": "\nrunning 1 test\ntest tests::boundaries_flags_and_failures ... FAILED\n\nfailures:\n\n---- tests::boundaries_flags_and_failures stdout ----\n\nthread 'tests::boundaries_flags_and_failures' (919939) panicked at <temporary-build>/mutant.rs:30:9:\nassertion failed: state.decimal\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::boundaries_flags_and_failures\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+    "upper-table": "\nrunning 1 test\ntest tests::boundaries_flags_and_failures ... FAILED\n\nfailures:\n\n---- tests::boundaries_flags_and_failures stdout ----\n\nthread 'tests::boundaries_flags_and_failures' (920480) panicked at <temporary-build>/mutant.rs:41:9:\nassertion `left == right` failed\n  left: \"800c6791cb2c607a\"\n right: \"800C6791CB2C607A\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::boundaries_flags_and_failures\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+    "shift": "\nrunning 1 test\ntest tests::boundaries_flags_and_failures ... FAILED\n\nfailures:\n\n---- tests::boundaries_flags_and_failures stdout ----\n\nthread 'tests::boundaries_flags_and_failures' (920915) panicked at <temporary-build>/mutant.rs:41:9:\nassertion `left == right` failed\n  left: \"8000000000000\"\n right: \"8000000000000000\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::boundaries_flags_and_failures\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+    "prefix": "\nrunning 1 test\ntest tests::boundaries_flags_and_failures ... FAILED\n\nfailures:\n\n---- tests::boundaries_flags_and_failures stdout ----\n\nthread 'tests::boundaries_flags_and_failures' (921316) panicked at <temporary-build>/mutant.rs:40:9:\nassertion `left == right` failed\n  left: \"0X\"\n right: \"0x\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::boundaries_flags_and_failures\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+  },
+  "rust_tests": "\nrunning 1 test\nboundary/flag/helper-error checks: 20804\ntest tests::boundaries_flags_and_failures ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+  "helpers": [
+    {
+      "start": "0x167e9d0",
+      "length": 1265,
+      "status": "retained licensed candidate revalidated; transitive closure not claimed"
+    },
+    {
+      "start": "0x1689590",
+      "length": 278,
+      "status": "retained licensed candidate revalidated; transitive closure not claimed"
+    }
+  ],
+  "captured_binary_executed": false
+}
