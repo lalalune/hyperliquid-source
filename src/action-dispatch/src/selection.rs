@@ -484,10 +484,22 @@ impl SelectorState {
             5 => dex_by_name(0x20)?,
             3 | 15 => {
                 let offset = if kind == 3 { 0x10 } else { 0x28 };
-                let payload = action.bytes.get(offset..).ok_or(DispatchError::Truncated)?;
-                resolve(0x2c4faf0, payload)? / 10_000
+                // 0x2c4fb01 checks the coin header before parsing its referent.
+                if load(action.bytes, offset + 0x10, 8)? > 100 {
+                    return Err(DispatchError::Rejected(0x158));
+                }
+                resolve(0x2c4faf0, &action.bytes[offset..])? / 10_000
             }
             6..=10 | 12 | 13 => {
+                // All five map helpers read the count at header +0x18.
+                let count = load(action.bytes, 0x28, 8)?;
+                if count > 10_000 {
+                    return Err(DispatchError::Rejected(0x158));
+                }
+                // With no keys the collector has no DEX (e.g. 0x2c66b7e).
+                if count == 0 {
+                    return Err(DispatchError::Rejected(0xf8));
+                }
                 let target = match kind {
                     6 => 0x2c66a20,
                     7 => 0x2c66fe0,
@@ -495,10 +507,7 @@ impl SelectorState {
                     12 => 0x2c672c0,
                     _ => 0x2c66d00,
                 };
-                resolve(
-                    target,
-                    action.bytes.get(0x10..).ok_or(DispatchError::Truncated)?,
-                )?
+                resolve(target, &action.bytes[0x10..])?
             }
             _ => return Err(DispatchError::InvalidDeployment(kind)),
         };

@@ -59,6 +59,7 @@ use crate::spot_send::{self, TokenIds};
 use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
 use crate::usd;
+use crate::withdraw3;
 use crate::validators;
 
 /// Blocks without this prefix carry opaque bytes, which are only hashed.
@@ -114,6 +115,7 @@ enum Step {
     Deposit { wei: u64 },
     ClassTransfer { amount: String, to_perp: bool },
     UsdSend(usd::Send),
+    Withdraw3 { fee: u64, request: withdraw3::Request },
     SpotSend(spot_send::Send),
     BigBlocks(bool),
     DisplayName(String),
@@ -257,6 +259,20 @@ pub(crate) fn plan(
                         amount: amount.to_owned(),
                         time,
                     }),
+                    _ => return Err(refuse("malformed")),
+                }
+            }
+            // #115 panics without a DEX.
+            ("withdraw3", _) if !ledgers.perps.markets.is_empty() && let Some(fee) = ledgers.withdraw_fee => {
+                match body.user_signed().map(|signed| signed.action) {
+                    Some(UserAction::Withdraw { destination, amount, time }) => Step::Withdraw3 {
+                        fee,
+                        request: withdraw3::Request {
+                            destination: destination.to_owned(),
+                            amount: amount.to_owned(),
+                            time,
+                        },
+                    },
                     _ => return Err(refuse("malformed")),
                 }
             }
@@ -670,6 +686,7 @@ impl Planned {
             | Step::Deposit { .. }
             | Step::ClassTransfer { .. }
             | Step::UsdSend(_)
+            | Step::Withdraw3 { .. }
             | Step::SpotSend(_)
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
@@ -746,7 +763,19 @@ impl Planned {
                 let dex = state.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let (spot, native) = (&*state.staking.spot, state.staking.native_token);
                 let unpaid = state.l1_validators.unpaid.contains(&signer);
-                usd::send(&mut dex.clearinghouse, spot, state.usd_sends, native, (signer, unpaid), &request)?
+                match usd::send(&mut dex.clearinghouse, spot, state.usd_sends, native, (signer, unpaid), &request)? {
+                    Err(tag) => ActionResult::Rejected(tag),
+                    Ok(0) => ActionResult::Applied,
+                    Ok(fee) => {
+                        state.venue.pay_fee(fee, state.l1_validators.epoch().as_ref())?;
+                        state.l1_validators.unpaid.remove(&signer);
+                        ActionResult::Applied
+                    }
+                }
+            }
+            Step::Withdraw3 { fee, request } => {
+                let (validators, bridge) = (&mut *state.l1_validators, &mut *state.bridge);
+                withdraw3::run(state.venue, bridge, validators, state.usd_sends, fee, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::SpotSend(request) => {

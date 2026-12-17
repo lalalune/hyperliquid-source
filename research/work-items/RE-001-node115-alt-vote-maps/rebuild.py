@@ -24,7 +24,7 @@ FAMILIES = ('binary_search_by', 'insert_recursing', 'insert_entry', 'bulk_steal_
 
 
 def portable(symbol):
-    return re.sub(r'\.llvm\.\d+', '', re.sub(r'Cs[0-9A-Za-z]+_(?=\d+vote_maps)', '', symbol))
+    return ordering.strip_crates(symbol, 'vote_maps|base_types')
 
 
 def functions(directory):

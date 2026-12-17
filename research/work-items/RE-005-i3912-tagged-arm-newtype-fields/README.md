@@ -14,6 +14,8 @@
 
 The overlap check at registration read only the top-level windows list, not the shards, and missed that 0x44b91b0 (400 B) was already registered as node115-alt-action-serialize-44b91b0 by RE-010-alt-action-serializers with the same built body. This packet credits 2 FDEs (0x46d57a0, 0x36ab460; 905 B) as newly registered; all three bodies were compared (1,305 B); every non-relocation byte is equal (1149/1149) and 39 relocations are verified (`offline.log`).
 
+Update 2026-12-17 (RE-005-node115-reuse-callee-audit): the RE-010 window at 0x44b91b0 was a reuse of a body built for another copy whose callees differ (fde-size-differs) and was withdrawn. 0x44b91b0 is now registered from this packet own build (rebuilt.bin, records[0]; 360/360 non-relocation bytes, 10 relocations verified in offline.log). This replaces that registration and adds no bytes to the registered total.
+
 Already registered elsewhere and only re-matched here as controls (not credited): the five `RE-010-alt-action-serializers` arms `0x44b4eb0` setReferrer, `0x46cb440` setDisplayName, `0x46cd3a0` registerReferrer, `0x46d3830` createSubAccount, `0x46ab490` cDeposit2, and the seven earlier #3912 functions in `CROSS_CHECK` of `verify.py`.
 
 ## Observations (node bytes)

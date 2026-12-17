@@ -1,9 +1,9 @@
-# RE-007: node 115 0x448b970 leverage-default check, extent-mismatch comparison
+# RE-007: node 115 0x448b970 leverage-default check, complete body
 
 Target: Linux x86-64 node 115 (`a6e2897c...5301`), FDE `0x448b970..0x448b9cd` (93 B), two direct callers
 in `0x454f450` (both loops of a `VecDeque` retain over 72-byte `(u64, entry)` elements; not registered).
 Clean-room source: `src/node115-risk-leverage-default` (MIT). The window is registered as
-**extent mismatch: no byte comparison, no credit**.
+relocation-qualified, with the call operand as its only relocation field.
 
 Run `python3 research/work-items/RE-007-node115-risk-leverage-default/verify.py` (offline check) or
 `--rebuild` (cargo/rustc 1.95.0, rebuild twice, require identical files). Raw output: `offline.log`.
@@ -28,6 +28,14 @@ Run `python3 research/work-items/RE-007-node115-risk-leverage-default/verify.py`
 
 ## Result
 
-`offline.log`: the rebuild is 92 B against 93 B, with the same call and the same comparisons. The
-remaining differences are block placement (the target makes the early `false` return the fall-through
-block), load order (tag first) and the tag test (`and`/`cmp 1` instead of `test`).
+`offline.log`: the rebuild has the 93 bytes of the target. 89 bytes agree and the other 4 are the operand of
+the one call. Two spellings decide the layout:
+
+- The zero test is `(a | b) != 0`: one compare, so LLVM treats the early `false` return as likely.
+- The comparison is reached through a closure, so that LLVM and not the MIR inliner inlines the derived
+  `PartialEq`. Written directly (`cur == default_leverage(..)`), the variant test becomes `test` and `not`
+  and the body has 92 bytes. An opaque callee result does not change this. Ten spellings were compiled:
+  closure, `fn` pointer and `PartialEq::eq` as `fn` pointer match; direct `==`, `!=`, array, tuple,
+  `Option`, newtype and `contains` do not.
+
+The closure is an inference from the code: the real source may have another function boundary there.

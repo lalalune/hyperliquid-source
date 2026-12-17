@@ -2,19 +2,24 @@
 //! market.
 //!
 //! The dispatcher checks are those of `action_dispatch`. The gate (`0x447c7d0`)
-//! and its writer (`0x4203000`) are in `update`. #115 checks the margin of the
-//! account only for a position with a size, which is not implemented.
+//! and its writer (`0x4203000`) are in `update`. An open position has checks of
+//! its own in `check_open`.
 
 use std::collections::BTreeMap;
 
 use action_wire::Address;
 use clearinghouse::leverage_aggregate;
+use clearinghouse::margin_user_state::{
+    MarginRequirement, MarginTable, MarginTableStore, PositionMarginInput, PositionMarginSummary,
+    position_margin_summary,
+};
 use dex_registry::registry::Pdi;
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::selection::{ActionView, DispatchError, HandlerArgs, SelectorState};
 use exchange::funding_settlement_user::Position;
 use exchange::margin_acceptance::PositionTerms;
-use exchange::orchestrator::Exchange;
+use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
+use info_api::position::RowInput;
 use node115_assets::PerpAsset;
 
 use crate::usd;
@@ -24,6 +29,11 @@ const UPDATE_LEVERAGE: u64 = 0x86 + 39;
 
 const TAG_INVALID_LEVERAGE: u16 = 0x46;
 const TAG_NO_MARKET: u16 = 0x64;
+const TAG_OTHER_MODE: u16 = 0x48;
+const TAG_CROSS_MARGIN: u16 = 0x49;
+const TAG_ISOLATED_MARGIN: u16 = 0x4a;
+const TAG_TABLE_MARGIN: u16 = 0x52;
+const TAG_POSITION_TOO_LARGE: u16 = 0x53;
 /// The largest leverage of a margin table without tiers.
 const MAX_WITHOUT_TIERS: u8 = 3;
 
@@ -91,22 +101,112 @@ pub(crate) fn update(ex: &mut Exchange, user: Address, request: Request) -> Resu
         return Ok(Err(TAG_INVALID_LEVERAGE));
     }
     let Request { is_cross, leverage, .. } = request;
-    let (mut position, terms) = Choice { is_cross, leverage, margin_table }.position();
+    let choice = Choice { is_cross, leverage, margin_table };
+    let (mut position, terms) = choice.position();
     let asset = PerpAsset(market as u64);
-    // An account without a row gets one.
-    let positions = &mut house.funding.accounts.entry(user).or_default().positions;
-    if let Some(old) = positions.get(&asset.0) {
+    let account = house.funding.accounts.get(&user);
+    if let Some(old) = account.and_then(|account| account.positions.get(&asset.0)).cloned() {
         if old.size != 0 {
-            return Err("the leverage of an open position is not implemented".into());
+            if let Err(tag) = check_open(house, user, asset, &old, choice)? {
+                return Ok(Err(tag));
+            }
+            // The mode is the same, so the isolated balance stays.
+            position = old;
+        } else {
+            position.funding_accumulators = old.funding_accumulators;
         }
-        position.funding_accumulators = old.funding_accumulators;
     }
-    positions.insert(asset.0, position);
+    // An account without a row gets one.
+    house.funding.accounts.entry(user).or_default().positions.insert(asset.0, position);
     house.margin.terms.insert((user, asset), terms);
     // Resting orders now hold the margin of the new leverage.
     leverage_aggregate::update(&mut house.margin.leverage_index, &user, asset.0, leverage)
         .map_err(|e| format!("{e:?}"))?;
     Ok(Ok(()))
+}
+
+/// The checks of `0x447c7d0` for a position with a size. The margin of resting
+/// orders does not count.
+fn check_open(
+    house: &PerpDexClearinghouse,
+    user: Address,
+    asset: PerpAsset,
+    position: &Position,
+    choice: Choice,
+) -> Result<Result<(), u16>, String> {
+    let is_cross = position.margin_mode == 0;
+    if choice.is_cross != is_cross {
+        return Ok(Err(TAG_OTHER_MODE));
+    }
+    let old = *house.margin.terms.get(&(user, asset)).ok_or("a position without a leverage")?;
+    let tiers = house.margin.trade_tiers.get(&choice.margin_table).ok_or("a margin table is not stored")?;
+    let leverages = tiers.iter().map(|tier| (tier.margin.lower_bound, tier.margin.max_leverage)).collect();
+    let mark = *house.oracle_prices.get(asset.0 as usize).ok_or("a market without a price")?;
+    let input = RowInput {
+        size: position.size,
+        mark: mark.try_into().map_err(|_| "a negative price")?,
+        entry: 0,
+        isolated: !is_cross,
+        leverage: choice.leverage,
+        raw_usd: position.isolated_balance,
+    };
+    if choice.leverage > input.max_leverage(&leverages).into() {
+        return Ok(Err(TAG_POSITION_TOO_LARGE));
+    }
+    let new = PositionTerms { leverage: choice.leverage, table_id: choice.margin_table };
+    let lacks = |requirement| available(house, user, asset, new, requirement).map(|left| left < 0);
+    if new.table_id != old.table_id && lacks(MarginRequirement::Maintenance)? {
+        return Ok(Err(TAG_TABLE_MARGIN));
+    }
+    if new.leverage < old.leverage && lacks(MarginRequirement::Initial)? {
+        return Ok(Err(if is_cross { TAG_CROSS_MARGIN } else { TAG_ISOLATED_MARGIN }));
+    }
+    Ok(Ok(()))
+}
+
+/// What is left above the margin with `new` as the terms of `asset`
+/// (`0x3beb700`): of all cross positions, or of an isolated one alone.
+fn available(
+    house: &PerpDexClearinghouse,
+    user: Address,
+    asset: PerpAsset,
+    new: PositionTerms,
+    requirement: MarginRequirement,
+) -> Result<i64, String> {
+    let account = house.funding.accounts.get(&user).ok_or("a position without an account")?;
+    let isolated = account.positions.get(&asset.0).is_some_and(|position| position.margin_mode != 0);
+    let (mut value, mut required) = (if isolated { 0 } else { account.cross_balance }, 0u64);
+    for (&key, position) in &account.positions {
+        let counts = if isolated { key == asset.0 } else { position.margin_mode == 0 };
+        if !counts {
+            continue;
+        }
+        let terms = house.margin.terms.get(&(user, PerpAsset(key)));
+        let terms = if key == asset.0 { new } else { *terms.ok_or("a position without a leverage")? };
+        let mut tables = MarginTableStore::new();
+        if let Some(tiers) = house.margin.trade_tiers.get(&terms.table_id).filter(|tiers| !tiers.is_empty()) {
+            let table = MarginTable::from_tiers(tiers.iter().map(|tier| tier.margin));
+            tables.insert_custom(terms.table_id, table.map_err(|e| format!("{e:?}"))?);
+        }
+        let input = PositionMarginInput {
+            is_isolated: isolated,
+            leverage: terms.leverage,
+            raw_usd: position.isolated_balance,
+            szi: position.size,
+            margin_table_id: terms.table_id,
+        };
+        let mark = *house.oracle_prices.get(key as usize).ok_or("a market without a price")?;
+        // The last limit belongs to another requirement.
+        let summary = position_margin_summary(&input, mark, requirement, u8::MAX, &tables);
+        let (worth, margin) = match summary.map_err(|e| format!("{e:?}"))? {
+            PositionMarginSummary::Cross { ntli, margin_required, .. } => (ntli, margin_required),
+            PositionMarginSummary::Isolated { account_value, margin_required, .. } => (account_value, margin_required),
+        };
+        value = value.saturating_add(worth);
+        required = required.saturating_add(margin);
+    }
+    let required = required.try_into().map_err(|_| "a margin out of range")?;
+    Ok(value.saturating_sub(required))
 }
 
 #[cfg(test)]

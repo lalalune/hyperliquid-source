@@ -53,6 +53,13 @@ again. This packet binds their calls.
 - The local panic count is at thread offset -1120 in all twelve bodies. LSDA and unwind metadata
   are not compared.
 
+## Windows without credit
+
+0x2e05b40, 0x56141f0, 0x56150d0, 0x56438e0 (5,016 bytes) no longer have a registry window. Each body equals a registered one outside the
+relocation fields, but its calls reach other copies of the callees. One source body takes credit for
+one set of destinations only (see `RE-001-node115-shared-source-rule-h-census`). The comparison
+above stays valid.
+
 ## Evidence
 
 - Change types: non-ui

@@ -1,4 +1,4 @@
-RE-008 consensus drop of Result<Option<Vec<Loaded>>, anyhow::Error> 0x5b0ef30 and Result<Option<Vec<Loaded>>, E> 0x57d99a0 and Result<Vec<Committed>, E2> 0x5a41b30 compiled-byte packet, raw log
+RE-008 consensus drop of Result<Option<Vec<Loaded>>, anyhow::Error> 0x5b0ef30 and Result<Option<Vec<Loaded>>, E> 0x57d99a0 and Result<Vec<Committed>, E2> 0x5a41b30 and Result<Vec<Split>, NodeError> 0x5a456b0 compiled-byte packet, raw log
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
 $ sha256sum artifacts/node/115/hl-node
@@ -10,56 +10,463 @@ $ diff research/work-items/RE-008-node115-consensus-identity-batch-16/source/mes
 >         one::<std::io::Error> as fn(_, _, _),
 >         one::<Result<Vec<Committed>, Eg>> as fn(_, _, _),
 >         one::<Eg> as fn(_, _, _),
-223a229,233
+209a215,216
+>         one::<Result<Vec<Split>, error::NodeError>> as fn(_, _, _),
+>         one::<error::NodeError> as fn(_, _, _),
+223a231,243
 > 
 > /// Stand-in error enum: u8 tag, variant 15 owns an io::Error at +0x10, 17 a String; the rest own nothing.
 > pub enum Ee { V0(u8), V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15(u64, std::io::Error), V16([u64; 3]), V17(String) }
 > /// Stand-in error enum: u8 tag, 46 variants; 16 owns two Strings, 19 and 32 one String; the rest own nothing.
 > pub enum Eg { V0(u8), V1([u64; 6]), V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16(String, String), V17, V18, V19(String), V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30, V31, V32(String), V33, V34, V35, V36, V37, V38, V39, V40, V41, V42, V43, V44, V45 }
+> 
+> /// Glue pointers as in RE-012-node115-node-error-release probe.rs; they keep drop_in_place::<NodeError> out of line.
+> #[no_mangle]
+> pub static NODE_ERROR_GLUE: unsafe fn(*mut error::NodeError) = std::ptr::drop_in_place::<error::NodeError>;
+> #[no_mangle]
+> pub static CONSENSUS_ERROR_GLUE: unsafe fn(*mut error::ConsensusError) = std::ptr::drop_in_place::<error::ConsensusError>;
+> #[no_mangle]
+> pub static STRING_GLUE: unsafe fn(*mut String) = std::ptr::drop_in_place::<String>;
 $ diff research/work-items/RE-008-node115-consensus-identity-batch-16/source/node.rs research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/src/main.rs
 2a3
 > extern crate tikv_jemallocator;
 69a71,72
 > 
 > fn main() { use_records(); }
+$ diff research/work-items/RE-012-node115-gossip-error-ownership/error.rs research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/error/src/lib.rs   (no output: unchanged)
 $ python3 -B research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/rebuild.py --build
-    Finished `release` profile [optimized] target(s) in 0.01s
-    Finished `release` profile [optimized] target(s) in 0.01s
-    Finished `release` profile [optimized] target(s) in 0.01s
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.07s
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.02s
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/hl/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.02s
 {"bytes": 123, "equal_non_relocation_bytes": 107, "non_relocation_bytes": 107, "raw_equal_bytes": 111, "relocation_bytes": 16, "relocation_qualified": true}
 {"bytes": 148, "equal_non_relocation_bytes": 128, "non_relocation_bytes": 128, "raw_equal_bytes": 134, "relocation_bytes": 20, "relocation_qualified": true}
 {"bytes": 170, "equal_non_relocation_bytes": 150, "non_relocation_bytes": 150, "raw_equal_bytes": 155, "relocation_bytes": 20, "relocation_qualified": true}
+{"bytes": 105, "equal_non_relocation_bytes": 85, "non_relocation_bytes": 85, "raw_equal_bytes": 91, "relocation_bytes": 20, "relocation_qualified": true}
 $ python3 -B research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/rebuild.py
 {"bytes": 123, "equal_non_relocation_bytes": 107, "non_relocation_bytes": 107, "raw_equal_bytes": 111, "relocation_bytes": 16, "relocation_qualified": true}
 {"bytes": 148, "equal_non_relocation_bytes": 128, "non_relocation_bytes": 128, "raw_equal_bytes": 134, "relocation_bytes": 20, "relocation_qualified": true}
 {"bytes": 170, "equal_non_relocation_bytes": 150, "non_relocation_bytes": 150, "raw_equal_bytes": 155, "relocation_bytes": 20, "relocation_qualified": true}
+{"bytes": 105, "equal_non_relocation_bytes": 85, "non_relocation_bytes": 85, "raw_equal_bytes": 91, "relocation_bytes": 20, "relocation_qualified": true}
 $ python3 -B research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/rebuild.py --attribution
 caller 0x59f93c9 fde 0x59f73d0 0x59f988b ['consensus/network.rs:206', 'consensus/network.rs:207', 'consensus/network.rs:215', 'consensus/rpc.rs:244', 'consensus/rpc.rs:263']
 caller 0x5860f17 fde 0x5860e10 0x5860f2a []
 caller 0x59f956a fde 0x59f73d0 0x59f988b ['consensus/network.rs:206', 'consensus/network.rs:207', 'consensus/network.rs:215', 'consensus/rpc.rs:244', 'consensus/rpc.rs:263']
 caller 0x59f9601 fde 0x59f73d0 0x59f988b ['consensus/network.rs:206', 'consensus/network.rs:207', 'consensus/network.rs:215', 'consensus/rpc.rs:244', 'consensus/rpc.rs:263']
+caller 0x5a84934 fde 0x5a82670 0x5a89535 []
 $ python3 -B research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/print_records.py   (records.json relocations, destinations and controls)
-0x5b0ef30 0x5b0efab _ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17h8272a166b35c99a8E
- reloc {"offset": 49, "direct_call": 95750544} _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2bee5d2419ab610eE
+0x5b0ef30 0x5b0efab _ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17h16c43074c3cd7deeE
+ reloc {"offset": 49, "direct_call": 95750544} _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1ce01af97c459021E
  reloc {"offset": 78, "got_slot": 105772192, "slot_disk_value": 0, "dynamic_relocations": [{"type": 8, "addend": 104193584}]} _rjem_sdallocx
  reloc {"offset": 111, "got_slot": 105772192, "slot_disk_value": 0, "dynamic_relocations": [{"type": 8, "addend": 104193584}]} _rjem_sdallocx
  reloc {"offset": 119, "direct_call": 104794704} _Unwind_Resume
  control codegen-units=1 True True
  control codegen-units=16 True True
-0x57d99a0 0x57d9a34 _ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17he66247f2d153567eE
- reloc {"offset": 33, "direct_call": 95750544} _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2bee5d2419ab610eE
+0x57d99a0 0x57d9a34 _ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17h88e7d3fd40b8fecaE
+ reloc {"offset": 33, "direct_call": 95750544} _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1ce01af97c459021E
  reloc {"offset": 62, "got_slot": 105772192, "slot_disk_value": 0, "dynamic_relocations": [{"type": 8, "addend": 104193584}]} _rjem_sdallocx
- reloc {"offset": 109, "direct_call": 92150128} _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h7848b991bec58571E
+ reloc {"offset": 109, "direct_call": 92150128} _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h801ba1ed9ff8e1aeE
  reloc {"offset": 136, "got_slot": 105772192, "slot_disk_value": 0, "dynamic_relocations": [{"type": 8, "addend": 104193584}]} _rjem_sdallocx
  reloc {"offset": 144, "direct_call": 104794704} _Unwind_Resume
  control codegen-units=1 True True
  control codegen-units=16 True True
-0x5a41b30 0x5a41bda _ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$17he2d173ac1ddda775E
- reloc {"offset": 24, "direct_call": 95738720} _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb01722a6d1f162e2E
+0x5a41b30 0x5a41bda _ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$17h98ed38d10d621caaE
+ reloc {"offset": 24, "direct_call": 95738720} _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2a2ae157f9a21dc2E
  reloc {"offset": 95, "got_slot": 105772192, "slot_disk_value": 0, "dynamic_relocations": [{"type": 8, "addend": 104193584}]} _rjem_sdallocx
  reloc {"offset": 122, "got_slot": 105772192, "slot_disk_value": 0, "dynamic_relocations": [{"type": 8, "addend": 104193584}]} _rjem_sdallocx
  reloc {"offset": 158, "got_slot": 105772192, "slot_disk_value": 0, "dynamic_relocations": [{"type": 8, "addend": 104193584}]} _rjem_sdallocx
  reloc {"offset": 166, "direct_call": 104794704} _Unwind_Resume
+ control codegen-units=1 True True
+ control codegen-units=16 True True
+0x5a456b0 0x5a45719 _ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Split$GT$$C$error..NodeError$GT$$GT$17hb04dad7c87ef722bE
+ reloc {"offset": 21, "direct_call": 95733072} _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0be102ccf53cd293E
+ reloc {"offset": 50, "got_slot": 105772192, "slot_disk_value": 0, "dynamic_relocations": [{"type": 8, "addend": 104193584}]} _rjem_sdallocx
+ reloc {"offset": 60, "direct_call": 94679120} _ZN4core3ptr37drop_in_place$LT$error..NodeError$GT$17hdce8cf8602f1cf69E
+ reloc {"offset": 93, "got_slot": 105772192, "slot_disk_value": 0, "dynamic_relocations": [{"type": 8, "addend": 104193584}]} _rjem_sdallocx
+ reloc {"offset": 101, "direct_call": 104794704} _Unwind_Resume
  control codegen-units=1 True True
  control codegen-units=16 True True
 $ objdump -d -M intel --no-show-raw-insn --start-address=0x5b0ef30 --stop-address=0x5b0efab artifacts/node/115/hl-node
@@ -215,9 +622,49 @@ $ objdump -d -M intel --no-show-raw-insn --start-address=0x5a41b30 --stop-addres
  5a41bcc:	call   QWORD PTR [rip+0xa9d8ce]        # 64df4a0 <__register_atfork@plt+0xed910>
  5a41bd2:	mov    rdi,r14
  5a41bd5:	call   63f0a50 <_Unwind_Resume@plt>
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x5a456b0 --stop-address=0x5a45719 artifacts/node/115/hl-node
+
+0000000005a456b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x302d80>:
+ 5a456b0:	push   r15
+ 5a456b2:	push   r14
+ 5a456b4:	push   rbx
+ 5a456b5:	cmp    BYTE PTR [rdi],0x44
+ 5a456b8:	jne    5a456e6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x302d4a>
+ 5a456ba:	mov    r15,rdi
+ 5a456bd:	lea    r14,[rdi+0x8]
+ 5a456c1:	mov    rdi,r14
+ 5a456c4:	call   5b4c550 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1fbee0>
+ 5a456c9:	mov    rsi,QWORD PTR [r14]
+ 5a456cc:	test   rsi,rsi
+ 5a456cf:	je     5a456f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x302d40>
+ 5a456d1:	mov    rdi,QWORD PTR [r15+0x10]
+ 5a456d5:	shl    rsi,0x4
+ 5a456d9:	xor    edx,edx
+ 5a456db:	pop    rbx
+ 5a456dc:	pop    r14
+ 5a456de:	pop    r15
+ 5a456e0:	jmp    QWORD PTR [rip+0xa99dba]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5a456e6:	pop    rbx
+ 5a456e7:	pop    r14
+ 5a456e9:	pop    r15
+ 5a456eb:	jmp    5a4b050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2fd3e0>
+ 5a456f0:	pop    rbx
+ 5a456f1:	pop    r14
+ 5a456f3:	pop    r15
+ 5a456f5:	ret
+ 5a456f6:	mov    rbx,rax
+ 5a456f9:	mov    rsi,QWORD PTR [r14]
+ 5a456fc:	test   rsi,rsi
+ 5a456ff:	je     5a45711 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x302d1f>
+ 5a45701:	mov    rdi,QWORD PTR [r15+0x10]
+ 5a45705:	shl    rsi,0x4
+ 5a45709:	xor    edx,edx
+ 5a4570b:	call   QWORD PTR [rip+0xa99d8f]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5a45711:	mov    rdi,rbx
+ 5a45714:	call   63f0a50 <_Unwind_Resume@plt>
 $ python3 -B research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/print_callers.py   (callers of 0x5860e10, the caller FDE of 0x57d99a0)
 caller 0x59f8f34 fde 0x59f73d0 ['consensus/network.rs:206', 'consensus/network.rs:207', 'consensus/network.rs:215', 'consensus/rpc.rs:244', 'consensus/rpc.rs:263']
 $ overlaps.py   (registry overlap check over research/byte-windows.json and shards; prints nothing when clean)
 $ python3 -m pytest -q tests/test_node115_consensus_loaded_result_drop_bytes.py
 ...                                                                      [100%]
-3 passed in 5.93s
+3 passed in 12.87s

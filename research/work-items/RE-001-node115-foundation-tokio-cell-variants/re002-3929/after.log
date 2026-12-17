@@ -1,0 +1,62 @@
+$ python3 -V && cargo +stable -V && rustc +stable -V
+Python 3.12.3
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 tests/test_foundation_tokio_cell_variants_115.py -v
+test_complete_fdes_and_local_callees (__main__.TokioCellVariants.test_complete_fdes_and_local_callees) ... ok
+test_pins (__main__.TokioCellVariants.test_pins) ... ok
+test_recompare_bindings_and_negative_control (__main__.TokioCellVariants.test_recompare_bindings_and_negative_control) ... ok
+test_registered_canonicals_reproduced (__main__.TokioCellVariants.test_registered_canonicals_reproduced) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.425s
+
+OK
+$ python3 research/work-items/RE-001-i3906-foundation-relocations-wave3/rebuild.py --binary artifacts/node/115/hl-node --double-build
+PASS RE-001-i3906-foundation-relocations-wave3: 1117 windows / +30,166 B raw-equal (7,942 relocs placed, 219 newly 100% raw-equal = 49,884 B)
+$ python3 -m unittest -v tests/test_foundation_tokio_cell_variants_115.py tests/test_foundation_i3906_relocations_wave3_115.py
+test_complete_fdes_and_local_callees (tests.test_foundation_tokio_cell_variants_115.TokioCellVariants.test_complete_fdes_and_local_callees) ... ok
+test_pins (tests.test_foundation_tokio_cell_variants_115.TokioCellVariants.test_pins) ... ok
+test_recompare_bindings_and_negative_control (tests.test_foundation_tokio_cell_variants_115.TokioCellVariants.test_recompare_bindings_and_negative_control) ... ok
+test_registered_canonicals_reproduced (tests.test_foundation_tokio_cell_variants_115.TokioCellVariants.test_registered_canonicals_reproduced) ... ok
+test_live_double_build_against_target_binary_if_present (tests.test_foundation_i3906_relocations_wave3_115.TestFoundationI3906RelocationsWave3.test_live_double_build_against_target_binary_if_present) ... ok
+test_manifest_and_hygiene (tests.test_foundation_i3906_relocations_wave3_115.TestFoundationI3906RelocationsWave3.test_manifest_and_hygiene) ... ok
+test_post_promotion_safe_staged_byte_progress_coverage (tests.test_foundation_i3906_relocations_wave3_115.TestFoundationI3906RelocationsWave3.test_post_promotion_safe_staged_byte_progress_coverage) ... ok
+test_schema_zero_peeking_and_negative_controls (tests.test_foundation_i3906_relocations_wave3_115.TestFoundationI3906RelocationsWave3.test_schema_zero_peeking_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.844s
+
+OK
+$ PYTHONPATH=tests python3 work/re002-3929/controls.py
+node115-tokiocell-variant-1488e60 Tokio 22 35420 wave3 5 987 raw 220 240 of 262
+rejected live pointer
+rejected prior pointer
+rejected live offset
+rejected prior offset
+rejected archive
+rejected dependency
+node115-tokiocell-variant-1489190 Tokio 24 31304 wave3 6 1249 raw 220 246 of 262
+rejected live pointer
+rejected prior pointer
+rejected live offset
+rejected prior offset
+rejected archive
+rejected dependency
+node115-tokiocell-variant-1489c10 Tokio 26 31304 wave3 7 1511 raw 220 246 of 262
+rejected live pointer
+rejected prior pointer
+rejected live offset
+rejected prior offset
+rejected archive
+rejected dependency
+node115-tokiocell-variant-1489e20 Tokio 27 27968 wave3 8 1773 raw 220 240 of 262
+rejected live pointer
+rejected prior pointer
+rejected live offset
+rejected prior offset
+rejected archive
+rejected dependency
+unmodified replay passed

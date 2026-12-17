@@ -14,12 +14,20 @@ def read(path):
         return r.stdout if r.returncode == 0 else None
     try: return open(path).read()
     except OSError: return None
-def files():
-    if rev:
-        out = subprocess.run(['git', 'ls-tree', '--name-only', rev, 'research/byte-windows/'], capture_output=True, text=True).stdout.split()
-    else:
-        import glob; out = sorted(glob.glob('research/byte-windows/*.json'))
-    return ['research/byte-windows.json'] + [p for p in out if p.endswith('.json')]
+def files(index):
+    # The index's "shards" list is the registry: every other tool
+    # (byte_windows_io, vaults_registry_i3925, registry_loss) reads
+    # exactly those files. Globbing the shard directory instead
+    # counts stale shard files the index no longer lists (false
+    # overlaps) and misses a listed shard outside that directory.
+    shards = index.get('shards', []) if isinstance(index, dict) else []
+    seen = {'research/byte-windows.json'}
+    out = ['research/byte-windows.json']
+    for shard in shards:
+        if shard not in seen:
+            seen.add(shard)
+            out.append(shard)
+    return out
 # An unreadable registry must not read as "no overlaps": a mistyped
 # revision (or a missing index) previously produced empty output and
 # exit 0, the documented clean result.
@@ -29,13 +37,14 @@ if rev:
     if r.returncode != 0:
         print(f'byte_window_overlaps: unknown revision {rev}', file=sys.stderr)
         sys.exit(2)
-if read('research/byte-windows.json') is None:
+index_text = read('research/byte-windows.json')
+if index_text is None:
     where = f'at {rev}' if rev else 'in the worktree'
     print(f'byte_window_overlaps: research/byte-windows.json not readable {where}',
           file=sys.stderr)
     sys.exit(2)
 ws = []
-for p in files():
+for p in files(json.loads(index_text)):
     t = read(p)
     if not t:
         print(f'byte_window_overlaps: {p} listed but not readable', file=sys.stderr)

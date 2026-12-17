@@ -1,0 +1,18 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-average-samples",
+ "windows": [
+  {
+   "id": "node115-risk-average-samples-447f950",
+   "function": "add_samples",
+   "symbol": [
+    "9hl_avs_l1",
+    "11add_samples"
+   ],
+   "start": "0x447f950",
+   "role": "oracle price-average batch: for each (asset, px) of a consumed Vec<(u64, u64)>, skip assets in a BTreeSet<u64> at +0x4c8, else L1Map entry(asset).or_default() at +0x238 and update(now, px, asset, &meta)",
+   "attribution": "Callees decoded from the target: L1Map::entry 0x3cd4600 and Entry::or_default 0x3f15ab0 (fp-foundation windows; 48-byte value with f64 default 30.0), the decaying price average update 0x4525f90 (assets lane RE-004 i3908-b9, perp_meta.rs:163/287 inlined); risk scope covers oracles (research/components.json). No direct caller in .text; no panic Location of its own."
+  }
+ ]
+}

@@ -59,6 +59,10 @@ pub fn check_par_filter_map_res(res_len: usize, orig_len: usize) {
 - After `alloc::fmt::format`, the gate checks the STATIC_CONFIG Once state, tests `aws_name` (`+0x48`) against
   `19..=26`, `10` and `32`, checks the Once state again, tests the bit mask `0x8000c000` (14, 15, 31), and otherwise
   loads the `.bss` byte `0x64ffe80`. Every path then frees the String. This body emits no log output.
+- The force vtable `0x6411220` is the copy that RE-015-node115-static-config-force-instances places in the constants CGU
+  (one of 15 per-crate copies), so 0x46dc2d0 is compiled in the same crate as `global_constants`. That crate also holds
+  action-wire code that uses the same vtable (for example the error `to_string` at `0x46de430`, and the code around
+  `0x46d8000..0x46e0000`), so the crate does not decide the component; the `foundation` allocation stays an inference.
 - A raw scan of `movzx r32, byte [rip+disp]` found this flag in only two FDEs: this one and `0x44789d0` (2715 B, the
   same inlined gate; not examined further). The scan is not part of the committed log.
 

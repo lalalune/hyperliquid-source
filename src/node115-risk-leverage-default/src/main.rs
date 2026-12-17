@@ -35,8 +35,13 @@ pub struct AssetEntry {
 impl AssetEntry {
     #[inline(never)]
     pub fn is_default(&self, _user: [u8; 20], asset: u64, meta: &PerpMeta) -> bool {
+        if (self.a | self.b) != 0 {
+            return false;
+        }
         let cur = self.leverage;
-        self.a == 0 && self.b == 0 && cur == default_leverage(asset, meta)
+        // The comparison is a function of its own, as in a closure passed to an adapter.
+        let same = |default: &Leverage| cur == *default;
+        same(&default_leverage(asset, meta))
     }
 }
 

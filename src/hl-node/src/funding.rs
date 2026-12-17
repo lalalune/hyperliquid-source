@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use exchange::funding_premium::{self, Book, Level, Market, Slot, premium};
 use exchange::funding_rate::{self, rate};
 use exchange::funding_settlement_user::Timestamp;
+use exchange::orchestrator::PerpDexClearinghouse;
 use node115_assets::{PerpAsset, Side};
 use node115_base::bucket_guard::BucketGuard;
 use node115_orderbook::matching::L2Level;
@@ -98,9 +99,13 @@ impl Funding {
         let house = main_dex(venue)?;
         let rate = |asset| (asset, rate(asset, &house.funding_samples, &config).unwrap_or(0.0));
         let rates = (0..markets).map(rate).collect();
-        house
-            .distribute_funding(&rates, Some(Timestamp { date_word, seconds, nanos }))
-            .map_err(|fault| format!("funding: {fault:?}"))?;
+        // #115 pays on the oracle price (`0x420565f`). `distribute_funding`
+        // takes the prices of the margins, which are mark prices.
+        let oracles = (0..markets).map(|asset| oracle_price(house, asset)).collect::<Result<_, _>>()?;
+        let marks = std::mem::replace(&mut house.oracle_prices, oracles);
+        let paid = house.distribute_funding(&rates, Some(Timestamp { date_word, seconds, nanos }));
+        house.oracle_prices = marks;
+        paid.map_err(|fault| format!("funding: {fault:?}"))?;
         // The rows stay (`0x2bdffa4`).
         house.funding_samples.values_mut().for_each(Vec::clear);
         Ok(())
@@ -126,7 +131,7 @@ impl Funding {
             };
             let (bids, asks) = (side(Side::Bid), side(Side::Ask));
             let house = main_dex(venue)?;
-            let oracle = house.oracle_prices[asset as usize] as u64;
+            let oracle = oracle_price(house, asset)? as u64;
             let market = Market { dex: 0, decimals: markets };
             let result = premium(asset, oracle, market, config, book(&bids), book(&asks));
             if let Some(premium) = result.map_err(|fault| format!("premium: {fault:?}"))? {
@@ -135,6 +140,12 @@ impl Funding {
         }
         Ok(())
     }
+}
+
+/// The word at +0 of the price row, as `0x24e5e40` reads it.
+fn oracle_price(house: &PerpDexClearinghouse, asset: u64) -> Result<i64, String> {
+    let price = house.order_caps.reference_prices.get(&PerpAsset(asset));
+    price.and_then(|&price| price.try_into().ok()).ok_or_else(|| "a market without an oracle price".into())
 }
 
 fn book((levels, orders): &(Vec<Level>, Vec<Slot>)) -> Book<'_> {

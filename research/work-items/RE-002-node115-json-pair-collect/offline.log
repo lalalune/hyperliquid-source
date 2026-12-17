@@ -1,0 +1,94 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+Rust x86_64-unknown-linux-gnu, offline, locked, vendored crates
+
+Independent --build-dir replay 3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.64s
+
+running 2 tests
+test tests::layouts ... ok
+test tests::pair_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+    Finished `release` profile [optimized] target(s) in 17.15s
+a7c58cc4677a49c5c20c8c120d1f6dd9198a1874dc5054825ed9f2a79f4295ec pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.00.rcgu.o
+8eaf7d9161cd2b30724157756c1275dfe141ae6b56c549ca7ff28509dd85fe4b pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.02.rcgu.o
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+4 qualified FDEs {'before': 6973, 'after': 6997, 'bytes': 7372, 'literal': 6988, 'raw_exact': 0}
+5f67e4970bbe98eccb95a60a4ea9dacfdda614840b0f3f6e19233270d0804e93 bodies.bin
+b014e81d50ce7cde0395f1577f24f5f6b9bd06f2b9ac772ce0f55edbac6ae22d comparison.json
+a7c58cc4677a49c5c20c8c120d1f6dd9198a1874dc5054825ed9f2a79f4295ec  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.00.rcgu.o
+1953ce75e42d935173f1f01f773f7f105addd1321a4296f2113577498b52e14b  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.01.rcgu.o
+8eaf7d9161cd2b30724157756c1275dfe141ae6b56c549ca7ff28509dd85fe4b  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.02.rcgu.o
+589cc80bebaf68e39044da1c8df10272618ebc2901031a0231a24af0232d6b88  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.03.rcgu.o
+2afea41cf7ba65218f7b0715c347012a911b5fa5bdcaaf70ab1d1466b0d84d6b  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.04.rcgu.o
+d53ba4416896768823d1c5a11018438d6596a3d513edd80bd0c446d2d908e9e4  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.05.rcgu.o
+c63eed256fdb949c38d255ba483e12cfc336e7f5f4f8cb5e66cd9e94b221016f  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.06.rcgu.o
+543b41f1c1e47dcd6439a970a7594d19fdc0d83746fefc2fd9474e4bd81f6e8e  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.07.rcgu.o
+664f1d37a6bbf360b6a7931944ce720e905b105f5779fc196acf6cb05622ffc8  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.08.rcgu.o
+a70a8eadef0c577db0968bed10e669136d54f18dbf32f90efc60c4ebea9d3afd  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.09.rcgu.o
+ebf8684bbdbd45794511337fb5c674e3b457ffb6f740ee0b3c1270ac18cd2b44  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.10.rcgu.o
+8c14bdc8739b6b38dcdd522730a481143f0a32a86ee9db3b582e4834cba81d6b  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.11.rcgu.o
+618d4bc8dfcc78d505cdf475c7e522cd9bbfb89f0bb37bcd65902a6e834276bc  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.12.rcgu.o
+
+Independent --build-dir replay 4
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.19
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 25s
+
+running 2 tests
+test tests::layouts ... ok
+test tests::pair_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+    Finished `release` profile [optimized] target(s) in 9.54s
+a7c58cc4677a49c5c20c8c120d1f6dd9198a1874dc5054825ed9f2a79f4295ec pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.00.rcgu.o
+8eaf7d9161cd2b30724157756c1275dfe141ae6b56c549ca7ff28509dd85fe4b pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.02.rcgu.o
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+4 qualified FDEs {'before': 6973, 'after': 6997, 'bytes': 7372, 'literal': 6988, 'raw_exact': 0}
+5f67e4970bbe98eccb95a60a4ea9dacfdda614840b0f3f6e19233270d0804e93 bodies.bin
+b014e81d50ce7cde0395f1577f24f5f6b9bd06f2b9ac772ce0f55edbac6ae22d comparison.json
+a7c58cc4677a49c5c20c8c120d1f6dd9198a1874dc5054825ed9f2a79f4295ec  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.00.rcgu.o
+1953ce75e42d935173f1f01f773f7f105addd1321a4296f2113577498b52e14b  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.01.rcgu.o
+8eaf7d9161cd2b30724157756c1275dfe141ae6b56c549ca7ff28509dd85fe4b  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.02.rcgu.o
+589cc80bebaf68e39044da1c8df10272618ebc2901031a0231a24af0232d6b88  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.03.rcgu.o
+2afea41cf7ba65218f7b0715c347012a911b5fa5bdcaaf70ab1d1466b0d84d6b  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.04.rcgu.o
+d53ba4416896768823d1c5a11018438d6596a3d513edd80bd0c446d2d908e9e4  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.05.rcgu.o
+c63eed256fdb949c38d255ba483e12cfc336e7f5f4f8cb5e66cd9e94b221016f  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.06.rcgu.o
+543b41f1c1e47dcd6439a970a7594d19fdc0d83746fefc2fd9474e4bd81f6e8e  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.07.rcgu.o
+664f1d37a6bbf360b6a7931944ce720e905b105f5779fc196acf6cb05622ffc8  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.08.rcgu.o
+a70a8eadef0c577db0968bed10e669136d54f18dbf32f90efc60c4ebea9d3afd  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.09.rcgu.o
+ebf8684bbdbd45794511337fb5c674e3b457ffb6f740ee0b3c1270ac18cd2b44  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.10.rcgu.o
+8c14bdc8739b6b38dcdd522730a481143f0a32a86ee9db3b582e4834cba81d6b  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.11.rcgu.o
+618d4bc8dfcc78d505cdf475c7e522cd9bbfb89f0bb37bcd65902a6e834276bc  pair_sequence_abi-f42a8b5797ab1f0a.pair_sequence_abi.fa20cc42f0776488-cgu.12.rcgu.o

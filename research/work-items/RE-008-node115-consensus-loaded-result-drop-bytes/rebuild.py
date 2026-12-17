@@ -28,10 +28,12 @@ TARGETS = [
          start=0x57d99a0, end=0x57d9a34, symbol=[b"drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$"]),
     dict(name="drop_in_place of Result<Vec<Committed>, E2> with E2 a u8-tagged error enum owning Strings",
          start=0x5a41b30, end=0x5a41bda, symbol=[b"drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$"]),
+    dict(name="drop_in_place of Result<Vec<Split>, NodeError> with Split the 16-byte pair of Arcs and NodeError the RE-012 error layout",
+         start=0x5a456b0, end=0x5a45719, symbol=[b"drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Split$GT$$C$error..NodeError$GT$$GT$"]),
 ]
 OUT = ROOT / "work/re008-loaded-result-drop"
 UNWIND_RESUME = 0x63f0a50
-DIRECT = dict([[0x5b50990, "Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"], [0x57e1970, "drop_in_place$LT$std..io..error..Error$GT$"], [0x5b4db60, "Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"]])
+DIRECT = dict([[0x5b50990, "Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"], [0x57e1970, "drop_in_place$LT$std..io..error..Error$GT$"], [0x5b4db60, "Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"], [0x5b4c550, "Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"], [0x5a4b050, "drop_in_place$LT$error..NodeError$GT$"]])
 KINDS = dict([(2, 'PC32'), (4, 'PLT32'), (9, 'GOTPCREL'), (41, 'GOTPCRELX'), (42, 'REX_GOTPCRELX')])
 
 
@@ -214,7 +216,7 @@ def build():
     doc = dict(target_sha256=TARGET_SHA256, component="consensus", toolchain=version,
                build="cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, "
                      "codegen-units 5 for the messages crate and 4 for node; messages/src/lib.rs is the types file of "
-                     "RE-008-node115-consensus-identity-batch-16 plus one user line, anyhow 1.0.105, global allocator "
+                     "RE-008-node115-consensus-identity-batch-16 plus one user line, anyhow 1.0.86 (src/node115-base/vendor), global allocator "
                      "SizedAlloc over tikv-jemallocator 0.6.0 symbols in node, -Wl,--emit-relocs link argument",
                records=records)
     (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")

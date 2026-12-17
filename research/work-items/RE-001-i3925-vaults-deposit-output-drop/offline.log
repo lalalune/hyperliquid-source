@@ -1,0 +1,66 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ python3 research/work-items/RE-001-i3925-vaults-deposit-output-drop/verify.py --rebuild
+  skipped object rcgu (22,)
+control 0x44ae320 1253 B _ZN14hl_i3925_b2_l19vault_new9new_vault17hbf393d13fc7542efE relocation_qualified True
+control 0x44e0b60 367 B ce$LT$hl_i3925_b2_base..vault..Vault$GT$17h198b74707705704dE relocation_qualified True
+rebuilt _ZN4core3ptr59drop_in_place$LT$hl_i3925_b2_base..vault..DepositOutput$GT$17ha38b7dd3764c5b00E 363 B, 9 relocations, jump table 24 entries
+0x44e1250 363 B {'raw_equal_bytes': 327, 'relocation_bytes': 36, 'raw_equal': False, 'relocation_qualified': True} relocs 9
+   negative controls {'bit_flips_rejected': 327, 'bit_flip_sites': 327, 'reloc_shifts_rejected': 9, 'truncation_rejected': 1}
+   relocation destinations ['0x64df4a0', '0x7d0004']
+   jump table 0x7d0004 24 entries equal; distinct label offsets [62, 84, 127, 228, 264, 353]
+masked occurrences in .text ['0x2c97170', '0x44e1250', '0x51c1890', '0x5631820', '0x5b1c630']
+   unclaimed copy {'start': '0x2c97170', 'fde_size': 363, 'allocator_destinations': ['0x64df4a0'], 'jump_table': '0x60b434', 'jump_table_labels_equal': True}
+   unclaimed copy {'start': '0x51c1890', 'fde_size': 363, 'allocator_destinations': ['0x64df4a0'], 'jump_table': '0x91d8dc', 'jump_table_labels_equal': True}
+   unclaimed copy {'start': '0x5631820', 'fde_size': 363, 'allocator_destinations': ['0x64df4a0'], 'jump_table': '0x9282d0', 'jump_table_labels_equal': True}
+   unclaimed copy {'start': '0x5b1c630', 'fde_size': 363, 'allocator_destinations': ['0x64df4a0'], 'jump_table': '0x93d6c0', 'jump_table_labels_equal': True}
+rebuild reproduces committed body, relocations and jump table
+VERIFIED research/work-items/RE-001-i3925-vaults-deposit-output-drop: 1 FDE relocation-qualified, 363 B, 0 non-relocation differences
+[exit 0]
+$ python3 research/work-items/RE-001-i3925-vaults-deposit-output-drop/verify.py
+0x44e1250 363 B {'raw_equal_bytes': 327, 'relocation_bytes': 36, 'raw_equal': False, 'relocation_qualified': True} relocs 9
+   negative controls {'bit_flips_rejected': 327, 'bit_flip_sites': 327, 'reloc_shifts_rejected': 9, 'truncation_rejected': 1}
+   relocation destinations ['0x64df4a0', '0x7d0004']
+   jump table 0x7d0004 24 entries equal; distinct label offsets [62, 84, 127, 228, 264, 353]
+masked occurrences in .text ['0x2c97170', '0x44e1250', '0x51c1890', '0x5631820', '0x5b1c630']
+   unclaimed copy {'start': '0x2c97170', 'fde_size': 363, 'allocator_destinations': ['0x64df4a0'], 'jump_table': '0x60b434', 'jump_table_labels_equal': True}
+   unclaimed copy {'start': '0x51c1890', 'fde_size': 363, 'allocator_destinations': ['0x64df4a0'], 'jump_table': '0x91d8dc', 'jump_table_labels_equal': True}
+   unclaimed copy {'start': '0x5631820', 'fde_size': 363, 'allocator_destinations': ['0x64df4a0'], 'jump_table': '0x9282d0', 'jump_table_labels_equal': True}
+   unclaimed copy {'start': '0x5b1c630', 'fde_size': 363, 'allocator_destinations': ['0x64df4a0'], 'jump_table': '0x93d6c0', 'jump_table_labels_equal': True}
+VERIFIED research/work-items/RE-001-i3925-vaults-deposit-output-drop: 1 FDE relocation-qualified, 363 B, 0 non-relocation differences
+[exit 0]
+$ python3 research/work-items/RE-001-i3925-vaults-deposit-output-drop/control.py
+  skipped object rcgu (22,)
+packet: V15(Option<u64>, String, String) -> DepositOutput drop glue (size B, relocation_qualified at 0x44e1250): [(363, True)]
+  skipped object rcgu (22,)
+V15(u64, u64, String, String) -> DepositOutput drop glue (size B, relocation_qualified at 0x44e1250): [(327, False)]
+  skipped object rcgu (22,)
+V15(String, String, Option<u64>) (declaration order only) -> DepositOutput drop glue (size B, relocation_qualified at 0x44e1250): [(363, True)]
+  skipped object rcgu (22,)
+V15([u64; 2], String, String) -> DepositOutput drop glue (size B, relocation_qualified at 0x44e1250): [(327, False)]
+  skipped object rcgu (22,)
+V15(Option<u32>, String, String) -> DepositOutput drop glue (size B, relocation_qualified at 0x44e1250): [(327, False)]
+  skipped object rcgu (22,)
+batch-2 placeholder enum -> DepositOutput drop glue (size B, relocation_qualified at 0x44e1250): [(285, False)]
+CONTROLS PASS: only a wide-niche 16-byte field beside the two Strings matches (any declaration order)
+[exit 0]
+$ python3 research/work-items/RE-001-i3925-vaults-deposit-output-drop/register.py
+1 unclaimed of 1 records: 0 added, 1 replaced
+[exit 0]
+$ python3 tools/vaults_registry_i3925.py --overlaps
+node115 window overlaps: 0
+[exit 0]
+$ python3 research/work-items/RE-001-i3925-vaults-deposit-output-drop/callers.py 0x44e1250 0x2c97170 0x51c1890 0x5631820 0x5b1c630
+0x44e1250 sites 1 caller FDEs 1 ['0x44ae320'] caller components ['vaults']
+0x2c97170 sites 18 caller FDEs 11 ['0x2bfb080', '0x2c007e0', '0x2c00e90', '0x2c02dd0', '0x2c300a0', '0x2c36af0'] caller components ['unregistered']
+0x51c1890 sites 3 caller FDEs 3 ['0x51b6c20', '0x51c15a0', '0x51fb310'] caller components ['unregistered']
+0x5631820 sites 35 caller FDEs 22 ['0x54e1a00', '0x54e21b0', '0x54ece10', '0x54ed5f0', '0x54ee070', '0x54ee690'] caller components ['unregistered']
+0x5b1c630 sites 1 caller FDEs 1 ['0x5b1be90'] caller components ['unregistered']
+[exit 0]

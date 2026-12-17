@@ -50,6 +50,7 @@ LAYOUTS = {
     "g_u64_mm": {"key": "u64", "value": "MM", "targets": [0x2DBC240]},
     "g_p20_m2": {"key": "[u8; 20]", "value": "M2", "targets": [0x3CCE350]},
     "g_ipp_u64": {"key": "(IpAddr, u16)", "value": "u64", "targets": [0x2DB50F0]},
+    "g_ip4_q2": {"key": "Ipv4Addr", "value": "[u64; 2]", "targets": [0x4DCCF20]},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}

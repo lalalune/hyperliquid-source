@@ -714,3 +714,63 @@ pub fn ka16_v64_b(m: &mut L1Map<[u8; 16], u64>, k: &[u8; 16], v: &u64) -> usize 
 pub fn ka16_v64_c(m: &mut L1Map<[u8; 16], u64>, k: &[u8; 16], v: &u64) -> u64 {
     m.entry(k.clone()).or_insert(v.clone()).clone()
 }
+
+/// 104-byte value stand-in for 0x3cd5240: 16 plain bytes, a Vec of 24-byte plain elements at offset 0x10
+/// (repr(C) keeps it there), then 64 plain bytes.
+#[repr(C)]
+#[derive(Clone)]
+pub struct V104(pub [u64; 2], pub Vec<[u64; 3]>, pub [u64; 8]);
+
+/// Users of V104 (0x3cd5240), 20-byte bytewise key.
+#[unsafe(no_mangle)]
+pub fn ka20_vv104_a(m: &mut L1Map<[u8; 20], V104>, k: &[u8; 20], v: &V104) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_vv104_b(m: &mut L1Map<[u8; 20], V104>, k: &[u8; 20], v: &V104) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_vv104_c(m: &mut L1Map<[u8; 20], V104>, k: &[u8; 20], v: &V104) -> V104 {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_ka20_vv104 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn ka20_vv104_m(m: &mut L1Map<[u8; 20], V104>, k: &[u8; 20], v: &V104) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
+
+/// Global entry for 0x2db6ba0: 48-byte key ordered as a 32-byte memcmp then two unsigned u64s; 64-byte value whose first field is an L1Map of 96-byte plain rows (stand-in inner types), then 32 plain bytes.
+#[unsafe(no_mangle)]
+pub fn kt48_vm64_a(m: &mut L1Map<([u8; 32], u64, u64), (L1Map<u64, [u64; 11]>, [u64; 4])>, k: &([u8; 32], u64, u64), v: &(L1Map<u64, [u64; 11]>, [u64; 4])) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn kt48_vm64_b(m: &mut L1Map<([u8; 32], u64, u64), (L1Map<u64, [u64; 11]>, [u64; 4])>, k: &([u8; 32], u64, u64), v: &(L1Map<u64, [u64; 11]>, [u64; 4])) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn kt48_vm64_c(m: &mut L1Map<([u8; 32], u64, u64), (L1Map<u64, [u64; 11]>, [u64; 4])>, k: &([u8; 32], u64, u64), v: &(L1Map<u64, [u64; 11]>, [u64; 4])) -> (L1Map<u64, [u64; 11]>, [u64; 4]) {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_kt48_vm64 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn kt48_vm64_m(m: &mut L1Map<([u8; 32], u64, u64), (L1Map<u64, [u64; 11]>, [u64; 4])>, k: &([u8; 32], u64, u64), v: &(L1Map<u64, [u64; 11]>, [u64; 4])) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}

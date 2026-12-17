@@ -1,0 +1,10 @@
+$ (cd research/work-items/RE-015-node115-constants-table-data-identity/harness && cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s) in 0.02s
+$ sha256sum harness/target/release/app
+5ec0cb037e9a78e6f3cb4db37769cf5b3c53b55e8468a6c4097eca05f1b961bc
+$ python3 research/work-items/RE-015-node115-constants-table-data-identity/verify.py --write
+f64 table node 0x4671d0 ours 0x13638 (scheduled_factor): 632 B, raw-equal 632, equal True, 1.0 x 18, 5.0 x 61
+harness 79-entry RELATIVE tables referenced by AwsName visit_str: ['0xda8f0', '0xdb988']
+node 0x6410ce8 (CGU copy, accounted by cgu-data-identity) texts equal to 0x63f8788: True
+names table node 0x63f8788 vs ours 0xda8f0: 79 entries, both RELATIVE 79, len equal 79, text equal 79, non-relocation bytes 632/632 equal, pointer words equal 79, differences []
+names table node 0x63f8788 vs ours 0xdb988: 79 entries, both RELATIVE 79, len equal 79, text equal 79, non-relocation bytes 632/632 equal, pointer words equal 79, differences []

@@ -96,3 +96,21 @@ test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 FAULT: ("usdSend", _) if !ledgers.perps.markets.is_empty() && !ledgers.spot.tokens.is_empty() -> ("usdSend", _) if !ledgers.perps.markets.is_empty()
 test a_state_without_a_market_takes_no_transfer ... FAILED
 test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+$ deliberate faults in the code of the fee (2026-12-17)
+killed   if shares.rest != 0 { -> if true {
+killed   [0, shares.rest] -> [0, fee as i64]
+killed   FeeShares::split(fee, epoch) -> FeeShares::split(fee, None)
+killed   balance.saturating_add_unsigned(share) -> balance.saturating_add_unsigned(share + 1)
+killed   accounts.vaults.fee_value = paid.fee_value; -> 
+killed   paid.credit(&mut main_dex(&mut self.ex)?.funding); -> 
+killed   for (signer, share) in shares.validators { -> for (signer, share) in shares.validators.into_iter().filter(|s| s.1 > 400_000) {
+killed   balance.saturating_add(delta - fee as i64) -> balance.saturating_add(delta)
+killed   from.saturating_sub(delta) -> from.saturating_sub(delta + fee as i64)
+killed   state.l1_validators.unpaid.remove(&signer); -> 
+killed   Ok(0) => ActionResult::Applied, -> Ok(0) => { state.l1_validators.unpaid.remove(&signer); ActionResult::Applied }
+killed   state.l1_validators.epoch().as_ref() -> None
+killed   stake: member.other, -> stake: 1,
+13/13 killed
+$ cargo +1.95.0 test --offline --locked (hl-node: passed failed)
+279 0

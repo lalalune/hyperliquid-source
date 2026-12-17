@@ -283,12 +283,19 @@ FUNCS = dict(
     buffered_votes_h256=(0x367fc60, 0x3680086, ("^<vt_probe::bridge::UniqueKeyState<primitive_types::H256, [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize", "Serializer<alloc::vec::Vec<u8>>"), None),
     buffered_votes_sig=(0x367f3a0, 0x367f82a, ("^<vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig> as serde_core::ser::Serialize>::serialize", "Serializer<alloc::vec::Vec<u8>>"), None),
     buffered_votes_unit=(0x367d400, 0x367d88a, ("^<vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize", "Serializer<alloc::vec::Vec<u8>>"), None),
+    deposit_row136=(0x3685970, 0x3685bf5, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::HardQuorumPolicy, ([u8; 32: usize], [u8; 32: usize]), vt_probe::DepositVote, [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
+    deposit_votes_struct=(0x3682ea0, 0x3683166, ("^<vt_probe::bridge::UniqueKeyState<vt_probe::DepositVote, [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
+    deposit_vote=(0x44d39a0, 0x44d3ad2, ("^<vt_probe::DepositVote as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
+    buffered_deposit_votes_struct=(0x3680340, 0x3680736, ("^<vt_probe::bridge::UniqueKeyState<vt_probe::DepositVote, [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize", "Serializer<alloc::vec::Vec<u8>>"), None),
+    buffered_deposit_vote=(0x44d3ae0, 0x44d3d04, ("^<vt_probe::DepositVote as serde_core::ser::Serialize>::serialize", "Serializer<alloc::vec::Vec<u8>>"), None),
+    hsc_policy=(0x420ccf0, 0x420ce28, ("^<vt_probe::HardQuorumPolicy as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
     buffered_vote=(0x44d5d30, 0x44d5f63, ("^<vt_probe::WithdrawalVote as serde_core::ser::Serialize>::serialize", "Serializer<alloc::vec::Vec<u8>>"), None),
 )
 # rmp-serde buffers a sequence of unknown length in a Serializer over an owned Vec<u8>
 # (MaybeUnknownLengthCompound); for that writer the target inlines the rmp writers, so these five
 # come from the unpatched build (the one that is the inlined-writers control for the others).
-BUFFERED = ("buffered_votes_struct", "buffered_votes_h256", "buffered_votes_sig", "buffered_votes_unit", "buffered_vote")
+BUFFERED = ("buffered_votes_struct", "buffered_votes_h256", "buffered_votes_sig", "buffered_votes_unit", "buffered_vote", "buffered_deposit_votes_struct", "buffered_deposit_vote")
+NO_SEQ = tuple(f for f in FUNCS if f.endswith("_vote")) + ("hsc_policy",)
 INLINE_NEVER = (("src/encode/str.rs", "write_str"), ("src/encode/mod.rs", "write_array_len"), ("src/encode/mod.rs", "write_map_len"))
 
 
@@ -308,6 +315,12 @@ def stage(tmp, l1_map, patch_rmp, patch_newtype=None):
             old = "\npub fn " + name + "<"
             assert text.count(old) == 1, name
             f.write_text(text.replace(old, "\n" + chr(35) + "[inline(never)]" + old))
+    if patch_rmp:
+        # The target also calls rmp-serde serialize_f64 out of line (0x4199450, from 0x420ccf0).
+        f = tmp / "rmps/src/encode.rs"
+        text = f.read_text()
+        k = text.index("    fn serialize_f64(")
+        f.write_text(text[:k] + "    " + chr(35) + "[inline(never)]" + chr(10) + text[k:])
     if patch_newtype:
         # The target also calls rmp-serde serialize_newtype_variant out of line (0x41ab1d0).
         f = tmp / "rmps/src/encode.rs"
@@ -344,14 +357,14 @@ def main():
     (ROOT / "work").mkdir(exist_ok=True)
     # The target inlines serialize_newtype_variant for the H256 vote value but not for (), so the
     # H256 votes serializer comes from a second build with that one patch left out.
-    INLINE_NEWTYPE = ("withdrawal_votes_h256", "withdrawal_votes_struct", "withdrawal_vote")
+    INLINE_NEWTYPE = ("withdrawal_votes_h256", "withdrawal_votes_struct", "withdrawal_vote", "deposit_votes_struct", "deposit_vote")
     runs = (("probe", "src/l1_map.rs", True, True), ("probe_inline_newtype", "src/l1_map.rs", True, False),
             ("control_no_adapter", "l1_map.control.rs", True, True), ("control_inlined_writers", "src/l1_map.rs", False, False))
     for key, l1_map, patch, newtype in runs:
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
             objs = stage(Path(tmp), l1_map, patch, newtype)
             for name, (start, end, pattern, nrel) in FUNCS.items():
-                if key == "control_no_adapter" and name == "withdrawal_vote":
+                if key == "control_no_adapter" and name in NO_SEQ:
                     continue  # no L1Map inside: this control does not apply
                 if name in BUFFERED:
                     if key == "control_no_adapter" or key == "probe_inline_newtype":
@@ -383,14 +396,15 @@ def main():
                 own[name] = (r["symbol"], r["destination"])
             else:
                 assert bind.setdefault(r["symbol"], r["destination"]) == r["destination"], r
-    n = len(FUNCS) - 2  # withdrawal_vote and buffered_vote have no collect_seq
+    n = len([f for f in FUNCS if f not in NO_SEQ])  # the vote value and policy serializers have no collect_seq
     assert len(own) == n and len(set(s for s, _ in own.values())) == n and len(set(d for _, d in own.values())) == n, own
     # Call chain read from the target: each validator-set tracker collect_seq calls the votes
     # serializer built from the same type parameters (direct E8 call inside its FDE).
     chain = dict()
     t = view["secs"][".text"]
     for tracker, votes in (("validator_set_row48_a", "validator_set_votes_sig"), ("validator_set_row48_b", "validator_set_votes_unit"), ("withdrawal_row104_b", "withdrawal_votes_h256"), ("withdrawal_row104_a", "withdrawal_votes_struct"),
-                          ("validator_set_row48_a", "buffered_votes_sig"), ("validator_set_row48_b", "buffered_votes_unit"), ("withdrawal_row104_b", "buffered_votes_h256"), ("withdrawal_row104_a", "buffered_votes_struct")):
+                          ("validator_set_row48_a", "buffered_votes_sig"), ("validator_set_row48_b", "buffered_votes_unit"), ("withdrawal_row104_b", "buffered_votes_h256"), ("withdrawal_row104_a", "buffered_votes_struct"),
+                          ("deposit_row136", "deposit_votes_struct"), ("deposit_row136", "buffered_deposit_votes_struct")):
         src = int(own[tracker][1], 16)
         dst = FUNCS[votes][0]
         blob = image[t["offset"] + src - t["address"]:t["offset"] + view["fdes"][src] - t["address"]]

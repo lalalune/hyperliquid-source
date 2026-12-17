@@ -2,8 +2,8 @@
 
 Issue #3906. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** 43 functions of one probe library equal 281 complete `.eh_frame` FDEs (132,497 bytes). 206 of them (95,866
-bytes) are registered from this packet. The other 75 (36,631 bytes) are destructors that other packets registered first,
+**Result.** 43 functions of one probe library equal 281 complete `.eh_frame` FDEs (132,497 bytes). 205 of them (95,227
+bytes) are registered from this packet. The other 76 (37,270 bytes) are destructors that other packets registered,
 mostly `RE-010-alt-action-deserializers`; their registry rows are unchanged. Every byte outside a relocation field, every exception table and every switch table entry is
 equal. The bodies are relocation-qualified: the 3,421 operand fields are resolved, not placed.
 

@@ -1175,15 +1175,18 @@ pub mod topord {
         book.slab.get(level.head.unwrap()).unwrap().clone()
     }
     // The two instantiations (twin FDEs 0x22eea60 / 0x22eef90 with equal callees and Locations), named
-    // after their target FDEs; MergeFunctions folds the identical B instance into the A one.
+    // after their target FDEs. Device (not recovered source): the baseline sse2 target_feature on the B
+    // instance gives it different LLVM attributes, so MergeFunctions keeps it (and its caller) apart
+    // from the identical A instance; it changes no instruction.
     #[inline(never)]
     fn ob_first_opposite_t22eea60(book: &Book<A>, side: Side) -> BookOrder<A> { first_opposite(book, side) }
     #[inline(never)]
+    #[target_feature(enable = "sse2")]
     fn ob_first_opposite_t22eef90(book: &Book<B>, side: Side) -> BookOrder<B> { first_opposite(book, side) }
     #[inline(never)]
-    pub fn ob_top_orders_a(book: &Book<A>) -> Pair<BookOrder<A>> { top_orders(book, ob_first_opposite_t22eea60) }
+    pub fn ob_top_orders_t22f5f50(book: &Book<A>) -> Pair<BookOrder<A>> { top_orders(book, ob_first_opposite_t22eea60) }
     #[inline(never)]
-    pub fn ob_top_orders_b(book: &Book<B>) -> Pair<BookOrder<B>> { top_orders(book, ob_first_opposite_t22eef90) }
+    pub fn ob_top_orders_t22f5ff0(book: &Book<B>) -> Pair<BookOrder<B>> { top_orders(book, |b, s| unsafe { ob_first_opposite_t22eef90(b, s) }) }
 }
 
 /// Timed order-cancel step (0x2c6ad70; same shape in ExL 0x55f77c0 and ExM 0x55f8530, not built
@@ -1334,7 +1337,7 @@ pub mod act {
 
     impl ExM {
         #[inline(never)]
-        pub fn ob_timed_t2c6ad70<F: FnOnce(&Self) -> Result<(), L1Err>>(&self, force: Mode, kind: Kind, f: F) -> Result<(), L1Err> {
+        pub fn ob_timed_dup_2c6ad70<F: FnOnce(&Self) -> Result<(), L1Err>>(&self, force: Mode, kind: Kind, f: F) -> Result<(), L1Err> {
             let timed = if force != Mode::Normal || matches!(kind, Kind::K0 | Kind::K2 | Kind::K3 | Kind::K4 | Kind::K12 | Kind::K14) { unsafe { sample(50) } } else { true };
             let start = if timed {
                 Some(Instant::now())
@@ -1352,7 +1355,7 @@ pub mod act {
     /// Caller of the closure instance; the closure copies its captured references to locals before
     /// dereferencing them (the target loads all four env words first).
     pub fn cancel_drive(ex: &ExM, force: Mode, kind: Kind, user: &[u8; 20], asset: &u32, sel: &Sel, check: &bool) -> Result<(), L1Err> {
-        ex.ob_timed_t2c6ad70(force, kind, move |ex| {
+        ex.ob_timed_dup_2c6ad70(force, kind, move |ex| {
             let (user, asset, sel, check) = (user, asset, sel, check);
             let user = *user;
             let asset = *asset;
@@ -1561,8 +1564,8 @@ pub static KEEP: (
     ordnew::ob_ordnew_t2415580,
     bbo::drive,
     vwap::ob_vwap_t46a6370,
-    topord::ob_top_orders_a,
-    topord::ob_top_orders_b,
+    topord::ob_top_orders_t22f5f50,
+    topord::ob_top_orders_t22f5ff0,
     act::cancel_drive,
     act::drop_err,
     plc::place_drive,

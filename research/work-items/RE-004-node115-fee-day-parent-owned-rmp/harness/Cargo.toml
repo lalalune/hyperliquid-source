@@ -1,0 +1,20 @@
+[package]
+name = "hl_node115_stake_rmp"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp-serde = "=1.3.0"
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["serde"] }
+
+ftypes = { path = "ftypes" }
+tracker = { path = "tracker" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

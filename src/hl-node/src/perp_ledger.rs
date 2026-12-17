@@ -46,8 +46,10 @@ pub struct PerpMarket {
     pub name: String,
     pub sz_decimals: u8,
     pub margin_table: u32,
-    /// In price units of 10^(decimals - 6) USD, as in the book.
+    /// In price units of 10^(decimals - 6) USD, as in the book. At +0 of the
+    /// price row: funding, premiums and the gate of trade prices.
     pub oracle_px: u64,
+    /// At +0x20: margins, trade sizes and the band of limit prices.
     pub mark_px: u64,
 }
 
@@ -184,9 +186,12 @@ impl PerpLedger {
         };
         house.perp_meta = PerpMeta::new(node115_assets::Pdi(0), self.markets.iter().map(meta).collect());
         for (index, market) in (0..).zip(&self.markets) {
-            // The order path refuses a market without a positive oracle price.
-            house.oracle_prices.push(market.oracle_px.try_into().unwrap_or(0));
-            house.order_caps.reference_prices.insert(PerpAsset(index), market.mark_px);
+            // `exchange` calls the word at +0x20 of a price row of #115 the
+            // oracle price, but that is the mark price (`0x38e79bf`). The
+            // oracle price is at +0 (`0x38e910f`). The order path refuses a
+            // market without a positive mark price.
+            house.oracle_prices.push(market.mark_px.try_into().unwrap_or(0));
+            house.order_caps.reference_prices.insert(PerpAsset(index), market.oracle_px);
             house.margin.table_ids.push(market.margin_table);
             if let Some(book) = books.get_mut(&(index as u32)) {
                 *ex.perp_books.entry_or_default(PerpAsset(index)) = std::mem::take(book);
@@ -260,6 +265,11 @@ impl PerpLedger {
     /// Margin held by the resting orders of `user`, in units of 10^-6 USD.
     pub fn reserved_margin(&self, user: &Address) -> u64 {
         self.margin.get(user).map_or(0, |state| state.aggregate)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn reserve(&mut self, user: Address, aggregate: u64) {
+        self.margin.insert(user, User { assets: BTreeMap::new(), aggregate });
     }
 
     fn first_leverage(&self, market: &PerpMarket) -> Option<u8> {
