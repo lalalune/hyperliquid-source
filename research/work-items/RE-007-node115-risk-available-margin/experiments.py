@@ -1,7 +1,7 @@
 """Build experiments behind the 0x3beb980 extent-mismatch notes (RE-007-node115-risk-available-margin).
 
 Builds variants of src/node115-risk-available-margin in temporary directories and prints the
-STT_FUNC sizes of cross_summary and available_margin, whether the fold calls btree Iter::next,
+STT_FUNC sizes of cross_summary, available_margin and margin_deficits, whether the fold calls btree Iter::next,
 and whether an available_externally Iter::next is emitted into the fold codegen unit. Also scans
 the target fold for direct calls to 0x37c5ba0 and counts that function callers. Reads the
 captured binary as data only and never runs it. Needs rustc 1.95.0, readelf and numpy.
@@ -52,7 +52,8 @@ def variant(name, am, flags, emit_ir=False):
             for line in syms.splitlines():
                 parts = line.split()
                 if len(parts) > 7 and parts[3] == "FUNC" and parts[6] != "UND":
-                    for key, mark in (("cross_summary", verify.FOLD_MARK), ("available_margin", verify.MARK)):
+                    for key, mark in (("cross_summary", verify.FOLD_MARK), ("available_margin", verify.MARK),
+                                      ("margin_deficits", verify.EXTENTS[1]["mark"])):
                         if mark in parts[7]:
                             sizes[key] = int(parts[2])
             rel = subprocess.check_output(["readelf", "-rW", str(obj)], text=True)
@@ -65,7 +66,7 @@ def variant(name, am, flags, emit_ir=False):
                 if "define" in text and re.search(r"define [^\n]*" + verify.FOLD_MARK, text):
                     avail = bool(re.search(r"define available_externally[^\n]*btree..map..Iter[^\n]*4next", text))
         print(f"{name}: cross_summary {sizes.get('cross_summary')} B, available_margin "
-              f"{sizes.get('available_margin')} B, fold calls btree Iter::next: {calls}"
+              f"{sizes.get('available_margin')} B, margin_deficits {sizes.get('margin_deficits')} B, fold calls btree Iter::next: {calls}"
               + (f", available_externally Iter::next in fold CGU before optimisation: {avail}" if emit_ir else ""))
 
 
@@ -85,6 +86,7 @@ def target():
     inside = [hex(h) for h in hits if verify.FOLD_START <= h < verify.FOLD_END]
     print(f"target: {verify.BTREE_NEXT:#x} FDE {fde['end'] - fde['start']} B, {len(hits)} e8 call sites, "
           f"inside fold {verify.FOLD_START:#x}: {inside}")
+    print("target: e8 call sites to 0x37c5ba0 inside 0x3beb390..0x3beb700: " + str([hex(h) for h in hits if 0x3BEB390 <= h < 0x3BEB700]))
 
 
 def main():
