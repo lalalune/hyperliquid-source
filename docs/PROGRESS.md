@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,087,635 | 4,971 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 62,141 | 175 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 61,504 | 126 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,219 | 177 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 78,010 | 178 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 287,783 | 718 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 141,686 | 477 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 647,172 | 1,787 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,220,934/83,719,936 bytes (65.95912%). Raw-equal positions: 53,194,279/83,719,936 (63.53837%). Whole ELF reproduced: no.
+Compared .text: 55,221,725/83,719,936 bytes (65.96007%). Raw-equal positions: 53,195,022/83,719,936 (63.53925%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,761 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,762 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -107133,6 +107133,7 @@ Of 135,313 node #115 unwind-index entries, 111,761 start at the address of a com
 | [IP permit tree bulk_push (0x475f320)](../research/work-items/RE-012-i3911-a-promotion/records.json) | `0x475f320..0x475f982` | sysroot-crate rebuild | 1,528/1,634 (93.51%) |
 | [IP permit pending pair drop (0x475cab0)](../research/work-items/RE-012-i3911-a-promotion/records.json) | `0x475cab0..0x475cad0` | sysroot-crate rebuild | 28/32 (87.50%) |
 | [IP permit DedupSortedIter cleanup (0x475cb90)](../research/work-items/RE-012-i3911-a-promotion/records.json) | `0x475cb90..0x475cbea` | sysroot-crate rebuild | 72/90 (80.00%) |
+| [Profiled lock writer delay JSON frame (0x47744e0)](../research/work-items/RE-012-i3911-a-delay/records.json) | `0x47744e0..0x47747f7` | first-party rebuild | 743/791 (93.93%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
