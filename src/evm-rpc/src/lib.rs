@@ -12,6 +12,7 @@ pub mod gas_price;
 pub mod limiter;
 pub mod method_router;
 pub mod store;
+pub mod transaction;
 
 pub use block_id::{parse_block_id_text, BlockIdText, BlockIdTextError};
 pub use fee_history::{

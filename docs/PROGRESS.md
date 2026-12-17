@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 129,284 | 292 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 9,894 | 20 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 12,804 | 22 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 32,670 | 51 |
 
 Accepted full-scope gates: **69/92**.
@@ -92,9 +92,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,203,163/83,719,936 bytes (36.07643%). Raw-equal positions: 29,737,304/83,719,936 (35.51998%). Whole ELF reproduced: no.
+Compared .text: 30,206,073/83,719,936 bytes (36.07990%). Raw-equal positions: 29,739,968/83,719,936 (35.52316%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,461 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,463 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -78578,5 +78578,7 @@ Of 135,313 node #115 unwind-index entries, 78,461 start at the address of a comp
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x5cc7250..0x5cc72b4` | Rust RawVec and VecDeque | 100/100 (100.00%) |
 | [Margin table first tier (wrapped deque or BTreeMap)](../research/work-items/RE-007-node115-first-tier/records.json) | `0x38b4e20..0x38b4f7a` | first-party clean-room rebuild | 330/346 (95.38%) |
 | [Signed size times local oracle mark (full asset key)](../research/work-items/RE-007-node115-oracle-notional/records.json) | `0x4485840..0x448599f` | first-party clean-room rebuild | 341/351 (97.15%) |
+| [evm-rpc transaction_by_hash poll (0x2a267a0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-1/records.json) | `0x2a267a0..0x2a26d3c` | first-party clean-room rebuild | 1,314/1,436 (91.50%) |
+| [evm-rpc transaction_by_block_hash poll (0x2a29760)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-1/records.json) | `0x2a29760..0x2a29d22` | first-party clean-room rebuild | 1,350/1,474 (91.59%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
