@@ -35,7 +35,9 @@ Besides the membership lookup `0x469e170`, both searches have one direct caller:
 `0x3cc80a0` (`0x3cc81bd` and `0x3cc8307`). It has two callers. The DEX creation body `0x4469de0`
 (called through GOT `0x64e7c28`, see `RE-010-node115-dex-disable-precedence/creation-collateral`)
 builds a fresh map and, when bit 0 of a flag byte is set (`0x446a438`), inserts one 20-byte user
-for `SetOracle` (tag 9, `0x446a471..0x446a48e`). The other is
+for `SetOracle` (tag 9, `0x446a471..0x446a48e`). `RE-010-node115-dex-disable-precedence/creation-schema`
+traces that flag and user to the oracle-updater option (creation argument +0x38 and +0x39), as
+`DexRegistry` assumes when it calls `grant` during registration. The other is
 `0x469e2e0` (`0x469e674`, `0x469e76e`), whose only caller is `0x448cad0` (`0x448cb46`). The deploy
 dispatcher reaches `0x448cad0` only through GOT `0x64e7c68`: `0x2c4a7ef` in `0x2c47660`, and the
 twin dispatchers at `0x55afbcd` and `0x55b58cd`. Raw 11 is `setSubDeployers`: entry 11 of the body
@@ -93,7 +95,7 @@ interpreter steps. Users are 20-byte values listed at the top of `oracle.tsv`; Z
 | revoke-middle-action, revoke-all | 8 9 22; 9 10 | -9:B; -9:A -10:B | 8 22; empty |
 | grant-then-revoke | 9:{A} | +9:B -9:A | 9:{B} |
 | untouched-empty-set, no-items-empty-set | 9:{} 10:{A}; 9:{} 14:{A} 3:{} | +10:B; none | 10:{A,B}; 14:{A} |
-| no-items | 9:{A} 2:{B} | none | unchanged |
+| no-items | 9:{A} 2:{B} | none | 9:{A} 2:{B} (0x1a2, same table) |
 | three-users, four-users | 9:{A,B}; 9:{A,B,C} | +9:C; +9:D | 9:{A,B,C}; 0xf0 too many |
 | four-then-revoke, untouched-four-users | 9:{A,B,C}; 9:{A,B,C,D} 10:{} | +9:D -9:A; +10:A | 9:{B,C,D}; 0xf0 too many |
 | twelve-grants | - | 12 users for 9 | 0xf0 too many (the address-set leaf splits) |
@@ -150,6 +152,6 @@ did not change. It also checks that `apply_changes` gives the same table.
   sets of more than one level in a result.
 - The raw 11 checks before `0x448cad0` (at most 100 items, a name of at most 100 bytes, the row
   lookup) are read from the bytes but not emulated or modelled in Rust.
-- **Next question:** under which condition does the DEX creation body `0x4469de0` insert the
-  `SetOracle` user (`0x446a438`: bit 0 of a flag byte), and is that user the oracle updater, as
-  `DexRegistry` assumes when it calls `grant` during registration?
+- **Next question:** what does the raw 11 body `0x2c489c7` return for more than 100 items, a DEX
+  name over 100 bytes or an unknown DEX (`0x446b070`), and which response does the dispatcher
+  `0x2c47660` build from the 0xf0 and 0xf3 statuses of `0x448cad0`?

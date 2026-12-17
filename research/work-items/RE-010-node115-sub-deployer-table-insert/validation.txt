@@ -42,6 +42,12 @@ anchor 0x3cc81bd call     0x4552d70  entry: ring rank binary search
 anchor 0x3cc8307 call     0x35bf6c0  entry: B-tree search
 anchor 0x3f19656 call     0x4547e30  or_default: ring insert at the searched index
 anchor 0x3ce976c call     0x454e780  retain: ring form
+string 0x7db323 35 B 'cannot set deployer as sub-deployer'
+string 0x7db346 19 B 'SetSubDeployerInput'
+string 0x7db359  7 B 'variant'
+string 0x7db360  7 B 'allowed'
+string 0x7db367 22 B 'too many sub-deployers'
+string 0x7db37d 22 B 'duplicate sub-deployer'
 dispatcher body table 0x60a848[11] = 0x2c489c7
 grant-new-action           +9:A                                     -> 0x1a2                                    9:{A}
 grant-second-user          +9:B                                     -> 0x1a2                                    9:{A,B}
