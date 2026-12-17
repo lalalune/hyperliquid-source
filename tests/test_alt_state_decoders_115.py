@@ -1,4 +1,4 @@
-"""Replay and negative controls for RE-008-alt-state-decoders."""
+"""Replay and negative controls for the RE-008-alt-*-decoders packets."""
 import hashlib
 import importlib.util
 import json
@@ -6,36 +6,42 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKET = ROOT / 'research/work-items/RE-008-alt-state-decoders'
+TOOL = ROOT / 'research/work-items/RE-008-alt-state-decoders'
 
 
 def load(packet):
-    spec = importlib.util.spec_from_file_location('alt_state_decoders_115', packet / 'census.py')
+    spec = importlib.util.spec_from_file_location('alt_state_decoders_115', TOOL / 'census.py')
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    mod.HERE = packet
     return mod
 
 
-class AltStateDecoders115Tests(unittest.TestCase):
+class Packet:
+    packet = None
+
     @classmethod
     def setUpClass(cls):
-        cls.mod = load(PACKET)
+        cls.mod = load(cls.packet)
         cls.doc = cls.mod.verify()      # bytes, extents, digests and one flipped byte per window
 
     def test_manifest_and_safe_source(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (self.packet / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
-            self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
-        for src in PACKET.glob('harness/*/src/*.rs'):
+            self.assertEqual(hashlib.sha256((self.packet / rel).read_bytes()).hexdigest(), digest, rel)
+        for src in self.packet.glob('harness/*/src/*.rs'):
             self.assertIn('#![forbid(unsafe_code)]', src.read_text())
 
     def test_first_party_rows_name_their_record(self):
-        plan = json.loads((PACKET / 'plan.json').read_text())
+        plan = json.loads((self.packet / 'plan.json').read_text())
         own = [w for w in self.doc['windows'] if not w['dependency'] and w['component'] != 'foundation']
         self.assertTrue(own)
         for w in own:
-            self.assertTrue(any(r['type'] in w['symbol'] and r['component'] == w['component'] for r in plan['records']))
-            self.assertGreater(w['operands'].get('constant', 0), 0)
+            named = [r for r in plan['records'] if r['type'] in w['symbol'] and r['component'] == w['component']]
+            self.assertTrue(named)
+            # hand-written visitors are named through their vtable, derived ones by constants
+            kind = 'relocated-data' if any(r.get('visitor') for r in named) else 'constant'
+            self.assertGreater(w['operands'].get(kind, 0), 0)
 
     def test_attribution_needs_the_record_names(self):
         plan = {'crate': 'c', 'records': [{'type': 'R', 'component': 'staking', 'names': ['hot_user']}]}
@@ -45,13 +51,21 @@ class AltStateDecoders115Tests(unittest.TestCase):
 
     def test_registered_rows_equal_the_packet(self):
         import byte_progress
-        prefix = json.loads((PACKET / 'plan.json').read_text())['prefix']
+        prefix = json.loads((self.packet / 'plan.json').read_text())['prefix']
         rows = {w['start']: w for w in byte_progress.load_registry(ROOT)['windows'] if w['id'].startswith(prefix)}
         for w in self.doc['windows']:
             row = rows.get(w['start'])
-            if row is not None and row['source']['path'].startswith(PACKET.relative_to(ROOT).as_posix()):
+            if row is not None and row['source']['path'].startswith(self.packet.relative_to(ROOT).as_posix()):
                 self.assertEqual((row['end'], row['source']['body_sha256'], row.get('dependency')),
                                  (w['end'], w['body_sha256'], w['dependency']))
+
+
+class StateDecoders(Packet, unittest.TestCase):
+    packet = TOOL
+
+
+class StakingDecoders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-staking-decoders'
 
 
 if __name__ == '__main__':
