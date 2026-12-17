@@ -575,7 +575,7 @@
    "create": "0x451cfe0",
    "create_resolved": "0x451cfe0",
    "drop": "0x46ec1a0",
-   "kind": "unmapped",
+   "kind": "map_str_optstr",
    "size": "0x20",
    "visit": "0x451d140",
    "visit_resolved": "0x451d140"
@@ -585,7 +585,7 @@
    "create": "0x451cfe0",
    "create_resolved": "0x451cfe0",
    "drop": "0x46ec400",
-   "kind": "unmapped",
+   "kind": "map_str_optstr",
    "size": "0x20",
    "visit": "0x451d1a0",
    "visit_resolved": "0x451d1a0"
@@ -623,6 +623,7 @@
  },
  "descriptors_by_kind": {
   "addr20": 5,
+  "map_str_optstr": 2,
   "map_str_str": 1,
   "opt_raw4": 1,
   "opt_raw8": 1,
@@ -635,7 +636,7 @@
   "tagged4": 1,
   "u64": 3,
   "u8": 1,
-  "unmapped": 36
+  "unmapped": 34
  },
  "emulation": {
   "controls": {
@@ -706,7 +707,7 @@
     "stop_on_result": 3
    }
   },
-  "interpreted_steps": 289904,
+  "interpreted_steps": 331690,
   "list_runner": {
    "both lists empty": {
     "creates": 0,
@@ -816,19 +817,45 @@
   "map_tree_runs": [
    {
     "entries": 1,
-    "shape": "1"
+    "none_values": 0,
+    "shape": "1",
+    "variant": "0x13"
    },
    {
     "entries": 3,
-    "shape": "3"
+    "none_values": 0,
+    "shape": "3",
+    "variant": "0x13"
    },
    {
     "entries": 4,
-    "shape": "[2, 1]"
+    "none_values": 0,
+    "shape": "[2, 1]",
+    "variant": "0x13"
    },
    {
     "entries": 8,
-    "shape": "[1, 2, 3]"
+    "none_values": 0,
+    "shape": "[1, 2, 3]",
+    "variant": "0x13"
+   },
+   {
+    "entries": 2,
+    "none_values": 1,
+    "shape": "2",
+    "variant": "0x64"
+   },
+   {
+    "entries": 8,
+    "none_values": 4,
+    "shape": "[1, 2, 3]",
+    "variant": "0x64"
+   },
+   {
+    "entries": 4,
+    "none_values": 2,
+    "shape": "[2, 1]",
+    "variant": "0x6d"
    }
   ],
   "mutations": {
@@ -849,6 +876,15 @@
     "new": 2,
     "old": 1
    }
+  },
+  "option_map_mutation": {
+   "bytes": "0x4513ffc",
+   "changed_children": [
+    141
+   ],
+   "equals_all_none_model": true,
+   "new": "90 90",
+   "old": "71 1b"
   },
   "option_mutations": {
    "jump of 0x4512ffa: jne -> je": {
@@ -1045,7 +1081,7 @@
     ]
    }
   },
-  "p_runs": 207,
+  "p_runs": 226,
   "slot32_runs": 14,
   "three_list_runner": {
    "children present": {
@@ -1190,6 +1226,16 @@
    "role": "tree iterator of 0x3c67a00",
    "sha256": "61a2421101549f69626319952b30be43649c7f193e5f0a039d6a4985cd890a38"
   },
+  "0x3c56810": {
+   "fde_end": "0x3c56bc7",
+   "role": "map visitor (traversal packet): keys, option values (0x64772f0), count to 0x41adc70",
+   "sha256": "80cea5f4dabbe470a925e95409a8efe74ec1f9c9d4f054820906855367cf7d3b"
+  },
+  "0x3c5f2f0": {
+   "fde_end": "0x3c5f6a7",
+   "role": "map visitor (traversal packet): keys, option values (0x6475bb0), count to 0x41adc70",
+   "sha256": "6d6a42827c04541dc36d7387c3b2a052847a7983731b4375013375c85162dd79"
+  },
   "0x3c67a00": {
    "fde_end": "0x3c67db7",
    "role": "map visitor (ring or tree; traversal packet): keys, values, count to 0x41adc70",
@@ -1300,6 +1346,11 @@
    "role": "option visit: capacity 1 << 63 is None, else the string at +0 (0x648e8a0)",
    "sha256": "6d026e41a0da7977f36f92a5fa5539a0b20e40caee0fc2fb7bc5826b82cc0aa6"
   },
+  "0x4513ff0": {
+   "fde_end": "0x4514064",
+   "role": "option string visit of the map values 0x64772f0: eq64 1 << 63, payload 0x648eb20",
+   "sha256": "2620df943302fba1527552f35437ae9e0f8efa0019a15f43ee90537d5ebe406d"
+  },
   "0x4514170": {
    "fde_end": "0x45141e6",
    "role": "option visit: dword 1 at +0 selects the dword at +4 (0x648e3a8)",
@@ -1325,6 +1376,11 @@
    "role": "option visit: dword 1 at +0 selects the qword at +8 (0x648ee40)",
    "sha256": "b032bc981f8ff2e6413ef1b6b8e0c37b8808678fcb9fe852dcd195cb09000fc9"
   },
+  "0x451cfe0": {
+   "fde_end": "0x451d031",
+   "role": "map field create of 0x6494168 and 0x6494190: branch of three absent children",
+   "sha256": "9fffa73838207aa2f3f3c52f9efa1b6a394dfc791435a4ac68442ba0e1508cb0"
+  },
   "0x451d040": {
    "fde_end": "0x451d091",
    "role": "map field create: branch of three absent children",
@@ -1334,6 +1390,16 @@
    "fde_end": "0x451d0a5",
    "role": "map field visit: jmp 0x3c67a00",
    "sha256": "c852d622370c8fc30a6047e96accdd5c965e2a93148360e80afe4759e43af5dd"
+  },
+  "0x451d140": {
+   "fde_end": "0x451d145",
+   "role": "map field visit: jmp 0x3c56810",
+   "sha256": "bc7b26f2d1a911d091c5d098e35ef3528ccd26863ebc3ae975476e7a5a2bb881"
+  },
+  "0x451d1a0": {
+   "fde_end": "0x451d1a5",
+   "role": "map field visit: jmp 0x3c5f2f0",
+   "sha256": "245b06d6dd8d532ed8dc1f68e4bfbd7c4eb2104176c6f425f5ec09f9e84f9d8f"
   },
   "0x4534020": {
    "fde_end": "0x4534035",
@@ -1825,6 +1891,62 @@
   [
    "0x3c67d00",
    "call ->0x41adc70"
+  ],
+  [
+   "0x451d140",
+   "jmp ->0x3c56810"
+  ],
+  [
+   "0x451d1a0",
+   "jmp ->0x3c5f2f0"
+  ],
+  [
+   "0x451cfe4",
+   "mov edi, 0x48"
+  ],
+  [
+   "0x451d009",
+   "mov qword ptr [rbx], 3"
+  ],
+  [
+   "0x3c569be",
+   "lea r14, ->0x6476d28"
+  ],
+  [
+   "0x3c569c5",
+   "lea r15, ->0x64772f0"
+  ],
+  [
+   "0x3c56b10",
+   "call ->0x41adc70"
+  ],
+  [
+   "0x3c5f49e",
+   "lea r14, ->0x6476d28"
+  ],
+  [
+   "0x3c5f4a5",
+   "lea r15, ->0x6475bb0"
+  ],
+  [
+   "0x3c5f5f0",
+   "call ->0x41adc70"
+  ],
+  [
+   "0x4513ff9",
+   "cmp rcx, qword ptr [rdi]"
+  ],
+  [
+   "0x4513ffc",
+   "jno 0x4514019"
+  ],
+  [
+   "0x451401e",
+   "lea rcx, ->0x648eb20"
+  ],
+  [
+   "0x451405a",
+   "call ->0x41ae280"
   ]
  ],
  "jump_table": {
@@ -1911,11 +2033,14 @@
   "0x60",
   "0x61",
   "0x62",
+  "0x64",
   "0x65",
+  "0x66",
   "0x67",
   "0x69",
   "0x6b",
   "0x6c",
+  "0x6d",
   "0x6f",
   "0x70",
   "0x71"
@@ -1961,7 +2086,7 @@
    "count_descriptor": "0x6473ff8",
    "key_descriptor": "0x6476d28",
    "key_kind": "string",
-   "kind": "unmapped",
+   "kind": "map_str_optstr",
    "stride": "0x30",
    "tree_iterator": "0x37c3fe0",
    "value_descriptor": "0x64772f0",
@@ -1973,7 +2098,7 @@
    "count_descriptor": "0x6473ff8",
    "key_descriptor": "0x6476d28",
    "key_kind": "string",
-   "kind": "unmapped",
+   "kind": "map_str_optstr",
    "stride": "0x30",
    "tree_iterator": "0x37c3fe0",
    "value_descriptor": "0x6475bb0",

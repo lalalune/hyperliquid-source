@@ -49,11 +49,15 @@ LIST_RUNNER = 0x41AE280
 OPTION_VISITS = (0x4512FF0, 0x4514170, 0x4514570, 0x4513670, 0x4514670, 0x4514C70, 0x4512D70, 0x45142F0)
 OPTION_CREATES = (0x45127D0, 0x4512C30, 0x45070A0, 0x450ED50, 0x4512910, 0x4512870)
 STRING_CODE = (0x4507070, 0x4507050, 0x4507060)
-# Map field 0x6493d08: create (three absent children), the visit thunk that
-# jumps to the map visitor 0x3c67a00, the three-list runner it calls and the
-# tree iterator of its tree arm (RE-009-node115-tracker-map-traversal).
+# Map fields: creates (three absent children), the visit thunks that jump to
+# the map visitors (RE-009-node115-tracker-map-traversal), the visitors, the
+# three-list runner they call, the tree iterator of their tree arm and the
+# option visit of the values of 0x64772f0. 0x6493d08: 0x451d0a0 -> 0x3c67a00
+# (create 0x451d040); 0x6494168: 0x451d140 -> 0x3c56810 and 0x6494190:
+# 0x451d1a0 -> 0x3c5f2f0 (create 0x451cfe0).
 THREE_LIST_RUNNER, MAP_ITERATOR = 0x41ADC70, 0x37C3FE0
-MAP_CODE = (0x451D040, 0x451D0A0, 0x3C67A00, THREE_LIST_RUNNER, MAP_ITERATOR)
+MAP_CODE = (0x451D040, 0x451D0A0, 0x3C67A00, 0x451CFE0, 0x451D140, 0x3C56810, 0x451D1A0, 0x3C5F2F0,
+            THREE_LIST_RUNNER, MAP_ITERATOR, 0x4513FF0)
 REAL = (tuple(V.REAL) + (P_VISIT, P_CREATE, NODE_DROP, VALUE_CREATE, LIST_RUNNER) + HELPERS + FIELD_CODE
         + OPTION_VISITS + OPTION_CREATES + STRING_CODE + MAP_CODE)
 TAG_BASE, DATAFUL = 0x14, 0x4D
