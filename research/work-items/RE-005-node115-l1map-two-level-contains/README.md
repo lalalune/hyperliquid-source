@@ -1,4 +1,4 @@
-# RE-005 · #3912 · Two-level L1Map membership test 0x37141b0
+# RE-005 · #3912 · Two-level L1Map store queries 0x37141b0 and 0x36ca940
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -16,15 +16,26 @@ B-tree or ring of 0x38-byte epoch rows, 0x30-byte snapshot values, 0x68-byte key
 the same store read by the membership lookup 0x36c8430. The window is therefore registered
 under component staking, not action-wire (inference from the equal layout; callers unknown).
 
-**Result: the function matches the candidate byte-for-byte outside relocation fields**
-(458/458 non-relocation bytes, 4 relocation fields; 460/474 bytes raw-equal). The CFI
-rows are equal and neither side has an LSDA. One window is newly registered:
-`node115-aw-l1map-contains-37141b0` (474 B). The extent was not registered before.
+0x36ca940..0x36cab86 (582 B, one complete FDE) is the key-to-address query described
+behaviourally in [staking-snapshot-members-115](../staking-snapshot-members-115/README.md):
+it takes an output record, the store, a pointer to a 32-byte key and an epoch word, writes
+Err tag 155 (with a zero qword at +8) on an epoch miss, Err tag 152 on a key miss, and on a
+hit drops an eagerly built tag-152 error and writes Ok (raw tag 0x1a2) with the 20 bytes at
++0x20 of the inner value.
+
+**Result: both functions match the candidate byte-for-byte outside relocation fields**
+(0x37141b0: 458/458 non-relocation bytes, 4 relocation fields, 460/474 raw-equal;
+0x36ca940: 566/566 non-relocation bytes, 4 relocation fields, 569/582 raw-equal).
+CFI rows are equal and neither side has an LSDA. Windows:
+`node115-aw-l1map-contains-37141b0` (474 B, registered by the first version of this packet)
+and `node115-l1map-key-to-address-36ca940` (582 B, newly registered; the extent was not
+registered before). Both are under component staking.
 
 ## Observations ([offline.log](offline.log), from [check.py](check.py))
 
-* Normalized instruction sequences are equal (126/126), with equal relative jump targets.
-* Relocation destinations, each resolved from the target bytes:
+* Normalized instruction sequences are equal (126/126 and 152/152), with equal relative jump targets.
+* Relocation destinations of 0x37141b0, each resolved from the target bytes (0x36ca940 calls the same
+  three functions and the same GOT slot, at +0xac, +0x1c8, +0x203 and +0x12d):
   * +0xbc PLT32 to 0x4551810 and +0xfd PLT32 to 0x4559a60: the two candidate
     VecDeque binary_search_by instances (283 B and 455 B) equal the target bytes there
     outside their relocations. Both extents are already registered by RE-001/RE-002.
@@ -32,8 +43,8 @@ rows are equal and neither side has an LSDA. One window is newly registered:
     target outside relocations (already registered: `node115-aw-error-drop-36dae30`).
   * +0x14a GOTPCREL to 0x64dfb50, the memcmp GOT slot.
 * Negative controls: with an error size of 0x70 or 0x80 (first variant payload of
-  13 or 15 u64 words) the candidate is 473 B, not 474 B. Only 0x78 reproduces the
-  0x98-byte frame with the error at rsp+0x20.
+  13 or 15 u64 words) the candidates are 473 B (not 474 B) and 584 B (not 582 B). Only 0x78 reproduces
+  both functions.
 
 ## Inferences
 
@@ -55,6 +66,9 @@ rows are equal and neither side has an LSDA. One window is newly registered:
 
 * The real names of the receiver type, the map key (a u64 at +0x58) and the 72-byte inner value.
 * Callers of 0x37141b0 are not identified here.
+* The sibling address-to-key query 0x36ca5b0 (907 B) does not match yet: scratch builds that
+  iterate the inner map give 1233 B or more and inline the B-tree iterator step that the
+  target calls out of line at 0x37c5530 (not logged; no claim).
 * What error variant 155 means.
 
 ~~~sh

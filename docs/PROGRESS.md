@@ -17,7 +17,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 644,462 | 1,821 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,109,939 | 2,324 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 210,432 | 250 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 82,072 | 377 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 82,941 | 379 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 135,330 | 488 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 136,364 | 613 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 95,551 | 399 |
@@ -25,7 +25,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 64,576 | 178 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 71,243 | 174 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 67,447 | 205 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 490,519 | 494 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 491,101 | 495 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 205,138 | 405 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 30,298 | 120 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 88,225 | 333 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,836,231/83,719,936 bytes (43.99935%). Raw-equal positions: 36,049,089/83,719,936 (43.05915%). Whole ELF reproduced: no.
+Compared .text: 36,837,682/83,719,936 bytes (44.00109%). Raw-equal positions: 36,050,488/83,719,936 (43.06082%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 91,593 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 91,596 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -6042,6 +6042,8 @@ Of 135,313 node #115 unwind-index entries, 91,593 start at the address of a comp
 | [drop_in_place of an L1Map into-iterator with 160-byte entries (btree_map or vec_deque IntoIter) (0x2c87980)](../research/work-items/RE-010-i3919-exchange-begin-block-drops-wave6/bindings.json) | `0x2c87980..0x2c879f1` | first-party clean-room rebuild | 93/113 (82.30%) |
 | [<btree_map::IntoIter<K, V> as Drop>::drop for the 160-byte L1Map entries (two String-like fields, nested L1Map) (0x247f880)](../research/work-items/RE-010-i3919-exchange-begin-block-drops-wave6/bindings.json) | `0x247f880..0x247f957` | first-party clean-room rebuild | 187/215 (86.98%) |
 | [exchange begin-block L1Map<[u8;20],V> collect: sort, last-wins dedup, Small/Large split (0x2cfc3e0)](../research/work-items/RE-010-i3919-exchange-begin-block-l1map-collect/bindings.json) | `0x2cfc3e0..0x2cfc542` | first-party clean-room rebuild | 322/354 (90.96%) |
+| [exchange begin-block BTreeSet<&K> collect of filtered L1Map keys (0x22c06b0)](../research/work-items/RE-010-i3919-exchange-begin-block-keyset-collect/bindings.json) | `0x22c06b0..0x22c08e8` | first-party clean-room rebuild | 533/568 (93.84%) |
+| [exchange begin-block key filter find over the L1Map iterator (0x294c650)](../research/work-items/RE-010-i3919-exchange-begin-block-keyset-collect/bindings.json) | `0x294c650..0x294c77d` | first-party clean-room rebuild | 297/301 (98.67%) |
 | [l1/fees binary64 descending window scan (0x36e1b10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36e1b10..0x36e1b81` | Rust 1.95.0 first-party fees rebuild with placed references | 113/113 (100.00%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x23c4af0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c4af0..0x23c4bd2` | first-party clean-room rebuild | 202/226 (89.38%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x36695a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36695a0..0x3669682` | first-party clean-room rebuild | 202/226 (89.38%) |
@@ -91691,5 +91693,6 @@ Of 135,313 node #115 unwind-index entries, 91,593 start at the address of a comp
 | [serde-derived Serialize of Question into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4151ca0 and so through 0x4138f30 (0x3c0c360)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c0c360..0x3c0c6ab` | first-party clean-room rebuild | 793/843 (94.07%) |
 | [consensus drop_in_place of a two-Arc struct (0x5a51340), second payload drop nounwind; caller FDE 0x5a7b2c0 references server.rs](../research/work-items/RE-008-node115-consensus-arc-pair-enum-drop-bytes/records.json) | `0x5a51340..0x5a513a1` | first-party clean-room rebuild | 85/97 (87.63%) |
 | [consensus drop_in_place of an enum A(two-Arc struct) | B(Arc) (0x5a516f0) with null-pointer niche; caller FDE 0x5a7b2c0 references server.rs](../research/work-items/RE-008-node115-consensus-arc-pair-enum-drop-bytes/records.json) | `0x5a516f0..0x5a51774` | first-party clean-room rebuild | 117/132 (88.64%) |
+| [validator snapshot store: key to 20-byte address query, Err 155 on epoch miss, Err 152 on key miss (0x36ca940)](../research/work-items/RE-005-node115-l1map-two-level-contains/records.json) | `0x36ca940..0x36cab86` | first-party clean-room rebuild: repo L1Map source, layout model of the error enum (placeholder names), rustc 1.95.0, ThinLTO, opt-level 3, tikv-jemallocator 0.6.0 | 569/582 (97.77%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
