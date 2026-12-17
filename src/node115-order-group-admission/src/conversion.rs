@@ -560,3 +560,45 @@ fn trigger_grid_precedes_notional_and_limit_grid_follows_it() {
     assert_eq!(run(100_000, 109_999)[..3], [0x6c, 0, 0xbb]);
     assert_eq!(run(100_000, 110_000)[..3], [0xc8, 0, 0xaa]);
 }
+
+/// Readable prefix of the state supplied to 0x55ff970. Field units unknown.
+pub type ActivationState = [u8; 0x4e10];
+
+/// Continue a successful validate_prices at 0x517bea6. The exception
+/// tests the original low byte only for the limit variant. Rejection
+/// writes into the final destination, not the live price helper slot.
+pub fn check_activation(
+    state: &ActivationState,
+    row: &InputRow,
+    mut destination: Image,
+) -> Result<(), Image> {
+    let tuple = |i: usize| {
+        let word = |j: usize| u32::from_le_bytes(state[j..j + 4].try_into().unwrap());
+        (word(i) as i32, word(i + 4), word(i + 8))
+    };
+    let counter = |i: usize| u64::from_le_bytes(state[i..i + 8].try_into().unwrap());
+    let current = counter(0x28);
+    if (tuple(0x60) >= tuple(0x4e04) && current >= counter(0x4d98)) || (row[9] == 2 && row[0] == 0)
+    {
+        return Ok(());
+    }
+    destination[..2].copy_from_slice(&0x78u16.to_le_bytes());
+    destination[2] = u8::from(current >= counter(0x10).saturating_add(5000));
+    Err(destination)
+}
+
+#[test]
+fn activation_exception_is_variant_specific() {
+    let mut state = [0; 0x4e10];
+    state[0x4e04] = 1;
+    let mut row = [0; 56];
+    let check = |s: &ActivationState, r: &InputRow| check_activation(s, r, [0xaa; 112]);
+    assert_eq!(check(&state, &row).unwrap_err()[..4], [0x78, 0, 0, 0xaa]);
+    row[9] = 2;
+    assert_eq!(check(&state, &row), Ok(()));
+    row[0] = 1;
+    state[0x28..0x30].copy_from_slice(&5000u64.to_le_bytes());
+    assert_eq!(check(&state, &row).unwrap_err()[..4], [0x78, 0, 1, 0xaa]);
+    state[0x60] = 1;
+    assert_eq!(check(&state, &row), Ok(()));
+}
