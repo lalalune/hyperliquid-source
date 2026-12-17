@@ -228,6 +228,32 @@ fn multi_sig(field: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<ReductionRow
     Some(row(35, ReductionNode::Nested(vec![child])))
 }
 
+// The sole child of 0x3b84a10 is a 64-byte record. The value visitor
+// 0x364cba0 reads the packed time before the preceding raw word.
+fn validator_stream(field: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<ReductionRow> {
+    use super::{Stream, bucket_guards::guard, group, optional};
+    let map = project(0, &field[16..48], 48, inputs, |rows| {
+        let mut times = Stream::new();
+        let mut words = Stream::new();
+        for row in rows {
+            times.time(&row[8..20]);
+            words.append(&row[..8]);
+        }
+        Some(group([times.finish(), words.finish()]))
+    })?;
+    let value = match u32::from_le_bytes(field[..4].try_into().unwrap()) {
+        0 => None,
+        1 => Some(ReductionNode::Leaf(blake3_hash(&field[8..16]))),
+        _ => return None,
+    };
+    let child = group([
+        Some(map.value),
+        Some(optional(value)),
+        Some(guard(&field[48..64])),
+    ]);
+    Some(row(48, group([Some(child)])))
+}
+
 pub(super) fn rows(
     image: &[u8],
     allocations: &BTreeMap<u64, &[u8]>,
@@ -240,6 +266,7 @@ pub(super) fn rows(
         project(34, &image[0x3ff8..0x4018], 56, allocations, user_state),
         staking(&image[0x40a0..0x40c0], allocations),
         multi_sig(&image[0x4018..0x4038], allocations),
+        validator_stream(&image[0x37f0..0x3830], allocations),
         project(49, &image[0x4138..0x4158], 32, allocations, remaining),
     ]
     .into_iter()
