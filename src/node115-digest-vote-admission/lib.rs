@@ -1,5 +1,6 @@
 //! Selected digest-candidate admission over valid logical snapshots.
 //! Membership eligibility is supplied from the caller's separate check.
+pub mod history;
 pub mod support;
 pub mod tracker;
 use std::collections::{BTreeMap, BTreeSet};
