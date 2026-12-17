@@ -1,0 +1,91 @@
+RE-009 #3923 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Before 9266b6f065877d4ac5368669debfdf706dac3b62
+test prune_has_no_daily_side_effects ... ok
+test config_and_warning_unwind_release_the_error_and_task ... ok
+test daily_warns_and_continues_after_error ... ok
+test daily_releases_files_before_followup ... ok
+test initializer_panic_releases_batch_and_task_without_followup ... ok
+test archive_prune_warning_uses_only_the_two_solo_tags ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+error[E0432]: unresolved imports `node115_abci::engine::TarredCheckpointError`, `node115_abci::engine::select_tarred_evm_checkpoints`
+ --> research/work-items/RE-009-node115-maintenance-prune-error/height-filter/check.rs:2:32
+  |
+2 |     EvmCheckpointEntry as Row, TarredCheckpointError::*, select_tarred_evm_checkpoints as select,
+  |                                ^^^^^^^^^^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `select_tarred_evm_checkpoints` in `engine`
+  |                                |
+  |                                could not find `TarredCheckpointError` in `engine`
+Dispatcher rebuild blockers
+    import capstone as cs
+ModuleNotFoundError: No module named 'capstone'
+error: no matching package named `chrono` found
+location searched: crates.io index
+After, on 9a8994969ee4a4c2fb351a51d165b34b13b28942
+cb8fe7041e30ec30f40998d5a0e829554d6b4d7f890cd78b80ec98ad07cd5527  src/node115-abci/src/engine.rs
+0a523e355616815a235a0b2a9b7d4e218fa6a29400f538305540a4f5e8fcc466  research/work-items/RE-009-node115-maintenance-prune-error/height-filter/check.rs
+
+running 4 tests
+test first_membership_is_exclusive_and_last_tar_is_inclusive ... ok
+test independent_scans_can_fail_on_either_pass ... ok
+test no_match_stops_before_any_marker ... ok
+test same_tar_checked_twice_even_when_interval_empty ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ABCI suite excerpts
+     Running tests/evm_maintenance.rs (target/debug/deps/evm_maintenance-60597587d170f9b6)
+
+running 6 tests
+test archive_prune_warning_uses_only_the_two_solo_tags ... ok
+test config_and_warning_unwind_release_the_error_and_task ... ok
+test daily_releases_files_before_followup ... ok
+test daily_warns_and_continues_after_error ... ok
+test initializer_panic_releases_batch_and_task_without_followup ... ok
+test prune_has_no_daily_side_effects ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/evm_checkpoint_filter.rs (target/debug/deps/evm_checkpoint_filter-212ec22b241fe5a4)
+
+running 2 tests
+test native_row_layout_and_marker_branch_keep_order ... ok
+test unsigned_bounds_and_empty_windows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+123 passed 0 failed 1 ignored
+Strict Clippy
+error: this `if` statement can be collapsed
+   --> src/state/restore.rs:433:9
+error: this `if` statement can be collapsed
+   --> src/state/restore.rs:620:9
+error: this `if` statement can be collapsed
+   --> src/state/restore.rs:621:13
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+   --> src/state/restore.rs:639:29
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+  --> src/state/save_link.rs:43:23
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+  --> src/state/save_link.rs:48:51
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+  --> src/state/save_link.rs:48:65
+error: could not compile `node115-abci` (lib) due to 7 previous errors
+Allow ptr_arg and collapsible_if
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.74s
+assertions required: remove -O / PYTHONOPTIMIZE
+optimized exit 1
+Repeat on 3ce8a8345f19c7d0b7e692890d4bf829b923c300
+running 4 tests
+test first_membership_is_exclusive_and_last_tar_is_inclusive ... ok
+test independent_scans_can_fail_on_either_pass ... ok
+test no_match_stops_before_any_marker ... ok
+test same_tar_checked_twice_even_when_interval_empty ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+126 passed 0 failed 1 ignored
