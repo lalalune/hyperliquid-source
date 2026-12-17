@@ -79,8 +79,23 @@ MUTATIONS = [
      [("        Read::Found(info) => Some(info),", "        Read::Found(info) => Some(AccountInfo { nonce: 0, ..info }),")]),
     ("revert: tag 8 undo restores the original value (0x5be3977)",
      [("            slot.present = *had_value;", "            slot.original = *had_value;")]),
+    ("sload: failure is 0x20 before spec 7 (0x299436f)",
+     [("    let failed = if modern {\n        Status::OutOfGas\n    } else {\n        Status::StoreFailed\n    };",
+       "    let failed = Status::OutOfGas;")]),
+    ("sload: spec 6 is modern (0x2994025)",
+     [("    let modern = i.spec > 6;\n    let failed", "    let modern = i.spec > 5;\n    let failed")]),
+    ("sload: skip gate inclusive (0x29942ac)",
+     [("let skip = modern && i.gas_remaining < p.cold_gate;", "let skip = modern && i.gas_remaining <= p.cold_gate;")]),
+    ("sload: cold load charged before spec 7 (0x29943b3)",
+     [("    if modern && loaded == Load::Cold {", "    if loaded == Load::Cold {")]),
+    ("sload: warm load charged (0x2994389)",
+     [("    if modern && loaded == Load::Cold {", "    if modern {")]),
+    ("sload: skipped load pushes the slot (0x2994304)",
+     [("    if loaded == Load::Skipped {\n        return failed;\n    }\n", "")]),
+    ("sload: pushes the original value (rax + 0x20)",
+     [("map_or(ZERO, |slot| slot.present)", "map_or(ZERO, |slot| slot.original)")]),
 ]
-TESTS = 11
+TESTS = 13
 
 
 def run_tests(cargo, crate, target):
@@ -98,7 +113,7 @@ def target_code_controls(cargo, copy):
     emulate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(emulate)
     image = emulate.X.load_image()
-    originals = {name: (copy / "tests" / name).read_text() for name in ("emulated-reads.txt", "emulated-cache.txt", "emulated-undo.txt")}
+    originals = {name: (copy / "tests" / name).read_text() for name in emulate.FILES}
     for control in emulate.CONTROLS:
         texts, rejected_by = emulate.build_control(image, control)
         if rejected_by:

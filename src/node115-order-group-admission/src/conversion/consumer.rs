@@ -1,4 +1,5 @@
 //! #115 0x55650b0 through rejection or the next preparation handoff.
+pub mod market_flags;
 use super::{
     batch::{Book, Error, Snapshot},
     storage::{Buffers, Heap, Storage},
@@ -357,11 +358,16 @@ pub enum SpotChecked {
 }
 
 impl SpotOrder {
-    fn check_size(&self, token: u64, checks: &impl SpotChecks) -> Option<u16> {
+    fn check_size(
+        &self,
+        token: u64,
+        checks: &impl SpotChecks,
+        blocked: impl FnOnce(u64) -> bool,
+    ) -> Option<u16> {
         if self.lots == 0 {
             return Some(0x62);
         }
-        if checks.blocked_market(self.market) {
+        if blocked(self.market) {
             return Some(0x75);
         }
         if self.row[54] != 0 {
@@ -403,6 +409,30 @@ impl Scaled {
         heap: &mut impl Heap,
         checks: &impl SpotChecks,
     ) -> Result<SpotChecked, Error> {
+        self.check_with(input, heap, checks, |market| checks.blocked_market(market))
+    }
+
+    /// Resolve the quote flag directly from the market snapshot. Other
+    /// queries are still supplied by the caller.
+    pub fn check_indexed(
+        self,
+        input: &[u8; 88],
+        heap: &mut impl Heap,
+        checks: &impl SpotChecks,
+        markets: &market_flags::MarketFlags,
+    ) -> Result<SpotChecked, Error> {
+        self.check_with(input, heap, checks, |market| {
+            markets.flag(market as usize) != 0
+        })
+    }
+
+    fn check_with(
+        self,
+        input: &[u8; 88],
+        heap: &mut impl Heap,
+        checks: &impl SpotChecks,
+        blocked: impl FnOnce(u64) -> bool,
+    ) -> Result<SpotChecked, Error> {
         let mut order = match self {
             Self::End => return Ok(SpotChecked::End),
             Self::Outer(result) => return Ok(SpotChecked::Outer(result)),
@@ -421,7 +451,7 @@ impl Scaled {
             order.slot[8..16].copy_from_slice(&trigger.to_le_bytes());
             order.slot[..9].copy_from_slice(&variant);
         }
-        let failure = order.check_size(order.base_token, checks);
+        let failure = order.check_size(order.base_token, checks, blocked);
         order.slot[..2].copy_from_slice(&failure.unwrap_or(0x1a2).to_le_bytes());
         if failure == Some(0x193) {
             order.slot[2] = 7;

@@ -1,0 +1,286 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6d4b11ca00d2fac6f1d79052c10a33afc7738101b51e1fb4e2f50302824d4e24  src/action-wire/Cargo.lock
+b87675f107076acc65f820db084abfbb40a0742633ac9cc3c52c35cb362b3d59  src/action-wire/src/user/msgpack.rs
+0fc70d4926e6c1ade9b70b263dcadee4e9154c1d4aa1b91c90898bcf5189b917  src/action-wire/src/rmp_signable.rs
+997bd378b0a14e5f9b89260cc49fcd90d9a2720685b14972de24827b26cdc19e  research/work-items/RE-005-node115-delayed-action-wire/address-status-placement/address.rs
+df502a50fd44033e0160a6a9d3fac2c34f50e92237aa746a24d5c0ac27d93708  research/work-items/RE-005-node115-delayed-action-wire/address-status-placement/check.rs
+28582bf311dc713c30ebf5a83991fd195aa3db84e5f6915cf0b92a9aebd66350  research/work-items/RE-005-node115-delayed-action-wire/address-status-placement/format.rs
+   Compiling node115-signed-action-four-field v0.1.0 (/home/user/project/src/node115-signed-action-four-field)
+   Compiling action-wire v0.1.0 (/home/user/project/src/action-wire)
+    Finished `release` profile [optimized] target(s) in 4.52s
+ld: warning: TMP/one/placed.so has a LOAD segment with RWX permissions
+54 Address cases passed
+32 successes, 32 outer key errors, 192 variant errors passed
+ld: warning: TMP/two/placed.so has a LOAD segment with RWX permissions
+54 Address cases passed
+32 successes, 32 outer key errors, 192 variant errors passed
+
+variant.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.address:
+
+0000000000000000 <address>:
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 30          	sub    $0x30,%rsp
+   9:	49 89 f6             	mov    %rsi,%r14
+   c:	48 89 fb             	mov    %rdi,%rbx
+   f:	49 bf 00 00 00 00 00 	movabs $0x8000000000000000,%r15
+  16:	00 00 80
+  19:	48 83 f9 0a          	cmp    $0xa,%rcx
+  1d:	75 1d                	jne    3c <address+0x3c>
+  1f:	48 b8 5f 45 78 74 53 	movabs $0x757274537478455f,%rax
+  26:	74 72 75
+  29:	48 33 02             	xor    (%rdx),%rax
+  2c:	0f b7 4a 08          	movzwl 0x8(%rdx),%ecx
+  30:	48 81 f1 63 74 00 00 	xor    $0x7463,%rcx
+  37:	48 09 c1             	or     %rax,%rcx
+  3a:	74 59                	je     95 <address+0x95>
+  3c:	0f 57 c0             	xorps  %xmm0,%xmm0
+  3f:	0f 11 44 24 1a       	movups %xmm0,0x1a(%rsp)
+  44:	0f 29 44 24 10       	movaps %xmm0,0x10(%rsp)
+  49:	0f 29 04 24          	movaps %xmm0,(%rsp)
+  4d:	48 89 e7             	mov    %rsp,%rdi
+  50:	be 2a 00 00 00       	mov    $0x2a,%esi
+  55:	b9 14 00 00 00       	mov    $0x14,%ecx
+  5a:	4c 89 c2             	mov    %r8,%rdx
+  5d:	45 31 c0             	xor    %r8d,%r8d
+  60:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 66 <address+0x66>
+			62: R_X86_64_GOTPCREL	render-0x4
+  66:	4c 89 f7             	mov    %r14,%rdi
+  69:	48 89 c6             	mov    %rax,%rsi
+  6c:	e8 00 00 00 00       	call   71 <address+0x71>
+			6d: R_X86_64_PLT32	key-0x4
+  71:	48 83 f8 02          	cmp    $0x2,%rax
+  75:	75 06                	jne    7d <address+0x7d>
+  77:	49 83 c7 04          	add    $0x4,%r15
+  7b:	eb 08                	jmp    85 <address+0x85>
+  7d:	48 89 43 08          	mov    %rax,0x8(%rbx)
+  81:	48 89 53 10          	mov    %rdx,0x10(%rbx)
+  85:	4c 89 3b             	mov    %r15,(%rbx)
+  88:	48 89 d8             	mov    %rbx,%rax
+  8b:	48 83 c4 30          	add    $0x30,%rsp
+  8f:	5b                   	pop    %rbx
+  90:	41 5e                	pop    %r14
+  92:	41 5f                	pop    %r15
+  94:	c3                   	ret
+  95:	0f 57 c0             	xorps  %xmm0,%xmm0
+  98:	0f 11 44 24 1a       	movups %xmm0,0x1a(%rsp)
+  9d:	0f 29 44 24 10       	movaps %xmm0,0x10(%rsp)
+  a2:	0f 29 04 24          	movaps %xmm0,(%rsp)
+  a6:	48 89 e7             	mov    %rsp,%rdi
+  a9:	be 2a 00 00 00       	mov    $0x2a,%esi
+  ae:	b9 14 00 00 00       	mov    $0x14,%ecx
+  b3:	4c 89 c2             	mov    %r8,%rdx
+  b6:	45 31 c0             	xor    %r8d,%r8d
+  b9:	ff 15 00 00 00 00    	call   *0x0(%rip)        # bf <address+0xbf>
+			bb: R_X86_64_GOTPCREL	render-0x4
+  bf:	49 83 c7 02          	add    $0x2,%r15
+  c3:	4c 89 3b             	mov    %r15,(%rbx)
+  c6:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # cd <address+0xcd>
+			c9: R_X86_64_PC32	.rodata..Lanon.2609f4eb17f0b544239716aadff0f041.2-0x4
+  cd:	48 89 43 08          	mov    %rax,0x8(%rbx)
+  d1:	48 c7 43 10 0e 00 00 	movq   $0xe,0x10(%rbx)
+  d8:	00
+  d9:	eb ad                	jmp    88 <address+0x88>
+00000000064e4d08  0000000000000008 R_X86_64_RELATIVE                         2eabb50
+
+placed.so:     file format elf64-x86-64
+
+
+Disassembly of section .address:
+
+0000000002277b70 <address>:
+ 2277b70:	41 57                	push   %r15
+ 2277b72:	41 56                	push   %r14
+ 2277b74:	53                   	push   %rbx
+ 2277b75:	48 83 ec 30          	sub    $0x30,%rsp
+ 2277b79:	49 89 f6             	mov    %rsi,%r14
+ 2277b7c:	48 89 fb             	mov    %rdi,%rbx
+ 2277b7f:	49 bf 00 00 00 00 00 	movabs $0x8000000000000000,%r15
+ 2277b86:	00 00 80
+ 2277b89:	48 83 f9 0a          	cmp    $0xa,%rcx
+ 2277b8d:	75 1d                	jne    2277bac <address+0x3c>
+ 2277b8f:	48 b8 5f 45 78 74 53 	movabs $0x757274537478455f,%rax
+ 2277b96:	74 72 75
+ 2277b99:	48 33 02             	xor    (%rdx),%rax
+ 2277b9c:	0f b7 4a 08          	movzwl 0x8(%rdx),%ecx
+ 2277ba0:	48 81 f1 63 74 00 00 	xor    $0x7463,%rcx
+ 2277ba7:	48 09 c1             	or     %rax,%rcx
+ 2277baa:	74 59                	je     2277c05 <address+0x95>
+ 2277bac:	0f 57 c0             	xorps  %xmm0,%xmm0
+ 2277baf:	0f 11 44 24 1a       	movups %xmm0,0x1a(%rsp)
+ 2277bb4:	0f 29 44 24 10       	movaps %xmm0,0x10(%rsp)
+ 2277bb9:	0f 29 04 24          	movaps %xmm0,(%rsp)
+ 2277bbd:	48 89 e7             	mov    %rsp,%rdi
+ 2277bc0:	be 2a 00 00 00       	mov    $0x2a,%esi
+ 2277bc5:	b9 14 00 00 00       	mov    $0x14,%ecx
+ 2277bca:	4c 89 c2             	mov    %r8,%rdx
+ 2277bcd:	45 31 c0             	xor    %r8d,%r8d
+ 2277bd0:	ff 15 32 d1 26 04    	call   *0x426d132(%rip)        # 64e4d08 <render+0x36391b8>
+ 2277bd6:	4c 89 f7             	mov    %r14,%rdi
+ 2277bd9:	48 89 c6             	mov    %rax,%rsi
+ 2277bdc:	e8 6f 0b 37 00       	call   25e8750 <key>
+ 2277be1:	48 83 f8 02          	cmp    $0x2,%rax
+ 2277be5:	75 06                	jne    2277bed <address+0x7d>
+ 2277be7:	49 83 c7 04          	add    $0x4,%r15
+ 2277beb:	eb 08                	jmp    2277bf5 <address+0x85>
+ 2277bed:	48 89 43 08          	mov    %rax,0x8(%rbx)
+ 2277bf1:	48 89 53 10          	mov    %rdx,0x10(%rbx)
+ 2277bf5:	4c 89 3b             	mov    %r15,(%rbx)
+ 2277bf8:	48 89 d8             	mov    %rbx,%rax
+ 2277bfb:	48 83 c4 30          	add    $0x30,%rsp
+ 2277bff:	5b                   	pop    %rbx
+ 2277c00:	41 5e                	pop    %r14
+ 2277c02:	41 5f                	pop    %r15
+ 2277c04:	c3                   	ret
+ 2277c05:	0f 57 c0             	xorps  %xmm0,%xmm0
+ 2277c08:	0f 11 44 24 1a       	movups %xmm0,0x1a(%rsp)
+ 2277c0d:	0f 29 44 24 10       	movaps %xmm0,0x10(%rsp)
+ 2277c12:	0f 29 04 24          	movaps %xmm0,(%rsp)
+ 2277c16:	48 89 e7             	mov    %rsp,%rdi
+ 2277c19:	be 2a 00 00 00       	mov    $0x2a,%esi
+ 2277c1e:	b9 14 00 00 00       	mov    $0x14,%ecx
+ 2277c23:	4c 89 c2             	mov    %r8,%rdx
+ 2277c26:	45 31 c0             	xor    %r8d,%r8d
+ 2277c29:	ff 15 d9 d0 26 04    	call   *0x426d0d9(%rip)        # 64e4d08 <render+0x36391b8>
+ 2277c2f:	49 83 c7 02          	add    $0x2,%r15
+ 2277c33:	4c 89 3b             	mov    %r15,(%rbx)
+ 2277c36:	48 8d 05 ff bf 37 fe 	lea    -0x1c84001(%rip),%rax        # 5f3c3c <address-0x1c83f34>
+ 2277c3d:	48 89 43 08          	mov    %rax,0x8(%rbx)
+ 2277c41:	48 c7 43 10 0e 00 00 	movq   $0xe,0x10(%rbx)
+ 2277c48:	00
+ 2277c49:	eb ad                	jmp    2277bf8 <address+0x88>
+
+Disassembly of section .body:
+
+00000000022ec540 <variant>:
+ 22ec540:	41 57                	push   %r15
+ 22ec542:	41 56                	push   %r14
+ 22ec544:	53                   	push   %rbx
+ 22ec545:	48 83 ec 10          	sub    $0x10,%rsp
+ 22ec549:	49 89 d6             	mov    %rdx,%r14
+ 22ec54c:	48 89 fb             	mov    %rdi,%rbx
+ 22ec54f:	4c 8d 7e 01          	lea    0x1(%rsi),%r15
+ 22ec553:	80 3e 01             	cmpb   $0x1,(%rsi)
+ 22ec556:	75 50                	jne    22ec5a8 <variant+0x68>
+ 22ec558:	48 89 e7             	mov    %rsp,%rdi
+ 22ec55b:	4c 89 f6             	mov    %r14,%rsi
+ 22ec55e:	ba 01 00 00 00       	mov    $0x1,%edx
+ 22ec563:	e8 08 b1 2f 00       	call   25e7670 <map>
+ 22ec568:	48 8b 04 24          	mov    (%rsp),%rax
+ 22ec56c:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec570:	75 7a                	jne    22ec5ec <variant+0xac>
+ 22ec572:	48 8d 35 94 e6 2f fe 	lea    -0x1d0196c(%rip),%rsi        # 5eac0d <address-0x1c8cf63>
+ 22ec579:	ba 0b 00 00 00       	mov    $0xb,%edx
+ 22ec57e:	4c 89 f7             	mov    %r14,%rdi
+ 22ec581:	e8 ca c1 2f 00       	call   25e8750 <key>
+ 22ec586:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec58a:	75 7c                	jne    22ec608 <variant+0xc8>
+ 22ec58c:	48 8d 15 6e 0c 30 fe 	lea    -0x1cff392(%rip),%rdx        # 5ed201 <address-0x1c8a96f>
+ 22ec593:	b9 07 00 00 00       	mov    $0x7,%ecx
+ 22ec598:	48 89 df             	mov    %rbx,%rdi
+ 22ec59b:	4c 89 f6             	mov    %r14,%rsi
+ 22ec59e:	4d 89 f8             	mov    %r15,%r8
+ 22ec5a1:	e8 ca b5 f8 ff       	call   2277b70 <address>
+ 22ec5a6:	eb 75                	jmp    22ec61d <variant+0xdd>
+ 22ec5a8:	48 89 e7             	mov    %rsp,%rdi
+ 22ec5ab:	4c 89 f6             	mov    %r14,%rsi
+ 22ec5ae:	ba 01 00 00 00       	mov    $0x1,%edx
+ 22ec5b3:	e8 b8 b0 2f 00       	call   25e7670 <map>
+ 22ec5b8:	48 8b 04 24          	mov    (%rsp),%rax
+ 22ec5bc:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec5c0:	75 2a                	jne    22ec5ec <variant+0xac>
+ 22ec5c2:	48 8d 35 41 e6 2f fe 	lea    -0x1d019bf(%rip),%rsi        # 5eac0a <address-0x1c8cf66>
+ 22ec5c9:	ba 03 00 00 00       	mov    $0x3,%edx
+ 22ec5ce:	4c 89 f7             	mov    %r14,%rdi
+ 22ec5d1:	e8 7a c1 2f 00       	call   25e8750 <key>
+ 22ec5d6:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec5da:	75 2c                	jne    22ec608 <variant+0xc8>
+ 22ec5dc:	48 89 df             	mov    %rbx,%rdi
+ 22ec5df:	4c 89 fe             	mov    %r15,%rsi
+ 22ec5e2:	4c 89 f2             	mov    %r14,%rdx
+ 22ec5e5:	e8 56 00 6a 00       	call   298c640 <evm>
+ 22ec5ea:	eb 31                	jmp    22ec61d <variant+0xdd>
+ 22ec5ec:	48 8b 4c 24 08       	mov    0x8(%rsp),%rcx
+ 22ec5f1:	48 ba 00 00 00 00 00 	movabs $0x8000000000000000,%rdx
+ 22ec5f8:	00 00 80
+ 22ec5fb:	48 89 13             	mov    %rdx,(%rbx)
+ 22ec5fe:	48 89 43 08          	mov    %rax,0x8(%rbx)
+ 22ec602:	48 89 4b 10          	mov    %rcx,0x10(%rbx)
+ 22ec606:	eb 15                	jmp    22ec61d <variant+0xdd>
+ 22ec608:	48 b9 00 00 00 00 00 	movabs $0x8000000000000000,%rcx
+ 22ec60f:	00 00 80
+ 22ec612:	48 89 0b             	mov    %rcx,(%rbx)
+ 22ec615:	48 89 43 08          	mov    %rax,0x8(%rbx)
+ 22ec619:	48 89 53 10          	mov    %rdx,0x10(%rbx)
+ 22ec61d:	48 89 d8             	mov    %rbx,%rax
+ 22ec620:	48 83 c4 10          	add    $0x10,%rsp
+ 22ec624:	5b                   	pop    %rbx
+ 22ec625:	41 5e                	pop    %r14
+ 22ec627:	41 5f                	pop    %r15
+ 22ec629:	c3                   	ret
+ld: warning: TMP/one/0x64e4d08.so has a LOAD segment with RWX permissions
+ld: warning: TMP/one/0x25e8750.so has a LOAD segment with RWX permissions
+ld: warning: TMP/one/0x5f3c3c.so has a LOAD segment with RWX permissions
+{
+  "label": "Address newtype string serializer",
+  "address": "0x2277b70",
+  "size": 219,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "dependency": true,
+  "source_sha256": "997bd378b0a14e5f9b89260cc49fcd90d9a2720685b14972de24827b26cdc19e",
+  "body_sha256": "09b48736f71d6540d75049161ca730ebbb5f95216dcd9e187ed9747c55c36dd5",
+  "object_hex": "41574156534883ec304989f64889fb49bf00000000000000804883f90a751d48b85f457874537472754833020fb74a084881f1637400004809c174590f57c00f1144241a0f294424100f2904244889e7be2a000000b9140000004c89c24531c0ff15000000004c89f74889c6e8000000004883f80275064983c704eb0848894308488953104c893b4889d84883c4305b415e415fc30f57c00f1144241a0f294424100f2904244889e7be2a000000b9140000004c89c24531c0ff15000000004983c7024c893b488d05000000004889430848c743100e000000ebad",
+  "placed_hex": "41574156534883ec304989f64889fb49bf00000000000000804883f90a751d48b85f457874537472754833020fb74a084881f1637400004809c174590f57c00f1144241a0f294424100f2904244889e7be2a000000b9140000004c89c24531c0ff1532d126044c89f74889c6e86f0b37004883f80275064983c704eb0848894308488953104c893b4889d84883c4305b415e415fc30f57c00f1144241a0f294424100f2904244889e7be2a000000b9140000004c89c24531c0ff15d9d026044983c7024c893b488d05ffbf37fe4889430848c743100e000000ebad",
+  "object_equal": false,
+  "raw_equal": true,
+  "masked_bytes": 0,
+  "relocations": [
+    {
+      "label": "formatter GOT",
+      "address": "0x64e4d08",
+      "offsets": [
+        98,
+        187
+      ],
+      "kind": "relative relocation",
+      "resolved": "0x2eabb50",
+      "helper_matched": false
+    },
+    {
+      "label": "key",
+      "address": "0x25e8750",
+      "offsets": [
+        109
+      ],
+      "kind": "helper",
+      "size": 273,
+      "raw_equal": false
+    },
+    {
+      "label": "error",
+      "address": "0x5f3c3c",
+      "offsets": [
+        201
+      ],
+      "kind": "literal",
+      "size": 14,
+      "raw_equal": true
+    }
+  ],
+  "caller": "0x22ec5a1",
+  "corruptions_rejected": 219
+}

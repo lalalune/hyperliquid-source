@@ -12,6 +12,9 @@
 //!   host store `0x2977cd0` -> loader `0x433bcf0` (relocation `0x64e6d98`),
 //!   which inlines the same folding state read ([`StateDb`]).
 //!
+//! The SLOAD handlers in slot `0x54` of the same tables, `0x2993ff0` and
+//! `0x2993bd0` ([`sload`]), call the same two loaders.
+//!
 //! Journal undo follows the per-entry dispatcher `0x5be3400` (jump table
 //! `0x942248`, tags 2, 8 and 9) reached from the checkpoint revert `0x29710e0`.
 //! The twin handlers and the twin stores are instruction-identical apart from
@@ -442,6 +445,8 @@ pub enum Status {
     Sentry = 0x25,
     Static = 0x28,
     StackUnderflow = 0x2c,
+    /// Before spec 7: a failed SSTORE store, or an SLOAD with no account entry
+    /// or a skipped load.
     StoreFailed = 0x36,
 }
 
@@ -613,6 +618,80 @@ pub fn execute<D: StorageDatabase + ?Sized>(
     let reserve_enabled = host.reserve_enabled;
     execute_with(i, p, reserve_enabled, |key, new, skip| {
         store(host, database, &address, key, new, skip)
+    })
+}
+
+/// SLOAD handlers `0x2993ff0` (table `0x6441210`, loader slot `0x64e6d90`) and
+/// `0x2993bd0` (table `0x6441f00`, loader slot `0x64e6d98`), byte twins apart
+/// from four RIP displacements. `load(key, skip)` is the host side: `None` when
+/// the account map at host `+0x338` has no entry for the interpreter address,
+/// else the loader byte and the slot's present value (`rax + 0x20`). The top
+/// stack word is replaced in place and only on success. From spec 7 the skip
+/// flag is `gas < +0xc8` and a cold load is charged `+0xc8`; before spec 7
+/// nothing is charged here and failures are `0x36` instead of `0x20`.
+pub fn sload_with<F>(i: &mut Interpreter, p: &GasTable, load: F) -> Status
+where
+    F: FnOnce(&Word, bool) -> Option<(Load, Word)>,
+{
+    let Some(&key) = i.stack.last() else {
+        return Status::StackUnderflow;
+    };
+    let modern = i.spec > 6;
+    let failed = if modern {
+        Status::OutOfGas
+    } else {
+        Status::StoreFailed
+    };
+    let skip = modern && i.gas_remaining < p.cold_gate;
+    let Some((loaded, value)) = load(&key, skip) else {
+        return failed;
+    };
+    if loaded == Load::Skipped {
+        return failed;
+    }
+    if modern && loaded == Load::Cold {
+        // Cannot fail with the native loaders (a cold slot below the price is
+        // skipped), but the handler checks it.
+        let Some(rest) = i.gas_remaining.checked_sub(p.cold_gate) else {
+            return Status::OutOfGas;
+        };
+        i.gas_remaining = rest;
+    }
+    *i.stack.last_mut().expect("checked one word") = value;
+    Status::Success
+}
+
+/// The complete SLOAD path: handler, account lookup, loader and database.
+pub fn sload<D: StorageDatabase + ?Sized>(
+    i: &mut Interpreter,
+    host: &mut Host,
+    database: &mut D,
+    p: &GasTable,
+) -> Status {
+    let address = i.address;
+    sload_with(i, p, |key, skip| {
+        let Host {
+            accounts,
+            journal,
+            access_list,
+            transaction_id,
+            ..
+        } = host;
+        let account = accounts.get_mut(&address)?;
+        let loaded = load(
+            LoadArgs {
+                account: &mut *account,
+                journal,
+                access_list,
+                database,
+                transaction_id: *transaction_id,
+                address,
+            },
+            key,
+            skip,
+        );
+        let value = account.storage.get(key).map_or(ZERO, |slot| slot.present);
+        Some((loaded, value))
     })
 }
 
