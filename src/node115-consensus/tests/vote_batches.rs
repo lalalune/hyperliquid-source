@@ -175,3 +175,36 @@ fn state_lookup_checks_all_bytes_and_preserves_batch_order() {
         TryVoteOutcome::BatchExcludedByState(first)
     );
 }
+
+#[test]
+fn timestamps_must_increase_on_every_uncommitted_edge() {
+    for (child, parent_time) in [(3, 3), (3, 4), (2, 2), (2, 3)] {
+        let mut state = chain();
+        state
+            .pending_blocks
+            .get_mut(&[child - 1; 32])
+            .unwrap()
+            .timestamp_nanos = parent_time;
+        assert_eq!(vote(&mut state), TryVoteOutcome::NonIncreasingTimestamp);
+        assert_eq!((state.last_voted_round, state.min_vote_time_nanos), (2, 3));
+    }
+}
+
+#[test]
+fn committed_header_is_compared_but_its_parent_is_ignored() {
+    let mut state = chain();
+    state.pending_blocks.get_mut(&[1; 32]).unwrap().parent_hash = [99; 32];
+    assert!(matches!(
+        vote(&mut state),
+        TryVoteOutcome::VoteEmitted { .. }
+    ));
+
+    let mut genesis = chain();
+    genesis.committed_round = 0;
+    genesis
+        .pending_blocks
+        .get_mut(&[1; 32])
+        .unwrap()
+        .timestamp_nanos = 0;
+    assert_eq!(vote(&mut genesis), TryVoteOutcome::NonIncreasingTimestamp);
+}

@@ -223,17 +223,28 @@ impl HotStuffVoteState {
             }
         }
 
-        if block.parent_hash == GENESIS_HASH {
-            if block.timestamp_nanos == 0 {
-                return TryVoteOutcome::NonIncreasingTimestamp;
+        // 0x2e07f51 moves the parent into the cursor. The committed
+        // header supplies a lower bound but is not itself walked.
+        let mut child = &block;
+        while child.block_round > self.committed_round {
+            if child.parent_hash == GENESIS_HASH {
+                if child.timestamp_nanos == 0 {
+                    return TryVoteOutcome::NonIncreasingTimestamp;
+                }
+                break;
             }
-        } else {
-            let Some(parent) = self.pending_blocks.get(&block.parent_hash) else {
-                return TryVoteOutcome::MissingParentBlock(block.parent_hash);
+            let Some(parent) = self.pending_blocks.get(&child.parent_hash) else {
+                return if child.parent_hash == block.parent_hash {
+                    TryVoteOutcome::MissingParentBlock(child.parent_hash)
+                } else {
+                    TryVoteOutcome::IncompleteAncestorChain(child.parent_hash)
+                };
             };
-            if block.timestamp_nanos <= parent.timestamp_nanos {
+            // Strict descent also rules out cycles.
+            if child.timestamp_nanos <= parent.timestamp_nanos {
                 return TryVoteOutcome::NonIncreasingTimestamp;
             }
+            child = parent;
         }
 
         let ancestor_batches = match self.collect_uncommitted_ancestors(block.parent_hash) {
