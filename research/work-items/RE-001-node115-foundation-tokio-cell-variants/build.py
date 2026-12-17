@@ -19,10 +19,11 @@ ELF = 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SHARD = 'research/byte-windows/foundation-tokio-cell-variants.json'
 PREFIX = 'node115-tokiocell-variant-'
-HOOKS = [168, 208, 240, 280, 432, 488, 592, 736, 1008, 1024, 1272, 2424, 3416, 4152, 4680, 5376, 12368]
+HOOKS = [168, 200, 208, 240, 280, 320, 432, 488, 592, 736, 1008, 1024, 1272, 2424, 3416, 4152, 4680, 5376, 12368]
 SIZES = [h - 0x58 for h in HOOKS]
-PATTERN = r'drop_in_place.LT.tokio..runtime..task..core..Cell.LT.hl_tcell_bin|tokio7runtime4task3raw7dealloc'
+PATTERN = r'drop_in_place.LT.tokio..runtime..task..core..Cell.LT.hl_tcell_bin|tokio7runtime4task3raw7dealloc|tokio7runtime4task7harness20Harness.LT.T.C.S.GT.8shutdown'
 MIN_LEN = 64
+ABSOLUTE = (10, 11, 23)
 MD = Cs(CS_ARCH_X86, CS_MODE_64)
 def obj_functions(b, pattern):
     shoff, = struct.unpack_from("<Q", b, 40); shnum, shstr = struct.unpack_from("<HH", b, 60)
@@ -52,15 +53,18 @@ def obj_functions(b, pattern):
 
 
 def layout(body):
-    hooks, size = None, None
+    hooks, size, stage = None, None, None
     for i in MD.disasm(body, 0):
+        m = re.fullmatch(r'rsi, \[rsp \+ (0x[0-9a-f]+)\]', i.op_str)
+        if i.mnemonic == 'lea' and m:
+            stage = max(stage or 0, int(m.group(1), 16))
         for m in re.findall(r'rbx \+ (0x[0-9a-f]+)\]', i.op_str):
             hooks = max(hooks or 0, int(m, 16))
         if i.mnemonic == 'add' and i.op_str.startswith('rbx, 0x'):
             hooks = max(hooks or 0, int(i.op_str.split(', ')[1], 16))
         if i.mnemonic == 'mov' and re.fullmatch(r'esi, 0x[0-9a-f]+', i.op_str):
             size = int(i.op_str.split(', ')[1], 16)
-    return hooks, size
+    return hooks, size, stage
 
 
 def generate():
@@ -100,8 +104,10 @@ def build():
     for nm in sorted(fns):
         body, rels = fns[nm]
         if len(body) < MIN_LEN: continue
-        hooks, size = layout(body)
-        recs.append({'symbol': nm, 'kind': 'dealloc' if 'raw7dealloc' in nm else 'cell_drop',
+        hooks, size, stage = layout(body)
+        kind = 'dealloc' if 'raw7dealloc' in nm else ('shutdown' if '8shutdown' in nm else 'cell_drop')
+        if kind == 'shutdown': hooks = None
+        recs.append({'symbol': nm, 'kind': kind, 'stack_stage_offset': stage if kind == 'shutdown' else None,
                      'scheduler': 'multi_thread' if 'multi_thread' in nm else ('current_thread' if 'current_thread' in nm else None),
                      'hooks_offset': hooks, 'cell_size': size, 'offset': len(blob), 'length': len(body),
                      'body_sha256': hashlib.sha256(body).hexdigest(), 'relocations': rels})
@@ -129,7 +135,8 @@ def match(register):
     blob = (HERE / 'bodies.bin').read_bytes()
     bodies = json.loads((HERE / 'bodies.json').read_text())['bodies']
     def dest(va, r):
-        P = va + r['offset']; v, = struct.unpack('<i', rd(P, 4)); return P + v - r['addend']
+        P = va + r['offset']; v, = struct.unpack('<i', rd(P, 4))
+        return v if r['kind'] in ABSOLUTE else P + v - r['addend']
     def free(r): return r['kind'] == 4 and r['symbol'] != '_Unwind_Resume'
     def src(b): return blob[b['offset']:b['offset'] + b['length']]
     lengths = {b['length'] for b in bodies}
@@ -158,7 +165,7 @@ def match(register):
             comp = {k: res[k] for k in ('bytes', 'raw_equal_bytes', 'relocation_bytes', 'non_relocation_bytes',
                                         'equal_non_relocation_bytes', 'raw_equal', 'relocation_qualified')}
             records.append({'id': PREFIX + '%x' % s, 'start': s, 'end': e, 'kind': b['kind'], 'hooks_offset': b['hooks_offset'],
-                            'cell_size': b['cell_size'], 'binding_window': allowed[key], 'body': b['symbol'],
+                            'cell_size': b['cell_size'], 'stack_stage_offset': b['stack_stage_offset'], 'binding_window': allowed[key], 'body': b['symbol'],
                             'source_offset': b['offset'], 'source_body_sha256': b['body_sha256'],
                             'target_body_sha256': hashlib.sha256(rd(s, n)).hexdigest(), 'comparison': comp,
                             'relocations': [{k: r[k] for k in ('offset', 'kind', 'width', 'addend')} for r in b['relocations']],
@@ -182,8 +189,8 @@ def write_shard(reg, records, blob):
     ev = str(HERE / 'windows.json'); ws = []
     for i, r in enumerate(records):
         so, n = r['source_offset'], r['end'] - r['start']
-        what = 'tokio::runtime::task::raw::dealloc' if r['kind'] == 'dealloc' else 'drop_in_place::<tokio::runtime::task::core::Cell<F, S>>'
-        lay = ('trailer hooks at %#x, future size %#x' % (r['hooks_offset'], r['hooks_offset'] - 0x58)) if r['hooks_offset'] else ('cell size %#x' % r['cell_size'])
+        what = {'dealloc': 'tokio::runtime::task::raw::dealloc', 'shutdown': 'tokio::runtime::task::harness::Harness<T, S>::shutdown'}.get(r['kind'], 'drop_in_place::<tokio::runtime::task::core::Cell<F, S>>')
+        lay = ('stack Stage copy at rsp+%#x' % r['stack_stage_offset']) if r['kind'] == 'shutdown' else ('trailer hooks at %#x, future size %#x' % (r['hooks_offset'], r['hooks_offset'] - 0x58)) if r['hooks_offset'] else ('cell size %#x' % r['cell_size'])
         label = ('tokio (1.53.1) %s, %s, align 128 [layout-equivalent representative F = (D, [u64; N]); '
                  'future drop callee unverified] (%#x)') % (what, lay, r['start'])
         ws.append({'id': r['id'], 'label': label, 'component': 'foundation', 'dependency': 'vendored-crates',
