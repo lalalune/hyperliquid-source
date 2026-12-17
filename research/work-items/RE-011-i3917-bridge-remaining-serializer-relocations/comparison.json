@@ -1,0 +1,1967 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3917-bridge-remaining-serializer-relocations",
+  "component": "bridge",
+  "issue": 3917,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "summary": {
+    "window_count": 10,
+    "total_bytes": 6995,
+    "before_raw_equal_bytes": 6157,
+    "after_raw_equal_bytes": 6890,
+    "raw_equal_gain_bytes": 733,
+    "newly_raw_equal_windows": 2,
+    "relocations_placed": 199,
+    "relocations_remaining": 29,
+    "relocations_rejected": 0,
+    "non_reloc_diffs": 0,
+    "placed_bin_sha256": "bbb1abe3daff9fe4909fef68a8cdbb4259a657f546e0d31cc5d573bda85eb76b"
+  },
+  "records": [
+    {
+      "id": "node115-fp-ser2-bridge-290c9f0",
+      "start": 43043312,
+      "end": 43043638,
+      "size": 326,
+      "target_body_sha256": "39484593493617cbc476014fa71c6558f3a38c9ac1354aacf4f854e9e173e85d",
+      "source_offset": 0,
+      "source_body_sha256": "39484593493617cbc476014fa71c6558f3a38c9ac1354aacf4f854e9e173e85d",
+      "before_raw_equal_bytes": 290,
+      "after_raw_equal_bytes": 326,
+      "raw_equal_gain_bytes": 36,
+      "relocations_placed": 9,
+      "relocations_remaining": 0,
+      "placements": [
+        {
+          "offset": 62,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:userstar",
+          "target_va": 4562852
+        },
+        {
+          "offset": 77,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-re008-hex-259da10",
+          "target_va": 39442960
+        },
+        {
+          "offset": 100,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:usd_nonce_close",
+          "target_va": 6285022
+        },
+        {
+          "offset": 118,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-2599a10",
+          "target_va": 39426576
+        },
+        {
+          "offset": 141,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:ethid_b0",
+          "target_va": 6288486
+        },
+        {
+          "offset": 159,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-a-25b1170",
+          "target_va": 39522672
+        },
+        {
+          "offset": 240,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:serde_err_5c54800",
+          "target_va": 105777928
+        },
+        {
+          "offset": 280,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-231e050",
+          "target_va": 36823120
+        },
+        {
+          "offset": 316,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-231e050",
+          "target_va": 36823120
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-i3917-bridge-state-serializer-291e600",
+      "start": 43116032,
+      "end": 43117120,
+      "size": 1088,
+      "target_body_sha256": "fade09508613814f04a7a9c5a6d173a060bc60224063cc67bbab78ba63f06345",
+      "source_offset": 326,
+      "source_body_sha256": "54574dcbacedbb63bc31150243ae7f180dcb556b25a864e54caa64c568d2597e",
+      "before_raw_equal_bytes": 980,
+      "after_raw_equal_bytes": 1067,
+      "raw_equal_gain_bytes": 87,
+      "relocations_placed": 24,
+      "relocations_remaining": 6,
+      "placements": [
+        {
+          "offset": 50,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-rmp-serde-a-25e7670",
+          "target_va": 39745136
+        },
+        {
+          "offset": 101,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-rmp-serde-a-25e7940",
+          "target_va": 39745856
+        },
+        {
+          "offset": 125,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:eth_votes_b0",
+          "target_va": 6285344
+        },
+        {
+          "offset": 138,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-rmp-serde-a-25e8750",
+          "target_va": 39749456
+        },
+        {
+          "offset": 179,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:fin_dep_b0",
+          "target_va": 6285367
+        },
+        {
+          "offset": 192,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-rmp-serde-a-25e8750",
+          "target_va": 39749456
+        },
+        {
+          "offset": 519,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvp_b0",
+          "target_va": 6285389
+        },
+        {
+          "offset": 532,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-rmp-serde-a-25e8750",
+          "target_va": 39749456
+        },
+        {
+          "offset": 581,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvpdznfn",
+          "target_va": 4562816
+        },
+        {
+          "offset": 594,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-rmp-serde-a-25e8750",
+          "target_va": 39749456
+        },
+        {
+          "offset": 621,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-rmp-serde-a-25e85a0",
+          "target_va": 39749024
+        },
+        {
+          "offset": 645,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvs_b0",
+          "target_va": 6285392
+        },
+        {
+          "offset": 658,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-rmp-serde-a-25e8750",
+          "target_va": 39749456
+        },
+        {
+          "offset": 742,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-293e660",
+          "target_va": 43247200
+        },
+        {
+          "offset": 770,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-2940ff0",
+          "target_va": 43257840
+        },
+        {
+          "offset": 798,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-finished-field-293ece0",
+          "target_va": 43248864
+        },
+        {
+          "offset": 826,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-293e600",
+          "target_va": 43247104
+        },
+        {
+          "offset": 854,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-293d430",
+          "target_va": 43242544
+        },
+        {
+          "offset": 878,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:baloaw_b0",
+          "target_va": 6285525
+        },
+        {
+          "offset": 894,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-json-w13-2941050",
+          "target_va": 43257936
+        },
+        {
+          "offset": 918,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:last_pruned",
+          "target_va": 4555648
+        },
+        {
+          "offset": 934,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-json-w13-2940900",
+          "target_va": 43256064
+        },
+        {
+          "offset": 954,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:oaw_b0",
+          "target_va": 6285528
+        },
+        {
+          "offset": 970,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-ser-w14-293fa60",
+          "target_va": 43252320
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 159,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 557,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 686,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 714,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 990,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser5-bridge-291ea40",
+      "start": 43117120,
+      "end": 43118042,
+      "size": 922,
+      "target_body_sha256": "9eb21791846b36f02d32b087d8324604a80bb299195c5ba458c3686a68e89e15",
+      "source_offset": 1414,
+      "source_body_sha256": "c2c664959561edef59caf407f865d88a9fc79b1b54ee625bb16cb1fe38e6d867",
+      "before_raw_equal_bytes": 790,
+      "after_raw_equal_bytes": 906,
+      "raw_equal_gain_bytes": 116,
+      "relocations_placed": 31,
+      "relocations_remaining": 4,
+      "placements": [
+        {
+          "offset": 84,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:eth_votes_b0",
+          "target_va": 6285344
+        },
+        {
+          "offset": 97,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w5-thinlto-vendored-crates-26077c0",
+          "target_va": 39876544
+        },
+        {
+          "offset": 165,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-fp-ser3-consensus-28a7090",
+          "target_va": 42627216
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:fin_dep_b0",
+          "target_va": 6285367
+        },
+        {
+          "offset": 206,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-fde-twin-25a8f90",
+          "target_va": 39489424
+        },
+        {
+          "offset": 236,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvp_b0",
+          "target_va": 6285389
+        },
+        {
+          "offset": 275,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvpdznfn",
+          "target_va": 4562816
+        },
+        {
+          "offset": 288,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w5-thinlto-vendored-crates-26077c0",
+          "target_va": 39876544
+        },
+        {
+          "offset": 388,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-293b5a0",
+          "target_va": 43234720
+        },
+        {
+          "offset": 421,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:lfd_b0",
+          "target_va": 6285395
+        },
+        {
+          "offset": 458,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-293b660",
+          "target_va": 43234912
+        },
+        {
+          "offset": 482,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-293b240",
+          "target_va": 43233856
+        },
+        {
+          "offset": 506,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-293af20",
+          "target_va": 43233056
+        },
+        {
+          "offset": 530,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-293bb30",
+          "target_va": 43236144
+        },
+        {
+          "offset": 554,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-293af60",
+          "target_va": 43233120
+        },
+        {
+          "offset": 587,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:baloaw_b0",
+          "target_va": 6285525
+        },
+        {
+          "offset": 629,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:last_pruned",
+          "target_va": 4555648
+        },
+        {
+          "offset": 642,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-2590810",
+          "target_va": 39389200
+        },
+        {
+          "offset": 667,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:oaw_b0",
+          "target_va": 6285528
+        },
+        {
+          "offset": 680,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-a-25a2440",
+          "target_va": 39461952
+        },
+        {
+          "offset": 696,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-293b8d0",
+          "target_va": 43235536
+        },
+        {
+          "offset": 720,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-json-w13-293bcc0",
+          "target_va": 43236544
+        },
+        {
+          "offset": 748,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:serde_err_5c54800",
+          "target_va": 105777928
+        },
+        {
+          "offset": 767,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:unreachable_b0",
+          "target_va": 6234471
+        },
+        {
+          "offset": 774,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "drr:panic1_b0",
+          "target_va": 105069488
+        },
+        {
+          "offset": 785,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:panic_1680e60",
+          "target_va": 105772848
+        },
+        {
+          "offset": 815,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-231e050",
+          "target_va": 36823120
+        },
+        {
+          "offset": 854,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-231e050",
+          "target_va": 36823120
+        },
+        {
+          "offset": 893,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-231e050",
+          "target_va": 36823120
+        },
+        {
+          "offset": 912,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "drr:panic2_b0",
+          "target_va": 105122848
+        },
+        {
+          "offset": 918,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:panic_1681da0",
+          "target_va": 105772320
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 249,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 600,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-bridge-291f650",
+      "start": 43120208,
+      "end": 43120706,
+      "size": 498,
+      "target_body_sha256": "4df421ef3abe447bbbf32cf325c46d09c39d62c1775c06aa92f33f5d64d293e5",
+      "source_offset": 2336,
+      "source_body_sha256": "804a19bb96307d275767c8aa128906eb962b6b0faee48ab911d09ae7fa8c0634",
+      "before_raw_equal_bytes": 419,
+      "after_raw_equal_bytes": 494,
+      "raw_equal_gain_bytes": 75,
+      "relocations_placed": 19,
+      "relocations_remaining": 1,
+      "placements": [
+        {
+          "offset": 84,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:b_b0",
+          "target_va": 6285709
+        },
+        {
+          "offset": 100,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-2590810",
+          "target_va": 39389200
+        },
+        {
+          "offset": 130,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:t_b0",
+          "target_va": 6285710
+        },
+        {
+          "offset": 143,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-2590810",
+          "target_va": 39389200
+        },
+        {
+          "offset": 169,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:e_b0",
+          "target_va": 6285711
+        },
+        {
+          "offset": 182,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w5-thinlto-vendored-crates-26077c0",
+          "target_va": 39876544
+        },
+        {
+          "offset": 250,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-fp-ser-bridge-291ee60",
+          "target_va": 43118176
+        },
+        {
+          "offset": 271,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:ia_b0",
+          "target_va": 6285342
+        },
+        {
+          "offset": 284,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-2590810",
+          "target_va": 39389200
+        },
+        {
+          "offset": 306,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:h_b0",
+          "target_va": 6285712
+        },
+        {
+          "offset": 335,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-json-w13-293bcc0",
+          "target_va": 43236544
+        },
+        {
+          "offset": 363,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:serde_err_5c54800",
+          "target_va": 105777928
+        },
+        {
+          "offset": 405,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-231e050",
+          "target_va": 36823120
+        },
+        {
+          "offset": 424,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:unreachable_b0",
+          "target_va": 6234471
+        },
+        {
+          "offset": 431,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "drr:panic1_b0",
+          "target_va": 105069488
+        },
+        {
+          "offset": 442,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:panic_1680e60",
+          "target_va": 105772848
+        },
+        {
+          "offset": 469,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-231e050",
+          "target_va": 36823120
+        },
+        {
+          "offset": 488,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "drr:panic2_b0",
+          "target_va": 105122848
+        },
+        {
+          "offset": 494,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:panic_1681da0",
+          "target_va": 105772320
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 322,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-bridge-291fcb0",
+      "start": 43121840,
+      "end": 43122221,
+      "size": 381,
+      "target_body_sha256": "b7994f87ab388253cb8e312fcf7b945f3ddb74a0d320b89511c607b46ceb1063",
+      "source_offset": 2834,
+      "source_body_sha256": "a7e091ea2d7c54884895e09a65f87f7dddb806ee2f4278b2c35b4a85af6eaa92",
+      "before_raw_equal_bytes": 325,
+      "after_raw_equal_bytes": 377,
+      "raw_equal_gain_bytes": 52,
+      "relocations_placed": 13,
+      "relocations_remaining": 1,
+      "placements": [
+        {
+          "offset": 58,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:b_b0",
+          "target_va": 6285709
+        },
+        {
+          "offset": 76,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-25a0120",
+          "target_va": 39452960
+        },
+        {
+          "offset": 107,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:t_b0",
+          "target_va": 6285710
+        },
+        {
+          "offset": 122,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-25a0120",
+          "target_va": 39452960
+        },
+        {
+          "offset": 153,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:e_b0",
+          "target_va": 6285711
+        },
+        {
+          "offset": 168,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-a-25afee0",
+          "target_va": 39517920
+        },
+        {
+          "offset": 195,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:ia_b0",
+          "target_va": 6285342
+        },
+        {
+          "offset": 210,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-25a0120",
+          "target_va": 39452960
+        },
+        {
+          "offset": 233,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:h_b0",
+          "target_va": 6285712
+        },
+        {
+          "offset": 287,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:close_brace_b0",
+          "target_va": 6285039
+        },
+        {
+          "offset": 297,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-revm-w18-2317660",
+          "target_va": 36796000
+        },
+        {
+          "offset": 325,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:serde_err_5c54800",
+          "target_va": 105777928
+        },
+        {
+          "offset": 365,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-231e050",
+          "target_va": 36823120
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 251,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3917-bridge-state-serializer-44d2370",
+      "start": 72164208,
+      "end": 72165274,
+      "size": 1066,
+      "target_body_sha256": "de21e3e485d1c12f88113eac2cd7d9f29b384b142a84b5cd30d3bc8541572110",
+      "source_offset": 3215,
+      "source_body_sha256": "273a29526e82fe8f215a4d9b8d90d54931b58f3694f286b7d7690887ea4bd7f0",
+      "before_raw_equal_bytes": 960,
+      "after_raw_equal_bytes": 1040,
+      "raw_equal_gain_bytes": 80,
+      "relocations_placed": 22,
+      "relocations_remaining": 7,
+      "placements": [
+        {
+          "offset": 50,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-rmp-serde-a-3d4f6d0",
+          "target_va": 64288464
+        },
+        {
+          "offset": 101,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-rmp-serde-a-3d50270",
+          "target_va": 64291440
+        },
+        {
+          "offset": 125,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:eth_votes_b1",
+          "target_va": 8194525
+        },
+        {
+          "offset": 138,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-41c6110",
+          "target_va": 68968720
+        },
+        {
+          "offset": 179,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:fin_dep_b1",
+          "target_va": 8194548
+        },
+        {
+          "offset": 192,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-41c6110",
+          "target_va": 68968720
+        },
+        {
+          "offset": 519,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvp_b1",
+          "target_va": 8194570
+        },
+        {
+          "offset": 532,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-41c6110",
+          "target_va": 68968720
+        },
+        {
+          "offset": 581,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvpdznfn",
+          "target_va": 4562816
+        },
+        {
+          "offset": 594,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-41c6110",
+          "target_va": 68968720
+        },
+        {
+          "offset": 648,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvs_b1",
+          "target_va": 8194573
+        },
+        {
+          "offset": 661,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-41c6110",
+          "target_va": 68968720
+        },
+        {
+          "offset": 745,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-44fb690",
+          "target_va": 72332944
+        },
+        {
+          "offset": 773,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-44f7b50",
+          "target_va": 72317776
+        },
+        {
+          "offset": 801,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-finished-field-44f7d10",
+          "target_va": 72318224
+        },
+        {
+          "offset": 829,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-44f78f0",
+          "target_va": 72317168
+        },
+        {
+          "offset": 857,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-44f85b0",
+          "target_va": 72320432
+        },
+        {
+          "offset": 881,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:baloaw_b1",
+          "target_va": 8194706
+        },
+        {
+          "offset": 897,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-json-w13-44fb970",
+          "target_va": 72333680
+        },
+        {
+          "offset": 925,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-pruned-field-44f6710",
+          "target_va": 72312592
+        },
+        {
+          "offset": 945,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:oaw_b1",
+          "target_va": 8194709
+        },
+        {
+          "offset": 961,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-ser-w14-44fb6f0",
+          "target_va": 72333040
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 159,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 557,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 624,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 689,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 717,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 981,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3917-bridge-state-ser-44d27a0",
+      "start": 72165280,
+      "end": 72166094,
+      "size": 814,
+      "target_body_sha256": "9aed44f307be7e2d411a3177e717502d4e17004408f8c20e9696d93ed3afb6fe",
+      "source_offset": 4281,
+      "source_body_sha256": "ed6f66546e7b57ff4114c3ab06664c0304adcdb9cbaa133f472fcb01fe66dda6",
+      "before_raw_equal_bytes": 701,
+      "after_raw_equal_bytes": 805,
+      "raw_equal_gain_bytes": 104,
+      "relocations_placed": 30,
+      "relocations_remaining": 3,
+      "placements": [
+        {
+          "offset": 84,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:eth_votes_b1",
+          "target_va": 8194525
+        },
+        {
+          "offset": 97,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w5-thinlto-vendored-crates-4713ba0",
+          "target_va": 74529696
+        },
+        {
+          "offset": 165,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-fp-ser3-consensus-3684bd0",
+          "target_va": 57166800
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:fin_dep_b1",
+          "target_va": 8194548
+        },
+        {
+          "offset": 206,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-fde-twin-466a3f0",
+          "target_va": 73835504
+        },
+        {
+          "offset": 236,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvp_b1",
+          "target_va": 8194570
+        },
+        {
+          "offset": 282,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvpdznfn",
+          "target_va": 4562816
+        },
+        {
+          "offset": 295,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-4643ed0",
+          "target_va": 73678544
+        },
+        {
+          "offset": 319,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-44f4590",
+          "target_va": 72304016
+        },
+        {
+          "offset": 352,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:lfd_b1",
+          "target_va": 8194576
+        },
+        {
+          "offset": 389,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-44f4a00",
+          "target_va": 72305152
+        },
+        {
+          "offset": 413,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-44f4830",
+          "target_va": 72304688
+        },
+        {
+          "offset": 437,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-44f4d80",
+          "target_va": 72306048
+        },
+        {
+          "offset": 461,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-44f42e0",
+          "target_va": 72303328
+        },
+        {
+          "offset": 485,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-44f41d0",
+          "target_va": 72303056
+        },
+        {
+          "offset": 518,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:baloaw_b1",
+          "target_va": 8194706
+        },
+        {
+          "offset": 560,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:last_pruned",
+          "target_va": 4555648
+        },
+        {
+          "offset": 573,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-4648c20",
+          "target_va": 73698336
+        },
+        {
+          "offset": 598,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:oaw_b1",
+          "target_va": 8194709
+        },
+        {
+          "offset": 611,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-4649840",
+          "target_va": 73701440
+        },
+        {
+          "offset": 627,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-44f4100",
+          "target_va": 72302848
+        },
+        {
+          "offset": 651,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-json-w13-44f4f10",
+          "target_va": 72306448
+        },
+        {
+          "offset": 679,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:serde_err_5c54800",
+          "target_va": 105777928
+        },
+        {
+          "offset": 721,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-43bd910",
+          "target_va": 71031056
+        },
+        {
+          "offset": 740,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:unreachable_b1",
+          "target_va": 8239334
+        },
+        {
+          "offset": 747,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "drr:panic1_b1",
+          "target_va": 105462480
+        },
+        {
+          "offset": 758,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:panic_1680e60",
+          "target_va": 105772848
+        },
+        {
+          "offset": 785,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-43bd910",
+          "target_va": 71031056
+        },
+        {
+          "offset": 804,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "drr:panic2_b1",
+          "target_va": 105435128
+        },
+        {
+          "offset": 810,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:panic_1681da0",
+          "target_va": 105772320
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 249,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 531,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser3-bridge-44d3100",
+      "start": 72167680,
+      "end": 72168178,
+      "size": 498,
+      "target_body_sha256": "ceab79df67703573a74af247d655da541a9fb89d3b933a8402540772080c07db",
+      "source_offset": 5095,
+      "source_body_sha256": "55c314ea5a6d36aca58cfc77d234ccbc852affd21fc4470a58a82484cea686e3",
+      "before_raw_equal_bytes": 428,
+      "after_raw_equal_bytes": 495,
+      "raw_equal_gain_bytes": 67,
+      "relocations_placed": 19,
+      "relocations_remaining": 1,
+      "placements": [
+        {
+          "offset": 84,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:b_b1",
+          "target_va": 8195031
+        },
+        {
+          "offset": 100,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-4648c20",
+          "target_va": 73698336
+        },
+        {
+          "offset": 130,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:t_b1",
+          "target_va": 8195032
+        },
+        {
+          "offset": 143,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-4648c20",
+          "target_va": 73698336
+        },
+        {
+          "offset": 169,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:e_b1",
+          "target_va": 8195033
+        },
+        {
+          "offset": 182,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w5-thinlto-vendored-crates-4713ba0",
+          "target_va": 74529696
+        },
+        {
+          "offset": 250,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-fp-ser-bridge-44d2b50",
+          "target_va": 72166224
+        },
+        {
+          "offset": 271,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:ia_b1",
+          "target_va": 8194445
+        },
+        {
+          "offset": 284,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-4648c20",
+          "target_va": 73698336
+        },
+        {
+          "offset": 306,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:h_b1",
+          "target_va": 8195034
+        },
+        {
+          "offset": 335,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-json-w13-44f4f10",
+          "target_va": 72306448
+        },
+        {
+          "offset": 363,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:serde_err_5c54800",
+          "target_va": 105777928
+        },
+        {
+          "offset": 405,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-43bd910",
+          "target_va": 71031056
+        },
+        {
+          "offset": 424,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:unreachable_b1",
+          "target_va": 8239334
+        },
+        {
+          "offset": 431,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "drr:panic1_b1",
+          "target_va": 105462480
+        },
+        {
+          "offset": 442,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:panic_1680e60",
+          "target_va": 105772848
+        },
+        {
+          "offset": 469,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-43bd910",
+          "target_va": 71031056
+        },
+        {
+          "offset": 488,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "drr:panic2_b1",
+          "target_va": 105435128
+        },
+        {
+          "offset": 494,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:panic_1681da0",
+          "target_va": 105772320
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 322,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser2-bridge-5925a60",
+      "start": 93477472,
+      "end": 93477798,
+      "size": 326,
+      "target_body_sha256": "366b83379497dad0b0eadb8b453c8fbe6e3b054f355c05e8d0b1a513e4dc2204",
+      "source_offset": 5593,
+      "source_body_sha256": "366b83379497dad0b0eadb8b453c8fbe6e3b054f355c05e8d0b1a513e4dc2204",
+      "before_raw_equal_bytes": 293,
+      "after_raw_equal_bytes": 326,
+      "raw_equal_gain_bytes": 33,
+      "relocations_placed": 9,
+      "relocations_remaining": 0,
+      "placements": [
+        {
+          "offset": 62,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:userstar",
+          "target_va": 4562852
+        },
+        {
+          "offset": 77,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-re008-bundle-506d150",
+          "target_va": 84332880
+        },
+        {
+          "offset": 100,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:usd_b2",
+          "target_va": 9665237
+        },
+        {
+          "offset": 118,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-508c8e0",
+          "target_va": 84461792
+        },
+        {
+          "offset": 141,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:ethid_b2",
+          "target_va": 9666228
+        },
+        {
+          "offset": 159,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w20-serde-json-b-50860d0",
+          "target_va": 84435152
+        },
+        {
+          "offset": 240,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "got:serde_err_5c54800",
+          "target_va": 105777928
+        },
+        {
+          "offset": 280,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-5963a10",
+          "target_va": 93731344
+        },
+        {
+          "offset": 316,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-coll-w12-5963a10",
+          "target_va": 93731344
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-i3917-bridge-state-serializer-5afb950",
+      "start": 95402320,
+      "end": 95403396,
+      "size": 1076,
+      "target_body_sha256": "dfd39e342048a438f539fe516936d4c6f6ce2f75a99bae6a4096406e0dd20a02",
+      "source_offset": 5919,
+      "source_body_sha256": "4e97eb7b39d921fc19012ac23683957344e0783b0bcbca4deb41127ce2c3874a",
+      "before_raw_equal_bytes": 971,
+      "after_raw_equal_bytes": 1054,
+      "raw_equal_gain_bytes": 83,
+      "relocations_placed": 23,
+      "relocations_remaining": 6,
+      "placements": [
+        {
+          "offset": 50,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-57ce100",
+          "target_va": 92070144
+        },
+        {
+          "offset": 101,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-57ceba0",
+          "target_va": 92072864
+        },
+        {
+          "offset": 125,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:eth_votes_b2",
+          "target_va": 9692416
+        },
+        {
+          "offset": 138,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-57cf860",
+          "target_va": 92076128
+        },
+        {
+          "offset": 179,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:fin_dep_b2",
+          "target_va": 9692439
+        },
+        {
+          "offset": 192,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-57cf860",
+          "target_va": 92076128
+        },
+        {
+          "offset": 519,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvp_b2",
+          "target_va": 9692461
+        },
+        {
+          "offset": 532,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-57cf860",
+          "target_va": 92076128
+        },
+        {
+          "offset": 581,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvpdznfn",
+          "target_va": 4562816
+        },
+        {
+          "offset": 594,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-57cf860",
+          "target_va": 92076128
+        },
+        {
+          "offset": 621,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-w5-thinlto-vendored-crates-4e380c0",
+          "target_va": 82018496
+        },
+        {
+          "offset": 645,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:dvs_b2",
+          "target_va": 9692464
+        },
+        {
+          "offset": 658,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-encode-57cf860",
+          "target_va": 92076128
+        },
+        {
+          "offset": 742,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-5b6b190",
+          "target_va": 95859088
+        },
+        {
+          "offset": 770,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-5b68d80",
+          "target_va": 95849856
+        },
+        {
+          "offset": 798,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-finished-field-5b684f0",
+          "target_va": 95847664
+        },
+        {
+          "offset": 826,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-5b68ec0",
+          "target_va": 95850176
+        },
+        {
+          "offset": 854,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-tracker-field-5b69340",
+          "target_va": 95851328
+        },
+        {
+          "offset": 878,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:baloaw_b2",
+          "target_va": 9692597
+        },
+        {
+          "offset": 894,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-rmp-json-w13-5b692b0",
+          "target_va": 95851184
+        },
+        {
+          "offset": 922,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-i3917-bridge-pruned-field-5b6b0f0",
+          "target_va": 95858928
+        },
+        {
+          "offset": 942,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "ro:oaw_b2",
+          "target_va": 9692600
+        },
+        {
+          "offset": 958,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "win:node115-ser-w14-5b6bdb0",
+          "target_va": 95862192
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 159,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 557,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 686,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 714,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 978,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

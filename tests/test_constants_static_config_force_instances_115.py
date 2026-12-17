@@ -40,7 +40,13 @@ class ForceInstancesRecords(unittest.TestCase):
         self.assertEqual(s["fdes_with_vtable_lea_and_static_config_got"]["0x6476b20"], 2)
         sc = {k: v for k, v in s["fdes_with_vtable_lea"].items() if k != "0x6476b20"}
         self.assertEqual(sc, {k: s["fdes_with_vtable_lea_and_static_config_got"][k] for k in sc})
-        self.assertEqual(s["proven_fdes_total"], 9)
+        self.assertEqual((s["proven_fdes_total"], s["proven_fdes_inside_got_consumers"]), (178, 178))
+        for vt, counts in s["per_vtable"].items():
+            if vt != "0x6476b20":
+                self.assertGreaterEqual(counts.get("STATIC_CONFIG", 0), 1, vt)
+        unresolved = sum(c.get("unresolved", 0) for c in s["per_vtable"].values())
+        partial = sum(c.get("partial_GOT_SC", 0) for c in s["per_vtable"].values())
+        self.assertEqual((unresolved, partial), (5, 8))
         words = self.rec["lazy_lock_words"]
         self.assertEqual(words["0x64f06c0"][1:], words["0x64fd958"][1:])
         self.assertNotEqual(words["0x64f06c0"][0], words["0x64fd958"][0])

@@ -26,9 +26,12 @@ crates, so the 28 out-of-CGU FDEs (2,856 B) here are localized, not matched.
     `STATIC_CONFIG@GOT`.
   - The other 14 vtables, `0x6411220` among them, appear in 191 FDE uses. **Every** FDE that uses one of
     them also loads `STATIC_CONFIG@GOT 0x64e0918` (188 such FDEs in total).
-  - Linear-scan register provenance (`lea rdi, [R+0x50]` with `R` last written by `mov R, [GOT 0x64e0918]`)
-    proves 9 FDEs across 7 vtables. The rest are reported as `unresolved` (control-flow joins). That is a
-    tool limit, not a negative result.
+  - CFG reaching-definitions provenance (backward DFS over the FDE control-flow graph; register-to-register
+    `mov` copies followed; calls clobber only caller-saved registers) classifies the `rdi` of each site.
+    `rdi` is `lea rdi, [R+0x50]` or `add rdi, 0x50`, and a site counts as proven when every reaching
+    definition is `mov R, [GOT 0x64e0918]`. Proven: **178/188** consumer FDEs. Every one of the 14 vtables
+    has at least one proven `STATIC_CONFIG` site. Left over: 8 `partial_GOT_SC` sites (some paths load from the
+    GOT, others are not resolved) and 5 `unresolved` sites. That is a tool limit, not a negative result.
 - The `STATIC_CONFIG` (`0x64f06c0`) and `0x64fd958` LazyLock images share the same 11-word layout:
   `R init_fn`, nine zero words, then `3` at +0x50 (the Once state word). Only the init pointer differs.
 
@@ -37,13 +40,13 @@ crates, so the 28 out-of-CGU FDEs (2,856 B) here are localized, not matched.
 - The node has one force-closure copy per consuming CGU, not a single shared instance. The copies match on
   body shape across `LazyLock` types with this layout. The 0x6476b20 copy serves another static, so the
   closure body alone does not identify `STATIC_CONFIG`. The function is attributed to `STATIC_CONFIG` by
-  its call sites (co-occurrence 100%, provenance 9 FDEs), not by its bytes.
+  its call sites (co-occurrence 100%, CFG provenance 178/188 FDEs), not by its bytes.
 - The per-CGU `Location` copies come from the same std source line, once.rs:219:49, which is the
   `f.take().unwrap()` in `Once::call_once_force`.
 
 ## Unknowns
 
-- Provenance for the remaining unresolved sites needs CFG-aware dataflow.
+- Provenance for the remaining 13 partial/unresolved sites that this analysis does not resolve.
 - Which crate or CGU owns each of the 14 out-of-CGU copies, and who owns LazyLock `0x64fd958` (init `0x3d25c00`).
 - Whether a multi-crate harness reproduces the per-CGU copies (and their Location placements).
 
