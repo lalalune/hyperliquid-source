@@ -12,16 +12,16 @@
      "bytes": 2288660,
      "masked": 1168,
      "masked_bytes": 418900,
-     "consistent": 224,
-     "consistent_bytes": 76349
+     "consistent": 196,
+     "consistent_bytes": 65876
     },
     "library/small": {
      "functions": 405,
      "bytes": 7072,
      "masked": 259,
      "masked_bytes": 3941,
-     "consistent": 69,
-     "consistent_bytes": 965
+     "consistent": 65,
+     "consistent_bytes": 891
     },
     "native/large": {
      "functions": 61,
@@ -36,26 +36,26 @@
      "bytes": 1179557,
      "masked": 16,
      "masked_bytes": 5794,
-     "consistent": 5,
-     "consistent_bytes": 2443
+     "consistent": 4,
+     "consistent_bytes": 2403
     },
     "own/small": {
      "functions": 17,
      "bytes": 371,
      "masked": 3,
      "masked_bytes": 42,
-     "consistent": 1,
-     "consistent_bytes": 30
+     "consistent": 0,
+     "consistent_bytes": 0
     }
    },
-   "registered_first_party_windows": 10417,
+   "registered_first_party_windows": 12103,
    "registered_first_party_windows_reached": {
-    "masked": 32,
+    "masked": 127,
     "consistent": 4
    },
    "registered_dependency_windows_reached": {
-    "masked": 16276,
-    "consistent": 908
+    "masked": 16375,
+    "consistent": 929
    },
    "first_party_hits": [
     {
@@ -314,9 +314,7 @@
      "symbol": "_ZN69_$LT$global_constants..ChainDisplay$u20$as$u20$core..fmt..Display$GT$3fmtE",
      "size": 40,
      "masked_targets": 1,
-     "consistent_targets": [
-      "0x5aabaf0"
-     ],
+     "consistent_targets": [],
      "first_target": "0x5aabaf0",
      "fields": [
       9,
@@ -355,9 +353,7 @@
      "symbol": "_ZN8info_api7request15InfoRequestKind12as_wire_nameE",
      "size": 30,
      "masked_targets": 1,
-     "consistent_targets": [
-      "0x2e768f0"
-     ],
+     "consistent_targets": [],
      "first_target": "0x2e768f0",
      "fields": [
       10,
@@ -398,16 +394,16 @@
      "bytes": 2259334,
      "masked": 1378,
      "masked_bytes": 593134,
-     "consistent": 321,
-     "consistent_bytes": 111831
+     "consistent": 241,
+     "consistent_bytes": 89446
     },
     "library/small": {
      "functions": 351,
      "bytes": 6816,
      "masked": 297,
      "masked_bytes": 5810,
-     "consistent": 205,
-     "consistent_bytes": 4186
+     "consistent": 195,
+     "consistent_bytes": 3984
     },
     "native/large": {
      "functions": 61,
@@ -422,26 +418,26 @@
      "bytes": 1203976,
      "masked": 25,
      "masked_bytes": 7403,
-     "consistent": 19,
-     "consistent_bytes": 4252
+     "consistent": 8,
+     "consistent_bytes": 2608
     },
     "own/small": {
      "functions": 6,
      "bytes": 148,
      "masked": 4,
      "masked_bytes": 105,
-     "consistent": 4,
-     "consistent_bytes": 105
+     "consistent": 0,
+     "consistent_bytes": 0
     }
    },
-   "registered_first_party_windows": 10417,
+   "registered_first_party_windows": 12103,
    "registered_first_party_windows_reached": {
-    "masked": 1242,
-    "consistent": 1178
+    "masked": 1409,
+    "consistent": 546
    },
    "registered_dependency_windows_reached": {
-    "masked": 17495,
-    "consistent": 1568
+    "masked": 17620,
+    "consistent": 1410
    },
    "first_party_hits": [
     {
@@ -574,13 +570,7 @@
      "symbol": "_ZN63_$LT$node115_assets..pdi..Token$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 293,
      "masked_targets": 5,
-     "consistent_targets": [
-      "0x27876b0",
-      "0x2e2ff10",
-      "0x564d0d0",
-      "0x5966390",
-      "0x5aa78c0"
-     ],
+     "consistent_targets": [],
      "first_target": "0x27876b0",
      "fields": [
       35,
@@ -619,12 +609,7 @@
      "symbol": "_ZN72_$LT$node115_base..lock_id..CodeLocation$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 221,
      "masked_targets": 4,
-     "consistent_targets": [
-      "0x1552430",
-      "0x2a01560",
-      "0x47756d0",
-      "0x4fb38e0"
-     ],
+     "consistent_targets": [],
      "first_target": "0x1552430",
      "fields": [
       34,
@@ -642,12 +627,7 @@
      "symbol": "_ZN76_$LT$node115_base..lock_id..LockOrderWitness$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 221,
      "masked_targets": 4,
-     "consistent_targets": [
-      "0x15527d0",
-      "0x2a01640",
-      "0x47757b0",
-      "0x4fb4750"
-     ],
+     "consistent_targets": [],
      "first_target": "0x15527d0",
      "fields": [
       34,
@@ -665,12 +645,7 @@
      "symbol": "_ZN82_$LT$node115_base..lock_id..LockLocation$LT$Id$GT$$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 221,
      "masked_targets": 4,
-     "consistent_targets": [
-      "0x1552350",
-      "0x2a010a0",
-      "0x47755f0",
-      "0x4fb3800"
-     ],
+     "consistent_targets": [],
      "first_target": "0x1552350",
      "fields": [
       34,
@@ -712,13 +687,8 @@
      "symbol": "_ZN91_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 120,
      "masked_targets": 87,
-     "consistent_targets": [
-      "0x14ce960",
-      "0x25fff10",
-      "0x476a0f0",
-      "0x58296a0"
-     ],
-     "first_target": "0x14ce960",
+     "consistent_targets": [],
+     "first_target": "0x14ce4e0",
      "fields": [
       26,
       38,
@@ -732,13 +702,8 @@
      "symbol": "_ZN91_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 120,
      "masked_targets": 87,
-     "consistent_targets": [
-      "0x14ce7e0",
-      "0x2600510",
-      "0x4769ff0",
-      "0x5829e20"
-     ],
-     "first_target": "0x14ce7e0",
+     "consistent_targets": [],
+     "first_target": "0x14ce4e0",
      "fields": [
       26,
       38,
@@ -752,13 +717,8 @@
      "symbol": "_ZN91_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 120,
      "masked_targets": 87,
-     "consistent_targets": [
-      "0x14ce560",
-      "0x2600290",
-      "0x476a170",
-      "0x5829f20"
-     ],
-     "first_target": "0x14ce560",
+     "consistent_targets": [],
+     "first_target": "0x14ce4e0",
      "fields": [
       26,
       38,
@@ -772,12 +732,7 @@
      "symbol": "_ZN91_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 120,
      "masked_targets": 87,
-     "consistent_targets": [
-      "0x14ce4e0",
-      "0x25ffc10",
-      "0x476a070",
-      "0x5829920"
-     ],
+     "consistent_targets": [],
      "first_target": "0x14ce4e0",
      "fields": [
       26,
@@ -792,14 +747,7 @@
      "symbol": "_ZN93_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmtE",
      "size": 120,
      "masked_targets": 6,
-     "consistent_targets": [
-      "0x14ce760",
-      "0x16e4190",
-      "0x2600610",
-      "0x41ca900",
-      "0x4769f70",
-      "0x582a220"
-     ],
+     "consistent_targets": [],
      "first_target": "0x14ce760",
      "fields": [
       26,
@@ -867,37 +815,7 @@
      "symbol": "_ZN69_$LT$bincode_fork..error..IntegerType$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 44,
      "masked_targets": 29,
-     "consistent_targets": [
-      "0x14cace0",
-      "0x14e2700",
-      "0x14e2730",
-      "0x152ea80",
-      "0x15516c0",
-      "0x15cb380",
-      "0x16cac30",
-      "0x16d4180",
-      "0x1714920",
-      "0x172d140",
-      "0x1767870",
-      "0x1789e30",
-      "0x17a08d0",
-      "0x24e6c80",
-      "0x2a00bb0",
-      "0x2b406a0",
-      "0x2cec8a0",
-      "0x2e35b90",
-      "0x2e35bc0",
-      "0x2e70450",
-      "0x2e75440",
-      "0x2e8c810",
-      "0x2e8d340",
-      "0x3d39760",
-      "0x3d5ca00",
-      "0x44e5d80",
-      "0x57e9350",
-      "0x5aa7780",
-      "0x5d02440"
-     ],
+     "consistent_targets": [],
      "first_target": "0x14cace0",
      "fields": [
       6,
@@ -910,19 +828,9 @@
      "size": 44,
      "masked_targets": 11,
      "consistent_targets": [
-      "0x15b0c60",
-      "0x15e9450",
-      "0x1609a40",
-      "0x16c16d0",
-      "0x16ca740",
-      "0x16f6f60",
-      "0x24852c0",
-      "0x24e6cb0",
-      "0x2b406d0",
-      "0x564d360",
-      "0x5caab70"
+      "0x1609a40"
      ],
-     "first_target": "0x15b0c60",
+     "first_target": "0x1609a40",
      "fields": [
       9,
       20
@@ -934,19 +842,9 @@
      "size": 44,
      "masked_targets": 11,
      "consistent_targets": [
-      "0x15b0c60",
-      "0x15e9450",
-      "0x1609a40",
-      "0x16c16d0",
-      "0x16ca740",
-      "0x16f6f60",
-      "0x24852c0",
-      "0x24e6cb0",
-      "0x2b406d0",
-      "0x564d360",
-      "0x5caab70"
+      "0x1609a40"
      ],
-     "first_target": "0x15b0c60",
+     "first_target": "0x1609a40",
      "fields": [
       9,
       20
@@ -958,19 +856,12 @@
      "size": 44,
      "masked_targets": 11,
      "consistent_targets": [
-      "0x15b0c60",
       "0x15e9450",
-      "0x1609a40",
       "0x16c16d0",
-      "0x16ca740",
-      "0x16f6f60",
       "0x24852c0",
-      "0x24e6cb0",
-      "0x2b406d0",
-      "0x564d360",
       "0x5caab70"
      ],
-     "first_target": "0x15b0c60",
+     "first_target": "0x15e9450",
      "fields": [
       9,
       20
@@ -981,37 +872,7 @@
      "symbol": "_ZN72_$LT$node115_base..time..TimeDecodeError$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 44,
      "masked_targets": 29,
-     "consistent_targets": [
-      "0x14cace0",
-      "0x14e2700",
-      "0x14e2730",
-      "0x152ea80",
-      "0x15516c0",
-      "0x15cb380",
-      "0x16cac30",
-      "0x16d4180",
-      "0x1714920",
-      "0x172d140",
-      "0x1767870",
-      "0x1789e30",
-      "0x17a08d0",
-      "0x24e6c80",
-      "0x2a00bb0",
-      "0x2b406a0",
-      "0x2cec8a0",
-      "0x2e35b90",
-      "0x2e35bc0",
-      "0x2e70450",
-      "0x2e75440",
-      "0x2e8c810",
-      "0x2e8d340",
-      "0x3d39760",
-      "0x3d5ca00",
-      "0x44e5d80",
-      "0x57e9350",
-      "0x5aa7780",
-      "0x5d02440"
-     ],
+     "consistent_targets": [],
      "first_target": "0x14cace0",
      "fields": [
       6,
@@ -1023,9 +884,7 @@
      "symbol": "_ZN8info_api7request15InfoRequestKind12as_wire_nameE",
      "size": 30,
      "masked_targets": 1,
-     "consistent_targets": [
-      "0x2e768f0"
-     ],
+     "consistent_targets": [],
      "first_target": "0x2e768f0",
      "fields": [
       10,
@@ -1037,48 +896,7 @@
      "symbol": "_ZN79_$LT$action_wire..user..msgpack..LengthOverflow$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 25,
      "masked_targets": 40,
-     "consistent_targets": [
-      "0x14cdb60",
-      "0x22f5780",
-      "0x2420220",
-      "0x2773010",
-      "0x27733b0",
-      "0x2773990",
-      "0x2773b30",
-      "0x2774050",
-      "0x292c7b0",
-      "0x292c850",
-      "0x292d7d0",
-      "0x29b0590",
-      "0x2b40860",
-      "0x2c7cfd0",
-      "0x2d4a830",
-      "0x2e549b0",
-      "0x36ccf10",
-      "0x36cd210",
-      "0x36cd330",
-      "0x4228f70",
-      "0x4229500",
-      "0x4229910",
-      "0x44dbfd0",
-      "0x44dc1d0",
-      "0x44dc450",
-      "0x46de010",
-      "0x4d9c040",
-      "0x4e04b20",
-      "0x50d9680",
-      "0x51ad600",
-      "0x51ad920",
-      "0x53d57f0",
-      "0x543c4f0",
-      "0x5616d50",
-      "0x5a2ef90",
-      "0x5a2f1d0",
-      "0x5aa8580",
-      "0x5b09230",
-      "0x5b09390",
-      "0x5b094b0"
-     ],
+     "consistent_targets": [],
      "first_target": "0x14cdb60",
      "fields": [
       14
@@ -1089,48 +907,7 @@
      "symbol": "_ZN79_$LT$action_wire..user..msgpack..LengthOverflow$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 25,
      "masked_targets": 40,
-     "consistent_targets": [
-      "0x14cdb60",
-      "0x22f5780",
-      "0x2420220",
-      "0x2773010",
-      "0x27733b0",
-      "0x2773990",
-      "0x2773b30",
-      "0x2774050",
-      "0x292c7b0",
-      "0x292c850",
-      "0x292d7d0",
-      "0x29b0590",
-      "0x2b40860",
-      "0x2c7cfd0",
-      "0x2d4a830",
-      "0x2e549b0",
-      "0x36ccf10",
-      "0x36cd210",
-      "0x36cd330",
-      "0x4228f70",
-      "0x4229500",
-      "0x4229910",
-      "0x44dbfd0",
-      "0x44dc1d0",
-      "0x44dc450",
-      "0x46de010",
-      "0x4d9c040",
-      "0x4e04b20",
-      "0x50d9680",
-      "0x51ad600",
-      "0x51ad920",
-      "0x53d57f0",
-      "0x543c4f0",
-      "0x5616d50",
-      "0x5a2ef90",
-      "0x5a2f1d0",
-      "0x5aa8580",
-      "0x5b09230",
-      "0x5b09390",
-      "0x5b094b0"
-     ],
+     "consistent_targets": [],
      "first_target": "0x14cdb60",
      "fields": [
       14
@@ -1141,48 +918,7 @@
      "symbol": "_ZN79_$LT$action_wire..user..msgpack..LengthOverflow$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 25,
      "masked_targets": 40,
-     "consistent_targets": [
-      "0x14cdb60",
-      "0x22f5780",
-      "0x2420220",
-      "0x2773010",
-      "0x27733b0",
-      "0x2773990",
-      "0x2773b30",
-      "0x2774050",
-      "0x292c7b0",
-      "0x292c850",
-      "0x292d7d0",
-      "0x29b0590",
-      "0x2b40860",
-      "0x2c7cfd0",
-      "0x2d4a830",
-      "0x2e549b0",
-      "0x36ccf10",
-      "0x36cd210",
-      "0x36cd330",
-      "0x4228f70",
-      "0x4229500",
-      "0x4229910",
-      "0x44dbfd0",
-      "0x44dc1d0",
-      "0x44dc450",
-      "0x46de010",
-      "0x4d9c040",
-      "0x4e04b20",
-      "0x50d9680",
-      "0x51ad600",
-      "0x51ad920",
-      "0x53d57f0",
-      "0x543c4f0",
-      "0x5616d50",
-      "0x5a2ef90",
-      "0x5a2f1d0",
-      "0x5aa8580",
-      "0x5b09230",
-      "0x5b09390",
-      "0x5b094b0"
-     ],
+     "consistent_targets": [],
      "first_target": "0x14cdb60",
      "fields": [
       14
