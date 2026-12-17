@@ -1610,6 +1610,75 @@ impl NodeEngine {
         dispatch_read_precompile(suffix, input, gas_limit, provider)
     }
 
+    /// Install the three node #115 HyperEVM system contract runtime bytecodes
+    /// (`CoreWriter` 544 B, `HypeSystem` 122 B, `WHype` 2,041 B) into live EVM state.
+    pub fn install_evm_system_contracts(&mut self) {
+        evm::install_system_contracts(&mut self.ledgers.evm);
+        self.refresh_state_root();
+    }
+
+    /// Execute a small HyperEVM block (`3_000_000` gas limit, `0x2c71eb0 -> 0x2c72050`)
+    /// against live `EvmStateAdapter` state and forward extracted L1 effects to `sink`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn build_small_evm_block_and_apply_l1_effects(
+        &mut self,
+        timestamp: u64,
+        raw_base_fee_wei: u64,
+        spec_id: HyperEvmSpecId,
+        cfg: evm::ExecutorConfig,
+        txs: &[evm::Transaction],
+        read_provider: Option<&dyn ReadPrecompileProvider>,
+        is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
+        sink: &mut dyn evm::L1EffectSink,
+    ) -> Result<evm::BlockOutput, evm::ExecError> {
+        let height = self.latest_height();
+        let res = evm::build_small_evm_block_and_apply_l1_effects(
+            &mut self.ledgers.evm,
+            height,
+            timestamp,
+            raw_base_fee_wei,
+            spec_id,
+            cfg,
+            txs,
+            read_provider,
+            is_core_writer_action_disabled,
+            sink,
+        )?;
+        self.refresh_state_root();
+        Ok(res)
+    }
+
+    /// Execute a big HyperEVM block (`30_000_000` gas limit, `0x2c71eb0 -> 0x2c72560`)
+    /// against live `EvmStateAdapter` state and forward extracted L1 effects to `sink`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn build_big_evm_block_and_apply_l1_effects(
+        &mut self,
+        timestamp: u64,
+        raw_base_fee_wei: u64,
+        spec_id: HyperEvmSpecId,
+        cfg: evm::ExecutorConfig,
+        txs: &[evm::Transaction],
+        read_provider: Option<&dyn ReadPrecompileProvider>,
+        is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
+        sink: &mut dyn evm::L1EffectSink,
+    ) -> Result<evm::BlockOutput, evm::ExecError> {
+        let height = self.latest_height();
+        let res = evm::build_big_evm_block_and_apply_l1_effects(
+            &mut self.ledgers.evm,
+            height,
+            timestamp,
+            raw_base_fee_wei,
+            spec_id,
+            cfg,
+            txs,
+            read_provider,
+            is_core_writer_action_disabled,
+            sink,
+        )?;
+        self.refresh_state_root();
+        Ok(res)
+    }
+
     /// Materialize a read-only `InfoStateSnapshot` for `info_api::handler::InfoApiServer`
     /// directly from live `NodeEngine` spot, orderbook, staking, and builder-fee state.
     pub fn info_state_snapshot(&self, exchange_time_ms: u64) -> InfoStateSnapshot {
