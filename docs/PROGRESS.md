@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 40,732 | 146 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 50,538 | 136 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 55,917 | 131 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 185,190 | 615 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 185,438 | 617 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 63,454 | 320 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 621,177 | 1,757 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,200,025 | 2,434 |
@@ -44,8 +44,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,333,558/5,408,677 (98.61%) | 5,477/8,381 (65.35%) | 8,236/8,381 (98.27%) |
-| node115 | rust-core | 5,518,702/5,606,758 (98.43%) | 9,397/14,218 (66.09%) | 13,979/14,218 (98.32%) |
+| node115 | rust-alloc | 5,341,332/5,416,935 (98.60%) | 5,477/8,384 (65.33%) | 8,239/8,384 (98.27%) |
+| node115 | rust-core | 5,518,877/5,606,941 (98.43%) | 9,397/14,219 (66.09%) | 13,980/14,219 (98.32%) |
 | node115 | rust-std | 466,814/482,736 (96.70%) | 590/1,151 (51.26%) | 1,142/1,151 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 14,024,464/14,464,650 (96.96%) | 36,402/47,886 (76.02%) | 47,381/47,886 (98.95%) |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,775,513/83,719,936 bytes (47.51020%). Raw-equal positions: 38,772,545/83,719,936 (46.31220%). Whole ELF reproduced: no.
+Compared .text: 39,784,202/83,719,936 bytes (47.52058%). Raw-equal positions: 38,780,693/83,719,936 (46.32193%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,431 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,437 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1821,6 +1821,10 @@ Of 135,313 node #115 unwind-index entries, 96,431 start at the address of a comp
 | [vec drain drop (apply_block batch runner, 0x5820a90)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5820a90..0x5820c6a` | Rust sysroot generic over a clean-room layout | 442/474 (93.25%) |
 | [rayon drain drop (apply_block batch runner, 0x5b17360)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5b17360..0x5b1743f` | published-crate rebuild over a clean-room layout | 198/223 (88.79%) |
 | [STATIC_CONFIG consumer: format!("{}/hyperliquid_data/freeze_abci_height", STATIC_CONFIG.cham_dir) (0x5620340) [component inferred from function: freeze_abci_height path; crate-local force vtable outside the constants CGU; owning crate not shown]](../research/work-items/RE-015-node115-freeze-abci-height-path/records.json) | `0x5620340..0x56203bb` | first-party clean-room rebuild | 100/123 (81.30%) |
+| [insert entry (outcome map insert, 0x26ddc70)](../research/work-items/RE-009-node115-abci-outcome-map-insert/compiled.json) | `0x26ddc70..0x26dddfb` | Rust sysroot generic over a clean-room layout | 351/395 (88.86%) |
+| [insert recursing (outcome map insert, 0x1ca1b90)](../research/work-items/RE-009-node115-abci-outcome-map-insert/compiled.json) | `0x1ca1b90..0x1ca2ad3` | Rust sysroot generic over a clean-room layout | 3,691/3,907 (94.47%) |
+| [bundle vec drop (outcome map insert, 0x5b14e00)](../research/work-items/RE-009-node115-abci-outcome-map-insert/compiled.json) | `0x5b14e00..0x5b14eb7` | Rust sysroot generic over a clean-room layout | 175/183 (95.63%) |
+| [second insert recursing (outcome map insert, 0x4c71540)](../research/work-items/RE-009-node115-abci-outcome-map-insert/compiled.json) | `0x4c71540..0x4c724b4` | Rust sysroot generic over a clean-room layout | 3,732/3,956 (94.34%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
@@ -95855,7 +95859,7 @@ Of 135,313 node #115 unwind-index entries, 96,431 start at the address of a comp
 | [consensus drop_in_place of an async fn future (state +0xf70) whose awaitee is an async fn future holding a struct { F, nested Arc-enum struct } (0x5a44740); sibling of 0x5a48650](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x5a44740..0x5a447a1` | first-party clean-room rebuild | 84/97 (86.60%) |
 | [freeze::change_users (RE-004 i3908-b14 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b14-token-users-and-pairs/README.md) | `0x3c4ac20..0x3c4ae24` | first-party clean-room rebuild | 496/516 (96.12%) |
 | [tokens::first_two (RE-004 i3908-b14 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b14-token-users-and-pairs/README.md) | `0x3c4af90..0x3c4b199` | first-party clean-room rebuild | 481/521 (92.32%) |
-| [consensus drop_in_place of an async fn future (state +0x1bc2) holding a struct with an async block future field and a drop flag across an await (0x5a486d0); sibling of 0x5a48650](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x5a486d0..0x5a48720` | first-party clean-room rebuild | 72/80 (90.00%) |
+| [consensus drop_in_place of an async fn future (state +0x1bc2) holding a struct with an async block future field and a drop flag across an await (0x5a486d0); sibling of 0x5a48650](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x5a486d0..0x5a48720` | first-party clean-room rebuild | 71/80 (88.75%) |
 | [SerializeMap::serialize_entry::<str, Vec<pair>> for serde_json Compound<&mut Vec<u8>, PrettyFormatter>: serialize_key 0x4713ba0, then a pretty JSON array of 0x60-byte elements, each written as the pair [u64 at +0x58 (itoa u64 write 0x3d169d0), 4-key question struct at +0x0 (call 0x3c03c10)] (0x4649b80)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x4649b80..0x464a259` | first-party clean-room rebuild | 1,642/1,753 (93.67%) |
 | [Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0x78-byte elements: [u64 at +0x70, 5-key Question serializer at +0x0 (call 0x3c0c1e0)] (0x466e1a0)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x466e1a0..0x466e879` | first-party clean-room rebuild | 1,642/1,753 (93.67%) |
 | [Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0xa0-byte elements: [u64 at +0x98, 5-key OutcomeSpec-shaped serializer at +0x0 (call 0x3c050b0)] (0x464fb00)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x464fb00..0x46501d9` | first-party clean-room rebuild | 1,642/1,753 (93.67%) |
@@ -96532,5 +96536,7 @@ Of 135,313 node #115 unwind-index entries, 96,431 start at the address of a comp
 | [consensus drop_in_place of a struct { 24-byte no-drop prefix, Arc, field with an upstream Drop impl (0x15516f0), field with drop 0x2a931a0 } (0x2aa2190); caller FDE 0x2af0660 references server.rs; twin of 0x2c8e090](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2aa2190..0x2aa21f4` | first-party clean-room rebuild | 72/100 (72.00%) |
 | [consensus drop_in_place of a struct { 24-byte no-drop prefix, Arc, field with an upstream Drop impl (0x15516f0), field with drop 0x2c820f0 } (0x2c8e090); caller FDE 0x2cbbbe0 references server.rs; twin of 0x2aa2190](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2c8e090..0x2c8e0f4` | first-party clean-room rebuild | 72/100 (72.00%) |
 | [bincode-fork <VecDeque<Entry> as Encode>::encode with a SizeWriter encoder, Entry = {[u8;20], 12-byte date/time} inlined (0x5828000); single caller 0x4e09f0c in a consensus struct encode](../research/work-items/RE-008-node115-vecdeque-entry-size-encode/records.json) | `0x5828000..0x5828154` | vendored-crate rebuild (bincode 2.0.1 + EncoderImpl layout patch) | 327/340 (96.18%) |
+| [consensus drop_in_place of a struct { 24-byte no-drop prefix, hash table of 40-byte Copy entries, field with an upstream Drop impl (0x15516f0), field with drop 0x2a931a0 } (0x2aaa060); twin of 0x2c928c0](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2aaa060..0x2aaa0dc` | first-party clean-room rebuild | 100/124 (80.65%) |
+| [consensus drop_in_place of a struct { 24-byte no-drop prefix, hash table of 40-byte Copy entries, field with an upstream Drop impl (0x15516f0), field with drop 0x2c820f0 } (0x2c928c0); twin of 0x2aaa060](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2c928c0..0x2c9293c` | first-party clean-room rebuild | 100/124 (80.65%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
