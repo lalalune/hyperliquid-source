@@ -1,0 +1,17 @@
+
+running 1 test
+test system_archive_presence ... FAILED
+
+failures:
+
+---- system_archive_presence stdout ----
+
+thread 'system_archive_presence' (139626) panicked at tests/handlers_and_routing.rs:439:5:
+[("Number", "pending", "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":[]}"), ("Number", "latest", "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":[\"0xd1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1\"]}"), ("Number", "earliest", "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":[]}"), ("Number", "0x0000000000000000000000000000000000000000000000000000000000000002", "{\"jsonrpc\":\"2.0\",\"id\":7,\"error\":{\"code\":-32602,\"message\":\"unknown block hash\"}}"), ("Hash", "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":[]}")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    system_archive_presence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s

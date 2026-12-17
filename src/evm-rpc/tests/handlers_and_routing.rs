@@ -399,3 +399,42 @@ fn transaction_number_archive_routes() {
     }
     assert!(differences.is_empty(), "{differences:?}");
 }
+
+#[test]
+fn system_archive_presence() {
+    use evm_rpc::{parse_json, JsonVal};
+    let mut differences = Vec::new();
+    let empty = format!("0x{}", "b2".repeat(32));
+    let missing = format!("0x{}", "ff".repeat(32));
+    let padded = format!("0x{:064x}", 2);
+    for (kind, selector, expected) in [
+        ("Number", "pending", None),
+        ("Number", "latest", Some(0)),
+        ("Number", "safe", Some(0)),
+        ("Number", "finalized", Some(0)),
+        ("Number", "earliest", Some(1)),
+        ("Number", "0x0", Some(1)),
+        ("Number", &padded, Some(0)),
+        ("Number", "0x1", Some(1)),
+        ("Hash", &empty, Some(0)),
+        ("Hash", &missing, None),
+    ] {
+        let mut srv = seeded_server();
+        let mut genesis = srv.backend.blocks_by_number[&1].clone();
+        genesis.number = 0;
+        genesis.hash = [0xab; 32];
+        srv.backend.insert_block(genesis);
+        let body = format!(
+            r#"{{"jsonrpc":"2.0","id":7,"method":"eth_getSystemTxsByBlock{kind}","params":["{selector}"]}}"#
+        );
+        let (status, reply) = srv.handle_http_body(body.as_bytes());
+        assert_eq!(status, 200);
+        let value = parse_json(&reply).unwrap();
+        match value.get_field("result") {
+            Some(JsonVal::Null) if expected.is_none() => {}
+            Some(JsonVal::Array(rows)) if Some(rows.len()) == expected => {}
+            _ => differences.push((kind, selector, reply)),
+        }
+    }
+    assert!(differences.is_empty(), "{differences:?}");
+}

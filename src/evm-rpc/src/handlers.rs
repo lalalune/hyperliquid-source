@@ -756,9 +756,8 @@ impl EvmRpcServer {
                 let Some(blk_param) = params.first() else {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
-                let num = self.backend.resolve_block_param(blk_param)?;
-                let Some(blk) = self.backend.blocks_by_number.get(&num) else {
-                    return Ok("[]".to_string());
+                let Some(blk) = self.backend.archive_block(blk_param)? else {
+                    return Ok("null".to_string());
                 };
                 Ok(format_hash_array(&blk.system_tx_hashes))
             }
@@ -770,7 +769,7 @@ impl EvmRpcServer {
                     .get(&hash)
                     .and_then(|n| self.backend.blocks_by_number.get(n))
                 else {
-                    return Ok("[]".to_string());
+                    return Ok("null".to_string());
                 };
                 Ok(format_hash_array(&blk.system_tx_hashes))
             }
