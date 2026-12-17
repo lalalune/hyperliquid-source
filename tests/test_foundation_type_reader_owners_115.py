@@ -1,0 +1,60 @@
+import csv
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / 'research/work-items/RE-001-node115-foundation-type-reader-owners'
+
+
+def registry():
+    reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    out = {}
+    for p in ['research/byte-windows.json'] + reg.get('shards', []):
+        for w in json.loads((ROOT / p).read_text()).get('windows', []):
+            if w.get('target') == 'node115':
+                out[w['id']] = w
+    return out
+
+
+class TypeReaderOwnersTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.reg = registry()
+        cls.moved = list(csv.DictReader((PACKET / 'moved.tsv').open(), delimiter='\t'))
+        cls.review = {r['window_id']: r for r in csv.DictReader((PACKET / 'review.tsv').open(), delimiter='\t')}
+
+    def test_replay_matches_committed_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run([sys.executable, str(PACKET / 'verify.py'), '--out', tmp], check=True, cwd=ROOT,
+                           capture_output=True)
+            for name in ('review.tsv', 'summary.json'):
+                self.assertEqual((Path(tmp) / name).read_text(), (PACKET / name).read_text(), name)
+
+    def test_counts(self):
+        s = json.loads((PACKET / 'summary.json').read_text())
+        self.assertEqual(s['placeholders_listed'], 490)
+        self.assertEqual(s['verdicts'], {'kept: type table rejected in review': 8, 'owner verified': 482})
+        self.assertEqual(len(self.moved), 467)
+
+    def test_moved_windows_sit_with_the_type_owner(self):
+        for r in self.moved:
+            w = self.reg[r['window_id']]
+            self.assertEqual(w['component'], r['component'], r['window_id'])
+            self.assertNotIn('dependency', {k for k, v in w.items() if v}, r['window_id'])
+            self.assertIn(' of %s' % r['type'], w['label'], r['window_id'])
+            self.assertEqual(self.review[r['window_id']]['verdict'], 'owner verified')
+            self.assertEqual(self.review[r['window_id']]['types'], r['type'])
+
+    def test_rejected_types_stay_in_foundation(self):
+        kept = [r for r in self.review.values() if r['verdict'].startswith('kept')]
+        self.assertEqual({r['types'] for r in kept}, {'Mempool', 'ErrDurGuard'})
+        for r in kept:
+            self.assertEqual(self.reg[r['window_id']]['component'], 'foundation', r['window_id'])
+
+
+if __name__ == '__main__':
+    unittest.main()
