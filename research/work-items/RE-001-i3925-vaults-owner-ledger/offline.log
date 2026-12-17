@@ -1,16 +1,16 @@
 $ python3 -B research/work-items/RE-001-i3925-vaults-owner-ledger/verify.py
 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-rows 426 extents equal .eh_frame, cited facts re-derived 287
+rows 426 extents equal .eh_frame, cited facts re-derived 289
 action-type      compared  86   35962 B   uncompared  11   68300 B
 body             compared  11    9699 B   uncompared   8   22794 B
 decoder          compared  62  154173 B   uncompared  10   76973 B
 derive           compared  83   41779 B   uncompared  23   27824 B
 derive-unplaced  compared  10    3764 B   uncompared   0       0 B
-drop             compared   6    2198 B   uncompared   4    3121 B
-generic          compared   6   11316 B   uncompared  26   45728 B
-open             compared   3     631 B   uncompared   6    2003 B
-other            compared   3    1948 B   uncompared  68   98194 B
-controls: all 426 extended extents and all 287 altered facts rejected
+drop             compared   6    2198 B   uncompared   6    3463 B
+generic          compared  10   20685 B   uncompared  23   37082 B
+open             compared   3     631 B   uncompared   3     938 B
+other            compared   5    2765 B   uncompared  66   97377 B
+controls: all 426 extended extents and all 289 altered facts rejected
 $ python3 -B research/work-items/RE-001-i3925-vaults-owner-ledger/callers.py 369a210 3714110 14ca350 46dba10 593e680
 0x369a210 size 434 vaults||Vault amount third address lookup with eager LazyLock fallback (0x369a210) slots ['0x64e6498:.got']
     0x276209a call via 0x64e6498 in 0x2761fe0 774 UNREGISTERED
@@ -69,5 +69,5 @@ $ python3 -B research/work-items/RE-001-i3925-vaults-owner-ledger/callers.py 369
     0x2bdd46e call via 0x64e7878 in 0x2bdd3b0 1794 UNREGISTERED
     0x54a465e call via 0x64e7878 in 0x54a45a0 1794 UNREGISTERED
     0x54a4d6e call via 0x64e7878 in 0x54a4cb0 1794 UNREGISTERED
-0x593e680 size 573 l1-shared||same compiled body as node115-fp-ser3-consensus-58dc9d0 (0x58dc9d0), but 4 of 14 callee/da slots []
+0x593e680 size 573 staking||same compiled body as node115-fp-ser3-consensus-58dc9d0 (0x58dc9d0), but 4 of 14 callee/da slots []
     0x4fff34d call 0x593e680 in 0x4ffef60 1886 foundation|vendored-crates|serde_json 1.0.154 PrettyFormatter collect_seq monomorph (0x4ffef60); element types are la

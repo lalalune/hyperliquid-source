@@ -8,7 +8,7 @@ ELF virtual addresses, static only. MIT.
 
 `total_function_windows` needs a reviewed list of the functions vaults owns.
 [ledger.tsv](ledger.tsv) gives one decision for each of 426 candidate
-functions. It is **partial**: 9 rows are still `open`, so the registry field
+functions. It is **partial**: 6 rows are still `open`, so the registry field
 stays null and no gate changes.
 
 Owners follow the conventions of
@@ -25,10 +25,10 @@ to action-wire.
 | decoder | library decoder with a vault type's derive code inlined | vaults | 62 (154,173 B) | 10 (76,973 B) |
 | derive-unplaced | derive output of a record whose source module is unknown | not counted | 10 (3,764 B) | 0 |
 | action-type | derive output of an action type | action-wire; VoteGlobalVaultModification unsettled | 86 (35,962 B) | 11 (68,300 B) |
-| drop | drop glue | sysroot:core | 6 (2,198 B) | 4 (3,121 B) |
-| generic | library generic that names no vault type | dependency | 6 (11,316 B) | 26 (45,728 B) |
-| other | another component's function | see row | 3 (1,948 B) | 68 (98,194 B) |
-| open | owner not established | | 3 (631 B) | 6 (2,003 B) |
+| drop | drop glue | sysroot:core | 6 (2,198 B) | 6 (3,463 B) |
+| generic | library generic that names no vault type | dependency | 10 (20,685 B) | 23 (37,082 B) |
+| other | another component's function | see row | 5 (2,765 B) | 66 (97,377 B) |
+| open | owner not established | | 3 (631 B) | 3 (938 B) |
 
 Body, derive and decoder together are **197 functions and 333,242 bytes**, of
 which 156 functions and 205,651 bytes are compared. This is a lower bound for
@@ -64,7 +64,8 @@ the [interpreted vectors](../RE-001-node115-vaults-behavior-vectors/README.md).
 
 `decoder` and the action-type decoders cite their derive string
 (`derive:struct Vault with 13 elements`). serde passes it as `&&str`, so the
-verifier follows the relocated pointer.
+verifier follows the relocated pointer. `loads:X` means the function loads a relocated slot whose target is X,
+for a call through a register.
 
 Findings that change earlier assumptions:
 
@@ -72,8 +73,8 @@ Findings that change earlier assumptions:
   0x2c3f5e0, 0x5594f60, 0x55988f0) carry `l1/src/exchange/impl_vault.rs`
   Locations. They belong to exchange, not to vaults.
 - 70 functions were allocated to vaults by address. Seven are bodies and 21
-  are derive output. Four are drop glue, one is a library generic, 35 belong
-  to other components (most of them leads, marked `?`) and two are open.
+  are derive output. Four are drop glue, one is a library generic, 34 belong
+  to other components (most of them leads, marked `?`) and three are open.
 - 0x47d4cd0 holds `struct UserState with 4 elements` and is not vaults.
 
 An owner with a question mark is a lead taken from callers or keys. It has
@@ -100,7 +101,7 @@ It does not see computed calls. Raw output is in [offline.log](offline.log).
 
 ## Next step
 
-Settle the nine open rows, starting with the three callers-only helpers of the
-SubAccountTracker and VaultRelationship decoders and the three field clones
-under the enum serializer 0x4d8ead0. Propose the 24 foundation registrations
-for vaults. Then set a denominator.
+Settle the six open rows: the three functions registered under vaults but
+called mostly from outside `l1/vault` (0x14ca350, 0x369a210, 0x3714110) and the
+three field clones under the enum serializer 0x4d8ead0. Propose the 24
+foundation registrations for vaults. Then set a denominator.

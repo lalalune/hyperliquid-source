@@ -75,6 +75,8 @@ def holds(start, token):
         return int(value, 16) in extents and start in facts(int(value, 16))[0]
     if kind == "loc":
         return any(location(v).endswith(value) for v in refs)
+    if kind == "loads":
+        return any(SLOT.get(v) == int(value, 16) for v in refs)
     if kind == "vtable":
         return int(value, 16) in refs
     if kind == "key":
@@ -96,7 +98,7 @@ def check(row):
 
 def shifted(token):
     kind, _, value = token.partition(":")
-    if kind in ("caller", "calls", "vtable"):
+    if kind in ("caller", "calls", "loads", "vtable"):
         return "%s:%#x" % (kind, int(value, 16) + 1)
     if kind == "loc":
         return token + "0"
