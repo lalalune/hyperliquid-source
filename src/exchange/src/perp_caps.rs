@@ -129,7 +129,7 @@ impl Exchange {
                     limits: *limits,
                     asset: schema
                         .asset_to_oi_cap
-                        .get(&key)
+                        .get(&u64::from(key))
                         .copied()
                         .map(amount)
                         .transpose()?,

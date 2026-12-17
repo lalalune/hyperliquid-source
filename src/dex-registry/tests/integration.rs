@@ -747,7 +747,7 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
 /// uint value), not as a MessagePack map.
 #[test]
 fn asset_to_oi_cap_is_an_array_of_uint_pairs() {
-    let schema = |caps: BTreeMap<u32, u64>| Hip3Schema {
+    let schema = |caps: BTreeMap<u64, u64>| Hip3Schema {
         name: String::new(),
         full_name: String::new(),
         deployer: [0; 20],
@@ -785,7 +785,7 @@ fn asset_to_oi_cap_is_an_array_of_uint_pairs() {
         (2, 0x80),
         (0x100, 0xffff),
         (0x1_0000, 0x1_0000_0000),
-        (u32::MAX, u64::MAX),
+        (u64::from(u32::MAX), u64::MAX),
     ]);
     let mut oi = vec![0x95];
     oi.extend_from_slice(&[0x92, 0x01, 0x7f]);
@@ -798,8 +798,8 @@ fn asset_to_oi_cap_is_an_array_of_uint_pairs() {
     assert_eq!(encode(&schema(widths), WireMode::Array), array_bytes(&oi));
 
     // Header boundary at 16 entries: 0x9f, then 0xdc with a big-endian u16.
-    for (n, header) in [(15_u32, vec![0x9f]), (16, vec![0xdc, 0x00, 0x10])] {
-        let caps: BTreeMap<u32, u64> = (0..n).map(|k| (k, 0)).collect();
+    for (n, header) in [(15_u64, vec![0x9f]), (16, vec![0xdc, 0x00, 0x10])] {
+        let caps: BTreeMap<u64, u64> = (0..n).map(|k| (k, 0)).collect();
         let mut oi = header;
         for k in 0..n {
             oi.extend_from_slice(&[0x92, k as u8, 0x00]);
