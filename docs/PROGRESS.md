@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,279,475 | 1,670 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,331,709 | 1,713 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 29,019 | 120 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 39,292 | 95 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 38,654 | 110 |
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,519,884/83,719,936 bytes (43.62149%). Raw-equal positions: 35,764,185/83,719,936 (42.71884%). Whole ELF reproduced: no.
+Compared .text: 36,572,118/83,719,936 bytes (43.68388%). Raw-equal positions: 35,814,270/83,719,936 (42.77866%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,805 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,848 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -7587,6 +7587,49 @@ Of 135,313 node #115 unwind-index entries, 90,805 start at the address of a comp
 | [Drop of the rolling record writer, with its last flush, copy (0x51c3960)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x51c3960..0x51c3ac8` | first-party clean-room rebuild | 279/360 (77.50%) |
 | [Drop of the rolling record writer, with its last flush, copy (0x57e1f80)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x57e1f80..0x57e20e8` | first-party clean-room rebuild | 294/360 (81.67%) |
 | [Drop of the rolling record writer, with its last flush, copy (0x5b1f1c0)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x5b1f1c0..0x5b1f328` | first-party clean-room rebuild | 293/360 (81.39%) |
+| [foundation L1Map<u64, Option<u64>>::insert [layout stand-in types] (0x2dbefa0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dbefa0..0x2dbf409` | first-party clean-room rebuild | 1,077/1,129 (95.39%) |
+| [foundation L1Map<[u8; 20], [u64; 9]>::insert [layout stand-in types] (0x2dc0820)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc0820..0x2dc0de7` | first-party clean-room rebuild | 1,423/1,479 (96.21%) |
+| [foundation L1Map<[u8; 32], [u64; 9]>::insert [layout stand-in types] (0x2dc0df0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc0df0..0x2dc1399` | first-party clean-room rebuild | 1,393/1,449 (96.14%) |
+| [foundation L1Map<u64, Option<u64>>::insert [layout stand-in types] (0x2dc1c50)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc1c50..0x2dc20b9` | first-party clean-room rebuild | 1,077/1,129 (95.39%) |
+| [foundation L1Map<[u8; 20], (u64, bool)>::insert [layout stand-in types] (0x2dc20c0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc20c0..0x2dc25c9` | first-party clean-room rebuild | 1,233/1,289 (95.66%) |
+| [foundation L1Map<u64, [u32; 4]>::insert [layout stand-in types] (0x2dc25d0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc25d0..0x2dc2a52` | first-party clean-room rebuild | 1,102/1,154 (95.49%) |
+| [foundation L1Map<u64, Pair<Option<u64>, [u64; 20]>>::insert [layout stand-in types] (0x2dc3900)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc3900..0x2dc3dda` | first-party clean-room rebuild | 1,182/1,242 (95.17%) |
+| [foundation L1Map<u64, u64>::insert [layout stand-in types] (0x2dc3ef0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc3ef0..0x2dc432d` | first-party clean-room rebuild | 1,033/1,085 (95.21%) |
+| [foundation L1Map<[u8; 20], [u64; 9]>::insert [layout stand-in types] (0x2dc4720)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc4720..0x2dc4ce7` | first-party clean-room rebuild | 1,423/1,479 (96.21%) |
+| [foundation L1Map<u64, NonZeroU64>::insert [layout stand-in types] (0x2dc5890)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc5890..0x2dc5cc8` | first-party clean-room rebuild | 1,028/1,080 (95.19%) |
+| [foundation L1Map<u64, Three>::insert [layout stand-in types] (0x2dc5cd0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc5cd0..0x2dc60f8` | first-party clean-room rebuild | 1,012/1,064 (95.11%) |
+| [foundation L1Map<[u8; 20], u64>::insert [layout stand-in types] (0x2dc89a0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc89a0..0x2dc8e84` | first-party clean-room rebuild | 1,196/1,252 (95.53%) |
+| [foundation L1Map<u64, [u32; 4]>::insert [layout stand-in types] (0x2dc9370)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x2dc9370..0x2dc97f2` | first-party clean-room rebuild | 1,102/1,154 (95.49%) |
+| [foundation L1Map<[u8; 20], Pair<Option<u32>, [u64; 7]>>::insert [layout stand-in types] (0x3cd8e70)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3cd8e70..0x3cd9404` | first-party clean-room rebuild | 1,375/1,428 (96.29%) |
+| [foundation L1Map<u64, u64>::insert [layout stand-in types] (0x3cd95b0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3cd95b0..0x3cd99ed` | first-party clean-room rebuild | 1,036/1,085 (95.48%) |
+| [foundation L1Map<[u8; 20], bool>::insert [layout stand-in types] (0x3cd99f0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3cd99f0..0x3cd9ed8` | first-party clean-room rebuild | 1,203/1,256 (95.78%) |
+| [foundation L1Map<u64, u64>::insert [layout stand-in types] (0x3cdc4e0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3cdc4e0..0x3cdc91d` | first-party clean-room rebuild | 1,036/1,085 (95.48%) |
+| [foundation L1Map<u64, [u8; 20]>::insert [layout stand-in types] (0x3cdc920)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3cdc920..0x3cdcda8` | first-party clean-room rebuild | 1,111/1,160 (95.78%) |
+| [foundation L1Map<u64, [u64; 3]>::insert [layout stand-in types] (0x3cdcdb0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3cdcdb0..0x3cdd240` | first-party clean-room rebuild | 1,119/1,168 (95.80%) |
+| [foundation L1Map<u64, Option<[u64; 3]>>::insert [layout stand-in types] (0x3cdd240)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3cdd240..0x3cdd6f9` | first-party clean-room rebuild | 1,160/1,209 (95.95%) |
+| [foundation L1Map<[u8; 32], [u64; 9]>::insert [layout stand-in types] (0x3cddd50)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3cddd50..0x3cde2f9` | first-party clean-room rebuild | 1,396/1,449 (96.34%) |
+| [foundation L1Map<u64, u64>::insert [layout stand-in types] (0x3cde300)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3cde300..0x3cde73d` | first-party clean-room rebuild | 1,036/1,085 (95.48%) |
+| [foundation L1Map<u64, u64>::insert [layout stand-in types] (0x3cdfaa0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3cdfaa0..0x3cdfedd` | first-party clean-room rebuild | 1,036/1,085 (95.48%) |
+| [foundation L1Map<u64, NonZeroU64>::insert [layout stand-in types] (0x3ce0680)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3ce0680..0x3ce0ab8` | first-party clean-room rebuild | 1,031/1,080 (95.46%) |
+| [foundation L1Map<[u8; 20], AddressChoice>::insert [layout stand-in types] (0x3ce1080)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3ce1080..0x3ce15ad` | first-party clean-room rebuild | 1,272/1,325 (96.00%) |
+| [foundation L1Map<[u8; 20], Pair<NonZeroU64, [u64; 2]>>::insert [layout stand-in types] (0x3ce27c0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3ce27c0..0x3ce2d01` | first-party clean-room rebuild | 1,292/1,345 (96.06%) |
+| [foundation L1Map<u64, [u64; 9]>::insert [layout stand-in types] (0x3ce39d0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3ce39d0..0x3ce3ede` | first-party clean-room rebuild | 1,245/1,294 (96.21%) |
+| [foundation L1Map<[u8; 20], Pair<NonZeroU32, [u32; 2]>>::insert [layout stand-in types] (0x3ce3ee0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3ce3ee0..0x3ce43fc` | first-party clean-room rebuild | 1,255/1,308 (95.95%) |
+| [foundation L1Map<u64, [u32; 4]>::insert [layout stand-in types] (0x3ce4400)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x3ce4400..0x3ce4882` | first-party clean-room rebuild | 1,105/1,154 (95.75%) |
+| [foundation L1Map<u64, [u8; 32]>::insert [layout stand-in types] (0x4dce8b0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dce8b0..0x4dced3e` | first-party clean-room rebuild | 1,121/1,166 (96.14%) |
+| [foundation L1Map<u64, Option<u64>>::insert [layout stand-in types] (0x4dd0660)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd0660..0x4dd0ac9` | first-party clean-room rebuild | 1,084/1,129 (96.01%) |
+| [foundation L1Map<u64, Pair<Pair<[u64; 4], Pair<u16, bool>>, [u64; 8]>>::insert [layout stand-in types] (0x4dd1790)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd1790..0x4dd1ce0` | first-party clean-room rebuild | 1,315/1,360 (96.69%) |
+| [foundation L1Map<u64, Pair<Option<u64>, [u64; 20]>>::insert [layout stand-in types] (0x4dd2ca0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd2ca0..0x4dd317a` | first-party clean-room rebuild | 1,189/1,242 (95.73%) |
+| [foundation L1Map<u64, Option<u64>>::insert [layout stand-in types] (0x4dd3d10)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd3d10..0x4dd4179` | first-party clean-room rebuild | 1,084/1,129 (96.01%) |
+| [foundation L1Map<u64, NonZeroU64>::insert [layout stand-in types] (0x4dd4180)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd4180..0x4dd45b8` | first-party clean-room rebuild | 1,035/1,080 (95.83%) |
+| [foundation L1Map<u64, [u8; 32]>::insert [layout stand-in types] (0x4dd45c0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd45c0..0x4dd4a4e` | first-party clean-room rebuild | 1,121/1,166 (96.14%) |
+| [foundation L1Map<u64, Pair<u64, Pair<bool, [u64; 9]>>>::insert [layout stand-in types] (0x4dd4a50)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd4a50..0x4dd4f7a` | first-party clean-room rebuild | 1,277/1,322 (96.60%) |
+| [foundation L1Map<u64, u64>::insert [layout stand-in types] (0x4dd5560)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd5560..0x4dd599d` | first-party clean-room rebuild | 1,040/1,085 (95.85%) |
+| [foundation L1Map<u64, [u32; 4]>::insert [layout stand-in types] (0x4dd6150)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd6150..0x4dd65d2` | first-party clean-room rebuild | 1,109/1,154 (96.10%) |
+| [foundation L1Map<u64, Three>::insert [layout stand-in types] (0x4dd65e0)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd65e0..0x4dd6a08` | first-party clean-room rebuild | 1,019/1,064 (95.77%) |
+| [foundation L1Map<u64, Pair<Pair<[u64; 4], Pair<u16, bool>>, [u64; 8]>>::insert [layout stand-in types] (0x4dd7800)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd7800..0x4dd7d50` | first-party clean-room rebuild | 1,316/1,360 (96.76%) |
+| [foundation L1Map<u64, [u32; 4]>::insert [layout stand-in types] (0x4dd9640)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd9640..0x4dd9ac2` | first-party clean-room rebuild | 1,109/1,154 (96.10%) |
+| [foundation L1Map<u64, Pair<u64, Pair<bool, [u64; 9]>>>::insert [layout stand-in types] (0x4dda630)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dda630..0x4ddab5a` | first-party clean-room rebuild | 1,277/1,322 (96.60%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
