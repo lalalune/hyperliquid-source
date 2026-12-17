@@ -4,6 +4,7 @@
 //! joined to both checkpoint writers in RE-009-node115-checkpoint-to-root-slots.
 //! A missing input must never become an empty or omitted capture in the fold.
 
+mod action_delayer;
 mod address_sets;
 mod agent_tracker;
 mod auctions;
@@ -199,6 +200,7 @@ impl Node115RootReport {
             .chain(agent_tracker::rows(image, allocations))
             .chain(pt::rows(image, allocations))
             .chain(exchange_msc::rows(image, allocations))
+            .chain(action_delayer::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
