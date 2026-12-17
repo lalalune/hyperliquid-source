@@ -8,12 +8,12 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,218,854 | 1,526 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,264,026 | 1,635 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 20,118 | 106 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,568 | 91 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 38,654 | 110 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 123,438 | 351 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 35,131 | 155 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 37,369 | 171 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 554,758 | 1,616 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,036,351 | 2,230 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 206,980 | 244 |
@@ -23,11 +23,11 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 88,955 | 344 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 48,278 | 155 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 60,910 | 160 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 68,874 | 172 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 67,447 | 205 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 488,917 | 485 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 195,319 | 375 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 23,683 | 104 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 29,866 | 119 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 80,897 | 321 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 38,764 | 53 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,313 | 59 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,255,428/83,719,936 bytes (43.30561%). Raw-equal positions: 35,513,720/83,719,936 (42.41967%). Whole ELF reproduced: no.
+Compared .text: 36,316,985/83,719,936 bytes (43.37914%). Raw-equal positions: 35,574,787/83,719,936 (42.49261%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 89,975 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,127 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4594,6 +4594,18 @@ Of 135,313 node #115 unwind-index entries, 89,975 start at the address of a comp
 | [bridge node115-i3917-bridge-w2-3d02a90 (0x3d02a90)](../research/work-items/RE-011-i3917-bridge-fde-wave2/comparison.json) | `0x3d02a90..0x3d02b65` | first-party clean-room rebuild | 210/213 (98.59%) |
 | [bridge node115-i3917-bridge-w2-3d00060 (0x3d00060)](../research/work-items/RE-011-i3917-bridge-fde-wave2/comparison.json) | `0x3d00060..0x3d0013a` | first-party clean-room rebuild | 218/218 (100.00%) |
 | [Validator set member equality (0x392b930)](../research/work-items/RE-011-node115-bridge-identity-batch-19/records.json) | `0x392b930..0x392be20` | Rust 1.95.0 equality of bridge::finalize_set::members::Members, thin LTO, 2 codegen units | 1,240/1,264 (98.10%) |
+| [bridge node115-fp-i3917-bridge-btree-search-linear-4d38b00 (0x4d38b00)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x4d38b00..0x4d38c10` | first-party clean-room rebuild | 272/272 (100.00%) |
+| [bridge node115-fp-i3917-bridge-vd-bsearch-eth-57facc0 (0x57facc0)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x57facc0..0x57fadf7` | first-party clean-room rebuild | 311/311 (100.00%) |
+| [bridge node115-fp-i3917-bridge-slice-bsearch-eth-57e5d80 (0x57e5d80)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x57e5d80..0x57e5f38` | first-party clean-room rebuild | 440/440 (100.00%) |
+| [bridge node115-fp-i3917-bridge-extract-if-next-514e940 (0x514e940)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x514e940..0x514ec38` | first-party clean-room rebuild | 760/760 (100.00%) |
+| [bridge node115-fp-i3917-bridge-extract-if-next-514ec40 (0x514ec40)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x514ec40..0x514ef38` | first-party clean-room rebuild | 760/760 (100.00%) |
+| [bridge node115-fp-i3917-bridge-vd-bsearch-req-57f96f0 (0x57f96f0)](../research/work-items/RE-011-i3917-bridge-fde-wave1/comparison.json) | `0x57f96f0..0x57f9a1c` | first-party clean-room rebuild | 812/812 (100.00%) |
+| [bridge node115-i3917-bridge-w4-5345700 (0x5345700)](../research/work-items/RE-011-i3917-bridge-fde-wave4/comparison.json) | `0x5345700..0x534589f` | first-party clean-room rebuild | 415/415 (100.00%) |
+| [bridge node115-i3917-bridge-w4-5b9dab0 (0x5b9dab0)](../research/work-items/RE-011-i3917-bridge-fde-wave4/comparison.json) | `0x5b9dab0..0x5b9de08` | first-party clean-room rebuild | 856/856 (100.00%) |
+| [bridge node115-i3917-bridge-w5-4de0010 (0x4de0010)](../research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json) | `0x4de0010..0x4de02c3` | first-party clean-room rebuild | 682/691 (98.70%) |
+| [bridge node115-i3917-bridge-w5-4de15e0 (0x4de15e0)](../research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json) | `0x4de15e0..0x4de1989` | first-party clean-room rebuild | 931/937 (99.36%) |
+| [bridge node115-i3917-bridge-w5-4de2a50 (0x4de2a50)](../research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json) | `0x4de2a50..0x4de2df9` | first-party clean-room rebuild | 931/937 (99.36%) |
+| [bridge node115-i3917-bridge-w5-5b9ccf0 (0x5b9ccf0)](../research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json) | `0x5b9ccf0..0x5b9cff5` | first-party clean-room rebuild | 765/773 (98.97%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
@@ -7383,6 +7395,115 @@ Of 135,313 node #115 unwind-index entries, 89,975 start at the address of a comp
 | [executed vec drop far (round-outcome map, 0x5a4eda0)](../research/work-items/RE-009-node115-abci-round-outcome-map/compiled.json) | `0x5a4eda0..0x5a4ee91` | Rust sysroot generic over a clean-room layout | 214/241 (88.80%) |
 | [executed vec drop far (round-outcome map, 0x56373e0)](../research/work-items/RE-009-node115-abci-round-outcome-map/compiled.json) | `0x56373e0..0x56374d1` | Rust sysroot generic over a clean-room layout | 214/241 (88.80%) |
 | [foundation L1Map<[u8; 32], 72-byte value with drop>::entry [src/node115-base/src/l1_map.rs verbatim; layout-equivalent K/V, original node types unknown] (0x2db2090)](../research/work-items/RE-008-node115-l1map-entry-layouts/records.json) | `0x2db2090..0x2db23e4` | first-party clean-room rebuild | 808/852 (94.84%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x2e340b0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e340b0..0x2e3424a` | first-party clean-room rebuild | 406/410 (99.02%) |
+| [foundation L1Map<33B entry> Ord::cmp at 0x2e34250](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e34250..0x2e34413` | first-party clean-room rebuild | 447/451 (99.11%) |
+| [foundation L1Map<56B entry> Ord::cmp at 0x2e34420](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e34420..0x2e345be` | first-party clean-room rebuild | 410/414 (99.03%) |
+| [foundation L1Map<16B entry> Ord::cmp at 0x2e345c0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e345c0..0x2e3475a` | first-party clean-room rebuild | 406/410 (99.02%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x2e34760](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e34760..0x2e34917` | first-party clean-room rebuild | 436/439 (99.32%) |
+| [foundation L1Map<21B entry> Ord::cmp at 0x2e34920](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e34920..0x2e34ad7` | first-party clean-room rebuild | 435/439 (99.09%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x2e34ae0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e34ae0..0x2e34c97` | first-party clean-room rebuild | 435/439 (99.09%) |
+| [foundation L1Map<72B entry> Ord::cmp at 0x2e34ca0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e34ca0..0x2e34e44` | first-party clean-room rebuild | 416/420 (99.05%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x2e34e50](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e34e50..0x2e35007` | first-party clean-room rebuild | 435/439 (99.09%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x2e35010](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e35010..0x2e351aa` | first-party clean-room rebuild | 406/410 (99.02%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x2e351b0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e351b0..0x2e3534a` | first-party clean-room rebuild | 406/410 (99.02%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x2e35350](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e35350..0x2e354ea` | first-party clean-room rebuild | 406/410 (99.02%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x2e354f0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e354f0..0x2e3568a` | first-party clean-room rebuild | 406/410 (99.02%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x2e35690](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e35690..0x2e3582a` | first-party clean-room rebuild | 406/410 (99.02%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x2e35830](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e35830..0x2e359ca` | first-party clean-room rebuild | 406/410 (99.02%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x2e359d0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e359d0..0x2e35b87` | first-party clean-room rebuild | 435/439 (99.09%) |
+| [foundation L1Map<56B entry> PartialEq::eq at 0x2e39550](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e39550..0x2e396e1` | first-party clean-room rebuild | 397/401 (99.00%) |
+| [foundation L1Map<16B entry> PartialEq::eq at 0x2e396f0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e396f0..0x2e3987f` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x2e39880](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e39880..0x2e39a0f` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x2e39a10](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e39a10..0x2e39b9f` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<33B entry> PartialEq::eq at 0x2e39ba0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e39ba0..0x2e39d54` | first-party clean-room rebuild | 432/436 (99.08%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x2e39d60](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e39d60..0x2e39eef` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<16B entry> PartialEq::eq at 0x2e39ef0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e39ef0..0x2e3a07f` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<24B entry> PartialEq::eq at 0x2e3a080](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3a080..0x2e3a217` | first-party clean-room rebuild | 403/407 (99.02%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x2e3a220](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3a220..0x2e3a3af` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<48B entry> PartialEq::eq at 0x2e3a3b0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3a3b0..0x2e3a559` | first-party clean-room rebuild | 421/425 (99.06%) |
+| [foundation L1Map<21B entry> PartialEq::eq at 0x2e3a560](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3a560..0x2e3a709` | first-party clean-room rebuild | 421/425 (99.06%) |
+| [foundation L1Map<16B entry> PartialEq::eq at 0x2e3a710](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3a710..0x2e3a89f` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<72B entry> PartialEq::eq at 0x2e3a8a0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3a8a0..0x2e3aa37` | first-party clean-room rebuild | 403/407 (99.02%) |
+| [foundation L1Map<24B entry> PartialEq::eq at 0x2e3aa40](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3aa40..0x2e3abd7` | first-party clean-room rebuild | 403/407 (99.02%) |
+| [foundation L1Map<48B entry> PartialEq::eq at 0x2e3abe0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3abe0..0x2e3ad89` | first-party clean-room rebuild | 421/425 (99.06%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x2e3ad90](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3ad90..0x2e3af1f` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x2e3af20](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3af20..0x2e3b0af` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<72B entry> PartialEq::eq at 0x2e3b0b0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3b0b0..0x2e3b247` | first-party clean-room rebuild | 403/407 (99.02%) |
+| [foundation L1Map<48B entry> PartialEq::eq at 0x2e3b250](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3b250..0x2e3b3f9` | first-party clean-room rebuild | 421/425 (99.06%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x2e3b400](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3b400..0x2e3b58f` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x2e3b590](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3b590..0x2e3b71f` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<48B entry> PartialEq::eq at 0x2e3b720](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3b720..0x2e3b8c9` | first-party clean-room rebuild | 421/425 (99.06%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x2e3b8d0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3b8d0..0x2e3ba5f` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<56B entry> PartialEq::eq at 0x2e3ba60](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3ba60..0x2e3bbf1` | first-party clean-room rebuild | 397/401 (99.00%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x2e3bc00](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3bc00..0x2e3bd8f` | first-party clean-room rebuild | 395/399 (99.00%) |
+| [foundation L1Map<24B entry> PartialEq::eq at 0x2e3bd90](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3bd90..0x2e3bf27` | first-party clean-room rebuild | 403/407 (99.02%) |
+| [foundation L1Map<22B entry> PartialEq::eq at 0x2e3bf30](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x2e3bf30..0x2e3c0ea` | first-party clean-room rebuild | 438/442 (99.10%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x3d1af20](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1af20..0x3d1b0d7` | first-party clean-room rebuild | 436/439 (99.32%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x3d1b0e0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1b0e0..0x3d1b297` | first-party clean-room rebuild | 436/439 (99.32%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x3d1b2a0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1b2a0..0x3d1b43a` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x3d1b440](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1b440..0x3d1b5da` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x3d1b5e0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1b5e0..0x3d1b797` | first-party clean-room rebuild | 436/439 (99.32%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x3d1b7a0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1b7a0..0x3d1b93a` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x3d1b940](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1b940..0x3d1baf7` | first-party clean-room rebuild | 436/439 (99.32%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x3d1bb00](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1bb00..0x3d1bc9a` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<56B entry> Ord::cmp at 0x3d1bca0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1bca0..0x3d1be3e` | first-party clean-room rebuild | 411/414 (99.28%) |
+| [foundation L1Map<16B entry> Ord::cmp at 0x3d1be40](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1be40..0x3d1bfda` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<21B entry> Ord::cmp at 0x3d1bfe0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1bfe0..0x3d1c197` | first-party clean-room rebuild | 436/439 (99.32%) |
+| [foundation L1Map<72B entry> Ord::cmp at 0x3d1c1a0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1c1a0..0x3d1c344` | first-party clean-room rebuild | 417/420 (99.29%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x3d1c350](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1c350..0x3d1c4ea` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<33B entry> Ord::cmp at 0x3d1c4f0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1c4f0..0x3d1c6b3` | first-party clean-room rebuild | 448/451 (99.33%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x3d1c6c0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d1c6c0..0x3d1c85a` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x3d224e0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d224e0..0x3d2266f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x3d22670](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d22670..0x3d227ff` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<24B entry> PartialEq::eq at 0x3d22800](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d22800..0x3d22997` | first-party clean-room rebuild | 404/407 (99.26%) |
+| [foundation L1Map<16B entry> PartialEq::eq at 0x3d229a0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d229a0..0x3d22b2f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<21B entry> PartialEq::eq at 0x3d22b30](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d22b30..0x3d22cd9` | first-party clean-room rebuild | 422/425 (99.29%) |
+| [foundation L1Map<24B entry> PartialEq::eq at 0x3d22ce0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d22ce0..0x3d22e77` | first-party clean-room rebuild | 404/407 (99.26%) |
+| [foundation L1Map<48B entry> PartialEq::eq at 0x3d22e80](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d22e80..0x3d23029` | first-party clean-room rebuild | 422/425 (99.29%) |
+| [foundation L1Map<56B entry> PartialEq::eq at 0x3d23030](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d23030..0x3d231c1` | first-party clean-room rebuild | 398/401 (99.25%) |
+| [foundation L1Map<48B entry> PartialEq::eq at 0x3d231d0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d231d0..0x3d23379` | first-party clean-room rebuild | 422/425 (99.29%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x3d23380](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d23380..0x3d2350f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x3d23510](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d23510..0x3d2369f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<16B entry> PartialEq::eq at 0x3d236a0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d236a0..0x3d2382f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x3d23830](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d23830..0x3d239bf` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<72B entry> PartialEq::eq at 0x3d239c0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d239c0..0x3d23b57` | first-party clean-room rebuild | 404/407 (99.26%) |
+| [foundation L1Map<48B entry> PartialEq::eq at 0x3d23b60](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d23b60..0x3d23d09` | first-party clean-room rebuild | 422/425 (99.29%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x3d23d10](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d23d10..0x3d23e9f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<33B entry> PartialEq::eq at 0x3d23ea0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d23ea0..0x3d24054` | first-party clean-room rebuild | 433/436 (99.31%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x3d24060](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d24060..0x3d241ef` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x3d241f0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d241f0..0x3d2437f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<22B entry> PartialEq::eq at 0x3d24380](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d24380..0x3d2453a` | first-party clean-room rebuild | 439/442 (99.32%) |
+| [foundation L1Map<56B entry> PartialEq::eq at 0x3d24540](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d24540..0x3d246d1` | first-party clean-room rebuild | 398/401 (99.25%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x3d246e0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d246e0..0x3d2486f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<48B entry> PartialEq::eq at 0x3d24870](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d24870..0x3d24a19` | first-party clean-room rebuild | 422/425 (99.29%) |
+| [foundation L1Map<72B entry> PartialEq::eq at 0x3d24a20](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x3d24a20..0x3d24bb7` | first-party clean-room rebuild | 404/407 (99.26%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x4e01bb0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e01bb0..0x4e01d67` | first-party clean-room rebuild | 436/439 (99.32%) |
+| [foundation L1Map<33B entry> Ord::cmp at 0x4e01d70](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e01d70..0x4e01f33` | first-party clean-room rebuild | 448/451 (99.33%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x4e01f40](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e01f40..0x4e020da` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x4e020e0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e020e0..0x4e0227a` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x4e02280](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e02280..0x4e02437` | first-party clean-room rebuild | 436/439 (99.32%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x4e02440](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e02440..0x4e025f7` | first-party clean-room rebuild | 436/439 (99.32%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x4e02600](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e02600..0x4e0279a` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<16B entry> Ord::cmp at 0x4e027a0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e027a0..0x4e0293a` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<21B entry> Ord::cmp at 0x4e02940](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e02940..0x4e02af7` | first-party clean-room rebuild | 436/439 (99.32%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x4e02b00](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e02b00..0x4e02c9a` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x4e02ca0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e02ca0..0x4e02e3a` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<56B entry> Ord::cmp at 0x4e02e40](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e02e40..0x4e02fde` | first-party clean-room rebuild | 411/414 (99.28%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x4e02fe0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e02fe0..0x4e0317a` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<48B entry> Ord::cmp at 0x4e03330](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e03330..0x4e034e7` | first-party clean-room rebuild | 436/439 (99.32%) |
+| [foundation L1Map<32B entry> Ord::cmp at 0x4e034f0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e034f0..0x4e0368a` | first-party clean-room rebuild | 407/410 (99.27%) |
+| [foundation L1Map<72B entry> PartialEq::eq at 0x4e05fe0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e05fe0..0x4e06177` | first-party clean-room rebuild | 404/407 (99.26%) |
+| [foundation L1Map<24B entry> PartialEq::eq at 0x4e06630](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e06630..0x4e067c7` | first-party clean-room rebuild | 404/407 (99.26%) |
+| [foundation L1Map<24B entry> PartialEq::eq at 0x4e06b40](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e06b40..0x4e06cd7` | first-party clean-room rebuild | 405/407 (99.51%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x4e06ce0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e06ce0..0x4e06e6f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<22B entry> PartialEq::eq at 0x4e06e70](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e06e70..0x4e0702a` | first-party clean-room rebuild | 439/442 (99.32%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x4e07390](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e07390..0x4e0751f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x4e07520](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e07520..0x4e076af` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<24B entry> PartialEq::eq at 0x4e076b0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e076b0..0x4e07847` | first-party clean-room rebuild | 404/407 (99.26%) |
+| [foundation L1Map<24B entry> PartialEq::eq at 0x4e07b70](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e07b70..0x4e07d07` | first-party clean-room rebuild | 404/407 (99.26%) |
+| [foundation L1Map<32B entry> PartialEq::eq at 0x4e07ec0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e07ec0..0x4e0804f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [foundation L1Map<56B entry> PartialEq::eq at 0x4e086d0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e086d0..0x4e08861` | first-party clean-room rebuild | 398/401 (99.25%) |
+| [foundation L1Map<16B entry> PartialEq::eq at 0x4e08a20](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e08a20..0x4e08baf` | first-party clean-room rebuild | 396/399 (99.25%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -7650,6 +7771,21 @@ Of 135,313 node #115 unwind-index entries, 89,975 start at the address of a comp
 | [l1-shared <StrSub as PartialEq>::eq at 0x532fe30](../research/work-items/RE-001-i3914-l1-shared-drops-and-cmp-wave1/records.json) | `0x532fe30..0x532fe7a` | first-party clean-room rebuild | 70/74 (94.59%) |
 | [l1-shared <StrSub as Ord>::cmp at 0x532ee30](../research/work-items/RE-001-i3914-l1-shared-drops-and-cmp-wave1/records.json) | `0x532ee30..0x532ee8e` | first-party clean-room rebuild | 90/94 (95.74%) |
 | [l1-shared <OptStrU64U8 as PartialEq>::eq at 0x5429c60](../research/work-items/RE-001-i3914-l1-shared-drops-and-cmp-wave1/records.json) | `0x5429c60..0x5429cc9` | first-party clean-room rebuild | 105/105 (100.00%) |
+| [l1-shared L1Map<72B entry> Ord::cmp at 0x4e03180](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e03180..0x4e03324` | first-party clean-room rebuild | 417/420 (99.29%) |
+| [l1-shared L1Map<32B entry> PartialEq::eq at 0x4e06180](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e06180..0x4e0630f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [l1-shared L1Map<32B entry> PartialEq::eq at 0x4e06310](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e06310..0x4e0649f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [l1-shared L1Map<32B entry> PartialEq::eq at 0x4e064a0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e064a0..0x4e0662f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [l1-shared L1Map<33B entry> PartialEq::eq at 0x4e067d0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e067d0..0x4e06984` | first-party clean-room rebuild | 433/436 (99.31%) |
+| [l1-shared L1Map<48B entry> PartialEq::eq at 0x4e06990](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e06990..0x4e06b39` | first-party clean-room rebuild | 423/425 (99.53%) |
+| [l1-shared L1Map<48B entry> PartialEq::eq at 0x4e07030](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e07030..0x4e071d9` | first-party clean-room rebuild | 422/425 (99.29%) |
+| [l1-shared L1Map<48B entry> PartialEq::eq at 0x4e071e0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e071e0..0x4e07389` | first-party clean-room rebuild | 422/425 (99.29%) |
+| [l1-shared L1Map<32B entry> PartialEq::eq at 0x4e07850](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e07850..0x4e079df` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [l1-shared L1Map<32B entry> PartialEq::eq at 0x4e079e0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e079e0..0x4e07b6f` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [l1-shared L1Map<48B entry> PartialEq::eq at 0x4e07d10](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e07d10..0x4e07eb9` | first-party clean-room rebuild | 422/425 (99.29%) |
+| [l1-shared L1Map<72B entry> PartialEq::eq at 0x4e08050](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e08050..0x4e081e7` | first-party clean-room rebuild | 404/407 (99.26%) |
+| [l1-shared L1Map<56B entry> PartialEq::eq at 0x4e081f0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e081f0..0x4e08381` | first-party clean-room rebuild | 398/401 (99.25%) |
+| [l1-shared L1Map<21B entry> PartialEq::eq at 0x4e08390](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e08390..0x4e08539` | first-party clean-room rebuild | 422/425 (99.29%) |
+| [l1-shared L1Map<16B entry> PartialEq::eq at 0x4e08540](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e08540..0x4e086cf` | first-party clean-room rebuild | 396/399 (99.25%) |
 | [node NodeStreamRole (Evm/Broadcaster) RMP visit_str (0x22e0520)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x22e0520..0x22e058d` | first-party clean-room rebuild | 109/109 (100.00%) |
 | [node NodeStreamRole (Evm/Broadcaster) RMP visit_str (0x3bd37f0)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x3bd37f0..0x3bd385d` | first-party clean-room rebuild | 109/109 (100.00%) |
 | [node NodeStreamRole (Evm/Broadcaster) RMP visit_str (0x54725a0)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x54725a0..0x547260d` | first-party clean-room rebuild | 109/109 (100.00%) |
@@ -7789,6 +7925,22 @@ Of 135,313 node #115 unwind-index entries, 89,975 start at the address of a comp
 | [core::ptr::drop_in_place::<Vec<Elem400>> (#3927 wave5)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave5/records.json) | `0x5a4f080..0x5a4f0dc` | first-party clean-room rebuild | 89/92 (96.74%) |
 | [core::ptr::drop_in_place::<TriEnum> (#3927 wave5)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave5/records.json) | `0x5a4bb50..0x5a4bb7f` | first-party clean-room rebuild | 43/47 (91.49%) |
 | [node/src/connections.rs:571:5 tokio::spawn(async move {..}) wrapper (0x5a64350)](../research/work-items/RE-012-node115-gossip-spawn-wrapper/comparison.json) | `0x5a64350..0x5a645dd` | first-party clean-room rebuild | 568/653 (86.98%) |
+| [Duration RMP deserialize entry (marker peek/decode + finite >= 0.0 guard, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5656770..0x56568b6` | first-party clean-room rebuild | 322/326 (98.77%) |
+| [core::ptr::drop_in_place::<ThreeWayBoxDyn> (node-runtime instance 1, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5a4b130..0x5a4b1fb` | first-party clean-room rebuild | 194/203 (95.57%) |
+| [core::ptr::drop_in_place::<ThreeWayBoxDyn> (node-runtime instance 2, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5a4b200..0x5a4b2cb` | first-party clean-room rebuild | 194/203 (95.57%) |
+| [core::ptr::drop_in_place::<ThreeWayBoxDyn> (node-runtime instance 3, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5a4de30..0x5a4defb` | first-party clean-room rebuild | 194/203 (95.57%) |
+| [core::ptr::drop_in_place::<Vec72Niche> (node-runtime CGU 4, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5a4e610..0x5a4e69a` | first-party clean-room rebuild | 136/138 (98.55%) |
+| [core::ptr::drop_in_place::<Vec72Niche> (node-runtime CGU 2, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x2c9b050..0x2c9b0da` | first-party clean-room rebuild | 135/138 (97.83%) |
+| [core::ptr::drop_in_place::<Vec72Niche> (node-runtime CGU 1, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x2ab5f90..0x2ab601a` | first-party clean-room rebuild | 135/138 (97.83%) |
+| [core::ptr::drop_in_place::<Vec72Niche> (node-runtime CGU 3, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5636e60..0x5636eea` | first-party clean-room rebuild | 136/138 (98.55%) |
+| [core::ptr::drop_in_place::<BoxDynEnumWrap> (1-to-1 unique, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5a51cf0..0x5a51d7a` | first-party clean-room rebuild | 138/138 (100.00%) |
+| [core::ptr::drop_in_place::<Box376OrArc> (node-runtime CGU 2, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5a4e770..0x5a4e7f4` | first-party clean-room rebuild | 132/132 (100.00%) |
+| [core::ptr::drop_in_place::<Box376OrArc> (node-runtime CGU 1, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x2c9b1b0..0x2c9b234` | first-party clean-room rebuild | 132/132 (100.00%) |
+| [core::ptr::drop_in_place::<Arr3Big608> (1-to-1 unique, #3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5a51670..0x5a516ec` | first-party clean-room rebuild | 116/124 (93.55%) |
+| [core::ptr::drop_in_place::<Vec32MidTail> (#3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5a50110..0x5a5016e` | first-party clean-room rebuild | 94/94 (100.00%) |
+| [core::ptr::drop_in_place::<Vec32Tail> (#3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5a509e0..0x5a50a0d` | first-party clean-room rebuild | 45/45 (100.00%) |
+| [core::ptr::drop_in_place::<NicheVec80> (#3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5a51500..0x5a5152b` | first-party clean-room rebuild | 43/43 (100.00%) |
+| [core::ptr::drop_in_place::<NicheVec41> (#3927 wave6)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/records.json) | `0x5a51530..0x5a5155b` | first-party clean-room rebuild | 43/43 (100.00%) |
 | [l1/book Tif RMP visit_str (0x25cee60)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25cee60..0x25cef45` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x4447430)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4447430..0x4447515` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x5171260)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5171260..0x5171345` | first-party clean-room rebuild | 229/229 (100.00%) |
