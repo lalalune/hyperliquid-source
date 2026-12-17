@@ -302,9 +302,39 @@ pub fn vault_amount_from_rows(
     Ok((result, converted))
 }
 
+/// Second map value in the amount helper. Only the first word of each
+/// three-word value is interpreted. Deque keys must be sorted and unique.
+#[derive(Clone, Copy, Debug)]
+pub enum HeldStore<'a> {
+    Deque(&'a std::collections::VecDeque<[u64; 4]>),
+    Tree(&'a std::collections::BTreeMap<u64, [u64; 3]>),
+}
+
+/// 0x44a94dd..0x44a95bf selects the default only on a missing map
+/// value. A selected store without key zero contributes zero.
+pub fn held_amount(store: Option<HeldStore<'_>>, default: HeldStore<'_>) -> u64 {
+    match store.unwrap_or(default) {
+        HeldStore::Deque(rows) => rows
+            .binary_search_by_key(&0, |row| row[0])
+            .ok()
+            .and_then(|index| rows.get(index))
+            .map_or(0, |row| row[1]),
+        HeldStore::Tree(rows) => rows.get(&0).map_or(0, |value| value[0]),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_zero_does_not_retry_the_default_store() {
+        let default = std::collections::BTreeMap::from([(0, [713, 1, 2])]);
+        let fallback = HeldStore::Tree(&default);
+        let entries = std::collections::VecDeque::from([[1, 999, 0, 0]]);
+        assert_eq!(held_amount(None, fallback), 713);
+        assert_eq!(held_amount(Some(HeldStore::Deque(&entries)), fallback), 0);
+    }
 
     #[test]
     fn selected_cell_converts_tagged_rows_before_adding_held_amount() {
