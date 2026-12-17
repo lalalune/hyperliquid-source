@@ -1,0 +1,260 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_base": "43824a1ac56deeff2756c6f8b1ad7f61cef483ba",
+  "fde": {
+    "fde": 18437640,
+    "cie": 17028612,
+    "start": 46815264,
+    "end": 46815576,
+    "lsda": 2573152
+  },
+  "body_sha256": "33de2a277fa4e6d064743f558c73186d24732067832efae9dc13525e7269850a",
+  "lsda_call_sites": [
+    [
+      46815340,
+      46815369,
+      46815469,
+      0
+    ],
+    [
+      46815376,
+      46815381,
+      46815492,
+      0
+    ],
+    [
+      46815479,
+      46815484,
+      46815486,
+      1
+    ],
+    [
+      46815484,
+      46815576,
+      0,
+      0
+    ]
+  ],
+  "helpers": {
+    "0x5ce8da0": "D",
+    "0x5ce86d0": "A",
+    "0x635de30": "F",
+    "0x1680cab": "!",
+    "0x2ca0790": "T",
+    "0x63f0a50": "R"
+  },
+  "helper_fdes": [
+    {
+      "fde": 20787752,
+      "cie": 17028612,
+      "start": 97422752,
+      "end": 97423553,
+      "lsda": 4207948,
+      "sha256": "38ec04053f38c9d066a72efbcf4c0ed66ef6971358693c9795435ad7047f24cc"
+    },
+    {
+      "fde": 20787484,
+      "cie": 17028612,
+      "start": 97421008,
+      "end": 97421397,
+      "lsda": 4207736,
+      "sha256": "f2d46c4bab49956f4f9a850aefd7b04d9a9ccce8bd2d1b7a00f44bf1954284ce"
+    },
+    {
+      "fde": 16964040,
+      "cie": 13266648,
+      "start": 104193584,
+      "end": 104193749,
+      "lsda": null,
+      "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+    },
+    {
+      "fde": 13381724,
+      "cie": 13266648,
+      "start": 23596203,
+      "end": 23596223,
+      "lsda": null,
+      "sha256": "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7"
+    },
+    {
+      "fde": 18433848,
+      "cie": 17028612,
+      "start": 46794640,
+      "end": 46794776,
+      "lsda": 2571000,
+      "sha256": "822e344d7f1a38846b7da399bcf1728c8358ece0d2a2f8865ab7ad5b4b395dff"
+    }
+  ],
+  "got_relocations": {
+    "0x64dfdc8": "0x5ce8da0",
+    "0x64dfdb8": "0x5ce86d0",
+    "0x64df4a0": "0x635de30",
+    "0x64df4c0": "0x1680cab"
+  },
+  "caller": {
+    "site": "0x2ca415d",
+    "bytes": "e8be160000",
+    "argument_offset": "0x1b0",
+    "argument_instruction": "488dbbb0010000"
+  },
+  "checks": [
+    {
+      "opt_level": "0",
+      "cases": 57728,
+      "trace_sha256": "a1a44e9f6421adfe82148071ed713b72b1a6f3a84ea3cc1c19c0aa0b9afa9fb4"
+    },
+    {
+      "opt_level": "3",
+      "cases": 57728,
+      "trace_sha256": "a1a44e9f6421adfe82148071ed713b72b1a6f3a84ea3cc1c19c0aa0b9afa9fb4"
+    }
+  ],
+  "covered_instructions": 80,
+  "total_instructions": 80,
+  "conditional_edges": 26,
+  "instruction_mutations": [
+    {
+      "site": "0x2ca5824",
+      "witness": [
+        2,
+        3,
+        3,
+        3,
+        0,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "site": "0x2ca5831",
+      "witness": [
+        3,
+        3,
+        3,
+        3,
+        0,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "site": "0x2ca583e",
+      "witness": [
+        3,
+        3,
+        3,
+        3,
+        0,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "site": "0x2ca5847",
+      "witness": [
+        3,
+        3,
+        3,
+        3,
+        0,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "site": "0x2ca585a",
+      "witness": [
+        3,
+        3,
+        3,
+        3,
+        0,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "site": "0x2ca5898",
+      "witness": [
+        3,
+        3,
+        3,
+        3,
+        0,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "site": "0x2ca5907",
+      "witness": [
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        1048576
+      ]
+    },
+    {
+      "site": "0x2ca58ce",
+      "witness": [
+        3,
+        3,
+        3,
+        3,
+        0,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "site": "0x2ca5922",
+      "witness": [
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        1048576
+      ]
+    }
+  ],
+  "lsda_mutation_witness": [
+    3,
+    3,
+    3,
+    3,
+    0,
+    1,
+    0,
+    0,
+    2
+  ],
+  "source_sha256": "65ee0855da2a1bac53a0c365681ed3e7b03fc88ed69e2a3e83eed5718cd4cdce",
+  "probe_sha256": "5eebd97b4dd533326d832ee947d73110f6d7b7fc203e2a4baf400ec20966b70d",
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "capstone": "5.0.7"
+  }
+}
