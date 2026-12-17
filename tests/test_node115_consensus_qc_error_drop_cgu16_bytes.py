@@ -19,15 +19,15 @@ class QcErrorDropCgu16Bytes(unittest.TestCase):
         if not mod.TARGET.exists():
             self.skipTest('node 115 artifact not materialized')
         cmps = mod.check()
-        self.assertEqual([(c['bytes'], c['relocation_bytes'], c['raw_equal_bytes']) for c in cmps], [(101, 8, 95), (101, 8, 93)])
+        self.assertEqual([(c['bytes'], c['relocation_bytes'], c['raw_equal_bytes']) for c in cmps], [(101, 8, 95), (101, 8, 93), (101, 8, 95)])
         for c in cmps:
             self.assertEqual(c['equal_non_relocation_bytes'], c['non_relocation_bytes'])
             self.assertTrue(c['relocation_qualified'])
 
     def test_records_and_codegen_unit_control(self):
         recs = json.loads((PACKET / 'records.json').read_text())['records']
-        self.assertEqual([(r['start'], r['end']) for r in recs], [(0x5a4da30, 0x5a4da95), (0x2dfa490, 0x2dfa4f5)])
-        self.assertEqual([len(r['direct_callers']) for r in recs], [11, 21])
+        self.assertEqual([(r['start'], r['end']) for r in recs], [(0x5a4da30, 0x5a4da95), (0x2dfa490, 0x2dfa4f5), (0x56365d0, 0x5636635)])
+        self.assertEqual([len(r['direct_callers']) for r in recs], [11, 21, 6])
         self.assertIn(0x59f979b, [c['pc'] for c in recs[0]['direct_callers']])
         for rec in recs:
             self.assertEqual(rec['control']['codegen_units'], 1)
@@ -37,7 +37,8 @@ class QcErrorDropCgu16Bytes(unittest.TestCase):
     def test_registry_rows(self):
         reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
         for i, (wid, start, end) in enumerate([('node115-fp-re008-qc-error-drop-5a4da30', 0x5a4da30, 0x5a4da95),
-                                               ('node115-fp-re008-qc-error-drop-2dfa490', 0x2dfa490, 0x2dfa4f5)]):
+                                               ('node115-fp-re008-qc-error-drop-2dfa490', 0x2dfa490, 0x2dfa4f5),
+                                               ('node115-fp-re008-qc-error-drop-56365d0', 0x56365d0, 0x5636635)]):
             rows = [w for w in reg['windows'] if w['id'] == wid]
             self.assertEqual(len(rows), 1)
             self.assertEqual((rows[0]['start'], rows[0]['end'], rows[0]['component']), (start, end, 'consensus'))

@@ -53,24 +53,45 @@ the addresses above.
 
 | FDE start | Purpose | Bytes | Raw equal | Non-relocation equal | Result |
 |---|---|---:|---:|---:|---|
-| 0x4774c50 | LockId::track instance | 603 / 603 | 504 | 496 / 512 | unmatched, same extent |
+| 0x4774c50 | LockId::track instance | 603 / 603 | 520 | 512 / 512 | relocation-qualified |
 
-All 16 differing bytes are two exchanged instruction pairs, one per call
-site (offsets 403 and 473): #115 emits `lea rsi,[rdx+0x70]` before
-`mov rax,[r14+0x10]`, the rebuild after. Exchanging them back yields a
-relocation-qualified body; the checker asserts this. It is a stated residual
-and earns no credit. The constructor packet's regressions are unchanged
-(acquisition `0x4770f40` still relocation-qualified; it now binds the
-`track` instance).
+The earlier residual (two exchanged instruction pairs at offsets 403 and
+473, where #115 emits `lea rsi,[rdx+0x70]` before `mov rax,[r14+0x10]`)
+is gone. The source shape that closes it, in the constructor packet's
+[ip_semaphore.rs](../RE-012-node115-ip-semaphore-constructor/net-utils/src/ip_semaphore.rs):
+
+* `LockSite::run` takes registry, address and call site separately. It
+  binds `let lock = &self.0;` first, then builds the `Request`, then calls
+  `lock.worker_scope(..)`.
+* The closure reaches the request through one pointer
+  (`let r = &request;`), so its loads follow use order: registry, address,
+  profile (registry +0x70), then the call-site pointer.
+
+Two constraints decide this shape (see the variant table in
+[offline.log](offline.log)):
+
+* With the closure capturing the request fields by value (the earlier
+  form, or any `move` closure), the closure environment is passed as a
+  24-byte aggregate. Its three loads are emitted before the profile address,
+  which gives the old residual.
+* With the closure holding `&request` but the `Request` built by the
+  caller (`req7`, `inrun_req7`), the wrapper matches but the caller
+  `0x4770f40` regresses: the request stores precede `add rsi,0x50` (the
+  lock identity), while #115 computes the lock identity first. Binding the
+  lock before the request is built inside `run` (`inrun_lockfirst`) fixes
+  both.
+
+The checker now requires a relocation-qualified body. A fresh build also
+leaves the constructor packet's records and `rebuilt.hex` and the timed
+attempt's records byte-identical. The acquisition `0x4770f40` stays
+relocation-qualified and binds the `track` instance at +168.
 
 ## Unknowns and gaps
 
-* The source ordering that schedules the profile LEA first. Tried without
-  effect: binding the profile reference first, passing the registry mutex
-  instead of the registry. Destructuring the request changes the closure
-  captures (worse).
-* The timed attempt itself (`0x47849c0`, 825 bytes) is still a 1,289-byte
-  rebuild; this packet only fixes its call signature.
+* The constructor `0x47710e0` keeps its separate stack-slot residual.
+* Whether #115 spells `run` with three arguments or with an equivalent
+  request built inside it cannot be told apart from these bytes. Only the
+  evaluation order is fixed by the comparison.
 * Relocation identity and whole-ELF equivalence remain open.
 
 ## Reproduce
