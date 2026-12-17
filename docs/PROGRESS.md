@@ -14,12 +14,12 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 62,629 | 140 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 191,440 | 638 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 89,230 | 377 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 591,023 | 1,631 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 877,765 | 1,583 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 591,252 | 1,632 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 878,447 | 1,584 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 244,640 | 350 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 114,587 | 404 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 143,377 | 476 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 160,521 | 597 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 161,039 | 598 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,665 | 400 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 63,759 | 193 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,780 | 182 |
@@ -45,8 +45,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,465,951/5,552,789 (98.44%) | 5,500/8,678 (63.38%) | 8,488/8,678 (97.81%) |
-| node115 | rust-core | 5,565,088/5,653,461 (98.44%) | 9,440/14,656 (64.41%) | 14,360/14,656 (97.98%) |
-| node115 | rust-std | 473,448/489,957 (96.63%) | 593/1,159 (51.16%) | 1,150/1,159 (99.22%) |
+| node115 | rust-core | 5,566,349/5,654,934 (98.43%) | 9,440/14,662 (64.38%) | 14,366/14,662 (97.98%) |
+| node115 | rust-std | 483,811/501,243 (96.52%) | 593/1,168 (50.77%) | 1,159/1,168 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 16,174,596/16,798,473 (96.29%) | 36,402/50,003 (72.80%) | 49,496/50,003 (98.99%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 43,242,828/83,719,936 bytes (51.65177%). Raw-equal positions: 41,998,459/83,719,936 (50.16542%). Whole ELF reproduced: no.
+Compared .text: 43,257,016/83,719,936 bytes (51.66872%). Raw-equal positions: 42,011,387/83,719,936 (50.18086%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 99,469 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 99,487 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -411,7 +411,6 @@ Of 135,313 node #115 unwind-index entries, 99,469 start at the address of a comp
 | [abci rmp_serde serialize_field field 'validator_l1_vote_tracker' (field_92_val_first, 0x2cea710)](../research/work-items/RE-009-i3923-abci-field-serializers-wave1/records.json) | `0x2cea710..0x2cea76c` | first-party clean-room rebuild | 80/92 (86.96%) |
 | [abci rmp_serde serialize_field field 'default_hip3_limits' (field_92_val_first, 0x2cea860)](../research/work-items/RE-009-i3923-abci-field-serializers-wave1/records.json) | `0x2cea860..0x2cea8bc` | first-party clean-room rebuild | 80/92 (86.96%) |
 | [abci rmp_serde serialize_field field 'sub_account_tracker' (field_92_val_first, 0x2cea8c0)](../research/work-items/RE-009-i3923-abci-field-serializers-wave1/records.json) | `0x2cea8c0..0x2cea91c` | first-party clean-room rebuild | 80/92 (86.96%) |
-| [spawn (std thread, hub maintenance spawn, 0x2d46820)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x2d46820..0x2d46f86` | Rust sysroot generic over a clean-room layout | 1,727/1,894 (91.18%) |
 | [ABCI state diagnostic quoted (0x2d48220)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x2d48220..0x2d48234` | Rust ABCI diagnostics with independently placed RELA fields | 20/20 (100.00%) |
 | [Root descriptor constructor for 3 child slots (0x2d4fbc0)](../research/work-items/RE-002-node115-elf-root-constructors/records.json) | `0x2d4fbc0..0x2d4fc11` | Independent Rust 1.95.0 ThinLTO model with two allocator GOT placements | 81/81 (100.00%) |
 | [Root descriptor constructor for 3 child slots (0x2d4fc20)](../research/work-items/RE-002-node115-elf-root-constructors/records.json) | `0x2d4fc20..0x2d4fc71` | Independent Rust 1.95.0 ThinLTO model with two allocator GOT placements | 81/81 (100.00%) |
@@ -440,13 +439,11 @@ Of 135,313 node #115 unwind-index entries, 99,469 start at the address of a comp
 | [abci L1Map::serialize (stride 80 B) (0x2d56e50)](../research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json) | `0x2d56e50..0x2d56f39` | first-party clean-room rebuild | 229/233 (98.28%) |
 | [abci L1Map::serialize (stride 56 B) (0x2d571d0)](../research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json) | `0x2d571d0..0x2d572ab` | first-party clean-room rebuild | 215/219 (98.17%) |
 | [abci L1Map::serialize (stride 16 B) (0x2d57b80)](../research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json) | `0x2d57b80..0x2d57c5a` | first-party clean-room rebuild | 214/218 (98.17%) |
-| [thread main (std thread, hub maintenance spawn, 0x2dd4f10)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x2dd4f10..0x2dd50cd` | Rust sysroot generic over a clean-room layout | 390/445 (87.64%) |
 | [bundle drop (round-outcome map, 0x2ddfaa0)](../research/work-items/RE-009-node115-abci-round-outcome-map/compiled.json) | `0x2ddfaa0..0x2ddfb00` | Rust sysroot generic over a clean-room layout | 88/96 (91.67%) |
 | [bundle vec drop (round-outcome map, 0x2de4f80)](../research/work-items/RE-009-node115-abci-round-outcome-map/compiled.json) | `0x2de4f80..0x2de5037` | Rust sysroot generic over a clean-room layout | 171/183 (93.44%) |
 | [batch drop (executed rows, 0x2de8030)](../research/work-items/RE-009-node115-abci-executed-rows/compiled.json) | `0x2de8030..0x2de8112` | Rust sysroot generic over a clean-room layout | 204/226 (90.27%) |
 | [round drop (history split_off, 0x2dfa610)](../research/work-items/RE-009-node115-abci-history-split-off/compiled.json) | `0x2dfa610..0x2dfa80f` | Rust sysroot generic over a clean-room layout | 423/511 (82.78%) |
 | [executed vec drop (round-outcome map, 0x2dfb1e0)](../research/work-items/RE-009-node115-abci-round-outcome-map/compiled.json) | `0x2dfb1e0..0x2dfb2b1` | Rust sysroot generic over a clean-room layout | 177/209 (84.69%) |
-| [packet drop (std thread, hub maintenance spawn, 0x2e05b40)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x2e05b40..0x2e05da6` | Rust sysroot generic over a clean-room layout | 530/614 (86.32%) |
 | [hardfork_fmt_2e33800](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x2e33800..0x2e338dd` | first-party clean-room rebuild | 201/221 (90.95%) |
 | [abci_digest_fmt_2e36f90](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x2e36f90..0x2e370b5` | first-party clean-room rebuild | 281/293 (95.90%) |
 | [Root descriptor constructor for 7 child slots (0x2e4a7a0)](../research/work-items/RE-002-node115-elf-root-constructors/records.json) | `0x2e4a7a0..0x2e4a804` | Independent Rust 1.95.0 ThinLTO model with two allocator GOT placements | 100/100 (100.00%) |
@@ -1605,19 +1602,14 @@ Of 135,313 node #115 unwind-index entries, 99,469 start at the address of a comp
 | [run (apply_block batch runner, 0x5486610)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5486610..0x5486717` | first-party clean-room rebuild | 229/263 (87.07%) |
 | [ABCI hash writer bridge (0x548d8c0)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x548d8c0..0x548dac3` | first-party clean-room rebuild | 466/515 (90.49%) |
 | [ABCI hash writer bridge (0x548dad0)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x548dad0..0x548dcd3` | first-party clean-room rebuild | 467/515 (90.68%) |
-| [spawn (std thread, hub maintenance spawn, 0x56141f0)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x56141f0..0x5614956` | Rust sysroot generic over a clean-room layout | 1,766/1,894 (93.24%) |
-| [spawn (std thread, hub maintenance spawn, 0x56150d0)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x56150d0..0x5615836` | Rust sysroot generic over a clean-room layout | 1,765/1,894 (93.19%) |
 | [ABCI state diagnostic quoted text (0x5615af0)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x5615af0..0x5615b03` | Rust ABCI diagnostics with independently placed RELA fields | 19/19 (100.00%) |
 | [ABCI state diagnostic quoted duration (0x5615f60)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x5615f60..0x561619f` | first-party clean-room rebuild | 528/575 (91.83%) |
 | [serde Visitor::expecting (struct AbciStateDe) (0x5616dd0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x5616dd0..0x5616de9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [ABCI Exchange BucketGuard named MessagePack serializer (last_bucket, bucket_millis), copy 0x5617020](../research/work-items/RE-009-node115-abci-bucket-guard-rmp-serialize/compiled.json) | `0x5617020..0x561712f` | first-party clean-room rebuild | 245/271 (90.41%) |
 | [ABCI owned group map group (0x5618890)](../research/work-items/RE-009-node115-abci-batch-placement/records.json) | `0x5618890..0x5618986` | Rust ABCI action group with independent RELA placement | 246/246 (100.00%) |
 | [ABCI owned group map group (0x5618990)](../research/work-items/RE-009-node115-abci-batch-placement/records.json) | `0x5618990..0x5618a86` | Rust ABCI action group with independent RELA placement | 246/246 (100.00%) |
-| [thread main (std thread, hub maintenance spawn, 0x561f970)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x561f970..0x561fb2d` | Rust sysroot generic over a clean-room layout | 402/445 (90.34%) |
-| [thread main (std thread, hub maintenance spawn, 0x5620120)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x5620120..0x56202dd` | Rust sysroot generic over a clean-room layout | 401/445 (90.11%) |
 | [STATIC_CONFIG consumer: format!("{}/hyperliquid_data/freeze_abci_height", STATIC_CONFIG.cham_dir) (0x5620340) [component inferred from function: freeze_abci_height path; crate-local force vtable outside the constants CGU; owning crate not shown]](../research/work-items/RE-015-node115-freeze-abci-height-path/records.json) | `0x5620340..0x56203bb` | first-party clean-room rebuild | 100/123 (81.30%) |
 | [ABCI batch input vector drop (0x5623030)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5623030..0x5623112` | first-party clean-room rebuild | 226/226 (100.00%) |
-| [closure drop (std thread, hub maintenance spawn, 0x562de30)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x562de30..0x562deae` | Rust sysroot generic over a clean-room layout | 107/126 (84.92%) |
 | [second round drop (history split_off, 0x56366a0)](../research/work-items/RE-009-node115-abci-history-split-off/compiled.json) | `0x56366a0..0x56368bd` | Rust sysroot generic over a clean-room layout | 470/541 (86.88%) |
 | [ABCI reduction node drop (0x563a8e0)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x563a8e0..0x563a9b1` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
 | [ABCI restore unwrap boundary (state.rs:102:40, hl_node.rs:346:66) (0x564a680)](../research/work-items/RE-009-node115-abci-restore-placement/records.json) | `0x564a680..0x564a6e5` | Rust ABCI state read with independently placed RELA fields | 101/101 (100.00%) |
@@ -1800,6 +1792,26 @@ Of 135,313 node #115 unwind-index entries, 99,469 start at the address of a comp
 | [abci rmp_serde serialize_field field 'spot_dusting_opted_out_users' (field_96_ser_first, 0x5b6b750)](../research/work-items/RE-009-i3923-abci-field-serializers-wave1/records.json) | `0x5b6b750..0x5b6b7b0` | first-party clean-room rebuild | 80/96 (83.33%) |
 | [abci rmp_serde serialize_field field 'pmr' (field_92_val_first, 0x5b6bc90)](../research/work-items/RE-009-i3923-abci-field-serializers-wave1/records.json) | `0x5b6bc90..0x5b6bcec` | first-party clean-room rebuild | 80/92 (86.96%) |
 | [second tree rows (outcome map conversions, 0x5b98a90)](../research/work-items/RE-009-node115-abci-outcome-map-conversions/compiled.json) | `0x5b98a90..0x5b98d98` | Rust sysroot generic over a clean-room layout | 716/776 (92.27%) |
+| [spawn (std thread, hub maintenance spawn, 0x2d46820)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x2d46820..0x2d46f86` | Rust sysroot generic over a clean-room layout | 1,727/1,894 (91.18%) |
+| [spawn (std thread, hub maintenance spawn, 0x56141f0)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x56141f0..0x5614956` | Rust sysroot generic over a clean-room layout | 1,766/1,894 (93.24%) |
+| [spawn (std thread, hub maintenance spawn, 0x56150d0)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x56150d0..0x5615836` | Rust sysroot generic over a clean-room layout | 1,765/1,894 (93.19%) |
+| [packet drop (std thread, hub maintenance spawn, 0x2e05b40)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x2e05b40..0x2e05da6` | Rust sysroot generic over a clean-room layout | 530/614 (86.32%) |
+| [thread main (std thread, hub maintenance spawn, 0x2dd4f10)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x2dd4f10..0x2dd50cd` | Rust sysroot generic over a clean-room layout | 390/445 (87.64%) |
+| [thread main (std thread, hub maintenance spawn, 0x561f970)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x561f970..0x561fb2d` | Rust sysroot generic over a clean-room layout | 402/445 (90.34%) |
+| [thread main (std thread, hub maintenance spawn, 0x5620120)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x5620120..0x56202dd` | Rust sysroot generic over a clean-room layout | 401/445 (90.11%) |
+| [closure drop (std thread, hub maintenance spawn, 0x562de30)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x562de30..0x562deae` | Rust sysroot generic over a clean-room layout | 107/126 (84.92%) |
+| [ABCI state decoding thread body (0x4d99190)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x4d99190..0x4d99275` | Independent Rust with rmp-serde 1.3.0 | 210/229 (91.70%) |
+| [decode spawn (std thread, 0x2d46f90)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x2d46f90..0x2d4770e` | Rust sysroot generic over a clean-room layout | 1,756/1,918 (91.55%) |
+| [decode spawn (std thread, 0x5613a70)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x5613a70..0x56141ee` | Rust sysroot generic over a clean-room layout | 1,792/1,918 (93.43%) |
+| [decode main (std thread, 0x2dd68b0)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x2dd68b0..0x2dd6ab8` | Rust sysroot generic over a clean-room layout | 473/520 (90.96%) |
+| [decode main (std thread, 0x561fcc0)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x561fcc0..0x561fec8` | Rust sysroot generic over a clean-room layout | 485/520 (93.27%) |
+| [decode result drop (std thread, 0x2deb7e0)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x2deb7e0..0x2deb93e` | Rust sysroot generic over a clean-room layout | 286/350 (81.71%) |
+| [decode result drop (std thread, 0x562c3e0)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x562c3e0..0x562c457` | Rust sysroot generic over a clean-room layout | 100/119 (84.03%) |
+| [decode slot drop (std thread, 0x562ed30)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x562ed30..0x562ee1b` | Rust sysroot generic over a clean-room layout | 219/235 (93.19%) |
+| [forever spawn (std thread, 0x2d47710)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x2d47710..0x2d47e2c` | Rust sysroot generic over a clean-room layout | 1,653/1,820 (90.82%) |
+| [forever main (std thread, 0x2dd5f80)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x2dd5f80..0x2dd60ee` | Rust sysroot generic over a clean-room layout | 310/366 (84.70%) |
+| [forever result drop (std thread, 0x2e04fd0)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x2e04fd0..0x2e05225` | Rust sysroot generic over a clean-room layout | 513/597 (85.93%) |
+| [forever call (std thread, 0x2cf8ef0)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x2cf8ef0..0x2cf8f15` | Rust sysroot generic over a clean-room layout | 34/37 (91.89%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
@@ -9329,8 +9341,6 @@ Of 135,313 node #115 unwind-index entries, 99,469 start at the address of a comp
 | [foundation L1Map<u64, [88-byte value with drop]>::entry [src/node115-base/src/l1_map.rs verbatim; layout-equivalent K/V, built as (BTreeSet<u64>, [u64; 8]); original node types unknown] (0x3cccb60)](../research/work-items/RE-008-node115-l1map-entry-layouts/records.json) | `0x3cccb60..0x3ccce54` | first-party clean-room rebuild | 719/756 (95.11%) |
 | [L1Map<u64, SSOV2>::entry (global stand-in (String, String, Option<String>, Vec<String>, [u64; 2])) (0x2db8650)](../research/work-items/RE-008-node115-l1map-entry-global-layouts/records.json) | `0x2db8650..0x2db8943` | first-party clean-room rebuild | 715/755 (94.70%) |
 | [L1Map<u64, SSOV2>::entry (global stand-in (String, String, Option<String>, Vec<String>, [u64; 2])) (0x4dcab10)](../research/work-items/RE-008-node115-l1map-entry-global-layouts/records.json) | `0x4dcab10..0x4dcae03` | first-party clean-room rebuild | 721/755 (95.50%) |
-| [packet drop (std thread, hub maintenance spawn, 0x15c0400)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x15c0400..0x15c0666` | Rust sysroot generic over a clean-room layout | 530/614 (86.32%) |
-| [packet drop (std thread, hub maintenance spawn, 0x56438e0)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x56438e0..0x5643b46` | Rust sysroot generic over a clean-room layout | 545/614 (88.76%) |
 | [L1Map<u64, LB>::entry (global stand-in (L1Map<u64, [u64; 3]>, BTreeMap<u64, u64>)) (0x4dc6230)](../research/work-items/RE-008-node115-l1map-entry-global-layouts/records.json) | `0x4dc6230..0x4dc6523` | first-party clean-room rebuild | 721/755 (95.50%) |
 | [JSON struct reader (0x1df6130)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1df6130..0x1df697c` | Independent Rust 1.95.0 layout model | 1,902/2,124 (89.55%) |
 | [JSON struct reader (0x1df82c0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1df82c0..0x1df8add` | Independent Rust 1.95.0 layout model | 1,844/2,077 (88.78%) |
@@ -9810,6 +9820,12 @@ Of 135,313 node #115 unwind-index entries, 99,469 start at the address of a comp
 | [foundation L1Map::from_unique_rows for an L1Map row layout [stand-in types] (0x4dbc580)](../research/work-items/RE-001-node115-alt-l1map-library/records.json) | `0x4dbc580..0x4dbc79f` | first-party clean-room rebuild | 494/543 (90.98%) |
 | [foundation L1Map::from_unique_rows for an L1Map row layout [stand-in types] (0x4dbd0a0)](../research/work-items/RE-001-node115-alt-l1map-library/records.json) | `0x4dbd0a0..0x4dbd28b` | first-party clean-room rebuild | 442/491 (90.02%) |
 | [L1Map<[u8; 20], M2>::entry (global stand-in ((L1Map<u64, [u64; 8]>, u64), L1Map<u64, [u64; 2]>, [u64; 6])) (0x3cce350)](../research/work-items/RE-008-node115-l1map-entry-global-layouts/records.json) | `0x3cce350..0x3cce6d9` | first-party clean-room rebuild | 864/905 (95.47%) |
+| [packet drop (std thread, hub maintenance spawn, 0x15c0400)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x15c0400..0x15c0666` | Rust sysroot generic over a clean-room layout | 530/614 (86.32%) |
+| [packet drop (std thread, hub maintenance spawn, 0x56438e0)](../research/work-items/RE-009-node115-abci-maintenance-thread/compiled.json) | `0x56438e0..0x5643b46` | Rust sysroot generic over a clean-room layout | 545/614 (88.76%) |
+| [upload spawn (std thread, 0x5614960)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x5614960..0x56150ca` | Rust sysroot generic over a clean-room layout | 1,772/1,898 (93.36%) |
+| [copy spawn (std thread, 0x15b80e0)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x15b80e0..0x15b8804` | Rust sysroot generic over a clean-room layout | 1,674/1,828 (91.58%) |
+| [copy main (std thread, 0x15b8fd0)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x15b8fd0..0x15b91c2` | Rust sysroot generic over a clean-room layout | 448/498 (89.96%) |
+| [copy closure drop (std thread, 0x15bb300)](../research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json) | `0x15bb300..0x15bb387` | Rust sysroot generic over a clean-room layout | 109/135 (80.74%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -99570,5 +99586,7 @@ Of 135,313 node #115 unwind-index entries, 99,469 start at the address of a comp
 | [Worker build, drop_in_place<tracing::span::Span> (0x43558f0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x43558f0..0x435596b` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 109/123 (88.62%) |
 | [Worker build, drop_in_place<tracing::span::Span> (0x5bcc3b0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x5bcc3b0..0x5bcc42b` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 113/123 (91.87%) |
 | [action-wire subAccountTransfer arm serializer (rmp, 0x46d5940)](../research/work-items/RE-005-i3912-tagged-arm-sub-account-transfer/records.json) | `0x46d5940..0x46d5bea` | first-party clean-room rebuild | 618/682 (90.62%) |
+| [serde-derived Serialize of a one-field struct into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, key ntt (0x7d26bd, 3 bytes) with the field at +0x0 through serialize_entry 0x465f2b0, then the object end inline (0x4491020)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x4491020..0x4491226` | first-party clean-room rebuild | 475/518 (91.70%) |
+| [action-wire vaultTransfer arm serializer (rmp, 0x44c3970)](../research/work-items/RE-005-i3912-tagged-arm-vault-transfer/records.json) | `0x44c3970..0x44c3c1a` | first-party clean-room rebuild | 619/682 (90.76%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

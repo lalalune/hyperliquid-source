@@ -1,0 +1,25 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+decode 0x4d99190 229 209/209 5 bound callers []
+decode_spawn 0x2d46f90 1918 1750/1750 42 bound callers ['0x2ad7140', '0x2cad9b0']
+decode_spawn 0x5613a70 1918 1750/1750 42 bound callers ['0x4e391b0']
+decode_main 0x2dd68b0 520 472/472 12 bound callers []
+decode_main 0x561fcc0 520 472/472 12 bound callers []
+decode_result_drop 0x2deb7e0 350 278/278 18 bound callers ['0x2d46f90']
+decode_result_drop 0x562c3e0 119 91/91 7 bound callers ['0x5613a70']
+decode_slot_drop 0x562ed30 235 211/211 6 bound callers ['0x561fcc0', '0x562c3e0', '0x565bfc0']
+upload_spawn 0x5614960 1898 1730/1730 42 bound callers ['0x5a6dd30']
+copy_spawn 0x15b80e0 1828 1660/1660 42 bound callers ['0x150b310']
+copy_main 0x15b8fd0 498 446/446 13 bound callers []
+copy_closure_drop 0x15bb300 135 107/107 7 bound callers ['0x15b80e0']
+forever_spawn 0x2d47710 1820 1648/1648 43 bound callers ['0x2aeaef0', '0x2cb6500']
+forever_main 0x2dd5f80 366 310/310 14 bound callers []
+forever_result_drop 0x2e04fd0 597 513/513 21 bound callers ['0x2d47710']
+forever_call 0x2cf8ef0 37 33/33 1 bound callers ['0x2dd5f80']
+16 bodies 12988 bytes
+rejected {'control': 'another error variant', 'start': '0x4d99190', 'native_bytes': 229, 'body_bytes': [14, 15, 23, 34, 90, 229]}
+rejected {'control': 'default nesting limit', 'start': '0x4d99190', 'native_bytes': 229, 'body_bytes': [14, 15, 23, 34, 90, 229]}
+rejected {'control': 'input not returned', 'start': '0x4d99190', 'native_bytes': 229, 'body_bytes': [14, 15, 23, 34, 90, 256]}
+rejected {'control': 'result in a struct', 'start': '0x2d46f90', 'native_bytes': 1918, 'body_bytes': [1649, 1817, 1820, 1858, 1876, 1918]}
+rejected {'control': 'thread that returns', 'start': '0x2d47710', 'native_bytes': 1820, 'body_bytes': [1649, 1817, 1820, 1858, 1890, 1894]}
+bodies.bin 67821baf865ca3186f0bbca98feee85dc5eeb5ac32e11882c27c4958f2053dd8
+compiled.json 524ddc77c5e643b0106473e799ae276b4054ca22ee8a6a9f80d65ed5419e6c73

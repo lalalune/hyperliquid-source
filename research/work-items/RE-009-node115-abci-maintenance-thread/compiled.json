@@ -4097,6 +4097,147 @@
   {
    "role": "closure_drop",
    "symbol": "_ZN4core3ptr157drop_in_place$LT$std..thread..lifecycle..spawn_unchecked$LT$engine..spawn..start..$u7b$$u7b$closure$u7d$$u7d$$C$$LP$$RP$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h5da78abb3532af9aE",
+   "start": 90365488,
+   "end": 90365614,
+   "target_body_sha256": "bb504c62f4d799f4c4ba61ab809a15e448e5703af877dd1eb80c719ad4bd36c3",
+   "source_offset": 2953,
+   "source_length": 126,
+   "source_body_sha256": "08ec10095b13f8029bf19a7a58464721b0d83a958072e2697c50923b8fa02f53",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 31,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 80,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 116,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "links": [
+    {
+     "offset": 23,
+     "kind": 9,
+     "source_symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd5d170e84fda6c46E",
+     "effective_va": "0x64e6ec8",
+     "destination": "0x457c3f0"
+    },
+    {
+     "offset": 31,
+     "kind": 4,
+     "source_symbol": ".text._ZN4core3ptr60drop_in_place$LT$std..thread..spawnhook..ChildSpawnHooks$GT$17h5b605ac745a43a21E",
+     "effective_va": "0x5639290",
+     "callee_body_equal": true
+    },
+    {
+     "offset": 61,
+     "kind": 9,
+     "source_symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h58abfca4d5449346E",
+     "effective_va": "0x64dfe60",
+     "destination": "0x5bc2a80"
+    },
+    {
+     "offset": 80,
+     "kind": 4,
+     "source_symbol": ".text._ZN4core3ptr60drop_in_place$LT$std..thread..spawnhook..ChildSpawnHooks$GT$17h5b605ac745a43a21E",
+     "effective_va": "0x5639290",
+     "callee_body_equal": true
+    },
+    {
+     "offset": 108,
+     "kind": 9,
+     "source_symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h58abfca4d5449346E",
+     "effective_va": "0x64dfe60",
+     "destination": "0x5bc2a80"
+    },
+    {
+     "offset": 116,
+     "kind": 4,
+     "source_symbol": "_Unwind_Resume",
+     "effective_va": "0x63f0a50"
+    },
+    {
+     "offset": 122,
+     "kind": 9,
+     "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "effective_va": "0x64df4c0",
+     "destination": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 126,
+    "raw_equal_bytes": 107,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 98,
+    "equal_non_relocation_bytes": 98,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     31,
+     32,
+     61,
+     62,
+     63,
+     80,
+     81,
+     108,
+     109,
+     110,
+     116,
+     117,
+     118,
+     122,
+     123,
+     124
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "direct_callers": [
+    "0x56141f0",
+    "0x56150d0"
+   ]
+  }
+ ],
+ "already_registered": [
+  {
+   "role": "closure_drop",
+   "symbol": "_ZN4core3ptr157drop_in_place$LT$std..thread..lifecycle..spawn_unchecked$LT$engine..spawn..start..$u7b$$u7b$closure$u7d$$u7d$$C$$LP$$RP$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h5da78abb3532af9aE",
    "start": 48168752,
    "end": 48168878,
    "target_body_sha256": "0b9098b209c28bef3cf44e9869cdc9569ba345ffada29836f74801bf7fabb902",
@@ -4378,145 +4519,6 @@
    },
    "direct_callers": [
     "0x2d47710"
-   ]
-  },
-  {
-   "role": "closure_drop",
-   "symbol": "_ZN4core3ptr157drop_in_place$LT$std..thread..lifecycle..spawn_unchecked$LT$engine..spawn..start..$u7b$$u7b$closure$u7d$$u7d$$C$$LP$$RP$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h5da78abb3532af9aE",
-   "start": 90365488,
-   "end": 90365614,
-   "target_body_sha256": "bb504c62f4d799f4c4ba61ab809a15e448e5703af877dd1eb80c719ad4bd36c3",
-   "source_offset": 2953,
-   "source_length": 126,
-   "source_body_sha256": "08ec10095b13f8029bf19a7a58464721b0d83a958072e2697c50923b8fa02f53",
-   "relocations": [
-    {
-     "offset": 23,
-     "width": 4,
-     "kind": 9,
-     "addend": -4
-    },
-    {
-     "offset": 31,
-     "width": 4,
-     "kind": 4,
-     "addend": -4
-    },
-    {
-     "offset": 61,
-     "width": 4,
-     "kind": 9,
-     "addend": -4
-    },
-    {
-     "offset": 80,
-     "width": 4,
-     "kind": 4,
-     "addend": -4
-    },
-    {
-     "offset": 108,
-     "width": 4,
-     "kind": 9,
-     "addend": -4
-    },
-    {
-     "offset": 116,
-     "width": 4,
-     "kind": 4,
-     "addend": -4
-    },
-    {
-     "offset": 122,
-     "width": 4,
-     "kind": 9,
-     "addend": -4
-    }
-   ],
-   "links": [
-    {
-     "offset": 23,
-     "kind": 9,
-     "source_symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd5d170e84fda6c46E",
-     "effective_va": "0x64e6ec8",
-     "destination": "0x457c3f0"
-    },
-    {
-     "offset": 31,
-     "kind": 4,
-     "source_symbol": ".text._ZN4core3ptr60drop_in_place$LT$std..thread..spawnhook..ChildSpawnHooks$GT$17h5b605ac745a43a21E",
-     "effective_va": "0x5639290",
-     "callee_body_equal": true
-    },
-    {
-     "offset": 61,
-     "kind": 9,
-     "source_symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h58abfca4d5449346E",
-     "effective_va": "0x64dfe60",
-     "destination": "0x5bc2a80"
-    },
-    {
-     "offset": 80,
-     "kind": 4,
-     "source_symbol": ".text._ZN4core3ptr60drop_in_place$LT$std..thread..spawnhook..ChildSpawnHooks$GT$17h5b605ac745a43a21E",
-     "effective_va": "0x5639290",
-     "callee_body_equal": true
-    },
-    {
-     "offset": 108,
-     "kind": 9,
-     "source_symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h58abfca4d5449346E",
-     "effective_va": "0x64dfe60",
-     "destination": "0x5bc2a80"
-    },
-    {
-     "offset": 116,
-     "kind": 4,
-     "source_symbol": "_Unwind_Resume",
-     "effective_va": "0x63f0a50"
-    },
-    {
-     "offset": 122,
-     "kind": 9,
-     "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
-     "effective_va": "0x64df4c0",
-     "destination": "0x1680cab"
-    }
-   ],
-   "comparison": {
-    "bytes": 126,
-    "raw_equal_bytes": 107,
-    "relocation_bytes": 28,
-    "non_relocation_bytes": 98,
-    "equal_non_relocation_bytes": 98,
-    "raw_equal": false,
-    "relocation_qualified": true,
-    "raw_difference_offsets": [
-     23,
-     24,
-     25,
-     31,
-     32,
-     61,
-     62,
-     63,
-     80,
-     81,
-     108,
-     109,
-     110,
-     116,
-     117,
-     118,
-     122,
-     123,
-     124
-    ],
-    "non_relocation_difference_offsets": []
-   },
-   "direct_callers": [
-    "0x56141f0",
-    "0x56150d0"
    ]
   }
  ],
