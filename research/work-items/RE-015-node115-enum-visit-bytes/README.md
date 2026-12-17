@@ -5,7 +5,7 @@
 
 | FDE | Size | Raw-equal | Relocation fields | Variants accepted | Component |
 | --- | ---: | ---: | ---: | --- | --- |
-| `0x22e1f90` | 316 | 295 | 6 | Spot, Mark, ExternalPerp | constants (`SpotMarkKind`) |
+| `0x22e1f90` | 316 | 295 | 6 | Spot, Mark, ExternalPerp | risk (`OracleKind`, l1/src/clearinghouse/oracle/oracle_kind.rs) |
 | `0x22dc0f0` | 403 | 376 | 7 | Legacy, Eip2930, Eip1559, Eip4844, Eip7702 | evm |
 | `0x22dc350` | 203 | 180 | 6 | Reth115 | evm |
 | `0x22e0410` | 259 | 236 | 6 | Evm, Broadcaster | node-runtime |
