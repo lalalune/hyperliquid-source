@@ -1,0 +1,15 @@
+PASS: two identical builds; functions 316/316 placed bytes; tables 64/64 placed bytes; 2941 cases; four mutants rejected [1143, 787, 138, 382]; 344 comparison controls
+make doctor: PASS (analysis_ready=true; exact_rebuild_ready=false)
+make verify: FAIL (baseline, unrelated existing packet digest mismatch)
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+make reproduce: PASS
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Final no-argument replay: PASS: two identical builds; functions 316/316 placed bytes; tables 64/64 placed bytes; 2941 cases; four mutants rejected [1143, 787, 138, 382]; 344 comparison controls
+Final make verify: same baseline clearinghouse digest failure.
+git diff --check: PASS
+Initial staged whitespace check caught trailing spaces on two ret lines; formatter and retained assembly corrected before commit.
