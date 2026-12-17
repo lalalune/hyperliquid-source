@@ -8,6 +8,8 @@ from elftools.elf.elffile import ELFFile
 P=Path(__file__).resolve().parent;ROOT=P.parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
 import elf_index,fde_extents
+sys.path.insert(0,str(P))
+from bindings import archive,verify_link,spelling
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 def digest(b):return hashlib.sha256(b).hexdigest()
 def need(v,msg):
@@ -25,20 +27,29 @@ def build(out,tests):
         if tests:
             env['CARGO_TARGET_DIR']=str(out/'tests')
             subprocess.run(cmd+['test','--release','--locked','--offline','--manifest-path',str(s/'Cargo.toml')],env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-    found=[]
+    found=[];functions={}
     for p in sorted((out/'target/release/deps').glob('bridge_record_probe-*.rcgu.o')):
         if p.read_bytes()[:4]!=b'\x7fELF':continue
         e=ELFFile(io.BytesIO(p.read_bytes()));syms=e.get_section_by_name('.symtab')
         for sym in syms.iter_symbols():
+            if sym['st_size'] and sym['st_info']['type']=='STT_FUNC' and sym['st_shndx']!='SHN_UNDEF':
+                buf=e.get_section(sym['st_shndx']).data()
+                start=sym['st_value'];size=sym['st_size']
+                functions.setdefault(sym.name,[]).append((size,digest(buf[start:start+size])))
             if sym['st_size'] and 'EthEventId' in sym.name and '9visit_seq' in sym.name:
                 sec=e.get_section(sym['st_shndx']);raw=sec.data()
-                need(sym['st_value']==0 and sym['st_size']==len(raw),'complete compiler section and STT_FUNC')
+                need(sym['st_info']['type']=='STT_FUNC' and sym['st_value']==0 and sym['st_size']==len(raw),'complete compiler section and STT_FUNC')
                 rr=[]
                 for rsec in e.iter_sections():
                     if rsec['sh_type']=='SHT_RELA' and rsec['sh_info']==sym['st_shndx']:
                         for r in rsec.iter_relocations():rr.append([r['r_offset'],r['r_info_type'],r['r_addend'],syms.get_symbol(r['r_info_sym']).name])
-                found.append((raw,rr))
-    need(len(found)==1,'one complete byte sequence helper');return found[0]
+                found.append((raw,rr,sym.name))
+    need(len(found)==1,'one complete byte sequence helper')
+    raw,rr,name=found[0]
+    proof=verify_link(out/'target/release',functions,name,raw,rr,archive(P)['source'])
+    (out/'symbol-proof.json').write_text(json.dumps(proof,indent=2)+'\n')
+    (out/'visit-seq.bin').write_bytes(raw)
+    return raw,rr,proof
 class Target:
     def __init__(self):
         self.b=(ROOT/'artifacts/node/115/hl-node').read_bytes();need(digest(self.b)==SHA,'target SHA')
@@ -75,7 +86,7 @@ def main():
     t=Target();checks,bodies=contracts(t)
     work=ROOT/'work/worker31-round8';work.mkdir(parents=True,exist_ok=True);out=Path(tempfile.mkdtemp(prefix='replay-',dir=work))
     a=build(out/'a',True);b=build(out/'b',False);need(a==b,'two fresh builds agree')
-    source,rels=a;target=t.body(0x1802900)
+    source,rels,proof=a;target=t.body(0x1802900)
     records=[];lines=[]
     for start in [0x1802900,0x291f2e0,0x18be120,0x292c850]:
         by=bodies[start];edges=[]
@@ -101,10 +112,18 @@ def main():
         versions=dict(rust=subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip(),capstone=capstone.__version__))
     need(len(source)!=len(target),'retain extent mismatch; reassess if compiler changes')
     encoded=json.dumps(result,indent=2)+'\n';raw='\n'.join(lines)+'\n'
-    if '--record' in sys.argv:
-        (P/'observations.json').write_text(encoded);(P/'original.tsv').write_text(raw)
-    else:
-        need((P/'observations.json').read_text()==encoded,'record replay');need((P/'original.tsv').read_text()==raw,'raw instruction replay')
+    need(sys.argv[1:] in ([],['--record']),'unexpected arguments')
+    # Every current name has been independently bound to its exact live symbol.
+    # Check all remaining fields and the archived identifier spellings separately.
+    saved=archive(P)
+    (out/'observations.json').write_text(encoded)
+    (out/'original.tsv').write_text(raw)
+    need((P/'observations.json').read_text()==json.dumps(saved,indent=2)+'\n','archived JSON')
+    fresh=json.loads(encoded)
+    spelling(fresh['source'].pop('relocations'),saved['source'].pop('relocations'))
+    need(fresh==saved,'record replay outside relocation names')
+    need((P/'original.tsv').read_text()==raw,'raw instruction replay')
+    print('PASS: both links, 15 fields, 4 wrong symbol spellings and 1 wrong sibling rejected per build')
     print(f'PASS: two fresh builds; 3 source tests (3082 cases); {rejected} structural corruption controls')
     print(f'Complete helper comparison: target {len(target)} bytes; source {len(source)} bytes; extent mismatch, no identity credit')
     print('PASS: byte visitor rejects all 256 values; target static only; logs under',out.relative_to(ROOT))

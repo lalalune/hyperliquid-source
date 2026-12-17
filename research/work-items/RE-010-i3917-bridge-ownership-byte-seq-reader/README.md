@@ -132,3 +132,36 @@ After branch creation and initial selection, another process changed the branch
 to `codex/next-nine-31` and created an unrelated `bridge-ownership-vote-pair`
 packet. This work did not switch it back or edit/stage that packet. Only files
 in this byte-seq-reader directory are authored by this increment.
+
+## Fresh checkout replay
+
+A new source root changed four identifiers in the 15 compiler relocation
+records. The complete 668-byte unlinked section still has SHA-256
+`d0b1e05a0d103d797ea7401e9a5372f33d9979b5f7d37cf11832add1670b230a`.
+The [two-root receipt](replay-roots.json) preserves each fresh spelling
+and link address alongside the original checks. The historical linked ELF
+was not retained. Its full symbol table cannot be authenticated retroactively.
+
+The archive checks in [bindings.py](bindings.py) pin both original files
+before replay. All offsets, kinds and addends must match. Only the Rust
+hash suffixes at offsets 237, 307 and 501 and the generated anonymous
+Location identifier at 634 may vary. In each of two fresh builds the
+link check requires the exact symbol selected by that build's object
+and pins the three unlinked callee bodies. The deserializers have real
+siblings sharing the same stem. Sending the Hash32 call to one of them
+must fail. The Location points to the remapped serde_core
+`de/value.rs:1096:17`. The remaining data references resolve to the
+five-field expectation and its formatter vtable. The overflow call
+resolves through the GOT.
+
+Each live link must reject fifteen changed displacements, four
+plausible but incorrect symbol spellings and one wrong sibling.
+The original static contracts and all 3,082 source cases still run.
+Neither field validation nor the link-only checks introduce a
+source-to-target mask. The full comparison stays at 668 versus
+945 bytes with zero identity credit.
+
+Both ordinary and `--record` runs now preserve the tracked files.
+Each writes fresh observations, disassembly and two copies of the
+raw object section and symbol proof to its own ignored
+`work/worker31-round8/replay-*` directory.
