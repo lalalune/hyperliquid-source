@@ -8,13 +8,13 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 781,989 | 1,293 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 19,492 | 98 |
-| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,568 | 91 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 33,824 | 104 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 802,681 | 1,326 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 29,002 | 113 |
+| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 47,990 | 107 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 39,364 | 112 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 116,256 | 314 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 33,247 | 143 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 356,389 | 1,143 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 33,713 | 145 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 356,537 | 1,144 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,032,856 | 2,218 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 200,429 | 218 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 64,137 | 298 |
@@ -26,7 +26,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 54,660 | 151 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 292,881 | 459 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 192,380 | 371 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 192,867 | 373 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 23,170 | 97 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 57,514 | 179 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 36,864 | 35 |
@@ -44,11 +44,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,999,784/5,055,889 (98.89%) | 4,993/7,597 (65.72%) | 7,597/7,597 (100.00%) |
-| node115 | rust-core | 5,154,042/5,222,887 (98.68%) | 8,305/12,633 (65.74%) | 12,633/12,633 (100.00%) |
-| node115 | rust-std | 443,150/455,942 (97.19%) | 570/1,056 (53.98%) | 1,056/1,056 (100.00%) |
+| node115 | rust-alloc | 5,004,316/5,060,810 (98.88%) | 4,993/7,614 (65.58%) | 7,614/7,614 (100.00%) |
+| node115 | rust-core | 5,173,182/5,244,886 (98.63%) | 8,308/12,723 (65.30%) | 12,723/12,723 (100.00%) |
+| node115 | rust-std | 447,952/461,058 (97.16%) | 572/1,061 (53.91%) | 1,061/1,061 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 12,453,681/12,769,679 (97.53%) | 34,793/44,494 (78.20%) | 44,494/44,494 (100.00%) |
+| node115 | vendored-crates | 12,461,564/12,778,172 (97.52%) | 34,794/44,512 (78.17%) | 44,512/44,512 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -71,12 +71,15 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Sample TCP codec timing after counter increments (0x47855c0) | transport | 1,098 | 837 | Unmatched; no aligned-byte comparison |
 | node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
 | node115: id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (extent mismatch: 341 B built vs 338 B) (0x3c087b0) | risk | 338 | 341 | Unmatched; no aligned-byte comparison |
+| node115: Traffic logger writer drop (0x4780d00) | rust-core | 360 | 450 | Unmatched; no aligned-byte comparison |
+| node115: LZ4 reporter writer drop (0x4783970) | rust-core | 360 | 450 | Unmatched; no aligned-byte comparison |
+| node115: Profiled read/write lock action factory (0x4772530) | transport | 1,203 | 1,212 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 34,493,616/83,719,936 bytes (41.20120%). Raw-equal positions: 33,811,471/83,719,936 (40.38640%). Whole ELF reproduced: no.
+Compared .text: 34,580,410/83,719,936 bytes (41.30487%). Raw-equal positions: 33,888,926/83,719,936 (40.47892%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 87,248 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 87,455 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -87347,5 +87350,212 @@ Of 135,313 node #115 unwind-index entries, 87,248 start at the address of a comp
 | [core (rustc-1.95.0-sysroot) _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h087f23490bd8c6a3E](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x1698d10..0x1698d27` | sysroot generic rebuild | 19/23 (82.61%) |
 | [core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x46dcf90..0x46dcf99` | sysroot generic rebuild | 5/9 (55.56%) |
 | [core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x56161a0..0x56161a9` | sysroot generic rebuild | 6/9 (66.67%) |
+| [rustc 1.95.0 _RNvXs3_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_13ParseIntErrorNtNtB9_3fmt7Display3fmt](../research/work-items/RE-002-node115-std-census/census.json) | `0x5aabaf0..0x5aabb18` | published-artifact | 29/40 (72.50%) |
+| [Write checkpoint LtHashes by extension (0x422f030)](../research/work-items/RE-009-node115-checkpoint-savep/records.json) | `0x422f030..0x422f314` | first-party clean-room rebuild | 676/740 (91.35%) |
+| [Write restore height by extension (0x422f320)](../research/work-items/RE-009-node115-checkpoint-savep/records.json) | `0x422f320..0x422f662` | first-party clean-room rebuild | 770/834 (92.33%) |
+| [Report checkpoint JSON serialization error (0x422f670)](../research/work-items/RE-009-node115-checkpoint-savep/records.json) | `0x422f670..0x422f735` | first-party clean-room rebuild | 155/197 (78.68%) |
+| [Report checkpoint MessagePack serialization error (0x422f740)](../research/work-items/RE-009-node115-checkpoint-savep/records.json) | `0x422f740..0x422f7f9` | first-party clean-room rebuild | 155/185 (83.78%) |
+| [Display checkpoint MessagePack encode error (0x5c3f000)](../research/work-items/RE-009-node115-checkpoint-savep/records.json) | `0x5c3f000..0x5c3f100` | published-crate rebuild | 222/256 (86.72%) |
+| [Traffic logger task cancellation (0x4780b20)](../research/work-items/RE-012-node115-report-timers/records.json) | `0x4780b20..0x4780bcc` | sysroot-crate rebuild | 144/172 (83.72%) |
+| [LZ4 reporter task cancellation (0x4783670)](../research/work-items/RE-012-node115-report-timers/records.json) | `0x4783670..0x478371c` | sysroot-crate rebuild | 144/172 (83.72%) |
+| [Prepare checkpoint publication move (0x1502da0)](../research/work-items/RE-009-node115-checkpoint-publication/records.json) | `0x1502da0..0x1502f82` | first-party clean-room rebuild | 422/482 (87.55%) |
+| [Report temporary checkpoint write failure (0x15026e0)](../research/work-items/RE-009-node115-checkpoint-publication/records.json) | `0x15026e0..0x1502764` | first-party clean-room rebuild | 103/132 (78.03%) |
+| [foundation register with one retry (0x1560ab0)](../research/work-items/RE-001-node115-foundation-registration-retry/records.json) | `0x1560ab0..0x1560e2f` | first-party clean-room rebuild | 708/895 (79.11%) |
+| [foundation hash Debug of generated name (0x1564620)](../research/work-items/RE-001-node115-foundation-registration-retry/records.json) | `0x1564620..0x1564865` | first-party clean-room rebuild | 546/581 (93.98%) |
+| [foundation generate timestamp and random word name (0x1501360)](../research/work-items/RE-001-node115-foundation-registration-retry/records.json) | `0x1501360..0x15016f0` | first-party clean-room rebuild | 808/912 (88.60%) |
+| [TCP traffic row sequence serializer (0x47775c0)](../research/work-items/RE-012-node115-report-endpoints/records.json) | `0x47775c0..0x4777acf` | published-crate rebuild | 1,233/1,295 (95.21%) |
+| [LZ4 row sequence serializer (0x4776de0)](../research/work-items/RE-012-node115-lz4-rows/records.json) | `0x4776de0..0x47775b6` | published-crate rebuild | 1,896/2,006 (94.52%) |
+| [LZ4 aggregate integer field (0x4776000)](../research/work-items/RE-012-node115-report-json/records.json) | `0x4776000..0x4776229` | published-crate rebuild | 503/553 (90.96%) |
+| [Retry checkpoint sidecar copy (0x15612a0)](../research/work-items/RE-009-node115-checkpoint-retries/exercise.json) | `0x15612a0..0x156152e` | first-party clean-room rebuild | 580/654 (88.69%) |
+| [Retry stale checkpoint removal (0x1561530)](../research/work-items/RE-009-node115-checkpoint-retries/exercise.json) | `0x1561530..0x1561968` | first-party clean-room rebuild | 954/1,080 (88.33%) |
+| [Format checkpoint retry schedule (0x15eae30)](../research/work-items/RE-009-node115-checkpoint-retries/exercise.json) | `0x15eae30..0x15eaee6` | sysroot-crate rebuild | 166/182 (91.21%) |
+| [TCP report timestamp serializer (0x4779470)](../research/work-items/RE-012-node115-report-timestamps/records.json) | `0x4779470..0x47795c0` | published-crate rebuild | 287/336 (85.42%) |
+| [TCP timestamp adapter drop (0x4779240)](../research/work-items/RE-012-node115-report-timestamps/records.json) | `0x4779240..0x477924e` | sysroot-crate rebuild | 13/14 (92.86%) |
+| [TCP timestamp string escape adapter (0x4778550)](../research/work-items/RE-012-node115-report-timestamps/records.json) | `0x4778550..0x4778560` | published-crate rebuild | 12/16 (75.00%) |
+| [foundation start exit watcher (0x15d60b0)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15d60b0..0x15d622a` | first-party clean-room rebuild | 321/378 (84.92%) |
+| [foundation supervision report callback (0x15d8530)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15d8530..0x15d8684` | sysroot-crate rebuild | 275/340 (80.88%) |
+| [foundation release reporting closure (0x15e0740)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15e0740..0x15e0804` | sysroot-crate rebuild | 172/196 (87.76%) |
+| [foundation release reporting sender (0x15dfc00)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15dfc00..0x15dfc9b` | sysroot-crate rebuild | 139/155 (89.68%) |
+| [foundation release sender inside send (0x15f6680)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15f6680..0x15f670e` | sysroot-crate rebuild | 126/142 (88.73%) |
+| [foundation String Debug (0x15ced50)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15ced50..0x15ced64` | sysroot-crate rebuild | 16/20 (80.00%) |
+| [foundation String Display (0x15ced30)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15ced30..0x15ced44` | sysroot-crate rebuild | 16/20 (80.00%) |
+| [foundation termination Result Debug (0x1603cb0)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x1603cb0..0x1603eaf` | sysroot-crate rebuild | 455/511 (89.04%) |
+| [foundation received String Debug (0x1500860)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x1500860..0x1500874` | sysroot-crate rebuild | 16/20 (80.00%) |
+| [foundation RecvError unit Debug (0x15eb8a0)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15eb8a0..0x15eb8b5` | sysroot-crate rebuild | 13/21 (61.90%) |
+| [foundation thread String Display (0x15e9480)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15e9480..0x15e9494` | sysroot-crate rebuild | 16/20 (80.00%) |
+| [foundation thread String Debug (0x15e94a0)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15e94a0..0x15e94b4` | sysroot-crate rebuild | 16/20 (80.00%) |
+| [Collect sorted checkpoint directories (0x1501290)](../research/work-items/RE-009-node115-checkpoint-listing/records.json) | `0x1501290..0x150135b` | first-party clean-room rebuild | 189/203 (93.10%) |
+| [Collect sorted non-directory paths (0x15021d0)](../research/work-items/RE-009-node115-checkpoint-listing/records.json) | `0x15021d0..0x150229b` | first-party clean-room rebuild | 189/203 (93.10%) |
+| [Map directory entries to path and directory flag (0x150bad0)](../research/work-items/RE-009-node115-checkpoint-listing/records.json) | `0x150bad0..0x150bd0e` | sysroot-crate rebuild | 502/574 (87.46%) |
+| [Collect listing rows into a vector (0x153f900)](../research/work-items/RE-009-node115-checkpoint-listing/records.json) | `0x153f900..0x153fc7c` | sysroot-crate rebuild | 820/892 (91.93%) |
+| [Build listing tree from sorted pairs (0x1539ce0)](../research/work-items/RE-009-node115-checkpoint-listing/records.json) | `0x1539ce0..0x1539dd7` | sysroot-crate rebuild | 229/247 (92.71%) |
+| [Insertion sort for listing rows (0x14c6f20)](../research/work-items/RE-009-node115-checkpoint-listing/records.json) | `0x14c6f20..0x14c70f2` | sysroot-crate rebuild | 458/466 (98.28%) |
+| [foundation launch supervised thread (0x15d63c0)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15d63c0..0x15d6729` | first-party clean-room rebuild | 753/873 (86.25%) |
+| [foundation spawn boxed thread (0x15b73c0)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15b73c0..0x15b7a7f` | sysroot-crate rebuild | 1,571/1,727 (90.97%) |
+| [foundation thread startup callback (0x15b8e40)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15b8e40..0x15b8fc4` | sysroot-crate rebuild | 334/388 (86.08%) |
+| [foundation detach monitored worker (0x15df8a0)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15df8a0..0x15df8da` | sysroot-crate rebuild | 46/58 (79.31%) |
+| [foundation release unstarted thread (0x15bd430)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15bd430..0x15bd514` | sysroot-crate rebuild | 200/228 (87.72%) |
+| [Collect sorted listing pairs (0x15b5b00)](../research/work-items/RE-009-node115-checkpoint-listing/shared-records.json) | `0x15b5b00..0x15b5bf2` | sysroot-crate rebuild | 216/242 (89.26%) |
+| [Collect directory strings into a sorted set (0x15b58c0)](../research/work-items/RE-009-node115-checkpoint-listing/shared-records.json) | `0x15b58c0..0x15b59d2` | sysroot-crate rebuild | 248/274 (90.51%) |
+| [Collect non-directory strings into a sorted set (0x15b59e0)](../research/work-items/RE-009-node115-checkpoint-listing/shared-records.json) | `0x15b59e0..0x15b5af2` | sysroot-crate rebuild | 248/274 (90.51%) |
+| [Write checkpoint set elements (0x25f8440)](../research/work-items/RE-009-node115-checkpoint-set-debug/records.json) | `0x25f8440..0x25f8689` | sysroot-crate rebuild | 533/585 (91.11%) |
+| [Write checkpoint set elements (0x41c6d50)](../research/work-items/RE-009-node115-checkpoint-set-debug/records.json) | `0x41c6d50..0x41c6f99` | sysroot-crate rebuild | 533/585 (91.11%) |
+| [Write checkpoint set elements (0x50ede10)](../research/work-items/RE-009-node115-checkpoint-set-debug/records.json) | `0x50ede10..0x50ee059` | sysroot-crate rebuild | 532/585 (90.94%) |
+| [Quote rejected checkpoint reference (0x2d49480)](../research/work-items/RE-009-node115-checkpoint-set-debug/records.json) | `0x2d49480..0x2d49497` | sysroot-crate rebuild | 19/23 (82.61%) |
+| [IP compact entry VecDeque insert_mut (0x476ad70)](../research/work-items/RE-012-node115-timed-acquire/records.json) | `0x476ad70..0x476ae9c` | sysroot-crate rebuild | 268/300 (89.33%) |
+| [IP registry parking_lot contended lock (0x5bb59d0)](../research/work-items/RE-012-node115-timed-acquire/records.json) | `0x5bb59d0..0x5bb606d` | published-crate rebuild | 1,598/1,693 (94.39%) |
+| [IP local semaphore lookup and insertion (0x476fb90)](../research/work-items/RE-012-node115-timed-acquire/records.json) | `0x476fb90..0x476fe74` | first-party rebuild | 652/740 (88.11%) |
+| [foundation poll plain worker monitor (0x15ec6e0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15ec6e0..0x15eccae` | first-party clean-room rebuild | 1,295/1,486 (87.15%) |
+| [foundation poll traced worker monitor (0x15eccb0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15eccb0..0x15ed28d` | first-party clean-room rebuild | 1,310/1,501 (87.28%) |
+| [foundation instrument plain worker (0x14e5ac0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x14e5ac0..0x14e5be4` | independent task metrics reconstruction | 258/292 (88.36%) |
+| [foundation instrument traced worker (0x14e5bf0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x14e5bf0..0x14e5d53` | independent task metrics reconstruction | 321/355 (90.42%) |
+| [foundation clone wake state (0x14e5aa0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x14e5aa0..0x14e5ab4` | published-crate rebuild | 16/20 (80.00%) |
+| [foundation consume worker waker (0x15e94e0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15e94e0..0x15e94e9` | published-crate rebuild | 5/9 (55.56%) |
+| [foundation timestamp and forward wake (0x15e94f0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15e94f0..0x15e95ad` | published-crate rebuild | 181/189 (95.77%) |
+| [foundation release worker waker (0x15e94c0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15e94c0..0x15e94db` | published-crate rebuild | 23/27 (85.19%) |
+| [foundation release task metrics (0x15c33a0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15c33a0..0x15c33be` | sysroot-crate rebuild | 26/30 (86.67%) |
+| [foundation release wake state (0x15c33c0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15c33c0..0x15c343f` | sysroot-crate rebuild | 111/127 (87.40%) |
+| [foundation release unshared wake state (0x14efdc0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x14efdc0..0x14efe1b` | sysroot-crate rebuild | 80/91 (87.91%) |
+| [foundation drop traced future within span (0x14fb5f0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x14fb5f0..0x14fb721` | published-crate rebuild | 289/305 (94.75%) |
+| [foundation record borrowed discriminant (0x15c0bc0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15c0bc0..0x15c0bd7` | published-crate rebuild | 23/23 (100.00%) |
+| [foundation release measured worker (0x15f1010)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15f1010..0x15f10e2` | sysroot-crate rebuild | 186/210 (88.57%) |
+| [foundation release plain monitor (0x15f1bf0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15f1bf0..0x15f1dd3` | sysroot-crate rebuild | 427/483 (88.41%) |
+| [foundation release detached sampler (0x15f2450)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15f2450..0x15f258a` | sysroot-crate rebuild | 262/314 (83.44%) |
+| [foundation release traced monitor (0x15f2650)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15f2650..0x15f27c1` | sysroot-crate rebuild | 317/369 (85.91%) |
+| [foundation release measured traced stage (0x15f29c0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15f29c0..0x15f2abd` | sysroot-crate rebuild | 221/253 (87.35%) |
+| [foundation release constructor traced task (0x14f0160)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x14f0160..0x14f01f5` | sysroot-crate rebuild | 128/149 (85.91%) |
+| [foundation release constructor span (0x14f0200)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x14f0200..0x14f027b` | sysroot-crate rebuild | 109/123 (88.62%) |
+| [foundation release constructor span inner (0x14f0990)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x14f0990..0x14f09b3` | sysroot-crate rebuild | 31/35 (88.57%) |
+| [foundation release monitor traced task (0x15f10f0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15f10f0..0x15f1185` | sysroot-crate rebuild | 125/149 (83.89%) |
+| [foundation release monitor span (0x15f3b40)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15f3b40..0x15f3bbb` | sysroot-crate rebuild | 109/123 (88.62%) |
+| [foundation release monitor span inner (0x15f5ac0)](../research/work-items/RE-001-node115-foundation-worker/records.json) | `0x15f5ac0..0x15f5ae3` | sysroot-crate rebuild | 31/35 (88.57%) |
+| [foundation launch named worker and exit watcher (0x15d6730)](../research/work-items/RE-001-node115-foundation-handoff/records.json) | `0x15d6730..0x15d6df5` | first-party clean-room rebuild | 1,504/1,733 (86.79%) |
+| [foundation release handoff traced task (0x15dbdd0)](../research/work-items/RE-001-node115-foundation-handoff/records.json) | `0x15dbdd0..0x15dbe65` | sysroot-crate rebuild | 125/149 (83.89%) |
+| [foundation release handoff span (0x15dd4a0)](../research/work-items/RE-001-node115-foundation-handoff/records.json) | `0x15dd4a0..0x15dd51b` | sysroot-crate rebuild | 109/123 (88.62%) |
+| [foundation release handoff span inner (0x15df160)](../research/work-items/RE-001-node115-foundation-handoff/records.json) | `0x15df160..0x15df183` | sysroot-crate rebuild | 31/35 (88.57%) |
+| [foundation start client and production monitor (0x1534ed0)](../research/work-items/RE-001-node115-foundation-production/records.json) | `0x1534ed0..0x1534feb` | first-party clean-room rebuild | 227/283 (80.21%) |
+| [foundation spawn production client (0x15b6d10)](../research/work-items/RE-001-node115-foundation-production/records.json) | `0x15b6d10..0x15b73bd` | sysroot-crate rebuild | 1,559/1,709 (91.22%) |
+| [foundation invoke client thread (0x15b8cd0)](../research/work-items/RE-001-node115-foundation-production/records.json) | `0x15b8cd0..0x15b8e35` | sysroot-crate rebuild | 309/357 (86.55%) |
+| [foundation invoke monitor thread (0x15b91d0)](../research/work-items/RE-001-node115-foundation-production/records.json) | `0x15b91d0..0x15b932d` | sysroot-crate rebuild | 301/349 (86.25%) |
+| [foundation release production monitor (0x15e04b0)](../research/work-items/RE-001-node115-foundation-production/records.json) | `0x15e04b0..0x15e0537` | sysroot-crate rebuild | 111/135 (82.22%) |
+| [foundation construct HTTP suffix (0x154afa0)](../research/work-items/RE-001-node115-foundation-api-url/records.json) | `0x154afa0..0x154b3ac` | first-party clean-room rebuild | 914/1,036 (88.22%) |
+| [foundation display API route (0x1551630)](../research/work-items/RE-001-node115-foundation-api-url/records.json) | `0x1551630..0x15516b1` | first-party clean-room rebuild | 101/129 (78.29%) |
+| [foundation display socket reference (0x1560930)](../research/work-items/RE-001-node115-foundation-api-url/records.json) | `0x1560930..0x156094d` | sysroot-crate rebuild | 21/29 (72.41%) |
+| [foundation run periodic system check (0x155fae0)](../research/work-items/RE-001-node115-foundation-disk/records.json) | `0x155fae0..0x155fc09` | first-party clean-room rebuild | 229/297 (77.10%) |
+| [foundation format largest valid disk usage (0x15643a0)](../research/work-items/RE-001-node115-foundation-disk/records.json) | `0x15643a0..0x1564616` | first-party clean-room rebuild | 558/630 (88.57%) |
+| [NV signed_actions JSON slice (0x5091960)](../research/work-items/RE-012-node115-gossip-nv-serialization/records.json) | `0x5091960..0x5091bee` | serde 1.0.229, serde_json 1.0.154, impl-serde 0.4.0 and itoa 1.0.11 with independent Rust NV field callers | 612/654 (93.58%) |
+| [foundation initialize optional monitor settings (0x1568b20)](../research/work-items/RE-001-node115-foundation-settings/records.json) | `0x1568b20..0x1568d78` | first-party clean-room rebuild | 524/600 (87.33%) |
+| [foundation release settings payload (0x158afa0)](../research/work-items/RE-001-node115-foundation-settings/records.json) | `0x158afa0..0x158b57f` | sysroot-crate rebuild | 1,345/1,503 (89.49%) |
+| [foundation release nested string lists (0x153d0d0)](../research/work-items/RE-001-node115-foundation-settings/records.json) | `0x153d0d0..0x153d243` | sysroot-crate rebuild | 355/371 (95.69%) |
+| [foundation unwind nested settings map (0x1538060)](../research/work-items/RE-001-node115-foundation-settings/records.json) | `0x1538060..0x15380b6` | sysroot-crate rebuild | 80/86 (93.02%) |
+| [foundation release settings error (0x1569d30)](../research/work-items/RE-001-node115-foundation-settings/records.json) | `0x1569d30..0x1569d38` | sysroot-crate rebuild | 8/8 (100.00%) |
+| [Collect core hub shard handles into BTreeMap (0x5165970)](../research/work-items/RE-009-node115-core-hub-collection/records.json) | `0x5165970..0x5165ae2` | sysroot-crate rebuild | 326/370 (88.11%) |
+| [L1 step Display in the node sampler (0x41c9f80)](../research/work-items/RE-012-node115-step-samplers/windows.json) | `0x41c9f80..0x41ca014` | first-party clean-room rebuild | 96/148 (64.86%) |
+| [LZ4 total line writer (0x476f710)](../research/work-items/RE-012-node115-report-lines/records.json) | `0x476f710..0x476f919` | first-party rebuild | 481/521 (92.32%) |
+| [Traffic line writer (0x476f920)](../research/work-items/RE-012-node115-report-vectors/records.json) | `0x476f920..0x476fb8d` | first-party rebuild | 573/621 (92.27%) |
+| [LZ4 peer line writer (0x476f4a0)](../research/work-items/RE-012-node115-report-vectors/records.json) | `0x476f4a0..0x476f70d` | first-party rebuild | 573/621 (92.27%) |
+| [Traffic JSON framing (0x47742b0)](../research/work-items/RE-012-node115-json-framing/records.json) | `0x47742b0..0x47744db` | first-party rebuild | 507/555 (91.35%) |
+| [LZ4 peer JSON framing (0x4774080)](../research/work-items/RE-012-node115-json-framing/records.json) | `0x4774080..0x47742ab` | first-party rebuild | 508/555 (91.53%) |
+| [LZ4 total JSON framing (0x4774800)](../research/work-items/RE-012-node115-json-framing/records.json) | `0x4774800..0x4774c4f` | first-party rebuild | 1,018/1,103 (92.29%) |
+| [BlockReader point future (0x2a191e0)](../research/work-items/RE-009-node115-archive-joins/records.json) | `0x2a191e0..0x2a195a7` | first-party clean-room rebuild | 857/967 (88.62%) |
+| [Drop point future (0x29e6c90)](../research/work-items/RE-009-node115-archive-joins/records.json) | `0x29e6c90..0x29e6d7b` | sysroot-crate rebuild | 207/235 (88.09%) |
+| [Drop range future (0x29e7380)](../research/work-items/RE-009-node115-archive-joins/records.json) | `0x29e7380..0x29e746b` | sysroot-crate rebuild | 207/235 (88.09%) |
+| [Drop point join future (0x29ec2f0)](../research/work-items/RE-009-node115-archive-joins/records.json) | `0x29ec2f0..0x29ec34f` | sysroot-crate rebuild | 87/95 (91.58%) |
+| [Drop range join future (0x29ec150)](../research/work-items/RE-009-node115-archive-joins/records.json) | `0x29ec150..0x29ec1af` | sysroot-crate rebuild | 87/95 (91.58%) |
+| [foundation shell wait retry (0x1561970)](../research/work-items/RE-001-node115-foundation-sleep-retry/records.json) | `0x1561970..0x1561ba2` | first-party clean-room rebuild | 488/562 (86.83%) |
+| [foundation drop_in_place DailyLiner (0x2437900)](../research/work-items/RE-001-node115-foundation-daily-cleanup/records.json) | `0x2437900..0x2437a68` | sysroot-crate rebuild | 279/360 (77.50%) |
+| [foundation drop_in_place DailyLiner (0x29ed880)](../research/work-items/RE-001-node115-foundation-daily-cleanup/records.json) | `0x29ed880..0x29ed9e8` | sysroot-crate rebuild | 278/360 (77.22%) |
+| [foundation drop_in_place DailyLiner (0x38f9130)](../research/work-items/RE-001-node115-foundation-daily-cleanup/records.json) | `0x38f9130..0x38f9298` | sysroot-crate rebuild | 279/360 (77.50%) |
+| [foundation drop_in_place DailyLiner (0x4c321d0)](../research/work-items/RE-001-node115-foundation-daily-cleanup/records.json) | `0x4c321d0..0x4c32338` | sysroot-crate rebuild | 279/360 (77.50%) |
+| [foundation drop_in_place DailyLiner (0x4df6090)](../research/work-items/RE-001-node115-foundation-daily-cleanup/records.json) | `0x4df6090..0x4df61f8` | sysroot-crate rebuild | 280/360 (77.78%) |
+| [foundation drop_in_place DailyLiner (0x51c3960)](../research/work-items/RE-001-node115-foundation-daily-cleanup/records.json) | `0x51c3960..0x51c3ac8` | sysroot-crate rebuild | 279/360 (77.50%) |
+| [foundation drop_in_place DailyLiner (0x57e1f80)](../research/work-items/RE-001-node115-foundation-daily-cleanup/records.json) | `0x57e1f80..0x57e20e8` | sysroot-crate rebuild | 294/360 (81.67%) |
+| [foundation drop_in_place DailyLiner (0x5a4d200)](../research/work-items/RE-001-node115-foundation-daily-cleanup/records.json) | `0x5a4d200..0x5a4d368` | sysroot-crate rebuild | 293/360 (81.39%) |
+| [foundation drop_in_place DailyLiner (0x5b1f1c0)](../research/work-items/RE-001-node115-foundation-daily-cleanup/records.json) | `0x5b1f1c0..0x5b1f328` | sysroot-crate rebuild | 293/360 (81.39%) |
+| [Archive blocking worker join diagnostic (0x29b0880)](../research/work-items/RE-009-node115-archive-join-error/records.json) | `0x29b0880..0x29b0963` | first-party clean-room rebuild | 190/227 (83.70%) |
+| [foundation drop anyhow error (0x14c4a40)](../research/work-items/RE-001-node115-foundation-stream-open/records.json) | `0x14c4a40..0x14c4a48` | sysroot-crate rebuild | 8/8 (100.00%) |
+| [Point task cell release (0x2ab7290)](../research/work-items/RE-009-node115-archive-task-ownership/records.json) | `0x2ab7290..0x2ab7361` | sysroot-crate rebuild | 171/209 (81.82%) |
+| [Range task cell release (0x2ab6390)](../research/work-items/RE-009-node115-archive-task-ownership/records.json) | `0x2ab6390..0x2ab649a` | sysroot-crate rebuild | 220/266 (82.71%) |
+| [Range task take output (0x2b16880)](../research/work-items/RE-009-node115-archive-task-ownership/records.json) | `0x2b16880..0x2b16962` | published-crate rebuild | 190/226 (84.07%) |
+| [Point task stage release (0x2ab3c40)](../research/work-items/RE-009-node115-archive-task-ownership/records.json) | `0x2ab3c40..0x2ab3d2c` | sysroot-crate rebuild | 212/236 (89.83%) |
+| [Range task core stage release (0x2ab3bf0)](../research/work-items/RE-009-node115-archive-task-ownership/records.json) | `0x2ab3bf0..0x2ab3c40` | sysroot-crate rebuild | 68/80 (85.00%) |
+| [Range task stage release (0x2ab3a40)](../research/work-items/RE-009-node115-archive-task-ownership/records.json) | `0x2ab3a40..0x2ab3a90` | sysroot-crate rebuild | 68/80 (85.00%) |
+| [Range poll vector release (0x2a99020)](../research/work-items/RE-009-node115-archive-task-ownership/records.json) | `0x2a99020..0x2a990ee` | sysroot-crate rebuild | 182/206 (88.35%) |
+| [Range worker result release (0x2aa2690)](../research/work-items/RE-009-node115-archive-task-ownership/records.json) | `0x2aa2690..0x2aa27c3` | sysroot-crate rebuild | 283/307 (92.18%) |
+| [foundation stream flush interval (0x14c4770)](../research/work-items/RE-001-node115-foundation-stream-period/records.json) | `0x14c4770..0x14c48cd` | first-party clean-room rebuild | 289/349 (82.81%) |
+| [Archive system transaction vector release (0x2312560)](../research/work-items/RE-009-node115-archive-header-layout/records.json) | `0x2312560..0x23125be` | sysroot-crate rebuild | 79/94 (84.04%) |
+| [foundation log_state tracking input drop (0x154f450)](../research/work-items/RE-001-node115-foundation-lazy-admission/records.json) | `0x154f450..0x154f4bd` | sysroot-crate rebuild | 99/109 (90.83%) |
+| [Collect checked archive transactions (0x176ef00)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x176ef00..0x176f0ab` | sysroot-crate rebuild | 385/427 (90.16%) |
+| [Converted envelope release (0x176fa90)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x176fa90..0x176feb0` | sysroot-crate rebuild | 916/1,056 (86.74%) |
+| [Converted body release (0x176bde0)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x176bde0..0x176bf8d` | sysroot-crate rebuild | 385/429 (89.74%) |
+| [Admission body release (0x4231a30)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x4231a30..0x4231bdd` | sysroot-crate rebuild | 381/429 (88.81%) |
+| [Admission block release (0x4232010)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x4232010..0x4232060` | sysroot-crate rebuild | 64/80 (80.00%) |
+| [Archive log release (0x2309a30)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x2309a30..0x2309a69` | sysroot-crate rebuild | 53/57 (92.98%) |
+| [Archive receipt release (0x2310540)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x2310540..0x231062f` | sysroot-crate rebuild | 215/239 (89.96%) |
+| [Ommer header vector release (0x176c350)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x176c350..0x176c420` | sysroot-crate rebuild | 192/208 (92.31%) |
+| [Ommer header vector release (0x2311f50)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x2311f50..0x2312020` | sysroot-crate rebuild | 192/208 (92.31%) |
+| [Ommer header vector release (0x2ac0b50)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x2ac0b50..0x2ac0c20` | sysroot-crate rebuild | 192/208 (92.31%) |
+| [Ommer header vector release (0x26b57d0)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x26b57d0..0x26b58a0` | sysroot-crate rebuild | 192/208 (92.31%) |
+| [Ommer header vector release (0x27837f0)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x27837f0..0x27838c0` | sysroot-crate rebuild | 193/208 (92.79%) |
+| [Ommer header vector release (0x4234030)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x4234030..0x4234100` | sysroot-crate rebuild | 192/208 (92.31%) |
+| [Point body release (0x2aa5160)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x2aa5160..0x2aa531e` | sysroot-crate rebuild | 395/446 (88.57%) |
+| [Point system vector release (0x2ac26c0)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x2ac26c0..0x2ac271e` | sysroot-crate rebuild | 78/94 (82.98%) |
+| [Range body release (0x26ac2d0)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x26ac2d0..0x26ac48e` | sysroot-crate rebuild | 396/446 (88.79%) |
+| [Range system vector release (0x26b5ba0)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x26b5ba0..0x26b5bfe` | sysroot-crate rebuild | 78/94 (82.98%) |
+| [Range iterator body release (0x277aef0)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x277aef0..0x277b0ae` | sysroot-crate rebuild | 397/446 (89.01%) |
+| [Range iterator system vector release (0x27839f0)](../research/work-items/RE-009-node115-archive-value-ownership/records.json) | `0x27839f0..0x2783a4e` | sysroot-crate rebuild | 78/94 (82.98%) |
+| [foundation log_state tracking scope (0x154c2c0)](../research/work-items/RE-001-node115-foundation-lazy-scope/records.json) | `0x154c2c0..0x154c4d9` | first-party clean-room rebuild | 443/537 (82.50%) |
+| [foundation crit_msg_state tracking scope (0x154c4e0)](../research/work-items/RE-001-node115-foundation-lazy-scope/records.json) | `0x154c4e0..0x154c6f9` | first-party clean-room rebuild | 443/537 (82.50%) |
+| [foundation crit_msg_n_occurrences tracking scope (0x154c0c0)](../research/work-items/RE-001-node115-foundation-lazy-count/records.json) | `0x154c0c0..0x154c2b5` | first-party clean-room rebuild | 415/501 (82.83%) |
+| [Checkpoint and hub parent directory preparation (0x15020f0)](../research/work-items/RE-009-node115-checkpoint-parent/records.json) | `0x15020f0..0x15021c2` | first-party clean-room rebuild | 186/210 (88.57%) |
+| [foundation critical message count table initializer (0x1511b10)](../research/work-items/RE-001-node115-foundation-critical-counts/records.json) | `0x1511b10..0x1511b29` | first-party clean-room rebuild | 17/25 (68.00%) |
+| [foundation critical message count rehash callback (0x155b700)](../research/work-items/RE-001-node115-foundation-critical-counts/records.json) | `0x155b700..0x155b8a2` | sysroot-crate rebuild | 418/418 (100.00%) |
+| [foundation critical message lazy operation (0x1544990)](../research/work-items/RE-001-node115-foundation-critical-operation/records.json) | `0x1544990..0x1544af2` | first-party clean-room rebuild | 322/354 (90.96%) |
+| [foundation critical repeat entry (0x15550f0)](../research/work-items/RE-001-node115-foundation-critical-repeats/records.json) | `0x15550f0..0x155543c` | sysroot-crate rebuild | 836/844 (99.05%) |
+| [foundation critical repeat rehash callback (0x155bd80)](../research/work-items/RE-001-node115-foundation-critical-repeats/records.json) | `0x155bd80..0x155bf22` | sysroot-crate rebuild | 418/418 (100.00%) |
+| [foundation log state initializer (0x150c1e0)](../research/work-items/RE-001-node115-foundation-message-init/records.json) | `0x150c1e0..0x150c201` | first-party clean-room rebuild | 33/33 (100.00%) |
+| [foundation bug_alert_ack tracker drop (0x150c320)](../research/work-items/RE-001-node115-foundation-message-init/records.json) | `0x150c320..0x150c3bb` | sysroot-crate rebuild | 143/155 (92.26%) |
+| [foundation crit_msg_ignore tracker drop (0x150c3c0)](../research/work-items/RE-001-node115-foundation-message-init/records.json) | `0x150c3c0..0x150c4cb` | sysroot-crate rebuild | 256/267 (95.88%) |
+| [EvmState owned RocksDB open (0x4524660)](../research/work-items/RE-009-node115-evm-open/records.json) | `0x4524660..0x4524adb` | first-party clean-room rebuild | 972/1,147 (84.74%) |
+| [Core shard database hub construction (0x4e33ef0)](../research/work-items/RE-009-node115-core-hub/records.json) | `0x4e33ef0..0x4e342a5` | first-party clean-room rebuild | 778/949 (81.98%) |
+| [Drop hub preparation error through its vtable (0x4e507a0)](../research/work-items/RE-009-node115-core-hub/records.json) | `0x4e507a0..0x4e507a8` | sysroot-crate rebuild | 8/8 (100.00%) |
+| [Profiled read/write lock acquisition factory (0x47721f0)](../research/work-items/RE-012-node115-rw-observers/records.json) | `0x47721f0..0x4772528` | first-party rebuild | 718/824 (87.14%) |
+| [Binary search for lock thresholds by action name (0x476b250)](../research/work-items/RE-012-node115-rw-observers/records.json) | `0x476b250..0x476b4d4` | sysroot-crate rebuild | 624/644 (96.89%) |
+| [Consuming lock observer factory shim (0x476fe80)](../research/work-items/RE-012-node115-rw-observers/records.json) | `0x476fe80..0x476fed1` | sysroot-crate rebuild | 69/81 (85.19%) |
+| [Lock observer capture cleanup (0x476ff50)](../research/work-items/RE-012-node115-rw-observers/records.json) | `0x476ff50..0x4770021` | sysroot-crate rebuild | 175/209 (83.73%) |
+| [Lock observer secondary map cleanup (0x47708f0)](../research/work-items/RE-012-node115-rw-observers/records.json) | `0x47708f0..0x477092d` | sysroot-crate rebuild | 53/61 (86.89%) |
+| [foundation wallet prehash result (0x1588750)](../research/work-items/RE-001-node115-foundation-wallet-result/records.json) | `0x1588750..0x1588946` | first-party clean-room rebuild | 457/502 (91.04%) |
+| [EVM shard database hub construction (0x38b3ad0)](../research/work-items/RE-009-node115-evm-hub/records.json) | `0x38b3ad0..0x38b3f8c` | first-party clean-room rebuild | 1,024/1,212 (84.49%) |
+| [foundation curl prepare four-state body (0x15354f0)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x15354f0..0x1535927` | first-party clean-room rebuild | 943/1,079 (87.40%) |
+| [foundation curl prepare four-state body (0x4e4bdb0)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x4e4bdb0..0x4e4c1e7` | first-party clean-room rebuild | 947/1,079 (87.77%) |
+| [foundation curl prepare unit body (0x1535930)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x1535930..0x1535d4d` | first-party clean-room rebuild | 917/1,053 (87.08%) |
+| [foundation curl prepare unit body (0x4e4c1f0)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x4e4c1f0..0x4e4c60d` | first-party clean-room rebuild | 921/1,053 (87.46%) |
+| [foundation curl optional cleanup (0x15393c0)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x15393c0..0x153943c` | first-party clean-room rebuild | 108/124 (87.10%) |
+| [foundation curl optional cleanup (0x4e51a20)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x4e51a20..0x4e51a9c` | first-party clean-room rebuild | 108/124 (87.10%) |
+| [rocksdb 0.21.0 core default-family open and native error conversion (0x5828940)](../research/work-items/RE-009-node115-core-open-helpers/records.json) | `0x5828940..0x5828a2e` | published-crate rebuild | 214/238 (89.92%) |
+| [Collect core database options retained by the native handle (0x5b9ae60)](../research/work-items/RE-009-node115-core-open-helpers/records.json) | `0x5b9ae60..0x5b9b0e3` | sysroot-crate rebuild | 612/643 (95.18%) |
+| [foundation curl wait with temporary (0x1535d50)](../research/work-items/RE-001-node115-foundation-curl-wait/records.json) | `0x1535d50..0x1535e50` | first-party clean-room rebuild | 211/256 (82.42%) |
+| [node-runtime binary download dispatch (0x15a3800)](../research/work-items/RE-001-node115-foundation-curl-wait/records.json) | `0x15a3800..0x15a3970` | first-party clean-room rebuild | 339/368 (92.12%) |
+| [node-runtime download failure (0x15a3970)](../research/work-items/RE-001-node115-foundation-curl-wait/records.json) | `0x15a3970..0x15a39d2` | first-party clean-room rebuild | 80/98 (81.63%) |
+| [foundation curl output with guard (0x1535e50)](../research/work-items/RE-001-node115-foundation-curl-output/records.json) | `0x1535e50..0x1535f10` | first-party clean-room rebuild | 155/192 (80.73%) |
+| [foundation curl output retry (0x1561bb0)](../research/work-items/RE-001-node115-foundation-curl-output/records.json) | `0x1561bb0..0x1561f02` | first-party clean-room rebuild | 760/850 (89.41%) |
+| [foundation prepared curl drop (0x15380c0)](../research/work-items/RE-001-node115-foundation-curl-output/records.json) | `0x15380c0..0x1538154` | first-party clean-room rebuild | 128/148 (86.49%) |
+| [bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x232be90)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x232be90..0x232c13f` | first-party rebuild | 652/687 (94.91%) |
+| [bincode-fork Vec<T> decoder, 32-byte align-1 element, byte-tagged result (0x232c3c0)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x232c3c0..0x232c5eb` | first-party rebuild | 520/555 (93.69%) |
+| [bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x232c5f0)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x232c5f0..0x232c89f` | first-party rebuild | 652/687 (94.91%) |
+| [bincode-fork Vec<T> decoder, 104-byte align-8 element, tagged result (0x232c8a0)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x232c8a0..0x232cb55` | first-party rebuild | 658/693 (94.95%) |
+| [bincode-fork Vec<T> decoder, 32-byte align-8 element, tagged result (0x232cb60)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x232cb60..0x232cd83` | first-party rebuild | 512/547 (93.60%) |
+| [bincode-fork Vec<T> decoder, 24-byte align-8 element, result in the DecodeError tag niche (0x232cd90)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x232cd90..0x232cfd2` | first-party rebuild | 543/578 (93.94%) |
+| [bincode-fork Vec<T> decoder, 72-byte align-8 element, tagged result (0x232cfe0)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x232cfe0..0x232d262` | first-party rebuild | 607/642 (94.55%) |
+| [bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x232d270)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x232d270..0x232d51f` | first-party rebuild | 652/687 (94.91%) |
+| [bincode-fork Vec<T> decoder, 32-byte align-8 element, tagged result (0x232d520)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x232d520..0x232d743` | first-party rebuild | 512/547 (93.60%) |
+| [bincode-fork Vec<T> decoder, 32-byte align-1 element, byte-tagged result (0x5824340)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x5824340..0x582456b` | first-party rebuild | 527/555 (94.95%) |
+| [bincode-fork Vec<T> decoder, 24-byte align-8 element, result in the DecodeError tag niche (0x58251a0)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x58251a0..0x58253e2` | first-party rebuild | 550/578 (95.16%) |
+| [bincode-fork Vec<T> decoder, 104-byte align-8 element, tagged result (0x58258f0)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x58258f0..0x5825ba5` | first-party rebuild | 665/693 (95.96%) |
+| [bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x5825bb0)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x5825bb0..0x5825e5f` | first-party rebuild | 659/687 (95.92%) |
+| [bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x5825e60)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x5825e60..0x582610f` | first-party rebuild | 659/687 (95.92%) |
+| [bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x5826110)](../research/work-items/RE-005-node115-bincode-vec-decode/records.json) | `0x5826110..0x58263bf` | first-party rebuild | 659/687 (95.92%) |
+| [dex-registry perp DEX name validation error message constructor (0x446a860)](../research/work-items/RE-007-node115-dex-registry-clearinghouses-identity/records.json) | `0x446a860..0x446a8d2` | first-party rebuild | 94/114 (82.46%) |
+| [dex-registry one-DEX-per-deployer check over live HIP-3 clearinghouses (0x446b170)](../research/work-items/RE-007-node115-dex-registry-clearinghouses-identity/records.json) | `0x446b170..0x446b2e5` | first-party rebuild | 329/373 (88.20%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

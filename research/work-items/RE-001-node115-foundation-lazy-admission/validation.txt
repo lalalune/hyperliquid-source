@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build a
+Two lazy owners, both scopes return zero. Each 28-byte exception table matches its target.
+Rejected 18 code changes and 33 redirects.
+admission {'bytes': 515, 'raw_equal_bytes': 434, 'relocation_bytes': 92, 'non_relocation_bytes': 423, 'equal_non_relocation_bytes': 423, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+rust-core {'bytes': 226, 'raw_equal_bytes': 196, 'relocation_bytes': 32, 'non_relocation_bytes': 194, 'equal_non_relocation_bytes': 194, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+Rechecked {'bytes': 749, 'raw_equal_bytes': 633, 'relocation_bytes': 126, 'non_relocation_bytes': 623, 'equal_non_relocation_bytes': 623, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+Scope bodies 2854 and 2824 versus 537 each.
+build b
+Two lazy owners, both scopes return zero. Each 28-byte exception table matches its target.
+Rejected 18 code changes and 33 redirects.
+admission {'bytes': 515, 'raw_equal_bytes': 434, 'relocation_bytes': 92, 'non_relocation_bytes': 423, 'equal_non_relocation_bytes': 423, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+rust-core {'bytes': 226, 'raw_equal_bytes': 196, 'relocation_bytes': 32, 'non_relocation_bytes': 194, 'equal_non_relocation_bytes': 194, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+Rechecked {'bytes': 749, 'raw_equal_bytes': 633, 'relocation_bytes': 126, 'non_relocation_bytes': 623, 'equal_non_relocation_bytes': 623, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+Scope bodies 2854 and 2824 versus 537 each.
+tests
+test recursive_tracking_pushes_a_duplicate_but_skips_reverse_checks ... ok
+test lazy_reentry_releases_unused_payload_and_unwinding_restores_stack ... ok
+170 passed
+feature
+test recursive_tracking_pushes_a_duplicate_but_skips_reverse_checks ... ok
+test lazy_reentry_releases_unused_payload_and_unwinding_restores_stack ... ok
+188 passed
+6e2cf7da46e13ac5700493f5d70037e11bc9c9c52d7f63726009e2cce097ad52  src/node115-base/src/lock_id.rs
+b8c462e1dd50e7b380746c25de6847c3479e9c590b3d48c3027370d0cd86d4d8  src/node115-base/src/lazy_mutex.rs
+3165d65ea956a32256f3641353efd70f24c2f19a45af1c76c2c56c78ca29f56d  src/node115-base/tests/lock_tracking.rs

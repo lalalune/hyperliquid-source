@@ -1,0 +1,25 @@
+[workspace]
+
+[package]
+name = "registration-retry"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "registration-retry"
+path = "main.rs"
+
+[dependencies]
+rand = "=0.8.5"
+chrono = { path = "../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+parking_lot = "=0.12.3"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(split)"] }

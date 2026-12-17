@@ -264,3 +264,90 @@ fn exhausted_sidecar_reports_the_schedule_and_only_the_last_error() -> io::Resul
     assert_eq!(original.to_string(), last.to_string());
     Ok(())
 }
+
+#[test]
+fn checkpoint_publication_hands_off_the_marker_before_hashes_and_height() -> io::Result<()> {
+    for fail_marker in [false, true] {
+        let (tree, row, home) = fixture(u64::MAX);
+        let base = tree.0.join("configured home");
+        let staging = base.join("tmp/fu_write_string_to_file_tmp");
+        let checkpoint = home.checkpoint_dir_for_height(row.height);
+        let marker = checkpoint.join("CHECKPOINT_COMPLETE_EVMSTATE");
+        let hashes = checkpoint.join("lt_hashes.json");
+        let height = home.root().join("cp_checkpoint_height");
+        fs::create_dir_all(home.root())?;
+        fs::write(&height, b"old")?;
+        let mut names = ["12_34_123", "12_34_456"].into_iter();
+        let mut events = Vec::new();
+        let writes = home.restore_evm_checkpoint_with_publication(
+            &row,
+            CheckpointMode::Checkpoint,
+            base.to_str().unwrap(),
+            || names.next().unwrap().to_owned(),
+            |cmd| {
+                if cmd.get_program() == "cp" {
+                    events.push("cp");
+                    return run(cmd);
+                }
+                assert_eq!(cmd.get_program(), "mv");
+                let [src, dst]: [PathBuf; 2] = cmd
+                    .get_args()
+                    .map(PathBuf::from)
+                    .collect::<Vec<_>>()
+                    .try_into()
+                    .unwrap();
+                if dst == marker {
+                    events.push("marker");
+                    assert_eq!(src, staging.join("12_34_123"));
+                    assert!(fs::read(&src)?.is_empty());
+                    assert!(!hashes.exists());
+                    assert!(checkpoint.join("EvmState/data").is_file());
+                    if fail_marker {
+                        return Err(io::ErrorKind::PermissionDenied.into());
+                    }
+                } else {
+                    events.push("height");
+                    assert_eq!(dst, height);
+                    assert_eq!(src, staging.join("12_34_456"));
+                    assert_eq!(fs::read(&src)?, b"18446744073709551615");
+                    assert_eq!(fs::read(&height)?, b"old");
+                    assert_eq!(fs::read(&hashes)?, b"[]");
+                }
+                fs::rename(src, dst)
+            },
+            |_| panic!("unexpected retry"),
+        )?;
+        assert_eq!(events, ["cp", "cp", "marker", "height"]);
+        assert!(names.next().is_none());
+        assert_eq!(writes.marker.unwrap().is_err(), fail_marker);
+        assert_eq!(marker.is_file(), !fail_marker);
+        assert_eq!(staging.join("12_34_123").exists(), fail_marker);
+        writes.height?;
+        assert_eq!(fs::read(height)?, b"18446744073709551615");
+    }
+    Ok(())
+}
+
+#[test]
+fn zero_mode_height_publication_reports_temp_failure_without_a_move() -> io::Result<()> {
+    let (tree, row, home) = fixture(0);
+    let staged = tree.0.join("tmp/fu_write_string_to_file_tmp/12_34_5");
+    fs::create_dir_all(&staged)?;
+    let result = home.restore_evm_checkpoint_with_publication(
+        &row,
+        CheckpointMode::Zero,
+        tree.0.to_str().unwrap(),
+        || "12_34_5".to_owned(),
+        run,
+        |_| panic!("unexpected retry"),
+    )?;
+    assert!(result.marker.is_none());
+    let height = home.root().join("cp_checkpoint_height");
+    assert!(result.height.unwrap_err().to_string().starts_with(&format!(
+        "write_bytes_to_file {}, {}: ",
+        staged.display(),
+        height.display()
+    )));
+    assert!(!height.exists());
+    Ok(())
+}

@@ -14,7 +14,7 @@
 //! - Cancel order lookup (`0x23ce3e0`): OID hash `oid.wrapping_mul(0xf1357aea2e62a9c5).rotate_left(20)`,
 //!   slab bounds & vacant check, 20-byte SIMD owner check.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{OverflowSink, Px, Sz, Szi};
@@ -26,7 +26,8 @@ use node115_fees::vlm::{
 use node115_tif_name_codec::Tif;
 
 use crate::relations::OrderRelations;
-use crate::slab::{Level, OrderRecord, OrderSlab, SlabError, SlabIndex};
+use crate::priority_level::{PriorityKey, PriorityLevelQueue};
+use crate::slab::{OrderRecord, OrderSlab, SlabError, SlabIndex};
 
 /// `#115` raw result head for post-only (`Alo`) crossing rejection (`0x5902611`).
 pub const BAD_ALO_HEAD: u64 = 0x8000_0000_0000_0006;
@@ -211,6 +212,13 @@ pub enum ModifyError {
     Insert(InsertError),
 }
 
+#[derive(Clone, Copy, Debug)]
+struct RestingSlot {
+    index: SlabIndex,
+    priority: Option<u32>,
+    unspecified: bool,
+}
+
 /// Single-asset central limit order book (`l1/src/book/book/mod.rs`).
 ///
 /// Mirrors `#115`'s 8-field `struct Book` (`0x44bae3` / `0x5c9bf8`: `halfs`, `oid_to_key`,
@@ -222,11 +230,14 @@ pub enum ModifyError {
 pub struct Book {
     kind: BookKind,
     slab: OrderSlab,
-    bids: BTreeMap<i64, Level>,
-    asks: BTreeMap<i64, Level>,
-    oid_to_slot: HashMap<u64, SlabIndex>,
+    bids: BTreeMap<i64, PriorityLevelQueue>,
+    asks: BTreeMap<i64, PriorityLevelQueue>,
+    oid_to_slot: HashMap<u64, RestingSlot>,
     cloid_tracker: HashMap<(UserAddress, [u8; 16]), u64>,
-    user_slots: HashMap<UserAddress, BTreeSet<SlabIndex>>,
+    user_open_counts: HashMap<UserAddress, u64>,
+    // Per-owner FIFO, independent of price and priority. The optional
+    // quantity comes from the resting slot at +0x20/+0x28.
+    reduce_only_orders: HashMap<UserAddress, VecDeque<(u64, Option<Sz>)>>,
     last_trade_px: Option<Px>,
     total_book_sz: Sz,
     /// Optional open-interest cap (`Perp` books; enforced via `open_interest_cap` guard).
@@ -313,13 +324,24 @@ impl Book {
             Side::Bid => &mut self.bids,
             Side::Ask => &mut self.asks,
         };
-        let level = half.entry(key).or_default();
-        let slot = self.slab.insert_and_link(record, level, None, &mut self.total_book_sz, sink)?;
-        self.oid_to_slot.insert(oid, slot);
+        let queue = half.entry(key).or_default();
+        let (timestamp, reduce_only) = (record.timestamp, record.reduce_only);
+        let (index, _) = queue.link_resting(
+            &mut self.slab, record, None, timestamp, &mut self.total_book_sz, sink,
+        )?;
+        // The open-order row omits the priority and any reduce-only cap.
+        // Keep these unknown when replaying rows in their stored queue order.
+        self.oid_to_slot.insert(oid, RestingSlot {
+            index, priority: None, unspecified: false,
+        });
         if let Some(cloid) = cloid {
             self.cloid_tracker.insert((user, cloid), oid);
         }
-        self.user_slots.entry(user).or_default().insert(slot);
+        if reduce_only && self.kind == BookKind::Perp {
+            self.reduce_only_orders.entry(user).or_default().push_back((oid, None));
+        }
+        let count = self.user_open_counts.entry(user).or_default();
+        *count = count.saturating_add(1);
         Ok(())
     }
 
@@ -330,7 +352,7 @@ impl Book {
 
     #[inline]
     pub fn open_order_count(&self, user: &UserAddress) -> u64 {
-        self.user_slots.get(user).map_or(0, |slots| slots.len() as u64)
+        self.user_open_counts.get(user).copied().unwrap_or(0)
     }
 
     #[inline]
@@ -338,10 +360,99 @@ impl Book {
         self.slab.len()
     }
 
+    /// 0x23ecf13 reads the FIFO head from the best opposing level.
+    pub fn best_order(&self, side: Side) -> Option<&OrderRecord> {
+        let (_, queue) = self.half(side).first_key_value()?;
+        self.slab.get(queue.level.head?)
+    }
+
+    /// Continue a sweep through still-linked slots, or advance the
+    /// price iterator after 0x23ed99f even if more orders share this price.
+    pub fn next_resting_order(
+        &self,
+        previous: &OrderRecord,
+        skip_level: bool,
+    ) -> Option<&OrderRecord> {
+        if !skip_level && let Some(slot) = previous.next {
+            return self.slab.get(slot);
+        }
+        use std::ops::Bound::{Excluded, Unbounded};
+        let key = previous.side.signed_price_key(previous.limit_px.raw());
+        let (_, queue) = self.half(previous.side).range((Excluded(key), Unbounded)).next()?;
+        self.slab.get(queue.level.head?)
+    }
+
+    /// Apply a settled fill to the identified resting slot. A zero-size
+    /// slot stays linked until the caller consumes its removal record.
+    pub fn record_resting_fill(
+        &mut self,
+        oid: u64,
+        lots: Sz,
+        sink: &mut impl OverflowSink,
+    ) -> Option<Sz> {
+        let px = self.get_order(oid)?.limit_px;
+        let new = self.reduce_resting_size(oid, lots, sink)?;
+        self.last_trade_px = Some(px);
+        Some(new)
+    }
+
+    /// 0x25da3e0 also runs outside of trades during reduce-only reconciliation.
+    pub fn reduce_resting_size(
+        &mut self,
+        oid: u64,
+        lots: Sz,
+        sink: &mut impl OverflowSink,
+    ) -> Option<Sz> {
+        let slot = self.oid_to_slot.get(&oid)?.index;
+        let order = self.slab.get(slot)?;
+        let px = order.limit_px;
+        let key = order.side.signed_price_key(px.raw());
+        let half = match order.side {
+            Side::Bid => &mut self.bids,
+            Side::Ask => &mut self.asks,
+        };
+        let queue = half.get_mut(&key)?;
+        self.slab.reduce_order_sz(slot, lots, &mut queue.level, &mut self.total_book_sz, sink)
+    }
+
+    /// Detach the old queue while the reconciliation pass updates the slab.
+    pub fn take_reduce_only_orders(&mut self, user: &UserAddress) -> VecDeque<(u64, Option<Sz>)> {
+        self.reduce_only_orders.remove(user).unwrap_or_default()
+    }
+
+    pub fn restore_reduce_only_orders(&mut self, user: UserAddress, orders: VecDeque<(u64, Option<Sz>)>) {
+        if orders.is_empty() {
+            self.reduce_only_orders.remove(&user);
+        } else {
+            self.reduce_only_orders.insert(user, orders);
+        }
+    }
+
     /// Lookup resting order by OID.
     #[inline]
+    pub fn open_orders_for_user(&self, user: &UserAddress) -> Vec<&OrderRecord> {
+        self.user_order_ids(user)
+            .into_iter()
+            .filter_map(|oid| self.get_order(oid))
+            .collect()
+    }
+
+    /// All resting orders in deterministic price-time order (bids best-to-worst FIFO,
+    /// followed by asks best-to-worst FIFO).
+    pub fn open_orders(&self) -> Vec<&OrderRecord> {
+        let mut out = Vec::with_capacity(self.slab.len());
+        for level in self.bids.values().chain(self.asks.values()) {
+            for slot in self.slab.level_slots(&level.level) {
+                if let Some(rec) = self.slab.get(slot) {
+                    out.push(rec);
+                }
+            }
+        }
+        out
+    }
+
     pub fn get_order(&self, oid: u64) -> Option<&OrderRecord> {
-        let &slot = self.oid_to_slot.get(&oid)?;
+        let slot = self.oid_to_slot.get(&oid)?.index;
         self.slab.get(slot)
     }
 
@@ -352,35 +463,8 @@ impl Book {
         self.get_order(oid)
     }
 
-    /// Resting orders belonging to `user`, sorted deterministically by ascending `oid`.
-    pub fn open_orders_for_user(&self, user: &UserAddress) -> Vec<&OrderRecord> {
-        let Some(slots) = self.user_slots.get(user) else {
-            return Vec::new();
-        };
-        let mut out: Vec<&OrderRecord> = slots
-            .iter()
-            .filter_map(|&slot| self.slab.get(slot))
-            .collect();
-        out.sort_unstable_by_key(|o| o.oid);
-        out
-    }
-
-    /// All resting orders in deterministic price-time order (bids best-to-worst FIFO,
-    /// followed by asks best-to-worst FIFO).
-    pub fn open_orders(&self) -> Vec<&OrderRecord> {
-        let mut out = Vec::with_capacity(self.slab.len());
-        for level in self.bids.values().chain(self.asks.values()) {
-            for slot in self.slab.level_slots(level) {
-                if let Some(rec) = self.slab.get(slot) {
-                    out.push(rec);
-                }
-            }
-        }
-        out
-    }
-
     #[inline]
-    fn half(&self, side: Side) -> &BTreeMap<i64, Level> {
+    fn half(&self, side: Side) -> &BTreeMap<i64, PriorityLevelQueue> {
         match side {
             Side::Bid => &self.bids,
             Side::Ask => &self.asks,
@@ -388,7 +472,7 @@ impl Book {
     }
 
     #[inline]
-    fn half_mut(&mut self, side: Side) -> &mut BTreeMap<i64, Level> {
+    fn half_mut(&mut self, side: Side) -> &mut BTreeMap<i64, PriorityLevelQueue> {
         match side {
             Side::Bid => &mut self.bids,
             Side::Ask => &mut self.asks,
@@ -421,8 +505,8 @@ impl Book {
             .take(depth)
             .map(|(&key, lvl)| L2Level {
                 px: Px(key.unsigned_abs()),
-                sz: lvl.total_sz,
-                n_orders: lvl.order_count,
+                sz: lvl.level.total_sz,
+                n_orders: lvl.level.order_count,
             })
             .collect()
     }
@@ -513,7 +597,7 @@ impl Book {
             if !would_cross(req.side, req.limit_px, Some(best_px)) {
                 break;
             }
-            let Some(head_slot) = self.half(opp_side).get(&best_key).and_then(|l| l.head) else {
+            let Some(head_slot) = self.half(opp_side).get(&best_key).and_then(|q| q.level.head) else {
                 self.half_mut(opp_side).remove(&best_key);
                 continue;
             };
@@ -617,7 +701,7 @@ impl Book {
                 };
                 let lvl = half.get_mut(&best_key).expect("level exists");
                 self.slab
-                    .reduce_order_sz(head_slot, trade_sz, lvl, &mut total, sink);
+                    .reduce_order_sz(head_slot, trade_sz, &mut lvl.level, &mut total, sink);
                 self.total_book_sz = total;
             }
         }
@@ -642,14 +726,48 @@ impl Book {
             });
         }
 
-        // Rest remaining size on own side at tail of price level (`RE-006-book-slab-link-115`).
+        self.append_resting(&req, remaining, None, sink)?;
+
+        Ok(InsertOutcome {
+            status: OrderStatus::Resting {
+                oid: req.oid,
+                remaining,
+            },
+            fills,
+            cancelled_resting,
+        })
+    }
+
+    /// Already-admitted order from the #115 exchange at 0x23ee035.
+    /// The request retains the original size. Only the remainder enters
+    /// book and level totals. The level's priority window must be current.
+    pub fn append_resting(
+        &mut self,
+        req: &InsertOrderRequest,
+        remaining: Sz,
+        priority: Option<u32>,
+        sink: &mut impl OverflowSink,
+    ) -> Result<Option<u64>, InsertError> {
+        let requested = req.sz;
+        if remaining.is_zero() {
+            return Err(InsertError::ZeroSize);
+        }
+        if self.oid_to_slot.contains_key(&req.oid) {
+            return Err(InsertError::DuplicateOid(req.oid));
+        }
+        if let Some(cloid) = req.cloid
+            && self.cloid_tracker.contains_key(&(req.user, cloid))
+        {
+            return Err(InsertError::DuplicateCloid(cloid));
+        }
+        let key = req.side.signed_price_key(req.limit_px.raw());
         let record = OrderRecord {
             oid: req.oid,
             user: req.user,
             side: req.side,
             limit_px: req.limit_px,
             sz: remaining,
-            orig_sz: req.sz,
+            orig_sz: requested,
             reduce_only: req.reduce_only,
             timestamp: req.timestamp,
             tif: Some(req.tif),
@@ -660,16 +778,56 @@ impl Book {
             parent_oid: None,
             child_oids: Vec::new(),
         };
-        self.rest(record, sink).map_err(InsertError::Slab)?;
+        let half = match req.side {
+            Side::Bid => &mut self.bids,
+            Side::Ask => &mut self.asks,
+        };
+        let queue = half.entry(key).or_default();
+        let (index, before) = queue
+            .link_resting(&mut self.slab, record, priority, req.timestamp, &mut self.total_book_sz, sink)
+            .map_err(InsertError::Slab)?;
+        self.oid_to_slot.insert(req.oid, RestingSlot {
+            index, priority, unspecified: false,
+        });
+        if let Some(cloid) = req.cloid {
+            self.cloid_tracker.insert((req.user, cloid), req.oid);
+        }
+        if req.reduce_only && self.kind == BookKind::Perp {
+            // 0x23ee035..0x23ee1a8, 0x23eec37. At append the cap is the
+            // remainder, even when the original request was larger.
+            self.reduce_only_orders.entry(req.user).or_default().push_back((req.oid, Some(remaining)));
+        }
+        let count = self.user_open_counts.entry(req.user).or_insert(0);
+        *count = count.saturating_add(1);
+        Ok(before)
+    }
 
-        Ok(InsertOutcome {
-            status: OrderStatus::Resting {
-                oid: req.oid,
-                remaining,
-            },
-            fills,
-            cancelled_resting,
-        })
+    /// Refresh only the price level about to be changed (0x23ee8fd, 0x23cf954).
+    pub fn expire_level_priority(&mut self, side: Side, price: Px, now_ms: u64, window_seconds: f64) {
+        let half = match side {
+            Side::Bid => &mut self.bids,
+            Side::Ask => &mut self.asks,
+        };
+        if let Some(queue) = half.get_mut(&side.signed_price_key(price.raw())) {
+            queue.expire_priority(&self.slab, now_ms, window_seconds);
+        }
+    }
+
+    /// Original bid on the slot. Expiry only changes insertion precedence.
+    pub fn order_priority(&self, oid: u64) -> Option<u32> {
+        self.oid_to_slot.get(&oid)?.priority
+    }
+
+    /// Status fields at resting slot +0x10d and +0x10c on node #115.
+    pub fn order_terms(&self, oid: u64) -> Option<(Tif, bool)> {
+        let slot = self.oid_to_slot.get(&oid)?;
+        Some((self.slab.get(slot.index)?.tif?, slot.unspecified))
+    }
+
+    /// Preserve a full-position request after its size has been resolved.
+    pub fn mark_size_unspecified(&mut self, oid: u64) -> Option<()> {
+        self.oid_to_slot.get_mut(&oid)?.unspecified = true;
+        Some(())
     }
 
     fn unlink_resting_slot(
@@ -686,24 +844,34 @@ impl Book {
                 Side::Bid => &mut self.bids,
                 Side::Ask => &mut self.asks,
             };
-            let lvl = half.get_mut(&key);
-            self.slab
-                .unlink(slot, lvl, &mut total, sink)?
-                .map(|r| r.level_emptied)
-                .unwrap_or(false)
+            let mut queue = half.get_mut(&key);
+            let level = queue.as_mut().map(|q| &mut q.level);
+            let result = self.slab.unlink(slot, level, &mut total, sink)?;
+            if let Some(queue) = queue
+                && let Some(priority) = self.oid_to_slot.get(&resting.oid).and_then(|s| s.priority)
+            {
+                queue.priority_orders.remove(&PriorityKey { oid: resting.oid, priority });
+            }
+            result.is_some_and(|r| r.level_emptied)
         };
         self.total_book_sz = total;
         if emptied {
             self.half_mut(side).remove(&key);
         }
         self.oid_to_slot.remove(&resting.oid);
+        if resting.reduce_only && let Some(ids) = self.reduce_only_orders.get_mut(&resting.user) {
+            ids.retain(|&(id, _)| id != resting.oid);
+            if ids.is_empty() {
+                self.reduce_only_orders.remove(&resting.user);
+            }
+        }
         if let Some(cloid) = resting.cloid {
             self.cloid_tracker.remove(&(resting.user, cloid));
         }
-        if let Some(slots) = self.user_slots.get_mut(&resting.user) {
-            slots.remove(&slot);
-            if slots.is_empty() {
-                self.user_slots.remove(&resting.user);
+        if let Some(cnt) = self.user_open_counts.get_mut(&resting.user) {
+            *cnt = cnt.saturating_sub(1);
+            if *cnt == 0 {
+                self.user_open_counts.remove(&resting.user);
             }
         }
         Ok(())
@@ -716,7 +884,7 @@ impl Book {
         oid: u64,
         sink: &mut impl OverflowSink,
     ) -> Result<OrderRecord, CancelError> {
-        let &slot = self.oid_to_slot.get(&oid).ok_or(CancelError::NotFound)?;
+        let slot = self.oid_to_slot.get(&oid).ok_or(CancelError::NotFound)?.index;
         let resting = self.slab.get(slot).ok_or(CancelError::NotFound)?.clone();
         if &resting.user != user {
             return Err(CancelError::WrongOwner);
@@ -741,23 +909,30 @@ impl Book {
         self.cancel_order(user, oid, sink)
     }
 
+    /// The owner iterator at #115 0x23e0c90 collects the IDs of the
+    /// owner's slots, then sorts the IDs before the book is mutated.
+    pub fn user_order_ids(&self, user: &UserAddress) -> Vec<u64> {
+        let mut oids: Vec<u64> = self
+            .oid_to_slot
+            .iter()
+            .filter_map(|(&oid, &slot)| {
+                self.slab
+                    .get(slot.index)
+                    .filter(|r| &r.user == user)
+                    .map(|_| oid)
+            })
+            .collect();
+        oids.sort_unstable();
+        oids
+    }
+
     /// Cancel all resting orders belonging to `user` in deterministic OID order.
     pub fn cancel_all_for_user(
         &mut self,
         user: &UserAddress,
         sink: &mut impl OverflowSink,
     ) -> Vec<OrderRecord> {
-        // The mode-one per-book visitor snapshots this owner's slab-derived OIDs
-        // before calling the existing single-order operation for each target.
-        let Some(slots) = self.user_slots.get(user) else {
-            return Vec::new();
-        };
-        let mut oids: Vec<u64> = slots
-            .iter()
-            .filter_map(|&slot| self.slab.get(slot).map(|row| row.oid))
-            .collect();
-        oids.sort_unstable();
-        oids.into_iter()
+        self.user_order_ids(user).into_iter()
             .filter_map(|oid| self.cancel_order(user, oid, sink).ok())
             .collect()
     }
@@ -801,9 +976,9 @@ impl Book {
         target_ntl: node115_assets::qtys::Ntl,
         sink: &mut impl OverflowSink,
     ) -> Option<Px> {
-        let levels = self.half(side).iter().map(|(&key, level)| {
+        let levels = self.half(side).iter().map(|(&key, queue)| {
             let sizes = self.slab
-                .iter_level_slots(level)
+                .iter_level_slots(&queue.level)
                 .filter_map(|slot| self.slab.get(slot).map(|order| order.sz));
             (Px(key.unsigned_abs()), sizes)
         });
@@ -871,7 +1046,7 @@ impl Book {
 
 impl OrderRelations for Book {
     fn find_order_mut(&mut self, user: &UserAddress, oid: u64) -> Option<&mut OrderRecord> {
-        let &slot = self.oid_to_slot.get(&oid)?;
+        let slot = self.oid_to_slot.get(&oid)?.index;
         crate::relations::find_owned_slot_mut(&mut self.slab, slot, user)
     }
 }

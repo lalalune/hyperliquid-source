@@ -1,0 +1,268 @@
+RE-012 | Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline excerpts. Exact replay commands and scope are in README.md. Build progress, dependency warnings and personal paths omitted.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+cargo +1.95.0 run --offline --locked --manifest-path research/work-items/RE-012-node115-lz4-timing/Cargo.toml --example elapsed
+warning: unexpected `cfg` condition value: `tokio-permits`
+warning: unexpected `cfg` condition value: `tokio-permits`
+7 compressed blocks, 7 draws, 5 selected, 7 IP rows, 2 timing keys
+Factors 5115555551111151151515155115555555511115555555555555555555555555555555555555555
+Locked release and controls a
+    Finished `release` profile [optimized] target(s) in 2m 39s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 all 65536 ports and 79 configuration factors verified
+0x47855c0 1098 914 {'redirects': 46, 'unmasked': 914}
+0x47649a0 2811 2735 {'redirects': 20, 'unmasked': 2731}
+LSDA 0x34dab4 52 bytes 7 ranges
+LSDA 0x34ef18 64 bytes 9 ranges
+supporting 0x1562120 469 469 405
+supporting 0x4767440 376 376 360
+supporting 0x47735c0 19 19 15
+supporting 0x16882a0 245 245 229
+supporting 0x141e3a0 408 408 364
+supporting 0x47831e0 96 96 84
+supporting 0x4783020 96 96 84
+supporting 0x5c87d50 540 540 500
+supporting 0x5bb5650 885 885 797
+supporting 0x1680cab 20 20 12
+supporting 0x4767440 376 376 360
+supporting 0x1680e80 44 44 40
+supporting 0x141e251 19 19 15
+supporting 0x4763750 81 81 77
+supporting 0x4763690 182 182 182
+supporting 0x1680cab 20 20 12
+unmatched 0x47834c0 97 93 extent mismatch
+unmatched 0x1548bb0 909 446 extent mismatch
+unmatched 0x1547530 5747 1130 extent mismatch
+unmatched 0x5bb59d0 1693 1709 extent mismatch
+unmatched 0x47649a0 2811 2865 extent mismatch
+unmatched 0x47634d0 9 144 extent mismatch
+variants 0x47855c0 1098 1095 extent mismatch
+variants 0x1562120 469 460 extent mismatch
+variants 0x47855c0 1098 1098 900
+variants 0x47855c0 1098 1098 883
+Locked release and controls b
+    Finished `release` profile [optimized] target(s) in 3m 30s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 all 65536 ports and 79 configuration factors verified
+0x47855c0 1098 914 {'redirects': 46, 'unmasked': 914}
+0x47649a0 2811 2735 {'redirects': 20, 'unmasked': 2731}
+LSDA 0x34dab4 52 bytes 7 ranges
+LSDA 0x34ef18 64 bytes 9 ranges
+supporting 0x1562120 469 469 405
+supporting 0x4767440 376 376 360
+supporting 0x47735c0 19 19 15
+supporting 0x16882a0 245 245 229
+supporting 0x141e3a0 408 408 364
+supporting 0x47831e0 96 96 84
+supporting 0x4783020 96 96 84
+supporting 0x5c87d50 540 540 500
+supporting 0x5bb5650 885 885 797
+supporting 0x1680cab 20 20 12
+supporting 0x4767440 376 376 360
+supporting 0x1680e80 44 44 40
+supporting 0x141e251 19 19 15
+supporting 0x4763750 81 81 77
+supporting 0x4763690 182 182 182
+supporting 0x1680cab 20 20 12
+unmatched 0x47834c0 97 93 extent mismatch
+unmatched 0x1548bb0 909 446 extent mismatch
+unmatched 0x1547530 5747 1130 extent mismatch
+unmatched 0x5bb59d0 1693 1709 extent mismatch
+unmatched 0x47649a0 2811 2865 extent mismatch
+unmatched 0x47634d0 9 144 extent mismatch
+variants 0x47855c0 1098 1095 extent mismatch
+variants 0x1562120 469 460 extent mismatch
+variants 0x47855c0 1098 1098 900
+variants 0x47855c0 1098 1098 883
+IP constructor regression check. New focused and control objects, prior integrated build.
+python3 -B "$ipc/build.py" "$ic/active-a/main-ip-admission.json" "$lt/ip-check"
+python3 -B "$ipc/build.py" "$ic/active-a/main-ip-admission.json" "$lt/ip-control" --control
+python3 -B "$ipc/proof.py" "$lt/ip-check" "$lt/ip-control" "$ic/active-a/main"
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1402, 'raw_equal_bytes': 1244, 'relocation_bytes': 160, 'non_relocation_bytes': 1242, 'equal_non_relocation_bytes': 1242, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Protected ranges 12 controls {'redirects': 40, 'unmasked': 1242}
+records 0x47710e0 1402 1402 1242
+supporting 0x47735c0 19 19 15
+supporting 0x141e3a0 408 408 364
+supporting 0x476f480 20 20 16
+supporting 0x4770550 21 21 17
+supporting 0x476fee0 99 99 83
+supporting 0x4771660 239 239 199
+supporting 0x1689420 266 266 258
+supporting 0x1680e80 44 44 40
+supporting 0x141e251 19 19 15
+supporting 0x141e264 21 21 13
+supporting 0x4770730 109 109 89
+supporting 0x4770650 144 144 112
+supporting 0x47702e0 112 112 92
+supporting 0x5ce88c0 30 30 26
+supporting 0x1680cab 20 20 12
+unmatched 0x154c700 1547 581 extent mismatch
+unmatched 0x1548bb0 909 446 extent mismatch
+unmatched 0x15516f0 1790 738 extent mismatch
+variants 0x47710e0 1402 1402 1208
+variants 0x47710e0 1402 1398 extent mismatch
+cargo +1.95.0 test --locked --offline --manifest-path src/net-utils/Cargo.toml
+First run, final sample was on the same date as the second and third.
+  left: Totals { count: 150, calls: 3, sum: 18.75 }
+ right: Totals { count: 50, calls: 1, sum: 6.25 }
+test result: FAILED. 57 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+Rerun with the last sample one day after the deadline
+default
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 55
+permits
+test ip_semaphore::observer::elapsed_anchor_precedes_the_date_read_even_at_midnight ... ok
+test ip_semaphore::observer::observer_configuration_and_owned_fields_match_115 ... ok
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 67
+tcp
+test ip_semaphore::observer::elapsed_anchor_precedes_the_date_read_even_at_midnight ... ok
+test ip_semaphore::observer::observer_configuration_and_owned_fields_match_115 ... ok
+test ip_semaphore::observer::sampled_timing_keeps_daily_and_window_history_across_their_own_boundaries ... ok
+test ip_semaphore::observer::ring_and_window_keep_opposite_ends_and_clamp_bad_products ... ok
+test tcp::asynchronous::timing::tests::elapsed_seconds_handle_reversal_and_subseconds ... ok
+test tcp::asynchronous::timing::tests::key_bytes_and_hash_exclude_peer ... ok
+test tcp::asynchronous::timing::tests::only_selected_words_create_entries_and_direction_partitions_the_map ... ok
+test tcp::asynchronous::timing::tests::special_ports_scale_the_primary_setting_only ... ok
+test tcp::asynchronous::timing::tests::registry_growth_preserves_the_first_observer ... ok
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 118
+all
+test ip_semaphore::observer::elapsed_anchor_precedes_the_date_read_even_at_midnight ... ok
+test ip_semaphore::observer::observer_configuration_and_owned_fields_match_115 ... ok
+test ip_semaphore::observer::sampled_timing_keeps_daily_and_window_history_across_their_own_boundaries ... ok
+test ip_semaphore::observer::ring_and_window_keep_opposite_ends_and_clamp_bad_products ... ok
+test tcp::asynchronous::timing::tests::elapsed_seconds_handle_reversal_and_subseconds ... ok
+test tcp::asynchronous::timing::tests::key_bytes_and_hash_exclude_peer ... ok
+test tcp::asynchronous::timing::tests::only_selected_words_create_entries_and_direction_partitions_the_map ... ok
+test tcp::asynchronous::timing::tests::special_ports_scale_the_primary_setting_only ... ok
+test tcp::asynchronous::timing::tests::registry_growth_preserves_the_first_observer ... ok
+test result: ok. 102 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 164
+release
+test ip_semaphore::observer::elapsed_anchor_precedes_the_date_read_even_at_midnight ... ok
+test ip_semaphore::observer::observer_configuration_and_owned_fields_match_115 ... ok
+test ip_semaphore::observer::sampled_timing_keeps_daily_and_window_history_across_their_own_boundaries ... ok
+test ip_semaphore::observer::ring_and_window_keep_opposite_ends_and_clamp_bad_products ... ok
+test tcp::asynchronous::timing::tests::elapsed_seconds_handle_reversal_and_subseconds ... ok
+test tcp::asynchronous::timing::tests::key_bytes_and_hash_exclude_peer ... ok
+test tcp::asynchronous::timing::tests::only_selected_words_create_entries_and_direction_partitions_the_map ... ok
+test tcp::asynchronous::timing::tests::special_ports_scale_the_primary_setting_only ... ok
+test tcp::asynchronous::timing::tests::registry_growth_preserves_the_first_observer ... ok
+test result: ok. 102 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 164
+python3 -B -m unittest discover -s tests -p 'test_first_party_byte_census_115.py'
+python3 -B -m unittest discover -s tests -p 'test_node115_catalogue.py'
+python3 -B -m unittest discover -s tests -p 'test_*transport*115.py'
+----------------------------------------------------------------------
+Ran 5 tests in 8.012s
+
+OK
+----------------------------------------------------------------------
+Ran 14 tests in 22.960s
+
+OK
+----------------------------------------------------------------------
+Ran 223 tests in 55.095s
+
+OK
+dependency False compared 84 28973 bytes equal raw 0 qualified 84
+mismatch [('0x154ce40', 416, 353), ('0x5ab2680', 2009, 1602), ('0x5ab2e60', 3053, 2968), ('0x5ab5be0', 4348, 3819), ('0x5ab4390', 6077, 5130), ('0x2b788e0', 5454, 5130), ('0x2700010', 1473, 563), ('0x2ce1590', 414, 350), ('0x2b7a290', 4755, 3027), ('0x2700cc0', 901, 689), ('0x58619b0', 383, 689), ('0x4781880', 1673, 435), ('0x4784e90', 1828, 486), ('0x47742b0', 555, 547), ('0x4774080', 555, 547), ('0x4774800', 1103, 1029)]
+dependency True compared 168 50327 bytes equal raw 5 qualified 168
+mismatch [('0x5c68520', 227, 418), ('0x5c68610', 227, 418), ('0x4781080', 571, 312), ('0x4783c50', 145, 144), ('0x4ecdcc0', 101, 95), ('0x4ece0b0', 72, 66), ('0x477d970', 780, 1039), ('0x5b98500', 1414, 465), ('0x5b6e420', 1249, 1230), ('0x4efdc20', 1341, 1707), ('0x4ef9b70', 1306, 1677), ('0x5a518e0', 145, 144), ('0x5b26b00', 197, 10), ('0x2ab0370', 292, 287), ('0x2abc7e0', 136, 210), ('0x2ca0790', 136, 210), ('0x5a52490', 136, 210), ('0x4780ef0', 136, 210), ('0x4780d00', 360, 450), ('0x4783cf0', 136, 210), ('0x4783970', 360, 450)]
+make doctor
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+make verify catalogue-check reproduce
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6652 evidence-packet manifests and 48284 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Earlier make test in this working tree. No new full-suite pass is claimed.
+Isolated unittest discovery: 1793 files attempted; 79 failed.

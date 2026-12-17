@@ -18,12 +18,14 @@ pub mod error;
 pub mod firewall;
 pub mod gossip_config;
 pub mod gossip_rpc;
+pub mod home_node;
 pub mod local_abci_state;
 pub mod node_port;
 pub mod peer_report;
 pub mod peer_sync;
 pub mod restart;
 pub mod stream_msg;
+pub mod time_lock;
 
 pub use artifact::{
     ARTIFACT_POLL_INTERVAL_SECS, ArtifactUpdater, GossipArtifact, GossipArtifactIo,

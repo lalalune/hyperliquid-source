@@ -97,3 +97,32 @@ fn calendar_parser_consumes_the_entire_input_and_preserves_parse_error_kinds() {
         assert_eq!(err.downcast_ref::<ParseError>().unwrap().kind(), kind);
     }
 }
+
+#[test]
+fn calendar_hour_matches_the_node_multiply_and_both_failure_edges() {
+    use node115_base::time::{HourDecodeError, calendar_hour, hour_from_secs_of_day};
+
+    // 0x1567ad8 rejects the input before the multiplication at 0x1567ae7.
+    // Use the raw-word API for values outside Chrono's valid day.
+    for seconds in 0..0xe1000_u32 {
+        let hour = ((u64::from(seconds) * 0x91a2_b3c5) >> 43) as u8;
+        let expected = if seconds < 0x15f90 {
+            Ok(hour)
+        } else {
+            Err(HourDecodeError::ExceedsExtendedDayWindow)
+        };
+        assert_eq!(hour_from_secs_of_day(seconds), expected);
+        if seconds < 86_400 {
+            let time = DateTime::from_timestamp(i64::from(seconds), 999_999_999)
+                .unwrap()
+                .naive_utc();
+            assert_eq!(calendar_hour(&time), hour);
+        }
+    }
+    for seconds in [0xe1000, 0xe1001, u32::MAX] {
+        assert_eq!(
+            hour_from_secs_of_day(seconds),
+            Err(HourDecodeError::ExceedsU8HourRange)
+        );
+    }
+}

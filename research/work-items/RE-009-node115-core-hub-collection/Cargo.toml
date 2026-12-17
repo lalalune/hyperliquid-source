@@ -1,0 +1,25 @@
+[package]
+name = "core-hub-collection"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "core-hub-collection"
+path = "linked.rs"
+
+[dependencies]
+node115-db = { path = "../../../src/node115-db" }
+node115-rocksdb-checkpoint = { path = "../../../src/node115-db/rocksdb-checkpoint" }
+rocksdb = "=0.21.0"
+tikv-jemallocator = "=0.6.0"
+
+[lib]
+path = "owners.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]

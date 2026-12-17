@@ -1,0 +1,223 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "owner": {
+    "name": "crit_msg_state",
+    "owner": 105840312,
+    "initializer": 22069280,
+    "name_ptr": 4610865,
+    "call": 22065424,
+    "caller": 22064384,
+    "scope": 22332640,
+    "operation": 22299856
+  },
+  "records": [
+    {
+      "start": 22301072,
+      "end": 22301426,
+      "symbol": "_ZN6driver3run17h2bf6d22a17654272E",
+      "dependency": null,
+      "method": "critical message lazy operation",
+      "source_offset": 0,
+      "source_body_sha256": "7572a15ee467c62318ee1c6700701675c3e3888e42fc2faa4b584f0d7283b9aa",
+      "target_body_sha256": "91a7dc46f5162f9f46ba0d951c2e851131833606634b70c7da1fa1e9ae97bde9",
+      "relocations": [
+        {
+          "offset": 82,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 308,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 342,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 350,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 82,
+          "symbol": "memcpy",
+          "destination": 105772296
+        },
+        {
+          "offset": 165,
+          "symbol": ".data.rel.ro..Lanon.5954be6fd14023bb9dd8815d9bb0e9cc.1",
+          "destination": 104848832,
+          "location": {
+            "native": [
+              "base/src/crit_msg.rs",
+              356,
+              19
+            ],
+            "local": [
+              "critical-operation/driver.rs",
+              61,
+              10
+            ]
+          }
+        },
+        {
+          "offset": 202,
+          "symbol": ".text._ZN6driver6handle17h5b6ab6a091eed041E",
+          "destination": 22059888
+        },
+        {
+          "offset": 276,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17ha2c0ba89a775f291E",
+          "destination": 105775608,
+          "resolved": 96164304
+        },
+        {
+          "offset": 308,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17ha21491f6336c4d97E",
+          "destination": 105779000,
+          "resolved": 96163408
+        },
+        {
+          "offset": 331,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 342,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17ha21491f6336c4d97E",
+          "destination": 105779000,
+          "resolved": 96163408
+        },
+        {
+          "offset": 350,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "resolved": 23596203
+        }
+      ],
+      "comparison": {
+        "bytes": 354,
+        "raw_equal_bytes": 322,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 322,
+        "equal_non_relocation_bytes": 322,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          82,
+          83,
+          84,
+          85,
+          165,
+          166,
+          167,
+          168,
+          202,
+          203,
+          204,
+          205,
+          276,
+          277,
+          278,
+          279,
+          308,
+          309,
+          310,
+          311,
+          331,
+          332,
+          333,
+          334,
+          342,
+          343,
+          344,
+          345,
+          350,
+          351,
+          352,
+          353
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "exception_table": {
+        "address": 1545376,
+        "bytes": "ff9b21011a3a09ba0200435b00009e0134ba0200d2017d0000cf020bdc02017f0000000000000000",
+        "regions": [
+          [
+            58,
+            67,
+            314,
+            0
+          ],
+          [
+            67,
+            158,
+            null,
+            0
+          ],
+          [
+            158,
+            210,
+            314,
+            0
+          ],
+          [
+            210,
+            335,
+            null,
+            0
+          ],
+          [
+            335,
+            346,
+            348,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "negative": {
+    "address": 22059888,
+    "source_hex": "534883ec504889d0488b5424704c8b5424604c8b5c24684889542410488d5c2410418b5b08895c240c4d8b1b4c895c24044889742410488944241848894c2420410f10020f11442428498b42104889442438448844244044884c2441488b4424024889442442488b4424084889442448488d442410c644241001807c241000741348b800000000000000804889074883c4505bc3488d3d00000000be21000000ff1500000000",
+    "relocations": [
+      {
+        "offset": 151,
+        "kind": 2,
+        "addend": -4
+      },
+      {
+        "offset": 162,
+        "kind": 9,
+        "addend": -4
+      }
+    ],
+    "target_size": 4485,
+    "target_body_sha256": "cc1e73cb5a296fad3f0ea5cdd292665059c8fbcd534b4de8da53ca773a95504c"
+  }
+}

@@ -350,7 +350,21 @@ impl Decode for GossipRpcResponse {
             0 => Ok(Self::ClientBlocks(
                 Result::<Vec<ByteVec>, ClientBlocksError>::decode(decoder)?,
             )),
-            1 => Ok(Self::Peers(Vec::<PeerEntry>::decode(decoder)?)),
+            1 => {
+                // #115 0x232cdc5 reserves 24 bytes per row before allocation.
+                // PeerEntry is more compact, so Vec<PeerEntry>'s native
+                // size-based charge would accept a 417th row at limit 10,000.
+                const ROW: usize = 24;
+                let len = decoder.read_usize()?;
+                decoder.claim_container_read::<[u8; ROW]>(len)?;
+                let mut peers =
+                    Vec::with_capacity(len.min(bincode_fork::MAX_PREALLOCATION_SIZE / ROW));
+                for _ in 0..len {
+                    decoder.unclaim_bytes_read(ROW);
+                    peers.push(PeerEntry::decode(decoder)?);
+                }
+                Ok(Self::Peers(peers))
+            }
             2 => Ok(Self::GossipStatus(Option::<GossipStatus>::decode(decoder)?)),
             other => Err(DecodeError::UnexpectedVariant {
                 type_name: "GossipRpcResponse",

@@ -1,0 +1,28 @@
+[package]
+name = "core-open"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[lib]
+path = "home.rs"
+
+[[bin]]
+name = "core-open"
+path = "probe.rs"
+
+[dependencies]
+node115-db = { path = "../../../src/node115-db" }
+hub-ownership = { path = "../RE-009-node115-db-hub-ownership" }
+rocksdb = "=0.21.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[profile.release.package.core-open]
+codegen-units = 6

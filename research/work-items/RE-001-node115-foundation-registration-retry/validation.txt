@@ -1,0 +1,37 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline build a
+Rejected 37 target mutations including 18 GOT redirects.
+Rejected 12 local-exec offset, addend, placeholder and instruction mutations.
+0x1560ab0 register with one retry 708 raw equal of 895 bytes, 47 bindings
+0x1564620 hash Debug of generated name 546 raw equal of 581 bytes, 10 bindings
+0x1501360 generate timestamp and random word name 808 raw equal of 912 bytes, 26 bindings
+{'bytes': 2388, 'raw_equal_bytes': 2062, 'relocation_bytes': 332, 'non_relocation_bytes': 2056, 'equal_non_relocation_bytes': 2056, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+10 supporting matches. Clock thunk 6 bytes, Chrono 264/261.
+running 3 tests
+test occupied_retry_keeps_both_registrations ... ok
+test token_tests::key_is_a_joined_string_and_suffix_runs_after_unlock ... ok
+test token_tests::concurrent_claims_hold_one_unsuffixed_name_until_release ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Offline build b
+Rejected 37 target mutations including 18 GOT redirects.
+Rejected 12 local-exec offset, addend, placeholder and instruction mutations.
+0x1560ab0 register with one retry 708 raw equal of 895 bytes, 47 bindings
+0x1564620 hash Debug of generated name 546 raw equal of 581 bytes, 10 bindings
+0x1501360 generate timestamp and random word name 808 raw equal of 912 bytes, 26 bindings
+{'bytes': 2388, 'raw_equal_bytes': 2062, 'relocation_bytes': 332, 'non_relocation_bytes': 2056, 'equal_non_relocation_bytes': 2056, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+10 supporting matches. Clock thunk 6 bytes, Chrono 264/261.
+running 3 tests
+test token_tests::key_is_a_joined_string_and_suffix_runs_after_unlock ... ok
+test occupied_retry_keeps_both_registrations ... ok
+test token_tests::concurrent_claims_hold_one_unsuffixed_name_until_release ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

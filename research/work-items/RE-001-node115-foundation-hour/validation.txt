@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+capstone 5.0.7
+Offline comparison c
+28 calls in 11 FDEs, two vtables, two unwrap locations.
+Rejected five arithmetic or offset changes and 13 redirects.
+Hour {'bytes': 196, 'raw_equal_bytes': 144, 'relocation_bytes': 52, 'non_relocation_bytes': 144, 'equal_non_relocation_bytes': 144, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 326, 'raw_equal_bytes': 278, 'relocation_bytes': 52, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 6, 'raw_equal_windows': 1, 'relocation_qualified_windows': 6}
+TryFromIntError Debug 291 vs 293.
+Offline comparison d
+28 calls in 11 FDEs, two vtables, two unwrap locations.
+Rejected five arithmetic or offset changes and 13 redirects.
+Hour {'bytes': 196, 'raw_equal_bytes': 144, 'relocation_bytes': 52, 'non_relocation_bytes': 144, 'equal_non_relocation_bytes': 144, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 326, 'raw_equal_bytes': 278, 'relocation_bytes': 52, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 6, 'raw_equal_windows': 1, 'relocation_qualified_windows': 6}
+TryFromIntError Debug 291 vs 293.
+node115-base tests
+test bucket_guard_and_hour_from_secs_match_node115_bounds ... ok
+test calendar_hour_matches_the_node_multiply_and_both_failure_edges ... ok
+167 passed 0 failed
+node115-base feature
+test bucket_guard_and_hour_from_secs_match_node115_bounds ... ok
+test calendar_hour_matches_the_node_multiply_and_both_failure_edges ... ok
+185 passed 0 failed

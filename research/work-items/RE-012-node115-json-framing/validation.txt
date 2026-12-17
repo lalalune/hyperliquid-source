@@ -1,0 +1,243 @@
+RE-012 | Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline excerpts. Commands and scope in README.md. Omitted dependency warnings, build progress and personal paths.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+Cargo release, outer writer, framing and both controls a
+    Finished `release` profile [optimized] target(s) in 1m 26s
+0x476f920 621 True
+0x476f4a0 621 True
+0x476f710 521 True
+0x1546570 387 True
+0x4770570 213 True
+0x14c3950 354 True
+0x14c4d00 209 True
+0x1629690 264 None
+0x14c3b30 263 None
+0x47742b0 551 None
+0x1533e80 325 None
+0x4774080 551 None
+0x4774800 1095 None
+linked 0x476f920 poll 241 writer 592 7fd6e79d8f85b11b7b5aab158c0423288769b74b37fb2c96c5fa90eff52ad748 frame 377 631 9c3368e2b12f7471d622a50dccba3fd9221b6b43c34e1c8cad5e9ab8ac862b99
+linked 0x476f4a0 poll 254 writer 592 1c5138b56e22b43f43f5f8ee7fb120eabda7e9bb273b2c4b2339b8e7ad807589 frame 377 631 9c3368e2b12f7471d622a50dccba3fd9221b6b43c34e1c8cad5e9ab8ac862b99
+linked 0x476f710 poll 297 writer 496 b3b91326e03d64dc9fbae3c1679720dda84375d0c06164663948df18499b59b2 frame 361 1194 2ef0f332ca21f6f521f5162b9528835b245958bd5f2d2962e35b9c4ec6dc5ed6
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2213, 'raw_equal_bytes': 2033, 'relocation_bytes': 212, 'non_relocation_bytes': 2001, 'equal_non_relocation_bytes': 2001, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+records  0x47742b0 555 555 (507, 499, []) {'unmasked': 499, 'redirects': 14}
+records  0x4774080 555 555 (508, 499, []) {'unmasked': 499, 'redirects': 14}
+records  0x4774800 1103 1103 (1018, 1003, []) {'unmasked': 1003, 'redirects': 25}
+supporting  0x14c37f0 171 171 (149, 139, []) 
+supporting  0x4787e90 142 142 (130, 130, []) 
+supporting  0x14cac50 142 142 (130, 130, []) 
+supporting  0x4776000 553 553 (503, 501, []) 
+unmatched  0x4779470 336 320 extent mismatch 
+unmatched  0x47775c0 1295 740 extent mismatch 
+unmatched  0x4775060 209 173 extent mismatch 
+unmatched  0x4776de0 2006 796 extent mismatch 
+variants cr 0x47742b0 555 555 (506, 499, [345]) 
+variants cr 0x4774080 555 555 (507, 499, [345]) 
+variants cr 0x4774800 1103 1103 (1017, 1003, [681]) 
+variants str 0x47742b0 555 560 extent mismatch 
+variants str 0x4774080 555 560 extent mismatch 
+variants str 0x4774800 1103 1102 extent mismatch 
+caller_build  0x47742b0 555 551 extent mismatch 
+caller_build  0x4774080 555 551 extent mismatch 
+caller_build  0x4774800 1103 1095 extent mismatch 
+linked  0x47742b0 555 631 extent mismatch 
+linked  0x4774080 555 631 extent mismatch 
+linked  0x4774800 1103 1194 extent mismatch 
+LSDA 0x4774080 6 40
+LSDA 0x47742b0 6 40
+LSDA 0x4774800 8 52
+Cargo release, outer writer, framing and both controls b
+    Finished `release` profile [optimized] target(s) in 1m 30s
+0x476f920 621 True
+0x476f4a0 621 True
+0x476f710 521 True
+0x1546570 387 True
+0x4770570 213 True
+0x14c3950 354 True
+0x14c4d00 209 True
+0x1629690 264 None
+0x14c3b30 263 None
+0x47742b0 551 None
+0x1533e80 325 None
+0x4774080 551 None
+0x4774800 1095 None
+linked 0x476f920 poll 241 writer 592 7fd6e79d8f85b11b7b5aab158c0423288769b74b37fb2c96c5fa90eff52ad748 frame 377 631 9c3368e2b12f7471d622a50dccba3fd9221b6b43c34e1c8cad5e9ab8ac862b99
+linked 0x476f4a0 poll 254 writer 592 1c5138b56e22b43f43f5f8ee7fb120eabda7e9bb273b2c4b2339b8e7ad807589 frame 377 631 9c3368e2b12f7471d622a50dccba3fd9221b6b43c34e1c8cad5e9ab8ac862b99
+linked 0x476f710 poll 297 writer 496 b3b91326e03d64dc9fbae3c1679720dda84375d0c06164663948df18499b59b2 frame 361 1194 2ef0f332ca21f6f521f5162b9528835b245958bd5f2d2962e35b9c4ec6dc5ed6
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2213, 'raw_equal_bytes': 2033, 'relocation_bytes': 212, 'non_relocation_bytes': 2001, 'equal_non_relocation_bytes': 2001, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+records  0x47742b0 555 555 (507, 499, []) {'unmasked': 499, 'redirects': 14}
+records  0x4774080 555 555 (508, 499, []) {'unmasked': 499, 'redirects': 14}
+records  0x4774800 1103 1103 (1018, 1003, []) {'unmasked': 1003, 'redirects': 25}
+supporting  0x14c37f0 171 171 (149, 139, []) 
+supporting  0x4787e90 142 142 (130, 130, []) 
+supporting  0x14cac50 142 142 (130, 130, []) 
+supporting  0x4776000 553 553 (503, 501, []) 
+unmatched  0x4779470 336 320 extent mismatch 
+unmatched  0x47775c0 1295 740 extent mismatch 
+unmatched  0x4775060 209 173 extent mismatch 
+unmatched  0x4776de0 2006 796 extent mismatch 
+variants cr 0x47742b0 555 555 (506, 499, [345]) 
+variants cr 0x4774080 555 555 (507, 499, [345]) 
+variants cr 0x4774800 1103 1103 (1017, 1003, [681]) 
+variants str 0x47742b0 555 560 extent mismatch 
+variants str 0x4774080 555 560 extent mismatch 
+variants str 0x4774800 1103 1102 extent mismatch 
+caller_build  0x47742b0 555 551 extent mismatch 
+caller_build  0x4774080 555 551 extent mismatch 
+caller_build  0x4774800 1103 1095 extent mismatch 
+linked  0x47742b0 555 631 extent mismatch 
+linked  0x4774080 555 631 extent mismatch 
+linked  0x4774800 1103 1194 extent mismatch 
+LSDA 0x4774080 6 40
+LSDA 0x47742b0 6 40
+LSDA 0x4774800 8 52
+cargo +1.95.0 test --locked --offline
+tcp
+test tcp::asynchronous::logs::tests::report_futures_release_the_writer_before_and_during_the_first_delay ... ok
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test tcp::asynchronous::logs::tests::failed_encode_publishes_its_timestamp_and_discards_the_partial_line ... ok
+test tcp::asynchronous::logs::tests::text_frames_append_one_lf_at_the_initial_json_capacity ... ok
+test tcp::asynchronous::logs::tests::row_storage_outlives_the_record_write ... ok
+test tcp::asynchronous::logs::tests::both_directions_keep_every_port_numeric_and_the_ip_in_network_order ... ok
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 119
+all
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test tcp::asynchronous::logs::tests::text_frames_append_one_lf_at_the_initial_json_capacity ... ok
+test tcp::asynchronous::logs::tests::failed_encode_publishes_its_timestamp_and_discards_the_partial_line ... ok
+test tcp::asynchronous::logs::tests::report_futures_release_the_writer_before_and_during_the_first_delay ... ok
+test tcp::asynchronous::logs::tests::row_storage_outlives_the_record_write ... ok
+test tcp::asynchronous::logs::tests::both_directions_keep_every_port_numeric_and_the_ip_in_network_order ... ok
+test result: ok. 108 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 170
+release
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test tcp::asynchronous::logs::tests::failed_encode_publishes_its_timestamp_and_discards_the_partial_line ... ok
+test tcp::asynchronous::logs::tests::row_storage_outlives_the_record_write ... ok
+test tcp::asynchronous::logs::tests::both_directions_keep_every_port_numeric_and_the_ip_in_network_order ... ok
+test tcp::asynchronous::logs::tests::report_futures_release_the_writer_before_and_during_the_first_delay ... ok
+test tcp::asynchronous::logs::tests::text_frames_append_one_lf_at_the_initial_json_capacity ... ok
+test result: ok. 108 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 170
+default
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 55
+base
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+total passed 66
+base-release
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+total passed 66
+python3 -B -m unittest discover -s tests -p 'test_*transport*115.py'
+python3 -B -m unittest discover -s tests -p 'test_first_party_byte_census_115.py'
+python3 -B -m unittest discover -s tests -p 'test_node115_catalogue.py'
+----------------------------------------------------------------------
+Ran 223 tests in 120.558s
+
+OK
+----------------------------------------------------------------------
+Ran 5 tests in 10.937s
+
+OK
+----------------------------------------------------------------------
+Ran 14 tests in 112.513s
+
+FAILED (failures=1)
+FAIL: test_wrong_owner_target_and_changed_evidence_rejected (test_node115_catalogue.CatalogueTests.test_wrong_owner_target_and_changed_evidence_rejected)
+AssertionError: "belongs to another target" does not match "Missing/external byte evidence"
+Catalogue rerun with the following hashes checked before and after
+66b6628a9b1ce423234d545b8f1e89ee8c0054e330f428687fb4353a175de9fc  research/byte-windows.json
+2675a56fe720a7b5a0fc1c290b0748e8c4f05d38488e0dd27e7142f4cec0e26a  tests/test_node115_catalogue.py
+----------------------------------------------------------------------
+Ran 14 tests in 164.003s
+
+OK
+make verify catalogue-check after the first validation log
+python3 tools/verify_packets.py
+Verified 6669 evidence-packet manifests and 48493 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+dependency False compared 88 32010 bytes equal raw 0 qualified 88
+mismatch [('0x154ce40', 416, 353), ('0x5ab2680', 2009, 1602), ('0x5ab2e60', 3053, 2968), ('0x5ab5be0', 4348, 3819), ('0x5ab4390', 6077, 5130), ('0x2b788e0', 5454, 5130), ('0x2700010', 1473, 563), ('0x2ce1590', 414, 350), ('0x2b7a290', 4755, 3027), ('0x2700cc0', 901, 689), ('0x58619b0', 383, 689), ('0x4781880', 1673, 435), ('0x4784e90', 1828, 486), ('0x4772530', 1203, 1212)]
+dependency True compared 172 51322 bytes equal raw 5 qualified 172
+mismatch [('0x5c68520', 227, 418), ('0x5c68610', 227, 418), ('0x4781080', 571, 312), ('0x4783c50', 145, 144), ('0x4ecdcc0', 101, 95), ('0x4ece0b0', 72, 66), ('0x477d970', 780, 1039), ('0x5b98500', 1414, 465), ('0x5b6e420', 1249, 1230), ('0x4efdc20', 1341, 1707), ('0x4ef9b70', 1306, 1677), ('0x5a518e0', 145, 144), ('0x5b26b00', 197, 10), ('0x2ab0370', 292, 287), ('0x2abc7e0', 136, 210), ('0x2ca0790', 136, 210), ('0x5a52490', 136, 210), ('0x4780ef0', 136, 210), ('0x4780d00', 360, 450), ('0x4783cf0', 136, 210), ('0x4783970', 360, 450)]
+make doctor
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+make catalogue reproduce
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+The ongoing repository-wide make test had already reported failures when these records were created. Excerpts
+FAIL: test_registered_windows_match_packet (test_assets_cl_identity_wave1_115.AssetsIdentityWave1.test_registered_windows_match_packet)
+ERROR: test_live_sbom_invariants_and_monotonic_baseline (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_live_sbom_invariants_and_monotonic_baseline)
