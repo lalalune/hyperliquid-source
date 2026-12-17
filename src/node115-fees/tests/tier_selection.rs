@@ -10,9 +10,9 @@ use node115_assets::qtys::{OverflowKind, RecordingOverflowSink};
 use node115_fees::lifecycle::{FeeLifecycleError, FeeLifecycleTracker, UserRewardEntry};
 use node115_fees::selection::{
     AccountWindows, FeeState, FeeStateMap, MmRow, SPECIAL_USERS, SelectionRefusal, StakeRow,
-    TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, current_state,
-    exchange_volume, mm_index, mm_threshold, native_min, quote_standard_perp, rolling_window,
-    select_state, stake_discount, stake_level_bps, vip_index,
+    TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, credited_lane,
+    current_state, exchange_volume, mm_index, mm_threshold, native_min, quote_standard_perp,
+    rolling_window, select_state, stake_discount, stake_level_bps, vip_index,
 };
 use node115_fees::tiers::{BaseFeeRates, FeeSchedule, MmFeeTier, StakeDiscountTier, VipFeeTier};
 
@@ -942,4 +942,81 @@ fn standard_perp_quotes_match_the_interpreted_netting_records() {
         checked[usize::from(quote.debit != 0) + 2 * usize::from(quote.rebate != 0)] += 1;
     }
     assert_eq!(checked, [28, 25, 18]);
+}
+
+/// `research/work-items/RE-004-node115-volume-maker-lane-115/cases.tsv`: its `verify.py`
+/// interprets the perp volume writer `0x44896f0` (then the readers `0x3674670` and `0x5b015a0`
+/// on the windows it wrote), the perp fee pass `0x44859a0` up to its quote call and the spot fee
+/// pass `0x3c0e500` up to its spot quote call, for sides 0 and 1 and markers 0, 1 and 255.
+const VOLUME_LANE_CASES: &str =
+    include_str!("../../../research/work-items/RE-004-node115-volume-maker-lane-115/cases.tsv");
+
+#[test]
+fn volume_lanes_follow_the_interpreted_fill_writers() {
+    let mut windows: BTreeMap<&str, BTreeMap<i32, (u64, u64)>> = BTreeMap::new();
+    let mut today = 0;
+    let mut seen = [0; 3];
+    for line in VOLUME_LANE_CASES
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        let n = |i: usize| f[i].parse::<u64>().unwrap();
+        let side_marker = || (f[2].parse::<u8>().unwrap(), f[3].parse::<u8>().unwrap());
+        match f[0] {
+            "today" => today = f[1].parse().unwrap(),
+            "row" => {
+                let rows = windows.entry(f[1]).or_default();
+                rows.insert(f[2].parse().unwrap(), (n(3), n(4)));
+            }
+            "writer" => {
+                let (side, marker) = side_marker();
+                assert_eq!(n(4), u64::from(side), "{line}");
+                // Only the credited lane of the fill date row moves.
+                let lane = credited_lane(side, marker);
+                let amount = [n(5), n(6)][lane];
+                assert_eq!(n(5) + n(6), amount, "{line}");
+                let mut user = windows["user"].clone();
+                let row = user.get_mut(&(today - 1)).unwrap();
+                *[&mut row.0, &mut row.1][lane] += amount;
+                let mut sink = RecordingOverflowSink::default();
+                let read = rolling_window(&user, today, WINDOW_DAYS, &mut sink);
+                assert_eq!(read, Ok((n(12), n(13))), "{line}");
+                // The side 1 call adds the same amount to the aggregate lane 0 read by 0x5b015a0.
+                let mut aggregate = windows["aggregate"].clone();
+                if side == 1 {
+                    assert_eq!(n(10), amount, "{line}");
+                    let row = aggregate.get_mut(&(today - 1)).unwrap();
+                    *row = (row.0 + n(10), row.1 + n(11));
+                } else {
+                    assert_eq!((n(10), n(11)), (0, 0), "{line}");
+                }
+                let read = rolling_window(&aggregate, today, WINDOW_DAYS, &mut sink);
+                assert_eq!(read.map(|lanes| lanes.0), Ok(n(14)), "{line}");
+                assert!(sink.events.is_empty());
+                seen[0] += 1;
+            }
+            "perp quote" => {
+                // The side credited lane 1 is the side quoted at the cross rate.
+                let (side, marker) = side_marker();
+                assert_eq!(n(4), u64::from(side), "{line}");
+                assert_eq!(n(5) == 1, credited_lane(side, marker) == 1, "{line}");
+                seen[1] += 1;
+            }
+            "spot quote" => {
+                // The same for markers 0 and 1; marker 255 makes both spot flags nonzero.
+                let (side, marker) = side_marker();
+                assert_eq!(n(4), u64::from(side), "{line}");
+                let cross = n(5) != 0;
+                assert_eq!(
+                    cross,
+                    marker > 1 || credited_lane(side, marker) == 1,
+                    "{line}"
+                );
+                seen[2] += 1;
+            }
+            other => panic!("unknown row {other}"),
+        }
+    }
+    assert_eq!(seen, [12, 6, 6]);
 }
