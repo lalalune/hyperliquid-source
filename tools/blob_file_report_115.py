@@ -82,6 +82,10 @@ def format_double(value):
 
 def report(entries):
     """The full report string the getter assigns into *out."""
+    # Materialize once: sums() walks the entry range and the count
+    # below needs its length, so a one-shot iterable (which sums()
+    # alone accepts) must not be exhausted before it is counted.
+    entries = list(entries)
     leaf_sum, other_sum = sums(entries)
     ratio = amplification(leaf_sum, other_sum)
     return (
