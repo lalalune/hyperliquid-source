@@ -32,7 +32,9 @@ fn cancel_batch(
         return None;
     }
     let count = u32::try_from(u64::from_le_bytes(record[24..32].try_into().ok()?)).ok()?;
-    let stride = 16;
+    // 0x22784d0 advances by 20 for client IDs, with no tail padding.
+    let client = record[0] == 0x8a;
+    let stride = if client { 20 } else { 16 };
     let entries = if count == 0 {
         &[][..]
     } else {
@@ -46,21 +48,39 @@ fn cancel_batch(
     let pair = if map { 0x82 } else { 0x92 };
     let mut out = prefix.to_vec();
     out.push(pair + flag);
-    field_str(&mut out, mode, "type", b"cancel");
+    field_str(
+        &mut out,
+        mode,
+        "type",
+        if client { b"cancelByCloid" } else { b"cancel" },
+    );
     if map {
         write_str(&mut out, b"cancels");
     }
     write_array_len(&mut out, count);
     for item in entries.chunks_exact(stride) {
         out.push(pair);
-        let asset = u32::from_le_bytes(item[8..12].try_into().ok()?);
-        field_u64(&mut out, mode, "a", asset.into());
-        field_u64(
-            &mut out,
-            mode,
-            "o",
-            u64::from_le_bytes(item[..8].try_into().ok()?),
-        );
+        if client {
+            let asset = u32::from_le_bytes(item[16..20].try_into().ok()?);
+            field_u64(&mut out, mode, "asset", asset.into());
+            // 0x25e2bf8 requests fixed-width hex in memory order.
+            let mut id = [0; 34];
+            id[..2].copy_from_slice(b"0x");
+            for (pair, byte) in id[2..].chunks_exact_mut(2).zip(&item[..16]) {
+                pair[0] = hex_digit(byte >> 4);
+                pair[1] = hex_digit(byte & 15);
+            }
+            field_str(&mut out, mode, "cloid", &id);
+        } else {
+            let asset = u32::from_le_bytes(item[8..12].try_into().ok()?);
+            field_u64(&mut out, mode, "a", asset.into());
+            field_u64(
+                &mut out,
+                mode,
+                "o",
+                u64::from_le_bytes(item[..8].try_into().ok()?),
+            );
+        }
     }
     if flag != 0 {
         if map {
@@ -85,7 +105,7 @@ pub fn encode_action_record(
     let tag = word(0)?;
     let name: &[u8] = match tag {
         0x86 => b"noop",
-        0x89 => return cancel_batch(prefix, mode, record, snapshot_base, snapshot),
+        0x89 | 0x8a => return cancel_batch(prefix, mode, record, snapshot_base, snapshot),
         0x8b => b"claimRewards",
         0x98 => b"scheduleCancel",
         0xa9 => {
@@ -214,6 +234,23 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn client_id_preserves_zeroes_and_uses_the_last_four_bytes_for_asset() {
+        let mut r = [0u8; 33];
+        r[0] = 0x8a;
+        r[24] = 1;
+        r[32] = 1;
+        let mut item = [0u8; 20];
+        item[15] = 0xaf;
+        item[16] = 7;
+        let encode = |end| encode_action_record(&[], ContainerMode::Array, &r, 0, &item[..end]);
+        assert_eq!(encode(19), None);
+        assert_eq!(
+            encode(20).unwrap(),
+            b"\x93\xadcancelByCloid\x91\x92\x07\xd9\x220x000000000000000000000000000000af\xc3"
+        );
+    }
 
     #[test]
     fn cancellation_lengths_and_last_initialized_byte() {
