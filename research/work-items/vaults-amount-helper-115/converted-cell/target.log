@@ -1,0 +1,59 @@
+2a3f19fee12b15fa39baadad4843692916043c86
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e3b8b6427fe49021c22137345235045fc90524d1f13dfe741881c33924cc78d6  tools/vault_base_conversion115.py
+af21558f6aab5a7761b9fd3dc39f542741489892f3b5b0a59ba300725cddc218  tools/vault_amount_helper115.py
+c00e82f986b972339799ec7ee673971810bfae82b3082b9033132617f54a5763  src/vaults/src/amount.rs
+08bcbdd9e423797ce273d4177c6e491c686c13b547317ef7d5d50d435d86895a  src/vaults/Cargo.lock
+001a8090 000000000000004c 001a8094 FDE cie=00000000 pc=0000000003beb980..0000000003bebd62
+002162cc 0000000000000040 002162d0 FDE cie=00000000 pc=000000000448b800..000000000448b967
+002182e0 000000000000004c 002182e4 FDE cie=00000000 pc=00000000044a9430..00000000044a97af
+00000000064e6d20  0000000000000008 R_X86_64_RELATIVE                         3beb980
+00000000064e95d8  0000000000000008 R_X86_64_RELATIVE                         448b800
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044a9430 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x189f000>:
+ 44a9430:	55                   	push   rbp
+ 44a9431:	41 57                	push   r15
+ 44a9433:	41 56                	push   r14
+ 44a9435:	41 55                	push   r13
+ 44a9437:	41 54                	push   r12
+ 44a9439:	53                   	push   rbx
+ 44a943a:	48 83 ec 58          	sub    rsp,0x58
+ 44a943e:	48 89 f3             	mov    rbx,rsi
+ 44a9441:	49 89 fe             	mov    r14,rdi
+ 44a9444:	4c 8b 3f             	mov    r15,QWORD PTR [rdi]
+ 44a9447:	8b 46 10             	mov    eax,DWORD PTR [rsi+0x10]
+ 44a944a:	89 44 24 50          	mov    DWORD PTR [rsp+0x50],eax
+ 44a944e:	0f 10 06             	movups xmm0,XMMWORD PTR [rsi]
+ 44a9451:	0f 29 44 24 40       	movaps XMMWORD PTR [rsp+0x40],xmm0
+ 44a9456:	49 8d 7f 60          	lea    rdi,[r15+0x60]
+ 44a945a:	48 8d 74 24 40       	lea    rsi,[rsp+0x40]
+ 44a945f:	e8 7c d7 26 00       	call   4716be0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1631850>
+ 44a9464:	8b 0d 8e 46 05 02    	mov    ecx,DWORD PTR [rip+0x205468e]        # 64fdaf8 <__register_atfork@plt+0x10bf68>
+ 44a946a:	85 c9                	test   ecx,ecx
+ 44a946c:	0f 85 67 02 00 00    	jne    44a96d9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x189ed57>
+ 44a9472:	48 85 c0             	test   rax,rax
+ 44a9475:	48 8d 35 04 46 05 02 	lea    rsi,[rip+0x2054604]        # 64fda80 <__register_atfork@plt+0x10bef0>
+ 44a947c:	48 0f 45 f0          	cmovne rsi,rax
+ 44a9480:	4c 89 3c 24          	mov    QWORD PTR [rsp],r15
+ 44a9484:	49 81 c7 48 01 00 00 	add    r15,0x148
+ 44a948b:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 44a9490:	ba 01 00 00 00       	mov    edx,0x1
+ 44a9495:	b9 01 00 00 00       	mov    ecx,0x1
+ 44a949a:	4d 89 f9             	mov    r9,r15
+ 44a949d:	ff 15 7d d8 03 02    	call   QWORD PTR [rip+0x203d87d]        # 64e6d20 <__register_atfork@plt+0xf5190>
+ 44a94a3:	48 8b 44 24 20       	mov    rax,QWORD PTR [rsp+0x20]
+ 44a94a8:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax

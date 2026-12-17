@@ -247,7 +247,11 @@ where
         if o2 {
             acc.unsigned_overflows += 1;
         }
-        let carried = if entry.carries_offset { entry.offset } else { 0 };
+        let carried = if entry.carries_offset {
+            entry.offset
+        } else {
+            0
+        };
         let (s3, o3) = sat_add_i64(acc.signed_offset_total, carried);
         acc.signed_offset_total = s3;
         if o3 {
@@ -258,9 +262,76 @@ where
     Ok(acc)
 }
 
+/// Logical cell selected by the first lookup in 0x44a9430. Items must be
+/// supplied in native iteration order because each addition saturates.
+#[derive(Clone, Copy, Debug)]
+pub struct ConversionCell<'a> {
+    pub start: i64,
+    pub items: &'a [(u64, ConversionRow)],
+}
+
+/// Reconstruct the conversion call at 0x44a949d and the following amount
+/// arithmetic. The second return retains the conversion diagnostics.
+/// An absent extra represents a miss in the third store.
+pub fn vault_amount_from_rows(
+    cell: Option<ConversionCell<'_>>,
+    default: ConversionCell<'_>,
+    values: &[u64],
+    held: u64,
+    extra: Option<(u8, u64)>,
+) -> Result<(VaultAmountResult, ConversionAccumulators), ConversionStop> {
+    let selected = cell.unwrap_or(default);
+    let converted = accumulate_base_conversion(
+        selected.start,
+        true,
+        selected.items,
+        values,
+        ConversionMode::DirectDivisor,
+        0, // Direct division ignores the cap byte.
+        |_, _, _| unreachable!("direct division never calls the scaling hook"),
+    )?;
+    let (flag, bonus) = extra.unwrap_or_default();
+    let result = vault_amount(
+        Some(converted.signed_total),
+        0,
+        held,
+        extra.is_some(),
+        flag,
+        bonus,
+    );
+    Ok((result, converted))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn selected_cell_converts_tagged_rows_before_adding_held_amount() {
+        let row = ConversionRow {
+            tag: 1,
+            divisor: 3,
+            offset: 13,
+            multiplier: -2,
+            precision: 0,
+        };
+        let default = ConversionCell {
+            start: 0,
+            items: &[(10001, row)],
+        };
+        let bad = ConversionCell {
+            start: 0,
+            items: &[(0, ConversionRow { divisor: 0, ..row })],
+        };
+        let run =
+            |cell, fallback| vault_amount_from_rows(cell, fallback, &[3, 5], 99, Some((2, 101)));
+        assert_eq!(run(None, default).unwrap().0.value, 5);
+        assert_eq!(run(Some(default), bad), run(None, default));
+        assert_eq!(
+            run(Some(bad), default),
+            Err(ConversionStop::DivideByZeroHalt)
+        );
+    }
 
     #[test]
     fn conversion_reads_dword_tags_and_divisors_and_byte_caps() {
