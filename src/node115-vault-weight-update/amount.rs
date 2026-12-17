@@ -396,3 +396,99 @@ fn address_row_offsets_and_shortcuts() {
     assert_eq!(index.find(&[0; 20], |_| unreachable!()), Some(&7));
     assert_eq!(index.find(&[1; 20], |_| unreachable!()), None);
 }
+
+/// SipHash-1-3 of exactly the twenty address bytes, without a length
+/// prefix (0x4717440). The two seeds belong to the individual index.
+fn address_hash([k0, k1]: [u64; 2], key: &[u8; 20]) -> u64 {
+    fn round([a, b, c, d]: &mut [u64; 4]) {
+        *a = a.wrapping_add(*b);
+        *c = c.wrapping_add(*d);
+        *b = b.rotate_left(13) ^ *a;
+        *d = d.rotate_left(16) ^ *c;
+        *a = a.rotate_left(32).wrapping_add(*d);
+        *c = c.wrapping_add(*b);
+        *d = d.rotate_left(21) ^ *a;
+        *b = b.rotate_left(17) ^ *c;
+        *c = c.rotate_left(32);
+    }
+    let mut state = [
+        k0 ^ 0x736f6d6570736575,
+        k1 ^ 0x646f72616e646f6d,
+        k0 ^ 0x6c7967656e657261,
+        k1 ^ 0x7465646279746573,
+    ];
+    let mut block = [0; 24];
+    block[..20].copy_from_slice(key);
+    block[23] = 20;
+    for chunk in block.chunks_exact(8) {
+        let word = u64::from_le_bytes(chunk.try_into().unwrap());
+        state[3] ^= word;
+        round(&mut state);
+        state[0] ^= word;
+    }
+    state[2] ^= 0xff;
+    for _ in 0..3 {
+        round(&mut state);
+    }
+    state.into_iter().reduce(|a, b| a ^ b).unwrap()
+}
+
+/// Each address index forces its shared default before selecting the value,
+/// even on the first successful lookup. Seeds are the words at +56 and +64.
+pub struct AmountIndex<'a, T> {
+    pub index: AddressIndex<'a, T>,
+    pub seeds: [u64; 2],
+    pub fallback: &'a std::sync::OnceLock<T>,
+}
+
+impl<T: Default> AmountIndex<'_, T> {
+    pub fn lookup(&self, key: &[u8; 20]) -> &T {
+        self.index
+            .find(key, |k| address_hash(self.seeds, k))
+            .unwrap_or(self.fallback.get_or_init(T::default))
+    }
+}
+
+/// Joined address inputs to 0x44a9430.
+pub struct IndexedAmounts<'a> {
+    pub base: AmountIndex<'a, BaseFallback>,
+    pub held: AmountIndex<'a, HeldFallback>,
+    pub third: ThirdAmounts<'a>,
+}
+
+impl IndexedAmounts<'_> {
+    /// Pass as the amount callback of WeightChange::prepare_with_lookups.
+    /// Nonempty base conversion still requires the caller's parameter rows
+    /// and context. Empty stores contribute only the signed start.
+    pub fn amount(
+        &self,
+        key: [u8; 20],
+        convert_nonempty: impl FnOnce(&BaseFallback) -> i64,
+        report: impl FnMut(AmountOverflow),
+    ) -> i64 {
+        let cell = self.base.lookup(&key);
+        let empty = match &cell.entries.rows {
+            AmountStore::Ring(rows) => rows.is_empty(),
+            AmountStore::Tree(rows) => rows.is_empty(),
+        };
+        let base = if empty {
+            cell.start
+        } else {
+            convert_nonempty(cell)
+        };
+        let held = self.held.lookup(&key).balances.held();
+        self.third.finish(&key, base, held, report)
+    }
+}
+
+#[test]
+fn address_hash_uses_both_index_seeds() {
+    // Complete RAX values from the static 0x4717440 replay.
+    let key = std::array::from_fn(|i| (i * 13) as u8);
+    for (seeds, expected) in [
+        ([0x0123456789abcdef, 0x0fedcba987654321], 0xcd1540e9780c6b65),
+        ([0x1111222233334444, 0x5555666677778888], 0x51e1193b4da2a90d),
+    ] {
+        assert_eq!(address_hash(seeds, &key), expected);
+    }
+}

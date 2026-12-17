@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Linux x86_64
+32ae9463a386d2e171683ce1c2d8421f7b8411b092c69c89a31862ee36629688  src/node115-vault-weight-update/lib.rs
+b977adfeab65577ed2430f378078a6a4625f5972ccf5b0246577cc51cb14a90d  src/node115-vault-weight-update/amount.rs
+9fac1fb02480c043da80e9fc8af9246c920369707973b9dd007249acf124c001  src/node115-vault-weight-update/Cargo.lock
+56507b5bdbf6487a8725f25773f3ea40327a96d4beecc934c1cadf09a3db4730  src/node115-vault-weight-update/Cargo.toml
+af21558f6aab5a7761b9fd3dc39f542741489892f3b5b0a59ba300725cddc218  tools/vault_amount_helper115.py
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+third-default
+reordered differences 32
+49/49 bytes twice, 49/49 one-bit controls rejected
+held-default
+mutant True 4889f848c7070000000048c74708080000000f57c00f11471048c747200000000048c74728080000000f11473048c747400000000048c7474801000000c3 9a656dce024ce4e35feac4e19374d73bfae2c88885d29a1df475a08dc9ad4494
+{'raw_equal': 50, 'total': 50, 'rejected': 50, 'builds': 2}
+base-default
+cell 00000000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a40f6000000000000000000ffffffff
+0x50 7 ('ok', 0, 0, 0, 0) []
+amount-sequence
+0 matches 1152 919a93f4783e8f44d80c72cfb8d9f9052f1d287c2d01aabd6728adbb89c159d9
+3 matches 1152 919a93f4783e8f44d80c72cfb8d9f9052f1d287c2d01aabd6728adbb89c159d9
