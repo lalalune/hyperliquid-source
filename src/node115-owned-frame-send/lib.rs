@@ -2,6 +2,7 @@
 //! Host I/O error mapping and allocation behavior are explicit adapter choices.
 use node115_tcp_frame_plan::CHUNK_BYTES;
 use node115_write_progress::{BOUNDS_FAILURE, CONTINUE, TRANSFORM, advance, charge};
+use std::borrow::Cow;
 use std::io::{self, Write};
 
 #[derive(Debug, PartialEq, Eq)]
@@ -10,8 +11,15 @@ pub enum Poll {
     Complete,
 }
 
+// Field drop order follows #115 0x5a595ac..0x5a595e2, including
+// cancellation while the writer is suspended.
+struct Buffers {
+    wire: Vec<u8>,
+    _compressed: Option<Vec<u8>>,
+}
+
 pub struct FrameSender {
-    frame: Option<Vec<u8>>,
+    frame: Option<Buffers>,
     offset: usize,
     chunk_remaining: usize,
     charged: u64,
@@ -21,14 +29,31 @@ pub struct FrameSender {
 impl FrameSender {
     /// `marker` and already-selected payload are inputs; no compression is performed.
     pub fn new(payload: &[u8], marker: u8) -> io::Result<Self> {
+        Self::build(Cow::Borrowed(payload), marker)
+    }
+
+    /// Use the selected raw slice or take ownership of a size-prefixed
+    /// LZ4 block. The borrowed slice is needed only during the wire copy.
+    pub fn from_selected(payload: Cow<'_, [u8]>) -> io::Result<Self> {
+        let marker = u8::from(matches!(payload, Cow::Owned(_)));
+        Self::build(payload, marker)
+    }
+
+    fn build(payload: Cow<'_, [u8]>, marker: u8) -> io::Result<Self> {
         let size = u32::try_from(payload.len())
             .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "payload exceeds u32"))?;
         let mut frame = Vec::with_capacity(payload.len().saturating_add(5));
         frame.extend_from_slice(&size.to_be_bytes());
         frame.push(marker);
-        frame.extend_from_slice(payload);
+        frame.extend_from_slice(&payload);
         Ok(Self {
-            frame: Some(frame),
+            frame: Some(Buffers {
+                wire: frame,
+                _compressed: match payload {
+                    Cow::Owned(bytes) => Some(bytes),
+                    Cow::Borrowed(_) => None,
+                },
+            }),
             offset: 0,
             chunk_remaining: 0,
             charged: 0,
@@ -56,6 +81,7 @@ impl FrameSender {
                     Ok(Poll::Complete)
                 };
             };
+            let frame = &frame.wire;
             if self.offset == frame.len() {
                 self.frame = None;
                 return Ok(Poll::Complete);
