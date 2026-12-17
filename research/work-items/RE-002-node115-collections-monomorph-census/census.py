@@ -215,6 +215,31 @@ def repeats_owned_comparison(row, owner):
     return same_source(owner, row.get('source_body_sha256'))
 
 
+def repeats_census_comparison(row, original):
+    """A later packet's unregistered record of this census's own comparison.
+
+    It names no window id and pairs exactly this census's compiled body
+    with exactly the same #115 bytes, so it repeats this evidence and is
+    no competing claim. Any other body or target digest stays occupied.
+    """
+    return (original is not None and 'id' not in row
+            and row.get('source_body_sha256') == original['source_body_sha256']
+            and row.get('target_body_sha256') == original['target_body_sha256'])
+
+
+
+def repeats_registered_owner(row, owner, original):
+    """A verbatim copy of the live registry row that holds this census's window.
+
+    The registry is the claim; a packet that lists the same row (for
+    instance to cite a helper) repeats it. The copy must carry this
+    census's id and extent and equal the registered row field for field.
+    """
+    return (original is not None and owner is not None
+            and row.get('id') == owner['id'] == original['id']
+            and (row.get('start'), row.get('end')) == (original['start'], original['end'])
+            and row == {k: v for k, v in owner.items() if k != 'prior_candidate'})
+
 def raw_length_mismatch(packet, row, owner):
     """Verify both raw bodies in a negative comparison with hex addresses."""
     if (not owner or not isinstance(packet, dict) or packet.get('target') != TARGET_SHA256
@@ -382,6 +407,8 @@ def load_occupied_intervals(originals=None):
                 if mutation and repeats_btree_drop(owner, w):
                     continue
                 if ((same_target and repeats_owned_comparison(w, owner))
+                        or (originals is not None and repeats_census_comparison(w, originals.get((s, e))))
+                        or (originals is not None and repeats_registered_owner(w, owner, originals.get((s, e))))
                         or raw_length_mismatch(d, w, owner)):
                     continue
                 intervals.append((s, e))
