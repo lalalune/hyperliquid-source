@@ -426,7 +426,15 @@ impl EvmRpcServer {
         let Some(method_name) = req.get_field("method").and_then(JsonVal::as_str) else {
             return error_envelope(&id_json, JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
         };
-        let params: &[JsonVal] = match req.get_field("params") {
+        let method = self.router.get(method_name).copied();
+        let supplied = req.get_field("params");
+        if matches!(method, Ok(EVM_RPC_WRITE_FORWARD_METHOD)) {
+            return self
+                .handle_forward(&id_json, supplied)
+                .unwrap_or_else(|err| error_envelope(&id_json, err.code, &err.message));
+        }
+
+        let params: &[JsonVal] = match supplied {
             None | Some(JsonVal::Null) => &[],
             Some(JsonVal::Array(arr)) => arr.as_slice(),
             Some(_) => {
@@ -434,15 +442,9 @@ impl EvmRpcServer {
             }
         };
 
-        let Ok(&canonical_method) = self.router.get(method_name) else {
+        let Ok(canonical_method) = method else {
             return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
         };
-
-        if canonical_method == EVM_RPC_WRITE_FORWARD_METHOD {
-            return self
-                .handle_forward(&id_json, params)
-                .unwrap_or_else(|err| error_envelope(&id_json, err.code, &err.message));
-        }
 
         match self.dispatch_method(canonical_method, params) {
             Ok(result_json) => format!(r#"{{"jsonrpc":"2.0","id":{id_json},"result":{result_json}}}"#),
@@ -450,15 +452,9 @@ impl EvmRpcServer {
         }
     }
 
-    fn handle_forward(&mut self, id: &str, params: &[JsonVal]) -> Result<String, RpcError> {
-        let Some(hex_str) = params.first().and_then(JsonVal::as_str) else {
-            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-        };
-        let raw = decode_raw_tx_hex(hex_str.as_bytes())
-            .map_err(|_| RpcError::invalid_params("invalid raw transaction hex"))?;
-        if raw.is_empty() {
-            return Err(RpcError::invalid_params("empty raw transaction"));
-        }
+    fn handle_forward(&mut self, id: &str, params: Option<&JsonVal>) -> Result<String, RpcError> {
+        let raw =
+            forward_bytes(params).ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
         let local = |err: ForwardError| RpcError::new(err.jsonrpc_code, err.message());
         forward_url_for_selector(self.backend.chain as u8).map_err(local)?;
         self.backend.forwarded_raw_txs.push(raw);
@@ -968,6 +964,36 @@ impl EvmRpcServer {
             b.base_fee_per_gas,
             txs_json
         )
+    }
+}
+
+// The named visitor (0x1707920) skips unrelated keys and rejects a second
+// "bytes". Both forms enter 0x1702c60 and pass even empty buffers to the poll.
+fn forward_bytes(params: Option<&JsonVal>) -> Option<Vec<u8>> {
+    let value = match params? {
+        JsonVal::Array(args) => args.first()?,
+        JsonVal::Object(fields) => {
+            let mut matches = fields.iter().filter(|(name, _)| name == "bytes");
+            let (_, value) = matches.next()?;
+            if matches.next().is_some() {
+                return None;
+            }
+            value
+        }
+        _ => return None,
+    };
+    match value {
+        JsonVal::Str(text) => decode_raw_tx_hex(text.as_bytes()).ok(),
+        // 0x1705877..0x17058a5 accepts integer tags only, unsigned payload < 256.
+        // Parse the JSON lexeme directly so -0 and 1e0 cannot become integers.
+        JsonVal::Array(items) => items
+            .iter()
+            .map(|item| match item {
+                JsonVal::Number(n) => n.parse::<u8>().ok(),
+                _ => None,
+            })
+            .collect(),
+        _ => None,
     }
 }
 
