@@ -10,14 +10,14 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,636,169 | 5,971 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 65,886 | 187 |
-| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 78,457 | 121 |
+| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 78,535 | 122 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 98,816 | 210 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 226,317 | 632 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 275,432 | 647 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 745,195 | 2,062 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,842,584 | 3,467 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 638,905 | 627 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 609,845 | 616 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 609,767 | 615 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 958,537 | 936 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 359,835 | 804 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 487,853 | 583 |
@@ -103021,7 +103021,7 @@ Of 135,313 node #115 unwind-index entries, 119,861 start at the address of a com
 | [exchange UserAbstraction 11-alias JSON visit_str (0x3bdd050)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x3bdd050..0x3bdd16d` | first-party clean-room rebuild | 277/285 (97.19%) |
 | [exchange 18-variant compact state/ADL/PM JSON visit_str (0x4682fd0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x4682fd0..0x46831b0` | first-party clean-room rebuild | 476/480 (99.17%) |
 | [exchange BoleReserve 9-field compact JSON visit_str (0x4699090)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x4699090..0x4699155` | first-party clean-room rebuild | 193/197 (97.97%) |
-| [exchange exchange_kind_display_fmt_1696db0 (RE-007-node115-stream-e2-debug-byte-matches)](../research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json) | `0x1696db0..0x1696dfe` | first-party clean-room rebuild | 54/78 (69.23%) |
+| [storage <RocksDbShard as Display>::fmt, variants Exchange, Rpc, EvmState (0x1696db0; registered by RE-007-node115-stream-e2-debug-byte-matches as ExchangeKind)](../research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json) | `0x1696db0..0x1696dfe` | first-party clean-room rebuild | 54/78 (69.23%) |
 | [exchange exchange_user_state_ref_fmt_5941020 (RE-007-node115-stream-e2-debug-byte-matches)](../research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json) | `0x5941020..0x594111d` | first-party clean-room rebuild | 217/253 (85.77%) |
 | [exchange exchange_user_state_ref_fmt_5941850 (RE-007-node115-stream-e2-debug-byte-matches)](../research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json) | `0x5941850..0x594194d` | first-party clean-room rebuild | 217/253 (85.77%) |
 | [exchange exchange enum visit_bytes [Perp, Spot, Token, ... (7 total)] (0x23c6290)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x23c6290..0x23c65e4` | first-party clean-room rebuild | 852/852 (100.00%) |
