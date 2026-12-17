@@ -5,25 +5,32 @@
 //! codegen units: its payload functions keep their full signatures.
 #![forbid(unsafe_code)]
 pub mod bytes;
+pub mod deploy;
 pub mod hex;
 pub mod outcome;
 pub mod payloads;
 pub mod types;
 pub mod unvalidated;
+pub mod user;
 pub mod validator;
 pub mod vote_global;
 
 use payloads::*;
 use serde::Serialize;
+use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::BufWriter;
 
 #[derive(Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Action {
+    Noop(user::NoopAction),
     #[serde(rename = "approveAgent")]
     ApproveAgent3(ApproveAgentAction3),
     BatchModify(BatchModifyAction),
     Cancel(CancelAction),
     CancelByCloid(CancelByCloidAction),
+    ClaimRewards(user::ClaimRewardsAction),
     CreateSubAccount(CreateSubAccountAction),
     CreateVault(CreateVaultAction),
     EvmRawTx(EvmRawTxAction),
@@ -34,17 +41,25 @@ pub enum Action {
     Modify(ModifyAction),
     #[serde(rename = "NetChildVaultPositionsAction")]
     NetChildVaultPositions(NetChildVaultPositionsAction),
+    Order(OrderAction),
     RegisterReferrer(RegisterReferrerAction),
     #[serde(rename = "RegisterValidatorAction")]
     RegisterValidator(RegisterValidatorAction),
+    #[serde(rename = "CValidatorAction")]
+    CValidator(validator::CValidatorAction),
     ScheduleCancel(ScheduleCancelAction),
     SetDisplayName(SetDisplayNameAction),
+    #[serde(rename = "VoteGlobalAction")]
+    VoteGlobal(vote_global::VoteGlobalAction),
+    ValidatorL1Vote(vote_global::ValidatorL1VoteAction),
     ValidatorL1Stream(ValidatorL1StreamAction),
     ValidatorL1Status(ValidatorL1StatusAction),
     ValidatorL1UpdateReferenceOracle(ValidatorL1UpdateReferenceOracleAction),
     #[serde(rename = "SetGlobalAction")]
     SetGlobal(SetGlobalAction),
     SetReferrer(SetReferrerAction),
+    SpotDeploy(deploy::SpotDeployAction),
+    SpotUser(user::SpotUserAction),
     SpotSend(SpotSendAction),
     #[serde(rename = "SignValidatorSetUpdateAction")]
     SignValidatorSetUpdate(SignValidatorSetUpdateAction),
@@ -53,6 +68,7 @@ pub enum Action {
     SubAccountSpotTransfer(SubAccountSpotTransferAction),
     TokenDelegate(TokenDelegateAction),
     TwapCancel(TwapCancelAction),
+    TwapOrder(TwapOrderAction),
     UpdateIsolatedMargin(UpdateIsolatedMarginAction),
     #[serde(rename = "topUpIsolatedOnlyMargin")]
     TopUpStrictIsolatedMargin(TopUpStrictIsolatedMarginAction),
@@ -85,16 +101,23 @@ pub enum Action {
     DeployerSendToEvmForFrozenUser(DeployerSendToEvmForFrozenUserAction),
     #[serde(rename = "SystemUsdClassTransferAction")]
     SystemUsdClassTransfer(SystemUsdClassTransferAction),
+    #[serde(rename = "CSignerAction")]
+    CSigner(user::CSignerAction),
     CWithdraw(CWithdrawAction),
     CDeposit(CDepositAction),
     CUserModify(CUserModifyAction),
+    ReassessFees(user::TestnetReassessFeesAction),
     EvmUserModify(EvmUserModifyAction),
     ReserveRequestWeight(ReserveRequestWeightAction),
+    FinalizeEvmContract(deploy::FinalizeEvmContractAction),
+    #[serde(rename = "perpDeploy")]
+    Hip3Deploy(deploy::Hip3DeployAction),
     SendAsset(SendAssetAction),
     #[serde(rename = "SystemApproveBuilderFeeAction")]
     SystemApproveBuilderFee(SystemApproveBuilderFeeAction),
     #[serde(rename = "SystemSendAssetAction")]
     SystemSendAsset(SystemSendAssetAction),
+    AgentEnableDexAbstraction(user::AgentEnableDexAbstractionAction),
     UserDexAbstraction(UserDexAbstractionAction),
     #[serde(rename = "borrowLend")]
     Bole(BoleAction),
@@ -102,23 +125,39 @@ pub enum Action {
     UserPortfolioMargin(UserPortfolioMarginAction),
     UserSetAbstraction(UserSetAbstractionAction),
     AgentSetAbstraction(AgentSetAbstractionAction),
+    UserOutcome(user::UserOutcomeAction),
     GossipPriorityBid(GossipPriorityBidAction),
     AgentSendAsset(AgentSendAssetAction),
     Hip3LiquidatorTransfer(Hip3LiquidatorTransferAction),
     L1ValidatorVoteBridgeDeposit(L1ValidatorVoteBridgeDepositAction),
+    AuthorizeAqav2Role(deploy::AuthorizeAqav2RoleAction),
     StakingLinkDisableTradingUser(StakingLinkDisableTradingUserAction),
     VoteL1Hash(VoteL1HashAction),
     VoteAbciDigest(VoteAbciDigestAction),
+    ActivateOutcomeDeployer(user::ActivateOutcomeDeployerAction),
     #[serde(rename = "trailingStop")]
     TrailingStopOrder(TrailingStopOrderAction),
     OutcomeDeploy(OutcomeDeployAction),
     CDeposit2(CDepositAction2),
-    Order(OrderAction),
-    TwapOrder(TwapOrderAction),
-    #[serde(rename = "VoteGlobalAction")]
-    VoteGlobal(vote_global::VoteGlobalAction),
-    #[serde(rename = "CValidatorAction")]
-    CValidator(validator::CValidatorAction),
+}
+
+/// Maps with integer keys, which JSON writes as strings.
+pub type Keyed = (
+    BTreeMap<types::Asset, types::ChainId>,
+    BTreeMap<types::Nonce, types::Index>,
+    BTreeMap<vote_global::AssetWire, types::Leverage>,
+    BTreeMap<vote_global::Quantity, vote_global::MarginTableId>,
+);
+
+/// Nonces in order.
+pub fn nonces(maps: &Keyed) -> Vec<u64> {
+    maps.1.keys().map(|nonce| nonce.0).collect()
+}
+
+/// Compact JSON of two maps with integer keys, in memory and in a file.
+pub fn keyed_to_json(maps: &Keyed, file: File) -> serde_json::Result<Vec<u8>> {
+    serde_json::to_writer(BufWriter::new(file), maps)?;
+    serde_json::to_vec(maps)
 }
 
 /// Compact JSON. The target's library crate holds such a writer: the `#[inline(never)]`
@@ -137,7 +176,7 @@ mod tests {
         serde_json::to_string(action).unwrap()
     }
 
-    fn order(order_type: OrderType, cloid: Option<Cloid>) -> Order {
+    fn order(order_type: OrderTypeWire, cloid: Option<Cloid>) -> Order {
         Order {
             asset: 7,
             is_buy: true,
@@ -158,10 +197,10 @@ mod tests {
         };
         let action = Action::Order(OrderAction {
             orders: vec![
-                order(OrderType::Limit(Limit { tif: Tif::Gtc }), None),
-                order(OrderType::Trigger(trigger), Some(Cloid([0x1f; 16]))),
+                order(OrderTypeWire::Limit { tif: Tif::Gtc }, None),
+                order(OrderTypeWire::Trigger(trigger), Some(Cloid([0x1f; 16]))),
             ],
-            grouping: Grouping::P(5),
+            grouping: GroupingSerde::P(PriorityRate(5)),
             builder: None,
         });
         let cloid = "1f".repeat(16);
@@ -261,7 +300,7 @@ mod tests {
         );
         assert_eq!(
             vote(Vote::Dd_(
-                Unvalidated(crate::vote_global::PerpCoin(Text("BTC".into()))),
+                Unvalidated(crate::vote_global::PerpCoin("BTC".into())),
                 Some(Unvalidated(5))
             )),
             r#"{"type":"VoteGlobalAction","dd":["BTC",5]}"#
@@ -269,8 +308,75 @@ mod tests {
     }
 
     #[test]
+    fn deployer_actions_nest_their_wrappers_transparently() {
+        use crate::deploy::{Hip3DeployAction, Hip3StarOperation, Hip3StarProxyOperation};
+        use crate::deploy::{SpotDeployAction, TokenSpec};
+        use crate::unvalidated::{Unvalidated, UnvalidatedString, UnvalidatedVec};
+        use crate::vote_global::{AssetWire, Token, TokenName, User};
+        let string = |text: &str| UnvalidatedString(UnvalidatedCollection(text.into()));
+        let action = Action::Hip3Deploy(Hip3DeployAction::Star {
+            dex: string("xyz"),
+            operation: Hip3StarOperation::Proxy(
+                User(Address(H160([1; 20]))),
+                Hip3StarProxyOperation::CancelAll {
+                    assets: UnvalidatedVec(UnvalidatedCollection(vec![AssetWire(7)])),
+                },
+            ),
+        });
+        assert_eq!(
+            json(&action),
+            format!(
+                r#"{{"type":"perpDeploy","star":{{"dex":"xyz","operation":{{"proxy":["0x{}",{{"cancelAll":{{"assets":[7]}}}}]}}}}}}"#,
+                "01".repeat(20)
+            )
+        );
+        let spec = || TokenSpec {
+            name: TokenName("ABC".into()),
+            sz_decimals: 2,
+            wei_decimals: 8,
+        };
+        assert_eq!(
+            json(&Action::SpotDeploy(SpotDeployAction::RegisterToken2 {
+                spec: spec(),
+                max_gas: Unvalidated(9),
+                full_name: None,
+            })),
+            r#"{"type":"spotDeploy","registerToken2":{"spec":{"name":"ABC","szDecimals":2,"weiDecimals":8},"maxGas":9}}"#
+        );
+        let genesis = |no_hyperliquidity| {
+            json(&Action::SpotDeploy(SpotDeployAction::Genesis {
+                token: Unvalidated(Token(3)),
+                max_supply: string("100"),
+                no_hyperliquidity,
+            }))
+        };
+        assert_eq!(
+            genesis(false),
+            r#"{"type":"spotDeploy","genesis":{"token":3,"maxSupply":"100"}}"#
+        );
+        assert!(genesis(true).ends_with(r#""noHyperliquidity":true}}"#));
+    }
+
+    #[test]
+    fn jail_votes_carry_an_iso_time_and_unit_payloads_only_their_type() {
+        use crate::user::{CSignerAction, NoopAction, Time};
+        let vote = Action::CSigner(CSignerAction::VoteJail {
+            signer: validator::CSigner(Address(H160([1; 20]))),
+            jail_until: Time(chrono::DateTime::from_timestamp(0, 0).unwrap().naive_utc()),
+        });
+        assert_eq!(
+            json(&vote),
+            format!(
+                r#"{{"type":"CSignerAction","voteJail":{{"signer":"0x{}","jail_until":"1970-01-01T00:00:00"}}}}"#,
+                "01".repeat(20)
+            )
+        );
+        assert_eq!(json(&Action::Noop(NoopAction)), r#"{"type":"noop"}"#);
+    }
+
+    #[test]
     #[should_panic(expected = "decimal overflow")]
     fn decimals_above_the_signed_range_panic() {
-        decimal(1 << 63);
+        decimal(1u64 << 63);
     }
 }

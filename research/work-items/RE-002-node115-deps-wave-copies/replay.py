@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import runpy
 import struct
+import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -25,9 +26,26 @@ def encode(obj):
     return json.dumps(obj, separators=(",", ":"), sort_keys=True).encode() + b"\n"
 
 
+def pinned_blob(path, sha):
+    # Inputs regenerated after this selection keep their pinned bytes in git history.
+    try:
+        revs = subprocess.run(["git", "-C", str(ROOT), "log", "--format=%H", "--", path],
+                              capture_output=True, check=True, text=True).stdout.split()
+    except (OSError, subprocess.CalledProcessError):
+        return b""
+    for rev in revs:
+        blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{rev}:{path}"],
+                              capture_output=True).stdout
+        if digest(blob) == sha:
+            return blob
+    return b""
+
+
 @lru_cache(8)
 def archive(path, sha, encoding):
     raw = (ROOT / path).read_bytes()
+    if digest(raw) != sha:
+        raw = pinned_blob(path, sha)
     require(digest(raw) == sha, path)
     if encoding == "json":
         return json.loads(raw)

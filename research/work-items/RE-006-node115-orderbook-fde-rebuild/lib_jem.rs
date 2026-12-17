@@ -65,6 +65,8 @@ pub enum L1Err {
     /// Fieldless error returned for token 0 (its return path stores the same message words: the
     /// payload is undefined for this variant and LLVM merges the two return blocks).
     QuoteZero = 0x101,
+    Oid(act::E, u32) = 0xc9,
+    SpotOff = 0x108,
     UnknownPdi = 0x156,
     Last = 0x1a1,
 }
@@ -73,7 +75,11 @@ const _: [(); 0x70] = [(); core::mem::size_of::<Result<(), L1Err>>()];
 
 /// Spot Book (0x120 B).
 #[repr(C)]
-pub struct Book(pub [u64; 0x120 / 8]);
+pub struct Book {
+    _p0: [u64; 7],
+    pub users: act::UMap,
+    _p1: [u64; 0x120 / 8 - 11],
+}
 
 /// Element of the 0x158-byte vector at exchange +0xa8; role unknown. Its Vec<usize> at +0x50
 /// holds spot book indices.
@@ -127,12 +133,20 @@ macro_rules! exchange {
             pub groups: Vec<Group>,
             _p2: [u8; 0x378 - 0xc0],
             pub quote_tokens: SmallMap<u64, u8>,
-            _p2b: [u8; $books - 0x398],
+            _p2b: [u8; $books - 0x3318 - 0x398],
+            pub assets: act::Assets,
+            _p2c: [u8; 0x3318 - 0x2f80 - 0x20],
+            pub count: core::cell::Cell<u64>,
+            _p2d: [u8; 0x2f80 - 8],
             pub spot_books: Vec<Book>,
             _p3: [u8; 0x210 - 24],
             pub side: Side,
             _p4: [u8; 0x560 - 0x210 - 0x20],
             pub book_map: SmallMap<usize, [u64; 9]>,
+            _p5: [u8; 0x7a0 - 0x580],
+            pub observer: Option<Box<dyn act::Obs>>,
+            _p6: [u8; 0x7d4 - 0x7b0],
+            pub spot_off: bool,
         }
 
         impl $ex {
@@ -1161,6 +1175,209 @@ pub mod topord {
     pub fn ob_top_orders_b(book: &Book<B>) -> Pair<BookOrder<B>> { top_orders(book, ob_first_opposite_t22eef90) }
 }
 
+/// Timed order-cancel step (0x2c6ad70; same shape in ExL 0x55f77c0 and ExM 0x55f8530, not built
+/// here). Unmatched near miss, see README. Optional timing start (sampled through the GOT
+/// thread-RNG helper unless forced or a cheap kind), asset resolver through the GOT (Ok = Perp or
+/// Spot book index), clock read, then per book kind: oid from the selector (cloid through two
+/// out-of-line maps), optional check, cancel; observer vtable call, saturating success counter.
+pub mod act {
+    use super::*;
+    use core::hint::black_box;
+    use std::time::Instant;
+
+    #[repr(C)]
+    pub struct Assets(pub [u64; 4]);
+
+    /// Observer trait object at exchange +0x4278 (ExM); the called method is vtable slot +0x38.
+    pub trait Obs {
+        fn m0(&self);
+        fn m1(&self);
+        fn m2(&self);
+        fn m3(&self);
+        fn on_action(&self, user: &[u8; 20], failed: bool, at: Instant);
+    }
+
+    #[derive(Clone, Copy)]
+    pub enum Asset { Perp(usize), Spot(usize) }
+
+    #[derive(Clone, Copy, Debug)]
+    pub enum E { A, B }
+
+    unsafe extern "Rust" {
+        #[link_name = "ob_jem_sample"]
+        fn sample(n: u32) -> bool;
+        #[link_name = "ob_jem_resolve"]
+        fn resolve(asset: u32, assets: &Assets, meta: &Vec<Pair>) -> Result<Asset, L1Err>;
+    }
+
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    /// Timing mode. The target tests the byte for non-zero (test dl,dl), which a bool argument does
+    /// not give (test edx,edx); three variants is a modelling choice.
+    pub enum Mode { Normal, Forced, Other }
+
+    #[derive(Clone, Copy)]
+    /// Order selector: tag byte, cloid bytes at +1, oid at +8 (24 B).
+    pub enum Sel { Oid(u64), Cloid([u8; 16]) }
+
+    #[derive(Clone, Copy)]
+    pub enum Kind { K0, K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14, K15, K16, K17, K18, K19 }
+
+    #[repr(C)]
+    pub struct UMap(pub [u64; 4]);
+    #[repr(C)]
+    pub struct CMap(pub [u64; 4]);
+    #[repr(C)]
+    pub struct Ent { _p: [u64; 7], pub cloids: CMap }
+    #[repr(C)]
+    pub struct PBook { _p: [u64; 7], pub users: UMap }
+
+    impl UMap {
+        #[inline(never)]
+        pub fn get(&self, mut k: [u8; 20]) -> Option<&Ent> {
+            black_box((self, &mut k));
+            black_box(None)
+        }
+    }
+    impl CMap {
+        #[inline(never)]
+        pub fn get(&self, k: &[u8; 16]) -> Option<&u64> {
+            black_box((self, k));
+            black_box(None)
+        }
+    }
+
+    pub trait Bk {
+        fn get(ex: &ExM, i: usize) -> &Self;
+        fn users(&self) -> &UMap;
+        fn check(&self, user: [u8; 20], oid: u64) -> Result<(), E>;
+        fn cancel(ex: &ExM, idx: usize, oid: u64, user: [u8; 20], why: u8) -> Result<(), L1Err>;
+    }
+
+    impl Bk for PBook {
+        fn get(ex: &ExM, i: usize) -> &Self { perp_book(i, ex) }
+        fn users(&self) -> &UMap { &self.users }
+        #[inline(never)]
+        fn check(&self, mut user: [u8; 20], oid: u64) -> Result<(), E> {
+            black_box((self, &mut user, oid));
+            black_box(Ok(()))
+        }
+        #[inline(never)]
+        fn cancel(ex: &ExM, idx: usize, oid: u64, mut user: [u8; 20], why: u8) -> Result<(), L1Err> {
+            if unsafe { SCRIBBLE } {
+                black_box(&mut user);
+            }
+            black_box((ex, idx, oid, user[0] ^ user[19], why));
+            black_box(Ok(()))
+        }
+    }
+    impl Bk for Book {
+        fn get(ex: &ExM, i: usize) -> &Self { &ex.spot_books[i] }
+        fn users(&self) -> &UMap { &self.users }
+        #[inline(never)]
+        fn check(&self, mut user: [u8; 20], oid: u64) -> Result<(), E> {
+            black_box((self, &mut user, oid, 1u8));
+            black_box(Ok(()))
+        }
+        #[inline(never)]
+        fn cancel(ex: &ExM, idx: usize, oid: u64, mut user: [u8; 20], why: u8) -> Result<(), L1Err> {
+            black_box((ex, idx, oid, &mut user, why, 1u8));
+            black_box(Ok(()))
+        }
+    }
+
+    /// Modelling device (not recovered source). In the target the perp cancel 0x2c31910 receives the
+    /// caller key itself (no copy), yet the shared 0xc9 error block reloads the result tag. That
+    /// needs the key copy to survive post-link GVN and be removed afterwards by MemCpyOpt, i.e. the
+    /// callee is provably read-only only after the link (as for a callee in another codegen unit).
+    /// Here the pre-link compile sees a possible write (SCRIBBLE has a pub writer); ThinLTO drops the
+    /// unreferenced writer, SCRIBBLE folds to false and the callee becomes read-only post-link.
+    static mut SCRIBBLE: bool = false;
+
+    /// Only writer of SCRIBBLE; unreferenced, so ThinLTO drops it.
+    #[inline(never)]
+    pub fn arm_scribble() {
+        unsafe { SCRIBBLE = true }
+    }
+
+    #[inline(never)]
+    pub fn perp_book(i: usize, ex: &ExM) -> &PBook {
+        unsafe { &*black_box((ex as *const ExM).cast::<PBook>().wrapping_add(i)) }
+    }
+
+    fn validate<B: Bk>(ex: &ExM, idx: usize, user: [u8; 20], sel: Sel, check: bool) -> Result<u64, E> {
+        let b = B::get(ex, idx);
+        let oid = match sel {
+            Sel::Oid(o) => o,
+            Sel::Cloid(c) => *b.users().get(user).and_then(|e| e.cloids.get(&c)).ok_or(E::A)?,
+        };
+        if check {
+            b.check(user, oid)?;
+        }
+        Ok(oid)
+    }
+
+    fn on_book<B: Bk>(ex: &ExM, idx: usize, user: [u8; 20], asset: u32, sel: Sel, check: bool) -> Result<(), L1Err> {
+        let oid = validate::<B>(ex, idx, user, sel, check).map_err(|e| L1Err::Oid(e, asset))?;
+        B::cancel(ex, idx, oid, user, 2)
+    }
+
+    impl ExM {
+        #[inline(never)]
+        pub fn ob_timed_t2c6ad70<F: FnOnce(&Self) -> Result<(), L1Err>>(&self, force: Mode, kind: Kind, f: F) -> Result<(), L1Err> {
+            let timed = if force != Mode::Normal || matches!(kind, Kind::K0 | Kind::K2 | Kind::K3 | Kind::K4 | Kind::K12 | Kind::K14) { unsafe { sample(50) } } else { true };
+            let start = if timed {
+                Some(Instant::now())
+            } else {
+                None
+            };
+            let r = f(self);
+            if let Some(s) = start {
+                let _ = s.elapsed();
+            }
+            r
+        }
+    }
+
+    /// Caller of the closure instance; the closure copies its captured references to locals before
+    /// dereferencing them (the target loads all four env words first).
+    pub fn cancel_drive(ex: &ExM, force: Mode, kind: Kind, user: &[u8; 20], asset: &u32, sel: &Sel, check: &bool) -> Result<(), L1Err> {
+        ex.ob_timed_t2c6ad70(force, kind, move |ex| {
+            let (user, asset, sel, check) = (user, asset, sel, check);
+            let user = *user;
+            let asset = *asset;
+            let sel = *sel;
+            let check = *check;
+            let a = unsafe { resolve(asset, &ex.assets, &ex.meta) }?;
+            let now = Instant::now();
+            let r = match a {
+                Asset::Perp(i) => on_book::<PBook>(ex, i, user, asset, sel, check),
+                Asset::Spot(i) => {
+                    if ex.spot_off {
+                        return Err(L1Err::SpotOff);
+                    }
+                    on_book::<Book>(ex, i, user, asset, sel, check)
+                }
+            };
+            let failed = r.is_err();
+            if let Some(o) = &ex.observer {
+                o.on_action(&user, failed, now);
+            }
+            if !failed {
+                ex.count.set(ex.count.get().saturating_add(1));
+            }
+            r
+        })
+    }
+
+    /// Modelling device: a second user of the L1Err drop glue. Node 115 calls drop_in_place::<L1Err>
+    /// (0x2c94f00) from many functions, so it stays out of line and the Result drop in the cleanup
+    /// pads inlines to a tag test; with a single user LLVM folds it into the Result drop instead.
+    #[inline(never)]
+    pub fn drop_err(e: L1Err) {
+        drop(e)
+    }
+}
+
 pub static KEEP: (
     fn(&ExL, usize, &[u8; 20], bool) -> Result<(), L1Err>,
     fn(&ExM, usize, &[u8; 20], bool) -> Result<(), L1Err>,
@@ -1178,6 +1395,8 @@ pub static KEEP: (
     fn(&vwap::Bk, &vwap::Req, &SmallMap<core::num::NonZeroI64, vwap::Level>) -> Option<core::num::NonZeroU64>,
     fn(&topord::Book<topord::A>) -> topord::Pair<topord::BookOrder<topord::A>>,
     fn(&topord::Book<topord::B>) -> topord::Pair<topord::BookOrder<topord::B>>,
+    fn(&ExM, act::Mode, act::Kind, &[u8; 20], &u32, &act::Sel, &bool) -> Result<(), L1Err>,
+    fn(L1Err),
 ) = (
     ExL::ob_cancel_user_books_t55c7b00,
     ExM::ob_cancel_user_books_t55c7e10,
@@ -1195,4 +1414,6 @@ pub static KEEP: (
     vwap::ob_vwap_t46a6370,
     topord::ob_top_orders_a,
     topord::ob_top_orders_b,
+    act::cancel_drive,
+    act::drop_err,
 );

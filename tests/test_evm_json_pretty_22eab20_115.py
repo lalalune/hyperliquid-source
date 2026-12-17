@@ -1,14 +1,18 @@
 import importlib.util
+import json
 from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKET = ROOT / "research/work-items/RE-011-node115-evm-json-pretty-22eab20-partial"
+PACKET = ROOT / "research/work-items/RE-011-node115-evm-json-pretty-22eab20"
 spec = importlib.util.spec_from_file_location("evm_json_pretty_22eab20", PACKET / "verify.py")
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
+qspec = importlib.util.spec_from_file_location("evm_json_pretty_22eab20_qualify", PACKET / "qualify.py")
+qualify = importlib.util.module_from_spec(qspec)
+qspec.loader.exec_module(qualify)
 
-END_TAIL = ["cmp byte ptr [rsp + 1], 0", "je L"]
+EXPECT = {"native": (0x22EAB20, 453, 15, 3), "erc20": (0x22EA830, 746, 25, 6)}
 
 
 class EvmJsonPretty22eab20Test(unittest.TestCase):
@@ -17,32 +21,49 @@ class EvmJsonPretty22eab20Test(unittest.TestCase):
         cls.image = packet.Image(packet.TARGET.read_bytes())
         cls.bodies = packet.committed()
         cls.facts = packet.facts(cls.image, cls.bodies)
+        cls.obj = json.loads((PACKET / "object.json").read_text())["object"]
 
-    def test_native_partial(self):
-        f = self.facts["native"]
-        self.assertEqual(f["target"]["size"], 453)
-        self.assertEqual(f["built_size"], 439)
-        self.assertFalse(f["byte_match"])
-        self.assertEqual(f["callers"], ["0x25aadef"])
-        self.assertEqual(f["direct_calls"], {"target": 8, "built": 8})
-        self.assertEqual(f["shape_diff_lines"], 6)
-        self.assertEqual(f["target_only"], END_TAIL + ["mov rsi, qword ptr [r14]", "add r14, 8", "mov rdi, r14"])
-        self.assertEqual(f["built_only"], ["mov rdi, rsp"])
-
-    def test_erc20_partial(self):
-        f = self.facts["erc20"]
-        self.assertEqual(f["target"]["size"], 746)
-        self.assertEqual(f["built_size"], 722)
-        self.assertFalse(f["byte_match"])
-        self.assertEqual(f["callers"], ["0x25a5d0f", "0x25a7a84", "0x25a7c23"])
-        self.assertEqual(f["direct_calls"], {"target": 14, "built": 14})
-        self.assertEqual(f["shape_diff_lines"], 9)
-        self.assertEqual(f["target_only"][:3], ["xor eax, eax", "test byte ptr [rsp], 1", "jne L"])
-        self.assertEqual(f["built_only"], ["mov rdi, rsp"])
-
-    def test_end_object_is_the_target_end_call(self):
+    def test_linked_shape_equal(self):
+        for key, (_, size, _, _) in EXPECT.items():
+            f = self.facts[key]
+            self.assertEqual(f["target"]["size"], size)
+            self.assertEqual(f["built_size"], size)
+            self.assertEqual(f["shape_diff_lines"], 0)
+        self.assertEqual(self.facts["native"]["callers"], ["0x25aadef"])
         self.assertEqual(self.facts["native"]["target_call_destinations"][4], "0x232b070")
-        self.assertEqual(self.facts["erc20"]["target_call_destinations"][9], "0x232b070")
+
+    def test_relocation_qualified(self):
+        for key, (start, size, relocs, literals) in EXPECT.items():
+            r = qualify.compare(self.image, start, self.obj[key])
+            self.assertEqual(r["target"]["size"], size)
+            self.assertEqual(r["unmasked_unequal_offsets"], [])
+            self.assertEqual(r["relocations"], relocs)
+            self.assertEqual(r["masked_bytes"], 4 * relocs)
+            self.assertEqual(r["raw_equal_bytes"], {"native": 401, "erc20": 661}[key])
+            self.assertEqual((r["data_literals_checked"], r["data_literals_unequal"]), (literals, 0))
+            self.assertTrue(r["each_symbol_one_destination"])
+            self.assertTrue(r["distinct_symbols_distinct_destinations"])
+            self.assertEqual((PACKET / ("object-%s.bin" % key)).read_bytes(), bytes.fromhex(self.obj[key]["hex"]))
+
+    def test_location_names_vendored_serde_json(self):
+        loc = qualify.location_file(packet.TARGET.read_bytes())
+        self.assertEqual(loc["file"], "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs")
+        self.assertEqual((loc["line"], loc["column"]), (2022, 9))
+        self.assertEqual(packet.SERDE_JSON_PATH + "/src/ser.rs", loc["file"])
+
+    def test_flipped_byte_rejected(self):
+        obj = dict(self.obj["native"])
+        body = bytearray.fromhex(obj["hex"])
+        body[0] ^= 1
+        obj["hex"] = body.hex()
+        r = qualify.compare(self.image, 0x22EAB20, obj)
+        self.assertEqual(r["unmasked_unequal_offsets"], [0])
+
+    def test_wrong_literal_rejected(self):
+        obj = json.loads(json.dumps(self.obj["native"]))
+        row = next(x for x in obj["relocations"] if "data" in x)
+        row["data"] = "00" + row["data"][2:]
+        self.assertEqual(qualify.compare(self.image, 0x22EAB20, obj)["data_literals_unequal"], 1)
 
     def test_wrong_body_rejected(self):
         broken = dict(self.bodies)

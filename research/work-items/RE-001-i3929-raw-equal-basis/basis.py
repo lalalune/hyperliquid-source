@@ -8,7 +8,7 @@ and its own relocation list, and counts which bytes the compiler emitted and whi
 Static only: reads the registry, the pinned source excerpts and the #115 bytes. Run from the repository root.
     python3 research/work-items/RE-001-i3929-raw-equal-basis/basis.py [--write]
 """
-import collections, csv, hashlib, json, sys
+import collections, csv, hashlib, json, struct, sys
 from pathlib import Path
 sys.path.insert(0, 'tools')
 import byte_progress
@@ -112,24 +112,41 @@ def main():
         total = collections.Counter()
         for c in kinds.values(): total.update(c)
         out['groups'][g] = {'total': dict(total), **{k: dict(c) for k, c in sorted(kinds.items())}}
-    # A call or jump at the same site that reaches FDEs of different length reaches different functions, not a
-    # per-codegen-unit copy of one function. This is a lower bound: equal lengths prove nothing.
+    # Two separate signals for a reused body, against the most common destination vector:
+    # - a site reaches FDEs of different length: differently compiled code. This can still be one function that ThinLTO
+    #   optimised differently in two codegen units, so it proves nothing about the source.
+    # - a site reads .rodata objects whose first byte differs: another constant, so another source. Jump tables are
+    #   excluded, because their entries depend on the address. Equal first bytes prove nothing: a lower bound.
     with open('work/index/node-115-fde.tsv') as f:
         length = {int(x['start_va'], 16): int(x['end_va'], 16) - int(x['start_va'], 16) for x in csv.DictReader(f, delimiter='\t')}
+    shoff = int.from_bytes(node[40:48], 'little'); heads = [struct.unpack_from('<IIQQQQIIQQ', node, shoff + 64 * i) for i in range(int.from_bytes(node[60:62], 'little'))]
+    names = heads[int.from_bytes(node[62:64], 'little')][4]
+    ro, = [(h[3], h[3] + h[5], h[4]) for h in heads if node[names + h[0]:names + h[0] + 8] == b'.rodata\0']
+    span = {w['id']: (w['start'], w['end']) for w in rows}
+
+    def constant(a, b, name, main_name):
+        if a == b or not (ro[0] <= a < ro[1] - 4 and ro[0] <= b < ro[1] - 4): return False
+        for va, owner in ((a, name), (b, main_name)):
+            o = va - ro[0] + ro[2]; lo, hi = span[owner]
+            if lo <= va + int.from_bytes(node[o:o + 4], 'little', signed=True) < hi: return False  # jump table of this window
+        return node[a - ro[0] + ro[2]] != node[b - ro[0] + ro[2]]
     by_packet = collections.defaultdict(collections.Counter); evidence = {w['id']: w['evidence'].split('/')[2] for w in rows}
     reuse = {g: collections.Counter() for g in ('all', 'first-party', 'dependency')}
     for uses in shared.values():
         vectors = collections.Counter(u[0] for u in uses); main_vector = vectors.most_common(1)[0][0]
+        main_name = next(u[3] for u in uses if u[0] == main_vector)
         for v, n, first, name in uses:
             other = any(a in length and b in length and length[a] != length[b] for a, b in zip(v, main_vector))
-            if other and first: by_packet[evidence[name]].update({'windows': 1, 'bytes': n})
+            literal = any(constant(a, b, name, main_name) for a, b in zip(v, main_vector))
+            if literal and first: by_packet[evidence[name]].update({'windows': 1, 'bytes': n})
             for g in ('all', 'first-party' if first else 'dependency'):
                 c = reuse[g]; c['windows with relocation fields'] += 1; c['bytes'] += n
                 if len(uses) > 1: c['windows sharing one compiled body'] += 1; c['shared bytes'] += n
                 if v != main_vector: c['windows with other destinations'] += 1; c['other-destination bytes'] += n
-                if other: c['windows calling a different function'] += 1; c['different-function bytes'] += n
+                if other: c['windows reaching code of another length'] += 1; c['other-length bytes'] += n
+                if literal: c['windows reading another constant'] += 1; c['other-constant bytes'] += n
     out['shared_compiled_bodies'] = {g: dict(c) for g, c in reuse.items()}
-    out['first_party_different_function_by_packet'] = {k: dict(c) for k, c in sorted(by_packet.items(), key=lambda x: -x[1]['bytes'])}
+    out['first_party_other_constant_by_packet'] = {k: dict(c) for k, c in sorted(by_packet.items(), key=lambda x: -x[1]['bytes'])}
     out['packets'] = {k: dict(c) for k, c in sorted(packets.items(), key=lambda x: -(x[1]['raw equal bytes'] - x[1]['raw equal before placement']))}
     for g, kinds in out['groups'].items():
         t = kinds['total']

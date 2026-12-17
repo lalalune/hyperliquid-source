@@ -53,7 +53,8 @@ the Rust source fail the replay test.
 
 ## Limits
 
-- The planner `0x36961e0` is not rebuilt, so whether its plans ever leave a side out is open.
+- The planner `0x36961e0` does leave a debt out when its share of the proceeds is zero. See
+  `RE-010-node115-liquidation-plan`.
 - The Rust code does not report saturated sums, and leaves the rate window to
   `action-dispatch`, which already has the same default.
 - `verification.json` lists the instructions that no row reached. They are unwinding and padding.

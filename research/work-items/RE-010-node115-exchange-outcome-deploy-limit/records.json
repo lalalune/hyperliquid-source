@@ -1,0 +1,110 @@
+{
+ "work_item": "RE-010-node115-exchange-outcome-deploy-limit",
+ "task": "RE-010",
+ "component": "exchange",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-exchange-outcome-deploy-limit",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "exchange_outcome_deploy_limit",
+   "-q",
+   "--",
+   "-C",
+   "save-temps"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=16",
+   "lto=thin",
+   "overflow-checks=true",
+   "no dependencies",
+   "relocation-model=pie (cargo default)",
+   "post-ThinLTO object from -C save-temps"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 476,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 461,
+  "relocation_bytes": 16,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-exchange-outcome-deploy-limit-3c0a180",
+   "function": "check_deploy_limits",
+   "component": "exchange",
+   "role": "Result<(), ActionError>: outcome deploy rate limit. Err(0x191, \"too many outcomes deployed today\") when (+0x188).saturating_sub(+0x178) < n; Ok for the zero address; else looks the deployer up in the L1Map<Address, 0x50-byte record> at +0x140 (sorted VecDeque path through VecDeque::binary_search_by 0x4554ae0, BTreeMap path inlined with memcmp) and returns Err(0x191, \"too many outcomes deployed today for deployer\") when (+0x190).saturating_sub(record+0x38, else 0) < n; Ok tag 0x1a2",
+   "attribution": "Reached only through GOT slot 0x64e7e30 (one R_X86_64_RELATIVE pointer) from 9 indirect call sites in 6 outcome/question deploy action handlers (0x2c5fa80, 0x2c607e0, 0x2c60f60, 0x55db650..0x55de450 copies) whose strings include \"too many active outcomes for deployer\" and \"question limit exceeded\"; see offline.log. Outcome deployment is exchange scope (\"deployment\" in research/components.json). The map at +0x140 has the L1Map layout of RE-010-node115-exchange-deployer (tag 1<<63 selects the tree, values stride 0x50, deque stride 0x68).",
+   "start": 62955904,
+   "end": 62956380,
+   "start_hex": "0x3c0a180",
+   "end_hex": "0x3c0a35c",
+   "target_fde_bytes": 476,
+   "built_bytes": 476,
+   "source_offset": 0,
+   "source_body_sha256": "a4d7c1860d96501986f5b54542c02908d3d28436eed6caf21f40a2c8dc3c0482",
+   "target_body_sha256": "58090c17ab17173c1c12ff9ec914d0a395eb0eb52a0626ba7c048fa6c3291e20",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 53,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon.aabf1f709e19f12bbeb031c122003a2e.4",
+     "built_data": "746f6f206d616e79206f7574636f6d6573206465706c6f79656420746f6461790072757374632076657273696f6e20312e39352e302028353938303736313665",
+     "resolved": "0x458500"
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp",
+     "resolved": "0x64dfb50"
+    },
+    {
+     "offset": 321,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h326b14495e5d1947E",
+     "resolved": "0x4554ae0"
+    },
+    {
+     "offset": 435,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.aabf1f709e19f12bbeb031c122003a2e.3",
+     "built_data": "746f6f206d616e79206f7574636f6d6573206465706c6f79656420746f64617920666f72206465706c6f796572746f6f206d616e79206f7574636f6d65732064",
+     "resolved": "0x7bb3dc"
+    }
+   ],
+   "bytes": 476,
+   "raw_equal_bytes": 461,
+   "relocation_bytes": 16,
+   "non_relocation_bytes": 460,
+   "equal_non_relocation_bytes": 460,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

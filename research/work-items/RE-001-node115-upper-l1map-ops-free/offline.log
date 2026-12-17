@@ -1,0 +1,45 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ git rev-parse HEAD  (tree the search ran against)
+f660cd9fcdf1a8e92a5434422e33a117fc1868ae
+$ python3 -B research/work-items/RE-001-node115-upper-l1map-ops-free/rebuild.py --build /tmp/l1ops-build --write --discover
+    Finished `release` profile [optimized] target(s) in 0.06s
+{"functions": 3, "windows": 31, "bytes": 6206, "relocation_fields": 172, "drop": {"windows": 3, "bytes": 564}, "drop_in_place": {"windows": 28, "bytes": 5642}}
+$ python3 -B research/work-items/RE-001-node115-upper-l1map-ops-free/rebuild.py   (stored bodies compared with the node again)
+{"functions": 3, "windows": 31, "bytes": 6206, "relocation_fields": 172, "drop": {"windows": 3, "bytes": 564}, "drop_in_place": {"windows": 28, "bytes": 5642}}
+$ python3 -B research/work-items/RE-001-node115-upper-l1map-ops-free/register.py --write
+windows 31 shard ok
+$ python3 -B research/work-items/RE-001-node115-upper-l1map-ops-free/callees.py
+0x3d65550 +62 0x3d54f90 unregistered
+0x3d65550 +141 0x3d54f90 unregistered
+0x51bafc0 +141 0x51b69c0 unregistered
+0x51bafc0 +183 0x51bfd50 unregistered
+0x51bb510 +183 0x51bfdb0 unregistered
+0x51bbb50 +183 0x51bfe10 unregistered
+0x51bbc50 +141 0x51b69c0 unregistered
+0x51bbc50 +183 0x51bfe70 unregistered
+0x51bc270 +141 0x51b89b0 unregistered
+0x51bc270 +183 0x51bfed0 unregistered
+0x51bc760 +141 0x51b7a40 unregistered
+0x51bc760 +183 0x51bff30 unregistered
+0x51bdcb0 +141 0x51b89b0 unregistered
+0x51bdcb0 +183 0x51c09c0 unregistered
+0x52446a0 +141 0x51b69c0 unregistered
+0x52446a0 +183 0x51bfd50 unregistered
+0x5246900 +141 0x51b89b0 unregistered
+0x5246900 +183 0x51bfed0 unregistered
+0x5247b50 +183 0x51bfdb0 unregistered
+0x524c4d0 +141 0x51b89b0 unregistered
+0x524c4d0 +183 0x51c09c0 unregistered
+0x524d630 +183 0x51bfe10 unregistered
+0x524dfb0 +141 0x51b69c0 unregistered
+0x524dfb0 +183 0x51bfe70 unregistered
+0x5250060 +141 0x51b7a40 unregistered
+0x5250060 +183 0x51bff30 unregistered
+0x59d2210 +62 0x594b480 unregistered
+0x59d2210 +141 0x594b480 unregistered
+0x59d3c70 +62 0x5946e00 unregistered
+0x59d3c70 +141 0x5946e00 unregistered
+{'unregistered': 30, 'registered': 111}
+$ python3 work/prsodd/ovl.py   (overlapping node115 windows after registration)
+overlapping pairs 0

@@ -79,6 +79,7 @@ class EvmRpcRelocationsWave1Test(unittest.TestCase):
         prior_after, fnd_after = self.mod.discover_prior_entries(
             windows_override=new_wins, allowed_ids=set(rec_by_id.keys())
         )
+        prior_after = self.mod.with_rule_h_retired(prior_after, pinned_prev["entries"])
         self.assertEqual(prior_after, pinned_prev["entries"])
         bin_data, secs = self.mod.load_binary()
         elf = self.mod.ElfSymbolTables(bin_data, secs)

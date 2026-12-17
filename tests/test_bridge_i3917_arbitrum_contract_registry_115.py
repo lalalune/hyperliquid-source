@@ -16,6 +16,7 @@ FUNCS = dict(
     contract_addresses=(0x154d390, 0x154e96a, 90, "node115-i3917-bridge-arbitrum-contract-registry-154d390"),
     outer_fold=(0x155c8d0, 0x155ca52, 6, "node115-i3917-bridge-cid-registry-chain-fold-155c8d0"),
     inner_fold=(0x155cd10, 0x155cec7, 12, "node115-i3917-bridge-cid-registry-row-fold-155cd10"),
+    evm_chain_display=(0x1603620, 0x160371d, 23, "node115-i3917-bridge-evm-chain-display-1603620"),
     from_iter=(0x1533a00, 0x1533d31, 17, "node115-i3917-bridge-cid-registry-row-collect-1533a00"),
     outer_collect=(0x1533700, 0x15339f8, 20, "node115-i3917-bridge-cid-registry-chain-collect-1533700"),
 )
@@ -59,6 +60,13 @@ class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
         inner = dict((r["symbol"], r["destination"]) for r in self.records["probe"]["inner_fold"]["relocations"])
         self.assertEqual(inner["ext::short_key"], "0x64dff40")
         self.assertEqual(inner["ext::parse_h160"], "0x64e0b88")
+
+    def test_display_jump_table_and_names(self):
+        rows = self.records["probe"]["evm_chain_display"]["relocations"]
+        kinds = [r["check"].split(":")[0] for r in rows]
+        self.assertEqual(kinds.count("jump-table-equal"), 1)
+        self.assertEqual(kinds.count("rodata-literal-equal"), 11)
+        self.assertEqual([r["destination"] for r in rows if r["type"] == 9], ["0x64df720"] * 11)
 
     def test_negative_control_differs(self):
         control = self.records["control"]["contract_addresses"]

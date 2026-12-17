@@ -39,7 +39,7 @@ use node115_orderbook::matching::CancelError;
 use node115_orderbook::Books;
 use node115_staking::{STATUS_UNKNOWN_USER, SignerClass, StakingChain, action_class};
 use node115_staking::delegation::DelegationState;
-use node115_staking::jailing::JailingTime;
+use node115_staking::jailing::{JailingAction, JailingTime};
 use node115_staking::validator_lifecycle::ValidatorLifecycleState;
 use node115_staking::withdrawal_queue::{
     TAG_INSUFFICIENT_WITHDRAW_BALANCE, TAG_LONG_TERM_STAKING_LOCKED, WithdrawalQueueState,
@@ -55,6 +55,7 @@ use crate::modify;
 use crate::perp_ledger::{self, PerpLedger};
 use crate::spot_send::{self, TokenIds};
 use crate::usd;
+use crate::signers;
 use crate::validators;
 
 /// Blocks without this prefix carry opaque bytes, which are only hashed.
@@ -119,6 +120,7 @@ enum Step {
     Modify(modify::Request),
     Delegate(delegation::Request),
     Validator(validators::Request),
+    Signer(JailingAction),
 }
 
 #[derive(Debug)]
@@ -220,6 +222,9 @@ pub(crate) fn plan(
             // As for `tokenDelegate`.
             ("CValidatorAction", _) if ledgers.epochs.is_set() => {
                 Step::Validator(validators::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?)
+            }
+            ("CSignerAction", _) if ledgers.epochs.is_set() => {
+                Step::Signer(signers::decode(record.action).ok_or_else(|| refuse("malformed"))?)
             }
             // #115 panics without a DEX.
             ("usdClassTransfer", _) if !ledgers.perps.markets.is_empty() => {
@@ -493,6 +498,9 @@ fn begin_block(ledgers: &mut Ledgers, previous_ms: u64, time_ms: u64, now: Jaili
             ledgers.replay.rings.remove(&agent);
         }
     }
+    // `0x54bcae1`, which comes after the payouts, also if there are none.
+    ledgers.validators.prune_jail_votes(now);
+    ledgers.validators.prune_jail_times(now);
     let Some(token) = native_token(&ledgers.spot) else {
         return;
     };
@@ -613,7 +621,8 @@ impl Planned {
             | Step::ApproveAgent { .. }
             | Step::Leverage(_)
             | Step::Delegate(_)
-            | Step::Validator(_) => ActionWeight::ONE,
+            | Step::Validator(_)
+            | Step::Signer(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
             // 1 for a `modify`.
@@ -658,6 +667,11 @@ impl Planned {
                 .staking
                 .validator(signer, request)?
                 .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
+            Step::Signer(action) => {
+                let Staking { validators, delegations, epochs, chain, now, .. } = &mut state.staking;
+                signers::run(validators, delegations, epochs, *chain, *now, signer, action)?
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
             Step::ClassTransfer { amount, to_perp } => {
                 let dex = state.ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 usd::class_transfer(&mut dex.clearinghouse, state.staking.spot, signer, &amount, to_perp)?

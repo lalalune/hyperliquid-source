@@ -5,14 +5,14 @@
  "groups": {
   "all": {
    "total": {
-    "windows": 97258,
-    "bytes": 40103746,
-    "raw equal bytes": 39110556,
-    "raw equal windows": 68233,
-    "compiler bytes": 36854398,
-    "relocation field bytes": 3242520,
-    "raw equal before placement": 37115168,
-    "raw equal windows before placement": 8443
+    "windows": 98321,
+    "bytes": 41308991,
+    "raw equal bytes": 40221006,
+    "raw equal windows": 68249,
+    "compiler bytes": 37960273,
+    "relocation field bytes": 3340608,
+    "raw equal before placement": 38225618,
+    "raw equal windows before placement": 8459
    },
    "earlier body differed": {
     "windows": 100,
@@ -25,14 +25,14 @@
     "raw equal windows before placement": 47
    },
    "never placed": {
-    "windows": 27081,
-    "bytes": 11528581,
-    "raw equal bytes": 10740169,
-    "raw equal windows": 8348,
-    "compiler bytes": 10687090,
-    "relocation field bytes": 834663,
-    "raw equal before placement": 10740169,
-    "raw equal windows before placement": 8348
+    "windows": 28144,
+    "bytes": 12733826,
+    "raw equal bytes": 11850619,
+    "raw equal windows": 8364,
+    "compiler bytes": 11792965,
+    "relocation field bytes": 932751,
+    "raw equal before placement": 11850619,
+    "raw equal windows before placement": 8364
    },
    "placed later": {
     "windows": 70035,
@@ -57,24 +57,24 @@
   },
   "first-party": {
    "total": {
-    "windows": 11839,
-    "bytes": 6466324,
-    "raw equal bytes": 6124429,
-    "raw equal windows": 3931,
-    "compiler bytes": 5946789,
-    "relocation field bytes": 519471,
-    "raw equal before placement": 5976523,
-    "raw equal windows before placement": 742
+    "windows": 12555,
+    "bytes": 7578731,
+    "raw equal bytes": 7152858,
+    "raw equal windows": 3947,
+    "compiler bytes": 6971423,
+    "relocation field bytes": 607244,
+    "raw equal before placement": 7004952,
+    "raw equal windows before placement": 758
    },
    "never placed": {
-    "windows": 6479,
-    "bytes": 4102063,
-    "raw equal bytes": 3808495,
-    "raw equal windows": 724,
-    "compiler bytes": 3789450,
-    "relocation field bytes": 312549,
-    "raw equal before placement": 3808495,
-    "raw equal windows before placement": 724
+    "windows": 7195,
+    "bytes": 5214470,
+    "raw equal bytes": 4836924,
+    "raw equal windows": 740,
+    "compiler bytes": 4814084,
+    "relocation field bytes": 400322,
+    "raw equal before placement": 4836924,
+    "raw equal windows before placement": 740
    },
    "placed later": {
     "windows": 5338,
@@ -99,13 +99,13 @@
   },
   "dependency": {
    "total": {
-    "windows": 85419,
-    "bytes": 33637422,
-    "raw equal bytes": 32986127,
+    "windows": 85766,
+    "bytes": 33730260,
+    "raw equal bytes": 33068148,
     "raw equal windows": 64302,
-    "compiler bytes": 30907609,
-    "relocation field bytes": 2723049,
-    "raw equal before placement": 31138645,
+    "compiler bytes": 30988850,
+    "relocation field bytes": 2733364,
+    "raw equal before placement": 31220666,
     "raw equal windows before placement": 7701
    },
    "earlier body differed": {
@@ -119,13 +119,13 @@
     "raw equal windows before placement": 47
    },
    "never placed": {
-    "windows": 20602,
-    "bytes": 7426518,
-    "raw equal bytes": 6931674,
+    "windows": 20949,
+    "bytes": 7519356,
+    "raw equal bytes": 7013695,
     "raw equal windows": 7624,
-    "compiler bytes": 6897640,
-    "relocation field bytes": 522114,
-    "raw equal before placement": 6931674,
+    "compiler bytes": 6978881,
+    "relocation field bytes": 532429,
+    "raw equal before placement": 7013695,
     "raw equal windows before placement": 7624
    },
    "placed later": {
@@ -6354,264 +6354,146 @@
  },
  "shared_compiled_bodies": {
   "all": {
-   "windows with relocation fields": 88766,
-   "bytes": 38642345,
-   "windows sharing one compiled body": 62957,
-   "shared bytes": 21767538,
-   "windows with other destinations": 50796,
-   "other-destination bytes": 16597097,
-   "windows calling a different function": 8021,
-   "different-function bytes": 4769167
+   "windows with relocation fields": 89813,
+   "bytes": 39844032,
+   "windows sharing one compiled body": 63734,
+   "shared bytes": 22497986,
+   "windows with other destinations": 51317,
+   "other-destination bytes": 17081051,
+   "windows reaching code of another length": 8171,
+   "other-length bytes": 4840721,
+   "windows reading another constant": 1084,
+   "other-constant bytes": 93459
   },
   "first-party": {
-   "windows with relocation fields": 11093,
-   "bytes": 6283303,
-   "windows sharing one compiled body": 4384,
-   "shared bytes": 3011499,
-   "windows with other destinations": 2903,
-   "other-destination bytes": 2083250,
-   "windows calling a different function": 947,
-   "different-function bytes": 996834
+   "windows with relocation fields": 11793,
+   "bytes": 7392152,
+   "windows sharing one compiled body": 4887,
+   "shared bytes": 3674608,
+   "windows with other destinations": 3270,
+   "other-destination bytes": 2529474,
+   "windows reaching code of another length": 1018,
+   "other-length bytes": 1054311,
+   "windows reading another constant": 469,
+   "other-constant bytes": 21395
   },
   "dependency": {
-   "windows with relocation fields": 77673,
-   "bytes": 32359042,
-   "windows sharing one compiled body": 58573,
-   "shared bytes": 18756039,
-   "windows with other destinations": 47893,
-   "other-destination bytes": 14513847,
-   "windows calling a different function": 7074,
-   "different-function bytes": 3772333
+   "windows with relocation fields": 78020,
+   "bytes": 32451880,
+   "windows sharing one compiled body": 58847,
+   "shared bytes": 18823378,
+   "windows with other destinations": 48047,
+   "other-destination bytes": 14551577,
+   "windows reaching code of another length": 7153,
+   "other-length bytes": 3786410,
+   "windows reading another constant": 615,
+   "other-constant bytes": 72064
   }
  },
- "first_party_different_function_by_packet": {
-  "RE-008-alt-vote-trackers": {
-   "windows": 87,
-   "bytes": 232619
-  },
-  "RE-001-i3906-foundation-relocations-wave3": {
-   "windows": 155,
-   "bytes": 220654
+ "first_party_other_constant_by_packet": {
+  "RE-001-node115-foundation-fde-twins": {
+   "windows": 80,
+   "bytes": 5979
   },
   "RE-010-alt-action-serializers": {
-   "windows": 173,
-   "bytes": 116891
+   "windows": 8,
+   "bytes": 2600
   },
-  "RE-002-node115-elf-json-small-map": {
-   "windows": 101,
-   "bytes": 112371
-  },
-  "RE-011-alt-evm-decoders": {
-   "windows": 12,
-   "bytes": 87338
-  },
-  "RE-008-alt-epoch-records": {
-   "windows": 12,
-   "bytes": 36916
-  },
-  "RE-008-alt-staking-decoders": {
-   "windows": 19,
-   "bytes": 30780
-  },
-  "RE-002-node115-elf-root-maps": {
-   "windows": 28,
-   "bytes": 26628
-  },
-  "RE-008-alt-state-decoders": {
-   "windows": 22,
-   "bytes": 20722
-  },
-  "RE-001-node115-alt-l1map-bulk": {
-   "windows": 41,
-   "bytes": 18735
-  },
-  "RE-001-node115-alt-line-writer-placements": {
-   "windows": 41,
-   "bytes": 16549
-  },
-  "RE-010-i3924-action-dispatch-peer-relocations": {
-   "windows": 5,
-   "bytes": 6193
-  },
-  "RE-009-i3923-abci-struct-and-prim-serializers-wave3": {
-   "windows": 14,
-   "bytes": 5590
-  },
-  "RE-004-i3908-assets-rmp-serializers-wave3": {
-   "windows": 11,
-   "bytes": 5567
-  },
-  "RE-009-i3923-abci-field-serializers-wave1": {
-   "windows": 50,
-   "bytes": 4624
-  },
-  "RE-001-i3925-vaults-vault-field-serializers": {
-   "windows": 6,
-   "bytes": 3882
-  },
-  "RE-001-node115-foundation-fde-twins": {
-   "windows": 29,
-   "bytes": 3733
-  },
-  "RE-010-node115-single-key-handlers": {
-   "windows": 3,
-   "bytes": 3688
-  },
-  "RE-002-node115-elf-root-visitors": {
-   "windows": 18,
-   "bytes": 3676
-  },
-  "RE-008-node115-consensus-identity-batch-17": {
-   "windows": 5,
-   "bytes": 3109
-  },
-  "RE-009-i3923-abci-struct-serializers-wave4": {
-   "windows": 6,
-   "bytes": 2982
-  },
-  "RE-009-i3923-abci-large-structs-wave5": {
-   "windows": 3,
-   "bytes": 2814
-  },
-  "RE-012-node115-node-runtime-rejection-task": {
-   "windows": 5,
-   "bytes": 2348
-  },
-  "RE-009-node115-abci-state-writer-copies": {
-   "windows": 3,
-   "bytes": 2220
-  },
-  "RE-002-node115-elf-root-shapes": {
-   "windows": 12,
-   "bytes": 2199
-  },
-  "RE-004-i3913-fees-rmp-serializers-wave1": {
-   "windows": 4,
-   "bytes": 1898
+  "RE-010-i3919-exchange-rodata-got-placements": {
+   "windows": 73,
+   "bytes": 1825
   },
   "RE-010-i3919-exchange-serialize-field-pretty": {
    "windows": 9,
    "bytes": 1809
   },
-  "RE-002-node115-hashbrown-hyper-forwarder-link": {
-   "windows": 20,
-   "bytes": 1800
+  "RE-007-alt-visitor-description-witness": {
+   "windows": 56,
+   "bytes": 1400
   },
-  "RE-008-node115-l1map-entry-global-layouts": {
-   "windows": 2,
-   "bytes": 1659
+  "RE-007-i3916-risk-relocations": {
+   "windows": 45,
+   "bytes": 1125
   },
-  "RE-006-node115-orderbook-fde-rebuild": {
-   "windows": 2,
-   "bytes": 1347
+  "RE-001-node115-visitor-diagnostics": {
+   "windows": 38,
+   "bytes": 950
   },
-  "RE-008-node115-consensus-identity-batch-16": {
-   "windows": 3,
-   "bytes": 1249
+  "RE-004-i3908-assets-relocations": {
+   "windows": 27,
+   "bytes": 943
   },
-  "RE-008-node115-consensus-identity-batch-15": {
-   "windows": 9,
-   "bytes": 1233
+  "RE-008-alt-chain-diagnostics": {
+   "windows": 27,
+   "bytes": 675
   },
-  "RE-001-i3925-vaults-vault-rmp-serialize": {
+  "RE-008-alt-serializer-abi": {
    "windows": 1,
-   "bytes": 1165
+   "bytes": 573
   },
-  "RE-007-node115-asset-decimals": {
-   "windows": 1,
-   "bytes": 1135
+  "RE-001-i3914-l1-shared-relocations": {
+   "windows": 22,
+   "bytes": 550
   },
-  "RE-010-node115-exchange-stake-cleanup": {
-   "windows": 2,
-   "bytes": 1084
+  "RE-010-i3912-action-wire-remaining-relocations": {
+   "windows": 15,
+   "bytes": 375
   },
-  "RE-010-node115-l1-shared-hash-byte-matches": {
-   "windows": 2,
-   "bytes": 1034
+  "RE-001-node115-first-party-debug-wave1-census": {
+   "windows": 12,
+   "bytes": 300
   },
-  "RE-002-node115-hashbrown-hyper-http-link": {
-   "windows": 6,
-   "bytes": 768
-  },
-  "RE-009-node115-abci-history-pop-first": {
-   "windows": 1,
-   "bytes": 724
-  },
-  "RE-002-node115-elf-root-lists": {
-   "windows": 1,
-   "bytes": 655
-  },
-  "RE-004-i3908-assets-relocations-wave2": {
-   "windows": 2,
-   "bytes": 647
-  },
-  "RE-007-node115-oracle-decimal": {
-   "windows": 1,
-   "bytes": 559
-  },
-  "RE-010-node115-limit-handlers": {
-   "windows": 3,
-   "bytes": 546
-  },
-  "RE-009-node115-abci-group-placement": {
-   "windows": 2,
-   "bytes": 487
-  },
-  "RE-009-node115-abci-history-record-entry": {
-   "windows": 1,
-   "bytes": 476
-  },
-  "RE-004-i3908-b5-prices-at-precision": {
-   "windows": 1,
-   "bytes": 436
-  },
-  "RE-001-node115-l1map-dispatch-references": {
-   "windows": 1,
-   "bytes": 407
-  },
-  "RE-006-node115-orderbook-ws-thinlto": {
-   "windows": 1,
-   "bytes": 392
-  },
-  "RE-004-node115-wei-two-leg-settle": {
-   "windows": 1,
-   "bytes": 371
-  },
-  "RE-002-node115-elf-root-enums": {
-   "windows": 1,
-   "bytes": 332
+  "RE-012-i3927-node-runtime-expecting-refs": {
+   "windows": 12,
+   "bytes": 300
   },
   "RE-001-i3906-foundation-relocations": {
    "windows": 1,
    "bytes": 296
   },
-  "RE-012-i3911-transport-fp-relocations-wave4": {
-   "windows": 2,
+  "RE-001-i3906-foundation-relocations-wave3": {
+   "windows": 1,
    "bytes": 296
   },
-  "RE-004-i3908-assets-relocations": {
-   "windows": 1,
-   "bytes": 293
+  "RE-009-i3923-abci-struct-and-prim-serializers-wave3": {
+   "windows": 2,
+   "bytes": 290
   },
-  "RE-008-alt-consensus-writers": {
-   "windows": 1,
-   "bytes": 260
+  "RE-001-i3920-dex-registry-relocations": {
+   "windows": 9,
+   "bytes": 225
   },
-  "RE-007-alt-serde-visitor-links": {
-   "windows": 1,
-   "bytes": 222
+  "RE-010-i3919-exchange-remaining-relocations": {
+   "windows": 9,
+   "bytes": 225
   },
-  "RE-001-node115-first-party-ws-thinlto-wave1-census": {
-   "windows": 1,
-   "bytes": 222
+  "RE-001-i3917-bridge-relocations-raw-equal": {
+   "windows": 6,
+   "bytes": 150
   },
-  "RE-001-i3906-foundation-relocations-wave2": {
-   "windows": 1,
-   "bytes": 120
+  "RE-006-i3915-orderbook-relocations-raw-equal": {
+   "windows": 6,
+   "bytes": 150
   },
-  "RE-008-node115-consensus-identity-batch-18": {
+  "RE-001-node115-foundation-curl-wait": {
    "windows": 1,
-   "bytes": 84
+   "bytes": 98
+  },
+  "RE-001-i3925-vaults-relocations": {
+   "windows": 3,
+   "bytes": 75
+  },
+  "RE-001-i3920-dex-registry-relocations-wave2": {
+   "windows": 3,
+   "bytes": 75
+  },
+  "RE-009-i3910-storage-relocations-wave3": {
+   "windows": 1,
+   "bytes": 61
+  },
+  "RE-009-i3910-storage-relocations-raw-equal": {
+   "windows": 2,
+   "bytes": 50
   }
  }
 }

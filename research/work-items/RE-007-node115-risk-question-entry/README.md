@@ -5,10 +5,10 @@ Component: risk (issue #3916). Crate: src/node115-risk-question-entry (MIT, inde
 
 ## Result
 
-Eight complete .eh_frame FDEs (12,712 B) are rebuilt with only relocation fields differing
-(verify.py: 8/8 relocation-qualified, 11,880 raw-equal bytes, 0 non-relocation differences). The CFI
-rows of all eight equal the target's (cfi.sh | cfi_compare.py). All eight windows were unregistered
-before this packet (4 landed in 3d047a5310, 3 in 27e3a9aa2a, 1 added here).
+Nine complete .eh_frame FDEs (13,230 B) are rebuilt with only relocation fields differing
+(verify.py: 9/9 relocation-qualified, 12,355 raw-equal bytes, 0 non-relocation differences). The CFI
+rows of all nine equal the target's (cfi.sh | cfi_compare.py). All nine windows were unregistered
+before this packet (4 landed in 3d047a5310, 3 in 27e3a9aa2a, 1 in 25c4cda6f8, 1 added here).
 
 | Window | Bytes | Container (key, offset in SettledOutcomeHistory) | Element | Value serializer |
 | --- | ---: | --- | --- | --- |
@@ -20,6 +20,7 @@ before this packet (4 landed in 3d047a5310, 3 in 27e3a9aa2a, 1 added here).
 | 0x466e1a0 | 1753 | pair list, other parent (caller 0x3d2bac0) | 0x78 B, key +0x70 | 0x3c0c1e0 Question |
 | 0x464fb00 | 1753 | pair list, other parent (caller 0x3d2c660) | 0xa0 B, key +0x98 | 0x3c050b0 Outcome (s/n/d/D/f) |
 | 0x4648350 | 1895 | u64 -> u64 pair list, other parent (caller 0x3d2bb00) | 0x18 B, key +0x8, value +0x10 | inline u64 |
+| 0x4491020 | 518 | one-field struct {ntt} of the other parent (caller 0x3d2d0e0) | - | 0x465f2b0 (registered) |
 
 The parent serializer 0x3c03df0 (365 B) and the key-folded serialize_field 0x3d2dc70 (55 B) are already
 registered by other packets; this packet does not compare or credit them. The "other parent" of
@@ -44,7 +45,8 @@ key-folded wrappers 0x3d2bac0, 0x3d2c660 and 0x3d2bb00.
 - collect(): a collect_str instance on the pretty serializer keeps serialize_key<str> out of line.
 - compact_u64(): a CompactFormatter serialize_u64 gives itoa's u64 write a second caller, so the
   newtype serializers stay small enough for ThinLTO to import and inline (needed by the pair lists only).
-- entry::<..> instantiates the three pair lists of 0x3c0b390, whose parent is not modelled.
+- entry::<..> instantiates the three pair lists of 0x3c0b390, whose parent is not modelled. Ntt.ntt is a
+  VecDeque<OutcomeSpec> stand-in: only the call target of 0x4491020 depends on it.
 - values::Qv is defined in its own module, with a module-local copy of the compact_u64 device, so its
   inlined u64 write calls a second copy of itoa's writer, as the keys of 0x4648350 do.
 
@@ -67,7 +69,8 @@ key-folded wrappers 0x3d2bac0, 0x3d2c660 and 0x3d2bb00.
 
 ## Negative controls (negatives.py, offline.log)
 
-a) no collect device: all eight windows rejected.
+a) no collect device: the eight serialize_entry windows rejected (the one-field struct 0x4491020 still
+qualifies, it does not depend on that device). h) key nt instead of ntt: 0x4491020 rejected.
 b) no compact_u64 device, d) (value, key) order, e) itoa 1.0.19, f) no hash word: the six pair-list
 windows rejected. c) plain u64 key: the four record pair lists rejected; the sotq entry 0x465e1c0 still qualifies with a
 plain u64 key, so its key newtype is not established. Under b and e the two ring-buffer entries 0x4658ca0/0x465a9e0 still

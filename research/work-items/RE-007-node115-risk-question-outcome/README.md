@@ -63,3 +63,11 @@ python3 research/work-items/RE-007-node115-risk-question-outcome/register.py
 ```
 `callers.py` needs `work/index/node-115-fde.tsv` from `make fde-index`.
 Nothing here runs the captured node.
+
+## Attribution correction (2026-12-17)
+
+This window was first registered under risk on placement alone. callers.py (offline.log) shows that 0x3c0a5b0 has no
+direct callers. One RELATIVE pointer (GOT slot 0x64e7e40) is used by 3 indirect calls in the outcome/question deploy
+handlers 0x2c607e0, 0x55dcf10 and 0x55dd690. Those are the handlers that also call the outcome deploy checks
+0x3c0a180 (RE-010-node115-exchange-outcome-deploy-limit) and 0x3c0a360. Outcome deployment is exchange scope, so the
+window and crate now belong to the exchange component. Bytes, relocations and the window id are unchanged.

@@ -1,0 +1,23 @@
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rule_h_audit.py   (base commit 8b6a56b5a9)
+windows.json
+  records                                            1323
+  registered [windows, bytes]                        [1323, 303271]
+  registered, every field same destination           [239, 29616]
+  registered, some field resolves elsewhere          [1084, 273655]
+    of which source now raw-equal to target          [114, 32174]
+    of which source not raw-equal (rule (h) open)    [970, 241481]
+      of which cited by id outside this packet       [367, 90391]
+  citing files of the open set                       21
+  registered, canonical window no longer registered  [19, 5070]
+windows-dependency.json
+  records                                            134
+  registered [windows, bytes]                        [134, 20594]
+  registered, every field same destination           [37, 3477]
+  registered, some field resolves elsewhere          [97, 17117]
+    of which source now raw-equal to target          [8, 1124]
+    of which source not raw-equal (rule (h) open)    [89, 15993]
+      of which cited by id outside this packet       [0, 0]
+  citing files of the open set                       0
+  registered, canonical window no longer registered  [0, 0]
+$ sha256sum research/work-items/RE-001-node115-foundation-fde-twins/rule-h-audit.json
+13293176056cf25e3f08e873c0da9bd5f96bcd9042aaa99b1b2b02ca6c47a596  research/work-items/RE-001-node115-foundation-fde-twins/rule-h-audit.json

@@ -22,6 +22,8 @@
 //! 0x5a56f00: drop of T3 = { Arc<W>, Arc<W2>, Arc<W2> }; W and W2 (upstream, Box<dyn Any> payloads) make every
 //! drop_slow able to unwind, which gives the two landing pads and the panic_in_cleanup call of the target.
 //! 0x2df9c40: drop of Sq = { o: Option<G>, s: String, w: Wv } (Wv upstream with a Drop impl over a Vec<u8>).
+//! 0x2aba8d0 / 0x2c9dc30: drops of Sk / Sk2 = { k: Nz, a: Arc<W> / Arc<W2> }; Nz's Drop writes zeros with a volatile
+//! store, then assigns the 32-byte constant ONE = [1, 0, 0, 0] (read from .rodata in both binaries).
 use std::hint::black_box;
 use std::sync::Arc;
 use std::collections::{BTreeMap, HashMap};
@@ -101,7 +103,15 @@ pub struct T3 { pub a: Arc<W>, pub b: Arc<W2>, pub c: Arc<W2> }
 #[inline(never)] pub fn eatt3(t: T3) -> usize { let r = black_box(&t) as *const T3 as usize; if black_box(r) == 7 { panic!("t") } r }
 pub struct Sq { pub o: Option<G>, pub s: String, pub w: Wv }
 #[inline(never)] pub fn eatsq(t: Sq) -> usize { let r = black_box(&t) as *const Sq as usize; if black_box(r) == 7 { panic!("t") } r }
+pub const ONE: [u64; 4] = [1, 0, 0, 0];
+pub struct Nz(pub [u64; 4]);
+impl Drop for Nz { fn drop(&mut self) { unsafe { std::ptr::write_volatile(&mut self.0, [0u64; 4]); } self.0 = ONE; } }
+pub struct Sk { pub k: Nz, pub a: Arc<W> }
+pub struct Sk2 { pub k: Nz, pub a: Arc<W2> }
+#[inline(never)] pub fn eatsk(t: Sk) -> usize { let r = black_box(&t) as *const Sk as usize; if black_box(r) == 7 { panic!("t") } r }
+#[inline(never)] pub fn eatsk2(t: Sk2) -> usize { let r = black_box(&t) as *const Sk2 as usize; if black_box(r) == 7 { panic!("t") } r }
 fn main() {
+    let nk = black_box(6u64); black_box(eatsk(Sk { k: Nz([nk; 4]), a: Arc::new(W { f: Box::new(nk) }) })); black_box(eatsk2(Sk2 { k: Nz([nk; 4]), a: Arc::new(W2 { f: Box::new(nk), n: 1 }) }));
     let nr = black_box(4u64); black_box(eatsq(Sq { o: Some(mg(nr)), s: format!("{nr}"), w: Wv { v: vec![1u8; nr as usize], x: [nr; 3] } }));
     let nq = black_box(3u64); black_box(eatt3(T3 { a: Arc::new(W { f: Box::new(nq) }), b: Arc::new(W2 { f: Box::new(nq), n: 1 }), c: Arc::new(W2 { f: Box::new(nq), n: 2 }) }));
     let nr = black_box(15u64); black_box(eaty(Box::new(if nr > 3 { Qe::B(Pl { g: mg(nr), e: me(nr), e2: me(nr), q: [nr; 12] }.into()) } else if nr == 2 { Qe::C(3) } else { Qe::A(nr as u32) }))); black_box(eaty(Pl { g: mg(nr), e: me(nr), e2: me(nr), q: [nr; 12] }));

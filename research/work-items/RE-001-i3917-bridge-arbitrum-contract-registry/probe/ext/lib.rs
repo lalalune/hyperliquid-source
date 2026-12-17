@@ -1,11 +1,6 @@
 use std::sync::LazyLock;
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, strum::EnumIter)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, strum::EnumIter, strum::Display)]
 pub enum EvmChain { Localhost, Mainnet, Arbitrum, ArbitrumTestnet, Optimism, Base, HlUnitTest, HlLocal, HlSandbox, HlTestnet, HlMainnet }
-impl std::fmt::Display for EvmChain {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        f.write_str(match self { EvmChain::Localhost => "Localhost", EvmChain::Mainnet => "Mainnet", EvmChain::Arbitrum => "Arbitrum", EvmChain::ArbitrumTestnet => "ArbitrumTestnet", EvmChain::Optimism => "Optimism", EvmChain::Base => "Base", EvmChain::HlUnitTest => "HlUnitTest", EvmChain::HlLocal => "HlLocal", EvmChain::HlSandbox => "HlSandbox", EvmChain::HlTestnet => "HlTestnet", EvmChain::HlMainnet => "HlMainnet" })
-    }
-}
 #[repr(C)]
 pub struct Cfg { pub a: [u64; 6], pub dir: String, pub b: u64 }
 pub static CFG: LazyLock<Cfg> = LazyLock::new(|| Cfg { a: [0; 6], dir: std::env::var("HLDIR").unwrap_or_default(), b: 0 });

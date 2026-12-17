@@ -1,0 +1,37 @@
+error: couldn't read `src/state/../../../node115-base/src/limited_display.rs`: No such file or directory (os error 2)
+ --> src/state/diagnostic.rs:5:1
+  |
+5 | mod limited_display;
+  | ^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `node115-abci` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+exit 101
+     Running tests/checkpoint_execution.rs (work/3923/target/debug/deps/checkpoint_execution-b9b9cf26ac6173d1)
+
+running 2 tests
+test compact_begin_empty_and_duplicate_rows_use_incoming_time_even_if_clock_stays_ahead ... FAILED
+test compact_begin_empty_block_cannot_complete_with_zero_period ... FAILED
+
+failures:
+
+---- compact_begin_empty_and_duplicate_rows_use_incoming_time_even_if_clock_stays_ahead stdout ----
+
+thread 'compact_begin_empty_and_duplicate_rows_use_incoming_time_even_if_clock_stays_ahead' (79003) panicked at tests/checkpoint_execution.rs:895:5:
+only the second empty block crosses into bucket 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- compact_begin_empty_block_cannot_complete_with_zero_period stdout ----
+
+thread 'compact_begin_empty_block_cannot_complete_with_zero_period' (79004) panicked at tests/checkpoint_execution.rs:864:5:
+assertion failed: no_capture(&mut e, &i, vec![]).is_err()
+
+
+failures:
+    compact_begin_empty_and_duplicate_rows_use_incoming_time_even_if_clock_stays_ahead
+    compact_begin_empty_block_cannot_complete_with_zero_period
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test checkpoint_execution`
+exit 101

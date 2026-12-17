@@ -612,7 +612,17 @@ def resolve_zero_peeking_destinations(root: Path, elf_meta: dict) -> dict[str, i
             raise RuntimeError(f"Expected unique .rela.dyn GOT slot for {wid}, got {slots}")
         dests[key] = slots[0]
 
+    rule_h = Path(root) / "research/work-items/RE-001-node115-foundation-fde-twins/rule-h-component-before.json"
+    retired = dict((r["id"], r) for r in json.loads(rule_h.read_text(encoding="utf-8"))["retired"])
     for key, wid in HELDOUT_DIRECT_WITNESSES.items():
+        if wid not in by_id and wid in retired and retired[wid]["canonical"] in by_id:
+            # RE-001 retired this FDE twin under AGENTS rule (h); the FDE start is unchanged, and the
+            # retired record names the canonical window whose component is checked below.
+            canon = by_id[retired[wid]["canonical"]]
+            if canon.get("component") == "node-runtime":
+                raise RuntimeError(f"Held-out direct witness {wid} must not belong to node-runtime")
+            dests[key] = int(retired[wid]["start"], 16)
+            continue
         if wid not in by_id:
             raise RuntimeError(f"Missing held-out direct witness: {wid}")
         w = by_id[wid]

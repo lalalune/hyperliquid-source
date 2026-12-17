@@ -39,7 +39,9 @@ How the match is constrained:
   No struct has two `any_inner` in one part of .text.
 * Strings, 263 switch tables, vtables and all 413 panic locations are compared.
   File, line and column agree with the vendored releases.
-* 1,742 of 1,883 called functions have one target per part. The others are
+* The formatter that writes `field identifier` has one name here for all structs.
+  The compiler merges its copies, and the name left depends on the checkout path.
+* 1,688 of 1,811 called functions have one target per part. The others are
   equal roles of different types, such as the variants of one enum.
 
 What the code shows beyond the JSON readers:

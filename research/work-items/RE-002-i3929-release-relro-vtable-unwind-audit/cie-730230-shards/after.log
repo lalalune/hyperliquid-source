@@ -1,0 +1,15 @@
+test_cross_reference_counts_sharded_windows (__main__.TestAuditI8595RelroVtableUnwind115.test_cross_reference_counts_sharded_windows) ... ok
+test_live_static_elf_matches_committed_ground_truth (__main__.TestAuditI8595RelroVtableUnwind115.test_live_static_elf_matches_committed_ground_truth) ... ok
+test_negative_corruption_controls_fail_closed (__main__.TestAuditI8595RelroVtableUnwind115.test_negative_corruption_controls_fail_closed) ... ok
+test_packet_manifest_matches_committed_files (__main__.TestAuditI8595RelroVtableUnwind115.test_packet_manifest_matches_committed_files) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.418s
+
+OK
+Verified static ground truth (135,313 FDEs across 3 CIEs, 52,682 unique LSDAs in .gcc_except_table, 28,236/28,236 exact FDE-start .data.rel.ro->.text ptrs, 168 .init_array ctors, 508 .dynsym imports) + live C++ CIE 4,677/4,677 (100.00%) matched.
+Negative controls rejected (6/6): altered_cpp_personality, altered_init_array_count, altered_rust_personality, duplicate_lsda_collision, lsda_outside_gcc_except_table, mid_fde_data_rel_ro_pointer
+README.md: OK
+records.json: OK
+relro_unwind_audit.py: OK
+offline.log: OK

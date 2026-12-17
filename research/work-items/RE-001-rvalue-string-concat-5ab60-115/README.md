@@ -28,13 +28,13 @@ Append path. The length guard throws `__throw_length_error`
 with the message string "basic_string::append" (at 0x4474d2)
 when rhs size > 0x3fffffffffffffff - lhs size. Otherwise it
 calls `_M_append` (PLT 0x63f0f40) with lhs as `this` and
-(rhs data, rhs size), then steals lhs into the return slot: for
-a heap lhs the return takes lhs's pointer, size and capacity and
-lhs is reset to an empty SSO string (pointer = lhs + 0x10,
-size 0, byte 0); for an SSO lhs the bytes plus the terminating
-NUL are copied into the return SSO buffer (copy routine at
-0x5d5ac58: qword loop with 4-byte, 2-byte and 1-byte tails) and
-lhs keeps its appended bytes, since no heap ownership moves.
+(rhs data, rhs size). At 0x5d5abd5 it compares the returned object's
+data pointer with its inline address. For heap storage, 0x5d5abda
+through 0x5d5abe1 transfer the pointer and the capacity qword. An
+inline result takes the copy path at 0x5d5ac58, including the
+terminating NUL. All copy tails rejoin at 0x5d5abe5 or 0x5d5abe9.
+After writing the result size, 0x5d5abed through 0x5d5abf8 reset
+lhs to empty inline storage. This reset also applies to inline copies.
 
 Insert path. It calls `_M_replace` (PLT 0x63f0d90) on rhs with
 (position 0, count 0, lhs data, lhs size) — inserting the whole
@@ -44,8 +44,29 @@ its fields are not pinned. This path performs no length check
 of its own; that handling lives inside `_M_replace` and is not
 pinned here.
 
-In every path the result is SSO exactly when total <= 15, heap
-otherwise.
+## Imported library assumptions
+
+A short result can still have a heap buffer. The model assumes that
+an operation fitting the selected operand's capacity keeps that storage.
+For an append that requires growth, the model uses the larger of the
+requested length and twice the old capacity, capped at the model's
+maximum size. The node calls an imported function and then takes the
+capacity it returns. The original libstdc++ file and its exact growth
+policy are unverified.
+
+The separate [compile-only check](growth.cpp) uses the host libstdc++
+headers. GCC 16.2.1 accepts all four cases below with
+`g++ -std=c++20 -fsyntax-only growth.cpp` from this packet directory.
+The check also covers an inline move. It executes neither binary.
+
+| Input | Modeled result |
+| --- | --- |
+| 10 inline bytes + 6 inline bytes | Heap capacity 30 |
+| 16 bytes in that result + 2 bytes with capacity 24 | Append, capacity 30 |
+| Heap length and capacity 20 + 1 byte | Heap capacity 40 |
+| Heap length 2 with capacity 64 + 2 bytes | Heap capacity 64 |
+
+## Interpretation and consumers
 
 Overload reading. The two-path shape — mutating lhs on one path
 and rhs on the other, selected on the capacity condition — is
@@ -99,3 +120,13 @@ The objdump commands used are:
 The readelf command used for frames.txt is:
 
     readelf --debug-dump=frames work/hl-node-115.bin
+
+## Post-append regression evidence
+
+The [offline log](offline.log) records the targeted checks after
+c51c7d4519. The growth helper and its existing tests are unchanged.
+The added cases exercise the second append decision, inline copy tails,
+short heap storage, and conditional capacity reads. For replay run
+`python3 -B research/work-items/RE-001-rvalue-string-concat-5ab60-115/verify.py`
+from the repository root with work/hl-node-115.bin pointing at the
+pinned node. The C++ check above is an independent compile-only comparison.
