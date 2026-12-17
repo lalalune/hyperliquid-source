@@ -325,3 +325,138 @@ fn tree_matches_target_across_internal_keys() {
     }
     assert_eq!(cases, 12);
 }
+
+/// Proposal end time at +88. Only four-digit years and valid clock
+/// fields are supported. The date word's low three bits are ignored.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ProposalEnd {
+    year: u32,
+    month: usize,
+    day: u32,
+    seconds: u32,
+    nanos: u32,
+}
+
+impl ProposalEnd {
+    /// Read the three little-endian words after conversion to host integers.
+    /// Bit 3 selects the common-year table. This does not check whether
+    /// the supplied year flags agree with the Gregorian calendar.
+    pub fn from_words(date: u32, seconds: u32, nanos: u32) -> Option<Self> {
+        let year = date >> 13;
+        let mut day = (date >> 4) & 511;
+        if year > 9999 || day == 0 || seconds >= 86400 || nanos >= 2_000_000_000 {
+            return None;
+        }
+        if nanos >= 1_000_000_000 && seconds % 60 != 59 {
+            return None;
+        }
+        let feb = if date & 8 == 0 { 29 } else { 28 };
+        for (index, days) in [31, feb, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+            .into_iter()
+            .enumerate()
+        {
+            if day <= days {
+                return Some(Self {
+                    year,
+                    month: index + 1,
+                    day,
+                    seconds,
+                    nanos,
+                });
+            }
+            day -= days;
+        }
+        None
+    }
+
+    /// Append one MessagePack value for the end callback in Proposal::append.
+    pub fn append(self, out: &mut Vec<u8>) {
+        use std::fmt::Write;
+        let mut value = format!(
+            "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}",
+            self.year,
+            self.month,
+            self.day,
+            self.seconds / 3600,
+            self.seconds / 60 % 60,
+            self.seconds % 60 + self.nanos / 1_000_000_000
+        );
+        let fraction = self.nanos % 1_000_000_000;
+        if fraction != 0 {
+            let (digits, divisor) = if fraction % 1_000_000 == 0 {
+                (3, 1_000_000)
+            } else if fraction % 1000 == 0 {
+                (6, 1000)
+            } else {
+                (9, 1)
+            };
+            write!(value, ".{:0digits$}", fraction / divisor).unwrap();
+        }
+        text(out, &value);
+    }
+}
+
+#[test]
+fn end_matches_calendar_and_proposal_wires() {
+    let log = include_str!(
+        "../../../research/work-items/RE-005-node115-action-named-wire/proposal-end/target.log"
+    );
+    let proposal = Proposal {
+        title: "",
+        description: "",
+        proposer: std::array::from_fn(|i| i as u8),
+        quorum: 0,
+        category: ProposalCategory::Accelerated,
+    };
+    let mut counts = [0; 3];
+    for line in log.lines() {
+        let f: Vec<_> = line.split_whitespace().collect();
+        let mut out = Vec::new();
+        match f[0] {
+            "day" => {
+                ProposalEnd::from_words(f[1].parse().unwrap(), 0, 0)
+                    .unwrap()
+                    .append(&mut out);
+                assert_eq!(&out[1..11], f[2].as_bytes());
+                counts[0] += 1;
+            }
+            "wire" | "fault" => {
+                let end = ProposalEnd::from_words(
+                    f[2].parse().unwrap(),
+                    f[3].parse().unwrap(),
+                    f[4].parse().unwrap(),
+                )
+                .unwrap();
+                let fail = f[0] == "fault";
+                let result = proposal.append_with_votes(
+                    &mut out,
+                    f[1] == "1",
+                    |buf| {
+                        if fail {
+                            return Err(());
+                        }
+                        end.append(buf);
+                        Ok(())
+                    },
+                    &Default::default(),
+                );
+                assert_eq!(result.is_err(), fail);
+                let hex: String = out.iter().map(|b| format!("{b:02x}")).collect();
+                assert_eq!(hex, f[5]);
+                counts[1 + usize::from(fail)] += 1;
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(counts, [731, 60, 60]);
+    for (date, seconds, nanos) in [
+        (0, 0, 0),
+        (366 * 16 + 8, 0, 0),
+        (10000 << 13, 0, 0),
+        (16, 86400, 0),
+        (16, 59, 2_000_000_000),
+        (16, 0, 1_000_000_000),
+    ] {
+        assert!(ProposalEnd::from_words(date, seconds, nanos).is_none());
+    }
+}
