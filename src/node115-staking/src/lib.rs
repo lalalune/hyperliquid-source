@@ -114,7 +114,8 @@ pub use validator_lifecycle::{
     TAG_VALIDATOR_RECENT_SIGNER_OR_IP_CHANGE, TAG_VALIDATOR_SIGNER_ADDRESS_CONFLICT,
     TAG_VALIDATOR_SIGNER_ALREADY_USED,
     VALIDATOR_DESC_MAX_LEN, VALIDATOR_DESC_MIN_LEN, VALIDATOR_NAME_MAX_LEN, VALIDATOR_NAME_MIN_LEN,
-    ValidatorLifecycleError, ValidatorLifecycleState, ValidatorProfileInput, is_global_ipv4,
+    ValidatorLifecycleError, ValidatorLifecycleState, ValidatorProfileInput, ValidatorProfilePatch,
+    is_global_ipv4,
     validate_validator_profile,
 };
 pub use withdrawal_queue::{

@@ -1,0 +1,11 @@
+    /// Inner lifecycle change with all profile fields supplied.
+    pub fn change_profile(
+        &mut self,
+        now: JailingTime,
+        validator: Address,
+        new_profile: ValidatorProfileInput,
+    ) -> Result<(), ValidatorLifecycleError> {
+        if !self.permissionless && !self.allowlist.contains(&validator) {
+        // 0x3c3e970 tests input presence. A full replacement supplies
+        // both fields even if their values match the stored profile.
+        let val_unlock =

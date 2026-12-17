@@ -153,6 +153,31 @@ pub struct ValidatorProfileInput {
     pub signer: Address,
 }
 
+/// Fields supplied in the change arm of 0x3c3d480. An omitted field
+/// inherits the current value. Explicit signer/IP inputs consume cooldowns.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct ValidatorProfilePatch {
+    pub node_ip: Option<[u8; 4]>,
+    pub name: Option<String>,
+    pub description: Option<String>,
+    pub commission_bps: Option<u64>,
+    pub disable_delegations: Option<bool>,
+    pub signer: Option<Address>,
+}
+
+impl From<ValidatorProfileInput> for ValidatorProfilePatch {
+    fn from(profile: ValidatorProfileInput) -> Self {
+        Self {
+            node_ip: Some(profile.node_ip),
+            name: Some(profile.name),
+            description: Some(profile.description),
+            commission_bps: Some(profile.commission_bps),
+            disable_delegations: Some(profile.disable_delegations),
+            signer: Some(profile.signer),
+        }
+    }
+}
+
 /// Reconstructs `0x469b540..0x469b725` (`ValidatorProfile::validate`, slot `0x64e9650`).
 pub fn validate_validator_profile(
     profile: &ValidatorProfileInput,
@@ -335,12 +360,22 @@ impl ValidatorLifecycleState {
         validator: Address,
         new_profile: ValidatorProfileInput,
     ) -> Result<(), ValidatorLifecycleError> {
+        self.patch_profile(now, validator, new_profile.into())
+    }
+
+    /// Apply supplied fields, then validate the entire merged profile.
+    pub fn patch_profile(
+        &mut self,
+        now: JailingTime,
+        validator: Address,
+        patch: ValidatorProfilePatch,
+    ) -> Result<(), ValidatorLifecycleError> {
         if !self.permissionless && !self.allowlist.contains(&validator) {
             return Err(ValidatorLifecycleError::InvalidValidator);
         }
         // 0x3c3d578 precedes even the active-map lookup. The numeric
         // ceiling coincides with the initial stake limit.
-        if new_profile.commission_bps > MAX_INITIAL_WEI {
+        if patch.commission_bps.is_some_and(|bps| bps > MAX_INITIAL_WEI) {
             return Err(ValidatorLifecycleError::InvalidInputNumber);
         }
         let existing = self
@@ -349,11 +384,25 @@ impl ValidatorLifecycleState {
             .ok_or(ValidatorLifecycleError::UnknownValidator)?;
         // 0x3c3e161 and 0x3c3e2fc guard supplied strings before the
         // stricter 50-byte name limit in the profile primitive.
-        for (len, limit) in [(new_profile.name.len(), 100), (new_profile.description.len(), 1_000)] {
-            if len > limit {
-                return Err(ValidatorLifecycleError::ProfileInputTooLong { len });
+        for (field, limit) in [(&patch.name, 100), (&patch.description, 1_000)] {
+            if let Some(value) = field {
+                let len = value.len();
+                if len > limit {
+                    return Err(ValidatorLifecycleError::ProfileInputTooLong { len });
+                }
             }
         }
+        // 0x3c3e970 checks the flags saved before the fallback selections.
+        let check_clocks = patch.signer.is_some() || patch.node_ip.is_some();
+        let old = &existing.profile;
+        let new_profile = ValidatorProfileInput {
+            node_ip: patch.node_ip.unwrap_or(old.node_ip),
+            name: patch.name.unwrap_or_else(|| old.name.clone()),
+            description: patch.description.unwrap_or_else(|| old.description.clone()),
+            commission_bps: patch.commission_bps.unwrap_or(old.commission_bps),
+            disable_delegations: patch.disable_delegations.unwrap_or(old.disable_delegations),
+            signer: patch.signer.unwrap_or(old.signer),
+        };
         let prev_commission = existing.profile.commission_bps;
         let old_signer = existing.profile.signer;
         let signer_changed = old_signer != new_profile.signer;
@@ -365,25 +414,27 @@ impl ValidatorLifecycleState {
             return Err(ValidatorLifecycleError::InvalidInput);
         }
 
-        // 0x3c3e970 tests input presence. A full replacement supplies
-        // both fields even if their values match the stored profile.
-        let val_unlock =
-            add_secs_saturating(last_val_change, self.per_validator_change_cooldown_secs);
-        if val_unlock > now {
-            return Err(ValidatorLifecycleError::ValidatorSignerOrIpChangedRecently);
-        }
-        if let Some(last_global) = self.last_global_signer_or_ip_change {
-            let global_unlock =
-                add_secs_saturating(last_global, self.global_change_cooldown_secs);
-            if global_unlock > now {
-                return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
+        if check_clocks {
+            let val_unlock =
+                add_secs_saturating(last_val_change, self.per_validator_change_cooldown_secs);
+            if val_unlock > now {
+                return Err(ValidatorLifecycleError::ValidatorSignerOrIpChangedRecently);
             }
+            if let Some(last_global) = self.last_global_signer_or_ip_change {
+                let global_unlock =
+                    add_secs_saturating(last_global, self.global_change_cooldown_secs);
+                if global_unlock > now {
+                    return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
+                }
+            }
+            self.last_global_signer_or_ip_change = Some(now);
         }
-        self.last_global_signer_or_ip_change = Some(now);
 
         if let Some(entry) = self.validators.get_mut(&validator) {
             entry.profile = new_profile;
-            entry.last_signer_or_ip_change = now;
+            if check_clocks {
+                entry.last_signer_or_ip_change = now;
+            }
         }
         // 0x3c3ea31 skips retirement when all 20 signer bytes are unchanged.
         // Only a successful signer change reaches 0x3c36ba0 via 0x3c3ea49.
