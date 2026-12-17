@@ -100,3 +100,22 @@ impl Tracking {
         }
     }
 }
+
+/// Layout stand-in for the 0xb28-byte ProfiledRwLock<T> seen at 0x567bc40: the
+/// name String at +0x10 and the optional tracking at +0x28 (None: Instant
+/// nanos 1e9 at +0x128). The other fields are only carried and dropped.
+#[repr(C)]
+pub struct ProfiledRwLock<T> {
+    pub reads: AtomicU64,
+    pub writes: AtomicU64,
+    pub name: String,
+    pub tracking: Option<Tracking>,
+    pub rest: T,
+}
+
+impl<T> ProfiledRwLock<T> {
+    pub fn with_tracking(mut self) -> Self {
+        self.tracking = Some(Tracking::new(&self.name));
+        self
+    }
+}

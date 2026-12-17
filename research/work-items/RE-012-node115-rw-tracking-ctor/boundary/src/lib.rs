@@ -17,19 +17,52 @@ pub struct Time {
 }
 
 /// 0xb0-byte layout stand-in for node115-base DailyLiner (0x1546700 result).
-/// The directory string, the registration/writer/date words and the optional
-/// hour byte, as in DailyLiner. The string capacity holds the largest niche.
+/// 0xb0-byte stand-in for node115-base DailyLiner (0x1546700 result), with
+/// its drop shape: optional record writer, directory string, registration
+/// guard, dates and the optional hour byte. Declaration order follows
+/// DailyLiner (writer dropped before the directory and the registration).
 pub struct Liner {
+    pub stream: Option<Writer>,
     pub directory: String,
-    pub words: [u64; 18],
+    pub registration: Registration,
+    pub dates: [u32; 4],
     pub hour: Option<u8>,
     pub extra_flush: u8,
 }
 
-impl Drop for Liner {
+/// Record writer stand-in: buffer plus file state.
+pub struct Writer {
+    pub buffer: Vec<u8>,
+    pub file: [u64; 7],
+}
+
+impl Drop for Writer {
     fn drop(&mut self) {
-        std::hint::black_box(&mut self.words);
+        flush(&mut self.buffer);
     }
+}
+
+/// Name registration guard stand-in: the registered name and its slot.
+pub struct Registration {
+    pub name: String,
+    pub slot: [u64; 3],
+}
+
+impl Drop for Registration {
+    #[inline(never)]
+    fn drop(&mut self) {
+        release(&mut self.slot);
+    }
+}
+
+#[inline(never)]
+pub fn flush(buffer: &mut Vec<u8>) {
+    std::hint::black_box(buffer);
+}
+
+#[inline(never)]
+pub fn release(name: &mut [u64; 3]) {
+    std::hint::black_box(name);
 }
 
 #[inline(never)]
@@ -43,8 +76,13 @@ pub fn utc_now() -> Stamp {
 #[inline(never)]
 pub fn start(name: &str) -> Liner {
     Liner {
+        stream: None,
         directory: name.to_owned(),
-        words: std::hint::black_box([name.len() as u64; 18]),
+        registration: Registration {
+            name: name.to_owned(),
+            slot: std::hint::black_box([0; 3]),
+        },
+        dates: std::hint::black_box([0; 4]),
         hour: None,
         extra_flush: 0,
     }

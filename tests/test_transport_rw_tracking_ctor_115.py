@@ -18,26 +18,31 @@ class RwTrackingCtor(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
     def test_committed_bytes_are_relocation_qualified(self):
-        record = json.loads((PACKET / 'records.json').read_text())['records'][0]
-        code = bytes.fromhex((PACKET / 'rebuilt.hex').read_text().strip())
-        self.assertEqual(hashlib.sha256(code).hexdigest(), record['source_body_sha256'])
+        records = json.loads((PACKET / 'records.json').read_text())['records']
+        blob = bytes.fromhex((PACKET / 'rebuilt.hex').read_text().strip())
         node = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
         if hashlib.sha256(node).hexdigest() != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301':
             self.skipTest('node artifact unavailable')
         sys.path.insert(0, str(PACKET))
         import check
-        native = check.read_va(node, check.sections(node), record['start'], record['end'] - record['start'])
-        result = bp.compare(code, native, record['relocations'])
-        self.assertEqual(len(code), 421)
-        self.assertTrue(result['relocation_qualified'])
-        self.assertEqual(result['raw_equal_bytes'], 359)
-        self.assertEqual(result, record['comparison'])
-        self.assertTrue(record['referent_bijection'] and record['format_template_equal']
-                        and record['empty_table_constant_equal'] and record['call_sites_equal'])
+        expected = [(0x4771dc0, 421, 359), (0x567bc40, 259, 232)]
+        self.assertEqual(len(records), 2)
+        for record, (start, size, raw) in zip(records, expected):
+            code = blob[record['source_offset']:record['source_offset'] + record['source_size']]
+            self.assertEqual(hashlib.sha256(code).hexdigest(), record['source_body_sha256'])
+            native = check.read_va(node, check.sections(node), record['start'], record['end'] - record['start'])
+            result = bp.compare(code, native, record['relocations'])
+            self.assertEqual((record['start'], len(code)), (start, size))
+            self.assertTrue(result['relocation_qualified'])
+            self.assertEqual(result['raw_equal_bytes'], raw)
+            self.assertEqual(result, record['comparison'])
+            self.assertTrue(record['referent_bijection'] and record['call_sites_equal'])
+        self.assertTrue(records[0]['format_template_equal'] and records[0]['empty_table_constant_equal'])
+        self.assertTrue(records[1]['calls_constructor'])
 
     def test_negative_control_bitflip(self):
         record = json.loads((PACKET / 'records.json').read_text())['records'][0]
-        code = bytearray.fromhex((PACKET / 'rebuilt.hex').read_text().strip())
+        code = bytearray.fromhex((PACKET / 'rebuilt.hex').read_text().strip())[:record['source_size']]
         node = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
         sys.path.insert(0, str(PACKET))
         import check

@@ -1,4 +1,4 @@
-# RE-012 · Issue #3911 · rw_lock tracking constructor 0x4771dc0 (421 B, relocation-qualified)
+# RE-012 · Issue #3911 · rw_lock tracking constructor 0x4771dc0 and its builder 0x567bc40 (421 + 259 B, relocation-qualified)
 
 - **Component:** transport (net_utils/src/rw_lock.rs, profiled read/write lock writer-overlap tracking)
 - **Target:** node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301, FDE 0x4771dc0..0x4771f65
@@ -6,6 +6,19 @@
   model crate 48 codegen units, tikv-jemallocator global allocator, linked with --emit-relocs.
 
 ## Result
+
+| node FDE | function | bytes | raw-equal | relocation fields |
+| --- | --- | ---: | ---: | ---: |
+| 0x4771dc0..0x4771f65 | Tracking::new(name: &str) | 421 / 421 | 359 | 17 |
+| 0x567bc40..0x567bd43 | ProfiledRwLock<T>::with_tracking(self) -> Self | 259 / 259 | 232 | 9 |
+
+with_tracking is: self.tracking = Some(Tracking::new(&self.name)); self. Its unwind pad stores the
+new value and then drops the whole lock (0x5626340): that is Rust's drop-and-replace assignment. The inlined
+drop of the old tracking frees the delay map and then calls the DailyLiner glue (0x5635ef0), which matches
+the declaration order Report { by_reader, stream }. The builder calls 0x4771dc0 through a GOT slot in both
+binaries (calls_constructor in records.json).
+
+Constructor details:
 
 The committed workspace builds a function of the same extent (421 / 421 bytes). All 359 bytes outside
 the 17 relocation fields are equal; the 62 differing bytes all lie inside those fields
@@ -53,6 +66,14 @@ tables are equal. The 17 fields bind one-to-one to 12 distinct node referents, i
   constructor that sets last, so whether node115-base exposes such a constructor is unknown.
 - The map key/value types (ReadSite, WriterDelay: 48-byte entries) follow src/net-utils; the hasher
   type is unknown (any zero-sized hasher gives this body).
+- The lock is a repr(C) layout stand-in: the name String at +0x10, the optional tracking at +0x28 and
+  0x9f8 more bytes, 0xb28 in all (read from 0x567bc40 and its drop glue 0x5626340). The real field list and
+  T are not reconstructed; the lock drop glue is not compared.
+- The DailyLiner stand-in follows the drop shape of 0x5635ef0 (record writer, directory, registration guard
+  with a cross-crate Drop). The harness drops one more DailyLiner, as the node does at many sites, so that
+  glue stays shared, and it calls with_tracking through a pointer. The node reaches it from one call in the
+  2364-byte function 0x5a6bfb0, which does not inline it.
+- hashbrown is built with allocator-api2 (its Global deallocate tests for a zero size, as in the node).
 - src/net-utils/src/rw_lock.rs still has the older Tracking shape; this packet does not change it.
 
 ## Reproduce

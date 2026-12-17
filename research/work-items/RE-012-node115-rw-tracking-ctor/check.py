@@ -17,8 +17,9 @@ import foundation_lsda_call_site as lsda
 
 NODE = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-START, END = 0x4771dc0, 0x4771f65
-SYMBOL = '_ZN5model8Tracking3new'
+# (start, end, symbol prefix): Tracking::new and its only caller, the generic builder.
+TARGETS = [(0x4771dc0, 0x4771f65, '_ZN5model8Tracking3new'),
+           (0x567bc40, 0x567bd43, '_ZN5model23ProfiledRwLock$LT$T$GT$13with_tracking')]
 # Formatting template: literal length byte, the 32 literal bytes, then one argument.
 TEMPLATE = b' blocked_writer/profiled_rw_lock/\xc0\x00'
 PC, PLT = 2, 4
@@ -91,16 +92,9 @@ def call_sites(data, secs, start):
             for s in table['call_sites']]
 
 
-def main():
-    binary = Path(sys.argv[1]) / 'release/rw-tracking'
-    node = NODE.read_bytes()
-    assert hashlib.sha256(node).hexdigest() == SHA256
-    nsecs = sections(node)
-    native = read_va(node, nsecs, START, END - START)
-    data = binary.read_bytes()
-    secs = sections(data)
-    syms = symtab(data, secs)
-    (name, _, _, va, size), = [s for s in syms if s[1] == 2 and s[0].startswith(SYMBOL)]
+def compare_one(node, nsecs, nslots, data, secs, syms, rslots, start, end, prefix, source_offset):
+    native = read_va(node, nsecs, start, end - start)
+    (name, _, _, va, size), = [s for s in syms if s[1] == 2 and s[0].startswith(prefix)]
     code = read_va(data, secs, va, size)
     rela = secs['.rela.text']
     relocations, rebuilt_names = [], []
@@ -112,55 +106,82 @@ def main():
             relocations.append(dict(offset=off - va, kind=kind, addend=add))
             rebuilt_names.append(sym[0] if sym[1] != 3 else f'section {sym[2]}')
     comparison = bp.compare(code, native, relocations)
-    rslots, nslots = got_slots(data, secs), got_slots(node, nsecs)
     bindings = []
     for r, rname in zip(relocations, rebuilt_names):
-        n = referent(node, nsecs, nslots, START, r['offset'], r['kind'])
+        n = referent(node, nsecs, nslots, start, r['offset'], r['kind'])
         b = referent(data, secs, rslots, va, r['offset'], r['kind'])
+        if rname.startswith('section') and isinstance(b, int):
+            rname = next((s[0] for s in syms if s[1] == 2 and s[3] == b), rname)
         bindings.append(dict(**r, rebuilt_symbol=rname, rebuilt_referent=b if isinstance(b, str) else hex(b),
                              native_referent=n if isinstance(n, str) else hex(n)))
     pairs = {(x['rebuilt_referent'], x['native_referent']) for x in bindings}
     bijective = len(pairs) == len({p[0] for p in pairs}) == len({p[1] for p in pairs})
-    template_sites = [x for x in bindings if x['kind'] == PC
-                      and read_va(data, secs, int(x['rebuilt_referent'], 16), len(TEMPLATE)) == TEMPLATE]
-    templates_equal = len(template_sites) == 1 and read_va(
-        node, nsecs, int(template_sites[0]['native_referent'], 16), len(TEMPLATE)) == TEMPLATE
-    def empty_table(blob, s, slots, at):
-        ctrl = slots.get(at)
-        return (isinstance(ctrl, int) and read_va(blob, s, ctrl, 16) == b'\xff' * 16
-                and read_va(blob, s, at + 8, 24) == bytes(24))
-    tables = {(int(x['rebuilt_referent'], 16), int(x['native_referent'], 16)) for x in bindings
-              if x['kind'] == PC and x['offset'] in (156, 171, 362, 404)}
-    bases = sorted(tables)
-    empty_tables_equal = (len(bases) == 2 and bases[1][0] - bases[0][0] == bases[1][1] - bases[0][1] == 16
-                          and empty_table(data, secs, rslots, bases[0][0])
-                          and empty_table(node, nsecs, nslots, bases[0][1]))
-    native_sites, rebuilt_sites = call_sites(node, nsecs, START), call_sites(data, secs, va)
-    record = dict(start=START, end=END, symbol=name, source_offset=0, source_size=size,
+    native_sites, rebuilt_sites = call_sites(node, nsecs, start), call_sites(data, secs, va)
+    record = dict(start=start, end=end, symbol=name, source_offset=source_offset, source_size=size,
                   source_body_sha256=hashlib.sha256(code).hexdigest(),
                   target_body_sha256=hashlib.sha256(native).hexdigest(),
-                  relocations=relocations, bindings=bindings,
-                  referent_bijection=bijective, format_template_equal=templates_equal,
-                  empty_table_constant_equal=empty_tables_equal,
+                  relocations=relocations, bindings=bindings, referent_bijection=bijective,
                   native_call_sites=native_sites, rebuilt_call_sites=rebuilt_sites,
-                  call_sites_equal=native_sites == rebuilt_sites,
-                  comparison=comparison)
-    doc = dict(target_sha256=SHA256, records=[record])
+                  call_sites_equal=native_sites == rebuilt_sites, comparison=comparison)
+    return code, record
+
+
+def empty_table(blob, s, slots, at):
+    ctrl = slots.get(at)
+    return (isinstance(ctrl, int) and read_va(blob, s, ctrl, 16) == b'\xff' * 16
+            and read_va(blob, s, at + 8, 24) == bytes(24))
+
+
+def main():
+    binary = Path(sys.argv[1]) / 'release/rw-tracking'
+    node = NODE.read_bytes()
+    assert hashlib.sha256(node).hexdigest() == SHA256
+    nsecs = sections(node)
+    data = binary.read_bytes()
+    secs = sections(data)
+    syms = symtab(data, secs)
+    rslots, nslots = got_slots(data, secs), got_slots(node, nsecs)
+    blob, records = b'', []
+    for start, end, prefix in TARGETS:
+        code, record = compare_one(node, nsecs, nslots, data, secs, syms, rslots, start, end, prefix, len(blob))
+        blob += code
+        records.append(record)
+    ctor, builder = records
+    # Data referents of the constructor: the formatting template and the empty table constant.
+    template_sites = [x for x in ctor['bindings'] if x['kind'] == PC
+                      and read_va(data, secs, int(x['rebuilt_referent'], 16), len(TEMPLATE)) == TEMPLATE]
+    ctor['format_template_equal'] = len(template_sites) == 1 and read_va(
+        node, nsecs, int(template_sites[0]['native_referent'], 16), len(TEMPLATE)) == TEMPLATE
+    tables = sorted({(int(x['rebuilt_referent'], 16), int(x['native_referent'], 16)) for x in ctor['bindings']
+                     if x['kind'] == PC and x['offset'] in (156, 171, 362, 404)})
+    ctor['empty_table_constant_equal'] = (
+        len(tables) == 2 and tables[1][0] - tables[0][0] == tables[1][1] - tables[0][1] == 16
+        and empty_table(data, secs, rslots, tables[0][0]) and empty_table(node, nsecs, nslots, tables[0][1]))
+    # The builder calls the constructor through a GOT slot in both binaries.
+    builder['calls_constructor'] = any(
+        x['rebuilt_referent'] == hex(read_symbol(syms, TARGETS[0][2])) and x['native_referent'] == hex(TARGETS[0][0])
+        for x in builder['bindings'])
+    doc = dict(target_sha256=SHA256, records=records)
     text = json.dumps(doc, indent=1) + '\n'
-    hexed = code.hex() + '\n'
+    hexed = blob.hex() + '\n'
     if '--write' in sys.argv:
         (HERE / 'records.json').write_text(text)
         (HERE / 'rebuilt.hex').write_text(hexed)
     else:
         assert (HERE / 'records.json').read_text() == text, 'records.json differs'
         assert (HERE / 'rebuilt.hex').read_text() == hexed, 'rebuilt.hex differs'
-    print(json.dumps(dict(bytes=size, raw_equal_bytes=comparison['raw_equal_bytes'],
-                          relocation_bytes=comparison['relocation_bytes'],
-                          relocation_qualified=comparison['relocation_qualified'],
-                          relocations=len(relocations), referent_bijection=bijective,
-                          format_template_equal=templates_equal,
-                          empty_table_constant_equal=empty_tables_equal,
-                          call_sites_equal=native_sites == rebuilt_sites)))
+    for r in records:
+        c = r['comparison']
+        print(json.dumps(dict(start=hex(r['start']), bytes=c['bytes'], raw_equal_bytes=c['raw_equal_bytes'],
+                              relocation_bytes=c['relocation_bytes'],
+                              relocation_qualified=c['relocation_qualified'], relocations=len(r['relocations']),
+                              **{k: r[k] for k in ('referent_bijection', 'call_sites_equal', 'format_template_equal',
+                                                   'empty_table_constant_equal', 'calls_constructor') if k in r})))
+
+
+def read_symbol(syms, prefix):
+    value, = {s[3] for s in syms if s[1] == 2 and s[0].startswith(prefix)}
+    return value
 
 
 if __name__ == '__main__':
