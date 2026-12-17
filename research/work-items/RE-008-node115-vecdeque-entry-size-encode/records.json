@@ -1,0 +1,162 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--offline",
+    "--locked",
+    "-q"
+  ],
+  "profile": "release, lto=thin, codegen-units=3, opt-level 3, overflow-checks; cdylib",
+  "upstream": "bincode 2.0.1 (crates.io, checksum in harness/fetch/Cargo.lock) + PATCHES in verify.py",
+  "patches": [
+    {
+      "file": "src/enc/encoder.rs",
+      "why": "16 bytes precede the writer (#115 uses enc+0x10); never read here; Option<usize> is a layout stand-in"
+    },
+    {
+      "file": "src/enc/encoder.rs",
+      "why": "constructor for the stand-in field"
+    },
+    {
+      "file": "src/varint/encode_unsigned.rs",
+      "why": "#115 calls per-CGU varint copies without the endian argument (0x5822b90, 0x5822910); an inline hint gives local copies"
+    }
+  ],
+  "patched_sha256": {
+    "Cargo.toml": "bf10669fcac60200b38d38520c79f92e57f368703c4bd3b5b0022b92e04e072f",
+    "src/enc/encoder.rs": "a1bf02586fc6090183833ca2b6138b478bc0175e4bf3f5f132cc77de3c373648",
+    "src/varint/encode_unsigned.rs": "6ec25234d9dab57a14307ef3cf144a9278d1e6a2b2485f3d4ccf825b26a3697f"
+  },
+  "harness_sha256": {
+    "harness/Cargo.lock": "f69585ce13c19536822eb7cfc728dfa0e1d7dc4f15c3110eb3fe77d3ef902c33",
+    "harness/Cargo.toml": "03c4df7bbe9c48e47f2574e1671ad02f167a4622b4dfc08b4e569d0a263802cb",
+    "harness/app/Cargo.toml": "a5580251a5180de0515d5c5e2cf04a19f3141948c8eda5375b36f4aa02d6c23d",
+    "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+    "harness/app/src/lib.rs": "7bad573262b16e47b47c6e4b32075c19faa402a9a0cc04c7e085ffe28856a1bb",
+    "harness/fetch/Cargo.lock": "29dd0f5ec5c6538751865c04d9b87572b10db66368b4dee68ff0960434ffb2dc",
+    "harness/fetch/Cargo.toml": "ca92a734e750763631458dcce639506f29febcf3360753e0feb442f586fb47be",
+    "harness/fetch/src/lib.rs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "records": [
+    {
+      "name": "bincode-fork <VecDeque<Entry> as Encode>::encode, SizeWriter (5828000)",
+      "start": 92438528,
+      "end": 92438868,
+      "source_symbol": "_ZN7bincode8features10impl_alloc99_$LT$impl$u20$bincode..enc..Encode$u20$for$u20$alloc..collections..vec_deque..VecDeque$LT$T$GT$$GT$6encode17h7af85b29aa473875E",
+      "source_offset": 0,
+      "source_length": 340,
+      "source_body_sha256": "daa5d68a7cba5aca2ad134231614d47d6d3b454a704ed9f2d11c9619f3d626e0",
+      "target_body_sha256": "578378afec43ed1bf2af2c8a5a4923329a9abec0b1be2372ea99caa46e112f78",
+      "direct_callers": [
+        "0x4e09f0c"
+      ],
+      "destinations": [
+        "+40 _ZN7bincode6varint15encode_unsigned17var type 4: call 5822b90 varint_encode_u64 (already registered as node115-fp-w6-serialization-5822b90)",
+        "+241 _ZN54_$LT$vdq..wire..Dt$u20$as$u20$binco type 4: call 4eca960 (complete FDE, already registered as node115-fp-i3926-consensus-time-size-4eca960: Consensus packed-time bincode SizeWriter encoder (0x4eca960))",
+        "+330 anon.4826755f9586f063f83ff4470c83e8bd.1. type 2: Location 64b0ef0 = z_forks/bincode-fork/src/enc/write.rs:78:9 (equal in build and #115)",
+        "+336 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11p type 9: GOT 64df520 RELATIVE -> 1681da0, registered node115-std-1681da0 (label ends _4core3num14overflow_panic3add); the build calls panic_const_add_overflow; which name the #115 helper carries is not established"
+      ],
+      "comparison": {
+        "bytes": 340,
+        "raw_equal_bytes": 329,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 324,
+        "equal_non_relocation_bytes": 324,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          40,
+          41,
+          241,
+          242,
+          243,
+          330,
+          331,
+          332,
+          336,
+          337,
+          338
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 40,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 241,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 330,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 336,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "bincode-fork <VecDeque<Item24> as Encode>::encode, VecWriter (58272e0)",
+      "start": 92435168,
+      "end": 92435448,
+      "source_symbol": "_ZN7bincode8features10impl_alloc99_$LT$impl$u20$bincode..enc..Encode$u20$for$u20$alloc..collections..vec_deque..VecDeque$LT$T$GT$$GT$6encode17hffc58262da696d6fE",
+      "source_offset": 340,
+      "source_length": 280,
+      "source_body_sha256": "7c4ce5278b81821cb322aadfd0a4a1103b8dcc8f79c5828e47de2f090c2a0291",
+      "target_body_sha256": "314303160b7dfafa629b96455a47ac7554383191c13171e31c2af074d6eaf527",
+      "direct_callers": [
+        "0x5aaa95f"
+      ],
+      "destinations": [
+        "+40 _ZN7bincode6varint15encode_unsigned17var type 4: call 5822910 varint_encode_u64 (already registered as node115-fp-w6-serialization-5822910)",
+        "+200 _ZN58_$LT$vdq..wire..Item24$u20$as$u20$b type 4: call 5aaa630 (complete FDE, already registered as node115-fp-w9-node-runtime-5aaa630: node-runtime node/src/gossip_rpc.rs <(NodeIp, PeerInfo) as bincode_fork::Encode>::encode ()"
+      ],
+      "comparison": {
+        "bytes": 280,
+        "raw_equal_bytes": 274,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 272,
+        "equal_non_relocation_bytes": 272,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          40,
+          41,
+          200,
+          201,
+          202,
+          203
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 40,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

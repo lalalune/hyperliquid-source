@@ -6,27 +6,37 @@ $ python3 research/work-items/RE-001-node115-foundation-json-entry-variants/buil
 strides 48
 $ rm -rf work/jsonentry-target  (clean build)
 $ python3 research/work-items/RE-001-node115-foundation-json-entry-variants/build.py --build
-    Finished `release` profile [optimized] target(s) in 4.93s
-    Finished `release` profile [optimized] target(s) in 3.65s
+    Finished `release` profile [optimized] target(s) in 3.25s
+    Finished `release` profile [optimized] target(s) in 2.32s
 bodies 96 bytes 33766
 $ sha256sum research/work-items/RE-001-node115-foundation-json-entry-variants/bodies.bin
 4f260ce7978eaab6699e5fa9f02bb8346e84e7f51c1a23072d7b6ce0446358d0  research/work-items/RE-001-node115-foundation-json-entry-variants/bodies.bin
 $ python3 research/work-items/RE-001-node115-foundation-json-entry-variants/build.py --register
 {
- "windows": 127,
- "bytes": 44093,
- "raw_equal_bytes": 41218,
+ "windows": 184,
+ "bytes": 64093,
+ "raw_equal_bytes": 59964,
  "strides_matched": [
   16,
+  24,
+  32,
+  40,
+  48,
   56,
+  64,
   72,
+  80,
+  96,
+  104,
   112,
   120,
+  136,
   152,
   160,
   168,
   184,
-  208
+  208,
+  304
  ],
  "compiled_bodies": 96,
  "registered_windows_reproduced": 79,
@@ -35,14 +45,14 @@ $ python3 research/work-items/RE-001-node115-foundation-json-entry-variants/buil
  "rejected_on_destination": 0
 }
 $ per-record statistics from windows.json
-binding groups (canonical window -> windows) {'node115-re008-referenced-2595820': 42, 'node115-re008-referenced-4642360': 43, 'node115-re008-referenced-506a430': 42}
-windows per (stride, mode, length) [(('0x10', 'base', 344), 34), (('0x38', 'base', 346), 51), (('0x48', 'base', 349), 10), (('0x70', 'base', 346), 9), (('0x78', 'base', 346), 3), (('0x98', 'base', 355), 2), (('0xa0', 'base', 358), 3), (('0xa8', 'base', 355), 3), (('0xb8', 'base', 355), 3), (('0xd0', 'base', 355), 9)]
-relocation fields bound to canonical / collect {'True': 635, 'False': 127}
-distinct collect callees 124
+binding groups (canonical window -> windows) {'node115-re008-referenced-2595820': 42, 'node115-re008-referenced-4642360': 43, 'node115-re008-referenced-506a430': 99}
+windows per (stride, mode, length) [(('0x10', 'base', 344), 34), (('0x130', 'base', 355), 1), (('0x18', 'base', 349), 6), (('0x20', 'base', 344), 15), (('0x28', 'base', 349), 9), (('0x30', 'base', 358), 14), (('0x38', 'base', 346), 51), (('0x40', 'base', 344), 2), (('0x48', 'base', 349), 10), (('0x50', 'base', 358), 2), (('0x60', 'base', 358), 2), (('0x68', 'base', 346), 4), (('0x70', 'base', 346), 9), (('0x78', 'base', 346), 3), (('0x88', 'base', 367), 2), (('0x98', 'base', 355), 2), (('0xa0', 'base', 358), 3), (('0xa8', 'base', 355), 3), (('0xb8', 'base', 355), 3), (('0xd0', 'base', 355), 9)]
+relocation fields bound to canonical / collect {'True': 920, 'False': 184}
+distinct collect callees 180
 registered RE-008 entry windows considered / reproduced by this harness 95 79
 $ second clean build: rm -rf work/jsonentry-target; build.py --build; sha256sum bodies.bin
 4f260ce7978eaab6699e5fa9f02bb8346e84e7f51c1a23072d7b6ce0446358d0  research/work-items/RE-001-node115-foundation-json-entry-variants/bodies.bin
 $ python3 -m unittest tests/test_foundation_json_entry_variants_115.py
-Ran 4 tests in 0.983s
+Ran 4 tests in 1.014s
 
 OK

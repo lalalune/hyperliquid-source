@@ -20,3 +20,110 @@ test tests::orders_use_short_keys_and_decimal_strings ... ok
 test tests::votes_are_tagged_by_type_and_short_name ... ok
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
+
+
+== audit follow-up: neutral attribution of library generics (#3912), base 244864821d, host x86_64-unknown-linux-gnu, 2026-12-17T10:09:05Z ==
+$ python3 -B research/work-items/RE-010-alt-action-serializers/rebuild.py --write
+{"recorded_operands": 21393, "by_code": 1371, "functions": 2502, "bytes": 1094818, "raw_equal": 999036, "checked_operands": 4826, "by_caller": 78, "by_literals": 1053}
+registered functions, bytes: 1513 716612
+$ python3 (tally of node115-alt-action-serialize-* windows by component, dependency, label head)
+('action-wire', 'None', 'Serialize for <type>') 640 385153
+('action-wire', 'vendored-crates', 'Serializer generic instantiated for an Action payload') 165 68239
+('foundation', 'vendored-crates', 'serde/rmp-serde generic instance, caller not established') 708 263220
+$ python3 tools/byte_window_overlaps.py
+(end of overlap scan)
+$ python3 -B tests/test_alt_action_serializers_115.py
+Ran 9 tests in 0.520s
+
+OK
+
+== audit follow-up: clean builds with --target pinned (#3912), base 45ed5cea6f, host x86_64-unknown-linux-gnu, 2026-12-17T10:22:38Z ==
+$ cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-010-alt-action-serializers/harness/Cargo.toml   (crates were missing from the cache)
+-- run A: before the deterministic symbol order (build() sorted nothing); compares with the stored record --
+$ python3 -B research/work-items/RE-010-alt-action-serializers/rebuild.py --build work/re010-b1
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling shlex v2.0.1
+   Compiling autocfg v1.5.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling cc v1.12.0
+   Compiling libc v0.2.191
+   Compiling serde_json v1.0.140
+   Compiling num-traits v0.2.19
+   Compiling itoa v1.0.19
+   Compiling ryu v1.0.23
+   Compiling memchr v2.8.3
+   Compiling byteorder v1.5.0
+   Compiling syn v3.0.10
+   Compiling rmp v0.8.15
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_derive v1.0.229
+   Compiling rmp-serde v1.3.0
+   Compiling node115-alt-trading-action-serialize v0.1.0 (/home/user/hl/src/node115-alt-trading-action-serialize)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling alt-action-harness v0.1.0 (/home/user/hl/research/work-items/RE-010-alt-action-serializers/harness)
+    Finished `release` profile [optimized] target(s) in 20.16s
+Traceback (most recent call last):
+  File "/home/user/hl/research/work-items/RE-010-alt-action-serializers/rebuild.py", line 322, in <module>
+    if args.build:
+    ^^^^^^
+  File "/home/user/hl/research/work-items/RE-010-alt-action-serializers/rebuild.py", line 314, in main
+    
+  File "/home/user/hl/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: build differs from stored result
+exit 1
+$ python3 -B research/work-items/RE-010-alt-action-serializers/rebuild.py --build work/re010-b2
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling autocfg v1.5.1
+   Compiling libc v0.2.191
+   Compiling cc v1.12.0
+   Compiling serde_json v1.0.140
+   Compiling ryu v1.0.23
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling num-traits v0.2.19
+   Compiling byteorder v1.5.0
+   Compiling syn v3.0.10
+   Compiling rmp v0.8.15
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_derive v1.0.229
+   Compiling rmp-serde v1.3.0
+   Compiling node115-alt-trading-action-serialize v0.1.0 (/home/user/hl/src/node115-alt-trading-action-serialize)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling alt-action-harness v0.1.0 (/home/user/hl/research/work-items/RE-010-alt-action-serializers/harness)
+    Finished `release` profile [optimized] target(s) in 17.77s
+Traceback (most recent call last):
+  File "/home/user/hl/research/work-items/RE-010-alt-action-serializers/rebuild.py", line 337, in <module>
+    main()
+  File "/home/user/hl/research/work-items/RE-010-alt-action-serializers/rebuild.py", line 329, in main
+    require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
+  File "/home/user/hl/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: build differs from stored result
+exit 1
+$ python3 /tmp/cmp.py work/re010-b1   (records from the run-A objects vs stored comparison.json) [ad-hoc script, not committed; output copied from the terminal, run-A objects since deleted]
+old 2502 new 2502 only old 0 only new 0 / changed 336 (symbol or refers symbol names only) / bodies equal True / Counter({(symbol, symbol): 284})
+-- run B: build() orders functions by (short symbol, body, symbol); Compiling lines filtered with grep -v --
+$ python3 -B research/work-items/RE-010-alt-action-serializers/rebuild.py --build work/re010-b3 --write
+    Finished `release` profile [optimized] target(s) in 18.20s
+{"recorded_operands": 21393, "by_code": 1371, "functions": 2502, "bytes": 1094818, "raw_equal": 999036, "checked_operands": 4826, "by_caller": 78, "by_literals": 1053}
+registered functions, bytes: 1513 716612
+exit 0
+$ python3 -B research/work-items/RE-010-alt-action-serializers/rebuild.py --build work/re010-b4
+    Finished `release` profile [optimized] target(s) in 19.89s
+{"recorded_operands": 21393, "by_code": 1371, "functions": 2502, "bytes": 1094818, "raw_equal": 999036, "checked_operands": 4826, "by_caller": 78, "by_literals": 1053}
+exit 0
+$ python3 -B tests/test_alt_action_serializers_115.py
+Ran 9 tests in 0.609s
+
+OK

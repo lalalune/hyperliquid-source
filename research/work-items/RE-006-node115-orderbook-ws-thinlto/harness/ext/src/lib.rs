@@ -44,6 +44,12 @@ pub fn push_event2c8(v: &mut Vec<Event2c8>, x: Event2c8) {
     v.push(x);
 }
 
+/// Instantiate `RawVec::grow_one` upstream for the two vectors the level walks fill.
+#[inline(never)]
+pub fn push_oid(v: &mut Vec<u64>, x: u64) { v.push(x); }
+#[inline(never)]
+pub fn push_own(v: &mut Vec<(usize, u64)>, x: (usize, u64)) { v.push(x); }
+
 // ---------------------------------------------------------------------------
 // Book order records shared with other crates
 // ---------------------------------------------------------------------------

@@ -316,8 +316,16 @@ pub fn read_frame<R: Read>(
     max_wire_bytes: u64,
     max_decoded_bytes: u64,
 ) -> Result<(Vec<u8>, Header), TcpError> {
+    read_frame_with(max_wire_bytes, max_decoded_bytes, |buf| reader.read_exact(buf))
+}
+
+fn read_frame_with(
+    max_wire_bytes: u64,
+    max_decoded_bytes: u64,
+    mut read_exact: impl FnMut(&mut [u8]) -> io::Result<()>,
+) -> Result<(Vec<u8>, Header), TcpError> {
     let mut hdr_bytes = [0u8; 5];
-    reader.read_exact(&mut hdr_bytes).map_err(TcpError::Read)?;
+    read_exact(&mut hdr_bytes).map_err(TcpError::Read)?;
     let header = decode_header(&hdr_bytes);
     let plan = admit(header, max_wire_bytes).map_err(|OverLimit| TcpError::OverLimit {
         payload_len: header.payload_len,
@@ -328,9 +336,7 @@ pub fn read_frame<R: Read>(
     let mut completed = 0u64;
     while let Some((start, end)) = next_chunk(plan.payload_len, completed) {
         debug_assert!(end - start <= CHUNK_BYTES);
-        reader
-            .read_exact(&mut raw[start as usize..end as usize])
-            .map_err(TcpError::Read)?;
+        read_exact(&mut raw[start as usize..end as usize]).map_err(TcpError::Read)?;
         completed = end;
     }
 
@@ -423,18 +429,23 @@ impl FramedTcpStream {
         Ok(())
     }
 
+    /// Traffic counts each requested span, including a failed read. LZ4
+    /// statistics still require a successfully decoded frame.
     pub fn recv_bytes(
         &mut self,
         lz4_stats: Option<&mut Lz4Stats>,
-        traffic: Option<&mut TrafficRecorder>,
+        mut traffic: Option<&mut TrafficRecorder>,
     ) -> Result<Vec<u8>, TcpError> {
-        let (payload, hdr) = read_frame(&mut self.stream, self.max_wire_bytes, self.max_decoded_bytes)?;
+        let (payload, hdr) = read_frame_with(self.max_wire_bytes, self.max_decoded_bytes, |buf| {
+            // 0x5ab3a80 charges once before I/O, outside the short-read loop.
+            if let Some(rec) = traffic.as_deref_mut() {
+                rec.record(Direction::In, self.peer_addr.ip(), buf.len());
+            }
+            self.stream.read_exact(buf)
+        })?;
         let wire_len = 5 + hdr.payload_len as usize;
         if let Some(stats) = lz4_stats {
             stats.record(Direction::In, payload.len(), wire_len, hdr.flag == 1);
-        }
-        if let Some(rec) = traffic {
-            rec.record(Direction::In, self.peer_addr.ip(), wire_len);
         }
         Ok(payload)
     }

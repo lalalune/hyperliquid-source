@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify twelve evm-rpc write-forwarder drop-glue FDEs in node 115 against a clean-room
+"""Verify fourteen evm-rpc write-forwarder drop-glue FDEs in node 115 against a clean-room
 rustc 1.95.0 ThinLTO rebuild (Refs 3922). MIT.
 WINDOWS rows are (start, end, symbol key, type, callers, caller note)."""
 import argparse, glob, hashlib, json, os, subprocess, sys, tempfile
@@ -14,7 +14,7 @@ from elf_index import sections  # noqa: E402
 BINARY_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 BIN = "h174d300"
 ANCHOR = "drop_174d300"
-ANCHORS = ("drop_174d300", "drop_174eff0")
+ANCHORS = ("drop_174d300", "drop_174eff0", "drop_174d2a0", "drop_174d8d0")
 TOOLCHAIN = "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, tikv-jemallocator 0.6.0, hyper 0.14.16 (client http1 http2 stream), http 0.2.12, h2 0.3.27, bytes 1.11.1, futures 0.3.31; module md2 holds the Request/Parts/Uri drop users"
 RESP = "drop_in_place$LT$http..response..Response$LT$hyper..body..body..Body$GT$$GT$"
 BODY = "drop_in_place$LT$hyper..body..body..Body$GT$"
@@ -25,7 +25,9 @@ EXT = "drop_in_place$LT$http..extensions..Extensions$GT$"
 HMAP = "drop_in_place$LT$http..header..map..HeaderMap$GT$"
 RECV = "drop_in_place$LT$h2..share..RecvStream$GT$"
 PARTS = "drop_in_place$LT$http..request..Parts$GT$"
-WINDOW_ANCHOR = dict([(PARTS, "drop_174eff0"), ("drop_174eff0", "drop_174eff0")])
+TOBYTES = "3md38drop_fut17h"
+TIMEOUT = "3md46drop_t17h"
+WINDOW_ANCHOR = dict([(PARTS, "drop_174eff0"), ("drop_174eff0", "drop_174eff0"), (TOBYTES, "drop_174d2a0"), (TIMEOUT, "drop_174d8d0")])
 FORWARDER = "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e"
 BODYDROP = "0x174e090..0x174e346 drop_in_place::<hyper::Body>"
 WINDOWS = [
@@ -41,6 +43,8 @@ WINDOWS = [
     (0x174DEF0, 0x174DF5C, RECV, "drop_in_place::<h2::share::RecvStream>", [0x174E0EC, 0x174E291], BODYDROP),
     (0x174EFF0, 0x174F032, "drop_174eff0", "drop_in_place::<http::Request<hyper::Body>>", [0x174B609], FORWARDER),
     (0x174DE10, 0x174DEC4, PARTS, "drop_in_place::<http::request::Parts>", [0x174EFF7, 0x1749616, 0x174B962], FORWARDER + "; called by 0x174eff0"),
+    (0x174D2A0, 0x174D2FE, TOBYTES, "drop_in_place of the hyper::body::to_bytes::<&mut hyper::Body> future (rebuilt as md3::drop_fut)", [0x174B620, 0x174B72D], FORWARDER),
+    (0x174D8D0, 0x174D9B2, TIMEOUT, "drop_in_place::<tokio::time::Timeout<to_bytes::<&mut hyper::Body> future>> (rebuilt as md4::drop_t)", [0x174A7A8, 0x174AE22, 0x174B859, 0x174DC7B], FORWARDER + "; also called by 0x174dc60"),
 ]
 CHAIN = [
     (0x174D4F7, 0x174EC20, "0x174d4f7 jumps to 0x174ec20 (caller of 0x174e5d0)"),
@@ -125,7 +129,7 @@ def build(harness):
                 if not syms:
                     continue
                 for key in keys:
-                    if syms[0] == key or (key.startswith("drop_in_place$") and key + "17h" in syms[0]):
+                    if syms[0] == key or (key.startswith("drop_in_place$") and key + "17h" in syms[0]) or (key in (TOBYTES, TIMEOUT) and key in syms[0]):
                         found.setdefault(key, []).append((anchors, code, [[r[0], r[1], r[2]] for r in rels]))
     return found
 

@@ -103,7 +103,9 @@ class ConstantsCrossCguCodecPlacementsTests(unittest.TestCase):
         try:
             cov = byte_progress.load_coverage(ROOT, stage_path, comp_doc["components"])
             cc = cov["components"]["constants"]
-            self.assertGreaterEqual(cc["raw_equal_windows"], 50)
+            self.assertGreaterEqual(cc["raw_equal_windows"], len(comp["records"]))
+            staged = [bw["windows"][by_id[rec["id"]]] for rec in comp["records"]]
+            self.assertTrue(all("dependency" not in w and w["relocations"] is None for w in staged))
             self.assertEqual(cc["equal_non_relocation_bytes"], cc["non_relocation_bytes"])
         finally:
             stage_path.unlink(missing_ok=True)

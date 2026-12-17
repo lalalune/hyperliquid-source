@@ -1,7 +1,10 @@
-"""RE-015: rebuild node #115 FDE 0x5620340 (123 B) from lib.rs and place every relocation.
+"""RE-015: rebuild node #115 FDE 0x5620340 (123 B) from lib.rs; compare the object bytes under their ET_REL relocations.
 
 Static analysis only: reads artifacts/node/115/hl-node, never executes it.
-Usage: rebuild.py            (writes records.json and linked.bin)
+The credited source is object.bin, the function bytes exactly as rustc emitted them in lib.o, with the object's
+own relocation records as the mask (records.json object_relocations). Placing each relocation at its identified #115
+destination is only a destination-binding check; those placed bytes are not written to any credited file.
+Usage: rebuild.py            (writes records.json and object.bin)
        rebuild.py --check    (recomputes and compares with the committed files)
 """
 from __future__ import annotations
@@ -21,6 +24,7 @@ from elftools.elf.relocation import RelocationSection
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'tools'))
+import byte_progress
 import fde_extents  
 
 TARGET_REL = 'artifacts/node/115/hl-node'
@@ -145,8 +149,10 @@ def build(src: str):
             return LOCATION - r['addend'] - 4, 'once-location'
         raise SystemExit('FAIL: unclassified relocation ' + r['name'])
 
-    linked, placed = place(code, obj.relocs(fsym['st_shndx']), FN_VA, resolve)
-    return obj, linked, placed
+    rels = obj.relocs(fsym['st_shndx'])
+    linked, placed = place(code, rels, FN_VA, resolve)
+    objrel = [{'offset': r['offset'], 'width': 4, 'kind': r['type'], 'addend': r['addend'], 'symbol': r['name']} for r in rels]
+    return obj, linked, placed, code, objrel
 
 
 def obj_targets(obj: Obj) -> dict:
@@ -269,14 +275,15 @@ def compute() -> tuple[dict, bytes]:
     require(node.fdes.get(FN_VA) == FN_END, 'FDE extent')
     reg = registry_index()
     src = (HERE / 'lib.rs').read_text()
-    obj, linked, placed = build(src)
+    obj, linked, placed, code, objrel = build(src)
     anchors = anchor_checks(obj, node, reg)
     target = node.read(FN_VA, FN_END - FN_VA)
     require(len(linked) == len(target), 'length %d vs %d' % (len(linked), len(target)))
-    equal = sum(a == b for a, b in zip(linked, target))
+    cmp = byte_progress.compare(code, target, objrel)
+    require(cmp['relocation_qualified'], 'object bytes differ outside relocation fields: %s' % cmp['non_relocation_difference_offsets'])
     controls = {}
     for field in ('home_dir', 'code_dir'):
-        _o, alt, _p = build(src.replace('STATIC_CONFIG.cham_dir', 'STATIC_CONFIG.' + field))
+        _o, alt, _p, _c, _r = build(src.replace('STATIC_CONFIG.cham_dir', 'STATIC_CONFIG.' + field))
         diff = sum(a != b for a, b in zip(alt, target)) + abs(len(alt) - len(target))
         controls['field_' + field] = {'bytes': len(alt), 'equal_to_target': alt == target, 'differing_bytes': diff}
     shift_fail = 0
@@ -296,29 +303,34 @@ def compute() -> tuple[dict, bytes]:
         'rustc': subprocess.check_output(['rustc', '+1.95.0', '--version'], text=True).strip(),
         'flags': '--edition=2021 --crate-type=rlib -C opt-level=3 -C overflow-checks=yes --emit=obj',
         'window': {'start': hex(FN_VA), 'end': hex(FN_END), 'bytes': FN_END - FN_VA,
-                   'raw_equal_bytes': equal, 'raw_equal': linked == target,
-                   'target_body_sha256': sha(target), 'linked_sha256': sha(linked),
+                   'source': 'object.bin', 'source_sha256': sha(code),
+                   'raw_equal_bytes': cmp['raw_equal_bytes'], 'raw_equal': cmp['raw_equal'],
+                   'relocation_bytes': cmp['relocation_bytes'], 'relocation_qualified': cmp['relocation_qualified'],
+                   'target_body_sha256': sha(target),
+                   'placed_destinations_equal_node': linked == target,
                    'relocation_fields_zeroed_sha256': sha(bytes(zeroed))},
+        'object_relocations': objrel,
         'relocations': placed,
         'anchors': anchors,
         'controls': controls,
     }
-    return rec, linked
+    return rec, code
 
 
 def main() -> int:
-    rec, linked = compute()
+    rec, code = compute()
     text = json.dumps(rec, indent=2, sort_keys=True) + '\n'
     if '--check' in sys.argv:
         require((HERE / 'records.json').read_text() == text, 'records.json differs')
-        require((HERE / 'linked.bin').read_bytes() == linked, 'linked.bin differs')
+        require((HERE / 'object.bin').read_bytes() == code, 'object.bin differs')
         print('check OK')
     else:
         (HERE / 'records.json').write_text(text)
-        (HERE / 'linked.bin').write_bytes(linked)
+        (HERE / 'object.bin').write_bytes(code)
     w = rec['window']
-    print('window %s..%s %d B raw-equal %d/%d relocations %d' % (
-        w['start'], w['end'], w['bytes'], w['raw_equal_bytes'], w['bytes'], len(rec['relocations'])))
+    print('window %s..%s %d B object.bin raw-equal %d/%d, %d object relocations, relocation_qualified=%s, placed destinations equal node=%s' % (
+        w['start'], w['end'], w['bytes'], w['raw_equal_bytes'], w['bytes'], len(rec['object_relocations']),
+        w['relocation_qualified'], w['placed_destinations_equal_node']))
     for k, v in sorted(rec['controls'].items()):
         print('control', k, v)
     return 0

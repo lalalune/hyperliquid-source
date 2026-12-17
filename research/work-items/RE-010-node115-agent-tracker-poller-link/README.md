@@ -1,0 +1,209 @@
+# RE-010 #3914: on the loader's "fresh" arm, the locally restored layout-A box becomes the selector's `rdi`, so `0x548ce30` receives a clone of its AgentTracker
+
+- Component ID: `l1-shared` (issue #3914). This answers the question that
+  `RE-010-node115-agent-tracker-restore-link` and `RE-010-node115-agent-tracker-selector-clone` left open:
+  is the selector box the locally restored layout-A box? It traces the box from the local-state materializer
+  call `0x2cc19ea` to the selector call `0x2cb7a0f`.
+- Target release and full SHA-256: Linux x86-64 node #115 `artifacts/node/115/hl-node`,
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+- Source commit: base `b209c5f583`. No reference source is used.
+- Claim status: static observations of the target bytes.
+  - Paths are decoded by the shared `tools/x86_115.py` and walked with the restore-link engine. The engine is
+    imported from `../RE-010-node115-agent-tracker-restore-link/verify.py` and pinned by SHA-256 `99663a9d…`.
+    It is extended locally for indexed memory operands and for register snapshots.
+  - The census and reaching definitions use capstone CFGs with jump tables resolved: 15 tables in the loader
+    and 6 in the parent.
+  - "Loader", "parent", "poller", "self", "fresh arm" and "child drop" are inferred labels. The variant names
+    are the strings the loader logs. Nothing is executed.
+- Scope included:
+  - the loader `0x2cc1120` from `0x2cc19d4` to its Ready epilogue store `0x2cc9332`, with its enum dispatch,
+    the tag/payload join `0x2cc1295`, and the writers and readers listed below;
+  - the Ready path of the parent `0x2cbbbe0` (`0x2cbc4a2` to its epilogue store `0x2cbdb10`), its
+    output-pointer census, and the child-future drop `0x2ca5a00` it calls;
+  - the poller `0x2cb6500` from `0x2cb775a` to the selector call `0x2cb7a0f`;
+  - the reaching definitions of the selector `rdi` and the parent-call `rdi` in both pollers;
+  - eight exact FDE extents and three slots.
+- Scope excluded:
+  - the other enum arms, "network upgrade" (0), "stale" (2) and "missing" (3), apart from their definitions at
+    the join;
+  - the `[rsp+0x760]` source of the result (`0x2cc6f86`);
+  - the twin chain `0x2aeaef0` → `0x2af0660` beyond its first hop;
+  - whether the stated branch outcomes outside the enum dispatch are feasible together;
+  - execution.
+
+## Question
+
+Is the box that a poller passes to the selector `0x5a6bfb0` (and so, cloned, to `0x548ce30`) the layout-A box
+restored from the local state file?
+
+## Reproduce
+
+```sh
+python3 research/work-items/RE-010-node115-agent-tracker-poller-link/verify.py
+```
+
+`verify.py` first checks the digest, the FDE extents, the slots and the engine digest. It then:
+- walks three paths with 28 stated branch outcomes;
+- evaluates the enum dispatch on the stored tag and decodes the variant names;
+- builds five CFGs for the census;
+- compares everything with its claims and with `facts.json`;
+- reruns the analysis under seventeen one-byte patches.
+
+It takes about 15 s.
+
+## Evidence
+
+All addresses are VAs. The box is the value that the materializer slot `0x64e73a0` (RELATIVE to `0x3c13610`)
+returns at `0x2cc19ea`, called with `rdi = r15`, `rsi = rsp+0x140` and `rdx = rsp+0x1440`. Earlier packets
+cover the box's inputs:
+- `RE-017-node115-local-hardfork-materialization` and `RE-017-node115-local-json-hardfork-materialize` trace the
+  local reader's allocation through `0x26a3610` (called at `0x2cc1249`) to that `r15`.
+- `RE-010-node115-agent-tracker-restore-link` traces the JSON tracker into the box at `+0x3af0`.
+
+A call "receives" an object below when one of its argument registers points into it. A symbolic value counts
+as a pointer to offset 0 of itself.
+
+1. Loader `0x2cc1120`. "Self" is its `rsi`, saved at `[rsp]` by `0x2cc1171`. Its result pointer is `rdi`,
+   saved at `[rsp+0x98]` by `0x2cc1157`.
+
+   The walk runs from `0x2cc19d4` to `0x2cc9336` with 23 stated branches. It has three indexed operands: two
+   loads from the variant-name tables (`0x2cc136a` and `0x2cc1375`, bases `0x4588a0` and `0x60fa04`) and a
+   byte compare (`0x2cc25c1`). It has no indexed store. Along the walk:
+   - `0x2cc19f4`: `self+0xe0 = box`.
+   - `0x2cc2bbd..0x2cc2bdc`: `rbx = self+0xe0` and `rbp = 0x8000000000000001`, then a jump to the join
+     `0x2cc1295`.
+   - `0x2cc129c`/`0x2cc12a0`: `self+0x18 = 0x8000000000000001` (the tag) and `self+0x20 = box` (the payload).
+   - `0x2cc1349..0x2cc135f` computes the logged index from `self+0x18` with `rbx = 2^63` (snapshot at
+     `0x2cc1354`), the same decoding as the dispatch.
+   - The dispatch `0x2cc1457..0x2cc151d` takes `jae 0x2cc151a` and then `jne 0x2cc1649`.
+   - `0x2cc1651`: `r15 = self+0x20`. `0x2cc16ae`: `[rsp+0x20] = r15`.
+   - `0x2cc292f..0x2cc294e`: memcpy(result, `rsp+0x1e60`, 0x308), then `result+0x380 = [rsp+0x20]`, which is
+     the box. The walk then stores `+0x388..+0x3b0`, sets `al = 1` (`0x2cc2988`) and jumps to `0x2cc9332`.
+     There it stores `al` to `self+0x4e` (`r15` is self at that point), and the epilogue returns.
+
+   At the end of the walk, `result+0x380` is still the box. No call on the walk receives self, the result,
+   `rsp+0x20` or the box.
+2. Enum dispatch. The decoded sequence is:
+
+   ```
+   mov rdx, [rsp]
+   mov rax, [rdx+0x18]
+   mov rcx, rax
+   movabs rsi, 2^63
+   xor rcx, rsi
+   test rax, rax
+   mov eax, 2
+   cmovs rax, rcx
+   lea rcx, [rax-2]
+   cmp rcx, 2
+   jae 0x2cc151a          ; at 0x2cc151a:
+   test rax, rax
+   jne 0x2cc1649
+   ```
+
+   - The index is `tag ^ 2^63` when the tag's sign bit is set, and 2 otherwise.
+   - The stored tag selects index 1. The decoded condition codes then give exactly the stated outcomes (both
+     branches taken).
+   - Index 1 goes to `0x2cc1649` (clears `self+0x4a`) and falls into `0x2cc1651`. Index 0 goes to `0x2cc1523`
+     (clears `self+0x49`) and jumps to the same `r15 = self+0x20` read. Indices 2 and 3 go to `0x2cc1489`.
+   - The tables at `0x60fa04` (rel32 offsets) and `0x4588a0` (lengths) name the variants 0 `network upgrade`,
+     1 `fresh`, 2 `stale` and 3 `missing`.
+3. Loader census, from the CFG of the whole FDE:
+   - Explicit writers through a self-derived register:
+     - `self+0x20`: only `0x2cc12a0`.
+     - `self+0x18`: only `0x2cc129c`.
+     - `self+0xe0`: `0x2cc19f4` (the box) and `0x2cc20c7` (`rcx`). `0x2cc20c7` reaches
+       neither `self+0xe0` read that feeds the join (`0x2cc2bbd`, `0x2cc35d6`).
+   - The only addresses taken below `self+0x28` are `self+0x10` (`0x2cc7e57`) and `self+0x8` (`0x2cc7e77`).
+     Neither reaches the dispatch.
+   - Every path from the entry to the dispatch passes the join.
+   - At the join (predecessors `0x2cc128b`, `0x2cc2bdc` and `0x2cc39f8`), the tag `rbp` has five definitions:
+     - `0x2cc1283`: `2^63+3`;
+     - `0x2cc2bce`: `2^63+1`;
+     - `0x2cc376f`: `2^63`;
+     - `0x2cc3958`: a loaded word;
+     - `0x2cc3beb`: `2^63+1`.
+   - The payload `rbx` has five definitions:
+     - `0x2cc121c`: a stack word;
+     - `0x2cc2bbd` and `0x2cc35d6`: both `self+0xe0`;
+     - `0x2cc3985`: `rax`;
+     - `0x2cc3999`: `1`.
+   - The only store that reaches `[rsp+0x20]` at `0x2cc2949` is `0x2cc16ae`. No stack address below
+     `rsp+0x28` is taken after it.
+   - `r15` at `0x2cc16ae` has two definitions: `self+0x20` (`0x2cc1651`) and `[rsp+0x760]` (`0x2cc6f86`).
+   - The result-pointer slot has one writer, `0x2cc1157` (the entry `rdi`). It has three loads: `0x2cc292f`,
+     `0x2cc73ed` and `0x2cc9321`; the last two store tag 2 (`0x2cc73f5`, `0x2cc9329`). No other instruction
+     reads the entry `rdi`.
+4. Parent `0x2cbbbe0` Ready path. The walk runs from `0x2cbc4a2` to `0x2cbdb13`. Branch `0x2cbc4c1` is taken
+   (tag ≠ 2) and branch `0x2cbc53e` falls through.
+   - It calls the loader with `rdi = rsp+0x6a0` and `rsi = self+0x68`.
+   - It drops the child future with `0x2ca5a00(self+0x68)` at `0x2cbc4e1`.
+   - It copies the 0x3b8-byte result to `rsp+0x2d50`. It passes the byte `self+0x22` and `[box+0x18]` to the
+     slot `0x64e7468`; the box here is `[rsp+0x30d0]`, result `+0x380`. The walk continues on a zero return.
+   - It copies all 119 words to its own result at `0x2cbc559`, so its result `+0x380` is the loader's. It then
+     stores the state byte `self+0x21` (`0x2cbdb10`).
+   - The walk names the loader's result words by stack location. Apart from the loader call, no call receives
+     either result copy, and none receives the box.
+   - The parent's result-pointer slot has one writer, `0x2cbbc24`, and three loads. The loads at `0x2cbc4c8`
+     and `0x2cbdaff` are followed by tag-2 stores (`0x2cbc4d0`, `0x2cbdb07`). No other instruction reads the
+     entry `rdi`.
+   - The `rax != 0` branch to `0x2cbee73` reaches no result write and no `ret`.
+5. Child drop `0x2ca5a00` dispatches on byte `+0x4e`:
+   - 0 goes to `0x2ca5aaa`;
+   - 3 goes to `0x2ca5a9c`;
+   - 4 falls through to `0x2ca5a26`;
+   - any other value goes to `0x2ca5bb9`, which is only `add rsp, 0x60`, three pops and `ret`.
+
+   The loader stored 1 there on the walk, so the drop runs no callee and releases nothing.
+6. Poller `0x2cb6500`. The walk runs from `0x2cb775a` to `0x2cb7a0f`. Branches `0x2cb777e` and `0x2cb77e8`
+   are taken and `0x2cb7953` falls through. `rbx` below is its value at `0x2cb775a`.
+   - It calls the parent with `rdi = rsp+0x730` (`lea` at `0x2cb7761`, the only reaching definition) and
+     `rsi = rbx+0x1728`.
+   - It loads `rbp = [rsp+0xab0]`, which is result `+0x380`.
+   - It copies 0xb70 bytes from `rbx+0xb30` to `rsp+0x730`.
+   - It calls the selector slot with `rdi = rbp` and `rsi = rsp+0x730`.
+   - The only reaching definition of `rbp` at `0x2cb7a09` is `0x2cb77a4`. No call on the walk receives
+     `rsp+0xab0` or the box.
+   - In the twin `0x2aeaef0`, the only definition at `0x2aec3e9` is `[rsp+0x760]` (`0x2aec184`). That is word
+     `+0x380` of `0x2af0660`'s result, because `rdi = rsp+0x3e0` (`0x2aec141`) at the call `0x2aec151`.
+
+Controls (`facts.json`): seventeen one-byte patches each break a claim. They cover:
+- the box store and its fresh-arm read;
+- the fresh tag;
+- the payload store and load;
+- the result-slot store and load, and the result field;
+- the dispatch condition and the name-table base;
+- the parent's copy size and source, and the child drop's state compare;
+- the poller's box load, `rdi` register and parent `rsi`;
+- the twin's parent-result address.
+
+## Results and limitations
+
+- Traced along the stated paths:
+  1. The box from the materializer call `0x2cc19ea` goes to `self+0xe0`.
+  2. It then goes to `self+0x20`, with the tag "fresh".
+  3. It then goes to `[rsp+0x20]` and to loader result `+0x380`.
+  4. It then goes to parent result `+0x380`, then to the poller's `rbp`, and then to the selector's `rdi`.
+- This answers the open question: yes, on the "fresh" arm.
+  - `RE-010-node115-agent-tracker-selector-clone` shows that the selector gives `0x548ce30` a fresh box whose
+    tracker holds `0x55ea030`'s per-map results for the selector `rdi`'s `+0x3af0+0x48k`.
+  - `RE-010-node115-agent-tracker-restore-link` covers A `+0x3af0` to B `+0x4660`.
+  - Together, on this arm the layout-B AgentTracker at `+0x4660` is computed from the restored box's tracker.
+    It does not hold the restored words themselves.
+- The "network upgrade" arm reads the same `self+0x20`, but its tag source (`0x2cc376f`) and payload
+  (`0x2cc35d6`) were not walked here.
+- Assumptions:
+  - Callees return normally, preserve callee-saved registers, and write only inside the objects their
+    arguments point to.
+  - The 21 branch outcomes outside the dispatch are stated, not proven feasible together.
+  - Async state machines are traced within one invocation. Across invocations, the census shows only that
+    `self+0xe0` has no other writer that reaches the fresh-arm read.
+- Not shown:
+  - which arm a given run takes (what makes the state "fresh");
+  - the `[rsp+0x760]` result source used by the "stale" and "missing" arms;
+  - the twin chain beyond its first hop.
+- No component gate is requested. All four `l1-shared` gates stay false.
+
+Next question: what does the `[rsp+0x760]` source at `0x2cc6f86` hold? It is filled by the memcpy chain
+`rsp+0x1dd0` → `rsp+0x1d40` → `rsp+0x738` (copied at `0x2cc6f5f`). Is it another restored or fetched layout-A
+box, and does its tracker reach the selector the same way?

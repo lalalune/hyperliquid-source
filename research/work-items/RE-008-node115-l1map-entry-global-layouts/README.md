@@ -1,7 +1,7 @@
-# RE-008 node 115: thirteen global L1Map::entry instances and seven callees (users outside the l1map module)
+# RE-008 node 115: twenty global L1Map::entry instances and fourteen callees (users outside the l1map module)
 
-Status: **twenty functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
-rlib `bridge.rs`) reproduces thirteen complete global `L1Map<K, V>::entry` FDEs and seven complete std callees outside
+Status: **thirty-four functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+rlib `bridge.rs`) reproduces twenty complete global `L1Map<K, V>::entry` FDEs and fourteen complete std callees outside
 their relocation fields, with byte-equal LSDAs where the target has one. `candidate.rs` compiles
 the foundation [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) unchanged through
 `#[path]` and calls `entry` from the crate root, so `entry` is a global symbol. This complements the internal-entry
@@ -26,6 +26,13 @@ These windows count for the foundation component. This packet does not close a g
 | `0x2db3010..0x2db34b8` | 1192 | `L1Map<[u8; 20], L1Map<u64, (String, [u64; 8])>>::entry` | 14 | 64 B equal |
 | `0x3cc73d0..0x3cc7878` | 1192 | `L1Map<[u8; 20], L1Map<u64, (String, [u64; 8])>>::entry` | 14 | 64 B equal |
 | `0x4dcd720..0x4dcdbc8` | 1192 | `L1Map<[u8; 20], L1Map<u64, (String, [u64; 8])>>::entry` | 14 | 64 B equal |
+| `0x3cd2dd0..0x3cd3192` | 962 | `L1Map<NonZeroI32, [u64; 2]>::entry` | 8 | 36 B equal |
+| `0x3cd6230..0x3cd65f2` | 962 | `L1Map<NonZeroI32, [u64; 2]>::entry` | 8 | 36 B equal |
+| `0x2dbbe70..0x2dbc232` | 962 | `L1Map<NonZeroI32, u64>::entry` | 8 | 36 B equal |
+| `0x4dc7560..0x4dc7922` | 962 | `L1Map<NonZeroI32, u64>::entry` | 8 | 36 B equal |
+| `0x2db8950..0x2db8cd8` | 904 | `L1Map<[u8; 20], SS17>::entry` | 11 | 40 B equal |
+| `0x4dcb8b0..0x4dcbc38` | 904 | `L1Map<[u8; 20], SS17>::entry` | 11 | 40 B equal |
+| `0x4dcb0d0..0x4dcb458` | 904 | `L1Map<[u8; 20], SS16>::entry` | 11 | 40 B equal |
 | `0x2376cb0..0x2376f81` | 721 | `Vec<(([u8; 20], u64), [u64; 4])>::from_iter` called by `0x2db54f0` | 14 | 64 B equal |
 | `0x24c9aa0..0x24c9d61` | 705 | `VecDeque<(([u8; 20], u64), [u64; 4])>::binary_search_by` called by `0x2db54f0` | 5 | none |
 | `0x23a99d0..0x23a9b73` | 419 | `BTreeMap<([u8; 20], u64), [u64; 4]>::from_iter(VecDeque)` called by `0x2db54f0` | 9 | 28 B equal |
@@ -33,8 +40,15 @@ These windows count for the foundation component. This packet does not close a g
 | `0x38921e0..0x3892363` | 387 | `BTreeMap<u32, E3>::from_iter(VecDeque)` called by `0x3cc7880` | 9 | 28 B equal |
 | `0x388e7c0..0x388e968` | 424 | `BTreeMap<u64, W>::from_iter(VecDeque)` called by `0x3cd25c0` | 9 | 28 B equal |
 | `0x3db0ea0..0x3db1191` | 753 | `Vec<(u64, W)>::from_iter` called by `0x3cd25c0` | 14 | 64 B equal |
+| `0x4551c20..0x4551d60` | 320 | `VecDeque<(NonZeroI32, [u64; 2])>::binary_search_by` called by `0x3cd2dd0` and `0x3cd6230` | 0 | none |
+| `0x387df20..0x387e0bd` | 413 | `BTreeMap<NonZeroI32, [u64; 2]>::from_iter(VecDeque)` called by `0x3cd2dd0` | 9 | 28 B equal |
+| `0x3880090..0x388022d` | 413 | `BTreeMap<NonZeroI32, [u64; 2]>::from_iter(VecDeque)` called by `0x3cd6230` | 9 | 28 B equal |
+| `0x24c7e50..0x24c7f95` | 325 | `VecDeque<(NonZeroI32, u64)>::binary_search_by` called by `0x2dbbe70` | 0 | none |
+| `0x57f5390..0x57f54d5` | 325 | `VecDeque<(NonZeroI32, u64)>::binary_search_by` called by `0x4dc7560` | 0 | none |
+| `0x23ac100..0x23ac28d` | 397 | `BTreeMap<NonZeroI32, u64>::from_iter(VecDeque)` called by `0x2dbbe70` | 9 | 28 B equal |
+| `0x5160660..0x51607ed` | 397 | `BTreeMap<NonZeroI32, u64>::from_iter(VecDeque)` called by `0x4dc7560` | 9 | 28 B equal |
 
-* Total 17,975 bytes, 0 differences outside relocation fields (`0x4553c50` has no relocations and is raw-equal). No
+* Total 27,125 bytes, 0 differences outside relocation fields (`0x4553c50` has no relocations and is raw-equal). No
   other evidence registered these starts. The callee rows are reached through the resolved relocations of the
   matched entry bodies. The three `BTreeMap::from_iter` callees call `driftsort_main` through a GOT slot whose RELATIVE target is checked; `bridge.rs` defines `W` and `E3` and instantiates the same `from_iter` upstream so the downstream build takes that GOT form.
 * All source symbols are global (`T`). Every relocation resolves consistently: Rust callees to FDE starts, imports to
@@ -58,6 +72,13 @@ These windows count for the foundation component. This packet does not close a g
   These layout facts are read from the target disassembly (prose only, not asserted by verify.py).
 * The three 1192-byte entries take a `[u8; 20]` key and a bare nested `L1Map` value (32 bytes) whose rows have drop glue;
   the three bodies are identical outside call displacements (prose-only comparison).
+* The four 962-byte entries compare a signed 32-bit key. Their `BTreeMap::from_iter` callees store the Peekable empty
+  marker as 0, which needs a single-niche field in the row: `NonZeroI32` as key and a `NonZeroU64` value field give the same
+  entries and callees (scratch builds, not recorded), so which field carries the niche is not established.
+* A callee may be reached from any target of its layout; verify.py asserts that the relocation of the named entry resolves to it.
+* `SS17`/`SS16` are `(String, String, [u64; 17 or 16])` (184 and 176 bytes; rows 208 and 200, keys after the values at
+  0x7f0 and 0x798, read from the target disassembly). Their callees (Vec/BTreeMap `from_iter`, `BTreeMap` and `VecDeque`
+  drops) do not match with these stand-ins (scratch probe, not recorded) and are not registered here.
 * Earlier layouts came from a sweep (prose-only exploration, scratch builds not recorded). Types of the same size,
   alignment, ordering and drop behaviour compile identically. For `0x2db54f0` a 32-byte `[u8; 32]` value gave the
   same `entry` as `[u64; 4]`. For `0x3cc7880`, `u8`, `bool` and `E3` give the same `entry`. The node type names are unknown.

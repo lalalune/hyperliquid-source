@@ -87,10 +87,31 @@ class ActionSerializers(unittest.TestCase):
     def test_registered_windows_come_from_records(self):
         shard = json.loads(packet.SHARD.read_text())['windows']
         mine = [w for w in shard if w['source']['path'].startswith(packet.REL + '/')]
-        want = {r['start']: packet.window(i, r, self.image) for i, r in enumerate(self.records)}
+        called = packet.action_called(self.image, self.records)
+        again = packet.reused(self.records)
+        want = {r['start']: packet.window(i, r, self.image, called, again) for i, r in enumerate(self.records)}
         self.assertGreater(len(mine), 0)
         for window in mine:
             self.assertEqual(window, want[window['start']])
+
+    def test_library_generics_without_action_caller_are_neutral(self):
+        called = packet.action_called(self.image, self.records)
+        shard = json.loads(packet.SHARD.read_text())['windows']
+        by_start = {r['start']: r for r in self.records}
+        for w in shard:
+            if not w['source']['path'].startswith(packet.REL + '/'):
+                continue
+            r = by_start[w['start']]
+            if packet.own(r['symbol']):
+                self.assertEqual(w['component'], 'action-wire')
+                self.assertNotIn('dependency', w)
+                continue
+            self.assertEqual(w['dependency'], 'vendored-crates', w['id'])
+            if w['start'] in called:
+                self.assertEqual(w['component'], 'action-wire')
+            else:
+                self.assertEqual(w['component'], 'foundation', w['id'])
+                self.assertNotIn('Action', w['label'])
 
     def test_impl_serde_writers_are_never_registered_here(self):
         # hex.rs compiles to impl-serde's serialize_uint and serialize_raw. The five target

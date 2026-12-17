@@ -1,9 +1,8 @@
 //! Per-side walks over the spot books of an outcome asset and its pair.
 use crate::order::{flip, Book, User};
-use crate::crossing::take_own;
 use crate::market::both_sides;
 use crate::own_orders::take_level;
-use crate::pair::Pair;
+use crate::pair::{take_own, Pair};
 use hl_re006_ob_ext::{mirror, MirrorErr, OutcomeMeta, Side};
 use std::num::NonZeroU64;
 
@@ -23,14 +22,7 @@ impl std::ops::Index<usize> for Books {
 /// (layout L) and `0x5af3990` (layout M) and does not model their logic.
 #[inline]
 fn walk<const OFF: usize>(ex: &Exchange<OFF>, assets: &Pair<usize>, user: &User, side: Side, meta: &OutcomeMeta, asset: usize, limit: NonZeroU64, own: &mut Vec<(usize, u64)>) -> Pair<Result<Option<NonZeroU64>, MirrorErr>> {
-    let mut its = both_sides(|s| {
-        let (book, user) = (&ex.spot[assets[s]], *user);
-        let levels = book.sides.get(flip(s)).iter();
-        levels.map(move |(px, level)| {
-            let px = px.unsigned_abs();
-            level.view(user, px, &book.slab)
-        }).peekable()
-    });
+    let mut its = both_sides(|s| ex.spot[assets[s]].user_levels(flip(s), *user).peekable());
     let best = its.map_mut(&|s, it| match it.peek() {
         None => Ok(None),
         Some(v) => {

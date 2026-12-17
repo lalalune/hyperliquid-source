@@ -1,0 +1,36 @@
+$ python3 verify.py
+twin 0x2758990 raw-equal 255 of 287 same strings False same callees False
+twin 0x2899120 raw-equal 255 of 287 same strings False same callees False
+twin 0x2bb4720 raw-equal 255 of 287 same strings True same callees False
+twin 0x3675070 raw-equal 262 of 287 same strings False same callees False
+twin 0x3675190 raw-equal 261 of 287 same strings False same callees False
+twin 0x3692e10 raw-equal 261 of 287 same strings True same callees False
+twin 0x4d763d0 raw-equal 263 of 287 same strings False same callees True
+twin 0x4d77470 raw-equal 263 of 287 same strings False same callees True
+twin not credited: strings or callees differ (audit rule h)
+node115-fees-skip-zero-pair-rmp-548e850 0x548e850 {'bytes': 287, 'raw_equal_bytes': 261, 'relocation_qualified': True} 8 relocations bound, 287 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 287 bytes relocation-qualified
+[exit 0]
+$ python3 verify.py --build
+built _ZN20hl_node115_stake_rmp3vip1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..BuySell$GT$9serialize17h4848a4639a47ac88E 287 bytes 8 relocations
+negative control (no skip_serializing_if) BuySell::serialize sizes: [274]
+twin 0x2758990 raw-equal 255 of 287 same strings False same callees False
+twin 0x2899120 raw-equal 255 of 287 same strings False same callees False
+twin 0x2bb4720 raw-equal 255 of 287 same strings True same callees False
+twin 0x3675070 raw-equal 262 of 287 same strings False same callees False
+twin 0x3675190 raw-equal 261 of 287 same strings False same callees False
+twin 0x3692e10 raw-equal 261 of 287 same strings True same callees False
+twin 0x4d763d0 raw-equal 263 of 287 same strings False same callees True
+twin 0x4d77470 raw-equal 263 of 287 same strings False same callees True
+twin not credited: strings or callees differ (audit rule h)
+node115-fees-skip-zero-pair-rmp-548e850 0x548e850 {'bytes': 287, 'raw_equal_bytes': 261, 'relocation_qualified': True} 8 relocations bound, 287 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 287 bytes relocation-qualified
+[exit 0]
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum harness/Cargo.lock harness/Cargo.toml harness/src/main.rs
+4bb25f46d17170dc1a4b3e1f3355f5b9c6dde9464b0178b82cfe164b67a59de5  harness/Cargo.lock
+eab6b40a5ff4bb20f0e4144b46f1e7aa9e5c113955de7d9f2bd28ea7097d5508  harness/Cargo.toml
+ba46fb9e43446cadd36d6bf535e98e93da31a8b5c2e94234227592de25b7d28f  harness/src/main.rs
+$ python3 tools/byte_window_overlaps.py   (from the repository root, after registering the window)
+[exit 0, no output = no overlapping node115 windows]

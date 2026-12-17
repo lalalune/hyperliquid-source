@@ -34,13 +34,30 @@ TARGETS = [
          start=0x2aa29c0, end=0x2aa29fe, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg2$GT$",)),
     dict(name="drop_in_place of Box<T> with a 0x1158-byte T whose drop is out of line (second copy)",
          start=0x2c8e900, end=0x2c8e93e, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg3$GT$",)),
+    dict(name="drop_in_place of a struct { 24-byte no-drop prefix, Arc<A>, U with an upstream Drop impl, Z } (first copy)",
+         start=0x2aa2190, end=0x2aa21f4, symbol=(b"drop_in_place$LT$nested_future_drop..Sx$GT$",)),
+    dict(name="drop_in_place of a struct { 24-byte no-drop prefix, Arc<A>, U with an upstream Drop impl, Z } (second copy)",
+         start=0x2c8e090, end=0x2c8e0f4, symbol=(b"drop_in_place$LT$nested_future_drop..Sx2$GT$",)),
+    dict(name="drop_in_place of a struct { 24-byte no-drop prefix, hash table of 40-byte Copy entries, U with an upstream Drop impl, Z } (first copy)",
+         start=0x2aaa060, end=0x2aaa0dc, symbol=(b"drop_in_place$LT$nested_future_drop..Sy$GT$",)),
+    dict(name="drop_in_place of a struct { 24-byte no-drop prefix, hash table of 40-byte Copy entries, U with an upstream Drop impl, Z } (second copy)",
+         start=0x2c928c0, end=0x2c9293c, symbol=(b"drop_in_place$LT$nested_future_drop..Sy2$GT$",)),
+    dict(name="drop_in_place of a struct { Z, String, Wv with an upstream Drop impl over a Vec<u8> } (first copy)",
+         start=0x2ab4880, end=0x2ab4921, symbol=(b"drop_in_place$LT$nested_future_drop..Sv$LT$nested_future_drop..Zt$GT$$GT$",)),
+    dict(name="drop_in_place of a struct { Z, String, Wv with an upstream Drop impl over a Vec<u8> } (second copy)",
+         start=0x2c9a120, end=0x2c9a1c1, symbol=(b"drop_in_place$LT$nested_future_drop..Sv$LT$nested_future_drop..Zt5$GT$$GT$",)),
+    dict(name="drop_in_place of Box<enum> with a 0xe8-byte enum (u32 tag; variant 1 owns a payload with outlined drop)",
+         start=0x2aad8a0, end=0x2aad8e7, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Qe$GT$",)),
 ]
 OUT = ROOT / "work/re008-nested-future-drop"
 UNWIND_RESUME = 0x63f0a50
 DIRECT = {0x5a3a2c0: "nested_future_drop..big..$u7b$$u7b$closure", 0x5a411d0: "nested_future_drop..Outer",
           0x5a5b3b0: "nested_future_drop..F$GT$", 0x5a41a80: "nested_future_drop..Outer$GT$",
           0x5b0aa00: "nested_future_drop..Bg$GT$", 0x2a973a0: "nested_future_drop..Bg2$GT$",
-          0x2c85400: "nested_future_drop..Bg3$GT$"}
+          0x2c85400: "nested_future_drop..Bg3$GT$", 0x2a931a0: "nested_future_drop..Zt$GT$",
+          0x2c820f0: "nested_future_drop..Zt2$GT$", 0x2abbcc0: "nested_future_drop..Zt$GT$",
+          0x2c9f2c0: "nested_future_drop..Zt5$GT$", 0x2ab9910: "..Wv$GT$", 0x2c9d5b0: "..Wv$GT$",
+          0x2a95c40: "nested_future_drop..Pl$GT$"}
 KINDS = dict([(2, 'PC32'), (4, 'PLT32'), (9, 'GOTPCREL'), (41, 'GOTPCRELX'), (42, 'REX_GOTPCRELX')])
 
 

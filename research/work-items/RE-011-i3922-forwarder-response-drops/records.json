@@ -6,11 +6,11 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, tikv-jemallocator 0.6.0, hyper 0.14.16 (client http1 http2 stream), http 0.2.12, h2 0.3.27, bytes 1.11.1, futures 0.3.31; module md2 holds the Request/Parts/Uri drop users",
  "summary": {
-  "windows": 12,
-  "total_bytes": 2353,
-  "raw_equal_bytes": 1990,
-  "relocation_bytes": 384,
-  "relocation_qualified_windows": 12,
+  "windows": 14,
+  "total_bytes": 2673,
+  "raw_equal_bytes": 2272,
+  "relocation_bytes": 428,
+  "relocation_qualified_windows": 14,
   "non_relocation_differences": 0
  },
  "records": [
@@ -840,6 +840,116 @@
     "0x174b962"
    ],
    "caller_note": "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e; called by 0x174eff0"
+  },
+  {
+   "symbol_key": "3md38drop_fut17h",
+   "type": "drop_in_place of the hyper::body::to_bytes::<&mut hyper::Body> future (rebuilt as md3::drop_fut)",
+   "start": 24433312,
+   "end": 24433406,
+   "source_offset": 2353,
+   "start_va": "0x174d2a0",
+   "end_va": "0x174d2fe",
+   "size": 94,
+   "target_body_sha256": "ea0a0a7ce0d18a380b8c7185dd6b921f1d818ec0902c7bab834480bb103386a5",
+   "source_body_sha256": "571a74d6f475f2c10478e5de7a44d39054a1d10a696ab4b20861c4d54a533a0e",
+   "raw_equal_bytes": 86,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 40,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 90,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174b620",
+    "0x174b72d"
+   ],
+   "caller_note": "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e"
+  },
+  {
+   "symbol_key": "3md46drop_t17h",
+   "type": "drop_in_place::<tokio::time::Timeout<to_bytes::<&mut hyper::Body> future>> (rebuilt as md4::drop_t)",
+   "start": 24434896,
+   "end": 24435122,
+   "source_offset": 2447,
+   "start_va": "0x174d8d0",
+   "end_va": "0x174d9b2",
+   "size": 226,
+   "target_body_sha256": "cf570ccef71e9066c6b3122f4a825605418435bc9876e5f88fae0c0997cf0cea",
+   "source_body_sha256": "fff756780060c56a34cc58c412788c529841041bc75758411e774957453a2711",
+   "raw_equal_bytes": 196,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 52,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 131,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 148,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 167,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 185,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 193,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 208,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 216,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 222,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174a7a8",
+    "0x174ae22",
+    "0x174b859",
+    "0x174dc7b"
+   ],
+   "caller_note": "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e; also called by 0x174dc60"
   }
  ]
 }

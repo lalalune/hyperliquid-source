@@ -6,6 +6,7 @@ pub mod block_actions;
 mod bridge_ledger;
 mod checkpoint_dir;
 pub mod cli;
+mod delegation;
 pub mod engine;
 pub mod gossip;
 pub mod http_server;
@@ -14,6 +15,7 @@ pub mod l4_snapshot;
 mod ledgers;
 pub mod leverage;
 pub mod loopback_sync;
+mod modify;
 #[cfg(unix)]
 pub mod offline;
 pub mod open_orders;

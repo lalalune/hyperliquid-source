@@ -78,21 +78,26 @@ The same limitation applies: fields with a different destination are unverified 
 
 | Metric | Value |
 | --- | ---: |
-| Accepted twins | 565 |
-| Bytes compared | 118,181 |
-| Raw-equal bytes | 103,306 |
+| Accepted twins | 517 |
+| Bytes compared | 88,427 |
+| Raw-equal bytes | 77,899 |
 | Raw-equal whole windows | 0 |
-| Canonical windows reused | 155 |
-| Relocation fields | 3,881 |
-| Fields resolving to the canonical's own destination | 2,501 |
+| Canonical windows reused | 130 |
+| Relocation fields | 2,758 |
+| Fields resolving to the canonical's own destination | 1,692 |
 | Twins whose every destination equals the canonical | 106 |
 | Rejected trials: non-relocation byte difference | 1,001 |
 | Rejected trials: text destination is not an FDE start | 4 |
-| Length range (bytes) | 25 to 10,621 |
+| Dropped: strict component (action-wire), a relocation destination differs | 48 |
+| Length range (bytes) | 25 to 951 |
 
-By canonical component (twins / bytes): action-wire 60 / 32,466; evm-rpc 160 / 24,150; abci 101 / 22,867; consensus 122 / 12,766; dex-registry 14 / 7,009; risk 9 / 4,637; transport 10 / 2,990; bridge 16 / 2,645; exchange 16 / 2,407; storage 29 / 2,198; assets 12 / 1,768; orderbook 2 / 936; info-api 5 / 523; vaults 1 / 301; node-runtime 3 / 294; serialization 3 / 174; constants 2 / 50.
+By canonical component (twins / bytes): evm-rpc 160 / 24,150; abci 101 / 22,867; consensus 122 / 12,766; dex-registry 14 / 7,009; risk 9 / 4,637; transport 10 / 2,990; action-wire 12 / 2,712; bridge 16 / 2,645; exchange 16 / 2,407; storage 29 / 2,198; assets 12 / 1,768; orderbook 2 / 936; info-api 5 / 523; vaults 1 / 301; node-runtime 3 / 294; serialization 3 / 174; constants 2 / 50.
 
-The limitations above apply in full. Component attribution is inherited from the canonical and is not caller-proven. When several canonicals of different components match, the first one by canonical start is used. On the second run (more canonicals registered), 73 of the first 393 twins switched canonical and 70 changed component, for example 18 from assets to abci. Treat per-component twin counts as allocations, not ownership. 1,380 relocation fields reach a destination other than the canonical's own, so those twins are distinct monomorphizations whose callee/data identity is unverified, and each label says so. These windows add relocation-qualified bytes. They do not recover source for the differing callees, and no gate changes.
+The limitations above apply in full. Component attribution is inherited from the canonical and is not caller-proven. When several canonicals of different components match, the first one by canonical start is used. On the second run (more canonicals registered), 73 of the first 393 twins switched canonical and 70 changed component, for example 18 from assets to abci. Treat per-component twin counts as allocations, not ownership. 1,066 relocation fields reach a destination other than the canonical's own, so those twins are distinct monomorphizations whose callee/data identity is unverified, and each label says so. These windows add relocation-qualified bytes. They do not recover source for the differing callees, and no gate changes.
+
+### Strict twin rule for action-wire (audit follow-up, 2026-12-17)
+
+The audit of 2026-12-17 found action-wire twins that credit source to functions the source does not produce. node115-fde-comptwin-36b1600 (10,621 B) and node115-fde-comptwin-2bcbbf0 (10,613 B) reused the RE-010 Action serializer build of 0x36b3f80/0x2bce570, but none of their 90 call destinations coincide with the canonical ones and the jump-table base differs. They are other serializer instantiations (0x36b1600 is the full Action::serialize), and no committed source builds them. Eight Serialize-for-Cancel/Side/BuilderShare/TwapDetails/TwapTrigger twins load string literals other than those the compiled source writes. AGENTS rule (h) allows twin reuse only when call destinations, jump tables and referenced .rodata literals equal those of the canonical. `rebuild.py --component` now applies a strict filter to canonicals whose component is listed in `STRICT_COMPONENTS` (currently `action-wire`): a twin is rejected when any relocation field resolves to a destination other than the canonical destination. The filter applies in the search path and in the `--reregister` path. The rerun dropped 48 action-wire twins (29,754 B compared). The 12 action-wire twins kept (2,712 B) have every relocation destination equal to the canonical. Other components keep the earlier rule; their owners decide whether to join `STRICT_COMPONENTS`. Raw log: the last section of `offline.log`.
 
 ## Destination check (negative result)
 
@@ -112,3 +117,11 @@ Only 38 twins have every differing `.text` destination in a window with the same
 ## Next question
 
 Open: the 791 unregistered `.text` destination fields above (481 + 310) are candidate windows. For the 1,086 twins with differing destinations, resolve each differing destination to a registered window, or record it as an unregistered FDE, so that relocation identity can be upgraded from section-level to function-level.
+
+## Strict rule (h) for abci canonicals (#3923)
+
+Audit finding (2026-12-17): relocation masking let component twins that load different string literals or call different functions be credited as copies of an abci canonical. Example: `node115-fde-comptwin-14d3480`, credited as the abci "state diagnostic quoted duration" formatter (0x2772a90), loads a different `.rodata` literal (0x459bb0 instead of 0x458ea8) and calls 0x15eb2a0 instead of 0x24a7ad0.
+
+`abci` is now in `STRICT_COMPONENTS` in `rebuild.py`, next to `action-wire`. The `--component --reregister` rerun drops 93 twins of abci canonicals (21,231 B, 19,622 raw-equal B). The component shard goes from 517 twins / 88,427 B to 424 twins / 67,196 B. The 8 abci twins that resolve every site alike (1,636 B) stay.
+
+`rule_h_abci.py` checks this independently. It recomputes both destinations of every PC-relative relocation field from the node #115 bytes, compares them with the recorded `relocation_destinations` and asserts that every remaining abci record resolves alike. `rule-h-abci-before.json` is the same computation on the records before the rerun: it lists the 93 retired twins with their differing sites. Its count (93 records, 21,231 B) equals the rebuild.py drop. Raw run in `offline.log`.

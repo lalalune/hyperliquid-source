@@ -115,6 +115,52 @@ pub fn g_p20_l_b(m: &mut L1Map<[u8; 20], L1Map<u64, (String, [u64; 8])>>, k: &[u
     m.len()
 }
 
+#[unsafe(no_mangle)]
+pub fn g_i32_q2_a(m: &mut L1Map<std::num::NonZeroI32, [u64; 2]>, k: &std::num::NonZeroI32, v: &[u64; 2]) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_i32_q2_b(m: &mut L1Map<std::num::NonZeroI32, [u64; 2]>, k: &std::num::NonZeroI32, v: &[u64; 2]) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn g_i32_u64_a(m: &mut L1Map<std::num::NonZeroI32, u64>, k: &std::num::NonZeroI32, v: &u64) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_i32_u64_b(m: &mut L1Map<std::num::NonZeroI32, u64>, k: &std::num::NonZeroI32, v: &u64) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+use bridge::{SS16, SS17};
+
+#[unsafe(no_mangle)]
+pub fn g_p20_ss17_a(m: &mut L1Map<[u8; 20], SS17>, k: &[u8; 20], v: &SS17) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_p20_ss17_b(m: &mut L1Map<[u8; 20], SS17>, k: &[u8; 20], v: &SS17) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn g_p20_ss16_a(m: &mut L1Map<[u8; 20], SS16>, k: &[u8; 20], v: &SS16) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_p20_ss16_b(m: &mut L1Map<[u8; 20], SS16>, k: &[u8; 20], v: &SS16) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
 /// Links the upstream crate (bridge.rs), whose driftsort_main the downstream BTreeMap::from_iter reuses.
 pub use bridge::up;
 

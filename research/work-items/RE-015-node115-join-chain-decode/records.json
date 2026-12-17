@@ -1000,6 +1000,70 @@
    "err"
   ]
  },
+ "gossip_config_chain": {
+  "callers": {
+   "0x48d0280": [
+    "call 0x50dbf7b in 0x50dbcb0"
+   ],
+   "0x50dbcb0": [
+    "call 0x57d263d in 0x57d25e0",
+    "call 0x57d304d in 0x57d2f80"
+   ]
+  },
+  "chain_rows": [
+   [
+    "0x48d068d",
+    "cmp byte ptr [rsp + 0x40], 4",
+    "807c244004"
+   ],
+   [
+    "0x48d06a0",
+    "call 0x478c610",
+    "e86bbfebff"
+   ],
+   [
+    "0x48d18f4",
+    "call 0x478c610",
+    "e817adebff"
+   ]
+  ],
+  "closure_sizes_reaching_0x48d0280": {
+   "0x57d25e0": 905,
+   "0x57d2f80": 1233
+  },
+  "closure_sizes_without_them": {
+   "0x3c13610": 3924,
+   "0x4d99190": 29954,
+   "0x56467d0": 4946
+  },
+  "field_names": {
+   "chain": [
+    "0x48d15b0",
+    "0x90e9a5"
+   ],
+   "n_gossip_peers": [
+    "0x48d2113",
+    "0x90f982"
+   ],
+   "reserved_peer_ips": [
+    "0x48d206b",
+    "0x90f971"
+   ],
+   "root_node_ips": [
+    "0x48d1169",
+    "0x90f957"
+   ],
+   "split_client_blocks": [
+    "0x48d2017",
+    "0x90f990"
+   ],
+   "try_new_peers": [
+    "0x48d154a",
+    "0x90f964"
+   ]
+  },
+  "type_string_after_fields": "struct GossipConfigInner"
+ },
  "join_compare": [
   [
    "0x5646b9f",

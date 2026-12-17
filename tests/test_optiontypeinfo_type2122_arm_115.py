@@ -217,11 +217,27 @@ class TestSerializer(unittest.TestCase):
 
 
 class TestBoundariesAndStatus(unittest.TestCase):
-    def test_parser_rejects_unmodeled_trim_and_nested_inputs(self):
-        for value in (" k=v", "k=v ", "k=\tv", "k={x=y;z=w}",
-                      "{{k=v}}", "{}", "k=é", "k=\x00"):
-            with self.subTest(value=value), self.assertRaises(ValueError):
-                parse_map(value)
+    def test_parser_uses_shared_trim_and_nested_value_rules(self):
+        # The shared 0x60c1190 model: trim 0x61d11f0 keeps the last
+        # character of an all-whitespace key, the tokenizer
+        # 0x60b97f0 skips leading value whitespace and runs a braced
+        # value to its matching brace, and outer braces strip while
+        # the trimmed length exceeds two.
+        self.assertEqual(parse_map(" k=v "), (True, {"k": "v"}))
+        self.assertEqual(parse_map("k=\tv"), (True, {"k": "v"}))
+        self.assertEqual(parse_map("a=1; =2"),
+                         (True, {"a": "1", " ": "2"}))
+        self.assertEqual(parse_map("k={x=y;z=w}"),
+                         (True, {"k": "x=y;z=w"}))
+        self.assertEqual(parse_map("{{k=v}}"), (True, {"k": "v"}))
+        self.assertEqual(parse_map("{}"),
+                         (False, (4, "Unexpected char in key")))
+        self.assertEqual(
+            parse_map("k={x=y"),
+            (False, (4, "Mismatched curly braces for nested options")))
+        self.assertEqual(
+            parse_map("k={x=y}z"),
+            (False, (4, "Unexpected chars after nested options")))
 
     def test_flat_map_empty_and_duplicate_values(self):
         self.assertEqual(parse_map(""), (True, {}))

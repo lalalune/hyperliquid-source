@@ -32,7 +32,7 @@ def portable(symbol):
 
 def compile_probe(directory):
     env = {**os.environ, 'CARGO_TARGET_DIR': str(directory), 'RUSTFLAGS': '-Csymbol-mangling-version=v0'}
-    subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--locked', '--', '-Ccodegen-units=16', '-Csave-temps'],
+    subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--locked', '--target', 'x86_64-unknown-linux-gnu', '--', '-Ccodegen-units=16', '-Csave-temps'],
                    cwd=HERE, env=env, check=True)
 
 
@@ -58,7 +58,7 @@ def constant(obj, name):
 def functions(directory):
     """Every compiled function with one body, as (code, relocations, exception table, constants)."""
     found, repeated, objects = {}, set(), []
-    for path in sorted((Path(directory)/'release/deps').glob('l1map_rows_probe-*.o')):
+    for path in sorted((Path(directory)/'x86_64-unknown-linux-gnu/release/deps').glob('l1map_rows_probe-*.o')):
         if path.read_bytes()[:4] != b'\x7fELF':
             continue
         obj = insert.Object(path)

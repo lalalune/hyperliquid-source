@@ -1,7 +1,7 @@
-# RE-008 node 115: eight L1Map::entry instances and three callees from one layout sweep
+# RE-008 node 115: nine L1Map::entry instances and three callees from layout sweeps
 
-Status: **eleven functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
-rlib `bridge.rs`) reproduces eight complete `L1Map<K, V>::entry` FDEs (six layouts) and three complete std callees
+Status: **twelve functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+rlib `bridge.rs`) reproduces nine complete `L1Map<K, V>::entry` FDEs (seven layouts) and three complete std callees
 of the String-key instance, outside
 their relocation fields, with byte-equal LSDAs where the target has one. The `L1Map` source is
 [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) **verbatim**. verify.py asserts that
@@ -22,11 +22,12 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
 | `0x3ccabb0..0x3ccaf89` | 985 | `L1Map<u64, [u64; 3]>::entry` | 8 | 36 B equal |
 | `0x3cd7aa0..0x3cd7e79` | 985 | `L1Map<u64, [u64; 6]>::entry` | 8 | 36 B equal |
 | `0x2db2090..0x2db23e4` | 852 | `L1Map<[u8; 32], (String, String, String)>::entry` | 11 | 40 B equal |
+| `0x3ccb770..0x3ccbba4` | 1076 | `L1Map<[u8; 20], M80>::entry`, `M80 = (L1Map<u64, [u64; 11]>, [u64; 6])` | 11 | 40 B equal |
 | `0x3dd33c0..0x3dd3672` | 690 | `Vec<(String, [u8; 20])>::from_iter` called by `0x3cc9c90` | 16 | 76 B equal |
 | `0x4556ea0..0x4557162` | 706 | `VecDeque<(String, [u8; 20])>::binary_search_by` called by `0x3cc9c90` | 5 | none in target or source |
 | `0x38825b0..0x3882740` | 400 | `BTreeMap<String, [u8; 20]>::from_iter(VecDeque)` called by `0x3cc9c90` | 9 | 28 B equal |
 
-* Total 10,604 bytes, 0 differences outside relocation fields in every row. None of the eleven starts had a
+* Total 11,680 bytes, 0 differences outside relocation fields in every row. None of the twelve starts had a
   registered window before this packet (verify.py asserts that no other evidence registers them).
 * Every relocation resolves consistently within its body. Rust callees go to FDE starts. Imports go to the
   `_Unwind_Resume` PLT stub and to GOT slots: `memcmp` (GLOB_DAT), and `_rjem_sdallocx`, `_rjem_malloc`, `handle_error`
@@ -43,6 +44,10 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
 
 ## Inferences
 
+* `0x3ccb770` (row stride 104 = 20 + 4 + 80, leaf `len` at 0x456, keys after the values at 0x378; read from the target
+  disassembly, prose only) frees its value rows without a per-row drop call, but a plain 80-byte value (`[u64; 10]`)
+  compiles to a different, 1103-byte body (scratch build, not recorded); `M80`, an 80-byte value that starts with a nested map of
+  plain rows, reproduces it.
 * Each layout is a stand-in chosen by a layout sweep (prose-only exploration, scratch builds not recorded). Other
   key/value types with the same size, alignment, ordering and drop behaviour would compile identically. Pairs that
   differ only in value type gave the same code, for example `u64` and `Option<u32>` for `0x2db7040`. For `0x2db2090`,

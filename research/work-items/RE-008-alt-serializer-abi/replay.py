@@ -17,6 +17,17 @@ LOCATIONS = {"add": (2022, 9), "sub": (2032, 9), "unreachable_site": (664, 42)}
 CALLEES = {"reserve": "do_reserve_and_handle", "slice": "BufMut$GT$9put_slice",
            "key": "serde_core..ser..SerializeMap$GT$13s"}
 
+# Parallel placements from the same predecessor. Pin the complete active
+# and replayed registry rows, in that order. Historical rows come from
+# e2f0a6d879fb26e84f82cc548b3a8b8f18437097.
+SIBLINGS = {
+    0x29ac100: "bb14f5ad80bd9266df582ddd54c34b967fcc6bef560b6c003cb3316f57ce45b6",
+    0x29ac350: "2632c43c5818ccae6e94cbc0bdc1032094417ee088c512fded55faee6cb279c3",
+    0x2ed6430: "ce3b1c871a0757df3d9add13f98bdc4531c4db6fcb4c7561680b5794fa4ef1e4",
+    0x2ed8120: "7bb50bbaaf2a0e3a5a29ed114a1889f7c056cbc42868ac9f2ddde302561d629d",
+    0x2ed8270: "c76f9f8ca96b388bfe840b8e532432790390d33da19b0e1acc86eeecbac4e6b0",
+}
+
 
 def classify(code, field):
     """Recognize argument setup and result tests in unlinked compiler code."""
@@ -136,7 +147,7 @@ def replay(write=False):
     check(sha(image) == DIGEST, "wrong target")
     t = V["Target"](image)
     registry = ROOT / "research/byte-windows.json"
-    reg = json.loads(registry.read_bytes())
+    reg = json.loads(registry.read_bytes()) if write else V["byte_progress"].load_registry(ROOT)
     windows = reg["windows"]
     indices = {r["start"]: i for i, r in enumerate(windows)}
     source = (ROOT / P["CODE"]).read_bytes()
@@ -153,7 +164,11 @@ def replay(write=False):
             continue
         i = indices[a]
         current = windows[i]
-        old = current["prior_candidate"] if current["evidence"] == REPORT else current
+        if current["evidence"] == P["PEER"]:
+            current = P["predecessor"](current, REPORT, write)
+        if a in SIBLINGS:
+            check(not write, "cannot overwrite parallel placement")
+        old = current["prior_candidate"] if current["evidence"] == REPORT or a in SIBLINGS else current
         check(old["evidence"] == P["REPORT"] and old["id"] == r["id"], "prior candidate")
         check(t.fde_extent(a) == (a, b) == (old["start"], old["end"]), "extent")
         pos = r["source_offset"]
@@ -189,7 +204,9 @@ def replay(write=False):
         src = dict(path=CODE, encoding="binary", offset=len(linked), body_sha256=sha(body))
         ref = dict(path=REPORT, pointer=["records", len(results), "relocations"]) if residual else None
         new = dict(old, prior_candidate=old, source=src, evidence=REPORT, relocations=ref)
-        if write:
+        if a in SIBLINGS:
+            P["check_pair"](current, new, SIBLINGS[a])
+        elif write:
             windows[i] = new
         else:
             check(new == current, "registration drift")

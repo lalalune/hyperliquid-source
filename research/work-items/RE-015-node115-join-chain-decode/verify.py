@@ -8,7 +8,9 @@ result with the local chain byte (cmp at 0x5646ba8). This script re-derives, fro
      RE-015-node115-locus-chain-field-and-gate traced, is entered only below the state.rs file
      reader 0x422e410. The transitive callees of the joined thread's closure body 0x4d99190 hold
      their own copies 0x4bacee0 -> 0x49da420 -> (0x4827e70) -> 0x49abeb0 -> 0x478c610 and no member
-     of the 0x422e410 family.
+     of the 0x422e410 family. The only other caller of 0x478c610, 0x48d0280, decodes GossipConfigInner
+     (field-name strings) and is outside the closures of 0x4d99190, the join helper 0x56467d0 and the
+     builder 0x3c13610, while the same walk reaches it from its callers' callers.
   2. Copy chain (CFG with jump tables, value-set constants, path-split must-taint): the byte that
      0x478c610 returns (named and positional arms) reaches Locus +0xb9a in 0x49abeb0; Locus +0xb9a
      (seq arm) and the map visitor's result +0xb9a reach Exchange +0xb9a in 0x49da420; Exchange
@@ -876,6 +878,56 @@ def text_of(ins):
     return f'{ins.mnemonic} {ins.op_str}'.strip()
 
 
+# 0x48d0280, the only caller of 0x478c610 outside Locus, builds these field names as error &str values:
+# lea rax, [rip + name]; mov qword ptr [rsp + 0x10], rax; mov qword ptr [rsp + 0x18], len
+GOSSIP_FIELDS = [(0x48d1169, 'root_node_ips'), (0x48d154a, 'try_new_peers'), (0x48d15b0, 'chain'),
+                 (0x48d206b, 'reserved_peer_ips'), (0x48d2113, 'n_gossip_peers'), (0x48d2017, 'split_client_blocks')]
+GOSSIP_CALLERS = {0x48d0280: ['call 0x50dbf7b in 0x50dbcb0'],
+                  0x50dbcb0: ['call 0x57d263d in 0x57d25e0', 'call 0x57d304d in 0x57d2f80']}
+
+
+def gossip_config_chain(view, thread_reach):
+    """The other 0x478c610 caller 0x48d0280 decodes GossipConfigInner: its `chain` field has a named arm
+    (duplicate check, call 0x48d06a0) and a positional arm (call 0x48d18f4). 0x48d0280 is entered only from
+    0x50dbcb0, and neither is in the closures of the joined thread 0x4d99190, the join helper 0x56467d0 or
+    the builder 0x3c13610 (direct and RELATIVE-slot calls)."""
+    _s, _e, rows, index = view.insns(0x48d0280)
+    names = {}
+    for at, name in GOSSIP_FIELDS:
+        lea, ptr, size = rows[index[at]:index[at] + 3]
+        va = lea.address + lea.size + lea.operands[1].mem.disp
+        need(lea.mnemonic == 'lea' and lea.operands[1].mem.base == x86.X86_REG_RIP and
+             text_of(ptr) == 'mov qword ptr [rsp + 0x10], rax' and size.mnemonic == 'mov' and
+             size.operands[0].type == x86.X86_OP_MEM and size.operands[0].mem.disp == 0x18 and
+             size.operands[1].type == x86.X86_OP_IMM and size.operands[1].imm == len(name),
+             f'{at:#x}: field-name &str for {name}')
+        off = view.img.offset(va)
+        need(bytes(view.blob[off:off + len(name)]) == name.encode(), f'{va:#x} does not hold {name}')
+        names[name] = [hex(at), hex(va)]
+    after = view.img.offset(int(names['split_client_blocks'][1], 16) + len('split_client_blocks'))
+    type_name = bytes(view.blob[after:after + len('struct GossipConfigInner')])
+    need(type_name == b'struct GossipConfigInner', f'type string {type_name}')
+    rows_ = [[hex(va), t, expect_insn(view, va, t)] for va, t in (
+        (0x48d068d, 'cmp byte ptr [rsp + 0x40], 4'), (0x48d06a0, 'call 0x478c610'), (0x48d18f4, 'call 0x478c610'))]
+    refs = census(view, set(GOSSIP_CALLERS))
+    for t, want in GOSSIP_CALLERS.items():
+        need(refs[t] == sorted(want), f'census {t:#x}: {refs[t]}')
+    closures, positive = {}, {}
+    for root in (0x4d99190, 0x56467d0, 0x3c13610):
+        reach = thread_reach if root == 0x4d99190 else closure(view, root)[0]
+        hit = sorted(hex(f) for f in GOSSIP_CALLERS if f in reach)
+        need(not hit, f'gossip config decoder reachable from {root:#x}: {hit}')
+        closures[hex(root)] = len(reach)
+    # positive control: the same closure walk reaches 0x48d0280 from each caller of 0x50dbcb0
+    for root in (0x57d25e0, 0x57d2f80):
+        reach = closure(view, root)[0]
+        need(0x48d0280 in reach and 0x478c610 in reach, f'closure of {root:#x} misses 0x48d0280')
+        positive[hex(root)] = len(reach)
+    return {'field_names': names, 'type_string_after_fields': type_name.decode(), 'chain_rows': rows_,
+            'callers': {hex(t): refs[t] for t in sorted(refs)}, 'closure_sizes_without_them': closures,
+            'closure_sizes_reaching_0x48d0280': positive}
+
+
 def expect_insn(view, va, text):
     ins = view.at(va)
     need(text_of(ins) == text, f'{va:#x}: expected "{text}", found "{text_of(ins)}"')
@@ -943,6 +995,7 @@ def static_records(view, stages=STAGES):
         rec['closure_from_0x4d99190'] = {'functions': len(reach), 'not_fde_starts_or_undecodable': skipped,
                                          'family_s_members_reached': hit,
                                          'family_p_members_reached': sorted(hex(t) for t in FAMILY_P if t in reach)}
+        rec['gossip_config_chain'] = gossip_config_chain(view, reach)
 
     if 'join_compare' in stages:
         # the join helper's compare reads the value the builder slot returns; the builder slot and the

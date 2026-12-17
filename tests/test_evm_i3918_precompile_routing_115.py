@@ -61,7 +61,7 @@ class TestEvmPrecompileRouting115(unittest.TestCase):
 
         packet_rel = "research/work-items/RE-011-i3918-precompile-routing"
         new_ids = {r["id"] for r in records["records"]}
-        existing_ids = {w["id"] for w in base_reg["windows"]}
+        existing_ids = {w["id"] for w in bp.load_registry(REPO_ROOT)["windows"]}
 
         if not new_ids.issubset(existing_ids):
             base_reg["evidence_sha256"][f"{packet_rel}/bodies.bin"] = bodies_sha

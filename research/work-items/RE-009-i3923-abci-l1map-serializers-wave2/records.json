@@ -16,7 +16,8 @@
     "overflow-checks=true",
     "-C",
     "codegen-units=1",
-    "--emit=obj"
+    "--emit=obj",
+    "--target=x86_64-unknown-linux-gnu"
   ],
   "forbid_unsafe_code": true,
   "double_build_deterministic": true,

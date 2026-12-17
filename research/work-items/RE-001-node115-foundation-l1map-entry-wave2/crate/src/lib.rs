@@ -7,7 +7,7 @@
 //!   niche value 2.
 //! - `0x3f189f0` (419 B): `Entry::or_insert_with<K16E2, V56, F>`. The closure calls an out-of-line
 //!   56-byte constructor with the constant 3 and one captured reference. `mk` stands in for the
-//!   node #115 callee at `0x36738e0`; that callee is not identified here.
+//!   node #115 callee at `0x36738e0`, BucketWindow::new (RE-001-node115-bucket-window-identity).
 //!
 //! The `*_oi` and `*_vi` callers keep the B-tree and `VecDeque` insertions out of line, as in the
 //! target. Key and value carriers are inferred from target loads and stores; names are not claimed.

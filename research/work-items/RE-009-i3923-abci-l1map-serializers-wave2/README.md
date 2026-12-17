@@ -20,3 +20,13 @@ Clean-room Node `#115` (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c
 python3 -O research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/verify.py --self-test --rebuild
 python3 -O -m unittest -v tests/test_abci_i3923_l1map_serializers_wave2_115.py
 ```
+
+## Review follow-up: one body per window, explicit target, raw log (#3923)
+
+Audit finding (2026-12-17): the 71 records come from 35 distinct compiled bodies. 36 windows reused a body already credited at another address. In the source the callees are `black_box` stubs (`write_str_stub`, `collect_map_sN`), so a second copy of a body says nothing about its own callees. In all 36 copies, at least one relocation-masked site resolves to a different destination than in the first record of its group.
+
+`rule_h_dups.py` recomputes both destinations of every PC-relative relocation field from the node #115 bytes. It groups the records by `source_offset` and compares each later copy with the first record of its group. With `--apply` it deregistered the 36 differing copies (9,743 B, 9,427 raw-equal B) from `research/byte-windows/fp-abci.json`. `rule-h-dups.json` lists them with their differing sites. The registry now holds **35 windows (9,566 B)**: the first record of each body group. `records.json` still holds all 71 comparisons, and none of them has a non-relocation byte difference. The 36 later copies are shape-equal only, and their callee identity is unverified.
+
+Even the 35 kept windows bind their relocation fields only as masked fields, so their callees are not identified beyond the stub types in the source.
+
+`verify.py` now passes `--target=x86_64-unknown-linux-gnu` to rustc 1.95.0. With it the rebuild gives a byte-identical `bodies.bin`; in `records.json` only the recorded `rustc_flags` changed. `offline.log` is the raw log of the toolchain version, the rebuild, the self-test, the rule (h) run and the packet test. The MANIFEST now lists 9 files.
