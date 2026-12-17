@@ -1,8 +1,11 @@
-# RE-011: node #115 CoreWriter action argument decoders
+# RE-010: node #115 `utils::abi_decode` instances for the CoreWriter arguments
 
-Issues #3918 and #3914, component `evm`. Target: Linux x86-64 node #115, SHA-256
+Issue #3914, component `l1-shared`; the caller belongs to `evm` (#3918). Target: Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
 The binary is only read, never executed.
+
+This packet replaces `RE-011-node115-evm-core-writer-decoders` (commit `4d09e43db2`), which credited the same 14
+windows to `evm`. The compiled bodies are identical; only the owner and the names changed.
 
 **Question:** what source produces the CoreWriter argument decoders at `0x38d3880..0x38d7f11`, which
 `RE-011-node115-evm-identity-batch-4` typed but left unmatched?
@@ -13,13 +16,13 @@ The binary is only read, never executed.
 ## Source form
 
 ```rust
-fn guarded<T>(decode: impl FnOnce() -> alloy_sol_types::Result<T>) -> Option<T> {
+fn abi_decode<T>(decode: impl FnOnce() -> alloy_sol_types::Result<T>) -> Option<T> {
     match catch_unwind(AssertUnwindSafe(decode)) {
         Ok(result) => result.ok(),
         Err(payload) => { argument_summary(); panic_message(payload); None }
     }
 }
-guarded(|| <(Uint<32>, Uint<64>)>::abi_decode_sequence_validate(input))
+abi_decode(|| <(Uint<32>, Uint<64>)>::abi_decode_sequence_validate(input))
 ```
 
 | Action | Function | Arguments | Bytes |
@@ -55,7 +58,11 @@ The action numbers come from the dispatch table read by `RE-011-node115-evm-iden
 - `abi_decode_sequence_validate` fits all tuples. `abi_decode_validate` gives other sizes for tuples of three
   or more words, and `abi_decode_params_validate` for three words. The one- and two-word decoders cannot tell
   the first two apart (`offline.log`).
-- The names `guarded` and `panic_message` are ours. The string is unused, which suggests a removed or disabled
+- Ownership by `l1/src/utils.rs` is inferred, not proven for each body. The sibling `0x38d3310` has the same
+  panic path, and its caller passes it the string `utils::abi_decode` (`0x434687d..0x4346898`). The neighbours
+  `0x38d3100` and `0x38d7f20` hold the source locations `utils.rs:19:42` and `utils.rs:121:5`. Only the
+  argument types belong to CoreWriter. The evidence was pointed out by the l1-shared lead.
+- The name `panic_message` is ours. The string is unused, which suggests a removed or disabled
   log call; that is a guess.
 - The decoders return plain tuples here. A struct with the same field layout would compile alike.
 
@@ -66,14 +73,14 @@ The action numbers come from the dispatch table read by `RE-011-node115-evm-iden
 - `0x452a890` (541 bytes), `0x1560a40` and `0x3918580` (140 bytes) are compared only as call targets; their
   bodies in this build differ from the target.
 - `0x38d3490` `(address,string)` and `0x38d3310` (one 256-bit word, called from `0x4346898`) are not matched.
-- The dispatcher `0x38bf120`, linked placement and unwind tables are not compared. The `evm` gate stays false.
+- The dispatcher `0x38bf120`, linked placement and unwind tables are not compared. The `l1-shared` identity gate stays false.
 
 ## Reproduce
 
 ```sh
-(cd research/work-items/RE-011-node115-evm-core-writer-decoders && sha256sum -c MANIFEST.sha256)
-cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-011-node115-evm-core-writer-decoders/harness/Cargo.toml
-python3 -B research/work-items/RE-011-node115-evm-core-writer-decoders/verify.py --rebuild
+(cd research/work-items/RE-010-node115-l1-shared-abi-decode && sha256sum -c MANIFEST.sha256)
+cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-010-node115-l1-shared-abi-decode/harness/Cargo.toml
+python3 -B research/work-items/RE-010-node115-l1-shared-abi-decode/verify.py --rebuild
 ```
 
 Six controls must fail: a flipped byte, a truncated body, a shifted target, a missing relocation, two
