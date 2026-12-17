@@ -1,0 +1,99 @@
+{
+  "compiled_start": 217440,
+  "source_body_sha256": "3e6bbe4d29ca0b305ed80e5a7d2d47eb0d992fdc97391bc2f472d82d34d4e63d",
+  "relocations": [
+    {
+      "offset": 61,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hf4785d14f2aaa5a0E",
+      "compiled_destination": 217664,
+      "target_destination": 40720800,
+      "compiled_callee_sha256": "7650f0752a3d740f40befd7f1a14366ad08d7c8f4d3cd203dfe1b1dfe62f8588"
+    },
+    {
+      "offset": 111,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hff5fe00fbb1d20deE",
+      "compiled_destination": 216576,
+      "target_destination": 38216384,
+      "compiled_callee_sha256": "a73399d89c58d5b0fb8aabda34ca78a9792964450c0d5ea09ca3d076585b3f0d"
+    },
+    {
+      "offset": 119,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "symbol": "_Unwind_Resume",
+      "compiled_destination": 716768,
+      "target_destination": 104794704,
+      "compiled_jump_slot": 753328
+    },
+    {
+      "offset": 125,
+      "kind": 9,
+      "width": 4,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "compiled_destination": 751720,
+      "target_destination": 105772224,
+      "compiled_relative": 163883,
+      "compiled_callee_sha256": "1340acb48e01356c4ad8ede1e7bc506687e57994e91d268da42f0c18d05d03fb"
+    }
+  ],
+  "target_jump_slot": 105832824,
+  "target_relative": 23596203,
+  "bytes": 129,
+  "raw_equal_bytes": 115,
+  "relocation_bytes": 16,
+  "non_relocation_bytes": 113,
+  "equal_non_relocation_bytes": 113,
+  "raw_equal": false,
+  "relocation_qualified": true,
+  "raw_difference_offsets": [
+    61,
+    62,
+    63,
+    64,
+    112,
+    113,
+    119,
+    120,
+    121,
+    122,
+    125,
+    126,
+    127,
+    128
+  ],
+  "non_relocation_difference_offsets": [],
+  "start": 42186016,
+  "end": 42186145,
+  "target_body_sha256": "0a31523791786082ad6f24be5524cb95d55bb7dcd126e5ed93b149a7efe1a835",
+  "target_hex": "534883ec604889fb48c704240000000048c7442410000000004889e048894424180f57c00f1144242048c744243000000000488d7c2440488d742418e83fa4e9ff488b442410488943200f1004240f11431048c743080100000066c703a2014889d84883c4605bc34889c34889e7e82d6dc3ff4889dfe8b554bb03ff151f3fca03",
+  "arm": 45988392,
+  "caller": 45988399,
+  "twins": [
+    42188976,
+    42190848
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inputs": {
+    "Cargo.toml": "04f57e1f18ed0dcd01909e4c1d462be42ece9e7536c6ccb7cb49c32d9418235d",
+    "Cargo.lock": "97387f25bcfde59bd64f807932b7c3356b11cfc34880b90f5fc36157aa7f38fe",
+    "main.rs": "7f977ac6dd6cba5cec33553b3bdcbf0dcf4f76fd1b47f569b8c467a4aaf6bd33"
+  },
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "rustc",
+    "--release",
+    "--offline",
+    "--locked",
+    "--",
+    "-Clink-arg=-Wl,--emit-relocs"
+  ]
+}
