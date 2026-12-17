@@ -57,7 +57,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 20.3 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 20.2 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -70,7 +70,7 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **68%** | 3,124 of 3,784 | 3,439 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **67%** | 243 of 283 | 258 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **67%** | 276 of 363 | 707 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **66%** | 562 of 691 | 838 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **66%** | 565 of 694 | 839 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **65%** | 225 of 260 | 206 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **64%** | 280 of 338 | 302 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 4,972 of 6,854 | 8,073 KB |
@@ -85,7 +85,7 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **30%** | 617 of 838 | 934 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **28%** | 148 of 230 | 290 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **22%** | 433 of 795 | 1,754 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **13%** | 481 of 806 | 1,131 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **13%** | 481 of 805 | 1,131 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
