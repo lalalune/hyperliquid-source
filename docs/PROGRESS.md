@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 209,816 | 246 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 78,992 | 338 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 133,665 | 470 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 131,607 | 577 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 132,563 | 579 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 92,933 | 353 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 59,486 | 173 |
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,131,926/5,194,228 (98.80%) | 5,411/7,901 (68.49%) | 7,901/7,901 (100.00%) |
+| node115 | rust-alloc | 5,133,935/5,196,343 (98.80%) | 5,412/7,905 (68.46%) | 7,905/7,905 (100.00%) |
 | node115 | rust-core | 5,322,725/5,395,600 (98.65%) | 9,175/13,234 (69.33%) | 13,234/13,234 (100.00%) |
 | node115 | rust-std | 443,337/455,942 (97.24%) | 586/1,056 (55.49%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,424,537/83,719,936 bytes (43.50760%). Raw-equal positions: 35,680,904/83,719,936 (42.61936%). Whole ELF reproduced: no.
+Compared .text: 36,427,608/83,719,936 bytes (43.51127%). Raw-equal positions: 35,683,767/83,719,936 (42.62278%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,401 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,407 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -29645,6 +29645,10 @@ Of 135,313 node #115 unwind-index entries, 90,401 start at the address of a comp
 | [<alloc::vec::Vec<(u64, alt_state_decode::UniqueKeyState<(), alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>)> as core::ops::drop::Drop>::drop (0x5b4f400)](../research/work-items/RE-008-alt-vote-trackers/census.json) | `0x5b4f400..0x5b4f4c4` | sysroot and published-crate rebuild | 174/196 (88.78%) |
 | [<alloc::vec::Vec<(alt_state_decode::UserNonce, alt_state_decode::UniqueKeyState<alt_state_decode::Hash32, alt_state_decode::Validator, alt_state_decode::NoVoter, ()>)> as core::ops (0x5b505c0)](../research/work-items/RE-008-alt-vote-trackers/census.json) | `0x5b505c0..0x5b50684` | sysroot and published-crate rebuild | 172/196 (87.76%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap<String, [u8; 20]>::from_iter(VecDeque) called from L1Map entry 0x3cc9c90 (driftsort_main reached through the GOT) [layout-equivalent type parameters; original node types unknown] (0x38825b0)](../research/work-items/RE-008-node115-l1map-entry-layouts/records.json) | `0x38825b0..0x3882740` | sysroot-crate rebuild | 367/400 (91.75%) |
+| [alloc (rustc-1.95.0-sysroot) Vec<(([u8; 20], u64), [u64; 4])>::from_iter(BTreeMap IntoIter) called from global L1Map entry [layout-equivalent type parameters; original node types unknown] (0x2376cb0)](../research/work-items/RE-008-node115-l1map-entry-global-layouts/records.json) | `0x2376cb0..0x2376f81` | sysroot-crate rebuild | 670/721 (92.93%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque<(([u8; 20], u64), [u64; 4])>::binary_search_by called from global L1Map entry [layout-equivalent type parameters; original node types unknown] (0x24c9aa0)](../research/work-items/RE-008-node115-l1map-entry-global-layouts/records.json) | `0x24c9aa0..0x24c9d61` | sysroot-crate rebuild | 685/705 (97.16%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap<([u8; 20], u64), [u64; 4]>::from_iter(VecDeque) (driftsort_main reached through the GOT) called from global L1Map entry [layout-equivalent type parameters; original node types unknown] (0x23a99d0)](../research/work-items/RE-008-node115-l1map-entry-global-layouts/records.json) | `0x23a99d0..0x23a9b73` | sysroot-crate rebuild | 384/419 (91.65%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque<(u32, u8)>::binary_search_by called from global L1Map entry [layout-equivalent type parameters; original node types unknown] (0x4553c50)](../research/work-items/RE-008-node115-l1map-entry-global-layouts/records.json) | `0x4553c50..0x4553d5e` | sysroot-crate rebuild | 270/270 (100.00%) |
 | [DebugStruct field](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167d950..0x167dad6` | Rust core floating point and formatting | 390/390 (100.00%) |
 | [rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter19pad_formatted_parts](../research/work-items/RE-002-node115-std-table-link/linked-comparison.json) | `0x167eed0..0x167f12a` | Rust standard library dispatch tables | 602/602 (100.00%) |
 | [rustc 1.95.0 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float29float_to_decimal_common_exactdEB6_](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167bc20..0x167c039` | Rust core floating point and formatting | 1,049/1,049 (100.00%) |
@@ -90499,5 +90503,7 @@ Of 135,313 node #115 unwind-index entries, 90,401 start at the address of a comp
 | [Book: rest an order on its price level, by priority or at the tail (0x2b8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911890..0x5911b27` | first-party rebuild | 601/663 (90.65%) |
 | [Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911b30..0x5911dc7` | first-party rebuild | 601/663 (90.65%) |
 | [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
+| [serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N (String +0x0 via write_str), D (String +0x18), u (+0x30 via serialize_u64 0x3d517e0, read after the key write), o (+0x38 collect_seq) (0x3c03730)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c03730..0x3c038f1` | first-party clean-room rebuild | 403/449 (89.76%) |
+| [serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N, D, u, o (+0x38 collect_seq 0x417c7e0), so (+0x50 collect_seq 0x4175b60) (0x3c0bfe0)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c0bfe0..0x3c0c1db` | first-party clean-room rebuild | 451/507 (88.95%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
