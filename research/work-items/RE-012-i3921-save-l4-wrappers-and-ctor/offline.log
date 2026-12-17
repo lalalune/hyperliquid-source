@@ -24,3 +24,16 @@ STAGED byte_progress info-api: {
   "raw_equal_windows": 0,
   "relocation_qualified_windows": 174
 }
+
+=== 2026-12-17 follow-up: registration re-check for the four windows registered in 79a6501406 ===
+$ python3 research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/rebuild.py --verify --self-test
+VERIFY PASS: 6 info-api FDEs (1266 B, 1092 raw-equal B, 46 relocs / 184 B, 1082/1082 non-reloc equal)
+SELF-TEST PASS: {"bit_flips_rejected": 6, "reloc_shifts_rejected": 46, "truncations_rejected": 6, "bad_kinds_rejected": 6}
+$ registry lookup (research/byte-windows.json, ids naming these addresses)
+node115-info-api-i3921-273bb10 0x273bb10 research/work-items/RE-015-node115-info-api-identity-batch-1/records.json
+node115-info-api-i3921-273bd20 0x273bd20 research/work-items/RE-015-node115-info-api-identity-batch-1/records.json
+node115-fp-i3921-save-l4-order-b0-2785d10 0x2785d10 research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/records.json
+node115-fp-i3921-save-l4-order-a8-2774990 0x2774990 research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/records.json
+node115-fp-i3921-save-l4-l1map-drop-2776b70 0x2776b70 research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/records.json
+node115-fp-i3921-abci-bp-ctor-2978090 0x2978090 research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/records.json
+$ python3 tools/byte_window_overlaps.py (node115 overlaps; empty = none)
