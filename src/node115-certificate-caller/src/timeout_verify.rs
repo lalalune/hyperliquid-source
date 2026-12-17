@@ -174,3 +174,49 @@ fn verify(
     }
     Some(())
 }
+
+/// Replay the outer inline join when the current worker reclaims the queued
+/// job (0x59df3b5). The bridge receives the numeric snapshot address and
+/// initialized rows for each uncancelled span, including an empty suffix.
+/// It must return an ordinary TC bridge result (46 or cancellation error 9).
+/// The two calls share the same stake and message context.
+#[allow(clippy::too_many_arguments)]
+pub fn replay_timeout_ring_join(
+    out: &mut [u8; 72],
+    tc: &[u8; 144],
+    state: u64,
+    context: &Context,
+    provider: &impl StakeSetProvider,
+    lookup: [u8; 72],
+    slots: &[[u8; 104]],
+    high: impl FnOnce(&mut [u8; 72], &[u8; 104], u64),
+    mut bridge: impl FnMut(&StakeSet, [u64; 2], u64, u64, &[TimeoutRow]) -> [u8; 72],
+) -> Option<()> {
+    replay_timeout_ring(
+        out,
+        tc,
+        state,
+        context,
+        provider,
+        lookup,
+        slots,
+        high,
+        |out, set, pair, round, rows| {
+            // Admission checked nonempty storage, head and both endpoints.
+            let base = u64::from_le_bytes(tc[112..120].try_into().unwrap());
+            let head = usize::from_le_bytes(tc[120..128].try_into().unwrap());
+            let start = head % slots.len();
+            let (first, second) = rows.split_at(rows.len().min(slots.len() - start));
+            for (address, span) in [(base + 104 * start as u64, first), (base, second)] {
+                let result = bridge(set, pair, round, address, span);
+                if result[0] != 46 {
+                    // An earlier failure sets the shared byte. The reclaimed
+                    // bridge then returns success without reading its rows.
+                    *out = result;
+                    return;
+                }
+            }
+            out[0] = 46;
+        },
+    )
+}
