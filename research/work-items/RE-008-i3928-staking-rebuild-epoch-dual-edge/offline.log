@@ -1,0 +1,18 @@
+
+running 4 tests
+search comparisons=4794
+test closure_checks::exact_duplicate_position_and_missing_gap ... ok
+direct Iter::Large ordered key/value/pointer checks=5266; 56 schedules
+test direct_edge_tests::direct_arm_keeps_forward_order_and_payload_identity ... ok
+caller comparisons=18900
+test closure_checks::real_search_composes_with_parent_in_both_layouts ... ok
+tree pointer/value comparisons=76528; 224 schedules; clone and fused exhaustion checked
+test tree_callee_checks::cursor_front_back_clone_and_exhaustion ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+compiled source mutation rejected: reverse-search
+compiled source mutation rejected: reverse-tree
+PASS: same build direct caller/search/iterator; 1646/1646 nonrelocation bytes; all 7 relocation fields checked.
+No complete path identity: diagnostic placeholder and panic implementation remain unresolved.
