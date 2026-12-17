@@ -1,10 +1,14 @@
 //! Node #115 read precompiles that take one ABI-encoded address:
 //! `0x0803` (`0x38df640`), `0x0805` (`0x38e7c90`) and `0x0810` (`0x38e3cf0`).
 //! Compiled evidence: `research/work-items/RE-011-node115-evm-identity-batch-2`.
+//!
+//! `0x080e` (`0x38e0100`) takes one asset and uses the same reader. Evidence:
+//! `research/work-items/RE-011-node115-evm-identity-batch-3`.
 
 use crate::precompiles::{
     read_precompile_preflight_gas, read_precompile_total_gas, ReadPrecompileOutput,
 };
+use crate::system::{decode_integer_read, IntegerReadInput};
 
 /// Decode the tuple `(address)`. Bytes after the first word are ignored.
 fn decode_address(input: &[u8]) -> Option<[u8; 20]> {
@@ -17,19 +21,24 @@ fn decode_address(input: &[u8]) -> Option<[u8; 20]> {
 
 /// Shared reader: input gas, decode, read, then total gas. State is not read
 /// when the input is out of gas or malformed, but is read before the output check.
-fn address_read<const N: usize>(
+fn fixed_read<A, const N: usize>(
     input: &[u8],
     gas_limit: u64,
-    read: impl FnOnce([u8; 20]) -> [u64; N],
+    decode: impl FnOnce(&[u8]) -> Option<A>,
+    read: impl FnOnce(A) -> Result<[u64; N], String>,
 ) -> ReadPrecompileOutput {
     if !matches!(read_precompile_preflight_gas(input.len()), Some(gas) if gas <= gas_limit) {
         return ReadPrecompileOutput::OutOfGas;
     }
-    let Some(user) = decode_address(input) else {
+    let Some(argument) = decode(input) else {
         return ReadPrecompileOutput::Error("Invalid input".into());
     };
+    let values = match read(argument) {
+        Ok(values) => values,
+        Err(message) => return ReadPrecompileOutput::Error(message),
+    };
     let mut bytes = Vec::with_capacity(32 * N);
-    for value in read(user) {
+    for value in values {
         bytes.extend_from_slice(&[0; 24]);
         bytes.extend_from_slice(&value.to_be_bytes());
     }
@@ -37,6 +46,52 @@ fn address_read<const N: usize>(
         Some(gas_used) if gas_used <= gas_limit => ReadPrecompileOutput::Ok { gas_used, bytes },
         _ => ReadPrecompileOutput::OutOfGas,
     }
+}
+
+fn address_read<const N: usize>(
+    input: &[u8],
+    gas_limit: u64,
+    read: impl FnOnce([u8; 20]) -> [u64; N],
+) -> ReadPrecompileOutput {
+    fixed_read(input, gas_limit, decode_address, |user| Ok(read(user)))
+}
+
+/// Asset resolved by `0x46aac00`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Market {
+    Perp(u64),
+    Spot(usize),
+}
+
+/// `0x080e`: best bid and offer. `books[dex][index]` is the book of perp asset
+/// `10_000 * dex + index`. A resolver error becomes the precompile error text.
+///
+/// # Panics
+/// Panics when a resolved perp asset has no book, like the node's unwrap at
+/// `l1/src/dex_registry/perp_dex.rs:29:29` and index at `l1/src/books.rs:14:16`.
+pub fn execute_bbo_precompile<B, D: AsRef<[B]>>(
+    input: &[u8],
+    gas_limit: u64,
+    resolve: impl FnOnce(u32) -> Result<Market, String>,
+    spot_bbo: impl FnOnce(usize) -> [u64; 2],
+    books: &[D],
+    book_bbo: impl FnOnce(&B) -> [u64; 2],
+) -> ReadPrecompileOutput {
+    let decode = |input: &[u8]| match decode_integer_read(0x080e, input) {
+        Some(Ok(IntegerReadInput::Index(asset))) => Some(asset),
+        _ => None,
+    };
+    fixed_read(input, gas_limit, decode, |asset| {
+        Ok(match resolve(asset)? {
+            Market::Spot(index) => spot_bbo(index),
+            Market::Perp(asset) => {
+                let dex = books
+                    .get((asset / 10_000) as usize)
+                    .expect("the node unwraps the book DEX");
+                book_bbo(&dex.as_ref()[(asset % 10_000) as usize])
+            }
+        })
+    })
 }
 
 /// `0x0803`: one `u64` from the first DEX.
@@ -151,6 +206,46 @@ mod tests {
                 bytes: word(0)
             }
         );
+    }
+
+    fn bbo(
+        asset: u32,
+        gas: u64,
+        resolve: impl FnOnce(u32) -> Result<Market, String>,
+    ) -> ReadPrecompileOutput {
+        let books = [vec![[1, 2]], vec![[3, 4], [5, 6]]];
+        execute_bbo_precompile(
+            &word(u64::from(asset)),
+            gas,
+            resolve,
+            |index| [index as u64, 9],
+            &books,
+            |book: &[u64; 2]| *book,
+        )
+    }
+
+    #[test]
+    fn bbo_reads_spot_and_perp_books() {
+        let ok = |pair: [u64; 2]| Output {
+            gas_used: 4168,
+            bytes: pair.map(word).concat(),
+        };
+        assert_eq!(
+            bbo(10_001, 4168, |a| Ok(Market::Perp(a.into()))),
+            ok([5, 6])
+        );
+        assert_eq!(bbo(10_007, 4168, |_| Ok(Market::Spot(7))), ok([7, 9]));
+        assert_eq!(bbo(0, 4167, |_| Ok(Market::Perp(0))), OutOfGas);
+        assert_eq!(bbo(0, 2055, |_| panic!("state was read")), OutOfGas);
+        assert_eq!(bbo(5, 4168, |a| Err(format!("bad {a}"))), Error("bad 5".into()));
+        // A resolver error is returned before the output gas check.
+        assert_eq!(bbo(5, 2056, |_| Err("bad".into())), Error("bad".into()));
+    }
+
+    #[test]
+    #[should_panic(expected = "book DEX")]
+    fn bbo_without_a_book_dex_panics() {
+        bbo(0, u64::MAX, |_| Ok(Market::Perp(20_000)));
     }
 
     #[test]
